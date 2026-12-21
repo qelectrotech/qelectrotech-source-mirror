@@ -281,6 +281,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/checkpaneldockwidget.cpp
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.h
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.cpp
+  ${QET_DIR}/sources/ui/foliobuildprogress.h
+  ${QET_DIR}/sources/ui/foliobuildprogress.cpp
   ${QET_DIR}/sources/ui/layersdialog.cpp
   ${QET_DIR}/sources/ui/layersdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.h
@@ -780,6 +782,10 @@ set(QET_SRC_FILES
 
   ${QET_DIR}/sources/factory/ui/addtabledialog.cpp
   ${QET_DIR}/sources/factory/ui/addtabledialog.h
+  ${QET_DIR}/sources/factory/ui/sheettitlewidget.cpp
+  ${QET_DIR}/sources/factory/ui/sheettitlewidget.h
+  ${QET_DIR}/sources/factory/ui/tablevariables.cpp
+  ${QET_DIR}/sources/factory/ui/tablevariables.h
   ${QET_DIR}/sources/factory/ui/revisionquerywidget.h
   ${QET_DIR}/sources/factory/ui/listquerywidget.h
 
@@ -1294,6 +1300,7 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.cpp
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.h
 
+  ${QET_DIR}/sources/utils/browserfile.h
   ${QET_DIR}/sources/utils/conductorcreator.cpp
   ${QET_DIR}/sources/utils/conductorcreator.h
   ${QET_DIR}/sources/utils/foliogroupselection.cpp
@@ -1330,6 +1337,15 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/materiallist/materiallist.h
   ${QET_DIR}/sources/materiallist/materialselectiondialog.cpp
   ${QET_DIR}/sources/materiallist/materialselectiondialog.h
+
+  ${QET_DIR}/sources/circuits/circuittype.cpp
+  ${QET_DIR}/sources/circuits/circuittype.h
+  ${QET_DIR}/sources/circuits/circuitbuilder.cpp
+  ${QET_DIR}/sources/circuits/circuitbuilder.h
+  ${QET_DIR}/sources/circuits/circuitcommands.cpp
+  ${QET_DIR}/sources/circuits/circuitcommands.h
+  ${QET_DIR}/sources/circuits/circuitdialogs.cpp
+  ${QET_DIR}/sources/circuits/circuitdialogs.h
 
   ${QET_DIR}/sources/cablelist/cabletypelist.cpp
   ${QET_DIR}/sources/cablelist/cabletypelist.h
@@ -1388,6 +1404,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/cable/cablepropertieseditorwidget.h
   ${QET_DIR}/sources/cable/cablepropertieswidget.cpp
   ${QET_DIR}/sources/cable/cablepropertieswidget.h
+  ${QET_DIR}/sources/cable/cablecoreroles.cpp
+  ${QET_DIR}/sources/cable/cablecoreroles.h
   ${QET_DIR}/sources/cable/cablerenumber.cpp
   ${QET_DIR}/sources/cable/cablerenumber.h
   ${QET_DIR}/sources/cable/cabletextformatdialog.cpp

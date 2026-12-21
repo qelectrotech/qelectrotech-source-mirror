@@ -23,6 +23,7 @@
 
 class Diagram;
 class DiagramContent;
+class QGraphicsObject;
 
 /**
 	@brief The AlignSelectionCommand class
@@ -40,10 +41,13 @@ class AlignSelectionCommand : public QUndoCommand
 			AlignRight,
 			AlignTop,
 			AlignVCenter,
-			AlignBottom
+			AlignBottom,
+			DistributeHorizontally, ///< equal spaces between three or more items
+			DistributeVertically
 		};
 
-		AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoCommand *parent = nullptr);
+		AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoCommand *parent = nullptr,
+				      QGraphicsObject *reference = nullptr);
 
 		void undo() override;
 		void redo() override;
@@ -52,6 +56,7 @@ class AlignSelectionCommand : public QUndoCommand
 		int movedCount() const;
 		int lockedCount() const;
 		int itemCount() const;
+		bool isUneven() const; ///< a distribution left a remainder, shared one grid step at a time
 
 		static int unitCount(const DiagramContent &dc);
 
@@ -59,6 +64,7 @@ class AlignSelectionCommand : public QUndoCommand
 		QPointer<Diagram> m_diagram;
 		int m_locked_count = 0;
 		int m_item_count = 0;
+		bool m_uneven = false;
 };
 
 #endif // ALIGNSELECTIONCOMMAND_H

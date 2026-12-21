@@ -35,8 +35,11 @@
 #include <shownkinds.h>
 #include <qetgraphicsitem/terminal.h>
 #include "addelementtextcommand.h"
+#include "circuits/circuitcommands.h"
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/physicalterminal.h>
+
+#include <QMetaEnum>
 
 /**
 	@brief DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand
@@ -157,6 +160,9 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 	//we clear the tables of m_removed_content
 	m_removed_contents.m_tables.clear();
 	m_diagram->qgiManager().manage(m_removed_contents.items(DiagramContent::All));
+		//A circuit instance whose last symbol goes leaves the project
+		//with it
+	RemoveCircuitInstancesCommand::forDeletedContent(m_diagram, m_removed_contents, this);
 }
 
 DeleteQGraphicsItemCommand::~DeleteQGraphicsItemCommand()
@@ -226,18 +232,24 @@ void DeleteQGraphicsItemCommand::setPotentialsOfRemovedElements()
 {
 	for (Element *elmt : m_removed_contents.m_elements)
 	{
-			//a list of terminals who have at least two conductors docked in.
-		QList<Terminal *> terminals_list;
+			//a list of terminals who have at least two conductors docked in,
+			//each once per medium: the wires left are joined medium by
+			//medium, never two media together (the user may have joined
+			//them by hand, QElectroTech does not)
+		QList<std::pair<Terminal *, TerminalData::Medium>> terminals_list;
+		const QMetaEnum media = QMetaEnum::fromType<TerminalData::Medium>();
 		for (Terminal *t : elmt->terminals()) {
 			if (t->conductors().size() >= 2) {
-				terminals_list.append(t);
+				for (int i = 0 ; i < media.keyCount() ; ++i) {
+					terminals_list.append({t, TerminalData::Medium(media.value(i))});
+				}
 			}
 		}
 		if (terminals_list.isEmpty()) {
 			continue;
 		}
 
-		for (Terminal *t : terminals_list)
+		for (const auto &[t, medium] : terminals_list)
 		{
 				//All new created conductors will be docked to hub_terminal
 			Terminal *hub_terminal = nullptr;
@@ -253,6 +265,9 @@ void DeleteQGraphicsItemCommand::setPotentialsOfRemovedElements()
 					if (other_terminal == nullptr) {
 						continue;
 					}
+				}
+				if (other_terminal->medium() != medium) {
+					continue;
 				}
 
 				terminals_to_connect_list.append(other_terminal);

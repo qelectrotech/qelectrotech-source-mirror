@@ -276,7 +276,13 @@ namespace ProjectReports
 						 {QStringLiteral("section"), Text::tr("Section")},
 						 {pin(QStringLiteral("from_structure_id"), QStringLiteral("from_terminal")), Text::tr("From")},
 						 {pin(QStringLiteral("to_structure_id"), QStringLiteral("to_terminal")), Text::tr("To")},
-						 {sheet(r.source), Text::tr("Sheet")}};
+						 {sheet(r.source), Text::tr("Sheet")},
+							//A core marked as a spare (#2043); the column is
+							//left out while the project marks none
+						 {QStringLiteral("CASE WHEN spare = 1 THEN '%1' END")
+							  .arg(Text::tr("spare", "a cable core kept free on purpose")
+									   .replace(QLatin1Char('\''), QLatin1String("''"))),
+						  Text::tr("Spare"), true}};
 			list << r;
 		}
 		{

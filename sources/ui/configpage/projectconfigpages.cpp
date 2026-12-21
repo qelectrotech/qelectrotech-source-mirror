@@ -318,6 +318,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> keepsWireShapes() != m_keep_wire_shapes_cb -> isChecked()) {
+		m_project -> setKeepsWireShapes(m_keep_wire_shapes_cb -> isChecked());
+		modified_project = true;
+	}
+
 	const auto designation_display = static_cast<QETProject::DesignationDisplay>(
 				m_designation_display_cb -> currentData().toInt());
 	if (m_project -> designationDisplay() != designation_display) {
@@ -363,6 +368,7 @@ void ProjectMainConfigPage::applyProjectConf()
 		wiring_rules.own = true;
 		wiring_rules.max_wires = max_wires_sb_ -> value();
 		wiring_rules.one_wire_per_report = one_wire_per_report_cb_ -> isChecked();
+		wiring_rules.refuse_mixed_media = refuse_mixed_media_cb_ -> isChecked();
 	}
 	if (m_project -> projectWiringRules() != wiring_rules) {
 		const WiringRules::Settings before = m_project -> wiringRules();
@@ -487,6 +493,16 @@ void ProjectMainConfigPage::initWidgets()
 										 "else of its folio, as %{structure_id_full} does. Uncheck to show only "
 										 "the element's own, as before.",
 										 "tooltip"));
+
+		//Wires routed automatically saved with their path
+	m_keep_wire_shapes_cb = new QCheckBox(tr("Save the path of wires drawn automatically",
+											 "checkbox label"));
+	m_keep_wire_shapes_cb -> setObjectName(QStringLiteral("keepWireShapes"));
+	m_keep_wire_shapes_cb -> setToolTip(tr("A wire nobody reshaped is saved with the path it is drawn along, so "
+										   "that a later version of QElectroTech draws it the same way. Reset "
+										   "conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as "
+										   "before: each version then draws them its own way.",
+										   "tooltip"));
 
 		//What the label field of an element shows
 	m_drawing_standard_label = new QLabel(tr("Drawing standard:", "label when configuring"));
@@ -643,6 +659,7 @@ void ProjectMainConfigPage::initWidgets()
 			const WiringRules::Settings application = WiringRules::applicationSettings();
 			max_wires_sb_ -> setValue(application.max_wires);
 			one_wire_per_report_cb_ -> setChecked(application.one_wire_per_report);
+			refuse_mixed_media_cb_ -> setChecked(application.refuse_mixed_media);
 		}
 		updateWiringRulesWidgets();
 	});
@@ -658,6 +675,11 @@ void ProjectMainConfigPage::initWidgets()
 	one_wire_per_report_cb_ -> setToolTip(tr("A sheet reference is a virtual point: it takes only one conductor, the "
 											 "one that continues on the other sheet.",
 											 "tooltip"));
+	refuse_mixed_media_cb_ = new QCheckBox(tr("Refuse to join terminals of different media", "checkbox label"));
+	refuse_mixed_media_cb_ -> setToolTip(tr("A terminal connects a medium: electrical, or for a process symbol a "
+											"pipe or a signal. Ticked, two terminals of different media are not "
+											"joined; unticked, they are, and QElectroTech only says so.",
+											"tooltip"));
 	wiring_rules_off_label_ = new QLabel(tr("These rules are turned off for every project "
 											"(Configure QElectroTech > General).",
 											"informative label"));
@@ -816,6 +838,7 @@ void ProjectMainConfigPage::initLayout()
 	wire_hops_layout0 -> addWidget(wire_hops_cb_);
 	wire_hops_layout0 -> addStretch();
 	main_layout0 -> addLayout(wire_hops_layout0);
+	main_layout0 -> addWidget(m_keep_wire_shapes_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(upright_symbol_texts_cb_);
@@ -879,6 +902,7 @@ void ProjectMainConfigPage::initLayout()
 	max_wires_layout -> addStretch();
 	wiring_rules_layout -> addLayout(max_wires_layout);
 	wiring_rules_layout -> addWidget(one_wire_per_report_cb_);
+	wiring_rules_layout -> addWidget(refuse_mixed_media_cb_);
 	wiring_rules_layout -> addWidget(wiring_rules_off_label_);
 	main_layout0 -> addWidget(wiring_rules_gb_);
 	main_layout0->addSpacing(10);
@@ -1019,6 +1043,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_designation_side_cb -> setChecked(m_project -> designationLeftOrAbove());
 	m_contacts_iec_cb -> setChecked(m_project -> contactsIecWay());
 	m_plant_location_cb -> setChecked(m_project -> plantAndLocationInherited());
+	m_keep_wire_shapes_cb -> setChecked(m_project -> keepsWireShapes());
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
 	m_follow_device_types_cb -> setChecked(m_project -> followDeviceTypes());
@@ -1074,6 +1099,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	}
 	max_wires_sb_ -> setValue(wiring_rules.max_wires);
 	one_wire_per_report_cb_ -> setChecked(wiring_rules.one_wire_per_report);
+	refuse_mixed_media_cb_ -> setChecked(wiring_rules.refuse_mixed_media);
 	updateWiringRulesWidgets();
 
 		//The options that apply: the project's own or the application's
@@ -1116,6 +1142,7 @@ void ProjectMainConfigPage::updateWiringRulesWidgets()
 	max_wires_label_ -> setEnabled(own);
 	max_wires_sb_ -> setEnabled(own);
 	one_wire_per_report_cb_ -> setEnabled(own);
+	refuse_mixed_media_cb_ -> setEnabled(own);
 }
 
 /**
@@ -1149,6 +1176,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_designation_side_cb -> setDisabled(is_read_only);
 	m_contacts_iec_cb -> setDisabled(is_read_only);
 	m_plant_location_cb -> setDisabled(is_read_only);
+	m_keep_wire_shapes_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);
 	m_wire_texts_clear_cb -> setDisabled(is_read_only);

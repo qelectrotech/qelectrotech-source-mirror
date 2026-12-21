@@ -2686,6 +2686,47 @@ void QETProject::setPlantAndLocationInherited(bool inherited)
 }
 
 /**
+	@brief QETProject::keepsWireShapes
+	@return true if a wire routed automatically is saved with the path it
+	is drawn along (Conductor::toXml()), so that a later version whose
+	routing differs draws it the same. Off unless the project says
+	otherwise: such wires are then saved as their two ends, as before, and
+	routed again by each version that opens the project.
+*/
+bool QETProject::keepsWireShapes() const {
+	return m_keep_wire_shapes;
+}
+
+/**
+	@brief QETProject::setKeepsWireShapes
+	Set whether wires routed automatically are saved with their path. The
+	next save writes it, or stops writing it, on every folio; nothing is
+	drawn differently.
+	@param keep
+*/
+void QETProject::setKeepsWireShapes(bool keep)
+{
+	if (keep == m_keep_wire_shapes) {
+		return;
+	}
+	m_keep_wire_shapes = keep;
+	storeSettings();
+		//A folio not built is saved from its text as read: mark them all
+		//stale, so that the next save writes every folio with or without
+		//the paths. Off, every row goes and nothing needs building. On, a
+		//path is known only once its folio is built, and a .qetdb is saved
+		//from the rows: build every folio and store each wire's path.
+	markKeptFoliosStale();
+	if (keep) buildFolios(diagrams());
+	else m_data_base.forgetAllConductorRouted();
+	QList<Conductor *> wires;
+	for (Diagram *diagram : builtFolios()) {
+		wires += diagram->conductors();
+	}
+	m_data_base.storeWirePaths(wires);
+}
+
+/**
 	@brief QETProject::designationDisplay
 	@return what the label field of a symbol shows: its label only, as
 	before the setting existed; or its IEC 81346 reference designation,
@@ -3121,6 +3162,7 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeDesignationSideXml(project_root);
 	writeContactDirectionXml(project_root);
 	writePlantLocationXml(project_root);
+	writeWireShapesXml(project_root);
 	writeDesignationDisplayXml(project_root);
 	writeDeviceTypeRulesXml(project_root);
 	writeLanguagesXml(project_root);
@@ -3259,6 +3301,13 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 			xml_bridges.appendChild(bridge->toXml(xml_doc));
 		}
 		project_root.appendChild(xml_bridges);
+	}
+
+		//The circuit types and instances, after the folios their drawing
+		//is on, where the .qetdb writer puts them too
+	{
+		const QDomElement circuits = m_circuits.toXml(xml_doc);
+		if (!circuits.isNull()) project_root.appendChild(circuits);
 	}
 
 	// Write the elements collection.
@@ -3928,6 +3977,11 @@ bool QETProject::usesElement(const ElementsLocation &location) const
 			return(true);
 		}
 	}
+		//A circuit type's drawing needs its symbols for the next
+		//instance, whether or not one is drawn
+	if (m_circuit_symbols.contains(location.path())) {
+		return true;
+	}
 	return(unbuiltFolioElements().contains(location));
 }
 
@@ -4259,6 +4313,12 @@ void QETProject::removeDiagram(Diagram *diagram)
 	}
 
 	detachDiagram(diagram);
+		//The circuit instances drawn on it go with it
+	CircuitSet circuits = m_circuits;
+	circuits.instances.erase(std::remove_if(circuits.instances.begin(), circuits.instances.end(),
+											[&](const CircuitInstance &i) {return i.folio == diagram->uuid();}),
+							 circuits.instances.end());
+	setCircuits(circuits);
 	diagram->deleteLater();
 }
 
@@ -4391,6 +4451,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readDesignationSideXml(xml_project);
 	readContactDirectionXml(xml_project);
 	readPlantLocationXml(xml_project);
+	readWireShapesXml(xml_project);
 	readDesignationDisplayXml(xml_project);
 	readDeviceTypeRulesXml(xml_project);
 	readLanguagesXml(xml_project);
@@ -4473,6 +4534,13 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 		//The bridges the same way: their sections are drawn on the folios
 	readBridgeXml(xml_project);
 	const qint64 cables_ms = phase_timer.restart();
+		//The circuit types and instances: data only, their drawing is
+		//on the folios already
+	m_circuits = CircuitSet::fromXml(
+			xml_project.documentElement().firstChildElement(QStringLiteral("circuits")));
+	m_circuit_items = m_circuits.itemInstances();
+	m_circuit_symbols = m_circuits.symbolsUsed();
+	m_data_base.queueCircuits();
 
 		//Now that all are loaded we refresh content of the project.
 	refresh();
@@ -5095,6 +5163,21 @@ void QETProject::readPlantLocationXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("plant_location"));
 	m_plant_location_inherited = !place.isNull()
 			&& place.attribute(QStringLiteral("inherited")) == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::readWireShapesXml
+	Read the <wire_shapes> element of the project, if any. A project
+	without it was saved before the setting existed, or with it off: its
+	wires routed automatically are saved as their two ends only.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readWireShapesXml(QDomDocument &xml_project)
+{
+	const QDomElement shapes = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("wire_shapes"));
+	m_keep_wire_shapes = !shapes.isNull()
+			&& shapes.attribute(QStringLiteral("kept")) == QLatin1String("true");
 }
 
 /**
@@ -6004,6 +6087,23 @@ void QETProject::writePlantLocationXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::writeWireShapesXml
+	Export whether wires routed automatically are saved with their path,
+	as a <wire_shapes> child of \a xml_element. Written only when on, so a
+	project with it off saves exactly as before.
+*/
+void QETProject::writeWireShapesXml(QDomElement &xml_element)
+{
+	if (!m_keep_wire_shapes) {
+		return;
+	}
+	QDomElement shapes = xml_element.ownerDocument()
+			.createElement(QStringLiteral("wire_shapes"));
+	shapes.setAttribute(QStringLiteral("kept"), QStringLiteral("true"));
+	xml_element.appendChild(shapes);
+}
+
+/**
 	@brief QETProject::writeDesignationDisplayXml
 	Export what the label field of a symbol shows, as a
 	<designation_display> child of \a xml_element. Written only when it is
@@ -6552,6 +6652,7 @@ void QETProject::storeSettings()
 	writeDesignationSideXml(root);
 	writeContactDirectionXml(root);
 	writePlantLocationXml(root);
+	writeWireShapesXml(root);
 	writeDesignationDisplayXml(root);
 	writeDeviceTypeRulesXml(root);
 	writeLanguagesXml(root);
@@ -7400,6 +7501,22 @@ bool QETProject::addCable(Cable *cable)
 	});
 	emit cableAdded(cable);
 	return true;
+}
+
+/**
+	@brief QETProject::setCircuits
+	The project's circuit types and instances become @p circuits
+	(CircuitSetCommand, for the undo stack)
+*/
+void QETProject::setCircuits(const CircuitSet &circuits)
+{
+	if (circuits == m_circuits) return;
+	m_circuits = circuits;
+	m_circuit_items = m_circuits.itemInstances();
+	m_circuit_symbols = m_circuits.symbolsUsed();
+	m_data_base.queueCircuits();
+	setModified(true);
+	emit circuitsChanged();
 }
 
 /**

@@ -45,6 +45,8 @@ class QPropertyUndoCommand : public QUndoCommand
 		QPropertyUndoCommand(const QPropertyUndoCommand *other);
 
 		void setNewValue(const QVariant &new_value);
+		const char *propertyName() const { return m_property_name; }
+		QVariant newValue() const { return m_new_value; }
 		void enableAnimation (bool animate = true);
 		void setAnimated(bool animate = true, bool first_time = true);
 

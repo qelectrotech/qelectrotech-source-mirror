@@ -34,6 +34,11 @@
  */
 QByteArray dxfToElmt(const QString &file_path)
 {
+#if !QT_CONFIG(process)
+		// no external program can be started (WebAssembly)
+	Q_UNUSED(file_path)
+	return QByteArray();
+#else
 	if (!dxf2ElmtIsPresent(false)) {
 		return QByteArray();
 	}
@@ -67,6 +72,7 @@ QByteArray dxfToElmt(const QString &file_path)
 			//Something goes wrong we return an empty QByteArray
 		return QByteArray();
 	}
+#endif
 }
 
 QString dxf2ElmtDirPath()

@@ -74,6 +74,11 @@ class CableListModel : public QAbstractTableModel
 			/// The columns this table shows, in order: keys of CableList
 		void setFields(const QStringList &fields);
 		QStringList fields() const {return m_fields;}
+			/// @return the value of @a key on @a row: a column this
+			/// table shows as much as one it does not. Invalid when the
+			/// list has no such column or no such row -- an empty value
+			/// is still a value
+		QVariant valueAt(int row, const QString &key) const;
 			/// The same, joined the way the project file stores it
 		QString queryString() const;
 		void setIdentifier(const QString &identifier) {m_identifier = identifier;}

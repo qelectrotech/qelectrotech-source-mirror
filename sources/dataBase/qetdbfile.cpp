@@ -84,6 +84,7 @@ const QStringList our_views{QStringLiteral("drawing_item_view"), QStringLiteral(
 							QStringLiteral("qet_cables"),
 							QStringLiteral("qet_plc_io"),
 							QStringLiteral("qet_plc_list"),
+							QStringLiteral("qet_circuit_instances"),
 							QStringLiteral("qet_cable_cores"),
 							QStringLiteral("qet_locations"),
 							QStringLiteral("qet_revisions")};
@@ -176,9 +177,16 @@ QString contentDigest(const QString &path, const QHash<QString, QByteArray> &reu
 		});
 		return ok ? hash.result() : QByteArray();
 	};
+#ifdef Q_OS_WASM
+		//In the browser the threads of a new pool would start only once the
+		//main thread, waiting for them here, returns to its event loop
+	QList<QByteArray> digests;
+	for (const QString &table : std::as_const(tables)) digests << table_digest(table);
+#else
 	QThreadPool pool;
 	pool.setMaxThreadCount(std::max(1, std::min(QThread::idealThreadCount(), int(tables.size()))));
 	const QList<QByteArray> digests = QtConcurrent::blockingMapped(&pool, tables, std::function<QByteArray(const QString &)>(table_digest));
+#endif
 	QCryptographicHash all(QCryptographicHash::Blake2b_256);
 	for (int i = 0 ; i < tables.size() ; ++i) {
 		if (digests.at(i).isEmpty()) return {};
@@ -381,6 +389,12 @@ bool check(const QString &path, QString *error)
 	//To disk, before it replaces anything
 bool flushFile(const QString &path)
 {
+#ifdef Q_OS_WASM
+		//The page's file system is memory: nothing to flush, and an fsync
+		//from a worker thread is proxied to the browser's main thread
+	Q_UNUSED(path)
+	return true;
+#endif
 	QFile file(path);
 	if (!file.open(QIODevice::ReadWrite)) return false;
 #ifdef Q_OS_WIN
@@ -767,11 +781,17 @@ QByteArray pageHashes(const QByteArray &pages, int page_size)
 	constexpr int chunk = 256;
 	QList<int> firsts;
 	for (int first = 0 ; first < count ; first += chunk) firsts << first;
-	QtConcurrent::blockingMap(firsts, [&pages, page_size, count, out](int first) {
+	const auto hash_chunk = [&pages, page_size, count, out](int first) {
 		for (int i = first ; i < std::min(count, first + chunk) ; ++i)
 			std::memcpy(out + qsizetype(i) * 8,
 						pageHash(QByteArrayView(pages.constData() + qsizetype(i) * page_size, page_size)).constData(), 8);
-	});
+	};
+#ifdef Q_OS_WASM
+		//On the main thread in the browser: see the table digests above
+	for (int first : std::as_const(firsts)) hash_chunk(first);
+#else
+	QtConcurrent::blockingMap(firsts, hash_chunk);
+#endif
 	return hashes;
 }
 
@@ -1287,6 +1307,54 @@ bool windBack(Sqlite &file, qint64 ord, QString *error)
 #endif
 }
 
+/**
+	@brief The LocalPath class
+	A path SQLite can open for @p path. In the browser (WebAssembly), a file
+	the user picked or saved is a weblocalfile: path, which QFile reads and
+	writes but SQLite cannot: it gets a copy in the page's in-memory file
+	system, made with QFile (@p fetch: from the file, if it exists), and
+	put() writes that copy back to the file once it is changed. Anywhere
+	else, and for any other path, the path itself.
+*/
+class LocalPath
+{
+	public:
+		LocalPath(const QString &path, bool fetch) :
+			m_path(path),
+			m_local(path)
+		{
+#ifdef Q_OS_WASM
+			if (!path.startsWith(QLatin1String("weblocalfile:"))) return;
+			const QByteArray id = QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex();
+			m_local = QDir::tempPath() + QStringLiteral("/qetdb-") + QString::fromLatin1(id.left(16))
+					+ QStringLiteral(".qetdb");
+			for (const char *suffix : {"", "-journal", "-wal", "-shm"})
+				QFile::remove(m_local + QLatin1String(suffix));
+			if (fetch && QFile::exists(path) && !QFile::copy(path, m_local))
+				qWarning().noquote() << "Unable to read" << path;
+#else
+			Q_UNUSED(fetch)
+#endif
+		}
+		const QString &path() const { return m_local; }
+			/// the copy written back to the file; true where there is none
+		bool put(QString *error) const
+		{
+			if (m_local == m_path) return true;
+			QFile local(m_local);
+			QFile file(m_path);
+			if (!local.open(QIODevice::ReadOnly) || !file.open(QIODevice::WriteOnly | QIODevice::Truncate)
+					|| file.write(local.readAll()) != local.size()) {
+				if (error) *error = QObject::tr("the file could not be written");
+				return false;
+			}
+			return true;
+		}
+	private:
+		QString m_path;
+		QString m_local;
+};
+
 } // namespace
 
 /**
@@ -1312,9 +1380,14 @@ bool QetDbFile::isDatabase(const QByteArray &head)
 	beside it (<path>.saving), checked, flushed to disk, then put in its
 	place at once. On any failure @p path is as it was.
 */
-bool QetDbFile::save(projectDataBase &database, const QString &path, QString *error, QByteArray *sha1,
-					 const QString &previous)
+bool QetDbFile::save(projectDataBase &database, const QString &path_in, QString *error, QByteArray *sha1,
+					 const QString &previous_in)
 {
+		//The file as it is: the history goes on from it
+	const LocalPath target(path_in, true);
+	const QString &path = target.path();
+	const LocalPath before(previous_in, true);
+	const QString &previous = before.path();
 	const QString saving = path + QStringLiteral(".saving");
 	QFuture<QByteArray> hashing;
 	QFuture<bool> early_flush;
@@ -1341,27 +1414,42 @@ bool QetDbFile::save(projectDataBase &database, const QString &path, QString *er
 		//Most of its pages, written by the copy, on their way to disk while
 		//the rest is done: the flush before it replaces anything then has
 		//only the last changes to write (110 ms of f2099's save otherwise)
+#ifdef Q_OS_WASM
+		//In the browser a new thread starts only once the main thread
+		//returns to its event loop: one started here, with the few the page
+		//keeps ready all taken, would never start while the main thread
+		//waits for it below. Done here instead (flushFile() costs nothing)
+	early_flush = QtFuture::makeReadyValueFuture(flushFile(saving));
+#else
 	early_flush = QtConcurrent::run([saving]() { return flushFile(saving); });
+#endif
 	if (!finish(saving, error, database.unchangedDigests(), &digests) || !lap("finish")
 			|| !recordRevision(saving, previous.isEmpty() ? path : previous, error) || !lap("revision")
 			|| !seal(saving, error) || !lap("seal"))
 		return give_up();
 		//The file is complete and no one else's yet: hashed beside its
 		//check and flush, not read again once it is the project
+	const auto hash_saving = [saving]() {
+		QFile file(saving);
+		QCryptographicHash hash(QCryptographicHash::Sha1);
+		if (!file.open(QIODevice::ReadOnly) || !hash.addData(&file))
+			return QByteArray();
+		return hash.result();
+	};
+#ifdef Q_OS_WASM
 	if (sha1)
-		hashing = QtConcurrent::run([saving]() {
-			QFile file(saving);
-			QCryptographicHash hash(QCryptographicHash::Sha1);
-			if (!file.open(QIODevice::ReadOnly) || !hash.addData(&file))
-				return QByteArray();
-			return hash.result();
-		});
+		hashing = QtFuture::makeReadyValueFuture(hash_saving());
+	QFuture<bool> flushing = QtFuture::makeReadyValueFuture(flushFile(saving));
+#else
+	if (sha1)
+		hashing = QtConcurrent::run(hash_saving);
 		//Flushed while it is checked: neither changes it, and it replaces
 		//nothing before both are done
 	QFuture<bool> flushing = QtConcurrent::run([saving, early_flush]() mutable {
 		early_flush.waitForFinished();
 		return flushFile(saving);
 	});
+#endif
 	const bool checked = check(saving, error);
 	lap("check");
 	const bool flushed = flushing.result();
@@ -1379,6 +1467,8 @@ bool QetDbFile::save(projectDataBase &database, const QString &path, QString *er
 	if (!replace(saving, path, error))
 		return give_up();
 	lap("replace");
+	if (!target.put(error))
+		return false;
 	database.savedDigests(digests);
 	if (qEnvironmentVariableIntValue("QET_QETDB_SAVE_TIMES") == 1)
 		qInfo().noquote() << "QetDbFile::save (ms):" << times.join(QStringLiteral(", "));
@@ -1401,10 +1491,12 @@ static bool readCopy(const QString &path, QDomDocument *document, QString *error
 					 QetDbFile::OutsideEdit outside, bool pages_first, bool *again,
 					 QHash<QString, QByteArray> *table_digests);
 
-bool QetDbFile::read(const QString &path, QDomDocument *document, QString *error,
+bool QetDbFile::read(const QString &path_in, QDomDocument *document, QString *error,
 					 const std::function<bool(const QString &copy)> &with_copy, Repair *repair,
 					 OutsideEdit outside, QHash<QString, QByteArray> *table_digests)
 {
+	const LocalPath local(path_in, true);
+	const QString &path = local.path();
 		//Speed first (the user, 2026-10-31): the pages are checked against
 		//the repair data beside the read, not before it (111 ms of f2099's
 		//open); a file that does not open as saved, or whose pages are not
@@ -1544,9 +1636,13 @@ static bool readCopy(const QString &path, QDomDocument *document, QString *error
 	@return false, with @p error saying why, if no sound file came of it;
 	@p report says what was found either way
 */
-bool QetDbFile::repair(const QString &path, const QString &output, Repair *report, QString *error,
+bool QetDbFile::repair(const QString &path_in, const QString &output_in, Repair *report, QString *error,
 					   bool back_to_save)
 {
+	const LocalPath local(path_in, true);
+	const QString &path = local.path();
+	const LocalPath written(output_in, false);
+	const QString &output = written.path();
 	const QString saving = output + QStringLiteral(".saving");
 	QFile::remove(saving);
 	if (!QFile::copy(path, saving)) {
@@ -1574,7 +1670,7 @@ bool QetDbFile::repair(const QString &path, const QString &output, Repair *repor
 	ok = ok && seal(saving, error) && check(saving, error) && flushFile(saving) && replace(saving, output, error);
 	if (!ok) QFile::remove(saving);
 	if (report) *report = found;
-	return ok;
+	return ok && written.put(error);
 }
 
 /**
@@ -1585,8 +1681,10 @@ bool QetDbFile::repair(const QString &path, const QString &output, Repair *repor
 	sharing its bytes is not changed (QETDB-S6-SCOPE.md).
 	@return false, with @p error saying why, if it could not
 */
-bool QetDbFile::setHistory(const QString &path, bool on, QString *error)
+bool QetDbFile::setHistory(const QString &path_in, bool on, QString *error)
 {
+	const LocalPath local(path_in, true);
+	const QString &path = local.path();
 	return rewrite(path, path, [on](Sqlite &file, QString *error) {
 		bool ok;
 		if (on) {
@@ -1607,7 +1705,7 @@ bool QetDbFile::setHistory(const QString &path, bool on, QString *error)
 		}
 		if (!ok && error) *error = file.error();
 		return ok;
-	}, false, error);
+	}, false, error) && local.put(error);
 }
 
 /**
@@ -1616,8 +1714,12 @@ bool QetDbFile::setHistory(const QString &path, bool on, QString *error)
 	what to send a client, who should get the drawings, not who changed
 	them and when (QET-SQL-FORMAT-SCOPE.md 6.5)
 */
-bool QetDbFile::exportDelivery(const QString &path, const QString &output, QString *error)
+bool QetDbFile::exportDelivery(const QString &path_in, const QString &output_in, QString *error)
 {
+	const LocalPath local(path_in, true);
+	const QString &path = local.path();
+	const LocalPath written(output_in, false);
+	const QString &output = written.path();
 	return rewrite(path, output, [](Sqlite &file, QString *error) {
 		const bool ok = file.exec(QStringLiteral("DROP TABLE IF EXISTS revision"))
 				&& file.exec(QStringLiteral("DROP TABLE IF EXISTS revision_changes"))
@@ -1625,7 +1727,7 @@ bool QetDbFile::exportDelivery(const QString &path, const QString &output, QStri
 				&& file.exec(QStringLiteral("VACUUM"));
 		if (!ok && error) *error = file.error();
 		return ok;
-	}, false, error);
+	}, false, error) && written.put(error);
 }
 
 /**
@@ -1635,8 +1737,10 @@ bool QetDbFile::exportDelivery(const QString &path, const QString &output, QStri
 	(QETDB-S6-SCOPE.md S6-6). At least 2, so that one is left to go back
 	to. A new file in its place, as a save writes.
 */
-bool QetDbFile::setHistoryLimit(const QString &path, int saves, QString *error)
+bool QetDbFile::setHistoryLimit(const QString &path_in, int saves, QString *error)
 {
+	const LocalPath local(path_in, true);
+	const QString &path = local.path();
 	if (saves == 1 || saves < 0) {
 		if (error) *error = QObject::tr("keep at least 2 saves, or 0 for all");
 		return false;
@@ -1659,16 +1763,17 @@ bool QetDbFile::setHistoryLimit(const QString &path, int saves, QString *error)
 			file.exec(QStringLiteral("ROLLBACK"));
 		}
 		return ok;
-	}, false, error);
+	}, false, error) && local.put(error);
 }
 
 /**
 	@return how many saves the history of the .qetdb @p path is limited to,
 	0 if it keeps them all or keeps none
 */
-int QetDbFile::historyLimit(const QString &path)
+int QetDbFile::historyLimit(const QString &path_in)
 {
-	Sqlite file(path, false);
+	const LocalPath local(path_in, true);
+	Sqlite file(local.path(), false);
 	if (file.select(QStringLiteral(
 			"SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'revision_setting'")).isEmpty())
 		return 0;
@@ -1686,9 +1791,13 @@ int QetDbFile::historyLimit(const QString &path)
 	that revision was saved with (undone rows come back at the end of
 	their table, so a table's row order may differ)
 */
-bool QetDbFile::writeRevision(const QString &path, qint64 ord, const QString &output, QString *error,
+bool QetDbFile::writeRevision(const QString &path_in, qint64 ord, const QString &output_in, QString *error,
 							  bool *same_digest)
 {
+	const LocalPath local(path_in, true);
+	const QString &path = local.path();
+	const LocalPath written(output_in, false);
+	const QString &output = written.path();
 	QString digest;
 	{
 		Sqlite file(path, false);
@@ -1702,7 +1811,7 @@ bool QetDbFile::writeRevision(const QString &path, qint64 ord, const QString &ou
 		Sqlite file(output, false);
 		*same_digest = !digest.isEmpty() && digestOf(file, QStringLiteral("main")) == digest;
 	}
-	return true;
+	return written.put(error);
 }
 
 /**
@@ -1711,9 +1820,10 @@ bool QetDbFile::writeRevision(const QString &path, qint64 ord, const QString &ou
 	its number, when, who and where, its kind, and for a save how many
 	rows of which tables it changed. Empty with @p error if it keeps none.
 */
-QStringList QetDbFile::history(const QString &path, QString *error)
+QStringList QetDbFile::history(const QString &path_in, QString *error)
 {
-	Sqlite file(path, false);
+	const LocalPath local(path_in, true);
+	Sqlite file(local.path(), false);
 	QStringList lines;
 	if (!file.db() || file.select(QStringLiteral(
 			"SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'revision'")).isEmpty()) {
@@ -1746,9 +1856,10 @@ QStringList QetDbFile::history(const QString &path, QString *error)
 	Empty with @p error if it keeps no such revisions or one's changes
 	were not recorded.
 */
-QStringList QetDbFile::historyDiff(const QString &path, qint64 from, qint64 to, QString *error)
+QStringList QetDbFile::historyDiff(const QString &path_in, qint64 from, qint64 to, QString *error)
 {
-	Sqlite file(path, false);
+	const LocalPath local(path_in, true);
+	Sqlite file(local.path(), false);
 	if (!file.db() || file.select(QStringLiteral(
 			"SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'revision'")).isEmpty()) {
 		if (error) *error = file.db() ? QObject::tr("it keeps no history") : file.error();
@@ -1806,9 +1917,10 @@ QStringList QetDbFile::historyDiff(const QString &path, qint64 from, qint64 to, 
 	none of the saves it keeps did, or it keeps no history (@p error then
 	says so); a save whose changes were not recorded is passed over.
 */
-QString QetDbFile::lastChange(const QString &path, const QString &uuid, QString *error)
+QString QetDbFile::lastChange(const QString &path_in, const QString &uuid, QString *error)
 {
-	Sqlite file(path, false);
+	const LocalPath local(path_in, true);
+	Sqlite file(local.path(), false);
 	if (!file.db() || file.select(QStringLiteral(
 			"SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'revision'")).isEmpty()) {
 		if (error) *error = file.db() ? QObject::tr("it keeps no history") : file.error();
@@ -1840,5 +1952,6 @@ QString QetDbFile::lastChange(const QString &path, const QString &uuid, QString 
 */
 bool QetDbFile::isReadable(const QString &path, QString *error)
 {
-	return check(path, error);
+	const LocalPath local(path, true);
+	return check(local.path(), error);
 }

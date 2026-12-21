@@ -152,7 +152,18 @@ namespace QetSettings
 	bool stripWiresShown();
 	void setStripWiresShown(bool shown);
 	bool stripCableCoreTargetsShown();
+	bool stripWireClampingPointsShown();
+	void setStripWireClampingPointsShown(bool shown);
 	void setStripCableCoreTargetsShown(bool shown);
+
+	/**
+		Whether drawing a cable gives each wire the core of its colour
+		or role (green-yellow to PE, blue to N, CableCoreRoles::assign())
+		rather than the cores in the order the cable lists them (#2043).
+		Off by default, so cables are drawn as before.
+	*/
+	bool cableCoresByRole();
+	void setCableCoresByRole(bool by_role);
 
 	/**
 		Whether a terminal strip is sorted by the label of its terminals

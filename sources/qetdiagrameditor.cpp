@@ -29,7 +29,9 @@
 #include "ui/textclearancedialog.h"
 #include "autoconnect.h"
 #include "qetpalette.h"
+#if QT_CONFIG(process)
 #include "import/fluidsim/fluidsimimport.h"
+#endif
 #include "import/importconsent.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
@@ -49,7 +51,9 @@
 #include <QWidgetAction>
 #include <QGridLayout>
 #include "ElementsCollection/elementscollectionwidget.h"
+#if QT_CONFIG(process)
 #include "import/splan/splanimportdialog.h"
+#endif
 #include "ElementsCollection/elementpickerpopup.h"
 #include "shortcutbarsettings.h"
 #include "diagramtoolbarsettings.h"
@@ -68,7 +72,9 @@
 #include "diagramcommands.h"
 #include "diagramcontent.h"
 #include "diagramevent/diagrameventaddimage.h"
+#if QT_CONFIG(process)
 #include "import/eplanproject/eplanprojectimportdialog.h"
+#endif
 #ifdef QET_HAS_QTPDF
 #include "diagramevent/diagrameventaddpdf.h"
 #endif
@@ -200,6 +206,9 @@
 #include <algorithm>
 #include "foliogrid.h"
 #include "replacesymbols.h"
+#include "circuits/circuitbuilder.h"
+#include "circuits/circuitcommands.h"
+#include "circuits/circuitdialogs.h"
 #include "elementdialog.h"
 
 namespace {
@@ -858,6 +867,25 @@ void QETDiagramEditor::setUpActions()
 	m_replace_symbols->setStatusTip(tr("Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires", "status bar tip"));
 	ShortcutManager::instance().registerAction(m_replace_symbols, "diagrameditor.replace_symbols", tr("Diagram editors"), QKeySequence());
 	connect(m_replace_symbols, &QAction::triggered, this, &QETDiagramEditor::replaceSelectedSymbols);
+
+		//Circuit types and instances: a circuit drawn once and used many
+		//times (IEC 61082-1 11.2, discussion #2207)
+	m_make_circuit_type = new QAction(QET::Icons::Element, tr("Make circuit type..."), this);
+	m_make_circuit_type->setStatusTip(tr("Makes a circuit type of the selection, to insert as instances", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_make_circuit_type, "diagrameditor.make_circuit_type", tr("Diagram editors"), QKeySequence());
+	connect(m_make_circuit_type, &QAction::triggered, this, &QETDiagramEditor::makeCircuitType);
+	m_insert_circuit_instance = new QAction(QET::Icons::Element, tr("Insert circuit instance..."), this);
+	m_insert_circuit_instance->setStatusTip(tr("Puts an instance of a circuit type on the folio, with its designation and value set", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_insert_circuit_instance, "diagrameditor.insert_circuit_instance", tr("Diagram editors"), QKeySequence());
+	connect(m_insert_circuit_instance, &QAction::triggered, this, &QETDiagramEditor::insertCircuitInstance);
+	m_edit_circuit_types = new QAction(QET::Icons::Element, tr("Circuit types..."), this);
+	m_edit_circuit_types->setStatusTip(tr("Edits the value sets and ports of the project's circuit types. Instances already placed keep the drawing and values they were inserted with", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_edit_circuit_types, "diagrameditor.edit_circuit_types", tr("Diagram editors"), QKeySequence());
+	connect(m_edit_circuit_types, &QAction::triggered, this, &QETDiagramEditor::editCircuitTypes);
+	m_detach_circuit_instance = new QAction(QET::Icons::Element, tr("Detach from circuit instance"), this);
+	m_detach_circuit_instance->setStatusTip(tr("The selected circuit instances become ordinary drawing", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_detach_circuit_instance, "diagrameditor.detach_circuit_instance", tr("Diagram editors"), QKeySequence());
+	connect(m_detach_circuit_instance, &QAction::triggered, this, &QETDiagramEditor::detachCircuitInstances);
 
 		//Duplicate: copy the selection and place it at a configured,
 		//grid-step offset immediately -- no interactive follow-the-
@@ -1605,6 +1633,10 @@ void QETDiagramEditor::setUpActions()
 	m_project_terminalBloc = new QAction(QET::Icons::TerminalStrip, tr("Launch the terminal block creation plugin"), this);
 	ShortcutManager::instance().registerAction(m_project_terminalBloc, "diagrameditor.terminal_strip_plugin", tr("Diagram editors"), QKeySequence());
 	connect(m_project_terminalBloc, &QAction::triggered, this, &QETDiagramEditor::generateTerminalBlock);
+#if !QT_CONFIG(process)
+		// no external program can be started (WebAssembly)
+	m_project_terminalBloc->setVisible(false);
+#endif
 
 		//Add a table of the project's revision history (#1295 rule 2)
 	m_add_revision_table = new QAction(QET::Icons::TableOfContent, tr("Add a revision table"), this);
@@ -1641,6 +1673,22 @@ void QETDiagramEditor::setUpActions()
 	connect(m_add_signal_list, &QAction::triggered, this, [this]() {
 		if (this->currentDiagramView()) {
 			QetGraphicsTableFactory::createAndAddListTable(this->currentDiagramView()->diagram(), ListQueryWidget::Signal);
+		}
+	});
+
+		//Add a table of one device's terminals: what each is wired to
+		//(IEC 61082-1 11.2, #1971). Enabled with one symbol selected
+	m_add_pin_table = new QAction(QET::Icons::TableOfContent, tr("Add a pin table"), this);
+	m_add_pin_table->setStatusTip(tr("Adds a table of the wires on the selected symbol's terminals and where each goes", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_add_pin_table, "diagrameditor.add_pin_table", tr("Diagram editors"), QKeySequence());
+	connect(m_add_pin_table, &QAction::triggered, this, [this]() {
+		DiagramView *view = this->currentDiagramView();
+		if (!view) {
+			return;
+		}
+		const DiagramContent content(view->diagram());
+		if (content.m_elements.size() == 1) {
+			QetGraphicsTableFactory::createAndAddPinTable(view->diagram(), content.m_elements.first());
 		}
 	});
 
@@ -2199,6 +2247,19 @@ void QETDiagramEditor::setUpActions()
 		action->setData(QString::fromLatin1(a.id));
 	}
 
+		//Equal spaces between three or more items
+	const struct { const char *id; QString text; QString tip; } distribute_actions[] = {
+		{"distribute_horizontally", tr("Distribute horizontally"), tr("Puts equal spaces between the selected items, the outer two staying where they are", "status bar tip")},
+		{"distribute_vertically",   tr("Distribute vertically"),   tr("Puts equal spaces between the selected items from top to bottom, the outer two staying where they are", "status bar tip")}
+	};
+	for (const auto &a : distribute_actions)
+	{
+		QAction *action = m_align_actions_group.addAction(a.text);
+		ShortcutManager::instance().registerAction(action, QStringLiteral("diagrameditor.") + QLatin1String(a.id), tr("Diagram editors"), QKeySequence());
+		action->setStatusTip(a.tip);
+		action->setData(QString::fromLatin1(a.id));
+	}
+
 	QAction *straighten = m_align_actions_group.addAction(QET::Icons::BranchesStraighten, tr("Straighten branches"));
 	ShortcutManager::instance().registerAction(straighten, "diagrameditor.straighten_branches", tr("Diagram editors"), QKeySequence());
 	straighten->setStatusTip(tr("Lines up the selected symbols wired one below the other, such as fuse, contactor and motor, under the highest one", "status bar tip"));
@@ -2614,6 +2675,7 @@ void QETDiagramEditor::setUpMenu()
 	connect(QETApp::projectsRecentFiles(), &RecentFiles::fileOpeningRequested, this, &QETDiagramEditor::openRecentFile);
 	menu_fichier -> addActions(m_file_actions_group.actions());
 	menu_fichier -> addSeparator();
+#if QT_CONFIG(process)
 		//An sPlan 8 schematic (.spl8, Abacom) drawn anew as a project
 	QAction *import_splan = menu_fichier->addAction(
 		QET::Icons::DocumentOpen, tr("Import sPlan schematic (.spl8)…"));
@@ -2661,8 +2723,10 @@ void QETDiagramEditor::setUpMenu()
 			m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
 	});
+#endif
 	menu_fichier -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
+#if QT_CONFIG(process)
 		//An EPLAN project archive (.zw1) or export archive (.epdz) as a new
 		//QElectroTech project
 	QAction *import_eplan_project = menu_fichier->addAction(
@@ -2680,7 +2744,8 @@ void QETDiagramEditor::setUpMenu()
 		if (m_element_collection_widget) m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
 	});
-#ifdef QET_HAS_SCRIPTING
+#endif
+#if defined(QET_HAS_SCRIPTING) && QT_CONFIG(process)
 		//FluidSIM 6 circuits (.circ) as a new project, drawn with own graphics;
 		//the import program writes it through scripting, so only with it
 	QAction *import_fluidsim = menu_fichier->addAction(
@@ -2764,6 +2829,12 @@ void QETDiagramEditor::setUpMenu()
 	symbols_menu -> addAction(m_show_as_dot);
 	symbols_menu -> addAction(m_find_element);
 	symbols_menu -> addAction(m_contact_display);
+	QMenu *circuits_menu = menu_edition -> addMenu(QET::Icons::Element, tr("Circuit types"));
+	circuits_menu -> addAction(m_make_circuit_type);
+	circuits_menu -> addAction(m_insert_circuit_instance);
+	circuits_menu -> addAction(m_detach_circuit_instance);
+	circuits_menu -> addSeparator();
+	circuits_menu -> addAction(m_edit_circuit_types);
 	QMenu *group_menu = menu_edition -> addMenu(QET::Icons::textGroup, tr("Group", "fr: Grouper"));
 	group_menu -> addAction(m_group_selection);
 	group_menu -> addAction(m_ungroup_selection);
@@ -2884,6 +2955,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_lists -> addAction(m_add_device_list);
 	menu_lists -> addAction(m_add_wiring_table);
 	menu_lists -> addAction(m_add_signal_list);
+	menu_lists -> addAction(m_add_pin_table);
 	menu_lists -> addAction(m_add_terminal_list);
 	menu_lists -> addAction(m_export_terminal_list);
 
@@ -4566,7 +4638,9 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		{QStringLiteral("align_right"),   AlignSelectionCommand::AlignRight},
 		{QStringLiteral("align_top"),     AlignSelectionCommand::AlignTop},
 		{QStringLiteral("align_vcenter"), AlignSelectionCommand::AlignVCenter},
-		{QStringLiteral("align_bottom"),  AlignSelectionCommand::AlignBottom}
+		{QStringLiteral("align_bottom"),  AlignSelectionCommand::AlignBottom},
+		{QStringLiteral("distribute_horizontally"), AlignSelectionCommand::DistributeHorizontally},
+		{QStringLiteral("distribute_vertically"),   AlignSelectionCommand::DistributeVertically}
 	};
 	const QString id = action->data().toString();
 	if (id == QLatin1String("straighten_branches") || id == QLatin1String("spread_branches")) {
@@ -4582,17 +4656,26 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 	const int locked = command->lockedCount();
 
 	QString message;
+	const bool distribute = mode == AlignSelectionCommand::DistributeHorizontally
+				|| mode == AlignSelectionCommand::DistributeVertically;
 	if (command->isValid())
 	{
 		message = mode == AlignSelectionCommand::SnapToGrid
 				? tr("%n items put back on the grid", "", command->movedCount())
-				: tr("%n items aligned", "", command->movedCount());
+				: distribute ? (command->isUneven()
+					? tr("%n items spaced evenly (the space did not divide evenly on the grid: some gaps are one step wider)", "", command->movedCount())
+					: tr("%n items spaced evenly", "", command->movedCount()))
+					     : tr("%n items aligned", "", command->movedCount());
 		diagram->undoStack().push(command);
 	}
 	else
 	{
 		if (mode == AlignSelectionCommand::SnapToGrid)
 			message = tr("The selection is already on the grid");
+		else if (distribute && command->itemCount() < 3)
+			message = tr("Select at least three unlocked elements, images, texts, shapes or groups");
+		else if (distribute)
+			message = tr("The selection is already evenly spaced, or the outer two are too close together");
 		else if (command->itemCount() < 2)
 			message = tr("Select at least two unlocked elements, images, texts, shapes or groups");
 		else
@@ -4856,7 +4939,12 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_symbol_to_picture
 			    << m_select_same_symbols
 			    << m_show_as_dot
-			    << m_replace_symbols;
+			    << m_replace_symbols
+			    << m_make_circuit_type
+			    << m_insert_circuit_instance
+			    << m_edit_circuit_types
+			    << m_detach_circuit_instance
+			    << m_add_pin_table;
 		for(QAction *action : action_list)
 			action->setEnabled(false);
 		m_align_actions_group.setEnabled(false);
@@ -4903,7 +4991,24 @@ void QETDiagramEditor::slot_updateComplexActions()
 	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
+	m_make_circuit_type->setEnabled(!ro && selected_elements_count >= 1);
+	m_insert_circuit_instance->setEnabled(!ro);
+	m_edit_circuit_types->setEnabled(!ro);
+	{
+		bool in_instance = false;
+		if (!ro && diagram_->project() && !diagram_->project()->circuits().instances.isEmpty()) {
+			const QHash<QUuid, QUuid> &drawn = diagram_->project()->circuitItemInstances();
+			for (Element *element : dc.m_elements) {
+				if (drawn.contains(element->uuid())) {
+					in_instance = true;
+					break;
+				}
+			}
+		}
+		m_detach_circuit_instance->setEnabled(in_instance);
+	}
 	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
+	m_add_pin_table->setEnabled(!ro && selected_elements_count == 1);
 	{
 		bool any = false, all = true;
 		for (Element *element : dc.m_elements)
@@ -5066,8 +5171,10 @@ void QETDiagramEditor::slot_updateComplexActions()
 	const int alignable = AlignSelectionCommand::unitCount(dc);
 	m_align_actions_group.setEnabled(!ro && alignable);
 	const QList<QAction *> align_actions = m_align_actions_group.actions();
-	for (QAction *action : align_actions.mid(1))
+	for (QAction *action : align_actions.mid(1, 6))
 		action->setEnabled(!ro && alignable >= 2);
+	for (QAction *action : align_actions.mid(7))
+		action->setEnabled(!ro && alignable >= 3);
 }
 
 /**
@@ -5544,8 +5651,12 @@ void QETDiagramEditor::readSettings()
 	QSettings settings;
 
 	// dimensions et position de la fenetre
+		//In the browser (WebAssembly) the window fills the page: a saved
+		//size would leave it in a corner of the page
+#ifndef Q_OS_WASM
 	QVariant geometry = settings.value("diagrameditor/geometry");
 	if (geometry.isValid()) restoreGeometry(geometry.toByteArray());
+#endif
 
 	// gestion des projets (onglets ou fenetres)
 	bool tabbed = settings.value("diagrameditor/viewmode", "tabbed") == "tabbed";
@@ -6278,6 +6389,7 @@ void QETDiagramEditor::generateTerminalBlock()
 #	pragma message("https://github.com/qelectrotech/qet_tb_generator")
 #endif
 
+#if QT_CONFIG(process)
 	bool success = false;
 	QList<QString> exeList;
 	QProcess *process = new QProcess(qApp);
@@ -6389,6 +6501,7 @@ void QETDiagramEditor::generateTerminalBlock()
 							 QObject::tr("Error launching qet_tb_generator plugin"),
 							 message);
 	}
+#endif
 }
 
 /**
@@ -7802,4 +7915,136 @@ void QETDiagramEditor::showOutsideSheetAfterSave(QETProject *project)
 	const QString hint = outsideSheetSaveHint(project);
 	if (!hint.isEmpty())
 		statusBar()->showMessage(hint, 5000);
+}
+
+/**
+	@brief QETDiagramEditor::makeCircuitType
+	A circuit type made of the selection (discussion #2207):
+	its drawing, the ${name} variables its texts use and its ports. The
+	selection stays as it was, ordinary drawing; instances of the type
+	are inserted with insertCircuitInstance().
+*/
+void QETDiagramEditor::makeCircuitType()
+{
+	DiagramView *view = currentDiagramView();
+	if (!view || !view->diagram() || view->diagram()->isReadOnly()) return;
+	Diagram *diagram = view->diagram();
+	QETProject *project = diagram->project();
+	if (!project) return;
+
+	QSet<QString> taken;
+	for (const CircuitType &existing : project->circuits().types) taken.insert(existing.name);
+	int number = int(project->circuits().types.size()) + 1;
+	while (taken.contains(tr("Circuit %1").arg(number))) ++number;
+
+	bool ok = false;
+	const QString name = QInputDialog::getText(
+				this, tr("Make circuit type"),
+				tr("Name of the circuit type (texts written ${name} become its variables, "
+				   "${designation} the instance's designation):"),
+				QLineEdit::Normal,
+				tr("Circuit %1").arg(number), &ok).trimmed();
+	if (!ok || name.isEmpty()) return;
+	if (taken.contains(name)) {
+		QMessageBox::information(this, tr("Make circuit type"),
+								 tr("The project already has a circuit type named %1.").arg(name));
+		return;
+	}
+
+	const CircuitType type = CircuitBuilder::makeType(diagram, name);
+	if (type.isNull()) {
+		QMessageBox::information(this, tr("Make circuit type"),
+								 tr("Select at least one symbol to make a circuit type of."));
+		return;
+	}
+	const CircuitSet before = project->circuits();
+	CircuitSet after = before;
+	after.types.append(type);
+	auto *command = new CircuitSetCommand(project, before, after);
+	command->setText(tr("make circuit type %1").arg(name));
+	project->undoStack()->push(command);
+	statusBar()->showMessage(tr("Circuit type %1 made: %n variable(s), %2 port(s).", nullptr,
+								int(type.variables.size()))
+							 .arg(name).arg(type.ports.size()), 8000);
+}
+
+/**
+	@brief QETDiagramEditor::insertCircuitInstance
+	An instance of one of the project's circuit types, placed where the
+	mouse is when it is over the folio, else in the middle of the view
+*/
+void QETDiagramEditor::insertCircuitInstance()
+{
+	DiagramView *view = currentDiagramView();
+	if (!view || !view->diagram() || view->diagram()->isReadOnly()) return;
+	Diagram *diagram = view->diagram();
+	QETProject *project = diagram->project();
+	if (!project) return;
+	if (project->circuits().types.isEmpty()) {
+		QMessageBox::information(this, tr("Insert circuit instance"),
+								 tr("The project has no circuit type yet: select part of a folio "
+									"and use Make circuit type."));
+		return;
+	}
+	CircuitInstanceDialog dialog(project->circuits(), this);
+	if (dialog.exec() != QDialog::Accepted || !dialog.type()) return;
+	CircuitInstance instance = dialog.instance();
+	const QPoint cursor = view->viewport()->mapFromGlobal(QCursor::pos());
+	const QPoint at = view->viewport()->rect().contains(cursor) ? cursor : view->viewport()->rect().center();
+	instance.origin = Diagram::snapToGrid(view->mapToScene(at));
+	if (!InsertCircuitInstanceCommand::insert(diagram, *dialog.type(), instance)) {
+		QMessageBox::warning(this, tr("Insert circuit instance"),
+							 tr("The drawing of this circuit type could not be placed. A symbol "
+								"it uses may be missing from the project's collection."));
+	}
+}
+
+/**
+	@brief QETDiagramEditor::editCircuitTypes
+	The value sets and the ports of the project's circuit types. What is
+	changed counts for instances inserted from now on: rebuilding those
+	already drawn is the next stage (M3).
+*/
+void QETDiagramEditor::editCircuitTypes()
+{
+	DiagramView *view = currentDiagramView();
+	QETProject *project = view && view->diagram() ? view->diagram()->project() : currentProject();
+	if (!project || project->isReadOnly()) return;
+	CircuitTypesDialog dialog(project->circuits(), this);
+	if (dialog.exec() != QDialog::Accepted) return;
+	const CircuitSet after = dialog.circuits();
+	if (after == project->circuits()) return;
+	auto *command = new CircuitSetCommand(project, project->circuits(), after);
+	command->setText(tr("edit circuit types"));
+	project->undoStack()->push(command);
+}
+
+/**
+	@brief QETDiagramEditor::detachCircuitInstances
+	Each circuit instance a selected symbol belongs to stops being one:
+	its drawing stays on the folio as ordinary drawing (question 2
+	of discussion #2207)
+*/
+void QETDiagramEditor::detachCircuitInstances()
+{
+	DiagramView *view = currentDiagramView();
+	if (!view || !view->diagram() || view->diagram()->isReadOnly()) return;
+	QETProject *project = view->diagram()->project();
+	if (!project) return;
+	const CircuitSet before = project->circuits();
+	QSet<QUuid> detached;
+	const QHash<QUuid, QUuid> &drawn = project->circuitItemInstances();
+	for (Element *element : DiagramContent(view->diagram()).m_elements) {
+		if (drawn.contains(element->uuid())) {
+			detached.insert(drawn.value(element->uuid()));
+		}
+	}
+	if (detached.isEmpty()) return;
+	CircuitSet after = before;
+	after.instances.erase(std::remove_if(after.instances.begin(), after.instances.end(),
+										 [&](const CircuitInstance &i) {return detached.contains(i.uuid);}),
+						  after.instances.end());
+	auto *command = new CircuitSetCommand(project, before, after);
+	command->setText(tr("detach %n circuit instance(s)", nullptr, int(detached.size())));
+	project->undoStack()->push(command);
 }

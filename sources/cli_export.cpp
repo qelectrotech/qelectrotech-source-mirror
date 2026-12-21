@@ -54,6 +54,8 @@
 // Private Qt PDF engine for drawHyperlink() — see pdf_links / projectprintwindow.
 #include <private/qpdf_p.h>
 
+#include <algorithm>
+
 #include <QDir>
 #include <QDirIterator>
 #include <QDomDocument>
@@ -894,6 +896,15 @@ int exportWiring(QETProject &project, const QString &output)
 /// of terminals across all folios. The ground truth for connectivity.
 int exportNets(QETProject &project, const QString &output)
 {
+		//JSON only: each net holds a list of terminals, which is not one
+		//row of a sheet. Said, rather than JSON written under a .xlsx name
+		//that Excel cannot open (#2220)
+	if (XlsxExport::isXlsxPath(output)) {
+		err << "--export-nets writes JSON; it cannot write a workbook (.xlsx). "
+			   "Use a .json output.\n";
+		return 1;
+	}
+
 	const QHash<Element *, int> folio = folioIndex(project);
 
 	QList<Conductor *> all_conductors;
@@ -969,12 +980,22 @@ int exportLinks(QETProject &project, const QString &output)
 {
 	const QHash<Element *, int> folio = folioIndex(project);
 
-	QString csv("element;link_type;linked_to;folio;status\n");
+		//Built once, for the CSV or a workbook (#2220)
+	QList<QStringList> rows {{"element", "link_type", "linked_to", "folio", "status"}};
 	int linkable = 0, unresolved = 0;
 
 	const QList<Diagram *> diagrams = project.diagrams();
 	for (Diagram *diagram : diagrams) {
-		const QList<Element *> elements = diagram->elements();
+			//The scene lists its items in a different order each run: by
+			//label, then uuid, so two exports of one project are the same
+		QList<Element *> elements = diagram->elements();
+		std::sort(elements.begin(), elements.end(),
+				  [](Element *a, Element *b) {
+			const QString la = elementLabel(a), lb = elementLabel(b);
+			if (la != lb)
+				return la < lb;
+			return a->uuid().toString() < b->uuid().toString();
+		});
 		for (Element *e : elements) {
 			if (e->linkType() == Element::Simple)
 				continue;
@@ -985,6 +1006,7 @@ int exportLinks(QETProject &project, const QString &output)
 			for (Element *le : linked)
 				names << elementLabel(le) % "(f"
 					   % QString::number(folio.value(le, 0)) % ")";
+			names.sort();
 
 			QString status = "linked";
 			if ((e->linkType() == Element::Master
@@ -994,12 +1016,29 @@ int exportLinks(QETProject &project, const QString &output)
 				++unresolved;
 			}
 
-			csv += csvField(elementLabel(e)) % ";"
-				 % e->linkTypeToString() % ";"
-				 % csvField(names.join(", ")) % ";"
-				 % QString::number(folio.value(e, 0)) % ";"
-				 % status % "\n";
+			rows << QStringList{elementLabel(e), e->linkTypeToString(),
+								names.join(", "),
+								QString::number(folio.value(e, 0)), status};
 		}
+	}
+
+	if (XlsxExport::isXlsxPath(output)) {
+		QString error;
+		if (!XlsxExport::writeRows(output, rows, &error)) {
+			err << "Cannot write '" << output << "': " << error << "\n";
+			return 1;
+		}
+		out << "Exported " << linkable << " linkable element(s), "
+			<< unresolved << " unresolved -> " << output << "\n";
+		return 0;
+	}
+
+	QString csv;
+	for (const QStringList &row : rows) {
+		QStringList fields;
+		for (const QString &value : row)
+			fields << csvField(value);
+		csv += fields.join(";") % "\n";
 	}
 
 	QFile file(output);

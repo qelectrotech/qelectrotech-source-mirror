@@ -33,18 +33,21 @@
 #include <QSqlError>
 #include <QSqlRecord>
 
-namespace {
-	/**
-		@brief listHeader
-		@param identifier the identifier of a list table (ListQueryWidget)
-		@param field a column of its query
-		@return the column's title, empty for a table or a column that is
-		not one of the list tables'
-	*/
-QString listHeader(const QString &identifier, const QString &field)
+/**
+	@brief ProjectDBModel::listHeader
+	@param identifier the identifier of the table's query: a list table
+	(ListQueryWidget), the project's revision history, ...
+	@param field a column of that query
+	@return the name the table shows for that column, empty for a
+	table or a column it does not name. The same name a sheet title
+	writes behind the variable reading that column
+*/
+QString ProjectDBModel::listHeader(const QString &identifier, const QString &field)
 {
 	static const QStringList lists{QStringLiteral("device_list"), QStringLiteral("wiring_table"),
-								   QStringLiteral("plc_list"), QStringLiteral("signal_list")};
+								   QStringLiteral("plc_list"), QStringLiteral("signal_list"),
+								   QStringLiteral("revisions"),
+								   QStringLiteral("pin_table")};
 	if (!lists.contains(identifier)) {
 		return QString();
 	}
@@ -79,10 +82,20 @@ QString listHeader(const QString &identifier, const QString &field)
 			{QStringLiteral("terminals"), QCoreApplication::translate("ProjectDBModel", "Terminals")},
 			{QStringLiteral("wires"), QCoreApplication::translate("ProjectDBModel", "Wires")},
 			{QStringLiteral("folio_number"), QCoreApplication::translate("ProjectDBModel", "First sheet")},
-			{QStringLiteral("folios"), QCoreApplication::translate("ProjectDBModel", "Sheets")}}}
+			{QStringLiteral("folios"), QCoreApplication::translate("ProjectDBModel", "Sheets")}}},
+		{QStringLiteral("revisions"), {
+			{QStringLiteral("revision"), QCoreApplication::translate("ProjectDBModel", "Revision")},
+			{QStringLiteral("date"), QCoreApplication::translate("ProjectDBModel", "Date")},
+			{QStringLiteral("description"), QCoreApplication::translate("ProjectDBModel", "Description")},
+			{QStringLiteral("author"), QCoreApplication::translate("ProjectDBModel", "Author")},
+			{QStringLiteral("approver"), QCoreApplication::translate("ProjectDBModel", "Approved by")}}},
+		{QStringLiteral("pin_table"), {
+			{QStringLiteral("terminal"), QCoreApplication::translate("ProjectDBModel", "Terminal")},
+			{QStringLiteral("wire_number"), QCoreApplication::translate("ProjectDBModel", "Wire")},
+			{QStringLiteral("connected_to"), QCoreApplication::translate("ProjectDBModel", "Connected to")},
+			{QStringLiteral("folio_number"), QCoreApplication::translate("ProjectDBModel", "Sheet")}}}
 	};
 	return titles.value(identifier).value(field);
-}
 }
 
 /**
@@ -284,6 +297,33 @@ QString ProjectDBModel::queryString() const
 	return m_query;
 }
 
+/**
+	@brief ProjectDBModel::valueAt
+	@param row the row of the table
+	@param key the name of a column, as its query names it
+	@return the value of that column on that row, invalid when the model
+	holds no such column or no such row -- an empty value is still a
+	value. The key is matched without regard to case, the way SQL
+	matches a column name
+*/
+QVariant ProjectDBModel::valueAt(int row, const QString &key) const
+{
+	if (row < 0 || row >= m_record.size()) {
+		return QVariant();
+	}
+	qsizetype section = m_column_keys.indexOf(key);
+	if (section < 0) {
+			//The key as a person may write it in a sheet title:
+			//QStringList::indexOf takes the position before the case
+		section = m_column_keys.indexOf(key, 0, Qt::CaseInsensitive);
+	}
+	const QStringList &values = m_record.at(row);
+	if (section < 0 || section >= values.size()) {
+		return QVariant();
+	}
+	return values.at(section);
+}
+
 QETProject *ProjectDBModel::project() const
 {
 	return m_project.data();
@@ -480,26 +520,18 @@ void ProjectDBModel::setHeaderString()
 	m_revision_headers = revisionHeaders();
 	auto q = m_project->dataBase()->newQuery(effectiveQuery());
 	auto record = q.record();
+	m_column_keys.clear();
 	
 	for (auto i=0 ; i<record.count() ; ++i)
 	{
 		auto field_name = record.fieldName(i);
+		m_column_keys.append(field_name);
 		QString header_name;
 		
-			//A revision table names its columns as the Revisions page does
-		if (m_identifier == QLatin1String("revisions")
-				&& (field_name == QLatin1String("revision") || field_name == QLatin1String("date")
-					|| field_name == QLatin1String("description") || field_name == QLatin1String("author")
-					|| field_name == QLatin1String("approver"))) {
-			header_name = field_name == QLatin1String("revision") ? tr("Revision")
-					: field_name == QLatin1String("date") ? tr("Date")
-					: field_name == QLatin1String("description") ? tr("Description")
-					: field_name == QLatin1String("author") ? tr("Author")
-					: tr("Approved by");
-		} else if (field_name.startsWith(QLatin1String("revision_"))
-				   && field_name.mid(9).toInt() > 0) {
-				//A summary's column of one revision (#2069): headed by
-				//the revision's index, A, B..., else its place in the list
+			//A summary's column of one revision (#2069): headed by
+			//the revision's index, A, B..., else its place in the list
+		if (field_name.startsWith(QLatin1String("revision_"))
+			&& field_name.mid(9).toInt() > 0) {
 			const int n = field_name.mid(9).toInt();
 			const auto revisions = m_project->revisions().revisions();
 			header_name = n <= revisions.size() && !revisions.at(n - 1).revision.isEmpty()
@@ -727,7 +759,7 @@ void ProjectDBModel::setFolio(const QString &folio)
 
 /**
 	@brief ProjectDBModel::effectiveQuery
-	The query as it is run: m_query, with
+	@return the query as it is run: m_query, with
 	- revision_marks, in a summary's columns, replaced by one column per
 	revision of the project, revision_1, revision_2... in the order of the
 	list, holding X on the folios that revision changed (#2069). A
@@ -737,7 +769,22 @@ void ProjectDBModel::setFolio(const QString &folio)
 */
 QString ProjectDBModel::effectiveQuery() const
 {
-	QString query = m_query;
+	return effectiveQuery(m_query);
+}
+
+/**
+	@brief ProjectDBModel::effectiveQuery
+	@param source the query to work out: m_query, or a query reading
+	other columns beside it -- a folio title reading an information
+	which the table does not show must come back with its rows lined up
+	with the table's
+	@return @p source, worked out the way the overload without
+	arguments works m_query out: the two replacements are described
+	there
+*/
+QString ProjectDBModel::effectiveQuery(const QString &source) const
+{
+	QString query = source;
 	if (query.contains(thisFolioKey())) {
 		query.replace(thisFolioKey(), QLatin1Char('\'') + m_folio + QLatin1Char('\''));
 	}

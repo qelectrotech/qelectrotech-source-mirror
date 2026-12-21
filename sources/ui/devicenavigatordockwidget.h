@@ -108,6 +108,8 @@ class DeviceNavigatorDockWidget : public QDockWidget
 	void		setProject(QETProject* project);
 	QETProject* project() const;
 	bool		placeFreePart(QTreeWidgetItem* item, Diagram* folio = nullptr, int way = -1);
+	QList<Element*> selectedElements() const;
+	void		editMultipleElements(const QList<Element*>& elements);
 
   protected:
 	void showEvent(QShowEvent* event) override;
@@ -179,6 +181,9 @@ class DeviceNavigatorDockWidget : public QDockWidget
 	editElementProperties(const QUuid& elementUuid, const QUuid& diagramUuid);
 	void addContextMenuActions(
 		QMenu& menu, const QUuid& elementUuid, const QUuid& diagramUuid);
+	QList<Element*> selectedElementsFromTree() const;
+	QList<Element*> selectedElementsFromTable() const;
+	Element* resolveElement(const QUuid& elementUuid, const QUuid& diagramUuid) const;
 	QString elementFunctionDescription(Element* elmt) const;
 	void	loadFilterSchemes();
 	void	updateFilterCombo();

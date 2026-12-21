@@ -383,6 +383,9 @@ void Cable::setCoreCount(int count)
 			m_cores.removeAt(i);
 		}
 	}
+		//And the spare marks of those cores: a later type with more cores
+		//must not find its new cores marked by nobody
+	m_spare_cores.removeIf([this](int core) {return core >= m_core_count;});
 	emit changed();
 }
 
@@ -420,6 +423,7 @@ CableTypeState Cable::typeState() const
 	state.core_count = m_core_count;
 	state.core_colors = m_core_colors;
 	state.cores = m_cores;
+	state.spare_marks = spareMarks();
 	return state;
 }
 
@@ -439,6 +443,7 @@ void Cable::applyTypeState(const CableTypeState &state)
 	setCoreColors(state.core_colors);
 	setCoreCount(state.core_count);
 	setCores(state.cores);
+	setSpareCores(state.spare_marks);
 }
 
 /**
@@ -557,6 +562,58 @@ int Cable::usedCoreCount() const
 int Cable::freeCoreCount() const
 {
 	return qMax(0, m_core_count - m_cores.size());
+}
+
+/**
+	@brief Cable::isSpare
+	@param core
+	@return true when that core is marked as a spare and is free
+*/
+bool Cable::isSpare(int core) const
+{
+	return core >= 0 && core < m_core_count
+			&& m_spare_cores.contains(core) && !hasCore(core);
+}
+
+/**
+	@brief Cable::spareCores
+	@return the free cores marked as spares, by number
+*/
+QList<int> Cable::spareCores() const
+{
+	QList<int> cores;
+	for (int core : m_spare_cores)
+		if (isSpare(core)) cores << core;
+	return cores;
+}
+
+/**
+	@brief Cable::spareMarks
+	@return every core marked as a spare, wired or not, by number
+*/
+QList<int> Cable::spareMarks() const
+{
+	QList<int> cores;
+	for (int core : m_spare_cores)
+		if (core < m_core_count) cores << core;
+	return cores;
+}
+
+/**
+	@brief Cable::setSpareCores
+	@param cores the cores to mark as spares; numbers the cable does not
+	have are left out
+*/
+void Cable::setSpareCores(const QList<int> &cores)
+{
+	QList<int> sorted;
+	for (int core : cores)
+		if (core >= 0 && core < m_core_count && !sorted.contains(core))
+			sorted << core;
+	std::sort(sorted.begin(), sorted.end());
+	if (sorted == m_spare_cores) return;
+	m_spare_cores = sorted;
+	emit changed();
 }
 
 /**
@@ -888,6 +945,18 @@ QDomElement Cable::toXml(QDomDocument &document) const
 		root.appendChild(e);
 	}
 
+		//The spares (#2043): one element each, like the cores, so the
+		//project database lists them under cable/spare. Every mark is
+		//kept, a wired core's too: it is a spare again once its wire
+		//goes. A file without any has no spare, which is how an older
+		//file reads back.
+	for (int core : spareMarks())
+	{
+		QDomElement e = document.createElement(QLatin1String("spare"));
+		e.setAttribute(QLatin1String("index"), QString::number(core));
+		root.appendChild(e);
+	}
+
 	return root;
 }
 
@@ -997,4 +1066,15 @@ void Cable::fromXml(const QDomElement &element)
 		}
 		m_cores.append(core);
 	}
+
+	m_spare_cores.clear();
+	for (QDomElement e = element.firstChildElement(QLatin1String("spare"));
+		 !e.isNull();
+		 e = e.nextSiblingElement(QLatin1String("spare")))
+	{
+		const int core = e.attribute(QLatin1String("index"), QLatin1String("-1")).toInt();
+		if (core >= 0 && core < m_core_count && !m_spare_cores.contains(core))
+			m_spare_cores << core;
+	}
+	std::sort(m_spare_cores.begin(), m_spare_cores.end());
 }

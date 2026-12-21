@@ -18,6 +18,8 @@
 #ifndef SUMMARYQUERYWIDGET_H
 #define SUMMARYQUERYWIDGET_H
 
+#include <factory/ui/tablevariables.h>
+
 #include <QWidget>
 
 class QCheckBox;
@@ -27,7 +29,7 @@ namespace Ui {
 class SummaryQueryWidget;
 }
 
-class SummaryQueryWidget : public QWidget
+class SummaryQueryWidget : public QWidget, public TitleVariablesSource
 {
 	Q_OBJECT
 
@@ -35,8 +37,19 @@ class SummaryQueryWidget : public QWidget
 		explicit SummaryQueryWidget(QWidget *parent = nullptr);
 		~SummaryQueryWidget();
 
+			/// Every information this list holds, with the name it
+			/// shows and the variable reading it in a sheet title:
+			/// what the "Add a table" dialog offers beside that field,
+			/// and no other dialog asks for
+		QVector<TableVariables::Variable> titleVariables() const override;
 		static QString modelIdentifier() {return "summary";}
 		QString queryStr() const;
+			/// @return the query reading @a columns rather than the
+			/// chosen ones: every column of the list when @a columns is
+			/// empty
+		QString queryStr(const QStringList &columns) const;
+			/// @return the key of every column this list can show
+		QStringList availableKeys() const;
 		void setQuery(const QString &query);
 		bool groupHeadings() const;
 		void setGroupHeadings(bool on);

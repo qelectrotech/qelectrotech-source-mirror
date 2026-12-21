@@ -949,51 +949,104 @@ namespace {
 QVector<QPair<QString, QStringList>> RealTerminal::wires() const
 {
 	QVector<QPair<QString, QStringList>> result;
+	for (const ClampedWire &wire : clampedWires()) {
+		result.append({wire.target, wire.definition});
+	}
+	return result;
+}
+
+/**
+ * @brief RealTerminal::clampingPointOf
+ * @param pin : a connection point of a symbol
+ * @return the place of @p pin among the connection points of its symbol,
+ * from 1. A symbol keeps its connection points sorted top to bottom, then
+ * left to right (Element::addTerminal), so this is the order
+ * %{conductor_text_N} counts in, and a feed-through block with two
+ * clamping points on top and two at the bottom numbers them 1 and 2 on
+ * top, 3 and 4 at the bottom. 0 for a pin of no symbol.
+ */
+int RealTerminal::clampingPointOf(const Terminal *pin)
+{
+	if (!pin || !pin->parentElement()) {
+		return 0;
+	}
+	const auto pins = pin->parentElement()->terminals();
+	return static_cast<int>(pins.indexOf(const_cast<Terminal *>(pin))) + 1;
+}
+
+/**
+ * @brief RealTerminal::clampingPointCount
+ * @return the number of connection points of the symbol of this
+ * terminal, which is the number of its clamping points; 0 for a spare
+ * terminal
+ */
+int RealTerminal::clampingPointCount() const
+{
+	if (m_spare || m_element.isNull()) {
+		return 0;
+	}
+	return static_cast<int>(m_element->terminals().size());
+}
+
+/**
+ * @brief RealTerminal::clampedWires
+ * @return the wires of wires(), in the same order, each with the clamping
+ * point (clampingPointOf()) of the connection point it is on
+ */
+QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
+{
+	QVector<ClampedWire> result;
 	if (m_spare || m_element.isNull()) {
 		return result;
 	}
-	for (const Conductor *conductor : ownWiresOf(m_element.data()))
+		//Pin by pin, in the order of ownWiresOf(): each wire is read from
+		//the pin it was found on, so a wire with both ends on this block
+		//(a bridge from one clamping point to another) comes back once
+		//from each end, each with its own clamping point
+	for (Terminal *attached : m_element->terminals())
 	{
-		if (!conductor->terminal1 || !conductor->terminal2) {
-			continue;
-		}
-			//The end which does not hang on this element is the
-			//far end the wire is named by
-		Terminal *attached = conductor->terminal1->parentElement() == m_element
-			? conductor->terminal1 : conductor->terminal2;
-		Terminal *far_end = attached == conductor->terminal1
-			? conductor->terminal2 : conductor->terminal1;
-
-			//A wire ending on a junction goes on through it and is named
-			//by the chain it runs in: one stub per way it continues, the
-			//way a terminal with two wires of its own writes one stub each
-			//(#1500). No source set leaves the stub unnamed rather than
-			//named by a guess.
-		if (far_end && far_end->parentElement()
-			&& (far_end->parentElement()->linkType() & Element::Junction))
+		for (const Conductor *conductor : attached->conductors())
 		{
-				//The junction end, not this terminal's own: the chain is
-				//read from the junction the wire ends on
-			const QStringList chain = junctionChainLabels(far_end);
-			if (chain.isEmpty())
-			{
-				result.append({QString(), definitionOf(conductor)});
+			if (isCableCore(conductor->ownProperties())
+				|| !conductor->terminal1 || !conductor->terminal2) {
+				continue;
 			}
-			else
+				//The other end is the far end the wire is named by
+			Terminal *far_end = attached == conductor->terminal1
+				? conductor->terminal2 : conductor->terminal1;
+			const int point = clampingPointOf(attached);
+
+				//A wire ending on a junction goes on through it and is named
+				//by the chain it runs in: one stub per way it continues, the
+				//way a terminal with two wires of its own writes one stub each
+				//(#1500). No source set leaves the stub unnamed rather than
+				//named by a guess.
+			if (far_end && far_end->parentElement()
+				&& (far_end->parentElement()->linkType() & Element::Junction))
 			{
-					//Every stub of the chain carries the same wire, so
-					//every one of them says what that wire is made of --
-					//the way the two stubs of a terminal with two wires of
-					//its own each do
-				const QStringList definition = definitionOf(conductor);
-				for (const QString &connection : chain)
+					//The junction end, not this terminal's own: the chain is
+					//read from the junction the wire ends on
+				const QStringList chain = junctionChainLabels(far_end);
+				if (chain.isEmpty())
 				{
-					result.append({connection, definition});
+					result.append({point, QString(), definitionOf(conductor)});
 				}
+				else
+				{
+						//Every stub of the chain carries the same wire, so
+						//every one of them says what that wire is made of --
+						//the way the two stubs of a terminal with two wires of
+						//its own each do
+					const QStringList definition = definitionOf(conductor);
+					for (const QString &connection : chain)
+					{
+						result.append({point, connection, definition});
+					}
+				}
+				continue;
 			}
-			continue;
+			result.append({point, endDesignation(far_end), definitionOf(conductor)});
 		}
-		result.append({endDesignation(far_end), definitionOf(conductor)});
 	}
 	return result;
 }
@@ -1471,6 +1524,21 @@ bool RealTerminal::hasSeparatorAfter() const {
 	if (hasData()) {
 		return QET::infoFlagIsTrue(
 			terminalData().m_informations.value(separatorInfoKey()).toString());
+	}
+	return false;
+}
+
+/**
+ * @brief RealTerminal::hasEndStopAfter
+ * @return true if an end stop is mounted after this terminal, between
+ * this terminal and the next one of the strip: it holds a group of
+ * terminals in place on the rail, as the end stops at both ends of the
+ * strip do (issue #2136).
+ */
+bool RealTerminal::hasEndStopAfter() const {
+	if (hasData()) {
+		return QET::infoFlagIsTrue(
+			terminalData().m_informations.value(endStopInfoKey()).toString());
 	}
 	return false;
 }

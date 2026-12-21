@@ -222,7 +222,10 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_strip_wires->setChecked(QetSettings::stripWiresShown());
 	ui->m_strip_cable_core_targets->setChecked(
 		QetSettings::stripCableCoreTargetsShown());
+	ui->m_strip_wire_clamping_points->setChecked(
+		QetSettings::stripWireClampingPointsShown());
 	ui->m_strip_sort_by_label->setChecked(QetSettings::stripSortedByLabel());
+	ui->m_cable_cores_by_role_cb->setChecked(QetSettings::cableCoresByRole());
 	ui->m_new_folio_group_cb->setChecked(QetSettings::newFolioTakesPreviousGroup());
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
 	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
@@ -250,10 +253,12 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		const WiringRules::Settings rules = WiringRules::applicationSettings();
 		ui->m_wiring_max_wires_sb->setValue(rules.max_wires);
 		ui->m_wiring_one_wire_per_report_cb->setChecked(rules.one_wire_per_report);
+		ui->m_wiring_refuse_mixed_media_cb->setChecked(rules.refuse_mixed_media);
 		auto enable = [this](bool on) {
 			ui->m_wiring_max_wires_label->setEnabled(on);
 			ui->m_wiring_max_wires_sb->setEnabled(on);
 			ui->m_wiring_one_wire_per_report_cb->setEnabled(on);
+			ui->m_wiring_refuse_mixed_media_cb->setEnabled(on);
 		};
 		enable(ui->m_wiring_rules_cb->isChecked());
 		connect(ui->m_wiring_rules_cb, &QCheckBox::toggled, this, enable);
@@ -684,7 +689,7 @@ void GeneralConfigurationPage::applyConf()
 	if (ui->m_terminal_conductor_color->isChecked() != Terminal::takesConductorColor()) {
 		Terminal::setTakesConductorColor(ui->m_terminal_conductor_color->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
-			for (Diagram *diagram : project->diagrams())
+			for (Diagram *diagram : project->builtFolios())
 				diagram->update();
 	}
 	ElementTextFormatPattern::setCopiesTerminalLabels(
@@ -692,20 +697,23 @@ void GeneralConfigurationPage::applyConf()
 	if (ui->m_outline_light_wires_cb->isChecked() != Conductor::outlinesLightWires()) {
 		Conductor::setOutlinesLightWires(ui->m_outline_light_wires_cb->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
-			for (Diagram *diagram : project->diagrams())
+			for (Diagram *diagram : project->builtFolios())
 				diagram->update();
 	}
 	if (ui->m_draw_core_colors_cb->isChecked() != Conductor::drawsCoreColors()) {
 		Conductor::setDrawsCoreColors(ui->m_draw_core_colors_cb->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
-			for (Diagram *diagram : project->diagrams())
+			for (Diagram *diagram : project->builtFolios())
 				diagram->update();
 	}
 	const bool core_targets = ui->m_strip_cable_core_targets->isChecked();
+	const bool clamping_points = ui->m_strip_wire_clamping_points->isChecked();
 	if (ui->m_strip_wires->isChecked() != QetSettings::stripWiresShown()
-		|| core_targets != QetSettings::stripCableCoreTargetsShown()) {
+		|| core_targets != QetSettings::stripCableCoreTargetsShown()
+		|| clamping_points != QetSettings::stripWireClampingPointsShown()) {
 		QetSettings::setStripWiresShown(ui->m_strip_wires->isChecked());
 		QetSettings::setStripCableCoreTargetsShown(core_targets);
+		QetSettings::setStripWireClampingPointsShown(clamping_points);
 		for (QETProject *project : QETApp::registeredProjects())
 			for (Diagram *diagram : project->builtFolios())
 			{
@@ -715,12 +723,14 @@ void GeneralConfigurationPage::applyConf()
 			}
 	}
 	QetSettings::setStripSortedByLabel(ui->m_strip_sort_by_label->isChecked());
+	QetSettings::setCableCoresByRole(ui->m_cable_cores_by_role_cb->isChecked());
 	WiringRules::setMasterEnabled(ui->m_wiring_rules_cb->isChecked());
 	{
 		const WiringRules::Settings before = WiringRules::applicationSettings();
 		WiringRules::Settings rules = before;
 		rules.max_wires = ui->m_wiring_max_wires_sb->value();
 		rules.one_wire_per_report = ui->m_wiring_one_wire_per_report_cb->isChecked();
+		rules.refuse_mixed_media = ui->m_wiring_refuse_mixed_media_cb->isChecked();
 		WiringRules::setApplicationSettings(rules);
 		if (WiringRules::masterEnabled() && WiringRules::turnsRuleOn(before, rules)) {
 			WiringRulesWarning::show(this);
@@ -926,9 +936,12 @@ void GeneralConfigurationPage::applyConf()
 		//Every folio is drawn again: the texts of the cables are written
 		//from the settings, so that what he just picked reaches the
 		//sheets without his having to touch anything on them first.
+		//Only the folios built: one not built yet (lazy folios) is drawn
+		//with these settings when it is built, building it here would
+		//only make the OK button slow on a big project.
 	for (QETProject *project : QETApp::registeredProjects())
 	{
-		for (Diagram *diagram : project->diagrams()) {
+		for (Diagram *diagram : project->builtFolios()) {
 			diagram->update();
 		}
 	}

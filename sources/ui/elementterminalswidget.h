@@ -48,11 +48,15 @@ class ElementTerminalsWidget : public AbstractElementPropertiesEditorWidget
 
 	public:
 		explicit ElementTerminalsWidget(Element *element, QWidget *parent = nullptr);
+		explicit ElementTerminalsWidget(const QList<Element *> &elements, QWidget *parent = nullptr);
 
 		void setElement(Element *element) override;
+		void setElements(const QList<Element *> &elements);
+		bool isMultiEdit() const { return m_elements.size() > 1; }
 		void apply() override;
 		void reset() override {updateUi();}
 		QUndoCommand *associatedUndo() const override;
+		QList<QUndoCommand *> associatedUndos() const;
 		QString title() const override;
 		bool setLiveEdit(bool live_edit) override;
 		void updateUi() override;
@@ -65,16 +69,27 @@ class ElementTerminalsWidget : public AbstractElementPropertiesEditorWidget
 		{
 			QPointer<Terminal> terminal;
 			TerminalLabel label;
+			TerminalLabel original_label;
 				/// Set when the user changes the row, cleared when it is
 				/// filled again: only such a row can change the symbol
 			bool touched = false;
+			bool show_touched = false;
+			bool name_touched = false;
+			bool font_touched = false;
+			bool reset_touched = false;
+			bool mixed_show = false;
+			bool mixed_name = false;
+			bool mixed_font = false;
+			bool any_from_master = false;
 			QCheckBox *show = nullptr;
 			QLineEdit *name = nullptr;
 			QPushButton *font = nullptr;
 			QPushButton *reset = nullptr;
 		};
 
+		void buildUi();
 		void buildRow(int row, Terminal *terminal);
+		void buildMultiRow(int row, const QList<Terminal *> &terminals);
 		void showRowValues(int row);
 		void nameChanged(int row);
 		void showChanged(int row);
@@ -88,6 +103,7 @@ class ElementTerminalsWidget : public AbstractElementPropertiesEditorWidget
 		QTableWidget *m_table = nullptr;
 		QLabel *m_empty_lb = nullptr;
 		QList<Row> m_rows;
+		QList<QPointer<Element>> m_elements;
 			/// Set while this editor pushes its own step, so the signal
 			/// it makes does not rebuild the rows under the typing
 		bool m_pushing = false;

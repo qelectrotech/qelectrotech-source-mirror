@@ -344,6 +344,11 @@ QSet<Terminal *> autoBreakConductors(
 				else { connect_to = c2; other = c1; }
 			}
 
+				//A wire of another medium is left whole: an automatic
+				//wire never joins two media
+			if (!t->sameMediumAs(connect_to))
+				continue;
+
 			all_matches.append({c, connect_to, other});
 		}
 
@@ -364,6 +369,43 @@ QSet<Terminal *> autoBreakConductors(
 		}
 
 		const QList<ConductorMatch> &matches = groups[best_other];
+
+			//The terminal the far side of the cut goes to, sought first: when
+			//only a terminal of another medium faces it, the wire is left
+			//whole rather than cut with a loose end, as an automatic wire
+			//never joins two media
+		QPointF other_dock = best_other->dockConductor();
+		Terminal *other_terminal = nullptr;
+		bool other_medium_faces = false;
+		qreal best_dist = std::numeric_limits<qreal>::max();
+		foreach (Terminal *ot, element->terminals())
+		{
+			if (ot == t || used_terminals.contains(ot))
+				continue;
+
+			QPointF ot_dock = ot->dockConductor();
+			bool orientation_ok = false;
+			switch (ot->orientation()) {
+				case Qet::North: orientation_ok = other_dock.y() < ot_dock.y(); break;
+				case Qet::South: orientation_ok = other_dock.y() > ot_dock.y(); break;
+				case Qet::East:  orientation_ok = other_dock.x() > ot_dock.x(); break;
+				case Qet::West:  orientation_ok = other_dock.x() < ot_dock.x(); break;
+			}
+			if (!orientation_ok)
+				continue;
+			if (!best_other->sameMediumAs(ot)) {
+				other_medium_faces = true;
+				continue;
+			}
+
+			qreal dist = QLineF(ot_dock, other_dock).length();
+			if (dist < best_dist) {
+				best_dist = dist;
+				other_terminal = ot;
+			}
+		}
+		if (!other_terminal && other_medium_faces)
+			continue;
 
 		used_terminals.insert(t);
 
@@ -387,32 +429,6 @@ QSet<Terminal *> autoBreakConductors(
 				first_side = new_c;
 
 			broken_endpoints.insert(m.connect_to);
-		}
-
-		QPointF other_dock = best_other->dockConductor();
-		Terminal *other_terminal = nullptr;
-		qreal best_dist = std::numeric_limits<qreal>::max();
-		foreach (Terminal *ot, element->terminals())
-		{
-			if (used_terminals.contains(ot))
-				continue;
-
-			QPointF ot_dock = ot->dockConductor();
-			bool orientation_ok = false;
-			switch (ot->orientation()) {
-				case Qet::North: orientation_ok = other_dock.y() < ot_dock.y(); break;
-				case Qet::South: orientation_ok = other_dock.y() > ot_dock.y(); break;
-				case Qet::East:  orientation_ok = other_dock.x() > ot_dock.x(); break;
-				case Qet::West:  orientation_ok = other_dock.x() < ot_dock.x(); break;
-			}
-			if (!orientation_ok)
-				continue;
-
-			qreal dist = QLineF(ot_dock, other_dock).length();
-			if (dist < best_dist) {
-				best_dist = dist;
-				other_terminal = ot;
-			}
 		}
 
 		if (other_terminal) {

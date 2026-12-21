@@ -445,6 +445,7 @@ void TerminalStripEditor::apply()
 				RealTerminal::applyCatalogEntry(current_data.m_informations,
 												data_.width_mm_ > 0 ? data_.catalog_entry_ : QString());
 				set_info(RealTerminal::separatorInfoKey(), data_.separator_ ? QStringLiteral("true") : QString());
+				set_info(RealTerminal::endStopInfoKey(), data_.end_stop_ ? QStringLiteral("true") : QString());
 
 				if (old_data != current_data)
 				{

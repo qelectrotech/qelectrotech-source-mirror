@@ -80,6 +80,36 @@
 #include <QFormLayout>
 #include <QCheckBox>
 #include <QSpinBox>
+#include <QPainter>
+
+/**
+ * @brief terminalToolIcon
+ * Draw the icon of the tools which add a terminal together with a drawing.
+ * @param color : color of the drawing, so the icon is readable in light and dark themes
+ * @param pin : true for a connector pin (an arc over a filled contact),
+ * false for a terminal on a circle
+ * @return
+ */
+static QIcon terminalToolIcon(const QColor &color, bool pin)
+{
+	QPixmap pixmap(32, 32);
+	pixmap.fill(Qt::transparent);
+	{
+		QPainter painter(&pixmap);
+		painter.setRenderHint(QPainter::Antialiasing);
+		painter.setPen(QPen(color, 2.5));
+		if (pin) {
+			painter.drawArc(QRectF(6, 9, 20, 20), 0, 180 * 16);
+			painter.fillRect(QRectF(11, 16, 10, 13), color);
+		} else {
+			painter.drawEllipse(QRectF(8, 12, 16, 16));
+		}
+			//The terminal, as in the icon of the plain terminal tool
+		painter.setPen(QPen(QColor(0, 90, 200), 2.5));
+		painter.drawLine(QPointF(16, pin ? 9 : 12), QPointF(16, pin ? 1 : 2));
+	}
+	return QIcon(pixmap);
+}
 
 /**
  * @brief QETElementEditor::QETElementEditor
@@ -1157,10 +1187,14 @@ void QETElementEditor::readSettings()
 {
 	QSettings settings;
 
+		//In the browser (WebAssembly) the window fills the page: a saved
+		//size would leave it in a corner of the page
+#ifndef Q_OS_WASM
 	QVariant geometry = settings.value("elementeditor/geometry");
 	if (geometry.isValid()) {
 		restoreGeometry(geometry.toByteArray());
 	}
+#endif
 
 	auto data = m_elmt_scene->elementData();
 	data.m_drawing_information = settings.value("elementeditor/default-informations", "").toString();
@@ -1284,6 +1318,10 @@ void QETElementEditor::setupActions()
 	auto *add_text               = new QAction(QET::Icons::PartText,      tr("Add text"),                 m_add_part_action_grp);
 	auto *add_arc                = new QAction(QET::Icons::PartArc,       tr("Add an arc"),         m_add_part_action_grp);
 	auto *add_terminal           = new QAction(QET::Icons::Terminal,      tr("Add a terminal"),                m_add_part_action_grp);
+	auto *add_ring_terminal      = new QAction(terminalToolIcon(palette().windowText().color(), false),
+											   tr("Add a terminal on a circle"), m_add_part_action_grp);
+	auto *add_pin_terminal       = new QAction(terminalToolIcon(palette().windowText().color(), true),
+											   tr("Add a connector pin"),        m_add_part_action_grp);
 	auto *add_dynamic_text_field = new QAction(QET::Icons::PartTextField, tr("Add a dynamic text field"), m_add_part_action_grp);
 	auto *add_image              = new QAction(QET::Icons::InsertImage,   tr("Add a picture"),
 											   m_add_part_action_grp);
@@ -1299,6 +1337,8 @@ void QETElementEditor::setupActions()
 	connect(add_text,      &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddText(m_elmt_scene));});
 	connect(add_arc,       &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddArc(m_elmt_scene));});
 	connect(add_terminal,  &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddTerminal(m_elmt_scene));});
+	connect(add_ring_terminal, &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddTerminal(m_elmt_scene, ESEventAddTerminal::Style::Circle));});
+	connect(add_pin_terminal,  &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddTerminal(m_elmt_scene, ESEventAddTerminal::Style::Pin));});
 	connect(add_dynamic_text_field, &QAction::triggered, [this]() {m_elmt_scene->setEventInterface(new ESEventAddDynamicTextField(m_elmt_scene));});
 	connect(add_image, &QAction::triggered, [this]() {
 		const QByteArray data = ImageEditor::chooseImageData(this);

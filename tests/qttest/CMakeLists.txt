@@ -677,6 +677,10 @@ qet_add_app_test(tst_plcio tst_plcio.cpp)
 # qet_plc_list: the SPS list, one row per channel of a PLC master, and
 # its pages broken at the masters.
 qet_add_app_test(tst_plclist tst_plclist.cpp)
+# The sheet title of the "Add a table" dialog: its text on every sheet
+# the table lands on, with the variables of the Content tab read from
+# the first row of each of those sheets.
+qet_add_app_test(tst_sheettitle tst_sheettitle.cpp)
 # tst_plclooseends: IEC 61082-1 7.4.7, PLC entries with no channel and channels with no card.
 qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
 # tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...
@@ -765,6 +769,9 @@ qet_add_app_test(tst_exportquery tst_exportquery.cpp)
 # qet_cables: one row per cable, in its own place or its first folio's (tst_cablelist, above).
 # The labels file behind a symbol's prefix is read once, and again only when it changes.
 qet_add_app_test(tst_labelsfilecache tst_labelsfilecache.cpp)
+# The medium of a terminal (electrical, pipe, signal): read, written
+# only when not electrical, kept by a placed element and by the project.
+qet_add_app_test(tst_terminalmedium tst_terminalmedium.cpp)
 # The prefix dialog names the folders the way the collection panel does (#1802).
 qet_add_app_test(tst_prefixdialogtitles tst_prefixdialogtitles.cpp)
 # The prefix dialog also edits the company collection, and shows where the
@@ -789,6 +796,9 @@ qet_add_app_test(tst_symbolpicturecache tst_symbolpicturecache.cpp)
 # What a terminal strip says about the wires which end at it, and how
 # long the stub it draws above itself has to be for it.
 qet_add_app_test(tst_stripwires tst_stripwires.cpp)
+# The clamping point of each wire of a terminal block (issue #2136): the
+# manager and terminal list columns, and the plans' setting, off by default.
+qet_add_app_test(tst_terminalclamping tst_terminalclamping.cpp)
 # A copy of a conductor definition keeps the point its right-aligned texts
 # stand on, as a copy of a folio report does.
 qet_add_app_test(tst_conductordefcopy tst_conductordefcopy.cpp)
@@ -1108,6 +1118,10 @@ qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 # and can place them all at once, every part on a folio of its own.
 qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
 
+# An end stop after a terminal (issue #2136): the column of the terminal
+# block manager, the saved choice, and the room the realistic plan gives it.
+qet_add_app_test(tst_terminalendstop tst_terminalendstop.cpp)
+
 # Deleting the symbol of a terminal a bridge of its terminal block
 # joins: the bridge loses it and the undo brings both back. A terminal
 # held by a level of a multi-level one is left to the strip editor.
@@ -1126,6 +1140,10 @@ qet_add_app_test(tst_cablelist tst_cablelist.cpp)
 # Picking a cable from the cable type file brings its manufacturer and
 # part number, and an empty cell keeps what was typed (#2002).
 qet_add_app_test(tst_cabletypepick tst_cabletypepick.cpp)
+# Cores given by colour and role (PE takes green-yellow) behind a setting,
+# the check of a core on the wrong wire, spare cores, the standard cable
+# numbering rule (#2043).
+qet_add_app_test(tst_cablecoreroles tst_cablecoreroles.cpp)
 
 # What a junction's chain says: how a stub beside the strip names the wire
 # which ends on the junction, and where a cable list says each cable starts
@@ -2896,6 +2914,17 @@ target_compile_definitions(tst_cliquery PRIVATE
   "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
   "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
 
+# --export-links writes a workbook for .xlsx, --export-nets refuses one
+# (issue #2220). Runs the real binary.
+add_executable(tst_clilinksnets tst_clilinksnets.cpp)
+add_test(NAME tst_clilinksnets COMMAND tst_clilinksnets)
+add_dependencies(tst_clilinksnets qelectrotech)
+target_link_libraries(tst_clilinksnets PRIVATE Qt::Test)
+target_compile_definitions(tst_clilinksnets PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\""
+  "QET_EXAMPLES_DIR=\"${QET_DIR}/examples\""
+  "QET_ELEMENTS_DIR=\"${QET_DIR}/elements\"")
+
 # --folio-group / --folio-subgroup: an export limited to one folio group
 # (issue #730). Runs the real binary.
 add_executable(
@@ -3221,3 +3250,18 @@ endif()
 # Forum topic 3274: a dragged wire segment no longer leaves a dead-end stub
 # sticking out of the terminal it was dragged level with or past.
 qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
+
+# Roadmap item 8: a wire routed automatically saved with its path (<routed>),
+# drawn as saved while its ends are the same, routed again on a move or reset.
+qet_add_app_test(tst_routedwirepath tst_routedwirepath.cpp)
+
+# Distribute horizontally / vertically (#1069 stage 3) on a real folio.
+qet_add_app_test(tst_aligndistribute tst_aligndistribute.cpp)
+
+# "Align to this item" (#1069 stage 2b): the clicked symbol stays, the rest line up on it.
+qet_add_app_test(tst_alignreference tst_alignreference.cpp)
+
+# Circuit types and instances (IEC 61082-1 11.2, discussion #2207): a type
+# made of a selection, instances drawn from it with their own designation
+# and value set, kept by .qet, .qetz and .qetdb, detached as ordinary drawing.
+qet_add_app_test(tst_circuittypes tst_circuittypes.cpp)

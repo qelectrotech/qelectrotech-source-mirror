@@ -23,8 +23,11 @@
 #include <materiallist/materiallist.h>
 
 #include <QDateTime>
+#include <QHash>
 #include <QList>
 #include <QMap>
+#include <QPointer>
+#include <QSet>
 #include <QStringList>
 #include <array>
 
@@ -53,11 +56,15 @@ class ElementArticlesWidget : public AbstractElementPropertiesEditorWidget
 		static constexpr int kBlockCount = 5;
 
 		explicit ElementArticlesWidget(Element *elmt, QWidget *parent = nullptr);
+		explicit ElementArticlesWidget(const QList<Element *> &elements, QWidget *parent = nullptr);
 		~ElementArticlesWidget() override;
 
 		static QStringList managedKeys();
 
 		void setElement(Element *element) override;
+		void setElements(const QList<Element *> &elements);
+		bool isMultiEdit() const { return m_elements.size() > 1; }
+		void applyMultiChanges(QHash<Element *, DiagramContext> &contexts) const;
 		void apply() override;
 		void reset() override;
 		QUndoCommand *associatedUndo() const override;
@@ -136,6 +143,11 @@ class ElementArticlesWidget : public AbstractElementPropertiesEditorWidget
 			///Live, the type is brought when the model's edit is finished
 			///or a part is picked: not for each letter typed
 		bool m_bring_type = false;
+		QList<QPointer<Element>> m_elements;
+		QHash<QString, QString> m_multi_initial_values;
+		QSet<QString> m_multi_mixed_keys;
+		QSet<QString> m_multi_edited_keys;
+		bool m_multi_updating = false;
 
 		friend class tst_elementarticleswidget;
 };

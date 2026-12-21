@@ -274,6 +274,26 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_wire_clamping_points">
+            <property name="text">
+             <string>Draw each wire of a terminal strip at its clamping point</string>
+            </property>
+            <property name="toolTip">
+             <string>With the wires drawn above the strip: one place per connection point of the terminal symbol, counted top to bottom then left to right, each wire at its own and numbered (3: K1:A1). In the realistic plan a wire on a point at the bottom of the terminal leaves from its bottom edge, the way the terminal's form places its entries. Unchecked: the wires are spread evenly over the terminal.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_cable_cores_by_role_cb">
+            <property name="text">
+             <string>Give cable cores to wires by color and role</string>
+            </property>
+            <property name="toolTip">
+             <string>Checked: drawing a cable gives each wire the core of its own color, the green-yellow core to a PE wire and the blue core to an N wire (from the wire's color, potential type, function or text); the other wires take the other cores in the cable's order. Unchecked: the cores are given in the cable's order.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_warn_outside_sheet_cb">
             <property name="toolTip">
              <string>Printing and exporting ask first when symbols, texts, shapes, pictures or tables lie outside the sheet, as they are cut off or left out; saving says so in the status bar.</string>
@@ -1059,6 +1079,23 @@
               </property>
               <property name="text">
                <string>Only one conductor per sheet reference</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="m_wiring_media_layout">
+            <property name="leftMargin">
+             <number>20</number>
+            </property>
+            <item>
+             <widget class="QCheckBox" name="m_wiring_refuse_mixed_media_cb">
+              <property name="toolTip">
+               <string>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</string>
+              </property>
+              <property name="text">
+               <string>Refuse to join terminals of different media</string>
               </property>
              </widget>
             </item>
@@ -2665,6 +2702,7 @@
   <tabstop>m_terminal_conductor_color</tabstop>
   <tabstop>m_strip_wires</tabstop>
   <tabstop>m_strip_cable_core_targets</tabstop>
+  <tabstop>m_strip_wire_clamping_points</tabstop>
   <tabstop>m_zoom_out_beyond_folio</tabstop>
   <tabstop>m_use_gesture_trackpad</tabstop>
   <tabstop>m_selection_rectangle_cb</tabstop>
@@ -2690,6 +2728,7 @@
   <tabstop>m_wiring_rules_cb</tabstop>
   <tabstop>m_wiring_max_wires_sb</tabstop>
   <tabstop>m_wiring_one_wire_per_report_cb</tabstop>
+  <tabstop>m_wiring_refuse_mixed_media_cb</tabstop>
   <tabstop>m_custom_tbt_path_cb</tabstop>
   <tabstop>m_custom_elmt_path_cb</tabstop>
   <tabstop>m_common_elmt_path_cb</tabstop>

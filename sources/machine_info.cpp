@@ -263,6 +263,7 @@ void MachineInfo::init_get_cpu_info()
 */
 void MachineInfo::init_get_cpu_info_linux()
 {
+#if QT_CONFIG(process)
 	QProcess linuxcpuinfo;
 	linuxcpuinfo.start("bash", QStringList()
 			   << "-c"
@@ -312,6 +313,7 @@ void MachineInfo::init_get_cpu_info_linux()
 	QString linuxGPURAMOutput = linuxgpuRAM.readAllStandardOutput();
 	pc.gpu.RAM=QString(linuxGPURAMOutput.toLocal8Bit().constData());
 	linuxgpuRAM.close();
+#endif
 }
 
 /**
@@ -398,6 +400,7 @@ void MachineInfo::init_get_cpu_info_winnt()
 */
 void MachineInfo::init_get_cpu_info_macos()
 {
+#if QT_CONFIG(process)
 	QProcess macoscpuinfo;
 	macoscpuinfo.start("bash",
 			   QStringList()
@@ -417,6 +420,7 @@ void MachineInfo::init_get_cpu_info_macos()
 	pc.ram.Total=QString("RAM Total : %1 GB").arg(
 	macosRAMOutput.toLongLong() / ((1024 * 1024) * 1000));
 	macosraminfo.close();
+#endif
 }
 
 /**

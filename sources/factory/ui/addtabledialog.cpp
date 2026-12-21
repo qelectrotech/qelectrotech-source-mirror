@@ -20,10 +20,13 @@
 #include <dataBase/ui/elementquerywidget.h>
 #include <ui/marginseditdialog.h>
 #include <utils/qetutils.h>
+#include "sheettitlewidget.h"
+#include "tablevariables.h"
 #include "ui_addtabledialog.h"
 
 #include <qet.h>
 #include <QFontDialog>
+#include <QVBoxLayout>
 
 /**
 	@brief AddTableDialog::AddTableDialog
@@ -40,8 +43,19 @@ AddTableDialog::AddTableDialog(QWidget *content_widget, QWidget *parent) :
 	ui->m_header_font_pb->setText(m_header_font.family());
 	ui->m_table_font_pb->setText(m_table_font.family());
 	m_content_widget = content_widget;
-	content_widget->setParent(this);
-	ui->m_tab->addTab(content_widget, tr("Content"));
+		//The sheet title sits in this tab rather than in Display: the
+		//variables it takes are the informations this tab chooses, and
+		//a person should not have to click back and forth to see them
+	auto *page = new QWidget(this);
+	auto *page_layout = new QVBoxLayout(page);
+	page_layout->setContentsMargins(0, 0, 0, 0);
+	m_sheet_title = new SheetTitleWidget(page);
+	page_layout->addWidget(m_sheet_title);
+	page_layout->addWidget(content_widget);
+	ui->m_tab->addTab(page, tr("Content"));
+	if (auto *source = dynamic_cast<TitleVariablesSource *>(m_content_widget)) {
+		m_sheet_title->setVariables(source->titleVariables());
+	}
 	fillSavedQuery();
 	
 	connect(ui->m_config_gb, &ConfigSaveLoaderWidget::saveClicked, this, &AddTableDialog::saveConfig);
@@ -120,6 +134,40 @@ QString AddTableDialog::tableName() const
 void AddTableDialog::setTableName(const QString &name)
 {
 	ui->m_table_name_le->setText(name);
+}
+
+/**
+	@brief AddTableDialog::folioTitle
+	@return the sheet title as it was typed, without the spaces around
+	it: an empty string means the sheets keep the title they have
+*/
+QString AddTableDialog::folioTitle() const
+{
+	return m_sheet_title ? m_sheet_title->title() : QString();
+}
+
+/**
+	@brief AddTableDialog::setFolioTitle
+	Set the sheet title field directly, so a caller which builds this
+	dialog to read from it (the scripting API, a test) does not need a
+	title typed by a user who was never there to type one.
+	@param title
+*/
+void AddTableDialog::setFolioTitle(const QString &title)
+{
+	if (m_sheet_title) {
+		m_sheet_title->setTitle(title);
+	}
+}
+
+/**
+	@brief AddTableDialog::offeredVariableKeys
+	@return the key of every variable the Content tab offers for the
+	sheet title
+*/
+QStringList AddTableDialog::offeredVariableKeys() const
+{
+	return m_sheet_title ? m_sheet_title->offeredKeys() : QStringList();
 }
 
 /**

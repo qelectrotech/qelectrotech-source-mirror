@@ -18,6 +18,8 @@
 #ifndef ELEMENTQUERYWIDGET_H
 #define ELEMENTQUERYWIDGET_H
 
+#include <factory/ui/tablevariables.h>
+
 #include <QWidget>
 #include <QButtonGroup>
 #include <QHash>
@@ -33,7 +35,7 @@ class ElementQueryWidget;
 	A widget use to edit a sql query for get element information
 	This widget only work to get information from ProjectDataBase
 */
-class ElementQueryWidget : public QWidget
+class ElementQueryWidget : public QWidget, public TitleVariablesSource
 {
 	Q_OBJECT
 
@@ -41,8 +43,19 @@ class ElementQueryWidget : public QWidget
 		explicit ElementQueryWidget(QWidget *parent = nullptr);
 		~ElementQueryWidget();
 
+			/// Every information this list holds, with the name it
+			/// shows and the variable reading it in a sheet title:
+			/// what the "Add a table" dialog offers beside that field,
+			/// and no other dialog asks for
+		QVector<TableVariables::Variable> titleVariables() const override;
 		void setQuery(const QString &query);
 		QString queryStr() const;
+			/// @return the query reading @a columns rather than the
+			/// chosen ones: every column of the list when @a columns is
+			/// empty. The rows come back the way queryStr() returns them
+		QString queryStr(const QStringList &columns) const;
+			/// @return the key of every column this list can show
+		QStringList availableKeys() const;
 		void setGroupBy(QString text, bool set = true);
 		void setCount(QString text, bool set = true);
 		void setSlavesIncluded(bool included);

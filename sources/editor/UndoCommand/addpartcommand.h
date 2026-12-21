@@ -27,12 +27,14 @@ class QGraphicsItem;
 
 /**
  * @brief The AddPartCommand class
- * Undo command use to add a graphics part into an element scene.
+ * Undo command use to add one or several graphics parts into an element scene,
+ * in one undo step.
  */
 class AddPartCommand : public QUndoCommand
 {
 	public:
 		AddPartCommand(const QString &text, QPointer<ElementScene> scene, QGraphicsItem *part, QUndoCommand *parent = nullptr);
+		AddPartCommand(const QString &text, QPointer<ElementScene> scene, const QVector<QGraphicsItem *> &parts, QUndoCommand *parent = nullptr);
 		~AddPartCommand() override;
 
 	private:

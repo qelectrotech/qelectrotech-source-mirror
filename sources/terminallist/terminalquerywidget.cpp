@@ -18,6 +18,7 @@
 #include "terminalquerywidget.h"
 
 #include "terminallistrows.h"
+#include <factory/ui/tablevariables.h>
 #include <qetapp.h>
 #include <ui/configsaveloaderwidget.h>
 #include <utils/qetsettings.h>
@@ -303,6 +304,20 @@ void TerminalQueryWidget::setUpItems()
 		auto *item = new QListWidgetItem(column.label, m_available_list);
 		item->setData(Qt::UserRole, column.key);
 	}
+}
+
+/**
+	@brief TerminalQueryWidget::titleVariables
+	@return every column this list holds, with the name it shows and
+	the variable reading it in a sheet title
+*/
+QVector<TableVariables::Variable> TerminalQueryWidget::titleVariables() const
+{
+	QVector<TableVariables::Variable> variables;
+	for (const TerminalList::Column &column : TerminalList::allColumns()) {
+		variables << TableVariables::Variable{column.label, column.key};
+	}
+	return variables;
 }
 
 /**

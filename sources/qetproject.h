@@ -45,6 +45,7 @@
 #include "container/qetzreader.h"
 #include "projectlock.h"
 #include "projectorigin.h"
+#include "circuits/circuittype.h"
 #include "qetunits.h"
 
 #ifdef BUILD_WITHOUT_KF
@@ -367,6 +368,8 @@ class QETProject : public QObject
 		void setContactsIecWay(bool on);
 		bool plantAndLocationInherited() const;
 		void setPlantAndLocationInherited(bool inherited);
+		bool keepsWireShapes() const;
+		void setKeepsWireShapes(bool keep);
 			/// What the label field of a symbol shows: its label only, or
 			/// its IEC 81346 reference designation, short or full
 		enum class DesignationDisplay {Label, Short, Full};
@@ -609,6 +612,15 @@ class QETProject : public QObject
 		bool addCable(Cable *cable);
 		bool removeCable(Cable *cable);
 
+			/// The circuit types and instances (IEC 61082-1 11.2,
+			/// discussion #2207): what <circuits> holds
+		const CircuitSet &circuits() const {return m_circuits;}
+		void setCircuits(const CircuitSet &circuits);
+			/// Every item an instance draws, by uuid, with its instance's
+			/// uuid (CircuitSet::itemInstances()), kept until the circuits
+			/// change: the menus ask at each change of selection
+		const QHash<QUuid, QUuid> &circuitItemInstances() const {return m_circuit_items;}
+
 		QVector<Bridge *> bridges() const;
 		Bridge *newBridge();
 		bool addBridge(Bridge *bridge);
@@ -659,6 +671,7 @@ class QETProject : public QObject
 			/// their rows out again; during a load the cables arrive one
 			/// signal at a time, long after the folios were read.
 		void cableAdded(Cable *cable);
+		void circuitsChanged();
 		void cableRemoved(Cable *cable);
 			/// A bridge joined or left this project. Views over the
 			/// bridges listen to both to work their rows out again.
@@ -716,6 +729,7 @@ class QETProject : public QObject
 		void readDesignationSideXml(QDomDocument &xml_project);
 		void readContactDirectionXml(QDomDocument &xml_project);
 		void readPlantLocationXml(QDomDocument &xml_project);
+		void readWireShapesXml(QDomDocument &xml_project);
 		void readDesignationDisplayXml(QDomDocument &xml_project);
 		void readDeviceTypeRulesXml(QDomDocument &xml_project);
 		void readLanguagesXml(QDomDocument &xml_project);
@@ -745,6 +759,7 @@ class QETProject : public QObject
 		void writeDesignationSideXml(QDomElement &);
 		void writeContactDirectionXml(QDomElement &);
 		void writePlantLocationXml(QDomElement &);
+		void writeWireShapesXml(QDomElement &);
 		void writeDesignationDisplayXml(QDomElement &);
 		void writeDeviceTypeRulesXml(QDomElement &);
 		void writeLanguagesXml(QDomElement &);
@@ -897,6 +912,9 @@ class QETProject : public QObject
 			/// %{plant} and %{location} give the place a symbol takes, see
 			/// plantAndLocationInherited()
 		bool m_plant_location_inherited = false;
+			/// Wires routed automatically are saved with their path, see
+			/// keepsWireShapes()
+		bool m_keep_wire_shapes = false;
 			/// What the label field of a symbol shows (the label only for
 			/// a project saved without it), see designationDisplay()
 		DesignationDisplay m_designation_display = DesignationDisplay::Label;
@@ -966,6 +984,9 @@ class QETProject : public QObject
 		std::function<void(int, int)> m_folio_build_observer;
 		QVector<Cable *> m_cables;
 		QVector<Bridge *> m_bridges;
+		CircuitSet m_circuits;
+		QHash<QUuid, QUuid> m_circuit_items;	///< m_circuits.itemInstances()
+		QSet<QString> m_circuit_symbols;	///< m_circuits.symbolsUsed()
 
 		ProjectPropertiesHandler m_project_properties_handler;
 };

@@ -96,6 +96,7 @@ class Terminal : public QGraphicsObject
 			/// and Element::removeTerminalLabel() are what change them
 		void      setLabel            (const TerminalLabel &label);
 		TerminalData::Type terminalType() const;
+		TerminalData::Medium medium() const;
 		QString potential() const;
 		bool useMasterLabel() const { return d->m_use_master_label; }
 		void setUseMasterLabel(bool use);
@@ -114,6 +115,8 @@ class Terminal : public QGraphicsObject
 		bool canBeLinkedTo(Terminal *);
 		int wireLimit() const;
 		bool hasRoomForWire() const;
+		bool sameMediumAs(const Terminal *other) const;
+		bool refusesMediumOf(const Terminal *other) const;
 
 		// methods related to XML import/export
 		static bool valideXml(QDomElement  &);
@@ -144,6 +147,10 @@ class Terminal : public QGraphicsObject
 		static QColor warningColor;
 		/// color for forbidden actions
 		static QColor forbiddenColor;
+		/// color of the stem of a terminal, after the medium it connects
+		static QColor stemColor(TerminalData::Medium medium);
+		/// name of a medium, to be read in a sentence
+		static QString mediumName(TerminalData::Medium medium);
 
 		static bool takesConductorColor();
 		static void setTakesConductorColor(bool takes);

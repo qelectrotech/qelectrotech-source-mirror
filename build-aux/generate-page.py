@@ -35,12 +35,17 @@ appimage_name = os.environ.get("APPIMAGE_NAME", "")
 dmg_url       = os.environ.get("DMG_URL", "")
 dmg_name      = os.environ.get("DMG_NAME", "")
 
+# windows-msi.yml names the MSI "...-signed.msi" only when Windows reports
+# its Authenticode signature as valid (release certificate): show it on the
+# button. A test-signed or unsigned MSI keeps the plain label.
 msi_block = ""
 if msi_url:
+    msi_signed = msi_url.endswith("-signed.msi")
+    msi_badge = ' <span class="badge">signed</span>' if msi_signed else ""
     msi_block = f"""
 <a class="btn btn-msi" href="{msi_url}">
 <span class="btn-icon">&#11015;</span>
-<span class="btn-text">Windows Installer .msi<small>.msi &mdash; for enterprise / GPO deployment</small></span>
+<span class="btn-text">Windows Installer .msi{msi_badge}<small>.msi &mdash; for enterprise / GPO deployment</small></span>
 </a>"""
 
 # The AppImage is built in parallel with the MSI and may be missing (first

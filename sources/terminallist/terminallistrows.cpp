@@ -156,6 +156,7 @@ const QList<TerminalList::Column> &TerminalList::allColumns()
 		{QStringLiteral("installation_target"),          tr("Plant (target)")},
 		{QStringLiteral("wire"),                         tr("Wire")},
 		{QStringLiteral("wire_target"),                  tr("Internal target")},
+		{QStringLiteral("clamping_point"),               tr("Clamping point")},
 		{QStringLiteral("position"),                     tr("Position")},
 		{QStringLiteral("stage"),                        tr("Stage")},
 		{QStringLiteral("type"),                         tr("Type")},
@@ -184,7 +185,12 @@ const QStringList &TerminalList::defaultKeys()
 	static const QStringList keys = []() {
 		QStringList list;
 		for (const Column &column : allColumns()) {
-			list << column.key;
+				//Added after the first lists were made (issue #2136):
+				//picked by hand, so a list made before it keeps its
+				//columns and an export its layout
+			if (column.key != QLatin1String("clamping_point")) {
+				list << column.key;
+			}
 		}
 		return list;
 	}();
@@ -356,18 +362,26 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				//a wire of its own here: where a cable goes is what
 				//the three columns above say, and a cable says what
 				//its cores are made of itself
-			QStringList wire_parts, wire_ends;
-			for (const auto &entry : real->wires())
+			QStringList wire_parts, wire_ends, wire_points;
+			for (const auto &entry : real->clampedWires())
 			{
-				for (const QString &part : entry.second) {
+				for (const QString &part : entry.definition) {
 					wire_parts << part;
 				}
-				if (!entry.first.isEmpty()) {
-					wire_ends << entry.first;
+				if (!entry.target.isEmpty()) {
+					wire_ends << entry.target;
+				}
+					//Where each wire lands on the terminal block, with
+					//where it goes: "1: G1:+", "3: B3:1" (issue #2136)
+				if (entry.clamping_point > 0) {
+					const QString point = QString::number(entry.clamping_point);
+					wire_points << (entry.target.isEmpty()
+									? point : point + QStringLiteral(": ") + entry.target);
 				}
 			}
 			row.insert(QStringLiteral("wire"), joined(wire_parts));
 			row.insert(QStringLiteral("wire_target"), joined(wire_ends));
+			row.insert(QStringLiteral("clamping_point"), joined(wire_points));
 
 				//Where the terminal sits on its sheet, as the sheet
 				//numbers it (B4): the very address every other place

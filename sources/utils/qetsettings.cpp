@@ -535,6 +535,42 @@ namespace QetSettings
 	}
 
 	/**
+	* @brief stripWireClampingPointsShown
+	* @return whether the wires a terminal strip draws above itself
+	* (stripWiresShown()) stand each at the clamping point of the terminal
+	* block it lands on, numbered "3: B3:1", instead of spread evenly over
+	* the terminal (issue #2136). Off by default: the plans drawn before
+	* it look the same.
+	*/
+	bool stripWireClampingPointsShown()
+	{
+		return QSettings().value("terminalstrip/wire_clamping_points_shown", false)
+			.toBool();
+	}
+
+	void setStripWireClampingPointsShown(bool shown)
+	{
+		QSettings().setValue("terminalstrip/wire_clamping_points_shown", shown);
+	}
+
+	/**
+	* @brief cableCoresByRole
+	* @return whether drawing a cable gives each wire the core of its
+	* colour or role (#2043). Off by default: the cores are given in the
+	* order the cable lists them, as before.
+	* @sa setCableCoresByRole
+	*/
+	bool cableCoresByRole()
+	{
+		return QSettings().value("cable/cores_by_role", false).toBool();
+	}
+
+	void setCableCoresByRole(bool by_role)
+	{
+		QSettings().setValue("cable/cores_by_role", by_role);
+	}
+
+	/**
 	* @brief stripSortedByLabel
 	* @return whether a terminal strip is sorted by the label of its
 	* terminals rather than by the plan order (@sa setStripSortedByLabel),
