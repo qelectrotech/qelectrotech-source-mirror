@@ -25,6 +25,7 @@
 #include "physicalterminal.h"
 #include "realterminal.h"
 #include "terminalstripbridge.h"
+#include "shield/shieldshapeitem.h"
 #include <bridge/bridge.h>
 #include <limits>
 
@@ -277,6 +278,50 @@ void TerminalStrip::removeTerminals(QVector<QSharedPointer<RealTerminal>> real_t
  * Return false, if terminal already exist.
  * Return false, if terminal is not a terminal element.
  */
+/**
+ * @brief TerminalStrip::shieldsToPe
+ * The shields of this project which do not come down onto a terminal of
+ * this strip: their cable goes on without them into the strip, and the
+ * shield leaves it for the PE instead. The strip draws the ring of such
+ * a shield around that cable with the PE symbol beside it -- a shield
+ * landing on a terminal of this strip is not answered, because the strip
+ * draws that terminal and the ring around it instead.
+ * @return the cables of this strip whose shield goes to PE
+ */
+QVector<QUuid> TerminalStrip::shieldsToPe() const
+{
+	QVector<QUuid> to_pe;
+	QETProject *project_ = m_project.data();
+	if (!project_) {
+		return to_pe;
+	}
+
+		//The elements which are terminals of this strip: a shield whose
+		//wire ends on one of them comes down here and is drawn as that
+		//terminal, not as PE
+	QSet<Element *> here;
+	for (const auto &real_t : realTerminals()) {
+		if (real_t && real_t->element()) {
+			here.insert(real_t->element());
+		}
+	}
+	if (here.isEmpty()) {
+		return to_pe;
+	}
+
+	for (auto *shield : ShieldShapeItem::shieldsInProject(project_)) {
+		if (shield->cableUuid().isNull()) {
+			continue;
+		}
+		Element *landing = shield->landingElement();
+		if (landing && here.contains(landing)) {
+			continue;
+		}
+		to_pe << shield->cableUuid();
+	}
+	return to_pe;
+}
+
 bool TerminalStrip::addTerminal(Element *terminal)
 {
 	for (const auto &real_t : realTerminals()) {

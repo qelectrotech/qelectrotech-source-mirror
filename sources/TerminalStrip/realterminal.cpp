@@ -794,12 +794,33 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::cableConnections() c
 	auto cores = wiredCores(m_element.data());
 	if (cores.isEmpty() && hasData()) {
 		if (const auto *screen = shieldCable())
-			return {{screen->uuid(), screen->designation(), {}, -1}};
+			return {{screen->uuid(), screen->designation(), {}, -1, true}};
 		const auto info = terminalData().m_informations;
 		const auto name = info.value(cableInfoKey()).toString();
 		if (!name.isEmpty()) {
-			cores.append({QUuid(), name, info.value(cableWireInfoKey()).toString()});
+				//A terminal named by hand as the shield of a cable has
+				//no shield cable to say so: the name is all there is
+			cores.append({QUuid(), name,
+						  info.value(cableWireInfoKey()).toString(), -1,
+						  isShield()});
 		}
+	}
+		//A terminal which has its own wires and is also the shield of a
+		//cable shows both: the wires, and the stub the shield comes down
+		//by. A shield lands on a terminal which is wired too -- without
+		//this the ring was only ever drawn for a terminal whose shield
+		//cable was all it had
+	if (const auto *screen = shieldCable()) {
+		const QUuid shield_uuid = screen->uuid();
+		bool already = false;
+		for (const auto &connection : cores) {
+			if (connection.uuid == shield_uuid) {
+				already = true;
+				break;
+			}
+		}
+		if (!already)
+			cores.append({shield_uuid, screen->designation(), {}, -1, true});
 	}
 	return cores;
 }

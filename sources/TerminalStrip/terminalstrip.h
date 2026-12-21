@@ -90,6 +90,13 @@ class TerminalStrip : public QObject
 
 		TerminalStripData data() const;
 		bool cableAbove(const QString &key) const { return m_data.cableAbove(key); }
+			///The cables of this strip whose shield does not come down
+			///onto one of its terminals: the shield goes to PE, and the
+			///strip draws the ring of that shield around the cable with
+			///the PE symbol beside it. Nothing when no cable of the strip
+			///is like that -- the shield of a cable landing on a terminal
+			///of this strip is drawn as that terminal instead
+		QVector<QUuid> shieldsToPe() const;
 		void setData(const TerminalStripData &data);
 		void terminalDataChanged();
 

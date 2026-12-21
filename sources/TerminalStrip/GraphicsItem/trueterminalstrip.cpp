@@ -217,6 +217,11 @@ namespace TerminalStripDrawer
 		return m_strip && m_strip->cableAbove(key);
 	}
 
+	QVector<QUuid> TrueTerminalStrip::shieldsToPe() const
+	{
+		return m_strip ? m_strip->shieldsToPe() : QVector<QUuid>();
+	}
+
 	QVector<CableConnection> TrueRealTerminal::cableConnections() const
 	{
 		return m_real ? m_real->cableConnections() : QVector<CableConnection>();
