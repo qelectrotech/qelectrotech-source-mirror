@@ -378,8 +378,17 @@ QList<CableCopy::Wired> CableCopy::wire(Diagram *diagram,
 				//and here it comes to a stop. He can give such a label
 				//one of those wires himself afterwards, by dragging it
 				//there, which is where the question is still asked.
+				//
+				//A wire which came with this copy is one of the wires
+				//nobody holds: until the undo step renews its identity
+				//it still answers to the source's, so a refresh worked
+				//out meanwhile (a core bound a moment ago makes one run)
+				//writes the source cable's field back onto it. Same as
+				//the claim just below, which is not asked about a fresh
+				//wire either.
 			const QUuid holder_uuid = conductor->properties().m_cable_uuid;
-			if (!holder_uuid.isNull() && holder_uuid != cable->uuid())
+			if (!fresh.contains(conductor)
+				&& !holder_uuid.isNull() && holder_uuid != cable->uuid())
 			{
 				const Cable *previous = CableManager::cableByUuid(project, holder_uuid);
 				if (previous
