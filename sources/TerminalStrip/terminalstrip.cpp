@@ -217,10 +217,24 @@ bool TerminalStrip::removeDeletedTerminal(QSharedPointer<RealTerminal> real_t)
 	if (real_t->parentStrip() != this) {
 		return false;
 	}
-	if (auto bridge_ = real_t->bridge()) {
-		bridge_->removeTerminal(real_t);
+	const auto phy_t = real_t->physicalTerminal();
+	if (auto bridge_ = real_t->bridge())
+	{
+			//A level that stays, drawn by its next drawing, stays in its
+			//bridges too: that drawing takes the terminal's place there
+		const auto drawings_ = phy_t && !real_t->isJoinedDrawing()
+				? phy_t->joinedDrawingsOf(real_t)
+				: QVector<QSharedPointer<RealTerminal>>();
+		if (drawings_.isEmpty()) {
+			bridge_->removeTerminal(real_t);
+		} else {
+			auto terminals_ = bridge_->realTerminals();
+			terminals_.replace(terminals_.indexOf(real_t), drawings_.first());
+			bridge_->removeTerminals(bridge_->realTerminals());
+			bridge_->addTerminals(terminals_);
+		}
 	}
-	if (auto phy_t = real_t->physicalTerminal())
+	if (phy_t)
 	{
 		phy_t->removeTerminal(real_t, true);
 		if (phy_t->realTerminalCount() == 0) {

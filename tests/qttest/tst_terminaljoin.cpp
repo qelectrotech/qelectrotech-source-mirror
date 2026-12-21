@@ -39,6 +39,7 @@
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstripautoimport.h"
 #include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/terminalstripbridge.h"
 #include "diagram.h"
 #include "diagramcontent.h"
 #include "diagramcontext.h"
@@ -476,6 +477,75 @@ class tst_terminaljoin : public QObject
 		QVERIFY(other_->isJoinedDrawing());
 		QCOMPARE(other_->blockHead(), head_);
 		QCOMPARE(strip->physicalTerminalCount(), blocks_);
+	}
+
+		//Deleting the first symbol of a bridged level: the level stays,
+		//drawn by its next drawing, and so does its place in the bridge
+	void aBridgedLevelKeepsItsBridge()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto spare_ = RealTerminal::createSpare(ElementData());
+		QVERIFY(strip->addTerminal(spare_));
+		QVERIFY(strip->setBridge({head_, spare_}));
+		const auto bridge_ = head_->bridge();
+		QVERIFY(bridge_);
+
+		Element *element_ = head_->element();
+		auto *terminal_ = qobject_cast<TerminalElement *>(element_);
+		QVERIFY(terminal_);
+		DiagramContent content_;
+		content_.m_elements << element_;
+		content_.m_terminal_elements << terminal_;
+		QVERIFY(!DeleteQGraphicsItemCommand::hasNonDeletableTerminal(content_));
+		QUndoStack stack_;
+		stack_.push(new DeleteQGraphicsItemCommand(element_->diagram(), content_));
+
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->bridge(), bridge_);
+		QCOMPARE(bridge_->realTerminals(), QVector<QSharedPointer<RealTerminal>>({other_, spare_}));
+		QVERIFY(strip->hasBridges());
+
+		stack_.undo();
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(bridge_->realTerminals(), QVector<QSharedPointer<RealTerminal>>({head_, spare_}));
+	}
+
+		//A symbol whose deletion takes no level away is not held back as
+		//a level of a multi-level terminal: a joined drawing, or a level
+		//that a joined drawing goes on drawing
+	void aSymbolDrawnElsewhereCanBeDeleted()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		QVERIFY(strip->addTerminal(RealTerminal::createSpare(ElementData())));
+		const auto receiver_ = strip->physicalTerminal(strip->physicalTerminalCount() - 1);
+		QUndoStack stack_;
+		stack_.push(new GroupTerminalsCommand(strip, receiver_, {head_}));
+		QCOMPARE(receiver_->levelCount(), 2);
+
+		for (const auto &real_ : {other_, head_})
+		{
+			DiagramContent content_;
+			content_.m_elements << real_->element();
+			content_.m_terminal_elements << qobject_cast<TerminalElement *>(real_->element());
+			QVERIFY(!DeleteQGraphicsItemCommand::hasNonDeletableTerminal(content_));
+			QVERIFY(!DeleteQGraphicsItemCommand::hasMultiLevelTerminal(content_));
+		}
+
+			//Without the drawing, the level is held back as before
+		stack_.push(new JoinTerminalsCommand(strip, {other_}));
+		DiagramContent content_;
+		content_.m_elements << head_->element();
+		content_.m_terminal_elements << qobject_cast<TerminalElement *>(head_->element());
+		QVERIFY(DeleteQGraphicsItemCommand::hasMultiLevelTerminal(content_));
 	}
 
 		//The terminals view of the project database: a joined drawing is
