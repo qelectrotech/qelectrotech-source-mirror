@@ -233,7 +233,6 @@ class tst_terminalmedium : public QObject
 			QFETCH(QString, written);
 			Holder holder;
 			TerminalData data(&holder);
-			data.m_orientation = Qet::North;
 			data.m_medium = TerminalData::Medium(medium);
 			QDomDocument doc;
 			const QDomElement e = data.toXml(doc);
@@ -250,7 +249,6 @@ class tst_terminalmedium : public QObject
 						       TerminalData::Signal}) {
 				Holder holder;
 				TerminalData out(&holder);
-				out.m_orientation = Qet::North;
 				out.m_medium = m;
 				QDomDocument doc;
 				const QDomElement e = out.toXml(doc);
