@@ -168,6 +168,21 @@ class tst_branchlayout : public QObject
 				QCOMPARE(s.at(i).ref + offsets.at(i) - s.at(i - 1).ref - offsets.at(i - 1), 170.0);
 		}
 
+		void branchesOneAboveTheOtherAreRows()
+		{
+			QList<Span> s;
+			for (qreal y : {100.0, 500.0})
+				for (qreal x : {700.0, 100.0, 500.0, 300.0})
+					s << Span{x - 30, x, x + 30, y, y + 300};
+			const auto r = rows(s);
+			QCOMPARE(r.size(), 2);
+			QCOMPARE(r.at(0), (QList<int>{1, 3, 2, 0}));
+			QCOMPARE(r.at(1), (QList<int>{5, 7, 6, 4}));
+				//One reaching down over both rows joins them
+			s << Span{870, 900, 930, 150, 650};
+			QCOMPARE(rows(s).size(), 1);
+		}
+
 		void tooShortALineMovesNothing()
 		{
 			const QList<Span> s{{100, 130, 190}, {260, 290, 350}, {440, 470, 530}};

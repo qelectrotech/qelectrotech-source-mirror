@@ -245,6 +245,8 @@ namespace BranchLayout
 		qreal left = 0;
 		qreal ref = 0;
 		qreal right = 0;
+		qreal top = 0;
+		qreal bottom = 0;
 	};
 
 	inline Span span(const QList<Node> &nodes, const Branch &branch)
@@ -252,11 +254,63 @@ namespace BranchLayout
 		Span s;
 		s.ref = nodes.at(branch.nodes.first()).ref;
 		s.left = s.right = s.ref;
+		s.top = nodes.at(branch.nodes.first()).footprint.top();
+		s.bottom = nodes.at(branch.nodes.first()).footprint.bottom();
 		for (int i : branch.nodes) {
 			s.left = qMin(s.left, nodes.at(i).footprint.left());
 			s.right = qMax(s.right, nodes.at(i).footprint.right());
+			s.top = qMin(s.top, nodes.at(i).footprint.top());
+			s.bottom = qMax(s.bottom, nodes.at(i).footprint.bottom());
 		}
 		return s;
+	}
+
+	/**
+		@return @a spans in rows: those one above the other are in different
+		rows, those side by side, reaching down the sheet over the same
+		heights, in the same one. Rows from the top, each from left to right.
+	*/
+	inline QList<QList<int>> rows(const QList<Span> &spans)
+	{
+		QList<int> row(spans.size());
+		for (int i = 0 ; i < spans.size() ; ++i)
+			row[i] = i;
+		const auto root = [&row](int i) {
+			while (row.at(i) != i)
+				i = row.at(i);
+			return i;
+		};
+		for (int i = 0 ; i < spans.size() ; ++i)
+			for (int j = i + 1 ; j < spans.size() ; ++j)
+				if (spans.at(i).top < spans.at(j).bottom && spans.at(j).top < spans.at(i).bottom)
+					row[root(j)] = root(i);
+
+		QList<QList<int>> result;
+		QList<int> roots;
+		for (int i = 0 ; i < spans.size() ; ++i)
+		{
+			const int r = roots.indexOf(root(i));
+			if (r < 0) {
+				roots << root(i);
+				result << QList<int>{i};
+			} else {
+				result[r] << i;
+			}
+		}
+		for (QList<int> &r : result)
+			std::sort(r.begin(), r.end(), [&spans](int a, int b) {
+				return spans.at(a).ref < spans.at(b).ref;
+			});
+		const auto top = [&spans](const QList<int> &r) {
+			qreal t = spans.at(r.first()).top;
+			for (int i : r)
+				t = qMin(t, spans.at(i).top);
+			return t;
+		};
+		std::stable_sort(result.begin(), result.end(), [&top](const QList<int> &a, const QList<int> &b) {
+			return top(a) < top(b);
+		});
+		return result;
 	}
 
 	/**

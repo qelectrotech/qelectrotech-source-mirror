@@ -32,8 +32,10 @@ class Diagram;
 	@brief The SelectionBranches class
 	The branches the selection of a diagram makes up, see BranchLayout.
 	Symbols with terminals, and the groups they are in, are its nodes. A
-	selected text, picture, shape or symbol without terminals goes along
-	with the branch it stands at, unless it reaches over several of them.
+	selected text, picture, shape or symbol without terminals, or with no
+	wire down to another selected one, goes along with the branch nearest
+	to it, together with the other such items it touches, unless they reach
+	over several branches of one row.
 	A branch with a locked symbol in it is left alone as a whole.
 */
 class SelectionBranches
@@ -49,11 +51,15 @@ class SelectionBranches
 
 		QUndoCommand *straighten(int *left = nullptr) const;
 		QList<qreal> spread(qreal from, qreal to, bool margins) const;
+		bool covers(const QList<qreal> &offsets) const;
+		bool tangles(const QList<qreal> &offsets) const;
 		QUndoCommand *spreadCommand(const QList<qreal> &offsets) const;
 
 	private:
 		bool improves(const QHash<QGraphicsItem *, qreal> &placed,
 					  const QHash<QGraphicsItem *, qreal> &moves) const;
+		bool coversMore(const QHash<QGraphicsItem *, qreal> &placed,
+						const QHash<QGraphicsItem *, qreal> &moves) const;
 
 		QPointer<Diagram> m_diagram;
 		QList<QList<QGraphicsObject *>> m_node_items;

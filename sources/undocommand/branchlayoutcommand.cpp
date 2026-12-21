@@ -36,6 +36,8 @@
 #include <QPainterPath>
 #include <QSettings>
 
+#include <cmath>
+
 namespace {
 	/**
 		Moves items by their position, as one undo step, and shows the
@@ -129,7 +131,7 @@ namespace {
 	}
 
 	struct Piece {
-		QGraphicsObject *item;
+		QList<QGraphicsObject *> items;
 		QRectF rect;
 	};
 
@@ -208,7 +210,7 @@ SelectionBranches::SelectionBranches(Diagram *diagram) :
 			if (!movable)
 				locked << index;
 		} else if (movable) {
-			loose << Piece{item, rect};
+			loose << Piece{{item}, rect};
 		} else {
 			++m_locked_count;
 		}
@@ -246,11 +248,48 @@ SelectionBranches::SelectionBranches(Diagram *diagram) :
 		}
 	}
 
+		//Terminals put against each other, as grafcet steps and
+		//transitions often are, hold together as a wire does
+	const auto spot = [](const Terminal *terminal) {
+		const QPoint point = terminal->dockConductor().toPoint();
+		return qMakePair(point.x(), point.y());
+	};
+	QHash<QPair<int, int>, QList<const Terminal *>> facing_up;
+	for (auto it = node_of.cbegin() ; it != node_of.cend() ; ++it)
+		for (const Terminal *terminal : it.key()->terminals())
+			if (terminal->orientation() == Qet::North)
+				facing_up[spot(terminal)] << terminal;
+	for (auto it = node_of.cbegin() ; it != node_of.cend() ; ++it)
+		for (const Terminal *upper : it.key()->terminals())
+		{
+			if (upper->orientation() != Qet::South)
+				continue;
+			for (const Terminal *lower : facing_up.value(spot(upper)))
+			{
+				const int below = node_of.value(lower->parentElement(), -1);
+				if (below >= 0 && below != it.value()
+						&& QLineF(upper->dockConductor(), lower->dockConductor()).length() < 1)
+					m_links << BranchLayout::Link{it.value(), upper->dockConductor().x(),
+												  below, lower->dockConductor().x()};
+			}
+		}
+
 	const QList<BranchLayout::Branch> found = BranchLayout::branches(m_nodes, m_links);
 	for (const BranchLayout::Branch &branch : found)
 	{
 		if (branch.feeder)
 			continue;
+			//A symbol wired down to nothing, such as a folio report or a
+			//pushbutton on a front panel, is no branch: it goes along
+			//with one like a text
+		const int only = branch.nodes.size() == 1 ? branch.nodes.first() : -1;
+		if (only >= 0 && std::none_of(m_links.cbegin(), m_links.cend(), [only](const BranchLayout::Link &link) {
+				return link.upper == only || link.lower == only; }))
+		{
+			if (!locked.contains(only))
+				loose << Piece{m_node_items.at(only), m_nodes.at(only).footprint};
+			continue;
+		}
 		const bool is_locked = std::any_of(branch.nodes.cbegin(), branch.nodes.cend(),
 										   [&locked](int i) { return locked.contains(i); });
 		if (is_locked)
@@ -260,28 +299,74 @@ SelectionBranches::SelectionBranches(Diagram *diagram) :
 	}
 	m_followers.resize(m_branches.size());
 
-		//A loose item goes with the branch it is nearest to
+		//Loose items that touch each other, such as a pushbutton's label
+		//holder and its mechanical link, go along as one
+	QList<int> cluster(loose.size());
+	for (int i = 0 ; i < loose.size() ; ++i)
+		cluster[i] = i;
+	const auto root = [&cluster](int i) {
+		while (cluster.at(i) != i)
+			i = cluster.at(i);
+		return i;
+	};
+	for (int i = 0 ; i < loose.size() ; ++i)
+		for (int j = i + 1 ; j < loose.size() ; ++j)
+			if (loose.at(i).rect.adjusted(-1, -1, 1, 1).intersects(loose.at(j).rect))
+				cluster[root(j)] = root(i);
+	QHash<int, QRectF> cluster_rect;
+	for (int i = 0 ; i < loose.size() ; ++i)
+		cluster_rect[root(i)] = cluster_rect.value(root(i)).united(loose.at(i).rect);
+
+		//Each goes with the branch it is nearest to, on the sheet and not
+		//only across it, and stays where it is when it reaches over two
+		//branches of one row
 	QList<BranchLayout::Span> spans;
-	for (const BranchLayout::Branch &branch : std::as_const(m_branches))
-		spans << BranchLayout::span(m_nodes, branch);
-	for (const Piece &piece : std::as_const(loose))
+	QList<QRectF> rects;
+	for (int i = 0 ; i < m_branches.size() ; ++i) {
+		spans << BranchLayout::span(m_nodes, m_branches.at(i));
+		rects << footprint(i);
+	}
+	QList<int> row_of(m_branches.size(), 0);
+	const QList<QList<int>> rows = BranchLayout::rows(spans);
+	for (int r = 0 ; r < rows.size() ; ++r)
+		for (int i : rows.at(r))
+			row_of[i] = r;
+	const auto distance = [](const QRectF &a, const QRectF &b) {
+		const qreal dx = qMax(qreal(0), qMax(b.left() - a.right(), a.left() - b.right()));
+		const qreal dy = qMax(qreal(0), qMax(b.top() - a.bottom(), a.top() - b.bottom()));
+		return std::hypot(dx, dy);
+	};
+	const auto shared = [](const QRectF &a, const QRectF &b) {
+		const QRectF both = a & b;
+		return both.isValid() ? both.width() * both.height() : qreal(0);
+	};
+	QHash<int, int> branch_of;
+	for (auto it = cluster_rect.cbegin() ; it != cluster_rect.cend() ; ++it)
 	{
-		int nearest = -1, touched = 0;
-		qreal best = 0;
-		for (int i = 0 ; i < spans.size() ; ++i)
+		const QRectF rect = it.value();
+		int nearest = -1;
+		qreal best = 0, best_shared = 0;
+		for (int i = 0 ; i < rects.size() ; ++i)
 		{
-			if (piece.rect.left() < spans.at(i).right && piece.rect.right() > spans.at(i).left)
-				++touched;
-			const qreal x = piece.rect.center().x();
-			const qreal distance = qMax(qreal(0), qMax(spans.at(i).left - x, x - spans.at(i).right));
-			if (nearest < 0 || distance < best) {
+			const qreal d = distance(rect, rects.at(i)), sh = shared(rect, rects.at(i));
+			if (nearest < 0 || d < best - 0.5 || (qAbs(d - best) <= 0.5 && sh > best_shared)) {
 				nearest = i;
-				best = distance;
+				best = d;
+				best_shared = sh;
 			}
 		}
-		if (nearest >= 0 && touched < 2)
-			m_followers[nearest] << piece.item;
+		if (nearest < 0)
+			continue;
+		int touched = 0;
+		for (int i : rows.at(row_of.at(nearest)))
+			if (rect.left() < spans.at(i).right && rect.right() > spans.at(i).left)
+				++touched;
+		if (touched < 2)
+			branch_of.insert(it.key(), nearest);
 	}
+	for (int i = 0 ; i < loose.size() ; ++i)
+		if (branch_of.contains(root(i)))
+			m_followers[branch_of.value(root(i))] << loose.at(i).items;
 }
 
 /**
@@ -344,9 +429,19 @@ bool SelectionBranches::improves(const QHash<QGraphicsItem *, qreal> &placed,
 				return false;
 		}
 	}
-	if (!gained)
-		return false;
+	return gained && !coversMore(placed, moves);
+}
 
+/**
+	@return true if with @a moves, as against @a placed, a symbol or text
+	that moves comes to cover more of one that does not move along with it,
+	or a symbol comes to lie on a wire that has nothing to do with it
+*/
+bool SelectionBranches::coversMore(const QHash<QGraphicsItem *, qreal> &placed,
+								   const QHash<QGraphicsItem *, qreal> &moves) const
+{
+	const auto shift = [&](QGraphicsItem *item) { return moves.value(item) - placed.value(item); };
+	const QList<Conductor *> conductors = m_diagram->conductors();
 	QList<QGraphicsItem *> items;
 	for (QGraphicsItem *item : m_diagram->items())
 		if (!item->parentItem() && item->isVisible()
@@ -374,7 +469,7 @@ bool SelectionBranches::improves(const QHash<QGraphicsItem *, qreal> &placed,
 			const QList<QRectF> theirs = partsOf(item);
 			if (covered(ours, moves.value(it.key()), theirs, moves.value(item))
 					> covered(ours, placed.value(it.key()), theirs, placed.value(item)) + 1)
-				return false;
+				return true;
 		}
 
 			//Nor may it land on a wire that has nothing to do with it
@@ -391,10 +486,10 @@ bool SelectionBranches::improves(const QHash<QGraphicsItem *, qreal> &placed,
 			const QPainterPath path = conductor->mapToScene(conductor->path());
 			if (runsOver(path, symbol.translated(it.value(), 0))
 					&& !runsOver(path, symbol.translated(placed.value(it.key()), 0)))
-				return false;
+				return true;
 		}
 	}
-	return true;
+	return false;
 }
 
 /**
@@ -439,7 +534,8 @@ QUndoCommand *SelectionBranches::straighten(int *left) const
 
 /**
 	@return the movement of each branch that spreads them evenly between
-	@a from and @a to, see BranchLayout::spread(); empty if they do not fit
+	@a from and @a to, see BranchLayout::spread(), each row of them on its
+	own, see BranchLayout::rows(); empty if they do not fit
 */
 QList<qreal> SelectionBranches::spread(qreal from, qreal to, bool margins) const
 {
@@ -447,7 +543,74 @@ QList<qreal> SelectionBranches::spread(qreal from, qreal to, bool margins) const
 	for (const BranchLayout::Branch &branch : m_branches)
 		spans << BranchLayout::span(m_nodes, branch);
 	const int grid = FolioGrid::step(QSettings().value(FolioGrid::x_key), Diagram::xGrid);
-	return BranchLayout::spread(spans, from, to, grid, margins);
+
+		//Branches one above the other are spread each in their own row
+	QList<qreal> offsets(spans.size(), 0);
+	bool any = false;
+	for (const QList<int> &row : BranchLayout::rows(spans))
+	{
+		if (row.size() < 2)
+			continue;
+		QList<BranchLayout::Span> in_row;
+		for (int i : row)
+			in_row << spans.at(i);
+		const QList<qreal> placed = BranchLayout::spread(in_row, from, to, grid, margins);
+		if (placed.isEmpty())
+			return {};
+		for (int i = 0 ; i < row.size() ; ++i)
+			offsets[row.at(i)] = placed.at(i);
+		any = true;
+	}
+	return any ? offsets : QList<qreal>();
+}
+
+/**
+	@return true if moving each branch by its own of @a offsets would make
+	it cover other things on the sheet, see coversMore()
+*/
+bool SelectionBranches::covers(const QList<qreal> &offsets) const
+{
+	QHash<QGraphicsItem *, qreal> moves;
+	for (int i = 0 ; i < m_branches.size() && i < offsets.size() ; ++i)
+		for (QGraphicsObject *item : items(i))
+			moves.insert(item, offsets.at(i));
+	return coversMore({}, moves);
+}
+
+/**
+	@return true if moving each branch by its own of @a offsets would pull
+	apart a wire between two things that move differently and that is not
+	one the branches can slide along: a supply running across the sheet
+	between terminals that face up, a return between terminals that face
+	down, or a wire coming down
+	from something above that stays, such as a main switch over them.
+	Branches wired to each other across the sheet are not for spreading.
+*/
+bool SelectionBranches::tangles(const QList<qreal> &offsets) const
+{
+	QHash<const QGraphicsItem *, qreal> moves;
+	for (int i = 0 ; i < m_branches.size() && i < offsets.size() ; ++i)
+		for (QGraphicsObject *item : items(i))
+			moves.insert(item, offsets.at(i));
+	for (const Conductor *conductor : m_diagram->conductors())
+	{
+		const Terminal *a = conductor->terminal1, *b = conductor->terminal2;
+		if (qAbs(moves.value(a->parentElement()) - moves.value(b->parentElement())) < 0.5)
+			continue;
+		const QPointF along = b->dockConductor() - a->dockConductor();
+		if (a->orientation() == b->orientation()
+				&& (a->orientation() == Qet::North || a->orientation() == Qet::South)
+				&& qAbs(along.y()) < qAbs(along.x()))
+			continue;
+		if (b->orientation() == Qet::South)
+			std::swap(a, b);
+		if (a->orientation() == Qet::South && b->orientation() == Qet::North
+				&& b->dockConductor().y() > a->dockConductor().y()
+				&& !moves.contains(a->parentElement()))
+			continue;
+		return true;
+	}
+	return false;
 }
 
 /**

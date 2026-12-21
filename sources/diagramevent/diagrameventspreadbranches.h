@@ -33,7 +33,11 @@ class SpreadPreview;
 	right click leaves everything as it is.
 
 	The line is a measure only, nothing is added to the sheet. If the
-	branches do not fit along it, nothing moves and another can be drawn.
+	branches do not fit along it, or would cover other symbols, texts or
+	wires there, nothing moves and another can be drawn. Nothing moves
+	either when the branches are wired to each other across the sheet, see
+	SelectionBranches::tangles(). Branches one above
+	the other are spread each in their own row.
 */
 class DiagramEventSpreadBranches : public DiagramEventInterface
 {
@@ -63,6 +67,7 @@ class DiagramEventSpreadBranches : public DiagramEventInterface
 		QList<QPointer<QGraphicsObject>> m_selection;
 		SpreadPreview *m_preview = nullptr;
 		QList<qreal> m_offsets;
+		bool m_blocked = false;
 		QPointF m_start;
 		bool m_pressed = false;
 };

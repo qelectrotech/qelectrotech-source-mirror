@@ -62,10 +62,12 @@ class SpreadPreview : public QGraphicsItem
 			setAcceptedMouseButtons(Qt::NoButton);
 		}
 
-		void set(const QLineF &line, const QList<qreal> &offsets)
+			/// @a blocked : the branches would cover something there
+		void set(const QLineF &line, const QList<qreal> &offsets, bool blocked)
 		{
 			m_line = line;
 			m_offsets = offsets;
+			m_blocked = blocked;
 			QGraphicsItem::update();
 		}
 
@@ -73,7 +75,7 @@ class SpreadPreview : public QGraphicsItem
 
 		void paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *) override
 		{
-			const QColor color = m_offsets.isEmpty() ? QColor(200, 30, 30) : QColor(30, 110, 200);
+			const QColor color = m_offsets.isEmpty() || m_blocked ? QColor(200, 30, 30) : QColor(30, 110, 200);
 			for (int i = 0 ; i < m_offsets.size() ; ++i)
 			{
 				const Ghost &ghost = m_ghosts.at(i);
@@ -119,6 +121,7 @@ class SpreadPreview : public QGraphicsItem
 		QList<Ghost> m_ghosts;
 		QList<qreal> m_offsets;
 		QLineF m_line;
+		bool m_blocked = false;
 };
 
 /**
@@ -207,9 +210,18 @@ void DiagramEventSpreadBranches::update(qreal x)
 	const QRectF sheet = m_diagram->border_and_titleblock.insideBorderRect();
 	m_offsets = line ? m_branches.spread(m_start.x(), x, false)
 					 : m_branches.spread(sheet.left(), sheet.right(), true);
-	m_preview->set(line ? QLineF(m_start, QPointF(x, m_start.y())) : QLineF(), m_offsets);
+	const bool tangled = !m_offsets.isEmpty() && m_branches.tangles(m_offsets);
+	m_blocked = tangled || (!m_offsets.isEmpty() && m_branches.covers(m_offsets));
+	m_preview->set(line ? QLineF(m_start, QPointF(x, m_start.y())) : QLineF(), m_offsets, m_blocked);
 
-	if (m_offsets.isEmpty())
+	if (tangled)
+		showMessage(tr("These branches are wired to each other or to other symbols across the sheet: "
+					   "spreading them would pull the wires apart; Esc: cancel"));
+	else if (m_blocked)
+		showMessage(line ? tr("Along this line the branches would cover other symbols, texts or wires: draw another one; Esc: cancel")
+						 : tr("Over the whole sheet the branches would cover other symbols, texts or wires: "
+							  "hold and drag a line where they fit instead; Esc: cancel"));
+	else if (m_offsets.isEmpty())
 		showMessage(line ? tr("The branches do not fit along this line: draw a longer one; Esc: cancel")
 						 : tr("The branches do not fit on this sheet side by side; Esc: cancel"));
 	else if (line)
@@ -228,7 +240,7 @@ void DiagramEventSpreadBranches::update(qreal x)
 */
 void DiagramEventSpreadBranches::apply()
 {
-	if (!m_diagram || m_diagram->isReadOnly() || m_offsets.isEmpty())
+	if (!m_diagram || m_diagram->isReadOnly() || m_offsets.isEmpty() || m_blocked)
 		return;
 	QUndoCommand *command = m_branches.spreadCommand(m_offsets);
 	QString message = command ? tr("%n branches spread evenly", "", m_branches.count())

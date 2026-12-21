@@ -6,7 +6,9 @@
 // Straightening puts the terminals of each branch in line under its fuse.
 // Spreading is driven with the mouse: a horizontal line keeps the branches
 // and their labels inside it, a click uses the whole sheet, a line that is
-// too short and Escape move nothing. Each is one undo step.
+// too short and Escape move nothing. Each is one undo step. Nothing is
+// put on a text in the way, texts that touch go along together, and
+// branches in two rows are spread row by row.
 #include <QApplication>
 #include <QFontDatabase>
 #include <QGraphicsSceneMouseEvent>
@@ -263,6 +265,164 @@ int main(int argc, char **argv)
 		scene->removeItem(beside);
 		delete beside;
 		undo.redo();
+
+			// Something in the way: spread over the sheet, a symbol would
+			// come to lie on a text, so nothing moves and the tool waits
+		{
+			const QList<QPointF> here = positions(scene);
+			start(scene);
+			key(scene, Qt::Key_Return);
+			Element *goes = nullptr;
+			qreal far = 0, at = 0;
+			QHash<Element *, qreal> spread_x;
+			for (Element *element : scene->elements())
+				spread_x.insert(element, element->pos().x());
+			undo.undo();
+			check(positions(scene) == here, "undone");
+			for (Element *element : scene->elements())
+				if (qAbs(spread_x.value(element) - element->pos().x()) > far) {
+					goes = element;
+					far = qAbs(spread_x.value(element) - element->pos().x());
+					at = spread_x.value(element) - element->pos().x();
+				}
+			check(goes && far > 20, "a symbol that moves far");
+			const QPointF was = goes->pos();
+			auto *note = new IndependentTextItem("In the way");
+			scene->addItem(note);
+			note->setPos(goes->sceneBoundingRect().center() + QPointF(at, 0));
+			const int steps_before = undo.index();
+			start(scene);
+			key(scene, Qt::Key_Return);
+			check(goes->pos() == was && undo.index() == steps_before, "nothing is put on a text in the way");
+			check(scene->eventInterfaceIsRunning(), "a line can be drawn instead");
+			key(scene, Qt::Key_Escape);
+			scene->removeItem(note);
+			delete note;
+		}
+
+			// A wire from one branch up to the next: they are wired across
+			// the sheet, and spreading would pull the wire apart
+		{
+			select(scene);
+			const SelectionBranches branches(scene);
+			Terminal *from = nullptr, *to = nullptr;
+			for (QGraphicsObject *item : branches.items(0))
+				if (auto *element = qgraphicsitem_cast<Element *>(item))
+					for (Terminal *terminal : element->terminals())
+						if (terminal->orientation() == Qet::South
+								&& (!from || terminal->dockConductor().y() > from->dockConductor().y()))
+							from = terminal;
+			for (QGraphicsObject *item : branches.items(1))
+				if (auto *element = qgraphicsitem_cast<Element *>(item))
+					for (Terminal *terminal : element->terminals())
+						if (terminal->orientation() == Qet::North
+								&& (!to || terminal->dockConductor().y() < to->dockConductor().y()))
+							to = terminal;
+			check(from && to && to->dockConductor().y() < from->dockConductor().y(), "a wire going up");
+			auto *across = new Conductor(from, to);
+			scene->addItem(across);
+			const QList<QPointF> here = positions(scene);
+			const int steps_before = undo.index();
+			start(scene);
+			key(scene, Qt::Key_Return);
+			check(positions(scene) == here && undo.index() == steps_before, "branches wired across are not spread");
+			key(scene, Qt::Key_Escape);
+			scene->removeItem(across);
+			delete across;
+		}
+
+			// Two texts that touch, one at a branch: both go with it, even
+			// if the other is nearer the next branch across the sheet
+		{
+				//Spread over the sheet first, for room between them
+			const int steps_before = undo.index();
+			start(scene);
+			key(scene, Qt::Key_Return);
+			check(undo.index() == steps_before + 1, "spread for room");
+			const QList<QRectF> branch_at = footprints(scene);
+			auto *a = new IndependentTextItem("AAAAAA");
+			auto *b = new IndependentTextItem("B");
+			scene->addItem(a);
+			scene->addItem(b);
+				//Half over the first branch, half beside it
+			a->setPos(branch_at.at(0).right() - a->sceneBoundingRect().width() / 2, branch_at.at(0).center().y());
+			const qreal reach = a->sceneBoundingRect().right() - branch_at.at(0).right();
+				//The other reaches nearer to the second branch than to the first
+			const qreal room = branch_at.at(1).left() - a->sceneBoundingRect().right() - 4;
+			check(reach > 15 && room > 30, "room between the branches");
+			QString text = QStringLiteral("B");
+			while (b->sceneBoundingRect().width() < room - 6) {
+				text += QLatin1Char('B');
+				b->setPlainText(text);
+			}
+			b->setPos(a->sceneBoundingRect().right() - 0.5 - (b->sceneBoundingRect().left() - b->pos().x()),
+					  a->pos().y());
+			check(branch_at.at(1).left() - b->sceneBoundingRect().right() < reach
+				  && b->sceneBoundingRect().right() < branch_at.at(1).left(),
+				  "the second text is nearer the second branch");
+			select(scene);
+			a->setSelected(true);
+			b->setSelected(true);
+			const SelectionBranches with_texts(scene);
+			bool together = false;
+			for (int i = 0 ; i < with_texts.count() ; ++i)
+				together = together || (with_texts.items(i).contains(a) && with_texts.items(i).contains(b));
+			check(together, "texts that touch go with the same branch");
+			scene->removeItem(a);
+			scene->removeItem(b);
+			delete a;
+			delete b;
+			undo.undo();
+		}
+
+			// Two rows: a copy of the branches below them is spread in a
+			// row of its own, column under column
+		{
+			const QList<Element *> originals = scene->elements();
+			const QList<Conductor *> wires = scene->conductors();
+			QHash<Element *, Element *> copy;
+			for (Element *element : originals) {
+				auto *twin = new Element(element->location());
+				scene->addItem(twin);
+				twin->setPos(element->pos() + QPointF(0, 600));
+				copy.insert(element, twin);
+			}
+			QList<Conductor *> twin_wires;
+			for (Conductor *wire : wires) {
+				Element *a = wire->terminal1->parentElement(), *b = wire->terminal2->parentElement();
+				auto *twin = new Conductor(copy.value(a)->terminals().at(a->terminals().indexOf(wire->terminal1)),
+										   copy.value(b)->terminals().at(b->terminals().indexOf(wire->terminal2)));
+				scene->addItem(twin);
+				twin_wires << twin;
+			}
+			scene->clearSelection();
+			for (Element *element : scene->elements())
+				element->setSelected(true);
+			const SelectionBranches two_rows(scene);
+			check(two_rows.count() == 8, "eight branches in two rows");
+			const QList<qreal> offsets = two_rows.spread(sheet.left(), sheet.right(), true);
+			check(!offsets.isEmpty() && !two_rows.covers(offsets), "the rows fit on the sheet");
+			QHash<Element *, QPointF> first_row;
+			for (Element *element : originals)
+				first_row.insert(element, element->pos());
+			QUndoCommand *rows = two_rows.spreadCommand(offsets);
+			check(rows, "the rows are spread");
+			rows->redo();
+			for (Element *element : originals)
+				check(qAbs(copy.value(element)->pos().x() - element->pos().x()) < 0.01, "each column stays under the one above");
+			rows->undo();
+			delete rows;
+			for (Conductor *wire : twin_wires) {
+				scene->removeItem(wire);
+				delete wire;
+			}
+			for (Element *twin : std::as_const(copy)) {
+				scene->removeItem(twin);
+				delete twin;
+			}
+			for (Element *element : originals)
+				check(element->pos() == first_row.value(element), "the first row is back as it was");
+		}
 
 			// A locked symbol keeps its whole branch where it is
 		scene->clearSelection();
