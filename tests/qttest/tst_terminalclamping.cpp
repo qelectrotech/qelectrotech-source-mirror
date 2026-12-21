@@ -291,6 +291,13 @@ class tst_terminalclamping : public QObject
 		real->element()->setElementData(data);
 		QVERIFY2(bottom() > before, qPrintable(QStringLiteral("%1 %2").arg(bottom()).arg(before)));
 
+			//A form of four entries on a symbol of three clamping points:
+			//which entry is which cannot be told, so every wire stays at
+			//the top, at its point, as with no form
+		data.setTerminalForm(ElementData::TFormFeedThrough4);
+		real->element()->setElementData(data);
+		QCOMPARE(bottom(), before);
+
 			//The setting off: as before
 		QetSettings::setStripWireClampingPointsShown(false);
 		QCOMPARE(bottom(), before);
