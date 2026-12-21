@@ -68,6 +68,7 @@ class TerminalStripModel : public QAbstractTableModel
 			Section = 18,
 			Width = 19,
 			Separator = 20,
+			EndStop = 21,
 			Invalid = 99
 		};
 

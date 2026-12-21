@@ -65,8 +65,9 @@ const int COLOR_CELL = 17;
 const int SECTION_CELL = 18;
 const int WIDTH_CELL = 19;
 const int SEPARATOR_CELL = 20;
+const int END_STOP_CELL = 21;
 
-const int COLUMN_COUNT = 21;
+const int COLUMN_COUNT = 22;
 
 static QVector<bool> UNMODIFIED_CELL_VECTOR(COLUMN_COUNT, false);
 
@@ -144,12 +145,14 @@ TerminalStripModel::Column TerminalStripModel::columnTypeForIndex(const QModelIn
 			case 11 : return CableTarget;
 			case 12 : return Type;
 			case 13 : return Function;
-			case 14 : return Led;
-			case 15 : return Shield;
-			case 16 : return Color;
-			case 17 : return Section;
-			case 18 : return Width;
-			case 19 : return Separator;
+			case 14 : return Form;
+			case 15 : return Led;
+			case 16 : return Shield;
+			case 17 : return Color;
+			case 18 : return Section;
+			case 19 : return Width;
+			case 20 : return Separator;
+			case 21 : return EndStop;
 			default : return Invalid;
 		}
 	}
@@ -274,6 +277,11 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 			   index.column() == SEPARATOR_CELL)
 	{
 		return mrtd.separator_ ? Qt::Checked : Qt::Unchecked;
+	}
+	else if (role == Qt::CheckStateRole &&
+			   index.column() == END_STOP_CELL)
+	{
+		return mrtd.end_stop_ ? Qt::Checked : Qt::Unchecked;
 	}
 	else if (role == Qt::ForegroundRole &&
 			 index.column() == XREF_CELL && mrtd.spare_)
@@ -430,6 +438,12 @@ bool TerminalStripModel::setData(const QModelIndex &index, const QVariant &value
 		modified_ = true;
 		modified_cell = SEPARATOR_CELL;
 	}
+	else if (column_ == END_STOP_CELL)
+	{
+		mrtd.end_stop_ = value.toBool();
+		modified_ = true;
+		modified_cell = END_STOP_CELL;
+	}
 	else if (column_ == COLOR_CELL &&
 			 role == Qt::EditRole)
 	{
@@ -553,6 +567,7 @@ QVariant TerminalStripModel::headerData(int section, Qt::Orientation orientation
 				case SECTION_CELL:    return tr("Section (mm²)");
 				case WIDTH_CELL:      return tr("Width (mm)");
 				case SEPARATOR_CELL:  return tr("Separator plate after");
+				case END_STOP_CELL:   return tr("End stop after");
 				default : return QVariant();
 			}
 		}
@@ -590,7 +605,7 @@ Qt::ItemFlags TerminalStripModel::flags(const QModelIndex &index) const
 		|| c == FORM_CELL
 		|| c == COLOR_CELL || c == SECTION_CELL || c == WIDTH_CELL)
 		flags = flags | Qt::ItemIsEditable;
-	if (c == LED_CELL || c == SHIELD_CELL || c == SEPARATOR_CELL) {
+	if (c == LED_CELL || c == SHIELD_CELL || c == SEPARATOR_CELL || c == END_STOP_CELL) {
 		flags = flags | Qt::ItemIsUserCheckable;
 	}
 	return flags;

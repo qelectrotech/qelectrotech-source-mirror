@@ -2047,6 +2047,23 @@ void TerminalStripDrawer::paint(QPainter *painter)
 				painter->drawLine(QPointF{0, rect_.top() - 3}, QPointF{0, rect_.top() + rect_.height() + 3});
 				painter->restore();
 			}
+
+				//End stop after the physical terminal : a black bar, wider
+				//and longer than the separator plate, so the two never
+				//look alike (issue #2136)
+			const bool end_stop_after_ = std::any_of(real_terminal_vector.cbegin(), real_terminal_vector.cend(),
+													 [](const QSharedPointer<AbstractRealTerminalInterface> &real_t) {
+				return real_t && real_t->hasEndStopAfter();
+			});
+			if (end_stop_after_ && real_t_count > 0 && offset_ >= 0 && offset_ < 4)
+			{
+				const auto &rect_{m_pattern->m_terminal_rect.at(offset_)};
+				painter->save();
+				painter->setPen(Qt::NoPen);
+				painter->setBrush(Qt::black);
+				painter->drawRect(QRectF{-3, rect_.top() - 4, 6, rect_.height() + 8});
+				painter->restore();
+			}
 			physical_index++;
         }
         painter->restore();

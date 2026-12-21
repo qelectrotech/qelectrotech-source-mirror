@@ -1476,6 +1476,21 @@ bool RealTerminal::hasSeparatorAfter() const {
 }
 
 /**
+ * @brief RealTerminal::hasEndStopAfter
+ * @return true if an end stop is mounted after this terminal, between
+ * this terminal and the next one of the strip: it holds a group of
+ * terminals in place on the rail, as the end stops at both ends of the
+ * strip do (issue #2136).
+ */
+bool RealTerminal::hasEndStopAfter() const {
+	if (hasData()) {
+		return QET::infoFlagIsTrue(
+			terminalData().m_informations.value(endStopInfoKey()).toString());
+	}
+	return false;
+}
+
+/**
  * @brief RealTerminal::conductor
  * @return
  */
