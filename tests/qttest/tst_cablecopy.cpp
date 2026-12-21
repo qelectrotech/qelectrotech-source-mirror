@@ -18,6 +18,8 @@
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/ui/selectautonumw.h"
+#include "bridge/bridge.h"
+#include "bridge/bridgepart.h"
 #include "cable/cable.h"
 #include "cable/cablemanager.h"
 #include "cable/cablepart.h"
@@ -31,6 +33,7 @@
 #include "factory/elementfactory.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/conductordefinitionmark.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
@@ -385,6 +388,44 @@ class tst_cablecopy : public QObject
 			//letter W is all a cable is called here -- the number the
 			//cable had where it was drawn does not travel with it
 		QCOMPARE(made->designation(), QStringLiteral("W"));
+	}
+
+		//A bridge line and the mark a conductor definition shows used to
+		//share one graphics item type, so copying a folio took the mark
+		//for a bridge line and crashed on it
+	void folioFragmentTellsAMarkFromABridgeLine()
+	{
+		QVERIFY(BridgePart::Type != ConductorDefinitionMark::Type);
+
+		QETProject *project = m_diagram->project();
+		Diagram *folio = project->addNewDiagram();
+		QVERIFY(folio);
+		const Drawing drawing = drawCable(folio, {QLineF(80, 200, 160, 200)});
+		QVERIFY(drawing.wires.size() == 2);
+			//The mark is a child of its wire, so it is part of everything
+			//the folio holds
+		auto *mark = new ConductorDefinitionMark(drawing.wires.first());
+		QVERIFY(mark);
+
+			//A bridge line on the same folio
+		BridgePartData data;
+		data.uuid = QUuid::createUuid();
+		data.diagram = folio->uuid();
+		data.p1 = QPointF(80, 250);
+		data.p2 = QPointF(160, 250);
+		auto *bridge = new Bridge(project);
+		bridge->addPart(data);
+		auto *line = new BridgePart(data);
+		line->setBridge(bridge);
+		folio->addItem(line);
+
+		const QDomDocument fragment = folio->folioFragment();
+		const QDomElement block = fragment.documentElement().firstChildElement(
+					QStringLiteral("bridge_copies"));
+		QVERIFY2(!block.isNull(), "the bridge line did not travel with the folio");
+		const QDomElement unit = block.firstChildElement(QStringLiteral("bridge"));
+		QVERIFY(!unit.isNull());
+		QCOMPARE(unit.childNodes().size(), 1);
 	}
 
 		//A project which numbers its cables numbers the cable it is
