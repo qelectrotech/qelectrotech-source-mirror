@@ -8,6 +8,7 @@
 #include <qetapp.h>
 #include <qetdiagrameditor.h>
 #include <qetproject.h>
+#include <copyfragment.h>
 #include <ElementsCollection/xmlelementcollection.h>
 #include <NameList/nameslist.h>
 #include <diagramcommands.h>
@@ -67,7 +68,12 @@ m_preview_item(nullptr)
 
 		if (!diagram_node.isNull()) {
 			dummy_diagram->setDisplayGrid(false);
-			dummy_diagram->fromXml(diagram_node, QPointF(0, 0), false, nullptr);
+			DiagramContent preview_content;
+				//The cable and bridge lines come with the rest, or the
+				//ghost under the cursor would show a template with its
+				//wires but without the cable drawn across them
+			CopyFragment::Lines preview_lines =
+					CopyFragment::read(dummy_diagram, diagram_node, QPointF(), preview_content);
 
 			// Compute bounding rect of TOP-LEVEL items only (matching fromXml's added_items logic)
 			// Child items (DynamicElementTextItem, Terminal) are NOT included - they move with parents
@@ -293,7 +299,12 @@ void DiagramEventAddMacro::addMacro(QPointF final_pos)
 		if (final_pos.isNull()) {
 			final_pos = QPointF(0.1, 0.1);
 		}
-		m_diagram->fromXml(cloned_node, final_pos, false, &pasted_content);
+			//The cable and bridge lines of the template come with its
+			//items: Diagram::fromXml() builds them only when asked, and
+			//what they become -- which wire each colour label takes, the
+			//commands which hold them -- is put down with the paste
+		CopyFragment::Lines lines =
+				CopyFragment::read(m_diagram, cloned_node, final_pos, pasted_content);
 		m_diagram->refreshContents();
 
 			// Prevent PasteDiagramCommand from erasing labels (BMK)
@@ -303,7 +314,7 @@ void DiagramEventAddMacro::addMacro(QPointF final_pos)
 			//and does not number them either: the labels are the ones saved
 		auto *paste = new PasteDiagramCommand(m_diagram, pasted_content);
 		paste->setAutoNumbering(false);
-		m_diagram->undoStack().push(paste);
+		CopyFragment::push(m_diagram, lines, pasted_content, paste);
 		settings.setValue("diagramcommands/erase-label-on-copy", saved_erase);
 	}
 }

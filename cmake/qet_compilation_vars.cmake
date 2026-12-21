@@ -362,6 +362,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagramcontext.h
   ${QET_DIR}/sources/diagram.cpp
   ${QET_DIR}/sources/diagram.h
+  ${QET_DIR}/sources/copyfragment.cpp
+  ${QET_DIR}/sources/copyfragment.h
   ${QET_DIR}/sources/diagramposition.cpp
   ${QET_DIR}/sources/diagramposition.h
   ${QET_DIR}/sources/diagramview.cpp

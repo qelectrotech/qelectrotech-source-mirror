@@ -57,9 +57,17 @@ namespace CableCopy
 		///Put the cable lines selected on @a diagram into @a document
 	void write(Diagram *diagram, QDomDocument &document);
 
+		///Put every cable line @a diagram holds into @a document: a copy
+		///of the whole folio takes its lines with it whatever is selected
+		///on it, which for a folio duplicated from the project tree is
+		///nothing at all
+	void writeFolio(Diagram *diagram, QDomDocument &document);
+
 		///Build new cables of their own for the lines @a root holds,
 		///at the coordinates the fragment carries, with the colour
 		///labels of the copied section carried over as they were.
+		///Sections of one cable in @a root become one cable in the copy,
+		///the way the lines of one bridge already do (BridgeCopy::read).
 		///Nothing is asked and no wire is taken yet: that needs the
 		///place the lines have really been put at, which only the
 		///caller knows

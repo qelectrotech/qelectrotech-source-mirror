@@ -19,6 +19,7 @@
 #include "placecopy.h"
 
 #include "autoNum/elementautonumschemecommand.h"
+#include "copyfragment.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "diagramcontext.h"
@@ -125,6 +126,11 @@ namespace
 	{
 		const QString plant_key = QETInformation::ELMT_PLANT;
 		QList<Element *> new_elements;
+			//What each copy was read with, and the cable and bridge
+			//lines it brought: put down once the copies have identities
+			//of their own, at the end of this
+		QList<DiagramContent> contents;
+		QList<CopyFragment::Lines> lines;
 		for (qsizetype i = 0 ; i < sources.size() ; ++i) {
 			Diagram *source = sources.at(i);
 			Diagram *copy = copies.at(i);
@@ -150,10 +156,14 @@ namespace
 
 				//As the folio duplication: is_copy_command writes the
 				//texts of slaves, reports and conductor definitions as the
-				//copy has to read them
-			QDomDocument doc = source->toXml(true, true);
+				//copy has to read them. The fragment carries the cable and
+				//bridge lines of the folio too, which Diagram::toXml()
+				//never writes -- they are not its items.
+			QDomDocument doc = source->folioFragment();
 			QDomElement root = doc.documentElement();
-			copy->fromXml(root, QPointF(0, 0), false, nullptr);
+			DiagramContent content;
+			lines << CopyFragment::read(copy, root, QPointF(), content);
+			contents << content;
 
 			for (QGraphicsItem *item : copy->items())
 				if (auto *element = dynamic_cast<Element *>(item))
@@ -212,6 +222,11 @@ namespace
 				}
 			}
 		}
+			//The lines of each copy go down now that its symbols have
+			//identities of their own: as steps of the macro around this,
+			//so undoing the copy takes its cables and bridges with it
+		for (qsizetype i = 0 ; i < copies.size() ; ++i)
+			CopyFragment::push(copies.at(i), lines[i], contents.at(i), nullptr);
 			//Formulas follow the project's numbering schemes; the labels
 			//themselves are not numbered again
 		ElementAutoNumSchemeCommand::linkPasted(project, new_elements);

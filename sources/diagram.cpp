@@ -3473,13 +3473,34 @@ void Diagram::setItemGroup(QGraphicsItem *item, const QUuid &group)
 
 /**
 	@brief Diagram::selectionFragment
-	@return the selection as a copy writes it, cable lines included
+	@return the selection as a copy writes it, cable and bridge lines
+	included. The one way a copy of a selection is written, so that
+	every place which makes one -- the clipboard, a duplicate, a
+	template, a script -- carries the same thing and none of them can
+	leave the lines out.
 */
-QString Diagram::selectionFragment()
+QDomDocument Diagram::selectionFragment()
 {
 	QDomDocument document = toXml(false, true);
 	CableCopy::write(this, document);
-	return document.toString();
+	BridgeCopy::write(this, document);
+	return document;
+}
+
+/**
+	@brief Diagram::folioFragment
+	@return this whole folio as a copy writes it, cable and bridge lines
+	included. selectionFragment()'s sibling for a copy of the folio
+	rather than of a selection: a folio duplicated from the project tree
+	has nothing selected on it, so its lines would be left behind by a
+	selection's own fragment.
+*/
+QDomDocument Diagram::folioFragment()
+{
+	QDomDocument document = toXml(true, true);
+	CableCopy::writeFolio(this, document);
+	BridgeCopy::writeFolio(this, document);
+	return document;
 }
 
 /**
