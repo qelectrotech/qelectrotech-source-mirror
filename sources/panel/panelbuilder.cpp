@@ -318,16 +318,22 @@ QList<PanelBuilder::Candidate> PanelBuilder::candidates(Diagram *diagram)
 			Candidate c;
 			c.element = e;
 			c.label = label;
-			c.width_mm = PanelLayout::infoNumber(e, QStringLiteral("width_mm"));
-			c.height_mm = PanelLayout::infoNumber(e, QStringLiteral("height_mm"));
-			if (sync) {
-				const auto info = e->elementInformations();
-				if (!info.value(QETInformation::ELMT_WIDTH).toString().isEmpty())
-					c.width_mm = PanelLayout::infoNumber(e, QETInformation::ELMT_WIDTH);
-				if (!info.value(QETInformation::ELMT_HEIGHT).toString().isEmpty())
-					c.height_mm = PanelLayout::infoNumber(e, QETInformation::ELMT_HEIGHT);
-			}
-			c.depth_mm = PanelLayout::infoNumber(e, QStringLiteral("depth_mm"));
+				// The sizes width_mm, height_mm and depth_mm of the device,
+				// else those of its main article (the Parts tab); keeping
+				// footprints in sync prefers the article. All three come
+				// from the same place, never one from each.
+			const QStringList own{QStringLiteral("width_mm"), QStringLiteral("height_mm"),
+								  QStringLiteral("depth_mm")};
+			const QStringList article{QETInformation::ELMT_WIDTH, QETInformation::ELMT_HEIGHT,
+									  QETInformation::ELMT_DEPTH};
+			const auto any = [e](const QStringList &keys) {
+				return std::any_of(keys.cbegin(), keys.cend(),
+								   [e](const QString &key) {return PanelLayout::infoNumber(e, key) > 0;});
+			};
+			const QStringList &keys = any(article) && (sync || !any(own)) ? article : own;
+			c.width_mm = PanelLayout::infoNumber(e, keys.at(0));
+			c.height_mm = PanelLayout::infoNumber(e, keys.at(1));
+			c.depth_mm = PanelLayout::infoNumber(e, keys.at(2));
 			c.placed = placed.contains(label) || placedIds.contains(e->uuid());
 			out << c;
 		}

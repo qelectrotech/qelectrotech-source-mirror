@@ -750,6 +750,9 @@ qet_add_app_test(tst_exportquery tst_exportquery.cpp)
 # qet_cables: one row per cable, in its own place or its first folio's (tst_cablelist, above).
 # The labels file behind a symbol's prefix is read once, and again only when it changes.
 qet_add_app_test(tst_labelsfilecache tst_labelsfilecache.cpp)
+# The medium of a terminal (electrical, pipe, signal): read, written
+# only when not electrical, kept by a placed element and by the project.
+qet_add_app_test(tst_terminalmedium tst_terminalmedium.cpp)
 # The prefix dialog names the folders the way the collection panel does (#1802).
 qet_add_app_test(tst_prefixdialogtitles tst_prefixdialogtitles.cpp)
 # The prefix dialog also edits the company collection, and shows where the
@@ -775,6 +778,9 @@ qet_add_app_test(tst_symbolpicturecache tst_symbolpicturecache.cpp)
 # What a terminal strip says about the wires which end at it, and how
 # long the stub it draws above itself has to be for it.
 qet_add_app_test(tst_stripwires tst_stripwires.cpp)
+# The clamping point of each wire of a terminal block (issue #2136): the
+# manager and terminal list columns, and the plans' setting, off by default.
+qet_add_app_test(tst_terminalclamping tst_terminalclamping.cpp)
 # A copy of a conductor definition keeps the point its right-aligned texts
 # stand on, as a copy of a folio report does.
 qet_add_app_test(tst_conductordefcopy tst_conductordefcopy.cpp)
@@ -1093,6 +1099,10 @@ qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 # dialog placing one lists the parts, says which of them are already placed
 # and can place them all at once, every part on a folio of its own.
 qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
+
+# An end stop after a terminal (issue #2136): the column of the terminal
+# block manager, the saved choice, and the room the realistic plan gives it.
+qet_add_app_test(tst_terminalendstop tst_terminalendstop.cpp)
 
 # Deleting the symbol of a terminal a bridge of its terminal block
 # joins: the bridge loses it and the undo brings both back. A terminal
@@ -3223,8 +3233,17 @@ endif()
 # sticking out of the terminal it was dragged level with or past.
 qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
 
+# Roadmap item 8: a wire routed automatically saved with its path (<routed>),
+# drawn as saved while its ends are the same, routed again on a move or reset.
+qet_add_app_test(tst_routedwirepath tst_routedwirepath.cpp)
+
 # Distribute horizontally / vertically (#1069 stage 3) on a real folio.
 qet_add_app_test(tst_aligndistribute tst_aligndistribute.cpp)
 
 # "Align to this item" (#1069 stage 2b): the clicked symbol stays, the rest line up on it.
 qet_add_app_test(tst_alignreference tst_alignreference.cpp)
+
+# Circuit types and instances (IEC 61082-1 11.2, discussion #2207): a type
+# made of a selection, instances drawn from it with their own designation
+# and value set, kept by .qet, .qetz and .qetdb, detached as ordinary drawing.
+qet_add_app_test(tst_circuittypes tst_circuittypes.cpp)

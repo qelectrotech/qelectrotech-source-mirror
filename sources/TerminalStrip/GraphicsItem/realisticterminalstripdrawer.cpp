@@ -74,6 +74,7 @@ struct PhysicalGeometry
 {
 	qreal width_mm{0};
 	bool separator_after{false};	//A separator plate is mounted after this terminal
+	bool end_stop_after{false};		//An end stop is mounted after this terminal
 	QVector<QSharedPointer<AbstractRealTerminalInterface>> reals;
 		//Index of the physical terminal in the strip, and of each real terminal
 		//in the physical terminal : the same indexes than the schematic style,
@@ -119,6 +120,7 @@ QVector<PhysicalGeometry> geometry(const AbstractTerminalStripInterface *strip)
 		QVector<int> indexes_;
 		qreal width_mm_{0};
 		bool separator_after_{false};
+		bool end_stop_after_{false};
 		int real_index_{-1};
 		for (const auto &real_t : physical_t->realTerminals())
 		{
@@ -130,6 +132,7 @@ QVector<PhysicalGeometry> geometry(const AbstractTerminalStripInterface *strip)
 			indexes_.append(real_index_);
 			width_mm_ = std::max(width_mm_, real_t->widthMm());
 			separator_after_ = separator_after_ || real_t->hasSeparatorAfter();
+			end_stop_after_ = end_stop_after_ || real_t->hasEndStopAfter();
 			if (reals_.size() == 4) {	//Same limit than the schematic style
 				break;
 			}
@@ -157,6 +160,7 @@ QVector<PhysicalGeometry> geometry(const AbstractTerminalStripInterface *strip)
 			g_.level_count = static_cast<int>(reals_.size());
 				//The separator plate is mounted after the whole terminal
 			g_.separator_after = separator_after_ && k == reals_.size() - 1;
+			g_.end_stop_after = end_stop_after_ && k == reals_.size() - 1;
 			geometry_.append(g_);
 		}
 	}
@@ -227,6 +231,42 @@ qreal endStopWidthMm(const TerminalStripLayoutPattern &pattern) {
 
 qreal groupMarkerWidthMm(const TerminalStripLayoutPattern &pattern) {
 	return pattern.m_realistic_group_marker ? group_marker_width_mm : 0;
+}
+
+/**
+ * @brief hasEndStopAfter
+ * @return true if an end stop is drawn after the terminal @a index of
+ * @a geometry. The one asked for after the last terminal is not drawn
+ * when the strip has its own end stops: the drawing ends with one already.
+ * For a strip broken into parts (#2098) that is the last terminal of the
+ * part, which ends with an end stop of its own as well.
+ */
+bool hasEndStopAfter(const QVector<PhysicalGeometry> &geometry, int index,
+					 const TerminalStripLayoutPattern &pattern)
+{
+	if (!geometry.at(index).end_stop_after) {
+		return false;
+	}
+	return !(pattern.m_realistic_end_stops && index == geometry.size() - 1);
+}
+
+/**
+ * @brief gapAfterMm
+ * @return the room (mm) the accessories mounted after the terminal
+ * @a index of @a geometry take on the rail: its separator plate and
+ * its end stop.
+ */
+qreal gapAfterMm(const QVector<PhysicalGeometry> &geometry, int index,
+				 const TerminalStripLayoutPattern &pattern)
+{
+	qreal gap_{0};
+	if (geometry.at(index).separator_after) {
+		gap_ += separator_width_mm;
+	}
+	if (hasEndStopAfter(geometry, index, pattern)) {
+		gap_ += end_stop_width_mm;
+	}
+	return gap_;
 }
 
 /**
@@ -628,6 +668,74 @@ struct BridgePoint
 };
 
 	/**
+	 * @brief The EntrySplit struct
+	 * The wires of one terminal shared between the wire entries at the top
+	 * and at the bottom of its body, by the clamping point each lands on
+	 * (issue #2136): the first clamping points are the entries at the top
+	 * (Helpers::entryRowsForForm()), the rest the ones at the bottom.
+	 * Only when the clamping points are drawn, every wire has one and the
+	 * symbol has as many as its form has entries; otherwise every wire
+	 * leaves at the top as before (split false).
+	 */
+	struct EntrySplit
+	{
+		bool split{false};
+		QVector<AbstractRealTerminalInterface::Wire> top, bottom; ///< as the terminal gives them
+		QVector<AbstractRealTerminalInterface::Wire> top_places, bottom_places; ///< numbered within their side
+		int top_count{0}, bottom_count{0};
+
+			///The places the wires take on one side, after the cables:
+			///-1 when not split, which leaves the cables as before; 0 on a
+			///side with no wire, so a cable there keeps its whole width
+		int places(bool above) const
+		{
+			if (!split) {
+				return -1;
+			}
+			return above ? (top.isEmpty() ? 0 : top_count)
+						 : (bottom.isEmpty() ? 0 : bottom_count);
+		}
+	};
+
+	EntrySplit splitByEntry(const AbstractRealTerminalInterface &terminal,
+							const QVector<AbstractRealTerminalInterface::Wire> &wires)
+	{
+		EntrySplit result;
+		const int count{terminal.clampingPointCount()};
+		const auto rows{Helpers::entryRowsForForm(terminal.form())};
+		if (!Helpers::wiresByClampingPoint(wires, count)
+			|| count != rows.first + rows.second) {
+			return result;
+		}
+		result.split = true;
+		result.top_count = rows.first;
+		result.bottom_count = rows.second;
+		for (const auto &wire : wires)
+		{
+			auto place{wire};
+			if (wire.clamping_point <= rows.first) {
+				result.top << wire;
+				result.top_places << place;
+			} else {
+				place.clamping_point -= rows.first;
+				result.bottom << wire;
+				result.bottom_places << place;
+			}
+		}
+		return result;
+	}
+
+		//The same, reading the wires only when the setting is on: with it
+		//off, the default, the wires are never split
+	EntrySplit splitByEntry(const AbstractRealTerminalInterface &terminal)
+	{
+		if (!QetSettings::stripWireClampingPointsShown()) {
+			return EntrySplit();
+		}
+		return splitByEntry(terminal, terminal.wires());
+	}
+
+	/**
 	 * @brief cableCells
 	 * The cells the cables are drawn from : one per terminal of the strip
 	 * carrying a cable, spread over the width of its body, all of them
@@ -652,8 +760,10 @@ struct BridgePoint
 			//Worked out once for the whole strip: the shields which go
 			//to PE, shared by every terminal carrying such a cable
 		const auto shields_to_pe{strip.shieldsToPe()};
-		for (const auto &g_ : geometry(&strip))
+		const auto columns_{geometry(&strip)};
+		for (int i_ = 0 ; i_ < columns_.size() ; ++i_)
 		{
+			const auto &g_{columns_.at(i_)};
 			const qreal w_{g_.width_mm * s_};
 			const int levels_{static_cast<int>(g_.reals.size())};
 
@@ -665,13 +775,11 @@ struct BridgePoint
 				Helpers::appendCableCells(cells, strip, real_t,
 					QRectF{x_ + w_ * k / levels_, length_ * insets.first,
 						   w_ / levels_, length_ * (1 - insets.first - insets.second)},
-					above, shields_to_pe);
+					above, real_t ? splitByEntry(*real_t).places(above) : -1,
+					shields_to_pe);
 			}
 
-			x_ += w_;
-			if (g_.separator_after) {
-				x_ += separator_width_mm * s_;
-			}
+			x_ += w_ + gapAfterMm(columns_, i_, pattern) * s_;
 		}
 		return cells;
 	}
@@ -696,8 +804,10 @@ struct BridgePoint
 		}
 
 		QVector<Helpers::WireCell> cells;
-		for (const auto &g_ : geometry(&strip))
+		const auto columns_{geometry(&strip)};
+		for (int i_ = 0 ; i_ < columns_.size() ; ++i_)
 		{
+			const auto &g_{columns_.at(i_)};
 			const qreal w_{g_.width_mm * s_};
 			const int levels_{static_cast<int>(g_.reals.size())};
 
@@ -714,23 +824,61 @@ struct BridgePoint
 				const qreal level_x{x_ + w_ * k / levels_};
 				const qreal level_w{w_ / levels_};
 				const auto cables = Helpers::upperCableCount(strip, *real_t);
+				const auto insets_ = levelInsets(pattern, g_.stage);
+
+					//The clamping points drawn at their own entries: the
+					//wires of the entries at the top go up, the others
+					//down from the bottom edge (issue #2136)
+				const auto split_{splitByEntry(*real_t, wires)};
+				if (split_.split)
+				{
+					const auto top_xs_ = Helpers::wireXs(level_x, level_w, cables,
+														 split_.top_places, split_.top_count);
+					for (auto i = 0 ; i < split_.top.size() ; ++i)
+					{
+						Helpers::WireCell cell_;
+						cell_.x = top_xs_.at(i);
+						cell_.top = pattern.m_realistic_length_mm * s_ * insets_.first;
+						cell_.target = Helpers::wireTarget(split_.top.at(i), wires,
+															 real_t->clampingPointCount());
+						cell_.definition = split_.top.at(i).definition;
+						cells.append(cell_);
+					}
+					const int lower_cables_ = static_cast<int>(
+						real_t->cableConnections().size()) - cables;
+					const auto bottom_xs_ = Helpers::wireXs(level_x, level_w, lower_cables_,
+															split_.bottom_places,
+															split_.bottom_count);
+					for (auto i = 0 ; i < split_.bottom.size() ; ++i)
+					{
+						Helpers::WireCell cell_;
+						cell_.x = bottom_xs_.at(i);
+						cell_.top = pattern.m_realistic_length_mm * s_ * (1 - insets_.second);
+						cell_.below = true;
+						cell_.target = Helpers::wireTarget(split_.bottom.at(i), wires,
+															 real_t->clampingPointCount());
+						cell_.definition = split_.bottom.at(i).definition;
+						cells.append(cell_);
+					}
+					continue;
+				}
+
+				const auto xs_ = Helpers::wireXs(level_x, level_w, cables, wires,
+												 real_t->clampingPointCount());
 				for (auto i = 0 ; i < wires.size() ; ++i)
 				{
 					Helpers::WireCell cell_;
-					cell_.x = level_x + level_w * (cables + i + 0.5)
-						/ (cables + wires.size());
+					cell_.x = xs_.at(i);
 					cell_.top = pattern.m_realistic_length_mm * s_
 								* levelInsets(pattern, g_.stage).first;
-					cell_.target = wires.at(i).target;
+					cell_.target = Helpers::wireTarget(wires.at(i), wires,
+													   real_t->clampingPointCount());
 					cell_.definition = wires.at(i).definition;
 					cells.append(cell_);
 				}
 			}
 
-			x_ += w_;
-			if (g_.separator_after) {
-				x_ += separator_width_mm * s_;
-			}
+			x_ += w_ + gapAfterMm(columns_, i_, pattern) * s_;
 		}
 		return cells;
 	}
@@ -746,11 +894,9 @@ static qreal widthMm(const AbstractTerminalStripInterface *strip,
 					 const TerminalStripLayoutPattern &pattern)
 {
 	qreal width_mm_{2 * endStopWidthMm(pattern) + groupMarkerWidthMm(pattern)};
-	for (const auto &g_ : geometry(strip)) {
-		width_mm_ += g_.width_mm;
-		if (g_.separator_after) {
-			width_mm_ += separator_width_mm;
-		}
+	const auto columns_{geometry(strip)};
+	for (int i_ = 0 ; i_ < columns_.size() ; ++i_) {
+		width_mm_ += columns_.at(i_).width_mm + gapAfterMm(columns_, i_, pattern);
 	}
 	return width_mm_;
 }
@@ -779,6 +925,11 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 		//The cables are drawn under the strip, in the zone the schematic
 		//style reserves for them too
 	qreal extra_bottom_{0};
+		//The wires leaving at the bottom edge (issue #2136) come first:
+		//the boxes of the cables under the strip are set past them
+	const auto wire_cells_{strip ? wireCells(*strip, pattern)
+								 : QVector<Helpers::WireCell>()};
+	const qreal wires_bottom_{Helpers::wiresBottom(wire_cells_, pattern)};
 	const auto lower_cables = strip && pattern.m_cable_wire_length > 0
 		? cableCells(*strip, pattern) : QVector<Helpers::CableCell>();
 	if (!lower_cables.isEmpty())
@@ -791,14 +942,16 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 						+ std::max<qreal>(0, pattern.m_cable_length)
 						+ std::max<qreal>(0, pattern.m_cable_end_length)
 						+ 4
-						+ Helpers::cableBoxesExtraDepth(lower_cables, pattern);
+						+ Helpers::cableBoxesExtraDepth(lower_cables, pattern,
+														wires_bottom_);
 	}
 		//The wires are drawn above the strip : the room they need is
 		//reserved above it or their top is cut off
-	const qreal extra_top_{strip
-		? qMax<qreal>(0, -Helpers::wiresTop(wireCells(*strip, pattern),
-								pattern))
-		: 0};
+	const qreal extra_top_{qMax<qreal>(0, -Helpers::wiresTop(wire_cells_,
+															  pattern))};
+		//and the wires leaving at the bottom edge (issue #2136) the room
+		//they need under it
+	extra_bottom_ = qMax(extra_bottom_, wires_bottom_ - length_);
 	QRectF rect{0, -extra_top_, width_mm_ * s_,
 				length_ + extra_bottom_ + extra_top_};
 		//The PE symbol beside a ring which goes to PE stands past the
@@ -813,7 +966,7 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 	if (strip && pattern.m_cable_wire_length > 0
 		&& QetSettings::stripCableCoreTargetsShown()) {
 		rect = rect.united(Helpers::coreTargetBoxBounds(
-			cableCells(*strip, pattern), pattern));
+			cableCells(*strip, pattern), pattern, wires_bottom_));
 	}
 	if (strip && pattern.m_cable_wire_length > 0) {
 		rect = rect.united(Helpers::upperCableBounds(
@@ -895,8 +1048,9 @@ void paint(QPainter *painter,
 		max_levels_ = std::max(max_levels_, g_.stage + 1);
 	}
 
-	for (const auto &g_ : columns_)
+	for (int i_ = 0 ; i_ < columns_.size() ; ++i_)
 	{
+		const auto &g_{columns_.at(i_)};
 		const qreal w_{g_.width_mm * s_};
 			//A level after the first one is shorter, at its top and at
 			//its bottom, as in the schematic style
@@ -1112,6 +1266,16 @@ void paint(QPainter *painter,
 			drawSeparator(painter, QRectF{x_, 0, sep_w_, length_});
 			x_ += sep_w_;
 		}
+
+			//End stop after the terminal, between two groups (issue #2136):
+			//the same part as the end stops of the ends of the strip
+		if (hasEndStopAfter(columns_, i_, pattern))
+		{
+			const qreal w_stop_{end_stop_width_mm * s_};
+			drawEndStop(painter, QRectF{x_, (length_ - length_ * 0.88) / 2,
+										w_stop_, length_ * 0.88});
+			x_ += w_stop_;
+		}
 	}
 
 		//Bridges : a red comb plugged in the channels
@@ -1146,7 +1310,8 @@ void paint(QPainter *painter,
 		painter->save();
 		painter->setFont(pattern.font());
 		painter->setPen(QPen(Qt::black, 0.5));
-		Helpers::drawCables(painter, cable_cells_, pattern);
+		Helpers::drawCables(painter, cable_cells_, pattern, false,
+							Helpers::wiresBottom(wire_cells_, pattern));
 		Helpers::drawCables(painter, upper_cables, pattern, true,
 							-Helpers::wiresTop(wire_cells_, pattern));
 		painter->restore();

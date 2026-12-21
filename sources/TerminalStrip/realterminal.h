@@ -122,6 +122,27 @@ class RealTerminal
 			///with the empty ones left out). A terminal with a twin
 			///sleeve carries two wires and gets two entries.
 		QVector<QPair<QString, QStringList>> wires() const;
+			///One wire of wires(), with the clamping point of the
+			///terminal block it lands on (issue #2136)
+		struct ClampedWire
+		{
+				///1 for the first connection point of the symbol, counted
+				///top to bottom then left to right; 0 when unknown
+			int clamping_point{0};
+			QString target;
+			QStringList definition;
+		};
+			///The wires of wires(), in the same order, each with the
+			///clamping point it lands on
+		QVector<ClampedWire> clampedWires() const;
+			///The clamping point @p pin is: its place among the connection
+			///points of its symbol, counted from 1 top to bottom then left
+			///to right -- the order %{conductor_text_N} counts in. 0 for a
+			///pin of no symbol.
+		static int clampingPointOf(const Terminal *pin);
+			///How many clamping points this terminal has: the connection
+			///points of its symbol, 0 for a spare terminal
+		int clampingPointCount() const;
 			///The same for one terminal @p pin of any symbol: the wires
 			///of a pin of a connector drawn as a head with its pins
 		static QVector<QPair<QString, QStringList>> wiresOfPin(Terminal *pin);
@@ -133,6 +154,7 @@ class RealTerminal
 		qreal widthMm() const;
 		QString catalogEntry() const;
 		bool hasSeparatorAfter() const;
+		bool hasEndStopAfter() const;
 
 		//Keys used to store the cable data in the element informations
 		static QString cableInfoKey()     { return QStringLiteral("terminal_cable"); }
@@ -157,6 +179,8 @@ class RealTerminal
 		static QString catalogEntryInfoKey() { return QStringLiteral("terminal_catalog_entry"); }
 		//Key used to store if a separator plate is mounted after the terminal
 		static QString separatorInfoKey() { return QStringLiteral("terminal_separator"); }
+		//Key used to store if an end stop is mounted after the terminal
+		static QString endStopInfoKey() { return QStringLiteral("terminal_end_stop"); }
 
 		static void applyCatalogEntry(DiagramContext &informations, const QString &entry_label);
 

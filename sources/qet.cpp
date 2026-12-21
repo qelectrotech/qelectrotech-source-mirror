@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qet.h"
+#include "utils/browserfile.h"
 #include "qetapp.h"
 #include "qeticons.h"
 #include "shortcutmanager.h"
@@ -806,6 +807,15 @@ bool QET::writeXmlFile(QDomDocument &xml_doc, const QString &filepath, QString *
 */
 bool QET::writeXmlText(const QString &text, const QString &filepath, QString *error_message)
 {
+		//In the browser, straight into the file picked: no temporary file
+		//can be made beside it
+	if (BrowserFile::isBrowserPath(filepath)) {
+		QString why;
+		if (BrowserFile::write(filepath, text.toUtf8(), &why)) return true;
+		if (error_message)
+			*error_message = QObject::tr("Unable to write file %1: %2.").arg(filepath, why);
+		return false;
+	}
 	QSaveFile file(filepath);
 
 	// Note: we do not set QIODevice::Text to avoid generating CRLF end of lines

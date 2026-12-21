@@ -259,10 +259,15 @@ namespace TerminalStripDrawer
 		if (!m_real) {
 			return result;
 		}
-		for (const auto &entry : m_real->wires()) {
-			result.append({entry.first, entry.second});
+		for (const auto &entry : m_real->clampedWires()) {
+			result.append({entry.target, entry.definition, entry.clamping_point});
 		}
 		return result;
+	}
+
+	int TrueRealTerminal::clampingPointCount() const
+	{
+		return m_real ? m_real->clampingPointCount() : 0;
 	}
 
 	bool TrueRealTerminal::hasWire() const
@@ -303,6 +308,11 @@ namespace TerminalStripDrawer
 	bool TrueRealTerminal::hasSeparatorAfter() const
 	{
 		return m_real ? m_real->hasSeparatorAfter() : false;
+	}
+
+	bool TrueRealTerminal::hasEndStopAfter() const
+	{
+		return m_real ? m_real->hasEndStopAfter() : false;
 	}
 
 	QVector<AbstractBridgeInterface *> TrueRealTerminal::bridges() const
@@ -346,6 +356,10 @@ namespace TerminalStripDrawer
 			result.append({wire.first, wire.second});
 		}
 		return result;
+	}
+
+	int PinPlanRowTerminal::clampingPointCount() const {
+		return 0;
 	}
 
 	bool PinPlanRowTerminal::hasWire() const {

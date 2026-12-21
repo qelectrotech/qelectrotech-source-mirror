@@ -163,6 +163,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QCheckBox *m_designation_side_cb = nullptr;
 	QCheckBox *m_contacts_iec_cb = nullptr;
 	QCheckBox *m_plant_location_cb;
+	QCheckBox *m_keep_wire_shapes_cb = nullptr;
 	QLabel *m_designation_display_label;
 	QComboBox *m_designation_display_cb;
 	QLabel *m_drawing_standard_label;
@@ -189,6 +190,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QLabel *max_wires_label_;
 	QSpinBox *max_wires_sb_;
 	QCheckBox *one_wire_per_report_cb_;
+	QCheckBox *refuse_mixed_media_cb_;
 	QLabel *wiring_rules_off_label_;
 	QGroupBox *m_check_options_gb;
 	QCheckBox *m_check_options_application_cb;

@@ -16,6 +16,7 @@
 	along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetzip.h"
+#include "utils/browserfile.h"
 
 #include "miniz/miniz.h"
 #include <utils/syncfolder.h>
@@ -144,6 +145,9 @@ bool QetZip::write(const QString &path, const QList<Entry> &entries, QString *er
 	const QByteArray bytes = toBytes(entries, error);
 	if (bytes.isEmpty()) return false;
 
+		//In the browser, straight into the file picked (BrowserFile::write())
+	if (BrowserFile::isBrowserPath(path))
+		return BrowserFile::write(path, bytes, error);
 	QSaveFile file(path);
 	if (!file.open(QIODevice::WriteOnly)) {
 		setError(error, file.errorString());

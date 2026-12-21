@@ -1298,6 +1298,7 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.cpp
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.h
 
+  ${QET_DIR}/sources/utils/browserfile.h
   ${QET_DIR}/sources/utils/conductorcreator.cpp
   ${QET_DIR}/sources/utils/conductorcreator.h
   ${QET_DIR}/sources/utils/foliogroupselection.cpp
@@ -1334,6 +1335,15 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/materiallist/materiallist.h
   ${QET_DIR}/sources/materiallist/materialselectiondialog.cpp
   ${QET_DIR}/sources/materiallist/materialselectiondialog.h
+
+  ${QET_DIR}/sources/circuits/circuittype.cpp
+  ${QET_DIR}/sources/circuits/circuittype.h
+  ${QET_DIR}/sources/circuits/circuitbuilder.cpp
+  ${QET_DIR}/sources/circuits/circuitbuilder.h
+  ${QET_DIR}/sources/circuits/circuitcommands.cpp
+  ${QET_DIR}/sources/circuits/circuitcommands.h
+  ${QET_DIR}/sources/circuits/circuitdialogs.cpp
+  ${QET_DIR}/sources/circuits/circuitdialogs.h
 
   ${QET_DIR}/sources/cablelist/cabletypelist.cpp
   ${QET_DIR}/sources/cablelist/cabletypelist.h

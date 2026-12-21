@@ -458,6 +458,7 @@ void projectDataBase::refresh()
 		flushFolioValues();
 		flushCables();
 		flushBridges();
+		flushCircuits();
 		flushConductorProperties();
 		return;
 	}
@@ -537,6 +538,7 @@ void projectDataBase::refreshChangedFolios()
 	flushFolioValues();
 	flushCables();
 	flushBridges();
+	flushCircuits();
 
 	const bool own_transaction = m_data_base.transaction();
 	const QSet<QUuid> waiting_symbols = waitingSymbols();
@@ -3045,6 +3047,7 @@ QSqlQuery projectDataBase::newQuery(const QString &query, QString *error) {
 	flushFolioValues();
 	flushCables();
 	flushBridges();
+	flushCircuits();
 	flushConductorProperties();
 		//The potential check's TEMP table and views are made when asked for
 		//(POTENTIAL-TYPES-PLAN.md): a query that names one brings them up
@@ -4801,7 +4804,8 @@ bool projectDataBase::createDataBase()
 	for (const auto &[table, key] : {std::pair{QStringLiteral("element_value"), QStringLiteral("element_uuid")},
 									 std::pair{QStringLiteral("folio_value"), QStringLiteral("diagram_uuid")},
 									 std::pair{QStringLiteral("cable_value"), QStringLiteral("cable_uuid")},
-									 std::pair{QStringLiteral("bridge_value"), QStringLiteral("bridge_uuid")}}) {
+									 std::pair{QStringLiteral("bridge_value"), QStringLiteral("bridge_uuid")},
+									 std::pair{QStringLiteral("circuit_value"), QStringLiteral("circuit_uuid")}}) {
 		if (!query_.exec(QStringLiteral("CREATE TABLE %1 (%2 VARCHAR(50) NOT NULL, section TEXT NOT NULL, "
 										"ord INTEGER NOT NULL, name TEXT NOT NULL, value TEXT, "
 										"PRIMARY KEY (%2, section, ord, name))").arg(table, key))) {
@@ -4935,6 +4939,26 @@ bool projectDataBase::createDataBase()
 			"length REAL NOT NULL, "
 			"PRIMARY KEY (conductor_uuid, ord))"))) {
 		qDebug() << " conductor_path_table query : " << query_.lastError();
+	}
+
+		//The saved path of each wire routed automatically, in a project
+		//that keeps wire shapes (storeConductorRouted()): the ends it was
+		//routed between, then its segments. No row: none saved
+	if (!query_.exec(QStringLiteral(
+			"CREATE TABLE conductor_routed ("
+			"conductor_uuid VARCHAR(50) PRIMARY KEY NOT NULL, "
+			"x1 REAL NOT NULL, y1 REAL NOT NULL, o1 INTEGER NOT NULL, "
+			"x2 REAL NOT NULL, y2 REAL NOT NULL, o2 INTEGER NOT NULL)"))) {
+		qDebug() << " conductor_routed_table query : " << query_.lastError();
+	}
+	if (!query_.exec(QStringLiteral(
+			"CREATE TABLE conductor_routed_segment ("
+			"conductor_uuid VARCHAR(50) NOT NULL, "
+			"ord INTEGER NOT NULL, "
+			"horizontal INTEGER NOT NULL, "
+			"length REAL NOT NULL, "
+			"PRIMARY KEY (conductor_uuid, ord))"))) {
+		qDebug() << " conductor_routed_segment_table query : " << query_.lastError();
 	}
 
 
@@ -5091,6 +5115,7 @@ bool projectDataBase::createDataBase()
 	createPublicViews();
 		//After them: it reads qet_devices and qet_folios
 	createPlcListView();
+	createCircuitInstancesView();
 	prepareQuery();
 
 		//The working copy's one row, for recovering it at the next start:
@@ -7463,6 +7488,75 @@ void projectDataBase::flushCables()
 }
 
 /**
+	@brief projectDataBase::flushCircuits
+	Write every circuit type and instance of the project whole
+	(CircuitType::toXml(), CircuitInstance::toXml()), when queueCircuits()
+	said they changed, and forget the rows of those gone.
+*/
+void projectDataBase::flushCircuits()
+{
+	if (!m_circuits_changed || !m_project) return;
+	m_circuits_changed = false;
+	const bool own_transaction = m_data_base.transaction();
+	QSet<QUuid> now;
+	const CircuitSet &circuits = m_project->circuits();
+	auto store = [&](const QUuid &uuid, const QDomElement &xml) {
+		QList<ProjectSetting> rows;
+		xmlRows(xml, QStringLiteral("circuit"), 0, rows);
+		now.insert(uuid);
+		storeKeyedRows(QStringLiteral("circuit_value"), QStringLiteral("circuit_uuid"), m_circuit_values, uuid, rows);
+	};
+	for (const CircuitType &type : circuits.types) {
+		QDomDocument document;
+		store(type.uuid, type.toXml(document));
+	}
+	for (const CircuitInstance &instance : circuits.instances) {
+		QDomDocument document;
+		store(instance.uuid, instance.toXml(document));
+	}
+	const QList<QUuid> stored = m_circuit_values.keys();
+	for (const QUuid &uuid : stored)
+		if (!now.contains(uuid))
+			forgetKeyedRows(QStringLiteral("circuit_value"), QStringLiteral("circuit_uuid"), m_circuit_values, uuid);
+	if (own_transaction) {
+		m_data_base.commit();
+	}
+}
+
+/**
+	@brief projectDataBase::createCircuitInstancesView
+	qet_circuit_instances: one row per circuit instance -- its uuid, its
+	designation, the name of its type, the value set it uses, the folio it
+	is drawn on and the type's version it was drawn from -- read from the
+	rows flushCircuits() writes. Not one of the public views yet: its
+	columns may still change with the review of discussion #2207.
+*/
+void projectDataBase::createCircuitInstancesView()
+{
+	QSqlQuery query(m_data_base);
+	if (!query.exec(QStringLiteral(
+			"CREATE VIEW qet_circuit_instances AS "
+			"WITH c AS (SELECT circuit_uuid, "
+				"MAX(CASE WHEN name = 'kind' THEN value END) AS kind, "
+				"MAX(CASE WHEN name = 'name' THEN value END) AS name, "
+				"MAX(CASE WHEN name = 'type' THEN value END) AS type, "
+				"MAX(CASE WHEN name = 'version' THEN value END) AS version, "
+				"MAX(CASE WHEN name = 'valueset' THEN value END) AS value_set, "
+				"MAX(CASE WHEN name = 'designation' THEN value END) AS designation, "
+				"MAX(CASE WHEN name = 'folio' THEN value END) AS folio "
+				"FROM circuit_value WHERE section = 'circuit' GROUP BY circuit_uuid) "
+			"SELECT i.circuit_uuid AS instance_uuid, COALESCE(i.designation, '') AS designation, "
+			"COALESCE(t.name, '') AS type_name, COALESCE(i.value_set, '') AS value_set, "
+			"f.folio_number AS folio_number, i.folio AS folio_uuid, i.type AS type_uuid, "
+			"CAST(i.version AS INTEGER) AS type_version, CAST(t.version AS INTEGER) AS current_type_version "
+			"FROM c i LEFT JOIN c t ON t.circuit_uuid = i.type AND t.kind = 'type' "
+			"LEFT JOIN qet_folios f ON f.folio_uuid = i.folio "
+			"WHERE i.kind = 'instance' ORDER BY f.folio_number, i.designation"))) {
+		qDebug() << "qet_circuit_instances view : " << query.lastError();
+	}
+}
+
+/**
 	@brief projectDataBase::flushBridges
 	Write every bridge of the project whole (Bridge::toXml(), its terminals
 	and sections included), when queueBridges() said one changed, and
@@ -7946,6 +8040,122 @@ void projectDataBase::forgetConductorPath(const QUuid &conductor)
 }
 
 /**
+	@brief projectDataBase::conductorRouted
+	@return the saved path of the wire @p conductor, routed automatically;
+	empty if none is saved
+*/
+ConductorRoutedPath projectDataBase::conductorRouted(const QUuid &conductor) const
+{
+	return m_conductor_routed.value(conductor);
+}
+
+/**
+	@brief projectDataBase::storeConductorRouted
+	Store @p routed as the saved path of the wire @p conductor, in the
+	conductor_routed and conductor_routed_segment tables and the cache in
+	front of them. An empty @p routed forgets it.
+	@return true if that changed what was stored
+*/
+bool projectDataBase::storeConductorRouted(const QUuid &conductor, const ConductorRoutedPath &routed)
+{
+	if (conductor.isNull()) return false;
+	auto known = m_conductor_routed.constFind(conductor);
+	if (known == m_conductor_routed.constEnd() ? routed.isEmpty() : *known == routed) return false;
+	if (routed.isEmpty()) {
+		forgetConductorRouted(conductor);
+		return true;
+	}
+	m_conductor_routed.insert(conductor, routed);
+
+	const QString uuid = conductor.toString();
+	for (const QString &table : {QStringLiteral("conductor_routed"), QStringLiteral("conductor_routed_segment")}) {
+		QSqlQuery remove(m_data_base);
+		remove.prepare(QStringLiteral("DELETE FROM %1 WHERE conductor_uuid = :uuid").arg(table));
+		remove.bindValue(QStringLiteral(":uuid"), uuid);
+		if (!remove.exec()) {
+			qDebug() << "projectDataBase::storeConductorRouted remove error : " << remove.lastError();
+		}
+	}
+	QSqlQuery ends(m_data_base);
+	ends.prepare(QStringLiteral(
+			"INSERT INTO conductor_routed (conductor_uuid, x1, y1, o1, x2, y2, o2) "
+			"VALUES (:uuid, :x1, :y1, :o1, :x2, :y2, :o2)"));
+	ends.bindValue(QStringLiteral(":uuid"), uuid);
+	ends.bindValue(QStringLiteral(":x1"), routed.x1);
+	ends.bindValue(QStringLiteral(":y1"), routed.y1);
+	ends.bindValue(QStringLiteral(":o1"), routed.o1);
+	ends.bindValue(QStringLiteral(":x2"), routed.x2);
+	ends.bindValue(QStringLiteral(":y2"), routed.y2);
+	ends.bindValue(QStringLiteral(":o2"), routed.o2);
+	if (!ends.exec()) {
+		qDebug() << "projectDataBase::storeConductorRouted insert error : " << ends.lastError();
+	}
+	QSqlQuery insert(m_data_base);
+	insert.prepare(QStringLiteral(
+			"INSERT INTO conductor_routed_segment (conductor_uuid, ord, horizontal, length) "
+			"VALUES (:uuid, :ord, :horizontal, :length)"));
+	for (int i = 0 ; i < routed.segments.size() ; ++i) {
+		insert.bindValue(QStringLiteral(":uuid"), uuid);
+		insert.bindValue(QStringLiteral(":ord"), i);
+		insert.bindValue(QStringLiteral(":horizontal"), routed.segments.at(i).horizontal ? 1 : 0);
+		insert.bindValue(QStringLiteral(":length"), routed.segments.at(i).length);
+		if (!insert.exec()) {
+			qDebug() << "projectDataBase::storeConductorRouted insert error : " << insert.lastError();
+		}
+	}
+	return true;
+}
+
+/**
+	@brief projectDataBase::forgetAllConductorRouted
+	The project no longer keeps wire shapes: every saved path goes, built
+	folio or not.
+*/
+void projectDataBase::forgetAllConductorRouted()
+{
+	m_conductor_routed.clear();
+	QSqlQuery remove(m_data_base);
+	for (const QString &table : {QStringLiteral("conductor_routed"), QStringLiteral("conductor_routed_segment")}) {
+		if (!remove.exec(QStringLiteral("DELETE FROM %1").arg(table))) {
+			qDebug() << "projectDataBase::forgetAllConductorRouted error : " << remove.lastError();
+		}
+	}
+}
+
+/**
+	@brief projectDataBase::storeWirePaths
+	Store the path rows of every wire of @p conductors again
+	(Conductor::storePath()), in one transaction unless one is open.
+*/
+void projectDataBase::storeWirePaths(const QList<Conductor *> &conductors)
+{
+	const bool own_transaction = m_data_base.transaction();
+	for (Conductor *conductor : conductors) {
+		conductor->storePath();
+	}
+	if (own_transaction) {
+		m_data_base.commit();
+	}
+}
+
+/**
+	@brief projectDataBase::forgetConductorRouted
+	No wire holds @p conductor any more, or it has no saved path: its rows go.
+*/
+void projectDataBase::forgetConductorRouted(const QUuid &conductor)
+{
+	if (!m_conductor_routed.remove(conductor)) return;
+	for (const QString &table : {QStringLiteral("conductor_routed"), QStringLiteral("conductor_routed_segment")}) {
+		QSqlQuery remove(m_data_base);
+		remove.prepare(QStringLiteral("DELETE FROM %1 WHERE conductor_uuid = :uuid").arg(table));
+		remove.bindValue(QStringLiteral(":uuid"), conductor.toString());
+		if (!remove.exec()) {
+			qDebug() << "projectDataBase::forgetConductorRouted error : " << remove.lastError();
+		}
+	}
+}
+
+/**
 	@brief projectDataBase::flushConductorProperties
 	Write the conductor_properties rows of every wire changed since the last
 	flush; only the attributes that changed.
@@ -8030,6 +8240,7 @@ void projectDataBase::placeConductor(Conductor *conductor)
 	storeConductorProperties(conductor->uuid(), conductor->ownProperties());
 	storeConductorLayout(conductor->uuid(), conductor->ownLayout());
 	storeConductorPath(conductor->uuid(), conductor->ownPath());
+	storeConductorRouted(conductor->uuid(), conductor->ownRoutedPath());
 	storeSequence(conductor->uuid(), conductor->sequenceNum());
 }
 
@@ -8046,12 +8257,14 @@ void projectDataBase::unplaceConductor(Conductor *conductor, const QUuid &uuid)
 		storeConductorProperties(uuid, other->ownProperties());
 		storeConductorLayout(uuid, other->ownLayout());
 		storeConductorPath(uuid, other->ownPath());
+		storeConductorRouted(uuid, other->ownRoutedPath());
 		storeSequence(uuid, other->sequenceNum());
 		return;
 	}
 	m_placed_conductors.remove(uuid);
 	forgetConductorLayout(uuid);
 	forgetConductorPath(uuid);
+	forgetConductorRouted(uuid);
 	forgetSequence(uuid);
 	if (m_conductor_properties.remove(uuid))
 		m_dirty_conductor_properties.insert(uuid);
@@ -8201,6 +8414,7 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 	m_prefilled_conductors.clear();
 	m_prefilled_layouts.clear();
 	m_prefilled_paths.clear();
+	m_prefilled_routed.clear();
 	m_prefilled_drawn_items.clear();
 	for (PrefillTally &tally : m_prefill_tally) tally = PrefillTally();
 
@@ -8209,6 +8423,11 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 	QHash<QUuid, ConductorProperties> conductors;
 	QHash<QUuid, ConductorLayout> layouts;
 	QHash<QUuid, ConductorPath> paths;
+	QHash<QUuid, ConductorRoutedPath> routed_paths;
+		//Saved paths count only in a project that keeps wire shapes, as
+		//Conductor::fromXml() reads them
+	const QDomElement wire_shapes = document.documentElement().firstChildElement(QStringLiteral("wire_shapes"));
+	const bool keeps_wire_shapes = wire_shapes.attribute(QStringLiteral("kept")) == QLatin1String("true");
 	QHash<QUuid, DrawnItem> drawn_items;
 	QList<QUuid> drawn_order;   //as the file holds them, which is how they stack
 	QHash<QUuid, DiagramContext> kinds;
@@ -8356,6 +8575,45 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 				path.append({segment.attribute(QStringLiteral("orientation")) == QLatin1String("horizontal"), savedSegmentLength(length)});
 			}
 			paths.insert(uuid, path);
+				//The saved path Conductor::routedPathFromXml() reads, if any
+				//and if the wire was not reshaped
+			const QDomElement routed = conductor.firstChildElement(QStringLiteral("routed"));
+			if (keeps_wire_shapes && path.isEmpty() && !routed.isNull()) {
+				ConductorRoutedPath saved;
+				bool ok = true;
+				const auto real = [&routed, &ok](const char *name) {
+					bool read = false;
+					const qreal value = routed.attribute(QLatin1String(name)).toDouble(&read);
+					ok = ok && read && qIsFinite(value);
+					return value;
+				};
+				saved.x1 = real("x1"); saved.y1 = real("y1");
+				saved.x2 = real("x2"); saved.y2 = real("y2");
+				bool o1_ok = false, o2_ok = false;
+				saved.o1 = routed.attribute(QStringLiteral("o1")).toInt(&o1_ok);
+				saved.o2 = routed.attribute(QStringLiteral("o2")).toInt(&o2_ok);
+				ok = ok && o1_ok && o2_ok;
+				for (QDomElement segment = routed.firstChildElement(QStringLiteral("segment")) ;
+					 ok && !segment.isNull() ; segment = segment.nextSiblingElement(QStringLiteral("segment")))
+				{
+					bool read = false;
+					const qreal length = segment.attribute(QStringLiteral("length")).toDouble(&read);
+					if (!read || !qIsFinite(length)) continue;
+					saved.segments.append({segment.attribute(QStringLiteral("orientation")) == QLatin1String("horizontal"),
+										   savedSegmentLength(length)});
+				}
+					//As Conductor::segmentsFromXml(): the segments must reach
+					//from one end to the other, within one unit, or the
+					//path is not drawn. Whether the ends are where the
+					//terminals are is checked when the wire is built.
+				qreal width = 0, height = 0;
+				for (const ConductorSegmentRow &row : std::as_const(saved.segments))
+					(row.horizontal ? width : height) += row.length;
+				ok = ok && !saved.segments.isEmpty()
+					&& qAbs(saved.x2 - saved.x1 - width) <= 1.0
+					&& qAbs(saved.y2 - saved.y1 - height) <= 1.0;
+				if (ok) routed_paths.insert(uuid, saved);
+			}
 			sequences.insert(uuid, elementSequence(conductor));
 		}
 	}
@@ -8377,6 +8635,8 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 			m_prefilled_conductors.insert(it.key(), it.value());
 			m_prefilled_layouts.insert(it.key(), layouts.value(it.key()));
 			m_prefilled_paths.insert(it.key(), paths.value(it.key()));
+			if (routed_paths.contains(it.key()))
+				m_prefilled_routed.insert(it.key(), routed_paths.value(it.key()));
 		}
 	for (const QUuid &uuid : std::as_const(drawn_order))
 		if (seen.value(uuid) == 1) {
@@ -8408,6 +8668,8 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 		storeConductorLayout(it.key(), it.value());
 	for (auto it = m_prefilled_paths.constBegin() ; it != m_prefilled_paths.constEnd() ; ++it)
 		storeConductorPath(it.key(), it.value());
+	for (auto it = m_prefilled_routed.constBegin() ; it != m_prefilled_routed.constEnd() ; ++it)
+		storeConductorRouted(it.key(), it.value());
 	if (own_transaction) {
 		m_data_base.commit();
 	}
@@ -8491,6 +8753,7 @@ void projectDataBase::endPrefill(bool keep_unplaced)
 			{
 				forgetConductorLayout(it.key());
 				forgetConductorPath(it.key());
+				forgetConductorRouted(it.key());
 				forgetSequence(it.key());
 			}
 			continue;
@@ -8522,6 +8785,7 @@ void projectDataBase::endPrefill(bool keep_unplaced)
 	m_prefilled_conductors.clear();
 	m_prefilled_layouts.clear();
 	m_prefilled_paths.clear();
+	m_prefilled_routed.clear();
 	m_prefilled_drawn_items.clear();
 }
 
@@ -9833,10 +10097,23 @@ void projectDataBase::exportDb(projectDataBase *db,
 		}
 	}
 
+#ifdef Q_OS_WASM
+		//In the browser SQLite writes only to the page's in-memory file
+		//system, never where the file dialog points: the copy is made
+		//there, then handed to the browser as a download
+	Q_UNUSED(caption_)
+	QTemporaryDir wasm_dir;
+	if (!wasm_dir.isValid()) {
+		qWarning() << "Unable to export project database: no temporary folder";
+		return;
+	}
+	auto path_ = wasm_dir.filePath(QStringLiteral("export.sqlite"));
+#else
 	auto path_ = QFileDialog::getSaveFileName(parent, caption_, dir_, "*.sqlite");
 	if (path_.isNull()) {
 		return;
 	}
+#endif
 
 	// VACUUM INTO requires the destination not to exist. QFileDialog may ask
 	// about overwriting, but it does not remove the existing file for us.
@@ -9859,14 +10136,27 @@ void projectDataBase::exportDb(projectDataBase *db,
 	db->flushFolioValues();
 	db->flushCables();
 	db->flushBridges();
+	db->flushCircuits();
 	db->flushConductorProperties();
 		//VACUUM INTO cannot run inside the working copy's transaction
 	db->endTransaction();
 	QSqlQuery query(db->m_data_base);
-	if (!query.exec("VACUUM INTO '" % escaped_path % "'")) {
+	const bool exported = query.exec("VACUUM INTO '" % escaped_path % "'");
+	if (!exported) {
 		qWarning() << "Unable to export project database:" << query.lastError().text();
 	}
 	db->beginTransaction();
+#ifdef Q_OS_WASM
+	if (exported) {
+		QFile file(wasm_dir.filePath(QStringLiteral("export.sqlite")));
+		if (file.open(QIODevice::ReadOnly)) {
+			QFileDialog::saveFileContent(file.readAll(), QFileInfo(dir_).fileName());
+		} else {
+			qWarning() << "Unable to read the exported project database";
+		}
+	}
+	Q_UNUSED(parent)
+#endif
 }
 #endif
 
@@ -9885,13 +10175,13 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 		QStringLiteral("collection"), QStringLiteral("titleblocktemplates"), QStringLiteral("usage"),
 		QStringLiteral("wire_crossings"), QStringLiteral("auto_conductor"), QStringLiteral("symbol_texts"),
 		QStringLiteral("designation_side"), QStringLiteral("contact_direction"),
-		QStringLiteral("plant_location"), QStringLiteral("designation_display"),
+		QStringLiteral("plant_location"), QStringLiteral("wire_shapes"), QStringLiteral("designation_display"),
 		QStringLiteral("languages"),
 		QStringLiteral("terminal_labelling"), QStringLiteral("wiring_rules"),
 		QStringLiteral("chained_reports"), QStringLiteral("style"),
 		QStringLiteral("terminal_strip_layout"), QStringLiteral("strip_break"),
 		QStringLiteral("terminal_strips"),
-		QStringLiteral("cables"), QStringLiteral("bridges"),
+		QStringLiteral("cables"), QStringLiteral("bridges"), QStringLiteral("circuits"),
 			//Written only when not empty or not the default: if they were
 			//kept as foreign, deleting them would not last past a save
 		QStringLiteral("devicetype_rules"), QStringLiteral("devicetypes"),

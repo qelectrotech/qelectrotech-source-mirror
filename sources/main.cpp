@@ -28,7 +28,9 @@
 #include "qetapp.h"
 #include "qetmessagebox.h"
 #include "qetproject.h"
+#ifndef Q_OS_WASM
 #include "singleapplication.h"
+#endif
 #include "utils/qetsettings.h"
 
 #include <QApplication>
@@ -302,7 +304,13 @@ int main(int argc, char **argv)
 	// QETApp's own construction below.
 	QetLogger::instance().installCrashHandler();
 
+#ifdef Q_OS_WASM
+	// A browser has no local socket nor shared memory for SingleApplication:
+	// each tab runs its own instance.
+	QApplication app(argc, argv);
+#else
 	SingleApplication app(argc, argv, true);
+#endif
 #ifdef Q_OS_MACOS
 	app.setStyle(QStyleFactory::create("Fusion"));
 	// Installed as early as possible, before anything else can run an
@@ -312,6 +320,7 @@ int main(int argc, char **argv)
 	app.installEventFilter(&early_catcher);
 #endif
 
+#ifndef Q_OS_WASM
 	if (app.isSecondary())
 	{
 		QStringList arg_list = app.arguments();
@@ -323,6 +332,7 @@ int main(int argc, char **argv)
 		app.sendMessage(message.toUtf8());
 		return 0;
 	}
+#endif
 
 	QETApp qetapp;
 	QETApp::instance()->installEventFilter(&qetapp);
@@ -337,8 +347,10 @@ int main(int argc, char **argv)
 	if (!early_catcher.bufferedFiles.isEmpty())
 		qetapp.openFiles(QETArguments(early_catcher.bufferedFiles));
 #endif
+#ifndef Q_OS_WASM
 	QObject::connect(&app, &SingleApplication::receivedMessage,
 			 &qetapp, &QETApp::receiveMessage);
+#endif
 
 	// Pre-initialise on the main (GUI) thread: the constructor calls
 	// qApp->screens() which is not thread-safe in Qt5 — calling instance()

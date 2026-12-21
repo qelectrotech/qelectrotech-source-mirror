@@ -1187,10 +1187,14 @@ void QETElementEditor::readSettings()
 {
 	QSettings settings;
 
+		//In the browser (WebAssembly) the window fills the page: a saved
+		//size would leave it in a corner of the page
+#ifndef Q_OS_WASM
 	QVariant geometry = settings.value("elementeditor/geometry");
 	if (geometry.isValid()) {
 		restoreGeometry(geometry.toByteArray());
 	}
+#endif
 
 	auto data = m_elmt_scene->elementData();
 	data.m_drawing_information = settings.value("elementeditor/default-informations", "").toString();

@@ -629,14 +629,18 @@ void ChangeConductorCommand::setConductorTextItemMove(const QPointF &pos_before,
 /**
 	@brief ResetConductorCommand::ResetConductorCommand
 	@param cp
+	@param routed : those of @p cp drawn from their file's <routed> block,
+	with their points, so that undo draws them so again
 	@param parent
 */
 ResetConductorCommand::ResetConductorCommand(
 	const QHash<Conductor *, ConductorProfilesGroup> &cp,
+	const QHash<Conductor *, Conductor::SavedRoute> &routed,
 	QUndoCommand *parent
 ) :
 	QUndoCommand(parent),
 	conductors_profiles(cp),
+	routed_points(routed),
 	diagram(cp.keys().first()->diagram())
 {
 	setText(
@@ -662,6 +666,8 @@ void ResetConductorCommand::undo()
 	diagram -> showMe();
 	foreach(Conductor *c, conductors_profiles.keys()) {
 		c -> setProfiles(conductors_profiles[c]);
+		if (routed_points.contains(c))
+			c -> restoreSavedRoute(routed_points.value(c));
 	}
 }
 
@@ -674,6 +680,7 @@ void ResetConductorCommand::redo()
 	foreach(Conductor *c, conductors_profiles.keys()) {
 		c -> textItem() -> forceMovedByUser  (false);
 		c -> textItem() -> forceRotateByUser (false);
+		c -> forgetRoutedPath();
 		c -> setProfiles(ConductorProfilesGroup());
 	}
 }

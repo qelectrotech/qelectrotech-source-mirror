@@ -21,6 +21,7 @@
 #include <utils/qetutils.h>
 
 #include <QGraphicsObject>
+#include <QRegularExpression>
 
 #include <QDebug>
 
@@ -115,6 +116,11 @@ QDomElement TerminalData::toXml(QDomDocument &xml_document) const
 
 	xml_element.setAttribute("type", typeToString(m_type));
 
+		//Written only for a medium other than electrical: an electrical
+		//terminal is saved exactly as it always was
+	if (m_medium != Electrical)
+		xml_element.setAttribute("medium", mediumToString(m_medium));
+
 	if (m_show_name) {
 		xml_element.setAttribute("show_name", "true");
 		xml_element.setAttribute("label_x", QString::number(m_label_pos.x()));
@@ -184,6 +190,7 @@ bool TerminalData::fromXml (const QDomElement &xml_element)
 				xml_element.attribute("orientation"));
 
 	m_type = typeFromString(xml_element.attribute("type"));
+	m_medium = mediumFromString(xml_element.attribute("medium"));
 
 	m_show_name = (xml_element.attribute("show_name") == QLatin1String("true"));
 	if (m_show_name) {
@@ -241,6 +248,102 @@ QString TerminalData::typeToString(TerminalData::Type type)
 			return QString("Common");
 	}
 	return QString("Generic");
+}
+
+/**
+	@brief TerminalData::mediumToString
+	@param medium
+	@return the word the files use for @p medium
+*/
+QString TerminalData::mediumToString(TerminalData::Medium medium)
+{
+	switch (medium) {
+		case Electrical: return QStringLiteral("electrical");
+		case Pipe:       return QStringLiteral("pipe");
+		case Signal:     return QStringLiteral("signal");
+	}
+	return QStringLiteral("electrical");
+}
+
+/**
+	@brief TerminalData::mediumFromString
+	@param string
+	@return the medium @p string names. Anything else, the absence of the
+	attribute included, is electrical: what QET always made of a terminal,
+	and what it keeps making of a word written by a later version that it
+	does not know. Such a word, which would otherwise go unnoticed, is said
+	in the log.
+*/
+TerminalData::Medium TerminalData::mediumFromString(const QString &string)
+{
+	if (string == QLatin1String("pipe"))   return Pipe;
+	if (string == QLatin1String("signal")) return Signal;
+	if (!string.isEmpty() && string != QLatin1String("electrical")) {
+		qWarning().noquote() << QStringLiteral("Unknown medium \"%1\", read as electrical")
+								.arg(string);
+	}
+	return Electrical;
+}
+
+/**
+	@brief TerminalData::namePrefix
+	@param medium
+	@return the letter the names of the terminals of @p medium begin with by
+	convention: N for a nozzle (N1, N2...), S for a signal; none for an
+	electrical terminal, whose names are free (1, 2, A1, 13...)
+*/
+QString TerminalData::namePrefix(TerminalData::Medium medium)
+{
+	switch (medium) {
+		case Electrical: return QString();
+		case Pipe:       return QStringLiteral("N");
+		case Signal:     return QStringLiteral("S");
+	}
+	return QString();
+}
+
+/**
+	@brief TerminalData::suggestedName
+	The name a terminal gets when its medium changes from @p from to @p to
+	in the element editor. A name that follows the convention of its old
+	medium (N1 for a nozzle, S1 for a signal) or no name at all is replaced
+	by the first free name of the new medium, so that a signal S1 turned
+	into a nozzle is not left called S1. Any other name is kept: chosen by
+	the author of the symbol ("Suction", "1"...), or an electrical one,
+	since electrical names follow no convention (an electrical terminal S1
+	turned into a nozzle keeps its name). So is every name when the
+	terminal becomes electrical.
+	@param from the medium of the terminal before the change
+	@param to its new medium
+	@param current its name now
+	@param taken the names of the other terminals of the element
+	@return the name it should have
+*/
+QString TerminalData::suggestedName(TerminalData::Medium from,
+				    TerminalData::Medium to,
+				    const QString &current,
+				    const QStringList &taken)
+{
+	const QString prefix = namePrefix(to);
+	if (prefix.isEmpty() || from == to) {
+		return current;
+	}
+
+	const QString old_prefix = namePrefix(from);
+	const QRegularExpression conventional(
+				QStringLiteral("^%1[0-9]+$").arg(QRegularExpression::escape(old_prefix)));
+	const bool replaceable = current.isEmpty()
+			|| (!old_prefix.isEmpty() && conventional.match(current).hasMatch());
+	if (!replaceable) {
+		return current;
+	}
+
+	for (int number = 1 ; ; ++number) {
+		const QString name = prefix + QString::number(number);
+		if (!taken.contains(name)) {
+			return name;
+		}
+	}
 }
 
 /**

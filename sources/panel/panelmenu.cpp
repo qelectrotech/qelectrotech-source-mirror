@@ -529,7 +529,8 @@ void PanelMenu::insertKeepout()
 	@brief PanelMenu::placeDevices
 	The devices of the schematic in a table: the size each one has in its
 	informations width_mm, height_mm, depth_mm (custom informations of the
-	symbol) can be typed or corrected here; the checked ones go onto the
+	symbol), else the width, height and depth of its main article (the
+	Parts tab), can be typed or corrected here; the checked ones go onto the
 	DIN rails of the mounting surface.
 */
 void PanelMenu::placeDevices()
@@ -564,8 +565,9 @@ void PanelMenu::placeDevices()
 		table->setItem(i, 3, new QTableWidgetItem(text(c.depth_mm)));
 	}
 	table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
-	auto *hint = new QLabel(tr("The sizes come from the informations width_mm, height_mm and depth_mm of each "
-							   "device; type them here for a device that has none."), &dialog);
+	auto *hint = new QLabel(tr("The sizes come from the width, height and depth of each device's main article "
+							   "(Parts tab), or from its informations width_mm, height_mm and depth_mm; "
+							   "type them here for a device that has none."), &dialog);
 	hint->setWordWrap(true);
 	auto *buttons = okCancel(&dialog);
 	buttons->button(QDialogButtonBox::Ok)->setText(tr("Place"));

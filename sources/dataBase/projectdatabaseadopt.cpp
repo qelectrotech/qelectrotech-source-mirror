@@ -236,6 +236,7 @@ void projectDataBase::loadCaches()
 	m_folio_values = keyedRows(m_data_base, QStringLiteral("folio_value"), QStringLiteral("diagram_uuid"));
 	m_cable_values = keyedRows(m_data_base, QStringLiteral("cable_value"), QStringLiteral("cable_uuid"));
 	m_bridge_values = keyedRows(m_data_base, QStringLiteral("bridge_value"), QStringLiteral("bridge_uuid"));
+	m_circuit_values = keyedRows(m_data_base, QStringLiteral("circuit_value"), QStringLiteral("circuit_uuid"));
 	m_terminal_strip_rows = keyedRows(m_data_base, QStringLiteral("terminal_strip_value"), QStringLiteral("strip_uuid"));
 
 	QSqlQuery query(m_data_base);
@@ -391,6 +392,25 @@ void projectDataBase::loadCaches()
 		while (query.next())
 			m_conductor_paths[QUuid(query.value(0).toString())].append({query.value(1).toBool(), query.value(2).toDouble()});
 
+	m_conductor_routed.clear();
+	if (query.exec(QStringLiteral("SELECT conductor_uuid, x1, y1, o1, x2, y2, o2 FROM conductor_routed")))
+		while (query.next()) {
+			ConductorRoutedPath routed;
+			routed.x1 = query.value(1).toDouble();
+			routed.y1 = query.value(2).toDouble();
+			routed.o1 = query.value(3).toInt();
+			routed.x2 = query.value(4).toDouble();
+			routed.y2 = query.value(5).toDouble();
+			routed.o2 = query.value(6).toInt();
+			m_conductor_routed.insert(QUuid(query.value(0).toString()), routed);
+		}
+	if (query.exec(QStringLiteral("SELECT conductor_uuid, horizontal, length FROM conductor_routed_segment ORDER BY conductor_uuid, ord")))
+		while (query.next()) {
+			auto routed = m_conductor_routed.find(QUuid(query.value(0).toString()));
+			if (routed != m_conductor_routed.end())
+				routed->segments.append({query.value(1).toBool(), query.value(2).toDouble()});
+		}
+
 	m_drawn_items.clear();
 	m_blob_refs.clear();
 	m_drawn_seq = 0;
@@ -488,6 +508,7 @@ QString projectDataBase::stateDump() const
 	dumpCache(out, QStringLiteral("folio_values"), m_folio_values, rowsText);
 	dumpCache(out, QStringLiteral("cable_values"), m_cable_values, rowsText);
 	dumpCache(out, QStringLiteral("bridge_values"), m_bridge_values, rowsText);
+	dumpCache(out, QStringLiteral("circuit_values"), m_circuit_values, rowsText);
 	dumpCache(out, QStringLiteral("element_placements"), m_element_placements, [](const ElementPlacement &p) {
 		return QStringLiteral("%1 %2 %3 %4 %5 %6 %7 %8").arg(p.type, number(p.x), number(p.y), number(p.rotation))
 				.arg(p.horizontal_mirror).arg(p.vertical_mirror).arg(number(p.z))
@@ -536,6 +557,12 @@ QString projectDataBase::stateDump() const
 		QStringList segments;
 		for (const auto &s : path) segments << QStringLiteral("%1:%2").arg(s.horizontal).arg(number(s.length));
 		return segments.join(QLatin1Char(','));
+	});
+	dumpCache(out, QStringLiteral("conductor_routed"), m_conductor_routed, [](const ConductorRoutedPath &r) {
+		QStringList segments;
+		for (const auto &s : r.segments) segments << QStringLiteral("%1:%2").arg(s.horizontal).arg(number(s.length));
+		return QStringLiteral("%1,%2,%3 %4,%5,%6 ").arg(number(r.x1), number(r.y1)).arg(r.o1)
+				.arg(number(r.x2), number(r.y2)).arg(r.o2) + segments.join(QLatin1Char(','));
 	});
 	dumpCache(out, QStringLiteral("drawn_items"), m_drawn_items, [](const DrawnItem &d) {
 		return QStringLiteral("%1 %2 %3").arg(d.folio.toString(), d.kind, rowsText(d.rows));
