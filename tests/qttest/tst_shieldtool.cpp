@@ -42,14 +42,27 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/terminal.h"
+#include <qet.h>
 #include "qetproject.h"
 #include "shield/shieldshapeitem.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/GraphicsItem/terminalstripdrawer.h"
+#include "TerminalStrip/GraphicsItem/realisticterminalstripdrawer.h"
+#include "TerminalStrip/GraphicsItem/trueterminalstrip.h"
+#include "itemgroups.h"
+#include "PropertiesEditor/propertieseditorwidget.h"
+#include "factory/propertieseditorfactory.h"
+#include "ui/shieldpropertieswidget.h"
+#include "undocommand/rotateselectioncommand.h"
 
 #include <QApplication>
 #include <QDomDocument>
 #include <QGraphicsSceneMouseEvent>
+#include <QImage>
 #include <QInputDialog>
 #include <QMessageBox>
+#include <QPainter>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -128,7 +141,7 @@ class tst_shieldtool : public QObject
 				R"(<definition type="element" link_type="terminal" width="10" height="20" hotspot_x="0" hotspot_y="0">
 <names><name lang="en">clamp</name></names>
 <description><rect x="0" y="0" width="10" height="20" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
-<terminal x="5" y="0" orientation="n"/><terminal x="5" y="20" orientation="s"/></description></definition>)"));
+<terminal x="0" y="0" orientation="n"/><terminal x="0" y="20" orientation="s"/></description></definition>)"));
 			return collection->addElementDefinition(
 						QStringLiteral("import"), QStringLiteral("clamp"),
 						definition.documentElement());
@@ -194,7 +207,7 @@ class tst_shieldtool : public QObject
 			ShieldShapeItem *found = nullptr;
 			int shields = 0;
 			for (QGraphicsItem *item : diagram->items()) {
-				if (auto *shield = qgraphicsitem_cast<ShieldShapeItem *>(item)) {
+				if (auto *shield = dynamic_cast<ShieldShapeItem *>(item)) {
 					found = shield;
 					++shields;
 				}
@@ -220,6 +233,22 @@ class tst_shieldtool : public QObject
 			return count;
 		}
 
+		///The piece standing at @a pos, when exactly one does
+		static Element *elementAt(Diagram *diagram, const QPointF &pos)
+		{
+			Element *found = nullptr;
+			int hits = 0;
+			for (QGraphicsItem *item : diagram->items()) {
+				if (auto *element = dynamic_cast<Element *>(item)) {
+					if (element->pos() == pos) {
+						found = element;
+						++hits;
+					}
+				}
+			}
+			return hits == 1 ? found : nullptr;
+		}
+
 		///The gesture: the first click places the connection point, the
 		///mouse goes to where the ring ends, the second click ends it
 		static void drawShield(Diagram *diagram, const QPointF &anchor,
@@ -231,6 +260,68 @@ class tst_shieldtool : public QObject
 		}
 
 	private slots:
+		//Ring and connection point are one thing to the user: one group
+		//selects, moves, turns, copies and deletes them together
+		void shieldAndConnectionPointAreOneGroup()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			const QPointF anchor(60, 100), cursor(300, 100);
+			DialogCloser closer;
+			drawShield(diagram, anchor, cursor);
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield);
+			QVERIFY(shield->anschluss());
+			const QUuid group = ItemGroups::groupOf(shield);
+			QVERIFY(!group.isNull());
+			QCOMPARE(ItemGroups::groupOf(shield->anschluss()), group);
+		}
+
+		//A wire of a shield is drawn the way a shield is drawn:
+		//dash-dot, green and yellow -- whatever the wire would have
+		//been drawn as otherwise
+		void theWireOfAShieldIsDrawnAsOne()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			const QPointF anchor(60, 100), cursor(300, 100);
+			DialogCloser closer;
+			drawShield(diagram, anchor, cursor);
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->anschluss());
+			Element *anschluss = shield->anschluss();
+			Element *other = place(diagram, QPointF(60, 200));
+			QVERIFY(other);
+			QVERIFY(!anschluss->terminals().isEmpty());
+			QVERIFY(!other->terminals().isEmpty());
+
+				//The wire is made, and with it the shield styles it
+			auto *wire = new Conductor(anschluss->terminals().first(),
+									   other->terminals().first());
+			diagram->addItem(wire);
+				//The wire is styled once its creation is through, so
+				//the event loop gets its turn first
+			QCoreApplication::processEvents();
+				//Black and dash-dot, the pattern of the ring and
+				//not a colour of its own
+			QCOMPARE(wire->ownProperties().style, Qt::DashDotLine);
+			QVERIFY(!wire->ownProperties().m_bicolor);
+			QCOMPARE(wire->ownProperties().color, QColor(Qt::black));
+		}
+
+
 		void initTestCase()
 		{
 			QETProject::setBackupEnabled(false);
@@ -282,7 +373,7 @@ class tst_shieldtool : public QObject
 			diagram->setEventInterface(new DiagramEventAddShield(diagram));
 			const int before = diagram->undoStack().count();
 
-			const QPointF anchor(140, 140), cursor(300, 60);
+			const QPointF anchor(60, 100), cursor(300, 100);
 			DialogCloser closer;
 			drawShield(diagram, anchor, cursor);
 
@@ -294,13 +385,15 @@ class tst_shieldtool : public QObject
 			QCOMPARE(shield->cableUuid(), cable->uuid());
 
 				//One grid step of the drag is the line to the connection
-				//point: the ring starts where that step ends, and it goes
-				//round the cable
+			//point: the ring starts where that step ends
 			const QRectF ring = shield->rect().normalized();
 			QCOMPARE(ring.left() - anchor.x(), qreal(gridStep(true)));
 			QCOMPARE(ring.right(), cursor.x());
-			QCOMPARE(ring.top(), cursor.y());
-			QCOMPARE(ring.bottom(), anchor.y());
+				//One grid field across the long side, centred on the
+				//cable it is drawn along -- a drag to the side gives a
+				//ring, not a line
+			QCOMPARE(ring.height(), qreal(gridStep(false)));
+			QCOMPARE(ring.center().y(), anchor.y());
 			QCOMPARE(DiagramEventAddShield::cablesUnder(diagram, ring).size(), 1);
 
 				//The connection point stands where the first click landed,
@@ -310,6 +403,15 @@ class tst_shieldtool : public QObject
 			QVERIFY(anschluss);
 			QCOMPARE(anschluss->pos(), anchor);
 			QCOMPARE(anschluss->orientation(), 0);
+				//Where a wire would attach is the first click itself,
+				//and turning the symbol turns only what QET draws for
+				//the terminal: the point stays where it was clicked
+			QVERIFY(!anschluss->terminals().isEmpty());
+			QCOMPARE(anschluss->terminals().first()->dockConductor(), anchor);
+			anschluss->setRotation(90);
+			QCOMPARE(anschluss->terminals().first()->dockConductor(), anchor);
+			anschluss->setRotation(0);
+			QCOMPARE(anschluss->terminals().first()->dockConductor(), anchor);
 		}
 
 		//One undo takes the ring and the connection point away together,
@@ -326,7 +428,7 @@ class tst_shieldtool : public QObject
 			diagram->setEventInterface(new DiagramEventAddShield(diagram));
 			const int before = diagram->undoStack().count();
 
-			const QPointF anchor(140, 140), cursor(300, 60);
+			const QPointF anchor(60, 100), cursor(300, 100);
 			DialogCloser closer;
 			drawShield(diagram, anchor, cursor);
 			QCOMPARE(diagram->undoStack().count() - before, 1);
@@ -356,7 +458,7 @@ class tst_shieldtool : public QObject
 			diagram->setEventInterface(new DiagramEventAddShield(diagram));
 			const int before = diagram->undoStack().count();
 
-			const QPointF anchor(140, 140), cursor(300, 60);
+			const QPointF anchor(60, 100), cursor(300, 100);
 			DialogCloser closer;
 			drawShield(diagram, anchor, cursor);
 
@@ -396,6 +498,522 @@ class tst_shieldtool : public QObject
 			QCOMPARE(diagram->undoStack().count(), before);
 		}
 
+		//Turning the selection turns the ring with it: the ring is part
+		//of the shield, and the rotate action used to step over every
+		//shape, leaving the connection point circling a ring which did
+		//not move
+		void turningTheShieldTurnsTheRing()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			const QPointF anchor(60, 100), cursor(300, 100);
+			DialogCloser closer;
+			drawShield(diagram, anchor, cursor);
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->anschluss());
+			Element *anschluss = shield->anschluss();
+			const QPointF anshluss_before = anschluss->pos();
+
+			shield->setSelected(true);
+			anschluss->setSelected(true);
+			RotateSelectionCommand turn(diagram, 90, nullptr, true);
+			QVERIFY(turn.isValid());
+			turn.redo();
+
+			QCOMPARE(shield->rotation(), 90.0);
+			QCOMPARE(anschluss->rotation(), 90.0);
+				//The connection point went along with the ring
+			QVERIFY(anschluss->pos() != anshluss_before);
+				//and the line between them is still drawn
+			QVERIFY(!shield->lineStart().isNull());
+		}
+
+		//The properties window tells a shield from an ordinary shape.
+		//The two share their item type, so a cast which compares only
+		//that type hands a plain ellipse to the shield's window, which
+		//reads members an ellipse does not have -- that crashed.
+		void thePropertiesWindowTellsAShieldFromAShape()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			const QPointF anchor(60, 100), cursor(300, 100);
+			DialogCloser closer;
+			drawShield(diagram, anchor, cursor);
+			QVERIFY(onlyShield(diagram));
+
+			auto *plain = new QetShapeItem(QPointF(400, 400), QPointF(460, 460),
+										   QetShapeItem::Ellipse);
+			diagram->addItem(plain);
+
+			QScopedPointer<PropertiesEditorWidget> shield_editor(
+						PropertiesEditorFactory::propertiesEditor(
+							QList<QGraphicsItem *>{onlyShield(diagram)}));
+			QVERIFY(qobject_cast<ShieldPropertiesWidget *>(shield_editor.data()));
+
+			QScopedPointer<PropertiesEditorWidget> shape_editor(
+						PropertiesEditorFactory::propertiesEditor(
+							QList<QGraphicsItem *>{plain}));
+			QVERIFY(!qobject_cast<ShieldPropertiesWidget *>(shape_editor.data()));
+			delete plain;
+		}
+
+		//A click on the shield selects it and its connection point
+		//together, because the two are one group -- and the dock at the
+		//side must still show the shield's window, not a window about
+		//several kinds of item
+		void theDockShowsTheShieldWindowForAWholeShield()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			const QPointF anchor(60, 100), cursor(300, 100);
+			DialogCloser closer;
+			drawShield(diagram, anchor, cursor);
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->anschluss());
+
+				//What one click on it leaves selected
+			shield->setSelected(true);
+			shield->anschluss()->setSelected(true);
+			const QList<QGraphicsItem *> selected = diagram->selectedItems();
+			QCOMPARE(selected.size(), 2);
+
+			QScopedPointer<PropertiesEditorWidget> editor(
+						PropertiesEditorFactory::propertiesEditor(selected));
+			QVERIFY2(qobject_cast<ShieldPropertiesWidget *>(editor.data()),
+					 qPrintable(QStringLiteral("got: %1").arg(
+									editor ? editor->metaObject()->className()
+										   : QStringLiteral("nothing"))));
+		}
+
+		//The automatic wiring of the project reaches the connection
+		//point: a free terminal in the same line, facing it, gets its
+		//wire while the shield is drawn. The wiring has to be switched
+		//on for the project -- it is off unless a project says
+		//otherwise -- and the connection point has to face the terminal,
+		//which is what its direction is for.
+		void theAutomaticWiringReachesTheConnectionPoint()
+		{
+			QETProject project;
+			project.setLiveAutoConnect(true);
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+				//A free terminal in the line of where the connection
+				//point will stand, facing down at it: a ring drawn
+				//across the cable has its connection point facing up
+			Element *partner = place(diagram, QPointF(60, 20));
+			QVERIFY(partner && !partner->terminals().isEmpty());
+			Terminal *facing = nullptr;
+			for (Terminal *terminal : partner->terminals()) {
+				if (terminal->orientation() == Qet::South)
+					facing = terminal;
+			}
+			QVERIFY(facing);
+			QCOMPARE(facing->dockConductor(), QPointF(60, 40));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			const QPointF anchor(60, 100), cursor(300, 100);
+			DialogCloser closer;
+			drawShield(diagram, anchor, cursor);
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->anschluss());
+			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+					 "the automatic wiring did not reach the connection point");
+		}
+
+		//The connection point follows the button which switches the
+		//automatic creation of conductors on and off -- the same rule
+		//and the same button the placement of any other symbol follows.
+		//Off, a shield is drawn unwired; on, its connection point finds
+		//the free terminal in line with it.
+		void theConnectionPointFollowsTheAutomaticConductorButton()
+		{
+			QETProject project;
+			QVERIFY(!project.liveAutoConnect());
+				//The button off first, so both ways of wiring are off
+			project.setAutoConductor(false);
+			QVERIFY(!project.autoConductor());
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			Element *partner = place(diagram, QPointF(60, 20));
+			QVERIFY(partner && !partner->terminals().isEmpty());
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+
+				//The button off: nothing is wired
+			const QPointF anchor(60, 100), cursor(300, 100);
+			drawShield(diagram, anchor, cursor);
+			ShieldShapeItem *unwired = onlyShield(diagram);
+			QVERIFY(unwired && unwired->anschluss());
+			QVERIFY2(unwired->anschluss()->terminals().first()->conductors().isEmpty(),
+					 "the connection point was wired although the button is off");
+
+				//The button on: the connection point finds its terminal
+			project.setAutoConductor(true);
+			QVERIFY(project.autoConductor());
+			Element *second_partner = place(diagram, QPointF(80, 20));
+			QVERIFY(second_partner && !second_partner->terminals().isEmpty());
+			drawShield(diagram, QPointF(80, 100), QPointF(300, 100));
+
+			bool wired = false;
+			for (QGraphicsItem *item : diagram->items()) {
+				auto *shield = dynamic_cast<ShieldShapeItem *>(item);
+				if (shield && shield != unwired && shield->anschluss()
+					&& !shield->anschluss()->terminals().first()->conductors().isEmpty())
+					wired = true;
+			}
+			QVERIFY2(wired, "the connection point was not wired with the button on");
+		}
+
+		//Sliding the connection point into the line of a free terminal
+		//connects it, the way sliding any other symbol does
+		void movingTheConnectionPointConnectsIt()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+				//A free terminal facing down, off to the side: out of
+				//the line of the connection point for now
+			Element *partner = place(diagram, QPointF(200, 20));
+			QVERIFY(partner && !partner->terminals().isEmpty());
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->anschluss());
+			QVERIFY2(shield->anschluss()->terminals().first()->conductors().isEmpty(),
+					 "the connection point was wired although it stood off the line");
+
+			shield->anschluss()->setPos(QPointF(200, 100));
+			QCoreApplication::processEvents();
+			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+					 "sliding the connection point into line did not wire it");
+		}
+
+		//Turning the connection point to face a free terminal connects
+		//it, the way turning any other symbol does
+		void turningTheConnectionPointConnectsIt()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+				//A free terminal below, facing up: the point faces up
+				//to begin with and has to be turned to reach it
+			Element *partner = place(diagram, QPointF(60, 140));
+			QVERIFY(partner && !partner->terminals().isEmpty());
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->anschluss());
+			QVERIFY2(shield->anschluss()->terminals().first()->conductors().isEmpty(),
+					 "the connection point was wired although it faced the wrong way");
+
+			shield->anschluss()->setRotation(180);
+			QCoreApplication::processEvents();
+			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+					 "turning the connection point did not wire it");
+		}
+
+		//The terminal a shield lands on is marked as the shield of its
+		//cable in its strip -- which is what the strip draws the ring
+		//from -- without anybody ticking the box by hand
+		void theStripMarksTheTerminalALandShieldLandsOn()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+				//A Klemme of a strip, above where the connection point
+				//will stand, facing it
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			Element *klemme = place(diagram, QPointF(60, 20));
+			QVERIFY(klemme);
+			QVERIFY(strip->addTerminal(klemme));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->anschluss());
+			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+					 "the connection point was not wired to the Klemme");
+
+				//The Klemme carries the mark, in the same undo step as
+				//the shield it belongs to
+			const ElementData data = klemme->elementData();
+			QVERIFY2(QET::infoFlagIsTrue(data.m_informations.value(
+						 RealTerminal::shieldInfoKey()).toString()),
+					 "the terminal of the strip was not marked");
+			QCOMPARE(QUuid(data.m_informations.value(
+							RealTerminal::shieldCableInfoKey()).toString()),
+					 cable->uuid());
+
+				//A shield landing on a terminal of the strip is drawn
+				//as that terminal, never as PE
+			QVERIFY2(!strip->shieldsToPe().contains(cable->uuid()),
+					 "the strip said the shield of this cable goes to PE "
+					 "although it lands on a terminal of the strip");
+		}
+
+		//A project saved without the mark the strip draws its ring
+		//from -- the way a project saved before the mark existed reads
+		//back: the wires of its shields are already standing when it is
+		//opened, so nothing which fires for a wire arriving now ever
+		//runs for them. The strips are told from where the shields are
+		//wired instead, without anybody touching them.
+		void theStripMarksALandShieldWhichIsReadBack()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+				//A Klemme of a strip, above where the connection point
+				//will stand, facing it
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			Element *klemme = place(diagram, QPointF(60, 20));
+			QVERIFY(klemme);
+			QVERIFY(strip->addTerminal(klemme));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->anschluss());
+			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+					 "the connection point was not wired to the Klemme");
+			QVERIFY2(QET::infoFlagIsTrue(klemme->elementData().m_informations
+							 .value(RealTerminal::shieldInfoKey()).toString()),
+					 "the terminal of the strip was not marked");
+
+				//Take the mark away: what a project saved without it
+				//reads back
+			ElementData without = klemme->elementData();
+			without.m_informations.addValue(RealTerminal::shieldInfoKey(),
+											QString());
+			without.m_informations.addValue(RealTerminal::shieldCableInfoKey(),
+											QString());
+			klemme->setElementData(without);
+			QVERIFY2(!QET::infoFlagIsTrue(klemme->elementData().m_informations
+							 .value(RealTerminal::shieldInfoKey()).toString()),
+					 "the mark could not be taken away for the test");
+
+			QTemporaryDir directory;
+			QVERIFY(directory.isValid());
+			QFile file(directory.filePath(QStringLiteral("shield.qet")));
+			QVERIFY(file.open(QIODevice::WriteOnly));
+			QVERIFY(file.write(project.toXml().toByteArray()) > 0);
+			file.close();
+
+			QETProject reopened(file.fileName());
+			QCOMPARE(reopened.state(), QETProject::Ok);
+				//The mark is worked out again from where the shield is
+				//wired -- on the next turn of the event loop, with no
+				//undo step of its own: being read is not a change
+			QCoreApplication::processEvents();
+
+			Element *marked = nullptr;
+			for (Element *element : reopened.diagrams().first()->elements()) {
+				if (QET::infoFlagIsTrue(element->elementData().m_informations
+										.value(RealTerminal::shieldInfoKey()).toString())) {
+					marked = element;
+				}
+			}
+			QVERIFY2(marked,
+					 "the terminal the shield lands on was not marked "
+					 "again when the project was read back");
+			QCOMPARE(QUuid(marked->elementData().m_informations
+						   .value(RealTerminal::shieldCableInfoKey()).toString()),
+					 cable->uuid());
+		}
+
+		//A shield whose cable comes into a strip, but whose wire ends
+		//nowhere on it: the strip says that cable's shield goes to PE,
+		//draws the ring around the cable with the PE symbol beside it,
+		//and draws it differently from a shield landing on a terminal of
+		//the strip. Both drawing styles paint the cable through
+		//Helpers::drawCables(), so the schematic style is drawn here
+		void theStripDrawsAGoingToPeShield()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+				//One end of the cable is a terminal of the strip: the
+				//strip draws that cable, and the ring goes around it
+			Element *core_end = elementAt(diagram, QPointF(100, 100));
+			QVERIFY(core_end);
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			QVERIFY(strip->addTerminal(core_end));
+
+				//A second terminal of the strip, which the shield can
+				//land on instead -- apart from the end of the cable, so
+				//the two never share a terminal, and out of the line of
+				//the connection point so the automatic wiring leaves
+				//the shield alone until the test wires it
+			Element *klemme = place(diagram, QPointF(200, 20));
+			QVERIFY(klemme);
+			QVERIFY(strip->addTerminal(klemme));
+
+				//One canvas for every state of the strip, one for each
+				//of the two drawing styles: the drawing reserves the
+				//room the PE symbol needs itself, so a fixed rectangle
+				//is what makes the pictures comparable
+			QRectF canvas;
+			QRectF real_canvas;
+			const auto render = [&strip, &canvas, &real_canvas](
+						bool realistic) {
+				const auto strip_ = QSharedPointer<
+						TerminalStripDrawer::TrueTerminalStrip>{
+					new TerminalStripDrawer::TrueTerminalStrip{strip}};
+				const auto pattern = QSharedPointer<TerminalStripLayoutPattern>{
+					new TerminalStripLayoutPattern};
+				if (realistic)
+				{
+					if (real_canvas.isEmpty()) {
+						real_canvas = TerminalStripDrawer::Realistic::
+								boundingRect(strip_.data(), *pattern)
+								.adjusted(-8, -8, 64, 64);
+					}
+					QImage image{real_canvas.size().toSize() + QSize{4, 4},
+								 QImage::Format_ARGB32_Premultiplied};
+					image.fill(Qt::transparent);
+					QPainter painter{&image};
+					painter.translate(-real_canvas.topLeft()
+									  + QPointF{2, 2});
+					TerminalStripDrawer::Realistic::paint(
+						&painter, *strip_, *pattern,
+						TerminalStripLayoutPattern::DrawStyle::
+							RealisticPushIn);
+					return image;
+				}
+				TerminalStripDrawer::TerminalStripDrawer drawer{strip_,
+																pattern};
+				if (canvas.isEmpty()) {
+					canvas = drawer.boundingRect().adjusted(-8, -8, 64, 64);
+				}
+				QImage image{canvas.size().toSize() + QSize{4, 4},
+							 QImage::Format_ARGB32_Premultiplied};
+				image.fill(Qt::transparent);
+				QPainter painter{&image};
+				painter.translate(-canvas.topLeft() + QPointF{2, 2});
+				drawer.paint(&painter);
+				return image;
+			};
+			const auto ink = [](const QImage &image) {
+				int count{0};
+				for (int y = 0 ; y < image.height() ; ++y) {
+					for (int x = 0 ; x < image.width() ; ++x) {
+						if (qAlpha(image.pixel(x, y)) > 0) {
+							++count;
+						}
+					}
+				}
+				return count;
+			};
+
+			const QImage without{render(false)};
+			const QImage real_without{render(true)};
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->anschluss());
+			QCOMPARE(shield->cableUuid(), cable->uuid());
+
+				//The wire of the shield ends on a piece which is no
+				//terminal of the strip: the strip draws the shield as PE
+			Element *other = place(diagram, QPointF(160, 300));
+			QVERIFY(other);
+			QVERIFY(!shield->anschluss()->terminals().isEmpty());
+			QVERIFY(!other->terminals().isEmpty());
+			auto *wire = new Conductor(shield->anschluss()->terminals().first(),
+									   other->terminals().first());
+			QVERIFY(wire->isValid());
+			diagram->addItem(wire);
+			QCoreApplication::processEvents();
+
+			QVERIFY2(strip->shieldsToPe().contains(cable->uuid()),
+					 "the strip did not say the shield of this cable goes to PE");
+			const QImage with_pe{render(false)};
+			QVERIFY2(ink(with_pe) > ink(without),
+					 "the ring and the PE symbol were not drawn");
+
+			//The realistic style paints the cable through the same
+			//Helpers::drawCables(), so it shows them too
+			const QImage real_with_pe{render(true)};
+			QVERIFY2(ink(real_with_pe) > ink(real_without),
+					 "the realistic style did not draw the ring and "
+					 "the PE symbol");
+
+				//Landed on a terminal of the strip instead: the strip
+				//draws that terminal, and the answer changes with it
+			delete wire;
+			auto *landing = new Conductor(shield->anschluss()->terminals().first(),
+										  klemme->terminals().first());
+			QVERIFY(landing->isValid());
+			diagram->addItem(landing);
+			ShieldShapeItem::settleStripFlags(&project);
+			QCoreApplication::processEvents();
+
+			QVERIFY2(!strip->shieldsToPe().contains(cable->uuid()),
+					 "the strip said the shield goes to PE although it "
+					 "lands on a terminal of the strip");
+			const QImage with_terminal{render(false)};
+			QVERIFY2(ink(with_terminal) != ink(with_pe),
+					 "the shield landing on a terminal is drawn like the "
+					 "one which goes to PE");
+		}
+
 		//The shield saved with its project and read back: the ring is a
 		//shield again rather than a plain ellipse, and it finds its
 		//connection point again by the identity it saved
@@ -408,7 +1026,7 @@ class tst_shieldtool : public QObject
 			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
 
 			diagram->setEventInterface(new DiagramEventAddShield(diagram));
-			const QPointF anchor(140, 140), cursor(300, 60);
+			const QPointF anchor(60, 100), cursor(300, 100);
 			DialogCloser closer;
 			drawShield(diagram, anchor, cursor);
 			QVERIFY(onlyShield(diagram));
@@ -428,6 +1046,11 @@ class tst_shieldtool : public QObject
 			QCOMPARE(shield->cableUuid(), cable->uuid());
 			QVERIFY(shield->anschluss());
 			QCOMPARE(shield->anschluss()->pos(), anchor);
+				//The group travels with both of them, so a saved
+				//project still selects and turns them as one thing
+			const QUuid group = ItemGroups::groupOf(shield);
+			QVERIFY(!group.isNull());
+			QCOMPARE(ItemGroups::groupOf(shield->anschluss()), group);
 		}
 };
 
