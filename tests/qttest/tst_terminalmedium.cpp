@@ -16,6 +16,7 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
+#include "qetresult.h"
 #include "scripting/qetscriptapi.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
 #include "utils/conductorcreator.h"
@@ -816,6 +817,51 @@ class tst_terminalmedium : public QObject
 			Diagram *folio = reopened.folios().first();
 			folio->ensureLoaded();
 			QCOMPARE(count(folio), before);
+		}
+
+			// Every format keeps the medium of the terminals and the rule of the
+			// project (fixture: two pumps with nozzles, an electrical and a
+			// signal terminal)
+		void everyFormatKeepsMediaAndRule_data()
+		{
+			QTest::addColumn<QString>("file");
+			for (const char *ext : {"qet", "qetz", "qetdb"})
+				QTest::newRow(ext) << QStringLiteral("medium.") + QLatin1String(ext);
+		}
+
+		void everyFormatKeepsMediaAndRule()
+		{
+			QFETCH(QString, file);
+			const auto check = [](QETProject &project) {
+				QCOMPARE(project.state(), QETProject::Ok);
+				QVERIFY(project.projectWiringRules().refuse_mixed_media);
+				QCOMPARE(project.folios().size(), 1);
+				Diagram *folio = project.folios().first();
+				folio->ensureLoaded();
+				QMap<int, int> media;
+				for (Element *e : folio->elements())
+					for (Terminal *t : e->terminals())
+						++media[int(t->medium())];
+				QCOMPARE(media.value(TerminalData::Electrical), 2);
+				QCOMPARE(media.value(TerminalData::Pipe), 4);
+				QCOMPARE(media.value(TerminalData::Signal), 2);
+			};
+
+			QTemporaryDir dir;
+			QVERIFY(dir.isValid());
+				//a copy: saving never touches the fixture
+			const QString copy = dir.filePath(QStringLiteral("copy.qet"));
+			QVERIFY(QFile::copy(QFINDTESTDATA("fixtures/terminal_medium.qet"), copy));
+			const QString path = dir.filePath(file);
+			{
+				QETProject project(copy);
+				check(project);
+				if (QTest::currentTestFailed()) return;
+				project.setFilePath(path);
+				QVERIFY(project.write().isOk());
+			}
+			QETProject again(path);
+			check(again);
 		}
 };
 
