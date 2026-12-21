@@ -127,7 +127,8 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 		const auto physical_ = real_ ? real_->physicalTerminal() : QSharedPointer<PhysicalTerminal>();
 		if (physical_ && physical_->terminalStrip() == strip_) {
 			m_left_terminals.append({strip_, physical_, strip_->pos(physical_),
-									 physical_->realTerminals(), real_, false});
+									 physical_->realTerminals(), real_,
+									 physical_->joinedDrawings(), false});
 		}
 		if (!real_) {
 			continue;
@@ -460,6 +461,7 @@ void DeleteQGraphicsItemCommand::undo()
 			continue;
 		}
 		it->physical->setTerminals(it->levels);
+		it->physical->setJoinedDrawings(it->joined);
 		if (it->left_strip) {
 			it->strip->insertTerminals(it->position, {it->physical});
 		}
@@ -516,8 +518,15 @@ void DeleteQGraphicsItemCommand::redo()
 			continue;
 		}
 		const auto physical_of_leaving_ = left_.leaving->physicalTerminal();
-		left_.left_strip = left_.levels.size() <= 1
-			|| (physical_of_leaving_ && physical_of_leaving_->realTerminalCount() <= 1);
+			//A further drawing of a level only leaves the level, and a
+			//level with further drawings stays, drawn by the next one
+			//(issue #2136)
+		const bool drawn_elsewhere_ = physical_of_leaving_
+				&& (physical_of_leaving_->isJoinedDrawing(left_.leaving)
+					|| !physical_of_leaving_->joinedDrawingsOf(left_.leaving).isEmpty());
+		left_.left_strip = !drawn_elsewhere_
+			&& (left_.levels.size() <= 1
+				|| (physical_of_leaving_ && physical_of_leaving_->realTerminalCount() <= 1));
 		if (left_.left_strip) {
 			left_.strip->removeTerminal(left_.physical);
 		} else {

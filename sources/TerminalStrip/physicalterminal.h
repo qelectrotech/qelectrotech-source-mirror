@@ -80,7 +80,21 @@ class PhysicalTerminal
 
 		void setParentStrip(TerminalStrip *strip);
 
+			///Join @p drawing to the level of @p head: one more drawing of
+			///that level of this block, on another folio (issue #2136)
+		bool joinDrawing(const QSharedPointer<RealTerminal> &head,
+						 const QSharedPointer<RealTerminal> &drawing);
+		bool unjoinDrawing(const QSharedPointer<RealTerminal> &drawing);
+
 	public:
+			///One further drawing of a level of this block: @a drawing
+			///shows the same terminal as @a head, the level's own
+		struct JoinedDrawing
+		{
+			QSharedPointer<RealTerminal> head;
+			QSharedPointer<RealTerminal> drawing;
+		};
+
 		PhysicalTerminal(){}
 		~PhysicalTerminal();
 
@@ -93,11 +107,24 @@ class PhysicalTerminal
 		int pos() const;
 		int realTerminalCount() const;
 
+			///The further drawings joined to the levels of this block;
+			///realTerminals() gives only the level's own, so whatever
+			///counts levels is not changed by a join
+		QVector<JoinedDrawing> joinedDrawings() const { return m_joined; }
+		void setJoinedDrawings(const QVector<JoinedDrawing> &joined);
+		QVector<QSharedPointer<RealTerminal>> joinedDrawingsOf(const QSharedPointer<RealTerminal> &head) const;
+		bool isJoinedDrawing(const QSharedPointer<RealTerminal> &terminal) const;
+			///The level's own terminal of @p terminal: itself, or the
+			///head it is a joined drawing of
+		QSharedPointer<RealTerminal> headOf(const QSharedPointer<RealTerminal> &terminal) const;
+
 		static QString xmlTagName();
+		static QString drawingOfXmlAttribute();
 
 	private:
 		QPointer<TerminalStrip> m_parent_terminal_strip;
 		QVector<QSharedPointer<RealTerminal>> m_real_terminal;
+		QVector<JoinedDrawing> m_joined;
 		QUuid m_uuid = QUuid::createUuid();
 		QWeakPointer<PhysicalTerminal> m_this_weak;
 };

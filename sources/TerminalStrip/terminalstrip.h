@@ -120,6 +120,29 @@ class TerminalStrip : public QObject
 		void unGroupTerminals(const QVector<QSharedPointer<RealTerminal>> &terminals_to_ungroup);
 		bool setLevel(const QSharedPointer<RealTerminal> &real_terminal, int level);
 
+			///Join @p drawings to the level of @p head: each becomes one
+			///more drawing of that terminal, on its own folio, and leaves
+			///its own place in the strip (issue #2136)
+		bool canJoinTerminals(const QSharedPointer<RealTerminal> &head,
+							  const QVector<QSharedPointer<RealTerminal>> &drawings) const;
+		bool joinTerminals(const QSharedPointer<RealTerminal> &head,
+						   const QVector<QSharedPointer<RealTerminal>> &drawings);
+			///Each joined drawing of @p drawings becomes a terminal of its
+			///own again, placed after its block
+		bool unjoinTerminals(const QVector<QSharedPointer<RealTerminal>> &drawings);
+
+			///Where every terminal of the strip is: its blocks in order,
+			///the levels and joined drawings of each. What an undo of a
+			///join puts back.
+		struct Layout
+		{
+			QVector<QSharedPointer<PhysicalTerminal>> order;
+			QVector<QVector<QSharedPointer<RealTerminal>>> levels;
+			QVector<QVector<QPair<QSharedPointer<RealTerminal>, QSharedPointer<RealTerminal>>>> joined;
+		};
+		Layout layout() const;
+		void restoreLayout(const Layout &layout);
+
 		bool isBridgeable(const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;
 		bool isBridgeable(QSharedPointer<TerminalStripBridge> bridge, const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;
 		bool setBridge(const QVector<QSharedPointer<RealTerminal>> &real_terminals);

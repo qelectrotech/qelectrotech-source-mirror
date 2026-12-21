@@ -1,0 +1,273 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+/*
+	One terminal block drawn on several folios (issue #2136, stage 4): a
+	terminal symbol joined to another one becomes a further drawing of the
+	same terminal. It leaves its own place in the strip, the block carries
+	the wires of both, each at the clamping point the symbol's *Clamping
+	points* property gives, and the join is saved as a drawing_of
+	attribute that a version without joins reads as one more level.
+
+	The fixture is the one of tst_terminalclamping: the strip X1 with the
+	elements 891b70f2 (no wire of its own: its wires are cores of the cable
+	W1) and 4861e268 (one wire of its own, to de9ccb25).
+*/
+#include "qetapptest.h"
+
+#include "TerminalStrip/physicalterminal.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
+#include "diagramcontext.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetproject.h"
+#include "qetresult.h"
+
+#include <QFile>
+#include <QRegularExpression>
+#include <QTemporaryDir>
+#include <QtTest>
+
+class tst_terminaljoin : public QObject
+{
+	Q_OBJECT
+
+	QETProject *m_project = nullptr;
+	QTemporaryDir m_dir;
+
+	static QSharedPointer<RealTerminal> terminalOf(QETProject *project, const QString &uuid)
+	{
+		for (TerminalStrip *strip : project->terminalStrip())
+		{
+			for (const auto &block : strip->physicalTerminal())
+			{
+				QVector<QSharedPointer<RealTerminal>> all_ = block->realTerminals();
+				for (const auto &joined : block->joinedDrawings()) {
+					all_.append(joined.drawing);
+				}
+				for (const auto &real : std::as_const(all_)) {
+					if (real && real->element()
+						&& real->element()->uuid().toString().contains(uuid)) {
+						return real;
+					}
+				}
+			}
+		}
+		return {};
+	}
+
+	QSharedPointer<RealTerminal> head() const { return terminalOf(m_project, QStringLiteral("891b70f2")); }
+	QSharedPointer<RealTerminal> other() const { return terminalOf(m_project, QStringLiteral("4861e268")); }
+
+	static void setClampingPoints(const QSharedPointer<RealTerminal> &real, const QString &points)
+	{
+		DiagramContext info_ = real->element()->elementInformations();
+		info_.addValue(RealTerminal::clampingPointsInfoKey(), points);
+		real->element()->setElementInformations(info_);
+	}
+
+  private slots:
+	void init()
+	{
+		QVERIFY(m_dir.isValid());
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QVERIFY(!fixture.isEmpty());
+		m_project = new QETProject(fixture);
+		QCOMPARE(m_project->state(), QETProject::Ok);
+		m_project->loadFolios();
+	}
+
+	void cleanup()
+	{
+		delete m_project;
+		m_project = nullptr;
+	}
+
+		//The property names a clamping point per pin, in pin order
+	void theClampingPointsPropertyIsRead()
+	{
+		QCOMPARE(RealTerminal::parseClampingPoints(QString()), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("3")), QVector<int>({3}));
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral(" 1, 3 ")), QVector<int>({1, 3}));
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("3-4")), QVector<int>({3, 4}));
+			//Not understood: the pins keep their place
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("a")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("0")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("4-3")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1,,2")), QVector<int>());
+
+		const auto real = other();
+		QVERIFY(real);
+		const auto pins = real->element()->terminals();
+		QVERIFY(pins.size() >= 2);
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(0)), 1);
+		setClampingPoints(real, QStringLiteral("3,4"));
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(0)), 3);
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(1)), 4);
+		QCOMPARE(real->clampingPointCount(), std::max(4, int(pins.size())));
+	}
+
+		//A joined symbol leaves its place: the block carries its wires
+	void aJoinedSymbolIsOneMoreDrawingOfTheBlock()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		QVERIFY(head_ && other_);
+		TerminalStrip *strip = head_->parentStrip();
+		QCOMPARE(other_->parentStrip(), strip);
+		const int blocks_ = strip->physicalTerminalCount();
+		const int levels_ = strip->realTerminals().size();
+		QVERIFY(head_->clampedWires().isEmpty());
+		const auto wires_ = other_->clampedWires();
+		QCOMPARE(wires_.size(), 1);
+
+		QVERIFY(!strip->canJoinTerminals(head_, {head_}));
+			//The fixture bridges the two: a bridge belongs to the block,
+			//so a bridged drawing does not join
+		QVERIFY(other_->isBridged());
+		QVERIFY(!strip->canJoinTerminals(head_, {other_}));
+		strip->unBridge({head_, other_});
+		QVERIFY(!other_->isBridged());
+		QVERIFY(strip->canJoinTerminals(head_, {other_}));
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+
+		QCOMPARE(strip->physicalTerminalCount(), blocks_ - 1);
+		QCOMPARE(strip->realTerminals().size(), levels_ - 1);
+		QVERIFY(!strip->realTerminals().contains(other_));
+		QVERIFY(other_->isJoinedDrawing());
+		QVERIFY(!head_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->physicalTerminal(), head_->physicalTerminal());
+		QCOMPARE(other_->parentStrip(), strip);
+		QCOMPARE(other_->level(), head_->level());
+		QCOMPARE(head_->joinedDrawings(), QVector<QSharedPointer<RealTerminal>>({other_}));
+		QCOMPARE(head_->physicalTerminal()->levelCount(), 1);
+
+			//The block has the wire of its other drawing, at its point
+		QCOMPARE(head_->clampedWires().size(), 1);
+		QCOMPARE(head_->clampedWires().first().target, wires_.first().target);
+		setClampingPoints(other_, QStringLiteral("3,4"));
+		QVERIFY(head_->clampedWires().first().clamping_point >= 3);
+		QVERIFY(head_->clampingPointCount() >= 4);
+
+			//A drawing joined already cannot be joined again
+		QVERIFY(!strip->canJoinTerminals(head_, {other_}));
+		QVERIFY(!strip->canJoinTerminals(other_, {head_}));
+
+		QVERIFY(strip->unjoinTerminals({other_}));
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(strip->physicalTerminalCount(), blocks_);
+		QCOMPARE(strip->pos(other_->physicalTerminal()), strip->pos(head_->physicalTerminal()) + 1);
+		QVERIFY(head_->clampedWires().isEmpty());
+	}
+
+		//The layout taken before a join puts everything back
+	void theLayoutUndoesAJoin()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto before_ = strip->layout();
+		const auto other_block_ = other_->physicalTerminal();
+		const int other_pos_ = strip->pos(other_block_);
+
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		strip->restoreLayout(before_);
+
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->physicalTerminal(), other_block_);
+		QCOMPARE(strip->pos(other_block_), other_pos_);
+		QVERIFY(strip->realTerminals().contains(other_));
+		QVERIFY(head_->joinedDrawings().isEmpty());
+	}
+
+		//Leaving the strip: a drawing leaves its level, a level with a
+		//further drawing is drawn by it from then on
+	void aLevelOutlivesItsFirstDrawing()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto block_ = head_->physicalTerminal();
+
+		QVERIFY(strip->removeTerminal(head_));
+		QVERIFY(!head_->physicalTerminal());
+		QCOMPARE(other_->physicalTerminal(), block_);
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(block_->realTerminals(), QVector<QSharedPointer<RealTerminal>>({other_}));
+		QVERIFY(strip->physicalTerminal().contains(block_));
+	}
+
+		//Saved with a drawing_of attribute and read back joined; a version
+		//without joins reads the drawing as one more level of the block
+	void theJoinRoundTripsInTheProjectFile()
+	{
+		{
+			const auto head_ = head();
+			head_->parentStrip()->unBridge({head_, other()});
+			QVERIFY(head_->parentStrip()->joinTerminals(head_, {other()}));
+		}
+		const QString path_ = m_dir.filePath(QStringLiteral("joined.qet"));
+		m_project->setFilePath(path_);
+		QVERIFY(m_project->write().isOk());
+
+		QFile file_(path_);
+		QVERIFY(file_.open(QIODevice::ReadOnly));
+		const QString saved_ = QString::fromUtf8(file_.readAll());
+		file_.close();
+		QVERIFY(saved_.contains(QStringLiteral("drawing_of=")));
+
+		{
+			QETProject again_(path_);
+			QCOMPARE(again_.state(), QETProject::Ok);
+			again_.loadFolios();
+			const auto head_ = terminalOf(&again_, QStringLiteral("891b70f2"));
+			const auto other_ = terminalOf(&again_, QStringLiteral("4861e268"));
+			QVERIFY(head_ && other_);
+			QVERIFY(other_->isJoinedDrawing());
+			QCOMPARE(other_->blockHead(), head_);
+			QCOMPARE(head_->clampedWires().size(), 1);
+		}
+
+			//The same file without the attribute: what an older version sees
+		QString old_ = saved_;
+		old_.remove(QRegularExpression(QStringLiteral(" drawing_of=\"[^\"]*\"")));
+		QVERIFY(!old_.contains(QStringLiteral("drawing_of")));
+		const QString old_path_ = m_dir.filePath(QStringLiteral("older.qet"));
+		QFile old_file_(old_path_);
+		QVERIFY(old_file_.open(QIODevice::WriteOnly));
+		old_file_.write(old_.toUtf8());
+		old_file_.close();
+
+		QETProject older_(old_path_);
+		QCOMPARE(older_.state(), QETProject::Ok);
+		older_.loadFolios();
+		const auto head_ = terminalOf(&older_, QStringLiteral("891b70f2"));
+		const auto other_ = terminalOf(&older_, QStringLiteral("4861e268"));
+		QVERIFY(head_ && other_);
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->physicalTerminal(), head_->physicalTerminal());
+		QCOMPARE(head_->physicalTerminal()->levelCount(), 2);
+	}
+};
+
+QET_APP_TEST_MAIN(tst_terminaljoin)
+#include "tst_terminaljoin.moc"

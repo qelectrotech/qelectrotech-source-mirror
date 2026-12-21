@@ -636,7 +636,8 @@ int RealTerminal::level() const
 {
 	if (m_physical_terminal &&
 		sharedRef()) {
-		return m_physical_terminal->levelOf(sharedRef());
+			//A further drawing of a level is on that level
+		return m_physical_terminal->levelOf(blockHead());
 	}
 
 	return -1;
@@ -970,8 +971,87 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
 	if (!pin || !pin->parentElement()) {
 		return 0;
 	}
-	const auto pins = pin->parentElement()->terminals();
-	return static_cast<int>(pins.indexOf(const_cast<Terminal *>(pin))) + 1;
+	const Element *element_ = pin->parentElement();
+	const auto pins = element_->terminals();
+	const int place_ = static_cast<int>(pins.indexOf(const_cast<Terminal *>(pin))) + 1;
+	if (place_ < 1) {
+		return 0;
+	}
+		//The symbol's *Clamping points* property, when it names one for
+		//this pin: a symbol drawing part of a block on its own folio
+	const QVector<int> points_ = parseClampingPoints(
+			element_->elementInformations()[clampingPointsInfoKey()].toString());
+	if (place_ <= points_.size()) {
+		return points_.at(place_ - 1);
+	}
+	return place_;
+}
+
+/**
+ * @brief RealTerminal::parseClampingPoints
+ * @param text : the *Clamping points* property of a symbol, such as "3",
+ * "1,3" or "3-4" (a range counts up from its first number to its last)
+ * @return the clamping points it names, in the order of the pins; empty
+ * when @p text is empty or not understood, so the pins keep their place
+ */
+QVector<int> RealTerminal::parseClampingPoints(const QString &text)
+{
+	QVector<int> points_;
+	const QString trimmed_ = text.trimmed();
+	if (trimmed_.isEmpty()) {
+		return points_;
+	}
+	for (const QString &part_ : trimmed_.split(QLatin1Char(','), Qt::KeepEmptyParts))
+	{
+		const QStringList range_ = part_.split(QLatin1Char('-'));
+		bool ok_first = false, ok_last = false;
+		const int first_ = range_.value(0).trimmed().toInt(&ok_first);
+		const int last_ = range_.size() == 2 ? range_.at(1).trimmed().toInt(&ok_last) : first_;
+		if (!ok_first || range_.size() > 2 || (range_.size() == 2 && !ok_last)
+			|| first_ < 1 || last_ < first_ || last_ - first_ > 64) {
+			return {};
+		}
+		for (int point_ = first_ ; point_ <= last_ ; ++point_) {
+			points_.append(point_);
+		}
+	}
+	return points_;
+}
+
+/**
+ * @brief RealTerminal::isJoinedDrawing
+ * @return true when this terminal is a further drawing of a level of its block
+ */
+bool RealTerminal::isJoinedDrawing() const
+{
+	return m_physical_terminal && m_physical_terminal->isJoinedDrawing(sharedRef());
+}
+
+/**
+ * @brief RealTerminal::blockHead
+ * @return the level's own terminal: this one, or the one it is a further
+ * drawing of
+ */
+QSharedPointer<RealTerminal> RealTerminal::blockHead() const
+{
+	if (m_physical_terminal) {
+		if (const auto head_ = m_physical_terminal->headOf(sharedRef())) {
+			return head_;
+		}
+	}
+	return sharedRef();
+}
+
+/**
+ * @brief RealTerminal::joinedDrawings
+ * @return the further drawings joined to the level of this terminal
+ */
+QVector<QSharedPointer<RealTerminal>> RealTerminal::joinedDrawings() const
+{
+	if (m_physical_terminal) {
+		return m_physical_terminal->joinedDrawingsOf(blockHead());
+	}
+	return {};
 }
 
 /**
@@ -982,10 +1062,34 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
  */
 int RealTerminal::clampingPointCount() const
 {
+	int count_ = ownClampingPointCount();
+		//A level drawn on several folios has the clamping points of all
+		//its drawings
+	if (!isJoinedDrawing()) {
+		for (const auto &drawing_ : joinedDrawings()) {
+			if (drawing_) {
+				count_ = std::max(count_, drawing_->ownClampingPointCount());
+			}
+		}
+	}
+	return count_;
+}
+
+/**
+ * @brief RealTerminal::ownClampingPointCount
+ * @return the highest clamping point a connection point of this drawing
+ * alone is; 0 for a spare terminal
+ */
+int RealTerminal::ownClampingPointCount() const
+{
 	if (m_spare || m_element.isNull()) {
 		return 0;
 	}
-	return static_cast<int>(m_element->terminals().size());
+	int count_ = 0;
+	for (const Terminal *pin_ : m_element->terminals()) {
+		count_ = std::max(count_, clampingPointOf(pin_));
+	}
+	return count_;
 }
 
 /**
@@ -994,6 +1098,25 @@ int RealTerminal::clampingPointCount() const
  * point (clampingPointOf()) of the connection point it is on
  */
 QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
+{
+	QVector<ClampedWire> result = ownClampedWires();
+		//A level drawn on several folios carries the wires of all its
+		//drawings, each at its own clamping point
+	if (!isJoinedDrawing()) {
+		for (const auto &drawing_ : joinedDrawings()) {
+			if (drawing_) {
+				result.append(drawing_->ownClampedWires());
+			}
+		}
+	}
+	return result;
+}
+
+/**
+ * @brief RealTerminal::ownClampedWires
+ * @return the wires of this drawing alone, each with its clamping point
+ */
+QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 {
 	QVector<ClampedWire> result;
 	if (m_spare || m_element.isNull()) {

@@ -19,6 +19,7 @@
 #define DELETEQGRAPHICSITEMCOMMAND_H
 
 #include <diagramcontent.h>
+#include <TerminalStrip/physicalterminal.h>
 
 #include <QHash>
 #include <QUndoCommand>
@@ -64,6 +65,9 @@ class DeleteQGraphicsItemCommand : public QUndoCommand
 				///is its position in this list
 			QVector<QSharedPointer<RealTerminal>> levels;
 			QSharedPointer<RealTerminal> leaving;
+				///The further drawings joined to the levels of the block
+				///(issue #2136)
+			QVector<PhysicalTerminal::JoinedDrawing> joined;
 				///Set by the redo: the block left the strip with its
 				///last level
 			bool left_strip{false};
