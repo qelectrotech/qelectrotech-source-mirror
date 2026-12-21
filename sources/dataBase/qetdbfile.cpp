@@ -177,9 +177,16 @@ QString contentDigest(const QString &path, const QHash<QString, QByteArray> &reu
 		});
 		return ok ? hash.result() : QByteArray();
 	};
+#ifdef Q_OS_WASM
+		//In the browser the threads of a new pool would start only once the
+		//main thread, waiting for them here, returns to its event loop
+	QList<QByteArray> digests;
+	for (const QString &table : std::as_const(tables)) digests << table_digest(table);
+#else
 	QThreadPool pool;
 	pool.setMaxThreadCount(std::max(1, std::min(QThread::idealThreadCount(), int(tables.size()))));
 	const QList<QByteArray> digests = QtConcurrent::blockingMapped(&pool, tables, std::function<QByteArray(const QString &)>(table_digest));
+#endif
 	QCryptographicHash all(QCryptographicHash::Blake2b_256);
 	for (int i = 0 ; i < tables.size() ; ++i) {
 		if (digests.at(i).isEmpty()) return {};
@@ -382,6 +389,12 @@ bool check(const QString &path, QString *error)
 	//To disk, before it replaces anything
 bool flushFile(const QString &path)
 {
+#ifdef Q_OS_WASM
+		//The page's file system is memory: nothing to flush, and an fsync
+		//from a worker thread is proxied to the browser's main thread
+	Q_UNUSED(path)
+	return true;
+#endif
 	QFile file(path);
 	if (!file.open(QIODevice::ReadWrite)) return false;
 #ifdef Q_OS_WIN
@@ -768,11 +781,17 @@ QByteArray pageHashes(const QByteArray &pages, int page_size)
 	constexpr int chunk = 256;
 	QList<int> firsts;
 	for (int first = 0 ; first < count ; first += chunk) firsts << first;
-	QtConcurrent::blockingMap(firsts, [&pages, page_size, count, out](int first) {
+	const auto hash_chunk = [&pages, page_size, count, out](int first) {
 		for (int i = first ; i < std::min(count, first + chunk) ; ++i)
 			std::memcpy(out + qsizetype(i) * 8,
 						pageHash(QByteArrayView(pages.constData() + qsizetype(i) * page_size, page_size)).constData(), 8);
-	});
+	};
+#ifdef Q_OS_WASM
+		//On the main thread in the browser: see the table digests above
+	for (int first : std::as_const(firsts)) hash_chunk(first);
+#else
+	QtConcurrent::blockingMap(firsts, hash_chunk);
+#endif
 	return hashes;
 }
 
@@ -1395,27 +1414,42 @@ bool QetDbFile::save(projectDataBase &database, const QString &path_in, QString 
 		//Most of its pages, written by the copy, on their way to disk while
 		//the rest is done: the flush before it replaces anything then has
 		//only the last changes to write (110 ms of f2099's save otherwise)
+#ifdef Q_OS_WASM
+		//In the browser a new thread starts only once the main thread
+		//returns to its event loop: one started here, with the few the page
+		//keeps ready all taken, would never start while the main thread
+		//waits for it below. Done here instead (flushFile() costs nothing)
+	early_flush = QtFuture::makeReadyValueFuture(flushFile(saving));
+#else
 	early_flush = QtConcurrent::run([saving]() { return flushFile(saving); });
+#endif
 	if (!finish(saving, error, database.unchangedDigests(), &digests) || !lap("finish")
 			|| !recordRevision(saving, previous.isEmpty() ? path : previous, error) || !lap("revision")
 			|| !seal(saving, error) || !lap("seal"))
 		return give_up();
 		//The file is complete and no one else's yet: hashed beside its
 		//check and flush, not read again once it is the project
+	const auto hash_saving = [saving]() {
+		QFile file(saving);
+		QCryptographicHash hash(QCryptographicHash::Sha1);
+		if (!file.open(QIODevice::ReadOnly) || !hash.addData(&file))
+			return QByteArray();
+		return hash.result();
+	};
+#ifdef Q_OS_WASM
 	if (sha1)
-		hashing = QtConcurrent::run([saving]() {
-			QFile file(saving);
-			QCryptographicHash hash(QCryptographicHash::Sha1);
-			if (!file.open(QIODevice::ReadOnly) || !hash.addData(&file))
-				return QByteArray();
-			return hash.result();
-		});
+		hashing = QtFuture::makeReadyValueFuture(hash_saving());
+	QFuture<bool> flushing = QtFuture::makeReadyValueFuture(flushFile(saving));
+#else
+	if (sha1)
+		hashing = QtConcurrent::run(hash_saving);
 		//Flushed while it is checked: neither changes it, and it replaces
 		//nothing before both are done
 	QFuture<bool> flushing = QtConcurrent::run([saving, early_flush]() mutable {
 		early_flush.waitForFinished();
 		return flushFile(saving);
 	});
+#endif
 	const bool checked = check(saving, error);
 	lap("check");
 	const bool flushed = flushing.result();

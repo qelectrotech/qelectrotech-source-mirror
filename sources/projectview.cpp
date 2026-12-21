@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "projectview.h"
+#include "utils/browserfile.h"
 #include "utils/qetsettings.h"
 
 #include "ElementsCollection/xmlelementcollection.h"
@@ -380,6 +381,7 @@ QString ProjectView::askUserForFilePath(bool assign) {
 
 	// if no filepath is provided, return an empty string
 	if (filepath.isEmpty()) return(filepath);
+	const QString chosen = filepath;
 
 	// Ensure the path ends with exactly one .qet extension, regardless of
 	// whether the active file dialog already appended one. Whether it does
@@ -411,6 +413,21 @@ QString ProjectView::askUserForFilePath(bool assign) {
 		}
 	}
 	filepath += database ? ".qetdb" : zipped ? ".qetz" : ".qet";
+
+		//In the browser the file picked is the only one QElectroTech may
+		//write: another name, with the extension added or changed, has no
+		//file behind it and the save would fail
+	if (BrowserFile::isBrowserPath(chosen) && filepath != chosen) {
+		QET::QetMessageBox::warning(
+					this,
+					tr("Save as", "dialog title"),
+					tr("In the browser, QElectroTech can save only to the file "
+					   "you picked, under the name you gave it: %1. Save again "
+					   "and give the file a name that ends with %2.")
+						.arg(chosen.section(QLatin1Char('/'), -1),
+							 filepath.section(QLatin1Char('.'), -1).prepend(QLatin1Char('.'))));
+		return(QString());
+	}
 
 		//Not onto a file someone else has open
 	if (!refuseIfLockedByOther(filepath)) return(QString());
