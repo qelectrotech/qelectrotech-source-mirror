@@ -34,6 +34,7 @@
 #include "TerminalStrip/UndoCommand/addterminaltostripcommand.h"
 #include "TerminalStrip/UndoCommand/groupterminalscommand.h"
 #include "elementprovider.h"
+#include "TerminalStrip/ui/terminalstripeditor.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstripautoimport.h"
@@ -52,6 +53,9 @@
 #include "qetresult.h"
 
 #include <QFile>
+#include <QItemSelectionModel>
+#include <QPushButton>
+#include <QTableView>
 #include <QSqlQuery>
 #include <QLineEdit>
 #include <QUndoStack>
@@ -353,6 +357,49 @@ class tst_terminaljoin : public QObject
 		QETProject again_(path_);
 		QCOMPARE(again_.state(), QETProject::Ok);
 		QVERIFY(again_.terminalsJoinByLabel());
+	}
+
+		//The manager: select two terminals, Join as one terminal block;
+		//select the block, Unjoin the terminal block
+	void theManagerJoinsAndUnjoins()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto first_ = strip->physicalTerminal(0)->realTerminal(0);
+		const auto second_ = strip->physicalTerminal(1)->realTerminal(0);
+
+		TerminalStripEditor editor_(m_project);
+		editor_.setCurrentStrip(strip);
+		auto *table_ = editor_.findChild<QTableView *>(QStringLiteral("m_table_widget"));
+		QVERIFY(table_);
+		QPushButton *join_ = nullptr, *unjoin_ = nullptr;
+		for (auto *button_ : editor_.findChildren<QPushButton *>()) {
+			if (button_->text() == QStringLiteral("Join as one terminal block")) join_ = button_;
+			if (button_->text() == QStringLiteral("Unjoin the terminal block")) unjoin_ = button_;
+		}
+		QVERIFY(join_ && unjoin_);
+		QVERIFY(!join_->isEnabled());
+
+		auto *selection_ = table_->selectionModel();
+		selection_->select(table_->model()->index(0, 0), QItemSelectionModel::Select | QItemSelectionModel::Rows);
+		selection_->select(table_->model()->index(1, 0), QItemSelectionModel::Select | QItemSelectionModel::Rows);
+		QVERIFY(join_->isEnabled());
+		QVERIFY(!unjoin_->isEnabled());
+		join_->click();
+		QVERIFY(second_->isJoinedDrawing());
+		QCOMPARE(second_->blockHead(), first_);
+		QCOMPARE(table_->model()->rowCount(), 1);
+
+		selection_->select(table_->model()->index(0, 0), QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+		QVERIFY(unjoin_->isEnabled());
+		unjoin_->click();
+		QVERIFY(!second_->isJoinedDrawing());
+		QCOMPARE(table_->model()->rowCount(), 2);
+
+		m_project->undoStack()->undo();
+		QVERIFY(second_->isJoinedDrawing());
 	}
 
 		//A deleted symbol: a level with a further drawing is drawn by it

@@ -70,6 +70,31 @@
 #include <QPainter>
 #include <QSignalBlocker>
 
+	//The terminals of @p strip in @p model_data, each once, in the order of
+	//the strip: the one higher in the strip first, the one a join keeps
+static QVector<QSharedPointer<RealTerminal>> inStripOrder(
+		TerminalStrip *strip, const QVector<modelRealTerminalData> &model_data)
+{
+	QVector<QSharedPointer<RealTerminal>> selected_;
+	for (const auto &mrtd : model_data)
+	{
+		const auto real_ = mrtd.real_terminal.toStrongRef();
+		if (real_ && !selected_.contains(real_)) {
+			selected_.append(real_);
+		}
+	}
+	if (strip) {
+		std::stable_sort(selected_.begin(), selected_.end(),
+						 [strip](const QSharedPointer<RealTerminal> &a, const QSharedPointer<RealTerminal> &b)
+		{
+			const int pos_a = a->physicalTerminal() ? strip->pos(a->physicalTerminal()) : -1;
+			const int pos_b = b->physicalTerminal() ? strip->pos(b->physicalTerminal()) : -1;
+			return pos_a != pos_b ? pos_a < pos_b : a->level() < b->level();
+		});
+	}
+	return selected_;
+}
+
 /**
  * @brief TerminalStripEditor::TerminalStripEditor
  * @param project : Project to manage the terminal strip
@@ -86,7 +111,7 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 		//folios, and take them apart again (issue #2136): under the
 		//group buttons, at the foot of their grid
 	m_join_pb = new QPushButton(tr("Join as one terminal block"), this);
-	m_join_pb->setToolTip(tr("The other selected terminals become further drawings of the first one: "
+	m_join_pb->setToolTip(tr("The other selected terminals become further drawings of the one highest in the strip: "
 							 "one terminal drawn on several folios. Each keeps its own clamping points "
 							 "(symbol property \"Clamping points\")."));
 	m_unjoin_pb = new QPushButton(tr("Unjoin the terminal block"), this);
@@ -648,18 +673,13 @@ void TerminalStripEditor::selectionChanged()
 	});
 	ui->m_ungroup_pb->setDisabled(it_ == model_physical_terminal_vector.constEnd());
 
-		//Enable/disable join and unjoin: the first selected terminal is
-		//the one the others join
+		//Enable/disable join and unjoin: the selected terminal highest in
+		//the strip is the one the others join
 	{
-		QVector<QSharedPointer<RealTerminal>> selected_;
+		const auto selected_ = inStripOrder(m_current_strip, model_real_terminal_vector);
 		bool has_joined_ = false;
-		for (const auto &mrtd : model_real_terminal_vector)
-		{
-			const auto real_ = mrtd.real_terminal.toStrongRef();
-			if (real_ && !selected_.contains(real_)) {
-				selected_.append(real_);
-				has_joined_ = has_joined_ || !real_->joinedDrawings().isEmpty();
-			}
+		for (const auto &real_ : selected_) {
+			has_joined_ = has_joined_ || !real_->joinedDrawings().isEmpty();
 		}
 		const bool editable_ = m_current_strip && m_project && !m_project->isReadOnly();
 		m_join_pb->setEnabled(editable_ && selected_.size() > 1
@@ -1214,21 +1234,15 @@ void TerminalStripEditor::on_m_ungroup_pb_clicked()
 
 /**
  * @brief TerminalStripEditor::joinTerminals
- * Join the selected terminals to the first one selected (issue #2136)
+ * Join the selected terminals to the one highest in the strip (issue #2136)
  */
 void TerminalStripEditor::joinTerminals()
 {
 	if (!m_model || !m_current_strip || !m_project) {
 		return;
 	}
-	QVector<QSharedPointer<RealTerminal>> selected_;
-	for (const auto &mrtd : m_model->modelRealTerminalDataForIndex(ui->m_table_widget->selectionModel()->selectedIndexes()))
-	{
-		const auto real_ = mrtd.real_terminal.toStrongRef();
-		if (real_ && !selected_.contains(real_)) {
-			selected_.append(real_);
-		}
-	}
+	const auto selected_ = inStripOrder(m_current_strip,
+			m_model->modelRealTerminalDataForIndex(ui->m_table_widget->selectionModel()->selectedIndexes()));
 	if (selected_.size() > 1
 		&& m_current_strip->canJoinTerminals(selected_.first(), selected_.mid(1))) {
 		m_project->undoStack()->push(new JoinTerminalsCommand(m_current_strip,
