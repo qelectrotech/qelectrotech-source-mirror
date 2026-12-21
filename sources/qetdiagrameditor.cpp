@@ -4411,7 +4411,13 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 						if (!physical_ || physical_->realTerminalCount() < 2) {
 							continue;
 						}
-						for (const auto &level_ : physical_->realTerminals()) {
+							//Every drawing of every level, the ones joined to
+							//it on other folios too (issue #2136)
+						auto drawings_ = physical_->realTerminals();
+						for (const auto &joined_ : physical_->joinedDrawings()) {
+							drawings_.append(joined_.drawing);
+						}
+						for (const auto &level_ : std::as_const(drawings_)) {
 							Element *symbol_ = level_ ? level_->element() : nullptr;
 							if (!symbol_ || dc.m_elements.contains(symbol_)) {
 								continue;

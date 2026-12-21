@@ -530,7 +530,7 @@ void DeleteQGraphicsItemCommand::redo()
 		if (left_.left_strip) {
 			left_.strip->removeTerminal(left_.physical);
 		} else {
-			left_.strip->removeTerminal(left_.leaving);
+			left_.strip->removeDeletedTerminal(left_.leaving);
 		}
 	}
 

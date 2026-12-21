@@ -1001,6 +1001,8 @@ DiagramContext ElementInfoWidget::currentInfo() const
 		const QString points_ = m_clamping_points_le->text().trimmed();
 		if (points_.isEmpty()) {
 			info_.remove(RealTerminal::clampingPointsInfoKey());
+		} else if (RealTerminal::parseClampingPoints(points_).isEmpty()) {
+				//Not understood ("4-3"): what the symbol had stays
 		} else {
 			info_.addValue(RealTerminal::clampingPointsInfoKey(), points_);
 		}

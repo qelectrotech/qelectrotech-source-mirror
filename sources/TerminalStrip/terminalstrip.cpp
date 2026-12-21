@@ -212,6 +212,26 @@ void TerminalStrip::addAndGroupTerminals(const QVector<QVector<QSharedPointer<Re
 	}
 }
 
+bool TerminalStrip::removeDeletedTerminal(QSharedPointer<RealTerminal> real_t)
+{
+	if (real_t->parentStrip() != this) {
+		return false;
+	}
+	if (auto bridge_ = real_t->bridge()) {
+		bridge_->removeTerminal(real_t);
+	}
+	if (auto phy_t = real_t->physicalTerminal())
+	{
+		phy_t->removeTerminal(real_t, true);
+		if (phy_t->realTerminalCount() == 0) {
+			m_physical_terminals.removeOne(phy_t);
+		}
+		emit orderChanged();
+		return true;
+	}
+	return false;
+}
+
 bool TerminalStrip::removeTerminal(QSharedPointer<RealTerminal> real_t)
 {
 	if (real_t->parentStrip() != this) {
@@ -629,10 +649,16 @@ bool TerminalStrip::groupTerminals(const QSharedPointer<PhysicalTerminal> &recei
 			continue;
 		}
 
+			//Its further drawings go with it (issue #2136)
+		QVector<QSharedPointer<RealTerminal>> drawings_;
 		if (auto phy_t = added_terminal->physicalTerminal()) {
+			drawings_ = phy_t->joinedDrawingsOf(added_terminal);
 			phy_t->removeTerminal(added_terminal);
 		}
 		receiver_terminal->addTerminal(added_terminal);
+		for (const auto &drawing_ : std::as_const(drawings_)) {
+			receiver_terminal->joinDrawing(added_terminal, drawing_);
+		}
 		have_grouped = true;
 	}
 
@@ -664,11 +690,18 @@ void TerminalStrip::unGroupTerminals(const QVector<QSharedPointer<RealTerminal>>
 		{
 			if (auto physical_terminal = real_terminal->physicalTerminal()) //Get the physical terminal
 			{
-				if (physical_terminal->realTerminals().size() > 1) //Check if physical have more than one real terminal
+				if (physical_terminal->realTerminals().size() > 1 //Check if physical have more than one real terminal
+					&& !physical_terminal->isJoinedDrawing(real_terminal))
 				{
+						//Its further drawings go with it (issue #2136)
+					const auto drawings_ = physical_terminal->joinedDrawingsOf(real_terminal);
 					physical_terminal->removeTerminal(real_terminal);
 					auto raw_ptr = new PhysicalTerminal(this, QVector<QSharedPointer<RealTerminal>>{real_terminal});
-					m_physical_terminals.append(raw_ptr->sharedRef());
+					auto new_block_ = raw_ptr->sharedRef();
+					m_physical_terminals.append(new_block_);
+					for (const auto &drawing_ : drawings_) {
+						new_block_->joinDrawing(real_terminal, drawing_);
+					}
 					ungrouped = true;
 				}
 			}

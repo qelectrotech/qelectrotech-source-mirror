@@ -30,6 +30,10 @@
 #include "qetapptest.h"
 
 #include "TerminalStrip/UndoCommand/jointerminalscommand.h"
+#include "TerminalStrip/UndoCommand/addterminalstripcommand.h"
+#include "TerminalStrip/UndoCommand/addterminaltostripcommand.h"
+#include "TerminalStrip/UndoCommand/groupterminalscommand.h"
+#include "elementprovider.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstripautoimport.h"
@@ -351,8 +355,8 @@ class tst_terminaljoin : public QObject
 		QVERIFY(again_.terminalsJoinByLabel());
 	}
 
-		//Leaving the strip: a drawing leaves its level, a level with a
-		//further drawing is drawn by it from then on
+		//A deleted symbol: a level with a further drawing is drawn by it
+		//from then on
 	void aLevelOutlivesItsFirstDrawing()
 	{
 		const auto head_ = head();
@@ -362,7 +366,8 @@ class tst_terminaljoin : public QObject
 		QVERIFY(strip->joinTerminals(head_, {other_}));
 		const auto block_ = head_->physicalTerminal();
 
-		QVERIFY(strip->removeTerminal(head_));
+			//What deleting the symbol of the level's own terminal does
+		QVERIFY(strip->removeDeletedTerminal(head_));
 		QVERIFY(!head_->physicalTerminal());
 		QCOMPARE(other_->physicalTerminal(), block_);
 		QVERIFY(!other_->isJoinedDrawing());
@@ -441,6 +446,96 @@ class tst_terminaljoin : public QObject
 		}
 		QVERIFY(head_seen_ && other_seen_);
 		QCOMPARE(head_level_, 0);
+	}
+
+		//Taking a terminal out of its strip takes its drawings out with
+		//it: they are free symbols again; the undo joins them again
+	void removingATerminalFreesItsDrawings()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto block_ = head_->physicalTerminal();
+		const int pos_ = strip->pos(block_);
+		const int blocks_ = strip->physicalTerminalCount();
+
+		QUndoStack stack_;
+		stack_.push(new RemoveTerminalFromStripCommand(block_, strip));
+		QVERIFY(!head_->physicalTerminal());
+		QVERIFY(!other_->physicalTerminal());
+		QVERIFY(!strip->physicalTerminal().contains(block_));
+		QCOMPARE(strip->physicalTerminalCount(), blocks_ - 1);
+		const auto free_ = ElementProvider(m_project).freeTerminal();
+		QVERIFY(free_.contains(qobject_cast<TerminalElement *>(other_->element())));
+
+		stack_.undo();
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(strip->pos(head_->physicalTerminal()), pos_);
+		QCOMPARE(strip->physicalTerminalCount(), blocks_);
+	}
+
+		//Deleting the strip frees the drawings too; the undo joins them
+	void deletingTheStripFreesTheDrawings()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+
+		QUndoStack stack_;
+		stack_.push(new RemoveTerminalStripCommand(strip, m_project));
+		QVERIFY(!m_project->terminalStrip().contains(strip));
+		QVERIFY(!other_->parentStrip());
+		QVERIFY(!head_->parentStrip());
+
+		stack_.undo();
+		QVERIFY(m_project->terminalStrip().contains(strip));
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->parentStrip(), strip);
+	}
+
+		//Grouping a terminal as a level of another block takes its
+		//drawings along, and so does ungrouping it; both undo exactly
+	void groupingCarriesTheDrawings()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		QVERIFY(strip->addTerminal(RealTerminal::createSpare(ElementData())));
+		const auto receiver_ = strip->physicalTerminal(strip->physicalTerminalCount() - 1);
+		QVERIFY(receiver_ != head_->physicalTerminal());
+
+		QUndoStack stack_;
+		stack_.push(new GroupTerminalsCommand(strip, receiver_, {head_}));
+		QCOMPARE(head_->physicalTerminal(), receiver_);
+		QCOMPARE(receiver_->levelCount(), 2);
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->physicalTerminal(), receiver_);
+
+		stack_.push(new UnGroupTerminalsCommand(strip, {head_}));
+		QCOMPARE(receiver_->levelCount(), 1);
+		QVERIFY(head_->physicalTerminal() != receiver_);
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->physicalTerminal(), head_->physicalTerminal());
+
+		stack_.undo();
+		QCOMPARE(receiver_->levelCount(), 2);
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->physicalTerminal(), receiver_);
+
+		stack_.undo();
+		QCOMPARE(receiver_->levelCount(), 1);
+		QCOMPARE(other_->blockHead(), head_);
+		QVERIFY(other_->isJoinedDrawing());
+		QVERIFY(head_->physicalTerminal() != receiver_);
 	}
 
 		//Saved with a drawing_of attribute and read back joined; a version

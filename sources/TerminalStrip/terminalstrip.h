@@ -97,6 +97,10 @@ class TerminalStrip : public QObject
 		void addTerminals (QVector<QSharedPointer<RealTerminal>> real_t_vector);
 		void addAndGroupTerminals (const QVector<QVector<QSharedPointer<RealTerminal>>> &real_t_vector);
 		bool removeTerminal (QSharedPointer<RealTerminal> real_t);
+			///Take @p real_t out of this strip because its symbol is
+			///deleted: a level drawn on other folios stays, drawn by its
+			///next drawing (issue #2136)
+		bool removeDeletedTerminal (QSharedPointer<RealTerminal> real_t);
 		void removeTerminals (QVector<QSharedPointer<RealTerminal>> real_t_vector);
 		bool addTerminal    (Element *terminal);
 		bool removeTerminal (Element *terminal);

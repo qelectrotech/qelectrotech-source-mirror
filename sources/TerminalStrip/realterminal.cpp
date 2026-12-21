@@ -1306,6 +1306,13 @@ Element *RealTerminal::automaticTargetElement(QUuid cable_uuid_) const
 					own_.insert(real_->element()->uuid());
 				}
 			}
+				//The further drawings of its terminals are the strip too
+				//(issue #2136)
+			for (const auto &joined_ : physical_->joinedDrawings()) {
+				if (joined_.drawing && joined_.drawing->element()) {
+					own_.insert(joined_.drawing->element()->uuid());
+				}
+			}
 		}
 	}
 	else if (m_element) {

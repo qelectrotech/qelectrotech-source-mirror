@@ -129,7 +129,7 @@ void PhysicalTerminal::addTerminal(const QSharedPointer<RealTerminal> &terminal)
  * @param terminal
  * @return true if successfully removed
  */
-bool PhysicalTerminal::removeTerminal(const QSharedPointer<RealTerminal> &terminal)
+bool PhysicalTerminal::removeTerminal(const QSharedPointer<RealTerminal> &terminal, bool keep_level)
 {
 		//A joined drawing only leaves its level
 	if (unjoinDrawing(terminal)) {
@@ -142,7 +142,14 @@ bool PhysicalTerminal::removeTerminal(const QSharedPointer<RealTerminal> &termin
 	}
 
 	const auto drawings_ = joinedDrawingsOf(terminal);
-	if (drawings_.isEmpty()) {
+	if (!keep_level) {
+			//The terminal leaves with all its drawings
+		for (const auto &drawing_ : drawings_) {
+			unjoinDrawing(drawing_);
+		}
+		m_real_terminal.removeAt(index_);
+	}
+	else if (drawings_.isEmpty()) {
 		m_real_terminal.removeAt(index_);
 	}
 	else

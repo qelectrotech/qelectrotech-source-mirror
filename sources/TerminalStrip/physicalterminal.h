@@ -73,7 +73,11 @@ class PhysicalTerminal
 
 		void setTerminals(const QVector<QSharedPointer<RealTerminal>> &terminals);
 		void addTerminal(const QSharedPointer<RealTerminal> &terminal);
-		bool removeTerminal(const QSharedPointer<RealTerminal> &terminal);
+			///Take @p terminal out of this block. A level's own terminal
+			///takes its joined drawings out with it, unless @p keep_level:
+			///the level then stays, drawn by its next drawing -- what
+			///deleting its symbol from a folio does (issue #2136)
+		bool removeTerminal(const QSharedPointer<RealTerminal> &terminal, bool keep_level = false);
 
 		bool setLevelOf(const QSharedPointer<RealTerminal> &terminal, int level);
 		void sortByStage();

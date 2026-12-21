@@ -19,6 +19,7 @@
 #define ADDTERMINALTOSTRIPCOMMAND_H
 
 #include <QUndoCommand>
+#include <TerminalStrip/terminalstrip.h>
 #include <QPointer>
 #include <QVector>
 #include <QSharedPointer>
@@ -71,6 +72,11 @@ class RemoveTerminalFromStripCommand : public QUndoCommand
 
 	private:
 		QVector<QVector<QSharedPointer<RealTerminal>>> m_terminals;
+			///Where every terminal was before the redo, when some had
+			///further drawings joined to them: the undo puts the joins
+			///back (issue #2136)
+		TerminalStrip::Layout m_layout;
+		bool m_had_joins = false;
 		QPointer<TerminalStrip> m_strip;
 };
 
