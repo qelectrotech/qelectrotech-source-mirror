@@ -41,12 +41,14 @@
 #include "undocommand/deleteqgraphicsitemcommand.h"
 #include "ui/elementinfowidget.h"
 #include "qetinformation.h"
+#include "dataBase/projectdatabase.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
 
 #include <QFile>
+#include <QSqlQuery>
 #include <QLineEdit>
 #include <QUndoStack>
 #include <QRegularExpression>
@@ -398,6 +400,47 @@ class tst_terminaljoin : public QObject
 		QVERIFY(other_->isJoinedDrawing());
 		QCOMPARE(other_->blockHead(), head_);
 		QCOMPARE(strip->physicalTerminalCount(), blocks_);
+	}
+
+		//The terminals view of the project database: a joined drawing is
+		//a row on its level that names the terminal it draws, and the
+		//levels after it are counted as before
+	void theTerminalsViewNamesTheDrawing()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		m_project->dataBase()->updateDB();
+
+		QString error_;
+		QSqlQuery query_ = m_project->dataBase()->newQuery(
+			QStringLiteral("SELECT element_uuid, level, drawing_of, position FROM qet_terminals "
+						   "WHERE strip_uuid = '%1' ORDER BY position, level, drawing_of IS NOT NULL")
+				.arg(strip->uuid().toString()), &error_);
+		QVERIFY2(error_.isEmpty(), qPrintable(error_));
+		const QString head_uuid_ = head_->elementUuid().toString();
+		const QString other_uuid_ = other_->elementUuid().toString();
+		bool head_seen_ = false, other_seen_ = false;
+		int head_level_ = -1, head_pos_ = -1;
+		while (query_.next())
+		{
+			const QString uuid_ = query_.value(0).toString();
+			if (uuid_ == head_uuid_) {
+				head_seen_ = true;
+				head_level_ = query_.value(1).toInt();
+				head_pos_ = query_.value(3).toInt();
+				QVERIFY(query_.value(2).isNull());
+			} else if (uuid_ == other_uuid_) {
+				other_seen_ = true;
+				QCOMPARE(query_.value(2).toString(), head_uuid_);
+				QCOMPARE(query_.value(1).toInt(), head_level_);
+				QCOMPARE(query_.value(3).toInt(), head_pos_);
+			}
+		}
+		QVERIFY(head_seen_ && other_seen_);
+		QCOMPARE(head_level_, 0);
 	}
 
 		//Saved with a drawing_of attribute and read back joined; a version

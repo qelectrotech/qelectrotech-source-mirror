@@ -5848,7 +5848,10 @@ QStringList projectDataBase::publicViews()
 	included. strip_kind is what the strip is: 'terminals' for a terminal
 	strip, 'plug' or 'socket' for the male or female side of a connector
 	(its terminals are then its pins). strip_device_type is the device type
-	of a connector (its name, empty for none), and the last column.
+	of a connector (its name, empty for none). drawing_of, the last column,
+	is for a symbol joined to a terminal as one more drawing of it, on
+	another folio (issue #2136): the element_uuid of the terminal it draws,
+	on whose level it is; NULL for a terminal's own symbol.
 	qet_locations is the project's structure as a query, never kept by hand:
 	each (plant, location) a symbol or a folio's title block has, with the
 	symbols in it (folio reports left out), the folios showing it and the
@@ -6044,16 +6047,24 @@ QStringList projectDataBase::publicViewStatements()
 				"FROM (SELECT DISTINCT strip_uuid FROM terminal_strip_value) s "
 				"LEFT JOIN info i ON i.strip_uuid = s.strip_uuid GROUP BY s.strip_uuid), "
 				//A strip of one physical terminal writes it without [0]
-			"terminal AS (SELECT strip_uuid, "
+			"saved_terminal AS (SELECT strip_uuid, "
 				"CASE WHEN section = 'terminal_strip/layout/physical_terminal/real_terminal' THEN 0 "
 				"ELSE CAST(SUBSTR(section, INSTR(section, '[') + 1, "
 				"INSTR(section, ']') - INSTR(section, '[') - 1) AS INTEGER) END AS position, "
-				"ord AS level, "
+				"ord, "
 				"MAX(CASE WHEN name = 'element_uuid' THEN value END) AS element_uuid, "
-				"MAX(CASE WHEN name = 'spare_uuid' THEN 1 ELSE 0 END) AS spare "
+				"MAX(CASE WHEN name = 'spare_uuid' THEN 1 ELSE 0 END) AS spare, "
+				"MAX(CASE WHEN name = 'drawing_of' THEN value END) AS drawing_of "
 				"FROM terminal_strip_value "
 				"WHERE section LIKE 'terminal_strip/layout/physical_terminal%/real_terminal' "
 				"GROUP BY strip_uuid, section, ord), "
+				//A further drawing of a level (issue #2136) is written
+				//straight after it and is on its level: only the level's
+				//own terminals count the levels
+			"terminal AS (SELECT strip_uuid, position, element_uuid, spare, drawing_of, "
+				"SUM(CASE WHEN drawing_of IS NULL THEN 1 ELSE 0 END) OVER "
+				"(PARTITION BY strip_uuid, position ORDER BY ord) - 1 AS level, ord "
+				"FROM saved_terminal), "
 				//What is on each terminal: its wires' numbers and what they reach
 			"ends AS (SELECT from_device_uuid AS element, wire_number AS number, "
 				"to_structure_id || CASE WHEN COALESCE(to_terminal, '') = '' "
@@ -6082,13 +6093,14 @@ QStringList projectDataBase::publicViewStatements()
 			"d.label, d.structure_id AS terminal_id, t.spare, d.folio_number, d.folio, "
 			"t.element_uuid, t.strip_uuid, n.wires, r.connected_to, "
 			"COALESCE(s.kind, 'terminals') AS strip_kind, "
-			"COALESCE(s.device_type, '') AS strip_device_type "
+			"COALESCE(s.device_type, '') AS strip_device_type, "
+			"t.drawing_of "
 			"FROM terminal t JOIN strip s ON s.strip_uuid = t.strip_uuid "
 			"LEFT JOIN first_folio ff ON ff.strip_uuid = s.strip_uuid AND ff.n = 1 "
 			"LEFT JOIN qet_devices d ON d.device_uuid = t.element_uuid "
 			"LEFT JOIN numbers n ON n.element = t.element_uuid "
 			"LEFT JOIN reached r ON r.element = t.element_uuid "
-			"ORDER BY strip_id, t.strip_uuid, t.position, t.level"),
+			"ORDER BY strip_id, t.strip_uuid, t.position, t.ord"),
 			//After qet_folios, which it reads
 		QStringLiteral(
 			"CREATE VIEW qet_cables AS "
