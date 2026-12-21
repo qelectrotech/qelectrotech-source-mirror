@@ -5275,7 +5275,8 @@ void QETProject::readDefaultPropertiesXml(QDomDocument &xml_project)
 			.attribute(QStringLiteral("between_terminals")) == QLatin1String("true");
 	m_bridges_join_potential = newdiagrams_elmt.firstChildElement(QStringLiteral("bridge_potential"))
 			.attribute(QStringLiteral("join")) == QLatin1String("true");
-	m_terminals_join_by_label = newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_join"))
+	m_terminals_join_by_label =
+			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_join"))
 			.attribute(QStringLiteral("by_label")) == QLatin1String("true");
 
 		// By default, use value find in the global conf of QElectroTech
@@ -6629,7 +6630,8 @@ void QETProject::writeDefaultPropertiesXml(QDomElement &xml_element)
 	}
 		//The same for joining terminals by their label (issue #2136)
 	if (m_terminals_join_by_label) {
-		QDomElement join = xml_document.createElement(QStringLiteral("terminal_join"));
+		QDomElement join =
+				xml_document.createElement(QStringLiteral("terminal_join"));
 		join.setAttribute(QStringLiteral("by_label"), QStringLiteral("true"));
 		xml_element.appendChild(join);
 	}

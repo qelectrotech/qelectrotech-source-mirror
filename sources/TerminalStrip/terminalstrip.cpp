@@ -704,11 +704,13 @@ void TerminalStrip::unGroupTerminals(const QVector<QSharedPointer<RealTerminal>>
 		{
 			if (auto physical_terminal = real_terminal->physicalTerminal()) //Get the physical terminal
 			{
-				if (physical_terminal->realTerminals().size() > 1 //Check if physical have more than one real terminal
+				if (physical_terminal->realTerminals().size() > 1
+					//Check if physical have more than one real terminal
 					&& !physical_terminal->isJoinedDrawing(real_terminal))
 				{
 						//Its further drawings go with it (issue #2136)
-					const auto drawings_ = physical_terminal->joinedDrawingsOf(real_terminal);
+					const auto drawings_ =
+							physical_terminal->joinedDrawingsOf(real_terminal);
 					physical_terminal->removeTerminal(real_terminal);
 					auto raw_ptr = new PhysicalTerminal(this, QVector<QSharedPointer<RealTerminal>>{real_terminal});
 					auto new_block_ = raw_ptr->sharedRef();
@@ -734,8 +736,9 @@ void TerminalStrip::unGroupTerminals(const QVector<QSharedPointer<RealTerminal>>
  * drawing is a symbol on a folio that is no level of a bigger block and
  * has no drawing joined to it -- a free one, or a block of its own here
  */
-bool TerminalStrip::canJoinTerminals(const QSharedPointer<RealTerminal> &head,
-									 const QVector<QSharedPointer<RealTerminal>> &drawings) const
+bool TerminalStrip::canJoinTerminals(
+		const QSharedPointer<RealTerminal> &head,
+		const QVector<QSharedPointer<RealTerminal>> &drawings) const
 {
 	if (!head || drawings.isEmpty()) {
 		return false;
@@ -750,7 +753,8 @@ bool TerminalStrip::canJoinTerminals(const QSharedPointer<RealTerminal> &head,
 	{
 			//A bridge belongs to the block: one drawn on a drawing that is
 			//joined would bridge a terminal it no longer stands for
-		if (!drawing_ || drawing_ == head || drawing_->isSpare() || !drawing_->element()
+		if (!drawing_ || drawing_ == head || drawing_->isSpare()
+				|| !drawing_->element()
 			|| drawing_->isBridged()) {
 			return false;
 		}
@@ -773,8 +777,9 @@ bool TerminalStrip::canJoinTerminals(const QSharedPointer<RealTerminal> &head,
  * Join @p drawings to the level of @p head (@sa canJoinTerminals)
  * @return true on success
  */
-bool TerminalStrip::joinTerminals(const QSharedPointer<RealTerminal> &head,
-								  const QVector<QSharedPointer<RealTerminal>> &drawings)
+bool TerminalStrip::joinTerminals(
+		const QSharedPointer<RealTerminal> &head,
+		const QVector<QSharedPointer<RealTerminal>> &drawings)
 {
 	if (!canJoinTerminals(head, drawings)) {
 		return false;
@@ -799,7 +804,8 @@ bool TerminalStrip::joinTerminals(const QSharedPointer<RealTerminal> &head,
  * placed straight after the block it was a drawing of
  * @return true if at least one was unjoined
  */
-bool TerminalStrip::unjoinTerminals(const QVector<QSharedPointer<RealTerminal>> &drawings)
+bool TerminalStrip::unjoinTerminals(
+		const QVector<QSharedPointer<RealTerminal>> &drawings)
 {
 	bool unjoined_ = false;
 		//Where the next drawing of each block goes: after the ones of
@@ -818,7 +824,9 @@ bool TerminalStrip::unjoinTerminals(const QVector<QSharedPointer<RealTerminal>> 
 		const int pos_ = next_pos_.value(block_.data(),
 				static_cast<int>(m_physical_terminals.indexOf(block_)) + 1);
 		block_->unjoinDrawing(drawing_);
-		auto raw_ptr = new PhysicalTerminal(this, QVector<QSharedPointer<RealTerminal>>{drawing_});
+		auto raw_ptr =
+				new PhysicalTerminal(this,
+				QVector<QSharedPointer<RealTerminal>>{drawing_});
 		m_physical_terminals.insert(pos_, raw_ptr->sharedRef());
 		next_pos_.insert(block_.data(), pos_ + 1);
 		unjoined_ = true;
@@ -834,9 +842,12 @@ bool TerminalStrip::unjoinTerminals(const QVector<QSharedPointer<RealTerminal>> 
  * @return for every label two or more terminals of this strip share, the
  * first of them in the order of the strip and the others that may join it
  */
-QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>>>> TerminalStrip::sameLabelJoins() const
+QVector<QPair<QSharedPointer<RealTerminal>,
+		QVector<QSharedPointer<RealTerminal>>>>
+TerminalStrip::sameLabelJoins() const
 {
-	QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>>>> joins_;
+	QVector<QPair<QSharedPointer<RealTerminal>,
+			QVector<QSharedPointer<RealTerminal>>>> joins_;
 	QHash<QString, int> index_of_label_;
 	for (const auto &block_ : m_physical_terminals)
 	{
@@ -860,7 +871,8 @@ QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>
 			joins_[index_].second.append(real_);
 		}
 	}
-	QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>>>> result_;
+	QVector<QPair<QSharedPointer<RealTerminal>,
+			QVector<QSharedPointer<RealTerminal>>>> result_;
 	for (const auto &join_ : std::as_const(joins_)) {
 		if (!join_.second.isEmpty()) {
 			result_.append(join_);
@@ -895,7 +907,8 @@ TerminalStrip::Layout TerminalStrip::layout() const
 	for (const auto &block_ : m_physical_terminals)
 	{
 		layout_.levels.append(block_->realTerminals());
-		QVector<QPair<QSharedPointer<RealTerminal>, QSharedPointer<RealTerminal>>> joined_;
+		QVector<QPair<QSharedPointer<RealTerminal>,
+				QSharedPointer<RealTerminal>>> joined_;
 		for (const auto &joined : block_->joinedDrawings()) {
 			joined_.append({joined.head, joined.drawing});
 		}
@@ -1286,7 +1299,8 @@ QList<int> TerminalStrip::availableBridgeTracks(const QVector<QSharedPointer<Rea
 			//A symbol joined to a level is at the level's place (#2136)
 		for (const auto &physical : m_physical_terminals)
 			for (const auto &joined : physical->joinedDrawings())
-				byElement.insert(joined.drawing->elementUuid(), physical->pos());
+				byElement.insert(joined.drawing->elementUuid(),
+						physical->pos());
 		for (auto *drawn : m_project->bridges()) {
 			BridgeSpan span;
 			for (const auto &landing : drawn->terminals()) {
@@ -1710,7 +1724,9 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 				//Read each real terminal of the current physical terminal of the loop
 			for (auto &xml_real : QETXML::findInDomElement(xml_physical, RealTerminal::xmlTagName()))
 			{
-				const QString drawing_of_ = xml_real.attribute(PhysicalTerminal::drawingOfXmlAttribute());
+				const QString drawing_of_ =
+						xml_real.attribute(
+						PhysicalTerminal::drawingOfXmlAttribute());
 					//A spare terminal (on no folio) has its own data
 				if (auto spare_ = RealTerminal::spareFromXml(xml_real)) {
 					real_t_vector.append(spare_);
@@ -1727,7 +1743,9 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 						if (drawing_of_.isEmpty()) {
 							real_t_vector.append(terminal_elmt->realTerminal());
 						} else {
-							drawings_.append({QUuid(drawing_of_), terminal_elmt->realTerminal()});
+							drawings_.append(
+									{QUuid(drawing_of_),
+									terminal_elmt->realTerminal()});
 						}
 						readStage(xml_real, terminal_elmt->realTerminal());
 							//Remove the actual terminal element from the vector, they dicrease the size
@@ -1759,14 +1777,16 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 				shared_real_terminal head_ = new_heads_.value(drawing_.first);
 				for (int i = 0 ; !head_ && i < real_t_vector.size() ; ++i) {
 					if (real_t_vector.at(i)
-						&& real_t_vector.at(i)->elementUuid() == drawing_.first) {
+						&& real_t_vector.at(
+								i)->elementUuid() == drawing_.first) {
 						head_ = real_t_vector.at(i);
 					}
 				}
 				if (head_) {
 					joins_.append({head_, drawing_.second});
 				} else if (lost_levels_.contains(drawing_.first)) {
-					real_t_vector[lost_levels_.value(drawing_.first)] = drawing_.second;
+					real_t_vector[lost_levels_.value(drawing_.first)] =
+							drawing_.second;
 					new_heads_.insert(drawing_.first, drawing_.second);
 				} else {
 					real_t_vector.append(drawing_.second);

@@ -102,7 +102,8 @@ class RealTerminal
 									 const QUuid &cable_uuid = {},
 									 int slot = -1) const;
 		QVector<TerminalStripDrawer::CableConnection> cableConnections() const;
-		QVector<TerminalStripDrawer::CableConnection> ownCableConnections() const;
+		QVector<TerminalStripDrawer::CableConnection>
+				ownCableConnections() const;
 		bool cableIsAutomatic() const;
 		bool isShield() const;
 		QUuid shieldCableUuid() const;
@@ -153,7 +154,8 @@ class RealTerminal
 			///clamping points of its terminal block its pins are, so two
 			///symbols drawing one block on two folios share them out
 			///(issue #2136)
-		static QString clampingPointsInfoKey() { return QStringLiteral("terminal_clamping_points"); }
+		static QString clampingPointsInfoKey() { return QStringLiteral(
+				"terminal_clamping_points"); }
 
 			///True when this terminal is a further drawing of a level of
 			///its block, on another folio (issue #2136): the level's own

@@ -111,7 +111,8 @@ namespace {
 			for (const auto &joined : physical->joinedDrawings()) {
 				real_terminals.append(joined.drawing);
 			}
-			for (const QSharedPointer<RealTerminal> &real_t : std::as_const(real_terminals)) {
+			for (const QSharedPointer<RealTerminal> &real_t
+					: std::as_const(real_terminals)) {
 				if (real_t && real_t->element()) {
 					into.insert(real_t->element()->uuid());
 				}
@@ -1599,8 +1600,10 @@ QList<TerminalStrip::DrawingBridge> BridgeManager::bridgesForStrip(QETProject *p
 					terminal_element ? terminal_element->realTerminal() : QSharedPointer<RealTerminal>();
 				//A symbol joined to a level puts the bridge on the
 				//level's own terminal (issue #2136)
-			const auto level_ = real_t ? real_t->blockHead() : QSharedPointer<RealTerminal>();
-			if (level_ && level_->parentStrip() == strip && !landed.contains(level_)) {
+			const auto level_ = real_t ? real_t->blockHead()
+					: QSharedPointer<RealTerminal>();
+			if (level_ && level_->parentStrip() == strip
+					&& !landed.contains(level_)) {
 				landed << level_;
 			}
 		}

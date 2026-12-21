@@ -1052,10 +1052,16 @@ void QETDiagramEditor::setUpActions()
 
 		//Terminals with the same label as one terminal block drawn on
 		//several folios (issue #2136): off by default, joins by hand
-	m_terminals_join_by_label = new QAction(QET::Icons::TerminalStrip, tr("Join terminals with the same label"), this);
-	m_terminals_join_by_label->setStatusTip(tr("Terminal symbols with the same label in one terminal strip are one terminal drawn on several folios"));
+	m_terminals_join_by_label =
+			new QAction(QET::Icons::TerminalStrip,
+			tr("Join terminals with the same label"), this);
+	m_terminals_join_by_label->setStatusTip(tr(
+			"Terminal symbols with the same label in one terminal strip are "
+			"one terminal drawn on several folios"));
 	m_terminals_join_by_label->setCheckable(true);
-	ShortcutManager::instance().registerAction(m_terminals_join_by_label, "diagrameditor.terminals_join_by_label", tr("Diagram editors"), QKeySequence());
+	ShortcutManager::instance().registerAction(m_terminals_join_by_label,
+			"diagrameditor.terminals_join_by_label", tr("Diagram editors"),
+			QKeySequence());
 	connect(m_terminals_join_by_label, &QAction::triggered, [this](bool on) {
 		if (ProjectView *pv = currentProjectView()) {
 			QETProject *project = pv->project();
@@ -1064,8 +1070,12 @@ void QETDiagramEditor::setUpActions()
 				//unticking it joins and unjoins nothing
 			QUndoStack *stack = project->undoStack();
 			stack->beginMacro(on ? tr("Join terminals with the same label")
-								 : tr("Stop joining terminals with the same label"));
-			stack->push(new QPropertyUndoCommand(project, "terminalsJoinByLabel", !on, on));
+								 : tr(
+										"Stop joining terminals with the same "
+										"label"));
+			stack->push(
+					new QPropertyUndoCommand(project, "terminalsJoinByLabel",
+					!on, on));
 			if (on) {
 				for (TerminalStrip *strip : project->terminalStrip()) {
 					JoinTerminalsCommand::pushSameLabelJoins(strip, stack);
@@ -4414,7 +4424,8 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 							//Every drawing of every level, the ones joined to
 							//it on other folios too (issue #2136)
 						auto drawings_ = physical_->realTerminals();
-						for (const auto &joined_ : physical_->joinedDrawings()) {
+						for (const auto &joined_
+								: physical_->joinedDrawings()) {
 							drawings_.append(joined_.drawing);
 						}
 						for (const auto &level_ : std::as_const(drawings_)) {
@@ -5190,7 +5201,8 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_bridges_join_potential -> setEnabled (true);
 		m_bridges_join_potential -> setChecked (pv -> project() -> bridgesJoinPotential());
 		m_terminals_join_by_label -> setEnabled (true);
-		m_terminals_join_by_label -> setChecked (pv -> project() -> terminalsJoinByLabel());
+		m_terminals_join_by_label -> setChecked (
+				pv -> project() -> terminalsJoinByLabel());
 	}
 	else
 	{

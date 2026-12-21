@@ -327,7 +327,8 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				//symbols joined to it (issue #2136)
 			const auto own_cables = real->ownCableConnections();
 			QStringList cables, types;
-			for (const TerminalStripDrawer::CableConnection &connection : own_cables)
+			for (const TerminalStripDrawer::CableConnection &connection
+					: own_cables)
 			{
 				QString cable_label = connection.name;
 				if (!connection.wire.isEmpty()) {
@@ -361,7 +362,8 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				}
 			}
 			const bool block_cables_only = own_cables.isEmpty()
-					&& !real->isJoinedDrawing() && !real->joinedDrawings().isEmpty();
+					&& !real->isJoinedDrawing()
+							&& !real->joinedDrawings().isEmpty();
 			const QStringList target_fields = block_cables_only
 					? QStringList() : real->cableTargetFields(own_cable);
 			row.insert(QStringLiteral("bmk_target"), target_fields.value(2));

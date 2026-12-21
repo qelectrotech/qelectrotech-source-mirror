@@ -85,10 +85,13 @@ static QVector<QSharedPointer<RealTerminal>> inStripOrder(
 	}
 	if (strip) {
 		std::stable_sort(selected_.begin(), selected_.end(),
-						 [strip](const QSharedPointer<RealTerminal> &a, const QSharedPointer<RealTerminal> &b)
+						 [strip](const QSharedPointer<RealTerminal> &a,
+								const QSharedPointer<RealTerminal> &b)
 		{
-			const int pos_a = a->physicalTerminal() ? strip->pos(a->physicalTerminal()) : -1;
-			const int pos_b = b->physicalTerminal() ? strip->pos(b->physicalTerminal()) : -1;
+			const int pos_a = a->physicalTerminal()
+					? strip->pos(a->physicalTerminal()) : -1;
+			const int pos_b = b->physicalTerminal()
+					? strip->pos(b->physicalTerminal()) : -1;
 			return pos_a != pos_b ? pos_a < pos_b : a->level() < b->level();
 		});
 	}
@@ -111,26 +114,39 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 		//folios, and take them apart again (issue #2136): under the
 		//group buttons, at the foot of their grid
 	m_join_pb = new QPushButton(tr("Join as one terminal block"), this);
-	m_join_pb->setToolTip(tr("The other selected terminals become further drawings of the one highest in the strip: "
-							 "one terminal drawn on several folios. Each keeps its own clamping points "
-							 "(symbol property \"Clamping points\")."));
+	m_join_pb->setToolTip(tr(
+			"The other selected terminals become further drawings of the one "
+			"highest in the strip: "
+			"one terminal drawn on several folios. Each keeps its own "
+			"clamping points (symbol property \"Clamping points\")."));
 	m_unjoin_pb = new QPushButton(tr("Unjoin the terminal block"), this);
-	m_unjoin_pb->setToolTip(tr("The further drawings of the selected terminals become terminals of their own again."));
-	m_join_labels_pb = new QPushButton(tr("Join terminals with the same label..."), this);
-	m_join_labels_pb->setToolTip(tr("Proposes to join, in this strip, the terminals that have the same label."));
-	if (auto *grid_ = qobject_cast<QGridLayout *>(ui->m_ungroup_pb->parentWidget()->layout()))
+	m_unjoin_pb->setToolTip(tr(
+			"The further drawings of the selected terminals become terminals "
+			"of their own again."));
+	m_join_labels_pb =
+			new QPushButton(tr("Join terminals with the same label..."), this);
+	m_join_labels_pb->setToolTip(tr(
+			"Proposes to join, in this strip, the terminals that have the same "
+			"label."));
+	if (
+			auto *grid_ =
+			qobject_cast<QGridLayout *>(
+			ui->m_ungroup_pb->parentWidget()->layout()))
 	{
 		const int row_ = grid_->rowCount();
 		grid_->addWidget(m_join_pb, row_, 1, 1, 2);
 		grid_->addWidget(m_unjoin_pb, row_ + 1, 1, 1, 2);
 		grid_->addWidget(m_join_labels_pb, row_ + 2, 1, 1, 2);
 	}
-	connect(m_join_labels_pb, &QPushButton::clicked, this, &TerminalStripEditor::joinSameLabels);
+	connect(m_join_labels_pb, &QPushButton::clicked, this,
+			&TerminalStripEditor::joinSameLabels);
 	m_join_pb->setDisabled(true);
 	m_unjoin_pb->setDisabled(true);
 	m_join_labels_pb->setDisabled(true);
-	connect(m_join_pb, &QPushButton::clicked, this, &TerminalStripEditor::joinTerminals);
-	connect(m_unjoin_pb, &QPushButton::clicked, this, &TerminalStripEditor::unjoinTerminals);
+	connect(m_join_pb, &QPushButton::clicked, this,
+			&TerminalStripEditor::joinTerminals);
+	connect(m_unjoin_pb, &QPushButton::clicked, this,
+			&TerminalStripEditor::unjoinTerminals);
 	ui->m_cable_sides_pb->setEnabled(false);
 
 	auto delegate_ = new TerminalStripModelDelegate{this};
@@ -680,14 +696,17 @@ void TerminalStripEditor::selectionChanged()
 		//Enable/disable join and unjoin: the selected terminal highest in
 		//the strip is the one the others join
 	{
-		const auto selected_ = inStripOrder(m_current_strip, model_real_terminal_vector);
+		const auto selected_ =
+				inStripOrder(m_current_strip, model_real_terminal_vector);
 		bool has_joined_ = false;
 		for (const auto &real_ : selected_) {
 			has_joined_ = has_joined_ || !real_->joinedDrawings().isEmpty();
 		}
-		const bool editable_ = m_current_strip && m_project && !m_project->isReadOnly();
+		const bool editable_ = m_current_strip && m_project
+				&& !m_project->isReadOnly();
 		m_join_pb->setEnabled(editable_ && selected_.size() > 1
-				&& m_current_strip->canJoinTerminals(selected_.first(), selected_.mid(1)));
+				&& m_current_strip->canJoinTerminals(selected_.first(),
+						selected_.mid(1)));
 		m_unjoin_pb->setEnabled(editable_ && has_joined_);
 		m_join_labels_pb->setEnabled(editable_);
 	}
@@ -1246,12 +1265,15 @@ void TerminalStripEditor::joinTerminals()
 		return;
 	}
 	const auto selected_ = inStripOrder(m_current_strip,
-			m_model->modelRealTerminalDataForIndex(ui->m_table_widget->selectionModel()->selectedIndexes()));
+			m_model->modelRealTerminalDataForIndex(
+					ui->m_table_widget->selectionModel()->selectedIndexes()));
 	if (selected_.size() > 1
-		&& m_current_strip->canJoinTerminals(selected_.first(), selected_.mid(1))) {
+		&& m_current_strip->canJoinTerminals(selected_.first(),
+				selected_.mid(1))) {
 		m_project->undoStack()->push(new JoinTerminalsCommand(m_current_strip,
 															  selected_.first(),
-															  selected_.mid(1)));
+															  selected_.mid(
+																	1)));
 	}
 }
 
@@ -1268,16 +1290,22 @@ void TerminalStripEditor::joinSameLabels()
 	const auto joins_ = m_current_strip->sameLabelJoins();
 	if (joins_.isEmpty()) {
 		QMessageBox::information(this, tr("Join terminals with the same label"),
-								 tr("No two terminals of this strip that can be joined have the same label."));
+								 tr(
+										"No two terminals of this strip that "
+										"can be joined have the same label."));
 		return;
 	}
 	QStringList lines_;
 	for (const auto &join_ : joins_) {
-		lines_ << tr("%1: %n further drawing(s)", "", static_cast<int>(join_.second.size()))
+		lines_
+				<< tr("%1: %n further drawing(s)", "",
+				static_cast<int>(join_.second.size()))
 				  .arg(join_.first->label());
 	}
 	if (QMessageBox::question(this, tr("Join terminals with the same label"),
-							  tr("Join these terminals as one terminal block each?") + QStringLiteral("\n\n")
+							  tr(
+									"Join these terminals as one terminal "
+									"block each?") + QStringLiteral("\n\n")
 							  + lines_.join(QLatin1Char('\n')))
 		!= QMessageBox::Yes) {
 		return;
@@ -1298,7 +1326,9 @@ void TerminalStripEditor::unjoinTerminals()
 		return;
 	}
 	QVector<QSharedPointer<RealTerminal>> drawings_;
-	for (const auto &mrtd : m_model->modelRealTerminalDataForIndex(ui->m_table_widget->selectionModel()->selectedIndexes()))
+	for (const auto &mrtd
+			: m_model->modelRealTerminalDataForIndex(
+			ui->m_table_widget->selectionModel()->selectedIndexes()))
 	{
 		if (const auto real_ = mrtd.real_terminal.toStrongRef()) {
 			for (const auto &drawing_ : real_->joinedDrawings()) {
@@ -1309,7 +1339,8 @@ void TerminalStripEditor::unjoinTerminals()
 		}
 	}
 	if (!drawings_.isEmpty()) {
-		m_project->undoStack()->push(new JoinTerminalsCommand(m_current_strip, drawings_));
+		m_project->undoStack()->push(
+				new JoinTerminalsCommand(m_current_strip, drawings_));
 	}
 }
 

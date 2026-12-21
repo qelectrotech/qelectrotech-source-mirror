@@ -36,14 +36,16 @@ class JoinTerminalsCommand : public QUndoCommand
 {
 	public:
 			///Join @p drawings to the level of @p head
-		JoinTerminalsCommand(TerminalStrip *strip,
-							 const QSharedPointer<RealTerminal> &head,
-							 const QVector<QSharedPointer<RealTerminal>> &drawings,
-							 QUndoCommand *parent = nullptr);
+		JoinTerminalsCommand(
+				TerminalStrip *strip,
+				const QSharedPointer<RealTerminal> &head,
+				const QVector<QSharedPointer<RealTerminal>> &drawings,
+				QUndoCommand *parent = nullptr);
 			///Take the joined drawings @p drawings out of their block
-		JoinTerminalsCommand(TerminalStrip *strip,
-							 const QVector<QSharedPointer<RealTerminal>> &drawings,
-							 QUndoCommand *parent = nullptr);
+		JoinTerminalsCommand(
+				TerminalStrip *strip,
+				const QVector<QSharedPointer<RealTerminal>> &drawings,
+				QUndoCommand *parent = nullptr);
 
 		void undo() override;
 		void redo() override;

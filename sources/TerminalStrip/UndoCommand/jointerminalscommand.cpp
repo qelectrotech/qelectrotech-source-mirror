@@ -18,10 +18,11 @@
 #include "jointerminalscommand.h"
 #include <TerminalStrip/realterminal.h>
 
-JoinTerminalsCommand::JoinTerminalsCommand(TerminalStrip *strip,
-										   const QSharedPointer<RealTerminal> &head,
-										   const QVector<QSharedPointer<RealTerminal>> &drawings,
-										   QUndoCommand *parent) :
+JoinTerminalsCommand::JoinTerminalsCommand(
+		TerminalStrip *strip,
+		const QSharedPointer<RealTerminal> &head,
+		const QVector<QSharedPointer<RealTerminal>> &drawings,
+		QUndoCommand *parent) :
 	QUndoCommand(parent),
 	m_strip(strip),
 	m_head(head),
@@ -30,9 +31,10 @@ JoinTerminalsCommand::JoinTerminalsCommand(TerminalStrip *strip,
 	setText(QObject::tr("Join as one terminal block"));
 }
 
-JoinTerminalsCommand::JoinTerminalsCommand(TerminalStrip *strip,
-										   const QVector<QSharedPointer<RealTerminal>> &drawings,
-										   QUndoCommand *parent) :
+JoinTerminalsCommand::JoinTerminalsCommand(
+		TerminalStrip *strip,
+		const QVector<QSharedPointer<RealTerminal>> &drawings,
+		QUndoCommand *parent) :
 	QUndoCommand(parent),
 	m_strip(strip),
 	m_drawings(drawings)
@@ -65,7 +67,8 @@ void JoinTerminalsCommand::redo()
 	}
 }
 
-int JoinTerminalsCommand::pushSameLabelJoins(TerminalStrip *strip, QUndoStack *stack)
+int JoinTerminalsCommand::pushSameLabelJoins(TerminalStrip *strip,
+		QUndoStack *stack)
 {
 	if (!strip || !stack) {
 		return 0;

@@ -434,7 +434,8 @@ void ElementInfoWidget::enableLiveEdit()
 		connect(m_label_shown_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
 	if (m_clamping_points_le) {
-		connect(m_clamping_points_le, &QLineEdit::editingFinished, this, &ElementInfoWidget::apply);
+		connect(m_clamping_points_le, &QLineEdit::editingFinished, this,
+				&ElementInfoWidget::apply);
 	}
 	if (m_number_cb) {
 		connect(m_number_cb, QOverload<int>::of(&QComboBox::activated), this, &ElementInfoWidget::apply);
@@ -461,7 +462,8 @@ void ElementInfoWidget::disableLiveEdit()
 		disconnect(m_label_shown_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
 	if (m_clamping_points_le) {
-		disconnect(m_clamping_points_le, &QLineEdit::editingFinished, this, &ElementInfoWidget::apply);
+		disconnect(m_clamping_points_le, &QLineEdit::editingFinished, this,
+				&ElementInfoWidget::apply);
 	}
 	if (m_number_cb) {
 		disconnect(m_number_cb, QOverload<int>::of(&QComboBox::activated), this, &ElementInfoWidget::apply);
@@ -876,7 +878,9 @@ void ElementInfoWidget::updateUi()
 		m_label_shown_cb->setChecked(m_element->labelShown());
 	}
 	if (m_clamping_points_le) {
-		m_clamping_points_le->setText(element_info.value(RealTerminal::clampingPointsInfoKey()).toString());
+		m_clamping_points_le->setText(
+				element_info.value(
+				RealTerminal::clampingPointsInfoKey()).toString());
 	}
 	refreshNumberRow();
 	updateSuggestions();
@@ -1150,7 +1154,8 @@ void ElementInfoWidget::setupLabelShownRow()
 */
 void ElementInfoWidget::setupClampingPointsRow()
 {
-	if (!m_element || m_element->elementData().m_type != ElementData::Terminal) {
+	if (!m_element
+			|| m_element->elementData().m_type != ElementData::Terminal) {
 		return;
 	}
 	auto *row_ = new QWidget(this);
@@ -1160,10 +1165,11 @@ void ElementInfoWidget::setupClampingPointsRow()
 	m_clamping_points_le = new QLineEdit(row_);
 	m_clamping_points_le->setObjectName(QStringLiteral("m_clamping_points_le"));
 	m_clamping_points_le->setPlaceholderText(tr("1, 2, ... in pin order"));
-	m_clamping_points_le->setToolTip(tr("Which clamping points of the terminal block the connection points "
-										"of this symbol are, in their order (top to bottom, then left to right): "
-										"\"3,4\" or \"3-4\". Empty: the first is 1, the next 2, and so on. "
-										"For one terminal block drawn on several folios."));
+	m_clamping_points_le->setToolTip(tr(
+			"Which clamping points of the terminal block the connection points "
+			"of this symbol are, in their order (top to bottom, then left to "
+			"right): \"3,4\" or \"3-4\". Empty: the first is 1, the next 2, "
+			"and so on. For one terminal block drawn on several folios."));
 	m_clamping_points_le->setValidator(new QRegularExpressionValidator(
 			QRegularExpression(QStringLiteral("^\\s*(\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*)?\\s*$")),
 			m_clamping_points_le));
@@ -1171,7 +1177,8 @@ void ElementInfoWidget::setupClampingPointsRow()
 		//("4-3", "0") is not kept: the field shows what the symbol has
 	connect(m_clamping_points_le, &QLineEdit::editingFinished, this, [this]() {
 		const QString text_ = m_clamping_points_le->text().trimmed();
-		if (m_element && !text_.isEmpty() && RealTerminal::parseClampingPoints(text_).isEmpty()) {
+		if (m_element && !text_.isEmpty()
+				&& RealTerminal::parseClampingPoints(text_).isEmpty()) {
 			m_clamping_points_le->setText(m_element->elementInformations()
 					.value(RealTerminal::clampingPointsInfoKey()).toString());
 		}
@@ -1180,7 +1187,8 @@ void ElementInfoWidget::setupClampingPointsRow()
 	layout_->addWidget(label_);
 	layout_->addWidget(m_clamping_points_le, 1);
 
-	int row = m_label_shown_cb ? ui->scroll_vlayout->indexOf(m_label_shown_cb) : -1;
+	int row = m_label_shown_cb ? ui->scroll_vlayout->indexOf(m_label_shown_cb)
+			: -1;
 	if (row >= 0) {
 		ui->scroll_vlayout->insertWidget(row + 1, row_);
 	} else {

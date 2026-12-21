@@ -186,7 +186,8 @@ DeleteQGraphicsItemCommand::~DeleteQGraphicsItemCommand()
  */
 static bool drawnElsewhere(const QSharedPointer<RealTerminal> &real)
 {
-	const auto physical_ = real ? real->physicalTerminal() : QSharedPointer<PhysicalTerminal>();
+	const auto physical_ = real ? real->physicalTerminal()
+			: QSharedPointer<PhysicalTerminal>();
 	return physical_
 		&& (physical_->isJoinedDrawing(real)
 			|| !physical_->joinedDrawingsOf(real).isEmpty());
@@ -546,10 +547,12 @@ void DeleteQGraphicsItemCommand::redo()
 			//(issue #2136)
 		const bool drawn_elsewhere_ = physical_of_leaving_
 				&& (physical_of_leaving_->isJoinedDrawing(left_.leaving)
-					|| !physical_of_leaving_->joinedDrawingsOf(left_.leaving).isEmpty());
+					|| !physical_of_leaving_->joinedDrawingsOf(
+							left_.leaving).isEmpty());
 		left_.left_strip = !drawn_elsewhere_
 			&& (left_.levels.size() <= 1
-				|| (physical_of_leaving_ && physical_of_leaving_->realTerminalCount() <= 1));
+				|| (physical_of_leaving_
+						&& physical_of_leaving_->realTerminalCount() <= 1));
 		if (left_.left_strip) {
 			left_.strip->removeTerminal(left_.physical);
 		} else {

@@ -129,7 +129,8 @@ void PhysicalTerminal::addTerminal(const QSharedPointer<RealTerminal> &terminal)
  * @param terminal
  * @return true if successfully removed
  */
-bool PhysicalTerminal::removeTerminal(const QSharedPointer<RealTerminal> &terminal, bool keep_level)
+bool PhysicalTerminal::removeTerminal(
+		const QSharedPointer<RealTerminal> &terminal, bool keep_level)
 {
 		//A joined drawing only leaves its level
 	if (unjoinDrawing(terminal)) {
@@ -197,7 +198,8 @@ bool PhysicalTerminal::joinDrawing(const QSharedPointer<RealTerminal> &head,
  * Take the joined drawing @p drawing out of this block
  * @return true if @p drawing was a joined drawing of this block
  */
-bool PhysicalTerminal::unjoinDrawing(const QSharedPointer<RealTerminal> &drawing)
+bool PhysicalTerminal::unjoinDrawing(
+		const QSharedPointer<RealTerminal> &drawing)
 {
 	for (int i = 0 ; i < m_joined.size() ; ++i)
 	{
@@ -221,7 +223,8 @@ void PhysicalTerminal::setJoinedDrawings(const QVector<JoinedDrawing> &joined)
 	for (const auto &old_ : std::as_const(m_joined))
 	{
 		if (old_.drawing && old_.drawing->physicalTerminal().data() == this) {
-			old_.drawing->setPhysicalTerminal(QSharedPointer<PhysicalTerminal>());
+			old_.drawing->setPhysicalTerminal(
+					QSharedPointer<PhysicalTerminal>());
 		}
 	}
 	m_joined.clear();
@@ -239,7 +242,8 @@ void PhysicalTerminal::setJoinedDrawings(const QVector<JoinedDrawing> &joined)
  * @brief PhysicalTerminal::joinedDrawingsOf
  * @return the further drawings joined to the level of @p head
  */
-QVector<QSharedPointer<RealTerminal>> PhysicalTerminal::joinedDrawingsOf(const QSharedPointer<RealTerminal> &head) const
+QVector<QSharedPointer<RealTerminal>> PhysicalTerminal::joinedDrawingsOf(
+		const QSharedPointer<RealTerminal> &head) const
 {
 	QVector<QSharedPointer<RealTerminal>> vector_;
 	for (const auto &joined : m_joined) {
@@ -254,7 +258,8 @@ QVector<QSharedPointer<RealTerminal>> PhysicalTerminal::joinedDrawingsOf(const Q
  * @brief PhysicalTerminal::isJoinedDrawing
  * @return true if @p terminal is a further drawing of a level of this block
  */
-bool PhysicalTerminal::isJoinedDrawing(const QSharedPointer<RealTerminal> &terminal) const
+bool PhysicalTerminal::isJoinedDrawing(
+		const QSharedPointer<RealTerminal> &terminal) const
 {
 	for (const auto &joined : m_joined) {
 		if (joined.drawing == terminal) {
@@ -269,7 +274,8 @@ bool PhysicalTerminal::isJoinedDrawing(const QSharedPointer<RealTerminal> &termi
  * @return the level's own terminal of @p terminal: @p terminal itself for
  * a level of this block, its head for a joined drawing, null otherwise
  */
-QSharedPointer<RealTerminal> PhysicalTerminal::headOf(const QSharedPointer<RealTerminal> &terminal) const
+QSharedPointer<RealTerminal> PhysicalTerminal::headOf(
+		const QSharedPointer<RealTerminal> &terminal) const
 {
 	if (m_real_terminal.contains(terminal)) {
 		return terminal;
@@ -323,7 +329,8 @@ PhysicalTerminal::~PhysicalTerminal()
 	}
 	for (const auto &joined : m_joined) {
 		if (joined.drawing) {
-			joined.drawing->setPhysicalTerminal(QSharedPointer<PhysicalTerminal>());
+			joined.drawing->setPhysicalTerminal(
+					QSharedPointer<PhysicalTerminal>());
 		}
 	}
 }

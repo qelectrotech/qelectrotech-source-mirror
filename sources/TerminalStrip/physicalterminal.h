@@ -77,7 +77,8 @@ class PhysicalTerminal
 			///takes its joined drawings out with it, unless @p keep_level:
 			///the level then stays, drawn by its next drawing -- what
 			///deleting its symbol from a folio does (issue #2136)
-		bool removeTerminal(const QSharedPointer<RealTerminal> &terminal, bool keep_level = false);
+		bool removeTerminal(const QSharedPointer<RealTerminal> &terminal,
+				bool keep_level = false);
 
 		bool setLevelOf(const QSharedPointer<RealTerminal> &terminal, int level);
 		void sortByStage();
@@ -116,11 +117,14 @@ class PhysicalTerminal
 			///counts levels is not changed by a join
 		QVector<JoinedDrawing> joinedDrawings() const { return m_joined; }
 		void setJoinedDrawings(const QVector<JoinedDrawing> &joined);
-		QVector<QSharedPointer<RealTerminal>> joinedDrawingsOf(const QSharedPointer<RealTerminal> &head) const;
-		bool isJoinedDrawing(const QSharedPointer<RealTerminal> &terminal) const;
+		QVector<QSharedPointer<RealTerminal>> joinedDrawingsOf(
+				const QSharedPointer<RealTerminal> &head) const;
+		bool isJoinedDrawing(
+				const QSharedPointer<RealTerminal> &terminal) const;
 			///The level's own terminal of @p terminal: itself, or the
 			///head it is a joined drawing of
-		QSharedPointer<RealTerminal> headOf(const QSharedPointer<RealTerminal> &terminal) const;
+		QSharedPointer<RealTerminal> headOf(
+				const QSharedPointer<RealTerminal> &terminal) const;
 
 		static QString xmlTagName();
 		static QString drawingOfXmlAttribute();

@@ -124,7 +124,8 @@ class QETProject : public QObject
 		Q_PROPERTY(bool autoConductor READ autoConductor WRITE setAutoConductor)
 	Q_PROPERTY(bool autoBreakConductor READ autoBreakConductor WRITE setAutoBreakConductor)
 	Q_PROPERTY(bool bridgesJoinPotential READ bridgesJoinPotential WRITE setBridgesJoinPotential)
-	Q_PROPERTY(bool terminalsJoinByLabel READ terminalsJoinByLabel WRITE setTerminalsJoinByLabel)
+	Q_PROPERTY(bool terminalsJoinByLabel READ terminalsJoinByLabel
+			WRITE setTerminalsJoinByLabel)
 
 		// constructors, destructor
 	public:

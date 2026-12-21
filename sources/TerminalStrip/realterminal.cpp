@@ -88,7 +88,8 @@ namespace
 		 * once: those of a level and of the symbols joined to it
 		 * (issue #2136)
 		 */
-	QVector<TerminalStripDrawer::CableConnection> wiredCores(const QVector<Element *> &elements)
+	QVector<TerminalStripDrawer::CableConnection> wiredCores(
+			const QVector<Element *> &elements)
 	{
 		QVector<TerminalStripDrawer::CableConnection> cores;
 		for (Element *element : elements)
@@ -97,7 +98,8 @@ namespace
 			{
 				const auto duplicate = std::any_of(cores.cbegin(), cores.cend(),
 					[&core](const auto &other) {
-						return other.uuid == core.uuid && other.slot == core.slot;
+						return other.uuid == core.uuid
+								&& other.slot == core.slot;
 					});
 				if (!duplicate) {
 					cores.append(core);
@@ -828,7 +830,8 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::cableConnections() c
  * @return cableConnections() of this symbol alone, not of the symbols
  * joined to it
  */
-QVector<TerminalStripDrawer::CableConnection> RealTerminal::ownCableConnections() const
+QVector<TerminalStripDrawer::CableConnection>
+RealTerminal::ownCableConnections() const
 {
 	return connectionsOf(wiredCores(m_element.data()));
 }
@@ -1037,14 +1040,16 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
 	}
 	const Element *element_ = pin->parentElement();
 	const auto pins = element_->terminals();
-	const int place_ = static_cast<int>(pins.indexOf(const_cast<Terminal *>(pin))) + 1;
+	const int place_ =
+			static_cast<int>(pins.indexOf(const_cast<Terminal *>(pin))) + 1;
 	if (place_ < 1) {
 		return 0;
 	}
 		//The symbol's *Clamping points* property, when it names one for
 		//this pin: a symbol drawing part of a block on its own folio
 	const QVector<int> points_ = parseClampingPoints(
-			element_->elementInformations()[clampingPointsInfoKey()].toString());
+			element_->elementInformations()[clampingPointsInfoKey()]
+					.toString());
 	if (place_ <= points_.size()) {
 		return points_.at(place_ - 1);
 	}
@@ -1071,12 +1076,14 @@ QVector<int> RealTerminal::parseClampingPoints(const QString &text)
 	if (trimmed_.isEmpty()) {
 		return points_;
 	}
-	for (const QString &part_ : trimmed_.split(QLatin1Char(','), Qt::KeepEmptyParts))
+	for (const QString &part_
+			: trimmed_.split(QLatin1Char(','), Qt::KeepEmptyParts))
 	{
 		const QStringList range_ = part_.split(QLatin1Char('-'));
 		bool ok_first = false, ok_last = false;
 		const int first_ = range_.value(0).trimmed().toInt(&ok_first);
-		const int last_ = range_.size() == 2 ? range_.at(1).trimmed().toInt(&ok_last) : first_;
+		const int last_ = range_.size() == 2
+				? range_.at(1).trimmed().toInt(&ok_last) : first_;
 		if (!ok_first || range_.size() > 2 || (range_.size() == 2 && !ok_last)
 			|| first_ < 1 || last_ < first_ || last_ > 999
 			|| points_.size() + (last_ - first_ + 1) > 64) {
@@ -1095,7 +1102,8 @@ QVector<int> RealTerminal::parseClampingPoints(const QString &text)
  */
 bool RealTerminal::isJoinedDrawing() const
 {
-	return m_physical_terminal && m_physical_terminal->isJoinedDrawing(sharedRef());
+	return m_physical_terminal
+			&& m_physical_terminal->isJoinedDrawing(sharedRef());
 }
 
 /**

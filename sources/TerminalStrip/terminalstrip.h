@@ -127,20 +127,24 @@ class TerminalStrip : public QObject
 			///Join @p drawings to the level of @p head: each becomes one
 			///more drawing of that terminal, on its own folio, and leaves
 			///its own place in the strip (issue #2136)
-		bool canJoinTerminals(const QSharedPointer<RealTerminal> &head,
-							  const QVector<QSharedPointer<RealTerminal>> &drawings) const;
-		bool joinTerminals(const QSharedPointer<RealTerminal> &head,
-						   const QVector<QSharedPointer<RealTerminal>> &drawings);
+		bool canJoinTerminals(
+				const QSharedPointer<RealTerminal> &head,
+				const QVector<QSharedPointer<RealTerminal>> &drawings) const;
+		bool joinTerminals(
+				const QSharedPointer<RealTerminal> &head,
+				const QVector<QSharedPointer<RealTerminal>> &drawings);
 			///Each joined drawing of @p drawings becomes a terminal of its
 			///own again, placed after its block
-		bool unjoinTerminals(const QVector<QSharedPointer<RealTerminal>> &drawings);
+		bool unjoinTerminals(
+				const QVector<QSharedPointer<RealTerminal>> &drawings);
 
 			///The joins "Join terminals with the same label" proposes:
 			///for every label two or more terminals of this strip share,
 			///the first of them in the strip and the others that may join
 			///it (@sa canJoinTerminals). Labels never join anything by
 			///themselves (issue #2136).
-		QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>>>> sameLabelJoins() const;
+		QVector<QPair<QSharedPointer<RealTerminal>,
+				QVector<QSharedPointer<RealTerminal>>>> sameLabelJoins() const;
 
 			///Where every terminal of the strip is: its blocks in order,
 			///the levels and joined drawings of each. What an undo of a
@@ -149,7 +153,8 @@ class TerminalStrip : public QObject
 		{
 			QVector<QSharedPointer<PhysicalTerminal>> order;
 			QVector<QVector<QSharedPointer<RealTerminal>>> levels;
-			QVector<QVector<QPair<QSharedPointer<RealTerminal>, QSharedPointer<RealTerminal>>>> joined;
+			QVector<QVector<QPair<QSharedPointer<RealTerminal>,
+					QSharedPointer<RealTerminal>>>> joined;
 		};
 		Layout layout() const;
 		bool hasJoinedDrawings() const;
