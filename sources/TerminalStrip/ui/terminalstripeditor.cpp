@@ -128,6 +128,7 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 	connect(m_join_labels_pb, &QPushButton::clicked, this, &TerminalStripEditor::joinSameLabels);
 	m_join_pb->setDisabled(true);
 	m_unjoin_pb->setDisabled(true);
+	m_join_labels_pb->setDisabled(true);
 	connect(m_join_pb, &QPushButton::clicked, this, &TerminalStripEditor::joinTerminals);
 	connect(m_unjoin_pb, &QPushButton::clicked, this, &TerminalStripEditor::unjoinTerminals);
 	ui->m_cable_sides_pb->setEnabled(false);
@@ -413,6 +414,9 @@ void TerminalStripEditor::reload()
 		m_model->reload();
 		spanMultiLevelTerminals();
 		applyRowFilter();
+			//The reset of the model drops the selection without a
+			//selectionChanged signal: the buttons follow it all the same
+		selectionChanged();
 	}
 }
 

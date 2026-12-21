@@ -224,10 +224,11 @@ class RealTerminal
 
 		static QString xmlTagName();
 
-	private :
-		bool hasData() const;
 			///clampedWires() of this drawing alone
 		QVector<ClampedWire> ownClampedWires() const;
+
+	private :
+		bool hasData() const;
 			///The highest clamping point the pins of this drawing alone are
 		int ownClampingPointCount() const;
 

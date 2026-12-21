@@ -362,8 +362,11 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				//a wire of its own here: where a cable goes is what
 				//the three columns above say, and a cable says what
 				//its cores are made of itself
+				//One row per symbol: its own wires only, not those of
+				//the symbols joined to it, which have rows of their own
+				//(issue #2136)
 			QStringList wire_parts, wire_ends, wire_points;
-			for (const auto &entry : real->clampedWires())
+			for (const auto &entry : real->ownClampedWires())
 			{
 				for (const QString &part : entry.definition) {
 					wire_parts << part;

@@ -34,6 +34,7 @@
 #include "TerminalStrip/UndoCommand/addterminaltostripcommand.h"
 #include "TerminalStrip/UndoCommand/groupterminalscommand.h"
 #include "elementprovider.h"
+#include "terminallist/terminallistrows.h"
 #include "TerminalStrip/ui/terminalstripeditor.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
@@ -399,13 +400,16 @@ class tst_terminaljoin : public QObject
 		editor_.setCurrentStrip(strip);
 		auto *table_ = editor_.findChild<QTableView *>(QStringLiteral("m_table_widget"));
 		QVERIFY(table_);
-		QPushButton *join_ = nullptr, *unjoin_ = nullptr;
+		QPushButton *join_ = nullptr, *unjoin_ = nullptr, *labels_ = nullptr;
 		for (auto *button_ : editor_.findChildren<QPushButton *>()) {
 			if (button_->text() == QStringLiteral("Join as one terminal block")) join_ = button_;
 			if (button_->text() == QStringLiteral("Unjoin the terminal block")) unjoin_ = button_;
+			if (button_->text() == QStringLiteral("Join terminals with the same label...")) labels_ = button_;
 		}
-		QVERIFY(join_ && unjoin_);
+		QVERIFY(join_ && unjoin_ && labels_);
 		QVERIFY(!join_->isEnabled());
+			//The whole-strip button needs no selection
+		QVERIFY(labels_->isEnabled());
 
 		auto *selection_ = table_->selectionModel();
 		selection_->select(table_->model()->index(0, 0), QItemSelectionModel::Select | QItemSelectionModel::Rows);
@@ -425,6 +429,10 @@ class tst_terminaljoin : public QObject
 
 		m_project->undoStack()->undo();
 		QVERIFY(second_->isJoinedDrawing());
+
+		selection_->clearSelection();
+		QVERIFY(!unjoin_->isEnabled());
+		QVERIFY(labels_->isEnabled());
 	}
 
 		//A deleted symbol: a level with a further drawing is drawn by it
@@ -546,6 +554,28 @@ class tst_terminaljoin : public QObject
 		content_.m_elements << head_->element();
 		content_.m_terminal_elements << qobject_cast<TerminalElement *>(head_->element());
 		QVERIFY(DeleteQGraphicsItemCommand::hasMultiLevelTerminal(content_));
+	}
+
+		//The terminal list has a row per symbol: a joined symbol's wire
+		//is on its own row, not on the first symbol's too
+	void theTerminalListShowsEachWireOnce()
+	{
+		const auto wires_ = [this]() {
+			int count_ = 0;
+			for (const auto &row_ : TerminalList::rows(m_project)) {
+				count_ += row_.value(QStringLiteral("wire_target")).isEmpty() ? 0 : 1;
+			}
+			return count_;
+		};
+		const int before_ = wires_();
+		QVERIFY(before_ > 0);
+
+		const auto head_ = head();
+		const auto other_ = other();
+		head_->parentStrip()->unBridge({head_, other_});
+		QVERIFY(head_->parentStrip()->joinTerminals(head_, {other_}));
+		QCOMPARE(head_->clampedWires().size(), 1);
+		QCOMPARE(wires_(), before_);
 	}
 
 		//The terminals view of the project database: a joined drawing is
