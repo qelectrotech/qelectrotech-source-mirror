@@ -31,6 +31,8 @@
 
 #include <QPolygonF>
 
+#include <algorithm>
+
 /**
 	@brief ConductorCreator::ConductorCreator
 	Create an electrical potential between all terminals of terminals_list.
@@ -114,9 +116,36 @@ void ConductorCreator::create(Diagram *d, const QPolygonF &polygon)
 	
 	if (t_list.size() <= 1) {
 		return;
-	} else {
-		ConductorCreator cc(d, t_list);
 	}
+
+		//The lasso is QElectroTech's own wiring: it never joins two media.
+		//The terminals of each medium are joined apart, each group to its
+		//own potential, and the whole lasso undoes as one step.
+	QList<QList<Terminal *>> by_medium;
+	for (Terminal *t : std::as_const(t_list))
+	{
+		auto group = std::find_if(by_medium.begin(), by_medium.end(),
+								  [t](const QList<Terminal *> &g) { return g.first()->sameMediumAs(t); });
+		if (group == by_medium.end()) {
+			by_medium.append({t});
+		} else {
+			group->append(t);
+		}
+	}
+	by_medium.removeIf([](const QList<Terminal *> &g) { return g.size() <= 1; });
+
+	if (by_medium.isEmpty()) {
+		return;
+	}
+	if (by_medium.size() == 1) {
+		ConductorCreator cc(d, by_medium.first());
+		return;
+	}
+	d->undoStack().beginMacro(QObject::tr("Creation of conductors"));
+	for (const QList<Terminal *> &group : std::as_const(by_medium)) {
+		ConductorCreator cc(d, group);
+	}
+	d->undoStack().endMacro();
 }
 
 /**

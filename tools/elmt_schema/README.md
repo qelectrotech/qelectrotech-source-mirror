@@ -66,9 +66,10 @@ a program should write:
 python3 test_check_elmt.py
 ```
 
-A valid symbol must come out clean, 26 kinds of mistake must each be caught,
-and 8 old or less common forms (a PLC master, a terminal block with a form,
-custom properties, an embedded picture, children in another order) must pass.
+A valid symbol must come out clean, 27 kinds of mistake must each be caught,
+and 9 old or less common forms (a PLC master, a terminal block with a form,
+a nozzle, custom properties, an embedded picture, children in another order)
+must pass.
 It runs with both `lxml` and `libxml2` when `lxml` is installed.
 
 ## Results
