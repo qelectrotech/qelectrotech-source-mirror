@@ -429,6 +429,8 @@ QHash<ConductorSegmentProfile *, qreal> Conductor::shareOffsetBetweenSegments(
 	@param o2 Orientation de la borne 2
 */
 void Conductor::generateConductorPath(const QPointF &p1, Qet::Orientation o1, const QPointF &p2, Qet::Orientation o2) {
+	if (useRoutedPath(p1, o1, p2, o2)) return;
+	m_routed_path = false;
 	QPointF sp1, sp2, depart, newp1, newp2, arrivee, depart0, arrivee0;
 	Qet::Orientation ori_depart, ori_arrivee;
 
@@ -1420,6 +1422,9 @@ bool Conductor::fromXml(QDomElement &dom_element)
 	setPos(qIsFinite(x) ? x : 0, qIsFinite(y) ? y : 0);
 
 	bool retval = pathFromXml(dom_element);
+	if (retval && !modified_path && diagram() && diagram()->project()
+			&& diagram()->project()->keepsWireShapes())
+		routedPathFromXml(dom_element);
 
 	m_text_item -> fromXml(dom_element);
 	ConductorProperties pr;
@@ -1531,6 +1536,31 @@ QDomElement Conductor::toXml(QDomDocument &dom_document,
 			dom_element.appendChild(current_segment);
 		}
 	}
+		//A wire routed automatically is saved as its two ends only and
+		//routed again when the project opens, so a change to the routing
+		//would draw it differently in a later version. A project that
+		//keeps wire shapes also saves the path, in a <routed> block that
+		//older versions do not read, with the ends it was routed between:
+		//routedPathFromXml() uses it only while they are still the same
+	else if (const ConductorRoutedPath saved = ownRoutedPath() ; !saved.isEmpty())
+	{
+		QDomElement routed = dom_document.createElement(QStringLiteral("routed"));
+		routed.setAttribute(QStringLiteral("x1"), QString::number(saved.x1));
+		routed.setAttribute(QStringLiteral("y1"), QString::number(saved.y1));
+		routed.setAttribute(QStringLiteral("o1"), QString::number(saved.o1));
+		routed.setAttribute(QStringLiteral("x2"), QString::number(saved.x2));
+		routed.setAttribute(QStringLiteral("y2"), QString::number(saved.y2));
+		routed.setAttribute(QStringLiteral("o2"), QString::number(saved.o2));
+		for (const ConductorSegmentRow &row : saved.segments)
+		{
+			QDomElement current_segment = dom_document.createElement(QStringLiteral("segment"));
+			current_segment.setAttribute(QStringLiteral("orientation"), row.horizontal
+										 ? QStringLiteral("horizontal") : QStringLiteral("vertical"));
+			current_segment.setAttribute(QStringLiteral("length"), QString("%1").arg(row.length));
+			routed.appendChild(current_segment);
+		}
+		dom_element.appendChild(routed);
+	}
 
 	QDomElement dom_seq = m_autoNum_seq.toXml(dom_document);
 	dom_element.appendChild(dom_seq);
@@ -1556,10 +1586,30 @@ QDomElement Conductor::toXml(QDomDocument &dom_document,
 	@return true if generate path success else return false
 */
 bool Conductor::pathFromXml(const QDomElement &e) {
-	// parcourt les elements XML "segment" et en extrait deux listes de longueurs
-	// les segments non valides sont ignores
+	const int read = segmentsFromXml(e);
+	if (read < 0) {
+		generateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
+		return(true);
+	}
+	if (!read) return(false);
+
+	modified_path = true;
+	saveProfile(false);
+
+	segmentsToPath();
+	return(true);
+}
+
+/**
+	@brief Conductor::segmentsFromXml
+	Make the segments of this wire from the <segment> children of
+	@p parent, if they run from its first end to its second.
+	@return -1 if @p parent has no <segment> child, 0 if they do not fit
+	the ends (the segments are left as they were), 1 if they were made
+*/
+int Conductor::segmentsFromXml(const QDomElement &parent) {
 	QList<qreal> segments_x, segments_y;
-	for (QDomNode node = e.firstChild() ; !node.isNull() ; node = node.nextSibling()) {
+	for (QDomNode node = parent.firstChild() ; !node.isNull() ; node = node.nextSibling()) {
 		// on s'interesse aux elements XML "segment"
 		QDomElement current_segment = node.toElement();
 		if (current_segment.isNull() || current_segment.tagName() != "segment") continue;
@@ -1584,11 +1634,8 @@ bool Conductor::pathFromXml(const QDomElement &e) {
 		}
 	}
 
-	// If there is no segment, we generate an automatic path and return true
-	if (!segments_x.size()) {
-		generateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
-		return(true);
-	}
+	// No segment: the caller routes the wire
+	if (!segments_x.size()) return(-1);
 
 	// les longueurs recueillies doivent etre coherentes avec les positions des bornes
 	// The collected lengths must be consistent with the positions of the terminals  
@@ -1606,7 +1653,7 @@ bool Conductor::pathFromXml(const QDomElement &e) {
 		qAbs(expected_height - height) > 1.0
 	) {
 		qDebug() << "Conductor::fromXml : les segments du conducteur ne semblent pas coherents - utilisation d'un trajet automatique";
-		return(false);
+		return(0);
 	}
 
 	/* on recree les segments a partir des donnes XML */
@@ -1621,13 +1668,126 @@ bool Conductor::pathFromXml(const QDomElement &e) {
 	}
 
 	pointsToSegments(points_list);
+	return(1);
+}
 
-	// initialise divers parametres lies a la modification des conducteurs
-	modified_path = true;
-	saveProfile(false);
+/**
+	@brief Conductor::routedEndsMatch
+	@return true if the ends @p routed was saved with (see toXml()) are
+	where this wire's ends are now, in the digits the file keeps, and face
+	the same way. Anything else -- a symbol moved by a version that does not
+	read <routed>, a script, an edit of the file -- means the saved path no
+	longer belongs to these ends.
+*/
+bool Conductor::routedEndsMatch(const QDomElement &routed) const
+{
+	const QPointF t1 = terminal1 -> dockConductor();
+	const QPointF t2 = terminal2 -> dockConductor();
+	return routed.attribute(QStringLiteral("x1")) == QString::number(t1.x())
+		&& routed.attribute(QStringLiteral("y1")) == QString::number(t1.y())
+		&& routed.attribute(QStringLiteral("o1")) == QString::number(terminal1 -> orientation())
+		&& routed.attribute(QStringLiteral("x2")) == QString::number(t2.x())
+		&& routed.attribute(QStringLiteral("y2")) == QString::number(t2.y())
+		&& routed.attribute(QStringLiteral("o2")) == QString::number(terminal2 -> orientation());
+}
 
+/**
+	@brief Conductor::routedPathFromXml
+	Draw this wire, routed automatically, as its <routed> block says it was
+	drawn when it was saved, if the block is for the ends it has now. Read
+	only in a project that keeps wire shapes (fromXml()). It stays a wire
+	routed automatically: no profile is kept, so moving an end routes it
+	again (updatePath()) and moving it back draws the saved path again
+	(useRoutedPath()); Reset conductors routes it again for good.
+	@param e : the <conductor> element
+*/
+void Conductor::routedPathFromXml(const QDomElement &e)
+{
+	const QDomElement routed = e.firstChildElement(QStringLiteral("routed"));
+	if (routed.isNull() || !routedEndsMatch(routed)) return;
+	if (segmentsFromXml(routed) != 1) return;
+	rememberRoutedPath();
 	segmentsToPath();
-	return(true);
+	m_routed_path = true;
+}
+
+/**
+	@brief Conductor::rememberRoutedPath
+	Keep the path the wire is drawn along now, and where its ends are, as
+	its saved path (see useRoutedPath()).
+*/
+void Conductor::rememberRoutedPath()
+{
+	m_routed_points.clear();
+	for (const QPointF &point : segmentsToPoints())
+		m_routed_points << mapToScene(point);
+	m_routed_end1 = terminal1 -> dockConductor();
+	m_routed_end2 = terminal2 -> dockConductor();
+	m_routed_o1 = terminal1 -> orientation();
+	m_routed_o2 = terminal2 -> orientation();
+}
+
+/**
+	@brief Conductor::useRoutedPath
+	Called for every automatic routing (generateConductorPath()): if the
+	wire has a saved path and the ends @p p1, @p p2 facing @p o1, @p o2 are
+	the ones it was saved between, draw the saved path instead of routing.
+	@return true if the saved path is drawn
+*/
+bool Conductor::useRoutedPath(const QPointF &p1, Qet::Orientation o1,
+							  const QPointF &p2, Qet::Orientation o2)
+{
+	if (m_routed_points.size() < 2 || p1 != m_routed_end1 || p2 != m_routed_end2
+			|| o1 != m_routed_o1 || o2 != m_routed_o2)
+		return false;
+		//Turned off since it was read: each version routes its own way
+	if (!diagram() || !diagram()->project() || !diagram()->project()->keepsWireShapes())
+		return false;
+	QList<QPointF> points;
+	for (const QPointF &point : std::as_const(m_routed_points))
+		points << mapFromScene(point);
+	pointsToSegments(points);
+	segmentsToPath();
+	m_routed_path = true;
+	return true;
+}
+
+/**
+	@brief Conductor::forgetRoutedPath
+	Drop the saved path: from now on the wire is routed by this version
+	(Reset conductors).
+*/
+void Conductor::forgetRoutedPath()
+{
+	m_routed_points.clear();
+	m_routed_path = false;
+}
+
+/**
+	@brief Conductor::savedRoute
+	@return the saved path this wire remembers, for restoreSavedRoute()
+*/
+Conductor::SavedRoute Conductor::savedRoute() const
+{
+	return {m_routed_points, m_routed_end1, m_routed_end2, m_routed_o1, m_routed_o2};
+}
+
+/**
+	@brief Conductor::restoreSavedRoute
+	Remember @p route as this wire's saved path again (undoing Reset
+	conductors), and draw it if the wire is not reshaped and its ends are
+	where the path was saved.
+*/
+void Conductor::restoreSavedRoute(const SavedRoute &route)
+{
+	m_routed_points = route.points;
+	m_routed_end1 = route.end1;
+	m_routed_end2 = route.end2;
+	m_routed_o1 = route.o1;
+	m_routed_o2 = route.o2;
+	if (!modified_path && useRoutedPath(terminal1 -> dockConductor(), terminal1 -> orientation(),
+										terminal2 -> dockConductor(), terminal2 -> orientation()))
+		storePath();
 }
 
 /**
@@ -2692,6 +2852,29 @@ ConductorPath Conductor::ownPath() const
 }
 
 /**
+	@brief Conductor::ownRoutedPath
+	@return the saved path toXml() writes for this wire: the ends it is
+	routed between and its segments, with the lengths as written there. None
+	if the user reshaped it (its <segment> children say it all) or its
+	project does not keep wire shapes.
+*/
+ConductorRoutedPath Conductor::ownRoutedPath() const
+{
+	ConductorRoutedPath routed;
+	if (modified_path || !segments || !diagram() || !diagram()->project()
+			|| !diagram()->project()->keepsWireShapes())
+		return routed;
+	const QPointF t1 = terminal1 -> dockConductor();
+	const QPointF t2 = terminal2 -> dockConductor();
+	routed.x1 = savedCoordinate(t1.x()); routed.y1 = savedCoordinate(t1.y());
+	routed.x2 = savedCoordinate(t2.x()); routed.y2 = savedCoordinate(t2.y());
+	routed.o1 = terminal1 -> orientation(); routed.o2 = terminal2 -> orientation();
+	for (const ConductorSegment *segment = segments ; segment ; segment = segment -> hasNextSegment() ? segment -> nextSegment() : nullptr)
+		routed.segments.append({segment -> isHorizontal(), savedSegmentLength(segment -> length())});
+	return routed;
+}
+
+/**
 	@brief Conductor::storePath
 	Write this wire's segments to its project's store, once it is placed.
 	Called wherever the segments are rebuilt (segmentsToPath()) and wherever
@@ -2702,8 +2885,10 @@ void Conductor::storePath()
 	Diagram *d = diagram();
 	QETProject *project = d ? d->project() : nullptr;
 	projectDataBase *store = project ? project->dataBase() : nullptr;
-	if (store && store->hasConductorProperties(m_uuid) && store->placedConductorCount(m_uuid) == 1)
+	if (store && store->hasConductorProperties(m_uuid) && store->placedConductorCount(m_uuid) == 1) {
 		store->storeConductorPath(m_uuid, ownPath());
+		store->storeConductorRouted(m_uuid, ownRoutedPath());
+	}
 }
 
 /**

@@ -154,6 +154,7 @@ class RealTerminal
 		qreal widthMm() const;
 		QString catalogEntry() const;
 		bool hasSeparatorAfter() const;
+		bool hasEndStopAfter() const;
 
 		//Keys used to store the cable data in the element informations
 		static QString cableInfoKey()     { return QStringLiteral("terminal_cable"); }
@@ -178,6 +179,8 @@ class RealTerminal
 		static QString catalogEntryInfoKey() { return QStringLiteral("terminal_catalog_entry"); }
 		//Key used to store if a separator plate is mounted after the terminal
 		static QString separatorInfoKey() { return QStringLiteral("terminal_separator"); }
+		//Key used to store if an end stop is mounted after the terminal
+		static QString endStopInfoKey() { return QStringLiteral("terminal_end_stop"); }
 
 		static void applyCatalogEntry(DiagramContext &informations, const QString &entry_label);
 

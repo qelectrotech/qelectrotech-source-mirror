@@ -71,6 +71,7 @@ struct modelRealTerminalData
 					mrtd.cable_wire = info.value(RealTerminal::cableWireInfoKey()).toString();
 				}
 				mrtd.separator_ = real_t->hasSeparatorAfter();
+				mrtd.end_stop_ = real_t->hasEndStopAfter();
 				{
 						//Each wire with the clamping point it lands on,
 						//"1: G1:+, 3: B3:1" (issue #2136)
@@ -119,6 +120,7 @@ struct modelRealTerminalData
 		QUuid shield_cable_uuid_;
 		std::optional<QString> shield_cable_name_;
 		bool separator_ = false;	//A separator plate is mounted after the terminal
+		bool end_stop_ = false;		//An end stop is mounted after the terminal
 		QString clamping_points_;	//The wires with their clamping points, read only
 		QColor color_;		//Invalid = no color set by the user
 		QColor stripe_color_;	//Second color of a two-tone color, invalid if plain

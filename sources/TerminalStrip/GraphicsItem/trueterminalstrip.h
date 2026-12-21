@@ -109,6 +109,7 @@ namespace TerminalStripDrawer
 			ElementData::TerminalForm form() const override;
 			QString catalogEntry() const override;
 			bool hasSeparatorAfter() const override;
+			bool hasEndStopAfter() const override;
 
 		private:
 			QSharedPointer<RealTerminal> m_real;

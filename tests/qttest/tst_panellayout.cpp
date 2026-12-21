@@ -414,6 +414,64 @@ private slots:
 				 source->uuid().toString());
 	}
 
+		// Place devices takes the sizes of the main article (Parts tab)
+		// when a device has no width_mm, height_mm or depth_mm (#2214)
+	void sizesFromArticle_data()
+	{
+		QTest::addColumn<bool>("sync");
+		QTest::newRow("sync off") << false;
+		QTest::newRow("sync on") << true;
+	}
+
+	void sizesFromArticle()
+	{
+		QFETCH(bool, sync);
+		const bool previous = PanelFootprint::enabled();
+		const auto restore = qScopeGuard([&] { PanelFootprint::setEnabled(previous); });
+		PanelFootprint::setEnabled(sync);
+		QETProject project;
+		auto *schematic = project.addNewDiagram();
+		m_folio = project.addNewDiagram();
+		surface();
+		auto *article_only = symbol(schematic, "K1", {20, 20});
+		auto *both = symbol(schematic, "K2", {80, 20});
+		auto *own_only = symbol(schematic, "K3", {140, 20});
+		auto *part_own = symbol(schematic, "K4", {200, 20});
+		auto *unusable_own = symbol(schematic, "K5", {260, 20});
+		QVERIFY(article_only && both && own_only && part_own && unusable_own);
+		auto set = [](Element *e, const QHash<QString, QString> &values) {
+			auto info = e->elementInformations();
+			for (auto it = values.cbegin(); it != values.cend(); ++it) info.addValue(it.key(), it.value());
+			e->setElementInformations(info);
+		};
+		set(article_only, {{"width", "45"}, {"height", "57,5"}, {"depth", "73"}});
+		set(both, {{"width", "45"}, {"height", "57.5"}, {"depth", "73"},
+				   {"width_mm", "20"}, {"height_mm", "40"}, {"depth_mm", "60"}});
+		set(own_only, {{"width_mm", "20"}, {"height_mm", "40"}, {"depth_mm", "60"}});
+		set(part_own, {{"width", "45"}, {"height", "57.5"}, {"width_mm", "20"}});
+		set(unusable_own, {{"width", "45"}, {"height", "57.5"}, {"width_mm", " "}, {"height_mm", "0"}});
+		const auto candidates = PanelBuilder::candidates(m_folio);
+		QCOMPARE(candidates.size(), 5);
+		QCOMPARE(candidates.at(0).label, QString("K1"));
+		QCOMPARE(candidates.at(0).width_mm, 45.);
+		QCOMPARE(candidates.at(0).height_mm, 57.5);
+		QCOMPARE(candidates.at(0).depth_mm, 73.);
+			// a device's own sizes stay, unless keeping footprints in sync
+			// prefers the article; all three from the same place
+		QCOMPARE(candidates.at(1).width_mm, sync ? 45. : 20.);
+		QCOMPARE(candidates.at(1).height_mm, sync ? 57.5 : 40.);
+		QCOMPARE(candidates.at(1).depth_mm, sync ? 73. : 60.);
+		QCOMPARE(candidates.at(2).width_mm, 20.);
+		QCOMPARE(candidates.at(2).height_mm, 40.);
+		QCOMPARE(candidates.at(2).depth_mm, 60.);
+			// never the width of one and the height of the other
+		QCOMPARE(candidates.at(3).width_mm, sync ? 45. : 20.);
+		QCOMPARE(candidates.at(3).height_mm, sync ? 57.5 : 0.);
+			// a blank or zero size of its own does not hide the article
+		QCOMPARE(candidates.at(4).width_mm, 45.);
+		QCOMPARE(candidates.at(4).height_mm, 57.5);
+	}
+
 	void deletedDeviceFootprint_data()
 	{
 		linkedFootprints_data();

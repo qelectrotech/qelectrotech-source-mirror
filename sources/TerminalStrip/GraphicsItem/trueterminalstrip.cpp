@@ -305,6 +305,11 @@ namespace TerminalStripDrawer
 		return m_real ? m_real->hasSeparatorAfter() : false;
 	}
 
+	bool TrueRealTerminal::hasEndStopAfter() const
+	{
+		return m_real ? m_real->hasEndStopAfter() : false;
+	}
+
 	QVector<AbstractBridgeInterface *> TrueRealTerminal::bridges() const
 	{
 		QVector<AbstractBridgeInterface *> list;

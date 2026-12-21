@@ -2451,6 +2451,10 @@ void DiagramView::resetConductors()
 
 	// repere les conducteurs modifies (= profil non nul)
 	QHash<Conductor *, ConductorProfilesGroup> conductors_and_profiles;
+		//and the ones that remember a saved path (<routed>), drawn now or
+		//only when their ends come back: resetting routes them with this
+		//version and forgets the path
+	QHash<Conductor *, Conductor::SavedRoute> routed;
 	foreach(Conductor *conductor, selected_conductors) {
 		ConductorProfilesGroup profile = conductor -> profiles();
 		if (
@@ -2460,11 +2464,15 @@ void DiagramView::resetConductors()
 			!profile[Qt::BottomRightCorner].isNull()
 		) {
 			conductors_and_profiles.insert(conductor, profile);
+		} else if (conductor -> hasSavedRoute()) {
+			conductors_and_profiles.insert(conductor, profile);
 		}
+		if (conductor -> hasSavedRoute())
+			routed.insert(conductor, conductor -> savedRoute());
 	}
 
 	if (conductors_and_profiles.isEmpty()) return;
-	m_diagram -> undoStack().push(new ResetConductorCommand(conductors_and_profiles));
+	m_diagram -> undoStack().push(new ResetConductorCommand(conductors_and_profiles, routed));
 }
 
 /**
@@ -3440,6 +3448,7 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_insert_last_element;
 			list << m_folio_report_menu->menuAction();
 			list << qde->m_add_item_menu->menuAction();
+			list << qde->m_insert_circuit_instance;
 			list << m_separators.at(1);
 			list << qde->m_edit_diagram_properties;
 			list << qde->m_row_column_menu->menuAction();
@@ -3467,6 +3476,8 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_select_same_symbols;
 			list << qde->m_show_as_dot;
 			list << qde->m_replace_symbols;
+			list << qde->m_make_circuit_type;
+			list << qde->m_detach_circuit_instance;
 			list << qde->m_add_pin_table;
 			list << m_separators.at(1);
 			list << qde->m_selection_actions_group.actions();

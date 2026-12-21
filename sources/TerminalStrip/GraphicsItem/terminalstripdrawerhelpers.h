@@ -136,12 +136,14 @@ namespace TerminalStripDrawer
 			//How many places after the cables wireXs() shares the width
 			//into: one per wire, or one per clamping point when they are
 			//drawn -- the cables above the strip take the same width
-		int wirePlaceCount(const QVector<AbstractRealTerminalInterface::Wire> &wires,
-						   int point_count);
+		int wirePlaceCount(
+			const QVector<AbstractRealTerminalInterface::Wire> &wires,
+			int point_count);
 			//Whether the wires stand at their clamping points: the setting
 			//is on and every wire has a clamping point the block has
-		bool wiresByClampingPoint(const QVector<AbstractRealTerminalInterface::Wire> &wires,
-								  int point_count);
+		bool wiresByClampingPoint(
+			const QVector<AbstractRealTerminalInterface::Wire> &wires,
+			int point_count);
 	}
 }
 

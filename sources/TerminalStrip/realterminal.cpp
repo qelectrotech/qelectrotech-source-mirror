@@ -970,7 +970,8 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
 	if (!pin || !pin->parentElement()) {
 		return 0;
 	}
-	return static_cast<int>(pin->parentElement()->terminals().indexOf(const_cast<Terminal *>(pin))) + 1;
+	const auto pins = pin->parentElement()->terminals();
+	return static_cast<int>(pins.indexOf(const_cast<Terminal *>(pin))) + 1;
 }
 
 /**
@@ -1004,48 +1005,48 @@ QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
 		//from each end, each with its own clamping point
 	for (Terminal *attached : m_element->terminals())
 	{
-	for (const Conductor *conductor : attached->conductors())
-	{
-		if (isCableCore(conductor->ownProperties())
-			|| !conductor->terminal1 || !conductor->terminal2) {
-			continue;
-		}
-			//The other end is the far end the wire is named by
-		Terminal *far_end = attached == conductor->terminal1
-			? conductor->terminal2 : conductor->terminal1;
-		const int point = clampingPointOf(attached);
-
-			//A wire ending on a junction goes on through it and is named
-			//by the chain it runs in: one stub per way it continues, the
-			//way a terminal with two wires of its own writes one stub each
-			//(#1500). No source set leaves the stub unnamed rather than
-			//named by a guess.
-		if (far_end && far_end->parentElement()
-			&& (far_end->parentElement()->linkType() & Element::Junction))
+		for (const Conductor *conductor : attached->conductors())
 		{
-				//The junction end, not this terminal's own: the chain is
-				//read from the junction the wire ends on
-			const QStringList chain = junctionChainLabels(far_end);
-			if (chain.isEmpty())
-			{
-				result.append({point, QString(), definitionOf(conductor)});
+			if (isCableCore(conductor->ownProperties())
+				|| !conductor->terminal1 || !conductor->terminal2) {
+				continue;
 			}
-			else
+				//The other end is the far end the wire is named by
+			Terminal *far_end = attached == conductor->terminal1
+				? conductor->terminal2 : conductor->terminal1;
+			const int point = clampingPointOf(attached);
+
+				//A wire ending on a junction goes on through it and is named
+				//by the chain it runs in: one stub per way it continues, the
+				//way a terminal with two wires of its own writes one stub each
+				//(#1500). No source set leaves the stub unnamed rather than
+				//named by a guess.
+			if (far_end && far_end->parentElement()
+				&& (far_end->parentElement()->linkType() & Element::Junction))
 			{
-					//Every stub of the chain carries the same wire, so
-					//every one of them says what that wire is made of --
-					//the way the two stubs of a terminal with two wires of
-					//its own each do
-				const QStringList definition = definitionOf(conductor);
-				for (const QString &connection : chain)
+					//The junction end, not this terminal's own: the chain is
+					//read from the junction the wire ends on
+				const QStringList chain = junctionChainLabels(far_end);
+				if (chain.isEmpty())
 				{
-					result.append({point, connection, definition});
+					result.append({point, QString(), definitionOf(conductor)});
 				}
+				else
+				{
+						//Every stub of the chain carries the same wire, so
+						//every one of them says what that wire is made of --
+						//the way the two stubs of a terminal with two wires of
+						//its own each do
+					const QStringList definition = definitionOf(conductor);
+					for (const QString &connection : chain)
+					{
+						result.append({point, connection, definition});
+					}
+				}
+				continue;
 			}
-			continue;
+			result.append({point, endDesignation(far_end), definitionOf(conductor)});
 		}
-		result.append({point, endDesignation(far_end), definitionOf(conductor)});
-	}
 	}
 	return result;
 }
@@ -1523,6 +1524,21 @@ bool RealTerminal::hasSeparatorAfter() const {
 	if (hasData()) {
 		return QET::infoFlagIsTrue(
 			terminalData().m_informations.value(separatorInfoKey()).toString());
+	}
+	return false;
+}
+
+/**
+ * @brief RealTerminal::hasEndStopAfter
+ * @return true if an end stop is mounted after this terminal, between
+ * this terminal and the next one of the strip: it holds a group of
+ * terminals in place on the rail, as the end stops at both ends of the
+ * strip do (issue #2136).
+ */
+bool RealTerminal::hasEndStopAfter() const {
+	if (hasData()) {
+		return QET::infoFlagIsTrue(
+			terminalData().m_informations.value(endStopInfoKey()).toString());
 	}
 	return false;
 }

@@ -168,6 +168,8 @@ namespace TerminalStripDrawer
 			virtual QString catalogEntry() const { return QString(); }
 			//A separator plate is mounted after the terminal (drawn by the realistic styles)
 			virtual bool hasSeparatorAfter() const { return false; }
+			//An end stop is mounted after the terminal
+			virtual bool hasEndStopAfter() const { return false; }
 			//The stage of the terminal within its block: 0 at the foot (the
 			//PE of a multi-level one), the ones above count up. The realistic
 			//styles work the size of a level column and the row it stands in
