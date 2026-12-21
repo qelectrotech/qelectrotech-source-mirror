@@ -366,6 +366,52 @@ class tst_terminaljoin : public QObject
 		QVERIFY(!other_->isJoinedDrawing());
 	}
 
+		//With the setting, every way of putting a terminal in a strip
+		//joins it (they all go through AddTerminalToStripCommand or
+		//MoveTerminalCommand), and the undo takes the join back with it
+	void addingATerminalJoinsWithTheSetting_data() { theImportJoinsOnlyWithTheSetting_data(); }
+	void addingATerminalJoinsWithTheSetting()
+	{
+		QFETCH(bool, setting);
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		DiagramContext info_ = other_->element()->elementInformations();
+		info_.addValue(QStringLiteral("label"), head_->label());
+		info_.addValue(QStringLiteral("formula"), head_->label());
+		other_->element()->setElementInformations(info_);
+		QVERIFY(strip->removeTerminal(other_));
+		m_project->setTerminalsJoinByLabel(setting);
+
+		QUndoStack stack_;
+		stack_.push(new AddTerminalToStripCommand(other_, strip));
+		QCOMPARE(other_->parentStrip(), strip);
+		QCOMPARE(other_->isJoinedDrawing(), setting);
+		if (setting) {
+			QCOMPARE(other_->blockHead(), head_);
+		}
+		stack_.undo();
+		QVERIFY(!other_->parentStrip());
+		QVERIFY(head_->joinedDrawings().isEmpty());
+		stack_.redo();
+		QCOMPARE(other_->isJoinedDrawing(), setting);
+
+			//Moved in from another strip
+		stack_.undo();
+		auto *second_ = new TerminalStrip(QString(), QString(), QStringLiteral("X2"), m_project);
+		m_project->addTerminalStrip(second_);
+		QVERIFY(second_->addTerminal(other_));
+		const auto block_ = other_->physicalTerminal();
+		stack_.push(new MoveTerminalCommand(block_, second_, strip));
+		QCOMPARE(other_->parentStrip(), strip);
+		QCOMPARE(other_->isJoinedDrawing(), setting);
+		stack_.undo();
+		QCOMPARE(other_->parentStrip(), second_);
+		QVERIFY(!other_->isJoinedDrawing());
+		QVERIFY(head_->joinedDrawings().isEmpty());
+	}
+
 		//The project setting is off by default, saved only when on
 	void theProjectSettingRoundTrips()
 	{
