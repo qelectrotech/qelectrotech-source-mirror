@@ -1105,7 +1105,8 @@ QVector<Helpers::WireCell> wireCells(const AbstractTerminalStripInterface &strip
 					Helpers::WireCell cell;
 					cell.x = xs.at(w);
 					cell.top = terminal_rect.y();
-					cell.target = Helpers::wireTarget(wires.at(w));
+					cell.target = Helpers::wireTarget(wires.at(w), wires,
+													  real_t->clampingPointCount());
 					cell.definition = wires.at(w).definition;
 					cells.append(cell);
 				}
@@ -1725,9 +1726,11 @@ int Helpers::wirePlaceCount(const QVector<AbstractRealTerminalInterface::Wire> &
 		? point_count : static_cast<int>(wires.size());
 }
 
-QString Helpers::wireTarget(const AbstractRealTerminalInterface::Wire &wire)
+QString Helpers::wireTarget(const AbstractRealTerminalInterface::Wire &wire,
+							const QVector<AbstractRealTerminalInterface::Wire> &wires,
+							int point_count)
 {
-	if (!QetSettings::stripWireClampingPointsShown() || wire.clamping_point < 1) {
+	if (wire.clamping_point < 1 || !wiresByClampingPoint(wires, point_count)) {
 		return wire.target;
 	}
 	const QString point_{QString::number(wire.clamping_point)};

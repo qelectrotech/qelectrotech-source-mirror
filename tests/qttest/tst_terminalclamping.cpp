@@ -165,7 +165,7 @@ class tst_terminalclamping : public QObject
 		QVERIFY(!QetSettings::stripWireClampingPointsShown());
 		const auto xs = wireXs(0, 40, 0, {wire(3), wire(1)}, 4);
 		QCOMPARE(xs, (QVector<qreal>{10, 30}));
-		QCOMPARE(wireTarget(wire(3, QStringLiteral("K1:A1"))), QStringLiteral("K1:A1"));
+		QCOMPARE(wireTarget(wire(3, QStringLiteral("K1:A1")), {wire(3)}, 4), QStringLiteral("K1:A1"));
 	}
 
 		//With it each wire stands at its own clamping point, a free one is
@@ -191,9 +191,18 @@ class tst_terminalclamping : public QObject
 			//wires, and still both on point 1
 		QCOMPARE(wireXs(0, 40, 0, {wire(1), wire(1)}, 2), (QVector<qreal>{5, 15}));
 
-		QCOMPARE(wireTarget(wire(3, QStringLiteral("K1:A1"))), QStringLiteral("3: K1:A1"));
-		QCOMPARE(wireTarget(wire(3)), QStringLiteral("3"));
-		QCOMPARE(wireTarget(wire(0, QStringLiteral("K1:A1"))), QStringLiteral("K1:A1"));
+		QCOMPARE(wireTarget(wire(3, QStringLiteral("K1:A1")), {wire(3)}, 4),
+				 QStringLiteral("3: K1:A1"));
+		QCOMPARE(wireTarget(wire(3), {wire(3)}, 4), QStringLiteral("3"));
+		QCOMPARE(wireTarget(wire(0, QStringLiteral("K1:A1")), {wire(0)}, 4),
+				 QStringLiteral("K1:A1"));
+			//Spread evenly because one wire is on no point the block has:
+			//no wire of the terminal claims a place by its number
+		const QVector<TerminalStripDrawer::AbstractRealTerminalInterface::Wire> spread_{
+			wire(1, QStringLiteral("K1")), wire(9, QStringLiteral("K2"))};
+		QCOMPARE(wireXs(0, 40, 0, spread_, 3), (QVector<qreal>{10, 30}));
+		QCOMPARE(wireTarget(spread_.at(0), spread_, 3), QStringLiteral("K1"));
+		QCOMPARE(wireTarget(spread_.at(1), spread_, 3), QStringLiteral("K2"));
 	}
 
 		//The cables drawn above the strip take places of the same width as
