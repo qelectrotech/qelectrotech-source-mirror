@@ -20,6 +20,7 @@
 
 #include <QPointer>
 #include <QUndoCommand>
+#include <QUndoStack>
 #include <TerminalStrip/terminalstrip.h>
 
 class RealTerminal;
@@ -46,6 +47,11 @@ class JoinTerminalsCommand : public QUndoCommand
 
 		void undo() override;
 		void redo() override;
+
+			///Push onto @p stack one join for every label two or more
+			///terminals of @p strip share (TerminalStrip::sameLabelJoins())
+			///@return the number of terminals joined
+		static int pushSameLabelJoins(TerminalStrip *strip, QUndoStack *stack);
 
 	private:
 		QPointer<TerminalStrip> m_strip;

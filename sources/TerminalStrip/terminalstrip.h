@@ -131,6 +131,13 @@ class TerminalStrip : public QObject
 			///own again, placed after its block
 		bool unjoinTerminals(const QVector<QSharedPointer<RealTerminal>> &drawings);
 
+			///The joins "Join terminals with the same label" proposes:
+			///for every label two or more terminals of this strip share,
+			///the first of them in the strip and the others that may join
+			///it (@sa canJoinTerminals). Labels never join anything by
+			///themselves (issue #2136).
+		QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>>>> sameLabelJoins() const;
+
 			///Where every terminal of the strip is: its blocks in order,
 			///the levels and joined drawings of each. What an undo of a
 			///join puts back.

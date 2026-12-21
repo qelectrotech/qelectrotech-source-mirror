@@ -89,6 +89,7 @@ class TerminalStripEditor : public QWidget
 		void on_m_ungroup_pb_clicked();
 		void joinTerminals();
 		void unjoinTerminals();
+		void joinSameLabels();
 		void on_m_level_sb_valueChanged(int arg1);
 		void on_m_type_cb_activated(int index);
 		void on_m_function_cb_activated(int index);
@@ -110,6 +111,7 @@ class TerminalStripEditor : public QWidget
 			///undo it (issue #2136)
 		QPushButton *m_join_pb = nullptr;
 		QPushButton *m_unjoin_pb = nullptr;
+		QPushButton *m_join_labels_pb = nullptr;
         QPointer<QETProject> m_project;
 			//The project whose cables this editor follows, which is not
 			//always m_project yet when watchCableChanges() runs again

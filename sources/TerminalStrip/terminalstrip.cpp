@@ -777,6 +777,46 @@ bool TerminalStrip::unjoinTerminals(const QVector<QSharedPointer<RealTerminal>> 
 }
 
 /**
+ * @brief TerminalStrip::sameLabelJoins
+ * @return for every label two or more terminals of this strip share, the
+ * first of them in the order of the strip and the others that may join it
+ */
+QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>>>> TerminalStrip::sameLabelJoins() const
+{
+	QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>>>> joins_;
+	QHash<QString, int> index_of_label_;
+	for (const auto &block_ : m_physical_terminals)
+	{
+			//A level of a bigger block is a level, not a drawing
+		if (!block_ || block_->levelCount() != 1) {
+			continue;
+		}
+		const auto real_ = block_->realTerminal(0);
+		if (!real_ || real_->isSpare() || !real_->element()) {
+			continue;
+		}
+		const QString label_ = real_->label().trimmed();
+		if (label_.isEmpty()) {
+			continue;
+		}
+		const int index_ = index_of_label_.value(label_, -1);
+		if (index_ < 0) {
+			index_of_label_.insert(label_, static_cast<int>(joins_.size()));
+			joins_.append({real_, {}});
+		} else if (canJoinTerminals(joins_.at(index_).first, {real_})) {
+			joins_[index_].second.append(real_);
+		}
+	}
+	QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>>>> result_;
+	for (const auto &join_ : std::as_const(joins_)) {
+		if (!join_.second.isEmpty()) {
+			result_.append(join_);
+		}
+	}
+	return result_;
+}
+
+/**
  * @brief TerminalStrip::layout
  * @return where every terminal of this strip is
  */

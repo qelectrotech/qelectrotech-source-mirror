@@ -32,6 +32,7 @@
 #include "TerminalStrip/UndoCommand/jointerminalscommand.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstripautoimport.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "diagram.h"
 #include "diagramcontent.h"
@@ -260,6 +261,92 @@ class tst_terminaljoin : public QObject
 		stack_.undo();
 		QVERIFY(other_->isJoinedDrawing());
 		QCOMPARE(other_->blockHead(), head_);
+	}
+
+		//Two terminals of a strip with the same label are proposed as one
+		//block; nothing joins until asked
+	void sameLabelsAreProposedNotJoined()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->sameLabelJoins().isEmpty());
+
+		DiagramContext info_ = other_->element()->elementInformations();
+		info_.addValue(QStringLiteral("label"), head_->label());
+		info_.addValue(QStringLiteral("formula"), head_->label());
+		other_->element()->setElementInformations(info_);
+		QCOMPARE(other_->label(), head_->label());
+		QVERIFY(!head_->label().isEmpty());
+
+		const auto joins_ = strip->sameLabelJoins();
+		QCOMPARE(joins_.size(), 1);
+		QCOMPARE(joins_.first().first, head_);
+		QCOMPARE(joins_.first().second, QVector<QSharedPointer<RealTerminal>>({other_}));
+		QVERIFY(!other_->isJoinedDrawing());
+
+		QUndoStack stack_;
+		QCOMPARE(JoinTerminalsCommand::pushSameLabelJoins(strip, &stack_), 1);
+		QVERIFY(other_->isJoinedDrawing());
+		QVERIFY(strip->sameLabelJoins().isEmpty());
+		stack_.undo();
+		QVERIFY(!other_->isJoinedDrawing());
+	}
+
+		//Assigning free terminals joins the ones with the same label only
+		//when the project says so
+	void theImportJoinsOnlyWithTheSetting_data()
+	{
+		QTest::addColumn<bool>("setting");
+		QTest::newRow("off") << false;
+		QTest::newRow("on") << true;
+	}
+	void theImportJoinsOnlyWithTheSetting()
+	{
+		QFETCH(bool, setting);
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		DiagramContext info_ = other_->element()->elementInformations();
+		info_.addValue(QStringLiteral("label"), head_->label());
+		info_.addValue(QStringLiteral("formula"), head_->label());
+		other_->element()->setElementInformations(info_);
+		QVERIFY(strip->removeTerminal(head_));
+		QVERIFY(strip->removeTerminal(other_));
+		QVERIFY(!other_->parentStrip());
+
+		m_project->setTerminalsJoinByLabel(setting);
+		const auto result_ = TerminalStripAutoImport::importFreeTerminals(m_project);
+		QVERIFY(result_.terminals >= 2);
+		QVERIFY(head_->parentStrip());
+		QCOMPARE(other_->parentStrip(), head_->parentStrip());
+		QCOMPARE(other_->isJoinedDrawing() || head_->isJoinedDrawing(), setting);
+
+			//One undo step takes the import back, joins included
+		m_project->undoStack()->undo();
+		QVERIFY(!other_->parentStrip());
+		QVERIFY(!other_->isJoinedDrawing());
+	}
+
+		//The project setting is off by default, saved only when on
+	void theProjectSettingRoundTrips()
+	{
+		QVERIFY(!m_project->terminalsJoinByLabel());
+		const QString path_ = m_dir.filePath(QStringLiteral("setting.qet"));
+		m_project->setFilePath(path_);
+		QVERIFY(m_project->write().isOk());
+		{
+			QFile file_(path_);
+			QVERIFY(file_.open(QIODevice::ReadOnly));
+			QVERIFY(!file_.readAll().contains("terminal_join"));
+		}
+		m_project->setTerminalsJoinByLabel(true);
+		QVERIFY(m_project->write().isOk());
+		QETProject again_(path_);
+		QCOMPARE(again_.state(), QETProject::Ok);
+		QVERIFY(again_.terminalsJoinByLabel());
 	}
 
 		//Leaving the strip: a drawing leaves its level, a level with a

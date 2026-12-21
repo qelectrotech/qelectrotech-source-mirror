@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "terminalstripautoimport.h"
+#include <TerminalStrip/UndoCommand/jointerminalscommand.h>
 
 #include <elementprovider.h>
 #include <qetgraphicsitem/terminalelement.h>
@@ -391,6 +392,14 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		//The terminals an import has just put together come out
 		//grouped when their stages say they are one block
 	groupByStages(project);
+
+		//Terminals with the same label are one terminal drawn on several
+		//folios, when the project says so (issue #2136)
+	if (project->terminalsJoinByLabel()) {
+		for (TerminalStrip *strip_ : project->terminalStrip()) {
+			JoinTerminalsCommand::pushSameLabelJoins(strip_, undo_);
+		}
+	}
 
 	undo_->endMacro();
 	ImportResult result_;

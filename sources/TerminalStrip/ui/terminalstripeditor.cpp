@@ -48,6 +48,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QGridLayout>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -90,12 +91,16 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 							 "(symbol property \"Clamping points\")."));
 	m_unjoin_pb = new QPushButton(tr("Unjoin the terminal block"), this);
 	m_unjoin_pb->setToolTip(tr("The further drawings of the selected terminals become terminals of their own again."));
+	m_join_labels_pb = new QPushButton(tr("Join terminals with the same label..."), this);
+	m_join_labels_pb->setToolTip(tr("Proposes to join, in this strip, the terminals that have the same label."));
 	if (auto *grid_ = qobject_cast<QGridLayout *>(ui->m_ungroup_pb->parentWidget()->layout()))
 	{
 		const int row_ = grid_->rowCount();
 		grid_->addWidget(m_join_pb, row_, 1, 1, 2);
 		grid_->addWidget(m_unjoin_pb, row_ + 1, 1, 1, 2);
+		grid_->addWidget(m_join_labels_pb, row_ + 2, 1, 1, 2);
 	}
+	connect(m_join_labels_pb, &QPushButton::clicked, this, &TerminalStripEditor::joinSameLabels);
 	m_join_pb->setDisabled(true);
 	m_unjoin_pb->setDisabled(true);
 	connect(m_join_pb, &QPushButton::clicked, this, &TerminalStripEditor::joinTerminals);
@@ -582,6 +587,7 @@ void TerminalStripEditor::selectionChanged()
 		ui->m_ungroup_pb        ->setDisabled(true);
 		m_join_pb               ->setDisabled(true);
 		m_unjoin_pb             ->setDisabled(true);
+		m_join_labels_pb        ->setDisabled(true);
 		ui->m_level_sb          ->setDisabled(true);
 		ui->m_type_cb           ->setDisabled(true);
 		ui->m_function_cb       ->setDisabled(true);
@@ -659,6 +665,7 @@ void TerminalStripEditor::selectionChanged()
 		m_join_pb->setEnabled(editable_ && selected_.size() > 1
 				&& m_current_strip->canJoinTerminals(selected_.first(), selected_.mid(1)));
 		m_unjoin_pb->setEnabled(editable_ && has_joined_);
+		m_join_labels_pb->setEnabled(editable_);
 	}
 
 		//Enable/disable level spinbox
@@ -1228,6 +1235,39 @@ void TerminalStripEditor::joinTerminals()
 															  selected_.first(),
 															  selected_.mid(1)));
 	}
+}
+
+/**
+ * @brief TerminalStripEditor::joinSameLabels
+ * Propose the joins of the terminals of this strip that share a label,
+ * and make them once the user agrees: one undo step
+ */
+void TerminalStripEditor::joinSameLabels()
+{
+	if (!m_current_strip || !m_project || m_project->isReadOnly()) {
+		return;
+	}
+	const auto joins_ = m_current_strip->sameLabelJoins();
+	if (joins_.isEmpty()) {
+		QMessageBox::information(this, tr("Join terminals with the same label"),
+								 tr("No two terminals of this strip that can be joined have the same label."));
+		return;
+	}
+	QStringList lines_;
+	for (const auto &join_ : joins_) {
+		lines_ << tr("%1: %n further drawing(s)", "", static_cast<int>(join_.second.size()))
+				  .arg(join_.first->label());
+	}
+	if (QMessageBox::question(this, tr("Join terminals with the same label"),
+							  tr("Join these terminals as one terminal block each?") + QStringLiteral("\n\n")
+							  + lines_.join(QLatin1Char('\n')))
+		!= QMessageBox::Yes) {
+		return;
+	}
+	auto *stack_ = m_project->undoStack();
+	stack_->beginMacro(tr("Join terminals with the same label"));
+	JoinTerminalsCommand::pushSameLabelJoins(m_current_strip, stack_);
+	stack_->endMacro();
 }
 
 /**

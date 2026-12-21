@@ -64,3 +64,17 @@ void JoinTerminalsCommand::redo()
 		m_strip->unjoinTerminals(m_drawings);
 	}
 }
+
+int JoinTerminalsCommand::pushSameLabelJoins(TerminalStrip *strip, QUndoStack *stack)
+{
+	if (!strip || !stack) {
+		return 0;
+	}
+	int joined_ = 0;
+	for (const auto &join_ : strip->sameLabelJoins())
+	{
+		stack->push(new JoinTerminalsCommand(strip, join_.first, join_.second));
+		joined_ += join_.second.size();
+	}
+	return joined_;
+}

@@ -16,6 +16,8 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include <TerminalStrip/UndoCommand/jointerminalscommand.h>
+#include <TerminalStrip/terminalstrip.h>
 #include "plc/plcchannelplacement.h"
 #include "ui/plcchanneldialog.h"
 #include "panel/panelmenu.h"
@@ -1045,6 +1047,31 @@ void QETDiagramEditor::setUpActions()
 			undo->setText(on ? tr("Make bridges join the circuit")
 							 : tr("Make bridges documentation only"));
 			project->undoStack()->push(undo);
+		}
+	});
+
+		//Terminals with the same label as one terminal block drawn on
+		//several folios (issue #2136): off by default, joins by hand
+	m_terminals_join_by_label = new QAction(QET::Icons::TerminalStrip, tr("Join terminals with the same label"), this);
+	m_terminals_join_by_label->setStatusTip(tr("Terminal symbols with the same label in one terminal strip are one terminal drawn on several folios"));
+	m_terminals_join_by_label->setCheckable(true);
+	ShortcutManager::instance().registerAction(m_terminals_join_by_label, "diagrameditor.terminals_join_by_label", tr("Diagram editors"), QKeySequence());
+	connect(m_terminals_join_by_label, &QAction::triggered, [this](bool on) {
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->terminalsJoinByLabel() == on) return;
+				//Ticking it joins what it finds, in the same undo step;
+				//unticking it joins and unjoins nothing
+			QUndoStack *stack = project->undoStack();
+			stack->beginMacro(on ? tr("Join terminals with the same label")
+								 : tr("Stop joining terminals with the same label"));
+			stack->push(new QPropertyUndoCommand(project, "terminalsJoinByLabel", !on, on));
+			if (on) {
+				for (TerminalStrip *strip : project->terminalStrip()) {
+					JoinTerminalsCommand::pushSameLabelJoins(strip, stack);
+				}
+			}
+			stack->endMacro();
 		}
 	});
 
@@ -2866,6 +2893,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_terminal_strip_labels);
 	menu_project -> addAction(m_terminal_strip_bridges);
 	menu_project -> addAction(m_bridges_join_potential);
+	menu_project -> addAction(m_terminals_join_by_label);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_project_add_diagram);
 	menu_project -> addAction(m_remove_diagram_from_project);
@@ -5155,6 +5183,8 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_bridges -> setChecked (pv -> project() -> terminalStripBridgesShown());
 		m_bridges_join_potential -> setEnabled (true);
 		m_bridges_join_potential -> setChecked (pv -> project() -> bridgesJoinPotential());
+		m_terminals_join_by_label -> setEnabled (true);
+		m_terminals_join_by_label -> setChecked (pv -> project() -> terminalsJoinByLabel());
 	}
 	else
 	{
@@ -5162,6 +5192,7 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_labels -> setDisabled(true);
 		m_terminal_strip_bridges -> setDisabled(true);
 		m_bridges_join_potential -> setDisabled(true);
+		m_terminals_join_by_label -> setDisabled(true);
 		m_auto_break_conductor -> setDisabled(true);
 		m_live_auto_connect -> setChecked(false);
 		m_connect_aligned -> setDisabled(true);
