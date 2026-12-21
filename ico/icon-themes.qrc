@@ -16,6 +16,7 @@
         <file alias="themes/qet/scalable/align-vertical-bottom.svg">qet/scalable/align-vertical-bottom.svg</file>
         <file alias="themes/qet/scalable/align-vertical-center.svg">qet/scalable/align-vertical-center.svg</file>
         <file alias="themes/qet/scalable/align-vertical-top.svg">qet/scalable/align-vertical-top.svg</file>
+        <file alias="themes/qet/scalable/wires-separate.svg">qet/scalable/wires-separate.svg</file>
         <file alias="themes/qet/scalable/bridge.svg">qet/scalable/bridge.svg</file>
         <file alias="themes/qet/scalable/diagram.svg">qet/scalable/diagram.svg</file>
         <file alias="themes/qet/scalable/draw-fillet.svg">qet/scalable/draw-fillet.svg</file>
@@ -2586,6 +2587,18 @@
         <file alias="themes/qet/48x48@2/window-new.svg">themes/generated/breeze-24/window-new.svg</file>
         <file alias="themes/qet/64x64@2/window-new.svg">breeze/16/window-new.svg</file>
         <file alias="themes/qet/128x128@2/window-new.svg">breeze/16/window-new.svg</file>
+        <file alias="themes/qet/16x16/wires-separate.svg">qet/scalable/16/wires-separate.svg</file>
+        <file alias="themes/qet/22x22/wires-separate.svg">themes/generated/scalable-22/wires-separate.svg</file>
+        <file alias="themes/qet/32x32/wires-separate.svg">qet/scalable/16/wires-separate.svg</file>
+        <file alias="themes/qet/48x48/wires-separate.svg">qet/scalable/wires-separate.svg</file>
+        <file alias="themes/qet/64x64/wires-separate.svg">qet/scalable/16/wires-separate.svg</file>
+        <file alias="themes/qet/128x128/wires-separate.svg">qet/scalable/16/wires-separate.svg</file>
+        <file alias="themes/qet/16x16@2/wires-separate.svg">qet/scalable/16/wires-separate.svg</file>
+        <file alias="themes/qet/22x22@2/wires-separate.svg">themes/generated/scalable-22/wires-separate.svg</file>
+        <file alias="themes/qet/32x32@2/wires-separate.svg">qet/scalable/16/wires-separate.svg</file>
+        <file alias="themes/qet/48x48@2/wires-separate.svg">qet/scalable/wires-separate.svg</file>
+        <file alias="themes/qet/64x64@2/wires-separate.svg">qet/scalable/16/wires-separate.svg</file>
+        <file alias="themes/qet/128x128@2/wires-separate.svg">qet/scalable/16/wires-separate.svg</file>
         <file alias="themes/qet/16x16/zoom-draw.svg">breeze/16/zoom-fit-best.svg</file>
         <file alias="themes/qet/22x22/zoom-draw.svg">breeze/22/zoom-fit-best.svg</file>
         <file alias="themes/qet/scalable/zoom-draw.svg">themes/generated/breeze-24/zoom-fit-best.svg</file>
@@ -2659,6 +2672,7 @@
         <file>themes/qet-dark/scalable/align-vertical-bottom.svg</file>
         <file>themes/qet-dark/scalable/align-vertical-center.svg</file>
         <file>themes/qet-dark/scalable/align-vertical-top.svg</file>
+        <file>themes/qet-dark/scalable/wires-separate.svg</file>
         <file>themes/qet-dark/scalable/bridge.svg</file>
         <file>themes/qet-dark/scalable/diagram.svg</file>
         <file>themes/qet-dark/scalable/draw-fillet.svg</file>
@@ -3331,6 +3345,8 @@
         <file>themes/qet-dark/breeze/16/window-new.svg</file>
         <file>themes/qet-dark/breeze/22/window-new.svg</file>
         <file>themes/qet-dark/breeze-24/window-new.svg</file>
+        <file>themes/qet-dark/scalable-16/wires-separate.svg</file>
+        <file>themes/qet-dark/scalable-22/wires-separate.svg</file>
         <file>themes/qet-dark/breeze/16/zoom-fit-best.svg</file>
         <file>themes/qet-dark/breeze/22/zoom-fit-best.svg</file>
         <file>themes/qet-dark/breeze-24/zoom-fit-best.svg</file>
@@ -5592,6 +5608,18 @@
         <file alias="themes/qet-dark/48x48@2/window-new.svg">themes/qet-dark/breeze-24/window-new.svg</file>
         <file alias="themes/qet-dark/64x64@2/window-new.svg">themes/qet-dark/breeze/16/window-new.svg</file>
         <file alias="themes/qet-dark/128x128@2/window-new.svg">themes/qet-dark/breeze/16/window-new.svg</file>
+        <file alias="themes/qet-dark/16x16/wires-separate.svg">themes/qet-dark/scalable-16/wires-separate.svg</file>
+        <file alias="themes/qet-dark/22x22/wires-separate.svg">themes/qet-dark/scalable-22/wires-separate.svg</file>
+        <file alias="themes/qet-dark/32x32/wires-separate.svg">themes/qet-dark/scalable-16/wires-separate.svg</file>
+        <file alias="themes/qet-dark/48x48/wires-separate.svg">themes/qet-dark/scalable/wires-separate.svg</file>
+        <file alias="themes/qet-dark/64x64/wires-separate.svg">themes/qet-dark/scalable-16/wires-separate.svg</file>
+        <file alias="themes/qet-dark/128x128/wires-separate.svg">themes/qet-dark/scalable-16/wires-separate.svg</file>
+        <file alias="themes/qet-dark/16x16@2/wires-separate.svg">themes/qet-dark/scalable-16/wires-separate.svg</file>
+        <file alias="themes/qet-dark/22x22@2/wires-separate.svg">themes/qet-dark/scalable-22/wires-separate.svg</file>
+        <file alias="themes/qet-dark/32x32@2/wires-separate.svg">themes/qet-dark/scalable-16/wires-separate.svg</file>
+        <file alias="themes/qet-dark/48x48@2/wires-separate.svg">themes/qet-dark/scalable/wires-separate.svg</file>
+        <file alias="themes/qet-dark/64x64@2/wires-separate.svg">themes/qet-dark/scalable-16/wires-separate.svg</file>
+        <file alias="themes/qet-dark/128x128@2/wires-separate.svg">themes/qet-dark/scalable-16/wires-separate.svg</file>
         <file alias="themes/qet-dark/16x16/zoom-draw.svg">themes/qet-dark/breeze/16/zoom-fit-best.svg</file>
         <file alias="themes/qet-dark/22x22/zoom-draw.svg">themes/qet-dark/breeze/22/zoom-fit-best.svg</file>
         <file alias="themes/qet-dark/scalable/zoom-draw.svg">themes/qet-dark/breeze-24/zoom-fit-best.svg</file>

@@ -1814,6 +1814,36 @@ QVector<QPointF> Conductor::handlerPoints() const
 	return middle_points;
 }
 
+/**
+	@brief Conductor::scenePoints
+	@return the corners of this wire's path, in scene coordinates
+*/
+QList<QPointF> Conductor::scenePoints() const
+{
+	QList<QPointF> points = segmentsToPoints();
+	for (QPointF &point : points)
+		point = mapToScene(point);
+	return points;
+}
+
+/**
+	@brief Conductor::automaticScenePoints
+	@return the corners of the path this wire would find by itself; the
+	one it has does not change
+*/
+QList<QPointF> Conductor::automaticScenePoints()
+{
+	const QList<QPointF> own = segmentsToPoints();
+	generateConductorPath(terminal1->dockConductor(), terminal1->orientation(),
+						  terminal2->dockConductor(), terminal2->orientation());
+	const QList<QPointF> result = scenePoints();
+	if (own.size() > 1) {
+		pointsToSegments(own);
+		segmentsToPath();
+	}
+	return result;
+}
+
 /// @return les segments de ce conducteur
 const QList<ConductorSegment *> Conductor::segmentsList() const
 {

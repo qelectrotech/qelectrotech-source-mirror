@@ -151,6 +151,7 @@
 #include "undocommand/scalegroupcommand.h"
 #include "undocommand/symboltopicturecommand.h"
 #include "undocommand/alignselectioncommand.h"
+#include "undocommand/separatewirescommand.h"
 #include "undocommand/mirrorselectioncommand.h"
 #include "undocommand/resetsymboltextscommand.h"
 #include "undocommand/rotateselectioncommand.h"
@@ -2257,6 +2258,11 @@ void QETDiagramEditor::setUpActions()
 		action->setStatusTip(a.tip);
 		action->setData(QString::fromLatin1(a.id));
 	}
+
+	QAction *separate = m_align_actions_group.addAction(QET::Icons::WiresSeparate, tr("Separate overlapping wires"));
+	ShortcutManager::instance().registerAction(separate, "diagrameditor.separate_wires", tr("Diagram editors"), QKeySequence());
+	separate->setStatusTip(tr("Gives wires of different potentials that run on top of each other a lane of their own: the selected ones, or with nothing selected those of the whole sheet", "status bar tip"));
+	separate->setData("separate_wires");
 	connect(&m_align_actions_group, &QActionGroup::triggered, this, &QETDiagramEditor::alignGroupTriggered);
 
 		//Select Action
@@ -2825,15 +2831,18 @@ void QETDiagramEditor::setUpMenu()
 	group_menu -> addSeparator();
 	group_menu -> addAction(m_group_selected_texts);
 	m_align_menu = menu_edition -> addMenu(tr("Align"));
-		//Snap to grid, then the horizontal three, then the vertical three,
-		//in the order setUpActions() adds them
+		//Snap to grid, then the horizontal three, the vertical three, the
+		//two that distribute and the one for wires, in the order
+		//setUpActions() adds them
 	m_align_menu -> addAction(m_align_actions_group.actions().first());
 	m_align_menu -> addSeparator();
 	m_align_menu -> addActions(m_align_actions_group.actions().mid(1, 3));
 	m_align_menu -> addSeparator();
 	m_align_menu -> addActions(m_align_actions_group.actions().mid(4, 3));
 	m_align_menu -> addSeparator();
-	m_align_menu -> addActions(m_align_actions_group.actions().mid(7));
+	m_align_menu -> addActions(m_align_actions_group.actions().mid(7, 2));
+	m_align_menu -> addSeparator();
+	m_align_menu -> addActions(m_align_actions_group.actions().mid(9));
 	menu_edition -> addSeparator();
 	menu_edition -> addAction(m_conductor_reset);
 	menu_edition -> addSeparator();
@@ -4625,6 +4634,10 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		{QStringLiteral("distribute_vertically"),   AlignSelectionCommand::DistributeVertically}
 	};
 	const QString id = action->data().toString();
+	if (id == QLatin1String("separate_wires")) {
+		separateWires(dv->diagram());
+		return;
+	}
 	if (!modes.contains(id))
 		return;
 	const AlignSelectionCommand::Mode mode = modes.value(id);
@@ -4666,6 +4679,30 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		//Queued, not shown at once: when the action comes from a menu or the
 		//command search, closing it queues events that would clear a message
 		//shown right now.
+	QTimer::singleShot(0, this, [this, message]() {
+		statusBar()->showMessage(message, 5000);
+	});
+}
+
+/**
+	@brief QETDiagramEditor::separateWires
+	Take the overlapping wires of @a diagram apart, and say in the status
+	bar how many moved and how many could not.
+	@param diagram
+*/
+void QETDiagramEditor::separateWires(Diagram *diagram)
+{
+	const SeparateWires::Outcome outcome = SeparateWires::run(diagram);
+	QString message = outcome.moved
+			? tr("%n wires moved to a lane of their own", "", outcome.moved)
+			: outcome.left ? QString()
+						   : tr("No wires of different potentials run on top of each other");
+	if (outcome.left) {
+		if (!message.isEmpty())
+			message += QLatin1Char(' ');
+		message += tr("%n wires still run on top of another one: move a symbol or the wire by hand", "", outcome.left);
+	}
+		//Queued for the same reason as in alignGroupTriggered()
 	QTimer::singleShot(0, this, [this, message]() {
 		statusBar()->showMessage(message, 5000);
 	});
@@ -5105,12 +5142,15 @@ void QETDiagramEditor::slot_updateComplexActions()
 		//counted the way the command counts them, a group as one.
 		//Snapping needs one of them, lining them up needs two.
 	const int alignable = AlignSelectionCommand::unitCount(dc);
-	m_align_actions_group.setEnabled(!ro && alignable);
+	m_align_actions_group.setEnabled(!ro);
 	const QList<QAction *> align_actions = m_align_actions_group.actions();
+	align_actions.first()->setEnabled(!ro && alignable);
 	for (QAction *action : align_actions.mid(1, 6))
 		action->setEnabled(!ro && alignable >= 2);
-	for (QAction *action : align_actions.mid(7))
+	for (QAction *action : align_actions.mid(7, 2))
 		action->setEnabled(!ro && alignable >= 3);
+		//It works on wires, and on the whole sheet with nothing selected
+	align_actions.last()->setEnabled(!ro);
 }
 
 /**

@@ -3246,3 +3246,12 @@ qet_add_app_test(tst_alignreference tst_alignreference.cpp)
 # made of a selection, instances drawn from it with their own designation
 # and value set, kept by .qet, .qetz and .qetdb, detached as ordinary drawing.
 qet_add_app_test(tst_circuittypes tst_circuittypes.cpp)
+
+# wirelanes.h is header-only: lanes for wires that run on top of each other.
+add_executable(tst_wirelanes tst_wirelanes.cpp)
+add_test(NAME tst_wirelanes COMMAND tst_wirelanes)
+target_include_directories(tst_wirelanes PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_wirelanes PRIVATE Qt::Test Qt::Gui)
+
+# Edit > Align > Separate overlapping wires, on a folio.
+qet_add_app_test(tst_separatewires tst_separatewires.cpp)
