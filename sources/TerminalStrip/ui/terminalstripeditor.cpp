@@ -27,6 +27,7 @@
 #include <TerminalStrip/UndoCommand/setstripbridgescommand.h>
 #include <TerminalStrip/UndoCommand/sortterminalstripcommand.h>
 #include <TerminalStrip/UndoCommand/groupterminalscommand.h>
+#include <TerminalStrip/UndoCommand/jointerminalscommand.h>
 #include <TerminalStrip/UndoCommand/changeterminallevel.h>
 #include <TerminalStrip/UndoCommand/bridgeterminalscommand.h>
 #include <TerminalStrip/UndoCommand/changeterminalstripcolor.h>
@@ -46,6 +47,8 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QGridLayout>
+#include <QPushButton>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -77,6 +80,26 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 	m_project{project}
 {
 	ui->setupUi(this);
+
+		//Join several symbols as one terminal block drawn on several
+		//folios, and take them apart again (issue #2136): under the
+		//group buttons, at the foot of their grid
+	m_join_pb = new QPushButton(tr("Join as one terminal block"), this);
+	m_join_pb->setToolTip(tr("The other selected terminals become further drawings of the first one: "
+							 "one terminal drawn on several folios. Each keeps its own clamping points "
+							 "(symbol property \"Clamping points\")."));
+	m_unjoin_pb = new QPushButton(tr("Unjoin the terminal block"), this);
+	m_unjoin_pb->setToolTip(tr("The further drawings of the selected terminals become terminals of their own again."));
+	if (auto *grid_ = qobject_cast<QGridLayout *>(ui->m_ungroup_pb->parentWidget()->layout()))
+	{
+		const int row_ = grid_->rowCount();
+		grid_->addWidget(m_join_pb, row_, 1, 1, 2);
+		grid_->addWidget(m_unjoin_pb, row_ + 1, 1, 1, 2);
+	}
+	m_join_pb->setDisabled(true);
+	m_unjoin_pb->setDisabled(true);
+	connect(m_join_pb, &QPushButton::clicked, this, &TerminalStripEditor::joinTerminals);
+	connect(m_unjoin_pb, &QPushButton::clicked, this, &TerminalStripEditor::unjoinTerminals);
 	ui->m_cable_sides_pb->setEnabled(false);
 
 	auto delegate_ = new TerminalStripModelDelegate{this};
@@ -557,6 +580,8 @@ void TerminalStripEditor::selectionChanged()
 		ui->m_auto_ordering_pb  ->setDisabled(true);
 		ui->m_group_terminals_pb->setDisabled(true);
 		ui->m_ungroup_pb        ->setDisabled(true);
+		m_join_pb               ->setDisabled(true);
+		m_unjoin_pb             ->setDisabled(true);
 		ui->m_level_sb          ->setDisabled(true);
 		ui->m_type_cb           ->setDisabled(true);
 		ui->m_function_cb       ->setDisabled(true);
@@ -616,6 +641,25 @@ void TerminalStripEditor::selectionChanged()
 		}
 	});
 	ui->m_ungroup_pb->setDisabled(it_ == model_physical_terminal_vector.constEnd());
+
+		//Enable/disable join and unjoin: the first selected terminal is
+		//the one the others join
+	{
+		QVector<QSharedPointer<RealTerminal>> selected_;
+		bool has_joined_ = false;
+		for (const auto &mrtd : model_real_terminal_vector)
+		{
+			const auto real_ = mrtd.real_terminal.toStrongRef();
+			if (real_ && !selected_.contains(real_)) {
+				selected_.append(real_);
+				has_joined_ = has_joined_ || !real_->joinedDrawings().isEmpty();
+			}
+		}
+		const bool editable_ = m_current_strip && m_project && !m_project->isReadOnly();
+		m_join_pb->setEnabled(editable_ && selected_.size() > 1
+				&& m_current_strip->canJoinTerminals(selected_.first(), selected_.mid(1)));
+		m_unjoin_pb->setEnabled(editable_ && has_joined_);
+	}
 
 		//Enable/disable level spinbox
 	bool enable_ = false;
@@ -1158,6 +1202,56 @@ void TerminalStripEditor::on_m_ungroup_pb_clicked()
 			vector_.append(mrtd.real_terminal.toStrongRef());
 		}
 		m_project->undoStack()->push(new UnGroupTerminalsCommand(m_current_strip,vector_));
+	}
+}
+
+/**
+ * @brief TerminalStripEditor::joinTerminals
+ * Join the selected terminals to the first one selected (issue #2136)
+ */
+void TerminalStripEditor::joinTerminals()
+{
+	if (!m_model || !m_current_strip || !m_project) {
+		return;
+	}
+	QVector<QSharedPointer<RealTerminal>> selected_;
+	for (const auto &mrtd : m_model->modelRealTerminalDataForIndex(ui->m_table_widget->selectionModel()->selectedIndexes()))
+	{
+		const auto real_ = mrtd.real_terminal.toStrongRef();
+		if (real_ && !selected_.contains(real_)) {
+			selected_.append(real_);
+		}
+	}
+	if (selected_.size() > 1
+		&& m_current_strip->canJoinTerminals(selected_.first(), selected_.mid(1))) {
+		m_project->undoStack()->push(new JoinTerminalsCommand(m_current_strip,
+															  selected_.first(),
+															  selected_.mid(1)));
+	}
+}
+
+/**
+ * @brief TerminalStripEditor::unjoinTerminals
+ * Take the further drawings of the selected terminals out of their block
+ */
+void TerminalStripEditor::unjoinTerminals()
+{
+	if (!m_model || !m_current_strip || !m_project) {
+		return;
+	}
+	QVector<QSharedPointer<RealTerminal>> drawings_;
+	for (const auto &mrtd : m_model->modelRealTerminalDataForIndex(ui->m_table_widget->selectionModel()->selectedIndexes()))
+	{
+		if (const auto real_ = mrtd.real_terminal.toStrongRef()) {
+			for (const auto &drawing_ : real_->joinedDrawings()) {
+				if (!drawings_.contains(drawing_)) {
+					drawings_.append(drawing_);
+				}
+			}
+		}
+	}
+	if (!drawings_.isEmpty()) {
+		m_project->undoStack()->push(new JoinTerminalsCommand(m_current_strip, drawings_));
 	}
 }
 

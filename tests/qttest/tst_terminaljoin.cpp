@@ -29,16 +29,22 @@
 */
 #include "qetapptest.h"
 
+#include "TerminalStrip/UndoCommand/jointerminalscommand.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
+#include "diagram.h"
+#include "diagramcontent.h"
 #include "diagramcontext.h"
+#include "qetgraphicsitem/terminalelement.h"
+#include "undocommand/deleteqgraphicsitemcommand.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
 
 #include <QFile>
+#include <QUndoStack>
 #include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -197,6 +203,32 @@ class tst_terminaljoin : public QObject
 		QVERIFY(head_->joinedDrawings().isEmpty());
 	}
 
+		//The manager's buttons go through one undo step each
+	void joinAndUnjoinAreUndone()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto other_block_ = other_->physicalTerminal();
+		QUndoStack stack_;
+
+		stack_.push(new JoinTerminalsCommand(strip, head_, {other_}));
+		QVERIFY(other_->isJoinedDrawing());
+		stack_.undo();
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->physicalTerminal(), other_block_);
+		stack_.redo();
+		QVERIFY(other_->isJoinedDrawing());
+
+		stack_.push(new JoinTerminalsCommand(strip, {other_}));
+		QVERIFY(!other_->isJoinedDrawing());
+		QVERIFY(head_->joinedDrawings().isEmpty());
+		stack_.undo();
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+	}
+
 		//Leaving the strip: a drawing leaves its level, a level with a
 		//further drawing is drawn by it from then on
 	void aLevelOutlivesItsFirstDrawing()
@@ -214,6 +246,38 @@ class tst_terminaljoin : public QObject
 		QVERIFY(!other_->isJoinedDrawing());
 		QCOMPARE(block_->realTerminals(), QVector<QSharedPointer<RealTerminal>>({other_}));
 		QVERIFY(strip->physicalTerminal().contains(block_));
+	}
+
+		//Deleting a joined symbol from its folio takes it out of the
+		//level only, and the undo joins it again
+	void deletingAJoinedSymbolIsUndone()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const int blocks_ = strip->physicalTerminalCount();
+
+		Element *element_ = other_->element();
+		auto *terminal_ = qobject_cast<TerminalElement *>(element_);
+		QVERIFY(terminal_);
+		DiagramContent content_;
+		content_.m_elements << element_;
+		content_.m_terminal_elements << terminal_;
+		QVERIFY(!DeleteQGraphicsItemCommand::hasNonDeletableTerminal(content_));
+		QUndoStack stack_;
+		stack_.push(new DeleteQGraphicsItemCommand(element_->diagram(), content_));
+
+		QVERIFY(!other_->physicalTerminal());
+		QVERIFY(head_->joinedDrawings().isEmpty());
+		QCOMPARE(strip->physicalTerminalCount(), blocks_);
+		QVERIFY(strip->realTerminals().contains(head_));
+
+		stack_.undo();
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(strip->physicalTerminalCount(), blocks_);
 	}
 
 		//Saved with a drawing_of attribute and read back joined; a version

@@ -227,7 +227,23 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 			case LEVEL_CELL :      return mrtd.level_;
 			case LABEL_CELL :      return mrtd.label_;
 			case CONDUCTOR_CELL :  return mrtd.conductor_;
-			case XREF_CELL :       return mrtd.spare_ ? tr("Spare") : mrtd.Xref_;
+			case XREF_CELL :
+			{
+				if (mrtd.spare_) {
+					return tr("Spare");
+				}
+					//A terminal drawn on several folios says where its
+					//other drawings are (issue #2136)
+				QStringList xref_{mrtd.Xref_};
+				if (const auto real_ = mrtd.real_terminal.toStrongRef()) {
+					for (const auto &drawing_ : real_->joinedDrawings()) {
+						if (drawing_) {
+							xref_.append(drawing_->Xref());
+						}
+					}
+				}
+				return xref_.join(QStringLiteral(", "));
+			}
 			case CABLE_CELL :      return mrtd.cable_;
 			case CABLE_WIRE_CELL : return mrtd.cable_wire;
 			case CABLE_TARGET_CELL : return mrtd.cable_target_;
