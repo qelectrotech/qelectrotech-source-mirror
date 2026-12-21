@@ -139,9 +139,13 @@ namespace TerminalStripDrawer
 							  const QVector<AbstractRealTerminalInterface::Wire> &wires,
 							  int point_count);
 			//What the top of the stub of @p wire says: where it lands,
-			//after its clamping point ("3: B3:1") when the clamping
-			//points are drawn
-		QString wireTarget(const AbstractRealTerminalInterface::Wire &wire);
+			//after its clamping point ("3: B3:1") when the wires of its
+			//terminal, @p wires on a block of @p point_count points, stand
+			//at their clamping points (wiresByClampingPoint()); spread
+			//evenly instead, they carry no number
+		QString wireTarget(const AbstractRealTerminalInterface::Wire &wire,
+						   const QVector<AbstractRealTerminalInterface::Wire> &wires,
+						   int point_count);
 			//The y of the lowest point the wires leaving the strip at its
 			//bottom edge reach (WireCell::below); 0 when there are none
 		qreal wiresBottom(const QVector<WireCell> &cells,

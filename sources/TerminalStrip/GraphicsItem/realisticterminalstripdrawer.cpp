@@ -697,10 +697,10 @@ struct BridgePoint
 		}
 	};
 
-	EntrySplit splitByEntry(const AbstractRealTerminalInterface &terminal)
+	EntrySplit splitByEntry(const AbstractRealTerminalInterface &terminal,
+							const QVector<AbstractRealTerminalInterface::Wire> &wires)
 	{
 		EntrySplit result;
-		const auto wires{terminal.wires()};
 		const int count{terminal.clampingPointCount()};
 		const auto rows{Helpers::entryRowsForForm(terminal.form())};
 		if (!Helpers::wiresByClampingPoint(wires, count)
@@ -723,6 +723,16 @@ struct BridgePoint
 			}
 		}
 		return result;
+	}
+
+		//The same, reading the wires only when the setting is on: with it
+		//off, the default, the wires are never split
+	EntrySplit splitByEntry(const AbstractRealTerminalInterface &terminal)
+	{
+		if (!QetSettings::stripWireClampingPointsShown()) {
+			return EntrySplit();
+		}
+		return splitByEntry(terminal, terminal.wires());
 	}
 
 	/**
@@ -815,7 +825,7 @@ struct BridgePoint
 					//The clamping points drawn at their own entries: the
 					//wires of the entries at the top go up, the others
 					//down from the bottom edge (issue #2136)
-				const auto split_{splitByEntry(*real_t)};
+				const auto split_{splitByEntry(*real_t, wires)};
 				if (split_.split)
 				{
 					const auto top_xs_ = Helpers::wireXs(level_x, level_w, cables,
@@ -825,7 +835,8 @@ struct BridgePoint
 						Helpers::WireCell cell_;
 						cell_.x = top_xs_.at(i);
 						cell_.top = pattern.m_realistic_length_mm * s_ * insets_.first;
-						cell_.target = Helpers::wireTarget(split_.top.at(i));
+						cell_.target = Helpers::wireTarget(split_.top.at(i), wires,
+															 real_t->clampingPointCount());
 						cell_.definition = split_.top.at(i).definition;
 						cells.append(cell_);
 					}
@@ -840,7 +851,8 @@ struct BridgePoint
 						cell_.x = bottom_xs_.at(i);
 						cell_.top = pattern.m_realistic_length_mm * s_ * (1 - insets_.second);
 						cell_.below = true;
-						cell_.target = Helpers::wireTarget(split_.bottom.at(i));
+						cell_.target = Helpers::wireTarget(split_.bottom.at(i), wires,
+															 real_t->clampingPointCount());
 						cell_.definition = split_.bottom.at(i).definition;
 						cells.append(cell_);
 					}
@@ -855,7 +867,8 @@ struct BridgePoint
 					cell_.x = xs_.at(i);
 					cell_.top = pattern.m_realistic_length_mm * s_
 								* levelInsets(pattern, g_.stage).first;
-					cell_.target = Helpers::wireTarget(wires.at(i));
+					cell_.target = Helpers::wireTarget(wires.at(i), wires,
+													   real_t->clampingPointCount());
 					cell_.definition = wires.at(i).definition;
 					cells.append(cell_);
 				}
