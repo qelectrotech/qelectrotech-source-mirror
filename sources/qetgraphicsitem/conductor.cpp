@@ -3062,6 +3062,9 @@ void Conductor::displayedTextChanged()
 	@param stop_at_report_links : if true, a folio report does not join
 	its two wires: a name written over the potential stays on the folio
 	it was written on (QETProject::chainsByWireFunction)
+	A potential is electrical: a conductor of another medium (a pipe, a
+	signal) has none, and the search never goes through one, even when it
+	shares a terminal with an electrical wire.
 	@sa functionSeparatedConductors
 	@return  a QSet of conductor at the same potential.
 */
@@ -3070,6 +3073,10 @@ QSet<Conductor *> Conductor::relatedPotentialConductors(const bool all_diagram,
 							const bool ignore_function_separation,
 							const bool stop_at_report_links)
 {
+	if (medium() != TerminalData::Electrical) {
+		return {};
+	}
+
 	bool declar_t_list = false;
 	if (t_list == nullptr)
 	{
@@ -3103,6 +3110,9 @@ QSet<Conductor *> Conductor::relatedPotentialConductors(const bool all_diagram,
 			}
 
 			other_conductors_list_t.removeAll(this);
+			other_conductors_list_t.removeIf([](const Conductor *c) {
+				return c->medium() != TerminalData::Electrical;
+			});
 				//Get the conductors at the same potential for each conductors of other_conductors_list_t
 			for (Conductor *c : other_conductors_list_t) {
 				other_conductors += c->relatedPotentialConductors(all_diagram, t_list,

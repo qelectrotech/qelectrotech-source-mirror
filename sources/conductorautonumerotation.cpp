@@ -58,6 +58,8 @@ ConductorAutoNumerotation::ConductorAutoNumerotation(
 void ConductorAutoNumerotation::numerate()
 {
 	if (!m_conductor) return;
+		//A wire number is for a wire: a pipe or a signal gets none
+	if (m_conductor->medium() != TerminalData::Electrical) return;
 	if (conductor_list.size() >= 1 ) numeratePotential();
 	else if (m_conductor -> properties().type == ConductorProperties::Multi)
 		numerateNewConductor();
@@ -176,6 +178,8 @@ void ConductorAutoNumerotation::numerateAnew(
 		const QList<Conductor *> &leaving)
 {
 	if (!m_conductor || !m_parent_undo || !isActive(m_diagram)) return;
+		//A wire number is for a wire, as in numerate()
+	if (m_conductor->medium() != TerminalData::Electrical) return;
 
 	const QList<Conductor *> others = conductor_list;
 	ConductorProperties number;

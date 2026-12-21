@@ -507,7 +507,7 @@ class projectDataBase : public QObject
 		QList<FolioWire> wiresOnFolios(const QList<QUuid> &folios) const;
 		QString elementLabel(const QUuid &element) const;
 		QString terminalName(const QUuid &terminal, const QUuid &element) const;
-		std::optional<QSet<QUuid>> potentialWires(const QUuid &wire) const;
+		std::optional<QSet<QUuid>> potentialWires(const QUuid &wire);
 			/// Every potential of the project at once: wire -> group
 			/// number, and the groups whose extent is not known
 		struct PotentialGroups {
@@ -516,7 +516,7 @@ class projectDataBase : public QObject
 			int count = 0;
 			bool isUnknown(const QUuid &wire) const {return unknown.contains(group_of.value(wire, -1));}
 		};
-		PotentialGroups potentialGroups() const;
+		PotentialGroups potentialGroups();
 			/// The same from the tables of @p db alone, so a .qetdb read by
 			/// itself, without opening the project, gives the project's answer
 		static PotentialGroups potentialGroupsOf(const QSqlDatabase &db);
