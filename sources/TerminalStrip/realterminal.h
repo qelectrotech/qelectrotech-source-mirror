@@ -102,6 +102,7 @@ class RealTerminal
 									 const QUuid &cable_uuid = {},
 									 int slot = -1) const;
 		QVector<TerminalStripDrawer::CableConnection> cableConnections() const;
+		QVector<TerminalStripDrawer::CableConnection> ownCableConnections() const;
 		bool cableIsAutomatic() const;
 		bool isShield() const;
 		QUuid shieldCableUuid() const;
@@ -229,6 +230,9 @@ class RealTerminal
 
 	private :
 		bool hasData() const;
+		QVector<Element *> wiredElements() const;
+		QVector<TerminalStripDrawer::CableConnection> connectionsOf(
+				QVector<TerminalStripDrawer::CableConnection> cores) const;
 			///The highest clamping point the pins of this drawing alone are
 		int ownClampingPointCount() const;
 

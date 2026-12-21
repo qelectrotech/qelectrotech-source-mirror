@@ -35,11 +35,14 @@
 #include "TerminalStrip/UndoCommand/groupterminalscommand.h"
 #include "elementprovider.h"
 #include "bridge/bridge.h"
+#include "cable/cable.h"
+#include "qetgraphicsitem/conductor.h"
 #include "bridge/bridgemanager.h"
 #include "terminallist/terminallistrows.h"
 #include "TerminalStrip/ui/terminalstripeditor.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/GraphicsItem/terminalstripdrawer.h"
 #include "TerminalStrip/terminalstripautoimport.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripbridge.h"
@@ -652,6 +655,55 @@ class tst_terminaljoin : public QObject
 
 		m_project->removeBridge(drawn_);
 		delete drawn_;
+	}
+
+		//Cable cores wired to a joined symbol are the level's: the strip
+		//and its plan show them, the terminal list once, on that symbol
+	void cableCoresOfAJoinedSymbolAreTheLevels()
+	{
+		const auto cabled_ = head();
+		const auto plain_ = other();
+		TerminalStrip *strip = cabled_->parentStrip();
+		strip->unBridge({cabled_, plain_});
+
+			//One wire of the first symbol made the core of a project cable
+		Conductor *wire_ = nullptr;
+		for (auto *pin_ : cabled_->element()->terminals()) {
+			if (!pin_->conductors().isEmpty()) {
+				wire_ = pin_->conductors().first();
+				break;
+			}
+		}
+		QVERIFY(wire_);
+		auto *cable_ = m_project->newCable();
+		cable_->setDesignation(QStringLiteral("W100"));
+		cable_->setCoreCount(1);
+		CableCore core_;
+		core_.core = 0;
+		core_.conductor = wire_->uuid();
+		cable_->setCore(core_);
+		auto properties_ = wire_->properties();
+		properties_.m_cable_uuid = cable_->uuid();
+		properties_.m_cable_slot = 0;
+		wire_->setProperties(properties_);
+		QVERIFY(!cabled_->cableConnections().isEmpty());
+		QVERIFY(plain_->ownCableConnections().isEmpty());
+		const auto cable_rows_ = [this]() {
+			int count_ = 0;
+			for (const auto &row_ : TerminalList::rows(m_project)) {
+				count_ += row_.value(QStringLiteral("cable")).isEmpty() ? 0 : 1;
+			}
+			return count_;
+		};
+		const int rows_before_ = cable_rows_();
+
+		QVERIFY(strip->joinTerminals(plain_, {cabled_}));
+		QCOMPARE(plain_->cable(), cabled_->cable());
+		QCOMPARE(plain_->cableWire(), cabled_->cableWire());
+		QCOMPARE(plain_->cableConnections().size(), cabled_->cableConnections().size());
+		QVERIFY(plain_->cableIsAutomatic());
+		QVERIFY(plain_->ownCableConnections().isEmpty());
+		QCOMPARE(cable_rows_(), rows_before_);
 	}
 
 		//The terminals view of the project database: a joined drawing is

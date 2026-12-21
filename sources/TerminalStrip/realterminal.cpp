@@ -84,6 +84,30 @@ namespace
 	}
 
 		/**
+		 * The cable cores wired to the symbols @p elements, each core
+		 * once: those of a level and of the symbols joined to it
+		 * (issue #2136)
+		 */
+	QVector<TerminalStripDrawer::CableConnection> wiredCores(const QVector<Element *> &elements)
+	{
+		QVector<TerminalStripDrawer::CableConnection> cores;
+		for (Element *element : elements)
+		{
+			for (const auto &core : wiredCores(element))
+			{
+				const auto duplicate = std::any_of(cores.cbegin(), cores.cend(),
+					[&core](const auto &other) {
+						return other.uuid == core.uuid && other.slot == core.slot;
+					});
+				if (!duplicate) {
+					cores.append(core);
+				}
+			}
+		}
+		return cores;
+	}
+
+		/**
 		 * The name of the device @p element belongs to, as the folio
 		 * shows it: its own label, or for a contact linked to a coil,
 		 * which has no label of its own, the label of that coil -- the
@@ -707,7 +731,7 @@ QString RealTerminal::Xref() const
  */
 QString RealTerminal::cable() const
 {
-	const auto cores = wiredCores(m_element.data());
+	const auto cores = wiredCores(wiredElements());
 	if (!cores.isEmpty())
 	{
 		QStringList cables;
@@ -733,7 +757,7 @@ QString RealTerminal::cable() const
  * typed in by the user in the terminal strip editor.
  */
 bool RealTerminal::cableIsAutomatic() const {
-	return !wiredCores(m_element.data()).isEmpty();
+	return !wiredCores(wiredElements()).isEmpty();
 }
 
 /**
@@ -742,7 +766,7 @@ bool RealTerminal::cableIsAutomatic() const {
  */
 QString RealTerminal::cableWire() const
 {
-	const auto cores = wiredCores(m_element.data());
+	const auto cores = wiredCores(wiredElements());
 	if (!cores.isEmpty())
 	{
 		QStringList wires;
@@ -766,7 +790,11 @@ QStringList RealTerminal::cableCoreTargets(const QString &cable_name,
 	QStringList lines;
 	auto *strip = parentStrip();
 	if (!m_element || !strip || !strip->project()) return lines;
-	for (auto *pin : m_element->terminals()) {
+	QVector<Terminal *> pins;
+	for (Element *element : wiredElements()) {
+		pins.append(element->terminals().toVector());
+	}
+	for (auto *pin : std::as_const(pins)) {
 		for (auto *wire : pin->conductors()) {
 			const auto properties = wire->ownProperties();
 			const auto *cable = CableManager::cableByUuid(
@@ -792,7 +820,43 @@ QStringList RealTerminal::cableCoreTargets(const QString &cable_name,
 
 QVector<TerminalStripDrawer::CableConnection> RealTerminal::cableConnections() const
 {
-	auto cores = wiredCores(m_element.data());
+	return connectionsOf(wiredCores(wiredElements()));
+}
+
+/**
+ * @brief RealTerminal::ownCableConnections
+ * @return cableConnections() of this symbol alone, not of the symbols
+ * joined to it
+ */
+QVector<TerminalStripDrawer::CableConnection> RealTerminal::ownCableConnections() const
+{
+	return connectionsOf(wiredCores(m_element.data()));
+}
+
+/**
+ * @brief RealTerminal::wiredElements
+ * @return the symbols whose wires are this terminal's: its own, and on
+ * a level drawn on several folios the joined ones too (issue #2136)
+ */
+QVector<Element *> RealTerminal::wiredElements() const
+{
+	QVector<Element *> elements_;
+	if (m_element) {
+		elements_.append(m_element.data());
+	}
+	if (!isJoinedDrawing()) {
+		for (const auto &drawing_ : joinedDrawings()) {
+			if (drawing_ && drawing_->element()) {
+				elements_.append(drawing_->element());
+			}
+		}
+	}
+	return elements_;
+}
+
+QVector<TerminalStripDrawer::CableConnection> RealTerminal::connectionsOf(
+		QVector<TerminalStripDrawer::CableConnection> cores) const
+{
 	if (cores.isEmpty() && hasData()) {
 		if (const auto *screen = shieldCable())
 			return {{screen->uuid(), screen->designation(), {}, -1}};
@@ -1258,9 +1322,13 @@ Element *RealTerminal::automaticTargetElement(QUuid cable_uuid_) const
 	}
 
 		//The cable the wires drawn to this terminal are part of
+	QVector<Terminal *> pins_;
+	for (Element *element_ : wiredElements()) {
+		pins_.append(element_->terminals().toVector());
+	}
 	if (cable_uuid_.isNull())
 	{
-		for (Terminal *terminal_ : m_element->terminals())
+		for (Terminal *terminal_ : std::as_const(pins_))
 		{
 			if (!terminal_) {
 				continue;

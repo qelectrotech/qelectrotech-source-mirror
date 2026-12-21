@@ -323,8 +323,11 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				//with the core behind a colon ("15W1:br"), and the
 				//type of each of them: the wired ones by their uuid,
 				//a typed one by the project cable its name matches
+				//One row per symbol: its own cables, not those of the
+				//symbols joined to it (issue #2136)
+			const auto own_cables = real->ownCableConnections();
 			QStringList cables, types;
-			for (const TerminalStripDrawer::CableConnection &connection : real->cableConnections())
+			for (const TerminalStripDrawer::CableConnection &connection : own_cables)
 			{
 				QString cable_label = connection.name;
 				if (!connection.wire.isEmpty()) {
@@ -350,7 +353,17 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				//plant. The fields come apart here because they cannot
 				//be told apart in the lines of cableTarget(), which
 				//leaves the empty ones out
-			const QStringList target_fields = real->cableTargetFields();
+			QUuid own_cable;
+			for (const auto &connection : own_cables) {
+				if (!connection.uuid.isNull()) {
+					own_cable = connection.uuid;
+					break;
+				}
+			}
+			const bool block_cables_only = own_cables.isEmpty()
+					&& !real->isJoinedDrawing() && !real->joinedDrawings().isEmpty();
+			const QStringList target_fields = block_cables_only
+					? QStringList() : real->cableTargetFields(own_cable);
 			row.insert(QStringLiteral("bmk_target"), target_fields.value(2));
 			row.insert(QStringLiteral("location_target"), target_fields.value(1));
 			row.insert(QStringLiteral("installation_target"), target_fields.value(0));
