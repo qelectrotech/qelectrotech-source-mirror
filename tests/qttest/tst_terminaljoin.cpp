@@ -38,12 +38,15 @@
 #include "diagramcontext.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
+#include "ui/elementinfowidget.h"
+#include "qetinformation.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
 
 #include <QFile>
+#include <QLineEdit>
 #include <QUndoStack>
 #include <QRegularExpression>
 #include <QTemporaryDir>
@@ -126,6 +129,36 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(RealTerminal::clampingPointOf(pins.at(0)), 3);
 		QCOMPARE(RealTerminal::clampingPointOf(pins.at(1)), 4);
 		QCOMPARE(real->clampingPointCount(), std::max(4, int(pins.size())));
+	}
+
+		//A terminal's properties panel has a field for the property; it
+		//is no custom property, and an empty field leaves no information
+	void thePanelEditsTheClampingPoints()
+	{
+		const auto real = other();
+		Element *element_ = real->element();
+		QVERIFY(!QETInformation::elementCustomInfoKeys({RealTerminal::clampingPointsInfoKey()})
+					.contains(RealTerminal::clampingPointsInfoKey()));
+		{
+			ElementInfoWidget panel_(element_);
+			auto *field_ = panel_.findChild<QLineEdit *>(QStringLiteral("m_clamping_points_le"));
+			QVERIFY(field_);
+			QVERIFY(field_->text().isEmpty());
+			field_->setText(QStringLiteral("3,4"));
+			panel_.apply();
+		}
+		QCOMPARE(element_->elementInformations().value(RealTerminal::clampingPointsInfoKey()).toString(),
+				 QStringLiteral("3,4"));
+		QCOMPARE(RealTerminal::clampingPointOf(element_->terminals().first()), 3);
+		{
+			ElementInfoWidget panel_(element_);
+			auto *field_ = panel_.findChild<QLineEdit *>(QStringLiteral("m_clamping_points_le"));
+			QVERIFY(field_);
+			QCOMPARE(field_->text(), QStringLiteral("3,4"));
+			field_->clear();
+			panel_.apply();
+		}
+		QVERIFY(!element_->elementInformations().contains(RealTerminal::clampingPointsInfoKey()));
 	}
 
 		//A joined symbol leaves its place: the block carries its wires
