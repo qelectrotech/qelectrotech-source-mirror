@@ -474,6 +474,22 @@ class tst_terminaljoin : public QObject
 			QCOMPARE(head_->clampedWires().size(), 1);
 		}
 
+			//The zipped project and the database file keep it too
+		for (const auto &suffix_ : {QStringLiteral(".qetz"), QStringLiteral(".qetdb")})
+		{
+			const QString other_path_ = m_dir.filePath(QStringLiteral("joined") + suffix_);
+			m_project->setFilePath(other_path_);
+			QVERIFY2(m_project->write().isOk(), qPrintable(suffix_));
+			QETProject again_(other_path_);
+			QCOMPARE(again_.state(), QETProject::Ok);
+			again_.loadFolios();
+			const auto head_ = terminalOf(&again_, QStringLiteral("891b70f2"));
+			const auto other_ = terminalOf(&again_, QStringLiteral("4861e268"));
+			QVERIFY2(head_ && other_, qPrintable(suffix_));
+			QVERIFY2(other_->isJoinedDrawing(), qPrintable(suffix_));
+			QCOMPARE(other_->blockHead(), head_);
+		}
+
 			//The same file without the attribute: what an older version sees
 		QString old_ = saved_;
 		old_.remove(QRegularExpression(QStringLiteral(" drawing_of=\"[^\"]*\"")));
