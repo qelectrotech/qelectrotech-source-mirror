@@ -910,8 +910,9 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 	qreal extra_bottom_{0};
 		//The wires leaving at the bottom edge (issue #2136) come first:
 		//the boxes of the cables under the strip are set past them
-	const qreal wires_bottom_{strip
-		? Helpers::wiresBottom(wireCells(*strip, pattern), pattern) : 0};
+	const auto wire_cells_{strip ? wireCells(*strip, pattern)
+								 : QVector<Helpers::WireCell>()};
+	const qreal wires_bottom_{Helpers::wiresBottom(wire_cells_, pattern)};
 	const auto lower_cables = strip && pattern.m_cable_wire_length > 0
 		? cableCells(*strip, pattern) : QVector<Helpers::CableCell>();
 	if (!lower_cables.isEmpty())
@@ -929,10 +930,8 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 	}
 		//The wires are drawn above the strip : the room they need is
 		//reserved above it or their top is cut off
-	const qreal extra_top_{strip
-		? qMax<qreal>(0, -Helpers::wiresTop(wireCells(*strip, pattern),
-								pattern))
-		: 0};
+	const qreal extra_top_{qMax<qreal>(0, -Helpers::wiresTop(wire_cells_,
+															  pattern))};
 		//and the wires leaving at the bottom edge (issue #2136) the room
 		//they need under it
 	extra_bottom_ = qMax(extra_bottom_, wires_bottom_ - length_);

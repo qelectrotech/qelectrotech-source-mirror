@@ -279,7 +279,7 @@
              <string>Draw each wire of a terminal strip at its clamping point</string>
             </property>
             <property name="toolTip">
-             <string>With the wires drawn above the strip: one place per connection point of the terminal symbol, counted top to bottom then left to right, each wire at its own and numbered (3: K1:A1). Unchecked: the wires are spread evenly over the terminal.</string>
+             <string>With the wires drawn above the strip: one place per connection point of the terminal symbol, counted top to bottom then left to right, each wire at its own and numbered (3: K1:A1). In the realistic plan a wire on a point at the bottom of the terminal leaves from its bottom edge, the way the terminal's form places its entries. Unchecked: the wires are spread evenly over the terminal.</string>
             </property>
            </widget>
           </item>

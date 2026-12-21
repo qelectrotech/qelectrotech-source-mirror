@@ -970,6 +970,11 @@ qreal wiresTop(const QVector<Helpers::WireCell> &cells,
 qreal wiresBottom(const QVector<Helpers::WireCell> &cells,
 				  const TerminalStripLayoutPattern &pattern)
 {
+		//Most strips have no wire going down: nothing to measure
+	if (std::none_of(cells.cbegin(), cells.cend(),
+					 [](const Helpers::WireCell &cell) { return cell.below; })) {
+		return 0;
+	}
 	const QVector<QFont> fonts{fittedFonts(cells, pattern.font())};
 	const WireRooms rooms{commonRooms(cells, fonts)};
 	const qreal stub{commonWireStub(cells, pattern, rooms)};

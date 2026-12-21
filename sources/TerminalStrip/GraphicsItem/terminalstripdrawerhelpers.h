@@ -78,7 +78,10 @@ namespace TerminalStripDrawer
 			//Draw the cables under the terminals, whichever style draws them :
 			//consecutive terminals with the same cable share one cable, which ends
 			//together in a short stub and a box naming where it goes (see drawCables()
-			//in terminalstripdrawer.cpp for the whole drawing)
+			//in terminalstripdrawer.cpp for the whole drawing).
+			//minimum_box_depth keeps every box clear of the wires on the
+			//same side: above the strip, a distance up from its top edge
+			//(-wiresTop()); under it, the y wiresBottom() gives
 		void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 						const TerminalStripLayoutPattern &pattern, bool above = false,
 						qreal minimum_box_depth = 0);
