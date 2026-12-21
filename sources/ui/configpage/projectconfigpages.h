@@ -163,6 +163,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QCheckBox *m_designation_side_cb = nullptr;
 	QCheckBox *m_contacts_iec_cb = nullptr;
 	QCheckBox *m_plant_location_cb;
+	QCheckBox *m_keep_wire_shapes_cb = nullptr;
 	QLabel *m_designation_display_label;
 	QComboBox *m_designation_display_cb;
 	QLabel *m_drawing_standard_label;
