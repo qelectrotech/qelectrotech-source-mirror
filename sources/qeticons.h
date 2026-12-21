@@ -33,6 +33,7 @@ namespace QET {
 		extern QIcon AlignBottom;
 		extern QIcon AlignHCenter;
 		extern QIcon AlignLeft;
+		extern QIcon WiresSeparate;
 		extern QIcon AlignRight;
 		extern QIcon AlignTop;
 		extern QIcon AlignVCenter;

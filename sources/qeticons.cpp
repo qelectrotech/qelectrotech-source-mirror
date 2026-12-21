@@ -26,6 +26,7 @@ namespace QET {
 		QIcon AlignBottom;
 		QIcon AlignHCenter;
 		QIcon AlignLeft;
+		QIcon WiresSeparate;
 		QIcon AlignRight;
 		QIcon AlignTop;
 		QIcon AlignVCenter;
@@ -413,6 +414,7 @@ void QET::Icons::initIcons()
 	AlignBottom         = QIcon::fromTheme("align-vertical-bottom");
 	AlignHCenter        = QIcon::fromTheme("align-horizontal-center");
 	AlignLeft           = QIcon::fromTheme("align-horizontal-left");
+	WiresSeparate       = QIcon::fromTheme("wires-separate");
 	AlignRight          = QIcon::fromTheme("align-horizontal-right");
 	AlignTop            = QIcon::fromTheme("align-vertical-top");
 	AlignVCenter        = QIcon::fromTheme("align-vertical-center");
