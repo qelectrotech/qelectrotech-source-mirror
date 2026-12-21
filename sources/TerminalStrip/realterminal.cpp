@@ -995,7 +995,8 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
 /**
  * @brief RealTerminal::parseClampingPoints
  * @param text : the *Clamping points* property of a symbol, such as "3",
- * "1,3" or "3-4" (a range counts up from its first number to its last)
+ * "1,3" or "3-4" (a range counts up from its first number to its last).
+ * A point above 999, or more than 64 points in all, is not understood.
  * @return the clamping points it names, in the order of the pins; empty
  * when @p text is empty or not understood, so the pins keep their place
  */
@@ -1013,7 +1014,8 @@ QVector<int> RealTerminal::parseClampingPoints(const QString &text)
 		const int first_ = range_.value(0).trimmed().toInt(&ok_first);
 		const int last_ = range_.size() == 2 ? range_.at(1).trimmed().toInt(&ok_last) : first_;
 		if (!ok_first || range_.size() > 2 || (range_.size() == 2 && !ok_last)
-			|| first_ < 1 || last_ < first_ || last_ - first_ > 64) {
+			|| first_ < 1 || last_ < first_ || last_ > 999
+			|| points_.size() + (last_ - first_ + 1) > 64) {
 			return {};
 		}
 		for (int point_ = first_ ; point_ <= last_ ; ++point_) {

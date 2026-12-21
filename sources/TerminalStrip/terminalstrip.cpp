@@ -1685,6 +1685,9 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 				//The further drawings of a level, with the uuid of the
 				//level's own terminal they name (issue #2136)
 			QVector<QPair<QUuid, shared_real_terminal>> drawings_;
+				//The levels whose own terminal is gone, by the place they
+				//held: a drawing of theirs takes it
+			QHash<QUuid, int> lost_levels_;
 
 				//Read each real terminal of the current physical terminal of the loop
 			for (auto &xml_real : QETXML::findInDomElement(xml_physical, RealTerminal::xmlTagName()))
@@ -1716,6 +1719,10 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 						break;
 					}
 				}
+				if (!found && drawing_of_.isEmpty()) {
+					lost_levels_.insert(uuid_, real_t_vector.size());
+					real_t_vector.append(shared_real_terminal());
+				}
 				if (!found) {
 					qWarning() << "TerminalStrip::fromXml: strip" << name()
 							   << "lists terminal" << uuid_.toString()
@@ -1723,24 +1730,32 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 				}
 			}
 
-				//A drawing whose level is gone stays: it becomes a level
-				//of its own, the way a version without joins reads it
+				//A level whose own terminal is gone (its folio was deleted)
+				//is kept by its first remaining drawing, in its place, and
+				//its other drawings stay joined to that one. A drawing whose
+				//level is not listed at all becomes a level of its own.
 			QVector<QPair<shared_real_terminal, shared_real_terminal>> joins_;
+			QHash<QUuid, shared_real_terminal> new_heads_;
 			for (const auto &drawing_ : std::as_const(drawings_))
 			{
-				shared_real_terminal head_;
-				for (const auto &level_ : std::as_const(real_t_vector)) {
-					if (level_->elementUuid() == drawing_.first) {
-						head_ = level_;
-						break;
+				shared_real_terminal head_ = new_heads_.value(drawing_.first);
+				for (int i = 0 ; !head_ && i < real_t_vector.size() ; ++i) {
+					if (real_t_vector.at(i)
+						&& real_t_vector.at(i)->elementUuid() == drawing_.first) {
+						head_ = real_t_vector.at(i);
 					}
 				}
 				if (head_) {
 					joins_.append({head_, drawing_.second});
+				} else if (lost_levels_.contains(drawing_.first)) {
+					real_t_vector[lost_levels_.value(drawing_.first)] = drawing_.second;
+					new_heads_.insert(drawing_.first, drawing_.second);
 				} else {
 					real_t_vector.append(drawing_.second);
+					new_heads_.insert(drawing_.first, drawing_.second);
 				}
 			}
+			real_t_vector.removeAll(shared_real_terminal());
 
             if (!real_t_vector.isEmpty()) {
                 auto raw_ptr = new PhysicalTerminal(this, real_t_vector);

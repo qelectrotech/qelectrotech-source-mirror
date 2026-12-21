@@ -52,6 +52,7 @@
 #include "qetproject.h"
 #include "qetresult.h"
 
+#include <QDomDocument>
 #include <QFile>
 #include <QItemSelectionModel>
 #include <QPushButton>
@@ -130,6 +131,12 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("0")), QVector<int>());
 		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("4-3")), QVector<int>());
 		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1,,2")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("2147483647")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("999")), QVector<int>({999}));
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1000")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1-64")).size(), 64);
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1-64,65")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1-40,1-40")), QVector<int>());
 
 		const auto real = other();
 		QVERIFY(real);
@@ -668,6 +675,64 @@ class tst_terminaljoin : public QObject
 		QVERIFY(!other_->isJoinedDrawing());
 		QCOMPARE(other_->physicalTerminal(), head_->physicalTerminal());
 		QCOMPARE(head_->physicalTerminal()->levelCount(), 2);
+	}
+
+		//A level whose own symbol is gone from the file (its folio was
+		//deleted) is kept by its first remaining drawing, and its other
+		//drawings stay joined to that one instead of becoming levels
+	void aLostLevelIsKeptByItsFirstDrawing()
+	{
+		{
+			const auto head_ = head();
+			head_->parentStrip()->unBridge({head_, other()});
+			QVERIFY(head_->parentStrip()->joinTerminals(head_, {other()}));
+		}
+		const QString path_ = m_dir.filePath(QStringLiteral("lost.qet"));
+		m_project->setFilePath(path_);
+		QVERIFY(m_project->write().isOk());
+
+		QFile file_(path_);
+		QVERIFY(file_.open(QIODevice::ReadOnly));
+		QDomDocument doc_;
+		QVERIFY(bool(doc_.setContent(&file_)));
+		file_.close();
+
+			//Make the file say: a level drawn by a symbol that no longer
+			//exists, with the two symbols of the fixture as its drawings
+		const QString lost_ = QUuid::createUuid().toString();
+		const auto reals_ = doc_.elementsByTagName(RealTerminal::xmlTagName());
+		QDomElement head_xml_, other_xml_;
+		for (int i = 0 ; i < reals_.size() ; ++i) {
+			auto real_ = reals_.at(i).toElement();
+			if (real_.attribute(QStringLiteral("element_uuid")).contains(QStringLiteral("891b70f2"))) {
+				head_xml_ = real_;
+			} else if (real_.attribute(QStringLiteral("element_uuid")).contains(QStringLiteral("4861e268"))) {
+				other_xml_ = real_;
+			}
+		}
+		QVERIFY(!head_xml_.isNull() && !other_xml_.isNull());
+		QDomElement drawing_xml_ = head_xml_.cloneNode().toElement();
+		drawing_xml_.setAttribute(PhysicalTerminal::drawingOfXmlAttribute(), lost_);
+		head_xml_.parentNode().insertAfter(drawing_xml_, head_xml_);
+		head_xml_.setAttribute(QStringLiteral("element_uuid"), lost_);
+		other_xml_.setAttribute(PhysicalTerminal::drawingOfXmlAttribute(), lost_);
+
+		const QString lost_path_ = m_dir.filePath(QStringLiteral("lost-level.qet"));
+		QFile lost_file_(lost_path_);
+		QVERIFY(lost_file_.open(QIODevice::WriteOnly));
+		lost_file_.write(doc_.toByteArray());
+		lost_file_.close();
+
+		QETProject again_(lost_path_);
+		QCOMPARE(again_.state(), QETProject::Ok);
+		again_.loadFolios();
+		const auto first_ = terminalOf(&again_, QStringLiteral("891b70f2"));
+		const auto second_ = terminalOf(&again_, QStringLiteral("4861e268"));
+		QVERIFY(first_ && second_);
+		QVERIFY(!first_->isJoinedDrawing());
+		QVERIFY(second_->isJoinedDrawing());
+		QCOMPARE(second_->blockHead(), first_);
+		QCOMPARE(first_->physicalTerminal()->levelCount(), 1);
 	}
 };
 
