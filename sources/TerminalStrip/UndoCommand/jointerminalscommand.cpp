@@ -27,9 +27,6 @@ JoinTerminalsCommand::JoinTerminalsCommand(TerminalStrip *strip,
 	m_head(head),
 	m_drawings(drawings)
 {
-	if (m_strip) {
-		m_before = m_strip->layout();
-	}
 	setText(QObject::tr("Join as one terminal block"));
 }
 
@@ -40,9 +37,6 @@ JoinTerminalsCommand::JoinTerminalsCommand(TerminalStrip *strip,
 	m_strip(strip),
 	m_drawings(drawings)
 {
-	if (m_strip) {
-		m_before = m_strip->layout();
-	}
 	setText(QObject::tr("Unjoin a terminal block"));
 }
 
@@ -57,6 +51,12 @@ void JoinTerminalsCommand::redo()
 {
 	if (!m_strip) {
 		return;
+	}
+		//Where everything is when the command is first done, not when it
+		//was made: the undo goes back to that
+	if (!m_done_once) {
+		m_before = m_strip->layout();
+		m_done_once = true;
 	}
 	if (m_head) {
 		m_strip->joinTerminals(m_head, m_drawings);

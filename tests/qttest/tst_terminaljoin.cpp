@@ -139,7 +139,13 @@ class tst_terminaljoin : public QObject
 		setClampingPoints(real, QStringLiteral("3,4"));
 		QCOMPARE(RealTerminal::clampingPointOf(pins.at(0)), 3);
 		QCOMPARE(RealTerminal::clampingPointOf(pins.at(1)), 4);
-		QCOMPARE(real->clampingPointCount(), std::max(4, int(pins.size())));
+			//A list shorter than the pins goes on from its last point
+		setClampingPoints(real, QStringLiteral("3"));
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(0)), 3);
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(1)), 4);
+		setClampingPoints(real, QStringLiteral("3,4"));
+			//"3,4" on more pins goes on: 3, 4, 5...
+		QCOMPARE(real->clampingPointCount(), int(pins.size()) + 2);
 	}
 
 		//A terminal's properties panel has a field for the property; it
@@ -165,6 +171,11 @@ class tst_terminaljoin : public QObject
 			ElementInfoWidget panel_(element_);
 			auto *field_ = panel_.findChild<QLineEdit *>(QStringLiteral("m_clamping_points_le"));
 			QVERIFY(field_);
+			QCOMPARE(field_->text(), QStringLiteral("3,4"));
+				//Text naming no clamping point is not kept: the field
+				//shows what the symbol has again
+			field_->setText(QStringLiteral("4-3"));
+			emit field_->editingFinished();
 			QCOMPARE(field_->text(), QStringLiteral("3,4"));
 			field_->clear();
 			panel_.apply();
@@ -214,6 +225,12 @@ class tst_terminaljoin : public QObject
 		setClampingPoints(other_, QStringLiteral("3,4"));
 		QVERIFY(head_->clampedWires().first().clamping_point >= 3);
 		QVERIFY(head_->clampingPointCount() >= 4);
+
+			//A spare terminal, drawn nowhere, has no further drawings
+		const auto spare_ = RealTerminal::createSpare(ElementData());
+		QVERIFY(strip->addTerminal(spare_));
+		QVERIFY(!strip->canJoinTerminals(spare_, {other_}));
+		QVERIFY(strip->removeTerminal(spare_));
 
 			//A drawing joined already cannot be joined again
 		QVERIFY(!strip->canJoinTerminals(head_, {other_}));

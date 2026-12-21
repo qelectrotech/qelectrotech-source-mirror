@@ -727,8 +727,9 @@ bool TerminalStrip::canJoinTerminals(const QSharedPointer<RealTerminal> &head,
 		return false;
 	}
 	const auto head_block_ = head->physicalTerminal();
+		//A spare terminal is drawn nowhere: it cannot have further drawings
 	if (!head_block_ || head_block_->terminalStrip() != this
-		|| head_block_->isJoinedDrawing(head)) {
+		|| head_block_->isJoinedDrawing(head) || head->isSpare()) {
 		return false;
 	}
 	for (const auto &drawing_ : drawings)
@@ -787,6 +788,9 @@ bool TerminalStrip::joinTerminals(const QSharedPointer<RealTerminal> &head,
 bool TerminalStrip::unjoinTerminals(const QVector<QSharedPointer<RealTerminal>> &drawings)
 {
 	bool unjoined_ = false;
+		//Where the next drawing of each block goes: after the ones of
+		//that block placed already, in the order they were joined
+	QHash<PhysicalTerminal *, int> next_pos_;
 	for (const auto &drawing_ : drawings)
 	{
 		if (!drawing_) {
@@ -797,10 +801,12 @@ bool TerminalStrip::unjoinTerminals(const QVector<QSharedPointer<RealTerminal>> 
 			|| !block_->isJoinedDrawing(drawing_)) {
 			continue;
 		}
-		const int pos_ = m_physical_terminals.indexOf(block_);
+		const int pos_ = next_pos_.value(block_.data(),
+				static_cast<int>(m_physical_terminals.indexOf(block_)) + 1);
 		block_->unjoinDrawing(drawing_);
 		auto raw_ptr = new PhysicalTerminal(this, QVector<QSharedPointer<RealTerminal>>{drawing_});
-		m_physical_terminals.insert(pos_ + 1, raw_ptr->sharedRef());
+		m_physical_terminals.insert(pos_, raw_ptr->sharedRef());
+		next_pos_.insert(block_.data(), pos_ + 1);
 		unjoined_ = true;
 	}
 	if (unjoined_) {
@@ -847,6 +853,21 @@ QVector<QPair<QSharedPointer<RealTerminal>, QVector<QSharedPointer<RealTerminal>
 		}
 	}
 	return result_;
+}
+
+/**
+ * @brief TerminalStrip::hasJoinedDrawings
+ * @return true when a terminal of this strip has further drawings joined
+ * to it (issue #2136)
+ */
+bool TerminalStrip::hasJoinedDrawings() const
+{
+	for (const auto &block_ : m_physical_terminals) {
+		if (block_ && !block_->joinedDrawings().isEmpty()) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**

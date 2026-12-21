@@ -138,8 +138,9 @@ class RealTerminal
 		QVector<ClampedWire> clampedWires() const;
 			///The clamping point @p pin is: the entry of the symbol's
 			///*Clamping points* property (clampingPointsInfoKey()) for its
-			///place among the connection points of its symbol, else that
-			///place itself, counted from 1 top to bottom then left to
+			///place among the connection points of its symbol (a list
+			///shorter than the pins goes on counting from its last point),
+			///else that place itself, counted from 1 top to bottom then left to
 			///right -- the order %{conductor_text_N} counts in. 0 for a
 			///pin of no symbol.
 		static int clampingPointOf(const Terminal *pin);

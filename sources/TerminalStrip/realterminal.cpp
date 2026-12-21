@@ -984,6 +984,11 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
 	if (place_ <= points_.size()) {
 		return points_.at(place_ - 1);
 	}
+		//A list shorter than the pins goes on counting from its last
+		//point: "3" on a symbol of two pins is 3 and 4
+	if (!points_.isEmpty()) {
+		return points_.last() + place_ - static_cast<int>(points_.size());
+	}
 	return place_;
 }
 

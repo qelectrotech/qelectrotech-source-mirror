@@ -94,19 +94,6 @@ void AddTerminalToStripCommand::redo()
  * @param strip
  * @param parent
  */
-	//The layout of @p strip, and whether a terminal of it has further
-	//drawings joined to it (issue #2136)
-static bool layoutWithJoins(TerminalStrip *strip, TerminalStrip::Layout &layout)
-{
-	layout = strip->layout();
-	for (const auto &block_ : strip->physicalTerminal()) {
-		if (block_ && !block_->joinedDrawings().isEmpty()) {
-			return true;
-		}
-	}
-	return false;
-}
-
 RemoveTerminalFromStripCommand::RemoveTerminalFromStripCommand(QSharedPointer<PhysicalTerminal> terminal,
 															   TerminalStrip *strip,
 															   QUndoCommand *parent) :
@@ -143,7 +130,8 @@ void RemoveTerminalFromStripCommand::redo()
 {
 	if (m_strip)
 	{
-		m_had_joins = layoutWithJoins(m_strip, m_layout);
+		m_had_joins = m_strip->hasJoinedDrawings();
+		m_layout = m_strip->layout();
 		QVector<QSharedPointer<RealTerminal>> real_t;
 		for (const auto &real_t_vector : std::as_const(m_terminals)) {
 			real_t.append(real_t_vector);

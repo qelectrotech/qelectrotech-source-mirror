@@ -58,6 +58,7 @@ class JoinTerminalsCommand : public QUndoCommand
 		QSharedPointer<RealTerminal> m_head;
 		QVector<QSharedPointer<RealTerminal>> m_drawings;
 		TerminalStrip::Layout m_before;
+		bool m_done_once = false;
 };
 
 #endif // JOINTERMINALSCOMMAND_H

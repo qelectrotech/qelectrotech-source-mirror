@@ -152,6 +152,7 @@ class TerminalStrip : public QObject
 			QVector<QVector<QPair<QSharedPointer<RealTerminal>, QSharedPointer<RealTerminal>>>> joined;
 		};
 		Layout layout() const;
+		bool hasJoinedDrawings() const;
 		void restoreLayout(const Layout &layout);
 
 		bool isBridgeable(const QVector<QSharedPointer<RealTerminal>> &real_terminals) const;

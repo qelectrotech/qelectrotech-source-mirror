@@ -1167,6 +1167,15 @@ void ElementInfoWidget::setupClampingPointsRow()
 	m_clamping_points_le->setValidator(new QRegularExpressionValidator(
 			QRegularExpression(QStringLiteral("^\\s*(\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*)?\\s*$")),
 			m_clamping_points_le));
+		//Text the field lets through but that names no clamping point
+		//("4-3", "0") is not kept: the field shows what the symbol has
+	connect(m_clamping_points_le, &QLineEdit::editingFinished, this, [this]() {
+		const QString text_ = m_clamping_points_le->text().trimmed();
+		if (m_element && !text_.isEmpty() && RealTerminal::parseClampingPoints(text_).isEmpty()) {
+			m_clamping_points_le->setText(m_element->elementInformations()
+					.value(RealTerminal::clampingPointsInfoKey()).toString());
+		}
+	});
 	label_->setBuddy(m_clamping_points_le);
 	layout_->addWidget(label_);
 	layout_->addWidget(m_clamping_points_le, 1);
