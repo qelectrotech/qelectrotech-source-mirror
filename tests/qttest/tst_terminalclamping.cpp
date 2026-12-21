@@ -29,11 +29,15 @@
 */
 #include "qetapptest.h"
 
+#include "TerminalStrip/GraphicsItem/realisticterminalstripdrawer.h"
 #include "TerminalStrip/GraphicsItem/terminalstripdrawerhelpers.h"
 #include "TerminalStrip/GraphicsItem/trueterminalstrip.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/ui/terminalstripmodel.h"
+#include "cable/cable.h"
+#include "qetinformation.h"
+#include "TerminalStrip/GraphicsItem/properties/terminalstriplayoutpattern.h"
 #include "diagram.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
@@ -42,6 +46,8 @@
 #include "terminallist/terminallistrows.h"
 #include "utils/qetsettings.h"
 
+#include <QImage>
+#include <QPainter>
 #include <QtTest>
 
 using Wire = TerminalStripDrawer::AbstractRealTerminalInterface::Wire;
@@ -107,6 +113,7 @@ class tst_terminalclamping : public QObject
 	void cleanup()
 	{
 		QetSettings::setStripWireClampingPointsShown(false);
+		QetSettings::setStripCableCoreTargetsShown(false);
 		delete m_project;
 		m_project = nullptr;
 	}
@@ -216,6 +223,144 @@ class tst_terminalclamping : public QObject
 			points << wire_.clamping_point;
 		}
 		QCOMPARE(points, (QVector<int>{1, int(pins.size())}));
+	}
+
+		//A wire leaving the strip at its bottom edge is drawn going down,
+		//and the room it needs is counted under the strip, not above it
+	void aWireCanGoDown()
+	{
+		using TerminalStripDrawer::Helpers::WireCell;
+		TerminalStripLayoutPattern pattern;
+		WireCell cell;
+		cell.x = 20;
+		cell.top = 50;
+		cell.below = true;
+		cell.target = QStringLiteral("3: K1:A1");
+		const QVector<WireCell> cells{cell};
+
+		QCOMPARE(TerminalStripDrawer::Helpers::wiresTop(cells, pattern), 0.0);
+		const qreal bottom = TerminalStripDrawer::Helpers::wiresBottom(cells, pattern);
+		QVERIFY2(bottom > cell.top + pattern.m_cable_wire_length / 2, qPrintable(QString::number(bottom)));
+
+		QImage image(40, 400, QImage::Format_ARGB32);
+		image.fill(Qt::white);
+		QPainter painter(&image);
+		painter.setPen(QPen(Qt::black, 1));
+		TerminalStripDrawer::Helpers::drawWires(&painter, cells, pattern);
+		painter.end();
+		const auto dark = [&image](int y) { return qGray(image.pixel(20, y)) < 200; };
+		QVERIFY(dark(55));      //the stroke under the edge
+		QVERIFY(!dark(45));     //nothing above it
+	}
+
+		//In the realistic plan a wire on a clamping point at the bottom of
+		//the terminal leaves from the bottom: the plan grows under the
+		//strip, only with the setting on and only when the symbol has as
+		//many clamping points as its form has entries
+	void theRealisticPlanUsesTheBottomEntries()
+	{
+		const auto real = terminalOf(QStringLiteral("891b70f2"));
+		QVERIFY(real);
+		QCOMPARE(real->clampingPointCount(), 3);
+		QVERIFY(wireOnTheLastPoint());
+		TerminalStripLayoutPattern pattern;
+		const TerminalStripDrawer::TrueTerminalStrip strip(real->parentStrip());
+		const auto bottom = [&]() {
+			return TerminalStripDrawer::Realistic::boundingRect(&strip, pattern).bottom();
+		};
+
+			//No form: one entry at the top, one at the bottom, but three
+			//clamping points -- every wire stays at the top
+		const qreal before = bottom();
+		QetSettings::setStripWireClampingPointsShown(true);
+		QCOMPARE(bottom(), before);
+
+			//A feed-through terminal of three: points 1 and 2 at the top,
+			//3 at the bottom, where the wire is
+		auto data = real->element()->elementData();
+		data.setTerminalForm(ElementData::TFormFeedThrough3);
+		real->element()->setElementData(data);
+		QVERIFY2(bottom() > before, qPrintable(QStringLiteral("%1 %2").arg(bottom()).arg(before)));
+
+			//The setting off: as before
+		QetSettings::setStripWireClampingPointsShown(false);
+		QCOMPARE(bottom(), before);
+	}
+
+		//The cables under the strip are set past the wires going down:
+		//their boxes stand under the wires, not over them, so the plan
+		//reaches deeper with the cables under the strip than above it
+	void theLowerCablesClearTheWiresGoingDown()
+	{
+		const auto real = terminalOf(QStringLiteral("891b70f2"));
+		QVERIFY(real);
+		QVERIFY(wireOnTheLastPoint());
+		auto data = real->element()->elementData();
+		data.setTerminalForm(ElementData::TFormFeedThrough3);
+		real->element()->setElementData(data);
+		QetSettings::setStripWireClampingPointsShown(true);
+
+			//The wire from the contact -S7 to the first point is a core
+			//of a cable, which names the contact in its box
+		Element *contact = nullptr;
+		for (const auto &item : m_project->diagrams().first()->items()) {
+			auto *element_ = qgraphicsitem_cast<Element *>(item);
+			if (element_ && element_->uuid().toString().contains(
+					QStringLiteral("fc9cc920"))) {
+				contact = element_;
+			}
+		}
+		QVERIFY(contact);
+		ElementData contact_data{contact->elementData()};
+		contact_data.m_informations.addValue(QETInformation::ELMT_LABEL,
+											 QStringLiteral("-S7"));
+		contact->setElementData(contact_data);
+		auto *cable = m_project->newCable();
+		cable->setDesignation(QStringLiteral("W100"));
+		cable->setCoreCount(1);
+		CableCore core;
+		core.core = 0;
+		core.conductor = QUuid(QStringLiteral("{8bd16d7a-18c4-4fa0-9495-8dab65fd6408}"));
+		cable->setCore(core);
+		for (const auto &item : m_project->diagrams().first()->items()) {
+			auto *conductor_ = qgraphicsitem_cast<Conductor *>(item);
+			if (conductor_ && conductor_->uuid() == core.conductor) {
+				auto properties = conductor_->properties();
+				properties.m_cable_uuid = cable->uuid();
+				conductor_->setProperties(properties);
+			}
+		}
+
+		TerminalStrip *strip_ = real->parentStrip();
+		TerminalStripLayoutPattern pattern;
+			//Short cables: the zone they keep under the strip is shallower
+			//than the wire going down, which a box drawn over the wire
+			//would not reach past
+		pattern.m_cable_length = 0;
+		pattern.m_cable_end_length = 20;
+			//and the cable names where each of its cores goes, in a box
+		QetSettings::setStripCableCoreTargetsShown(true);
+		const TerminalStripDrawer::TrueTerminalStrip strip(strip_);
+		const auto bottom = [&]() {
+			return TerminalStripDrawer::Realistic::boundingRect(&strip, pattern).bottom();
+		};
+
+		const qreal cables_under = bottom();
+		auto strip_data = strip_->data();
+		int moved = 0;
+		for (const auto &terminal : strip_->realTerminals()) {
+			for (const auto &cable : terminal->cableConnections()) {
+				strip_data.setCableAbove(cable.key(), true);
+				++moved;
+			}
+		}
+		QVERIFY(moved > 0);
+		strip_->setData(strip_data);
+		const qreal cables_above = bottom();
+
+		const qreal box_height = QFontMetricsF(pattern.font()).height();
+		QVERIFY2(cables_under >= cables_above + box_height,
+				 qPrintable(QStringLiteral("%1 %2").arg(cables_under).arg(cables_above)));
 	}
 
 		//The setting is kept
