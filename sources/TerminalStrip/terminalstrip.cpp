@@ -1283,6 +1283,10 @@ QList<int> TerminalStrip::availableBridgeTracks(const QVector<QSharedPointer<Rea
 		QHash<QUuid, int> byElement;
 		for (const auto &t : realTerminals())
 			byElement.insert(t->elementUuid(), t->physicalTerminal()->pos());
+			//A symbol joined to a level is at the level's place (#2136)
+		for (const auto &physical : m_physical_terminals)
+			for (const auto &joined : physical->joinedDrawings())
+				byElement.insert(joined.drawing->elementUuid(), physical->pos());
 		for (auto *drawn : m_project->bridges()) {
 			BridgeSpan span;
 			for (const auto &landing : drawn->terminals()) {

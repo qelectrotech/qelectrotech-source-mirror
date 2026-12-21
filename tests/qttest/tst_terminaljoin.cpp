@@ -34,6 +34,8 @@
 #include "TerminalStrip/UndoCommand/addterminaltostripcommand.h"
 #include "TerminalStrip/UndoCommand/groupterminalscommand.h"
 #include "elementprovider.h"
+#include "bridge/bridge.h"
+#include "bridge/bridgemanager.h"
 #include "terminallist/terminallistrows.h"
 #include "TerminalStrip/ui/terminalstripeditor.h"
 #include "TerminalStrip/physicalterminal.h"
@@ -622,6 +624,34 @@ class tst_terminaljoin : public QObject
 		QVERIFY(head_->parentStrip()->joinTerminals(head_, {other_}));
 		QCOMPARE(head_->clampedWires().size(), 1);
 		QCOMPARE(wires_(), before_);
+	}
+
+		//A bridge drawn over a joined symbol is on the level's own
+		//terminal in the strip, and takes its track there
+	void aBridgeOnAJoinedSymbolIsOnItsLevel()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto tracks_ = strip->availableBridgeTracks({head_});
+		QVERIFY(tracks_.contains(1));
+
+		BridgeTerminal landing_;
+		landing_.element = other_->element()->uuid();
+		landing_.terminal = other_->element()->terminals().first()->stableUuid().toString();
+		Bridge *drawn_ = m_project->newBridge();
+		drawn_->setColumn(1);
+		drawn_->addTerminal(landing_);
+
+		const auto bridges_ = BridgeManager::bridgesForStrip(m_project, strip);
+		QCOMPARE(bridges_.size(), 1);
+		QCOMPARE(bridges_.first().real_terminals, QVector<QSharedPointer<RealTerminal>>({head_}));
+		QVERIFY(!strip->availableBridgeTracks({head_}).contains(1));
+
+		m_project->removeBridge(drawn_);
+		delete drawn_;
 	}
 
 		//The terminals view of the project database: a joined drawing is
