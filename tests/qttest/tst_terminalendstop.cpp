@@ -176,13 +176,13 @@ class tst_terminalendstop : public QObject
 		QVERIFY(!strip_->realTerminals().at(1)->hasEndStopAfter());
 	}
 
-		//The column types follow the columns, the end stop the last one
+		//The column types follow the columns, up to the last one
 	void theColumnTypesFollowTheColumns()
 	{
 		QETProject project;
 		auto *strip_ = stripOf(project, 1);
 		TerminalStripModel model(strip_);
-		QCOMPARE(model.columnCount(), int(TerminalStripModel::EndStop) + 1);
+		QCOMPARE(model.columnCount(), int(TerminalStripModel::ClampingPoints) + 1);
 		for (const auto column_ : {TerminalStripModel::Form, TerminalStripModel::Led,
 								   TerminalStripModel::Shield, TerminalStripModel::Width,
 								   TerminalStripModel::Separator, TerminalStripModel::EndStop}) {

@@ -100,6 +100,7 @@ namespace TerminalStripDrawer
 			QVector<QString> cableTarget() const override;
 			QVector<QString> cableTarget(const QUuid &uuid) const override;
 			QVector<Wire> wires() const override;
+			int clampingPointCount() const override;
 			bool hasWire() const override;
 			QColor color() const override;
 			QColor stripeColor() const override;
@@ -125,6 +126,7 @@ namespace TerminalStripDrawer
 			AbstractBridgeInterface* bridge() const override;
 			QString xref() const override;
 			QVector<Wire> wires() const override;
+			int clampingPointCount() const override;
 			bool hasWire() const override;
 
 		private:

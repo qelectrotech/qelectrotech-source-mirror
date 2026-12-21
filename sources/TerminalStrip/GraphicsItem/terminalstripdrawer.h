@@ -145,8 +145,13 @@ namespace TerminalStripDrawer
 			{
 				QString target;
 				QStringList definition;
+					//The clamping point of the terminal block the wire
+					//lands on, from 1; 0 when unknown (issue #2136)
+				int clamping_point{0};
 			};
 			virtual QVector<Wire> wires() const { return QVector<Wire>(); }
+			//How many clamping points the terminal block has, 0 when unknown
+			virtual int clampingPointCount() const { return 0; }
 			//Whether the terminal has a wire of its own at all, whatever
 			//there is to say about it: the stub is drawn for every one of
 			//them, like the cables get one.

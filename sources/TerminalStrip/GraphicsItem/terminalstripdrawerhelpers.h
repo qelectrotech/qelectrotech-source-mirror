@@ -73,11 +73,15 @@ namespace TerminalStripDrawer
 		void appendCableCells(QVector<CableCell> &cells,
 							  const AbstractTerminalStripInterface &strip,
 							  const QSharedPointer<AbstractRealTerminalInterface> &terminal,
-							  const QRectF &terminal_rect, bool above);
+							  const QRectF &terminal_rect, bool above,
+							  int wire_places = -1);
 			//Draw the cables under the terminals, whichever style draws them :
 			//consecutive terminals with the same cable share one cable, which ends
 			//together in a short stub and a box naming where it goes (see drawCables()
-			//in terminalstripdrawer.cpp for the whole drawing)
+			//in terminalstripdrawer.cpp for the whole drawing).
+			//minimum_box_depth keeps every box clear of the wires on the
+			//same side: above the strip, a distance up from its top edge
+			//(-wiresTop()); under it, the y wiresBottom() gives
 		void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 						const TerminalStripLayoutPattern &pattern, bool above = false,
 						qreal minimum_box_depth = 0);
@@ -89,17 +93,22 @@ namespace TerminalStripDrawer
 			//the others, and the strip must reserve the room for it or the lower
 			//box is cut off. The same rule the drawing uses, worked out of the
 			//same cells, so the two can never disagree.
+			//minimum_box_depth: no box higher than this y, so the boxes
+			//clear the wires leaving the strip at its bottom edge
 		qreal cableBoxesExtraDepth(const QVector<CableCell> &cells,
-								   const TerminalStripLayoutPattern &pattern);
+								   const TerminalStripLayoutPattern &pattern,
+								   qreal minimum_box_depth = 0);
 		QRectF coreTargetBoxBounds(const QVector<CableCell> &cells,
-								   const TerminalStripLayoutPattern &pattern);
+								   const TerminalStripLayoutPattern &pattern,
+								   qreal minimum_box_depth = 0);
 			//What is needed to draw the wire of a terminal above the strip
 		struct WireCell
 		{
 			qreal x{0};             ///< x of the middle of the terminal, in the strip coordinates
-			qreal top{0};           ///< y of the top edge of the strip
+			qreal top{0};           ///< y of the top edge of the strip -- of its bottom edge when below
 			QString target;         ///< what the other end of the wire is called ("12K1:A1")
 			QStringList definition; ///< what the wire is made of, type, colour, section
+			bool below{false};      ///< leaves the strip at its bottom edge, going down (issue #2136)
 		};
 			//Draw the wires above the terminals, whichever style draws them:
 			//one stub per terminal which has a wire of its own, going up from
@@ -119,6 +128,35 @@ namespace TerminalStripDrawer
 			//projects drawn before it existed look the same
 		bool wiresShown();
 		void setWiresShown(bool shown);
+			//Where the wires of one terminal stand across the width it has
+			//for them, [x, x + width): the first @p cables places are the
+			//cables drawn above the strip. Spread evenly, in the order of
+			//@p wires; or, when the clamping points are drawn
+			//(QetSettings::stripWireClampingPointsShown()), one place per
+			//clamping point of the block -- @p point_count of them -- each
+			//wire at its own, a free one left empty (issue #2136)
+		QVector<qreal> wireXs(qreal x, qreal width, int cables,
+							  const QVector<AbstractRealTerminalInterface::Wire> &wires,
+							  int point_count);
+			//What the top of the stub of @p wire says: where it lands,
+			//after its clamping point ("3: B3:1") when the clamping
+			//points are drawn
+		QString wireTarget(const AbstractRealTerminalInterface::Wire &wire);
+			//The y of the lowest point the wires leaving the strip at its
+			//bottom edge reach (WireCell::below); 0 when there are none
+		qreal wiresBottom(const QVector<WireCell> &cells,
+						  const TerminalStripLayoutPattern &pattern);
+			//How many places after the cables wireXs() shares the width
+			//into: one per wire, or one per clamping point when they are
+			//drawn -- the cables above the strip take the same width
+		int wirePlaceCount(
+			const QVector<AbstractRealTerminalInterface::Wire> &wires,
+			int point_count);
+			//Whether the wires stand at their clamping points: the setting
+			//is on and every wire has a clamping point the block has
+		bool wiresByClampingPoint(
+			const QVector<AbstractRealTerminalInterface::Wire> &wires,
+			int point_count);
 	}
 }
 

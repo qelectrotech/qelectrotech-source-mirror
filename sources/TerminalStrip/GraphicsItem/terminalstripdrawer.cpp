@@ -703,7 +703,7 @@ qreal roomAcross(const QVector<Helpers::WireCell> &cells, int index)
 	qreal room{0};
 	for (int i = 0 ; i < cells.size() ; ++i)
 	{
-		if (i == index) {
+		if (i == index || cells.at(i).below != cells.at(index).below) {
 			continue;
 		}
 		const qreal distance{qAbs(cells.at(i).x - cells.at(index).x)};
@@ -820,10 +820,20 @@ void drawWires(QPainter *painter, const QVector<Helpers::WireCell> &cells,
 
 		//Every target stands at the same height above the highest of		//the terminals the wires end at
 	qreal top_edge{0};
+		//and the targets of the wires leaving at the bottom edge at the
+		//same depth under it (issue #2136)
+	qreal bottom_edge{0};
+	bool any_below{false};
 	for (const Helpers::WireCell &cell : cells) {
-		top_edge = qMax(top_edge, cell.top);
+		if (cell.below) {
+			bottom_edge = any_below ? qMin(bottom_edge, cell.top) : cell.top;
+			any_below = true;
+		} else {
+			top_edge = qMax(top_edge, cell.top);
+		}
 	}
 	const qreal y_top{top_edge - stub};
+	const qreal y_bottom{bottom_edge + stub};
 
 	painter->save();
 	for (int i = 0 ; i < cells.size() ; ++i)
@@ -842,6 +852,41 @@ void drawWires(QPainter *painter, const QVector<Helpers::WireCell> &cells,
 			//out the same length, whatever their own target says
 		const qreal tgt_zone{rooms.target > 0
 			? wire_text_gap + rooms.target : 0};
+
+		if (cell.below)
+		{
+				//The same stub, going down from the bottom edge: the
+				//writing reads from the strip down
+			if (def_zone > 0)
+			{
+				painter->drawLine(QPointF{cell.x, cell.top},
+								  QPointF{cell.x, cell.top + foot});
+				painter->drawLine(QPointF{cell.x, cell.top + foot + def_zone},
+								  QPointF{cell.x, y_bottom - tgt_zone});
+			}
+			else
+			{
+				painter->drawLine(QPointF{cell.x, cell.top},
+								  QPointF{cell.x, y_bottom - tgt_zone});
+			}
+			const auto write_down = [&](const QString &text, qreal near) {
+				if (text.isEmpty()) {
+					return;
+				}
+				painter->save();
+				painter->translate(cell.x, near);
+				painter->rotate(90);
+				painter->drawText(QRectF{0, -text_height / 2,
+										 textRoom(text, font),
+										 text_height},
+								  Qt::AlignLeft | Qt::AlignVCenter,
+								  text);
+				painter->restore();
+			};
+			write_down(definition, cell.top + foot + wire_text_gap);
+			write_down(cell.target, y_bottom - rooms.target);
+			continue;
+		}
 
 			//The stroke itself: the foot of it stands on the strip, the
 			//rest runs up to where the writing at the top begins. What
@@ -906,10 +951,42 @@ qreal wiresTop(const QVector<Helpers::WireCell> &cells,
 		return 0;
 	}
 	qreal top_edge{0};
+	bool any_above{false};
 	for (const Helpers::WireCell &cell : cells) {
-		top_edge = qMax(top_edge, cell.top);
+		if (!cell.below) {
+			top_edge = qMax(top_edge, cell.top);
+			any_above = true;
+		}
 	}
-	return top_edge - stub;
+	return any_above ? top_edge - stub : 0;
+}
+
+/**
+ * @brief wiresBottom
+ * @return the y of the lowest point the wires leaving the strip at its
+ * bottom edge reach, in the strip's own coordinates; 0 when no wire
+ * leaves there
+ */
+qreal wiresBottom(const QVector<Helpers::WireCell> &cells,
+				  const TerminalStripLayoutPattern &pattern)
+{
+		//Most strips have no wire going down: nothing to measure
+	if (std::none_of(cells.cbegin(), cells.cend(),
+					 [](const Helpers::WireCell &cell) { return cell.below; })) {
+		return 0;
+	}
+	const QVector<QFont> fonts{fittedFonts(cells, pattern.font())};
+	const WireRooms rooms{commonRooms(cells, fonts)};
+	const qreal stub{commonWireStub(cells, pattern, rooms)};
+	qreal bottom_edge{0};
+	bool any_below{false};
+	for (const Helpers::WireCell &cell : cells) {
+		if (cell.below) {
+			bottom_edge = any_below ? qMin(bottom_edge, cell.top) : cell.top;
+			any_below = true;
+		}
+	}
+	return any_below && stub > 0 ? bottom_edge + stub : 0;
 }
 
 /*
@@ -1021,13 +1098,14 @@ QVector<Helpers::WireCell> wireCells(const AbstractTerminalStripInterface &strip
 					//carries two, spread over its width the way the
 					//levels of a terminal are spread over the body
 				const auto cables = Helpers::upperCableCount(strip, *real_t);
+				const auto xs = Helpers::wireXs(x_offset, terminal_rect.width(), cables,
+												wires, real_t->clampingPointCount());
 				for (auto w = 0 ; w < wires.size() ; ++w)
 				{
 					Helpers::WireCell cell;
-					cell.x = x_offset + terminal_rect.width()
-						* (cables + w + 0.5) / (cables + wires.size());
+					cell.x = xs.at(w);
 					cell.top = terminal_rect.y();
-					cell.target = wires.at(w).target;
+					cell.target = Helpers::wireTarget(wires.at(w));
 					cell.definition = wires.at(w).definition;
 					cells.append(cell);
 				}
@@ -1521,7 +1599,7 @@ int Helpers::upperCableCount(const AbstractTerminalStripInterface &strip,
 void Helpers::appendCableCells(
 	QVector<CableCell> &cells, const AbstractTerminalStripInterface &strip,
 	const QSharedPointer<AbstractRealTerminalInterface> &terminal,
-	const QRectF &terminal_rect, bool above)
+	const QRectF &terminal_rect, bool above, int wire_places)
 {
 	if (!terminal) return;
 	auto cables = terminal->cableConnections();
@@ -1529,7 +1607,12 @@ void Helpers::appendCableCells(
 		return strip.cableAbove(cable.key()) != above;
 	});
 	if (cables.isEmpty()) return;
-	const auto wire_count = above ? terminal->wires().size() : 0;
+		//The places of the wires on the same side, after the cables:
+		//given by the style when it splits them between the top and the
+		//bottom of the terminal
+	const auto wire_count = wire_places >= 0 ? wire_places
+		: above ? wirePlaceCount(terminal->wires(), terminal->clampingPointCount())
+				: 0;
 	const auto lane = terminal_rect.width() / (cables.size() + wire_count);
 	for (qsizetype i = 0; i < cables.size(); ++i) {
 		const auto &cable = cables.at(i);
@@ -1582,13 +1665,85 @@ qreal Helpers::wiresTop(const QVector<WireCell> &cells,
 	return ::TerminalStripDrawer::wiresTop(cells, pattern);
 }
 
+qreal Helpers::wiresBottom(const QVector<WireCell> &cells,
+						   const TerminalStripLayoutPattern &pattern)
+{
+	return ::TerminalStripDrawer::wiresBottom(cells, pattern);
+}
+
+QVector<qreal> Helpers::wireXs(qreal x, qreal width, int cables,
+							   const QVector<AbstractRealTerminalInterface::Wire> &wires,
+							   int point_count)
+{
+	QVector<qreal> xs;
+	const int count_{static_cast<int>(wires.size())};
+	if (!wiresByClampingPoint(wires, point_count)) {
+		for (int w = 0 ; w < count_ ; ++w) {
+			xs << x + width * (cables + w + 0.5) / (cables + count_);
+		}
+		return xs;
+	}
+
+		//One place per clamping point after the cables; the wires on one
+		//clamping point (a twin sleeve, a wire going on through a
+		//junction) share its place, side by side
+	const qreal place_{width / (cables + point_count)};
+	QHash<int, int> on_point_, seen_;
+	for (const auto &wire_ : wires) {
+		on_point_[wire_.clamping_point]++;
+	}
+	for (const auto &wire_ : wires) {
+		const int point_{wire_.clamping_point};
+		const int k_{seen_[point_]++};
+		const qreal left_{x + place_ * (cables + point_ - 1)};
+		xs << left_ + place_ * (k_ + 0.5) / on_point_.value(point_);
+	}
+	return xs;
+}
+
+bool Helpers::wiresByClampingPoint(const QVector<AbstractRealTerminalInterface::Wire> &wires,
+								   int point_count)
+{
+	if (wires.isEmpty() || point_count < 1
+		|| !QetSettings::stripWireClampingPointsShown()) {
+		return false;
+	}
+	for (const auto &wire_ : wires) {
+		if (wire_.clamping_point < 1 || wire_.clamping_point > point_count) {
+				//A wire with no clamping point the block has: spread
+				//them all evenly rather than put that one anywhere
+			return false;
+		}
+	}
+	return true;
+}
+
+int Helpers::wirePlaceCount(const QVector<AbstractRealTerminalInterface::Wire> &wires,
+							int point_count)
+{
+	return wiresByClampingPoint(wires, point_count)
+		? point_count : static_cast<int>(wires.size());
+}
+
+QString Helpers::wireTarget(const AbstractRealTerminalInterface::Wire &wire)
+{
+	if (!QetSettings::stripWireClampingPointsShown() || wire.clamping_point < 1) {
+		return wire.target;
+	}
+	const QString point_{QString::number(wire.clamping_point)};
+	return wire.target.isEmpty() ? point_
+								 : point_ + QStringLiteral(": ") + wire.target;
+}
+
 qreal Helpers::cableBoxesExtraDepth(const QVector<CableCell> &cells,
-									const TerminalStripLayoutPattern &pattern)
+									const TerminalStripLayoutPattern &pattern,
+									qreal minimum_box_depth)
 {
 	const qreal end_length{qMax<qreal>(0, pattern.m_cable_end_length)};
 	qreal extra{0};
 	for (const auto &box_ : ::TerminalStripDrawer::targetBoxes(cells, pattern,
-															   pattern.font()))
+															   pattern.font(),
+															   minimum_box_depth))
 	{
 			//How much deeper than the end zone the strip reserves this box
 			//stands -- the zone is the room of the box, a box set lower
@@ -1599,12 +1754,13 @@ qreal Helpers::cableBoxesExtraDepth(const QVector<CableCell> &cells,
 }
 
 QRectF Helpers::coreTargetBoxBounds(const QVector<CableCell> &cells,
-								   const TerminalStripLayoutPattern &pattern)
+								   const TerminalStripLayoutPattern &pattern,
+								   qreal minimum_box_depth)
 {
 	QRectF bounds;
 	if (!QetSettings::stripCableCoreTargetsShown()) return bounds;
 	for (const auto &box : ::TerminalStripDrawer::targetBoxes(
-			 cells, pattern, pattern.font())) {
+			 cells, pattern, pattern.font(), minimum_box_depth)) {
 		if (box.core_targets) {
 			bounds = bounds.united(QRectF{box.cable_x - box.width / 2,
 										 box.top, box.width, box.height});

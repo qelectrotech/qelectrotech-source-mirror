@@ -668,6 +668,64 @@ struct BridgePoint
 };
 
 	/**
+	 * @brief The EntrySplit struct
+	 * The wires of one terminal shared between the wire entries at the top
+	 * and at the bottom of its body, by the clamping point each lands on
+	 * (issue #2136): the first clamping points are the entries at the top
+	 * (Helpers::entryRowsForForm()), the rest the ones at the bottom.
+	 * Only when the clamping points are drawn, every wire has one and the
+	 * symbol has as many as its form has entries; otherwise every wire
+	 * leaves at the top as before (split false).
+	 */
+	struct EntrySplit
+	{
+		bool split{false};
+		QVector<AbstractRealTerminalInterface::Wire> top, bottom; ///< as the terminal gives them
+		QVector<AbstractRealTerminalInterface::Wire> top_places, bottom_places; ///< numbered within their side
+		int top_count{0}, bottom_count{0};
+
+			///The places the wires take on one side, after the cables:
+			///-1 when not split, which leaves the cables as before; 0 on a
+			///side with no wire, so a cable there keeps its whole width
+		int places(bool above) const
+		{
+			if (!split) {
+				return -1;
+			}
+			return above ? (top.isEmpty() ? 0 : top_count)
+						 : (bottom.isEmpty() ? 0 : bottom_count);
+		}
+	};
+
+	EntrySplit splitByEntry(const AbstractRealTerminalInterface &terminal)
+	{
+		EntrySplit result;
+		const auto wires{terminal.wires()};
+		const int count{terminal.clampingPointCount()};
+		const auto rows{Helpers::entryRowsForForm(terminal.form())};
+		if (!Helpers::wiresByClampingPoint(wires, count)
+			|| count != rows.first + rows.second) {
+			return result;
+		}
+		result.split = true;
+		result.top_count = rows.first;
+		result.bottom_count = rows.second;
+		for (const auto &wire : wires)
+		{
+			auto place{wire};
+			if (wire.clamping_point <= rows.first) {
+				result.top << wire;
+				result.top_places << place;
+			} else {
+				place.clamping_point -= rows.first;
+				result.bottom << wire;
+				result.bottom_places << place;
+			}
+		}
+		return result;
+	}
+
+	/**
 	 * @brief cableCells
 	 * The cells the cables are drawn from : one per terminal of the strip
 	 * carrying a cable, spread over the width of its body, all of them
@@ -704,7 +762,7 @@ struct BridgePoint
 				Helpers::appendCableCells(cells, strip, real_t,
 					QRectF{x_ + w_ * k / levels_, length_ * insets.first,
 						   w_ / levels_, length_ * (1 - insets.first - insets.second)},
-					above);
+					above, real_t ? splitByEntry(*real_t).places(above) : -1);
 			}
 
 			x_ += w_ + gapAfterMm(columns_, i_, pattern) * s_;
@@ -752,14 +810,52 @@ struct BridgePoint
 				const qreal level_x{x_ + w_ * k / levels_};
 				const qreal level_w{w_ / levels_};
 				const auto cables = Helpers::upperCableCount(strip, *real_t);
+				const auto insets_ = levelInsets(pattern, g_.stage);
+
+					//The clamping points drawn at their own entries: the
+					//wires of the entries at the top go up, the others
+					//down from the bottom edge (issue #2136)
+				const auto split_{splitByEntry(*real_t)};
+				if (split_.split)
+				{
+					const auto top_xs_ = Helpers::wireXs(level_x, level_w, cables,
+														 split_.top_places, split_.top_count);
+					for (auto i = 0 ; i < split_.top.size() ; ++i)
+					{
+						Helpers::WireCell cell_;
+						cell_.x = top_xs_.at(i);
+						cell_.top = pattern.m_realistic_length_mm * s_ * insets_.first;
+						cell_.target = Helpers::wireTarget(split_.top.at(i));
+						cell_.definition = split_.top.at(i).definition;
+						cells.append(cell_);
+					}
+					const int lower_cables_ = static_cast<int>(
+						real_t->cableConnections().size()) - cables;
+					const auto bottom_xs_ = Helpers::wireXs(level_x, level_w, lower_cables_,
+															split_.bottom_places,
+															split_.bottom_count);
+					for (auto i = 0 ; i < split_.bottom.size() ; ++i)
+					{
+						Helpers::WireCell cell_;
+						cell_.x = bottom_xs_.at(i);
+						cell_.top = pattern.m_realistic_length_mm * s_ * (1 - insets_.second);
+						cell_.below = true;
+						cell_.target = Helpers::wireTarget(split_.bottom.at(i));
+						cell_.definition = split_.bottom.at(i).definition;
+						cells.append(cell_);
+					}
+					continue;
+				}
+
+				const auto xs_ = Helpers::wireXs(level_x, level_w, cables, wires,
+												 real_t->clampingPointCount());
 				for (auto i = 0 ; i < wires.size() ; ++i)
 				{
 					Helpers::WireCell cell_;
-					cell_.x = level_x + level_w * (cables + i + 0.5)
-						/ (cables + wires.size());
+					cell_.x = xs_.at(i);
 					cell_.top = pattern.m_realistic_length_mm * s_
 								* levelInsets(pattern, g_.stage).first;
-					cell_.target = wires.at(i).target;
+					cell_.target = Helpers::wireTarget(wires.at(i));
 					cell_.definition = wires.at(i).definition;
 					cells.append(cell_);
 				}
@@ -812,6 +908,11 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 		//The cables are drawn under the strip, in the zone the schematic
 		//style reserves for them too
 	qreal extra_bottom_{0};
+		//The wires leaving at the bottom edge (issue #2136) come first:
+		//the boxes of the cables under the strip are set past them
+	const auto wire_cells_{strip ? wireCells(*strip, pattern)
+								 : QVector<Helpers::WireCell>()};
+	const qreal wires_bottom_{Helpers::wiresBottom(wire_cells_, pattern)};
 	const auto lower_cables = strip && pattern.m_cable_wire_length > 0
 		? cableCells(*strip, pattern) : QVector<Helpers::CableCell>();
 	if (!lower_cables.isEmpty())
@@ -824,20 +925,22 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 						+ std::max<qreal>(0, pattern.m_cable_length)
 						+ std::max<qreal>(0, pattern.m_cable_end_length)
 						+ 4
-						+ Helpers::cableBoxesExtraDepth(lower_cables, pattern);
+						+ Helpers::cableBoxesExtraDepth(lower_cables, pattern,
+														wires_bottom_);
 	}
 		//The wires are drawn above the strip : the room they need is
 		//reserved above it or their top is cut off
-	const qreal extra_top_{strip
-		? qMax<qreal>(0, -Helpers::wiresTop(wireCells(*strip, pattern),
-								pattern))
-		: 0};
+	const qreal extra_top_{qMax<qreal>(0, -Helpers::wiresTop(wire_cells_,
+															  pattern))};
+		//and the wires leaving at the bottom edge (issue #2136) the room
+		//they need under it
+	extra_bottom_ = qMax(extra_bottom_, wires_bottom_ - length_);
 	QRectF rect{0, -extra_top_, width_mm_ * s_,
 				length_ + extra_bottom_ + extra_top_};
 	if (strip && pattern.m_cable_wire_length > 0
 		&& QetSettings::stripCableCoreTargetsShown()) {
 		rect = rect.united(Helpers::coreTargetBoxBounds(
-			cableCells(*strip, pattern), pattern));
+			cableCells(*strip, pattern), pattern, wires_bottom_));
 	}
 	if (strip && pattern.m_cable_wire_length > 0) {
 		rect = rect.united(Helpers::upperCableBounds(
@@ -1181,7 +1284,8 @@ void paint(QPainter *painter,
 		painter->save();
 		painter->setFont(pattern.font());
 		painter->setPen(QPen(Qt::black, 0.5));
-		Helpers::drawCables(painter, cable_cells_, pattern);
+		Helpers::drawCables(painter, cable_cells_, pattern, false,
+							Helpers::wiresBottom(wire_cells_, pattern));
 		Helpers::drawCables(painter, upper_cables, pattern, true,
 							-Helpers::wiresTop(wire_cells_, pattern));
 		painter->restore();
