@@ -753,6 +753,9 @@ qet_add_app_test(tst_labelsfilecache tst_labelsfilecache.cpp)
 # The medium of a terminal (electrical, pipe, signal): read, written
 # only when not electrical, kept by a placed element and by the project.
 qet_add_app_test(tst_terminalmedium tst_terminalmedium.cpp)
+# The medium of a conductor (electrical, pipe, signal): taken from the
+# terminal it starts from, kept, saved only when not electrical.
+qet_add_app_test(tst_conductormedium tst_conductormedium.cpp)
 # The prefix dialog names the folders the way the collection panel does (#1802).
 qet_add_app_test(tst_prefixdialogtitles tst_prefixdialogtitles.cpp)
 # The prefix dialog also edits the company collection, and shows where the

@@ -166,6 +166,11 @@ Conductor::Conductor(Terminal *p1, Terminal* p2) :
 	m_text_item = new ConductorTextItem(m_properties.text, this);
 	connect(m_text_item, &ConductorTextItem::textEdited, this, &Conductor::displayedTextChanged);
 
+		//The medium of its terminals: a conductor between two nozzles is a
+		//pipe. Between two media, the medium of the terminal it starts from
+		//(the one it was drawn from). Kept by setProperties() below.
+	m_properties.m_medium = p1->medium();
+
 		//Set the default conductor properties. The color, specifically, is
 		//overridden by the last one applied via the F2 color editor this
 		//session (#879), the same way LastUsedStyle already does for shapes.
@@ -1450,7 +1455,13 @@ bool Conductor::fromXml(QDomElement &dom_element)
 	if (diagram() && diagram()->project())
 		if (const auto edited = diagram()->project()->dataBase()->takeUnbuiltWireEdit(m_uuid))
 			pr = *edited;
+		//The medium the file says, not the one of the terminals: opening a
+		//file changes nothing, a wire saved between two nozzles stays a wire.
+		//Stored here, since setProperties() leaves at once when nothing else
+		//differs from the defaults of the folio
+	m_properties.m_medium = pr.m_medium;
 	setProperties(pr);
+	storeProperties();
 	storeLayout();
 	storePath();
 	storeSequence();
@@ -2708,11 +2719,15 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 
 /**
 	@brief Conductor::setProperties
-	Set property as current property of conductor
-	@param property : properties
+	Set the properties of this conductor. Its medium is kept: the defaults
+	of the folio, the properties of a potential or of another wire never
+	turn a wire into a pipe or back.
+	@param properties : properties
 */
-void Conductor::setProperties(const ConductorProperties &property)
+void Conductor::setProperties(const ConductorProperties &properties)
 {
+	ConductorProperties property = properties;
+	property.m_medium = m_properties.m_medium;
 	if (m_properties == property) return;
 
 		//The run this conductor was part of, which may part now
