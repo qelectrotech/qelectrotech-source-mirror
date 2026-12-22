@@ -64,7 +64,10 @@ ConductorCreator::ConductorCreator(Diagram *d, QList<Terminal *> terminals_list)
 			continue;
 		}
 		Conductor *cond = new Conductor(pair.first, pair.second);
-		cond->setProperties(m_properties);
+			//In a chain, a conductor may start from a terminal of another
+			//medium than the first one: the number is for the wires
+		const bool is_wire = cond->medium() == TerminalData::Electrical;
+		cond->setProperties(is_wire ? m_properties : d->defaultConductorProperties);
 			//No potential was found for these terminals: a function
 			//separated terminal element they are on keeps its own side's
 			//properties to that side, and what the separation lets through
@@ -76,7 +79,9 @@ ConductorCreator::ConductorCreator(Diagram *d, QList<Terminal *> terminals_list)
 			cond->applySeparatedNodeProperties(properties);
 			cond->setProperties(properties);
 		}
-		cond->setSequenceNum(m_sequential_number);
+		if (is_wire) {
+			cond->setSequenceNum(m_sequential_number);
+		}
 		d->undoStack().push(new AddGraphicsObjectCommand(cond, d));
 		
 		c_list.append(cond);
@@ -254,6 +259,11 @@ bool ConductorCreator::setUpPropertieToUse()
 		return true;
 	}
 
+		//A pipe or a signal takes no wire number
+	if (hubTerminal(m_terminals_list)->medium() != TerminalData::Electrical) {
+		return true;
+	}
+
 		//get a new properties
 	ConductorAutoNumerotation::newProperties(m_terminals_list.first()->diagram(), m_properties, m_sequential_number);
 	return true;
@@ -273,6 +283,9 @@ bool ConductorCreator::setUpPropertieToUse()
 	style...) of the potential the terminal already carries instead of the
 	folio's defaults.
 	Two terminals on the same potential give that potential once.
+	Only wires have a potential: a pipe or a signal is never followed, and
+	there is none to take when the conductors are to be pipes or signals,
+	by the terminal they start from (@see hubTerminal).
 	@param terminals_list the terminals to inspect
 	@return c_list QList<Conductor *>
 */
@@ -280,6 +293,10 @@ QList<Conductor *> ConductorCreator::existingPotential(const QList<Terminal *> &
 {
 	QList<Conductor *> c_list;
 	QList<QSet<Conductor *>> potentials;
+	if (terminals_list.isEmpty()
+		|| hubTerminal(terminals_list)->medium() != TerminalData::Electrical) {
+		return c_list;
+	}
 
 	for (Terminal *t : terminals_list)
 	{
@@ -293,9 +310,8 @@ QList<Conductor *> ConductorCreator::existingPotential(const QList<Terminal *> &
 				continue;
 			}
 			visited.insert(current);
-			if (!current->conductors().isEmpty()) {
-				seed = current->conductors().first();
-			} else {
+			seed = Conductor::firstWire(current->conductors());
+			if (!seed) {
 				to_visit += relatedPotentialTerminal(current, true);
 			}
 		}
@@ -353,7 +369,7 @@ QList<QPair<Terminal *, Terminal *>> ConductorCreator::terminalPairs(bool chain)
 		return pairs;
 	}
 
-	Terminal *hub_terminal = hubTerminal();
+	Terminal *hub_terminal = hubTerminal(m_terminals_list);
 	for (Terminal *t : std::as_const(m_terminals_list)) {
 		if (t != hub_terminal) {
 			pairs << qMakePair(hub_terminal, t);
@@ -362,11 +378,11 @@ QList<QPair<Terminal *, Terminal *>> ConductorCreator::terminalPairs(bool chain)
 	return pairs;
 }
 
-Terminal *ConductorCreator::hubTerminal()
+Terminal *ConductorCreator::hubTerminal(const QList<Terminal *> &terminals_list)
 {
-	Terminal *hub_terminal = m_terminals_list.first();
+	Terminal *hub_terminal = terminals_list.first();
 	
-	for (Terminal *tt : m_terminals_list)
+	for (Terminal *tt : terminals_list)
 	{
 		if (tt->scenePos().x() < hub_terminal->scenePos().x()) {
 			hub_terminal = tt;

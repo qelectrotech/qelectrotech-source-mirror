@@ -1938,12 +1938,13 @@ QString projectDataBase::terminalName(const QUuid &terminal, const QUuid &elemen
 	report to the terminals of the first symbol it is linked to, and from a
 	terminal block's terminal to its others. Nothing when a terminal block
 	on the way isolates its terminals (their groups are in its definition,
-	not in the database) or @p wire has no row.
+	not in the database), @p wire has no row, or it is of another medium
+	than electrical (a pipe, a signal): it has no potential.
 */
-std::optional<QSet<QUuid>> projectDataBase::potentialWires(const QUuid &wire) const
+std::optional<QSet<QUuid>> projectDataBase::potentialWires(const QUuid &wire)
 {
 		//One rule set for one wire and for all of them: potentialGroupsOf()
-	const PotentialGroups groups = potentialGroupsOf(m_data_base);
+	const PotentialGroups groups = potentialGroups();
 	const auto group = groups.group_of.constFind(wire);
 	if (group == groups.group_of.constEnd() || groups.unknown.contains(group.value())) {
 		return std::nullopt;
@@ -1963,7 +1964,9 @@ std::optional<QSet<QUuid>> projectDataBase::potentialWires(const QUuid &wire) co
 	of the first symbol it is linked to, and from a terminal block's terminal
 	to its others. A group is unknown when a terminal block in it isolates its
 	terminals (their groups are in its definition, not in the database): a
-	check must not call that a mismatch. Wires without a row are not listed.
+	check must not call that a mismatch. Wires without a row are not listed,
+	nor the wires of another medium than electrical (a pipe, a signal): they
+	have no potential, and join nothing.
 	Costs one read of each table, however many wires there are, where asking
 	potentialWires() for each wire reads them all again every time.
 */
@@ -1996,11 +1999,25 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 		if (a != b) parent[b] = a;
 	};
 
+		//Pipes and signals, from the attribute their wires are saved with
+	QSet<QString> not_electrical;
+	{
+		QSqlQuery query(db);
+			//by the key of the table, not by a read of all its rows
+		query.exec(QStringLiteral("SELECT conductor_uuid, value FROM conductor_properties "
+								  "WHERE conductor_uuid IN (SELECT uuid FROM conductor) "
+								  "AND name = 'medium'"));
+		while (query.next())
+			if (TerminalData::mediumFromString(query.value(1).toString()) != TerminalData::Electrical)
+				not_electrical.insert(query.value(0).toString());
+	}
+
 	{
 		QSqlQuery query(db);
 		query.exec(QStringLiteral("SELECT uuid, terminal1_element_uuid, terminal1_uuid, "
 								  "terminal2_element_uuid, terminal2_uuid FROM conductor"));
 		while (query.next()) {
+			if (not_electrical.contains(query.value(0).toString())) continue;
 			const int a = node_id({query.value(1).toString(), query.value(2).toString()});
 			const int b = node_id({query.value(3).toString(), query.value(4).toString()});
 			join(a, b);
@@ -2172,8 +2189,10 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 	return groups;
 }
 
-projectDataBase::PotentialGroups projectDataBase::potentialGroups() const
+projectDataBase::PotentialGroups projectDataBase::potentialGroups()
 {
+		//The medium of a wire is one of its properties
+	flushConductorProperties();
 	return potentialGroupsOf(m_data_base);
 }
 
@@ -2425,7 +2444,7 @@ projectDataBase::DerivedPotentialTypes projectDataBase::derivedPotentialTypes()
 {
 	flushLinks();
 	flushElementTexts();
-	return derivedPotentialTypesOf(m_data_base, potentialGroupsOf(m_data_base));
+	return derivedPotentialTypesOf(m_data_base, potentialGroups());
 }
 
 /**
@@ -2583,6 +2602,7 @@ QList<OpenWireEnds::Finding> projectDataBase::openWireEnds()
 	flushLinks();
 	flushElementTexts();
 	flushElementPositions();
+	flushConductorProperties();
 	return OpenWireEnds::check(m_data_base);
 }
 

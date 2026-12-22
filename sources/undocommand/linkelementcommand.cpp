@@ -401,13 +401,16 @@ bool LinkElementCommand::reportLinkNeedsPotentialChoice(Element *element_a, Elem
 {
 	if (!element_a || !element_b) return false;
 	if (element_a->conductors().isEmpty() || element_b->conductors().isEmpty()) return false;
+		//A pipe or a signal has no potential: each side keeps its properties
+	Conductor *wire_a = Conductor::firstWire(element_a->conductors());
+	Conductor *wire_b = Conductor::firstWire(element_b->conductors());
+	if (!wire_a || !wire_b) return false;
 
 	QSet<Conductor *> c_list;
-	for (Element *e : {element_a, element_b})
+	for (Conductor *wire : {wire_a, wire_b})
 	{
-		if (e->conductors().isEmpty()) continue;
-		c_list << e->conductors().first();
-		c_list += e->conductors().first()->relatedPotentialConductors();
+		c_list << wire;
+		c_list += wire->relatedPotentialConductors();
 	}
 	if (c_list.size() < 2) return false;
 
