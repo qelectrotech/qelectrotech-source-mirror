@@ -32,6 +32,8 @@
 #include "qetinformation.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
+#include "diagramcontent.h"
+#include "undocommand/deleteqgraphicsitemcommand.h"
 #include "qetapptest.h"
 #include "qetproject.h"
 #include "SearchAndReplace/searchandreplaceworker.h"
@@ -686,6 +688,41 @@ class tst_cablelist : public QObject
 		QCOMPARE(wire->textItem()->toPlainText(), QStringLiteral("N-2,5"));
 		w1->setCrossSection(QString());
 		QCOMPARE(wire->properties().text, QStringLiteral("N-"));
+	}
+
+		//Deleting a symbol joins the wires it held: the wire made from a
+		//core's properties is no core, and shows no section of its cable
+	void aJoinedWireTakesNoCableSection()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		w1->setCoreCount(1);
+		const QUuid part = drawOn(w1, folio);
+		Element *k1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K1"), QPointF(100, 100));
+		Element *m1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M1"), QPointF(200, 300));
+		Element *h1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-H1"), QPointF(300, 100));
+		QVERIFY(k1 && m1 && h1);
+		auto *core_wire = new Conductor(terminalAt(k1, true), terminalAt(m1, false));
+		folio->addItem(core_wire);
+		auto *plain = new Conductor(terminalAt(h1, true), terminalAt(m1, false));
+		folio->addItem(plain);
+		CableCore core;
+		core.core = 0;
+		core.part = part;
+		core.conductor = core_wire->uuid();
+		w1->setCore(core);
+		w1->setCrossSection(QStringLiteral("1.5 mm²"));
+		QVERIFY(core_wire->properties().m_section_from_cable);
+
+		for (QGraphicsItem *item : folio->items())
+			item->setSelected(item == m1);
+		project.undoStack()->push(new DeleteQGraphicsItemCommand(folio, DiagramContent(folio, true)));
+		const QList<Conductor *> joined = terminalAt(k1, true)->conductors();
+		QCOMPARE(joined.size(), 1);
+		QVERIFY(joined.first() != core_wire);
+		QCOMPARE(joined.first()->properties().m_wire_section, QString());
+		QVERIFY(!joined.first()->properties().m_section_from_cable);
 	}
 
 		//A cable's comment (#2002): kept by the file only when there is
