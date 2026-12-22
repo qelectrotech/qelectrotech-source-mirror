@@ -133,6 +133,7 @@ class ConductorProperties
 			/// again when the cable's goes. Empty when it held none
 		QString m_section_under_cable;
 		void dropCableSection();
+		void keepCableOf(const ConductorProperties &wire);
 
 		int
 		text_size,

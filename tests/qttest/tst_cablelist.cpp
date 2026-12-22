@@ -622,6 +622,90 @@ class tst_cablelist : public QObject
 		QCOMPARE(core_wire->properties().m_wire_section, given);
 	}
 
+		//An edit of one wire reaching the others of its potential: each
+		//keeps its own cable, and a section of its own where the edit
+		//came from a core, which has none to give
+	void anEditOfThePotentialLeavesTheCablesAlone()
+	{
+		const QString given = QStringLiteral("1.5 mm²");
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		w1->setCoreCount(1);
+		const QUuid part = drawOn(w1, folio);
+		Element *k1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K1"), QPointF(100, 100));
+		Element *m1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M1"), QPointF(100, 300));
+		Element *h1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-H1"), QPointF(300, 100));
+		QVERIFY(k1 && m1 && h1);
+		auto *core_wire = new Conductor(terminalAt(k1, true), terminalAt(m1, false));
+		folio->addItem(core_wire);
+		auto *plain = new Conductor(terminalAt(k1, true), terminalAt(h1, false));
+		folio->addItem(plain);
+		CableCore core;
+		core.core = 0;
+		core.part = part;
+		core.conductor = core_wire->uuid();
+		w1->setCore(core);
+			//The core has a section of its own under its cable's
+		ConductorProperties properties = core_wire->properties();
+		properties.m_wire_section = QStringLiteral("6");
+		core_wire->setProperties(properties);
+		w1->setCrossSection(given);
+		QCOMPARE(core_wire->properties().m_section_under_cable, QStringLiteral("6"));
+		properties = plain->properties();
+		properties.m_wire_section = QStringLiteral("4");
+		plain->setProperties(properties);
+		const ConductorProperties core_before = core_wire->properties();
+
+		const auto plainKeptItsOwn = [&]() {
+			return plain->properties().m_wire_section == QStringLiteral("4")
+					&& !plain->properties().m_section_from_cable
+					&& plain->properties().m_cable_uuid.isNull();
+		};
+		const auto coreKeptItsCable = [&]() {
+			const ConductorProperties now = core_wire->properties();
+			return now.m_cable == core_before.m_cable
+					&& now.m_cable_uuid == w1->uuid()
+					&& now.m_cable_slot == core_before.m_cable_slot
+					&& now.m_wire_section == given && now.m_section_from_cable
+					&& now.m_section_under_cable == QStringLiteral("6");
+		};
+
+			//By script, from the core and from the other wire
+		QetScriptApi api(&project);
+		const int index = int(project.folios().indexOf(folio));
+		QVERIFY(api.setConductorPropertyByUuid(index, core_wire->uuid().toString(),
+											   QStringLiteral("num"), QStringLiteral("12")));
+		QCOMPARE(plain->properties().text, QStringLiteral("12"));
+		QVERIFY(plainKeptItsOwn());
+		QVERIFY(coreKeptItsCable());
+		QVERIFY(api.setConductorPropertyByUuid(index, plain->uuid().toString(),
+											   QStringLiteral("num"), QStringLiteral("13")));
+		QCOMPARE(core_wire->properties().text, QStringLiteral("13"));
+		QVERIFY(plainKeptItsOwn());
+		QVERIFY(coreKeptItsCable());
+
+			//From the core to the whole potential, both ways of it
+		for (const bool only_text : {true, false}) {
+			properties = core_wire->properties();
+			properties.text = only_text ? QStringLiteral("14") : QStringLiteral("15");
+			core_wire->setPropertyToPotential(properties, only_text);
+			QCOMPARE(plain->properties().text, properties.text);
+			QVERIFY(plainKeptItsOwn());
+			QVERIFY(coreKeptItsCable());
+		}
+
+			//A section typed on a wire of no cable still goes to the others
+		Element *h2 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-H2"), QPointF(500, 100));
+		QVERIFY(h2);
+		auto *third = new Conductor(terminalAt(k1, true), terminalAt(h2, false));
+		folio->addItem(third);
+		QVERIFY(api.setConductorPropertyByUuid(index, plain->uuid().toString(),
+											   QStringLiteral("conductor_section"), QStringLiteral("10")));
+		QCOMPARE(third->properties().m_wire_section, QStringLiteral("10"));
+		QVERIFY(coreKeptItsCable());
+	}
+
 		//A core holding a section of its own, from before its cable gave
 		//one, shows it again when the cable's goes: undoing the cable's
 		//section gives back what was there

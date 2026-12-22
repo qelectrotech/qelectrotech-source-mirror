@@ -1026,6 +1026,28 @@ void ConductorProperties::dropCableSection()
 }
 
 /**
+	@brief ConductorProperties::keepCableOf
+	Before these properties go to another wire of the potential: what a
+	cable says of its core stays with that core. The wire keeps its own
+	cable reference, and its own cross-section when either of the two shows
+	one its cable gives. Between two wires of no cable, nothing is kept.
+	@param wire : the properties of the wire they go to
+*/
+void ConductorProperties::keepCableOf(const ConductorProperties &wire)
+{
+	if (m_section_from_cable || wire.m_section_from_cable) {
+		m_wire_section        = wire.m_wire_section;
+		m_section_from_cable  = wire.m_section_from_cable;
+		m_section_under_cable = wire.m_section_under_cable;
+	}
+	if (!m_cable_uuid.isNull() || !wire.m_cable_uuid.isNull()) {
+		m_cable      = wire.m_cable;
+		m_cable_uuid = wire.m_cable_uuid;
+		m_cable_slot = wire.m_cable_slot;
+	}
+}
+
+/**
 	@brief ConductorProperties::applyChanges
 	Copy into this every attribute that differs between before and after,
 	and leave every other attribute as it is. The Selection properties

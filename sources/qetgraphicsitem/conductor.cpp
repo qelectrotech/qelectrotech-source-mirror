@@ -2700,8 +2700,8 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 			other_properties.m_potential_type = m_properties.m_potential_type;
 			other_properties.m_tension_protocol = m_properties.m_tension_protocol;
 			other_properties.m_wire_color = m_properties.m_wire_color;
-			other_properties.m_wire_section = m_properties.m_section_from_cable
-					? m_properties.m_section_under_cable : m_properties.m_wire_section;
+			if (!m_properties.m_section_from_cable)
+				other_properties.m_wire_section = m_properties.m_wire_section;
 			other_conductor->setProperties(other_properties);
 		}
 		else
@@ -2713,8 +2713,8 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 			ConductorProperties spread = property;
 			spread.m_block_global_overwrite =
 				other_conductor->properties().m_block_global_overwrite;
-				//Nor does the section a cable gives its core
-			spread.dropCableSection();
+				//Nor what the cable of this wire says of its core
+			spread.keepCableOf(other_conductor->properties());
 			other_conductor->setProperties(spread);
 		}
 	}

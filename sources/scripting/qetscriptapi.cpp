@@ -1415,17 +1415,9 @@ bool QetScriptApi::applyConductorProperties(Conductor *conductor, const Conducto
 		ConductorProperties spread = properties;
 		spread.m_block_global_overwrite =
 			c->properties().m_block_global_overwrite;
-			//The section a cable gives its core stays with that core:
-			//it goes to no other wire, and a core showing its cable's
-			//keeps it whatever reaches it from another wire
-		if (c != conductor) {
-			spread.dropCableSection();
-			const ConductorProperties own = c->properties();
-			if (own.m_section_from_cable) {
-				spread.m_wire_section = own.m_wire_section;
-				spread.m_section_from_cable = true;
-			}
-		}
+			//What a cable says of its core stays with that core
+		if (c != conductor)
+			spread.keepCableOf(c->properties());
 		new_value.setValue(spread);
 		m_project->undoStack()->push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
 	}
