@@ -17,6 +17,8 @@
 */
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "autoNum/assignvariables.h"
+#include "autoNum/numerotationcontextcommands.h"
 #include "autoNum/ui/selectautonumw.h"
 #include "bridge/bridge.h"
 #include "bridge/bridgepart.h"
@@ -37,6 +39,7 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
+#include "ui/multipastedialog.h"
 #include <utils/qetsettings.h>
 
 #include <QDomDocument>
@@ -426,6 +429,200 @@ class tst_cablecopy : public QObject
 		const QDomElement unit = block.firstChildElement(QStringLiteral("bridge"));
 		QVERIFY(!unit.isNull());
 		QCOMPARE(unit.childNodes().size(), 1);
+	}
+
+		///The rule the project numbers its cables by, as the formula
+		///it reads now
+	static QString cableRuleOf(QETProject *project)
+	{
+		return autonum::numerotationContextToFormula(
+					project->cableAutoNum(QETProject::cableAutoNumRuleName()));
+	}
+
+		///Where that rule would stand after one more cable
+	static QString cableRuleOneStepFurther(QETProject *project, Diagram *folio)
+	{
+		NumerotationContext context =
+				project->cableAutoNum(QETProject::cableAutoNumRuleName());
+		NumerotationContextCommands ncc(context, folio);
+		return autonum::numerotationContextToFormula(ncc.next());
+	}
+
+		///A cable drawn in several sections costs the project one number,
+		//not one per section: the copy takes the next one and the rule
+		//moves on once, so the cable drawn after that is not skipped
+	void aCableInSeveralSectionsCostsOneNumber()
+	{
+		QETProject *project = m_diagram->project();
+		const QString key = QETProject::cableAutoNumRuleName();
+		project->addCableAutoNum(key, SelectAutonumW::standardCableRule());
+		project->setCurrentCableAutoNum(key);
+
+		Diagram *source = project->addNewDiagram();
+		QVERIFY(source);
+		const Drawing drawing = drawCable(source, {QLineF(80, 200, 120, 200),
+												   QLineF(120, 200, 160, 200)});
+		QVERIFY(drawing.cable);
+		QVERIFY(drawing.lines.size() == 2);
+		for (QGraphicsItem *item : source->items())
+			if (item->flags() & QGraphicsItem::ItemIsSelectable)
+				item->setSelected(true);
+		const QDomDocument fragment = source->selectionFragment();
+		source->clearSelection();
+
+		Diagram *target = project->addNewDiagram();
+		QVERIFY(target);
+		const QString before = cableRuleOf(project);
+
+		DiagramContent content;
+		CopyFragment::Lines lines = CopyFragment::read(
+					target, fragment.documentElement(), QPointF(300, 600), content);
+		CopyFragment::push(target, lines, content,
+						   new PasteDiagramCommand(target, content));
+
+		QVERIFY2(cableRuleOf(project) == cableRuleOneStepFurther(project, target),
+				 qPrintable(QStringLiteral("the rule stood at %1, the copy left it at %2, "
+										  "one step on from %1 would be %3")
+							.arg(before, cableRuleOf(project),
+								 cableRuleOneStepFurther(project, target))));
+
+			//Leave the project the way it was found: no rule at all
+		project->setCurrentCableAutoNum(QString());
+		project->removeCableAutoNum(key);
+	}
+
+		///One cable with one section on each of two folios, the way a
+		///cable drawn across two folios of a plant stands
+	Cable *drawCableAcross(Diagram *first, Diagram *second)
+	{
+		Cable *cable = first->project()->newCable();
+		cable->setDesignation(QStringLiteral("-W1"));
+		cable->setCoreCount(2);
+
+		const struct { Diagram *folio; qreal x; int core; } sections[] = {
+			{first, 100.0, 0},
+			{second, 140.0, 1},
+		};
+		for (const auto &section : sections) {
+			Element *top = symbol(section.folio, QPointF(section.x, 100));
+			Element *bottom = symbol(section.folio, QPointF(section.x, 300));
+			if (!top || !bottom) return nullptr;
+			auto *wire = new Conductor(terminalAt(top, true),
+									   terminalAt(bottom, false));
+			section.folio->addItem(wire);
+
+			CablePartData line;
+			line.uuid = QUuid::createUuid();
+			line.diagram = section.folio->uuid();
+			line.p1 = QPointF(section.x - 20, 200);
+			line.p2 = QPointF(section.x + 20, 200);
+			cable->addPart(line);
+			auto *part = new CablePart(line);
+			part->setCable(cable);
+			section.folio->addItem(part);
+
+			CableCore core;
+			core.core = section.core;
+			core.part = line.uuid;
+			core.conductor = wire->uuid();
+			core.position = QPointF(section.x, 200);
+			cable->setCore(core);
+		}
+		CableManager::refreshLabels(first->project());
+		return cable;
+	}
+
+		//A cable which runs over two folios of a copied plant is one
+		//cable in the copy and costs one number -- not one cable, and
+		//not one number, per folio
+	void aCableOverTwoFoliosStaysOneCable()
+	{
+		QETProject *project = m_diagram->project();
+		const QString key = QETProject::cableAutoNumRuleName();
+		project->addCableAutoNum(key, SelectAutonumW::standardCableRule());
+		project->setCurrentCableAutoNum(key);
+
+		Diagram *plant1 = project->addNewDiagram();
+		Diagram *plant2 = project->addNewDiagram();
+		QVERIFY(plant1 && plant2);
+		QVERIFY(drawCableAcross(plant1, plant2));
+		const QDomDocument first_xml = plant1->folioFragment();
+		const QDomDocument second_xml = plant2->folioFragment();
+
+		const QVector<Cable *> before = project->cables();
+		const QString rule_before = cableRuleOf(project);
+
+		Diagram *copy1 = project->addNewDiagram();
+		Diagram *copy2 = project->addNewDiagram();
+		QVERIFY(copy1 && copy2);
+		QHash<QUuid, Cable *> shared;
+		DiagramContent content1, content2;
+		CopyFragment::Lines lines1 = CopyFragment::read(
+					copy1, first_xml.documentElement(), QPointF(), content1, &shared);
+		CopyFragment::Lines lines2 = CopyFragment::read(
+					copy2, second_xml.documentElement(), QPointF(), content2, &shared);
+		CopyFragment::commit(copy1, lines1, content1);
+		CopyFragment::commit(copy2, lines2, content2);
+
+		QCOMPARE(project->cables().size(), before.size() + 1);
+		Cable *made = cableAddedSince(project, before);
+		QVERIFY(made);
+		QVERIFY2(made->parts().size() == 2,
+				 qPrintable(QStringLiteral("the copy holds %1 sections, in %2 cables")
+							.arg(made->parts().size())
+							.arg(project->cables().size() - before.size())));
+		QVERIFY2(cableRuleOf(project) == cableRuleOneStepFurther(project, copy2),
+				 qPrintable(QStringLiteral("the rule stood at %1, the copies left it at %2")
+							.arg(rule_before, cableRuleOf(project))));
+
+			//Leave the project the way it was found: no rule at all
+		project->setCurrentCableAutoNum(QString());
+		project->removeCableAutoNum(key);
+	}
+
+		//Cancelling a multiple paste which previewed a cable line leaves
+		//the project the way it was: building those lines marks it as
+		//modified, and cancelling is not a change the user made
+	void multiPasteCancelKeepsTheProjectAsItWas()
+	{
+		QETProject *project = m_diagram->project();
+		for (QGraphicsItem *item : m_diagram->selectedItems())
+			item->setSelected(false);
+		const Drawing drawing = drawCable(m_diagram, {QLineF(80, 200, 160, 200)});
+		QVERIFY(drawing.lines.size() == 1);
+		drawing.lines.first()->setSelected(true);
+
+		project->setModified(false);
+		bool marked_while_previewing = false;
+		{
+			MultiPasteDialog dialog(m_diagram, nullptr);
+			marked_while_previewing = project->projectOptionsWereModified();
+		}
+		QVERIFY2(marked_while_previewing,
+				 "the preview did not build the cable line at all");
+		QVERIFY2(!project->projectOptionsWereModified(),
+				 "cancelling a multiple paste left the project marked as modified");
+	}
+
+		//A selection which holds nothing to copy adds no undo step when
+		//the dialog is accepted: no macro, nothing to take back
+	void multiPasteOfNothingAddsNoUndoStep()
+	{
+		for (QGraphicsItem *item : m_diagram->selectedItems())
+			item->setSelected(false);
+		const Drawing drawing = drawCable(m_diagram, {QLineF(80, 300, 160, 300)});
+		QVERIFY(drawing.wires.size() == 2);
+			//Only a wire: neither element nor cable line reaches a copy
+		drawing.wires.first()->setSelected(true);
+
+		const int steps_before = m_diagram->undoStack().index();
+		{
+			MultiPasteDialog dialog(m_diagram, nullptr);
+			QVERIFY(QMetaObject::invokeMethod(&dialog,
+											  "on_m_button_box_accepted",
+											  Qt::DirectConnection));
+		}
+		QCOMPARE(m_diagram->undoStack().index(), steps_before);
 	}
 
 		//A project which numbers its cables numbers the cable it is
