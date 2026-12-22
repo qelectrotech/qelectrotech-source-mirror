@@ -17,6 +17,7 @@
 */
 #include "wiringlistdb.h"
 
+#include "ElementsCollection/elementslocation.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "qetgraphicsitem/element.h"
@@ -190,18 +191,21 @@ QVector<WiringListRow> wiringListRows(QETProject *project,
 		}
 	}
 
-	const auto addJunction = [&elements](Element *element) {
-		if (!element || !(element->linkType() & Element::Junction)) {
-			return;
-		}
-		const JunctionRoles roles = junctionRolesOf(element);
-		ElementInfo &info = elements[element->uuid().toString()];
+	const auto addRoles = [&elements](const QString &uuid,
+									  const JunctionRoles &roles) {
+		ElementInfo &info = elements[uuid];
 		info.isJunction = true;
 		info.junctionSource = canonicalUuid(roles.source);
 		for (const QString &target : roles.targets) {
 			info.junctionTargets << canonicalUuid(target);
 		}
 	};
+	const auto addJunction = [&addRoles](Element *element) {
+		if (element && (element->linkType() & Element::Junction)) {
+			addRoles(element->uuid().toString(), junctionRolesOf(element));
+		}
+	};
+	bool all_built = true;
 	for (Diagram *folio : project->folios())
 	{
 		if (folio->isLoaded())
@@ -216,6 +220,30 @@ QVector<WiringListRow> wiringListRows(QETProject *project,
 			for (Element *element : partial) {
 				addJunction(element);
 			}
+			all_built = false;
+		}
+	}
+		//On a folio not built yet there is no symbol to ask: the database
+		//knows its junctions, and the project's collection their roles
+	if (!all_built)
+	{
+		QHash<QString, JunctionRoles> roles;
+		QSqlQuery junctions = project->dataBase()->newQuery(
+			QStringLiteral("SELECT uuid, definition FROM element"
+						   " WHERE type = 'junction'"));
+		junctions.exec();
+		while (junctions.next())
+		{
+			const QString uuid = junctions.value(0).toString();
+			if (elements.value(uuid).isJunction) {
+				continue;
+			}
+			const QString definition = junctions.value(1).toString();
+			if (!roles.contains(definition)) {
+				roles.insert(definition, junctionRolesOf(
+						ElementsLocation(definition, project).xml()));
+			}
+			addRoles(uuid, roles.value(definition));
 		}
 	}
 
