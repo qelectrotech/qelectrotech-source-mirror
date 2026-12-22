@@ -2689,7 +2689,8 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 			other_properties.m_potential_type = m_properties.m_potential_type;
 			other_properties.m_tension_protocol = m_properties.m_tension_protocol;
 			other_properties.m_wire_color = m_properties.m_wire_color;
-			other_properties.m_wire_section = m_properties.m_wire_section;
+			other_properties.m_wire_section = m_properties.m_section_from_cable
+					? QString() : m_properties.m_wire_section;
 			other_conductor->setProperties(other_properties);
 		}
 		else
@@ -2701,6 +2702,8 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 			ConductorProperties spread = property;
 			spread.m_block_global_overwrite =
 				other_conductor->properties().m_block_global_overwrite;
+				//Nor does the section a cable gives its core
+			spread.dropCableSection();
 			other_conductor->setProperties(spread);
 		}
 	}
@@ -2935,14 +2938,20 @@ void Conductor::uuidChanged(const QUuid &old_uuid)
 	detach the conductor from its cable
 	@param cable_uuid the cable this conductor is a core of
 	@param slot which core of that cable it shows, -1 when none
+	@param section the cross-section the cable gives its cores, empty when
+	it gives none
 */
 void Conductor::setCableReference(const QString &label,
 								  const QUuid &cable_uuid,
-								  int slot)
+								  int slot,
+								  const QString &section)
 {
-	if (m_properties.m_cable == label
+	const bool has_section = !cable_uuid.isNull() && !section.isEmpty();
+	const bool same_core = m_properties.m_cable == label
 		&& m_properties.m_cable_uuid == cable_uuid
-		&& m_properties.m_cable_slot == slot) {
+		&& m_properties.m_cable_slot == slot;
+	if (same_core && m_properties.m_section_from_cable == has_section
+		&& (!has_section || m_properties.m_wire_section == section)) {
 		return;
 	}
 
@@ -2952,10 +2961,15 @@ void Conductor::setCableReference(const QString &label,
 		//Becoming a core: what the three fields showed until now was
 		//the wire's own value -- the cable says what its cores are from
 		//now on, so the fields show nothing rather than a wrong value
-	if (!cable_uuid.isNull()) {
+	if (!same_core && !cable_uuid.isNull()) {
 		m_properties.m_wire_color.clear();
 		m_properties.m_wire_section.clear();
 		m_properties.m_conductor_type.clear();
+	}
+	m_properties.dropCableSection();
+	if (has_section) {
+		m_properties.m_wire_section = section;
+		m_properties.m_section_from_cable = true;
 	}
 	storeProperties();
 		//Becoming a core of a cable, or ceasing to be one, changes what

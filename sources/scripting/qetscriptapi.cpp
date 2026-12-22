@@ -2728,6 +2728,7 @@ QVariantMap QetScriptApi::cableProperties(const QString &cableUuid) const
 		{QStringLiteral("type"), p.type},
 		{QStringLiteral("manufacturer"), p.manufacturer},
 		{QStringLiteral("manufacturer_reference"), p.manufacturer_reference},
+		{QStringLiteral("cross_section"), p.cross_section},
 		{QStringLiteral("comment"), p.comment},
 		{QStringLiteral("installation"), p.installation},
 		{QStringLiteral("location"), p.location},
@@ -2780,6 +2781,7 @@ bool QetScriptApi::setCableProperty(const QString &cableUuid,
 	} else if (property == QLatin1String("type")) after.type = value;
 	else if (property == QLatin1String("manufacturer")) after.manufacturer = value;
 	else if (property == QLatin1String("manufacturer_reference")) after.manufacturer_reference = value;
+	else if (property == QLatin1String("cross_section")) after.cross_section = value;
 	else if (property == QLatin1String("comment")) after.comment = value;
 	else if (property == QLatin1String("installation")) after.installation = value;
 	else if (property == QLatin1String("location")) after.location = value;

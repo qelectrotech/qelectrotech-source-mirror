@@ -193,6 +193,7 @@ ConductorProperties ConductorCreator::inheritedProperties(const Conductor *condu
 		properties.m_cable.clear();
 		properties.m_cable_uuid = QUuid();
 		properties.m_cable_slot = -1;
+		properties.dropCableSection();
 	}
 	return properties;
 }

@@ -18,6 +18,7 @@
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/numerotationcontext.h"
+#include "cable/cable.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
@@ -329,7 +330,9 @@ class tst_circuitcheck : public QObject
 		}
 
 		/// A C16 circuit-breaker over 1.5 mm² (13.5 A) is listed, over
-		/// 2.5 mm² (18.3 A) not; a breaker with no current is a note
+		/// 2.5 mm² (18.3 A) not; a breaker with no current is a note. A
+		/// core of a cable has the cross-section of the cable, whatever
+		/// its wire said
 		void wireProtection_data()
 		{
 			QTest::addColumn<QString>("designation");
@@ -340,6 +343,9 @@ class tst_circuitcheck : public QObject
 			QTest::newRow("C16 2.5") << QStringLiteral("C16") << QStringLiteral("2,5") << 0 << false;
 			QTest::newRow("10 A 1.5") << QStringLiteral("MCB 10 A") << QStringLiteral("1.5") << 0 << false;
 			QTest::newRow("no current") << QString() << QStringLiteral("1,5") << 0 << true;
+			QTest::newRow("cable 1.5") << QStringLiteral("C16") << QStringLiteral("cable 1.5 mm²") << 1 << false;
+			QTest::newRow("cable 2.5") << QStringLiteral("C16") << QStringLiteral("cable 2.5 mm²") << 0 << false;
+			QTest::newRow("cable without") << QStringLiteral("C16") << QStringLiteral("cable ") << 0 << true;
 		}
 		void wireProtection()
 		{
@@ -355,7 +361,25 @@ class tst_circuitcheck : public QObject
 			Element *source = place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
 			QVERIFY(q && load && source);
 			wire(pin(source, QStringLiteral("L")), pin(q, QStringLiteral("1")));
-			wire(pin(q, QStringLiteral("2")), pin(load, QStringLiteral("L")), QString(), section);
+			const bool in_cable = section.startsWith(QLatin1String("cable "));
+			Conductor *feed = wire(pin(q, QStringLiteral("2")), pin(load, QStringLiteral("L")), QString(),
+								   in_cable ? QStringLiteral("10") : section);
+			if (in_cable) {
+				CablePartData part;
+				part.uuid = QUuid::createUuid();
+				part.diagram = diagram->uuid();
+				CableCore core;
+				core.core = 0;
+				core.part = part.uuid;
+				core.conductor = feed->uuid();
+				auto *cable = new Cable(&project);
+				cable->setCoreCount(1);
+				cable->setCrossSection(section.section(QLatin1Char(' '), 1));
+				cable->addPart(part);
+				cable->setCore(core);
+				project.addCable(cable);
+				cable->setDesignation(QStringLiteral("W1"));
+			}
 			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::WireProtection);
 			QCOMPARE(result.findings.size(), findings);
 			QCOMPARE(!result.note.isEmpty(), note);

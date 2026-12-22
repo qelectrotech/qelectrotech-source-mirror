@@ -1375,6 +1375,13 @@ void CableCreateDialog::acceptTypeChange()
 		properties_after.manufacturer = manufacturer;
 		properties_after.manufacturer_reference = reference;
 	}
+		//A cable which has a cross-section takes the new type's, when the
+		//file gives one: the old one would be said of the new cores
+	const QString section = record.value(QStringLiteral("section")).trimmed();
+	if (type != before.type && !section.isEmpty()
+			&& !properties_after.cross_section.isEmpty()) {
+		properties_after.cross_section = section;
+	}
 
 	QList<QUndoCommand *> steps;
 	if (properties_after != properties_before) {

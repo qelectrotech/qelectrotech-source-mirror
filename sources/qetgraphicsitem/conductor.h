@@ -194,7 +194,8 @@ class Conductor : public QGraphicsObject
 			/// terminal onto the neighbouring half conductor.
 		void setCableReference(const QString &label,
 							   const QUuid &cable_uuid,
-							   int slot);
+							   int slot,
+							   const QString &section = QString());
 
 		void setProfile(const ConductorProfile &, Qt::Corner);
 		ConductorProfile profile(Qt::Corner) const;

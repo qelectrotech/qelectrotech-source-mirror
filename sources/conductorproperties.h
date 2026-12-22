@@ -115,6 +115,11 @@ class ConductorProperties
 		QUuid m_cable_uuid;
 			/// Which core of that cable this conductor shows, -1 when none
 		int m_cable_slot = -1;
+			/// m_wire_section is the cross-section that cable gives its
+			/// cores, not one the user gave this wire: it goes again with
+			/// the reference, or when the cable has none any more
+		bool m_section_from_cable = false;
+		void dropCableSection();
 
 		int
 		text_size,

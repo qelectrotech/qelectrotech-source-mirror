@@ -18,6 +18,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "cable/cable.h"
 #include "bomexport.h"
+#include "cable/cable.h"
+#include "cable/editcablecommand.h"
 #include "cablelist/cablelistrows.h"
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
@@ -31,6 +33,7 @@
 #include "diagram.h"
 #include "qetapptest.h"
 #include "qetproject.h"
+#include "utils/conductorcreator.h"
 
 #include <QDomDocument>
 #include <QSqlQuery>
@@ -321,6 +324,100 @@ class tst_cablelist : public QObject
 			//W2 says nothing of its maker, so it is not merged with W1
 		QCOMPARE(rows, QStringList({QStringLiteral("1|W2|CAB-0001|W2|"),
 									QStringLiteral("1|INSTRUMENT 12PR|CAB-0001|W1|Maker A")}));
+	}
+
+		//The cross-section of a cable is that of the wires which are its
+		//cores, as long as they are: a wire's own stays its own, and a
+		//project without any is saved as before
+	void crossSectionIsThatOfTheCores()
+	{
+		QTemporaryDir dir;
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		w1->setCoreCount(2);
+		const QUuid part = drawOn(w1, folio);
+		QList<Conductor *> wires;
+		for (int x : {100, 200}) {
+			Element *top = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K%1").arg(x), QPointF(x, 100));
+			Element *bottom = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M%1").arg(x), QPointF(x, 300));
+			QVERIFY(top && bottom);
+			wires << new Conductor(terminalAt(top, true), terminalAt(bottom, false));
+			folio->addItem(wires.last());
+		}
+		Element *lamp = symbol(folio, QStringLiteral("simple"), QStringLiteral("-H1"), QPointF(300, 100));
+		QVERIFY(lamp);
+		ConductorProperties own = wires.at(1)->properties();
+		own.m_wire_section = QStringLiteral("4");
+		wires.at(1)->setProperties(own);
+		CableCore core;
+		core.core = 0;
+		core.part = part;
+		core.conductor = wires.at(0)->uuid();
+		w1->setCore(core);
+		const auto section = [&wires](int i) {return wires.at(i)->properties().m_wire_section;};
+		QVERIFY(!wires.at(0)->properties().m_cable_uuid.isNull());
+		QCOMPARE(section(0), QString());
+		const QString without = project.toXml().toString();
+		QVERIFY(!without.contains(QStringLiteral("cross_section")) && !without.contains(QStringLiteral("section_from_cable")));
+
+		CableProperties after = w1->properties();
+		after.cross_section = QStringLiteral("1.5 mm²");
+		project.undoStack()->push(new ChangeCablePropertiesCommand(w1, w1->properties(), after));
+		QCOMPARE(section(0), QStringLiteral("1.5 mm²"));
+		QCOMPARE(section(1), QStringLiteral("4"));
+			//A new wire of the potential is no core of the cable
+		for (int i : {0, 1}) {
+			Terminal *end = terminalAt(lamp, i);
+			ConductorCreator(folio, {wires.at(i)->terminal1, end});
+			QCOMPARE(end->conductors().size(), 1);
+			QCOMPARE(end->conductors().first()->properties().m_wire_section, i ? QStringLiteral("4") : QString());
+			project.undoStack()->undo();
+			QVERIFY(end->conductors().isEmpty());
+		}
+
+		project.dataBase()->updateDB();
+		QString error;
+		QSqlQuery query = project.dataBase()->newQuery(QStringLiteral(
+			"SELECT c.cross_section, k.position, k.section FROM qet_cables c "
+			"JOIN qet_cable_cores k ON k.cable_uuid = c.cable_uuid ORDER BY k.position"), &error);
+		QVERIFY2(error.isEmpty(), qPrintable(error));
+		QVERIFY(query.next());
+		QCOMPARE(query.value(0).toString(), QStringLiteral("1.5 mm²"));
+		QCOMPARE(query.value(2).toString(), QStringLiteral("1.5 mm²"));
+		QVERIFY(!CableList::defaultKeys().contains(QStringLiteral("cross_section")));
+		QCOMPARE(CableList::rows(&project).first().value(QStringLiteral("cross_section")), QStringLiteral("1.5 mm²"));
+
+		project.undoStack()->undo();
+		QCOMPARE(section(0), QString());
+		QCOMPARE(project.toXml().toString(), without);
+		project.undoStack()->redo();
+		QCOMPARE(section(0), QStringLiteral("1.5 mm²"));
+
+			//Opened again, the wire still knows whose section it is
+		QFile file(dir.filePath(QStringLiteral("cable.qet")));
+		QVERIFY(file.open(QIODevice::WriteOnly));
+		file.write(project.toXml().toByteArray());
+		file.close();
+		QETProject again(file.fileName());
+		QCOMPARE(again.state(), QETProject::Ok);
+		QStringList sections;
+		const auto read = [&]() {
+			sections.clear();
+			for (Conductor *wire : again.diagrams().first()->conductors()) sections << wire->properties().m_wire_section;
+			sections.sort();
+			return sections;
+		};
+		QCOMPARE(read(), QStringList({QStringLiteral("1.5 mm²"), QStringLiteral("4")}));
+		QCOMPARE(again.cables().size(), 1);
+		again.cables().first()->setCrossSection(QString());
+		QCOMPARE(read(), QStringList({QString(), QStringLiteral("4")}));
+
+			//No core of it any more
+		w1->removeCore(0);
+		QCOMPARE(section(0), QString());
+		QVERIFY(wires.at(0)->properties().m_cable_uuid.isNull());
+		QVERIFY(!wires.at(0)->properties().m_section_from_cable);
 	}
 
 		//A cable's comment (#2002): kept by the file only when there is

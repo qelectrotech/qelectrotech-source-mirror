@@ -331,6 +331,9 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 		add("cable_uuid", m_cable_uuid.toString());
 		add("cable_slot", QString::number(m_cable_slot));
 	}
+		//Written only when the cable gives a cross-section
+	if (m_section_from_cable)
+		add("section_from_cable", QStringLiteral("true"));
 	add("bus", m_bus);
 	add("function", m_function);
 		//Written only when set, so a conductor without a potential type
@@ -423,6 +426,7 @@ void ConductorProperties::fromXml(QDomElement &e)
 	m_cable              = e.attribute("cable");
 	m_cable_uuid         = QUuid(e.attribute("cable_uuid"));
 	m_cable_slot         = e.attribute("cable_slot", QString::number(-1)).toInt();
+	m_section_from_cable = e.attribute("section_from_cable") == QLatin1String("true");
 	m_bus                = e.attribute("bus");
 	m_function           = e.attribute("function");
 	m_potential_type     = e.attribute("potential_type");
@@ -982,6 +986,18 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 }
 
 /**
+	@brief ConductorProperties::dropCableSection
+	Take away the cross-section a cable gave, for a wire which is no core
+	of it: a section of the wire's own stays.
+*/
+void ConductorProperties::dropCableSection()
+{
+	if (!m_section_from_cable) return;
+	m_section_from_cable = false;
+	m_wire_section.clear();
+}
+
+/**
 	@brief ConductorProperties::applyChanges
 	Copy into this every attribute that differs between before and after,
 	and leave every other attribute as it is. The Selection properties
@@ -1218,6 +1234,7 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.m_cable == m_cable &&\
 		other.m_cable_uuid == m_cable_uuid &&\
 		other.m_cable_slot == m_cable_slot &&\
+		other.m_section_from_cable == m_section_from_cable &&\
 		other.m_bus == m_bus &&\
 		other.m_function == m_function &&\
 		other.m_potential_type == m_potential_type &&\
