@@ -215,6 +215,74 @@ class tst_diagramviewresize : public QObject
 					 qPrintable(text(before) + " became " + text(seenAt(view, place))));
 		}
 
+			//Folded at the left end, scrolled away and back to that end: what
+			//the fold could not scroll is forgotten
+		void scrolledAwayAndBackWhileFolded()
+		{
+			DiagramView *view = m_view;
+			QAction *fold = QetAppTest::action(QStringLiteral("fold_left_docks"));
+			QVERIFY(fold);
+			QScrollBar *across = view->horizontalScrollBar();
+			across->setValue(across->minimum());
+			settle();
+			const int width = view->width();
+			fold->trigger();
+			QTRY_VERIFY(view->width() > width + 100);
+			settle();
+			across->setValue(600);
+			settle();
+			across->setValue(across->minimum());
+			settle();
+			const QPoint place = middle(view);
+			const QPointF before = seenAt(view, place);
+			fold->trigger();
+			QTRY_COMPARE(view->width(), width);
+			settle();
+			QVERIFY2(QLineF(seenAt(view, place), before).length() < 1,
+					 qPrintable(text(before) + " became " + text(seenAt(view, place))));
+		}
+
+			//A row of tools taken from the top to the bottom: the folio moves in
+			//the window and keeps its size. The next resize must not move the
+			//drawing either.
+		void aToolBarMoved()
+		{
+			QETDiagramEditor *editor = QetAppTest::editor();
+			DiagramView *view = m_view;
+			auto *dock = editor->findChild<QDockWidget *>(QStringLiteral("projects panel"));
+			QVERIFY(dock);
+			QToolBar bar;
+			bar.setObjectName(QStringLiteral("test_bar"));
+			bar.addAction(QStringLiteral("Test"));
+			editor->addToolBarBreak(Qt::TopToolBarArea);
+			editor->addToolBar(Qt::TopToolBarArea, &bar);
+			bar.show();
+			settle();
+			const QPoint place = middle(view);
+			const QPointF before = seenAt(view, place);
+			const QSize size = view->size();
+			const int top = view->mapTo(editor, QPoint(0, 0)).y();
+
+			editor->addToolBar(Qt::BottomToolBarArea, &bar);
+			QTRY_VERIFY(view->mapTo(editor, QPoint(0, 0)).y() < top - 10);
+			settle();
+			QCOMPARE(view->size(), size);
+			QVERIFY2(QLineF(seenAt(view, place), before).length() < 1,
+					 qPrintable(text(before) + " became " + text(seenAt(view, place))));
+
+			const QPointF then = seenAt(view, place);
+			const int dock_width = dock->width();
+			editor->resizeDocks({dock}, {dock_width + 150}, Qt::Horizontal);
+			QTRY_COMPARE(view->width(), size.width() - 150);
+			settle();
+			const QPointF after = seenAt(view, place);
+			editor->resizeDocks({dock}, {dock_width}, Qt::Horizontal);
+			editor->removeToolBar(&bar);
+			settle();
+			QVERIFY2(QLineF(after, then).length() < 1,
+					 qPrintable(text(then) + " became " + text(after)));
+		}
+
 			//A row of tools comes above the folio, then goes
 		void aToolBarAdded_data()
 		{
@@ -308,6 +376,132 @@ class tst_diagramviewresize : public QObject
 			settle();
 			QVERIFY2(QLineF(seenAt(view, place), before).length() < 1,
 					 qPrintable(text(before) + " became " + text(seenAt(view, place))));
+		}
+
+			//The docks folded and unfolded while another folio is shown: the
+			//folio comes back at the same size, without a resize
+		void aFolioShownAgainAtTheSameSize()
+		{
+			DiagramView *view = m_view;
+			QAction *fold = QetAppTest::action(QStringLiteral("fold_left_docks"));
+			QTabWidget *tabs = nullptr;
+			for (QWidget *w = view; w && !tabs; w = w->parentWidget()) {
+				tabs = qobject_cast<QTabWidget *>(w);
+			}
+			QVERIFY(fold && tabs);
+			const int width = view->width();
+			view->diagram()->project()->addNewDiagram();
+			QTRY_VERIFY(!view->isVisible());
+			fold->trigger();
+			settle();
+			fold->trigger();
+			settle();
+			tabs->setCurrentWidget(view);
+			QTRY_VERIFY(view->isVisible());
+			settle();
+			QCOMPARE(view->width(), width);
+			const QPoint place = middle(view);
+			const QPointF before = seenAt(view, place);
+
+			fold->trigger();
+			QTRY_VERIFY(view->width() > width + 100);
+			settle();
+			const QPointF after = seenAt(view, place);
+			fold->trigger();
+			QTRY_COMPARE(view->width(), width);
+			QVERIFY2(QLineF(after, before).length() < 1,
+					 qPrintable(text(before) + " became " + text(after)));
+		}
+
+			//The docks folded on this folio, unfolded while another one is
+			//shown: this one comes back as it was before the fold
+		void unfoldedWhileAnotherFolioIsShown()
+		{
+			DiagramView *view = m_view;
+			QAction *fold = QetAppTest::action(QStringLiteral("fold_left_docks"));
+			QTabWidget *tabs = nullptr;
+			for (QWidget *w = view; w && !tabs; w = w->parentWidget()) {
+				tabs = qobject_cast<QTabWidget *>(w);
+			}
+			QVERIFY(fold && tabs);
+			const QPoint place = middle(view);
+			const QPointF before = seenAt(view, place);
+			const int width = view->width();
+
+			fold->trigger();
+			QTRY_VERIFY(view->width() > width + 100);
+			settle();
+			view->diagram()->project()->addNewDiagram();
+			QTRY_VERIFY(!view->isVisible());
+			fold->trigger();
+			settle();
+			tabs->setCurrentWidget(view);
+			QTRY_COMPARE(view->width(), width);
+			settle();
+			QVERIFY2(QLineF(seenAt(view, place), before).length() < 1,
+					 qPrintable(text(before) + " became " + text(seenAt(view, place))));
+		}
+
+			//A row of tools taken from the top to the bottom while another folio
+			//is shown: this one comes back at the same size, higher in the window
+		void aToolBarMovedWhileAnotherFolioIsShown()
+		{
+			QETDiagramEditor *editor = QetAppTest::editor();
+			DiagramView *view = m_view;
+			QTabWidget *tabs = nullptr;
+			for (QWidget *w = view; w && !tabs; w = w->parentWidget()) {
+				tabs = qobject_cast<QTabWidget *>(w);
+			}
+			QVERIFY(tabs);
+			QToolBar bar;
+			bar.setObjectName(QStringLiteral("test_bar"));
+			bar.addAction(QStringLiteral("Test"));
+			editor->addToolBarBreak(Qt::TopToolBarArea);
+			editor->addToolBar(Qt::TopToolBarArea, &bar);
+			bar.show();
+			settle();
+			const QPoint place = middle(view);
+			const QPointF before = seenAt(view, place);
+			const int top = view->mapTo(editor, QPoint(0, 0)).y();
+
+			view->diagram()->project()->addNewDiagram();
+			QTRY_VERIFY(!view->isVisible());
+			editor->addToolBar(Qt::BottomToolBarArea, &bar);
+			settle();
+			tabs->setCurrentWidget(view);
+			QTRY_VERIFY(view->isVisible());
+			settle();
+			const QPointF after = seenAt(view, place);
+			const int moved = top - view->mapTo(editor, QPoint(0, 0)).y();
+			editor->removeToolBar(&bar);
+			settle();
+			QVERIFY(moved > 10);
+			QVERIFY2(QLineF(after, before).length() < 1,
+					 qPrintable(text(before) + " became " + text(after)));
+		}
+
+			//The rulers shown, then hidden, while another folio is shown
+		void rulersToggledWhileAnotherFolioIsShown()
+		{
+			DiagramView *view = m_view;
+			QTabWidget *tabs = nullptr;
+			for (QWidget *w = view; w && !tabs; w = w->parentWidget()) {
+				tabs = qobject_cast<QTabWidget *>(w);
+			}
+			QVERIFY(tabs);
+			const QPoint place = middle(view);
+			const QPointF before = seenAt(view, place);
+			for (const bool shown : {true, false}) {
+				view->diagram()->project()->addNewDiagram();
+				QTRY_VERIFY(!view->isVisible());
+				view->setCellRulersShown(shown);
+				settle();
+				tabs->setCurrentWidget(view);
+				QTRY_VERIFY(view->isVisible());
+				settle();
+				QVERIFY2(QLineF(seenAt(view, place), before).length() < 1,
+						 qPrintable(text(before) + " became " + text(seenAt(view, place))));
+			}
 		}
 
 			//A folio in a sub-window, pulled by its top left corner
