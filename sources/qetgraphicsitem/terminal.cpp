@@ -1370,12 +1370,21 @@ namespace {
 			const auto real = block->realTerminal();
 			TerminalStrip *strip = block->parentTerminalStrip();
 			if (real && strip) {
-				for (const auto &bridge : strip->bridgesOf(real)) {
+					//A symbol joined to a level is in the bridges of the
+					//level, and the symbols joined to a bridged level are
+					//bridged with it (issue #2136)
+				for (const auto &bridge : strip->bridgesOf(real->blockHead())) {
 					for (const auto &other : bridge->realTerminals()) {
-						Element *other_element = other ? other->element() : nullptr;
-						if (other_element && other_element != element
-							&& (all_diagram || other_element->diagram() == diagram_of))
-							blocks << other_element;
+						if (!other) continue;
+						QList<Element *> drawings {other->element()};
+						for (const auto &joined : other->joinedDrawings())
+							if (joined) drawings << joined->element();
+						for (Element *other_element : std::as_const(drawings)) {
+							if (other_element && other_element != element
+								&& !blocks.contains(other_element)
+								&& (all_diagram || other_element->diagram() == diagram_of))
+								blocks << other_element;
+						}
 					}
 				}
 			}

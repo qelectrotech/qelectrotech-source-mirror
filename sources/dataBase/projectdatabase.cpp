@@ -2115,7 +2115,34 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 				bridges[known.value()] << it.value().first;
 			}
 		}
-		for (const QStringList &blocks : std::as_const(bridges)) {
+			//A symbol joined to a terminal as one more drawing of it
+			//(issue #2136) is in the terminal's bridges
+		QHash<QString, QStringList> drawings_of;
+		{
+			QSqlQuery query(db);
+			query.exec(QStringLiteral("SELECT strip_uuid, section, ord, name, value "
+									  "FROM terminal_strip_value "
+									  "WHERE section LIKE 'terminal_strip/layout/physical_terminal%/real_terminal' "
+									  "AND name IN ('element_uuid', 'drawing_of') "
+									  "ORDER BY strip_uuid, section, ord"));
+			QHash<QString, std::pair<QString, QString>> rows;
+			while (query.next()) {
+				const QString key = query.value(0).toString() + QLatin1Char('|')
+						+ query.value(1).toString() + QLatin1Char('|')
+						+ query.value(2).toString();
+				auto &row = rows[key];
+				if (query.value(3).toString() == QLatin1String("element_uuid"))
+					row.first = query.value(4).toString();
+				else
+					row.second = query.value(4).toString();
+			}
+			for (const auto &row : std::as_const(rows))
+				if (!row.first.isEmpty() && !row.second.isEmpty())
+					drawings_of[row.second] << row.first;
+		}
+		for (QStringList blocks : std::as_const(bridges)) {
+			for (const QString &block : QStringList(blocks))
+				blocks << drawings_of.value(block);
 			int first = -1;
 			for (const QString &block : blocks) {
 				if (isolating.contains(block)) continue;
