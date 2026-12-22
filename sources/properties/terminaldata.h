@@ -22,7 +22,6 @@
 #include "propertiesinterface.h"
 
 #include <QColor>
-#include <QDebug>
 #include <QFont>
 #include <QPointF>
 #include <QStringList>
@@ -103,8 +102,7 @@ class TerminalData : public PropertiesInterface
 			if (string == QLatin1String("pipe"))   return Pipe;
 			if (string == QLatin1String("signal")) return Signal;
 			if (!string.isEmpty() && string != QLatin1String("electrical")) {
-				qWarning().noquote() << QStringLiteral("Unknown medium \"%1\", read as electrical")
-										.arg(string);
+				qWarning("Unknown medium \"%s\", read as electrical", qUtf8Printable(string));
 			}
 			return Electrical;
 		}
