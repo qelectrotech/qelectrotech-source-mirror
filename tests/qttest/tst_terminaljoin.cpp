@@ -197,6 +197,13 @@ class tst_terminaljoin : public QObject
 			panel_.apply();
 		}
 		QVERIFY(!element_->elementInformations().contains(RealTerminal::clampingPointsInfoKey()));
+			//Several symbols at once: no field, the clamping points are
+			//each symbol's own
+		{
+			ElementInfoWidget panel_(QList<Element *>{element_, head()->element()});
+			auto *field_ = panel_.findChild<QLineEdit *>(QStringLiteral("m_clamping_points_le"));
+			QVERIFY(!field_ || field_->isHidden() || field_->parentWidget()->isHidden());
+		}
 	}
 
 		//A joined symbol leaves its place: the block carries its wires

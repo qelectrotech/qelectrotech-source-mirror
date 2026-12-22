@@ -738,6 +738,12 @@ void ElementInfoWidget::updateUi()
 		//We disable live edit to avoid wrong undo when we fill the line edit with new text
 	if (m_live_edit) disableLiveEdit();
 
+		//The clamping points are a symbol's own: there is no value to
+		//give several symbols at once (issue #2136)
+	if (m_clamping_points_le) {
+		m_clamping_points_le->parentWidget()->setVisible(!isMultiEdit());
+	}
+
 	if (isMultiEdit())
 	{
 		m_multi_updating = true;
