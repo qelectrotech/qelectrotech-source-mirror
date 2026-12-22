@@ -16,7 +16,6 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 // SPDX-License-Identifier: GPL-2.0-or-later
-#include "cable/cable.h"
 #include "bomexport.h"
 #include "cable/cable.h"
 #include "cable/editcablecommand.h"
