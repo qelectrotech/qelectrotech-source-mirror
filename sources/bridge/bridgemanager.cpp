@@ -1861,9 +1861,12 @@ QString BridgeManager::tensionOf(QETProject *project, Bridge *bridge)
 bool BridgeManager::chooseJoinedNumber(QETProject *project,
 									   const QList<Element *> &blocks,
 									   JoinedNumber *answer,
-									   QWidget *widget)
+									   QWidget *widget,
+									   bool joined_terminals)
 {
-	if (!project || !project->bridgesJoinPotential() || !answer) {
+	if (!project || !answer
+		|| !(joined_terminals ? project->joinedTerminalsOneCircuit()
+							  : project->bridgesJoinPotential())) {
 		return true;
 	}
 
@@ -1879,7 +1882,13 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 				.value(QStringLiteral("potential_isolating")).toString())) {
 			continue;
 		}
-		for (Terminal *pin : block->terminals()) {
+			//A block with no wire of its own may be on a potential already,
+			//over a bridge or another symbol of the same terminal (#2136)
+		QList<Terminal *> pins = block->terminals();
+		if (!pins.isEmpty()) {
+			pins << relatedPotentialTerminal(pins.first(), true);
+		}
+		for (Terminal *pin : std::as_const(pins)) {
 			for (Conductor *wire : pin->conductors()) {
 				if (!wire || potential_of.contains(wire)) continue;
 					//Only wires have a potential, and a number to join

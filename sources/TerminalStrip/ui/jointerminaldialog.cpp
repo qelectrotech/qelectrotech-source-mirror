@@ -21,6 +21,7 @@
 #include "../physicalterminal.h"
 #include "../realterminal.h"
 #include "../terminalstrip.h"
+#include "../../bridge/bridgemanager.h"
 #include "../../diagram.h"
 #include "../../qetgraphicsitem/terminal.h"
 #include "../../qetgraphicsitem/terminalelement.h"
@@ -475,12 +476,27 @@ QSharedPointer<RealTerminal> JoinTerminalDialog::chosen() const
 
 /**
  * @brief JoinTerminalDialog::command
- * @return the undo command of what is chosen in the dialog, or nullptr
+ * Joined terminals being one circuit, the wires of the symbol and of the
+ * block may carry different numbers: the user is asked which one to keep,
+ * and it is given in the same step.
+ * @return the undo command of what is chosen in the dialog, or nullptr;
+ * also when the user cancelled that question
  */
 QUndoCommand *JoinTerminalDialog::command() const
 {
-	return join(m_symbol.data(), chosen(), m_points->text(),
-				m_take_label->isChecked());
+	const auto head_ = chosen();
+	QETProject *project_ = m_symbol && m_symbol->diagram()
+			? m_symbol->diagram()->project() : nullptr;
+	BridgeManager::JoinedNumber number_;
+	if (head_ && !BridgeManager::chooseJoinedNumber(project_,
+			{head_->element(), m_symbol.data()}, &number_, parentWidget(),
+			true)) {
+		return nullptr;
+	}
+	QUndoCommand *undo_ = join(m_symbol.data(), head_, m_points->text(),
+							   m_take_label->isChecked());
+	BridgeManager::giveJoinedNumber(number_, undo_);
+	return undo_;
 }
 
 void JoinTerminalDialog::fill()

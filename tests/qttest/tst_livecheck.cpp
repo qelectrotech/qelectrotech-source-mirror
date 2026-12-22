@@ -638,6 +638,46 @@ class tst_livecheck : public QObject
 			QTRY_COMPARE(int(check.news().size()), 1);
 		}
 
+			/// Joined terminals made one circuit: a clash it brings is the
+			/// option's, no news
+		void joiningByDrawingsIsAnOption()
+		{
+			QETProject project(copy(QStringLiteral("bridge_tracks.qet")));
+			typesOn(project, true);
+			TerminalStrip *strip = project.terminalStrip().value(0);
+			QVERIFY(strip);
+			QList<QSharedPointer<RealTerminal>> ends;
+			for (const auto &real : strip->realTerminals())
+				if (real->element() && strip->bridgesOf(real).isEmpty()
+					&& real->element()->terminals().first()->conductors().isEmpty())
+					ends << real;
+			QVERIFY(ends.size() >= 2);
+			QVERIFY(strip->joinTerminals(ends.at(0), {ends.at(1)}));
+			const auto p = points(project, 4);
+			for (int i = 0 ; i < 2 ; ++i) {
+				p[i]->diagram()->removeItem(p[i]);
+				ends.at(i)->element()->diagram()->addItem(p[i]);
+				wire(project, ends.at(i)->element(), p[i], QString(),
+					 i ? QStringLiteral("N") : QStringLiteral("L1"));
+			}
+			const auto found = [&project]() {
+				return int(ProjectCheck::run(
+							   &project, ProjectCheck::Kind::PotentialTypes)
+						   .findings.size());
+			};
+			const int types = found();
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+
+			project.setJoinedTerminalsOneCircuit(true);
+			label(project, p[2], QStringLiteral("-K76"));
+			QVERIFY(settle(check));
+			QCOMPARE(found(), types + 1);
+			QVERIFY(check.news().isEmpty());
+		}
+
 			/// Accepted, or its check switched off: gone without an edit
 		void acceptedItGoes()
 		{

@@ -21,6 +21,7 @@
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripbridge.h"
 #include "TerminalStrip/terminalstriplabels.h"
+#include "TerminalStrip/ui/terminalstripeditor.h"
 #include "duplicatelabels.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
@@ -43,7 +44,9 @@
 #include <QDialog>
 #include <QDomDocument>
 #include <QGraphicsSceneMouseEvent>
+#include <QMessageBox>
 #include <QPointer>
+#include <QPushButton>
 #include <QSharedPointer>
 #include <QTimer>
 #include <QUndoStack>
@@ -228,6 +231,206 @@ private slots:
 		QVERIFY2(joinedInDatabase(project, f), "and the database says the same");
 	}
 
+
+		//Joined symbols are one circuit when the project says so: in the
+		//drawing and in the database, bridges ticked or not
+	void joinedSymbolsAreOneCircuitOnlyWhenTicked()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		TerminalStrip *strip = project.terminalStrip().first();
+		strip->unBridge({f.first, f.second});
+		QVERIFY(strip->joinTerminals(f.first, {f.second}));
+		QVERIFY(!project.joinedTerminalsOneCircuit());
+		project.setBridgesJoinPotential(true);
+		QVERIFY2(!joinedInDrawing(f), "bridges ticked: no bridge here");
+		QVERIFY(!joinedInDatabase(project, f));
+		project.setBridgesJoinPotential(false);
+
+		project.setJoinedTerminalsOneCircuit(true);
+		QVERIFY(joinedInDrawing(f));
+		QVERIFY(f.second_wire->relatedPotentialConductors(true)
+				.contains(f.first_wire));
+		QVERIFY(joinedInDatabase(project, f));
+
+			//Two symbols of one terminal, neither its own: both joined to
+			//a third
+		QVERIFY(strip->unjoinTerminals({f.second}));
+		QVERIFY(!joinedInDrawing(f));
+		QVERIFY(!joinedInDatabase(project, f));
+		const auto level = levelToJoin(project, f);
+		QVERIFY(level);
+		QVERIFY(strip->joinTerminals(level, {f.first, f.second}));
+		QVERIFY(joinedInDrawing(f));
+		QVERIFY(joinedInDatabase(project, f));
+
+			//Function separation keeps its sides, and so the circuits, apart
+		DiagramContext info = f.second->element()->elementInformations();
+		info.addValue(QStringLiteral("potential_isolating"), QStringLiteral("true"));
+		f.second->element()->setElementInformations(info);
+		QVERIFY(!joinedInDrawing(f));
+		QVERIFY(!joinedInDatabase(project, f));
+	}
+
+		//Joining two wires with different numbers asks which one to keep
+	void joiningAsksForTheNumber()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		number(f.first_wire, QStringLiteral("101"));
+		number(f.second_wire, QStringLiteral("102"));
+		const QList<Element *> symbols {f.first->element(), f.second->element()};
+		for (const bool on : {false, true}) {
+			project.setJoinedTerminalsOneCircuit(on);
+			auto asked = QSharedPointer<bool>::create(false);
+			answerNextDialog(true, asked, 8);
+			BridgeManager::JoinedNumber answer;
+			QVERIFY(BridgeManager::chooseJoinedNumber(
+						&project, symbols, &answer, nullptr, true));
+			QTest::qWait(300);	//every retry of the answer has run
+			QCOMPARE(*asked, on);
+			QCOMPARE(answer.isEmpty(), !on);
+		}
+	}
+
+		//The first symbol of the block has no wire; the number of the one
+		//joined to it already counts
+	void joiningAsksWhenTheFirstSymbolHasNoWire()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		number(f.first_wire, QStringLiteral("101"));
+		number(f.second_wire, QStringLiteral("102"));
+		project.setJoinedTerminalsOneCircuit(true);
+		const auto level = levelToJoin(project, f);
+		QVERIFY(level);
+		for (Terminal *pin : level->element()->terminals())
+			for (Conductor *wire : pin->conductors()) {
+				wire->diagram()->removeItem(wire);
+				delete wire;
+			}
+		QVERIFY(project.terminalStrip().first()->joinTerminals(level, {f.first}));
+
+		auto asked = QSharedPointer<bool>::create(false);
+		answerNextDialog(true, asked, 8);
+		BridgeManager::JoinedNumber answer;
+		QVERIFY(BridgeManager::chooseJoinedNumber(
+					&project, {level->element(), f.second->element()},
+					&answer, nullptr, true));
+		QTest::qWait(300);
+		QVERIFY(*asked);
+		QVERIFY(answer.wires.contains(f.first_wire));
+		QVERIFY(answer.wires.contains(f.second_wire));
+	}
+
+		//The terminal block manager joins two terminals whose circuits
+		//meet: one number on all of it, in one undo step, and nothing at
+		//all when the second question is cancelled
+	void sameLabelJoinsMeetOnOneNumber()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		TerminalStrip *strip = project.terminalStrip().first();
+		QVector<QSharedPointer<RealTerminal>> rest;
+		for (const auto &real : strip->realTerminals()) {
+			if (!real || !real->element()) continue;
+			for (const auto &bridge : strip->bridgesOf(real))
+				strip->unBridge(bridge->realTerminals());
+			if (real != f.first && real != f.second) rest << real;
+		}
+		QVERIFY(rest.size() >= 2);
+			//first and second: 101 and 102; the others: 102, over a wire
+			//from second, and 103
+		const auto lone = [](const QSharedPointer<RealTerminal> &real) {
+			for (Terminal *pin : real->element()->terminals())
+				for (Conductor *wire : pin->conductors()) {
+					wire->diagram()->removeItem(wire);
+					delete wire;
+				}
+			return real->element()->terminals().first();
+		};
+		Terminal *third = lone(rest.at(0)), *fourth = lone(rest.at(1));
+		Terminal *far_end = f.second_wire->terminal1->parentElement()
+						== f.second->element() ? f.second_wire->terminal2
+											   : f.second_wire->terminal1;
+		f.folio->removeItem(f.second_wire);
+		delete f.second_wire;
+		auto *second_wire = new Conductor(
+					f.second->element()->terminals().first(), third);
+		auto *last_wire = new Conductor(fourth, far_end);
+		f.folio->addItem(second_wire);
+		f.folio->addItem(last_wire);
+		const QList<Conductor *> wires {f.first_wire, second_wire, last_wire};
+		const QStringList before {QStringLiteral("101"), QStringLiteral("102"),
+								  QStringLiteral("103")};
+		for (int i = 0 ; i < 3 ; ++i) number(wires.at(i), before.at(i));
+		const auto label = [](const QSharedPointer<RealTerminal> &real,
+							  const QString &text) {
+			DiagramContext info = real->element()->elementInformations();
+			info.addValue(QStringLiteral("label"), text);
+			info.addValue(QStringLiteral("formula"), text);
+			real->element()->setElementInformations(info);
+		};
+		label(f.first, QStringLiteral("X1:91"));
+		label(f.second, QStringLiteral("X1:91"));
+		label(rest.at(0), QStringLiteral("X1:92"));
+		label(rest.at(1), QStringLiteral("X1:92"));
+		project.setJoinedTerminalsOneCircuit(true);
+		QCOMPARE(strip->sameLabelJoins().size(), 2);
+		const auto numbers = [&wires]() {
+			QStringList list;
+			for (const Conductor *wire : wires) list << wire->properties().text;
+			return list;
+		};
+
+		TerminalStripEditor editor(&project);
+		editor.setCurrentStrip(strip);
+		QPushButton *button = nullptr;
+		for (auto *found : editor.findChildren<QPushButton *>())
+			if (found->text() == QStringLiteral("Join terminals with the same label..."))
+				button = found;
+		QVERIFY(button);
+
+			//Yes to the list, then the first number offered; @p cancelled
+			//says which number question is cancelled instead
+		int questions = 0, cancelled = 2;
+		QTimer answers;
+		connect(&answers, &QTimer::timeout, &answers, [&questions, &cancelled]() {
+			QWidget *modal = QApplication::activeModalWidget();
+			if (auto *box = qobject_cast<QMessageBox *>(modal)) {
+				box->button(QMessageBox::Yes)->click();
+			} else if (auto *dialog = qobject_cast<QDialog *>(modal)) {
+				++questions == cancelled ? dialog->reject() : dialog->accept();
+			}
+		});
+		answers.start(20);
+		const int steps = project.undoStack()->count();
+		button->click();
+		QCOMPARE(questions, 2);
+		QCOMPARE(project.undoStack()->count(), steps);
+		QCOMPARE(numbers(), before);
+		QCOMPARE(strip->sameLabelJoins().size(), 2);
+
+		questions = 0;
+		cancelled = 0;
+		button->click();
+		answers.stop();
+		QCOMPARE(questions, 2);
+		QCOMPARE(project.undoStack()->count(), steps + 1);
+		QVERIFY(strip->sameLabelJoins().isEmpty());
+		const QStringList after = numbers();
+		QCOMPARE(after.count(after.first()), 3);
+		QVERIFY(f.first_wire->relatedPotentialConductors(true)
+				.contains(last_wire));
+
+		project.undoStack()->undo();
+		QCOMPARE(numbers(), before);
+		QCOMPARE(strip->sameLabelJoins().size(), 2);
+	}
 
 		//Joined, two symbols wired apart are one terminal: no duplicate
 	void aJoinedSymbolIsNoDuplicateLabel()
@@ -794,6 +997,7 @@ private slots:
 			project.setFilePath(off_path);
 			QVERIFY(project.write().isOk());
 			project.setBridgesJoinPotential(true);
+			project.setJoinedTerminalsOneCircuit(true);
 			project.setFilePath(on_path);
 			QVERIFY(project.write().isOk());
 		}
@@ -806,9 +1010,12 @@ private slots:
 
 		QETProject off(off_path);
 		QVERIFY(!off.bridgesJoinPotential());
+		QVERIFY(!off.joinedTerminalsOneCircuit());
 		QETProject on(on_path);
 		QCOMPARE(on.state(), QETProject::Ok);
 		QVERIFY(on.bridgesJoinPotential());
+		QVERIFY(on.joinedTerminalsOneCircuit());
+		QVERIFY(!on.terminalsJoinByLabel());
 	}
 };
 

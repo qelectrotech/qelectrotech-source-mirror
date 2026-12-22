@@ -562,6 +562,9 @@ class projectDataBase : public QObject
 															   const PotentialGroups &groups);
 			/// The mode the project_setting rows of @p db name
 		static bool bridgesJoinPotentialOf(const QSqlDatabase &db);
+			/// Whether the symbols joined as one terminal are one circuit
+			/// (issue #2136), from the same rows
+		static bool joinedTerminalsOneCircuitOf(const QSqlDatabase &db);
 		static PotentialTypes::Mode potentialModeOf(const QSqlDatabase &db);
 			/// (Re)build the TEMP table potential_member and the TEMP view
 			/// wire_potential_view; neither is ever saved

@@ -3223,6 +3223,24 @@ void QETProject::setTerminalSides(bool sides)
 }
 
 /**
+	@brief QETProject::setJoinedTerminalsOneCircuit
+	Make the symbols joined as one terminal one potential, or not (issue
+	#2136). As setBridgesJoinPotential(): what is worked out from the
+	potential changes, no wire already drawn is renamed.
+*/
+void QETProject::setJoinedTerminalsOneCircuit(bool one)
+{
+	if (one == m_joined_terminals_one_circuit)
+		return;
+	m_joined_terminals_one_circuit = one;
+	storeSettings();
+	for (Diagram *diagram : builtFolios())
+		for (Conductor *wire : diagram->conductors())
+			wire->calculateTextItemPosition();
+	setModified(true);
+}
+
+/**
 	@brief QETProject::setBridgesJoinPotential
 	Make the terminals a bridge joins one potential, or not (#2048). Only
 	what is worked out from the potential changes -- the numbers and the
@@ -5711,6 +5729,9 @@ void QETProject::readDefaultPropertiesXml(QDomDocument &xml_project)
 	m_terminal_sides =
 			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_sides"))
 			.attribute(QStringLiteral("used")) == QLatin1String("true");
+	m_joined_terminals_one_circuit =
+			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_join"))
+			.attribute(QStringLiteral("one_circuit")) == QLatin1String("true");
 
 		// By default, use value find in the global conf of QElectroTech
 	default_border_properties_	   = BorderProperties::    defaultProperties();
@@ -7169,11 +7190,19 @@ void QETProject::writeDefaultPropertiesXml(QDomElement &xml_element)
 		join.setAttribute(QStringLiteral("join"), QStringLiteral("true"));
 		xml_element.appendChild(join);
 	}
-		//The same for joining terminals by their label (issue #2136)
-	if (m_terminals_join_by_label) {
+		//The same for joining terminals by their label, and for joined
+		//terminals being one circuit (issue #2136)
+	if (m_terminals_join_by_label || m_joined_terminals_one_circuit) {
 		QDomElement join =
 				xml_document.createElement(QStringLiteral("terminal_join"));
-		join.setAttribute(QStringLiteral("by_label"), QStringLiteral("true"));
+		if (m_terminals_join_by_label) {
+			join.setAttribute(QStringLiteral("by_label"),
+							  QStringLiteral("true"));
+		}
+		if (m_joined_terminals_one_circuit) {
+			join.setAttribute(QStringLiteral("one_circuit"),
+							  QStringLiteral("true"));
+		}
 		xml_element.appendChild(join);
 	}
 		//The same for the internal and external sides of the terminals

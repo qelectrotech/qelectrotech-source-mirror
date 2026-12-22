@@ -313,13 +313,17 @@ class BridgeManager
 				carrying different numbers, ask which number it takes --
 				the question a new wire joining two potentials asks -- and
 				say it in @p answer, for giveJoinedNumber().
+				@p joined_terminals: @p blocks are to be joined as one
+				terminal (#2136), not bridged, and the project setting that
+				counts is that joined terminals are one circuit.
 				@return false when the user cancelled: then nothing is to
 				be built at all
 			*/
 		static bool chooseJoinedNumber(QETProject *project,
 									   const QList<Element *> &blocks,
 									   JoinedNumber *answer,
-									   QWidget *widget = nullptr);
+									   QWidget *widget = nullptr,
+									   bool joined_terminals = false);
 			///Give every wire of @p answer its number, as children of
 			///@p parent: the bridge and the numbers are one undo step
 		static void giveJoinedNumber(const JoinedNumber &answer, QUndoCommand *parent);
