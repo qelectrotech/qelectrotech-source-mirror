@@ -336,6 +336,16 @@ class tst_circuitcheck : public QObject
 			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("4x1,5 OLFLEX")), 1.5);
 			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("2,5 XLPE")), 2.5);
 			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3x")), 0.0);
+				//A word or a leading decimal after the count: the section
+				//is read after it, never the count, which would make the
+				//wire look larger than it is
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3x Cu 2,5")), 2.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3 x Cu 2,5")), 2.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3G Cu 1,5")), 1.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3x,75")), 0.75);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3G,75")), 0.75);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("5G")), 0.0);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("4G1,5 X")), 1.5);
 			QCOMPARE(CircuitCheck::sectionOf(QString()), 0.0);
 		}
 

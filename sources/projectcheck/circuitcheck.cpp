@@ -1331,17 +1331,25 @@ double CircuitCheck::ratedCurrentOf(Element *e)
 double CircuitCheck::sectionOf(QString text)
 {
 	static const QRegularExpression value(QStringLiteral("\\d+(?:[.,]\\d+)?"));
-		// the x or G of "3x1,5" and "3G1,5" stands between a count and a
-		// number; a letter of a word after the section ("16 mm² grey",
-		// "4G1,5 OLFLEX") is none. A count with nothing after it ("3x")
-		// gives no section
+		// the x or G of "3x1,5", "3G1,5", "3x,75" and "3x Cu 2,5" follows a
+		// count: the section is read after it. A letter of a word after the
+		// section ("16 mm² grey", "4G1,5 OLFLEX") is none, and a count with
+		// no number after it ("3x", "5G") gives no section, never the count
 	static const QRegularExpression times(QStringLiteral(
-		"(?<=\\d)\\s*[xX×gG](?=\\s*\\(?\\s*\\d)|(?<=\\d)(?:[xX×]|\\s+[x×])\\s*$"));
+		"(?<=\\d)\\s*[xX×gG](?=\\s*\\(?\\s*[.,]?\\d)"
+		"|(?<=\\d)[xX×gG](?![^\\W\\d_])"
+		"|(?<=\\d)\\s+[x×](?![^\\W\\d_])"));
+		// ",75" after the count is 0,75
+	static const QRegularExpression leading(QStringLiteral("^(\\s*\\(?\\s*)[.,](?=\\d)"));
 	text = text.trimmed();
 	QRegularExpressionMatch last;
 	for (auto it = times.globalMatch(text); it.hasNext();)
 		last = it.next();
-	if (last.hasMatch()) text = text.mid(last.capturedEnd());
+	if (last.hasMatch()) {
+		text = text.mid(last.capturedEnd());
+		const QRegularExpressionMatch lead = leading.match(text);
+		if (lead.hasMatch()) text.insert(lead.capturedEnd(1), QLatin1Char('0'));
+	}
 	const QRegularExpressionMatch m = value.match(text);
 	return m.hasMatch() ? numberOf(m.captured(0)) : 0;
 }
