@@ -48,6 +48,9 @@
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripbridge.h"
 #include "diagram.h"
+#include "duplicatelabels.h"
+#include "labellistexport.h"
+#include "ui/terminalpropertieswidget.h"
 #include "diagramcontent.h"
 #include "diagramcontext.h"
 #include "qetgraphicsitem/terminalelement.h"
@@ -61,6 +64,7 @@
 #include "qetproject.h"
 #include "qetresult.h"
 
+#include <QComboBox>
 #include <QDomDocument>
 #include <QFile>
 #include <QItemSelectionModel>
@@ -109,6 +113,31 @@ class tst_terminaljoin : public QObject
 		DiagramContext info_ = real->element()->elementInformations();
 		info_.addValue(RealTerminal::clampingPointsInfoKey(), points);
 		real->element()->setElementInformations(info_);
+	}
+
+		//Gives the second symbol the label of the first one
+	void sameLabel() const
+	{
+		DiagramContext info_ = other()->element()->elementInformations();
+		info_.addValue(QStringLiteral("label"), head()->label());
+		info_.addValue(QStringLiteral("formula"), head()->label());
+		for (const QString &key : {QStringLiteral("plant"), QStringLiteral("location")}) {
+			info_.addValue(key, head()->element()->elementInformations().value(key));
+		}
+		other()->element()->setElementInformations(info_);
+	}
+
+		//The components the duplicate check reports with one of the two
+	int duplicatesOfThePair() const
+	{
+		int count_ = 0;
+		for (const auto &group : DuplicateLabels::find(m_project)) {
+			if (group.kind != DuplicateLabels::Kind::Component) continue;
+			for (const auto &occurrence : group.occurrences) {
+				if (occurrence.item.data() == other()->element()) ++count_;
+			}
+		}
+		return count_;
 	}
 
   private slots:
@@ -819,6 +848,87 @@ class tst_terminaljoin : public QObject
 		//The terminals view of the project database: a joined drawing is
 		//a row on its level that names the terminal it draws, and the
 		//levels after it are counted as before
+		//One terminal drawn twice is no duplicate label, though one of
+		//its symbols has no wire (two wired ones: tst_bridgepotential)
+	void aJoinedSymbolIsNoDuplicateLabel()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		for (Conductor *wire : other()->element()->conductors()) {
+			wire->diagram()->removeItem(wire);
+			delete wire;
+		}
+		QCOMPARE(duplicatesOfThePair(), 1);
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(duplicatesOfThePair(), 0);
+	}
+
+		//...and gets one marker in the label list
+	void aJoinedTerminalIsOneMarker()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		const auto count_ = [this]() {
+			m_project->dataBase()->updateDB();
+			return LabelListExport::labels(m_project, LabelListExport::Terminals, false)
+					.count(head()->label());
+		};
+		const auto before_ = count_();
+		QVERIFY(before_ >= 2);
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(count_(), before_ - 1);
+	}
+
+		//A joined symbol is at the stage of its level, whatever its own
+	void aJoinedSymbolIsAtTheStageOfItsLevel()
+	{
+		const auto other_ = other();
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other_});
+		head()->setStage(1);
+		other_->setStage(0);
+		QVERIFY(strip->joinTerminals(head(), {other_}));
+		QCOMPARE(other_->stage(), 1);
+		BridgeCrossing a_, b_;
+		a_.element = head()->element();
+		b_.element = other_->element();
+		QVERIFY(BridgeManager::stageProblem({a_, b_}).isEmpty());
+	}
+
+		//A stage given to a free symbol is known before the symbols with
+		//the same label are joined
+	void aStageGivenToAFreeSymbolIsNotJoinedToAnotherStage()
+	{
+		const auto other_ = other();
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other_});
+		sameLabel();
+		QVERIFY(strip->removeTerminal(other_));
+		const int free_stage_ = other_->stage();
+		ElementData data_ = other_->element()->elementData();
+		data_.setTerminalForm(ElementData::TFormMultiLevel);
+		other_->element()->setElementData(data_);
+		strip->setName(TerminalStripAutoImport::stripNameForLabel(other_->label()));
+		m_project->setTerminalsJoinByLabel(true);
+
+		TerminalPropertiesWidget panel_(other_->element());
+		auto *stage_ = panel_.findChild<QComboBox *>(QStringLiteral("m_stage_cb"));
+		QVERIFY(stage_);
+		stage_->setCurrentIndex(stage_->findData(1));
+		QUndoCommand *command_ = panel_.associatedUndo();
+		QVERIFY(command_);
+		QUndoStack stack_;
+		stack_.push(command_);
+		QCOMPARE(other_->parentStrip(), strip);
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->stage(), 1);
+		stack_.undo();
+		QVERIFY(!other_->parentStrip());
+		QCOMPARE(other_->stage(), free_stage_);
+	}
+
 	void theTerminalsViewNamesTheDrawing()
 	{
 		const auto head_ = head();

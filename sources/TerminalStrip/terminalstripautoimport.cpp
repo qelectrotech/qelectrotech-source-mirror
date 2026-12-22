@@ -365,7 +365,11 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		}
 
 		if (!group_.free_terminals.isEmpty()) {
-			undo_->push(new AddTerminalToStripCommand(group_.free_terminals, strip_));
+				//Joined by label below, once sorted and grouped
+			auto add_ = new AddTerminalToStripCommand(
+						group_.free_terminals, strip_);
+			add_->setJoinByLabel(false);
+			undo_->push(add_);
 			added_ += group_.free_terminals.size();
 			if (!touched_strips_.contains(strip_)) {
 				touched_strips_.append(strip_);
@@ -381,8 +385,10 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 				if (entry_.second == strip_) {
 					continue;
 				}
-				undo_->push(new MoveTerminalCommand(
-					entry_.first->physicalTerminal(), entry_.second, strip_));
+				auto move_ = new MoveTerminalCommand(
+					entry_.first->physicalTerminal(), entry_.second, strip_);
+				move_->setJoinByLabel(false);
+				undo_->push(move_);
 				++moved_;
 				if (!touched_strips_.contains(strip_)) {
 					touched_strips_.append(strip_);
