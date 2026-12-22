@@ -151,10 +151,11 @@
     </xs:restriction>
   </xs:simpleType>
 
-  <!-- What a terminal connects; written only for another medium than
-       electrical, which is what a terminal without it is. -->
+  <!-- What a terminal connects. A terminal without it is electrical:
+       QElectroTech reads the word "electrical" but never writes it. -->
   <xs:simpleType name="terminalMedium">
     <xs:restriction base="xs:string">
+      <xs:enumeration value="electrical"/>
       <xs:enumeration value="pipe"/>
       <xs:enumeration value="signal"/>
     </xs:restriction>

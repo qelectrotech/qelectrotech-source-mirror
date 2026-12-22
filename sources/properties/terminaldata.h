@@ -94,7 +94,7 @@ class TerminalData : public PropertiesInterface
 			@brief m_orientation
 			Orientation of the terminal
 		*/
-		Qet::Orientation m_orientation;
+		Qet::Orientation m_orientation = Qet::North;
 		/**
 			@brief second_point
 			Position of the second point of the terminal
