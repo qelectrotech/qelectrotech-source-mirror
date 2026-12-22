@@ -23,12 +23,11 @@
 class QMainWindow;
 
 /**
-	Restore the docks and toolbars of a main window that opens maximized
-	or full screen.
-	Wayland and X11 map the window at a small size first and maximize it a
-	moment later: the docks, restored into the small window, are squeezed
-	and keep that size. The saved state is applied again each time the
-	window grows during its first seconds.
+	Restore the docks and toolbars of a main window that opens.
+	Wayland and X11 map a maximized window at a small size first and
+	maximize it a moment later; Wayland may also make another window small
+	for a moment. The docks are squeezed and keep that size: the saved
+	state is applied again when the window grows, during its first seconds.
 */
 namespace MainWindowState
 {

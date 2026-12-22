@@ -19,13 +19,15 @@
 
 #include <QDockWidget>
 #include <QMainWindow>
+#include <QResizeEvent>
 #include <QTest>
 #include <QToolBar>
+#include <QWindow>
 
 /**
-	Under Wayland a maximized main window is first mapped at a small size
-	and grown a moment later. Its docks, restored into the small window,
-	must get back their saved width once the window has grown.
+	A main window may be made small for a moment as it opens, maximized or
+	not. Its docks, restored into the small window, must get back their
+	saved width once the window has grown.
 */
 class tst_mainwindowstate : public QObject
 {
@@ -110,6 +112,8 @@ class tst_mainwindowstate : public QObject
 			QVERIFY(MainWindowState::restore(window.data(), state));
 				//The window system says so again: not a switch by the user
 			window->overrideWindowState(Qt::WindowFullScreen);
+			QResizeEvent same(window->size(), window->size());
+			QCoreApplication::sendEvent(window.data(), &same);
 			window->resize(1600, 1000);
 			QTRY_COMPARE(dockOf(window.data())->width(), 400);
 		}
@@ -205,8 +209,74 @@ class tst_mainwindowstate : public QObject
 			QCOMPARE(dockOf(window.data())->width(), squeezed);
 		}
 
-			//A window that is not maximized has its final size: the dock the
-			//user resizes stays as the user leaves it
+			//Under Wayland a window may be made small, then get its size back,
+			//all before it is exposed
+		void aWindowMadeSmallBeforeItIsExposed()
+		{
+			const QByteArray state = savedState();
+			QScopedPointer<QMainWindow> window(newWindow());
+			window->resize(1600, 1000);
+			window->show();
+			QVERIFY(!window->windowHandle()->isExposed());
+			QVERIFY(MainWindowState::restore(window.data(), state));
+
+			window->resize(750, 548);
+			QCoreApplication::sendPostedEvents(window.data(), QEvent::LayoutRequest);
+			QVERIFY(dockOf(window.data())->width() < 400);
+			window->resize(1600, 1000);
+			QTRY_COMPARE(dockOf(window.data())->width(), 400);
+		}
+
+			//The user un-maximizes the window in the first seconds, then
+			//maximizes it again: the layout is already theirs
+		void aWindowMadeSmallerByTheUserIsLeftAlone()
+		{
+			const QByteArray state = savedState();
+			QScopedPointer<QMainWindow> window(smallMaximizedWindow());
+			QVERIFY(MainWindowState::restore(window.data(), state));
+			window->resize(1600, 1000);
+			QTRY_COMPARE(dockOf(window.data())->width(), 400);
+			window->resizeDocks({dockOf(window.data())}, {250}, Qt::Horizontal);
+			window->resize(1200, 800);
+			window->resize(1600, 1000);
+			QTest::qWait(50);
+			QCOMPARE(dockOf(window.data())->width(), 250);
+		}
+
+			//Hidden to the system tray in the first seconds: the tray keeps
+			//the layout and restores it itself
+		void aWindowHiddenSinceIsLeftAlone()
+		{
+			const QByteArray state = savedState();
+			QScopedPointer<QMainWindow> window(smallMaximizedWindow());
+			QVERIFY(MainWindowState::restore(window.data(), state));
+			window->resize(1500, 900);
+			QTRY_COMPARE(dockOf(window.data())->width(), 400);
+			window->resizeDocks({dockOf(window.data())}, {250}, Qt::Horizontal);
+			window->hide();
+			window->show();
+			window->resize(1600, 1000);
+			QTest::qWait(50);
+			QCOMPARE(dockOf(window.data())->width(), 250);
+		}
+
+			//The window may already be small when its state is restored, and
+			//get its size before it is exposed
+		void aWindowSmallBeforeItIsExposed()
+		{
+			const QByteArray state = savedState();
+			QScopedPointer<QMainWindow> window(newWindow());
+			window->resize(750, 548);
+			window->show();
+			QVERIFY(!window->windowHandle()->isExposed());
+			QVERIFY(MainWindowState::restore(window.data(), state));
+
+			window->resize(1600, 1000);
+			QTRY_COMPARE(dockOf(window.data())->width(), 400);
+		}
+
+			//A window that is not maximized, resized by the user: the dock
+			//the user resized too stays as the user leaves it
 		void aWindowNotMaximizedIsLeftAlone()
 		{
 			const QByteArray state = savedState();
