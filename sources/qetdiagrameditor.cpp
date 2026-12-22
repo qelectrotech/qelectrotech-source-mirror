@@ -83,6 +83,7 @@
 #include "diagramevent/diagrameventaddpath.h"
 #include "diagramevent/diagrameventaddcable.h"
 #include "diagramevent/diagrameventaddbridge.h"
+#include "diagramevent/diagrameventspreadbranches.h"
 #include "diagramevent/diagrameventfillet.h"
 #include "diagramevent/diagrameventaddstructurebox.h"
 #include "diagramevent/diagrameventaddtext.h"
@@ -151,6 +152,7 @@
 #include "undocommand/scalegroupcommand.h"
 #include "undocommand/symboltopicturecommand.h"
 #include "undocommand/alignselectioncommand.h"
+#include "undocommand/branchlayoutcommand.h"
 #include "undocommand/mirrorselectioncommand.h"
 #include "undocommand/resetsymboltextscommand.h"
 #include "undocommand/rotateselectioncommand.h"
@@ -2257,6 +2259,16 @@ void QETDiagramEditor::setUpActions()
 		action->setStatusTip(a.tip);
 		action->setData(QString::fromLatin1(a.id));
 	}
+
+	QAction *straighten = m_align_actions_group.addAction(QET::Icons::BranchesStraighten, tr("Straighten branches"));
+	ShortcutManager::instance().registerAction(straighten, "diagrameditor.straighten_branches", tr("Diagram editors"), QKeySequence());
+	straighten->setStatusTip(tr("Lines up the selected symbols wired one below the other, such as fuse, contactor and motor, under the highest one", "status bar tip"));
+	straighten->setData("straighten_branches");
+
+	QAction *spread = m_align_actions_group.addAction(QET::Icons::BranchesSpread, tr("Spread branches evenly…"));
+	ShortcutManager::instance().registerAction(spread, "diagrameditor.spread_branches", tr("Diagram editors"), QKeySequence());
+	spread->setStatusTip(tr("Puts the same distance between the selected branches, over the whole sheet or along a line you draw", "status bar tip"));
+	spread->setData("spread_branches");
 	connect(&m_align_actions_group, &QActionGroup::triggered, this, &QETDiagramEditor::alignGroupTriggered);
 
 		//Select Action
@@ -2484,6 +2496,9 @@ void QETDiagramEditor::setUpToolBar()
 	m_connections_tool_bar = new QToolBar(tr("Connections", "toolbar title"), this);
 	m_connections_tool_bar->setObjectName("connections");
 
+	m_align_tool_bar = new QToolBar(tr("Align", "toolbar title"), this);
+	m_align_tool_bar->setObjectName("align");
+
 		//The toolbar buttons that are widgets, not commands. Each is held by
 		//an action of this window, so it survives being taken off a toolbar.
 	auto add_widget = [this](const QString &id, QWidget *widget) {
@@ -2509,6 +2524,11 @@ void QETDiagramEditor::setUpToolBar()
 		//New: hidden until switched on in the toolbars' context menu, so
 		//the window looks as before for everyone
 	m_connections_tool_bar->hide();
+		//Shown from the start, on a row of its own: the first row is full,
+		//and its buttons would be hidden behind the extension arrow. The
+		//toolbars' context menu hides it.
+	addToolBarBreak(Qt::TopToolBarArea);
+	addToolBar(Qt::TopToolBarArea, m_align_tool_bar);
 	addToolBar(Qt::TopToolBarArea, m_depth_tool_bar);
 
 	DiagramToolbarSettings::markWindow(this);
@@ -2570,7 +2590,8 @@ void QETDiagramEditor::rebuildToolBars()
 		return ShortcutManager::instance().action(id, this);
 	};
 	const QList<QToolBar *> built_in {main_tool_bar, view_tool_bar, diagram_tool_bar,
-					   m_add_item_tool_bar, m_connections_tool_bar, m_depth_tool_bar};
+					   m_add_item_tool_bar, m_connections_tool_bar,
+					   m_align_tool_bar, m_depth_tool_bar};
 	for (QToolBar *toolbar : built_in + m_custom_tool_bars) {
 		DiagramToolbarSettings::fill(toolbar, DiagramToolbarSettings::ids(toolbar->objectName()), resolve);
 			//A click places the symbol, the arrow beside it chooses it
@@ -2826,7 +2847,7 @@ void QETDiagramEditor::setUpMenu()
 	group_menu -> addAction(m_group_selected_texts);
 	m_align_menu = menu_edition -> addMenu(tr("Align"));
 		//Snap to grid, then the horizontal three, then the vertical three,
-		//in the order setUpActions() adds them
+		//then those that move whole branches, in the order setUpActions() adds them
 	m_align_menu -> addAction(m_align_actions_group.actions().first());
 	m_align_menu -> addSeparator();
 	m_align_menu -> addActions(m_align_actions_group.actions().mid(1, 3));
@@ -4625,6 +4646,10 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		{QStringLiteral("distribute_vertically"),   AlignSelectionCommand::DistributeVertically}
 	};
 	const QString id = action->data().toString();
+	if (id == QLatin1String("straighten_branches") || id == QLatin1String("spread_branches")) {
+		arrangeBranches(dv->diagram(), id == QLatin1String("spread_branches"));
+		return;
+	}
 	if (!modes.contains(id))
 		return;
 	const AlignSelectionCommand::Mode mode = modes.value(id);
@@ -4666,6 +4691,48 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		//Queued, not shown at once: when the action comes from a menu or the
 		//command search, closing it queues events that would clear a message
 		//shown right now.
+	QTimer::singleShot(0, this, [this, message]() {
+		statusBar()->showMessage(message, 5000);
+	});
+}
+
+/**
+	@brief QETDiagramEditor::arrangeBranches
+	Straighten the selected branches of @a diagram, or start the tool that
+	spreads them evenly, and say in the status bar what there was to do.
+	@param diagram
+	@param spread : spread them instead of straightening
+*/
+void QETDiagramEditor::arrangeBranches(Diagram *diagram, bool spread)
+{
+	if (diagram->isReadOnly())
+		return;
+	const SelectionBranches branches(diagram);
+
+	QString message;
+	int left = 0;
+	if (spread)
+	{
+		if (branches.count() >= 2) {
+			diagram->setEventInterface(new DiagramEventSpreadBranches(diagram, branches));
+			return;
+		}
+		message = tr("Select at least two branches, such as two fuses with what is wired below them");
+	}
+	else if (QUndoCommand *command = branches.straighten(&left))
+	{
+		message = command->text();
+		diagram->undoStack().push(command);
+	}
+	else if (!left)
+		message = tr("The wires of the selection that run down the sheet are already straight");
+	if (left)
+		message += (message.isEmpty() ? QString() : QStringLiteral(" "))
+				+ tr("(%n left as they are: moving them would bend other wires or cover something)", "", left);
+	if (branches.lockedCount())
+		message += QLatin1Char(' ') + tr("(%n locked left in place)", "", branches.lockedCount());
+
+		//Queued for the same reason as in alignGroupTriggered()
 	QTimer::singleShot(0, this, [this, message]() {
 		statusBar()->showMessage(message, 5000);
 	});
