@@ -46,8 +46,8 @@ class StartupStateKeeper : public QObject
 			m_quiet.setSingleShot(true);
 			m_quiet.setInterval(5000);
 			connect(&m_quiet, &QTimer::timeout, this, &QObject::deleteLater);
-				//From the first turn of the event loop: a large project given
-				//on the command line is read before it
+				//From the first time events are handled: parsing a large
+				//project given on the command line blocks before that
 			QTimer::singleShot(0, &m_quiet, qOverload<>(&QTimer::start));
 			window->installEventFilter(this);
 		}
@@ -59,6 +59,8 @@ class StartupStateKeeper : public QObject
 			if (event->type() == QEvent::WindowStateChange
 			    && m_window->isFullScreen() && !m_full_screen) {
 				m_window->removeEventFilter(this);
+					//A growth just seen may still be waiting for its turn
+				m_over = true;
 				deleteLater();
 			}
 			if (event->type() != QEvent::Resize)
@@ -76,6 +78,8 @@ class StartupStateKeeper : public QObject
 	private:
 		void applyAgain()
 		{
+			if (m_over)
+				return;
 			QList<QWidget *> parts;
 			const auto docks = m_window->findChildren<QDockWidget *>(
 				QString(), Qt::FindDirectChildrenOnly);
@@ -100,6 +104,7 @@ class StartupStateKeeper : public QObject
 		QByteArray m_state;
 		QSize m_size;
 		const bool m_full_screen;
+		bool m_over = false;
 		QTimer m_quiet;
 };
 

@@ -57,14 +57,15 @@ class tst_mainwindowstate : public QObject
 		return window->findChild<QDockWidget *>(QStringLiteral("projects"));
 	}
 
-		//The state of a large window whose dock is 400 wide
-	static QByteArray savedState()
+		//The state of a large window whose left dock is 400 wide
+	static QByteArray savedState(bool bottom_shown = true)
 	{
 		QScopedPointer<QMainWindow> window(newWindow());
 		window->resize(1600, 1000);
 		window->show();
 		if (!QTest::qWaitForWindowExposed(window.data()))
 			return {};
+		window->findChild<QDockWidget *>(QStringLiteral("checks"))->setVisible(bottom_shown);
 		window->resizeDocks({dockOf(window.data())}, {400}, Qt::Horizontal);
 		QCoreApplication::processEvents();
 		return window->saveState();
@@ -107,6 +108,8 @@ class tst_mainwindowstate : public QObject
 			const QByteArray state = savedState();
 			QScopedPointer<QMainWindow> window(smallMaximizedWindow(Qt::WindowFullScreen));
 			QVERIFY(MainWindowState::restore(window.data(), state));
+				//The window system says so again: not a switch by the user
+			window->overrideWindowState(Qt::WindowFullScreen);
 			window->resize(1600, 1000);
 			QTRY_COMPARE(dockOf(window.data())->width(), 400);
 		}
@@ -125,6 +128,32 @@ class tst_mainwindowstate : public QObject
 			window->resize(1600, 1000);
 			QTest::qWait(50);
 			QCOMPARE(dockOf(window.data())->width(), 250);
+		}
+
+			//The same, right after a growth whose turn has not come yet
+		void switchingToFullScreenDropsTheGrowthJustSeen()
+		{
+			const QByteArray state = savedState();
+			QScopedPointer<QMainWindow> window(smallMaximizedWindow());
+			QVERIFY(MainWindowState::restore(window.data(), state));
+			window->resize(1500, 900);
+			window->resizeDocks({dockOf(window.data())}, {250}, Qt::Horizontal);
+			window->overrideWindowState(Qt::WindowFullScreen);
+			QTest::qWait(50);
+			QCOMPARE(dockOf(window.data())->width(), 250);
+		}
+
+			//Parsing a large project given on the command line blocks before
+			//any event is handled: that time does not count
+		void aLongStartupDoesNotCount()
+		{
+			const QByteArray state = savedState();
+			QScopedPointer<QMainWindow> window(smallMaximizedWindow());
+			QVERIFY(MainWindowState::restore(window.data(), state));
+			QTest::qSleep(5500);
+			QTest::qWait(50);
+			window->resize(1600, 1000);
+			QTRY_COMPARE(dockOf(window.data())->width(), 400);
 		}
 
 			//The editor hides its scripts toolbar as it opens when there are
@@ -146,6 +175,20 @@ class tst_mainwindowstate : public QObject
 			QTRY_COMPARE(dockOf(window.data())->width(), 400);
 			QVERIFY(toolbar->isHidden());
 			QVERIFY(bottom->isHidden());
+		}
+
+		void whatWasShownSinceStaysShown()
+		{
+			const QByteArray state = savedState(false);
+			QScopedPointer<QMainWindow> window(smallMaximizedWindow());
+			QVERIFY(MainWindowState::restore(window.data(), state));
+			auto bottom = window->findChild<QDockWidget *>(QStringLiteral("checks"));
+			QVERIFY(bottom->isHidden());
+			bottom->show();
+
+			window->resize(1600, 1000);
+			QTRY_COMPARE(dockOf(window.data())->width(), 400);
+			QVERIFY(!bottom->isHidden());
 		}
 
 			//Once the window has kept its size for 5 s, the layout belongs to
