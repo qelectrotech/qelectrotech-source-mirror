@@ -1331,8 +1331,10 @@ double CircuitCheck::ratedCurrentOf(Element *e)
 double CircuitCheck::sectionOf(QString text)
 {
 	static const QRegularExpression value(QStringLiteral("\\d+(?:[.,]\\d+)?"));
+		// the G of "3G1,5" stands between two numbers, the one of "16 mm² grey" not
+	static const QRegularExpression times(QStringLiteral("[xX×]|(?<=\\d)\\s*[gG](?=\\s*\\d)"));
 	text = text.trimmed();
-	const int x = int(qMax(text.lastIndexOf(QLatin1Char('x')), text.lastIndexOf(QChar(0x00D7))));
+	const int x = int(text.lastIndexOf(times));
 	if (x >= 0) text = text.mid(x + 1);
 	const QRegularExpressionMatch m = value.match(text);
 	return m.hasMatch() ? numberOf(m.captured(0)) : 0;

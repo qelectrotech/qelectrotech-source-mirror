@@ -326,6 +326,11 @@ class tst_circuitcheck : public QObject
 			QCOMPARE(CircuitCheck::capacityOf(150), 0.0);
 			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("1,5")), 1.5);
 			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3x2.5 mm²")), 2.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3G1,5")), 1.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("H07RN-F 5 g 2.5 mm²")), 2.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("16 mm² grey")), 16.0);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3X1,5")), 1.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3×1,5")), 1.5);
 			QCOMPARE(CircuitCheck::sectionOf(QString()), 0.0);
 		}
 
@@ -345,6 +350,7 @@ class tst_circuitcheck : public QObject
 			QTest::newRow("no current") << QString() << QStringLiteral("1,5") << 0 << true;
 			QTest::newRow("cable 1.5") << QStringLiteral("C16") << QStringLiteral("cable 1.5 mm²") << 1 << false;
 			QTest::newRow("cable 2.5") << QStringLiteral("C16") << QStringLiteral("cable 2.5 mm²") << 0 << false;
+			QTest::newRow("cable 3G1,5") << QStringLiteral("C16") << QStringLiteral("cable 3G1,5") << 1 << false;
 			QTest::newRow("cable without") << QStringLiteral("C16") << QStringLiteral("cable ") << 0 << true;
 		}
 		void wireProtection()
