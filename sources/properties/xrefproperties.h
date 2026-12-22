@@ -34,7 +34,8 @@ class XRefProperties : public PropertiesInterface
 
 	enum DisplayHas {
 		Cross,
-		Contacts
+		Contacts,
+		Nothing     ///< the sheet carries its own references: none is drawn
 	};
 
 	enum SnapTo {

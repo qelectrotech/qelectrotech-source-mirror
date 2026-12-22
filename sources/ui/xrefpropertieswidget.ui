@@ -185,6 +185,13 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QRadioButton" name="m_display_has_nothing_rb">
+            <property name="text">
+             <string>Draw nothing</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </item>
        </layout>

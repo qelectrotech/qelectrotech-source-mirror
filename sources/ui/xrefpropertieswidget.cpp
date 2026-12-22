@@ -190,6 +190,8 @@ void XRefPropertiesWidget::saveProperties(int index) {
 		xrp.setDisplayHas(XRefProperties::Cross);
 	else if (ui->m_display_has_contacts_rb->isChecked())
 		xrp.setDisplayHas(XRefProperties::Contacts);
+	else if (ui->m_display_has_nothing_rb->isChecked())
+		xrp.setDisplayHas(XRefProperties::Nothing);
 	if (ui->m_snap_to_cb->itemData(
 				ui->m_snap_to_cb->currentIndex()).toString()
 			== "bottom")
@@ -241,6 +243,9 @@ void XRefPropertiesWidget::updateDisplay()
 	}
 	else if (dh == XRefProperties::Contacts) {
 		ui->m_display_has_contacts_rb->setChecked(true);
+	}
+	else if (dh == XRefProperties::Nothing) {
+		ui->m_display_has_nothing_rb->setChecked(true);
 	}
 
 	QString master = xrp.masterLabel();

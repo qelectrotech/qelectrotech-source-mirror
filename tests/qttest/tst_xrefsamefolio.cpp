@@ -32,7 +32,9 @@
 
 #include <QComboBox>
 #include <QDomDocument>
+#include <QSettings>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QUuid>
 #include <QtTest>
 
@@ -160,6 +162,71 @@ private slots:
 		const QString cell_there = second->convertPosition(there->scenePos()).toString();
 		QCOMPARE(xref->elementPositionText(here), QStringLiteral("/.") + cell);
 		QCOMPARE(xref->elementPositionText(there), QStringLiteral("/2.") + cell_there);
+	}
+
+		// "Draw nothing" for coils: the item is there and takes no room, the
+		// links stay, and a coil with a display of its own still shows it
+	void aKindOfDeviceCanDrawNothing()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		auto draw = [&project](XRefProperties::DisplayHas display) {
+			QHash<QString, XRefProperties> xrefs = project.defaultXRefProperties();
+			XRefProperties coil_xref = xrefs.value(QStringLiteral("coil"));
+			coil_xref.setDisplayHas(display);
+			coil_xref.setSnapTo(XRefProperties::Bottom);
+			xrefs.insert(QStringLiteral("coil"), coil_xref);
+			project.setDefaultXRefProperties(xrefs);
+		};
+		draw(XRefProperties::Cross);
+		Element *coil = place(folio, define(project, QStringLiteral("coil"), QStringLiteral("master")), QPointF(100, 100));
+		Element *contact = place(folio, define(project, QStringLiteral("contact"), QStringLiteral("slave")), QPointF(300, 100));
+		QVERIFY(coil && contact);
+		coil->linkToElement(contact);
+		CrossRefItem *xref = crossRefOf(coil);
+		QVERIFY(xref && !xref->boundingRect().isEmpty());
+
+		draw(XRefProperties::Nothing);
+		xref = crossRefOf(coil);
+		QVERIFY(!xref || xref->boundingRect().isEmpty());
+		QCOMPARE(coil->linkedElements().size(), 1);
+
+			//Back again, and from there to nothing and the contacts
+		for (const auto display : {XRefProperties::Cross, XRefProperties::Contacts}) {
+			draw(display);
+			xref = crossRefOf(coil);
+			QVERIFY(xref && !xref->boundingRect().isEmpty());
+			draw(XRefProperties::Nothing);
+			xref = crossRefOf(coil);
+			QVERIFY(!xref || xref->boundingRect().isEmpty());
+		}
+
+		ElementData data = coil->elementData();
+		data.m_xref_display.enabled = true;
+		data.m_xref_display.contacts = true;
+		data.m_xref_display.position = ElementData::XRefDisplay::Footer;
+		coil->setElementData(data);
+		xref = crossRefOf(coil);
+		QVERIFY(xref && !xref->boundingRect().isEmpty());
+	}
+
+	void drawNothingIsSaved()
+	{
+		for (const auto display : {XRefProperties::Cross, XRefProperties::Contacts, XRefProperties::Nothing}) {
+			XRefProperties before;
+			before.setDisplayHas(display);
+			QDomDocument document;
+			XRefProperties after;
+			QVERIFY(after.fromXml(before.toXml(document)));
+			QCOMPARE(after.displayHas(), display);
+
+			QTemporaryDir dir;
+			QSettings settings(dir.filePath(QStringLiteral("s.ini")), QSettings::IniFormat);
+			before.toSettings(settings, QStringLiteral("xref"));
+			XRefProperties loaded;
+			loaded.fromSettings(settings, QStringLiteral("xref"));
+			QCOMPARE(loaded.displayHas(), display);
+		}
 	}
 
 	void presetsOnlyReplaceTheDefaults()
