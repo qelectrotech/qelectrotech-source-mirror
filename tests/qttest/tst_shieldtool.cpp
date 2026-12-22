@@ -55,6 +55,8 @@
 #include "factory/propertieseditorfactory.h"
 #include "ui/shieldpropertieswidget.h"
 #include "undocommand/rotateselectioncommand.h"
+#include "undocommand/addgraphicsobjectcommand.h"
+#include "undocommand/deleteqgraphicsitemcommand.h"
 
 #include <QApplication>
 #include <QDomDocument>
@@ -147,12 +149,37 @@ class tst_shieldtool : public QObject
 						definition.documentElement());
 		}
 
-		static Element *place(Diagram *diagram, const QPointF &pos)
+		///A symbol which is no terminal (link_type simple), with
+		///terminals to wire to: what a shield lands on when it goes to
+		///the earth rather than to a terminal of a strip
+		static bool addPlainSymbol(QETProject &project)
+		{
+			XmlElementCollection *collection = project.embeddedElementCollection();
+			if (!collection)
+				return false;
+			if (collection->exist(QStringLiteral("import/plain.elmt")))
+				return true;
+
+			QDomDocument definition;
+			definition.setContent(QStringLiteral(
+				R"(<definition type="element" link_type="simple" width="10" height="20" hotspot_x="0" hotspot_y="0">
+<names><name lang="en">plain</name></names>
+<description><rect x="0" y="0" width="10" height="20" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
+<terminal x="0" y="0" orientation="n"/><terminal x="0" y="20" orientation="s"/></description></definition>)"));
+			return collection->addElementDefinition(
+						QStringLiteral("import"), QStringLiteral("plain"),
+						definition.documentElement());
+		}
+
+		///Put a symbol of @a kind ("clamp" is a terminal, "plain" is
+		///not) on @a diagram at @a pos
+		static Element *place(Diagram *diagram, const QPointF &pos,
+							  const QString &kind = QStringLiteral("clamp"))
 		{
 			int state = 0;
 			Element *element = ElementFactory::Instance()->createElement(
 						ElementsLocation(
-							QStringLiteral("embed://import/clamp.elmt"),
+							QStringLiteral("embed://import/%1.elmt").arg(kind),
 							diagram->project()),
 						nullptr, &state);
 			if (state || !element) {
@@ -790,7 +817,7 @@ class tst_shieldtool : public QObject
 
 				//A shield landing on a terminal of the strip is drawn
 				//as that terminal, never as PE
-			QVERIFY2(!strip->shieldsToPe().contains(cable->uuid()),
+			QVERIFY2(!strip->shieldsOf().pe.contains(cable->uuid()),
 					 "the strip said the shield of this cable goes to PE "
 					 "although it lands on a terminal of the strip");
 		}
@@ -972,8 +999,12 @@ class tst_shieldtool : public QObject
 			QCOMPARE(shield->cableUuid(), cable->uuid());
 
 				//The wire of the shield ends on a piece which is no
-				//terminal of the strip: the strip draws the shield as PE
-			Element *other = place(diagram, QPointF(160, 300));
+				//terminal of any strip: the strip draws the shield as PE.
+			//A symbol which is no terminal, so the earth is what the
+			//shield really lands on
+			QVERIFY(addPlainSymbol(*diagram->project()));
+			Element *other = place(diagram, QPointF(160, 300),
+								   QStringLiteral("plain"));
 			QVERIFY(other);
 			QVERIFY(!shield->connectionPoint()->terminals().isEmpty());
 			QVERIFY(!other->terminals().isEmpty());
@@ -983,7 +1014,7 @@ class tst_shieldtool : public QObject
 			diagram->addItem(wire);
 			QCoreApplication::processEvents();
 
-			QVERIFY2(strip->shieldsToPe().contains(cable->uuid()),
+			QVERIFY2(strip->shieldsOf().pe.contains(cable->uuid()),
 					 "the strip did not say the shield of this cable goes to PE");
 			const QImage with_pe{render(false)};
 			QVERIFY2(ink(with_pe) > ink(without),
@@ -1006,7 +1037,7 @@ class tst_shieldtool : public QObject
 			ShieldShapeItem::settleStripFlags(&project);
 			QCoreApplication::processEvents();
 
-			QVERIFY2(!strip->shieldsToPe().contains(cable->uuid()),
+			QVERIFY2(!strip->shieldsOf().pe.contains(cable->uuid()),
 					 "the strip said the shield goes to PE although it "
 					 "lands on a terminal of the strip");
 			const QImage with_terminal{render(false)};
@@ -1103,6 +1134,239 @@ class tst_shieldtool : public QObject
 					 "the connection point of a shield saved with the old "
 					 "names was not found again");
 			QCOMPARE(read_back->connectionPoint()->pos(), anchor);
+		}
+		//A mark a shield made goes with that shield: taking its wire
+		//off, or the shield itself, takes the mark -- while a mark set
+		//by hand, for a cable no shield shields, is kept. Both are
+		//taken the way the Delete key takes them, as a step of its own
+		void theMarkGoesWithTheShieldThatMadeIt()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+				//Out of the line of the connection point, so nothing is
+				//wired by itself and the wire below is a step of its own
+			Element *klemme = place(diagram, QPointF(200, 20));
+			QVERIFY(klemme);
+			QVERIFY(strip->addTerminal(klemme));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->connectionPoint());
+			Element *point = shield->connectionPoint();
+			QVERIFY(!point->terminals().isEmpty());
+			QVERIFY(point->terminals().first()->conductors().isEmpty());
+
+			QUndoStack *stack = project.undoStack();
+			const auto marked = [&klemme]() {
+				return QET::infoFlagIsTrue(
+							klemme->elementData().m_informations.value(
+								RealTerminal::shieldInfoKey()).toString());
+			};
+			QVERIFY(!marked());
+
+				//The wire of the shield, as a step of its own: the mark
+				//follows it
+			auto *wire = new Conductor(point->terminals().first(),
+									   klemme->terminals().first());
+			stack->push(new AddGraphicsObjectCommand(wire, diagram));
+			QCoreApplication::processEvents();
+			QVERIFY2(marked(), "the mark did not follow the wire");
+
+				//The wire goes, the way the Delete key takes it: so
+				//does the mark it made
+			DiagramContent wire_content;
+			wire_content.m_other_conductors << wire;
+			stack->push(new DeleteQGraphicsItemCommand(diagram, wire_content));
+			QCoreApplication::processEvents();
+			QVERIFY2(!marked(),
+					 "the mark stayed after the shield's wire was deleted");
+
+				//Back again: the mark comes with it
+			stack->undo();
+			QCoreApplication::processEvents();
+			QVERIFY2(marked(), "the mark did not come back with the wire");
+
+				//The shield itself goes: so does the mark it made
+			DiagramContent shield_content;
+			shield_content.m_shapes << shield;
+			stack->push(new DeleteQGraphicsItemCommand(diagram, shield_content));
+			QCoreApplication::processEvents();
+			QVERIFY2(!marked(), "the mark stayed after the shield was deleted");
+
+				//A mark set by hand, for a cable no shield shields, is
+				//kept -- nothing of this project's contradicts it
+			Cable *by_hand = project.newCable();
+			by_hand->setDesignation(QStringLiteral("W2"));
+			ElementData data = klemme->elementData();
+			data.m_informations.addValue(RealTerminal::shieldInfoKey(),
+										 QStringLiteral("true"));
+			data.m_informations.addValue(RealTerminal::shieldCableInfoKey(),
+										 by_hand->uuid().toString());
+			klemme->setElementData(data);
+			ShieldShapeItem::settleStripFlagsWithoutAStep(&project);
+			QCoreApplication::processEvents();
+			QVERIFY2(marked(), "a mark set by hand was taken away");
+		}
+
+		//A deferred update of the marks pushes no step of its own: a
+		//step pushed there would take the redo history of whoever
+		//undid something away -- undoing to before a wire of a shield
+		//and redoing it has to leave the steps after it redoable
+		void aDeferredMarkUpdateKeepsTheRedoHistory()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+				//Out of the line of the connection point, so the shield
+				//is not wired by itself and the wire below is a step of
+				//its own
+			Element *klemme = place(diagram, QPointF(200, 20));
+			QVERIFY(klemme);
+			QVERIFY(strip->addTerminal(klemme));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->connectionPoint());
+			QVERIFY(shield->connectionPoint()->terminals().first()
+					->conductors().isEmpty());
+
+			QUndoStack *stack = project.undoStack();
+
+				//The wire of the shield as a step of its own: the
+				//deferred update of the marks follows it
+			auto *wire = new Conductor(shield->connectionPoint()->terminals().first(),
+									   klemme->terminals().first());
+			stack->push(new AddGraphicsObjectCommand(wire, diagram));
+			QCoreApplication::processEvents();
+			QVERIFY2(QET::infoFlagIsTrue(klemme->elementData().m_informations
+										 .value(RealTerminal::shieldInfoKey()).toString()),
+					 "the mark did not follow the wire of the shield");
+
+				//A step after the wire, which has to survive the
+				//deferred update when the wire is redone
+			int state = 0;
+			Element *other = ElementFactory::Instance()->createElement(
+						ElementsLocation(QStringLiteral("embed://import/clamp.elmt"),
+										 &project), nullptr, &state);
+			QVERIFY(other && !state);
+			stack->push(new AddGraphicsObjectCommand(other, diagram,
+													 QPointF(300, 20)));
+
+				//Undo as far as the wire of the shield, whatever steps
+				//stand between it and the top of the stack
+			Element *point = shield->connectionPoint();
+			while (!point->terminals().first()->conductors().isEmpty()
+				   && stack->canUndo()) {
+				stack->undo();
+			}
+			QCoreApplication::processEvents();
+			QVERIFY(point->terminals().first()->conductors().isEmpty());
+
+				//Redo as far as the wire again: the deferred update of
+				//the marks follows it and must leave what stands after
+				//it on the stack redoable
+			while (point->terminals().first()->conductors().isEmpty()
+				   && stack->canRedo()) {
+				stack->redo();
+			}
+			QCoreApplication::processEvents();
+			QVERIFY2(!point->terminals().first()->conductors().isEmpty(),
+					 "the wire of the shield did not come back");
+			QVERIFY2(stack->canRedo(),
+					 "the deferred mark update took the redo history of "
+					 "the steps after the wire away");
+		}
+
+		//A shield which lands on a terminal of another strip is ringed
+		//around its cable, not drawn as going to the earth: only a
+		//shield landing on no terminal at all goes to the earth
+		void aShieldOnATerminalElsewhereIsRingedNotErded()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+				//One end of the cable is a terminal of the strip: the
+				//strip draws that cable, and the ring goes around it
+			Element *core_end = elementAt(diagram, QPointF(100, 100));
+			QVERIFY(core_end);
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			QVERIFY(strip->addTerminal(core_end));
+
+				//A terminal in no strip at all, which the shield lands on
+			Element *elsewhere = place(diagram, QPointF(160, 300));
+			QVERIFY(elsewhere);
+
+			const auto inkOf = [&strip]() {
+				TerminalStripDrawer::TerminalStripDrawer drawer{
+					QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>{
+						new TerminalStripDrawer::TrueTerminalStrip{strip}},
+					QSharedPointer<TerminalStripLayoutPattern>{
+						new TerminalStripLayoutPattern}};
+				const QRectF bounds = drawer.boundingRect().adjusted(-8, -8,
+																	64, 64);
+				QImage image{bounds.size().toSize() + QSize{4, 4},
+							 QImage::Format_ARGB32_Premultiplied};
+				image.fill(Qt::transparent);
+				QPainter painter{&image};
+				painter.translate(-bounds.topLeft() + QPointF{2, 2});
+				drawer.paint(&painter);
+				painter.end();
+				int count{0};
+				for (int y = 0 ; y < image.height() ; ++y) {
+					for (int x = 0 ; x < image.width() ; ++x) {
+						if (qAlpha(image.pixel(x, y)) > 0) {
+							++count;
+						}
+					}
+				}
+				return count;
+			};
+
+			const int without{inkOf()};
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->connectionPoint());
+			QVERIFY(!shield->connectionPoint()->terminals().isEmpty());
+			QVERIFY(!elsewhere->terminals().isEmpty());
+			auto *wire = new Conductor(shield->connectionPoint()->terminals().first(),
+									   elsewhere->terminals().first());
+			diagram->addItem(wire);
+			QCoreApplication::processEvents();
+
+			QVERIFY2(!strip->shieldsOf().pe.contains(cable->uuid()),
+					 "the strip drew the shield as going to the earth "
+					 "although it lands on a terminal");
+			QVERIFY2(strip->shieldsOf().ring.contains(cable->uuid()),
+					 "the strip did not ring a cable which has a shield");
+			QVERIFY2(inkOf() > without,
+					 "the ring was not drawn around a cable whose shield "
+					 "lands on a terminal of another strip");
 		}
 };
 

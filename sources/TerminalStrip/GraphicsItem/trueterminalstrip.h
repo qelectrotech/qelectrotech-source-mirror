@@ -38,7 +38,7 @@ namespace TerminalStripDrawer
 			QString location() const override;
 			QString name() const override;
 			bool cableAbove(const QString &key) const override;
-			QVector<QUuid> shieldsToPe() const override;
+			ShieldedCables shieldsOf() const override;
 			QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const override;
 
 		private:

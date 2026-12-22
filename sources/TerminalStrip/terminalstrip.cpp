@@ -275,6 +275,41 @@ bool TerminalStrip::removeTerminal(QSharedPointer<RealTerminal> real_t)
 }
 
 /**
+ * @brief TerminalStrip::shieldsOf
+ * Which cables of the project have a shield drawn, and of those which
+ * go to the earth: a shield which comes down onto a terminal -- one of
+ * this strip's or another's -- is drawn as that terminal's shield and
+ * never as earth, so only a shield landing on no terminal at all goes
+ * in @c pe. QET has no symbol type for an earth to ask, so "no
+ * terminal" is the test.
+ * @return the cables to ring around, and of those the ones whose
+ * shield goes to the earth
+ */
+TerminalStripDrawer::ShieldedCables TerminalStrip::shieldsOf() const
+{
+	TerminalStripDrawer::ShieldedCables out;
+	QETProject *project_ = m_project.data();
+	if (!project_) {
+		return out;
+	}
+
+	for (auto *shield : ShieldShapeItem::shieldsInProject(project_)) {
+		const QUuid cable = shield->cableUuid();
+		if (cable.isNull()) {
+			continue;
+		}
+		out.ring << cable;
+		Element *landing = shield->landingElement();
+		if (landing
+			&& landing->elementData().m_type == ElementData::Terminal) {
+			continue;
+		}
+		out.pe << cable;
+	}
+	return out;
+}
+
+/**
  * @brief TerminalStrip::removeTerminals
  * Remove terminals in @a real_t_vector from this terminal strip
  * @param real_t_vector
@@ -315,50 +350,6 @@ void TerminalStrip::removeTerminals(QVector<QSharedPointer<RealTerminal>> real_t
  * Return false, if terminal already exist.
  * Return false, if terminal is not a terminal element.
  */
-/**
- * @brief TerminalStrip::shieldsToPe
- * The shields of this project which do not come down onto a terminal of
- * this strip: their cable goes on without them into the strip, and the
- * shield leaves it for the PE instead. The strip draws the ring of such
- * a shield around that cable with the PE symbol beside it -- a shield
- * landing on a terminal of this strip is not answered, because the strip
- * draws that terminal and the ring around it instead.
- * @return the cables of this strip whose shield goes to PE
- */
-QVector<QUuid> TerminalStrip::shieldsToPe() const
-{
-	QVector<QUuid> to_pe;
-	QETProject *project_ = m_project.data();
-	if (!project_) {
-		return to_pe;
-	}
-
-		//The elements which are terminals of this strip: a shield whose
-		//wire ends on one of them comes down here and is drawn as that
-		//terminal, not as PE
-	QSet<Element *> here;
-	for (const auto &real_t : realTerminals()) {
-		if (real_t && real_t->element()) {
-			here.insert(real_t->element());
-		}
-	}
-	if (here.isEmpty()) {
-		return to_pe;
-	}
-
-	for (auto *shield : ShieldShapeItem::shieldsInProject(project_)) {
-		if (shield->cableUuid().isNull()) {
-			continue;
-		}
-		Element *landing = shield->landingElement();
-		if (landing && here.contains(landing)) {
-			continue;
-		}
-		to_pe << shield->cableUuid();
-	}
-	return to_pe;
-}
-
 bool TerminalStrip::addTerminal(Element *terminal)
 {
 	for (const auto &real_t : realTerminals()) {

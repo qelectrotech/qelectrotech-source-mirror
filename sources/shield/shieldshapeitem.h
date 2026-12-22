@@ -21,6 +21,7 @@
 #include <qetgraphicsitem/qetshapeitem.h>
 
 #include <QList>
+#include <QSet>
 #include <QPointer>
 #include <QUuid>
 
@@ -102,8 +103,18 @@ class ShieldShapeItem : public QetShapeItem
 			///@a project land on, so they can draw the ring there. The
 			///changes go to @a step, or to a step of its own when that
 			///is null -- then this pushes it too
+			///@a leaving : cables of shields which are on their way out
+			///of the project, so their marks go with them even though
+			///they are not on a folio any more by the time this runs
 		static void settleStripFlags(QETProject *project,
-									QUndoCommand *step = nullptr);
+									QUndoCommand *step = nullptr,
+									const QSet<QUuid> &leaving = {});
+			///The same, applied without a step of its own: the marks are
+			///read from the shields every time, so they need no history
+			///of their own -- and a step pushed from a deferred call
+			///would take the redo history of whoever undid something
+		static void settleStripFlagsWithoutAStep(
+				QETProject *project, const QSet<QUuid> &leaving = {});
 
 			///The connection point of one of @a project's shields goes along
 			///when @a moved is moved, the way a wire follows its

@@ -757,9 +757,10 @@ struct BridgePoint
 		}
 
 		QVector<Helpers::CableCell> cells;
-			//Worked out once for the whole strip: the shields which go
-			//to PE, shared by every terminal carrying such a cable
-		const auto shields_to_pe{strip.shieldsToPe()};
+			//Worked out once for the whole strip: which of its cables
+			//have a shield drawn, shared by every terminal carrying
+			//such a cable
+		const auto shields{strip.shieldsOf()};
 		const auto columns_{geometry(&strip)};
 		for (int i_ = 0 ; i_ < columns_.size() ; ++i_)
 		{
@@ -776,7 +777,7 @@ struct BridgePoint
 					QRectF{x_ + w_ * k / levels_, length_ * insets.first,
 						   w_ / levels_, length_ * (1 - insets.first - insets.second)},
 					above, real_t ? splitByEntry(*real_t).places(above) : -1,
-					shields_to_pe);
+					shields);
 			}
 
 			x_ += w_ + gapAfterMm(columns_, i_, pattern) * s_;

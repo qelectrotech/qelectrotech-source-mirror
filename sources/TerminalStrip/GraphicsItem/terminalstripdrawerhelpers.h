@@ -63,10 +63,12 @@ namespace TerminalStripDrawer
 			QString cable;       ///< name of the cable (hose)
 			QString wire;        ///< color / number of the wire
 			bool shield{false};  ///< true if the terminal is the shield of the cable
-				///true when the shield of this cable does not come down
-				///onto a terminal of the strip: the strip draws the ring
-				///of that shield around the cable, with the PE symbol
-				///beside it
+				///true when a shield is drawn for this cable: the strip
+				///draws a ring around it whatever the shield's other end
+				///lands on
+			bool shielded{false};
+				///true when that shield lands on no terminal at all: the
+				///strip draws the PE symbol beside the ring
 			bool shield_to_pe{false};
 			QSharedPointer<AbstractRealTerminalInterface> terminal; ///< to ask where the cable goes
 			QUuid cable_uuid;
@@ -79,14 +81,14 @@ namespace TerminalStripDrawer
 			///strip: the ring of a shield which goes to PE stands at its
 			///cable, and that cable can be the last one of the strip
 		constexpr qreal pe_symbol_room{16};
-			///@a shields_to_pe : the cables of the strip whose shield goes
-			///to PE -- worked out once by the caller, not once by terminal
+			///@a shields : the cables of the project with a shield drawn
+			///-- worked out once by the caller, not once by terminal
 		void appendCableCells(QVector<CableCell> &cells,
 							  const AbstractTerminalStripInterface &strip,
 							  const QSharedPointer<AbstractRealTerminalInterface> &terminal,
 							  const QRectF &terminal_rect, bool above,
 							  int wire_places = -1,
-							  const QVector<QUuid> &shields_to_pe = {});
+							  const ShieldedCables &shields = {});
 			//Draw the cables under the terminals, whichever style draws them :
 			//consecutive terminals with the same cable share one cable, which ends
 			//together in a short stub and a box naming where it goes (see drawCables()

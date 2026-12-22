@@ -589,6 +589,7 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 		QVector<CableCell> wires, shields;
 		qreal max_bottom{cells.at(first).bottom};
 		bool to_pe{false};
+		bool shielded{false};
 		for (auto i = first ; i <= last ; ++i)
 		{
 			max_bottom = qMax(max_bottom, cells.at(i).bottom);
@@ -597,19 +598,27 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 			} else {
 				wires << cells.at(i);
 			}
-				//The shield of this cable comes down onto no terminal of
-				//the strip: it goes to PE, and the ring is drawn around
-				//the cable all the same, with the PE symbol beside it
+				//The shield of this cable lands on no terminal at all:
+				//it goes to the earth, and the PE symbol is drawn beside
+				//the ring
 			to_pe = to_pe || cells.at(i).shield_to_pe;
+				//And a shield is drawn for this cable, whatever its
+				//other end lands on
+			shielded = shielded || cells.at(i).shielded;
 		}
 			//A cable with only a shield is drawn like a cable with only one wire
+		const bool only_a_shield{wires.isEmpty()};
 		if (wires.isEmpty()) {
 			wires = shields;
 			shields.clear();
 		}
-			//The ring goes around a shield which lands on a terminal of
-			//the strip, and all the same around one which goes to PE
-		const bool ring{!shields.isEmpty() || to_pe};
+			//The ring goes around a cable whose shield lands on a
+			//terminal of this strip, around one which goes to the earth,
+			//and around one whose shield lands on a terminal of another
+			//strip: the cable is shielded whatever the shield's other
+			//end does. A cable which is nothing but its shield keeps
+			//being drawn as the one wire it is
+		const bool ring{!shields.isEmpty() || (shielded && !only_a_shield)};
 
 		const qreal min_x{wires.first().x};
 		const qreal max_x{wires.last().x};
@@ -1090,9 +1099,10 @@ QVector<CableCell> cableCells(const AbstractTerminalStripInterface &strip,
 							  bool above = false)
 {
 	QVector<CableCell> cells;
-		//Worked out once for the whole strip: the shields which go to
-		//PE, one answer shared by every terminal carrying such a cable
-	const auto shields_to_pe{strip.shieldsToPe()};
+		//Worked out once for the whole strip: which of its cables have
+		//a shield drawn, one answer shared by every terminal carrying
+		//such a cable
+	const auto shields{strip.shieldsOf()};
 	qreal x_offset{pattern.m_header_rect.width() + pattern.m_spacer_rect.width()};
 	for (const auto &physical_t : strip.physicalTerminal())
 	{
@@ -1112,7 +1122,7 @@ QVector<CableCell> cableCells(const AbstractTerminalStripInterface &strip,
 			const auto size = cells.size();
 			Helpers::appendCableCells(cells, strip, real_terminal_vector[i],
 				QRectF{x_offset, terminal_rect.top(), terminal_rect.width(),
-					   terminal_rect.height()}, above, -1, shields_to_pe);
+					   terminal_rect.height()}, above, -1, shields);
 			if (cells.size() == size) cells.append(CableCell{});
 			x_offset += terminal_rect.width();
 		}
@@ -1660,7 +1670,7 @@ void Helpers::appendCableCells(
 	QVector<CableCell> &cells, const AbstractTerminalStripInterface &strip,
 	const QSharedPointer<AbstractRealTerminalInterface> &terminal,
 	const QRectF &terminal_rect, bool above, int wire_places,
-	const QVector<QUuid> &shields_to_pe)
+	const ShieldedCables &shields)
 {
 	if (!terminal) return;
 	auto cables = terminal->cableConnections();
@@ -1686,12 +1696,14 @@ void Helpers::appendCableCells(
 			//the terminal's own wires stay its own, even on a terminal
 			//which is the shield of a cable as well
 		cell.shield = cable.shield;
-			//The shield of this cable comes down nowhere on this strip:
-			//the ring is drawn around the cable all the same, with the
-			//PE symbol beside it. Never both -- a shield which lands on
-			//a terminal of the strip is drawn as that terminal
+			//What the strip draws for this cable: a ring whenever a
+			//shield is drawn for it, and the PE symbol beside that ring
+			//only when the shield lands on no terminal at all -- one
+			//landing on a terminal of another strip is drawn as that
+			//terminal's shield, not as earth
+		cell.shielded = shields.ring.contains(cable.uuid);
 		cell.shield_to_pe = !cell.shield
-				&& shields_to_pe.contains(cable.uuid);
+				&& shields.pe.contains(cable.uuid);
 		cell.terminal = terminal;
 		cell.cable_uuid = cable.uuid;
 		cell.cable_slot = cable.slot;
@@ -2614,9 +2626,9 @@ bool SectionStrip::cableAbove(const QString &key) const
  * @return the cables of the strip whose shield does not land on a
  * terminal of it
  */
-QVector<QUuid> SectionStrip::shieldsToPe() const
+ShieldedCables SectionStrip::shieldsOf() const
 {
-	return m_strip ? m_strip->shieldsToPe() : QVector<QUuid>();
+	return m_strip ? m_strip->shieldsOf() : ShieldedCables();
 }
 
 /**

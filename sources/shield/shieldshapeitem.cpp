@@ -427,15 +427,8 @@ void ShieldShapeItem::settleStripFlagsOnceRead()
 		return;
 
 	QTimer::singleShot(0, this, [project]() {
-		if (!project)
-			return;
-		auto *step = new QUndoCommand(
-					QCoreApplication::translate("ShieldShapeItem",
-												"Update the shield of a cable"));
-		settleStripFlags(project, step);
-		if (step->childCount())
-			step->redo();
-		delete step;
+		if (project)
+			settleStripFlagsWithoutAStep(project);
 	});
 }
 
@@ -579,7 +572,7 @@ void ShieldShapeItem::markShieldWire(Conductor *conductor)
 			//restyling or not: a wire already drawn the way a shield
 			//is drawn settles all the same, or a project whose wire
 			//was saved already styled never got its mark
-		settleStripFlags(diagram()->project());
+		settleStripFlagsWithoutAStep(diagram()->project());
 		if (properties.style == Qt::DashDotLine && !properties.m_bicolor
 			&& properties.color == QColor(Qt::black))
 			return;
@@ -604,9 +597,12 @@ void ShieldShapeItem::settleStripFlagsLater()
 	if (!folio || !folio->project())
 		return;
 	const QPointer<QETProject> project = folio->project();
-	QTimer::singleShot(0, folio.data(), [project]() {
+		//This shield's cable goes into the answer whatever happens: if
+		//this shield is the thing going away, its mark has to go too
+	const QUuid cable = m_cable_uuid;
+	QTimer::singleShot(0, folio.data(), [project, cable]() {
 		if (project)
-			settleStripFlags(project);
+			settleStripFlagsWithoutAStep(project, {cable});
 	});
 }
 
@@ -657,14 +653,44 @@ QList<ShieldShapeItem *> ShieldShapeItem::shieldsInProject(QETProject *project)
 }
 
 /**
+	@brief ShieldShapeItem::settleStripFlagsWithoutAStep
+	The marks of @a project worked out and applied with no step of their
+	own: the marks are read from the shields every time, so they need no
+	history of their own -- and a step pushed from a deferred call would
+	take the redo history of whoever undid something away, which is
+	exactly what a redo of a wire runs into.
+
+	@param leaving : cables of shields on their way out of the project,
+	so their marks go with them
+*/
+void ShieldShapeItem::settleStripFlagsWithoutAStep(QETProject *project,
+												   const QSet<QUuid> &leaving)
+{
+	if (!project)
+		return;
+	auto *step = new QUndoCommand(tr("Update the shield of a cable"));
+	settleStripFlags(project, step, leaving);
+	const bool changed = step->childCount() > 0;
+	if (changed) {
+		step->redo();
+			//Not on the undo stack, so the stack cannot say the
+			//project was changed -- it is said here instead
+		project->setModified(true);
+	}
+	delete step;
+}
+
+/**
 	@brief ShieldShapeItem::settleStripFlags
 	Tell the terminal strips of @a project which terminal the shields
 	of this project land on: the terminal at the far end of the wire
 	from a shield's connection point becomes the shield of that cable
 	in its strip, which is what the strip draws the ring from. A terminal
-	marked for a cable a shield lands on somewhere else -- or on no
-	longer -- loses the mark again: the shield was moved away, or its
-	wire was taken off.
+	marked for a cable which has a shield of this project loses the
+	mark again when that shield does not land on it any more: it was
+	moved away, its wire was taken off, or it was deleted. A terminal
+	marked by hand -- for a cable no shield of this project shields --
+	keeps its mark.
 
 	Only strips are read, because the mark means nothing outside one,
 	and only cables a shield of this project actually shields are
@@ -676,20 +702,29 @@ QList<ShieldShapeItem *> ShieldShapeItem::shieldsInProject(QETProject *project)
 	one of its own and push it -- a caller which passes its own step
 	pushes it and draws the strips itself
 */
-void ShieldShapeItem::settleStripFlags(QETProject *project, QUndoCommand *step)
+void ShieldShapeItem::settleStripFlags(QETProject *project, QUndoCommand *step,
+									   const QSet<QUuid> &leaving)
 {
 	if (!project)
 		return;
 
 		//Where the shields of this project land: their cable, and the
-		//element the wire from the connection point ends on
+		//element the wire from the connection point ends on. Which
+		//cables they shield at all is the other half of the answer: a
+		//mark a shield made follows that shield, while a mark nobody's
+		//shield made is kept -- and a shield on its way out still
+		//shields its cable, or its mark would be left behind on the
+		//terminal it no longer lands on
 	QHash<QUuid, Element *> landing;
+	QSet<QUuid> shielded;
 	for (auto *shield : shieldsInProject(project)) {
 		if (shield->cableUuid().isNull())
 			continue;
+		shielded.insert(shield->cableUuid());
 		if (Element *where = shield->landingElement())
 			landing.insert(shield->cableUuid(), where);
 	}
+	shielded.unite(leaving);
 
 	const bool own_step = (step == nullptr);
 	if (own_step)
@@ -733,9 +768,11 @@ void ShieldShapeItem::settleStripFlags(QETProject *project, QUndoCommand *step)
 											 QStringLiteral("true"));
 				data.m_informations.addValue(RealTerminal::shieldCableInfoKey(),
 											 landing_cable.toString());
-			} else if (marked && landing.contains(marked_cable)) {
-					//Marked for a cable a shield lands on somewhere
-					//else: it was moved away, or its wire was taken off
+			} else if (marked && shielded.contains(marked_cable)) {
+					//Marked for a cable which has a shield of this
+					//project but whose shield does not land here: it was
+					//moved away, its wire was taken off, or the shield
+					//itself was deleted
 				data.m_informations.addValue(RealTerminal::shieldInfoKey(),
 											 QString());
 				data.m_informations.addValue(RealTerminal::shieldCableInfoKey(),
