@@ -1085,11 +1085,11 @@ class tst_shieldtool : public QObject
 			QCOMPARE(ItemGroups::groupOf(shield->connectionPoint()), group);
 		}
 
-		//A shield saved before the names in the file were English reads
-		//back the same. A name once written into a file stays in the
-		//format for ever, so the old names are still asked when the
-		//English ones are missing.
-		void aShieldSavedWithTheOldNamesIsReadBack()
+		//A wire arriving at the connection point in the same run of
+		//the event loop as the ring is taken away: the shield must not
+		//ask a folio it is no longer on for its project, and the mark
+		//goes with the ring
+		void aWireArrivingAsTheRingGoesDoesNotAskForAFolio()
 		{
 			QETProject project;
 			Diagram *diagram = project.addNewDiagram();
@@ -1097,43 +1097,74 @@ class tst_shieldtool : public QObject
 			cable->setDesignation(QStringLiteral("W1"));
 			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
 
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			Element *klemme = place(diagram, QPointF(200, 20));
+			QVERIFY(klemme);
+			QVERIFY(strip->addTerminal(klemme));
+
 			diagram->setEventInterface(new DiagramEventAddShield(diagram));
-			const QPointF anchor(60, 100), cursor(300, 100);
 			DialogCloser closer;
-			drawShield(diagram, anchor, cursor);
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
 			ShieldShapeItem *shield = onlyShield(diagram);
 			QVERIFY(shield && shield->connectionPoint());
+			Element *point = shield->connectionPoint();
+			QVERIFY(!point->terminals().isEmpty());
 
-			QTemporaryDir directory;
-			QVERIFY(directory.isValid());
-			QFile file(directory.filePath(QStringLiteral("shield.qet")));
-			QVERIFY(file.open(QIODevice::WriteOnly));
-			const QByteArray saved = project.toXml().toByteArray();
-			QVERIFY(file.write(saved) > 0);
-			file.close();
+			QUndoStack *stack = project.undoStack();
+				//The wire arrives -- its styling waits for the next run
+				//of the event loop -- and the ring is taken away before
+				//that run happens
+			auto *wire = new Conductor(point->terminals().first(),
+									   klemme->terminals().first());
+			stack->push(new AddGraphicsObjectCommand(wire, diagram));
+			DiagramContent shield_content;
+			shield_content.m_shapes << shield;
+			stack->push(new DeleteQGraphicsItemCommand(diagram, shield_content));
+			QCoreApplication::processEvents();
 
-				//The same project as it was written before the review
-				//asked for English names in the file format
-			QByteArray old_names = saved;
-			old_names.replace("connection_uuid=", "anschluss_uuid=");
-			old_names.replace("connection_x=", "anschluss_x=");
-			old_names.replace("connection_y=", "anschluss_y=");
-			QVERIFY2(old_names.contains("anschluss_uuid"),
-					 "the test could not build a file with the old names");
-			QFile old_file(directory.filePath(QStringLiteral("old.qet")));
-			QVERIFY(old_file.open(QIODevice::WriteOnly));
-			QVERIFY(old_file.write(old_names) > 0);
-			old_file.close();
+			QVERIFY(!onlyShield(diagram));
+			QVERIFY2(!QET::infoFlagIsTrue(klemme->elementData().m_informations
+										  .value(RealTerminal::shieldInfoKey()).toString()),
+					 "the mark stayed after the ring was deleted");
+		}
 
-			QETProject reopened(old_file.fileName());
-			QCOMPARE(reopened.state(), QETProject::Ok);
-			ShieldShapeItem *read_back = onlyShield(reopened.diagrams().first());
-			QVERIFY2(read_back,
-					 "a shield saved with the old names was not read back");
-			QVERIFY2(read_back->connectionPoint(),
-					 "the connection point of a shield saved with the old "
-					 "names was not found again");
-			QCOMPARE(read_back->connectionPoint()->pos(), anchor);
+		//An unwired connection point is not drawn as going to the
+		//earth: there is nothing grounded yet. The cable is ringed all
+		//the same, because a shield is drawn for it
+		void anUnwiredConnectionPointIsNotDrawnAsErded()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			Element *core_end = elementAt(diagram, QPointF(100, 100));
+			QVERIFY(core_end);
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			QVERIFY(strip->addTerminal(core_end));
+
+				//Out of the line of the connection point, so nothing
+				//wires itself while the shield is drawn
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->connectionPoint());
+			QVERIFY2(shield->connectionPoint()->terminals().first()
+					 ->conductors().isEmpty(),
+					 "the connection point wired itself after all");
+			QCoreApplication::processEvents();
+
+			QVERIFY2(!strip->shieldsOf().pe.contains(cable->uuid()),
+					 "an unwired connection point was drawn as going to "
+					 "the earth");
+			QVERIFY2(strip->shieldsOf().ring.contains(cable->uuid()),
+					 "a cable which has a shield was not ringed");
 		}
 		//A mark a shield made goes with that shield: taking its wire
 		//off, or the shield itself, takes the mark -- while a mark set

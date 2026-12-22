@@ -98,17 +98,14 @@ bool ShieldShapeItem::fromXml(const QDomElement &e)
 	if (!QetShapeItem::fromXml(e))
 		return false;
 	m_cable_uuid = QUuid(e.attribute(QStringLiteral("cable_uuid")));
-		//The names in English, as the review of the pull request asked:
-		//once a name is written into a file it stays in the format for
-		//ever, so a shield saved under the German names is still read
-		//back -- they are only asked when the English ones are missing
-	m_connection_uuid = QUuid(e.attribute(QStringLiteral("connection_uuid"),
-										 e.attribute(QStringLiteral("anschluss_uuid"))));
+		//The names in English, and only those: a name written into a
+		//file stays in the format for ever. The German names these had
+		//while the pull request was open were never released -- no file
+		//outside this branch ever carried them
+	m_connection_uuid = QUuid(e.attribute(QStringLiteral("connection_uuid")));
 	m_connection_offset = QPointF(
-				e.attribute(QStringLiteral("connection_x"),
-							e.attribute(QStringLiteral("anschluss_x"))).toDouble(),
-				e.attribute(QStringLiteral("connection_y"),
-							e.attribute(QStringLiteral("anschluss_y"))).toDouble());
+				e.attribute(QStringLiteral("connection_x")).toDouble(),
+				e.attribute(QStringLiteral("connection_y")).toDouble());
 	m_connection_point = nullptr;
 	m_lookup_pending = true;
 	return true;
@@ -555,7 +552,10 @@ void ShieldShapeItem::markShieldWire(Conductor *conductor)
 		//is through, in the same run of the event loop
 	const QPointer<Conductor> wire = conductor;
 	QTimer::singleShot(0, this, [this, wire]() {
-		if (!wire || !m_connection_point)
+			//The ring can be gone in the same run of the event loop
+			//this arrives in: deleting it and having a wire arrive at
+			//once used to ask the folio of a shield which has none
+		if (!wire || !m_connection_point || !diagram())
 			return;
 		if (!m_connection_point->terminals().contains(wire->terminal1)
 			&& !m_connection_point->terminals().contains(wire->terminal2))

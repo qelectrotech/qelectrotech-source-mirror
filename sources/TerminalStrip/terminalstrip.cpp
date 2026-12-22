@@ -300,8 +300,13 @@ TerminalStripDrawer::ShieldedCables TerminalStrip::shieldsOf() const
 		}
 		out.ring << cable;
 		Element *landing = shield->landingElement();
-		if (landing
-			&& landing->elementData().m_type == ElementData::Terminal) {
+			//Only a shield which really goes somewhere, and on no
+			//terminal, is drawn as going to the earth: an unwired
+			//connection point would claim a grounding which is not
+			//there, and one wired to a terminal of another strip is
+			//drawn as that terminal's shield
+		if (!landing
+			|| landing->elementData().m_type == ElementData::Terminal) {
 			continue;
 		}
 		out.pe << cable;
