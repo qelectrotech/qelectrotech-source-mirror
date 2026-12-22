@@ -118,6 +118,8 @@ class DiagramEventAddPaste : public DiagramEventInterface
 		void removeItems();
 
 	DiagramContent m_content;
+		///The paste moves what was cut, see CutPaste::isMove()
+	bool m_move = false;
 		///The cable lines the same fragment carried, if any. They are
 		///not part of a DiagramContent -- the cable owns them -- so
 		///they travel beside it: moved with the rest of the paste,

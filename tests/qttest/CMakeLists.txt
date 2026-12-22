@@ -722,6 +722,8 @@ qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
 # A copy carried under the cursor shows what will land: the erased label
 # is erased already (issue #2122).
 qet_add_app_test(tst_pastepreviewlabels tst_pastepreviewlabels.cpp)
+# Cut and paste keeps the label and the links (discussion #1174).
+qet_add_app_test(tst_cutpastelinks tst_cutpastelinks.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
 # Layers of the free drawing: kept, shown and hidden.

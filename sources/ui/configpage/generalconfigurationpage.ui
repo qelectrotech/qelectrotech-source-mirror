@@ -742,11 +742,25 @@
         </widget>
        </item>
        <item row="0" column="0">
-        <widget class="QCheckBox" name="m_save_label_paste">
-         <property name="text">
-          <string>Do not store the labels of items in the copy paste</string>
-         </property>
-        </widget>
+        <layout class="QVBoxLayout" name="m_copy_paste_layout">
+         <item>
+          <widget class="QCheckBox" name="m_save_label_paste">
+           <property name="text">
+            <string>Do not store the labels of items in the copy paste</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="m_cut_paste_keeps_links_cb">
+           <property name="text">
+            <string>Cut and paste keeps the label and the links of an element</string>
+           </property>
+           <property name="toolTip">
+            <string>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. Pasting it a second time makes a copy, without label or links.</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
        </item>
        <item row="4" column="0">
         <widget class="QCheckBox" name="m_enable_scripting">
@@ -2713,6 +2727,7 @@
   <tabstop>m_project_lock</tabstop>
   <tabstop>m_user_name_le</tabstop>
   <tabstop>m_save_label_paste</tabstop>
+  <tabstop>m_cut_paste_keeps_links_cb</tabstop>
   <tabstop>m_previous_versions_sb</tabstop>
   <tabstop>m_reopen_projects</tabstop>
   <tabstop>m_offer_backups</tabstop>
