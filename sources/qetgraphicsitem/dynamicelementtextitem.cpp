@@ -270,8 +270,7 @@ DynamicElementTextItem::~DynamicElementTextItem()
 */
 QMetaEnum DynamicElementTextItem::textFromMetaEnum()
 {
-	DynamicElementTextItem deti;
-	return deti.metaObject()->enumerator(deti.metaObject()->indexOfEnumerator("TextFrom"));
+	return staticMetaObject.enumerator(staticMetaObject.indexOfEnumerator("TextFrom"));
 }
 
 DynamicElementTextItem::DynamicElementTextItem()
