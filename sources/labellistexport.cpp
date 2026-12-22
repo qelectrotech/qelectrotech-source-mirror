@@ -178,6 +178,8 @@ namespace {
 			//Strip by strip, as the terminal strip editor shows them
 		QSqlQuery query = db->newQuery(QStringLiteral(
 				"SELECT label, terminal_id FROM qet_terminals "
+					//One marker for a terminal several symbols draw (#2136)
+				"WHERE drawing_of IS NULL "
 				"ORDER BY strip_id, strip_uuid, position, level"));
 		query.exec();
 		while (query.next()) {

@@ -20,6 +20,9 @@
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripbridge.h"
+#include "TerminalStrip/terminalstriplabels.h"
+#include "duplicatelabels.h"
+#include "qetgraphicsitem/terminalelement.h"
 #include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
 #include "bridge/bridgemanager.h"
 #include "bridge/bridge.h"
@@ -144,6 +147,27 @@ class tst_bridgepotential : public QObject
 				== groups.group_of.value(f.second_wire->uuid());
 	}
 
+		//A terminal of X1 in no bridge, which the first one can be joined
+		//to; its bridges are taken away
+	static QSharedPointer<RealTerminal> levelToJoin(QETProject &project,
+													const Fixture &f)
+	{
+		TerminalStrip *strip = project.terminalStrip().first();
+		for (const auto &real : strip->realTerminals()) {
+			if (!real || !real->element() || real == f.first || real == f.second) {
+				continue;
+			}
+			for (const auto &bridge : strip->bridgesOf(real)) {
+				strip->unBridge(bridge->realTerminals());
+			}
+			if (strip->bridgesOf(real).isEmpty()
+				&& strip->canJoinTerminals(real, {f.first})) {
+				return real;
+			}
+		}
+		return {};
+	}
+
 private slots:
 
 	void offByDefault()
@@ -162,20 +186,7 @@ private slots:
 		const Fixture f = wire(project);
 		QVERIFY(f.first_wire && f.second_wire);
 		TerminalStrip *strip = project.terminalStrip().first();
-		QSharedPointer<RealTerminal> level;
-		for (const auto &real : strip->realTerminals()) {
-			if (!real || !real->element() || real == f.first || real == f.second) {
-				continue;
-			}
-			for (const auto &bridge : strip->bridgesOf(real)) {
-				strip->unBridge(bridge->realTerminals());
-			}
-			if (strip->bridgesOf(real).isEmpty()
-				&& strip->canJoinTerminals(real, {f.first})) {
-				level = real;
-				break;
-			}
-		}
+		const auto level = levelToJoin(project, f);
 		QVERIFY2(level, "a terminal of X1 the first one can be joined to");
 		QVERIFY(strip->joinTerminals(level, {f.first}));
 		const int track = strip->availableBridgeTracks({level, f.second}).value(0);
@@ -192,6 +203,64 @@ private slots:
 		QVERIFY2(joinedInDatabase(project, f), "and the database says the same");
 	}
 
+
+		//Joined, two symbols wired apart are one terminal: no duplicate
+	void aJoinedSymbolIsNoDuplicateLabel()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		TerminalStrip *strip = project.terminalStrip().first();
+		strip->unBridge({f.first, f.second});
+		for (const auto &real : {f.first, f.second}) {
+			DiagramContext info = real->element()->elementInformations();
+			info.addValue(QStringLiteral("label"), QStringLiteral("X1:77"));
+			info.addValue(QStringLiteral("formula"), QString());
+			info.addValue(QStringLiteral("plant"), QStringLiteral("P1"));
+			info.addValue(QStringLiteral("location"), QStringLiteral("L1"));
+			real->element()->setElementInformations(info);
+		}
+		const auto reported = [&]() {
+			for (const auto &group : DuplicateLabels::find(&project))
+				for (const auto &occurrence : group.occurrences)
+					if (occurrence.item.data() == f.second->element()) return true;
+			return false;
+		};
+		QVERIFY(reported());
+		QVERIFY(strip->joinTerminals(f.first, {f.second}));
+		QVERIFY(!reported());
+	}
+
+		//The bar of a bridge is drawn at the joined symbols too
+	void theBridgeBarIsDrawnAtAJoinedSymbol()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		TerminalStrip *strip = project.terminalStrip().first();
+		const auto level = levelToJoin(project, f);
+		QVERIFY(level);
+		QVERIFY(strip->joinTerminals(level, {f.first}));
+		const int track = strip->availableBridgeTracks({level, f.second}).value(0);
+		QUndoStack stack;
+		stack.push(new CreateStripBridgeCommand(strip, {level, f.second}, track, Qt::red));
+		auto *drawn = qobject_cast<TerminalElement *>(f.first->element());
+		auto *next = qobject_cast<TerminalElement *>(f.second->element());
+		QVERIFY(drawn && next && drawn->diagram() == next->diagram());
+			//Side by side, away from the other terminals
+		drawn->setRotation(0);
+		next->setRotation(0);
+		drawn->setPos(2000, 2000);
+		next->setPos(2100, 2000 + drawn->rowY() - next->rowY());
+		project.setTerminalStripBridgesShown(true);
+		TerminalStripLabels::refresh(drawn->diagram());
+		QVERIFY(!drawn->bridgeLine().isNull());
+			//...and the other way round, the joined one second
+		drawn->setPos(2200, 2000 + next->rowY() - drawn->rowY());
+		next->setPos(2100, 2000);
+		TerminalStripLabels::refresh(drawn->diagram());
+		QVERIFY(!next->bridgeLine().isNull());
+	}
 		//A bridge of the terminal strip editor: nothing when off, one
 		//potential when on, nothing again when off
 	void stripBridgeJoinsOnlyWhenTicked()

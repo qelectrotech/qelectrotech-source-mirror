@@ -672,10 +672,14 @@ int RealTerminal::level() const
 /**
  * @brief RealTerminal::stage
  * @return the stage of the terminal within its block, or its position
- * in the block when no stage was chosen yet
+ * in the block when no stage was chosen yet. A further drawing of a
+ * level is at the stage of that level.
  */
 int RealTerminal::stage() const
 {
+	if (isJoinedDrawing()) {
+		return blockHead()->stage();
+	}
 	return m_stage >= 0 ? m_stage : level();
 }
 
