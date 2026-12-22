@@ -3040,11 +3040,11 @@ bool projectDataBase::isReadOnlySelect(const QString &query, QString *error)
 QSqlQuery projectDataBase::newQuery(const QString &query, QString *error) {
 	QString reason;
 
-		//Drawing-item rows are rewritten lazily, see drawingItemChanged().
+		//Drawing-item rows are rewritten lazily, see drawingItemTouched().
 		//Every read from outside comes through here, so this is the one
 		//place the queue has to be emptied for a reader to see current rows.
 		//The same goes for link rows, elements' folio cells and wires'
-		//properties, see linksChanged(), elementMoved() and
+		//properties, see queueLinks(), elementMoved() and
 		//storeConductorProperties().
 		//The drawing tables hold what only built items know (a text's
 		//laid-out size, a picture's pixels): with folios not built yet
@@ -3177,10 +3177,9 @@ void projectDataBase::addElement(Element *element)
 	elementFoliosChanged(element);
 	noteEditedItem(element);
 	placeElement(element);
-	connect(element, &Element::linkedElementChanged,
-			this, &projectDataBase::linksChanged, Qt::UniqueConnection);
-	connect(element, &QGraphicsObject::xChanged, this, &projectDataBase::elementMoved, Qt::UniqueConnection);
-	connect(element, &QGraphicsObject::yChanged, this, &projectDataBase::elementMoved, Qt::UniqueConnection);
+	watch(element, &Element::linkedElementChanged, [this, element]() { queueLinks(element); });
+	watch(element, &QGraphicsObject::xChanged, [this, element]() { elementMoved(element); });
+	watch(element, &QGraphicsObject::yChanged, [this, element]() { elementMoved(element); });
 	writeElementRows(element);
 	emit dataBaseUpdated();
 }
@@ -3445,12 +3444,11 @@ void projectDataBase::restoreRemovedFolioRows(Diagram *folio)
 
 /**
 	@brief projectDataBase::elementMoved
-	The sender() element moved: its folio cell is written again by the
-	next flushElementPositions().
+	@p element moved: its folio cell is written again by the next
+	flushElementPositions().
 */
-void projectDataBase::elementMoved()
+void projectDataBase::elementMoved(Element *element)
 {
-	auto *element = qobject_cast<Element *>(sender());
 	if (element && !m_moved_elements.contains(element)) {
 		m_moved_elements << element;
 	}
@@ -4018,23 +4016,21 @@ void projectDataBase::updateConductor(Conductor *conductor)
 	Conductor::setProperties() has a dozen call sites (auto-numbering, the
 	properties dialog, element moves, deletion re-links...), so listening to
 	the signal it already emits is the only way to catch them all -- and the
-	only way to catch the ones added later. Qt::UniqueConnection makes a
-	repeated insert or a full repopulate harmless.
+	only way to catch the ones added later. A repeated insert or a full
+	repopulate is harmless, see watch().
 	@param conductor
 */
 void projectDataBase::watchConductor(Conductor *conductor)
 {
-	connect(conductor, &Conductor::propertiesChange,
-			this, &projectDataBase::conductorPropertiesChanged,
-			Qt::UniqueConnection);
+	watch(conductor, &Conductor::propertiesChange,
+		  [this, conductor]() { conductorPropertiesChanged(conductor); });
 }
 
 /**
 	@brief projectDataBase::conductorPropertiesChanged
 */
-void projectDataBase::conductorPropertiesChanged()
+void projectDataBase::conductorPropertiesChanged(Conductor *conductor)
 {
-	auto *conductor = qobject_cast<Conductor *>(sender());
 	folioChanged(conductor ? conductor->diagram() : nullptr);
 	noteEditedItem(conductor);
 	if (conductor) {
@@ -4115,7 +4111,7 @@ QVariant groupValue(const QGraphicsItem *item)
 	can pass every item it gets.
 
 	The row is not written here but queued, like every later change to it:
-	see drawingItemChanged() for why.
+	see drawingItemTouched() for why.
 	@param item
 */
 void projectDataBase::addDrawingItem(QGraphicsItem *item)
@@ -4125,43 +4121,42 @@ void projectDataBase::addDrawingItem(QGraphicsItem *item)
 		return;
 	}
 
-	const auto unique = Qt::UniqueConnection;
-	connect(object, &QGraphicsObject::xChanged,        this, &projectDataBase::drawingItemChanged, unique);
-	connect(object, &QGraphicsObject::yChanged,        this, &projectDataBase::drawingItemChanged, unique);
-	connect(object, &QGraphicsObject::rotationChanged, this, &projectDataBase::drawingItemChanged, unique);
-	connect(object, &QObject::destroyed,               this, &projectDataBase::drawingItemDestroyed, unique);
+	const auto changed = [this, object]() { drawingItemTouched(object); };
+	watch(object, &QGraphicsObject::xChanged, changed);
+	watch(object, &QGraphicsObject::yChanged, changed);
+	watch(object, &QGraphicsObject::rotationChanged, changed);
+	connect(object, &QObject::destroyed, this, &projectDataBase::drawingItemDestroyed, Qt::UniqueConnection);
 
 	if (auto shape = qobject_cast<QetShapeItem *>(object)) {
-		connect(shape, &QetShapeItem::uuidChanged,      this, &projectDataBase::drawingItemChanged, unique);
-		connect(shape, &QetShapeItem::geometryChanged,  this, &projectDataBase::drawingItemChanged, unique);
-		connect(shape, &QetShapeItem::transformChanged, this, &projectDataBase::drawingItemChanged, unique);
-		connect(shape, &QetShapeItem::penChanged,       this, &projectDataBase::drawingItemChanged, unique);
-		connect(shape, &QetShapeItem::brushChanged,     this, &projectDataBase::drawingItemChanged, unique);
+		watch(shape, &QetShapeItem::uuidChanged, changed);
+		watch(shape, &QetShapeItem::geometryChanged, changed);
+		watch(shape, &QetShapeItem::transformChanged, changed);
+		watch(shape, &QetShapeItem::penChanged, changed);
+		watch(shape, &QetShapeItem::brushChanged, changed);
 			//A structure box is a shape whose row also holds its =plant +location
 		if (auto box = qobject_cast<StructureBoxItem *>(object))
-			connect(box, &StructureBoxItem::identityChanged, this, &projectDataBase::drawingItemChanged, unique);
+			watch(box, &StructureBoxItem::identityChanged, changed);
 	}
 	else if (auto text = qobject_cast<IndependentTextItem *>(object)) {
-		connect(text, &IndependentTextItem::uuidChanged, this, &projectDataBase::drawingItemChanged, unique);
+		watch(text, &IndependentTextItem::uuidChanged, changed);
 			//Held in the row's saved form (destination attribute)
-		connect(text, &IndependentTextItem::destinationChanged, this, &projectDataBase::drawingItemChanged, unique);
+		watch(text, &IndependentTextItem::destinationChanged, changed);
 			//Also changes the height of the text, kept in the row
-		connect(text, &IndependentTextItem::textWidthChanged, this, &projectDataBase::drawingItemChanged, unique);
-			//Sent by the document, not the item: drawingItemChanged() walks
-			//back up to the item. It is the one signal that catches every way
-			//the text changes -- typing, undo, a script's setTextContent().
-		connect(text->document(), &QTextDocument::contentsChanged,
-				this, &projectDataBase::drawingItemChanged, unique);
+		watch(text, &IndependentTextItem::textWidthChanged, changed);
+			//Sent by the document, not the item. It is the one signal that
+			//catches every way the text changes -- typing, undo, a script's
+			//setTextContent().
+		watch(text->document(), &QTextDocument::contentsChanged, changed);
 	}
 	else if (auto table = qobject_cast<QetGraphicsTableItem *>(object)) {
 			//Size, name, rows shown, model and column widths: it sends one
 			//signal for all of them.
-		connect(table, &QetGraphicsTableItem::changed, this, &projectDataBase::drawingItemChanged, unique);
+		watch(table, &QetGraphicsTableItem::changed, changed);
 	}
 	else if (auto image = qobject_cast<DiagramImageItem *>(object)) {
-		connect(image, &DiagramImageItem::uuidChanged,      this, &projectDataBase::drawingItemChanged, unique);
-		connect(image, &DiagramImageItem::transformChanged, this, &projectDataBase::drawingItemChanged, unique);
-		connect(image, &DiagramImageItem::pixmapChanged,    this, &projectDataBase::drawingItemChanged, unique);
+		watch(image, &DiagramImageItem::uuidChanged, changed);
+		watch(image, &DiagramImageItem::transformChanged, changed);
+		watch(image, &DiagramImageItem::pixmapChanged, changed);
 	}
 
 	m_dirty_drawing_items.insert(object);
@@ -4229,8 +4224,8 @@ void projectDataBase::itemGroupChanged(QGraphicsItem *item)
 }
 
 /**
-	@brief projectDataBase::drawingItemChanged
-	Queue the sender's row to be rewritten.
+	@brief projectDataBase::drawingItemTouched
+	Queue the row of @p object to be rewritten.
 
 	Queued rather than written: a move sends xChanged/yChanged for every
 	mouse step of every selected item, and nothing reads the rows between
@@ -4238,20 +4233,6 @@ void projectDataBase::itemGroupChanged(QGraphicsItem *item)
 	does, so a reader never sees a stale row -- a queued write only costs a
 	set insertion.
 */
-void projectDataBase::drawingItemChanged()
-{
-	QObject *object = sender();
-		//QTextDocument::contentsChanged: the item is an ancestor of the
-		//document (item -> text control -> document).
-	while (object && !isDrawingItem(object)) {
-		object = object->parent();
-	}
-	if (object) {
-		m_dirty_drawing_items.insert(object);
-		noteEditedItem(object);
-	}
-}
-
 void projectDataBase::drawingItemTouched(QObject *object)
 {
 	if (object && isDrawingItem(object)) {
@@ -8892,16 +8873,6 @@ void projectDataBase::populateLinkTable()
 }
 
 /**
-	@brief projectDataBase::linksChanged
-	A link of the sender() was made or undone: its rows are written again
-	by the next flushLinks().
-*/
-void projectDataBase::linksChanged()
-{
-	queueLinks(qobject_cast<Element *>(sender()));
-}
-
-/**
 	@brief projectDataBase::queueLinks
 	The link rows of @p element are written again by the next flushLinks().
 */
@@ -9615,7 +9586,7 @@ QSet<QUuid> projectDataBase::waitingPartners(const QUuid &element, const QSet<QU
 
 /**
 	@brief projectDataBase::flushLinks
-	Write the link rows of every element queued by linksChanged()
+	Write the link rows of every element queued by queueLinks()
 */
 void projectDataBase::flushLinks()
 {
