@@ -84,6 +84,32 @@ namespace
 	}
 
 		/**
+		 * The cable cores wired to the symbols @p elements, each core
+		 * once: those of a level and of the symbols joined to it
+		 * (issue #2136)
+		 */
+	QVector<TerminalStripDrawer::CableConnection> wiredCores(
+			const QVector<Element *> &elements)
+	{
+		QVector<TerminalStripDrawer::CableConnection> cores;
+		for (Element *element : elements)
+		{
+			for (const auto &core : wiredCores(element))
+			{
+				const auto duplicate = std::any_of(cores.cbegin(), cores.cend(),
+					[&core](const auto &other) {
+						return other.uuid == core.uuid
+								&& other.slot == core.slot;
+					});
+				if (!duplicate) {
+					cores.append(core);
+				}
+			}
+		}
+		return cores;
+	}
+
+		/**
 		 * The name of the device @p element belongs to, as the folio
 		 * shows it: its own label, or for a contact linked to a coil,
 		 * which has no label of its own, the label of that coil -- the
@@ -636,7 +662,8 @@ int RealTerminal::level() const
 {
 	if (m_physical_terminal &&
 		sharedRef()) {
-		return m_physical_terminal->levelOf(sharedRef());
+			//A further drawing of a level is on that level
+		return m_physical_terminal->levelOf(blockHead());
 	}
 
 	return -1;
@@ -706,7 +733,7 @@ QString RealTerminal::Xref() const
  */
 QString RealTerminal::cable() const
 {
-	const auto cores = wiredCores(m_element.data());
+	const auto cores = wiredCores(wiredElements());
 	if (!cores.isEmpty())
 	{
 		QStringList cables;
@@ -732,7 +759,7 @@ QString RealTerminal::cable() const
  * typed in by the user in the terminal strip editor.
  */
 bool RealTerminal::cableIsAutomatic() const {
-	return !wiredCores(m_element.data()).isEmpty();
+	return !wiredCores(wiredElements()).isEmpty();
 }
 
 /**
@@ -741,7 +768,7 @@ bool RealTerminal::cableIsAutomatic() const {
  */
 QString RealTerminal::cableWire() const
 {
-	const auto cores = wiredCores(m_element.data());
+	const auto cores = wiredCores(wiredElements());
 	if (!cores.isEmpty())
 	{
 		QStringList wires;
@@ -765,7 +792,11 @@ QStringList RealTerminal::cableCoreTargets(const QString &cable_name,
 	QStringList lines;
 	auto *strip = parentStrip();
 	if (!m_element || !strip || !strip->project()) return lines;
-	for (auto *pin : m_element->terminals()) {
+	QVector<Terminal *> pins;
+	for (Element *element : wiredElements()) {
+		pins.append(element->terminals().toVector());
+	}
+	for (auto *pin : std::as_const(pins)) {
 		for (auto *wire : pin->conductors()) {
 			const auto properties = wire->ownProperties();
 			const auto *cable = CableManager::cableByUuid(
@@ -791,7 +822,44 @@ QStringList RealTerminal::cableCoreTargets(const QString &cable_name,
 
 QVector<TerminalStripDrawer::CableConnection> RealTerminal::cableConnections() const
 {
-	auto cores = wiredCores(m_element.data());
+	return connectionsOf(wiredCores(wiredElements()));
+}
+
+/**
+ * @brief RealTerminal::ownCableConnections
+ * @return cableConnections() of this symbol alone, not of the symbols
+ * joined to it
+ */
+QVector<TerminalStripDrawer::CableConnection>
+RealTerminal::ownCableConnections() const
+{
+	return connectionsOf(wiredCores(m_element.data()));
+}
+
+/**
+ * @brief RealTerminal::wiredElements
+ * @return the symbols whose wires are this terminal's: its own, and on
+ * a level drawn on several folios the joined ones too (issue #2136)
+ */
+QVector<Element *> RealTerminal::wiredElements() const
+{
+	QVector<Element *> elements_;
+	if (m_element) {
+		elements_.append(m_element.data());
+	}
+	if (!isJoinedDrawing()) {
+		for (const auto &drawing_ : joinedDrawings()) {
+			if (drawing_ && drawing_->element()) {
+				elements_.append(drawing_->element());
+			}
+		}
+	}
+	return elements_;
+}
+
+QVector<TerminalStripDrawer::CableConnection> RealTerminal::connectionsOf(
+		QVector<TerminalStripDrawer::CableConnection> cores) const
+{
 	if (cores.isEmpty() && hasData()) {
 		if (const auto *screen = shieldCable())
 			return {{screen->uuid(), screen->designation(), {}, -1}};
@@ -970,8 +1038,99 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
 	if (!pin || !pin->parentElement()) {
 		return 0;
 	}
-	const auto pins = pin->parentElement()->terminals();
-	return static_cast<int>(pins.indexOf(const_cast<Terminal *>(pin))) + 1;
+	const Element *element_ = pin->parentElement();
+	const auto pins = element_->terminals();
+	const int place_ =
+			static_cast<int>(pins.indexOf(const_cast<Terminal *>(pin))) + 1;
+	if (place_ < 1) {
+		return 0;
+	}
+		//The symbol's *Clamping points* property, when it names one for
+		//this pin: a symbol drawing part of a block on its own folio
+	const QVector<int> points_ = parseClampingPoints(
+			element_->elementInformations()[clampingPointsInfoKey()]
+					.toString());
+	if (place_ <= points_.size()) {
+		return points_.at(place_ - 1);
+	}
+		//A list shorter than the pins goes on counting from its last
+		//point: "3" on a symbol of two pins is 3 and 4
+	if (!points_.isEmpty()) {
+		return points_.last() + place_ - static_cast<int>(points_.size());
+	}
+	return place_;
+}
+
+/**
+ * @brief RealTerminal::parseClampingPoints
+ * @param text : the *Clamping points* property of a symbol, such as "3",
+ * "1,3" or "3-4" (a range counts up from its first number to its last).
+ * A point above 999, or more than 64 points in all, is not understood.
+ * @return the clamping points it names, in the order of the pins; empty
+ * when @p text is empty or not understood, so the pins keep their place
+ */
+QVector<int> RealTerminal::parseClampingPoints(const QString &text)
+{
+	QVector<int> points_;
+	const QString trimmed_ = text.trimmed();
+	if (trimmed_.isEmpty()) {
+		return points_;
+	}
+	for (const QString &part_
+			: trimmed_.split(QLatin1Char(','), Qt::KeepEmptyParts))
+	{
+		const QStringList range_ = part_.split(QLatin1Char('-'));
+		bool ok_first = false, ok_last = false;
+		const int first_ = range_.value(0).trimmed().toInt(&ok_first);
+		const int last_ = range_.size() == 2
+				? range_.at(1).trimmed().toInt(&ok_last) : first_;
+		if (!ok_first || range_.size() > 2 || (range_.size() == 2 && !ok_last)
+			|| first_ < 1 || last_ < first_ || last_ > 999
+			|| points_.size() + (last_ - first_ + 1) > 64) {
+			return {};
+		}
+		for (int point_ = first_ ; point_ <= last_ ; ++point_) {
+			points_.append(point_);
+		}
+	}
+	return points_;
+}
+
+/**
+ * @brief RealTerminal::isJoinedDrawing
+ * @return true when this terminal is a further drawing of a level of its block
+ */
+bool RealTerminal::isJoinedDrawing() const
+{
+	return m_physical_terminal
+			&& m_physical_terminal->isJoinedDrawing(sharedRef());
+}
+
+/**
+ * @brief RealTerminal::blockHead
+ * @return the level's own terminal: this one, or the one it is a further
+ * drawing of
+ */
+QSharedPointer<RealTerminal> RealTerminal::blockHead() const
+{
+	if (m_physical_terminal) {
+		if (const auto head_ = m_physical_terminal->headOf(sharedRef())) {
+			return head_;
+		}
+	}
+	return sharedRef();
+}
+
+/**
+ * @brief RealTerminal::joinedDrawings
+ * @return the further drawings joined to the level of this terminal
+ */
+QVector<QSharedPointer<RealTerminal>> RealTerminal::joinedDrawings() const
+{
+	if (m_physical_terminal) {
+		return m_physical_terminal->joinedDrawingsOf(blockHead());
+	}
+	return {};
 }
 
 /**
@@ -982,10 +1141,34 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
  */
 int RealTerminal::clampingPointCount() const
 {
+	int count_ = ownClampingPointCount();
+		//A level drawn on several folios has the clamping points of all
+		//its drawings
+	if (!isJoinedDrawing()) {
+		for (const auto &drawing_ : joinedDrawings()) {
+			if (drawing_) {
+				count_ = std::max(count_, drawing_->ownClampingPointCount());
+			}
+		}
+	}
+	return count_;
+}
+
+/**
+ * @brief RealTerminal::ownClampingPointCount
+ * @return the highest clamping point a connection point of this drawing
+ * alone is; 0 for a spare terminal
+ */
+int RealTerminal::ownClampingPointCount() const
+{
 	if (m_spare || m_element.isNull()) {
 		return 0;
 	}
-	return static_cast<int>(m_element->terminals().size());
+	int count_ = 0;
+	for (const Terminal *pin_ : m_element->terminals()) {
+		count_ = std::max(count_, clampingPointOf(pin_));
+	}
+	return count_;
 }
 
 /**
@@ -994,6 +1177,25 @@ int RealTerminal::clampingPointCount() const
  * point (clampingPointOf()) of the connection point it is on
  */
 QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
+{
+	QVector<ClampedWire> result = ownClampedWires();
+		//A level drawn on several folios carries the wires of all its
+		//drawings, each at its own clamping point
+	if (!isJoinedDrawing()) {
+		for (const auto &drawing_ : joinedDrawings()) {
+			if (drawing_) {
+				result.append(drawing_->ownClampedWires());
+			}
+		}
+	}
+	return result;
+}
+
+/**
+ * @brief RealTerminal::ownClampedWires
+ * @return the wires of this drawing alone, each with its clamping point
+ */
+QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 {
 	QVector<ClampedWire> result;
 	if (m_spare || m_element.isNull()) {
@@ -1128,9 +1330,13 @@ Element *RealTerminal::automaticTargetElement(QUuid cable_uuid_) const
 	}
 
 		//The cable the wires drawn to this terminal are part of
+	QVector<Terminal *> pins_;
+	for (Element *element_ : wiredElements()) {
+		pins_.append(element_->terminals().toVector());
+	}
 	if (cable_uuid_.isNull())
 	{
-		for (Terminal *terminal_ : m_element->terminals())
+		for (Terminal *terminal_ : std::as_const(pins_))
 		{
 			if (!terminal_) {
 				continue;
@@ -1181,6 +1387,13 @@ Element *RealTerminal::automaticTargetElement(QUuid cable_uuid_) const
 			for (const auto &real_ : physical_->realTerminals()) {
 				if (real_ && real_->element()) {
 					own_.insert(real_->element()->uuid());
+				}
+			}
+				//The further drawings of its terminals are the strip too
+				//(issue #2136)
+			for (const auto &joined_ : physical_->joinedDrawings()) {
+				if (joined_.drawing && joined_.drawing->element()) {
+					own_.insert(joined_.drawing->element()->uuid());
 				}
 			}
 		}

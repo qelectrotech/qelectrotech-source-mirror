@@ -19,6 +19,7 @@
 #include "qetapptest.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/terminalstripbridge.h"
 #include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
 #include "bridge/bridgemanager.h"
 #include "bridge/bridge.h"
@@ -150,6 +151,45 @@ private slots:
 		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
 		QCOMPARE(project.state(), QETProject::Ok);
 		QVERIFY(!project.bridgesJoinPotential());
+	}
+
+		//A terminal symbol joined to another as one more drawing of its
+		//terminal (issue #2136) is in that terminal's bridges: bridging
+		//the terminal it draws joins its wire too
+	void aJoinedSymbolIsInTheBridgedPotential()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		TerminalStrip *strip = project.terminalStrip().first();
+		QSharedPointer<RealTerminal> level;
+		for (const auto &real : strip->realTerminals()) {
+			if (!real || !real->element() || real == f.first || real == f.second) {
+				continue;
+			}
+			for (const auto &bridge : strip->bridgesOf(real)) {
+				strip->unBridge(bridge->realTerminals());
+			}
+			if (strip->bridgesOf(real).isEmpty()
+				&& strip->canJoinTerminals(real, {f.first})) {
+				level = real;
+				break;
+			}
+		}
+		QVERIFY2(level, "a terminal of X1 the first one can be joined to");
+		QVERIFY(strip->joinTerminals(level, {f.first}));
+		const int track = strip->availableBridgeTracks({level, f.second}).value(0);
+		QVERIFY(track > 0);
+		QUndoStack stack;
+		stack.push(new CreateStripBridgeCommand(strip, {level, f.second}, track, Qt::red));
+		QVERIFY(!strip->bridgesOf(level).isEmpty());
+
+		QVERIFY2(!joinedInDrawing(f), "off: nothing joins them");
+		project.setBridgesJoinPotential(true);
+		QVERIFY2(joinedInDrawing(f), "on: the joined symbol's wire is in the bridged potential");
+		QVERIFY2(f.second_wire->relatedPotentialConductors(true).contains(f.first_wire),
+				 "from either side");
+		QVERIFY2(joinedInDatabase(project, f), "and the database says the same");
 	}
 
 		//A bridge of the terminal strip editor: nothing when off, one

@@ -1,0 +1,1096 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+/*
+	One terminal block drawn on several folios (issue #2136, stage 4): a
+	terminal symbol joined to another one becomes a further drawing of the
+	same terminal. It leaves its own place in the strip, the block carries
+	the wires of both, each at the clamping point the symbol's *Clamping
+	points* property gives, and the join is saved as a drawing_of
+	attribute that a version without joins reads as one more level.
+
+	The fixture is the one of tst_terminalclamping: the strip X1 with the
+	elements 891b70f2 (no wire of its own: its wires are cores of the cable
+	W1) and 4861e268 (one wire of its own, to de9ccb25).
+*/
+#include "qetapptest.h"
+
+#include "TerminalStrip/UndoCommand/jointerminalscommand.h"
+#include "TerminalStrip/UndoCommand/addterminalstripcommand.h"
+#include "TerminalStrip/UndoCommand/addterminaltostripcommand.h"
+#include "TerminalStrip/UndoCommand/groupterminalscommand.h"
+#include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
+#include "elementprovider.h"
+#include "bridge/bridge.h"
+#include "cable/cable.h"
+#include "qetgraphicsitem/conductor.h"
+#include "bridge/bridgemanager.h"
+#include "terminallist/terminallistrows.h"
+#include "TerminalStrip/ui/terminalstripeditor.h"
+#include "TerminalStrip/physicalterminal.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/GraphicsItem/terminalstripdrawer.h"
+#include "TerminalStrip/terminalstripautoimport.h"
+#include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/terminalstripbridge.h"
+#include "diagram.h"
+#include "diagramcontent.h"
+#include "diagramcontext.h"
+#include "qetgraphicsitem/terminalelement.h"
+#include "undocommand/deleteqgraphicsitemcommand.h"
+#include "ui/elementinfowidget.h"
+#include "qetinformation.h"
+#include "dataBase/projectdatabase.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/dynamicelementtextitem.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetproject.h"
+#include "qetresult.h"
+
+#include <QDomDocument>
+#include <QFile>
+#include <QItemSelectionModel>
+#include <QPushButton>
+#include <QTableView>
+#include <QSqlQuery>
+#include <QLineEdit>
+#include <QUndoStack>
+#include <QRegularExpression>
+#include <QTemporaryDir>
+#include <QtTest>
+
+class tst_terminaljoin : public QObject
+{
+	Q_OBJECT
+
+	QETProject *m_project = nullptr;
+	QTemporaryDir m_dir;
+
+	static QSharedPointer<RealTerminal> terminalOf(QETProject *project, const QString &uuid)
+	{
+		for (TerminalStrip *strip : project->terminalStrip())
+		{
+			for (const auto &block : strip->physicalTerminal())
+			{
+				QVector<QSharedPointer<RealTerminal>> all_ = block->realTerminals();
+				for (const auto &joined : block->joinedDrawings()) {
+					all_.append(joined.drawing);
+				}
+				for (const auto &real : std::as_const(all_)) {
+					if (real && real->element()
+						&& real->element()->uuid().toString().contains(uuid)) {
+						return real;
+					}
+				}
+			}
+		}
+		return {};
+	}
+
+	QSharedPointer<RealTerminal> head() const { return terminalOf(m_project, QStringLiteral("891b70f2")); }
+	QSharedPointer<RealTerminal> other() const { return terminalOf(m_project, QStringLiteral("4861e268")); }
+
+	static void setClampingPoints(const QSharedPointer<RealTerminal> &real, const QString &points)
+	{
+		DiagramContext info_ = real->element()->elementInformations();
+		info_.addValue(RealTerminal::clampingPointsInfoKey(), points);
+		real->element()->setElementInformations(info_);
+	}
+
+  private slots:
+	void init()
+	{
+		QVERIFY(m_dir.isValid());
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QVERIFY(!fixture.isEmpty());
+		m_project = new QETProject(fixture);
+		QCOMPARE(m_project->state(), QETProject::Ok);
+		m_project->loadFolios();
+	}
+
+	void cleanup()
+	{
+		delete m_project;
+		m_project = nullptr;
+	}
+
+		//The property names a clamping point per pin, in pin order
+	void theClampingPointsPropertyIsRead()
+	{
+		QCOMPARE(RealTerminal::parseClampingPoints(QString()), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("3")), QVector<int>({3}));
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral(" 1, 3 ")), QVector<int>({1, 3}));
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("3-4")), QVector<int>({3, 4}));
+			//Not understood: the pins keep their place
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("a")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("0")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("4-3")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1,,2")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("2147483647")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("999")), QVector<int>({999}));
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1000")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1-64")).size(), 64);
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1-64,65")), QVector<int>());
+		QCOMPARE(RealTerminal::parseClampingPoints(QStringLiteral("1-40,1-40")), QVector<int>());
+
+		const auto real = other();
+		QVERIFY(real);
+		const auto pins = real->element()->terminals();
+		QVERIFY(pins.size() >= 2);
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(0)), 1);
+		setClampingPoints(real, QStringLiteral("3,4"));
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(0)), 3);
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(1)), 4);
+			//A list shorter than the pins goes on from its last point
+		setClampingPoints(real, QStringLiteral("3"));
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(0)), 3);
+		QCOMPARE(RealTerminal::clampingPointOf(pins.at(1)), 4);
+		setClampingPoints(real, QStringLiteral("3,4"));
+			//"3,4" on more pins goes on: 3, 4, 5...
+		QCOMPARE(real->clampingPointCount(), int(pins.size()) + 2);
+	}
+
+		//A terminal's properties panel has a field for the property; it
+		//is no custom property, and an empty field leaves no information
+	void thePanelEditsTheClampingPoints()
+	{
+		const auto real = other();
+		Element *element_ = real->element();
+		QVERIFY(!QETInformation::elementCustomInfoKeys({RealTerminal::clampingPointsInfoKey()})
+					.contains(RealTerminal::clampingPointsInfoKey()));
+		{
+			ElementInfoWidget panel_(element_);
+			auto *field_ = panel_.findChild<QLineEdit *>(QStringLiteral("m_clamping_points_le"));
+			QVERIFY(field_);
+			QVERIFY(field_->text().isEmpty());
+			field_->setText(QStringLiteral("3,4"));
+			panel_.apply();
+		}
+		QCOMPARE(element_->elementInformations().value(RealTerminal::clampingPointsInfoKey()).toString(),
+				 QStringLiteral("3,4"));
+		QCOMPARE(RealTerminal::clampingPointOf(element_->terminals().first()), 3);
+		{
+			ElementInfoWidget panel_(element_);
+			auto *field_ = panel_.findChild<QLineEdit *>(QStringLiteral("m_clamping_points_le"));
+			QVERIFY(field_);
+			QCOMPARE(field_->text(), QStringLiteral("3,4"));
+				//Text naming no clamping point is not kept: the field
+				//shows what the symbol has again
+			field_->setText(QStringLiteral("4-3"));
+			emit field_->editingFinished();
+			QCOMPARE(field_->text(), QStringLiteral("3,4"));
+			field_->clear();
+			panel_.apply();
+		}
+		QVERIFY(!element_->elementInformations().contains(RealTerminal::clampingPointsInfoKey()));
+			//Several symbols at once: no field, the clamping points are
+			//each symbol's own
+		{
+			ElementInfoWidget panel_(QList<Element *>{element_, head()->element()});
+			auto *field_ = panel_.findChild<QLineEdit *>(QStringLiteral("m_clamping_points_le"));
+			QVERIFY(!field_ || field_->isHidden() || field_->parentWidget()->isHidden());
+		}
+	}
+
+		//A joined symbol leaves its place: the block carries its wires
+	void aJoinedSymbolIsOneMoreDrawingOfTheBlock()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		QVERIFY(head_ && other_);
+		TerminalStrip *strip = head_->parentStrip();
+		QCOMPARE(other_->parentStrip(), strip);
+		const int blocks_ = strip->physicalTerminalCount();
+		const int levels_ = strip->realTerminals().size();
+		QVERIFY(head_->clampedWires().isEmpty());
+		const auto wires_ = other_->clampedWires();
+		QCOMPARE(wires_.size(), 1);
+
+		QVERIFY(!strip->canJoinTerminals(head_, {head_}));
+			//The fixture bridges the two: a bridge belongs to the block,
+			//so a bridged drawing does not join
+		QVERIFY(other_->isBridged());
+		QVERIFY(!strip->canJoinTerminals(head_, {other_}));
+		strip->unBridge({head_, other_});
+		QVERIFY(!other_->isBridged());
+		QVERIFY(strip->canJoinTerminals(head_, {other_}));
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+
+		QCOMPARE(strip->physicalTerminalCount(), blocks_ - 1);
+		QCOMPARE(strip->realTerminals().size(), levels_ - 1);
+		QVERIFY(!strip->realTerminals().contains(other_));
+		QVERIFY(other_->isJoinedDrawing());
+		QVERIFY(!head_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->physicalTerminal(), head_->physicalTerminal());
+		QCOMPARE(other_->parentStrip(), strip);
+		QCOMPARE(other_->level(), head_->level());
+		QCOMPARE(head_->joinedDrawings(), QVector<QSharedPointer<RealTerminal>>({other_}));
+		QCOMPARE(head_->physicalTerminal()->levelCount(), 1);
+
+			//The block has the wire of its other drawing, at its point
+		QCOMPARE(head_->clampedWires().size(), 1);
+		QCOMPARE(head_->clampedWires().first().target, wires_.first().target);
+		setClampingPoints(other_, QStringLiteral("3,4"));
+		QVERIFY(head_->clampedWires().first().clamping_point >= 3);
+		QVERIFY(head_->clampingPointCount() >= 4);
+
+			//A spare terminal, drawn nowhere, has no further drawings
+		const auto spare_ = RealTerminal::createSpare(ElementData());
+		QVERIFY(strip->addTerminal(spare_));
+		QVERIFY(!strip->canJoinTerminals(spare_, {other_}));
+		QVERIFY(strip->removeTerminal(spare_));
+
+			//A drawing joined already cannot be joined again
+		QVERIFY(!strip->canJoinTerminals(head_, {other_}));
+		QVERIFY(!strip->canJoinTerminals(other_, {head_}));
+
+		QVERIFY(strip->unjoinTerminals({other_}));
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(strip->physicalTerminalCount(), blocks_);
+		QCOMPARE(strip->pos(other_->physicalTerminal()), strip->pos(head_->physicalTerminal()) + 1);
+		QVERIFY(head_->clampedWires().isEmpty());
+	}
+
+		//The layout taken before a join puts everything back
+	void theLayoutUndoesAJoin()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto before_ = strip->layout();
+		const auto other_block_ = other_->physicalTerminal();
+		const int other_pos_ = strip->pos(other_block_);
+
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		strip->restoreLayout(before_);
+
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->physicalTerminal(), other_block_);
+		QCOMPARE(strip->pos(other_block_), other_pos_);
+		QVERIFY(strip->realTerminals().contains(other_));
+		QVERIFY(head_->joinedDrawings().isEmpty());
+	}
+
+		//The manager's buttons go through one undo step each
+	void joinAndUnjoinAreUndone()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto other_block_ = other_->physicalTerminal();
+		QUndoStack stack_;
+
+		stack_.push(new JoinTerminalsCommand(strip, head_, {other_}));
+		QVERIFY(other_->isJoinedDrawing());
+		stack_.undo();
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->physicalTerminal(), other_block_);
+		stack_.redo();
+		QVERIFY(other_->isJoinedDrawing());
+
+		stack_.push(new JoinTerminalsCommand(strip, {other_}));
+		QVERIFY(!other_->isJoinedDrawing());
+		QVERIFY(head_->joinedDrawings().isEmpty());
+		stack_.undo();
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+	}
+
+		//Two terminals of a strip with the same label are proposed as one
+		//block; nothing joins until asked
+	void sameLabelsAreProposedNotJoined()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->sameLabelJoins().isEmpty());
+
+		DiagramContext info_ = other_->element()->elementInformations();
+		info_.addValue(QStringLiteral("label"), head_->label());
+		info_.addValue(QStringLiteral("formula"), head_->label());
+		other_->element()->setElementInformations(info_);
+		QCOMPARE(other_->label(), head_->label());
+		QVERIFY(!head_->label().isEmpty());
+
+			//Two stages of one multi-level terminal share their label:
+			//they are levels, never joined
+		other_->setStage(1);
+		QVERIFY(strip->sameLabelJoins().isEmpty());
+		other_->setStage(-1);
+
+		const auto joins_ = strip->sameLabelJoins();
+		QCOMPARE(joins_.size(), 1);
+		QCOMPARE(joins_.first().first, head_);
+		QCOMPARE(joins_.first().second, QVector<QSharedPointer<RealTerminal>>({other_}));
+		QVERIFY(!other_->isJoinedDrawing());
+
+		QUndoStack stack_;
+		QCOMPARE(JoinTerminalsCommand::pushSameLabelJoins(strip, &stack_), 1);
+		QVERIFY(other_->isJoinedDrawing());
+		QVERIFY(strip->sameLabelJoins().isEmpty());
+		stack_.undo();
+		QVERIFY(!other_->isJoinedDrawing());
+	}
+
+		//Assigning free terminals joins the ones with the same label only
+		//when the project says so
+	void theImportJoinsOnlyWithTheSetting_data()
+	{
+		QTest::addColumn<bool>("setting");
+		QTest::newRow("off") << false;
+		QTest::newRow("on") << true;
+	}
+	void theImportJoinsOnlyWithTheSetting()
+	{
+		QFETCH(bool, setting);
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		DiagramContext info_ = other_->element()->elementInformations();
+		info_.addValue(QStringLiteral("label"), head_->label());
+		info_.addValue(QStringLiteral("formula"), head_->label());
+		other_->element()->setElementInformations(info_);
+		QVERIFY(strip->removeTerminal(head_));
+		QVERIFY(strip->removeTerminal(other_));
+		QVERIFY(!other_->parentStrip());
+
+		m_project->setTerminalsJoinByLabel(setting);
+		const auto result_ = TerminalStripAutoImport::importFreeTerminals(m_project);
+		QVERIFY(result_.terminals >= 2);
+		QVERIFY(head_->parentStrip());
+		QCOMPARE(other_->parentStrip(), head_->parentStrip());
+		QCOMPARE(other_->isJoinedDrawing() || head_->isJoinedDrawing(), setting);
+
+			//One undo step takes the import back, joins included
+		m_project->undoStack()->undo();
+		QVERIFY(!other_->parentStrip());
+		QVERIFY(!other_->isJoinedDrawing());
+	}
+
+		//With the setting, every way of putting a terminal in a strip
+		//joins it (they all go through AddTerminalToStripCommand or
+		//MoveTerminalCommand), and the undo takes the join back with it
+	void addingATerminalJoinsWithTheSetting_data() { theImportJoinsOnlyWithTheSetting_data(); }
+	void addingATerminalJoinsWithTheSetting()
+	{
+		QFETCH(bool, setting);
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		DiagramContext info_ = other_->element()->elementInformations();
+		info_.addValue(QStringLiteral("label"), head_->label());
+		info_.addValue(QStringLiteral("formula"), head_->label());
+		other_->element()->setElementInformations(info_);
+		QVERIFY(strip->removeTerminal(other_));
+		m_project->setTerminalsJoinByLabel(setting);
+
+		QUndoStack stack_;
+		stack_.push(new AddTerminalToStripCommand(other_, strip));
+		QCOMPARE(other_->parentStrip(), strip);
+		QCOMPARE(other_->isJoinedDrawing(), setting);
+		if (setting) {
+			QCOMPARE(other_->blockHead(), head_);
+		}
+		stack_.undo();
+		QVERIFY(!other_->parentStrip());
+		QVERIFY(head_->joinedDrawings().isEmpty());
+		stack_.redo();
+		QCOMPARE(other_->isJoinedDrawing(), setting);
+
+			//Moved in from another strip
+		stack_.undo();
+		auto *second_ = new TerminalStrip(QString(), QString(), QStringLiteral("X2"), m_project);
+		m_project->addTerminalStrip(second_);
+		QVERIFY(second_->addTerminal(other_));
+		const auto block_ = other_->physicalTerminal();
+		stack_.push(new MoveTerminalCommand(block_, second_, strip));
+		QCOMPARE(other_->parentStrip(), strip);
+		QCOMPARE(other_->isJoinedDrawing(), setting);
+		stack_.undo();
+		QCOMPARE(other_->parentStrip(), second_);
+		QVERIFY(!other_->isJoinedDrawing());
+		QVERIFY(head_->joinedDrawings().isEmpty());
+	}
+
+		//The project setting is off by default, saved only when on
+	void theProjectSettingRoundTrips()
+	{
+		QVERIFY(!m_project->terminalsJoinByLabel());
+		const QString path_ = m_dir.filePath(QStringLiteral("setting.qet"));
+		m_project->setFilePath(path_);
+		QVERIFY(m_project->write().isOk());
+		{
+			QFile file_(path_);
+			QVERIFY(file_.open(QIODevice::ReadOnly));
+			QVERIFY(!file_.readAll().contains("terminal_join"));
+		}
+		m_project->setTerminalsJoinByLabel(true);
+		QVERIFY(m_project->write().isOk());
+		QETProject again_(path_);
+		QCOMPARE(again_.state(), QETProject::Ok);
+		QVERIFY(again_.terminalsJoinByLabel());
+	}
+
+		//The manager: select two terminals, Join as one terminal block;
+		//select the block, Unjoin the terminal block
+	void theManagerJoinsAndUnjoins()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto first_ = strip->physicalTerminal(0)->realTerminal(0);
+		const auto second_ = strip->physicalTerminal(1)->realTerminal(0);
+
+		TerminalStripEditor editor_(m_project);
+		editor_.setCurrentStrip(strip);
+		auto *table_ = editor_.findChild<QTableView *>(QStringLiteral("m_table_widget"));
+		QVERIFY(table_);
+		QPushButton *join_ = nullptr, *unjoin_ = nullptr, *labels_ = nullptr;
+		for (auto *button_ : editor_.findChildren<QPushButton *>()) {
+			if (button_->text() == QStringLiteral("Join as one terminal block")) join_ = button_;
+			if (button_->text() == QStringLiteral("Unjoin the terminal block")) unjoin_ = button_;
+			if (button_->text() == QStringLiteral("Join terminals with the same label...")) labels_ = button_;
+		}
+		QVERIFY(join_ && unjoin_ && labels_);
+		QVERIFY(!join_->isEnabled());
+			//The whole-strip button needs no selection
+		QVERIFY(labels_->isEnabled());
+
+		auto *selection_ = table_->selectionModel();
+		selection_->select(table_->model()->index(0, 0), QItemSelectionModel::Select | QItemSelectionModel::Rows);
+		selection_->select(table_->model()->index(1, 0), QItemSelectionModel::Select | QItemSelectionModel::Rows);
+		QVERIFY(join_->isEnabled());
+		QVERIFY(!unjoin_->isEnabled());
+		join_->click();
+		QVERIFY(second_->isJoinedDrawing());
+		QCOMPARE(second_->blockHead(), first_);
+		QCOMPARE(table_->model()->rowCount(), 1);
+
+		selection_->select(table_->model()->index(0, 0), QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+		QVERIFY(unjoin_->isEnabled());
+		unjoin_->click();
+		QVERIFY(!second_->isJoinedDrawing());
+		QCOMPARE(table_->model()->rowCount(), 2);
+
+		m_project->undoStack()->undo();
+		QVERIFY(second_->isJoinedDrawing());
+
+		selection_->clearSelection();
+		QVERIFY(!unjoin_->isEnabled());
+		QVERIFY(labels_->isEnabled());
+	}
+
+		//A deleted symbol: a level with a further drawing is drawn by it
+		//from then on
+	void aLevelOutlivesItsFirstDrawing()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto block_ = head_->physicalTerminal();
+
+			//What deleting the symbol of the level's own terminal does
+		QVERIFY(strip->removeDeletedTerminal(head_));
+		QVERIFY(!head_->physicalTerminal());
+		QCOMPARE(other_->physicalTerminal(), block_);
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(block_->realTerminals(), QVector<QSharedPointer<RealTerminal>>({other_}));
+		QVERIFY(strip->physicalTerminal().contains(block_));
+	}
+
+		//Deleting a joined symbol from its folio takes it out of the
+		//level only, and the undo joins it again
+	void deletingAJoinedSymbolIsUndone()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const int blocks_ = strip->physicalTerminalCount();
+
+		Element *element_ = other_->element();
+		auto *terminal_ = qobject_cast<TerminalElement *>(element_);
+		QVERIFY(terminal_);
+		DiagramContent content_;
+		content_.m_elements << element_;
+		content_.m_terminal_elements << terminal_;
+		QVERIFY(!DeleteQGraphicsItemCommand::hasNonDeletableTerminal(content_));
+		QUndoStack stack_;
+		stack_.push(new DeleteQGraphicsItemCommand(element_->diagram(), content_));
+
+		QVERIFY(!other_->physicalTerminal());
+		QVERIFY(head_->joinedDrawings().isEmpty());
+		QCOMPARE(strip->physicalTerminalCount(), blocks_);
+		QVERIFY(strip->realTerminals().contains(head_));
+
+		stack_.undo();
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(strip->physicalTerminalCount(), blocks_);
+	}
+
+		//Deleting the first symbol of a bridged level: the level stays,
+		//drawn by its next drawing, and so does its place in the bridge
+	void aBridgedLevelKeepsItsBridge()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto spare_ = RealTerminal::createSpare(ElementData());
+		QVERIFY(strip->addTerminal(spare_));
+		QVERIFY(strip->setBridge({head_, spare_}));
+		const auto bridge_ = head_->bridge();
+		QVERIFY(bridge_);
+
+		Element *element_ = head_->element();
+		auto *terminal_ = qobject_cast<TerminalElement *>(element_);
+		QVERIFY(terminal_);
+		DiagramContent content_;
+		content_.m_elements << element_;
+		content_.m_terminal_elements << terminal_;
+		QVERIFY(!DeleteQGraphicsItemCommand::hasNonDeletableTerminal(content_));
+		QUndoStack stack_;
+		stack_.push(new DeleteQGraphicsItemCommand(element_->diagram(), content_));
+
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->bridge(), bridge_);
+		QCOMPARE(bridge_->realTerminals(), QVector<QSharedPointer<RealTerminal>>({other_, spare_}));
+		QVERIFY(strip->hasBridges());
+
+		stack_.undo();
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(bridge_->realTerminals(), QVector<QSharedPointer<RealTerminal>>({head_, spare_}));
+	}
+
+		//Deleting the first symbol of a level in two bridges: the next
+		//drawing takes its place in both
+	void aDeletedHeadIsReplacedInEveryBridge()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto first_spare_ = RealTerminal::createSpare(ElementData());
+		const auto second_spare_ = RealTerminal::createSpare(ElementData());
+		QVERIFY(strip->addTerminal(first_spare_));
+		QVERIFY(strip->addTerminal(second_spare_));
+		QVERIFY(strip->setBridge({head_, first_spare_}));
+		const int track_ = strip->availableBridgeTracks({head_, second_spare_}).value(0);
+		QVERIFY(track_ > 0);
+		QUndoStack bridge_stack_;
+		bridge_stack_.push(new CreateStripBridgeCommand(strip, {head_, second_spare_}, track_, Qt::green));
+		const auto bridges_ = strip->bridgesOf(head_);
+		QCOMPARE(bridges_.size(), 2);
+
+		DiagramContent content_;
+		content_.m_elements << head_->element();
+		content_.m_terminal_elements << qobject_cast<TerminalElement *>(head_->element());
+		QUndoStack stack_;
+		stack_.push(new DeleteQGraphicsItemCommand(head_->element()->diagram(), content_));
+		for (const auto &bridge_ : bridges_) {
+			QVERIFY(bridge_->realTerminals().contains(other_));
+			QVERIFY(!bridge_->realTerminals().contains(head_));
+		}
+		stack_.undo();
+		for (const auto &bridge_ : bridges_) {
+			QVERIFY(bridge_->realTerminals().contains(head_));
+			QVERIFY(!bridge_->realTerminals().contains(other_));
+		}
+	}
+
+		//Deleting a bridged level together with all its drawings: the
+		//bridge loses the level, and a bridge left with one terminal goes
+	void deletingALevelWithAllItsDrawingsLeavesTheBridge()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto spare_ = RealTerminal::createSpare(ElementData());
+		QVERIFY(strip->addTerminal(spare_));
+		QVERIFY(strip->setBridge({head_, spare_}));
+
+		DiagramContent content_;
+		for (const auto &real_ : {head_, other_}) {
+			content_.m_elements << real_->element();
+			content_.m_terminal_elements << qobject_cast<TerminalElement *>(real_->element());
+		}
+			//Nothing draws the level any more: it is held back as before
+		QVERIFY(DeleteQGraphicsItemCommand::hasNonDeletableTerminal(content_));
+		QUndoStack stack_;
+		stack_.push(new DeleteQGraphicsItemCommand(head_->element()->diagram(), content_));
+		QVERIFY(strip->bridgesOf(spare_).isEmpty());
+		QVERIFY(!strip->realTerminals().contains(head_));
+		QVERIFY(!strip->realTerminals().contains(other_));
+		for (const auto &block_ : strip->physicalTerminal()) {
+			QVERIFY(!block_->isJoinedDrawing(other_));
+		}
+		stack_.undo();
+		QCOMPARE(head_->bridge(), spare_->bridge());
+		QVERIFY(head_->bridge());
+		QCOMPARE(other_->blockHead(), head_);
+	}
+
+		//A block moved to another strip: its joined symbols show the new
+		//strip in their texts, and follow its renaming
+	void aMovedBlockTakesItsDrawingsAlong()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		auto *text_ = new DynamicElementTextItem(other_->element());
+		text_->setInfoName(QETInformation::ELMT_TERMINAL_STRIP);
+		text_->setTextFrom(DynamicElementTextItem::ElementInfo);
+		other_->element()->addDynamicTextItem(text_);
+
+		auto *second_ = new TerminalStrip(QString(), QString(), QStringLiteral("X2"), m_project);
+		m_project->addTerminalStrip(second_);
+		QUndoStack stack_;
+		stack_.push(new MoveTerminalCommand(head_->physicalTerminal(), strip, second_));
+		QCOMPARE(other_->parentStrip(), second_);
+		QCOMPARE(text_->toPlainText(), QStringLiteral("X2"));
+		second_->setName(QStringLiteral("X3"));
+		QCOMPARE(text_->toPlainText(), QStringLiteral("X3"));
+	}
+
+		//A symbol whose deletion takes no level away is not held back as
+		//a level of a multi-level terminal: a joined drawing, or a level
+		//that a joined drawing goes on drawing
+	void aSymbolDrawnElsewhereCanBeDeleted()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		QVERIFY(strip->addTerminal(RealTerminal::createSpare(ElementData())));
+		const auto receiver_ = strip->physicalTerminal(strip->physicalTerminalCount() - 1);
+		QUndoStack stack_;
+		stack_.push(new GroupTerminalsCommand(strip, receiver_, {head_}));
+		QCOMPARE(receiver_->levelCount(), 2);
+
+		for (const auto &real_ : {other_, head_})
+		{
+			DiagramContent content_;
+			content_.m_elements << real_->element();
+			content_.m_terminal_elements << qobject_cast<TerminalElement *>(real_->element());
+			QVERIFY(!DeleteQGraphicsItemCommand::hasNonDeletableTerminal(content_));
+			QVERIFY(!DeleteQGraphicsItemCommand::hasMultiLevelTerminal(content_));
+		}
+
+			//Without the drawing, the level is held back as before
+		stack_.push(new JoinTerminalsCommand(strip, {other_}));
+		DiagramContent content_;
+		content_.m_elements << head_->element();
+		content_.m_terminal_elements << qobject_cast<TerminalElement *>(head_->element());
+		QVERIFY(DeleteQGraphicsItemCommand::hasMultiLevelTerminal(content_));
+	}
+
+		//The terminal list has a row per symbol: a joined symbol's wire
+		//is on its own row, not on the first symbol's too
+	void theTerminalListShowsEachWireOnce()
+	{
+		const auto wires_ = [this]() {
+			int count_ = 0;
+			for (const auto &row_ : TerminalList::rows(m_project)) {
+				count_ += row_.value(QStringLiteral("wire_target")).isEmpty() ? 0 : 1;
+			}
+			return count_;
+		};
+		const int before_ = wires_();
+		QVERIFY(before_ > 0);
+
+		const auto head_ = head();
+		const auto other_ = other();
+		head_->parentStrip()->unBridge({head_, other_});
+		QVERIFY(head_->parentStrip()->joinTerminals(head_, {other_}));
+		QCOMPARE(head_->clampedWires().size(), 1);
+		QCOMPARE(wires_(), before_);
+	}
+
+		//A bridge drawn over a joined symbol is on the level's own
+		//terminal in the strip, and takes its track there
+	void aBridgeOnAJoinedSymbolIsOnItsLevel()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto tracks_ = strip->availableBridgeTracks({head_});
+		QVERIFY(tracks_.contains(1));
+
+		BridgeTerminal landing_;
+		landing_.element = other_->element()->uuid();
+		landing_.terminal = other_->element()->terminals().first()->stableUuid().toString();
+		Bridge *drawn_ = m_project->newBridge();
+		drawn_->setColumn(1);
+		drawn_->addTerminal(landing_);
+
+		const auto bridges_ = BridgeManager::bridgesForStrip(m_project, strip);
+		QCOMPARE(bridges_.size(), 1);
+		QCOMPARE(bridges_.first().real_terminals, QVector<QSharedPointer<RealTerminal>>({head_}));
+		QVERIFY(!strip->availableBridgeTracks({head_}).contains(1));
+
+		m_project->removeBridge(drawn_);
+		delete drawn_;
+	}
+
+		//Cable cores wired to a joined symbol are the level's: the strip
+		//and its plan show them, the terminal list once, on that symbol
+	void cableCoresOfAJoinedSymbolAreTheLevels()
+	{
+		const auto cabled_ = head();
+		const auto plain_ = other();
+		TerminalStrip *strip = cabled_->parentStrip();
+		strip->unBridge({cabled_, plain_});
+
+			//One wire of the first symbol made the core of a project cable
+		Conductor *wire_ = nullptr;
+		for (auto *pin_ : cabled_->element()->terminals()) {
+			if (!pin_->conductors().isEmpty()) {
+				wire_ = pin_->conductors().first();
+				break;
+			}
+		}
+		QVERIFY(wire_);
+		auto *cable_ = m_project->newCable();
+		cable_->setDesignation(QStringLiteral("W100"));
+		cable_->setCoreCount(1);
+		CableCore core_;
+		core_.core = 0;
+		core_.conductor = wire_->uuid();
+		cable_->setCore(core_);
+		auto properties_ = wire_->properties();
+		properties_.m_cable_uuid = cable_->uuid();
+		properties_.m_cable_slot = 0;
+		wire_->setProperties(properties_);
+		QVERIFY(!cabled_->cableConnections().isEmpty());
+		QVERIFY(plain_->ownCableConnections().isEmpty());
+		const auto cable_rows_ = [this]() {
+			int count_ = 0;
+			for (const auto &row_ : TerminalList::rows(m_project)) {
+				count_ += row_.value(QStringLiteral("cable")).isEmpty() ? 0 : 1;
+			}
+			return count_;
+		};
+		const int rows_before_ = cable_rows_();
+
+		QVERIFY(strip->joinTerminals(plain_, {cabled_}));
+		QCOMPARE(plain_->cable(), cabled_->cable());
+		QCOMPARE(plain_->cableWire(), cabled_->cableWire());
+		QCOMPARE(plain_->cableConnections().size(), cabled_->cableConnections().size());
+		QVERIFY(plain_->cableIsAutomatic());
+		QVERIFY(plain_->ownCableConnections().isEmpty());
+		QCOMPARE(cable_rows_(), rows_before_);
+	}
+
+		//The terminals view of the project database: a joined drawing is
+		//a row on its level that names the terminal it draws, and the
+		//levels after it are counted as before
+	void theTerminalsViewNamesTheDrawing()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		m_project->dataBase()->updateDB();
+
+		QString error_;
+		QSqlQuery query_ = m_project->dataBase()->newQuery(
+			QStringLiteral("SELECT element_uuid, level, drawing_of, position FROM qet_terminals "
+						   "WHERE strip_uuid = '%1' ORDER BY position, level, drawing_of IS NOT NULL")
+				.arg(strip->uuid().toString()), &error_);
+		QVERIFY2(error_.isEmpty(), qPrintable(error_));
+		const QString head_uuid_ = head_->elementUuid().toString();
+		const QString other_uuid_ = other_->elementUuid().toString();
+		bool head_seen_ = false, other_seen_ = false;
+		int head_level_ = -1, head_pos_ = -1;
+		while (query_.next())
+		{
+			const QString uuid_ = query_.value(0).toString();
+			if (uuid_ == head_uuid_) {
+				head_seen_ = true;
+				head_level_ = query_.value(1).toInt();
+				head_pos_ = query_.value(3).toInt();
+				QVERIFY(query_.value(2).isNull());
+			} else if (uuid_ == other_uuid_) {
+				other_seen_ = true;
+				QCOMPARE(query_.value(2).toString(), head_uuid_);
+				QCOMPARE(query_.value(1).toInt(), head_level_);
+				QCOMPARE(query_.value(3).toInt(), head_pos_);
+			}
+		}
+		QVERIFY(head_seen_ && other_seen_);
+		QCOMPARE(head_level_, 0);
+	}
+
+		//Taking a terminal out of its strip takes its drawings out with
+		//it: they are free symbols again; the undo joins them again
+	void removingATerminalFreesItsDrawings()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto block_ = head_->physicalTerminal();
+		const int pos_ = strip->pos(block_);
+		const int blocks_ = strip->physicalTerminalCount();
+
+		QUndoStack stack_;
+		stack_.push(new RemoveTerminalFromStripCommand(block_, strip));
+		QVERIFY(!head_->physicalTerminal());
+		QVERIFY(!other_->physicalTerminal());
+		QVERIFY(!strip->physicalTerminal().contains(block_));
+		QCOMPARE(strip->physicalTerminalCount(), blocks_ - 1);
+		const auto free_ = ElementProvider(m_project).freeTerminal();
+		QVERIFY(free_.contains(qobject_cast<TerminalElement *>(other_->element())));
+
+		stack_.undo();
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(strip->pos(head_->physicalTerminal()), pos_);
+		QCOMPARE(strip->physicalTerminalCount(), blocks_);
+	}
+
+		//Deleting the strip frees the drawings too; the undo joins them
+	void deletingTheStripFreesTheDrawings()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+
+		QUndoStack stack_;
+		stack_.push(new RemoveTerminalStripCommand(strip, m_project));
+		QVERIFY(!m_project->terminalStrip().contains(strip));
+		QVERIFY(!other_->parentStrip());
+		QVERIFY(!head_->parentStrip());
+
+		stack_.undo();
+		QVERIFY(m_project->terminalStrip().contains(strip));
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->parentStrip(), strip);
+	}
+
+		//Grouping a terminal as a level of another block takes its
+		//drawings along, and so does ungrouping it; both undo exactly
+	void groupingCarriesTheDrawings()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		QVERIFY(strip->addTerminal(RealTerminal::createSpare(ElementData())));
+		const auto receiver_ = strip->physicalTerminal(strip->physicalTerminalCount() - 1);
+		QVERIFY(receiver_ != head_->physicalTerminal());
+
+		QUndoStack stack_;
+		stack_.push(new GroupTerminalsCommand(strip, receiver_, {head_}));
+		QCOMPARE(head_->physicalTerminal(), receiver_);
+		QCOMPARE(receiver_->levelCount(), 2);
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->physicalTerminal(), receiver_);
+
+		stack_.push(new UnGroupTerminalsCommand(strip, {head_}));
+		QCOMPARE(receiver_->levelCount(), 1);
+		QVERIFY(head_->physicalTerminal() != receiver_);
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->physicalTerminal(), head_->physicalTerminal());
+
+		stack_.undo();
+		QCOMPARE(receiver_->levelCount(), 2);
+		QCOMPARE(other_->blockHead(), head_);
+		QCOMPARE(other_->physicalTerminal(), receiver_);
+
+		stack_.undo();
+		QCOMPARE(receiver_->levelCount(), 1);
+		QCOMPARE(other_->blockHead(), head_);
+		QVERIFY(other_->isJoinedDrawing());
+		QVERIFY(head_->physicalTerminal() != receiver_);
+	}
+
+		//Saved with a drawing_of attribute and read back joined; a version
+		//without joins reads the drawing as one more level of the block
+	void theJoinRoundTripsInTheProjectFile()
+	{
+		{
+			const auto head_ = head();
+			head_->parentStrip()->unBridge({head_, other()});
+			QVERIFY(head_->parentStrip()->joinTerminals(head_, {other()}));
+		}
+		const QString path_ = m_dir.filePath(QStringLiteral("joined.qet"));
+		m_project->setFilePath(path_);
+		QVERIFY(m_project->write().isOk());
+
+		QFile file_(path_);
+		QVERIFY(file_.open(QIODevice::ReadOnly));
+		const QString saved_ = QString::fromUtf8(file_.readAll());
+		file_.close();
+		QVERIFY(saved_.contains(QStringLiteral("drawing_of=")));
+
+		{
+			QETProject again_(path_);
+			QCOMPARE(again_.state(), QETProject::Ok);
+			again_.loadFolios();
+			const auto head_ = terminalOf(&again_, QStringLiteral("891b70f2"));
+			const auto other_ = terminalOf(&again_, QStringLiteral("4861e268"));
+			QVERIFY(head_ && other_);
+			QVERIFY(other_->isJoinedDrawing());
+			QCOMPARE(other_->blockHead(), head_);
+			QCOMPARE(head_->clampedWires().size(), 1);
+		}
+
+			//The zipped project and the database file keep it too
+		for (const auto &suffix_ : {QStringLiteral(".qetz"), QStringLiteral(".qetdb")})
+		{
+			const QString other_path_ = m_dir.filePath(QStringLiteral("joined") + suffix_);
+			m_project->setFilePath(other_path_);
+			QVERIFY2(m_project->write().isOk(), qPrintable(suffix_));
+			QETProject again_(other_path_);
+			QCOMPARE(again_.state(), QETProject::Ok);
+			again_.loadFolios();
+			const auto head_ = terminalOf(&again_, QStringLiteral("891b70f2"));
+			const auto other_ = terminalOf(&again_, QStringLiteral("4861e268"));
+			QVERIFY2(head_ && other_, qPrintable(suffix_));
+			QVERIFY2(other_->isJoinedDrawing(), qPrintable(suffix_));
+			QCOMPARE(other_->blockHead(), head_);
+		}
+
+			//The same file without the attribute: what an older version sees
+		QString old_ = saved_;
+		old_.remove(QRegularExpression(QStringLiteral(" drawing_of=\"[^\"]*\"")));
+		QVERIFY(!old_.contains(QStringLiteral("drawing_of")));
+		const QString old_path_ = m_dir.filePath(QStringLiteral("older.qet"));
+		QFile old_file_(old_path_);
+		QVERIFY(old_file_.open(QIODevice::WriteOnly));
+		old_file_.write(old_.toUtf8());
+		old_file_.close();
+
+		QETProject older_(old_path_);
+		QCOMPARE(older_.state(), QETProject::Ok);
+		older_.loadFolios();
+		const auto head_ = terminalOf(&older_, QStringLiteral("891b70f2"));
+		const auto other_ = terminalOf(&older_, QStringLiteral("4861e268"));
+		QVERIFY(head_ && other_);
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->physicalTerminal(), head_->physicalTerminal());
+		QCOMPARE(head_->physicalTerminal()->levelCount(), 2);
+	}
+
+		//A level whose own symbol is gone from the file (its folio was
+		//deleted) is kept by its first remaining drawing, and its other
+		//drawings stay joined to that one instead of becoming levels
+	void aLostLevelIsKeptByItsFirstDrawing()
+	{
+		{
+			const auto head_ = head();
+			TerminalStrip *strip = head_->parentStrip();
+			strip->unBridge({head_, other()});
+			QVERIFY(strip->joinTerminals(head_, {other()}));
+				//and bridged to a spare terminal
+			const auto spare_ = RealTerminal::createSpare(ElementData());
+			QVERIFY(strip->addTerminal(spare_));
+			QVERIFY(strip->setBridge({head_, spare_}));
+		}
+		const QString path_ = m_dir.filePath(QStringLiteral("lost.qet"));
+		m_project->setFilePath(path_);
+		QVERIFY(m_project->write().isOk());
+
+		QFile file_(path_);
+		QVERIFY(file_.open(QIODevice::ReadOnly));
+		QDomDocument doc_;
+		QVERIFY(bool(doc_.setContent(&file_)));
+		file_.close();
+
+			//Make the file say: a level drawn by a symbol that no longer
+			//exists, with the two symbols of the fixture as its drawings
+		const QString lost_ = QUuid::createUuid().toString();
+		const auto reals_ = doc_.elementsByTagName(RealTerminal::xmlTagName());
+		QDomElement head_xml_, other_xml_;
+		for (int i = 0 ; i < reals_.size() ; ++i) {
+			auto real_ = reals_.at(i).toElement();
+			if (real_.attribute(QStringLiteral("element_uuid")).contains(QStringLiteral("891b70f2"))) {
+				head_xml_ = real_;
+			} else if (real_.attribute(QStringLiteral("element_uuid")).contains(QStringLiteral("4861e268"))) {
+				other_xml_ = real_;
+			}
+		}
+		QVERIFY(!head_xml_.isNull() && !other_xml_.isNull());
+		QDomElement drawing_xml_ = head_xml_.cloneNode().toElement();
+		drawing_xml_.setAttribute(PhysicalTerminal::drawingOfXmlAttribute(), lost_);
+		head_xml_.parentNode().insertAfter(drawing_xml_, head_xml_);
+		head_xml_.setAttribute(QStringLiteral("element_uuid"), lost_);
+		other_xml_.setAttribute(PhysicalTerminal::drawingOfXmlAttribute(), lost_);
+			//The bridge names the lost symbol too
+		bool bridged_ = false;
+		for (int i = 0 ; i < reals_.size() ; ++i) {
+			auto member_ = reals_.at(i).toElement();
+			if (member_.attribute(QStringLiteral("uuid")).contains(QStringLiteral("891b70f2"))) {
+				member_.setAttribute(QStringLiteral("uuid"), lost_);
+				bridged_ = true;
+			}
+		}
+		QVERIFY(bridged_);
+
+		const QString lost_path_ = m_dir.filePath(QStringLiteral("lost-level.qet"));
+		QFile lost_file_(lost_path_);
+		QVERIFY(lost_file_.open(QIODevice::WriteOnly));
+		lost_file_.write(doc_.toByteArray());
+		lost_file_.close();
+
+		QETProject again_(lost_path_);
+		QCOMPARE(again_.state(), QETProject::Ok);
+		again_.loadFolios();
+		const auto first_ = terminalOf(&again_, QStringLiteral("891b70f2"));
+		const auto second_ = terminalOf(&again_, QStringLiteral("4861e268"));
+		QVERIFY(first_ && second_);
+		QVERIFY(!first_->isJoinedDrawing());
+		QVERIFY(second_->isJoinedDrawing());
+		QCOMPARE(second_->blockHead(), first_);
+		QCOMPARE(first_->physicalTerminal()->levelCount(), 1);
+			//and the level is still in its bridge
+		QVERIFY(first_->bridge());
+		QCOMPARE(first_->bridge()->realTerminals().size(), 2);
+	}
+};
+
+QET_APP_TEST_MAIN(tst_terminaljoin)
+#include "tst_terminaljoin.moc"

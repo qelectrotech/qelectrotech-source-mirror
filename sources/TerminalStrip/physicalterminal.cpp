@@ -75,8 +75,22 @@ QWeakPointer<PhysicalTerminal> PhysicalTerminal::weakRef() {
 QDomElement PhysicalTerminal::toXml(QDomDocument &parent_document) const
 {
 	auto root_elmt = parent_document.createElement(this->xmlTagName());
-	for (auto &real_t : m_real_terminal) {
+	for (auto &real_t : m_real_terminal)
+	{
 		root_elmt.appendChild(real_t->toXml(parent_document));
+			//Its further drawings straight after it, each naming it: a
+			//version without joins reads them as more levels, so nothing
+			//is lost when it opens the project (issue #2136)
+		for (const auto &joined : m_joined)
+		{
+			if (joined.head != real_t || !joined.drawing) {
+				continue;
+			}
+			auto xml_drawing = joined.drawing->toXml(parent_document);
+			xml_drawing.setAttribute(drawingOfXmlAttribute(),
+									 real_t->elementUuid().toString());
+			root_elmt.appendChild(xml_drawing);
+		}
 	}
 
 	return root_elmt;
@@ -115,13 +129,163 @@ void PhysicalTerminal::addTerminal(const QSharedPointer<RealTerminal> &terminal)
  * @param terminal
  * @return true if successfully removed
  */
-bool PhysicalTerminal::removeTerminal(const QSharedPointer<RealTerminal> &terminal)
+bool PhysicalTerminal::removeTerminal(
+		const QSharedPointer<RealTerminal> &terminal, bool keep_level)
 {
-	if (m_real_terminal.removeOne(terminal)) {
-		terminal->setPhysicalTerminal(QSharedPointer<PhysicalTerminal>());
+		//A joined drawing only leaves its level
+	if (unjoinDrawing(terminal)) {
 		return true;
 	}
+
+	const int index_ = m_real_terminal.indexOf(terminal);
+	if (index_ < 0) {
+		return false;
+	}
+
+	const auto drawings_ = joinedDrawingsOf(terminal);
+	if (!keep_level) {
+			//The terminal leaves with all its drawings
+		for (const auto &drawing_ : drawings_) {
+			unjoinDrawing(drawing_);
+		}
+		m_real_terminal.removeAt(index_);
+	}
+	else if (drawings_.isEmpty()) {
+		m_real_terminal.removeAt(index_);
+	}
+	else
+	{
+			//The level stays, drawn by its first further drawing: that
+			//one becomes the level's own, the others are joined to it
+		const auto new_head_ = drawings_.first();
+		m_real_terminal[index_] = new_head_;
+		QVector<JoinedDrawing> joined_;
+		for (const auto &joined : std::as_const(m_joined))
+		{
+			if (joined.head != terminal) {
+				joined_.append(joined);
+			} else if (joined.drawing != new_head_) {
+				joined_.append({new_head_, joined.drawing});
+			}
+		}
+		m_joined = joined_;
+	}
+	terminal->setPhysicalTerminal(QSharedPointer<PhysicalTerminal>());
+	return true;
+}
+
+/**
+ * @brief PhysicalTerminal::joinDrawing
+ * Join @p drawing to the level of @p head, which must be a level of
+ * this block. @p drawing must belong to no block.
+ * @return true on success
+ */
+bool PhysicalTerminal::joinDrawing(const QSharedPointer<RealTerminal> &head,
+								   const QSharedPointer<RealTerminal> &drawing)
+{
+	if (!head || !drawing || head == drawing
+		|| !m_real_terminal.contains(head)
+		|| drawing->physicalTerminal()) {
+		return false;
+	}
+	m_joined.append({head, drawing});
+	drawing->setPhysicalTerminal(sharedRef());
+	return true;
+}
+
+/**
+ * @brief PhysicalTerminal::unjoinDrawing
+ * Take the joined drawing @p drawing out of this block
+ * @return true if @p drawing was a joined drawing of this block
+ */
+bool PhysicalTerminal::unjoinDrawing(
+		const QSharedPointer<RealTerminal> &drawing)
+{
+	for (int i = 0 ; i < m_joined.size() ; ++i)
+	{
+		if (m_joined.at(i).drawing == drawing)
+		{
+			m_joined.removeAt(i);
+			drawing->setPhysicalTerminal(QSharedPointer<PhysicalTerminal>());
+			return true;
+		}
+	}
 	return false;
+}
+
+/**
+ * @brief PhysicalTerminal::setJoinedDrawings
+ * Replace the joined drawings of this block with @p joined: what an
+ * undo puts back. Every head must be a level of this block.
+ */
+void PhysicalTerminal::setJoinedDrawings(const QVector<JoinedDrawing> &joined)
+{
+	for (const auto &old_ : std::as_const(m_joined))
+	{
+		if (old_.drawing && old_.drawing->physicalTerminal().data() == this) {
+			old_.drawing->setPhysicalTerminal(
+					QSharedPointer<PhysicalTerminal>());
+		}
+	}
+	m_joined.clear();
+	for (const auto &joined_ : joined)
+	{
+		if (joined_.drawing && m_real_terminal.contains(joined_.head))
+		{
+			m_joined.append(joined_);
+			joined_.drawing->setPhysicalTerminal(sharedRef());
+		}
+	}
+}
+
+/**
+ * @brief PhysicalTerminal::joinedDrawingsOf
+ * @return the further drawings joined to the level of @p head
+ */
+QVector<QSharedPointer<RealTerminal>> PhysicalTerminal::joinedDrawingsOf(
+		const QSharedPointer<RealTerminal> &head) const
+{
+	QVector<QSharedPointer<RealTerminal>> vector_;
+	for (const auto &joined : m_joined) {
+		if (joined.head == head) {
+			vector_.append(joined.drawing);
+		}
+	}
+	return vector_;
+}
+
+/**
+ * @brief PhysicalTerminal::isJoinedDrawing
+ * @return true if @p terminal is a further drawing of a level of this block
+ */
+bool PhysicalTerminal::isJoinedDrawing(
+		const QSharedPointer<RealTerminal> &terminal) const
+{
+	for (const auto &joined : m_joined) {
+		if (joined.drawing == terminal) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * @brief PhysicalTerminal::headOf
+ * @return the level's own terminal of @p terminal: @p terminal itself for
+ * a level of this block, its head for a joined drawing, null otherwise
+ */
+QSharedPointer<RealTerminal> PhysicalTerminal::headOf(
+		const QSharedPointer<RealTerminal> &terminal) const
+{
+	if (m_real_terminal.contains(terminal)) {
+		return terminal;
+	}
+	for (const auto &joined : m_joined) {
+		if (joined.drawing == terminal) {
+			return joined.head;
+		}
+	}
+	return QSharedPointer<RealTerminal>();
 }
 
 /**
@@ -144,8 +308,13 @@ bool PhysicalTerminal::setLevelOf(const QSharedPointer<RealTerminal> &terminal, 
 void PhysicalTerminal::setParentStrip(TerminalStrip *strip)
 {
 	m_parent_terminal_strip = strip;
-		//Its terminals now head, or no longer head, a strip on their folio
-	for (const auto &real_t : std::as_const(m_real_terminal)) {
+		//Its terminals now head, or no longer head, a strip on their
+		//folio; the symbols joined to its levels too (issue #2136)
+	auto terminals_ = m_real_terminal;
+	for (const auto &joined : std::as_const(m_joined)) {
+		terminals_.append(joined.drawing);
+	}
+	for (const auto &real_t : std::as_const(terminals_)) {
 		if (real_t && real_t->element())
 			if (auto *diagram = real_t->element()->diagram())
 				TerminalStripLabels::schedule(diagram);
@@ -161,6 +330,12 @@ PhysicalTerminal::~PhysicalTerminal()
 	for (const auto &real_t : m_real_terminal) {
 		if (real_t) {
 			real_t->setPhysicalTerminal(QSharedPointer<PhysicalTerminal>());
+		}
+	}
+	for (const auto &joined : m_joined) {
+		if (joined.drawing) {
+			joined.drawing->setPhysicalTerminal(
+					QSharedPointer<PhysicalTerminal>());
 		}
 	}
 }
@@ -251,4 +426,13 @@ int PhysicalTerminal::realTerminalCount() const {
 
 QString PhysicalTerminal::xmlTagName() {
 	return QStringLiteral("physical_terminal");
+}
+
+/**
+ * @brief PhysicalTerminal::drawingOfXmlAttribute
+ * @return the attribute of a saved real terminal naming the level's own
+ * terminal it is a further drawing of (issue #2136)
+ */
+QString PhysicalTerminal::drawingOfXmlAttribute() {
+	return QStringLiteral("drawing_of");
 }

@@ -16,6 +16,9 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "elementinfowidget.h"
+#include <TerminalStrip/realterminal.h>
+#include <QRegularExpressionValidator>
+#include <QLineEdit>
 #include <qet.h>
 #include "dockfit.h"
 #include <QCheckBox>
@@ -430,6 +433,10 @@ void ElementInfoWidget::enableLiveEdit()
 	if (m_label_shown_cb) {
 		connect(m_label_shown_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
+	if (m_clamping_points_le) {
+		connect(m_clamping_points_le, &QLineEdit::editingFinished, this,
+				&ElementInfoWidget::apply);
+	}
 	if (m_number_cb) {
 		connect(m_number_cb, QOverload<int>::of(&QComboBox::activated), this, &ElementInfoWidget::apply);
 	}
@@ -453,6 +460,10 @@ void ElementInfoWidget::disableLiveEdit()
 	}
 	if (m_label_shown_cb) {
 		disconnect(m_label_shown_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
+	}
+	if (m_clamping_points_le) {
+		disconnect(m_clamping_points_le, &QLineEdit::editingFinished, this,
+				&ElementInfoWidget::apply);
 	}
 	if (m_number_cb) {
 		disconnect(m_number_cb, QOverload<int>::of(&QComboBox::activated), this, &ElementInfoWidget::apply);
@@ -531,6 +542,7 @@ void ElementInfoWidget::buildInterface()
 	setupNumberRow();
 	setupFreezeRow();
 	setupLabelShownRow();
+	setupClampingPointsRow();
 
 	m_add_custom_property_btn = new QPushButton(tr("Add a custom property"), this);
 	connect(m_add_custom_property_btn, &QPushButton::clicked, this, [this]() { addCustomProperty(); });
@@ -726,6 +738,12 @@ void ElementInfoWidget::updateUi()
 		//We disable live edit to avoid wrong undo when we fill the line edit with new text
 	if (m_live_edit) disableLiveEdit();
 
+		//The clamping points are a symbol's own: there is no value to
+		//give several symbols at once (issue #2136)
+	if (m_clamping_points_le) {
+		m_clamping_points_le->parentWidget()->setVisible(!isMultiEdit());
+	}
+
 	if (isMultiEdit())
 	{
 		m_multi_updating = true;
@@ -865,6 +883,11 @@ void ElementInfoWidget::updateUi()
 	if (m_label_shown_cb) {
 		m_label_shown_cb->setChecked(m_element->labelShown());
 	}
+	if (m_clamping_points_le) {
+		m_clamping_points_le->setText(
+				element_info.value(
+				RealTerminal::clampingPointsInfoKey()).toString());
+	}
 	refreshNumberRow();
 	updateSuggestions();
 
@@ -979,6 +1002,19 @@ DiagramContext ElementInfoWidget::currentInfo() const
 			info_.remove(QStringLiteral("label_shown"));
 		} else {
 			info_.addValue(QStringLiteral("label_shown"), QStringLiteral("false"));
+		}
+	}
+
+		//Only a terminal that names its clamping points carries the
+		//information: the others keep their files as they are
+	if (m_clamping_points_le) {
+		const QString points_ = m_clamping_points_le->text().trimmed();
+		if (points_.isEmpty()) {
+			info_.remove(RealTerminal::clampingPointsInfoKey());
+		} else if (RealTerminal::parseClampingPoints(points_).isEmpty()) {
+				//Not understood ("4-3"): what the symbol had stays
+		} else {
+			info_.addValue(RealTerminal::clampingPointsInfoKey(), points_);
 		}
 	}
 
@@ -1113,6 +1149,56 @@ void ElementInfoWidget::setupLabelShownRow()
 		ui->scroll_vlayout->insertWidget(row + 1, m_label_shown_cb);
 	} else {
 		ui->scroll_vlayout->addWidget(m_label_shown_cb);
+	}
+}
+
+/**
+	@brief ElementInfoWidget::setupClampingPointsRow
+	Add, for a terminal, the field naming the clamping points of its
+	terminal block that its connection points are (issue #2136): two
+	symbols drawing one block on two folios share its clamping points out.
+*/
+void ElementInfoWidget::setupClampingPointsRow()
+{
+	if (!m_element
+			|| m_element->elementData().m_type != ElementData::Terminal) {
+		return;
+	}
+	auto *row_ = new QWidget(this);
+	auto *layout_ = new QHBoxLayout(row_);
+	layout_->setContentsMargins(0, 0, 0, 0);
+	auto *label_ = new QLabel(tr("Clamping points:"), row_);
+	m_clamping_points_le = new QLineEdit(row_);
+	m_clamping_points_le->setObjectName(QStringLiteral("m_clamping_points_le"));
+	m_clamping_points_le->setPlaceholderText(tr("1, 2, ... in pin order"));
+	m_clamping_points_le->setToolTip(tr(
+			"Which clamping points of the terminal block the connection points "
+			"of this symbol are, in their order (top to bottom, then left to "
+			"right): \"3,4\" or \"3-4\". Empty: the first is 1, the next 2, "
+			"and so on. For one terminal block drawn on several folios."));
+	m_clamping_points_le->setValidator(new QRegularExpressionValidator(
+			QRegularExpression(QStringLiteral("^\\s*(\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*)?\\s*$")),
+			m_clamping_points_le));
+		//Text the field lets through but that names no clamping point
+		//("4-3", "0") is not kept: the field shows what the symbol has
+	connect(m_clamping_points_le, &QLineEdit::editingFinished, this, [this]() {
+		const QString text_ = m_clamping_points_le->text().trimmed();
+		if (m_element && !text_.isEmpty()
+				&& RealTerminal::parseClampingPoints(text_).isEmpty()) {
+			m_clamping_points_le->setText(m_element->elementInformations()
+					.value(RealTerminal::clampingPointsInfoKey()).toString());
+		}
+	});
+	label_->setBuddy(m_clamping_points_le);
+	layout_->addWidget(label_);
+	layout_->addWidget(m_clamping_points_le, 1);
+
+	int row = m_label_shown_cb ? ui->scroll_vlayout->indexOf(m_label_shown_cb)
+			: -1;
+	if (row >= 0) {
+		ui->scroll_vlayout->insertWidget(row + 1, row_);
+	} else {
+		ui->scroll_vlayout->addWidget(row_);
 	}
 }
 

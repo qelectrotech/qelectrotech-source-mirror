@@ -20,6 +20,44 @@
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/physicalterminal.h>
 #include <TerminalStrip/terminalstrip.h>
+#include <qetproject.h>
+
+/**
+ * @brief joinAddedByLabel
+ * With "Join terminals with the same label" set for the project, the
+ * terminals @p added to @p strip join the terminal of the strip that has
+ * their label (issue #2136)
+ * @param before : the layout of @p strip before the joins, for the undo
+ * @return true when a terminal was joined
+ */
+static bool joinAddedByLabel(TerminalStrip *strip,
+							 const QVector<QSharedPointer<RealTerminal>> &added,
+							 TerminalStrip::Layout &before)
+{
+	if (!strip || !strip->project()
+		|| !strip->project()->terminalsJoinByLabel()) {
+		return false;
+	}
+	const auto layout_ = strip->layout();
+	bool joined_ = false;
+	for (const auto &join_ : strip->sameLabelJoins())
+	{
+		QVector<QSharedPointer<RealTerminal>> drawings_;
+		for (const auto &drawing_ : join_.second) {
+			if (added.contains(drawing_)) {
+				drawings_.append(drawing_);
+			}
+		}
+		if (!drawings_.isEmpty()
+			&& strip->joinTerminals(join_.first, drawings_)) {
+			joined_ = true;
+		}
+	}
+	if (joined_) {
+		before = layout_;
+	}
+	return joined_;
+}
 
 /**
  * @brief AddTerminalToStripCommand::AddTerminalToStripCommand
@@ -73,6 +111,9 @@ AddTerminalToStripCommand::~AddTerminalToStripCommand()
 void AddTerminalToStripCommand::undo()
 {
 	if (m_new_strip) {
+		if (m_joined) {
+			m_new_strip->restoreLayout(m_join_layout);
+		}
 		m_new_strip->removeTerminals(m_terminal);
 	}
 }
@@ -85,6 +126,7 @@ void AddTerminalToStripCommand::redo()
 {
 	if (m_new_strip) {
 		m_new_strip->addTerminals(m_terminal);
+		m_joined = joinAddedByLabel(m_new_strip, m_terminal, m_join_layout);
 	}
 }
 
@@ -120,6 +162,9 @@ void RemoveTerminalFromStripCommand::undo()
 {
 	if (m_strip) {
 		m_strip->addAndGroupTerminals(m_terminals);
+		if (m_had_joins) {
+			m_strip->restoreLayout(m_layout);
+		}
 	}
 }
 
@@ -127,6 +172,8 @@ void RemoveTerminalFromStripCommand::redo()
 {
 	if (m_strip)
 	{
+		m_had_joins = m_strip->hasJoinedDrawings();
+		m_layout = m_strip->layout();
 		QVector<QSharedPointer<RealTerminal>> real_t;
 		for (const auto &real_t_vector : std::as_const(m_terminals)) {
 			real_t.append(real_t_vector);
@@ -219,6 +266,9 @@ MoveTerminalCommand::MoveTerminalCommand(QVector<QSharedPointer<PhysicalTerminal
 void MoveTerminalCommand::undo()
 {
 	if (m_new_strip) {
+		if (m_joined) {
+			m_new_strip->restoreLayout(m_join_layout);
+		}
 		m_new_strip->removeTerminals(m_terminal);
 	}
 	if (m_old_strip) {
@@ -233,6 +283,11 @@ void MoveTerminalCommand::redo()
 	}
 	if (m_new_strip) {
 		m_new_strip->addTerminals(m_terminal);
+		QVector<QSharedPointer<RealTerminal>> moved_;
+		for (const auto &physical_ : m_terminal) {
+			moved_.append(physical_->realTerminals());
+		}
+		m_joined = joinAddedByLabel(m_new_strip, moved_, m_join_layout);
 	}
 }
 

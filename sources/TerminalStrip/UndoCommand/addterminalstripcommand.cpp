@@ -22,6 +22,8 @@
 #include <TerminalStrip/realterminal.h>
 
 #include <QObject>
+#include <TerminalStrip/physicalterminal.h>
+
 
 /**
  * @brief AddTerminalStripCommand::AddTerminalStripCommand
@@ -77,6 +79,9 @@ void RemoveTerminalStripCommand::undo()
 		for (auto elmt : m_elements) {
 			m_strip->addTerminal(elmt);
 		}
+		if (m_had_joins) {
+			m_strip->restoreLayout(m_layout);
+		}
 		m_project->addTerminalStrip(m_strip);
 	}
 }
@@ -84,6 +89,8 @@ void RemoveTerminalStripCommand::undo()
 void RemoveTerminalStripCommand::redo()
 {
 	if (m_project && m_strip) {
+		m_had_joins = m_strip->hasJoinedDrawings();
+		m_layout = m_strip->layout();
 		for (auto elmt : m_elements) {
 			m_strip->removeTerminal(elmt);
 		}

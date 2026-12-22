@@ -42,6 +42,47 @@
 #include <QMetaEnum>
 
 /**
+ * @brief deletedSymbols
+ * @return the terminal symbols of @p content
+ */
+static QSet<Element *> deletedSymbols(const DiagramContent &content)
+{
+	QSet<Element *> symbols_;
+	for (const auto &terminal : content.m_terminal_elements) {
+		if (!terminal.isNull()) {
+			symbols_.insert(terminal.data());
+		}
+	}
+	return symbols_;
+}
+
+/**
+ * @brief drawnElsewhere
+ * @return true when deleting the symbol of @p real, with the symbols
+ * @p deleted, takes no level away and leaves no bridge: it is a further
+ * drawing of its level, or its level has one that is not deleted and
+ * draws it from then on (issue #2136)
+ */
+static bool drawnElsewhere(const QSharedPointer<RealTerminal> &real,
+						   const QSet<Element *> &deleted)
+{
+	const auto physical_ = real ? real->physicalTerminal()
+			: QSharedPointer<PhysicalTerminal>();
+	if (!physical_) {
+		return false;
+	}
+	if (physical_->isJoinedDrawing(real)) {
+		return true;
+	}
+	for (const auto &drawing_ : physical_->joinedDrawingsOf(real)) {
+		if (drawing_ && !deleted.contains(drawing_->element())) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
 	@brief DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand
 	@param diagram : diagram where this undo work
 	@param content : content to remove
@@ -117,6 +158,7 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 		//count of a bridge goes down, and one left with a single
 		//terminal is no bridge any more. The undo puts both back the
 		//way they were, every terminal in its place.
+	const QSet<Element *> deleted_ = deletedSymbols(m_removed_contents);
 	for (const auto &terminal : m_removed_contents.m_terminal_elements)
 	{
 		if (terminal.isNull() || !terminal->parentTerminalStrip()) {
@@ -127,7 +169,8 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 		const auto physical_ = real_ ? real_->physicalTerminal() : QSharedPointer<PhysicalTerminal>();
 		if (physical_ && physical_->terminalStrip() == strip_) {
 			m_left_terminals.append({strip_, physical_, strip_->pos(physical_),
-									 physical_->realTerminals(), real_, false});
+									 physical_->realTerminals(), real_,
+									 physical_->joinedDrawings(), false});
 		}
 		if (!real_) {
 			continue;
@@ -147,6 +190,12 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 			if (!record_) {
 				m_left_bridges.append({strip_, bridge_, bridge_->realTerminals(), {}, false});
 				record_ = &m_left_bridges.last();
+			}
+				//A level that stays, drawn by its next drawing, stays in
+				//the bridge: that drawing takes the terminal's place there
+				//(TerminalStrip::removeDeletedTerminal, issue #2136)
+			if (drawnElsewhere(real_, deleted_)) {
+				continue;
 			}
 			record_->leaving << real_;
 		}
@@ -189,6 +238,8 @@ bool DeleteQGraphicsItemCommand::hasNonDeletableTerminal(const DiagramContent &c
             if (!terminal.isNull())
             {
                 if (terminal->parentTerminalStrip()
+                    && !drawnElsewhere(terminal->realTerminal(),
+                                       deletedSymbols(content))
                     && (terminal->realTerminal()->isBridged()
                         || terminal->realTerminal()->physicalTerminal()->levelCount() != 1)) {
                     return true;
@@ -214,6 +265,8 @@ bool DeleteQGraphicsItemCommand::hasMultiLevelTerminal(const DiagramContent &con
 	{
 		if (!terminal.isNull()
 			&& terminal->parentTerminalStrip()
+			&& !drawnElsewhere(terminal->realTerminal(),
+							   deletedSymbols(content))
 			&& terminal->realTerminal()->physicalTerminal()
 			&& terminal->realTerminal()->physicalTerminal()->levelCount() != 1) {
 			return true;
@@ -460,6 +513,7 @@ void DeleteQGraphicsItemCommand::undo()
 			continue;
 		}
 		it->physical->setTerminals(it->levels);
+		it->physical->setJoinedDrawings(it->joined);
 		if (it->left_strip) {
 			it->strip->insertTerminals(it->position, {it->physical});
 		}
@@ -516,12 +570,21 @@ void DeleteQGraphicsItemCommand::redo()
 			continue;
 		}
 		const auto physical_of_leaving_ = left_.leaving->physicalTerminal();
-		left_.left_strip = left_.levels.size() <= 1
-			|| (physical_of_leaving_ && physical_of_leaving_->realTerminalCount() <= 1);
+			//A further drawing of a level only leaves the level, and a
+			//level with further drawings stays, drawn by the next one
+			//(issue #2136)
+		const bool drawn_elsewhere_ = physical_of_leaving_
+				&& (physical_of_leaving_->isJoinedDrawing(left_.leaving)
+					|| !physical_of_leaving_->joinedDrawingsOf(
+							left_.leaving).isEmpty());
+		left_.left_strip = !drawn_elsewhere_
+			&& (left_.levels.size() <= 1
+				|| (physical_of_leaving_
+						&& physical_of_leaving_->realTerminalCount() <= 1));
 		if (left_.left_strip) {
 			left_.strip->removeTerminal(left_.physical);
 		} else {
-			left_.strip->removeTerminal(left_.leaving);
+			left_.strip->removeDeletedTerminal(left_.leaving);
 		}
 	}
 
