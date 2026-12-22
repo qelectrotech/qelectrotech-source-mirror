@@ -843,7 +843,8 @@ bool TerminalStrip::unjoinTerminals(
 /**
  * @brief TerminalStrip::sameLabelJoins
  * @return for every label two or more terminals of this strip share, the
- * first of them in the order of the strip and the others that may join it
+ * first of them in the order of the strip and the others that may join it.
+ * A level of a multi-level terminal goes before a terminal of one level.
  */
 QVector<QPair<QSharedPointer<RealTerminal>,
 		QVector<QSharedPointer<RealTerminal>>>>
@@ -852,25 +853,39 @@ TerminalStrip::sameLabelJoins() const
 	QVector<QPair<QSharedPointer<RealTerminal>,
 			QVector<QSharedPointer<RealTerminal>>>> joins_;
 	QHash<QString, int> index_of_label_;
+		//The symbols of the stages of a multi-level terminal share its
+		//label: each is a level of its own, never a drawing of another
+		//stage
+	const auto key_of_ = [](const QSharedPointer<RealTerminal> &real) {
+		const QString label_ = real && !real->isSpare() && real->element()
+				? real->label().trimmed() : QString();
+		return label_.isEmpty() ? QString()
+				: label_ + QLatin1Char('\n') + QString::number(real->stage());
+	};
+		//A level of a bigger block may be joined to, never be a drawing
 	for (const auto &block_ : m_physical_terminals)
 	{
-			//A level of a bigger block is a level, not a drawing
+		if (!block_ || block_->levelCount() < 2) {
+			continue;
+		}
+		for (const auto &real_ : block_->realTerminals()) {
+			const QString key_ = key_of_(real_);
+			if (!key_.isEmpty() && !index_of_label_.contains(key_)) {
+				index_of_label_.insert(key_, static_cast<int>(joins_.size()));
+				joins_.append({real_, {}});
+			}
+		}
+	}
+	for (const auto &block_ : m_physical_terminals)
+	{
 		if (!block_ || block_->levelCount() != 1) {
 			continue;
 		}
 		const auto real_ = block_->realTerminal(0);
-		if (!real_ || real_->isSpare() || !real_->element()) {
+		const QString key_ = key_of_(real_);
+		if (key_.isEmpty()) {
 			continue;
 		}
-		const QString label_ = real_->label().trimmed();
-		if (label_.isEmpty()) {
-			continue;
-		}
-			//The symbols of the stages of a multi-level terminal share
-			//its label: each is a level of its own, never a drawing of
-			//another stage
-		const QString key_ = label_ + QLatin1Char('\n')
-				+ QString::number(real_->stage());
 		const int index_ = index_of_label_.value(key_, -1);
 		if (index_ < 0) {
 			index_of_label_.insert(key_, static_cast<int>(joins_.size()));
@@ -958,7 +973,8 @@ void TerminalStrip::restoreLayout(const Layout &layout)
 		block_->setTerminals(layout.levels.value(i));
 		QVector<PhysicalTerminal::JoinedDrawing> joined_;
 		for (const auto &pair_ : layout.joined.value(i)) {
-			joined_.append({pair_.first, pair_.second});
+			joined_.append({pair_.first, pair_.second,
+							pair_.second->ownStage()});
 		}
 		block_->setJoinedDrawings(joined_);
 		block_->setParentStrip(this);
@@ -1732,6 +1748,7 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 				//The levels whose own terminal is gone, by the place they
 				//held: a drawing of theirs takes it
 			QHash<QUuid, int> lost_levels_;
+			QHash<QUuid, QDomElement> lost_xml_;
 
 				//Read each real terminal of the current physical terminal of the loop
 			for (auto &xml_real : QETXML::findInDomElement(xml_physical, RealTerminal::xmlTagName()))
@@ -1769,6 +1786,7 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 				}
 				if (!found && drawing_of_.isEmpty()) {
 					lost_levels_.insert(uuid_, real_t_vector.size());
+					lost_xml_.insert(uuid_, xml_real);
 					real_t_vector.append(shared_real_terminal());
 				}
 				if (!found) {
@@ -1799,6 +1817,10 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 				} else if (lost_levels_.contains(drawing_.first)) {
 					real_t_vector[lost_levels_.value(drawing_.first)] =
 							drawing_.second;
+						//The stage is the level's, not the drawing's
+					drawing_.second->setStage(-1);
+					readStage(lost_xml_.value(drawing_.first),
+							  drawing_.second);
 					new_heads_.insert(drawing_.first, drawing_.second);
 				} else {
 					real_t_vector.append(drawing_.second);

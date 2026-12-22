@@ -157,7 +157,9 @@ bool PhysicalTerminal::removeTerminal(
 	{
 			//The level stays, drawn by its first further drawing: that
 			//one becomes the level's own, the others are joined to it
+			//The stage is the level's, so it stays too
 		const auto new_head_ = drawings_.first();
+		new_head_->setStage(terminal->ownStage());
 		m_real_terminal[index_] = new_head_;
 		QVector<JoinedDrawing> joined_;
 		for (const auto &joined : std::as_const(m_joined))
@@ -165,7 +167,8 @@ bool PhysicalTerminal::removeTerminal(
 			if (joined.head != terminal) {
 				joined_.append(joined);
 			} else if (joined.drawing != new_head_) {
-				joined_.append({new_head_, joined.drawing});
+				joined_.append({new_head_, joined.drawing,
+								joined.own_stage});
 			}
 		}
 		m_joined = joined_;
@@ -188,7 +191,7 @@ bool PhysicalTerminal::joinDrawing(const QSharedPointer<RealTerminal> &head,
 		|| drawing->physicalTerminal()) {
 		return false;
 	}
-	m_joined.append({head, drawing});
+	m_joined.append({head, drawing, drawing->ownStage()});
 	drawing->setPhysicalTerminal(sharedRef());
 	return true;
 }
@@ -233,6 +236,7 @@ void PhysicalTerminal::setJoinedDrawings(const QVector<JoinedDrawing> &joined)
 		if (joined_.drawing && m_real_terminal.contains(joined_.head))
 		{
 			m_joined.append(joined_);
+			joined_.drawing->setStage(joined_.own_stage);
 			joined_.drawing->setPhysicalTerminal(sharedRef());
 		}
 	}
