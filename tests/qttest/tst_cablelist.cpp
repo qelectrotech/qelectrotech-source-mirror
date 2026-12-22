@@ -34,6 +34,8 @@
 #include "diagram.h"
 #include "qetapptest.h"
 #include "qetproject.h"
+#include "SearchAndReplace/searchandreplaceworker.h"
+#include "scripting/qetscriptapi.h"
 #include "utils/conductorcreator.h"
 
 #include <QDomDocument>
@@ -514,6 +516,52 @@ class tst_cablelist : public QObject
 		result = core_1;
 		result.applyForEqualAttributes({own});
 		QCOMPARE(result.m_wire_section, QStringLiteral("1.5"));
+	}
+
+		//A core shows the section its cable gives, which is changed on
+		//the cable: a script and Search & Replace leave it, and say so,
+		//rather than write a value the next pass over the cables takes
+		//away again. Any other wire takes what they write.
+	void aCoreSectionIsChangedOnItsCable()
+	{
+		const QString given = QStringLiteral("1.5 mm²");
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		w1->setCoreCount(1);
+		const QUuid part = drawOn(w1, folio);
+		QList<Conductor *> wires;
+		for (int x : {100, 200}) {
+			Element *top = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K%1").arg(x), QPointF(x, 100));
+			Element *bottom = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M%1").arg(x), QPointF(x, 300));
+			QVERIFY(top && bottom);
+			wires << new Conductor(terminalAt(top, true), terminalAt(bottom, false));
+			folio->addItem(wires.last());
+		}
+		CableCore core;
+		core.core = 0;
+		core.part = part;
+		core.conductor = wires.at(0)->uuid();
+		w1->setCore(core);
+		w1->setCrossSection(given);
+		QCOMPARE(wires.at(0)->properties().m_wire_section, given);
+
+		ConductorProperties change = SearchAndReplaceWorker::invalidConductorProperties();
+		change.m_wire_section = QStringLiteral("6");
+		QCOMPARE(SearchAndReplaceWorker::applyChange(wires.at(0)->properties(), change).m_wire_section, given);
+		QCOMPARE(SearchAndReplaceWorker::applyChange(wires.at(1)->properties(), change).m_wire_section,
+				 QStringLiteral("6"));
+
+		QetScriptApi api(&project);
+		const int index = int(project.folios().indexOf(folio));
+		QVERIFY(!api.setConductorPropertyByUuid(index, wires.at(0)->uuid().toString(),
+												QStringLiteral("conductor_section"), QStringLiteral("6")));
+		QCOMPARE(wires.at(0)->properties().m_wire_section, given);
+		QVERIFY(api.setConductorPropertyByUuid(index, wires.at(0)->uuid().toString(),
+											   QStringLiteral("conductor_section"), given));
+		QVERIFY(api.setConductorPropertyByUuid(index, wires.at(1)->uuid().toString(),
+											   QStringLiteral("conductor_section"), QStringLiteral("6")));
+		QCOMPARE(wires.at(1)->properties().m_wire_section, QStringLiteral("6"));
 	}
 
 		//A cable's comment (#2002): kept by the file only when there is
