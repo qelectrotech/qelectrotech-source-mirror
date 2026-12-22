@@ -79,13 +79,20 @@ namespace {
 		uuid.setAttribute(QStringLiteral("uuid"), QUuid::createUuid().toString());
 		definition.appendChild(uuid);
 
-			//Typed once, so stored once, under English, which every
-			//language falls back to (NamesList::name)
+			//English, German and French: English is what every other
+			//language falls back to (NamesList::name), so a language
+			//without one of these still gets a name
 		QDomElement names = document.createElement(QStringLiteral("names"));
-		QDomElement name = document.createElement(QStringLiteral("name"));
-		name.setAttribute(QStringLiteral("lang"), QStringLiteral("en"));
-		name.appendChild(document.createTextNode(QStringLiteral("Shield connection")));
-		names.appendChild(name);
+		const QList<QPair<QString, QString>> labels{
+			{QStringLiteral("en"), QStringLiteral("Shield connection")},
+			{QStringLiteral("de"), QStringLiteral("Schirmanschluss")},
+			{QStringLiteral("fr"), QStringLiteral("Connexion de blindage")}};
+		for (const auto &label : labels) {
+			QDomElement name = document.createElement(QStringLiteral("name"));
+			name.setAttribute(QStringLiteral("lang"), label.first);
+			name.appendChild(document.createTextNode(label.second));
+			names.appendChild(name);
+		}
 		definition.appendChild(names);
 
 		QDomElement informations = document.createElement(
