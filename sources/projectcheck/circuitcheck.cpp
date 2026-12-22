@@ -1331,11 +1331,17 @@ double CircuitCheck::ratedCurrentOf(Element *e)
 double CircuitCheck::sectionOf(QString text)
 {
 	static const QRegularExpression value(QStringLiteral("\\d+(?:[.,]\\d+)?"));
-		// the G of "3G1,5" stands between two numbers, the one of "16 mm² grey" not
-	static const QRegularExpression times(QStringLiteral("[xX×]|(?<=\\d)\\s*[gG](?=\\s*\\d)"));
+		// the x or G of "3x1,5" and "3G1,5" stands between a count and a
+		// number; a letter of a word after the section ("16 mm² grey",
+		// "4G1,5 OLFLEX") is none. A count with nothing after it ("3x")
+		// gives no section
+	static const QRegularExpression times(QStringLiteral(
+		"(?<=\\d)\\s*[xX×gG](?=\\s*\\(?\\s*\\d)|(?<=\\d)(?:[xX×]|\\s+[x×])\\s*$"));
 	text = text.trimmed();
-	const int x = int(text.lastIndexOf(times));
-	if (x >= 0) text = text.mid(x + 1);
+	QRegularExpressionMatch last;
+	for (auto it = times.globalMatch(text); it.hasNext();)
+		last = it.next();
+	if (last.hasMatch()) text = text.mid(last.capturedEnd());
 	const QRegularExpressionMatch m = value.match(text);
 	return m.hasMatch() ? numberOf(m.captured(0)) : 0;
 }

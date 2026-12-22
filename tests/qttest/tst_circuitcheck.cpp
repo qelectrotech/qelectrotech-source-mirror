@@ -331,6 +331,11 @@ class tst_circuitcheck : public QObject
 			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("16 mm² grey")), 16.0);
 			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3X1,5")), 1.5);
 			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3×1,5")), 1.5);
+				//A word after the section is no separator, whatever its letters
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("4G1,5 OLFLEX")), 1.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("4x1,5 OLFLEX")), 1.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("2,5 XLPE")), 2.5);
+			QCOMPARE(CircuitCheck::sectionOf(QStringLiteral("3x")), 0.0);
 			QCOMPARE(CircuitCheck::sectionOf(QString()), 0.0);
 		}
 
