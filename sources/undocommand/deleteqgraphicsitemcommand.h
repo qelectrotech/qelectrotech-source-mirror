@@ -18,6 +18,7 @@
 #ifndef DELETEQGRAPHICSITEMCOMMAND_H
 #define DELETEQGRAPHICSITEMCOMMAND_H
 
+#include "../devicebyid.h"
 #include <diagramcontent.h>
 #include <TerminalStrip/physicalterminal.h>
 
@@ -90,7 +91,7 @@ class DeleteQGraphicsItemCommand : public QUndoCommand
 		QHash <Element *, QList<Element *> > m_link_hash; /// keep linked element for each removed element linked to other element.
 			/// The contacts a deleted device leaves waiting for it: the own
 			/// label they had, and the ID they wait for
-		QHash <Element *, QPair<QString, QString>> m_left_waiting;
+		QHash <Element *, QPair<DeviceById::KeptId, QString>> m_left_waiting;
 		QHash <DynamicElementTextItem *, Element *> m_elmt_text_hash; /// Keep the parent element of each deleted dynamic element text item
 		QHash <DynamicElementTextItem *, ElementTextItemGroup *> m_grp_texts_hash; ///Keep the parent group of each deleted element text item
 		QList <std::pair<Terminal *, Terminal *>> m_connected_terminals;

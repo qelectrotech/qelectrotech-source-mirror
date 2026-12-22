@@ -1070,7 +1070,7 @@ void LinkSingleElementWidget::idEntered()
 
 	const QList<DeviceById::Device> found = DeviceById::find(m_devices, typed);
 	if (found.isEmpty() && can_wait) {
-		if (typed != DeviceById::waitingId(m_element)) waitFor(typed);
+		if (!(DeviceById::toKeep(m_element, typed) == DeviceById::keptId(m_element))) waitFor(typed);
 		say(tr("No device has the ID %1 yet: this contact waits for it.").arg(typed));
 		return;
 	}

@@ -23,6 +23,7 @@
 #include <QString>
 #include <QUuid>
 
+class DiagramContext;
 class Element;
 class QETProject;
 
@@ -74,10 +75,31 @@ namespace DeviceById
 		/// contact of a project with QETProject::contactsFollowId(), not a
 		/// PLC channel nor a further drawing of a contact
 	bool canWait(const Element *contact);
+		/// How a contact keeps the ID it waits for: as its own label, which
+		/// nothing else draws. An ID at the place of the contact is kept as
+		/// the label alone, K1 for +CP1-K1, so that the drawing and the lists
+		/// show it as they show a device; its place is then the contact's,
+		/// also when that changes.
+	struct KeptId
+	{
+		QString label;
+		bool own_place = false;
+		bool operator==(const KeptId &other) const
+		{return label == other.label && own_place == other.own_place;}
+	};
+	KeptId keptId(const Element *contact);
+		/// KeptId::own_place of a contact with @p information
+	bool keptAtOwnPlace(const DiagramContext &information);
+		/// No undo step: for the commands
+	void setKeptId(Element *contact, const KeptId &id);
+		/// How @p contact would keep the ID @p id
+	KeptId toKeep(const Element *contact, const QString &id);
+
 		/// The ID @p contact waits for, empty when it is linked or waits for
-		/// none. It is kept as the contact's own label, which nothing else
-		/// draws.
+		/// none: with its place when it waits for a device at its own
 	QString waitingId(const Element *contact);
+		/// The same as the drawing shows it, without the contact's own place
+	QString waitingLabel(const Element *contact);
 		/// Let @p contact wait for the device of the ID @p id, for none when
 		/// it is empty. No undo step: for the commands
 	void setWaitingId(Element *contact, const QString &id);

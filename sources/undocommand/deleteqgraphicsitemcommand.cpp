@@ -480,7 +480,7 @@ void DeleteQGraphicsItemCommand::undo()
 				e->linkToElement(elmt);
 
 	for (auto it = m_left_waiting.cbegin() ; it != m_left_waiting.cend() ; ++it)
-		DeviceById::setWaitingId(it.key(), it.value().first);
+		DeviceById::setKeptId(it.key(), it.value().first);
 
 	for(DynamicElementTextItem *deti : m_removed_contents.m_element_texts)
 	{
@@ -633,8 +633,7 @@ void DeleteQGraphicsItemCommand::redo()
 			|| e->elementData().m_master_type == ElementData::PLC) continue;
 		for (Element *contact : m_link_hash.value(e))
 			if (DeviceById::canWait(contact) && !m_removed_contents.m_elements.contains(contact))
-				m_left_waiting.insert(contact, {contact->elementInformations()
-													.value(QStringLiteral("label")).toString(),
+				m_left_waiting.insert(contact, {DeviceById::keptId(contact),
 												DeviceById::idToWaitFor(contact, e)});
 	}
 

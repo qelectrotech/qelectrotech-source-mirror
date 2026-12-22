@@ -35,6 +35,9 @@ namespace DeviceById
 {
 	namespace
 	{
+			/// The information KeptId::own_place is saved as, only when set
+		const QString OwnPlaceKey = QStringLiteral("waits_at_own_place");
+
 			/// @p label with its sign: K1 and -K1 are one ID
 		QString withSign(const QString &label)
 		{
@@ -57,6 +60,25 @@ namespace DeviceById
 				}
 			}
 			return found;
+		}
+
+			/// The full ID of the label @p label at the place of @p element
+		QString idAtPlaceOf(Element *element, const QString &label)
+		{
+			if (label.isEmpty()) return QString();
+			QString place = DuplicateLabels::place(element);
+			const QString name = withSign(label);
+				//The levels of its boxes are not repeated when the label has
+				//them, as in AssignVariables::buildStructureId()
+			for (int at = int(place.indexOf(QLatin1Char('-'))) ; at >= 0 ;
+				 at = int(place.indexOf(QLatin1Char('-'), at + 1))) {
+				const QString end = place.mid(at);
+				if (name != end && !name.startsWith(end + QLatin1Char('-'))) continue;
+					//Asked only then: it looks through the boxes of the folio
+				if (StructureBoxItem::referencePlace(element).product == end) place.truncate(at);
+				break;
+			}
+			return place + name;
 		}
 
 			/// The devices the project database has on the folios @p folios,
@@ -85,21 +107,7 @@ namespace DeviceById
 
 	QString idOf(Element *master)
 	{
-		const QString label = DuplicateLabels::displayedLabel(master).trimmed();
-		if (label.isEmpty()) return QString();
-		QString place = DuplicateLabels::place(master);
-		const QString name = withSign(label);
-			//The levels of its boxes are not repeated when the label has
-			//them, as in AssignVariables::buildStructureId()
-		for (int at = int(place.indexOf(QLatin1Char('-'))) ; at >= 0 ;
-			 at = int(place.indexOf(QLatin1Char('-'), at + 1))) {
-			const QString end = place.mid(at);
-			if (name != end && !name.startsWith(end + QLatin1Char('-'))) continue;
-				//Asked only then: it looks through the boxes of the folio
-			if (StructureBoxItem::referencePlace(master).product == end) place.truncate(at);
-			break;
-		}
-		return place + name;
+		return idAtPlaceOf(master, DuplicateLabels::displayedLabel(master).trimmed());
 	}
 
 	QList<Device> devicesFor(Element *contact)
@@ -214,7 +222,45 @@ namespace DeviceById
 				&& contact->diagram()->project()->contactsFollowId();
 	}
 
-	QString waitingId(const Element *contact)
+	KeptId keptId(const Element *contact)
+	{
+		const DiagramContext info = contact->elementInformations();
+		return {info.value(QStringLiteral("label")).toString(), keptAtOwnPlace(info)};
+	}
+
+	void setKeptId(Element *contact, const KeptId &id)
+	{
+		if (keptId(contact) == id) return;
+		DiagramContext info = contact->elementInformations();
+		if (id.label.isEmpty()) info.remove(QStringLiteral("label"));
+		else info.addValue(QStringLiteral("label"), id.label);
+		if (id.own_place) info.addValue(OwnPlaceKey, QStringLiteral("true"), false);
+		else info.remove(OwnPlaceKey);
+		contact->setElementInformations(info);
+		if (contact->diagram() && contact->diagram()->project())
+			contact->diagram()->project()->dataBase()->elementInfoChanged(contact);
+	}
+
+	KeptId toKeep(const Element *contact, const QString &id)
+	{
+		const QString text = id.trimmed();
+		if (!contact->diagram() || beginnings(text).isEmpty()) return {text, false};
+			//Typed with all of the contact's place, or from its location on
+		const QString place = DuplicateLabels::place(const_cast<Element *>(contact));
+		for (const int at : beginnings(place)) {
+			const QString before = place.mid(at) + QLatin1Char('-');
+			if (text.size() > before.size() && text.startsWith(before, Qt::CaseInsensitive))
+				return {text.mid(before.size()), true};
+		}
+		return {text, false};
+	}
+
+	bool keptAtOwnPlace(const DiagramContext &information)
+	{
+		return information.value(OwnPlaceKey).toString() == QLatin1String("true");
+	}
+
+	QString waitingLabel(const Element *contact)
 	{
 			//allLinkedElements(): one linked to a device whose folio is away
 			//is not free
@@ -223,16 +269,16 @@ namespace DeviceById
 					contact->elementInformations().value(QStringLiteral("label")).toString());
 	}
 
+	QString waitingId(const Element *contact)
+	{
+		const QString label = waitingLabel(contact);
+		return label.isEmpty() || !keptAtOwnPlace(contact->elementInformations())
+				? label : idAtPlaceOf(const_cast<Element *>(contact), label);
+	}
+
 	void setWaitingId(Element *contact, const QString &id)
 	{
-		const QString key = QStringLiteral("label");
-		DiagramContext info = contact->elementInformations();
-		if (info.value(key).toString() == id) return;
-		if (id.isEmpty()) info.remove(key);
-		else info.addValue(key, id);
-		contact->setElementInformations(info);
-		if (contact->diagram() && contact->diagram()->project())
-			contact->diagram()->project()->dataBase()->elementInfoChanged(contact);
+		setKeptId(contact, toKeep(contact, id));
 	}
 
 	QString idToWaitFor(const Element *contact, Element *master)

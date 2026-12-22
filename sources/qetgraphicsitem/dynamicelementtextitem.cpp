@@ -1187,7 +1187,7 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 						this, &DynamicElementTextItem::masterChanged);
 				//The parent is already linked, wa call master changed for init the connection
 			if(!m_parent_element.data()->linkedElements().isEmpty()
-			   || !DeviceById::waitingId(m_parent_element.data()).isEmpty())
+			   || !DeviceById::waitingLabel(m_parent_element.data()).isEmpty())
 				masterChanged();
 		}
 		else if((m_parent_element.data()->linkType() & Element::AllReport) ||
@@ -1589,7 +1589,7 @@ void DynamicElementTextItem::elementInfoChanged()
 		}
 	} else if (drawsLabel()) {
 			//A contact waiting for its device shows the ID it waits for
-		dc.addValue(QETInformation::ELMT_LABEL, DeviceById::waitingId(parentElement()));
+		dc.addValue(QETInformation::ELMT_LABEL, DeviceById::waitingLabel(parentElement()));
 	}
 	
 	QString final_text;

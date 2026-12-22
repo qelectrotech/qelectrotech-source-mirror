@@ -12,6 +12,7 @@
 #include <factory/elementfactory.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/element.h>
+#include <qetinformation.h>
 #include <qetproject.h>
 #include <qetresult.h>
 #include <ui/elementinfopartwidget.h>
@@ -28,6 +29,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMainWindow>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QUndoStack>
@@ -533,6 +535,96 @@ class tst_waitingcontacts : public QObject
 		stack->undo();
 		QVERIFY(plant.contact->isFree());
 		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("+CP1-K1"));
+	}
+
+		//At its own place the ID is shown without it, and still is the full
+		//one: a coil with the label at another place is another device
+	void waitingAtItsOwnPlace()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		const auto put = [stack](Element *element, const char *location) {
+			const DiagramContext old = element->elementInformations();
+			DiagramContext info = old;
+			info.addValue(QStringLiteral("location"), QLatin1String(location));
+			stack->push(new ChangeElementInformationCommand(element, old, info));
+		};
+		put(plant.contact, "FIELD");
+		type(plant.contact, "+field-K1");
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("+FIELD-K1"));
+		QSqlQuery listed = plant.project.dataBase()->newQuery(
+					QStringLiteral("SELECT label FROM element_info WHERE element_uuid = '%1'").arg(plant.contact->uuid().toString()));
+		QVERIFY(listed.next());
+		QCOMPARE(listed.value(0).toString(), QStringLiteral("K1"));
+		QVERIFY(QETInformation::elementCustomInfoKeys(plant.contact->elementInformations().keys()).isEmpty());
+		{
+			ElementPropertiesWidget panel(plant.contact);
+			QCOMPARE(panel.findChild<QLineEdit *>(QStringLiteral("m_id_field"))->text(), QStringLiteral("+FIELD-K1"));
+		}
+			//Entered again it is no other ID: no step
+		const int steps = stack->count();
+		type(plant.contact, "+FIELD-K1");
+		QCOMPARE(stack->count(), steps);
+
+		put(plant.coil, "CP1");
+		stack->push(labelled(plant.coil, "K1"));
+		QVERIFY(plant.contact->isFree());
+			//The place of the contact put right
+		put(plant.contact, "CP1");
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		stack->undo();
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("+FIELD-K1"));
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+			//Or that of the coil
+		put(plant.coil, "FIELD");
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		QVERIFY(!plant.contact->elementInformations().contains(QStringLiteral("waits_at_own_place")));
+		stack->undo();
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("+FIELD-K1"));
+			//That took the label too, one step with the place; back at CP1
+			//it is another device
+		stack->push(labelled(plant.coil, "K1"));
+		QVERIFY(plant.contact->isFree());
+			//The label alone still is any device with it
+		type(plant.contact, "");
+		type(plant.contact, "K1");
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+	}
+
+	void waitingAtItsOwnPlaceOnAFolioNotBuilt()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("lazy.qet"));
+		QUuid contact, coil;
+		{
+			Plant plant;
+			TitleBlockProperties title = plant.second->border_and_titleblock.exportTitleBlock();
+			title.locmach = QStringLiteral("FIELD");
+			plant.second->border_and_titleblock.importTitleBlock(title);
+			type(plant.contact, "+FIELD-K1");
+			QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+			contact = plant.contact->uuid();
+			coil = plant.coil->uuid();
+			plant.project.setFilePath(path);
+			QVERIFY(plant.project.write().isOk());
+		}
+		QETProject project(path);
+		Element *master = project.buildSymbol(coil);
+		QVERIFY(master);
+		QVERIFY(!project.folios().at(1)->isLoaded());
+		QUndoStack *stack = project.undoStack();
+		stack->push(labelled(master, "K1"));
+		QVERIFY(master->linkedElements().isEmpty());
+		const DiagramContext old = master->elementInformations();
+		DiagramContext info = old;
+		info.addValue(QStringLiteral("location"), QStringLiteral("FIELD"));
+		stack->push(new ChangeElementInformationCommand(master, old, info));
+		QCOMPARE(master->linkedElements().size(), 1);
+		QCOMPARE(master->linkedElements().first()->uuid(), contact);
+		stack->undo();
+		QCOMPARE(DeviceById::waitingId(project.buildSymbol(contact)), QStringLiteral("+FIELD-K1"));
 	}
 
 	void aFullDeviceIsLeftToTheUser()

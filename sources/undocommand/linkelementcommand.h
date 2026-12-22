@@ -18,6 +18,8 @@
 #ifndef LINKELEMENTCOMMAND_H
 #define LINKELEMENTCOMMAND_H
 
+#include "../devicebyid.h"
+
 #include <QUndoCommand>
 #include <QMap>
 
@@ -75,7 +77,7 @@ class LinkElementCommand : public QUndoCommand
 			/// The ID m_element waits for afterwards, and the own label each
 			/// contact had: linked or let go, it waits for no device
 		QString m_waiting_id;
-		QMap<Element*, QString> m_labels_before;
+		QMap<Element*, DeviceById::KeptId> m_labels_before;
 		bool m_quiet = false;
 		QList<Element *> m_linked_before; //<Linked elements before this command, or when we call "undo"
 		QList<Element *> m_linked_after;  //<Linked elements after this command, or when we recall "redo"

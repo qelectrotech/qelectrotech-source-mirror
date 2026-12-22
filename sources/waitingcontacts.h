@@ -18,6 +18,8 @@
 #ifndef WAITINGCONTACTS_H
 #define WAITINGCONTACTS_H
 
+#include "devicebyid.h"
+
 #include <QHash>
 #include <QList>
 #include <QObject>
@@ -37,7 +39,8 @@ class QUndoStack;
 	in a project where they may (QETProject::contactsFollowId()).
 
 	A device gets its ID in many ways: placed, labelled, numbered, pasted,
-	its folio or its structure box given a location... So the devices are
+	its folio or its structure box given a location... and a contact waiting
+	at its own place waits for another one when that changes. So the devices are
 	compared after each step of the undo stack, not in each command. What
 	a step makes link is undone and redone with it: these links are kept
 	here beside the step, they are no step of their own.
@@ -74,8 +77,10 @@ class WaitingContacts : public QObject
 		void redoLinks(int place);
 		bool waitForTyping();
 		void linkContacts();
-		QSet<QUuid> readDevices(const QHash<QUuid, QString> &waiting);
-		QHash<QUuid, QString> waitingContacts() const;
+		QSet<QUuid> readDevices(const QHash<QUuid, QString> &waiting,
+								const QHash<QUuid, DeviceById::Label> &labels);
+		QHash<QUuid, QString> waitingContacts(QHash<QUuid, DeviceById::Label> *labels);
+		QHash<QUuid, QString> idsAtOwnPlace(const QHash<QUuid, QUuid> &contacts) const;
 
 	private:
 		QETProject *m_project;
@@ -89,6 +94,11 @@ class WaitingContacts : public QObject
 			/// those a contact waits for by its label with a place
 		QHash<QUuid, QString> m_labels, m_ids;
 		bool m_known = false;
+			/// The label and the full ID of the contacts waiting at their own
+			/// place (DeviceById::KeptId) for a label some device has
+		QHash<QUuid, QPair<QString, QString>> m_placed;
+			/// Those of them which are at another place since the last step
+		QSet<QUuid> m_moved;
 			/// A field being typed in: what it gives is looked at once it is left
 		QMetaObject::Connection m_typing;
 };

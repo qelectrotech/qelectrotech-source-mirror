@@ -289,8 +289,7 @@ void LinkElementCommand::updateWaitingIds()
 	for (Element *contact : std::as_const(contacts)) {
 		if (!DeviceById::canWait(contact)) continue;
 		if (!m_labels_before.contains(contact))
-			m_labels_before.insert(contact, contact->elementInformations()
-								   .value(QETInformation::ELMT_LABEL).toString());
+			m_labels_before.insert(contact, DeviceById::keptId(contact));
 		DeviceById::setWaitingId(contact, contact == m_element ? m_waiting_id : QString());
 	}
 }
@@ -387,7 +386,7 @@ void LinkElementCommand::undo()
 		it.key()->applyContactGroupLabels(m_element, it.value());
 	}
 	for (auto it = m_labels_before.cbegin() ; it != m_labels_before.cend() ; ++it)
-		DeviceById::setWaitingId(it.key(), it.value());
+		DeviceById::setKeptId(it.key(), it.value());
 	refreshCableLabelsForReport(m_element);
 	QUndoCommand::undo();
 }

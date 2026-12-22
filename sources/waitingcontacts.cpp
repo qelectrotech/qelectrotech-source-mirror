@@ -54,24 +54,28 @@ void WaitingContacts::readDevices()
 {
 	m_labels.clear();
 	m_ids.clear();
+	m_placed.clear();
+	m_moved.clear();
 	m_known = false;
 		//With no contact waiting there is nothing to compare: they are read
 		//after the step which makes one wait
 	if (!m_project->contactsFollowId()) return;
-	const QHash<QUuid, QString> waiting = waitingContacts();
-	if (!waiting.isEmpty()) readDevices(waiting);
+	QHash<QUuid, DeviceById::Label> labels;
+	const QHash<QUuid, QString> waiting = waitingContacts(&labels);
+	if (!waiting.isEmpty()) readDevices(waiting, labels);
 }
 
 /**
 	@brief WaitingContacts::readDevices
-	Read the devices anew, for the contacts @p waiting. This is done after
+	Read the devices anew, their @p labels, for the contacts @p waiting. This is done after
 	each step while a contact waits: the full ID, slow to work out, is read
 	only where one waits for a label with its place, and on built folios
 	(one not built changes with its label only).
 	@return those whose ID is not the one read before, which a contact may
 	wait for
 */
-QSet<QUuid> WaitingContacts::readDevices(const QHash<QUuid, QString> &waiting)
+QSet<QUuid> WaitingContacts::readDevices(const QHash<QUuid, QString> &waiting,
+										 const QHash<QUuid, DeviceById::Label> &labels)
 {
 	const QHash<QUuid, QString> labels_before = m_labels, ids_before = m_ids;
 	m_labels.clear();
@@ -81,7 +85,6 @@ QSet<QUuid> WaitingContacts::readDevices(const QHash<QUuid, QString> &waiting)
 	const QSet<QString> ids(all_ids.begin(), all_ids.end());
 	QHash<QUuid, QSet<QUuid>> placed;
 	QSet<QUuid> fresh;
-	const QHash<QUuid, DeviceById::Label> labels = DeviceById::labels(m_project);
 	for (auto it = labels.cbegin() ; it != labels.cend() ; ++it) {
 		m_labels.insert(it.key(), it.value().label);
 		for (const QString &id : ids) {
@@ -227,17 +230,19 @@ bool WaitingContacts::waitForTyping()
 /**
 	@brief WaitingContacts::linkContacts
 	Link the contacts waiting for an ID that a device has since the last
-	step, and has alone
+	step, and has alone; or whose own place gives them such an ID since
 */
 void WaitingContacts::linkContacts()
 {
-	const QHash<QUuid, QString> waiting = waitingContacts();
+	QHash<QUuid, DeviceById::Label> labels;
+	const QHash<QUuid, QString> waiting = waitingContacts(&labels);
 	if (waiting.isEmpty() || !m_known) {
 		readDevices();
 		return;
 	}
-	const QSet<QUuid> changed = readDevices(waiting);
-	if (changed.isEmpty()) return;
+	const QSet<QUuid> changed = readDevices(waiting, labels);
+	const QSet<QUuid> moved = m_moved;
+	if (changed.isEmpty() && moved.isEmpty()) return;
 	const QList<DeviceById::Device> devices = DeviceById::devices(m_project);
 	QList<DeviceById::Device> fresh;
 	for (const DeviceById::Device &device : devices)
@@ -249,7 +254,7 @@ void WaitingContacts::linkContacts()
 	std::sort(contacts.begin(), contacts.end());
 	for (const QUuid &uuid : std::as_const(contacts)) {
 		const QString id = waiting.value(uuid);
-		if (DeviceById::find(fresh, id).isEmpty()) continue;
+		if (!moved.contains(uuid) && DeviceById::find(fresh, id).isEmpty()) continue;
 		const QList<DeviceById::Device> found = DeviceById::find(devices, id);
 		if (found.size() != 1) continue;
 		Element *contact = m_project->buildSymbol(uuid);
@@ -287,20 +292,84 @@ void WaitingContacts::linkContacts()
 
 /**
 	@brief WaitingContacts::waitingContacts
+	@param labels : gets the labels of the devices, when a contact waits
 	@return the ID each contact waits for by the contact's uuid, on folios
-	built or not
+	built or not. The place of one waiting at its own is slow to work out:
+	it is added only where a device has the label.
 */
-QHash<QUuid, QString> WaitingContacts::waitingContacts() const
+QHash<QUuid, QString> WaitingContacts::waitingContacts(QHash<QUuid, DeviceById::Label> *labels)
 {
 	QHash<QUuid, QString> waiting;
+	QHash<QUuid, QUuid> at_own_place;
 		//The kind of a contact placed since the project was opened is not
 		//in the database: linkContacts() asks the contact itself
 	QSqlQuery query = m_project->dataBase()->newQuery(QStringLiteral(
-		"SELECT e.uuid, ei.label FROM element_info ei JOIN element e ON e.uuid = ei.element_uuid "
+		"SELECT e.uuid, ei.label, e.diagram_uuid FROM element_info ei JOIN element e ON e.uuid = ei.element_uuid "
 		"WHERE COALESCE(TRIM(ei.label), '') NOT IN ('', '_') AND e.type = 'slave' AND COALESCE(e.sub_type, '') <> '%1' "
 		"AND e.uuid NOT IN (SELECT element_uuid FROM link UNION SELECT linked_uuid FROM link)")
 			.arg(ElementData::slaveTypeToString(ElementData::PLCSlave)));
-	while (query.next())
-		waiting.insert(QUuid(query.value(0).toString()), query.value(1).toString().trimmed());
+	while (query.next()) {
+		const QUuid uuid(query.value(0).toString());
+		waiting.insert(uuid, query.value(1).toString().trimmed());
+		if (DeviceById::keptAtOwnPlace(m_project->dataBase()->elementInformation(uuid)))
+			at_own_place.insert(uuid, QUuid(query.value(2).toString()));
+	}
+	const QHash<QUuid, QPair<QString, QString>> placed_before = m_placed;
+	m_placed.clear();
+	m_moved.clear();
+	if (waiting.isEmpty()) return waiting;
+	*labels = DeviceById::labels(m_project);
+	if (at_own_place.isEmpty()) return waiting;
+
+	const auto folded = [](const QString &label) {
+		return (label.startsWith(QLatin1Char('-')) ? label : QLatin1Char('-') + label).toCaseFolded();
+	};
+	QSet<QString> known;
+	for (const DeviceById::Label &label : std::as_const(*labels)) known << folded(label.label);
+	at_own_place.removeIf([&](QHash<QUuid, QUuid>::iterator it) {
+			//A1-K1 may be K1 in the box -A1
+		const QString label = folded(waiting.value(it.key()));
+		for (int at = 0 ; at >= 0 ; at = int(label.indexOf(QLatin1Char('-'), at + 1)))
+			if (known.contains(label.mid(at))) return false;
+		return true;
+	});
+	const QHash<QUuid, QString> ids = idsAtOwnPlace(at_own_place);
+	for (auto it = ids.cbegin() ; it != ids.cend() ; ++it) {
+		const QString label = waiting.value(it.key());
+		m_placed.insert(it.key(), {label, it.value()});
+		const auto before = placed_before.constFind(it.key());
+		if (before != placed_before.cend() && before->first == label && before->second != it.value())
+			m_moved << it.key();
+		waiting.insert(it.key(), it.value());
+	}
 	return waiting;
+}
+
+/**
+	@brief WaitingContacts::idsAtOwnPlace
+	@param contacts : contacts waiting at their own place, with their folio
+	@return their full ID; no folio is built for it
+*/
+QHash<QUuid, QString> WaitingContacts::idsAtOwnPlace(const QHash<QUuid, QUuid> &contacts) const
+{
+	QHash<QUuid, QString> ids;
+	if (contacts.isEmpty()) return ids;
+	const QList<QUuid> on = contacts.values();
+	const QSet<QUuid> folios(on.begin(), on.end());
+	for (Diagram *folio : m_project->folios()) {
+		if (!folios.contains(folio->uuid())) continue;
+		const QList<Element *> elements = folio->isLoaded() ? folio->elements() : folio->partialElements().values();
+		for (Element *element : elements)
+			if (contacts.contains(element->uuid()))
+				ids.insert(element->uuid(), DeviceById::waitingId(element));
+	}
+	QStringList stored;
+	for (auto it = contacts.cbegin() ; it != contacts.cend() ; ++it)
+		if (!ids.contains(it.key())) stored << QLatin1Char('\'') + it.key().toString() + QLatin1Char('\'');
+	if (stored.isEmpty()) return ids;
+	QSqlQuery query = m_project->dataBase()->newQuery(QStringLiteral(
+		"SELECT device_uuid, structure_id FROM qet_devices WHERE device_uuid IN (%1)").arg(stored.join(QLatin1Char(','))));
+	while (query.next())
+		ids.insert(QUuid(query.value(0).toString()), query.value(1).toString());
+	return ids;
 }
