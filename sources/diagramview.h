@@ -150,9 +150,9 @@ class DiagramView : public PaletteGraphicsView
 			/// Where the viewport stood in the window when last resized or
 			/// moved; empty for a folio in a sub-window
 		std::optional<QPoint> m_place;
-			/// The point of the folio the last resize or move wanted at the top left
-			/// corner, and the viewport transform the scroll bars allowed;
-			/// no point once scrolled since
+			/// The point of the folio the last resize or move wanted at
+			/// the top left corner, and the viewport transform the scroll
+			/// bars allowed; no point once scrolled since
 		std::optional<QPointF> m_resized_origin;
 		QTransform m_resized_transform;
 			/// The view moves the scroll bars itself, to keep the drawing still

@@ -3212,9 +3212,18 @@ void DiagramView::updateCellRulers()
 	if (margins != viewportMargins()) {
 		const QPointF origin = mapToScene(viewport()->rect().center());
 		const QPoint before = viewport()->mapToGlobal(mapFromScene(origin));
+		const QPointF corner = wantedOrigin();
+		const QPoint place = viewport()->pos();
 		setViewportMargins(margins);
-			//A folio not shown gets its resize, which sees to it, when shown
-		if (isVisible()) {
+		if (!isVisible()) {
+				//The resize only comes when the folio is shown, by then maybe
+				//in a sub-window: done now, and noted not to be done twice
+			const QPoint moved = viewport()->pos() - place;
+			keepStill(corner, moved);
+			if (m_place) {
+				*m_place += moved;
+			}
+		} else {
 			const QPoint moved = viewport()->mapToGlobal(mapFromScene(origin)) - before;
 			horizontalScrollBar()->setValue(horizontalScrollBar()->value() + moved.x());
 			verticalScrollBar()->setValue(verticalScrollBar()->value() + moved.y());

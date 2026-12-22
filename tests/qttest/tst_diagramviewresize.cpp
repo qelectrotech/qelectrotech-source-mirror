@@ -481,26 +481,65 @@ class tst_diagramviewresize : public QObject
 		}
 
 			//The rulers shown, then hidden, while another folio is shown
+		void rulersToggledWhileAnotherFolioIsShown_data()
+		{
+			QTest::addColumn<bool>("window_before");
+			QTest::addColumn<bool>("window_after");
+			QTest::addColumn<bool>("at_the_end");
+			QTest::newRow("in a tab") << false << false << false;
+			QTest::newRow("in a tab, at the end") << false << false << true;
+			QTest::newRow("in a sub-window") << true << true << false;
+			QTest::newRow("from a tab to a sub-window") << false << true << false;
+		}
+
 		void rulersToggledWhileAnotherFolioIsShown()
 		{
+			QFETCH(bool, window_before);
+			QFETCH(bool, window_after);
+			QFETCH(bool, at_the_end);
 			DiagramView *view = m_view;
 			QTabWidget *tabs = nullptr;
 			for (QWidget *w = view; w && !tabs; w = w->parentWidget()) {
 				tabs = qobject_cast<QTabWidget *>(w);
 			}
 			QVERIFY(tabs);
-			const QPoint place = middle(view);
-			const QPointF before = seenAt(view, place);
+			auto toSubWindow = [] {
+				auto *area = QetAppTest::editor()->findChild<QMdiArea *>();
+				area->setViewMode(QMdiArea::SubWindowView);
+				QMdiSubWindow *sub = area->subWindowList().value(0);
+				sub->showNormal();
+				sub->setGeometry(10, 10, 600, 500);
+				settle();
+			};
+			QScrollBar *across = view->horizontalScrollBar();
+			QScrollBar *down = view->verticalScrollBar();
+			if (window_before) {
+				toSubWindow();
+				across->setValue(200);
+				down->setValue(200);
+			} else if (at_the_end) {
+				across->setValue(across->maximum());
+				down->setValue(down->maximum());
+			}
+			settle();
+				//In the view, not in the window: a sub-window has another place
+			auto seen = [view] {
+				return view->mapToScene(view->viewport()->mapFrom(view, QPoint(100, 100)));
+			};
+			const QPointF before = seen();
 			for (const bool shown : {true, false}) {
 				view->diagram()->project()->addNewDiagram();
 				QTRY_VERIFY(!view->isVisible());
+				if (shown && window_after && !window_before) {
+					toSubWindow();
+				}
 				view->setCellRulersShown(shown);
 				settle();
 				tabs->setCurrentWidget(view);
 				QTRY_VERIFY(view->isVisible());
 				settle();
-				QVERIFY2(QLineF(seenAt(view, place), before).length() < 1,
-						 qPrintable(text(before) + " became " + text(seenAt(view, place))));
+				QVERIFY2(QLineF(seen(), before).length() < 1,
+						 qPrintable(text(before) + " became " + text(seen())));
 			}
 		}
 
