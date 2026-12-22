@@ -3,44 +3,6 @@
 
 #include <ElementsCollection/elementslocation.h>
 #include <ElementsCollection/xmlelementcollection.h>
-#include <devicebyid.h>
-#include <devicetype/devicetype.h>
-#include <diagram.h>
-#include <factory/elementfactory.h>
-#include <qetgraphicsitem/element.h>
-#include <qetgraphicsitem/structureboxitem.h>
-#include <qetgraphicsitem/terminal.h>
-#include <qetproject.h>
-#include <qetresult.h>
-#include <ui/contactgroupselectiondialog.h>
-#include <ui/elementpropertieswidget.h>
-#include <ui/linksingleelementwidget.h>
-#include <undocommand/linkelementcommand.h>
-#include <utils/qetsettings.h>
-
-#include <QAction>
-#include <QCompleter>
-#include <QDialog>
-#include <QDomDocument>
-#include <QInputDialog>
-#include <QLabel>
-#include <QLineEdit>
-#include <QMessageBox>
-#include <QPushButton>
-#include <QSqlQuery>
-#include <QTableWidget>
-#include <QTemporaryDir>
-#include <QTimer>
-#include <QUndoStack>
-#include <QVBoxLayout>
-#include <QtTest>
-
-/**
-	Linking a contact to its device by typing the ID of the device
-	(DeviceById and the field of LinkSingleElementWidget): its label, or
-	its label with its place. Several devices with the ID: the user says
-	which, it is never guessed.
-*/
 #include <autoNum/elementautonumschemecommand.h>
 #include <dataBase/projectdatabase.h>
 #include <devicebyid.h>
@@ -51,15 +13,21 @@
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/element.h>
 #include <qetproject.h>
+#include <qetresult.h>
+#include <ui/elementinfopartwidget.h>
+#include <ui/elementinfowidget.h>
 #include <ui/elementpropertieswidget.h>
 #include <undocommand/addgraphicsobjectcommand.h>
 #include <undocommand/changeelementinformationcommand.h>
 #include <undocommand/deleteqgraphicsitemcommand.h>
 #include <undocommand/linkelementcommand.h>
 
+#include <QAction>
+#include <QDomDocument>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMainWindow>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QUndoStack>
@@ -395,6 +363,65 @@ class tst_waitingcontacts : public QObject
 		plant.project.undoStack()->undo();
 		QVERIFY(second->isFree());
 		QCOMPARE(DeviceById::waitingId(second), QStringLiteral("K12"));
+	}
+
+	void undoneWithTheCursorInTheLabel_data()
+	{
+		QTest::addColumn<bool>("on");
+		QTest::newRow("contacts wait") << true;
+		QTest::newRow("option off") << false;
+	}
+
+	void undoneWithTheCursorInTheLabel()
+	{
+			//Ctrl+Z in the label of the coil, just entered: the step of the
+			//project, with its link, and not the letters only. With the
+			//option off the field takes back the letters, as before
+		QFETCH(bool, on);
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		type(plant.contact, "K5");
+		plant.project.setContactsFollowId(on);
+
+		QMainWindow window;
+		QAction *undo = stack->createUndoAction(&window), *redo = stack->createRedoAction(&window);
+		undo->setShortcut(QKeySequence::Undo);
+		redo->setShortcut(QKeySequence::Redo);
+		window.addActions({undo, redo});
+		auto *info = new ElementInfoWidget(plant.coil);
+		info->setLiveEdit(true);
+		window.setCentralWidget(info);
+		window.show();
+		window.activateWindow();
+		QVERIFY(QTest::qWaitForWindowActive(&window));
+		QLineEdit *label = nullptr;
+		for (ElementInfoPartWidget *part : info->findChildren<ElementInfoPartWidget *>())
+			if (part->key() == QLatin1String("label")) label = part->findChild<QLineEdit *>();
+		QVERIFY(label);
+		label->setFocus();
+		const int steps = stack->index();
+
+			//Not entered yet: the letters
+		QTest::keyClicks(label, "K7");
+		QTest::keySequence(label, QKeySequence::Undo);
+		QCOMPARE(label->text(), QString());
+		QCOMPARE(stack->index(), steps + 1);
+
+		QTest::keyClicks(label, "K5");
+		QTest::keyClick(label, Qt::Key_Return);
+		QCOMPARE(plant.contact->isFree(), !on);
+		QCOMPARE(label->text(), QStringLiteral("K5"));
+		QTest::keySequence(label, QKeySequence::Undo);
+		QCOMPARE(label->text(), QString());
+		QCOMPARE(stack->index(), on ? steps : steps + 1);
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(plant.coil->elementInformations().value("label").toString(), QString());
+		if (!on) return;
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("K5"));
+		QCOMPARE(shown(plant.contact), QStringLiteral("K5"));
+		QTest::keySequence(label, QKeySequence::Redo);
+		QCOMPARE(label->text(), QStringLiteral("K5"));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
 	}
 
 	void foliosNotBuiltYet()

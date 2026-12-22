@@ -22,6 +22,7 @@
 #include <qeticons.h>
 #include <qetinformation.h>
 #include "ui_elementinfopartwidget.h"
+#include <QKeyEvent>
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QCompleter>
@@ -286,14 +287,45 @@ void ElementInfoPartWidget::on_m_erase_text_clicked()
 }
 
 /**
+	@brief ElementInfoPartWidget::setUndoneByProject
+	A line edit takes back what was typed in it, letter by letter, even
+	after it is entered. When @p when says so, an entered text is no longer
+	its own to take back: Undo is that of the project, with all that came
+	with the text. A text being typed is taken back as before.
+*/
+void ElementInfoPartWidget::setUndoneByProject(const std::function<bool ()> &when)
+{
+	m_undone_by_project = when;
+	ui->line_edit->installEventFilter(this);
+	connect(ui->line_edit, &QLineEdit::editingFinished, this, [this]() {
+		if (!m_undone_by_project()) return;
+			//The same text, set anew: the line edit forgets its history
+		const int cursor = ui->line_edit->cursorPosition();
+		ui->line_edit->setText(ui->line_edit->text());
+		ui->line_edit->setCursorPosition(cursor);
+	});
+}
+
+/**
 	@brief ElementInfoPartWidget::eventFilter
 	A click outside the open list of suggestions closes the list, and Qt
 	drops that click: the Apply or OK button clicked to finish the edit did
 	nothing, and the edit could then be lost. The click is passed on to the
 	widget under it.
+	Undo and redo with nothing typed to take back: see setUndoneByProject()
 */
 bool ElementInfoPartWidget::eventFilter(QObject *watched, QEvent *event)
 {
+	if (watched == ui->line_edit && event->type() == QEvent::ShortcutOverride
+			&& m_undone_by_project && m_undone_by_project())
+	{
+		auto *key = static_cast<QKeyEvent *>(event);
+		if ((key->matches(QKeySequence::Undo) && !ui->line_edit->isUndoAvailable())
+			|| (key->matches(QKeySequence::Redo) && !ui->line_edit->isRedoAvailable())) {
+			event->ignore();
+			return true;
+		}
+	}
 	if (m_completer && watched == m_completer->popup()
 			&& event->type() == QEvent::MouseButtonPress)
 	{

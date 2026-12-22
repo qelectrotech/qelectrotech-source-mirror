@@ -534,6 +534,14 @@ void ElementInfoWidget::buildInterface()
 				m_multi_edited_keys.insert(str);
 			}
 		});
+			//The ID of a device links the contacts which wait for it: what
+			//takes the ID back takes back those links
+		if (str == QETInformation::ELMT_LABEL || str == QETInformation::ELMT_PLANT
+			|| str == QETInformation::ELMT_LOCATION)
+			eipw->setUndoneByProject([this]() {
+				return m_live_edit && m_element && m_element->diagram()
+						&& m_element->diagram()->project()->contactsFollowId();
+			});
 		ui->scroll_vlayout->addWidget(eipw);
 		m_eipw_list << eipw;
 	}
