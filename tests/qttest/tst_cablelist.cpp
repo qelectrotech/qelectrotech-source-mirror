@@ -26,6 +26,7 @@
 #include "conductorproperties.h"
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/conductortextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetinformation.h"
@@ -617,6 +618,74 @@ class tst_cablelist : public QObject
 		QVERIFY(plain->properties().m_wire_section != given);
 		QVERIFY(!plain->properties().m_section_from_cable);
 		QCOMPARE(core_wire->properties().m_wire_section, given);
+	}
+
+		//A core holding a section of its own, from before its cable gave
+		//one, shows it again when the cable's goes: undoing the cable's
+		//section gives back what was there
+	void undoingTheCableSectionGivesBackTheCoreOwn()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		w1->setCoreCount(1);
+		const QUuid part = drawOn(w1, folio);
+		Element *k1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K1"), QPointF(100, 100));
+		Element *m1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M1"), QPointF(100, 300));
+		QVERIFY(k1 && m1);
+		auto *wire = new Conductor(terminalAt(k1, true), terminalAt(m1, false));
+		folio->addItem(wire);
+		CableCore core;
+		core.core = 0;
+		core.part = part;
+		core.conductor = wire->uuid();
+		w1->setCore(core);
+		ConductorProperties own = wire->properties();
+		own.m_wire_section = QStringLiteral("6");
+		wire->setProperties(own);
+
+		CableProperties after = w1->properties();
+		after.cross_section = QStringLiteral("1.5 mm²");
+		project.undoStack()->push(new ChangeCablePropertiesCommand(w1, w1->properties(), after));
+		QCOMPARE(wire->properties().m_wire_section, QStringLiteral("1.5 mm²"));
+		project.undoStack()->undo();
+		QCOMPARE(wire->properties().m_wire_section, QStringLiteral("6"));
+		QVERIFY(!wire->properties().m_section_from_cable);
+		project.undoStack()->redo();
+		QCOMPARE(wire->properties().m_wire_section, QStringLiteral("1.5 mm²"));
+		project.undoStack()->undo();
+		QCOMPARE(wire->properties().m_wire_section, QStringLiteral("6"));
+	}
+
+		//A wire number written with %ws follows the section the cable
+		//gives its core, and loses it again with it
+	void aWireNumberShowsTheCableSection()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		w1->setCoreCount(1);
+		const QUuid part = drawOn(w1, folio);
+		Element *k1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K1"), QPointF(100, 100));
+		Element *m1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M1"), QPointF(100, 300));
+		QVERIFY(k1 && m1);
+		auto *wire = new Conductor(terminalAt(k1, true), terminalAt(m1, false));
+		folio->addItem(wire);
+		CableCore core;
+		core.core = 0;
+		core.part = part;
+		core.conductor = wire->uuid();
+		w1->setCore(core);
+		ConductorProperties numbered = wire->properties();
+		numbered.m_formula = QStringLiteral("N-%ws");
+		wire->setProperties(numbered);
+		QCOMPARE(wire->properties().text, QStringLiteral("N-"));
+
+		w1->setCrossSection(QStringLiteral("2,5"));
+		QCOMPARE(wire->properties().text, QStringLiteral("N-2,5"));
+		QCOMPARE(wire->textItem()->toPlainText(), QStringLiteral("N-2,5"));
+		w1->setCrossSection(QString());
+		QCOMPARE(wire->properties().text, QStringLiteral("N-"));
 	}
 
 		//A cable's comment (#2002): kept by the file only when there is

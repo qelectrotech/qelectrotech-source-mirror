@@ -2738,6 +2738,10 @@ void Conductor::setProperties(const ConductorProperties &properties)
 	QString formula = m_properties.m_formula;
 	const QString function = m_properties.m_function;
 	m_properties = property;
+		//A section given by hand replaces any kept under a cable's
+		//(@see setCableReference)
+	if (!m_properties.m_section_from_cable)
+		m_section_under_cable.clear();
 
 	if (!m_properties.m_formula.isEmpty())
 	{
@@ -2962,6 +2966,7 @@ void Conductor::setCableReference(const QString &label,
 								  const QString &section)
 {
 	const bool has_section = !cable_uuid.isNull() && !section.isEmpty();
+	const bool other_cable = m_properties.m_cable_uuid != cable_uuid;
 	const bool same_core = m_properties.m_cable == label
 		&& m_properties.m_cable_uuid == cable_uuid
 		&& m_properties.m_cable_slot == slot;
@@ -2970,6 +2975,8 @@ void Conductor::setCableReference(const QString &label,
 		return;
 	}
 
+	const QString section_before = m_properties.m_wire_section;
+	const QString text_before = m_properties.text;
 	m_properties.m_cable = label;
 	m_properties.m_cable_uuid = cable_uuid;
 	m_properties.m_cable_slot = slot;
@@ -2980,13 +2987,42 @@ void Conductor::setCableReference(const QString &label,
 		m_properties.m_wire_color.clear();
 		m_properties.m_wire_section.clear();
 		m_properties.m_conductor_type.clear();
+		if (other_cable) m_section_under_cable.clear();
 	}
+		//A core which still holds a section of its own (written before
+		//its cable gave one) gets it back when the cable's goes again:
+		//undoing the cable's section gives back what the core showed
+	if (has_section && !m_properties.m_section_from_cable
+			&& !m_properties.m_wire_section.isEmpty()) {
+		m_section_under_cable = m_properties.m_wire_section;
+	}
+	const bool dropped = m_properties.m_section_from_cable;
 	m_properties.dropCableSection();
 	if (has_section) {
 		m_properties.m_wire_section = section;
 		m_properties.m_section_from_cable = true;
+	} else if (dropped && !m_section_under_cable.isEmpty()) {
+		m_properties.m_wire_section = m_section_under_cable;
+		m_section_under_cable.clear();
 	}
 	storeProperties();
+		//A wire number written with %ws (section) or %wb (cable) shows
+		//what the cable now says, as setProperties() would compute it:
+		//the formula reads the stored properties, written just above
+	if (!m_properties.m_formula.isEmpty() && diagram()
+			&& (m_properties.m_wire_section != section_before || !same_core)) {
+		autonum::sequentialNumbers numbers = m_autoNum_seq;
+		m_properties.text = autonum::AssignVariables::formulaToLabel(
+					m_properties.m_formula, numbers, diagram(), nullptr, this);
+	}
+	if (m_properties.text != text_before) {
+		m_text_item->setPlainText(m_properties.text);
+		calculateTextItemPosition();
+		storeProperties();
+	}
+	if (m_properties.m_wire_section != section_before) {
+		updateDefinitionMark();
+	}
 		//Becoming a core of a cable, or ceasing to be one, changes what
 		//the terminal strip above this wire draws of it
 	if (diagram()) diagram()->refreshTerminalStrips();
