@@ -168,10 +168,17 @@ TerminalPropertiesWidget::TerminalPropertiesWidget(Element *elmt, QWidget *paren
 	@brief TerminalPropertiesWidget::updateStageControl
 	Free the stage combo only for a multi-level terminal and take it
 	back to the standard value 0 when the form leaves the multi-level
-	terminals.
+	terminals. A symbol joined to a terminal (issue #2136) shows the stage
+	of that terminal, which is edited there.
 */
 void TerminalPropertiesWidget::updateStageControl()
 {
+	const auto real_ = terminalElement() ? terminalElement()->realTerminal()
+										 : nullptr;
+	if (real_ && real_->isJoinedDrawing()) {
+		ui->m_stage_cb->setEnabled(false);
+		return;
+	}
 	const bool multi_ = ui->m_form_cb->currentData().value<ElementData::TerminalForm>()
 			== ElementData::TFormMultiLevel;
 	ui->m_stage_cb->setEnabled(multi_);
@@ -267,11 +274,13 @@ QUndoCommand *TerminalPropertiesWidget::associatedUndo() const
 	const auto real_terminal = terminalElement() ? terminalElement()->realTerminal() : nullptr;
 	const bool multi_ = new_data.terminalForm() == ElementData::TFormMultiLevel;
 	const int wanted_ = ui->m_stage_cb->currentData().toInt();
-	const bool stage_changed = real_terminal && multi_
+		//A joined symbol has the stage of its terminal, not one of its own
+	const bool own_stage_ = real_terminal && !real_terminal->isJoinedDrawing();
+	const bool stage_changed = own_stage_ && multi_
 			&& wanted_ != real_terminal->stage();
 		//Leaving the multi-level terminals takes the stage back to the
 		//foot and the terminal out of its block
-	const bool leave_block_ = real_terminal && !multi_
+	const bool leave_block_ = own_stage_ && !multi_
 			&& real_terminal->stage() != 0;
 
 	if (!data_changed && !stage_changed && !leave_block_) {

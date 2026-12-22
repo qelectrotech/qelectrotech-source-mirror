@@ -365,7 +365,7 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		}
 
 		if (!group_.free_terminals.isEmpty()) {
-				//Joined by label below, once sorted and grouped
+				//Joined by label below, once sorted
 			auto add_ = new AddTerminalToStripCommand(
 						group_.free_terminals, strip_);
 			add_->setJoinByLabel(false);
@@ -402,19 +402,20 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		}
 	}
 
-		//The terminals an import has just put together come out
-		//grouped when their stages say they are one block
-	groupByStages(project);
-
 		//Terminals with the same label are one terminal drawn on several
 		//folios, when the project says so (issue #2136)
 		//The strips that took terminals only: the others stay as their
-		//user left them
+		//user left them. Before the stages are grouped: a level of a
+		//bigger block is no further drawing of another
 	if (project->terminalsJoinByLabel()) {
 		for (TerminalStrip *strip_ : std::as_const(touched_strips_)) {
 			JoinTerminalsCommand::pushSameLabelJoins(strip_, undo_);
 		}
 	}
+
+		//The terminals an import has just put together come out
+		//grouped when their stages say they are one block
+	groupByStages(project);
 
 	undo_->endMacro();
 	ImportResult result_;
