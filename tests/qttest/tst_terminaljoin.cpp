@@ -56,6 +56,7 @@
 #include "qetinformation.h"
 #include "dataBase/projectdatabase.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
@@ -644,6 +645,30 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(head_->bridge(), spare_->bridge());
 		QVERIFY(head_->bridge());
 		QCOMPARE(other_->blockHead(), head_);
+	}
+
+		//A block moved to another strip: its joined symbols show the new
+		//strip in their texts, and follow its renaming
+	void aMovedBlockTakesItsDrawingsAlong()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		auto *text_ = new DynamicElementTextItem(other_->element());
+		text_->setInfoName(QETInformation::ELMT_TERMINAL_STRIP);
+		text_->setTextFrom(DynamicElementTextItem::ElementInfo);
+		other_->element()->addDynamicTextItem(text_);
+
+		auto *second_ = new TerminalStrip(QString(), QString(), QStringLiteral("X2"), m_project);
+		m_project->addTerminalStrip(second_);
+		QUndoStack stack_;
+		stack_.push(new MoveTerminalCommand(head_->physicalTerminal(), strip, second_));
+		QCOMPARE(other_->parentStrip(), second_);
+		QCOMPARE(text_->toPlainText(), QStringLiteral("X2"));
+		second_->setName(QStringLiteral("X3"));
+		QCOMPARE(text_->toPlainText(), QStringLiteral("X3"));
 	}
 
 		//A symbol whose deletion takes no level away is not held back as

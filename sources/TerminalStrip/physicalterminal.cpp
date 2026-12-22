@@ -308,8 +308,13 @@ bool PhysicalTerminal::setLevelOf(const QSharedPointer<RealTerminal> &terminal, 
 void PhysicalTerminal::setParentStrip(TerminalStrip *strip)
 {
 	m_parent_terminal_strip = strip;
-		//Its terminals now head, or no longer head, a strip on their folio
-	for (const auto &real_t : std::as_const(m_real_terminal)) {
+		//Its terminals now head, or no longer head, a strip on their
+		//folio; the symbols joined to its levels too (issue #2136)
+	auto terminals_ = m_real_terminal;
+	for (const auto &joined : std::as_const(m_joined)) {
+		terminals_.append(joined.drawing);
+	}
+	for (const auto &real_t : std::as_const(terminals_)) {
 		if (real_t && real_t->element())
 			if (auto *diagram = real_t->element()->diagram())
 				TerminalStripLabels::schedule(diagram);
