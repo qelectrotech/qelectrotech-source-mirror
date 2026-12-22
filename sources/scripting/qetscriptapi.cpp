@@ -1415,6 +1415,17 @@ bool QetScriptApi::applyConductorProperties(Conductor *conductor, const Conducto
 		ConductorProperties spread = properties;
 		spread.m_block_global_overwrite =
 			c->properties().m_block_global_overwrite;
+			//The section a cable gives its core stays with that core:
+			//it goes to no other wire, and a core showing its cable's
+			//keeps it whatever reaches it from another wire
+		if (c != conductor) {
+			spread.dropCableSection();
+			const ConductorProperties own = c->properties();
+			if (own.m_section_from_cable) {
+				spread.m_wire_section = own.m_wire_section;
+				spread.m_section_from_cable = true;
+			}
+		}
 		new_value.setValue(spread);
 		m_project->undoStack()->push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
 	}
@@ -7323,6 +7334,13 @@ QVariantList QetScriptApi::checkContinuity(int folioIndex)
 						//divergence.
 					if (prop == QLatin1String("cable")
 							&& !pc->properties().m_cable_uuid.isNull()) {
+						continue;
+					}
+						//Nor the section a core shows, which is its
+						//cable's: the other wires of the potential have
+						//their own or none
+					if (prop == QLatin1String("conductor_section")
+							&& pc->properties().m_section_from_cable) {
 						continue;
 					}
 					distinct_values[prop].insert(conductorPropertyValue(pc->properties(), prop));

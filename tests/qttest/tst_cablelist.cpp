@@ -563,6 +563,62 @@ class tst_cablelist : public QObject
 		QCOMPARE(wires.at(1)->properties().m_wire_section, QStringLiteral("6"));
 	}
 
+		//A script's edit spreads over the potential without moving a
+		//cable's section from its core to another wire or the other way
+		//round, and the continuity check does not take the section a
+		//core shows for a disagreement of the potential
+	void aScriptKeepsTheCableSectionOnItsCore()
+	{
+		const QString given = QStringLiteral("1.5 mm²");
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		w1->setCoreCount(1);
+		const QUuid part = drawOn(w1, folio);
+		Element *k1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K1"), QPointF(100, 100));
+		Element *m1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M1"), QPointF(100, 300));
+		Element *h1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-H1"), QPointF(300, 100));
+		QVERIFY(k1 && m1 && h1);
+		auto *core_wire = new Conductor(terminalAt(k1, true), terminalAt(m1, false));
+		folio->addItem(core_wire);
+		auto *plain = new Conductor(terminalAt(k1, true), terminalAt(h1, false));
+		folio->addItem(plain);
+		CableCore core;
+		core.core = 0;
+		core.part = part;
+		core.conductor = core_wire->uuid();
+		w1->setCore(core);
+		w1->setCrossSection(given);
+		QCOMPARE(core_wire->properties().m_wire_section, given);
+		QCOMPARE(plain->properties().m_wire_section, QString());
+
+		QetScriptApi api(&project);
+		const int index = int(project.folios().indexOf(folio));
+		const auto sectionMismatch = [&]() {
+			for (const QVariant &finding : api.checkContinuity(index)) {
+				const QVariantMap map = finding.toMap();
+				if (map.value(QStringLiteral("kind")) == QStringLiteral("potential_mismatch")
+						&& map.value(QStringLiteral("property")) == QStringLiteral("conductor_section"))
+					return true;
+			}
+			return false;
+		};
+		QVERIFY(!sectionMismatch());
+
+		QVERIFY(api.setConductorPropertyByUuid(index, plain->uuid().toString(),
+											   QStringLiteral("conductor_section"), QStringLiteral("6")));
+		QCOMPARE(plain->properties().m_wire_section, QStringLiteral("6"));
+		QCOMPARE(core_wire->properties().m_wire_section, given);
+		QVERIFY(core_wire->properties().m_section_from_cable);
+
+		QVERIFY(api.setConductorPropertyByUuid(index, core_wire->uuid().toString(),
+											   QStringLiteral("num"), QStringLiteral("12")));
+		QCOMPARE(plain->properties().text, QStringLiteral("12"));
+		QVERIFY(plain->properties().m_wire_section != given);
+		QVERIFY(!plain->properties().m_section_from_cable);
+		QCOMPARE(core_wire->properties().m_wire_section, given);
+	}
+
 		//A cable's comment (#2002): kept by the file only when there is
 		//one, read by qet_cables, offered by the cable list but left off
 	void commentIsKeptAndListed()
