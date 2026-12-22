@@ -493,6 +493,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/titleblocktemplaterenderer.h
   ${QET_DIR}/sources/projectorigin.cpp
   ${QET_DIR}/sources/projectorigin.h
+  ${QET_DIR}/sources/devicebyid.cpp
+  ${QET_DIR}/sources/devicebyid.h
 
   ${QET_DIR}/sources/autoNum/assignvariables.cpp
   ${QET_DIR}/sources/autoNum/assignvariables.h
