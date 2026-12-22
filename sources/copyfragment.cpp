@@ -40,7 +40,8 @@
 */
 CopyFragment::Lines CopyFragment::read(Diagram *diagram, QDomElement fragment,
 									   const QPointF &position,
-									   DiagramContent &content)
+									   DiagramContent &content,
+									   QHash<QUuid, Cable *> *shared_cables)
 {
 	Lines lines;
 	if (!diagram) return lines;
@@ -54,7 +55,7 @@ CopyFragment::Lines CopyFragment::read(Diagram *diagram, QDomElement fragment,
 	lines.reading = std::make_shared<BridgeManager::ReadingGuard>();
 
 	diagram->fromXml(fragment, position, false, &content,
-					 &lines.cables, &lines.bridges);
+					 &lines.cables, &lines.bridges, shared_cables);
 	return lines;
 }
 
@@ -74,15 +75,17 @@ QList<QUndoCommand *> CopyFragment::putDown(Diagram *diagram, Lines &lines,
 	QList<QUndoCommand *> commands;
 	if (!diagram) return commands;
 
-	lines.wired = CableCopy::wire(diagram, lines.cables,
-								  content.conductors(DiagramContent::AnyConductor));
+	lines.wired = CableCopy::wire(
+				diagram, lines.cables,
+				content.conductors(DiagramContent::AnyConductor));
 	lines.cables.clear();
 
 	for (const CableCopy::Wired &line : std::as_const(lines.wired))
 	{
 		if (!line.part) continue;
 		auto *added = new AddCableCommand(line.part->cable(), line.part.data(),
-										  diagram, true, line.taken);
+										  diagram, CableCopy::ownsCable(line),
+										  line.taken);
 		added->setText(QCoreApplication::translate("CableCopy", "Paste a cable"));
 		commands << added;
 	}

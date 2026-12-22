@@ -80,8 +80,10 @@ namespace {
 			Bridge *bridge = units.at(i);
 			QDomElement unit = document.createElement(unit_tag);
 			unit.setAttribute(QStringLiteral("color"), bridge->color().name());
-			unit.setAttribute(QStringLiteral("line_width"), QString::number(bridge->lineWidth()));
-			unit.setAttribute(QStringLiteral("max"), QString::number(bridge->maxConnections()));
+			unit.setAttribute(QStringLiteral("line_width"),
+							  QString::number(bridge->lineWidth()));
+			unit.setAttribute(QStringLiteral("max"),
+							  QString::number(bridge->maxConnections()));
 			unit.setAttribute(QStringLiteral("name"), bridge->name());
 			unit.setAttribute(QStringLiteral("tension"), bridge->tensionText());
 			block.appendChild(unit);

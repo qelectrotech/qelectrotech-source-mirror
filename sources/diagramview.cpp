@@ -859,7 +859,8 @@ void DiagramView::paste(const QPointF &pos, QClipboard::Mode clipboard_mode) {
 		for (const CableCopy::Wired &line : std::as_const(wired)) {
 			if (!line.part) continue;
 			auto *added = new AddCableCommand(line.part->cable(), line.part.data(),
-											  m_diagram, true, line.taken);
+											  m_diagram, CableCopy::ownsCable(line),
+											  line.taken);
 			added->setText(QCoreApplication::translate("CableCopy", "Paste a cable"));
 			cable_commands << added;
 		}
@@ -1099,7 +1100,8 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 	for (const CableCopy::Wired &line : std::as_const(wired)) {
 		if (!line.part) continue;
 		auto *added = new AddCableCommand(line.part->cable(), line.part.data(),
-										  m_diagram, true, line.taken);
+										  m_diagram, CableCopy::ownsCable(line),
+										  line.taken);
 		added->setText(QCoreApplication::translate("CableCopy", "Duplicate a cable"));
 		command = batchWith(command, added);
 	}

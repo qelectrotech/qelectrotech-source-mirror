@@ -2179,9 +2179,11 @@ bool Diagram::fromXml(QDomDocument &document,
 				bool consider_informations,
 				DiagramContent *content_ptr,
 				QList<CablePart *> *cables_added,
-			  QList<Bridge *> *bridges_added) {
+			  QList<Bridge *> *bridges_added,
+			  QHash<QUuid, Cable *> *shared_cables) {
 	QDomElement root = document.documentElement();
-	return(fromXml(root, position, consider_informations, content_ptr, cables_added, bridges_added));
+	return(fromXml(root, position, consider_informations, content_ptr,
+				   cables_added, bridges_added, shared_cables));
 }
 
 /**
@@ -2428,7 +2430,8 @@ bool Diagram::fromXml(QDomElement &document,
 				bool consider_informations,
 				DiagramContent *content_ptr,
 				QList<CablePart *> *cables_added,
-			QList<Bridge *> *bridges_added)
+			QList<Bridge *> *bridges_added,
+			QHash<QUuid, Cable *> *shared_cables)
 {
 	const QDomElement& root = document;
 		// The first element must be a diagram
@@ -2765,7 +2768,7 @@ bool Diagram::fromXml(QDomElement &document,
 		//own, the cables of a project are read at project level.
 	QList<CablePart *> added_cables;
 	if (cables_added) {
-		added_cables = CableCopy::read(this, root);
+		added_cables = CableCopy::read(this, root, shared_cables);
 		*cables_added = added_cables;
 	}
 

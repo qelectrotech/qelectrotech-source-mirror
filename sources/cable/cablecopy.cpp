@@ -144,7 +144,8 @@ void CableCopy::writeFolio(Diagram *diagram, QDomDocument &document)
 	@param root the &lt;diagram&gt; element of a copy fragment
 	@return the lines built, not yet wired
 */
-QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root)
+QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root,
+								   QHash<QUuid, Cable *> *shared)
 {
 	QList<CablePart *> built;
 	if (!diagram || !diagram->project()) return built;
@@ -165,8 +166,11 @@ QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root)
 		//The cable each section of the block was drawn from, and the
 		//cable it became in the copy: two sections of one cable are one
 		//cable here, the way the lines of one bridge already are
-		//(BridgeCopy::read), rather than two copies of it
-	QHash<QUuid, Cable *> copies;
+		//(BridgeCopy::read), rather than two copies of it. A caller
+		//which reads several fragments as one copy shares that map, so
+		//a cable running over two of them stays one cable in the copy.
+	QHash<QUuid, Cable *> own_copies;
+	QHash<QUuid, Cable *> &copies = shared ? *shared : own_copies;
 	for (QDomElement element = block.firstChildElement(QStringLiteral("cable"));
 		 !element.isNull();
 		 element = element.nextSiblingElement(QStringLiteral("cable")))
@@ -440,6 +444,36 @@ QList<CableCopy::Wired> CableCopy::wire(Diagram *diagram,
 		wired.append(wired_line);
 	}
 	return wired;
+}
+
+/**
+	@brief CableCopy::ownsCable
+	Whether the command for @p line may take its cable into the project
+	and move the numbering rule on.
+
+	The sections of one cable travel as one cable with one number
+	(CableCopy::read), so one command only may own it: the one for the
+	section which came first. Every further section adds its own section
+	to a cable which is already there, and costs no number -- otherwise
+	a cable drawn in two sections would spend two, and the next cable
+	drawn would skip one.
+
+	Worked out from the cable rather than from the batch of lines being
+	put down, because the sections of one cable can arrive in more than
+	one batch: a plant copied folio by folio shares one cable across
+	several calls.
+	@param line one line which was wired
+	@return true when its command owns the cable
+*/
+bool CableCopy::ownsCable(const Wired &line)
+{
+	if (!line.part) return false;
+	const Cable *cable = line.part->cable();
+	if (!cable) return false;
+
+	const QList<CablePartData> sections = cable->parts();
+	return !sections.isEmpty()
+			&& sections.first().uuid == line.part->partUuid();
 }
 
 /**

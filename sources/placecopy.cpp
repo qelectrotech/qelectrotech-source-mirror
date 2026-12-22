@@ -131,6 +131,10 @@ namespace
 			//of their own, at the end of this
 		QList<DiagramContent> contents;
 		QList<CopyFragment::Lines> lines;
+			//The cables the sections came from, shared by the whole
+			//run: a cable which runs over two folios of the plant is
+			//one cable in the copy, not one per folio
+		QHash<QUuid, Cable *> shared_cables;
 		for (qsizetype i = 0 ; i < sources.size() ; ++i) {
 			Diagram *source = sources.at(i);
 			Diagram *copy = copies.at(i);
@@ -162,7 +166,8 @@ namespace
 			QDomDocument doc = source->folioFragment();
 			QDomElement root = doc.documentElement();
 			DiagramContent content;
-			lines << CopyFragment::read(copy, root, QPointF(), content);
+			lines << CopyFragment::read(copy, root, QPointF(), content,
+									   &shared_cables);
 			contents << content;
 
 			for (QGraphicsItem *item : copy->items())

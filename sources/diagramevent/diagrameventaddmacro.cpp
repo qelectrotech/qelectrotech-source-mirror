@@ -72,8 +72,9 @@ m_preview_item(nullptr)
 				//The cable and bridge lines come with the rest, or the
 				//ghost under the cursor would show a template with its
 				//wires but without the cable drawn across them
-			CopyFragment::Lines preview_lines =
-					CopyFragment::read(dummy_diagram, diagram_node, QPointF(), preview_content);
+			CopyFragment::Lines preview_lines = CopyFragment::read(
+						dummy_diagram, diagram_node, QPointF(),
+						preview_content);
 
 			// Compute bounding rect of TOP-LEVEL items only (matching fromXml's added_items logic)
 			// Child items (DynamicElementTextItem, Terminal) are NOT included - they move with parents

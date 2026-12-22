@@ -36,6 +36,7 @@
 
 class Conductor;
 class Bridge;
+class Cable;
 class CablePart;
 class CustomElement;
 class DiagramContent;
@@ -312,18 +313,24 @@ class Diagram : public QGraphicsScene
 			//well and handed back through it -- they are not part of a
 			//DiagramContent, so the caller has to know about them to
 			//put them on the undo stack (see CableCopy)
+			/// The cables the sections of the fragment came from, shared
+			/// by a caller which reads several fragments as one copy:
+			/// then a cable running over two of them stays one cable in
+			/// the copy (CableCopy::read)
 		bool fromXml(QDomDocument &,
 			     QPointF = QPointF(),
 			     bool = true,
 			     DiagramContent * = nullptr,
 			     QList<CablePart *> * = nullptr,
-			     QList<Bridge *> * = nullptr);
+			     QList<Bridge *> * = nullptr,
+			     QHash<QUuid, Cable *> * = nullptr);
 		bool fromXml(QDomElement &,
 			     QPointF = QPointF(),
 			     bool = true,
 			     DiagramContent * = nullptr,
 			     QList<CablePart *> * = nullptr,
-			     QList<Bridge *> * = nullptr);
+			     QList<Bridge *> * = nullptr,
+			     QHash<QUuid, Cable *> * = nullptr);
 		void folioSequentialsToXml(QHash<QString,
 					   QStringList>*,
 					   QDomElement *,

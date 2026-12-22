@@ -94,10 +94,14 @@ namespace CopyFragment
 		@param position where the top left of the copy is put, or a null
 		point to leave it where it was saved
 		@param content filled with the items read
+		@param shared_cables the cables the sections came from, shared
+		by a caller reading several fragments as one copy: then a cable
+		running over two of them stays one cable in the copy
 		@return the lines the fragment carried, still to be put down
 	*/
 	Lines read(Diagram *diagram, QDomElement fragment,
-			   const QPointF &position, DiagramContent &content);
+			   const QPointF &position, DiagramContent &content,
+			   QHash<QUuid, Cable *> *shared_cables = nullptr);
 
 	/**
 		Give every colour label of @p lines the wire it stands on and
@@ -141,12 +145,14 @@ namespace CopyFragment
 			  QUndoCommand *first);
 
 	/**
-		Put @p lines down and run their commands without putting them on
-		the undo stack, for a copy which has no step of its own -- a
-		folio duplicated from the project tree is not undoable, and its
-		lines still have to be held by the project and its cables	numbered by the rule like any other. The commands are run once
-		and thrown away, the way the numbering of such a copy already is
-		(ElementAutoNumSchemeCommand::numberPasted()).
+		///Put @p lines down and run their commands without putting
+		///them on the undo stack, for a copy which has no step of its
+		///own -- a folio duplicated from the project tree is not
+		///undoable, and its lines still have to be held by the project
+		///and its cables numbered by the rule like any other. The
+		///commands are run once and thrown away, the way the numbering
+		///of such a copy already is
+		///(ElementAutoNumSchemeCommand::numberPasted()).
 		@param diagram the folio the fragment is put down on
 		@param lines what read() built
 		@param content the items which came with the fragment
