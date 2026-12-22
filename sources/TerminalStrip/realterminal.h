@@ -51,6 +51,7 @@ class RealTerminal
 {
 		friend class TerminalElement;
 		friend class PhysicalTerminal;
+		friend class TerminalStrip;
 
 	private:
 		RealTerminal(Element *element);
@@ -101,6 +102,8 @@ class RealTerminal
 									 const QUuid &cable_uuid = {},
 									 int slot = -1) const;
 		QVector<TerminalStripDrawer::CableConnection> cableConnections() const;
+		QVector<TerminalStripDrawer::CableConnection>
+				ownCableConnections() const;
 		bool cableIsAutomatic() const;
 		bool isShield() const;
 		QUuid shieldCableUuid() const;
@@ -135,11 +138,34 @@ class RealTerminal
 			///The wires of wires(), in the same order, each with the
 			///clamping point it lands on
 		QVector<ClampedWire> clampedWires() const;
-			///The clamping point @p pin is: its place among the connection
-			///points of its symbol, counted from 1 top to bottom then left
-			///to right -- the order %{conductor_text_N} counts in. 0 for a
+			///The clamping point @p pin is: the entry of the symbol's
+			///*Clamping points* property (clampingPointsInfoKey()) for its
+			///place among the connection points of its symbol (a list
+			///shorter than the pins goes on counting from its last point),
+			///else that place itself, counted from 1 top to bottom then left to
+			///right -- the order %{conductor_text_N} counts in. 0 for a
 			///pin of no symbol.
 		static int clampingPointOf(const Terminal *pin);
+			///The clamping points a *Clamping points* property names, in
+			///the order of the pins: "3" or "1,3" or "3-4"; empty when
+			///@p text names none, or one that is not a number from 1
+		static QVector<int> parseClampingPoints(const QString &text);
+			///Key of the symbol's *Clamping points* property: which
+			///clamping points of its terminal block its pins are, so two
+			///symbols drawing one block on two folios share them out
+			///(issue #2136)
+		static QString clampingPointsInfoKey() { return QStringLiteral(
+				"terminal_clamping_points"); }
+
+			///True when this terminal is a further drawing of a level of
+			///its block, on another folio (issue #2136): the level's own
+			///terminal is then blockHead()
+		bool isJoinedDrawing() const;
+			///The level's own terminal: this one, or the one it is a
+			///further drawing of
+		QSharedPointer<RealTerminal> blockHead() const;
+			///The further drawings joined to this terminal's level
+		QVector<QSharedPointer<RealTerminal>> joinedDrawings() const;
 			///How many clamping points this terminal has: the connection
 			///points of its symbol, 0 for a spare terminal
 		int clampingPointCount() const;
@@ -201,8 +227,16 @@ class RealTerminal
 
 		static QString xmlTagName();
 
+			///clampedWires() of this drawing alone
+		QVector<ClampedWire> ownClampedWires() const;
+
 	private :
 		bool hasData() const;
+		QVector<Element *> wiredElements() const;
+		QVector<TerminalStripDrawer::CableConnection> connectionsOf(
+				QVector<TerminalStripDrawer::CableConnection> cores) const;
+			///The highest clamping point the pins of this drawing alone are
+		int ownClampingPointCount() const;
 
 		QPointer<Element> m_element;
 			//A spare terminal has no element : it is on no folio, its data are its own

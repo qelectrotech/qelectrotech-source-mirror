@@ -620,6 +620,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagramevent/diagrameventaddtext.h
   ${QET_DIR}/sources/diagramevent/diagrameventinterface.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventinterface.h
+  ${QET_DIR}/sources/diagramevent/diagrameventspreadbranches.cpp
+  ${QET_DIR}/sources/diagramevent/diagrameventspreadbranches.h
   ${QET_DIR}/sources/diagramevent/diagrameventaddmacro.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventaddmacro.h
   ${QET_DIR}/sources/diagramevent/diagrameventaddpaste.cpp
@@ -1024,6 +1026,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/changeterminalstripdata.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/groupterminalscommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/groupterminalscommand.h
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/jointerminalscommand.cpp
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/jointerminalscommand.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.cpp
@@ -1281,6 +1285,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/groupitemscommand.h
   ${QET_DIR}/sources/undocommand/alignselectioncommand.cpp
   ${QET_DIR}/sources/undocommand/alignselectioncommand.h
+  ${QET_DIR}/sources/undocommand/branchlayoutcommand.cpp
+  ${QET_DIR}/sources/undocommand/branchlayoutcommand.h
   ${QET_DIR}/sources/undocommand/mirrorselectioncommand.cpp
   ${QET_DIR}/sources/undocommand/mirrorselectioncommand.h
   ${QET_DIR}/sources/undocommand/resetsymboltextscommand.cpp

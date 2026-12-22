@@ -16,6 +16,8 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include <TerminalStrip/UndoCommand/jointerminalscommand.h>
+#include <TerminalStrip/terminalstrip.h>
 #include "plc/plcchannelplacement.h"
 #include "ui/plcchanneldialog.h"
 #include "panel/panelmenu.h"
@@ -84,6 +86,7 @@
 #include "diagramevent/diagrameventaddcable.h"
 #include "diagramevent/diagrameventaddbridge.h"
 #include "diagramevent/diagrameventaddshield.h"
+#include "diagramevent/diagrameventspreadbranches.h"
 #include "diagramevent/diagrameventfillet.h"
 #include "diagramevent/diagrameventaddstructurebox.h"
 #include "diagramevent/diagrameventaddtext.h"
@@ -152,6 +155,7 @@
 #include "undocommand/scalegroupcommand.h"
 #include "undocommand/symboltopicturecommand.h"
 #include "undocommand/alignselectioncommand.h"
+#include "undocommand/branchlayoutcommand.h"
 #include "undocommand/mirrorselectioncommand.h"
 #include "undocommand/resetsymboltextscommand.h"
 #include "undocommand/rotateselectioncommand.h"
@@ -1046,6 +1050,41 @@ void QETDiagramEditor::setUpActions()
 			undo->setText(on ? tr("Make bridges join the circuit")
 							 : tr("Make bridges documentation only"));
 			project->undoStack()->push(undo);
+		}
+	});
+
+		//Terminals with the same label as one terminal block drawn on
+		//several folios (issue #2136): off by default, joins by hand
+	m_terminals_join_by_label =
+			new QAction(QET::Icons::TerminalStrip,
+			tr("Join terminals with the same label"), this);
+	m_terminals_join_by_label->setStatusTip(tr(
+			"Terminal symbols with the same label in one terminal strip are "
+			"one terminal drawn on several folios"));
+	m_terminals_join_by_label->setCheckable(true);
+	ShortcutManager::instance().registerAction(m_terminals_join_by_label,
+			"diagrameditor.terminals_join_by_label", tr("Diagram editors"),
+			QKeySequence());
+	connect(m_terminals_join_by_label, &QAction::triggered, [this](bool on) {
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->terminalsJoinByLabel() == on) return;
+				//Ticking it joins what it finds, in the same undo step;
+				//unticking it joins and unjoins nothing
+			QUndoStack *stack = project->undoStack();
+			stack->beginMacro(on ? tr("Join terminals with the same label")
+								 : tr(
+										"Stop joining terminals with the same "
+										"label"));
+			stack->push(
+					new QPropertyUndoCommand(project, "terminalsJoinByLabel",
+					!on, on));
+			if (on) {
+				for (TerminalStrip *strip : project->terminalStrip()) {
+					JoinTerminalsCommand::pushSameLabelJoins(strip, stack);
+				}
+			}
+			stack->endMacro();
 		}
 	});
 
@@ -2258,6 +2297,16 @@ void QETDiagramEditor::setUpActions()
 		action->setStatusTip(a.tip);
 		action->setData(QString::fromLatin1(a.id));
 	}
+
+	QAction *straighten = m_align_actions_group.addAction(QET::Icons::BranchesStraighten, tr("Straighten branches"));
+	ShortcutManager::instance().registerAction(straighten, "diagrameditor.straighten_branches", tr("Diagram editors"), QKeySequence());
+	straighten->setStatusTip(tr("Lines up the selected symbols wired one below the other, such as fuse, contactor and motor, under the highest one", "status bar tip"));
+	straighten->setData("straighten_branches");
+
+	QAction *spread = m_align_actions_group.addAction(QET::Icons::BranchesSpread, tr("Spread branches evenly…"));
+	ShortcutManager::instance().registerAction(spread, "diagrameditor.spread_branches", tr("Diagram editors"), QKeySequence());
+	spread->setStatusTip(tr("Puts the same distance between the selected branches, over the whole sheet or along a line you draw", "status bar tip"));
+	spread->setData("spread_branches");
 	connect(&m_align_actions_group, &QActionGroup::triggered, this, &QETDiagramEditor::alignGroupTriggered);
 
 		//Select Action
@@ -2491,6 +2540,9 @@ void QETDiagramEditor::setUpToolBar()
 	m_connections_tool_bar = new QToolBar(tr("Connections", "toolbar title"), this);
 	m_connections_tool_bar->setObjectName("connections");
 
+	m_align_tool_bar = new QToolBar(tr("Align", "toolbar title"), this);
+	m_align_tool_bar->setObjectName("align");
+
 		//The toolbar buttons that are widgets, not commands. Each is held by
 		//an action of this window, so it survives being taken off a toolbar.
 	auto add_widget = [this](const QString &id, QWidget *widget) {
@@ -2516,6 +2568,11 @@ void QETDiagramEditor::setUpToolBar()
 		//New: hidden until switched on in the toolbars' context menu, so
 		//the window looks as before for everyone
 	m_connections_tool_bar->hide();
+		//Shown from the start, on a row of its own: the first row is full,
+		//and its buttons would be hidden behind the extension arrow. The
+		//toolbars' context menu hides it.
+	addToolBarBreak(Qt::TopToolBarArea);
+	addToolBar(Qt::TopToolBarArea, m_align_tool_bar);
 	addToolBar(Qt::TopToolBarArea, m_depth_tool_bar);
 
 	DiagramToolbarSettings::markWindow(this);
@@ -2577,7 +2634,8 @@ void QETDiagramEditor::rebuildToolBars()
 		return ShortcutManager::instance().action(id, this);
 	};
 	const QList<QToolBar *> built_in {main_tool_bar, view_tool_bar, diagram_tool_bar,
-					   m_add_item_tool_bar, m_connections_tool_bar, m_depth_tool_bar};
+					   m_add_item_tool_bar, m_connections_tool_bar,
+					   m_align_tool_bar, m_depth_tool_bar};
 	for (QToolBar *toolbar : built_in + m_custom_tool_bars) {
 		DiagramToolbarSettings::fill(toolbar, DiagramToolbarSettings::ids(toolbar->objectName()), resolve);
 			//A click places the symbol, the arrow beside it chooses it
@@ -2833,7 +2891,7 @@ void QETDiagramEditor::setUpMenu()
 	group_menu -> addAction(m_group_selected_texts);
 	m_align_menu = menu_edition -> addMenu(tr("Align"));
 		//Snap to grid, then the horizontal three, then the vertical three,
-		//in the order setUpActions() adds them
+		//then those that move whole branches, in the order setUpActions() adds them
 	m_align_menu -> addAction(m_align_actions_group.actions().first());
 	m_align_menu -> addSeparator();
 	m_align_menu -> addActions(m_align_actions_group.actions().mid(1, 3));
@@ -2873,6 +2931,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_terminal_strip_labels);
 	menu_project -> addAction(m_terminal_strip_bridges);
 	menu_project -> addAction(m_bridges_join_potential);
+	menu_project -> addAction(m_terminals_join_by_label);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_project_add_diagram);
 	menu_project -> addAction(m_remove_diagram_from_project);
@@ -4394,7 +4453,14 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 						if (!physical_ || physical_->realTerminalCount() < 2) {
 							continue;
 						}
-						for (const auto &level_ : physical_->realTerminals()) {
+							//Every drawing of every level, the ones joined to
+							//it on other folios too (issue #2136)
+						auto drawings_ = physical_->realTerminals();
+						for (const auto &joined_
+								: physical_->joinedDrawings()) {
+							drawings_.append(joined_.drawing);
+						}
+						for (const auto &level_ : std::as_const(drawings_)) {
 							Element *symbol_ = level_ ? level_->element() : nullptr;
 							if (!symbol_ || dc.m_elements.contains(symbol_)) {
 								continue;
@@ -4636,6 +4702,10 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		{QStringLiteral("distribute_vertically"),   AlignSelectionCommand::DistributeVertically}
 	};
 	const QString id = action->data().toString();
+	if (id == QLatin1String("straighten_branches") || id == QLatin1String("spread_branches")) {
+		arrangeBranches(dv->diagram(), id == QLatin1String("spread_branches"));
+		return;
+	}
 	if (!modes.contains(id))
 		return;
 	const AlignSelectionCommand::Mode mode = modes.value(id);
@@ -4677,6 +4747,48 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		//Queued, not shown at once: when the action comes from a menu or the
 		//command search, closing it queues events that would clear a message
 		//shown right now.
+	QTimer::singleShot(0, this, [this, message]() {
+		statusBar()->showMessage(message, 5000);
+	});
+}
+
+/**
+	@brief QETDiagramEditor::arrangeBranches
+	Straighten the selected branches of @a diagram, or start the tool that
+	spreads them evenly, and say in the status bar what there was to do.
+	@param diagram
+	@param spread : spread them instead of straightening
+*/
+void QETDiagramEditor::arrangeBranches(Diagram *diagram, bool spread)
+{
+	if (diagram->isReadOnly())
+		return;
+	const SelectionBranches branches(diagram);
+
+	QString message;
+	int left = 0;
+	if (spread)
+	{
+		if (branches.count() >= 2) {
+			diagram->setEventInterface(new DiagramEventSpreadBranches(diagram, branches));
+			return;
+		}
+		message = tr("Select at least two branches, such as two fuses with what is wired below them");
+	}
+	else if (QUndoCommand *command = branches.straighten(&left))
+	{
+		message = command->text();
+		diagram->undoStack().push(command);
+	}
+	else if (!left)
+		message = tr("The wires of the selection that run down the sheet are already straight");
+	if (left)
+		message += (message.isEmpty() ? QString() : QStringLiteral(" "))
+				+ tr("(%n left as they are: moving them would bend other wires or cover something)", "", left);
+	if (branches.lockedCount())
+		message += QLatin1Char(' ') + tr("(%n locked left in place)", "", branches.lockedCount());
+
+		//Queued for the same reason as in alignGroupTriggered()
 	QTimer::singleShot(0, this, [this, message]() {
 		statusBar()->showMessage(message, 5000);
 	});
@@ -5166,6 +5278,9 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_bridges -> setChecked (pv -> project() -> terminalStripBridgesShown());
 		m_bridges_join_potential -> setEnabled (true);
 		m_bridges_join_potential -> setChecked (pv -> project() -> bridgesJoinPotential());
+		m_terminals_join_by_label -> setEnabled (true);
+		m_terminals_join_by_label -> setChecked (
+				pv -> project() -> terminalsJoinByLabel());
 	}
 	else
 	{
@@ -5173,6 +5288,7 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_labels -> setDisabled(true);
 		m_terminal_strip_bridges -> setDisabled(true);
 		m_bridges_join_potential -> setDisabled(true);
+		m_terminals_join_by_label -> setDisabled(true);
 		m_auto_break_conductor -> setDisabled(true);
 		m_live_auto_connect -> setChecked(false);
 		m_connect_aligned -> setDisabled(true);

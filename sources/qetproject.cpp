@@ -2923,6 +2923,21 @@ void QETProject::setTerminalStripBridgesShown(bool shown)
 }
 
 /**
+	@brief QETProject::setTerminalsJoinByLabel
+	Join the terminals with the same label when they are assigned to a
+	strip, or not (issue #2136). Nothing is joined or unjoined here: the
+	action that switches it on joins what it finds, in the same undo step.
+*/
+void QETProject::setTerminalsJoinByLabel(bool join)
+{
+	if (join == m_terminals_join_by_label)
+		return;
+	m_terminals_join_by_label = join;
+	storeSettings();
+	setModified(true);
+}
+
+/**
 	@brief QETProject::setBridgesJoinPotential
 	Make the terminals a bridge joins one potential, or not (#2048). Only
 	what is worked out from the potential changes -- the numbers and the
@@ -5260,6 +5275,9 @@ void QETProject::readDefaultPropertiesXml(QDomDocument &xml_project)
 			.attribute(QStringLiteral("between_terminals")) == QLatin1String("true");
 	m_bridges_join_potential = newdiagrams_elmt.firstChildElement(QStringLiteral("bridge_potential"))
 			.attribute(QStringLiteral("join")) == QLatin1String("true");
+	m_terminals_join_by_label =
+			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_join"))
+			.attribute(QStringLiteral("by_label")) == QLatin1String("true");
 
 		// By default, use value find in the global conf of QElectroTech
 	default_border_properties_	   = BorderProperties::    defaultProperties();
@@ -6608,6 +6626,13 @@ void QETProject::writeDefaultPropertiesXml(QDomElement &xml_element)
 	if (m_bridges_join_potential) {
 		QDomElement join = xml_document.createElement(QStringLiteral("bridge_potential"));
 		join.setAttribute(QStringLiteral("join"), QStringLiteral("true"));
+		xml_element.appendChild(join);
+	}
+		//The same for joining terminals by their label (issue #2136)
+	if (m_terminals_join_by_label) {
+		QDomElement join =
+				xml_document.createElement(QStringLiteral("terminal_join"));
+		join.setAttribute(QStringLiteral("by_label"), QStringLiteral("true"));
 		xml_element.appendChild(join);
 	}
 

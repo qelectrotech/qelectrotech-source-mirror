@@ -170,6 +170,7 @@ class QETDiagramEditor : public QETMainWindow
 		void addItemGroupTriggered   (QAction *action);
 		void selectionGroupTriggered (QAction *action);
 		void alignGroupTriggered     (QAction *action);
+		void arrangeBranches         (Diagram *diagram, bool spread);
 		void rowColumnGroupTriggered (QAction *action);
 		void slot_updateActions();
 		void updateZoomLabel();
@@ -339,6 +340,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_terminal_strip_labels = nullptr,	///< Show each strip's label at its first terminal
 		*m_terminal_strip_bridges = nullptr,	///< Draw the strips' bridges between their terminals
 		*m_bridges_join_potential = nullptr,	///< Bridged terminals are one potential (#2048)
+		*m_terminals_join_by_label = nullptr,	///< Same-label terminals are one block (#2136)
 		*m_crosshair,			///< Show the folio-wide crosshair
 		*m_live_auto_connect,		///< Keep automatic wires up to date (AutoConnect)
 		*m_connect_aligned,		///< Connect the aligned free terminals of the folio
@@ -476,6 +478,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_add_item_tool_bar = nullptr,
 		*m_depth_tool_bar    = nullptr,
 		*m_connections_tool_bar = nullptr,	///< Symbols on the wires (ConnectionSymbols)
+		*m_align_tool_bar    = nullptr,	///< The commands of the Align menu
 		*m_scripts_tool_bar  = nullptr;	///< One button per stored script
 			/// Toolbars the user added (DiagramToolbarSettings)
 		QList<QToolBar *> m_custom_tool_bars;

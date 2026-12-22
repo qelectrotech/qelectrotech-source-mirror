@@ -535,6 +535,9 @@ QStringList QETInformation::elementCustomInfoKeys(const QStringList &keys)
 			<< QStringLiteral("auto_num_locked")
 			<< QStringLiteral("potential_isolating")
 			<< QStringLiteral("label_shown")
+				//A terminal's clamping points have a field of their own
+				//(issue #2136)
+			<< QStringLiteral("terminal_clamping_points")
 			<< ELMT_OUTSIDE_BOX;
 
 	QStringList custom;
