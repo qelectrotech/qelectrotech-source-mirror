@@ -323,6 +323,12 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(other_->label(), head_->label());
 		QVERIFY(!head_->label().isEmpty());
 
+			//Two stages of one multi-level terminal share their label:
+			//they are levels, never joined
+		other_->setStage(1);
+		QVERIFY(strip->sameLabelJoins().isEmpty());
+		other_->setStage(-1);
+
 		const auto joins_ = strip->sameLabelJoins();
 		QCOMPARE(joins_.size(), 1);
 		QCOMPARE(joins_.first().first, head_);

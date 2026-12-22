@@ -866,9 +866,14 @@ TerminalStrip::sameLabelJoins() const
 		if (label_.isEmpty()) {
 			continue;
 		}
-		const int index_ = index_of_label_.value(label_, -1);
+			//The symbols of the stages of a multi-level terminal share
+			//its label: each is a level of its own, never a drawing of
+			//another stage
+		const QString key_ = label_ + QLatin1Char('\n')
+				+ QString::number(real_->stage());
+		const int index_ = index_of_label_.value(key_, -1);
 		if (index_ < 0) {
-			index_of_label_.insert(label_, static_cast<int>(joins_.size()));
+			index_of_label_.insert(key_, static_cast<int>(joins_.size()));
 			joins_.append({real_, {}});
 		} else if (canJoinTerminals(joins_.at(index_).first, {real_})) {
 			joins_[index_].second.append(real_);
