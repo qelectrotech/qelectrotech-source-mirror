@@ -3048,6 +3048,16 @@ void Conductor::displayedTextChanged()
 }
 
 
+Conductor *Conductor::firstWire(const QList<Conductor *> &conductors)
+{
+	for (Conductor *c : conductors) {
+		if (c->medium() == TerminalData::Electrical) {
+			return c;
+		}
+	}
+	return nullptr;
+}
+
 /**
 	@brief Conductor::relatedPotentialConductors
 	Return all conductors at the same potential of this conductor,

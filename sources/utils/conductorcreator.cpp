@@ -64,7 +64,10 @@ ConductorCreator::ConductorCreator(Diagram *d, QList<Terminal *> terminals_list)
 			continue;
 		}
 		Conductor *cond = new Conductor(pair.first, pair.second);
-		cond->setProperties(m_properties);
+			//In a chain, a conductor may start from a terminal of another
+			//medium than the first one: the number is for the wires
+		const bool is_wire = cond->medium() == TerminalData::Electrical;
+		cond->setProperties(is_wire ? m_properties : d->defaultConductorProperties);
 			//No potential was found for these terminals: a function
 			//separated terminal element they are on keeps its own side's
 			//properties to that side, and what the separation lets through
@@ -76,7 +79,9 @@ ConductorCreator::ConductorCreator(Diagram *d, QList<Terminal *> terminals_list)
 			cond->applySeparatedNodeProperties(properties);
 			cond->setProperties(properties);
 		}
-		cond->setSequenceNum(m_sequential_number);
+		if (is_wire) {
+			cond->setSequenceNum(m_sequential_number);
+		}
 		d->undoStack().push(new AddGraphicsObjectCommand(cond, d));
 		
 		c_list.append(cond);
@@ -305,13 +310,7 @@ QList<Conductor *> ConductorCreator::existingPotential(const QList<Terminal *> &
 				continue;
 			}
 			visited.insert(current);
-			const QList<Conductor *> docked = current->conductors();
-			for (Conductor *c : docked) {
-				if (c->medium() == TerminalData::Electrical) {
-					seed = c;
-					break;
-				}
-			}
+			seed = Conductor::firstWire(current->conductors());
 			if (!seed) {
 				to_visit += relatedPotentialTerminal(current, true);
 			}

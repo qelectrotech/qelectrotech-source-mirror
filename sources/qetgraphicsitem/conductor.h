@@ -157,6 +157,9 @@ class Conductor : public QGraphicsObject
 			/// signal (ConductorProperties::m_medium). Set once, by the
 			/// terminal it starts from or by the file
 		TerminalData::Medium medium() const {return m_properties.m_medium;}
+			/// The first wire of @p conductors, the only ones with a
+			/// potential; nullptr when there are only pipes and signals
+		static Conductor *firstWire(const QList<Conductor *> &conductors);
 			/// This wire's own copy of its properties, whatever the store holds
 		ConductorProperties ownProperties() const {return m_properties;}
 			/// Where this wire sits and how its text was placed, from its own

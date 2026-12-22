@@ -16,14 +16,21 @@
 #include "qetproject.h"
 #include "qetresult.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
+#include "ui/formulaassistantdialog.h"
+#include "ui/potentialselectordialog.h"
 #include "undocommand/linkelementcommand.h"
 #include "utils/conductorcreator.h"
+#include "wiringrules.h"
 
+#include <QApplication>
+#include <QDialogButtonBox>
 #include <QDomDocument>
 #include <QFile>
+#include <QRadioButton>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QUndoCommand>
 
 /**
@@ -44,15 +51,17 @@ class tst_conductormedium : public QObject
 
 		/// A symbol 40 x 40 of the project with a terminal west and one
 		/// east, both of @p medium ("" for electrical)
-	Element *symbol(const QPointF &at, const QString &medium)
+	Element *symbol(const QPointF &at, const QString &medium,
+					const QString &link_type = QStringLiteral("simple"))
 	{
 		auto *collection = m_project.embeddedElementCollection();
-		const QString name = medium.isEmpty() ? QStringLiteral("wire") : medium;
+		const QString name = (medium.isEmpty() ? QStringLiteral("wire") : medium)
+				+ QLatin1Char('_') + link_type;
 		const QString file = QStringLiteral("import/%1.elmt").arg(name);
 		if (!collection->exist(file)) {
 			QDomDocument definition;
 			definition.setContent(QStringLiteral(
-				"<definition version=\"0.100.0\" type=\"element\" link_type=\"simple\" "
+				"<definition version=\"0.100.0\" type=\"element\" link_type=\"%5\" "
 				"width=\"40\" height=\"40\" hotspot_x=\"20\" hotspot_y=\"20\">"
 				"<uuid uuid=\"%1\"/><names><name lang=\"en\">S</name></names><description>"
 				"<line x1=\"-10\" y1=\"0\" x2=\"10\" y2=\"0\"/>"
@@ -61,7 +70,8 @@ class tst_conductormedium : public QObject
 				"</description></definition>")
 					.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString(),
 						 QUuid::createUuid().toString(),
-						 medium.isEmpty() ? QString() : QStringLiteral(" medium=\"%1\"").arg(medium)));
+						 medium.isEmpty() ? QString() : QStringLiteral(" medium=\"%1\"").arg(medium),
+						 link_type));
 			if (!collection->addElementDefinition(QStringLiteral("import"), name,
 												  definition.documentElement()))
 				return nullptr;
@@ -600,6 +610,147 @@ class tst_conductormedium : public QObject
 					QCOMPARE(joined->medium(), from_wire ? TerminalData::Electrical : TerminalData::Pipe);
 					QCOMPARE(joined->properties().text, from_wire ? QStringLiteral("X9") : unnumbered);
 				}
+			}
+		}
+
+		/// The terminals wired one after another, as when the project limits
+		/// the wires of a terminal: the pipe that starts from a nozzle in the
+		/// middle takes neither the number of the wire before it nor its
+		/// sequence
+		void aPipeInAChainTakesNoWireNumber()
+		{
+			numberTheWires();
+			WiringRules::Settings chain;
+			chain.own = true;
+			chain.max_wires = 2;
+			m_project.setWiringRules(chain);
+			m_next_y += 100;
+			Element *left = symbol({0, m_next_y}, QString());
+			Element *nozzle = symbol({200, m_next_y}, QStringLiteral("pipe"));
+			Element *right = symbol({400, m_next_y}, QString());
+			ConductorCreator creator(m_folio, {west(left), west(nozzle), west(right)});
+			m_project.setWiringRules(WiringRules::Settings());
+
+			const Conductor *wire = west(left)->conductors().value(0);
+			const Conductor *pipe = west(right)->conductors().value(0);
+			QVERIFY(wire && pipe && wire != pipe);
+			QCOMPARE(wire->medium(), TerminalData::Electrical);
+			QVERIFY(wire->properties().text.startsWith(QLatin1Char('W')));
+			QCOMPARE(pipe->medium(), TerminalData::Pipe);
+			ConductorProperties defaults = m_folio->defaultConductorProperties;
+			defaults.m_medium = TerminalData::Pipe;
+			QVERIFY(pipe->properties() == defaults);
+			QVERIFY(pipe->sequenceNum() == autonum::sequentialNumbers());
+		}
+
+		/// The choice between two potentials is between those of the wires,
+		/// whatever pipe was drawn first on the same terminal
+		void aPotentialIsChosenAmongWires_data()
+		{
+			QTest::addColumn<QString>("link_type");
+			QTest::newRow("on the same terminal") << QStringLiteral("simple");
+			QTest::newRow("across a terminal element") << QStringLiteral("terminal");
+			QTest::newRow("on the linked report") << QStringLiteral("next_report");
+		}
+
+		void aPotentialIsChosenAmongWires()
+		{
+			QFETCH(QString, link_type);
+			m_next_y += 100;
+			Element *left = symbol({200, m_next_y}, QString(), link_type);
+			Element *right = symbol({400, m_next_y}, QString());
+			QVERIFY(left && right);
+			const auto wireAndPipeOn = [this](Terminal *for_pipe, Terminal *for_wire) {
+				m_next_y += 100;
+				setText(draw(west(symbol({0, m_next_y}, QStringLiteral("pipe"))), for_pipe),
+						QStringLiteral("L8"));
+				if (for_wire)
+					setText(draw(west(symbol({600, m_next_y}, QString())), for_wire), QStringLiteral("X8"));
+			};
+			if (link_type == QLatin1String("simple")) {
+				wireAndPipeOn(west(left), west(left));
+			} else if (link_type == QLatin1String("terminal")) {
+				wireAndPipeOn(west(left), east(left));
+			} else {
+				Element *other = symbol({800, m_next_y}, QString(), QStringLiteral("previous_report"));
+				left->linkToElement(other);
+				QVERIFY(!left->isFree());
+				wireAndPipeOn(west(left), nullptr);
+				wireAndPipeOn(west(other), west(other));
+			}
+			m_next_y += 100;
+			setText(draw(west(right), west(symbol({600, m_next_y}, QString()))), QStringLiteral("X9"));
+
+			Conductor *joining = draw(west(left), west(right));
+			QCOMPARE(joining->medium(), TerminalData::Electrical);
+			PotentialSelectorDialog dialog(joining);
+			QStringList choices;
+			for (const QRadioButton *choice : dialog.findChildren<QRadioButton *>())
+				choices << choice->text();
+			QCOMPARE(choices.size(), 2);
+			QCOMPARE(choices.filter(QStringLiteral("X8")).size(), 1);
+			QCOMPARE(choices.filter(QStringLiteral("X9")).size(), 1);
+				//Looking changed nothing: the wire is still on its terminals
+			QVERIFY(west(left)->conductors().contains(joining));
+			QVERIFY(west(right)->conductors().contains(joining));
+		}
+
+		/// Two reports linked, each with a pipe drawn before its wire: the
+		/// numbers of the wires are the ones that disagree, and are offered
+		void linkedReportsLookAtTheirWires()
+		{
+			m_next_y += 100;
+			Element *next = symbol({0, m_next_y}, QString(), QStringLiteral("next_report"));
+			Element *previous = symbol({400, m_next_y}, QString(), QStringLiteral("previous_report"));
+			QVERIFY(next && previous);
+			int i = 0;
+			for (Element *report : {next, previous}) {
+				++i;
+				m_next_y += 100;
+				setText(draw(west(symbol({200, m_next_y}, QStringLiteral("pipe"))), west(report)),
+						QStringLiteral("L7"));
+				QVERIFY(!LinkElementCommand::reportLinkNeedsPotentialChoice(next, previous));
+				setText(draw(west(symbol({600, m_next_y}, QString())), west(report)),
+						QStringLiteral("X%1").arg(i));
+			}
+			QVERIFY(LinkElementCommand::reportLinkNeedsPotentialChoice(next, previous));
+
+				//A formula that a folio report cannot carry on
+			for (Conductor *c : next->conductors()) {
+				if (c->medium() != TerminalData::Electrical) continue;
+				ConductorProperties p = c->properties();
+				p.m_formula = QStringLiteral("X1%id");
+				c->setProperties(p);
+			}
+
+			next->linkToElement(previous);
+			QVERIFY(!next->isFree());
+			QUndoCommand undo;
+			PotentialSelectorDialog dialog(next, &undo);
+			QStringList choices;
+			for (const QRadioButton *choice : dialog.findChildren<QRadioButton *>())
+				choices << choice->text();
+			QCOMPARE(choices.filter(QStringLiteral("X1")).size(), 1);
+			QCOMPARE(choices.filter(QStringLiteral("X2")).size(), 1);
+			QVERIFY(!next->isFree());
+
+				//The formula typed in its place is for the wires
+			bool asked = false;
+			QTimer::singleShot(0, &dialog, [&asked] {
+				auto *assistant = qobject_cast<FormulaAssistantDialog *>(QApplication::activeModalWidget());
+				if (!assistant) return;
+				asked = true;
+				assistant->setFormula(QStringLiteral("N1"));
+				assistant->accept();
+			});
+			emit dialog.findChild<QDialogButtonBox *>()->accepted();
+			QVERIFY(asked);
+			undo.redo();
+			for (Element *report : {next, previous}) {
+				QCOMPARE(report->conductors().size(), 2);
+				for (const Conductor *c : report->conductors())
+					QCOMPARE(c->properties().m_formula, c->medium() == TerminalData::Electrical
+							? QStringLiteral("N1") : QString());
 			}
 		}
 
