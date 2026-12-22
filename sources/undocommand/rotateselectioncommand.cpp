@@ -26,6 +26,7 @@
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/element.h>
 #include <qetgraphicsitem/qetshapeitem.h>
+#include "itemgroups.h"
 #include <qetgraphicsitem/elementtextitemgroup.h>
 #include <qetproject.h>
 #include <projectcheck/contactdirection.h>
@@ -135,14 +136,18 @@ m_diagram(diagram)
 					break;
 				case QetShapeItem::Type:
 				{
-						//A shape turns about its own pivot -- the centre
-						//of its ring for a shield -- and in a group that
-						//pivot orbits the shared one the way a picture's
-						//centre does. Without this the ring of a shield
-						//stayed put while its connection point circled
-						//it, which read as the connection point jumping
-						//about on its own.
+						//Only a shape in a group turns: the ring of a
+						//shield turns with its connection point because
+						//the two are grouped, and in a group that pivot
+						//orbits the shared one the way a picture's
+						//centre does. Without this the ring stayed put
+						//while its connection point circled it, which
+						//read as the connection point jumping about on
+						//its own. A shape standing on its own keeps
+						//standing where it is, as it always did
 					auto *shape = static_cast<QetShapeItem *>(item);
+					if (ItemGroups::groupOf(shape).isNull())
+						break;
 					m_undo << new QPropertyUndoCommand(item->toGraphicsObject(), "rotation",
 							QVariant(shape->rotation()), QVariant(shape->rotation() + angle), this);
 					if (rotate_as_group)
