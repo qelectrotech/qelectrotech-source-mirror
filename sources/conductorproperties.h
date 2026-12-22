@@ -128,6 +128,10 @@ class ConductorProperties
 			/// cores, not one the user gave this wire: it goes again with
 			/// the reference, or when the cable has none any more
 		bool m_section_from_cable = false;
+			/// While m_section_from_cable is set: the section this wire
+			/// held of its own when its cable gave it one, which it shows
+			/// again when the cable's goes. Empty when it held none
+		QString m_section_under_cable;
 		void dropCableSection();
 
 		int

@@ -252,9 +252,6 @@ class Conductor : public QGraphicsObject
 		void setUpConnectionForFormula(
 				QString old_formula, QString new_formula);
 		autonum::sequentialNumbers m_autoNum_seq;
-			/// The section this core held of its own when its cable gave
-			/// it one, given back when the cable's goes again; never saved
-		QString m_section_under_cable;
 
 	public:
 		void setFreezeLabel(bool freeze);

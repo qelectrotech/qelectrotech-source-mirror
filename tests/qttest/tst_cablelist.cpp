@@ -690,6 +690,37 @@ class tst_cablelist : public QObject
 		QCOMPARE(wire->properties().text, QStringLiteral("N-"));
 	}
 
+		//A frozen wire number stays as it is when the cable gives its
+		//core a section
+	void aFrozenWireNumberStays()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		w1->setCoreCount(1);
+		const QUuid part = drawOn(w1, folio);
+		Element *k1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K1"), QPointF(100, 100));
+		Element *m1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M1"), QPointF(100, 300));
+		QVERIFY(k1 && m1);
+		auto *wire = new Conductor(terminalAt(k1, true), terminalAt(m1, false));
+		folio->addItem(wire);
+		CableCore core;
+		core.core = 0;
+		core.part = part;
+		core.conductor = wire->uuid();
+		w1->setCore(core);
+		ConductorProperties numbered = wire->properties();
+		numbered.m_formula = QStringLiteral("N-%ws");
+		wire->setProperties(numbered);
+		wire->setFreezeLabel(true);
+		QCOMPARE(wire->properties().text, QStringLiteral("N-"));
+
+		w1->setCrossSection(QStringLiteral("2,5"));
+		QCOMPARE(wire->properties().m_wire_section, QStringLiteral("2,5"));
+		QCOMPARE(wire->properties().text, QStringLiteral("N-"));
+		QCOMPARE(wire->textItem()->toPlainText(), QStringLiteral("N-"));
+	}
+
 		//Deleting a symbol joins the wires it held: the wire made from a
 		//core's properties is no core, and shows no section of its cable
 	void aJoinedWireTakesNoCableSection()
@@ -723,6 +754,54 @@ class tst_cablelist : public QObject
 		QVERIFY(joined.first() != core_wire);
 		QCOMPARE(joined.first()->properties().m_wire_section, QString());
 		QVERIFY(!joined.first()->properties().m_section_from_cable);
+	}
+
+		//The section a core held of its own under its cable's is kept by
+		//the file, and comes back when the cable's goes after reopening;
+		//a project with none is saved as before
+	void theOwnSectionUnderTheCableIsSaved()
+	{
+		QTemporaryDir dir;
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		w1->setCoreCount(1);
+		const QUuid part = drawOn(w1, folio);
+		Element *k1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K1"), QPointF(100, 100));
+		Element *m1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M1"), QPointF(100, 300));
+		QVERIFY(k1 && m1);
+		auto *wire = new Conductor(terminalAt(k1, true), terminalAt(m1, false));
+		folio->addItem(wire);
+		CableCore core;
+		core.core = 0;
+		core.part = part;
+		core.conductor = wire->uuid();
+		w1->setCore(core);
+		w1->setCrossSection(QStringLiteral("1.5 mm²"));
+		QVERIFY(!project.toXml().toString().contains(QStringLiteral("section_under_cable")));
+		w1->setCrossSection(QString());
+		ConductorProperties own = wire->properties();
+		own.m_wire_section = QStringLiteral("6");
+		wire->setProperties(own);
+		w1->setCrossSection(QStringLiteral("1.5 mm²"));
+		QCOMPARE(wire->properties().m_wire_section, QStringLiteral("1.5 mm²"));
+
+		QFile file(dir.filePath(QStringLiteral("under.qet")));
+		QVERIFY(file.open(QIODevice::WriteOnly));
+		file.write(project.toXml().toByteArray());
+		file.close();
+		QETProject again(file.fileName());
+		QCOMPARE(again.state(), QETProject::Ok);
+		QCOMPARE(again.cables().size(), 1);
+		Conductor *reopened = nullptr;
+		for (Diagram *d : again.diagrams())
+			for (Conductor *c : d->conductors())
+				if (c->uuid() == wire->uuid()) reopened = c;
+		QVERIFY(reopened);
+		QCOMPARE(reopened->properties().m_wire_section, QStringLiteral("1.5 mm²"));
+		again.cables().first()->setCrossSection(QString());
+		QCOMPARE(reopened->properties().m_wire_section, QStringLiteral("6"));
+		QVERIFY(!reopened->properties().m_section_from_cable);
 	}
 
 		//A cable's comment (#2002): kept by the file only when there is

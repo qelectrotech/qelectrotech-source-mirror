@@ -2701,7 +2701,7 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 			other_properties.m_tension_protocol = m_properties.m_tension_protocol;
 			other_properties.m_wire_color = m_properties.m_wire_color;
 			other_properties.m_wire_section = m_properties.m_section_from_cable
-					? QString() : m_properties.m_wire_section;
+					? m_properties.m_section_under_cable : m_properties.m_wire_section;
 			other_conductor->setProperties(other_properties);
 		}
 		else
@@ -2738,10 +2738,6 @@ void Conductor::setProperties(const ConductorProperties &properties)
 	QString formula = m_properties.m_formula;
 	const QString function = m_properties.m_function;
 	m_properties = property;
-		//A section given by hand replaces any kept under a cable's
-		//(@see setCableReference)
-	if (!m_properties.m_section_from_cable)
-		m_section_under_cable.clear();
 
 	if (!m_properties.m_formula.isEmpty())
 	{
@@ -2977,39 +2973,41 @@ void Conductor::setCableReference(const QString &label,
 
 	const QString section_before = m_properties.m_wire_section;
 	const QString text_before = m_properties.text;
+		//The section the wire holds of its own, under the cable's or not
+	QString own = m_properties.m_section_from_cable
+			? m_properties.m_section_under_cable : m_properties.m_wire_section;
 	m_properties.m_cable = label;
 	m_properties.m_cable_uuid = cable_uuid;
 	m_properties.m_cable_slot = slot;
 		//Becoming a core: what the three fields showed until now was
 		//the wire's own value -- the cable says what its cores are from
-		//now on, so the fields show nothing rather than a wrong value
+		//now on, so the fields show nothing rather than a wrong value.
+		//A core only given a new label keeps a section it holds under
+		//its cable's
 	if (!same_core && !cable_uuid.isNull()) {
 		m_properties.m_wire_color.clear();
-		m_properties.m_wire_section.clear();
 		m_properties.m_conductor_type.clear();
-		if (other_cable) m_section_under_cable.clear();
+		if (other_cable || !m_properties.m_section_from_cable)
+			own.clear();
 	}
-		//A core which still holds a section of its own (written before
-		//its cable gave one) gets it back when the cable's goes again:
-		//undoing the cable's section gives back what the core showed
-	if (has_section && !m_properties.m_section_from_cable
-			&& !m_properties.m_wire_section.isEmpty()) {
-		m_section_under_cable = m_properties.m_wire_section;
-	}
-	const bool dropped = m_properties.m_section_from_cable;
-	m_properties.dropCableSection();
+		//The cable's section is shown over the wire's own, which comes
+		//back when the cable's goes: undoing the cable's section gives
+		//back what the core showed, and so does a reopened project
 	if (has_section) {
 		m_properties.m_wire_section = section;
 		m_properties.m_section_from_cable = true;
-	} else if (dropped && !m_section_under_cable.isEmpty()) {
-		m_properties.m_wire_section = m_section_under_cable;
-		m_section_under_cable.clear();
+		m_properties.m_section_under_cable = own;
+	} else {
+		m_properties.m_wire_section = own;
+		m_properties.m_section_from_cable = false;
+		m_properties.m_section_under_cable.clear();
 	}
 	storeProperties();
 		//A wire number written with %ws (section) or %wb (cable) shows
 		//what the cable now says, as setProperties() would compute it:
-		//the formula reads the stored properties, written just above
-	if (!m_properties.m_formula.isEmpty() && diagram()
+		//the formula reads the stored properties, written just above.
+		//A frozen number stays as it is (@see refreshText)
+	if (!m_freeze_label && !m_properties.m_formula.isEmpty() && diagram()
 			&& (m_properties.m_wire_section != section_before || !same_core)) {
 		autonum::sequentialNumbers numbers = m_autoNum_seq;
 		m_properties.text = autonum::AssignVariables::formulaToLabel(
