@@ -263,6 +263,8 @@ void LinkSingleElementWidget::setElement(Element *element)
 			   &Element::linkedElementChanged,
 			   this,
 			   &LinkSingleElementWidget::updateUi);
+		disconnect(m_element.data(), &Element::elementInfoChange,
+				   this, &LinkSingleElementWidget::waitingIdChanged);
 		m_element->setHighlighted(false);
 	}
 	
@@ -293,6 +295,8 @@ void LinkSingleElementWidget::setElement(Element *element)
 		Qt::UniqueConnection);
 	connect(m_element.data(), &Element::linkedElementChanged,
 		this, &LinkSingleElementWidget::updateUi, Qt::QueuedConnection);
+	connect(m_element.data(), &Element::elementInfoChange,
+		this, &LinkSingleElementWidget::waitingIdChanged);
 
 	updateUi();
 }
@@ -1136,6 +1140,18 @@ void LinkSingleElementWidget::waitFor(const QString &id)
 	if (!m_live_edit) return;
 	apply();
 	updateUi();
+}
+
+/**
+	@brief LinkSingleElementWidget::waitingIdChanged
+	The ID the contact waits for may be another one now, by undo for
+	instance. An ID being typed or chosen here stays
+*/
+void LinkSingleElementWidget::waitingIdChanged()
+{
+	if (!m_element || !m_element->isFree() || !DeviceById::canWait(m_element)) return;
+	if (m_id_edited || m_id_entering || m_wait || m_element_to_link || m_unlink) return;
+	if (ui->m_id_field->text() != DeviceById::waitingId(m_element)) updateIdField();
 }
 
 /**

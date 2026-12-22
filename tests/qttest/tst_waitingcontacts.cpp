@@ -424,6 +424,33 @@ class tst_waitingcontacts : public QObject
 		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
 	}
 
+	void thePanelFollowsUndo()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		type(plant.contact, "K5");
+		ElementPropertiesWidget panel(plant.contact);
+		panel.setLiveEdit(true);
+		auto *field = panel.findChild<QLineEdit *>(QStringLiteral("m_id_field"));
+		QVERIFY(field);
+		QCOMPARE(field->text(), QStringLiteral("K5"));
+		field->setText(QString());
+		QTest::keyClicks(field, "K8");
+		QTest::keyClick(field, Qt::Key_Return);
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("K8"));
+		QCOMPARE(field->text(), QStringLiteral("K8"));
+		stack->undo();
+		QCOMPARE(field->text(), QStringLiteral("K5"));
+		stack->undo();
+		QCOMPARE(field->text(), QString());
+		stack->redo();
+		QCOMPARE(field->text(), QStringLiteral("K5"));
+			//Not what is being typed
+		QTest::keyClicks(field, "1");
+		stack->undo();
+		QCOMPARE(field->text(), QStringLiteral("K51"));
+	}
+
 	void foliosNotBuiltYet()
 	{
 		QTemporaryDir dir;

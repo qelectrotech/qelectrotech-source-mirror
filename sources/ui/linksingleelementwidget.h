@@ -86,6 +86,7 @@ class LinkSingleElementWidget : public AbstractElementPropertiesEditorWidget
 		void idEdited();
 		void idEntered();
 		void waitFor(const QString &id);
+		void waitingIdChanged();
 		bool acceptsFullMaster(Element *master);
 
 	private slots:
