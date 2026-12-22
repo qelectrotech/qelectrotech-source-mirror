@@ -218,13 +218,16 @@ bool TerminalStrip::removeDeletedTerminal(QSharedPointer<RealTerminal> real_t)
 		return false;
 	}
 	const auto phy_t = real_t->physicalTerminal();
-	if (auto bridge_ = real_t->bridge())
+		//A level that stays, drawn by its next drawing, stays in its
+		//bridges too: that drawing takes the terminal's place there
+	const auto drawings_ = phy_t && !real_t->isJoinedDrawing()
+			? phy_t->joinedDrawingsOf(real_t)
+			: QVector<QSharedPointer<RealTerminal>>();
+	for (const auto &bridge_ : bridgesOf(real_t))
 	{
-			//A level that stays, drawn by its next drawing, stays in its
-			//bridges too: that drawing takes the terminal's place there
-		const auto drawings_ = phy_t && !real_t->isJoinedDrawing()
-				? phy_t->joinedDrawingsOf(real_t)
-				: QVector<QSharedPointer<RealTerminal>>();
+		if (!bridge_) {
+			continue;
+		}
 		if (drawings_.isEmpty()) {
 			bridge_->removeTerminal(real_t);
 		} else {
@@ -1689,6 +1692,10 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 
 		//Read layout
 	auto xml_layout = xml_element.firstChildElement(QStringLiteral("layout"));
+		//The level's own terminals gone from the project, with the
+		//drawing that took the place of each: a bridge naming one of
+		//them is on that drawing (issue #2136)
+	QHash<QUuid, shared_real_terminal> lost_heads_;
 	if (!xml_layout.isNull())
 	{
 			//The folios holding its terminals are built (lazy folios):
@@ -1771,7 +1778,7 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 				//its other drawings stay joined to that one. A drawing whose
 				//level is not listed at all becomes a level of its own.
 			QVector<QPair<shared_real_terminal, shared_real_terminal>> joins_;
-			QHash<QUuid, shared_real_terminal> new_heads_;
+			QHash<QUuid, shared_real_terminal> &new_heads_ = lost_heads_;
 			for (const auto &drawing_ : std::as_const(drawings_))
 			{
 				shared_real_terminal head_ = new_heads_.value(drawing_.first);
@@ -1813,7 +1820,24 @@ bool TerminalStrip::fromXml(QDomElement &xml_element)
 	{
 		auto bridge_ = new TerminalStripBridge(this);
 		auto shared_bridge = bridge_->sharedRef();
-		shared_bridge->fromXml(xml_bridge);
+		QDomElement read_bridge_ = xml_bridge;
+		if (!lost_heads_.isEmpty())
+		{
+			read_bridge_ = xml_bridge.cloneNode(true).toElement();
+			const auto members_ = QETXML::subChild(read_bridge_,
+					QStringLiteral("real_terminals"),
+					QStringLiteral("real_terminal"));
+			for (auto member_ : members_)
+			{
+				const auto drawing_ = lost_heads_.value(
+						QUuid(member_.attribute(QStringLiteral("uuid"))));
+				if (drawing_) {
+					member_.setAttribute(QStringLiteral("uuid"),
+										 drawing_->elementUuid().toString());
+				}
+			}
+		}
+		shared_bridge->fromXml(read_bridge_);
 		m_bridge.append(shared_bridge);
 	}
 

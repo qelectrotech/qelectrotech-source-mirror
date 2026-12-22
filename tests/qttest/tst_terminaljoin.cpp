@@ -33,6 +33,7 @@
 #include "TerminalStrip/UndoCommand/addterminalstripcommand.h"
 #include "TerminalStrip/UndoCommand/addterminaltostripcommand.h"
 #include "TerminalStrip/UndoCommand/groupterminalscommand.h"
+#include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
 #include "elementprovider.h"
 #include "bridge/bridge.h"
 #include "cable/cable.h"
@@ -574,6 +575,77 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(bridge_->realTerminals(), QVector<QSharedPointer<RealTerminal>>({head_, spare_}));
 	}
 
+		//Deleting the first symbol of a level in two bridges: the next
+		//drawing takes its place in both
+	void aDeletedHeadIsReplacedInEveryBridge()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto first_spare_ = RealTerminal::createSpare(ElementData());
+		const auto second_spare_ = RealTerminal::createSpare(ElementData());
+		QVERIFY(strip->addTerminal(first_spare_));
+		QVERIFY(strip->addTerminal(second_spare_));
+		QVERIFY(strip->setBridge({head_, first_spare_}));
+		const int track_ = strip->availableBridgeTracks({head_, second_spare_}).value(0);
+		QVERIFY(track_ > 0);
+		QUndoStack bridge_stack_;
+		bridge_stack_.push(new CreateStripBridgeCommand(strip, {head_, second_spare_}, track_, Qt::green));
+		const auto bridges_ = strip->bridgesOf(head_);
+		QCOMPARE(bridges_.size(), 2);
+
+		DiagramContent content_;
+		content_.m_elements << head_->element();
+		content_.m_terminal_elements << qobject_cast<TerminalElement *>(head_->element());
+		QUndoStack stack_;
+		stack_.push(new DeleteQGraphicsItemCommand(head_->element()->diagram(), content_));
+		for (const auto &bridge_ : bridges_) {
+			QVERIFY(bridge_->realTerminals().contains(other_));
+			QVERIFY(!bridge_->realTerminals().contains(head_));
+		}
+		stack_.undo();
+		for (const auto &bridge_ : bridges_) {
+			QVERIFY(bridge_->realTerminals().contains(head_));
+			QVERIFY(!bridge_->realTerminals().contains(other_));
+		}
+	}
+
+		//Deleting a bridged level together with all its drawings: the
+		//bridge loses the level, and a bridge left with one terminal goes
+	void deletingALevelWithAllItsDrawingsLeavesTheBridge()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto spare_ = RealTerminal::createSpare(ElementData());
+		QVERIFY(strip->addTerminal(spare_));
+		QVERIFY(strip->setBridge({head_, spare_}));
+
+		DiagramContent content_;
+		for (const auto &real_ : {head_, other_}) {
+			content_.m_elements << real_->element();
+			content_.m_terminal_elements << qobject_cast<TerminalElement *>(real_->element());
+		}
+			//Nothing draws the level any more: it is held back as before
+		QVERIFY(DeleteQGraphicsItemCommand::hasNonDeletableTerminal(content_));
+		QUndoStack stack_;
+		stack_.push(new DeleteQGraphicsItemCommand(head_->element()->diagram(), content_));
+		QVERIFY(strip->bridgesOf(spare_).isEmpty());
+		QVERIFY(!strip->realTerminals().contains(head_));
+		QVERIFY(!strip->realTerminals().contains(other_));
+		for (const auto &block_ : strip->physicalTerminal()) {
+			QVERIFY(!block_->isJoinedDrawing(other_));
+		}
+		stack_.undo();
+		QCOMPARE(head_->bridge(), spare_->bridge());
+		QVERIFY(head_->bridge());
+		QCOMPARE(other_->blockHead(), head_);
+	}
+
 		//A symbol whose deletion takes no level away is not held back as
 		//a level of a multi-level terminal: a joined drawing, or a level
 		//that a joined drawing goes on drawing
@@ -912,8 +984,13 @@ class tst_terminaljoin : public QObject
 	{
 		{
 			const auto head_ = head();
-			head_->parentStrip()->unBridge({head_, other()});
-			QVERIFY(head_->parentStrip()->joinTerminals(head_, {other()}));
+			TerminalStrip *strip = head_->parentStrip();
+			strip->unBridge({head_, other()});
+			QVERIFY(strip->joinTerminals(head_, {other()}));
+				//and bridged to a spare terminal
+			const auto spare_ = RealTerminal::createSpare(ElementData());
+			QVERIFY(strip->addTerminal(spare_));
+			QVERIFY(strip->setBridge({head_, spare_}));
 		}
 		const QString path_ = m_dir.filePath(QStringLiteral("lost.qet"));
 		m_project->setFilePath(path_);
@@ -944,6 +1021,16 @@ class tst_terminaljoin : public QObject
 		head_xml_.parentNode().insertAfter(drawing_xml_, head_xml_);
 		head_xml_.setAttribute(QStringLiteral("element_uuid"), lost_);
 		other_xml_.setAttribute(PhysicalTerminal::drawingOfXmlAttribute(), lost_);
+			//The bridge names the lost symbol too
+		bool bridged_ = false;
+		for (int i = 0 ; i < reals_.size() ; ++i) {
+			auto member_ = reals_.at(i).toElement();
+			if (member_.attribute(QStringLiteral("uuid")).contains(QStringLiteral("891b70f2"))) {
+				member_.setAttribute(QStringLiteral("uuid"), lost_);
+				bridged_ = true;
+			}
+		}
+		QVERIFY(bridged_);
 
 		const QString lost_path_ = m_dir.filePath(QStringLiteral("lost-level.qet"));
 		QFile lost_file_(lost_path_);
@@ -961,6 +1048,9 @@ class tst_terminaljoin : public QObject
 		QVERIFY(second_->isJoinedDrawing());
 		QCOMPARE(second_->blockHead(), first_);
 		QCOMPARE(first_->physicalTerminal()->levelCount(), 1);
+			//and the level is still in its bridge
+		QVERIFY(first_->bridge());
+		QCOMPARE(first_->bridge()->realTerminals().size(), 2);
 	}
 };
 

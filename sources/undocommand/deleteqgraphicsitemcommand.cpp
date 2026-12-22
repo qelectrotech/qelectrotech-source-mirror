@@ -42,6 +42,47 @@
 #include <QMetaEnum>
 
 /**
+ * @brief deletedSymbols
+ * @return the terminal symbols of @p content
+ */
+static QSet<Element *> deletedSymbols(const DiagramContent &content)
+{
+	QSet<Element *> symbols_;
+	for (const auto &terminal : content.m_terminal_elements) {
+		if (!terminal.isNull()) {
+			symbols_.insert(terminal.data());
+		}
+	}
+	return symbols_;
+}
+
+/**
+ * @brief drawnElsewhere
+ * @return true when deleting the symbol of @p real, with the symbols
+ * @p deleted, takes no level away and leaves no bridge: it is a further
+ * drawing of its level, or its level has one that is not deleted and
+ * draws it from then on (issue #2136)
+ */
+static bool drawnElsewhere(const QSharedPointer<RealTerminal> &real,
+						   const QSet<Element *> &deleted)
+{
+	const auto physical_ = real ? real->physicalTerminal()
+			: QSharedPointer<PhysicalTerminal>();
+	if (!physical_) {
+		return false;
+	}
+	if (physical_->isJoinedDrawing(real)) {
+		return true;
+	}
+	for (const auto &drawing_ : physical_->joinedDrawingsOf(real)) {
+		if (drawing_ && !deleted.contains(drawing_->element())) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
 	@brief DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand
 	@param diagram : diagram where this undo work
 	@param content : content to remove
@@ -117,6 +158,7 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 		//count of a bridge goes down, and one left with a single
 		//terminal is no bridge any more. The undo puts both back the
 		//way they were, every terminal in its place.
+	const QSet<Element *> deleted_ = deletedSymbols(m_removed_contents);
 	for (const auto &terminal : m_removed_contents.m_terminal_elements)
 	{
 		if (terminal.isNull() || !terminal->parentTerminalStrip()) {
@@ -152,8 +194,7 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 				//A level that stays, drawn by its next drawing, stays in
 				//the bridge: that drawing takes the terminal's place there
 				//(TerminalStrip::removeDeletedTerminal, issue #2136)
-			if (physical_ && !physical_->isJoinedDrawing(real_)
-				&& !physical_->joinedDrawingsOf(real_).isEmpty()) {
+			if (drawnElsewhere(real_, deleted_)) {
 				continue;
 			}
 			record_->leaving << real_;
@@ -179,21 +220,6 @@ DeleteQGraphicsItemCommand::~DeleteQGraphicsItemCommand()
 }
 
 /**
- * @brief drawnElsewhere
- * @return true when deleting the symbol of @p real takes no level away
- * and leaves no bridge: it is a further drawing of its level, or its
- * level has one that draws it from then on (issue #2136)
- */
-static bool drawnElsewhere(const QSharedPointer<RealTerminal> &real)
-{
-	const auto physical_ = real ? real->physicalTerminal()
-			: QSharedPointer<PhysicalTerminal>();
-	return physical_
-		&& (physical_->isJoinedDrawing(real)
-			|| !physical_->joinedDrawingsOf(real).isEmpty());
-}
-
-/**
  * @brief DeleteQGraphicsItemCommand::hasNonDeletableTerminal
  * Return true if @content have terminal element which can't be deleted.
  * The reason why a terminal can't be deleted is because they have bridge
@@ -212,7 +238,8 @@ bool DeleteQGraphicsItemCommand::hasNonDeletableTerminal(const DiagramContent &c
             if (!terminal.isNull())
             {
                 if (terminal->parentTerminalStrip()
-                    && !drawnElsewhere(terminal->realTerminal())
+                    && !drawnElsewhere(terminal->realTerminal(),
+                                       deletedSymbols(content))
                     && (terminal->realTerminal()->isBridged()
                         || terminal->realTerminal()->physicalTerminal()->levelCount() != 1)) {
                     return true;
@@ -238,7 +265,8 @@ bool DeleteQGraphicsItemCommand::hasMultiLevelTerminal(const DiagramContent &con
 	{
 		if (!terminal.isNull()
 			&& terminal->parentTerminalStrip()
-			&& !drawnElsewhere(terminal->realTerminal())
+			&& !drawnElsewhere(terminal->realTerminal(),
+							   deletedSymbols(content))
 			&& terminal->realTerminal()->physicalTerminal()
 			&& terminal->realTerminal()->physicalTerminal()->levelCount() != 1) {
 			return true;
