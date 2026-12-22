@@ -17,6 +17,7 @@
 */
 #include "elementspanelwidget.h"
 #include "autoNum/elementautonumschemecommand.h"
+#include "copyfragment.h"
 #include "diagram.h"
 #include "qetgraphicsitem/conductor.h"
 #include "editor/ui/qetelementeditor.h"
@@ -706,11 +707,15 @@ void ElementsPanelWidget::duplicateDiagram()
 		// internally calls correctTextPos/restoreText for Slave,
 		// Report and ConductorDefinition elements — producing correct
 		// text positions in the XML. No manual correctTextPos/restoreText
-		// needed.
-		QDomDocument doc = source_diagram->toXml(true, true);
+		// needed. The fragment carries the cable and bridge lines of the
+		// folio as well, which Diagram::toXml() never writes — they are
+		// not its items — and CopyFragment::read() builds them below.
+		QDomDocument doc = source_diagram->folioFragment();
 		QDomElement diagram_elmt = doc.documentElement();
 
-		new_diagram->fromXml(diagram_elmt, QPointF(0, 0), false, nullptr);
+		DiagramContent folio_content;
+		CopyFragment::Lines lines =
+				CopyFragment::read(new_diagram, diagram_elmt, QPointF(), folio_content);
 
 		QSettings settings;
 		bool erase_labels = settings.value(
@@ -917,6 +922,13 @@ void ElementsPanelWidget::duplicateDiagram()
 			}
 			new_diagram->setItemGroup(item, renewed_groups.value(source_group));
 		}
+
+			// The cable and bridge lines the folio came with go down now
+			// that the copies have identities of their own. This
+			// duplication has no step of its own -- it is not undoable --
+			// so their commands are run once and thrown away, the way its
+			// numbering already is.
+		CopyFragment::commit(new_diagram, lines, folio_content);
 	}
 
 	elements_panel->reload();

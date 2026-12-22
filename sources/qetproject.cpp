@@ -4647,6 +4647,21 @@ bool QETProject::lazyFolios()
 }
 
 /**
+	@return the folios of @p document, in the order of the file.
+	Taken once: a QDomNodeList reads the whole document again for its size
+	or an item after any change to the document, and both users of this list
+	change it folio by folio.
+*/
+static QList<QDomElement> folioElements(const QDomDocument &document)
+{
+	const QDomNodeList nodes = document.elementsByTagName(QStringLiteral("diagram"));
+	QList<QDomElement> folios;
+	for (int i = 0, count = nodes.size() ; i < count ; ++i)
+		folios << nodes.at(i).toElement();
+	return folios;
+}
+
+/**
 	@brief QETProject::fillDerivedUuids
 	A file from an older QElectroTech has no folio uuids, and often no wire
 	uuids: the project database cannot be filled from it, so every folio
@@ -4673,11 +4688,11 @@ bool QETProject::lazyFolios()
 void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 {
 	const QString project_title = xml_project.documentElement().attribute(QStringLiteral("title"));
-	const QDomNodeList diagram_nodes = xml_project.elementsByTagName(QStringLiteral("diagram"));
+	const QList<QDomElement> diagram_nodes = folioElements(xml_project);
 	QList<QUuid> folios;
 	const auto used = [&folios](const QUuid &uuid) { return folios.contains(uuid); };
 	for (int i = 0 ; i < diagram_nodes.size() ; ++i) {
-		QDomElement folio = diagram_nodes.at(i).toElement();
+		QDomElement folio = diagram_nodes.at(i);
 		const QUuid persisted(folio.attribute(QStringLiteral("uuid")));
 		QUuid uuid = persisted;
 		if (persisted.isNull())
@@ -4716,7 +4731,7 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 	QHash<QString, QUuid> id_cache;
 	const QString formula_id = QStringLiteral("formula_id");
 	for (int i = 0 ; i < diagram_nodes.size() ; ++i)
-		for (QDomElement element : QET::findInDomElement(diagram_nodes.at(i).toElement(),
+		for (QDomElement element : QET::findInDomElement(diagram_nodes.at(i),
 														  QStringLiteral("elements"), QStringLiteral("element"))) {
 			if (!Element::valideXml(element))
 				continue;
@@ -4750,7 +4765,7 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 
 	QSet<QUuid> elements;
 	for (int i = 0 ; i < diagram_nodes.size() ; ++i)
-		for (QDomElement element : QET::findInDomElement(diagram_nodes.at(i).toElement(),
+		for (QDomElement element : QET::findInDomElement(diagram_nodes.at(i),
 														  QStringLiteral("elements"), QStringLiteral("element"))) {
 			if (!Element::valideXml(element))
 				continue;
@@ -4780,7 +4795,7 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 		return definition_terminals.insert(type, terminals).value();
 	};
 	for (int i = 0 ; i < diagram_nodes.size() ; ++i) {
-		const QDomElement folio = diagram_nodes.at(i).toElement();
+		const QDomElement folio = diagram_nodes.at(i);
 			//saved terminal number -> symbol uuid, terminal uuid
 		QHash<int, std::pair<QString, QString>> ends;
 		QSet<int> numbers;
@@ -4857,7 +4872,7 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 		}
 	}
 	for (int i = 0 ; i < diagram_nodes.size() ; ++i)
-		for (QDomElement wire : QET::findInDomElement(diagram_nodes.at(i).toElement(),
+		for (QDomElement wire : QET::findInDomElement(diagram_nodes.at(i),
 													   QStringLiteral("conductors"), QStringLiteral("conductor"))) {
 			if (!QUuid(wire.attribute(QStringLiteral("uuid"))).isNull() || !Conductor::valideXml(wire)
 					|| !wire.hasAttribute(QStringLiteral("element1"))
@@ -4897,7 +4912,7 @@ void QETProject::readDiagramsXml(QDomDocument &xml_project)
 	}
 
 	//Search the diagrams in the project
-	QDomNodeList diagram_nodes = xml_project.elementsByTagName(QStringLiteral("diagram"));
+	const QList<QDomElement> diagram_nodes = folioElements(xml_project);
 
 		//Every symbol and wire uuid the file already carries, on any folio,
 		//before a folio derives one for an item saved without: see
@@ -4923,7 +4938,7 @@ void QETProject::readDiagramsXml(QDomDocument &xml_project)
 	{
 		QHash<QUuid, QList<std::tuple<int, int, bool>>> copies;
 		for (int i = 0 ; i < diagram_nodes.length() ; ++i) {
-			const QDomElement elements = diagram_nodes.at(i).toElement()
+			const QDomElement elements = diagram_nodes.at(i)
 					.firstChildElement(QStringLiteral("elements"));
 			QHash<QUuid, int> ordinal;
 			for (QDomElement e = elements.firstChildElement(QStringLiteral("element"));
@@ -4988,30 +5003,25 @@ void QETProject::readDiagramsXml(QDomDocument &xml_project)
 		if(dlgWaiting)
 			dlgWaiting->setProgressBar(i+1);
 
-		if (diagram_nodes.at(i).isElement())
-		{
-			QDomElement diagram_xml_element = diagram_nodes
-					.at(i)
-					.toElement();
-			auto diagram = new Diagram(this);
-			m_diagrams_list << diagram;
+		QDomElement diagram_xml_element = diagram_nodes.at(i);
+		auto diagram = new Diagram(this);
+		m_diagrams_list << diagram;
 
-			connect(&diagram->border_and_titleblock, &BorderTitleBlock::needFolioData,
-					this, &QETProject::updateDiagramsFolioData);
-			connect(diagram, &Diagram::usedTitleBlockTemplateChanged,
-					this, &QETProject::usedTitleBlockTemplateChanged);
+		connect(&diagram->border_and_titleblock, &BorderTitleBlock::needFolioData,
+				this, &QETProject::updateDiagramsFolioData);
+		connect(diagram, &Diagram::usedTitleBlockTemplateChanged,
+				this, &QETProject::usedTitleBlockTemplateChanged);
 
-			m_deferring_folios = m_lazy_open && !build_now.contains(i);
-			diagram->initFromXml(diagram_xml_element);
-			m_deferring_folios = false;
-			if (!diagram->isLoaded() && !line_starts.isEmpty())
-				diagram->setKeptText(folio_text(diagram_xml_element));
-			if (!diagram->isLoaded() && m_container.folioParts().size() == diagram_nodes.length())
-				diagram->setKeptPart(m_container.folioParts().at(i));
-			m_data_base.placeFolio(diagram);
-			if(dlgWaiting)
-				dlgWaiting->setDetail(diagram->title());
-		}
+		m_deferring_folios = m_lazy_open && !build_now.contains(i);
+		diagram->initFromXml(diagram_xml_element);
+		m_deferring_folios = false;
+		if (!diagram->isLoaded() && !line_starts.isEmpty())
+			diagram->setKeptText(folio_text(diagram_xml_element));
+		if (!diagram->isLoaded() && m_container.folioParts().size() == diagram_nodes.length())
+			diagram->setKeptPart(m_container.folioParts().at(i));
+		m_data_base.placeFolio(diagram);
+		if(dlgWaiting)
+			dlgWaiting->setDetail(diagram->title());
 	}
 
 	m_reading_folios = false;

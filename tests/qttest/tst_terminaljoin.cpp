@@ -45,9 +45,13 @@
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/GraphicsItem/terminalstripdrawer.h"
 #include "TerminalStrip/terminalstripautoimport.h"
+#include "TerminalStrip/UndoCommand/changeterminallevel.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripbridge.h"
 #include "diagram.h"
+#include "duplicatelabels.h"
+#include "labellistexport.h"
+#include "ui/terminalpropertieswidget.h"
 #include "diagramcontent.h"
 #include "diagramcontext.h"
 #include "qetgraphicsitem/terminalelement.h"
@@ -61,6 +65,7 @@
 #include "qetproject.h"
 #include "qetresult.h"
 
+#include <QComboBox>
 #include <QDomDocument>
 #include <QFile>
 #include <QItemSelectionModel>
@@ -109,6 +114,33 @@ class tst_terminaljoin : public QObject
 		DiagramContext info_ = real->element()->elementInformations();
 		info_.addValue(RealTerminal::clampingPointsInfoKey(), points);
 		real->element()->setElementInformations(info_);
+	}
+
+		//Gives the second symbol the label of the first one
+	void sameLabel() const
+	{
+		DiagramContext info_ = other()->element()->elementInformations();
+		info_.addValue(QStringLiteral("label"), head()->label());
+		info_.addValue(QStringLiteral("formula"), head()->label());
+		const auto of_head_ = head()->element()->elementInformations();
+		for (const QString &key : {QStringLiteral("plant"),
+								   QStringLiteral("location")}) {
+			info_.addValue(key, of_head_.value(key));
+		}
+		other()->element()->setElementInformations(info_);
+	}
+
+		//The components the duplicate check reports with one of the two
+	int duplicatesOfThePair() const
+	{
+		int count_ = 0;
+		for (const auto &group : DuplicateLabels::find(m_project)) {
+			if (group.kind != DuplicateLabels::Kind::Component) continue;
+			for (const auto &occurrence : group.occurrences) {
+				if (occurrence.item.data() == other()->element()) ++count_;
+			}
+		}
+		return count_;
 	}
 
   private slots:
@@ -816,6 +848,242 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(cable_rows_(), rows_before_);
 	}
 
+		//One terminal drawn twice is no duplicate label, though one of
+		//its symbols has no wire (two wired ones: tst_bridgepotential)
+	void aJoinedSymbolIsNoDuplicateLabel()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		for (Conductor *wire : other()->element()->conductors()) {
+			wire->diagram()->removeItem(wire);
+			delete wire;
+		}
+		QCOMPARE(duplicatesOfThePair(), 1);
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(duplicatesOfThePair(), 0);
+	}
+
+		//...and gets one marker in the label list
+	void aJoinedTerminalIsOneMarker()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		const auto count_ = [this]() {
+			m_project->dataBase()->updateDB();
+			return LabelListExport::labels(m_project, LabelListExport::Terminals, false)
+					.count(head()->label());
+		};
+		const auto before_ = count_();
+		QVERIFY(before_ >= 2);
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(count_(), before_ - 1);
+	}
+
+		//A joined symbol is at the stage of its level, whatever its own
+	void aJoinedSymbolIsAtTheStageOfItsLevel()
+	{
+		const auto other_ = other();
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other_});
+		head()->setStage(1);
+		other_->setStage(0);
+		QVERIFY(strip->joinTerminals(head(), {other_}));
+		QCOMPARE(other_->stage(), 1);
+		BridgeCrossing a_, b_;
+		a_.element = head()->element();
+		b_.element = other_->element();
+		QVERIFY(BridgeManager::stageProblem({a_, b_}).isEmpty());
+	}
+
+		//A stage given to a free symbol is known before the symbols with
+		//the same label are joined
+	void aStageGivenToAFreeSymbolIsNotJoinedToAnotherStage()
+	{
+		const auto other_ = other();
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other_});
+		sameLabel();
+		QVERIFY(strip->removeTerminal(other_));
+		const int free_stage_ = other_->stage();
+		ElementData data_ = other_->element()->elementData();
+		data_.setTerminalForm(ElementData::TFormMultiLevel);
+		other_->element()->setElementData(data_);
+		strip->setName(TerminalStripAutoImport::stripNameForLabel(other_->label()));
+		m_project->setTerminalsJoinByLabel(true);
+
+		TerminalPropertiesWidget panel_(other_->element());
+		auto *stage_ = panel_.findChild<QComboBox *>(QStringLiteral("m_stage_cb"));
+		QVERIFY(stage_);
+		stage_->setCurrentIndex(stage_->findData(1));
+		QUndoCommand *command_ = panel_.associatedUndo();
+		QVERIFY(command_);
+		QUndoStack stack_;
+		stack_.push(command_);
+		QCOMPARE(other_->parentStrip(), strip);
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->stage(), 1);
+		stack_.undo();
+		QVERIFY(!other_->parentStrip());
+		QCOMPARE(other_->stage(), free_stage_);
+	}
+
+		//Two symbols for each of two stages, all with one label: the import
+		//makes one terminal of two levels, each level drawn twice
+	void theImportJoinsTheLevelsOfAMultiLevelTerminal()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		TerminalStrip *strip = project.terminalStrip().value(0);
+		QVERIFY(strip);
+		auto reals_ = strip->realTerminals();
+		QVERIFY(reals_.size() >= 4);
+		strip->unBridge(reals_);
+		for (const auto &real_ : std::as_const(reals_)) {
+			QVERIFY(strip->removeTerminal(real_));
+		}
+		std::sort(reals_.begin(), reals_.end(), [](const auto &a, const auto &b) {
+			return a->element()->scenePos().x() < b->element()->scenePos().x();
+		});
+		reals_.resize(4);
+		for (int i = 0 ; i < 4 ; ++i) {
+			Element *symbol_ = reals_.at(i)->element();
+			ElementData data_ = symbol_->elementData();
+			data_.setTerminalForm(ElementData::TFormMultiLevel);
+			for (const QString &key : {QStringLiteral("label"),
+									   QStringLiteral("formula")}) {
+				data_.m_informations.addValue(key, QStringLiteral("Q9:1"));
+			}
+			symbol_->setElementData(data_);
+			ChangeTerminalLevel(nullptr, reals_.at(i), i % 2).redo();
+			QCOMPARE(reals_.at(i)->stage(), i % 2);
+		}
+
+		project.setTerminalsJoinByLabel(true);
+		TerminalStripAutoImport::importFreeTerminals(&project);
+		const auto block_ = reals_.at(0)->physicalTerminal();
+		QVERIFY(block_);
+		QCOMPARE(block_->levelCount(), 2);
+		QCOMPARE(block_->joinedDrawings().size(), 2);
+		for (int i = 0 ; i < 4 ; ++i) {
+			QCOMPARE(reals_.at(i)->physicalTerminal(), block_);
+			QCOMPARE(reals_.at(i)->stage(), i % 2);
+		}
+		project.undoStack()->undo();
+		for (const auto &real_ : std::as_const(reals_)) {
+			QVERIFY(!real_->parentStrip());
+			QVERIFY(!real_->isJoinedDrawing());
+		}
+
+			//The redo puts them in new blocks: the levels are grouped there
+		project.undoStack()->redo();
+		const auto again_ = reals_.at(0)->physicalTerminal();
+		QVERIFY(again_);
+		TerminalStrip *into_ = reals_.at(0)->parentStrip();
+		QVERIFY(into_);
+		QVERIFY(into_->physicalTerminal().contains(again_));
+		QCOMPARE(again_->levelCount(), 2);
+		for (const auto &real_ : std::as_const(reals_)) {
+			QCOMPARE(real_->physicalTerminal(), again_);
+		}
+
+			//A symbol of one of the levels that comes later joins it, and
+			//no level is taken for a drawing of another
+		QVERIFY(into_->unjoinTerminals({reals_.at(3)}));
+		QCOMPARE(reals_.at(3)->stage(), 1);
+		const auto joins_ = into_->sameLabelJoins();
+		QCOMPARE(joins_.size(), 1);
+		QCOMPARE(joins_.first().first, reals_.at(1));
+		QCOMPARE(joins_.first().second,
+				 QVector<QSharedPointer<RealTerminal>>({reals_.at(3)}));
+	}
+
+		//The level keeps its stage when its next symbol takes it over;
+		//the undo gives that symbol its own stage back
+	void aDeletedHeadLeavesItsStage()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		head_->setStage(2);
+		other_->setStage(1);
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+
+		DiagramContent content_;
+		content_.m_elements << head_->element();
+		content_.m_terminal_elements
+				<< qobject_cast<TerminalElement *>(head_->element());
+		QUndoStack stack_;
+		stack_.push(new DeleteQGraphicsItemCommand(
+						head_->element()->diagram(), content_));
+		QVERIFY(!other_->isJoinedDrawing());
+		QCOMPARE(other_->stage(), 2);
+		stack_.undo();
+		QVERIFY(other_->isJoinedDrawing());
+		QCOMPARE(other_->stage(), 2);
+		QVERIFY(strip->unjoinTerminals({other_}));
+		QCOMPARE(other_->stage(), 1);
+	}
+
+		//The file says one stage for a joined symbol: its own
+	void aJoinedSymbolIsSavedWithItsOwnStage()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		head_->setStage(2);
+		other_->setStage(1);
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		QDomDocument doc_;
+		QHash<Terminal *, int> ids_;
+		const QDomElement xml_ = other_->element()->toXml(doc_, ids_);
+		QString saved_;
+		QTextStream stream_(&saved_);
+		xml_.save(stream_, 0);
+		stream_.flush();
+		QVERIFY(saved_.contains(QStringLiteral(" stage=\"1\"")));
+		QVERIFY(!saved_.contains(QStringLiteral(" stage=\"2\"")));
+	}
+
+		//The stage belongs to the terminal: its joined symbols show it and
+		//cannot change it
+	void theStageOfAJoinedSymbolIsNotEdited()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		ElementData data_ = head_->element()->elementData();
+		data_.setTerminalForm(ElementData::TFormMultiLevel);
+		head_->element()->setElementData(data_);
+		ChangeTerminalLevel(strip, head_, 1).redo();
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		QCOMPARE(other_->stage(), 1);
+			//The joined symbol is not multi-level: nothing to leave
+		{
+			TerminalPropertiesWidget panel_(other_->element());
+			const QScopedPointer<QUndoCommand> command_(panel_.associatedUndo());
+			QVERIFY(!command_);
+		}
+		ElementData multi_ = other_->element()->elementData();
+		multi_.setTerminalForm(ElementData::TFormMultiLevel);
+		other_->element()->setElementData(multi_);
+		TerminalPropertiesWidget panel_(other_->element());
+		auto *stage_ = panel_.findChild<QComboBox *>(
+				QStringLiteral("m_stage_cb"));
+		QVERIFY(stage_);
+		QVERIFY(!stage_->isEnabled());
+		QCOMPARE(stage_->currentData().toInt(), 1);
+		stage_->setCurrentIndex(stage_->findData(2));
+		const QScopedPointer<QUndoCommand> command_(panel_.associatedUndo());
+		QVERIFY(!command_);
+		TerminalPropertiesWidget of_head_(head_->element());
+		QVERIFY(of_head_.findChild<QComboBox *>(
+				QStringLiteral("m_stage_cb"))->isEnabled());
+	}
+
 		//The terminals view of the project database: a joined drawing is
 		//a row on its level that names the terminal it draws, and the
 		//levels after it are counted as before
@@ -1054,8 +1322,10 @@ class tst_terminaljoin : public QObject
 			}
 		}
 		QVERIFY(!head_xml_.isNull() && !other_xml_.isNull());
+		head_xml_.setAttribute(QStringLiteral("stage"), QStringLiteral("2"));
 		QDomElement drawing_xml_ = head_xml_.cloneNode().toElement();
 		drawing_xml_.setAttribute(PhysicalTerminal::drawingOfXmlAttribute(), lost_);
+		drawing_xml_.setAttribute(QStringLiteral("stage"), QStringLiteral("1"));
 		head_xml_.parentNode().insertAfter(drawing_xml_, head_xml_);
 		head_xml_.setAttribute(QStringLiteral("element_uuid"), lost_);
 		other_xml_.setAttribute(PhysicalTerminal::drawingOfXmlAttribute(), lost_);
@@ -1086,6 +1356,8 @@ class tst_terminaljoin : public QObject
 		QVERIFY(second_->isJoinedDrawing());
 		QCOMPARE(second_->blockHead(), first_);
 		QCOMPARE(first_->physicalTerminal()->levelCount(), 1);
+			//The stage is the level's
+		QCOMPARE(first_->stage(), 2);
 			//and the level is still in its bridge
 		QVERIFY(first_->bridge());
 		QCOMPARE(first_->bridge()->realTerminals().size(), 2);

@@ -166,6 +166,11 @@ Conductor::Conductor(Terminal *p1, Terminal* p2) :
 	m_text_item = new ConductorTextItem(m_properties.text, this);
 	connect(m_text_item, &ConductorTextItem::textEdited, this, &Conductor::displayedTextChanged);
 
+		//The medium of its terminals: a conductor between two nozzles is a
+		//pipe. Between two media, the medium of the terminal it starts from
+		//(the one it was drawn from). Kept by setProperties() below.
+	m_properties.m_medium = p1->medium();
+
 		//Set the default conductor properties. The color, specifically, is
 		//overridden by the last one applied via the F2 color editor this
 		//session (#879), the same way LastUsedStyle already does for shapes.
@@ -1450,7 +1455,13 @@ bool Conductor::fromXml(QDomElement &dom_element)
 	if (diagram() && diagram()->project())
 		if (const auto edited = diagram()->project()->dataBase()->takeUnbuiltWireEdit(m_uuid))
 			pr = *edited;
+		//The medium the file says, not the one of the terminals: opening a
+		//file changes nothing, a wire saved between two nozzles stays a wire.
+		//Stored here, since setProperties() leaves at once when nothing else
+		//differs from the defaults of the folio
+	m_properties.m_medium = pr.m_medium;
 	setProperties(pr);
+	storeProperties();
 	storeLayout();
 	storePath();
 	storeSequence();
@@ -2711,11 +2722,15 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 
 /**
 	@brief Conductor::setProperties
-	Set property as current property of conductor
-	@param property : properties
+	Set the properties of this conductor. Its medium is kept: the defaults
+	of the folio, the properties of a potential or of another wire never
+	turn a wire into a pipe or back.
+	@param properties : properties
 */
-void Conductor::setProperties(const ConductorProperties &property)
+void Conductor::setProperties(const ConductorProperties &properties)
 {
+	ConductorProperties property = properties;
+	property.m_medium = m_properties.m_medium;
 	if (m_properties == property) return;
 
 		//The run this conductor was part of, which may part now
@@ -3047,6 +3062,16 @@ void Conductor::displayedTextChanged()
 }
 
 
+Conductor *Conductor::firstWire(const QList<Conductor *> &conductors)
+{
+	for (Conductor *c : conductors) {
+		if (c->medium() == TerminalData::Electrical) {
+			return c;
+		}
+	}
+	return nullptr;
+}
+
 /**
 	@brief Conductor::relatedPotentialConductors
 	Return all conductors at the same potential of this conductor,
@@ -3061,6 +3086,9 @@ void Conductor::displayedTextChanged()
 	@param stop_at_report_links : if true, a folio report does not join
 	its two wires: a name written over the potential stays on the folio
 	it was written on (QETProject::chainsByWireFunction)
+	A potential is electrical: a conductor of another medium (a pipe, a
+	signal) has none, and the search never goes through one, even when it
+	shares a terminal with an electrical wire.
 	@sa functionSeparatedConductors
 	@return  a QSet of conductor at the same potential.
 */
@@ -3069,6 +3097,10 @@ QSet<Conductor *> Conductor::relatedPotentialConductors(const bool all_diagram,
 							const bool ignore_function_separation,
 							const bool stop_at_report_links)
 {
+	if (medium() != TerminalData::Electrical) {
+		return {};
+	}
+
 	bool declar_t_list = false;
 	if (t_list == nullptr)
 	{
@@ -3102,6 +3134,9 @@ QSet<Conductor *> Conductor::relatedPotentialConductors(const bool all_diagram,
 			}
 
 			other_conductors_list_t.removeAll(this);
+			other_conductors_list_t.removeIf([](const Conductor *c) {
+				return c->medium() != TerminalData::Electrical;
+			});
 				//Get the conductors at the same potential for each conductors of other_conductors_list_t
 			for (Conductor *c : other_conductors_list_t) {
 				other_conductors += c->relatedPotentialConductors(all_diagram, t_list,

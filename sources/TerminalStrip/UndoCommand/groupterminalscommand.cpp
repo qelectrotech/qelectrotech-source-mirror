@@ -34,6 +34,9 @@ GroupTerminalsCommand::GroupTerminalsCommand(TerminalStrip *strip,
 	m_receiver(receiver_),
 	m_to_group(to_group)
 {
+	if (m_receiver) {
+		m_in_receiver = m_receiver->realTerminal(0);
+	}
 	setText(QObject::tr("Group a set of terminals"));
 }
 
@@ -45,7 +48,9 @@ void GroupTerminalsCommand::undo() {
 
 void GroupTerminalsCommand::redo() {
 	if (m_terminal_strip) {
-		m_terminal_strip->groupTerminals(m_receiver,m_to_group);
+		const auto now_ = m_in_receiver ? m_in_receiver->physicalTerminal()
+										: QSharedPointer<PhysicalTerminal>();
+		m_terminal_strip->groupTerminals(now_ ? now_ : m_receiver, m_to_group);
 	}
 }
 

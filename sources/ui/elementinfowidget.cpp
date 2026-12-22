@@ -1177,7 +1177,9 @@ void ElementInfoWidget::setupClampingPointsRow()
 			"right): \"3,4\" or \"3-4\". Empty: the first is 1, the next 2, "
 			"and so on. For one terminal block drawn on several folios."));
 	m_clamping_points_le->setValidator(new QRegularExpressionValidator(
-			QRegularExpression(QStringLiteral("^\\s*(\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*)?\\s*$")),
+			QRegularExpression(QStringLiteral(
+					"^\\s*(\\d+(\\s*-\\s*\\d+)?"
+					"(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*)?\\s*$")),
 			m_clamping_points_le));
 		//Text the field lets through but that names no clamping point
 		//("4-3", "0") is not kept: the field shows what the symbol has

@@ -698,6 +698,8 @@ qet_add_app_test(tst_placepartsafterhead tst_placepartsafterhead.cpp)
 qet_add_app_test(tst_devicetypeeditor tst_devicetypeeditor.cpp)
 # A contact linked to a device with a type takes a free part of the type
 qet_add_app_test(tst_devicetypelink tst_devicetypelink.cpp)
+# Linking a contact by typing the ID of its device
+qet_add_app_test(tst_devicebyid tst_devicebyid.cpp)
 # Asking which device type a master placed is
 qet_add_app_test(tst_devicetypechooser tst_devicetypechooser.cpp)
 # The label and the part asked when a symbol is placed
@@ -775,6 +777,10 @@ qet_add_app_test(tst_diagramviewresize tst_diagramviewresize.cpp)
 # The medium of a terminal (electrical, pipe, signal): read, written
 # only when not electrical, kept by a placed element and by the project.
 qet_add_app_test(tst_terminalmedium tst_terminalmedium.cpp)
+# The medium of a conductor (electrical, pipe, signal): taken from the
+# terminal it starts from, kept, saved only when not electrical; only an
+# electrical one has a potential and a wire number.
+qet_add_app_test(tst_conductormedium tst_conductormedium.cpp)
 # The prefix dialog names the folders the way the collection panel does (#1802).
 qet_add_app_test(tst_prefixdialogtitles tst_prefixdialogtitles.cpp)
 # The prefix dialog also edits the company collection, and shows where the

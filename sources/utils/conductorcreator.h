@@ -45,7 +45,7 @@ class ConductorCreator
 		static ConductorProperties inheritedProperties(const Conductor *conductor);
 		static QList<ConductorProperties> distinctProperties(const QList<Conductor *> &potentials);
 		bool setUpPropertieToUse();
-		Terminal *hubTerminal();
+		static Terminal *hubTerminal(const QList<Terminal *> &terminals_list);
 		QList<QPair<Terminal *, Terminal *>> terminalPairs(bool chain);
 		
 		

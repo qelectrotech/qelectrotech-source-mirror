@@ -23,6 +23,7 @@
 #include <ElementsCollection/elementslocation.h>
 #include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include <cli_export.h>
+#include <copyfragment.h>
 #include <dataBase/qetdbfile.h>
 #include <diagram.h>
 #include <bomexport.h>
@@ -6387,19 +6388,23 @@ QStringList QetScriptApi::duplicateElements(int fromFolioIndex, const QStringLis
 	const QList<QGraphicsItem *> previous = source->selectedItems();
 	source->clearSelection();
 	for (Element *e : std::as_const(chosen)) e->setSelected(true);
-	const QDomDocument document = source->toXml(false, true);
+	const QDomDocument document = source->selectionFragment();
 	source->clearSelection();
 	for (QGraphicsItem *item : previous) item->setSelected(true);
 
 	DiagramContent pasted;
 	QDomDocument copy = document;
-	target->fromXml(copy, QPointF(x, y), false, &pasted);
-	if (!pasted.count()) {
+		//The cable and bridge lines come with the items and are put
+		//down with them, all of it as one step
+	CopyFragment::Lines lines =
+			CopyFragment::read(target, copy.documentElement(), QPointF(x, y), pasted);
+	if (!pasted.count() && lines.cables.isEmpty() && lines.bridges.isEmpty()) {
 		log(QStringLiteral("qet.%1: nothing was pasted").arg(caller));
 		return created;
 	}
 	target->clearSelection();
-	target->undoStack().push(new PasteDiagramCommand(target, pasted));
+	CopyFragment::push(target, lines, pasted,
+					   pasted.count() ? new PasteDiagramCommand(target, pasted) : nullptr);
 
 	// The pasted list comes back in the scene's order, not the order the
 	// caller asked in: requesting the elements at x = 700, 100, 900 returned

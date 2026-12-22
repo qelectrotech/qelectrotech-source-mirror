@@ -27,9 +27,47 @@
 #include <qetproject.h>
 
 #include <QDomDocument>
+#include <QHash>
 #include <QSet>
 
 #include <utility>
+
+namespace
+{
+/**
+	@brief writeLines
+	Puts @p parts into @p document, one &lt;cable&gt; entry per line: the
+	cable it belongs to whole, and where the line itself stood.
+	@param parts the lines to write, may be empty
+	@param document the fragment about to hold them
+*/
+void writeLines(const QList<CablePart *> &parts, QDomDocument &document)
+{
+	QDomElement root = document.documentElement();
+	if (root.isNull() || parts.isEmpty()) return;
+
+	QDomElement block = document.createElement(QStringLiteral("cables"));
+	bool anything = false;
+	for (CablePart *part : parts)
+	{
+		if (!part) continue;
+		Cable *cable = part->cable();
+		if (!cable) continue;
+
+		QDomElement element = cable->toXml(document);
+		const QPointF p1 = part->firstPoint();
+		const QPointF p2 = part->secondPoint();
+		element.setAttribute(QStringLiteral("line"), part->partUuid().toString());
+		element.setAttribute(QStringLiteral("x1"), QString::number(p1.x(), 'f', 2));
+		element.setAttribute(QStringLiteral("y1"), QString::number(p1.y(), 'f', 2));
+		element.setAttribute(QStringLiteral("x2"), QString::number(p2.x(), 'f', 2));
+		element.setAttribute(QStringLiteral("y2"), QString::number(p2.y(), 'f', 2));
+		block.appendChild(element);
+		anything = true;
+	}
+	if (anything) root.appendChild(block);
+}
+} // namespace
 
 /**
 	@brief CableCopy::write
@@ -46,8 +84,6 @@
 void CableCopy::write(Diagram *diagram, QDomDocument &document)
 {
 	if (!diagram) return;
-	QDomElement root = document.documentElement();
-	if (root.isNull()) return;
 
 	QList<CablePart *> parts;
 	for (QGraphicsItem *item : diagram->selectedItems()) {
@@ -55,27 +91,33 @@ void CableCopy::write(Diagram *diagram, QDomDocument &document)
 			parts << part;
 		}
 	}
-	if (parts.isEmpty()) return;
+	writeLines(parts, document);
+}
 
-	QDomElement block = document.createElement(QStringLiteral("cables"));
-	bool anything = false;
-	for (CablePart *part : std::as_const(parts))
-	{
-		Cable *cable = part->cable();
-		if (!cable) continue;
+/**
+	@brief CableCopy::writeFolio
+	Puts every cable line @a diagram holds into @a document, for a copy
+	of the whole folio rather than of a selection.
 
-		QDomElement element = cable->toXml(document);
-		const QPointF p1 = part->firstPoint();
-		const QPointF p2 = part->secondPoint();
-		element.setAttribute(QStringLiteral("line"), part->partUuid().toString());
-		element.setAttribute(QStringLiteral("x1"), QString::number(p1.x(), 'f', 2));
-		element.setAttribute(QStringLiteral("y1"), QString::number(p1.y(), 'f', 2));
-		element.setAttribute(QStringLiteral("x2"), QString::number(p2.x(), 'f', 2));
-		element.setAttribute(QStringLiteral("y2"), QString::number(p2.y(), 'f', 2));
-		block.appendChild(element);
-		anything = true;
+	Same as write(), and for the same reason: the lines are not the
+	folio's items, so Diagram::toXml() writes none of them. A folio
+	duplicated from the project tree has nothing selected on it, so
+	write() would find nothing there and the copy would come out
+	without the cable it was drawn with.
+	@param diagram the folio being copied
+	@param document the fragment the copy is made of
+*/
+void CableCopy::writeFolio(Diagram *diagram, QDomDocument &document)
+{
+	if (!diagram) return;
+
+	QList<CablePart *> parts;
+	for (QGraphicsItem *item : diagram->items()) {
+		if (auto *part = qgraphicsitem_cast<CablePart *>(item)) {
+			parts << part;
+		}
 	}
-	if (anything) root.appendChild(block);
+	writeLines(parts, document);
 }
 
 /**
@@ -102,7 +144,8 @@ void CableCopy::write(Diagram *diagram, QDomDocument &document)
 	@param root the &lt;diagram&gt; element of a copy fragment
 	@return the lines built, not yet wired
 */
-QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root)
+QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root,
+								   QHash<QUuid, Cable *> *shared)
 {
 	QList<CablePart *> built;
 	if (!diagram || !diagram->project()) return built;
@@ -120,14 +163,19 @@ QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root)
 		//pasted onto at its own beginning, once for the whole run.
 	NumerotationContext rule = autonum::resetFolioCounters(
 				project->cableAutoNum(project->cableCurrentAutoNum()));
+		//The cable each section of the block was drawn from, and the
+		//cable it became in the copy: two sections of one cable are one
+		//cable here, the way the lines of one bridge already are
+		//(BridgeCopy::read), rather than two copies of it. A caller
+		//which reads several fragments as one copy shares that map, so
+		//a cable running over two of them stays one cable in the copy.
+	QHash<QUuid, Cable *> own_copies;
+	QHash<QUuid, Cable *> &copies = shared ? *shared : own_copies;
 	for (QDomElement element = block.firstChildElement(QStringLiteral("cable"));
 		 !element.isNull();
 		 element = element.nextSiblingElement(QStringLiteral("cable")))
 	{
 		if (element.attribute(QStringLiteral("x1")).isEmpty()) continue;
-
-		Cable *cable = project->newCable();
-		cable->fromXml(element);
 
 			//The section of the copy, standing where the section it was
 			//copied from stood: the caller moves it to its final place,
@@ -140,11 +188,19 @@ QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root)
 		own.p2 = QPointF(element.attribute(QStringLiteral("x2")).toDouble(),
 						 element.attribute(QStringLiteral("y2")).toDouble());
 
+			//What the fragment says of the cable this section was drawn
+			//from: its identity, and the colour labels of this very
+			//section. Read here rather than from the cable being built,
+			//because a second section of the same cable joins that one,
+			//whose source labels are no longer in it.
+		Cable source;
+		source.fromXml(element);
+
 			//The colour labels of that one section, carried over whole
 			//and with every wire taken away
 		const QUuid source_part(element.attribute(QStringLiteral("line")));
 		QList<CableCore> carried;
-		for (const CableCore &core : cable->usedCores())
+		for (const CableCore &core : source.usedCores())
 		{
 			if (core.part != source_part) continue;
 
@@ -153,29 +209,43 @@ QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root)
 			copy.part = own.uuid;
 			carried.append(copy);
 		}
-			//Goes first, while the copy still answers to the source's
-			//identity: that way nothing of the source is left pointing
-			//at a cable which is about to become somebody else
-		cable->setCores(carried);
 
-			//The copy is a cable of its own: nothing of the source's
-			//identity, nothing of its sections and nothing of the wires
-			//it wires may be taken over, only what the user filled in
-		for (const CablePartData &other : cable->parts()) {
-			cable->removePart(other.uuid);
+		Cable *cable = copies.value(source.uuid(), nullptr);
+		if (!cable)
+		{
+			cable = project->newCable();
+			cable->fromXml(element);
+
+				//Goes first, while the copy still answers to the source's
+				//identity: that way nothing of the source is left pointing
+				//at a cable which is about to become somebody else
+			cable->setCores(carried);
+
+				//The copy is a cable of its own: nothing of the source's
+				//identity, nothing of its sections and nothing of the wires
+				//it wires may be taken over, only what the user filled in
+			for (const CablePartData &other : cable->parts()) {
+				cable->removePart(other.uuid);
+			}
+			cable->setUuid(QUuid::createUuid());
+				//The copy is numbered by the rule like every other cable.
+				//A project which has no rule gets no number invented for it,
+				//and then what the copy was copied from keeps standing there
+				//rather than being wiped out by an empty one.
+			const QString designation =
+				CableManager::nextDesignation(project, diagram, rule);
+			if (!designation.isEmpty()) {
+				cable->setDesignation(designation);
+					//The copy is numbered by the rule, so whatever the
+					//source was called by hand is not carried over
+				cable->setDesignationByHand(false);
+			}
+			copies.insert(source.uuid(), cable);
 		}
-		cable->setUuid(QUuid::createUuid());
-			//The copy is numbered by the rule like every other cable.
-			//A project which has no rule gets no number invented for it,
-			//and then what the copy was copied from keeps standing there
-			//rather than being wiped out by an empty one.
-		const QString designation =
-			CableManager::nextDesignation(project, diagram, rule);
-		if (!designation.isEmpty()) {
-			cable->setDesignation(designation);
-				//The copy is numbered by the rule, so whatever the
-				//source was called by hand is not carried over
-			cable->setDesignationByHand(false);
+		else
+		{
+			for (const CableCore &core : std::as_const(carried))
+				cable->setCore(core);
 		}
 		cable->addPart(own);
 
@@ -312,8 +382,17 @@ QList<CableCopy::Wired> CableCopy::wire(Diagram *diagram,
 				//and here it comes to a stop. He can give such a label
 				//one of those wires himself afterwards, by dragging it
 				//there, which is where the question is still asked.
+				//
+				//A wire which came with this copy is one of the wires
+				//nobody holds: until the undo step renews its identity
+				//it still answers to the source's, so a refresh worked
+				//out meanwhile (a core bound a moment ago makes one run)
+				//writes the source cable's field back onto it. Same as
+				//the claim just below, which is not asked about a fresh
+				//wire either.
 			const QUuid holder_uuid = conductor->properties().m_cable_uuid;
-			if (!holder_uuid.isNull() && holder_uuid != cable->uuid())
+			if (!fresh.contains(conductor)
+				&& !holder_uuid.isNull() && holder_uuid != cable->uuid())
 			{
 				const Cable *previous = CableManager::cableByUuid(project, holder_uuid);
 				if (previous
@@ -365,6 +444,36 @@ QList<CableCopy::Wired> CableCopy::wire(Diagram *diagram,
 		wired.append(wired_line);
 	}
 	return wired;
+}
+
+/**
+	@brief CableCopy::ownsCable
+	Whether the command for @p line may take its cable into the project
+	and move the numbering rule on.
+
+	The sections of one cable travel as one cable with one number
+	(CableCopy::read), so one command only may own it: the one for the
+	section which came first. Every further section adds its own section
+	to a cable which is already there, and costs no number -- otherwise
+	a cable drawn in two sections would spend two, and the next cable
+	drawn would skip one.
+
+	Worked out from the cable rather than from the batch of lines being
+	put down, because the sections of one cable can arrive in more than
+	one batch: a plant copied folio by folio shares one cable across
+	several calls.
+	@param line one line which was wired
+	@return true when its command owns the cable
+*/
+bool CableCopy::ownsCable(const Wired &line)
+{
+	if (!line.part) return false;
+	const Cable *cable = line.part->cable();
+	if (!cable) return false;
+
+	const QList<CablePartData> sections = cable->parts();
+	return !sections.isEmpty()
+			&& sections.first().uuid == line.part->partUuid();
 }
 
 /**
