@@ -317,6 +317,7 @@ CableProperties Cable::properties() const
 	properties.show_installation = m_show_installation;
 	properties.show_location = m_show_location;
 	properties.show_length = m_show_length;
+	properties.show_core_names = m_show_core_names;
 	properties.texts = m_texts;
 	properties.text_offset = m_text_offset;
 	properties.core_offset = m_core_offset;
@@ -349,6 +350,7 @@ void Cable::setProperties(const CableProperties &properties)
 	m_show_installation = properties.show_installation;
 	m_show_location = properties.show_location;
 	m_show_length = properties.show_length;
+	m_show_core_names = properties.show_core_names;
 	m_texts = properties.texts;
 	m_text_offset = properties.text_offset;
 	m_core_offset = properties.core_offset;
@@ -878,6 +880,9 @@ QDomElement Cable::toXml(QDomDocument &document) const
 	if (!m_show_length) {
 		root.setAttribute(QLatin1String("show_length"), QLatin1String("0"));
 	}
+	if (!m_show_core_names) {
+		root.setAttribute(QLatin1String("show_core_names"), QLatin1String("0"));
+	}
 	if (!m_type.isEmpty()) {
 		root.setAttribute(QLatin1String("type"), m_type);
 	}
@@ -1019,6 +1024,8 @@ void Cable::fromXml(const QDomElement &element)
 		QLatin1String("show_location"), QLatin1String("1")).toInt() != 0;
 	m_show_length = element.attribute(
 		QLatin1String("show_length"), QLatin1String("1")).toInt() != 0;
+	m_show_core_names = element.attribute(
+		QLatin1String("show_core_names"), QLatin1String("1")).toInt() != 0;
 	m_type = element.attribute(QLatin1String("type"));
 	m_core_count = qMax(0, element.attribute(QLatin1String("cores"), QLatin1String("0")).toInt());
 

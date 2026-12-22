@@ -2763,6 +2763,7 @@ QVariantMap QetScriptApi::cableProperties(const QString &cableUuid) const
 		{QStringLiteral("show_installation"), p.show_installation},
 		{QStringLiteral("show_location"), p.show_location},
 		{QStringLiteral("show_length"), p.show_length},
+		{QStringLiteral("show_core_names"), p.show_core_names},
 		{QStringLiteral("text_offset_x"), p.text_offset.x()},
 		{QStringLiteral("text_offset_y"), p.text_offset.y()},
 		{QStringLiteral("core_offset_x"), p.core_offset.x()},
@@ -2818,7 +2819,8 @@ bool QetScriptApi::setCableProperty(const QString &cableUuid,
 		else if (property == QLatin1String("show_type")) after.show_type = show;
 		else if (property == QLatin1String("show_installation")) after.show_installation = show;
 		else if (property == QLatin1String("show_location")) after.show_location = show;
-		else after.show_length = show;
+		else if (property == QLatin1String("show_length")) after.show_length = show;
+		else after.show_core_names = show;
 	} else if (property.contains(QLatin1String("_offset_"))) {
 		bool ok = false;
 		const double offset = value.toDouble(&ok);
