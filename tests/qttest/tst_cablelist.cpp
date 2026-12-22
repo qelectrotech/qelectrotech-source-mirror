@@ -23,6 +23,7 @@
 #include "cablelist/cablelistrows.h"
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "conductorautonumerotation.h"
 #include "conductorproperties.h"
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
@@ -418,6 +419,101 @@ class tst_cablelist : public QObject
 		QCOMPARE(section(0), QString());
 		QVERIFY(wires.at(0)->properties().m_cable_uuid.isNull());
 		QVERIFY(!wires.at(0)->properties().m_section_from_cable);
+	}
+
+		//The section a cable gives its cores is no value of the potential
+		//they are on: a wire drawn there takes it neither from two cores
+		//which differ in their slot (applyForEqualAttributes) nor from one
+		//core alone (the whole properties of the potential), and the file
+		//does not keep it on that wire
+	void aNewWireTakesNoSectionFromACore()
+	{
+		const QString given = QStringLiteral("1.5 mm²");
+		for (int count : {2, 1}) {
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			Cable *w1 = cable(project, QStringLiteral("W1"));
+			w1->setCoreCount(2);
+			const QUuid part = drawOn(w1, folio);
+			Element *k1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-K1"), QPointF(100, 100));
+			Element *h1 = symbol(folio, QStringLiteral("simple"), QStringLiteral("-H1"), QPointF(400, 100));
+			QVERIFY(k1 && h1);
+			QList<Conductor *> cores;
+			for (int i = 0 ; i < count ; ++i) {
+				Element *m = symbol(folio, QStringLiteral("simple"), QStringLiteral("-M%1").arg(i + 1),
+									QPointF(100 + 100 * i, 300));
+				QVERIFY(m);
+				cores << new Conductor(terminalAt(k1, true), terminalAt(m, false));
+				folio->addItem(cores.last());
+				CableCore core;
+				core.core = i;
+				core.part = part;
+				core.conductor = cores.last()->uuid();
+				w1->setCore(core);
+			}
+			w1->setCrossSection(given);
+			for (Conductor *core : cores) {
+				QCOMPARE(core->properties().m_wire_section, given);
+				QVERIFY(core->properties().m_section_from_cable);
+			}
+			if (count == 2)
+				QVERIFY(!(cores.at(0)->properties() == cores.at(1)->properties()));
+
+			auto *drawn = new Conductor(terminalAt(k1, true), terminalAt(h1, false));
+			folio->addItem(drawn);
+			ConductorAutoNumerotation(drawn, folio, nullptr).numerate();
+			QCOMPARE(drawn->properties().m_wire_section, QString());
+			QVERIFY(!drawn->properties().m_section_from_cable);
+
+			QString saved = QStringLiteral("missing");
+			const QDomNodeList wires = project.toXml().elementsByTagName(QStringLiteral("conductor"));
+			for (int i = 0 ; i < wires.size() ; ++i) {
+				const QDomElement wire = wires.at(i).toElement();
+				if (QUuid(wire.attribute(QStringLiteral("uuid"))) == drawn->uuid())
+					saved = wire.attribute(QStringLiteral("conductor_section"));
+			}
+			QCOMPARE(saved, QString());
+				//The cores keep theirs
+			for (Conductor *core : cores)
+				QCOMPARE(core->properties().m_wire_section, given);
+		}
+	}
+
+		//applyForEqualAttributes reads a section a cable gave as no
+		//section of the wire's own, and leaves a core's own alone
+	void equalAttributesLeaveTheCableSection()
+	{
+		ConductorProperties core_1;
+		core_1.m_cable_uuid = QUuid::createUuid();
+		core_1.m_cable_slot = 0;
+		core_1.m_wire_section = QStringLiteral("1.5");
+		core_1.m_section_from_cable = true;
+		ConductorProperties core_2 = core_1;
+		core_2.m_cable_slot = 1;
+
+		ConductorProperties wire;
+		wire.m_wire_section = QStringLiteral("4");
+		for (const QList<ConductorProperties> &list : {QList<ConductorProperties>{core_1},
+													   QList<ConductorProperties>{core_1, core_2}}) {
+			ConductorProperties result = wire;
+			result.applyForEqualAttributes(list);
+			QCOMPARE(result.m_wire_section, QString());
+			QVERIFY(!result.m_section_from_cable);
+		}
+
+			//A wire's own section still spreads, but never onto a core
+		ConductorProperties own;
+		own.m_wire_section = QStringLiteral("2.5");
+		ConductorProperties result = wire;
+		result.applyForEqualAttributes({own, own});
+		QCOMPARE(result.m_wire_section, QStringLiteral("2.5"));
+		result = core_1;
+		result.applyForEqualAttributes({own, own});
+		QCOMPARE(result.m_wire_section, QStringLiteral("1.5"));
+		QVERIFY(result.m_section_from_cable);
+		result = core_1;
+		result.applyForEqualAttributes({own});
+		QCOMPARE(result.m_wire_section, QStringLiteral("1.5"));
 	}
 
 		//A cable's comment (#2002): kept by the file only when there is

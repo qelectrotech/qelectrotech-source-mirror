@@ -612,6 +612,18 @@ bool ConductorProperties::followDrawingStandard(bool iec)
 }
 
 /**
+	@brief cableFreeSection
+	@param properties
+	@return the cross-section @p properties holds as the wire's own: none
+	when its cable gave it (@see ConductorProperties::m_section_from_cable)
+*/
+static QString cableFreeSection(const ConductorProperties &properties)
+{
+	return properties.m_section_from_cable ? QString()
+										   : properties.m_wire_section;
+}
+
+/**
 	@brief ConductorProperties::applyForEqualAttributes
 	Test each attribute of properties in the list separatly.
 	For each attributes, if is equal, the attribute is apply to this.
@@ -641,7 +653,8 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 		m_potential_type     = cp.m_potential_type;
 		m_tension_protocol   = cp.m_tension_protocol;
 		m_wire_color         = cp.m_wire_color;
-		m_wire_section       = cp.m_wire_section;
+		if (!m_section_from_cable)
+			m_wire_section   = cableFreeSection(cp);
 		m_conductor_type     = cp.m_conductor_type;
 		text_size            = cp.text_size;
 		cond_size            = cp.cond_size;
@@ -839,14 +852,15 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 		m_wire_color = s_value;
 	equal = true;
 
-		//conductor_section
-	s_value = clist.first().m_wire_section;
+		//conductor_section: one a cable gives its core is no value of
+		//the potential, and a core keeps the one its cable gives
+	s_value = cableFreeSection(clist.first());
 	for(ConductorProperties cp : clist)
 	{
-		if (cp.m_wire_section != s_value)
+		if (cableFreeSection(cp) != s_value)
 			equal = false;
 	}
-	if (equal)
+	if (equal && !m_section_from_cable)
 		m_wire_section = s_value;
 	equal = true;
 
