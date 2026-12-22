@@ -261,16 +261,16 @@ class tst_cabletypepick : public QObject
 		QCOMPARE(cable->manufacturerReference(), QStringLiteral("TYPED-BY-HAND"));
 	}
 
-		//Only a cable which has a cross-section takes the new type's, and
-		//only when the file gives one
+		//The cross-section is that of the new type, none when the file
+		//gives none
 	void aCrossSectionFollowsTheType_data()
 	{
 		QTest::addColumn<QString>("had");
 		QTest::addColumn<QString>("type");
 		QTest::addColumn<QString>("has");
 		QTest::newRow("the new type's") << QStringLiteral("0.5") << QStringLiteral("NYM-J 3G2,5") << QStringLiteral("2.5");
-		QTest::newRow("not given") << QStringLiteral("0.5") << QStringLiteral("OLFLEX 4G1") << QStringLiteral("0.5");
-		QTest::newRow("not used") << QString() << QStringLiteral("NYM-J 3G2,5") << QString();
+		QTest::newRow("not given") << QStringLiteral("0.5") << QStringLiteral("OLFLEX 4G1") << QString();
+		QTest::newRow("had none") << QString() << QStringLiteral("NYM-J 3G2,5") << QStringLiteral("2.5");
 	}
 
 	void aCrossSectionFollowsTheType()
@@ -301,6 +301,28 @@ class tst_cabletypepick : public QObject
 		dialog.accept();
 		QCOMPARE(cable->type(), type);
 		QCOMPARE(cable->crossSection(), has);
+
+			//One undo puts the type and the cross-section back together
+		folio->undoStack().undo();
+		QCOMPARE(cable->type(), QStringLiteral("typed in"));
+		QCOMPARE(cable->crossSection(), had);
+
+			//The same type again keeps what was typed
+		cable->setType(type);
+		cable->setCrossSection(QStringLiteral("typed"));
+		CableCreateDialog again(folio, cable);
+		QVERIFY(pick(again, type));
+		again.accept();
+		QCOMPARE(cable->crossSection(), QStringLiteral("typed"));
+
+			//A new cable of the type starts with it
+		CablePartData part;
+		part.uuid = QUuid::createUuid();
+		CableCreateDialog created(folio, QList<CableCrossing>(), part);
+		QVERIFY(pick(created, type));
+		created.accept();
+		QVERIFY(created.cable());
+		QCOMPARE(created.cable()->crossSection(), has);
 	}
 
 	void theSameTypeAgainKeepsWhatWasTyped()

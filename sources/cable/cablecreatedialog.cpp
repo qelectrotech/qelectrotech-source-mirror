@@ -1072,6 +1072,7 @@ void CableCreateDialog::accept()
 			//says so: the parts list then counts it without retyping
 		m_cable->setManufacturer(CableTypeList::manufacturer(record));
 		m_cable->setManufacturerReference(CableTypeList::manufacturerReference(record));
+		m_cable->setCrossSection(record.value(QStringLiteral("section")).trimmed());
 		m_cable->setDesignation(CableManager::nextDesignation(project, m_diagram.data()));
 		m_cable->addPart(m_part);
 		core_slots = nextFreeSlots(needed);
@@ -1375,12 +1376,11 @@ void CableCreateDialog::acceptTypeChange()
 		properties_after.manufacturer = manufacturer;
 		properties_after.manufacturer_reference = reference;
 	}
-		//A cable which has a cross-section takes the new type's, when the
-		//file gives one: the old one would be said of the new cores
-	const QString section = record.value(QStringLiteral("section")).trimmed();
-	if (type != before.type && !section.isEmpty()
-			&& !properties_after.cross_section.isEmpty()) {
-		properties_after.cross_section = section;
+		//The cross-section is that of the new type, none when the file
+		//gives none: the old one would be said of the new cores, and the
+		//check of the wires would believe it
+	if (type != before.type) {
+		properties_after.cross_section = record.value(QStringLiteral("section")).trimmed();
 	}
 
 	QList<QUndoCommand *> steps;
