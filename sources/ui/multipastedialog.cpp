@@ -49,6 +49,9 @@ MultiPasteDialog::MultiPasteDialog(Diagram *diagram, QWidget *parent) :
 	m_origin = br.topLeft();
 
 	m_document = m_diagram->selectionFragment();
+	if (m_diagram->project()) {
+		m_project_was_modified = m_diagram->project()->projectOptionsWereModified();
+	}
 	updatePreview();
 }
 
@@ -69,6 +72,14 @@ MultiPasteDialog::~MultiPasteDialog()
 				m_diagram->removeItem(item);
 				delete item;
 			}
+		}
+
+			//Nothing of the preview is left, so the project goes on being
+			//what it was when this dialog opened: building the cable lines
+			//of the copies marks it as modified, and cancelling is not a
+			//change the user made
+		if (m_diagram->project()) {
+			m_diagram->project()->setModified(m_project_was_modified);
 		}
 	}
 
@@ -102,7 +113,8 @@ void MultiPasteDialog::updatePreview()
 			//The cable and bridge lines of the fragment come with each
 			//copy and are shown in the preview like the rest; they are
 			//put down only if the dialog is accepted
-		m_preview_lines << CopyFragment::read(m_diagram, m_document.documentElement(), pos, dc);
+		m_preview_lines << CopyFragment::read(
+					m_diagram, m_document.documentElement(), pos, dc);
 
 		m_pasted_content += dc;
 		m_pasted_content_list << dc;
@@ -115,7 +127,16 @@ void MultiPasteDialog::updatePreview()
 
 void MultiPasteDialog::on_m_button_box_accepted()
 {
-	if(m_pasted_content.count() || !m_preview_lines.isEmpty())
+		//A copy which brought neither items nor lines has nothing to put
+		//down: no macro, no undo entry, and nothing to leave behind
+	bool has_lines = false;
+	for (const CopyFragment::Lines &line : std::as_const(m_preview_lines)) {
+		if (!line.cables.isEmpty() || !line.bridges.isEmpty()) {
+			has_lines = true;
+			break;
+		}
+	}
+	if(m_pasted_content.count() || has_lines)
 	{
 		m_diagram->undoStack().beginMacro(tr("Multi-paste"));
 
