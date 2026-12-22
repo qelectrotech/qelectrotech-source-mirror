@@ -131,6 +131,10 @@ void WaitingContacts::stackMoved(int index)
 		readDevices();
 	} else if (!waitForTyping()) {
 		linkContacts();
+	} else if (!m_known) {
+			//The first contact waiting: the devices as they are now. The
+			//field may be gone without a word, with the window it is in
+		readDevices();
 	}
 }
 

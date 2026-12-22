@@ -424,6 +424,26 @@ class tst_waitingcontacts : public QObject
 		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
 	}
 
+	void theFieldIsGoneBeforeTheCoil()
+	{
+			//The ID was typed in a window which is closed by now
+		Plant plant;
+		auto *edit = new QLineEdit;
+		edit->show();
+		edit->activateWindow();
+		QVERIFY(QTest::qWaitForWindowActive(edit));
+		edit->setFocus();
+		QTest::keyClicks(edit, "K5");
+		QVERIFY(edit->isModified());
+		auto *wait = new LinkElementCommand(plant.contact);
+		wait->setWaitingId(QStringLiteral("K5"));
+		plant.project.undoStack()->push(wait);
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("K5"));
+		delete edit;
+		plant.project.undoStack()->push(labelled(plant.coil, "K5"));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+	}
+
 	void thePanelFollowsUndo()
 	{
 		Plant plant;
