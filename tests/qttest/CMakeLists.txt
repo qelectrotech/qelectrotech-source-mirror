@@ -698,6 +698,8 @@ qet_add_app_test(tst_placepartsafterhead tst_placepartsafterhead.cpp)
 qet_add_app_test(tst_devicetypeeditor tst_devicetypeeditor.cpp)
 # A contact linked to a device with a type takes a free part of the type
 qet_add_app_test(tst_devicetypelink tst_devicetypelink.cpp)
+# Linking a contact by typing the ID of its device
+qet_add_app_test(tst_devicebyid tst_devicebyid.cpp)
 # Asking which device type a master placed is
 qet_add_app_test(tst_devicetypechooser tst_devicetypechooser.cpp)
 # The label and the part asked when a symbol is placed

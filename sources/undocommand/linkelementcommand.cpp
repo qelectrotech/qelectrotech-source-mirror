@@ -79,6 +79,11 @@ LinkElementCommand::LinkElementCommand(Element *element_, QUndoCommand *parent):
 		//list the element shows.
 	m_linked_before = m_element->allLinkedElements();
 	m_linked_after = m_element->linkedElements();
+	if (m_element->linkType() == Element::Slave)
+		for (Element *elmt : std::as_const(m_linked_before))
+			if (elmt->linkType() == Element::Master
+				&& elmt->elementData().m_master_type != ElementData::PLC)
+				m_groups_before.insert(elmt, elmt->groupIndexForElement(m_element));
 	setText(QObject::tr("Edit the cross reference", "edite the cross reference"));
 }
 
@@ -335,6 +340,16 @@ void LinkElementCommand::undo()
 	}
 
 	makeLink(m_linked_before);
+		//Back on the master it had: with its contact group there, not the
+		//group it got on the other one (makeLink()), and the terminal
+		//names of that group
+	for (auto it = m_groups_before.cbegin() ; it != m_groups_before.cend() ; ++it)
+	{
+		it.key()->setGroupIndexForElement(m_element, it.value());
+		for (Terminal *terminal : m_element->terminals())
+			terminal->setUseMasterLabel(false);
+		it.key()->applyContactGroupLabels(m_element, it.value());
+	}
 	refreshCableLabelsForReport(m_element);
 	QUndoCommand::undo();
 }
