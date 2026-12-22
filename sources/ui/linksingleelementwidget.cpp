@@ -269,6 +269,7 @@ void LinkSingleElementWidget::setElement(Element *element)
 	if(m_showed_element)
 		m_showed_element->setHighlighted(false);
 	
+	m_wait = false;
 	m_unlink = false;
 	m_showed_element = nullptr;
 	m_element_to_link = nullptr;
@@ -356,8 +357,8 @@ void LinkSingleElementWidget::apply()
 		//A contact going to another master is a step of its own: merged
 		//with the step which linked it (LinkElementCommand::mergeWith()),
 		//undoing it would not bring it back to the master it had
-	const bool move = m_element_to_link && m_element
-			&& m_element->linkType() == Element::Slave && !m_element->isFree();
+	const bool move = m_wait || (m_element_to_link && m_element
+			&& m_element->linkType() == Element::Slave && !m_element->isFree());
 	QUndoCommand *undo = associatedUndo();
 	if (undo) {
 		QUndoStack &stack = m_element->diagram()->undoStack();
@@ -366,6 +367,7 @@ void LinkSingleElementWidget::apply()
 		if (move) stack.endMacro();
 	}
 	
+	m_wait = false;
 	m_unlink = false;
 	m_element_to_link = nullptr;
 	m_pending_qtwi = nullptr;
@@ -381,6 +383,10 @@ QUndoCommand *LinkSingleElementWidget::associatedUndo() const
 {
 	LinkElementCommand *undo = new LinkElementCommand(m_element);
 
+	if (m_wait) {
+		undo->setWaitingId(m_waiting_id);
+		return undo;
+	}
 	if (m_element_to_link || m_unlink)
 	{
 		if (m_element_to_link) {
@@ -982,7 +988,13 @@ void LinkSingleElementWidget::updateIdField()
 	Element *master = m_element_to_link;
 	if (!master && !m_unlink && !m_element->isFree())
 		master = m_element->linkedElements().value(0);
-	ui->m_id_field->setText(master ? DeviceById::idOf(master) : QString());
+	if (master) ui->m_id_field->setText(DeviceById::idOf(master));
+	else if (m_wait) ui->m_id_field->setText(m_waiting_id);
+	else ui->m_id_field->setText(m_unlink ? QString() : DeviceById::waitingId(m_element));
+	if (!master && !m_wait && !ui->m_id_field->text().isEmpty()) {
+		ui->m_id_message->setText(tr("Waiting for the device with this ID."));
+		ui->m_id_message->show();
+	}
 }
 
 /**
@@ -1007,6 +1019,7 @@ void LinkSingleElementWidget::idEdited()
 		ui->m_id_field->setCompleter(completer);
 	}
 	m_id_edited = true;
+	m_wait = false;
 	m_unlink = false;
 	m_element_to_link = nullptr;
 	m_pending_group_index = -1;
@@ -1033,9 +1046,13 @@ void LinkSingleElementWidget::idEntered()
 
 	const QString typed = ui->m_id_field->text().trimmed();
 	Element *linked = m_element->isFree() ? nullptr : m_element->linkedElements().value(0);
+	const bool can_wait = DeviceById::canWait(m_element);
 	if (typed.isEmpty()) {
 		m_unlink = linked;
-		if (!linked) {
+		if (!linked && !DeviceById::waitingId(m_element).isEmpty()) {
+			waitFor(QString());
+			m_id_entering = false;
+		} else if (!linked) {
 			m_id_entering = false;
 		} else if (m_live_edit) {
 			m_id_entering = false;
@@ -1048,6 +1065,11 @@ void LinkSingleElementWidget::idEntered()
 	}
 
 	const QList<DeviceById::Device> found = DeviceById::find(m_devices, typed);
+	if (found.isEmpty() && can_wait) {
+		if (typed != DeviceById::waitingId(m_element)) waitFor(typed);
+		say(tr("No device has the ID %1 yet: this contact waits for it.").arg(typed));
+		return;
+	}
 	if (found.isEmpty()) {
 		say(tr("No device in this project has the ID %1.").arg(typed));
 		return;
@@ -1103,6 +1125,20 @@ void LinkSingleElementWidget::idEntered()
 }
 
 /**
+	@brief LinkSingleElementWidget::waitFor
+	Let the contact wait for the device of the ID @p id, for none when it
+	is empty: at once with live edit, else with the properties window
+*/
+void LinkSingleElementWidget::waitFor(const QString &id)
+{
+	m_wait = true;
+	m_waiting_id = id;
+	if (!m_live_edit) return;
+	apply();
+	updateUi();
+}
+
+/**
 	@brief LinkSingleElementWidget::acceptsFullMaster
 	@return whether to link to @p master: asked when it has its number of
 	contacts already, which the list shows and a typed ID does not. The
@@ -1131,6 +1167,12 @@ bool LinkSingleElementWidget::eventFilter(QObject *watched, QEvent *event)
 {
 	if (watched == ui->m_id_field && event->type() == QEvent::KeyPress) {
 		const int key = static_cast<QKeyEvent *>(event)->key();
+			//Enter on the ID it waits for looks it up again: several devices
+			//may have it by now
+		if ((key == Qt::Key_Return || key == Qt::Key_Enter) && !m_id_edited
+			&& !ui->m_id_field->text().isEmpty()
+			&& ui->m_id_field->text() == DeviceById::waitingId(m_element))
+			idEdited();
 		if ((key == Qt::Key_Return || key == Qt::Key_Enter) && m_id_edited) {
 			idEntered();
 			return true;

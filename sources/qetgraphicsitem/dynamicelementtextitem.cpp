@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../devicebyid.h"
 #include "../undocommand/pairrepresentation.h"
 #include "dynamicelementtextitem.h"
 #include "../drawinglayers/drawinglayers.h"
@@ -1160,6 +1161,12 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 		if(m_parent_element.data()->linkType() == Element::Slave)
 		{
 			connect(m_parent_element.data(), &Element::linkedElementChanged, this, &DynamicElementTextItem::masterChanged);
+				//The ID a contact waits for is its own information
+			connect(m_parent_element.data(), &Element::elementInfoChange, this, [this]() {
+				if (drawsLabel() && DeviceById::canWait(parentElement())
+					&& parentElement()->allLinkedElements().isEmpty())
+					elementInfoChanged();
+			});
 			if(m_parent_element.data()->diagram())
 			{
 				connect(m_parent_element.data()->diagram()->project(), &QETProject::XRefPropertiesChanged, this, &DynamicElementTextItem::updateXref);
@@ -1175,8 +1182,12 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 					//label whose link is not there any more
 				connect(m_parent_element.data()->diagram()->project(), &QETProject::diagramRemoved, this, &DynamicElementTextItem::masterChanged);
 			}
+			if (m_parent_element.data()->diagram() && m_parent_element.data()->diagram()->project())
+				connect(m_parent_element.data()->diagram()->project(), &QETProject::contactsFollowIdChanged,
+						this, &DynamicElementTextItem::masterChanged);
 				//The parent is already linked, wa call master changed for init the connection
-			if(!m_parent_element.data()->linkedElements().isEmpty())
+			if(!m_parent_element.data()->linkedElements().isEmpty()
+			   || !DeviceById::waitingId(m_parent_element.data()).isEmpty())
 				masterChanged();
 		}
 		else if((m_parent_element.data()->linkType() & Element::AllReport) ||
@@ -1576,6 +1587,9 @@ void DynamicElementTextItem::elementInfoChanged()
 		if (label_element != element) {
 			dc.addValue(QETInformation::ELMT_LABEL, label_element->labelForDisplay());
 		}
+	} else if (drawsLabel()) {
+			//A contact waiting for its device shows the ID it waits for
+		dc.addValue(QETInformation::ELMT_LABEL, DeviceById::waitingId(parentElement()));
 	}
 	
 	QString final_text;
@@ -1592,6 +1606,8 @@ void DynamicElementTextItem::elementInfoChanged()
 
 			if (element) {
 				final_text = label_element->infoForDisplay(m_info_name, parentElement());
+			} else {
+				final_text = dc.value(m_info_name).toString();
 			}
 		}
 		else {

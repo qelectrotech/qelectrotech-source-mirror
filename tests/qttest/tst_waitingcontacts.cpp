@@ -1,0 +1,477 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include "qetapptest.h"
+
+#include <ElementsCollection/elementslocation.h>
+#include <ElementsCollection/xmlelementcollection.h>
+#include <devicebyid.h>
+#include <devicetype/devicetype.h>
+#include <diagram.h>
+#include <factory/elementfactory.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/structureboxitem.h>
+#include <qetgraphicsitem/terminal.h>
+#include <qetproject.h>
+#include <qetresult.h>
+#include <ui/contactgroupselectiondialog.h>
+#include <ui/elementpropertieswidget.h>
+#include <ui/linksingleelementwidget.h>
+#include <undocommand/linkelementcommand.h>
+#include <utils/qetsettings.h>
+
+#include <QAction>
+#include <QCompleter>
+#include <QDialog>
+#include <QDomDocument>
+#include <QInputDialog>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSqlQuery>
+#include <QTableWidget>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QUndoStack>
+#include <QVBoxLayout>
+#include <QtTest>
+
+/**
+	Linking a contact to its device by typing the ID of the device
+	(DeviceById and the field of LinkSingleElementWidget): its label, or
+	its label with its place. Several devices with the ID: the user says
+	which, it is never guessed.
+*/
+#include <autoNum/elementautonumschemecommand.h>
+#include <dataBase/projectdatabase.h>
+#include <devicebyid.h>
+#include <diagram.h>
+#include <diagramcontent.h>
+#include <duplicatelabels.h>
+#include <factory/elementfactory.h>
+#include <qetgraphicsitem/dynamicelementtextitem.h>
+#include <qetgraphicsitem/element.h>
+#include <qetproject.h>
+#include <ui/elementpropertieswidget.h>
+#include <undocommand/addgraphicsobjectcommand.h>
+#include <undocommand/changeelementinformationcommand.h>
+#include <undocommand/deleteqgraphicsitemcommand.h>
+#include <undocommand/linkelementcommand.h>
+
+#include <QInputDialog>
+#include <QLabel>
+#include <QLineEdit>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QUndoStack>
+#include <QtTest>
+
+/**
+	Contacts waiting for the device of their ID (WaitingContacts), in a
+	project where they may (QETProject::contactsFollowId()).
+*/
+class tst_waitingcontacts : public QObject
+{
+	Q_OBJECT
+
+	static QString define(QETProject &project, const QString &name, const QString &link_type,
+						  const QString &kind, const QString &more = QString())
+	{
+		QDomDocument document;
+		document.setContent(QStringLiteral(
+			"<definition type=\"element\" link_type=\"%1\" width=\"40\" height=\"40\" hotspot_x=\"10\" hotspot_y=\"20\">"
+			"<uuid uuid=\"%2\"/><names><name lang=\"en\">%3</name></names>"
+			"<kindInformations><kindInformation name=\"type\">%4</kindInformation>%5</kindInformations>"
+			"<description><line x1=\"0\" y1=\"-10\" x2=\"0\" y2=\"10\"/>"
+			"<terminal x=\"0\" y=\"10\" orientation=\"s\" uuid=\"%6\" name=\"\"/></description></definition>")
+				.arg(link_type, QUuid::createUuid().toString(), name, kind, more,
+					 QUuid::createUuid().toString()));
+		project.embeddedElementCollection()->addElementDefinition(QStringLiteral("import"), name, document.documentElement());
+		return QStringLiteral("embed://import/") + name + QStringLiteral(".elmt");
+	}
+
+	static Element *place(Diagram *folio, const QString &location, QPointF pos,
+						  const QMap<QString, QString> &values = {})
+	{
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+					ElementsLocation(location, folio->project()), nullptr, &state);
+		if (state || !element) return nullptr;
+		folio->addItem(element);
+		element->setPos(pos);
+		DiagramContext info = element->elementInformations();
+		for (auto it = values.cbegin() ; it != values.cend() ; ++it) info.addValue(it.key(), it.value());
+		element->setElementInformations(info);
+		return element;
+	}
+
+		//A coil with no label and a contact, each on its folio
+	struct Plant
+	{
+		QETProject project;
+		Diagram *first = nullptr, *second = nullptr;
+		Element *coil = nullptr, *contact = nullptr;
+		QString coil_symbol, contact_symbol;
+
+		explicit Plant(bool follow = true, const QString &more = QString())
+		{
+			first = project.addNewDiagram();
+			second = project.addNewDiagram();
+			coil_symbol = define(project, QStringLiteral("coil"), QStringLiteral("master"), QStringLiteral("coil"), more);
+			contact_symbol = define(project, QStringLiteral("contact"), QStringLiteral("slave"), QStringLiteral("simple"),
+									QStringLiteral("<kindInformation name=\"state\">NO</kindInformation>"));
+			coil = place(first, coil_symbol, QPointF(100, 100));
+			contact = place(second, contact_symbol, QPointF(100, 300));
+			showLabel(contact);
+			project.setContactsFollowId(follow);
+			project.undoStack()->clear();
+		}
+	};
+
+	static void showLabel(Element *element)
+	{
+		auto *text = new DynamicElementTextItem(element);
+		text->setTextFrom(DynamicElementTextItem::ElementInfo);
+		text->setInfoName(QStringLiteral("label"));
+		element->addDynamicTextItem(text);
+	}
+	static QString shown(Element *element) {return element->dynamicTextItems().first()->toPlainText();}
+
+	static QUndoCommand *labelled(Element *element, const QString &label)
+	{
+		const DiagramContext old = element->elementInformations();
+		DiagramContext info = old;
+		info.addValue(QStringLiteral("label"), label);
+		return new ChangeElementInformationCommand(element, old, info);
+	}
+	static void remove(Element *element)
+	{
+		DiagramContent content;
+		content.m_elements << element;
+		element->diagram()->undoStack().push(new DeleteQGraphicsItemCommand(element->diagram(), content));
+	}
+	static void type(Element *contact, const QString &id)
+	{
+		ElementPropertiesWidget panel(contact);
+		panel.setLiveEdit(true);
+		auto *edit = panel.findChild<QLineEdit *>(QStringLiteral("m_id_field"));
+		edit->selectAll();
+		if (id.isEmpty()) QTest::keyClick(edit, Qt::Key_Delete);
+		else QTest::keyClicks(edit, id);
+		QTest::keyClick(edit, Qt::Key_Return);
+	}
+
+  private slots:
+	void initTestCase() {QETProject::setBackupEnabled(false);}
+
+	void theSettingIsSavedOnlyWhenOn()
+	{
+		Plant plant(false);
+		QVERIFY(!plant.project.contactsFollowId());
+		QVERIFY(!plant.project.toXml().toString().contains(QStringLiteral("contact_ids")));
+			//Off: an ID no device has is not kept, and a label the file has
+			//from before is not shown
+		type(plant.contact, "K9");
+		QCOMPARE(plant.project.undoStack()->count(), 0);
+		const QString before = shown(plant.contact);
+		plant.first->undoStack().push(labelled(plant.contact, "K1"));
+		QCOMPARE(shown(plant.contact), before);
+		plant.first->undoStack().push(labelled(plant.coil, "K1"));
+		QVERIFY(plant.contact->isFree());
+
+			//On: shown, but the coil there already has not just got its ID
+		plant.project.setContactsFollowId(true);
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+		plant.first->undoStack().push(labelled(plant.contact, "K1"));
+		QVERIFY(plant.contact->isFree());
+		QTemporaryDir dir;
+		plant.project.setFilePath(dir.filePath(QStringLiteral("ids.qet")));
+		QVERIFY(plant.project.write().isOk());
+		QETProject back(dir.filePath(QStringLiteral("ids.qet")));
+		QVERIFY(back.contactsFollowId());
+		plant.project.setContactsFollowId(false);
+		QCOMPARE(shown(plant.contact), QString());
+	}
+
+	void linkedWhenTheCoilGetsTheId()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		type(plant.contact, "K1");
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("K1"));
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+		QCOMPARE(stack->count(), 1);
+
+			//Another ID, then the one it waits for: one step
+		stack->push(labelled(plant.coil, "K2"));
+		QVERIFY(plant.contact->isFree());
+		Element *other = place(plant.first, plant.coil_symbol, QPointF(300, 100));
+		stack->push(labelled(other, "-K1"));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({other}));
+		QCOMPARE(stack->count(), 3);
+		QCOMPARE(shown(plant.contact), QStringLiteral("-K1"));
+		QVERIFY(DeviceById::waitingId(plant.contact).isEmpty());
+
+		for (int i = 0 ; i < 2 ; ++i) {
+			stack->undo();
+			QVERIFY(plant.contact->isFree());
+			QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+			stack->redo();
+			QCOMPARE(plant.contact->linkedElements(), QList<Element *>({other}));
+			QCOMPARE(shown(plant.contact), QStringLiteral("-K1"));
+		}
+			//Several steps at once, as picked in the undo list
+		stack->setIndex(0);
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(shown(plant.contact), QString());
+		stack->setIndex(3);
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({other}));
+			//Undone and something else done: the link is gone with its step
+		stack->undo();
+		stack->push(labelled(place(plant.first, plant.coil_symbol, QPointF(500, 100)), "K5"));
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(stack->count(), 3);
+		stack->undo();
+		stack->redo();
+		QVERIFY(plant.contact->isFree());
+			//Renamed: its contacts stay its own
+		stack->push(labelled(other, "K1"));
+		stack->push(labelled(other, "K7"));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({other}));
+		QCOMPARE(shown(plant.contact), QStringLiteral("K7"));
+	}
+
+	void otherStepsWithTheSameContact()
+	{
+			//One step gives both their ID; the coil is then deleted, and
+			//the contact given another ID
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		type(plant.contact, "K9");
+		stack->beginMacro(QStringLiteral("both"));
+		stack->push(labelled(plant.contact, "K1"));
+		stack->push(labelled(plant.coil, "K1"));
+		stack->endMacro();
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		remove(plant.coil);
+		type(plant.contact, "K3");
+		QCOMPARE(stack->count(), 4);
+
+		const auto check = [&](int at) {
+			const bool linked = at == 2;
+			QCOMPARE(plant.contact->linkedElements(), linked ? QList<Element *>({plant.coil}) : QList<Element *>());
+			QCOMPARE(DeviceById::waitingId(plant.contact), QStringList({"", "K9", "", "K1", "K3"}).at(at));
+			QCOMPARE(shown(plant.contact), QStringList({"", "K9", "K1", "K1", "K3"}).at(at));
+		};
+		for (int to : {3, 2, 1, 0, 1, 2, 3, 4, 0, 4, 2, 4, 1, 3, 0, 2, 0, 3, 1, 4}) {
+			stack->setIndex(to);
+			QCOMPARE(stack->index(), to);
+			check(to);
+			if (QTest::currentTestFailed()) return;
+		}
+	}
+
+	void placedWithItsLabel()
+	{
+		Plant plant;
+		type(plant.contact, "K1");
+		int state = 0;
+		Element *coil = ElementFactory::Instance()->createElement(
+					ElementsLocation(plant.coil_symbol, &plant.project), nullptr, &state);
+		DiagramContext info = coil->elementInformations();
+		info.addValue(QStringLiteral("label"), QStringLiteral("K1"));
+		coil->setElementInformations(info);
+		plant.project.undoStack()->push(new AddGraphicsObjectCommand(coil, plant.first, QPointF(300, 100)));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({coil}));
+		plant.project.undoStack()->undo();
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+		plant.project.undoStack()->redo();
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({coil}));
+	}
+
+	void severalDevicesAreNotGuessed()
+	{
+		Plant plant;
+		type(plant.contact, "K1");
+		Element *other = place(plant.first, plant.coil_symbol, QPointF(300, 100));
+		QUndoStack *stack = plant.project.undoStack();
+		stack->beginMacro(QStringLiteral("two"));
+		stack->push(labelled(plant.coil, "K1"));
+		stack->push(labelled(other, "K1"));
+		stack->endMacro();
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+
+			//Enter on the ID it waits for asks which
+		bool asked = false;
+		QTimer::singleShot(0, qApp, [&asked]() {
+			auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+			if (!dialog) return;
+			asked = dialog->comboBoxItems().size() == 2;
+			dialog->accept();
+		});
+		ElementPropertiesWidget panel(plant.contact);
+		panel.setLiveEdit(true);
+		QTest::keyClick(panel.findChild<QLineEdit *>(QStringLiteral("m_id_field")), Qt::Key_Return);
+		QVERIFY(asked);
+		QVERIFY(!plant.contact->isFree());
+		QVERIFY(DeviceById::waitingId(plant.contact).isEmpty());
+	}
+
+	void deletedCoilIsWaitedFor()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		stack->push(labelled(plant.coil, "K1"));
+		type(plant.contact, "K1");
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		remove(plant.coil);
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+		stack->undo();
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		QVERIFY(plant.contact->elementInformations().value(QStringLiteral("label")).toString().isEmpty());
+		stack->redo();
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+		Element *next = place(plant.first, plant.coil_symbol, QPointF(300, 100));
+		stack->push(labelled(next, "K1"));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({next}));
+
+			//Another place has a K1 too: the full ID is kept
+		Element *far = place(plant.first, plant.coil_symbol, QPointF(500, 100),
+							 {{QStringLiteral("location"), QStringLiteral("CP2")}});
+		stack->push(labelled(far, "K1"));
+		const DiagramContext old = next->elementInformations();
+		DiagramContext info = old;
+		info.addValue(QStringLiteral("location"), QStringLiteral("CP1"));
+		stack->push(new ChangeElementInformationCommand(next, old, info));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({next}));
+		remove(next);
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("+CP1-K1"));
+		QCOMPARE(shown(plant.contact), QStringLiteral("+CP1-K1"));
+	}
+
+	void unlinkedByHandWaitsForNone()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		type(plant.contact, "K1");
+		stack->push(labelled(plant.coil, "K1"));
+		auto *unlink = new LinkElementCommand(plant.contact);
+		unlink->unlinkAll();
+		stack->push(unlink);
+		QCOMPARE(shown(plant.contact), QString());
+		QVERIFY(DeviceById::waitingId(plant.contact).isEmpty());
+			//Emptying the field of one which waits
+		type(plant.contact, "K8");
+		QCOMPARE(shown(plant.contact), QStringLiteral("K8"));
+		type(plant.contact, QString());
+		QCOMPARE(shown(plant.contact), QString());
+		stack->undo();
+		QCOMPARE(shown(plant.contact), QStringLiteral("K8"));
+	}
+
+	void theLabelIsStillBeingTyped()
+	{
+			//K1 on the way to K12 is not the ID of the coil
+		Plant plant;
+		type(plant.contact, "K1");
+		Element *second = place(plant.second, plant.contact_symbol, QPointF(200, 300));
+		type(second, "K12");
+		QLineEdit edit;
+		connect(&edit, &QLineEdit::textEdited, &edit, [&plant](const QString &text) {
+			plant.project.undoStack()->push(labelled(plant.coil, text));
+		});
+		edit.show();
+		edit.activateWindow();
+		QVERIFY(QTest::qWaitForWindowActive(&edit));
+		edit.setFocus();
+		QTest::keyClicks(&edit, "K1");
+		QVERIFY(plant.contact->isFree());
+		QTest::keyClicks(&edit, "2");
+		QTest::keyClick(&edit, Qt::Key_Return);
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(second->linkedElements(), QList<Element *>({plant.coil}));
+		plant.project.undoStack()->undo();
+		QVERIFY(second->isFree());
+		QCOMPARE(DeviceById::waitingId(second), QStringLiteral("K12"));
+	}
+
+	void foliosNotBuiltYet()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("lazy.qet"));
+		QUuid contact, coil;
+		{
+			Plant plant;
+			type(plant.contact, "K1");
+			contact = plant.contact->uuid();
+			coil = plant.coil->uuid();
+			plant.project.setFilePath(path);
+			QVERIFY(plant.project.write().isOk());
+		}
+		QETProject project(path);
+		QVERIFY(project.unloadedFolioCount() > 0);
+		Element *master = project.buildSymbol(coil);
+		QVERIFY(master);
+		QVERIFY(!project.folios().at(1)->isLoaded());
+			//The first step after opening
+		project.undoStack()->push(labelled(master, "K1"));
+		QCOMPARE(master->linkedElements().size(), 1);
+		QCOMPARE(master->linkedElements().first()->uuid(), contact);
+		QCOMPARE(shown(master->linkedElements().first()), QStringLiteral("K1"));
+		project.undoStack()->undo();
+		QCOMPARE(shown(project.buildSymbol(contact)), QStringLiteral("K1"));
+	}
+
+	void aWaitingIdIsNotInUse()
+	{
+		Plant plant;
+		type(plant.contact, "K1");
+		Element *second = place(plant.second, plant.contact_symbol, QPointF(200, 300));
+		type(second, "K1");
+		QVERIFY(DuplicateLabels::find(&plant.project).isEmpty());
+		QVERIFY(!ElementAutoNumSchemeCommand::labelsHeldBesides(&plant.project, plant.coil)
+				.contains(QStringLiteral("K1")));
+			//Both are linked by the one step
+		plant.project.undoStack()->push(labelled(plant.coil, "K1"));
+		QCOMPARE(plant.coil->linkedElements().size(), 2);
+		plant.project.undoStack()->undo();
+		QVERIFY(plant.coil->linkedElements().isEmpty());
+	}
+
+	void waitingForAPlaceToo()
+	{
+			//The coil has the label all along: it gets the ID with its
+			//location, its own or that of its folio
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		stack->push(labelled(plant.coil, "K1"));
+		type(plant.contact, "+CP1-K1");
+		QCOMPARE(shown(plant.contact), QStringLiteral("+CP1-K1"));
+		stack->push(labelled(place(plant.first, plant.coil_symbol, QPointF(300, 100)), "K2"));
+		QVERIFY(plant.contact->isFree());
+		const DiagramContext old = plant.coil->elementInformations();
+		DiagramContext info = old;
+		info.addValue(QStringLiteral("location"), QStringLiteral("CP1"));
+		stack->push(new ChangeElementInformationCommand(plant.coil, old, info));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		stack->undo();
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("+CP1-K1"));
+	}
+
+	void aFullDeviceIsLeftToTheUser()
+	{
+		Plant plant(true, QStringLiteral("<kindInformation name=\"max_slaves\">1</kindInformation>"));
+		type(plant.contact, "K1");
+		Element *second = place(plant.second, plant.contact_symbol, QPointF(200, 300));
+		type(second, "K1");
+		plant.project.undoStack()->push(labelled(plant.coil, "K1"));
+		QCOMPARE(plant.coil->linkedElements().size(), 1);
+		QCOMPARE(int(plant.contact->isFree()) + int(second->isFree()), 1);
+	}
+};
+
+QET_APP_TEST_MAIN(tst_waitingcontacts)
+#include "tst_waitingcontacts.moc"

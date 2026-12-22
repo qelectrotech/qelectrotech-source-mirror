@@ -65,6 +65,7 @@
 #include <memory>
 #include <optional>
 
+class WaitingContacts;
 class Diagram;
 class Element;
 class ReportElement;
@@ -452,6 +453,8 @@ class QETProject : public QObject
 		void setDesignationDisplay(DesignationDisplay display);
 		bool followDeviceTypes() const;
 		void setFollowDeviceTypes(bool follow);
+		bool contactsFollowId() const;
+		void setContactsFollowId(bool follow);
 		const ProjectLanguages &languages() const {return m_languages;}
 		void setLanguages(const ProjectLanguages &languages);
 		const PotentialTypes &potentialTypes() const {return m_potential_types;}
@@ -647,6 +650,8 @@ class QETProject : public QObject
 		void projectInformationsChanged(QETProject *);
 			/// The revision list changed (setRevisions())
 		void revisionsChanged();
+			/// contactsFollowId() changed
+		void contactsFollowIdChanged();
 		void diagramAdded(QETProject *, Diagram *);
 		void diagramRemoved(QETProject *, Diagram *);
 		void projectModified(QETProject *, bool);
@@ -740,6 +745,7 @@ class QETProject : public QObject
 		void readWireShapesXml(QDomDocument &xml_project);
 		void readDesignationDisplayXml(QDomDocument &xml_project);
 		void readDeviceTypeRulesXml(QDomDocument &xml_project);
+		void readContactIdsXml(QDomDocument &xml_project);
 		void readLanguagesXml(QDomDocument &xml_project);
 		void readPotentialTypesXml(QDomDocument &xml_project);
 		void readRevisionsXml(QDomDocument &xml_project);
@@ -770,6 +776,7 @@ class QETProject : public QObject
 		void writeWireShapesXml(QDomElement &);
 		void writeDesignationDisplayXml(QDomElement &);
 		void writeDeviceTypeRulesXml(QDomElement &);
+		void writeContactIdsXml(QDomElement &);
 		void writeLanguagesXml(QDomElement &);
 		void writePotentialTypesXml(QDomElement &);
 		void writeRevisionsXml(QDomElement &);
@@ -929,6 +936,10 @@ class QETProject : public QObject
 			/// Placing and linking follow the device types, see
 			/// followDeviceTypes()
 		bool m_follow_device_types = false;
+			/// Contacts keep the ID of a device not drawn yet, see
+			/// contactsFollowId()
+		bool m_contacts_follow_id = false;
+		WaitingContacts *m_waiting_contacts = nullptr;
 			/// The texts in other languages, see ProjectLanguages
 		ProjectLanguages m_languages;
 			/// The potential types and whether conductors are drawn from them

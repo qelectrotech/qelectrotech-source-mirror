@@ -512,6 +512,14 @@ QList<QETProject::SymbolNumbering> numberedFollowers(const QETProject *project, 
 	}
 	return list;
 }
+	/// Whether the label of @p symbol is not one of its own but the ID of
+	/// the device a contact waits for (QETProject::contactsFollowId()):
+	/// the device numbered may be the one
+bool isWaitingId(const QETProject *project, const QETProject::SymbolNumbering &symbol)
+{
+	return !symbol.numbered && project->contactsFollowId();
+}
+
 } // namespace
 
 /**
@@ -528,7 +536,7 @@ QSet<QString> ElementAutoNumSchemeCommand::labelsHeldBesides(const QETProject *p
 	}
 		//Folios not built yet answer from what building them would give
 	for (const auto &symbol : project->symbolNumbering()) {
-		if (symbol.element != element) {
+		if (symbol.element != element && !isWaitingId(project, symbol)) {
 			labels << symbol.label;
 		}
 	}
@@ -682,7 +690,7 @@ QList<int> ElementAutoNumSchemeCommand::freeNumbers(const QETProject *project,
 	QSet<QString> labels;
 		//Folios not built yet answer from what building them would give
 	for (const auto &symbol : project->symbolNumbering()) {
-		if (symbol.element != element) {
+		if (symbol.element != element && !isWaitingId(project, symbol)) {
 			labels << symbol.label;
 		}
 	}

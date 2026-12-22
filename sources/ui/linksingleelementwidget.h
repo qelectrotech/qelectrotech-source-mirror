@@ -85,6 +85,7 @@ class LinkSingleElementWidget : public AbstractElementPropertiesEditorWidget
 		void updateIdField();
 		void idEdited();
 		void idEntered();
+		void waitFor(const QString &id);
 		bool acceptsFullMaster(Element *master);
 
 	private slots:
@@ -134,6 +135,10 @@ class LinkSingleElementWidget : public AbstractElementPropertiesEditorWidget
 
 		/// The ID typed was changed and not looked up yet
 	bool m_id_edited = false;
+		/// The contact is to wait for the device of the ID m_waiting_id, or
+		/// for none when it is empty
+	bool m_wait = false;
+	QString m_waiting_id;
 		/// The devices the contact may be linked to, read when the ID is
 		/// first changed: a large project has many
 	QList<DeviceById::Device> m_devices;

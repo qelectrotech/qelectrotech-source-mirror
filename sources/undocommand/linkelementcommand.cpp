@@ -17,6 +17,7 @@
 */
 #include "linkelementcommand.h"
 
+#include "../devicebyid.h"
 #include <bridge/bridgemanager.h>
 
 #include <cable/cablemanager.h>
@@ -98,6 +99,9 @@ bool LinkElementCommand::mergeWith(const QUndoCommand *other)
 	LinkElementCommand const *undo = static_cast<const LinkElementCommand *> (other);
 	if (m_element != undo->m_element) return false;
 	m_linked_after = undo->m_linked_after;
+	m_waiting_id = undo->m_waiting_id;
+	for (auto it = undo->m_labels_before.cbegin() ; it != undo->m_labels_before.cend() ; ++it)
+		if (!m_labels_before.contains(it.key())) m_labels_before.insert(it.key(), it.value());
 	return true;
 }
 
@@ -259,13 +263,45 @@ void LinkElementCommand::unlinkAll()
 	m_linked_after.clear();
 }
 
+void LinkElementCommand::setWaitingId(const QString &id)
+{
+	m_linked_after.clear();
+	m_waiting_id = id;
+}
+
+/**
+	@brief LinkElementCommand::updateWaitingIds
+	A contact linked or let go by this command waits for no device any
+	more, but the ID it was given (setWaitingId()). Only in a project
+	where contacts may wait.
+*/
+void LinkElementCommand::updateWaitingIds()
+{
+	QList<Element *> contacts;
+	if (m_element->linkType() == Element::Slave) {
+		contacts << m_element;
+	} else if (m_element->linkType() == Element::Master) {
+		for (Element *elmt : std::as_const(m_linked_after))
+			if (!m_linked_before.contains(elmt)) contacts << elmt;
+		for (Element *elmt : std::as_const(m_linked_before))
+			if (!m_linked_after.contains(elmt)) contacts << elmt;
+	}
+	for (Element *contact : std::as_const(contacts)) {
+		if (!DeviceById::canWait(contact)) continue;
+		if (!m_labels_before.contains(contact))
+			m_labels_before.insert(contact, contact->elementInformations()
+								   .value(QETInformation::ELMT_LABEL).toString());
+		DeviceById::setWaitingId(contact, contact == m_element ? m_waiting_id : QString());
+	}
+}
+
 /**
 	@brief LinkElementCommand::undo
 	Undo this command
 */
 void LinkElementCommand::undo()
 {
-	if(m_element->diagram()) m_element->diagram()->showMe();
+	if(m_element->diagram() && !m_quiet) m_element->diagram()->showMe();
 
 	//Clear group index for slave elements when undoing
 	if (m_element->linkType() == Element::Slave)
@@ -350,6 +386,8 @@ void LinkElementCommand::undo()
 			terminal->setUseMasterLabel(false);
 		it.key()->applyContactGroupLabels(m_element, it.value());
 	}
+	for (auto it = m_labels_before.cbegin() ; it != m_labels_before.cend() ; ++it)
+		DeviceById::setWaitingId(it.key(), it.value());
 	refreshCableLabelsForReport(m_element);
 	QUndoCommand::undo();
 }
@@ -360,8 +398,9 @@ void LinkElementCommand::undo()
 */
 void LinkElementCommand::redo()
 {
-	if(m_element->diagram()) m_element->diagram()->showMe();
+	if(m_element->diagram() && !m_quiet) m_element->diagram()->showMe();
 	makeLink(m_linked_after);
+	updateWaitingIds();
 
 		//If the action is to link two reports together, and the conductors
 		//of the new potential disagree on a property that matters, a

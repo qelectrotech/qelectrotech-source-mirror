@@ -58,6 +58,29 @@ namespace DeviceById
 			}
 			return found;
 		}
+
+			/// The devices the project database has on the folios @p folios,
+			/// their number by their uuid
+		QList<Device> stored(QETProject *project, const QHash<QString, int> &folios)
+		{
+			QList<Device> devices;
+			const QString plc = ElementData::masterTypeToString(ElementData::PLC);
+			QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
+				"SELECT device_uuid, folio_uuid, label, structure_id, position, sub_kind "
+				"FROM qet_devices WHERE kind = 'master' AND COALESCE(label, '') <> ''"));
+			while (query.next()) {
+				const int number = folios.value(query.value(1).toString());
+				if (!number || query.value(5).toString() == plc) continue;
+				Device device;
+				device.uuid = QUuid(query.value(0).toString());
+				device.label = query.value(2).toString();
+				device.id = query.value(3).toString();
+				device.folio = number;
+				device.position = query.value(4).toString();
+				devices << device;
+			}
+			return devices;
+		}
 	}
 
 	QString idOf(Element *master)
@@ -115,29 +138,51 @@ namespace DeviceById
 			}
 		}
 
-		if (!unbuilt.isEmpty()) {
-			const QString plc = ElementData::masterTypeToString(ElementData::PLC);
-			QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
-				"SELECT device_uuid, folio_uuid, label, structure_id, position, sub_kind "
-				"FROM qet_devices WHERE kind = 'master' AND COALESCE(label, '') <> ''"));
-			while (query.next()) {
-				const int number = unbuilt.value(query.value(1).toString());
-				if (!number || query.value(5).toString() == plc) continue;
-				Device device;
-				device.uuid = QUuid(query.value(0).toString());
-				device.label = query.value(2).toString();
-				device.id = query.value(3).toString();
-				device.folio = number;
-				device.position = query.value(4).toString();
-				add(device);
-			}
-		}
+		if (!unbuilt.isEmpty())
+			for (Device &device : stored(project, unbuilt)) add(device);
 
 		std::stable_sort(devices.begin(), devices.end(), [](const Device &a, const Device &b) {
 			if (a.same_place != b.same_place) return a.same_place;
 			return a.folio < b.folio;
 		});
 		return devices;
+	}
+
+	QList<Device> devices(QETProject *project)
+	{
+		QHash<QString, int> folios;
+		for (Diagram *folio : project->folios())
+			folios.insert(folio->uuid().toString(), folio->folioIndex() + 1);
+		QList<Device> devices;
+		for (Device &device : stored(project, folios)) {
+			device.label = DuplicateLabels::identifier(device.label);
+			if (!device.label.isEmpty()) devices << device;
+		}
+		std::stable_sort(devices.begin(), devices.end(), [](const Device &a, const Device &b) {
+			return a.folio < b.folio;
+		});
+		return devices;
+	}
+
+	QHash<QUuid, Label> labels(QETProject *project)
+	{
+		QHash<QUuid, Label> labels;
+		QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
+			"SELECT e.uuid, ei.label, e.diagram_uuid FROM element e "
+			"JOIN element_info ei ON ei.element_uuid = e.uuid WHERE e.type = 'master' "
+			"AND COALESCE(ei.label, '') <> '' AND COALESCE(e.sub_type, '') <> '%1'")
+				.arg(ElementData::masterTypeToString(ElementData::PLC)));
+		while (query.next()) {
+			const QString label = DuplicateLabels::identifier(query.value(1).toString());
+			if (!label.isEmpty())
+				labels.insert(QUuid(query.value(0).toString()), {label, QUuid(query.value(2).toString())});
+		}
+		return labels;
+	}
+
+	bool endsWithLabel(const QString &id, const QString &label)
+	{
+		return withSign(id.trimmed()).endsWith(withSign(label), Qt::CaseInsensitive);
 	}
 
 	bool matches(const Device &device, const QString &typed, Qt::CaseSensitivity sensitivity)
@@ -158,5 +203,47 @@ namespace DeviceById
 		for (const Device &device : devices)
 			if (matches(device, typed, sensitivity)) found << device;
 		return found;
+	}
+
+	bool canWait(const Element *contact)
+	{
+		return contact && contact->linkType() == Element::Slave
+				&& contact->elementData().m_slave_type != ElementData::PLCSlave
+				&& !contact->isPairRepresentation()
+				&& contact->diagram() && contact->diagram()->project()
+				&& contact->diagram()->project()->contactsFollowId();
+	}
+
+	QString waitingId(const Element *contact)
+	{
+			//allLinkedElements(): one linked to a device whose folio is away
+			//is not free
+		if (!canWait(contact) || !contact->allLinkedElements().isEmpty()) return QString();
+		return DuplicateLabels::identifier(
+					contact->elementInformations().value(QStringLiteral("label")).toString());
+	}
+
+	void setWaitingId(Element *contact, const QString &id)
+	{
+		const QString key = QStringLiteral("label");
+		DiagramContext info = contact->elementInformations();
+		if (info.value(key).toString() == id) return;
+		if (id.isEmpty()) info.remove(key);
+		else info.addValue(key, id);
+		contact->setElementInformations(info);
+		if (contact->diagram() && contact->diagram()->project())
+			contact->diagram()->project()->dataBase()->elementInfoChanged(contact);
+	}
+
+	QString idToWaitFor(const Element *contact, Element *master)
+	{
+		const QString label = DuplicateLabels::identifier(DuplicateLabels::displayedLabel(master));
+		if (label.isEmpty() || !contact->diagram()) return QString();
+		const QHash<QUuid, Label> others = labels(contact->diagram()->project());
+		for (auto it = others.cbegin() ; it != others.cend() ; ++it)
+			if (it.key() != master->uuid()
+				&& withSign(it.value().label).compare(withSign(label), Qt::CaseInsensitive) == 0)
+				return idOf(master);
+		return label;
 	}
 }

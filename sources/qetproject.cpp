@@ -17,6 +17,7 @@
 */
 
 #include "qetproject.h"
+#include "waitingcontacts.h"
 #include "qetunits.h"
 #include "qetgraphicsitem/dimensionitem.h"
 #include "ElementsCollection/terminaluuids.h"
@@ -313,6 +314,9 @@ QETProject::~QETProject()
 		//writes through m_backup_files, a member that would otherwise be destroyed
 		//under it (issue #492).
 	m_backup_future.waitForFinished();
+		//It reads the database after each step, and clearing the stack is one
+	delete m_waiting_contacts;
+	m_waiting_contacts = nullptr;
 
 		//We block database signal to avoid hundreds of unnecessary emitted signal
 		//due to deletion (diagram, item, etc...) and as much update made in the not yet deleted things.
@@ -474,6 +478,8 @@ void QETProject::init()
 	connect(this, &QETProject::XRefPropertiesChanged, this, &QETProject::markKeptFoliosStale);
 
 	m_undo_stack = new QUndoStack(this);
+		//First, so that what it links is part of what the step changed
+	m_waiting_contacts = new WaitingContacts(this);
 		//Folios not built are saved as read until something is edited
 		//(m_edited_since_open, toXml())
 	connect(m_undo_stack, &QUndoStack::indexChanged, this, [this]() {m_edited_since_open = true;});
@@ -2787,6 +2793,34 @@ void QETProject::setFollowDeviceTypes(bool follow)
 }
 
 /**
+	@brief QETProject::contactsFollowId
+	@return true if a contact may keep the ID of a device which is not
+	drawn yet: it shows that ID, and is linked when a device gets it
+	(@sa WaitingContacts). Off unless the project says otherwise, so a
+	project saved without it draws and links as it always did.
+*/
+bool QETProject::contactsFollowId() const
+{
+	return m_contacts_follow_id;
+}
+
+/**
+	@brief QETProject::setContactsFollowId
+	@param follow : whether contacts keep the ID of a device not drawn yet
+*/
+void QETProject::setContactsFollowId(bool follow)
+{
+	if (follow == m_contacts_follow_id) {
+		return;
+	}
+	m_contacts_follow_id = follow;
+	storeSettings();
+	setModified(true);
+	m_waiting_contacts->readDevices();
+	emit contactsFollowIdChanged();
+}
+
+/**
 	@brief QETProject::terminalLabelSplit
 	@return whether the terminals of this project draw their label split,
 	the label ("X1") and the terminal number ("1") each in their own text
@@ -3180,6 +3214,7 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeWireShapesXml(project_root);
 	writeDesignationDisplayXml(project_root);
 	writeDeviceTypeRulesXml(project_root);
+	writeContactIdsXml(project_root);
 	writeLanguagesXml(project_root);
 	writePotentialTypesXml(project_root);
 	writeRevisionsXml(project_root);
@@ -4469,6 +4504,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readWireShapesXml(xml_project);
 	readDesignationDisplayXml(xml_project);
 	readDeviceTypeRulesXml(xml_project);
+	readContactIdsXml(xml_project);
 	readLanguagesXml(xml_project);
 	readPotentialTypesXml(xml_project);
 	readRevisionsXml(xml_project);
@@ -4635,6 +4671,9 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 			<< ", database " << database_ms / 1000.0 << ")";
 
 	m_state = Ok;
+		//Not there yet while the constructor opens the file: it reads the
+		//devices itself
+	if (m_waiting_contacts) m_waiting_contacts->readDevices();
 }
 
 /**
@@ -5238,6 +5277,19 @@ void QETProject::readDeviceTypeRulesXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("devicetype_rules"));
 	m_follow_device_types = !rules.isNull()
 			&& rules.attribute(QStringLiteral("follow")) == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::readContactIdsXml
+	Read the <contact_ids> element of the project, if any: in a project
+	without it a contact keeps no ID (contactsFollowId()).
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readContactIdsXml(QDomDocument &xml_project)
+{
+	m_contacts_follow_id = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("contact_ids"))
+			.attribute(QStringLiteral("follow")) == QLatin1String("true");
 }
 
 /**
@@ -6168,6 +6220,23 @@ void QETProject::writeDeviceTypeRulesXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::writeContactIdsXml
+	Export whether contacts keep the ID of a device not drawn yet, as a
+	<contact_ids> child of \a xml_element. Written only when on, so a
+	project with it off saves exactly as before.
+*/
+void QETProject::writeContactIdsXml(QDomElement &xml_element)
+{
+	if (!m_contacts_follow_id) {
+		return;
+	}
+	QDomElement ids = xml_element.ownerDocument()
+			.createElement(QStringLiteral("contact_ids"));
+	ids.setAttribute(QStringLiteral("follow"), QStringLiteral("true"));
+	xml_element.appendChild(ids);
+}
+
+/**
 	@brief QETProject::writeTerminalLabelSplitXml
 	Export whether the terminals draw their label split, as a
 	<terminal_labelling> child of \a xml_element. Written only when on,
@@ -6690,6 +6759,7 @@ void QETProject::storeSettings()
 	writeWireShapesXml(root);
 	writeDesignationDisplayXml(root);
 	writeDeviceTypeRulesXml(root);
+	writeContactIdsXml(root);
 	writeLanguagesXml(root);
 	writePotentialTypesXml(root);
 	writeRevisionsXml(root);

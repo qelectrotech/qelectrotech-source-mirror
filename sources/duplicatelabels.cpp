@@ -18,6 +18,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "duplicatelabels.h"
 
+#include "devicebyid.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripbridge.h"
@@ -371,6 +372,8 @@ namespace DuplicateLabels
 							info.value(QStringLiteral("exclude_from_bom"))
 								.toString()))
 						continue;
+						//The ID of the device it waits for, not one of its own
+					if (! DeviceById::waitingId(part).isEmpty()) continue;
 					const QString label = identifier(displayedLabel(part));
 					if (label.isEmpty()) continue;
 					if (part->linkType() & Element::Terminale)

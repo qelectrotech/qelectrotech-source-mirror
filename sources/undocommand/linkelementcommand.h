@@ -48,6 +48,12 @@ class LinkElementCommand : public QUndoCommand
 			/// part changes what isLinkable() says (@sa ReportStar::command())
 		void setLinkedAfter(const QList<Element *> &list) { m_linked_after = list; }
 		void setGroupIndex(int index) { m_group_index = index; }
+			/// Leave the contact with no device, waiting for the one of the ID
+			/// @p id (@sa DeviceById::waitingId()); empty for none
+		void setWaitingId(const QString &id);
+			/// Not to show the folio of the element: for a link which is not
+			/// what the user is working on
+		void setQuiet(bool quiet) { m_quiet = quiet; }
 		void setGroupIndices(const QMap<Element*, int> &indices) { m_group_indices = indices; }
 
 		void undo() override;
@@ -56,6 +62,7 @@ class LinkElementCommand : public QUndoCommand
 	private:
 		void setUpNewLink (const QList<Element *> &element_list, bool already_link);
 		void makeLink (const QList <Element *> &element_list);
+		void updateWaitingIds();
 
 	private:
 		Element *m_element;
@@ -65,6 +72,11 @@ class LinkElementCommand : public QUndoCommand
 			/// For a contact: the masters it was linked to and its contact
 			/// group on each, -1 for none
 		QMap<Element*, int> m_groups_before;
+			/// The ID m_element waits for afterwards, and the own label each
+			/// contact had: linked or let go, it waits for no device
+		QString m_waiting_id;
+		QMap<Element*, QString> m_labels_before;
+		bool m_quiet = false;
 		QList<Element *> m_linked_before; //<Linked elements before this command, or when we call "undo"
 		QList<Element *> m_linked_after;  //<Linked elements after this command, or when we recall "redo"
 };

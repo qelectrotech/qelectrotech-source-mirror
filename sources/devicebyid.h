@@ -18,11 +18,13 @@
 #ifndef DEVICEBYID_H
 #define DEVICEBYID_H
 
+#include <QHash>
 #include <QList>
 #include <QString>
 #include <QUuid>
 
 class Element;
+class QETProject;
 
 /**
 	@brief The DeviceById namespace
@@ -51,12 +53,37 @@ namespace DeviceById
 		/// Every device with a label @p contact may be linked to: those of
 		/// its own place first, then by folio
 	QList<Device> devicesFor(Element *contact);
+		/// Every device of @p project with a label, in the order of the
+		/// folios, all read from the project database
+	QList<Device> devices(QETProject *project);
+		/// The label of each device of @p project and the folio it is on, by
+		/// its uuid: much quicker than devices(), which works out the places
+	struct Label {QString label; QUuid folio;};
+	QHash<QUuid, Label> labels(QETProject *project);
+		/// Whether the ID @p id ends with the label @p label: only a device
+		/// with such a label may have it
+	bool endsWithLabel(const QString &id, const QString &label);
 		/// Whether @p typed is an ID of @p device
 	bool matches(const Device &device, const QString &typed, Qt::CaseSensitivity sensitivity);
 		/// Those of @p devices with the ID @p typed, letter case as the
 		/// check for duplicate labels takes it. More than one when the ID
 		/// does not say which: it is up to the user, never guessed.
 	QList<Device> find(const QList<Device> &devices, const QString &typed);
+
+		/// Whether @p contact may keep the ID of a device not drawn yet: a
+		/// contact of a project with QETProject::contactsFollowId(), not a
+		/// PLC channel nor a further drawing of a contact
+	bool canWait(const Element *contact);
+		/// The ID @p contact waits for, empty when it is linked or waits for
+		/// none. It is kept as the contact's own label, which nothing else
+		/// draws.
+	QString waitingId(const Element *contact);
+		/// Let @p contact wait for the device of the ID @p id, for none when
+		/// it is empty. No undo step: for the commands
+	void setWaitingId(Element *contact, const QString &id);
+		/// The ID by which @p contact would find @p master again: its label
+		/// when that is enough, else its full ID
+	QString idToWaitFor(const Element *contact, Element *master);
 }
 
 #endif // DEVICEBYID_H
