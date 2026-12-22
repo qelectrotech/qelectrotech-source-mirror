@@ -277,15 +277,16 @@ class tst_shieldtool : public QObject
 
 			ShieldShapeItem *shield = onlyShield(diagram);
 			QVERIFY(shield);
-			QVERIFY(shield->anschluss());
+			QVERIFY(shield->connectionPoint());
 			const QUuid group = ItemGroups::groupOf(shield);
 			QVERIFY(!group.isNull());
-			QCOMPARE(ItemGroups::groupOf(shield->anschluss()), group);
+			QCOMPARE(ItemGroups::groupOf(shield->connectionPoint()), group);
 		}
 
 		//A wire of a shield is drawn the way a shield is drawn:
-		//dash-dot, green and yellow -- whatever the wire would have
-		//been drawn as otherwise
+		//black and dash-dot, the pattern of the ring and not a
+		//colour of its own -- whatever the wire would have been
+		//drawn as otherwise
 		void theWireOfAShieldIsDrawnAsOne()
 		{
 			QETProject project;
@@ -300,15 +301,15 @@ class tst_shieldtool : public QObject
 			drawShield(diagram, anchor, cursor);
 
 			ShieldShapeItem *shield = onlyShield(diagram);
-			QVERIFY(shield && shield->anschluss());
-			Element *anschluss = shield->anschluss();
+			QVERIFY(shield && shield->connectionPoint());
+			Element *connection_point = shield->connectionPoint();
 			Element *other = place(diagram, QPointF(60, 200));
 			QVERIFY(other);
-			QVERIFY(!anschluss->terminals().isEmpty());
+			QVERIFY(!connection_point->terminals().isEmpty());
 			QVERIFY(!other->terminals().isEmpty());
 
 				//The wire is made, and with it the shield styles it
-			auto *wire = new Conductor(anschluss->terminals().first(),
+			auto *wire = new Conductor(connection_point->terminals().first(),
 									   other->terminals().first());
 			diagram->addItem(wire);
 				//The wire is styled once its creation is through, so
@@ -399,19 +400,19 @@ class tst_shieldtool : public QObject
 				//The connection point stands where the first click landed,
 				//and its terminal faces off the ring: a ring drawn across
 				//the cable has it upwards
-			Element *anschluss = shield->anschluss();
-			QVERIFY(anschluss);
-			QCOMPARE(anschluss->pos(), anchor);
-			QCOMPARE(anschluss->orientation(), 0);
+			Element *connection_point = shield->connectionPoint();
+			QVERIFY(connection_point);
+			QCOMPARE(connection_point->pos(), anchor);
+			QCOMPARE(connection_point->orientation(), 0);
 				//Where a wire would attach is the first click itself,
 				//and turning the symbol turns only what QET draws for
 				//the terminal: the point stays where it was clicked
-			QVERIFY(!anschluss->terminals().isEmpty());
-			QCOMPARE(anschluss->terminals().first()->dockConductor(), anchor);
-			anschluss->setRotation(90);
-			QCOMPARE(anschluss->terminals().first()->dockConductor(), anchor);
-			anschluss->setRotation(0);
-			QCOMPARE(anschluss->terminals().first()->dockConductor(), anchor);
+			QVERIFY(!connection_point->terminals().isEmpty());
+			QCOMPARE(connection_point->terminals().first()->dockConductor(), anchor);
+			connection_point->setRotation(90);
+			QCOMPARE(connection_point->terminals().first()->dockConductor(), anchor);
+			connection_point->setRotation(0);
+			QCOMPARE(connection_point->terminals().first()->dockConductor(), anchor);
 		}
 
 		//One undo takes the ring and the connection point away together,
@@ -444,7 +445,7 @@ class tst_shieldtool : public QObject
 			ShieldShapeItem *shield = onlyShield(diagram);
 			QVERIFY(shield);
 			QCOMPARE(shield->cableUuid(), cable->uuid());
-			QVERIFY(shield->anschluss());
+			QVERIFY(shield->connectionPoint());
 			QCOMPARE(elementCount(diagram), symbols + 1);
 		}
 
@@ -516,20 +517,20 @@ class tst_shieldtool : public QObject
 			drawShield(diagram, anchor, cursor);
 
 			ShieldShapeItem *shield = onlyShield(diagram);
-			QVERIFY(shield && shield->anschluss());
-			Element *anschluss = shield->anschluss();
-			const QPointF anshluss_before = anschluss->pos();
+			QVERIFY(shield && shield->connectionPoint());
+			Element *connection_point = shield->connectionPoint();
+			const QPointF anshluss_before = connection_point->pos();
 
 			shield->setSelected(true);
-			anschluss->setSelected(true);
+			connection_point->setSelected(true);
 			RotateSelectionCommand turn(diagram, 90, nullptr, true);
 			QVERIFY(turn.isValid());
 			turn.redo();
 
 			QCOMPARE(shield->rotation(), 90.0);
-			QCOMPARE(anschluss->rotation(), 90.0);
+			QCOMPARE(connection_point->rotation(), 90.0);
 				//The connection point went along with the ring
-			QVERIFY(anschluss->pos() != anshluss_before);
+			QVERIFY(connection_point->pos() != anshluss_before);
 				//and the line between them is still drawn
 			QVERIFY(!shield->lineStart().isNull());
 		}
@@ -585,11 +586,11 @@ class tst_shieldtool : public QObject
 			DialogCloser closer;
 			drawShield(diagram, anchor, cursor);
 			ShieldShapeItem *shield = onlyShield(diagram);
-			QVERIFY(shield && shield->anschluss());
+			QVERIFY(shield && shield->connectionPoint());
 
 				//What one click on it leaves selected
 			shield->setSelected(true);
-			shield->anschluss()->setSelected(true);
+			shield->connectionPoint()->setSelected(true);
 			const QList<QGraphicsItem *> selected = diagram->selectedItems();
 			QCOMPARE(selected.size(), 2);
 
@@ -635,8 +636,8 @@ class tst_shieldtool : public QObject
 			drawShield(diagram, anchor, cursor);
 
 			ShieldShapeItem *shield = onlyShield(diagram);
-			QVERIFY(shield && shield->anschluss());
-			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+			QVERIFY(shield && shield->connectionPoint());
+			QVERIFY2(!shield->connectionPoint()->terminals().first()->conductors().isEmpty(),
 					 "the automatic wiring did not reach the connection point");
 		}
 
@@ -667,8 +668,8 @@ class tst_shieldtool : public QObject
 			const QPointF anchor(60, 100), cursor(300, 100);
 			drawShield(diagram, anchor, cursor);
 			ShieldShapeItem *unwired = onlyShield(diagram);
-			QVERIFY(unwired && unwired->anschluss());
-			QVERIFY2(unwired->anschluss()->terminals().first()->conductors().isEmpty(),
+			QVERIFY(unwired && unwired->connectionPoint());
+			QVERIFY2(unwired->connectionPoint()->terminals().first()->conductors().isEmpty(),
 					 "the connection point was wired although the button is off");
 
 				//The button on: the connection point finds its terminal
@@ -681,8 +682,8 @@ class tst_shieldtool : public QObject
 			bool wired = false;
 			for (QGraphicsItem *item : diagram->items()) {
 				auto *shield = dynamic_cast<ShieldShapeItem *>(item);
-				if (shield && shield != unwired && shield->anschluss()
-					&& !shield->anschluss()->terminals().first()->conductors().isEmpty())
+				if (shield && shield != unwired && shield->connectionPoint()
+					&& !shield->connectionPoint()->terminals().first()->conductors().isEmpty())
 					wired = true;
 			}
 			QVERIFY2(wired, "the connection point was not wired with the button on");
@@ -708,13 +709,13 @@ class tst_shieldtool : public QObject
 			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
 
 			ShieldShapeItem *shield = onlyShield(diagram);
-			QVERIFY(shield && shield->anschluss());
-			QVERIFY2(shield->anschluss()->terminals().first()->conductors().isEmpty(),
+			QVERIFY(shield && shield->connectionPoint());
+			QVERIFY2(shield->connectionPoint()->terminals().first()->conductors().isEmpty(),
 					 "the connection point was wired although it stood off the line");
 
-			shield->anschluss()->setPos(QPointF(200, 100));
+			shield->connectionPoint()->setPos(QPointF(200, 100));
 			QCoreApplication::processEvents();
-			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+			QVERIFY2(!shield->connectionPoint()->terminals().first()->conductors().isEmpty(),
 					 "sliding the connection point into line did not wire it");
 		}
 
@@ -738,13 +739,13 @@ class tst_shieldtool : public QObject
 			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
 
 			ShieldShapeItem *shield = onlyShield(diagram);
-			QVERIFY(shield && shield->anschluss());
-			QVERIFY2(shield->anschluss()->terminals().first()->conductors().isEmpty(),
+			QVERIFY(shield && shield->connectionPoint());
+			QVERIFY2(shield->connectionPoint()->terminals().first()->conductors().isEmpty(),
 					 "the connection point was wired although it faced the wrong way");
 
-			shield->anschluss()->setRotation(180);
+			shield->connectionPoint()->setRotation(180);
 			QCoreApplication::processEvents();
-			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+			QVERIFY2(!shield->connectionPoint()->terminals().first()->conductors().isEmpty(),
 					 "turning the connection point did not wire it");
 		}
 
@@ -773,8 +774,8 @@ class tst_shieldtool : public QObject
 			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
 
 			ShieldShapeItem *shield = onlyShield(diagram);
-			QVERIFY(shield && shield->anschluss());
-			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+			QVERIFY(shield && shield->connectionPoint());
+			QVERIFY2(!shield->connectionPoint()->terminals().first()->conductors().isEmpty(),
 					 "the connection point was not wired to the Klemme");
 
 				//The Klemme carries the mark, in the same undo step as
@@ -822,8 +823,8 @@ class tst_shieldtool : public QObject
 			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
 
 			ShieldShapeItem *shield = onlyShield(diagram);
-			QVERIFY(shield && shield->anschluss());
-			QVERIFY2(!shield->anschluss()->terminals().first()->conductors().isEmpty(),
+			QVERIFY(shield && shield->connectionPoint());
+			QVERIFY2(!shield->connectionPoint()->terminals().first()->conductors().isEmpty(),
 					 "the connection point was not wired to the Klemme");
 			QVERIFY2(QET::infoFlagIsTrue(klemme->elementData().m_informations
 							 .value(RealTerminal::shieldInfoKey()).toString()),
@@ -967,16 +968,16 @@ class tst_shieldtool : public QObject
 			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
 
 			ShieldShapeItem *shield = onlyShield(diagram);
-			QVERIFY(shield && shield->anschluss());
+			QVERIFY(shield && shield->connectionPoint());
 			QCOMPARE(shield->cableUuid(), cable->uuid());
 
 				//The wire of the shield ends on a piece which is no
 				//terminal of the strip: the strip draws the shield as PE
 			Element *other = place(diagram, QPointF(160, 300));
 			QVERIFY(other);
-			QVERIFY(!shield->anschluss()->terminals().isEmpty());
+			QVERIFY(!shield->connectionPoint()->terminals().isEmpty());
 			QVERIFY(!other->terminals().isEmpty());
-			auto *wire = new Conductor(shield->anschluss()->terminals().first(),
+			auto *wire = new Conductor(shield->connectionPoint()->terminals().first(),
 									   other->terminals().first());
 			QVERIFY(wire->isValid());
 			diagram->addItem(wire);
@@ -998,7 +999,7 @@ class tst_shieldtool : public QObject
 				//Landed on a terminal of the strip instead: the strip
 				//draws that terminal, and the answer changes with it
 			delete wire;
-			auto *landing = new Conductor(shield->anschluss()->terminals().first(),
+			auto *landing = new Conductor(shield->connectionPoint()->terminals().first(),
 										  klemme->terminals().first());
 			QVERIFY(landing->isValid());
 			diagram->addItem(landing);
@@ -1044,13 +1045,64 @@ class tst_shieldtool : public QObject
 			ShieldShapeItem *shield = onlyShield(reopened.diagrams().first());
 			QVERIFY(shield);
 			QCOMPARE(shield->cableUuid(), cable->uuid());
-			QVERIFY(shield->anschluss());
-			QCOMPARE(shield->anschluss()->pos(), anchor);
+			QVERIFY(shield->connectionPoint());
+			QCOMPARE(shield->connectionPoint()->pos(), anchor);
 				//The group travels with both of them, so a saved
 				//project still selects and turns them as one thing
 			const QUuid group = ItemGroups::groupOf(shield);
 			QVERIFY(!group.isNull());
-			QCOMPARE(ItemGroups::groupOf(shield->anschluss()), group);
+			QCOMPARE(ItemGroups::groupOf(shield->connectionPoint()), group);
+		}
+
+		//A shield saved before the names in the file were English reads
+		//back the same. A name once written into a file stays in the
+		//format for ever, so the old names are still asked when the
+		//English ones are missing.
+		void aShieldSavedWithTheOldNamesIsReadBack()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			const QPointF anchor(60, 100), cursor(300, 100);
+			DialogCloser closer;
+			drawShield(diagram, anchor, cursor);
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->connectionPoint());
+
+			QTemporaryDir directory;
+			QVERIFY(directory.isValid());
+			QFile file(directory.filePath(QStringLiteral("shield.qet")));
+			QVERIFY(file.open(QIODevice::WriteOnly));
+			const QByteArray saved = project.toXml().toByteArray();
+			QVERIFY(file.write(saved) > 0);
+			file.close();
+
+				//The same project as it was written before the review
+				//asked for English names in the file format
+			QByteArray old_names = saved;
+			old_names.replace("connection_uuid=", "anschluss_uuid=");
+			old_names.replace("connection_x=", "anschluss_x=");
+			old_names.replace("connection_y=", "anschluss_y=");
+			QVERIFY2(old_names.contains("anschluss_uuid"),
+					 "the test could not build a file with the old names");
+			QFile old_file(directory.filePath(QStringLiteral("old.qet")));
+			QVERIFY(old_file.open(QIODevice::WriteOnly));
+			QVERIFY(old_file.write(old_names) > 0);
+			old_file.close();
+
+			QETProject reopened(old_file.fileName());
+			QCOMPARE(reopened.state(), QETProject::Ok);
+			ShieldShapeItem *read_back = onlyShield(reopened.diagrams().first());
+			QVERIFY2(read_back,
+					 "a shield saved with the old names was not read back");
+			QVERIFY2(read_back->connectionPoint(),
+					 "the connection point of a shield saved with the old "
+					 "names was not found again");
+			QCOMPARE(read_back->connectionPoint()->pos(), anchor);
 		}
 };
 

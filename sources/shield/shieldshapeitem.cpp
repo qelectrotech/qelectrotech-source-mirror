@@ -16,7 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "shieldshapeitem.h"
-#include "shieldanschluss.h"
+#include "shieldconnection.h"
 
 #include <conductorcolorcodes.h>
 #include <autoconnect.h>
@@ -98,11 +98,18 @@ bool ShieldShapeItem::fromXml(const QDomElement &e)
 	if (!QetShapeItem::fromXml(e))
 		return false;
 	m_cable_uuid = QUuid(e.attribute(QStringLiteral("cable_uuid")));
-	m_anschluss_uuid = QUuid(e.attribute(QStringLiteral("anschluss_uuid")));
-	m_anschluss_offset = QPointF(
-				e.attribute(QStringLiteral("anschluss_x")).toDouble(),
-				e.attribute(QStringLiteral("anschluss_y")).toDouble());
-	m_anschluss = nullptr;
+		//The names in English, as the review of the pull request asked:
+		//once a name is written into a file it stays in the format for
+		//ever, so a shield saved under the German names is still read
+		//back -- they are only asked when the English ones are missing
+	m_connection_uuid = QUuid(e.attribute(QStringLiteral("connection_uuid"),
+										 e.attribute(QStringLiteral("anschluss_uuid"))));
+	m_connection_offset = QPointF(
+				e.attribute(QStringLiteral("connection_x"),
+							e.attribute(QStringLiteral("anschluss_x"))).toDouble(),
+				e.attribute(QStringLiteral("connection_y"),
+							e.attribute(QStringLiteral("anschluss_y"))).toDouble());
+	m_connection_point = nullptr;
 	m_lookup_pending = true;
 	return true;
 }
@@ -117,12 +124,12 @@ QDomElement ShieldShapeItem::toXml(QDomDocument &document) const
 		//read in may have been given a new one since, and the place it
 		//stands is what finds it again when the identity means nothing
 		//to the folio it is read into
-	const QUuid anschluss_id = m_anschluss ? m_anschluss->uuid() : m_anschluss_uuid;
-	if (!anschluss_id.isNull())
-		result.setAttribute(QStringLiteral("anschluss_uuid"), anschluss_id.toString());
-	const QPointF offset = anschlussOffset();
-	result.setAttribute(QStringLiteral("anschluss_x"), QString::number(offset.x(), 'f', 1));
-	result.setAttribute(QStringLiteral("anschluss_y"), QString::number(offset.y(), 'f', 1));
+	const QUuid connection_id = m_connection_point ? m_connection_point->uuid() : m_connection_uuid;
+	if (!connection_id.isNull())
+		result.setAttribute(QStringLiteral("connection_uuid"), connection_id.toString());
+	const QPointF offset = connectionPointOffset();
+	result.setAttribute(QStringLiteral("connection_x"), QString::number(offset.x(), 'f', 1));
+	result.setAttribute(QStringLiteral("connection_y"), QString::number(offset.y(), 'f', 1));
 	return result;
 }
 
@@ -135,43 +142,43 @@ void ShieldShapeItem::setCableUuid(const QUuid &uuid)
 }
 
 /**
-	@brief ShieldShapeItem::setAnschluss
+	@brief ShieldShapeItem::setConnectionPoint
 	Take @a element as the connection point of this shield. The identity
 	stays saved even when the symbol goes away, so an undo which brings
 	it back finds this shield again.
 */
-void ShieldShapeItem::setAnschluss(Element *element)
+void ShieldShapeItem::setConnectionPoint(Element *element)
 {
-	if (m_anschluss == element)
+	if (m_connection_point == element)
 		return;
 	prepareGeometryChange();
-	m_anschluss = element;
+	m_connection_point = element;
 	if (element) {
-		m_anschluss_uuid = element->uuid();
-		m_anschluss_offset = anschlussOffset();
+		m_connection_uuid = element->uuid();
+		m_connection_offset = connectionPointOffset();
 	}
 	m_lookup_pending = false;
-	tookAnschluss();
+	tookConnectionPoint();
 }
 
 QPointF ShieldShapeItem::lineEnd() const
 {
-	return m_anschluss ? m_anschluss->pos() : QPointF();
+	return m_connection_point ? m_connection_point->pos() : QPointF();
 }
 
 /**
-	@brief ShieldShapeItem::anschlussOffset
+	@brief ShieldShapeItem::connectionPointOffset
 	@return where the connection point stands, from the middle of the
 	ring: where it stands now when this shield holds it, and where it
 	stood when the shield was last saved when it does not -- that place
 	is what finds the symbol again in a folio which reads the shield in
 	with identities it has never seen, a copy pasted in.
 */
-QPointF ShieldShapeItem::anschlussOffset() const
+QPointF ShieldShapeItem::connectionPointOffset() const
 {
-	if (!m_anschluss)
-		return m_anschluss_offset;
-	return m_anschluss->pos() - mapToScene(rect().center());
+	if (!m_connection_point)
+		return m_connection_offset;
+	return m_connection_point->pos() - mapToScene(rect().center());
 }
 
 QPointF ShieldShapeItem::ringPointTowards(const QRectF &rect, const QPointF &towards_point)
@@ -196,13 +203,13 @@ QPointF ShieldShapeItem::ringPointTowards(const QRectF &rect, const QPointF &tow
 
 /**
 	@brief ShieldShapeItem::lineStart
-	@return the point of the ring which faces the Anschluss: where the
+	@return the point of the ring which faces the connection point: where the
 	line to it begins, worked out from the ellipse rather than saved, so
 	the line reaches the ring however the ring is shaped or turned
 */
 QPointF ShieldShapeItem::lineStart() const
 {
-	if (!m_anschluss)
+	if (!m_connection_point)
 		return QPointF();
 	return ringPointTowards(rect(), mapFromScene(lineEnd()));
 }
@@ -282,7 +289,7 @@ QVariant ShieldShapeItem::itemChange(GraphicsItemChange change, const QVariant &
 				//On a folio now: hear the symbols coming and going
 				//there, and find the one this shield was drawn with
 			watchDiagram(diagram());
-			resolveAnschluss();
+			resolveConnectionPoint();
 		} else {
 				//Leaving the folio: whatever a terminal strip says
 				//about this shield may not be true of it any more, and
@@ -312,22 +319,22 @@ void ShieldShapeItem::watchDiagram(Diagram *diagram)
 		return;
 
 	connect(diagram, &Diagram::elementAdded, this, [this](Element *added) {
-		if (m_anschluss || m_anschluss_uuid.isNull() || !added
-			|| added->uuid() != m_anschluss_uuid)
+		if (m_connection_point || m_connection_uuid.isNull() || !added
+			|| added->uuid() != m_connection_uuid)
 			return;
 		prepareGeometryChange();
-		m_anschluss = added;
-		m_anschluss_offset = anschlussOffset();
+		m_connection_point = added;
+		m_connection_offset = connectionPointOffset();
 		m_lookup_pending = false;
-		tookAnschluss();
+		tookConnectionPoint();
 	});
 	connect(diagram, &Diagram::elementRemoved, this, [this](Element *removed) {
-		if (!removed || removed != m_anschluss)
+		if (!removed || removed != m_connection_point)
 			return;
 			//The identity is kept: an undo which brings the symbol back
 			//draws the line to it again
 		prepareGeometryChange();
-		m_anschluss = nullptr;
+		m_connection_point = nullptr;
 		update();
 		emit shieldChanged();
 			//Whatever the strip said about this shield is not true
@@ -336,9 +343,9 @@ void ShieldShapeItem::watchDiagram(Diagram *diagram)
 	});
 }
 
-void ShieldShapeItem::resolveAnschluss()
+void ShieldShapeItem::resolveConnectionPoint()
 {
-	if (m_anschluss || m_anschluss_uuid.isNull())
+	if (m_connection_point || m_connection_uuid.isNull())
 		return;
 
 	Diagram *fol = diagram();
@@ -346,12 +353,12 @@ void ShieldShapeItem::resolveAnschluss()
 		return;
 
 	for (Element *candidate : fol->elements()) {
-		if (candidate && candidate->uuid() == m_anschluss_uuid) {
+		if (candidate && candidate->uuid() == m_connection_uuid) {
 			prepareGeometryChange();
-			m_anschluss = candidate;
-			m_anschluss_offset = anschlussOffset();
+			m_connection_point = candidate;
+			m_connection_offset = connectionPointOffset();
 			m_lookup_pending = false;
-			tookAnschluss();
+			tookConnectionPoint();
 			return;
 		}
 	}
@@ -365,28 +372,28 @@ void ShieldShapeItem::resolveAnschluss()
 		return;
 	m_lookup_pending = false;
 
-	const QPointF wanted = mapToScene(rect().center()) + m_anschluss_offset;
+	const QPointF wanted = mapToScene(rect().center()) + m_connection_offset;
 	for (Element *candidate : fol->elements()) {
 		if (candidate && (candidate->pos() - wanted).manhattanLength() <= 4.0) {
 			prepareGeometryChange();
-			m_anschluss = candidate;
-			m_anschluss_uuid = candidate->uuid();
-			m_anschluss_offset = anschlussOffset();
-			tookAnschluss();
+			m_connection_point = candidate;
+			m_connection_uuid = candidate->uuid();
+			m_connection_offset = connectionPointOffset();
+			tookConnectionPoint();
 			return;
 		}
 	}
 }
 
 /**
-	@brief ShieldShapeItem::tookAnschluss
+	@brief ShieldShapeItem::tookConnectionPoint
 	The shield holds its connection point: hear the wires which arrive
 	there, style the ones already standing on it, and say that the
 	shield changed.
 */
-void ShieldShapeItem::tookAnschluss()
+void ShieldShapeItem::tookConnectionPoint()
 {
-	watchAnschlussTerminals();
+	watchConnectionPointTerminals();
 	markShieldWires();
 	settleStripFlagsOnceRead();
 	update();
@@ -433,18 +440,18 @@ void ShieldShapeItem::settleStripFlagsOnceRead()
 }
 
 /**
-	@brief ShieldShapeItem::watchAnschlussTerminals
+	@brief ShieldShapeItem::watchConnectionPointTerminals
 	Hear the wires which arrive on this shield's connection point, so
 	one drawn there is drawn the way a shield is drawn. Connected once
 	per terminal (Qt::UniqueConnection); a connection left over from an
 	earlier connection point is harmless, markShieldWire() asks whether
 	the wire really ends on this symbol before it touches it.
 */
-void ShieldShapeItem::watchAnschlussTerminals()
+void ShieldShapeItem::watchConnectionPointTerminals()
 {
-	if (!m_anschluss)
+	if (!m_connection_point)
 		return;
-	for (Terminal *terminal : m_anschluss->terminals()) {
+	for (Terminal *terminal : m_connection_point->terminals()) {
 		connect(terminal, &Terminal::conductorWasAdded, this,
 				&ShieldShapeItem::markShieldWire, Qt::UniqueConnection);
 		connect(terminal, &Terminal::conductorWasRemoved, this,
@@ -454,11 +461,11 @@ void ShieldShapeItem::watchAnschlussTerminals()
 		//Turned or moved, the point may stand in line with a terminal
 		//it faces now -- the moment the project's automatic wiring
 		//connects it, as it does for a symbol placed or moved by hand
-	connect(m_anschluss, &QGraphicsObject::xChanged,
+	connect(m_connection_point, &QGraphicsObject::xChanged,
 			this, &ShieldShapeItem::settleConnection);
-	connect(m_anschluss, &QGraphicsObject::yChanged,
+	connect(m_connection_point, &QGraphicsObject::yChanged,
 			this, &ShieldShapeItem::settleConnection);
-	connect(m_anschluss, &QGraphicsObject::rotationChanged,
+	connect(m_connection_point, &QGraphicsObject::rotationChanged,
 			this, &ShieldShapeItem::settleConnection);
 }
 
@@ -476,7 +483,7 @@ void ShieldShapeItem::watchAnschlussTerminals()
 */
 void ShieldShapeItem::settleConnection()
 {
-	if (!m_anschluss || !diagram() || !diagram()->project())
+	if (!m_connection_point || !diagram() || !diagram()->project())
 		return;
 	QETProject *project = diagram()->project();
 	const projectDataBase *database = project->dataBase();
@@ -487,13 +494,13 @@ void ShieldShapeItem::settleConnection()
 	if (!AutoConnect::isOn(diagram()) && !project->autoConductor())
 		return;
 
-	const QPointer<Element> point = m_anschluss;
+	const QPointer<Element> point = m_connection_point;
 	QTimer::singleShot(0, this, [this, point]() {
-		if (!point || point != m_anschluss || !diagram())
+		if (!point || point != m_connection_point || !diagram())
 			return;
 		auto *step = new QUndoCommand(
 					tr("Connect the connection point of a shield"));
-		ShieldAnschluss::wireConnectionPoint(diagram()->project(),
+		ShieldConnection::wireConnectionPoint(diagram()->project(),
 											 diagram(), point, step);
 		//The mark belongs to the same step as the wire it follows
 		//from: one undo takes both away
@@ -514,9 +521,9 @@ void ShieldShapeItem::settleConnection()
 */
 void ShieldShapeItem::markShieldWires()
 {
-	if (!m_anschluss)
+	if (!m_connection_point)
 		return;
-	for (Terminal *terminal : m_anschluss->terminals()) {
+	for (Terminal *terminal : m_connection_point->terminals()) {
 		for (Conductor *conductor : terminal->conductors())
 			markShieldWire(conductor);
 	}
@@ -532,7 +539,7 @@ void ShieldShapeItem::markShieldWires()
 */
 void ShieldShapeItem::markShieldWire(Conductor *conductor)
 {
-	if (!conductor || !m_anschluss || !diagram() || !diagram()->project())
+	if (!conductor || !m_connection_point || !diagram() || !diagram()->project())
 		return;
 		//A wire read in with the project keeps the style it was saved
 		//with: a folio being built -- from a file, or lazily when it is
@@ -545,8 +552,8 @@ void ShieldShapeItem::markShieldWire(Conductor *conductor)
 		//A connection left over from an earlier connection point of
 		//this shield may still be hooked up: only a wire which ends on
 		//this symbol's terminals is one of the shield's
-	if (!m_anschluss->terminals().contains(conductor->terminal1)
-		&& !m_anschluss->terminals().contains(conductor->terminal2))
+	if (!m_connection_point->terminals().contains(conductor->terminal1)
+		&& !m_connection_point->terminals().contains(conductor->terminal2))
 		return;
 
 		//The wire says it arrived while it is still being built -- it
@@ -555,10 +562,10 @@ void ShieldShapeItem::markShieldWire(Conductor *conductor)
 		//is through, in the same run of the event loop
 	const QPointer<Conductor> wire = conductor;
 	QTimer::singleShot(0, this, [this, wire]() {
-		if (!wire || !m_anschluss)
+		if (!wire || !m_connection_point)
 			return;
-		if (!m_anschluss->terminals().contains(wire->terminal1)
-			&& !m_anschluss->terminals().contains(wire->terminal2))
+		if (!m_connection_point->terminals().contains(wire->terminal1)
+			&& !m_connection_point->terminals().contains(wire->terminal2))
 			return;
 
 			//Black and dash-dot, the way the ring itself is drawn:
@@ -612,7 +619,7 @@ void ShieldShapeItem::settleStripFlagsLater()
 */
 Element *ShieldShapeItem::landingElement() const
 {
-	Element *point = m_anschluss.data();
+	Element *point = m_connection_point.data();
 	if (!point || point->terminals().isEmpty()) {
 		return nullptr;
 	}
@@ -765,12 +772,12 @@ void ShieldShapeItem::settleStripFlags(QETProject *project, QUndoCommand *step)
 	});
 }
 
-void ShieldShapeItem::followAnschluss(QETProject *project, Element *moved)
+void ShieldShapeItem::followConnectionPoint(QETProject *project, Element *moved)
 {
 	if (!project || !moved)
 		return;
 	for (const auto &shield : std::as_const(shieldsInSession())) {
-		if (!shield || shield->anschluss() != moved)
+		if (!shield || shield->connectionPoint() != moved)
 			continue;
 		if (!shield->diagram() || shield->diagram()->project() != project)
 			continue;

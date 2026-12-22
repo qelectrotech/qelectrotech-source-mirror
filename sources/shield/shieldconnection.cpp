@@ -15,7 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include "shieldanschluss.h"
+#include "shieldconnection.h"
 
 #include <ElementsCollection/elementslocation.h>
 #include <ElementsCollection/xmlelementcollection.h>
@@ -40,7 +40,7 @@ namespace {
 
 	QString symbolFileName()
 	{
-		return QStringLiteral("anschluss.elmt");
+		return QStringLiteral("connection.elmt");
 	}
 
 		/**
@@ -62,7 +62,7 @@ namespace {
 		definition.setAttribute(QStringLiteral("version"),
 								QetVersion::currentVersion().toString());
 		definition.setAttribute(QStringLiteral("type"), QStringLiteral("element"));
-			//No Klemme: the point a shield is wired from stays out of the
+			//No terminal: the point a shield is wired from stays out of the
 			//terminal lists and out of the terminal strips
 		definition.setAttribute(QStringLiteral("link_type"), QStringLiteral("simple"));
 			//Ten pixels square with the hotspot at its centre: the
@@ -142,14 +142,14 @@ namespace {
 }
 
 /**
-	@brief ShieldAnschluss::locationIn
+	@brief ShieldConnection::locationIn
 	@return where the symbol lives in @a project's embedded collection,
 	written there the first time a shield needs one. Null when the
 	project holds no collection to write to, or is read only: a shield
 	then has no connection point, and says so rather than half drawing
 	one.
 */
-ElementsLocation ShieldAnschluss::locationIn(QETProject *project)
+ElementsLocation ShieldConnection::locationIn(QETProject *project)
 {
 	if (!project || project->isReadOnly())
 		return ElementsLocation();
@@ -188,7 +188,7 @@ ElementsLocation ShieldAnschluss::locationIn(QETProject *project)
 }
 
 /**
-	@brief ShieldAnschluss::wireConnectionPoint
+	@brief ShieldConnection::wireConnectionPoint
 	Wire @a element the way a symbol placed by hand is wired: the
 	project's automatic wiring when it keeps wires up to date, and
 	otherwise the button which switches the automatic creation of
@@ -197,7 +197,7 @@ ElementsLocation ShieldAnschluss::locationIn(QETProject *project)
 	@a step, which is also where the wire leaves again when it is
 	undone.
 */
-void ShieldAnschluss::wireConnectionPoint(QETProject *project, Diagram *diagram,
+void ShieldConnection::wireConnectionPoint(QETProject *project, Diagram *diagram,
 										  Element *element, QUndoCommand *step)
 {
 	if (!project || !diagram || !element || !step)
@@ -225,7 +225,7 @@ void ShieldAnschluss::wireConnectionPoint(QETProject *project, Diagram *diagram,
 }
 
 /**
-	@brief ShieldAnschluss::place
+	@brief ShieldConnection::place
 	Put the connection point of a shield on @a diagram at @a pos, turned
 	by @a orientation quarter turns, as part of the undo step @a step.
 	The symbol joins the folio before it is wired, the way every symbol
@@ -233,7 +233,7 @@ void ShieldAnschluss::wireConnectionPoint(QETProject *project, Diagram *diagram,
 	@return the symbol, or nullptr when it could not be built -- the
 	caller then draws the shield without a connection point.
 */
-Element *ShieldAnschluss::place(QETProject *project, Diagram *diagram,
+Element *ShieldConnection::place(QETProject *project, Diagram *diagram,
 		const QPointF &pos, int orientation, QUndoCommand *step)
 {
 	if (!project || !diagram || !step)

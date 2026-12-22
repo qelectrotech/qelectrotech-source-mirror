@@ -193,7 +193,7 @@ Element::Element(
 			//The line of a shield wired from this symbol goes along
 			//with it, for the same reason and with no undo step of its
 			//own: it is the move of the symbol which moved it
-		ShieldShapeItem::followAnschluss(diagram() ? diagram()->project() : nullptr, this);
+		ShieldShapeItem::followConnectionPoint(diagram() ? diagram()->project() : nullptr, this);
 	};
 	connect(this, &Element::rotationChanged, update_docked_conductors);
 	connect(this, &Element::xChanged, update_docked_conductors);

@@ -83,9 +83,9 @@ void ShieldPropertiesWidget::updateUi()
 	if (!m_item)
 		return;
 
-	const Element *anschluss = m_item->anschluss();
-	m_direction->setEnabled(anschluss != nullptr);
-	const int direction = anschluss ? (anschluss->orientation() + 4) % 4 : Qet::North;
+	const Element *connection_point = m_item->connectionPoint();
+	m_direction->setEnabled(connection_point != nullptr);
+	const int direction = connection_point ? (connection_point->orientation() + 4) % 4 : Qet::North;
 	const int index = m_direction->findData(direction);
 	m_direction->setCurrentIndex(index < 0 ? 0 : index);
 	m_direction_shown = m_direction->currentData().toInt();
@@ -108,8 +108,8 @@ void ShieldPropertiesWidget::apply()
 {
 	if (!m_item)
 		return;
-	Element *anschluss = m_item->anschluss();
-	if (!anschluss)
+	Element *connection_point = m_item->connectionPoint();
+	if (!connection_point)
 		return;
 
 	const int direction = m_direction->currentData().toInt();
@@ -117,12 +117,12 @@ void ShieldPropertiesWidget::apply()
 		return;
 
 	QUndoCommand *undo = new QUndoCommand(tr("Turn the connection point of a shield"));
-	new QPropertyUndoCommand(anschluss, "rotation",
-							 QVariant(anschluss->rotation()),
+	new QPropertyUndoCommand(connection_point, "rotation",
+							 QVariant(connection_point->rotation()),
 							 QVariant(qreal(direction * 90)), undo);
 	m_direction_shown = direction;
 
-	if (Diagram *diagram = anschluss->diagram())
+	if (Diagram *diagram = connection_point->diagram())
 		diagram->undoStack().push(undo);
 	else {
 		undo->redo();

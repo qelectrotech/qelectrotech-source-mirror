@@ -35,10 +35,10 @@ class QUndoCommand;
 
 	It is an ordinary ellipse of the drawing -- the dash-dot ring drawn
 	around the cable -- plus what makes it a shield: which cable it
-	shields, and the connection point (Anschluss) it is wired from, which
+	shields, and the connection point it is wired from, which
 	a short line joins to the ring.
 
-	The line is not stored: it is worked out from where the Anschluss
+	The line is not stored: it is worked out from where the connection point
 	stands, so dragging that symbol takes the line with it, with no undo
 	step of its own -- the same rule as a wire follows its terminal.
 */
@@ -69,12 +69,12 @@ class ShieldShapeItem : public QetShapeItem
 
 			///The identity of the connection point the shield is wired
 			///from, as saved; the symbol itself once it is found
-		QUuid anschlussUuid() const {return m_anschluss_uuid;}
-		Element *anschluss() const {return m_anschluss.data();}
+		QUuid connection_pointUuid() const {return m_connection_uuid;}
+		Element *connectionPoint() const {return m_connection_point.data();}
 			///Takes @a element as the connection point of this shield,
 			///or none when it is null. Called by the folio when a symbol
 			///arrives or leaves, and by the tool which draws the shield
-		void setAnschluss(Element *element);
+		void setConnectionPoint(Element *element);
 
 		QRectF boundingRect() const override;
 		QPainterPath shape() const override;
@@ -82,11 +82,11 @@ class ShieldShapeItem : public QetShapeItem
 				   const QStyleOptionGraphicsItem *option,
 				   QWidget *widget) override;
 
-			///Where the line to the Anschluss begins: the point of the
+			///Where the line to the connection point begins: the point of the
 			///ring which faces it, or a null point when there is no
-			///Anschluss to draw a line to
+			///connection point to draw a line to
 		QPointF lineStart() const;
-			///Where the line ends: where the Anschluss stands
+			///Where the line ends: where the connection point stands
 		QPointF lineEnd() const;
 			///The point of the ring @a rect which faces @a towards:
 			///where a line coming from there meets the ring, worked out
@@ -94,10 +94,10 @@ class ShieldShapeItem : public QetShapeItem
 			///touches the ring wherever the ring is shaped
 		static QPointF ringPointTowards(const QRectF &rect, const QPointF &towards);
 
-			///Looks the Anschluss up again, by its uuid and failing that
+			///Looks the connection point up again, by its uuid and failing that
 			///by where this shield last saved it standing -- a pasted
 			///symbol carries a new uuid and stands where the shield says
-		void resolveAnschluss();
+		void resolveConnectionPoint();
 			///Tell the terminal strips which terminal the shields of
 			///@a project land on, so they can draw the ring there. The
 			///changes go to @a step, or to a step of its own when that
@@ -105,10 +105,10 @@ class ShieldShapeItem : public QetShapeItem
 		static void settleStripFlags(QETProject *project,
 									QUndoCommand *step = nullptr);
 
-			///The Anschluss of one of @a project's shields goes along
+			///The connection point of one of @a project's shields goes along
 			///when @a moved is moved, the way a wire follows its
 			///terminal. Called by Element, where the bridges are called
-		static void followAnschluss(QETProject *project, Element *moved);
+		static void followConnectionPoint(QETProject *project, Element *moved);
 
 			///The element the wire from the connection point ends on:
 			///where this shield comes down, or null when the connection
@@ -134,7 +134,7 @@ class ShieldShapeItem : public QetShapeItem
 	private:
 			///The shield holds a connection point now: hear the wires
 			///arriving on it and style the ones already standing there
-		void tookAnschluss();
+		void tookConnectionPoint();
 			///The strips are told which terminal this shield lands on,
 			///for a shield read in with its project: those wires are
 			///already there, so nothing which fires for a wire arriving
@@ -143,7 +143,7 @@ class ShieldShapeItem : public QetShapeItem
 		void settleStripFlagsOnceRead();
 			///Hears the wires which arrive on the connection point, and
 			///styles the ones already standing on it
-		void watchAnschlussTerminals();
+		void watchConnectionPointTerminals();
 			///The connection point turned or moved: it may stand in
 			///line with a terminal it faces now, which is the moment
 			///the project's automatic wiring connects it -- the same
@@ -153,23 +153,24 @@ class ShieldShapeItem : public QetShapeItem
 		void settleStripFlagsLater();
 		void markShieldWires();
 			///A wire of a shield is drawn the way a shield is drawn:
-			///dash-dot, green and yellow. Only a wire which arrives now
+			///black and dash-dot, the pattern of the ring and not a
+			///colour of its own. Only a wire which arrives now
 			///is restyled -- one read in with the project keeps what it
 			///was saved with
 		void markShieldWire(Conductor *conductor);
 			///Hears the symbols coming and going of @a diagram, the
 			///folio this shield is on, and nothing else
 		void watchDiagram(Diagram *diagram);
-			///Where the Anschluss stood, from the middle of the ring:
+			///Where the connection point stood, from the middle of the ring:
 			///saved with the shield, and what finds the symbol again
 			///when its uuid is not the one saved
-		QPointF anschlussOffset() const;
+		QPointF connectionPointOffset() const;
 
 	private:
 		QUuid m_cable_uuid;
-		QUuid m_anschluss_uuid;
-		QPointer<Element> m_anschluss;
-		QPointF m_anschluss_offset;
+		QUuid m_connection_uuid;
+		QPointer<Element> m_connection_point;
+		QPointF m_connection_offset;
 			///The folio whose symbols this shield hears coming and going
 		QPointer<Diagram> m_watched;
 			///True from the moment this shield is read in until its

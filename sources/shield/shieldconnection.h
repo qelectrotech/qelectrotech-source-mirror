@@ -15,8 +15,8 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#ifndef SHIELDANSCHLUSS_H
-#define SHIELDANSCHLUSS_H
+#ifndef SHIELDCONNECTION_H
+#define SHIELDCONNECTION_H
 
 #include <QPointF>
 
@@ -29,7 +29,7 @@ class QETProject;
 class QUndoCommand;
 
 /**
-	@brief The connection point (Anschluss) a shield is wired from.
+	@brief The connection point a shield is wired from.
 
 	It is an ordinary symbol of the project's own collection, built here
 	rather than taken from the shared collection so that drawing a shield
@@ -44,10 +44,10 @@ class QUndoCommand;
 	what the first click placed, so turning the symbol turns the stub
 	while the point itself stays where it was clicked.
 
-	It is no Klemme (link_type simple): it is the point a shield is wired
+	It is no terminal (link_type simple): it is the point a shield is wired
 	from, and it stays out of the terminal lists and the terminal strips.
 */
-namespace ShieldAnschluss
+namespace ShieldConnection
 {
 	///Where the symbol lives in @a project's embedded collection,
 	///written there the first time a shield needs one
@@ -72,4 +72,4 @@ namespace ShieldAnschluss
 				   QUndoCommand *step);
 }
 
-#endif // SHIELDANSCHLUSS_H
+#endif // SHIELDCONNECTION_H

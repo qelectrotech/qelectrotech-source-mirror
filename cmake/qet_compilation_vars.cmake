@@ -1387,8 +1387,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/shieldpropertieswidget.cpp
   ${QET_DIR}/sources/ui/shieldpropertieswidget.h
 
-  ${QET_DIR}/sources/shield/shieldanschluss.cpp
-  ${QET_DIR}/sources/shield/shieldanschluss.h
+  ${QET_DIR}/sources/shield/shieldconnection.cpp
+  ${QET_DIR}/sources/shield/shieldconnection.h
   ${QET_DIR}/sources/shield/shieldshapeitem.cpp
   ${QET_DIR}/sources/shield/shieldshapeitem.h
 

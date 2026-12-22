@@ -26,7 +26,7 @@
 #include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/element.h>
 #include <qetproject.h>
-#include <shield/shieldanschluss.h>
+#include <shield/shieldconnection.h>
 #include <shield/shieldshapeitem.h>
 #include <undocommand/addgraphicsobjectcommand.h>
 
@@ -337,7 +337,7 @@ bool DiagramEventAddShield::workOutCable()
 	return true;
 }
 
-int DiagramEventAddShield::anschlussOrientation() const
+int DiagramEventAddShield::connection_pointOrientation() const
 {
 	if (!m_shape_item)
 		return Qet::North;
@@ -370,18 +370,18 @@ QUndoCommand *DiagramEventAddShield::shapeDrawn(QetShapeItem *shape)
 
 	auto *step = new QUndoCommand(tr("Draw a shield"));
 	shield->setCableUuid(m_cable_uuid);
-	Element *anschluss = ShieldAnschluss::place(
+	Element *connection_point = ShieldConnection::place(
 				m_diagram->project(), m_diagram, m_anchor_point,
-				anschlussOrientation(), step);
-	if (anschluss) {
-		shield->setAnschluss(anschluss);
+				connection_pointOrientation(), step);
+	if (connection_point) {
+		shield->setConnectionPoint(connection_point);
 			//One thing to the user: one group selects, moves, turns,
 			//copies and deletes the ring and the connection point it is
 			//wired from together, and turns them about one pivot
 			//(discussion #1070)
 		const QUuid group = QUuid::createUuid();
 		ItemGroups::setGroup(shield, group);
-		ItemGroups::setGroup(anschluss, group);
+		ItemGroups::setGroup(connection_point, group);
 	}
 	new AddGraphicsObjectCommand(shield, m_diagram, QPointF(), step);
 		//If the connection point found its wire above, the terminal it

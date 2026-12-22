@@ -30,7 +30,7 @@ class QGraphicsLineItem;
 	It reuses DiagramEventAddShape's two-click ellipse handling and adds
 	what makes the ellipse a shield:
 
-	The first click places the connection point (Anschluss) the shield is
+	The first click places the connection point the shield is
 	wired from. The first grid step from it stays a line -- drawn while
 	the ring is drawn -- and the ring begins where that step ends, so the
 	gesture is: click where the connection point goes, move towards the
@@ -82,7 +82,7 @@ class DiagramEventAddShield : public DiagramEventAddShape
 			///The quarter turns the connection point is turned by: its
 			///terminal upwards for a ring drawn across the cable, to the
 			///left for one drawn along it
-		int anschlussOrientation() const;
+		int connection_pointOrientation() const;
 			///The cable the ring shields, none when the user accepted a
 			///shield without one
 		QUuid m_cable_uuid;
