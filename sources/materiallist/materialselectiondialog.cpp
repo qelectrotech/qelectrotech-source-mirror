@@ -17,6 +17,7 @@
 */
 #include "materialselectiondialog.h"
 
+#include "materialonlinecatalogdialog.h"
 #include "ui_materialselectiondialog.h"
 
 #include <cable/cablecreatedialog.h>
@@ -351,6 +352,7 @@ MaterialSelectionDialog::MaterialSelectionDialog(const QString &path,
 	ui->m_duplicate_entry_btn->setIcon(QET::Icons::EditCopy);
 	ui->m_remove_entry_btn->setIcon(QET::Icons::EditDelete);
 	ui->m_import_btn->setIcon(QET::Icons::DocumentImport);
+	ui->m_online_catalog_btn->setIcon(QET::Icons::OnlineCatalog);
 	ui->m_export_btn->setIcon(QET::Icons::DocumentExport);
 	ui->m_settings_btn->setIcon(QET::Icons::Configure);
 
@@ -880,6 +882,7 @@ void MaterialSelectionDialog::updateButtons()
 	ui->m_duplicate_entry_btn->setEnabled(in_view && has_selection);
 	ui->m_remove_entry_btn->setEnabled(in_view && has_any_selection);
 	ui->m_import_btn->setEnabled(in_view);
+	ui->m_online_catalog_btn->setEnabled(in_view);
 	ui->m_export_btn->setEnabled(in_view && !m_data.records.isEmpty());
 	ui->m_settings_btn->setEnabled(in_view);
 }
@@ -1387,6 +1390,20 @@ void MaterialSelectionDialog::on_m_import_btn_clicked()
 			.arg(result.added)
 			.arg(result.updated)
 			.arg(result.skipped));
+}
+
+void MaterialSelectionDialog::on_m_online_catalog_btn_clicked()
+{
+	const QString target_path = m_path.isEmpty() ? MaterialList::defaultPath() : m_path;
+	if (m_path.isEmpty()) {
+		m_path = target_path;
+	}
+
+	MaterialOnlineCatalogDialog dialog(target_path, this);
+	dialog.exec();
+	if (dialog.importedAny()) {
+		reload();
+	}
 }
 
 void MaterialSelectionDialog::copyDetailsSelection()

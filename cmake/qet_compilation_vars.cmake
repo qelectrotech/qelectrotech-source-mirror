@@ -1341,6 +1341,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/materiallist/partsearch.h
   ${QET_DIR}/sources/materiallist/materiallist.cpp
   ${QET_DIR}/sources/materiallist/materiallist.h
+  ${QET_DIR}/sources/materiallist/materialonlinecatalog.cpp
+  ${QET_DIR}/sources/materiallist/materialonlinecatalog.h
+  ${QET_DIR}/sources/materiallist/materialonlinecatalogdialog.cpp
+  ${QET_DIR}/sources/materiallist/materialonlinecatalogdialog.h
   ${QET_DIR}/sources/materiallist/materialselectiondialog.cpp
   ${QET_DIR}/sources/materiallist/materialselectiondialog.h
 
