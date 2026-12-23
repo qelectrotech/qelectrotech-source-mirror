@@ -242,6 +242,49 @@ private slots:
 			   QStringLiteral("3 list 2: t1 t2"), QStringLiteral("4 list 3: t5 t6")});
 	}
 
+		//Two tables with one uuid, as an older version saved a copied folio
+	void aCopyOfAnOlderVersionIsRepaired()
+	{
+		make(1);
+		duplicate({2});
+		const QString path = m_dir.filePath(QStringLiteral("older.qet"));
+		m_project->setFilePath(path);
+		QVERIFY(m_project->write().isOk());
+		QFile file(path);
+		QVERIFY(file.open(QIODevice::ReadOnly));
+		QByteArray content = file.readAll();
+		file.close();
+		const QUuid own = tablesOf(m_project->folios().at(1)).first()->uuid();
+		const QUuid copied = tablesOf(m_project->folios().at(6)).first()->uuid();
+		QCOMPARE(content.count(copied.toByteArray()), 1);
+		content.replace(copied.toByteArray(), own.toByteArray());
+		QVERIFY(file.open(QIODevice::WriteOnly));
+		file.write(content);
+		file.close();
+
+		const QStringList wanted{QStringLiteral("2 list 1: t1 t2"),
+								 QStringLiteral("7 list 1: t1 t2")};
+		QUuid renewed;
+		for (int open = 0 ; open < 2 ; ++open) {
+			QETProject older(path);
+			QCOMPARE(shown(&older), wanted);
+			QCOMPARE(uuids(&older), 2);
+			QCOMPARE(tablesOf(older.folios().at(1)).first()->uuid(), own);
+			const QUuid now = tablesOf(older.folios().at(6)).first()->uuid();
+			if (open) QCOMPARE(now, renewed);
+			renewed = now;
+		}
+			//Saved without a look at its folios
+		const QString saved = m_dir.filePath(QStringLiteral("older.qetdb"));
+		{
+			QETProject older(path);
+			older.setFilePath(saved);
+			QVERIFY(older.write().isOk());
+		}
+		QETProject again(saved);
+		QCOMPARE(shown(&again), wanted);
+	}
+
 		//Its own file may hold one, copied by an older version
 	void aTableWithoutAListCanBeLookedAt()
 	{
