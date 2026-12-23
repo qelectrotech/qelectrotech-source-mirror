@@ -91,6 +91,7 @@
 	}
 
 	m_move = CutPaste::isMove(m_diagram->project(), document_xml);
+	if (m_move) m_cut = m_diagram->project()->pendingCut();
 
 		//Load items at their original XML coordinates. A cable line
 		//comes back through its own list rather than through the
@@ -703,6 +704,12 @@ void DiagramEventAddPaste::commit()
 		}
 	}
 	m_copied_information.clear();
+
+		//The cut was undone, or pasted elsewhere, while the symbols
+		//followed the cursor: what lands is a copy
+	if (m_move && m_diagram->project()->pendingCut() != m_cut) {
+		m_move = false;
+	}
 
 PasteNumberingImport::push(m_diagram->views().isEmpty() ? nullptr : m_diagram->views().first(),
 							   m_diagram, m_content, m_copied_schemes, cable_commands + bridge_commands,

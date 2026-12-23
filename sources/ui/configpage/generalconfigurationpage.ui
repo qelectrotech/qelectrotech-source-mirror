@@ -756,7 +756,7 @@
             <string>Cut and paste keeps the label and the links of an element</string>
            </property>
            <property name="toolTip">
-            <string>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. Pasting it a second time makes a copy, without label or links.</string>
+            <string>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</string>
            </property>
           </widget>
          </item>

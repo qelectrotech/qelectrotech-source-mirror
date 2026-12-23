@@ -26,6 +26,7 @@
 #include <QHash>
 #include <QPointer>
 #include <QSet>
+#include <QUuid>
 
 #include <optional>
 
@@ -120,6 +121,8 @@ class DiagramEventAddPaste : public DiagramEventInterface
 	DiagramContent m_content;
 		///The paste moves what was cut, see CutPaste::isMove()
 	bool m_move = false;
+		///The cut it moves, to see on dropping that it still waits
+	QUuid m_cut;
 		///The cable lines the same fragment carried, if any. They are
 		///not part of a DiagramContent -- the cable owns them -- so
 		///they travel beside it: moved with the rest of the paste,

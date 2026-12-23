@@ -48,7 +48,8 @@ void CutPaste::setKeepsLinks(bool keeps)
 	from the cut @p cut. Before the symbols leave @p project: which contact
 	of its coil a contact is, only the coil knows, so it is written too.
 */
-void CutPaste::mark(QDomDocument &fragment, const QUuid &cut, QETProject *project)
+void CutPaste::mark(QDomDocument &fragment, const QUuid &cut,
+					QETProject *project)
 {
 	QDomElement root = fragment.documentElement();
 	root.setAttribute(mark_attribute, cut.toString());
@@ -88,12 +89,14 @@ void CutPaste::mark(QDomDocument &fragment, const QUuid &cut, QETProject *projec
 	@return true if pasting @p fragment in @p project moves what was cut:
 	it is the last cut of this project, not pasted yet, and none of its
 	symbols stayed where it was (a terminal that cannot be deleted does).
+	Never with the preference off, even if it was on when cutting.
 */
 bool CutPaste::isMove(QETProject *project, const QDomDocument &fragment)
 {
 	const QDomElement root = fragment.documentElement();
 	const QUuid cut(root.attribute(mark_attribute));
-	if (!project || cut.isNull() || cut != project->pendingCut()) {
+	if (!keepsLinks() || !project || cut.isNull()
+		|| cut != project->pendingCut()) {
 		return false;
 	}
 

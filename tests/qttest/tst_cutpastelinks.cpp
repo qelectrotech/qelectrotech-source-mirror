@@ -107,9 +107,22 @@ class tst_cutpastelinks : public QObject
 	static QList<Element *> paste(Diagram *diagram)
 	{
 		const QList<Element *> before = diagram->elements();
+		return drop(diagram, carry(diagram), before);
+	}
+
+		/// Ctrl+V: what is pasted follows the cursor, not dropped yet
+	static DiagramEventAddPaste *carry(Diagram *diagram)
+	{
 		auto *event = new DiagramEventAddPaste(diagram, QPointF(300, 300),
 											   DiagramEventAddPaste::UnderCursor);
 		diagram->setEventInterface(event);
+		return event;
+	}
+
+		/// The click that drops it; the symbols which were not @p before
+	static QList<Element *> drop(Diagram *diagram, DiagramEventAddPaste *event,
+								 const QList<Element *> &before)
+	{
 		QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
 		event->keyPressEvent(&enter);
 		QList<Element *> pasted;
@@ -288,6 +301,41 @@ private slots:
 		QVERIFY(copy.first()->isFree());
 		QCOMPARE(label(copy.first()), QString());
 		QCOMPARE(contact->linkedElements(), QList<Element *>{coil});
+	}
+
+		/// The same, undone while the paste follows the cursor
+	void aCutUndoneBeforeTheDropIsPastedAsACopy()
+	{
+		Element *coil = symbol(m_first, "master", "K1", {100, 100});
+		Element *contact = symbol(m_second, "slave", {}, {100, 100});
+		link(contact, coil);
+
+		cut({coil});
+		const QList<Element *> before = m_second->elements();
+		auto *event = carry(m_second);
+		m_first->undoStack().undo();
+		const QList<Element *> copy = drop(m_second, event, before);
+		QCOMPARE(copy.size(), 1);
+		QVERIFY(copy.first()->isFree());
+		QCOMPARE(label(copy.first()), QString());
+		QCOMPARE(label(coil), QStringLiteral("K1"));
+		QCOMPARE(contact->linkedElements(), QList<Element *>{coil});
+	}
+
+		/// Cut with the preference on, pasted with it off
+	void thePreferenceTurnedOffSinceIsFollowed()
+	{
+		Element *coil = symbol(m_first, "master", "K1", {100, 100});
+		Element *contact = symbol(m_second, "slave", {}, {100, 100});
+		link(contact, coil);
+
+		cut({coil});
+		CutPaste::setKeepsLinks(false);
+		const QList<Element *> copy = paste(m_second);
+		QCOMPARE(copy.size(), 1);
+		QVERIFY(copy.first()->isFree());
+		QCOMPARE(label(copy.first()), QString());
+		QVERIFY(contact->isFree());
 	}
 
 		/// The contact was given to another coil between the cut and the paste

@@ -28,6 +28,8 @@
 #include <QSet>
 #include <QUuid>
 
+#include <utility>
+
 class DiagramTextItem;
 class Element;
 
@@ -63,7 +65,8 @@ class PasteDiagramCommand : public QUndoCommand {
 	static void setInformation(Element *element, const DiagramContext &info);
 
 	private:
-	QSet<Element *> linkToFormerPartners(const QHash<Element *, QList<std::pair<QUuid, int>>> &links);
+	QSet<Element *> linkToFormerPartners(
+			const QHash<Element *, QList<std::pair<QUuid, int>>> &links);
 
 	// attributes
 	private:
