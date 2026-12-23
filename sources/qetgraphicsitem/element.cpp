@@ -56,6 +56,7 @@
 #include <QAbstractTextDocumentLayout>
 #include <QApplication>
 #include <QCursor>
+#include <QGraphicsView>
 #include <QGuiApplication>
 #include <QCollator>
 #include <QScreen>
@@ -1040,6 +1041,150 @@ QRectF Element::boundingRect() const
 	const QRectF bounds = m_drawn_rect.isNull() ? frame : frame.united(m_drawn_rect);
 	return m_data.m_type == ElementData::Thumbnail
 			? footprintTransform(m_data).mapRect(bounds) : bounds;
+}
+
+/**
+	@brief viewScale
+	@return how large the folio @p scene is shown, 1 without a view
+*/
+static qreal viewScale(const QGraphicsScene *scene)
+{
+	const QList<QGraphicsView *> views = scene->views();
+	for (const QGraphicsView *view : views) {
+		if (view->isVisible()) {
+			return qMax(0.01, view->transform().m11());
+		}
+	}
+	return 1;
+}
+
+/**
+	@brief Element::distanceToDrawing
+	@param point in the coordinates of this symbol
+	@param reach how far to look around the point
+	@return how far the drawing of this symbol (lines, fills and fixed
+	texts) is from @p point, 0 on it; more than @p reach when nothing of it
+	is as near as that. Found by drawing the surroundings of the point, so
+	it goes for whatever a symbol can be made of.
+*/
+qreal Element::distanceToDrawing(const QPointF &point, qreal reach) const
+{
+		//The table of a PLC card is drawn at each paint, over all of it
+	if (m_data.m_type == ElementData::Master
+		&& m_data.m_master_type == ElementData::PLC) {
+		return boundingRect().contains(point) ? 0 : reach * 2;
+	}
+
+	constexpr int steps = 10;
+	constexpr int side = steps * 2 + 1;
+	QImage around(side, side, QImage::Format_ARGB32_Premultiplied);
+	around.fill(Qt::transparent);
+	{
+		QPainter painter(&around);
+			//The point is the middle of the middle pixel
+		painter.translate(side / 2.0, side / 2.0);
+		painter.scale(steps / reach, steps / reach);
+		painter.translate(-point);
+		if (m_data.m_type == ElementData::Thumbnail) {
+			painter.setWorldTransform(footprintTransform(m_data), true);
+		}
+		painter.drawPicture(0, 0, m_readable_transform.isIdentity()
+							? m_picture : m_readable_picture);
+	}
+
+	qreal nearest = reach * 2;
+	for (int y = 0; y < side; ++y) {
+		for (int x = 0; x < side; ++x) {
+			if (qAlpha(around.pixel(x, y)) > 0) {
+				nearest = qMin(nearest, std::hypot(x - steps, y - steps)
+										* reach / steps);
+			}
+		}
+	}
+	return nearest;
+}
+
+/**
+	@brief Element::leftToNearerSymbol
+	@param point in the coordinates of this symbol, within it
+	@return true if the mouse at @p point is for another symbol: its
+	drawing is near the point, and clearly nearer than the one of this
+	symbol, which only lies over it with its frame. Never when the
+	preference is off (@see QGIUtility::pickNearestSymbol).
+*/
+bool Element::leftToNearerSymbol(const QPointF &point) const
+{
+	if (!QGIUtility::pickNearestSymbol() || !scene()) {
+		return false;
+	}
+
+		//Six pixels on the screen, and one between two symbols about as
+		//near: the topmost is taken then, as ever
+	const qreal pixel = 1 / viewScale(scene());
+	const qreal reach = qBound(2.0, 6 * pixel, 15.0);
+	const QPointF scene_point = mapToScene(point);
+	qreal own = -1;
+
+		//By their frames: by their shapes it would come back here
+	const QList<QGraphicsItem *> under = scene()->items(
+			scene_point, Qt::IntersectsItemBoundingRect);
+	for (const QGraphicsItem *item : under)
+	{
+		const Element *other = qgraphicsitem_cast<const Element *>(item);
+		if (!other || other == this || !other->isEnabled()
+			|| !(other->flags() & QGraphicsItem::ItemIsSelectable)) {
+			continue;
+		}
+		if (own < 0) {
+			own = distanceToDrawing(point, reach);
+		}
+		const qreal its = other->distanceToDrawing(
+				other->mapFromScene(scene_point), reach);
+		if (its <= reach && its + pixel < own) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+	@brief Element::contains
+	Whether the mouse at @p point is on this symbol: within its frame, and
+	not for a symbol drawn nearer to the point (@see leftToNearerSymbol)
+*/
+bool Element::contains(const QPointF &point) const
+{
+	return QetGraphicsItem::contains(point) && !leftToNearerSymbol(point);
+}
+
+/**
+	@brief Element::collidesWithPath
+	As contains() for the pixel the mouse is on, which is how Qt looks up
+	what is under it. An area, such as a selection rectangle, takes this
+	symbol by its frame.
+*/
+bool Element::collidesWithPath(const QPainterPath &path,
+							   Qt::ItemSelectionMode mode) const
+{
+	return QetGraphicsItem::collidesWithPath(path, mode)
+			&& !(mode == Qt::IntersectsItemShape && leftToNearerSymbol(path));
+}
+
+/**
+	@brief Element::leftToNearerSymbol
+	@param path in the coordinates of this symbol
+	@return the same for the pixel the mouse is on, false for a larger area
+*/
+bool Element::leftToNearerSymbol(const QPainterPath &path) const
+{
+	if (!QGIUtility::pickNearestSymbol() || !scene()) {
+		return false;
+	}
+	const QRectF area = path.controlPointRect();
+		//A little more than one, as the pixel may arrive turned or rounded
+	const qreal pixel = 1.5 / viewScale(scene());
+	return area.width() <= pixel && area.height() <= pixel
+			&& leftToNearerSymbol(area.center());
 }
 
 /**

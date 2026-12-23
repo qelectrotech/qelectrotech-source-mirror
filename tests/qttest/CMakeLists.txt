@@ -566,6 +566,9 @@ endfunction()
 # places it, and the symbol of a button can be changed.
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
 
+# Where symbols overlap, a click takes the one whose drawing is nearest.
+qet_add_app_test(tst_picknearestsymbol tst_picknearestsymbol.cpp)
+
 # The Align toolbar: a button for every command of Edit > Align.
 qet_add_app_test(tst_aligntoolbar tst_aligntoolbar.cpp)
 

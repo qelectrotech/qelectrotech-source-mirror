@@ -534,6 +534,13 @@ class Element : public QetGraphicsItem
 				const QStyleOptionGraphicsItem *,
 				QWidget *) override;
 		QRectF boundingRect() const override;
+		bool contains(const QPointF &point) const override;
+		bool collidesWithPath(
+				const QPainterPath &path,
+				Qt::ItemSelectionMode mode = Qt::IntersectsItemShape) const override;
+		qreal distanceToDrawing(const QPointF &point, qreal reach) const;
+		bool leftToNearerSymbol(const QPointF &point) const;
+		bool leftToNearerSymbol(const QPainterPath &path) const;
 	protected:
 		void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
 		void mouseReleaseEvent(
