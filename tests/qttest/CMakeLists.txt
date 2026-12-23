@@ -566,6 +566,9 @@ endfunction()
 # places it, and the symbol of a button can be changed.
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
 
+# The hash of a .qet just saved, by which a change from outside is noticed.
+qet_add_app_test(tst_savedfilehash tst_savedfilehash.cpp)
+
 # The Align toolbar: a button for every command of Edit > Align.
 qet_add_app_test(tst_aligntoolbar tst_aligntoolbar.cpp)
 
