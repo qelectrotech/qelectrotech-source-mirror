@@ -619,6 +619,9 @@ qet_add_app_test(tst_contactdirection tst_contactdirection.cpp)
 # Sheet shape widths in mm with the ISO 128-20 presets in a project drawn
 # to scale; px as before otherwise (discussion #1971, row 5.10).
 qet_add_app_test(tst_shapewidthmm tst_shapewidthmm.cpp)
+# Shape properties dialog (non-live-edit mode): geometry (width/height/length/angle)
+# and closed-polygon state apply cleanly and support undo.
+qet_add_app_test(tst_shapepropertiesdialog tst_shapepropertiesdialog.cpp)
 # Issue #2169: the symbol editor's tape measure in mm at the project's
 # scale, 2 px/mm otherwise, with the decimal separator of the language.
 qet_add_app_test(tst_elementmeasure tst_elementmeasure.cpp)
