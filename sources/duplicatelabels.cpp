@@ -191,12 +191,15 @@ namespace DuplicateLabels
 			return joined;
 		}
 
-		// Floods one potential from wire, numbering its terminals id.
+		// Floods one potential from wire, numbering its terminals id. With
+		// as_joined, strip bridges join only when the project says so, and
+		// a star report joins every report it is linked to.
 		QSet<Conductor*> connectedConductors(
 			Conductor*			   wire,
 			const QSet<Diagram*>&  diagrams,
 			int					   id,
-			QHash<Terminal*, int>& potential_of)
+			QHash<Terminal*, int>& potential_of,
+			bool				   as_joined = false)
 		{
 			QSet<Conductor*> connected;
 			QSet<Terminal*>	 visited;
@@ -212,7 +215,13 @@ namespace DuplicateLabels
 				// Reuse QET's terminal/report and function-separation rules,
 				// but never cross a folio parked in the undo history.
 				pending.append(relatedPotentialTerminal(terminal, true));
-				pending.append(bridgedTerminals(terminal));
+				if (! as_joined)
+					pending.append(bridgedTerminals(terminal));
+				else if (terminal->parentElement()->linkType() & Element::AllReport)
+						// A star report has a partner on many folios, and
+						// relatedPotentialTerminal() gives the first
+					for (Element* partner : terminal->parentElement()->linkedElements())
+						pending.append(partner->terminals());
 				for (Conductor* part : terminal->conductors())
 				{
 					if (connected.contains(part)
@@ -485,6 +494,101 @@ namespace DuplicateLabels
 		}
 		appendGroups(result, Kind::Signal, signal_labels, project);
 		appendGroups(result, Kind::Component, components, project, &disagreeing);
+		return result;
+	}
+
+	QVector<Group> severalNumbers(
+		QETProject*			project,
+		Qt::CaseSensitivity sensitivity)
+	{
+		QVector<Group> result;
+		if (! project) return result;
+
+		const auto			   diagrams = project->diagrams();
+		const QSet<Diagram*>   active_diagrams(diagrams.begin(), diagrams.end());
+		QSet<Conductor*>	   visited_wires;
+		QHash<Terminal*, int>  potential_of;
+		QHash<Diagram*, autonum::FormulaContext> folio_variables;
+		int										 potential = 0;
+		for (Diagram* diagram : diagrams)
+			folio_variables.insert(diagram, folioVariables(diagram));
+
+		for (Diagram* diagram : diagrams)
+		{
+			for (Conductor* wire : diagram->conductors())
+			{
+				if (visited_wires.contains(wire)) continue;
+				const auto connected = connectedConductors(
+					wire,
+					active_diagrams,
+					++potential,
+					potential_of,
+					true);
+				visited_wires.unite(connected);
+
+				QStringList			 numbers;
+				QVector<Occurrence>	 occurrences;
+				QSet<QString>		 keys;
+				QHash<QString, int>	 wires_of;
+				for (Conductor* part : connected)
+				{
+					const ConductorProperties properties = part->properties();
+					if (properties.type != ConductorProperties::Multi) continue;
+					const QString label = identifier(displayedLabel(
+						part,
+						properties,
+						folio_variables.value(part->diagram())));
+					if (label.isEmpty()) continue;
+						// Compared as if all were on one folio: %F-1 reads
+						// 1-1 and 2-1 on two folios and is one number
+					keys.insert(key(
+						displayedLabel(
+							part,
+							properties,
+							folio_variables.value(diagram)),
+						sensitivity));
+					occurrences.append({part, label, potential, QString(), QString()});
+					++wires_of[label];
+				}
+				if (keys.size() < 2) continue;
+
+				std::sort(
+					occurrences.begin(),
+					occurrences.end(),
+					[project, &wires_of](const Occurrence& a, const Occurrence& b)
+					{
+							// The number on the fewest wires is the one
+							// to look at: it leads a supply of 30 folios
+						const int an = wires_of.value(a.label);
+						const int bn = wires_of.value(b.label);
+						if (an != bn) return an < bn;
+						const int af = project->folioIndex(diagramOf(a.item));
+						const int bf = project->folioIndex(diagramOf(b.item));
+						if (af != bf) return af < bf;
+						const QPointF ap = a.item->sceneBoundingRect().center();
+						const QPointF bp = b.item->sceneBoundingRect().center();
+						if (ap.y() != bp.y()) return ap.y() < bp.y();
+						return ap.x() < bp.x();
+					});
+				Group group {Kind::Signal, QString(), QString(), {}, 1, {}};
+				QSet<QString> shown;
+				for (const Occurrence& occurrence : std::as_const(occurrences))
+				{
+					if (! numbers.contains(occurrence.label))
+						numbers.append(occurrence.label);
+					const QString once =
+						QString::number(project->folioIndex(
+							diagramOf(occurrence.item)))
+						+ QChar(0x1F) + occurrence.label;
+					if (shown.contains(once)) continue;
+					shown.insert(once);
+					group.occurrences.append(occurrence);
+				}
+				std::sort(numbers.begin(), numbers.end());
+				group.label = numbers.join(QStringLiteral(", "));
+				result.append(group);
+			}
+		}
 		return result;
 	}
 

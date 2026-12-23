@@ -22,6 +22,7 @@
 #include "dataBase/projectdatabase.h"
 #include "diagramevent/macrolabels.h"
 #include "projectcheck.h"
+#include "projectcheck/checksettings.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
@@ -260,6 +261,48 @@ class tst_projectcheck : public QObject
 			QCOMPARE(finding.places.size(), 1);
 			QCOMPARE(finding.places.first().wires, QList<QUuid>{wires.at(0)->uuid()});
 			QVERIFY(finding.places.first().canShow());
+		}
+
+		/// Off until switched on in the project; then a potential with two
+		/// wire numbers is one finding with a place for each number
+		void severalNumbersShowsEachNumber()
+		{
+			const auto kind = ProjectCheck::Kind::SeveralNumbers;
+			const QString path = copy(QStringLiteral("shared_symbol_uuid_0200.qet"));
+			QVERIFY(!path.isEmpty());
+			QETProject project(path);
+			project.loadFolios();
+			QVERIFY(!CheckSettings::ruleEnabled(&project, kind));
+
+			QSet<Conductor *> potential;
+			for (Diagram *diagram : project.diagrams())
+				for (Conductor *wire : diagram->conductors()) {
+					auto properties = wire->properties();
+					properties.m_formula.clear();
+					properties.text = QStringLiteral("7");
+					wire->setProperties(properties);
+					auto joined = wire->relatedPotentialConductors();
+					joined.insert(wire);
+					if (joined.size() > potential.size()) potential = joined;
+				}
+			QVERIFY(potential.size() >= 2);
+			QVERIFY(ProjectCheck::run(&project, kind).findings.isEmpty());
+
+			Conductor *other = *potential.constBegin();
+			auto properties = other->properties();
+			properties.text = QStringLiteral("8");
+			other->setProperties(properties);
+			const auto result = ProjectCheck::run(&project, kind);
+			QCOMPARE(result.findings.size(), 1);
+			const auto &finding = result.findings.first();
+			QVERIFY2(finding.text.contains(QStringLiteral("7, 8")), qPrintable(finding.text));
+			QVERIFY(finding.places.size() >= 2);
+			int shows_other = 0;
+			for (const auto &place : finding.places) {
+				QVERIFY(place.canShow());
+				if (place.item == other) ++shows_other;
+			}
+			QCOMPARE(shows_other, 1);
 		}
 
 		/// A limit of 1 lists exactly the terminals the folios show with
