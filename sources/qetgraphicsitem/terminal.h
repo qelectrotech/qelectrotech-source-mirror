@@ -205,6 +205,7 @@ QList<Terminal *> relatedPotentialTerminal (const Terminal *terminal,
 						const bool all_diagram = true,
 						const bool ignore_function_separation = false,
 						const bool stop_at_report_links = false);
+QList<Terminal *> linkedReportTerminals(const Terminal *terminal);
 
 /**
 	@brief The roles of a junction: which of its connections the wire comes

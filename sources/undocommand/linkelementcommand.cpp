@@ -369,9 +369,13 @@ void LinkElementCommand::redo()
 		//what "disagree" checks and the bug fixed there (bugtracker #974).
 	if (m_first_redo && (m_element->linkType() & Element::AllReport) \
 		&& m_element->conductors().size() \
-		&& m_linked_after.size() && m_linked_after.first()->conductors().size())
+		&& std::any_of(m_linked_after.cbegin(), m_linked_after.cend(),
+					   [](Element *other) {return !other->conductors().isEmpty();}))
 	{
-		if (reportLinkNeedsPotentialChoice(m_element, m_linked_after.first()))
+			//One report, or those of a star: asked once for all of them
+		if (std::any_of(m_linked_after.cbegin(), m_linked_after.cend(),
+						[this](Element *other) {
+							return reportLinkNeedsPotentialChoice(m_element, other);}))
 		{
 			PotentialSelectorDialog psd(m_element, this);
 			psd.exec();

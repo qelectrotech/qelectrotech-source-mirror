@@ -153,32 +153,45 @@ class LinkReportPotentialSelector : public AbstractPotentialSelector
 		{
 			if ((report->linkType() & Element::AllReport) && !report->isFree())
 			{
-				//We temporarily unlink report to get the two existing potential
-				Element *other_report = report->linkedElements().first();
+				//We temporarily unlink report to get the two existing potential:
+				//the one of the report, and the one of what it is linked to. A
+				//star is linked to several reports, each with its wires
+				const QList<Element *> partners = report->linkedElements();
 				report->unlinkAllElements();
 
 				Conductor *wire_1 = Conductor::firstWire(report->conductors());
-				Conductor *wire_2 = Conductor::firstWire(other_report->conductors());
-				if (!wire_1 || !wire_2)
-					return;
+				Conductor *wire_2 = nullptr;
+				QSet<Conductor *> wires_2;
+				for (Element *partner : partners)
+				{
+					Conductor *wire = Conductor::firstWire(partner->conductors());
+					if (!wire)
+						continue;
+					if (!wire_2)
+						wire_2 = wire;
+					wires_2 += wire->relatedPotentialConductors();
+					wires_2 << wire;
+				}
+				if (wire_1 && wire_2)
+				{
+					m_conductor_number_1 = wire_1->relatedPotentialConductors().size() + 1;
+					m_seq_num_1 = wire_1->sequenceNum();
+					m_conductors_list_1.append(wire_1->relatedPotentialConductors().values());
+					m_conductors_list_1.append(wire_1);
+					foreach(Conductor *c, m_conductors_list_1)
+						m_properties_list_1 << c->properties();
 
-				m_conductor_number_1 = wire_1->relatedPotentialConductors().size() + 1;
-				m_seq_num_1 = wire_1->sequenceNum();
-				m_conductors_list_1.append(wire_1->relatedPotentialConductors().values());
-				m_conductors_list_1.append(wire_1);
-				foreach(Conductor *c, m_conductors_list_1)
-					m_properties_list_1 << c->properties();
-
-				m_conductor_number_2 = wire_2->relatedPotentialConductors().size() + 1;
-				m_seq_num_2 = wire_2->sequenceNum();
-				m_conductors_list_2.append(wire_2->relatedPotentialConductors().values());
-				m_conductors_list_2.append(wire_2);
-				foreach(Conductor *c, m_conductors_list_2)
-					m_properties_list_2 << c->properties();
+					m_conductor_number_2 = wires_2.size();
+					m_seq_num_2 = wire_2->sequenceNum();
+					m_conductors_list_2.append(wires_2.values());
+					foreach(Conductor *c, m_conductors_list_2)
+						m_properties_list_2 << c->properties();
+				}
 
 					//We relink the report
-				report->linkToElement(other_report);
-				m_is_valid = true;
+				for (Element *partner : partners)
+					report->linkToElement(partner);
+				m_is_valid = wire_1 && wire_2;
 			}
 		}
 

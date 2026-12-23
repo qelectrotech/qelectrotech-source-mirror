@@ -161,7 +161,7 @@ namespace
 	void destinationPins(Terminal *terminal, QSet<Terminal *> &visited, QList<Terminal *> &found)
 	{
 		visited.insert(terminal);
-		for (Terminal *pin : relatedPotentialTerminal(terminal, true, false))
+		for (Terminal *pin : linkedReportTerminals(terminal))
 		{
 			if (!pin || visited.contains(pin)) {
 				continue;
@@ -325,7 +325,7 @@ namespace
 
 			const bool report = element->linkType() & Element::AllReport;
 			if (report && !step.through_report) {
-				for (auto *other : relatedPotentialTerminal(pin, true, false)) {
+				for (auto *other : linkedReportTerminals(pin)) {
 					pending.append({other, true});
 				}
 				continue;
