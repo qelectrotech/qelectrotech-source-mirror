@@ -3280,6 +3280,9 @@ qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
 # Roadmap item 8: a wire routed automatically saved with its path (<routed>),
 # drawn as saved while its ends are the same, routed again on a move or reset.
 qet_add_app_test(tst_routedwirepath tst_routedwirepath.cpp)
+# The project setting that keeps the corners of a shaped wire when a symbol
+# moves (WireRoute): drag, undo, cancel, reopen, switch on and off.
+qet_add_app_test(tst_wireroutes tst_wireroutes.cpp)
 
 # Distribute horizontally / vertically (#1069 stage 3) on a real folio.
 qet_add_app_test(tst_aligndistribute tst_aligndistribute.cpp)

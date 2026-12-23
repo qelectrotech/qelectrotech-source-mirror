@@ -1,0 +1,388 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#include "ElementsCollection/elementslocation.h"
+#include "ElementsCollection/xmlelementcollection.h"
+#include "diagram.h"
+#include "diagramcommands.h"
+#include "elementsmover.h"
+#include "factory/elementfactory.h"
+#include "qetapptest.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetproject.h"
+#include "qetresult.h"
+#include "wireroute.h"
+
+#include <QTemporaryDir>
+#include <QUndoStack>
+
+/**
+	The project setting "Keep the route of a wire when a symbol moves"
+	(QETProject::keepsWireRoutes()): a shaped wire changes only next to the
+	symbol that moved, and an end that comes back finds the same route.
+*/
+class tst_wireroutes : public QObject
+{
+	Q_OBJECT
+
+	using Points = QList<QPointF>;
+
+		/// A 20 x 20 symbol with a connection on its top and on its bottom
+	static Element *place(QETProject &project, Diagram *diagram, const QPointF &pos)
+	{
+		auto *collection = project.embeddedElementCollection();
+		if (!collection->exist(QStringLiteral("import/coil.elmt"))) {
+			QDomDocument document;
+			document.setContent(QStringLiteral(
+				"<definition type=\"element\" link_type=\"simple\" width=\"20\" height=\"20\" "
+				"hotspot_x=\"10\" hotspot_y=\"10\"><names><name lang=\"en\">coil</name></names>"
+				"<description><rect x=\"0\" y=\"0\" width=\"20\" height=\"20\" "
+				"style=\"line-style:normal;line-weight:normal;filling:none;color:black\"/>"
+				"<terminal x=\"10\" y=\"0\" orientation=\"n\" "
+				"uuid=\"{6d2a0e43-7b51-4a8e-9a5f-0c1f2d3e4a01}\"/>"
+				"<terminal x=\"10\" y=\"20\" orientation=\"s\" "
+				"uuid=\"{6d2a0e43-7b51-4a8e-9a5f-0c1f2d3e4a02}\"/>"
+				"</description></definition>"));
+			collection->addElementDefinition(QStringLiteral("import"), QStringLiteral("coil"),
+											 document.documentElement());
+		}
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://import/coil.elmt"), &project),
+			nullptr, &state);
+		if (state || !element) return nullptr;
+		diagram->addItem(element);
+		element->setPos(pos);
+		return element;
+	}
+
+	static Terminal *top(Element *element)
+	{
+		for (Terminal *terminal : element->terminals())
+			if (terminal->orientation() == Qet::North) return terminal;
+		return nullptr;
+	}
+
+		/// A wire from the top of a symbol up, over, down, over and down to
+		/// the top of another: four corners
+	struct Shaped {
+		Element *first = nullptr, *second = nullptr;
+		Conductor *wire = nullptr;
+		Points route;
+	};
+	static Shaped shaped(QETProject &project, Diagram *diagram)
+	{
+		Shaped s;
+		s.first = place(project, diagram, {100, 300});
+		s.second = place(project, diagram, {400, 300});
+		if (!s.first || !s.second) return s;
+		s.wire = new Conductor(top(s.first), top(s.second));
+		diagram->addItem(s.wire);
+		const QPointF a = top(s.first)->dockConductor(), b = top(s.second)->dockConductor();
+		s.route = {a, {a.x(), 100}, {250, 100}, {250, 180}, {b.x(), 180}, b};
+		if (!s.wire->setPathPoints(s.route)) s.wire = nullptr;
+		return s;
+	}
+	static Points drawn(const Conductor *wire)
+	{
+		Points points;
+		for (const QPointF &p : wire->pathPoints()) points << wire->mapToScene(p);
+		return points;
+	}
+		/// As the mouse does: several steps, then the drop, one undo step
+	static void drag(Diagram *diagram, const QList<Element *> &elements, const QPointF &by)
+	{
+		diagram->clearSelection();
+		for (Element *element : elements) element->setSelected(true);
+		ElementsMover mover;
+		mover.beginMovement(diagram);
+		for (int i = 0 ; i < 4 ; ++i) mover.continueMovement(by / 4);
+		mover.endMovement();
+	}
+
+private slots:
+	void initTestCase() { QETProject::setBackupEnabled(false); }
+
+	void onlyThePartNextToTheEndChanges_data()
+	{
+		QTest::addColumn<Points>("route");
+		QTest::addColumn<int>("o1");
+		QTest::addColumn<int>("o2");
+		QTest::addColumn<QPointF>("moved1");
+		QTest::addColumn<QPointF>("moved2");
+		QTest::addColumn<Points>("expected");
+		const int n = Qet::North, e = Qet::East, s = Qet::South, w = Qet::West;
+		const Points stairs {{0, 0}, {50, 0}, {50, 40}, {90, 40}, {90, 80}, {200, 80}};
+		const QPointF none;
+
+		QTest::newRow("nothing moved") << stairs << e << w << none << none << stairs;
+		QTest::newRow("both alike") << stairs << e << w << QPointF(7, 9) << QPointF(7, 9)
+				<< Points{{7, 9}, {57, 9}, {57, 49}, {97, 49}, {97, 89}, {207, 89}};
+		QTest::newRow("first end") << stairs << e << w << QPointF(-20, 10) << none
+				<< Points{{-20, 10}, {50, 10}, {50, 40}, {90, 40}, {90, 80}, {200, 80}};
+		QTest::newRow("last end") << stairs << e << w << none << QPointF(30, 20)
+				<< Points{{0, 0}, {50, 0}, {50, 40}, {90, 40}, {90, 100}, {230, 100}};
+		QTest::newRow("each its own way") << stairs << e << w << QPointF(0, 10) << QPointF(0, -5)
+				<< Points{{0, 10}, {50, 10}, {50, 40}, {90, 40}, {90, 75}, {200, 75}};
+			//Past its corner: the line after it is pushed ahead
+		QTest::newRow("past the corner") << stairs << e << w << QPointF(60, 0) << none
+				<< Points{{60, 0}, {70, 0}, {70, 40}, {90, 40}, {90, 80}, {200, 80}};
+			//A terminal that does not face its line has no side to be on
+		QTest::newRow("not facing") << stairs << n << w << QPointF(60, 0) << none
+				<< Points{{60, 0}, {50, 0}, {50, 40}, {90, 40}, {90, 80}, {200, 80}};
+			//The short line out of a terminal goes along with it
+		QTest::newRow("line out of the terminal")
+				<< Points{{0, 0}, {0, 10}, {0, 60}, {80, 60}, {80, 90}} << s << n
+				<< QPointF(5, 5) << none
+				<< Points{{5, 5}, {5, 15}, {5, 60}, {80, 60}, {80, 90}};
+		QTest::newRow("one corner") << Points{{0, 0}, {60, 0}, {60, 50}} << e << n
+				<< QPointF(0, 10) << QPointF(20, 0) << Points{{0, 10}, {80, 10}, {80, 50}};
+		QTest::newRow("one corner, passed") << Points{{0, 0}, {60, 0}, {60, 50}} << e << n
+				<< QPointF(80, 0) << none << Points{};
+
+		const Points line {{0, 0}, {100, 0}};
+		QTest::newRow("straight, longer") << line << e << w << QPointF(-30, 0) << none
+				<< Points{{-30, 0}, {100, 0}};
+		QTest::newRow("straight, first end aside") << line << e << w << QPointF(0, 20) << none
+				<< Points{{0, 20}, {10, 20}, {10, 0}, {100, 0}};
+		QTest::newRow("straight, last end aside") << line << e << w << none << QPointF(0, 20)
+				<< Points{{0, 0}, {90, 0}, {90, 20}, {100, 20}};
+		QTest::newRow("straight, passed") << line << e << w << QPointF(150, 0) << none << Points{};
+			//Imported ends may lie a little off the line: that is no move
+		QTest::newRow("ends off the grid") << Points{{0, 0.4}, {100, 0.4}} << e << w
+				<< QPointF(-10, 0) << none << Points{{-10, 0.4}, {100, 0.4}};
+		QTest::newRow("no length") << Points{{5, 5}, {5, 5}} << e << w
+				<< QPointF(10, 0) << none << Points{};
+	}
+	void onlyThePartNextToTheEndChanges()
+	{
+		QFETCH(Points, route); QFETCH(int, o1); QFETCH(int, o2);
+		QFETCH(QPointF, moved1); QFETCH(QPointF, moved2); QFETCH(Points, expected);
+		const auto a = Qet::Orientation(o1), b = Qet::Orientation(o2);
+		QCOMPARE(WireRoute::followEnds(route, a, b, moved1, moved2), expected);
+			//The same seen from the other end
+		std::reverse(route.begin(), route.end());
+		std::reverse(expected.begin(), expected.end());
+		QCOMPARE(WireRoute::followEnds(route, b, a, moved2, moved1), expected);
+	}
+
+		/// Off by default, written only when on, kept in both formats
+	void theSettingIsSaved()
+	{
+		QTemporaryDir dir;
+		QETProject project;
+		project.addNewDiagram();
+		QVERIFY(!project.keepsWireRoutes());
+		QVERIFY(!project.toXml().toString().contains(QLatin1String("wire_routes")));
+		project.setKeepsWireRoutes(true);
+		for (const QString &name : {QStringLiteral("a.qet"), QStringLiteral("a.qetdb")}) {
+			project.setFilePath(dir.filePath(name));
+			QVERIFY2(project.write().isOk(), qPrintable(name));
+			QETProject reopened(project.filePath());
+			QVERIFY2(reopened.keepsWireRoutes(), qPrintable(name));
+			QCOMPARE(reopened.toXml().toString().count(QLatin1String("<wire_routes")), 1);
+		}
+	}
+
+		/// Off, the change is shared among the lines, as it always was
+	void offSharesTheChange()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		drag(diagram, {s.first}, {-40, 40});
+		QVERIFY(drawn(s.wire).at(2) != s.route.at(2));
+	}
+
+	void aDraggedSymbolLeavesTheFarCorners()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		QCOMPARE(drawn(s.wire), s.route);
+
+		drag(diagram, {s.first}, {-40, 40});
+		Points expected = s.route;
+		expected[0] += QPointF(-40, 40);
+		expected[1] += QPointF(-40, 0);
+		QCOMPARE(drawn(s.wire), expected);
+
+			//Both symbols: the wire goes along as it is
+		drag(diagram, {s.first, s.second}, {20, 60});
+		const Points one = expected;
+		for (QPointF &p : expected) p += QPointF(20, 60);
+		QCOMPARE(drawn(s.wire), expected);
+
+			//Then the other one
+		const Points both = expected;
+		drag(diagram, {s.second}, {80, 0});
+		expected[5] += QPointF(80, 0);
+		expected[4] += QPointF(80, 0);
+		QCOMPARE(drawn(s.wire), expected);
+
+		QUndoStack *stack = project.undoStack();
+		stack->undo();
+		QCOMPARE(drawn(s.wire), both);
+		stack->undo();
+		QCOMPARE(drawn(s.wire), one);
+		stack->undo();
+		QCOMPARE(drawn(s.wire), s.route);
+		for (int i = 0 ; i < 3 ; ++i) stack->redo();
+		QCOMPARE(drawn(s.wire), expected);
+	}
+
+		/// Far away and back, through every side of the other symbol
+	void comingBackGivesTheSameRoute()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		for (const QPointF &by : {QPointF(600, 0), QPointF(600, -280), QPointF(0, -280), QPointF(40, 40)}) {
+			drag(diagram, {s.first}, by);
+			QCOMPARE(drawn(s.wire).first(), s.route.first() + by);
+			QCOMPARE(drawn(s.wire).last(), s.route.last());
+			drag(diagram, {s.first}, -by);
+			QCOMPARE(drawn(s.wire), s.route);
+		}
+	}
+
+		/// A move given up half way
+	void aCancelledMoveChangesNothing()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		for (const QList<Element *> &elements : {QList<Element *>{s.first}, QList<Element *>{s.first, s.second}}) {
+			diagram->clearSelection();
+			for (Element *element : elements) element->setSelected(true);
+			ElementsMover mover;
+			mover.beginMovement(diagram);
+			mover.continueMovement({30, 30});
+			QVERIFY(drawn(s.wire) != s.route);
+			mover.cancelMovement();
+			for (Terminal *t : s.first->terminals()) t->updateConductor();
+			QCOMPARE(drawn(s.wire), s.route);
+		}
+		drag(diagram, {s.second}, {0, 20});
+		QCOMPARE(drawn(s.wire).at(2), s.route.at(2));
+	}
+
+		/// A wire shaped again after a move, both undone; Reset conductors
+		/// and its undo
+	void shapingAndResetAreUndone()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		QUndoStack *stack = project.undoStack();
+		drag(diagram, {s.first}, {-40, 40});
+		const Points moved = drawn(s.wire);
+		QVERIFY(s.wire->moveSegment(2, 30, 0));
+		const Points reshaped = drawn(s.wire);
+		QVERIFY(reshaped != moved);
+		drag(diagram, {s.second}, {0, 20});
+		QCOMPARE(drawn(s.wire).at(2), reshaped.at(2));
+		stack->undo();
+		QCOMPARE(drawn(s.wire), reshaped);
+		stack->undo();
+		QCOMPARE(drawn(s.wire), moved);
+		stack->undo();
+		QCOMPARE(drawn(s.wire), s.route);
+
+		QHash<Conductor *, ConductorProfilesGroup> profiles {{s.wire, s.wire->profiles()}};
+		stack->push(new ResetConductorCommand(profiles));
+		QVERIFY(drawn(s.wire) != s.route);
+		stack->undo();
+		QCOMPARE(drawn(s.wire), s.route);
+	}
+
+		/// Saved, opened, moved: what is drawn is what the file says
+	void aReopenedWireKeepsItsRoute()
+	{
+		QTemporaryDir dir;
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		drag(diagram, {s.first}, {-40, 40});
+		const Points saved = drawn(s.wire);
+		project.setFilePath(dir.filePath(QStringLiteral("w.qet")));
+		QVERIFY(project.write().isOk());
+
+		QETProject reopened(project.filePath());
+		Diagram *folio = reopened.diagrams().first();
+		QCOMPARE(folio->conductors().size(), 1);
+		Conductor *wire = folio->conductors().first();
+		QCOMPARE(drawn(wire), saved);
+		drag(folio, {wire->terminal2->parentElement()}, {60, 0});
+		QCOMPARE(drawn(wire).mid(0, 4), saved.mid(0, 4));
+	}
+
+		/// Switched on or off after moves: nothing jumps
+	void switchingDrawsNothingDifferently()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		for (bool keep : {true, false, true}) {
+				//Up: below the other symbol, a wire that is not kept is routed anew
+			drag(diagram, {s.first}, {-20, -20});
+			const Points now = drawn(s.wire);
+			project.setKeepsWireRoutes(keep);
+			s.wire->updatePath();
+			QCOMPARE(drawn(s.wire), now);
+		}
+		const Points now = drawn(s.wire);
+		drag(diagram, {s.first}, {-20, 0});
+		QCOMPARE(drawn(s.wire).mid(2), now.mid(2));
+	}
+
+		/// A wire nobody shaped is routed anew, as before
+	void anAutomaticWireIsRoutedAsBefore()
+	{
+		Points routes[2];
+		for (int keep = 0 ; keep < 2 ; ++keep) {
+			QETProject project;
+			project.setKeepsWireRoutes(keep);
+			Diagram *diagram = project.addNewDiagram();
+			Element *first = place(project, diagram, {100, 300});
+			Element *second = place(project, diagram, {400, 200});
+			QVERIFY(first && second);
+			auto *wire = new Conductor(top(first), top(second));
+			diagram->addItem(wire);
+			drag(diagram, {first}, {40, -160});
+			routes[keep] = drawn(wire);
+		}
+		QCOMPARE(routes[1], routes[0]);
+	}
+};
+
+QET_APP_TEST_MAIN(tst_wireroutes)
+#include "tst_wireroutes.moc"

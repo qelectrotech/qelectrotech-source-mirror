@@ -2727,6 +2727,36 @@ void QETProject::setKeepsWireShapes(bool keep)
 }
 
 /**
+	@brief QETProject::keepsWireRoutes
+	@return true if a wire someone shaped keeps its corners when one of its
+	symbols moves: only the part next to the symbol changes
+	(WireRoute::followEnds()). Off unless the project says otherwise: the
+	change is then shared among all the lines of the wire, as before.
+*/
+bool QETProject::keepsWireRoutes() const {
+	return m_keep_wire_routes;
+}
+
+/**
+	@brief QETProject::setKeepsWireRoutes
+	Set whether wires keep their corners when a symbol moves. Nothing is
+	drawn differently until one does.
+	@param keep
+*/
+void QETProject::setKeepsWireRoutes(bool keep)
+{
+	if (keep == m_keep_wire_routes) {
+		return;
+	}
+		//Each wire goes on from the way it is drawn now
+	for (Diagram *diagram : builtFolios())
+		for (Conductor *conductor : diagram->conductors())
+			conductor->takeRoute();
+	m_keep_wire_routes = keep;
+	storeSettings();
+}
+
+/**
 	@brief QETProject::designationDisplay
 	@return what the label field of a symbol shows: its label only, as
 	before the setting existed; or its IEC 81346 reference designation,
@@ -3178,6 +3208,7 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeContactDirectionXml(project_root);
 	writePlantLocationXml(project_root);
 	writeWireShapesXml(project_root);
+	writeWireRoutesXml(project_root);
 	writeDesignationDisplayXml(project_root);
 	writeDeviceTypeRulesXml(project_root);
 	writeLanguagesXml(project_root);
@@ -4487,6 +4518,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readContactDirectionXml(xml_project);
 	readPlantLocationXml(xml_project);
 	readWireShapesXml(xml_project);
+	readWireRoutesXml(xml_project);
 	readDesignationDisplayXml(xml_project);
 	readDeviceTypeRulesXml(xml_project);
 	readLanguagesXml(xml_project);
@@ -5255,6 +5287,20 @@ void QETProject::readWireShapesXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("wire_shapes"));
 	m_keep_wire_shapes = !shapes.isNull()
 			&& shapes.attribute(QStringLiteral("kept")) == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::readWireRoutesXml
+	Read the <wire_routes> element of the project, if any. A project
+	without it was saved before the setting existed, or with it off.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readWireRoutesXml(QDomDocument &xml_project)
+{
+	const QDomElement routes = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("wire_routes"));
+	m_keep_wire_routes = !routes.isNull()
+			&& routes.attribute(QStringLiteral("kept")) == QLatin1String("true");
 }
 
 /**
@@ -6184,6 +6230,23 @@ void QETProject::writeWireShapesXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::writeWireRoutesXml
+	Export whether wires keep their corners when a symbol moves, as a
+	<wire_routes> child of \a xml_element. Written only when on, so a
+	project with it off saves exactly as before.
+*/
+void QETProject::writeWireRoutesXml(QDomElement &xml_element)
+{
+	if (!m_keep_wire_routes) {
+		return;
+	}
+	QDomElement routes = xml_element.ownerDocument()
+			.createElement(QStringLiteral("wire_routes"));
+	routes.setAttribute(QStringLiteral("kept"), QStringLiteral("true"));
+	xml_element.appendChild(routes);
+}
+
+/**
 	@brief QETProject::writeDesignationDisplayXml
 	Export what the label field of a symbol shows, as a
 	<designation_display> child of \a xml_element. Written only when it is
@@ -6740,6 +6803,7 @@ void QETProject::storeSettings()
 	writeContactDirectionXml(root);
 	writePlantLocationXml(root);
 	writeWireShapesXml(root);
+	writeWireRoutesXml(root);
 	writeDesignationDisplayXml(root);
 	writeDeviceTypeRulesXml(root);
 	writeLanguagesXml(root);

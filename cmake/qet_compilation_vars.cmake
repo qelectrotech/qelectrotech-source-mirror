@@ -340,6 +340,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/conductordashpattern.h
   ${QET_DIR}/sources/conductorprofile.cpp
   ${QET_DIR}/sources/conductorprofile.h
+  ${QET_DIR}/sources/wireroute.cpp
+  ${QET_DIR}/sources/wireroute.h
   ${QET_DIR}/sources/conductorproperties.cpp
   ${QET_DIR}/sources/conductorproperties.h
   ${QET_DIR}/sources/conductormultiedit.h

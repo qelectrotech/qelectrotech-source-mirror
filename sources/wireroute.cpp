@@ -1,0 +1,178 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#include "wireroute.h"
+
+#include <algorithm>
+
+namespace {
+		/// Two coordinates nearer than this are the same
+	constexpr qreal same = 0.01;
+		/// How far a wire leaves a symbol before a corner put in for it
+	constexpr qreal stub = 10;
+
+	bool equal(qreal a, qreal b) { return qAbs(a - b) < same; }
+
+		/// The coordinate along the first line of a route, and across it
+	qreal along(const QPointF &p, bool horizontal) { return horizontal ? p.x() : p.y(); }
+	qreal across(const QPointF &p, bool horizontal) { return horizontal ? p.y() : p.x(); }
+	void setAlong(QPointF &p, bool horizontal, qreal value)
+	{
+		if (horizontal) p.setX(value); else p.setY(value);
+	}
+	void setAcross(QPointF &p, bool horizontal, qreal value) { setAlong(p, !horizontal, value); }
+
+	/**
+		The straight line a route starts with, seen from its first point:
+		from there to the corner, or to its last point
+	*/
+	struct Run {
+		bool horizontal = true;
+		int corner = 0;       ///< index of the corner, the last point if none
+		qreal way = 1;        ///< 1 to the right or down, -1 to the left or up
+		bool faced = false;   ///< the terminal faces that way
+	};
+
+	Run runOf(const QList<QPointF> &route, Qet::Orientation orientation)
+	{
+		Run run;
+		int i = 1;
+		while (i < route.size() && equal(route.at(i).x(), route.at(0).x())
+			   && equal(route.at(i).y(), route.at(0).y()))
+			++i;
+		if (i == route.size()) return run;
+		run.horizontal = qAbs(route.at(i).x() - route.at(0).x())
+				>= qAbs(route.at(i).y() - route.at(0).y());
+		run.corner = i;
+		while (run.corner + 1 < route.size()
+			   && equal(across(route.at(run.corner + 1), run.horizontal),
+						across(route.at(run.corner), run.horizontal)))
+			++run.corner;
+		run.way = along(route.at(i), run.horizontal) < along(route.at(0), run.horizontal) ? -1 : 1;
+		run.faced = orientation == (run.horizontal ? (run.way > 0 ? Qet::East : Qet::West)
+												   : (run.way > 0 ? Qet::South : Qet::North));
+		return run;
+	}
+
+		/// Whether the line of @p run now goes back over its own terminal
+	bool folds(const QList<QPointF> &points, const Run &run)
+	{
+		return run.faced
+				&& run.way * (along(points.at(run.corner), run.horizontal)
+							  - along(points.at(run.corner - 1), run.horizontal)) < -same;
+	}
+
+		/// The first end moved by @p moved: its line goes along, and its
+		/// corner slides on the line after it
+	void moveFirstEnd(QList<QPointF> &points, const Run &run, const QPointF &moved)
+	{
+		for (int i = 0 ; i < run.corner ; ++i) points[i] += moved;
+		QPointF &corner = points[run.corner];
+		setAcross(corner, run.horizontal,
+				  across(corner, run.horizontal) + across(moved, run.horizontal));
+	}
+
+		/// The end came past its corner: the line after the corner is pushed
+		/// ahead of it. False if that line ends in the other terminal
+	bool pushCorner(QList<QPointF> &points, const QList<QPointF> &route, const Run &run)
+	{
+		const qreal line = along(route.at(run.corner), run.horizontal);
+		int last = run.corner;
+		while (last + 1 < route.size() && equal(along(route.at(last + 1), run.horizontal), line))
+			++last;
+		if (last == route.size() - 1) return false;
+		const qreal ahead = along(points.at(run.corner - 1), run.horizontal)
+				+ (run.corner == 1 ? run.way * stub : 0);
+		for (int i = run.corner ; i <= last ; ++i) setAlong(points[i], run.horizontal, ahead);
+		return true;
+	}
+
+	QList<QPointF> reversed(QList<QPointF> points)
+	{
+		std::reverse(points.begin(), points.end());
+		return points;
+	}
+
+		/// A straight wire: it stays straight if it can, else it gets its
+		/// two corners next to the first end
+	QList<QPointF> followStraight(const QList<QPointF> &route, const Run &run,
+								  const QPointF &moved1, const QPointF &moved2)
+	{
+		const QPointF first = route.first() + moved1;
+		const QPointF last = route.last() + moved2;
+		if (equal(across(moved1, run.horizontal), across(moved2, run.horizontal))) {
+			QList<QPointF> points = route;
+			for (int i = 0 ; i < points.size() ; ++i)
+				points[i] += i < (points.size() + 1) / 2 ? moved1 : moved2;
+			for (int i = 1 ; i < points.size() ; ++i)
+				if (run.way * (along(points.at(i), run.horizontal)
+							   - along(points.at(i - 1), run.horizontal)) < -same)
+					return {};
+			return points;
+		}
+		QPointF corner1 = first, corner2 = last;
+		const qreal place = along(first, run.horizontal) + run.way * stub;
+		setAlong(corner1, run.horizontal, place);
+		setAlong(corner2, run.horizontal, place);
+		if (run.way * (along(last, run.horizontal) - place) < stub - same) return {};
+		return {first, corner1, corner2, last};
+	}
+}
+
+/**
+	@brief WireRoute::followEnds
+	@param route the points of the wire as it was shaped, each line
+	horizontal or vertical
+	@param orientation1 @param orientation2 where its terminals face
+	@param moved1 @param moved2 how far each end moved since
+	@return the route between the ends where they are now. Empty if the wire
+	is better routed anew: a straight wire or one with a single corner whose
+	symbol came to the other side of it.
+*/
+QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
+									 Qet::Orientation orientation1,
+									 Qet::Orientation orientation2,
+									 const QPointF &moved1, const QPointF &moved2)
+{
+	if (route.size() < 2) return {};
+	QList<QPointF> points = route;
+		//Both ends moved alike, or none
+	if (equal(moved1.x(), moved2.x()) && equal(moved1.y(), moved2.y())) {
+		for (QPointF &point : points) point += moved1;
+		return points;
+	}
+
+	const QList<QPointF> back = reversed(route);
+	const Run run1 = runOf(route, orientation1);
+	const Run run2 = runOf(back, orientation2);
+	if (!run1.corner) return {};
+	if (run1.corner == route.size() - 1) {
+		if (qAbs(across(moved1, run1.horizontal)) >= qAbs(across(moved2, run1.horizontal)))
+			return followStraight(route, run1, moved1, moved2);
+		return reversed(followStraight(back, run2, moved2, moved1));
+	}
+
+	moveFirstEnd(points, run1, moved1);
+	points = reversed(points);
+	moveFirstEnd(points, run2, moved2);
+	if (folds(points, run2) && !pushCorner(points, back, run2)) return {};
+	points = reversed(points);
+	if (folds(points, run1) && !pushCorner(points, route, run1)) return {};
+		//The line pushed ahead of one end may be the last one of the other
+	if (folds(reversed(points), run2)) return {};
+	return points;
+}

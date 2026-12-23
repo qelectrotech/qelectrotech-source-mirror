@@ -99,6 +99,8 @@ class Conductor : public QGraphicsObject
 		void newUuid();	//create new uuid for this conductor
 		void setUuid(const QUuid &uuid);	//saved from now on
 		void updatePath(const QRectF & = QRectF());
+		void translateRoute(const QPointF &movement);
+		void takeRoute();
 
 		//This method do nothing, it's only made to be used with Q_PROPERTY
 		//It's used to anim the path when is change
@@ -371,6 +373,8 @@ class Conductor : public QGraphicsObject
 	private:
 		void segmentsToPath();
 		void saveProfile(bool = true);
+		const ConductorProfile *keptRoute() const;
+		void followRoute(const ConductorProfile &route);
 		void generateConductorPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation);
 		void updateConductorPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation);
 		uint segmentsCount(QET::ConductorSegmentType = QET::Both) const;

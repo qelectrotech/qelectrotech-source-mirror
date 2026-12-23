@@ -37,6 +37,7 @@
 #include "conductorendlabels.h"
 #include "element.h"
 #include "dynamicelementtextitem.h"
+#include "../wireroute.h"
 #include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 #include <utils/qetutils.h>
 #include <wirehops.h>
@@ -224,12 +225,71 @@ void Conductor::updatePath(const QRectF &rect) {
 	QPointF p1, p2;
 	p1 = terminal1 -> dockConductor();
 	p2 = terminal2 -> dockConductor();
-	if (segmentsCount() && !conductor_profiles[currentPathType()].isNull())
+	if (const ConductorProfile *route = segmentsCount() ? keptRoute() : nullptr)
+		followRoute(*route);
+	else if (segmentsCount() && !conductor_profiles[currentPathType()].isNull())
 		updateConductorPath(p1, terminal1 -> orientation(), p2, terminal2 -> orientation());
 	else
 		generateConductorPath(p1, terminal1 -> orientation(), p2, terminal2 -> orientation());
 	calculateTextItemPosition();
 	QGraphicsObject::update(rect);
+}
+
+/**
+	@brief Conductor::keptRoute
+	@return the last shape given to this wire, in a project whose wires keep
+	their route when a symbol moves (QETProject::keepsWireRoutes()). Null in
+	any other project, and for a wire nobody shaped: it is routed anew.
+*/
+const ConductorProfile *Conductor::keptRoute() const
+{
+	const QETProject *project = diagram() ? diagram()->project() : nullptr;
+	if (!project || !project->keepsWireRoutes()) return nullptr;
+	const ConductorProfile *last = nullptr;
+	for (auto it = conductor_profiles.cbegin() ; it != conductor_profiles.cend() ; ++it)
+		if (!it->isNull() && (!last || it->number > last->number)) last = &it.value();
+	return last;
+}
+
+/**
+	@brief Conductor::followRoute
+	Draw this wire along @p route, changed next to the ends that moved since
+	(WireRoute::followEnds()), or route it anew if that cannot be done
+*/
+void Conductor::followRoute(const ConductorProfile &route)
+{
+	const QPointF p1 = terminal1 -> dockConductor();
+	const QPointF p2 = terminal2 -> dockConductor();
+	QList<QPointF> points = WireRoute::followEnds(
+				route.points(), route.beginOrientation, route.endOrientation,
+				p1 - route.begin, p2 - route.end);
+	if (points.isEmpty()) {
+		generateConductorPath(p1, terminal1 -> orientation(), p2, terminal2 -> orientation());
+		return;
+	}
+	for (QPointF &point : points) point = mapFromScene(point);
+	pointsToSegments(points);
+	segmentsToPath();
+}
+
+/**
+	@brief Conductor::translateRoute
+	Both symbols of this wire were moved together by @p movement: the shape
+	it was given goes along as a whole
+*/
+void Conductor::translateRoute(const QPointF &movement)
+{
+	for (ConductorProfile &profile : conductor_profiles) profile.translate(movement);
+}
+
+/**
+	@brief Conductor::takeRoute
+	From now on a wire someone shaped follows its symbols from the shape it
+	has at present: the project's way of following them changed
+*/
+void Conductor::takeRoute()
+{
+	if (modified_path) saveProfile(false);
 }
 
 /**
@@ -2575,6 +2635,15 @@ int Conductor::getSign(const qreal &value) {
 */
 void Conductor::setProfile(const ConductorProfile &cp, Qt::Corner path_type) {
 	conductor_profiles[path_type] = cp;
+	if (const ConductorProfile *route = keptRoute()) {
+		followRoute(*route);
+		modified_path = true;
+		storePath();
+		if (properties().type == ConductorProperties::Multi) {
+			calculateTextItemPosition();
+		}
+		return;
+	}
 	// si le type de trajet correspond a l'actuel
 	if (currentPathType() == path_type) {
 		if (conductor_profiles[path_type].isNull()) {
@@ -3687,7 +3756,11 @@ ConductorProfilesGroup Conductor::profiles() const
 */
 void Conductor::setProfiles(const ConductorProfilesGroup &cpg) {
 	conductor_profiles = cpg;
-	if (conductor_profiles[currentPathType()].isNull()) {
+	if (const ConductorProfile *route = keptRoute()) {
+		followRoute(*route);
+		modified_path = true;
+		storePath();
+	} else if (conductor_profiles[currentPathType()].isNull()) {
 		generateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
 		modified_path = false;
 		storePath();

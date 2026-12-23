@@ -323,6 +323,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> keepsWireRoutes() != m_keep_wire_routes_cb -> isChecked()) {
+		m_project -> setKeepsWireRoutes(m_keep_wire_routes_cb -> isChecked());
+		modified_project = true;
+	}
+
 	const auto designation_display = static_cast<QETProject::DesignationDisplay>(
 				m_designation_display_cb -> currentData().toInt());
 	if (m_project -> designationDisplay() != designation_display) {
@@ -502,6 +507,16 @@ void ProjectMainConfigPage::initWidgets()
 										   "that a later version of QElectroTech draws it the same way. Reset "
 										   "conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as "
 										   "before: each version then draws them its own way.",
+										   "tooltip"));
+
+		//Wires someone shaped, when one of their symbols moves
+	m_keep_wire_routes_cb = new QCheckBox(tr("Keep the route of a wire when a symbol moves",
+											 "checkbox label"));
+	m_keep_wire_routes_cb -> setObjectName(QStringLiteral("keepWireRoutes"));
+	m_keep_wire_routes_cb -> setToolTip(tr("Moving a symbol changes a wire shaped by hand, or imported with its "
+										   "route, only up to its first corner: the other corners stay where they "
+										   "are. Uncheck to share the change among all the lines of the wire, as "
+										   "before. A wire nobody shaped is routed anew either way.",
 										   "tooltip"));
 
 		//What the label field of an element shows
@@ -839,6 +854,7 @@ void ProjectMainConfigPage::initLayout()
 	wire_hops_layout0 -> addStretch();
 	main_layout0 -> addLayout(wire_hops_layout0);
 	main_layout0 -> addWidget(m_keep_wire_shapes_cb);
+	main_layout0 -> addWidget(m_keep_wire_routes_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(upright_symbol_texts_cb_);
@@ -1044,6 +1060,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_contacts_iec_cb -> setChecked(m_project -> contactsIecWay());
 	m_plant_location_cb -> setChecked(m_project -> plantAndLocationInherited());
 	m_keep_wire_shapes_cb -> setChecked(m_project -> keepsWireShapes());
+	m_keep_wire_routes_cb -> setChecked(m_project -> keepsWireRoutes());
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
 	m_follow_device_types_cb -> setChecked(m_project -> followDeviceTypes());
@@ -1177,6 +1194,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_contacts_iec_cb -> setDisabled(is_read_only);
 	m_plant_location_cb -> setDisabled(is_read_only);
 	m_keep_wire_shapes_cb -> setDisabled(is_read_only);
+	m_keep_wire_routes_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);
 	m_wire_texts_clear_cb -> setDisabled(is_read_only);
