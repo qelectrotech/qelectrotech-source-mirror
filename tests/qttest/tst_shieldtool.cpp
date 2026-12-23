@@ -183,6 +183,35 @@ class tst_shieldtool : public QObject
 						definition.documentElement());
 		}
 
+		///Two halves of a Folienverweis: the factory builds the report
+		///element from the link type, and one half only links to the
+		///other kind
+		static bool addReportSymbols(QETProject &project)
+		{
+			XmlElementCollection *collection = project.embeddedElementCollection();
+			if (!collection)
+				return false;
+			const QList<QPair<QString, QString>> kinds{
+				{QStringLiteral("report_next"), QStringLiteral("next_report")},
+				{QStringLiteral("report_prev"), QStringLiteral("previous_report")}};
+			for (const auto &kind : kinds) {
+				const QString path = QStringLiteral("import/%1.elmt").arg(kind.first);
+				if (collection->exist(path))
+					continue;
+				QDomDocument definition;
+				definition.setContent(QStringLiteral(
+					R"(<definition type="element" link_type="%1" width="20" height="10" hotspot_x="10" hotspot_y="5">
+<names><name lang="en">report</name></names>
+<description><rect x="0" y="0" width="20" height="10" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
+<terminal x="0" y="5" orientation="w"/></description></definition>)").arg(kind.second));
+				if (!collection->addElementDefinition(QStringLiteral("import"),
+													  kind.first,
+													  definition.documentElement()))
+					return false;
+			}
+			return true;
+		}
+
 		///Put a symbol of @a kind ("clamp" is a terminal, "plain" is
 		///not) on @a diagram at @a pos
 		static Element *place(Diagram *diagram, const QPointF &pos,
@@ -1515,6 +1544,100 @@ class tst_shieldtool : public QObject
 			QVERIFY2(strip->shieldsOf().ring.contains(replacement->uuid()),
 					 "the strip does not ring the cable which replaced "
 					 "the deleted one");
+		}
+		//The wire of a shield is no wire of the terminal it lands on:
+		//the strip draws it as the shield's stub under the strip, with
+		//its ring, and must not draw it above as a wire of its own
+		void theWireOfAShieldIsNoWireOfTheStrip()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			Element *klemme = place(diagram, QPointF(60, 20));
+			QVERIFY(klemme);
+			QVERIFY(strip->addTerminal(klemme));
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->connectionPoint());
+			QVERIFY(!shield->connectionPoint()->terminals().first()
+					->conductors().isEmpty());
+
+			const auto reals = strip->realTerminals();
+			QVERIFY(!reals.isEmpty());
+			QVERIFY2(reals.first()->wires().isEmpty(),
+					 "the wire of the shield was drawn as a wire of the "
+					 "terminal above the strip");
+		}
+
+		//A shield behind two linked reports comes down where they run
+		//to: that is no earth, and the strip draws no PE for it. An
+		//unlinked report is an end, and there the shield goes to the
+		//earth
+		void aShieldBehindLinkedReportsIsNoEarth()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			Element *core_end = elementAt(diagram, QPointF(100, 100));
+			QVERIFY(core_end);
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			QVERIFY(strip->addTerminal(core_end));
+
+			QVERIFY(addReportSymbols(*diagram->project()));
+			Element *here = place(diagram, QPointF(160, 200),
+								  QStringLiteral("report_next"));
+			Element *far_away = place(diagram, QPointF(300, 400),
+									  QStringLiteral("report_prev"));
+			QVERIFY(here && far_away);
+			QVERIFY(!here->terminals().isEmpty());
+			QVERIFY(!far_away->terminals().isEmpty());
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->connectionPoint());
+			auto *wire = new Conductor(shield->connectionPoint()->terminals().first(),
+									   here->terminals().first());
+			diagram->addItem(wire);
+			QCoreApplication::processEvents();
+
+				//Not linked yet: the shield goes nowhere, and the
+				//strip draws it as going to the earth
+			QVERIFY2(strip->shieldsOf().pe.contains(cable->uuid()),
+					 "an unlinked report was not drawn as going to the "
+					 "earth");
+
+				//Linked, and the partner runs to a terminal: the shield
+				//comes down there, which is no earth
+			here->linkToElement(far_away);
+			Element *terminal = place(diagram, QPointF(340, 440));
+			QVERIFY(terminal && !terminal->terminals().isEmpty());
+			auto *far_wire = new Conductor(far_away->terminals().first(),
+										   terminal->terminals().first());
+			diagram->addItem(far_wire);
+			QCoreApplication::processEvents();
+
+			QVERIFY2(!strip->shieldsOf().pe.contains(cable->uuid()),
+					 "the strip drew the shield as going to the earth "
+					 "although it comes down on a terminal behind two "
+					 "linked reports");
+			QVERIFY2(strip->shieldsOf().ring.contains(cable->uuid()),
+					 "the cable lost its ring");
 		}
 };
 

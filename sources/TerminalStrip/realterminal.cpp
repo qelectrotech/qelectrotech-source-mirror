@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "realterminal.h"
+#include "shield/shieldshapeitem.h"
 #include "GraphicsItem/terminalstripdrawer.h"
 #include "terminalstrip.h"
 #include <qetgraphicsitem/terminalelement.h>
@@ -1234,6 +1235,11 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 				|| !conductor->terminal1 || !conductor->terminal2) {
 				continue;
 			}
+				//The wire of a shield is the shield's stub, drawn
+				//under the strip together with its ring: it is no wire
+				//of this terminal and is not drawn above as one
+			if (ShieldShapeItem::isShieldWire(conductor))
+				continue;
 				//The other end is the far end the wire is named by
 			Terminal *far_end = attached == conductor->terminal1
 				? conductor->terminal2 : conductor->terminal1;

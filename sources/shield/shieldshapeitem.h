@@ -125,8 +125,17 @@ class ShieldShapeItem : public QetShapeItem
 			///where this shield comes down, or null when the connection
 			///point is not wired. What a terminal strip reads to tell a
 			///shield landing on one of its terminals from one which goes
-			///to PE
+			///to PE. A report is not an end: the walk goes on through
+			///it, to its partner and along the wire that partner is
+			///wired with, so a shield behind two linked reports comes
+			///down where they run to
 		Element *landingElement() const;
+
+			///True when @a conductor is the wire from the connection
+			///point of a shield. The terminal strips draw that as the
+			///shield's stub under the strip, with its ring, and must
+			///not draw it above as a wire of the terminal's own
+		static bool isShieldWire(const Conductor *conductor);
 
 			///The shields drawn on the folios of @a project, the ones a
 			///terminal strip of that project asks to find those of its

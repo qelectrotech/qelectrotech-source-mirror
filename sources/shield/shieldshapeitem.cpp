@@ -668,7 +668,78 @@ Element *ShieldShapeItem::landingElement() const
 	}
 	Terminal *far_end = wire->terminal1 == here ? wire->terminal2
 												: wire->terminal1;
-	return far_end ? far_end->parentElement() : nullptr;
+	Element *landing = far_end ? far_end->parentElement() : nullptr;
+
+		//A report is a link, not an end: the shield goes on through
+		//it -- across folios too -- to its partner, and from there
+		//along the wire that partner is wired with, until something
+		//which is no report stands at the other end. Capped, because
+		//a pair of reports points at each other, and an unlinked
+		//report is an end like any other piece
+	QSet<Element *> seen;
+	for (int hop = 0 ; landing && hop < 8 ; ++hop) {
+		if (!(landing->linkType() & Element::AllReport)
+			|| seen.contains(landing)) {
+			break;
+		}
+		seen.insert(landing);
+
+		Element *partner = nullptr;
+		for (Element *candidate : landing->linkedElements()) {
+			if (candidate && !seen.contains(candidate)) {
+				partner = candidate;
+				break;
+			}
+		}
+		if (!partner) {
+			break;
+		}
+
+		Element *beyond = nullptr;
+		for (Terminal *pin : partner->terminals()) {
+			if (!pin)
+				continue;
+			for (Conductor *next : pin->conductors()) {
+				if (!next)
+					continue;
+				Terminal *other = next->terminal1 == pin ? next->terminal2
+														 : next->terminal1;
+				if (other && other->parentElement()) {
+					beyond = other->parentElement();
+					break;
+				}
+			}
+			if (beyond)
+				break;
+		}
+			//Wired on: that is where the shield comes down. Not
+			//wired on: the partner report itself is the end
+		landing = beyond ? beyond : partner;
+	}
+	return landing;
+}
+
+/**
+	@brief ShieldShapeItem::isShieldWire
+	@param conductor : a wire of a terminal
+	@return true when the wire is the one from the connection point of
+	a shield: the terminal strips draw that as the shield's stub under
+	the strip, with its ring, and must not draw it above as a wire of
+	the terminal's own
+*/
+bool ShieldShapeItem::isShieldWire(const Conductor *conductor)
+{
+	if (!conductor)
+		return false;
+	for (const auto &shield : shieldsInSession()) {
+		if (!shield || !shield->m_connection_point)
+			continue;
+		for (Terminal *pin : shield->m_connection_point->terminals()) {
+			if (conductor->terminal1 == pin || conductor->terminal2 == pin)
+				return true;
+		}
+	}
+	return false;
 }
 
 /**
