@@ -2733,6 +2733,13 @@ bool Diagram::fromXml(QDomElement &document,
 						? project() -> containerPicture(picture_file)
 						: QByteArray());
 	}
+#ifdef Q_OS_WASM
+		// One after another in a browser: the threads of a new pool may
+		// start only once the main thread, waiting for them here, returns
+		// to its event loop
+	for (DiagramImageItem::Picture &picture : pictures)
+		DiagramImageItem::decodePicture(picture);
+#else
 	if (pictures.size() > 1) {
 		QThreadPool pool;
 		pool.setMaxThreadCount(std::min<int>(QThread::idealThreadCount(),
@@ -2743,6 +2750,7 @@ bool Diagram::fromXml(QDomElement &document,
 		for (DiagramImageItem::Picture &picture : pictures)
 			DiagramImageItem::decodePicture(picture);
 	}
+#endif
 
 	QList<DiagramImageItem *> added_images;
 	for (qsizetype i = 0 ; i < images_xml.size() ; ++i) {
