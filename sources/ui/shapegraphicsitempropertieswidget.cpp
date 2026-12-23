@@ -33,6 +33,24 @@
 
 #include <QHash>
 
+namespace {
+
+/**
+	Return true only when @a box holds a value different from what @a box
+	itself displays for @a raw_value (after clamping and rounding to its
+	decimal places). Prevents untouched geometry fields from snapping
+	diagonal or sub-precision shapes onto rounded values when another
+	property is applied.
+*/
+bool spinBoxDiffersFrom(const QDoubleSpinBox *box, qreal raw_value)
+{
+	const qreal clamped = qBound(box->minimum(), raw_value, box->maximum());
+	const qreal displayed = box->valueFromText(box->textFromValue(clamped));
+	return qAbs(box->value() - displayed) > 1e-6;
+}
+
+} // namespace
+
 /**
 	@brief ShapeGraphicsItemPropertiesWidget::ShapeGraphicsItemPropertiesWidget
 	Constructor
@@ -197,32 +215,46 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 				if (m_shape->shapeType() == QetShapeItem::Line)
 				{
 					const QLineF old_line = m_shape->line();
-					QLineF new_line = old_line;
-					new_line.setLength(ui->m_geom_dim1_dsb->value());
-
-					if (new_line != old_line)
+					if (spinBoxDiffersFrom(ui->m_geom_dim1_dsb, old_line.length()))
 					{
-						undo = new QPropertyUndoCommand(m_shape, "line", old_line, new_line);
-						undo->setText(tr("Change the length of a line"));
+						QLineF new_line = old_line;
+						new_line.setLength(ui->m_geom_dim1_dsb->value());
+
+						if (new_line != old_line)
+						{
+							undo = new QPropertyUndoCommand(m_shape, "line", old_line, new_line);
+							undo->setText(tr("Change the length of a line"));
+						}
 					}
 				}
 				else
 				{
 					const QRectF old_rect = m_shape->rect().normalized();
 					const bool isEllipse = (m_shape->shapeType() == QetShapeItem::Ellipse);
-					const qreal new_width  = isEllipse ? ui->m_geom_dim1_dsb->value() * 2.0 : ui->m_geom_dim1_dsb->value();
-					const qreal new_height = isEllipse ? ui->m_geom_dim2_dsb->value() * 2.0 : ui->m_geom_dim2_dsb->value();
-					// Anchored on the shape's own current top-left, not
-					// re-centered -- matches how the resize handle itself
-					// behaves (the opposite corner stays put while the
-					// dragged one moves), so typing a width/height here
-					// and dragging a handle agree on what "resizing" means.
-					const QRectF new_rect(old_rect.topLeft(), QSizeF(new_width, new_height));
-
-					if (new_rect != old_rect)
+					const qreal old_dim1 = isEllipse ? old_rect.width() / 2.0 : old_rect.width();
+					const qreal old_dim2 = isEllipse ? old_rect.height() / 2.0 : old_rect.height();
+					const bool dim1_changed = spinBoxDiffersFrom(ui->m_geom_dim1_dsb, old_dim1);
+					const bool dim2_changed = spinBoxDiffersFrom(ui->m_geom_dim2_dsb, old_dim2);
+					if (dim1_changed || dim2_changed)
 					{
-						undo = new QPropertyUndoCommand(m_shape, "rect", old_rect, new_rect);
-						undo->setText(tr("Change the size of a shape"));
+						const qreal new_width = dim1_changed
+								? (isEllipse ? ui->m_geom_dim1_dsb->value() * 2.0 : ui->m_geom_dim1_dsb->value())
+								: old_rect.width();
+						const qreal new_height = dim2_changed
+								? (isEllipse ? ui->m_geom_dim2_dsb->value() * 2.0 : ui->m_geom_dim2_dsb->value())
+								: old_rect.height();
+						// Anchored on the shape's own current top-left, not
+						// re-centered -- matches how the resize handle itself
+						// behaves (the opposite corner stays put while the
+						// dragged one moves), so typing a width/height here
+						// and dragging a handle agree on what "resizing" means.
+						const QRectF new_rect(old_rect.topLeft(), QSizeF(new_width, new_height));
+
+						if (new_rect != old_rect)
+						{
+							undo = new QPropertyUndoCommand(m_shape, "rect", old_rect, new_rect);
+							undo->setText(tr("Change the size of a shape"));
+						}
 					}
 				}
 
@@ -255,8 +287,13 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 
 			if (new_pen != old_pen)
 			{
-				undo = new QPropertyUndoCommand(m_shape, "pen", old_pen, new_pen);
-				undo->setText(tr("Edit line of a form"));
+				if (undo)
+					new QPropertyUndoCommand(m_shape, "pen", old_pen, new_pen, undo);
+				else
+				{
+					undo = new QPropertyUndoCommand(m_shape, "pen", old_pen, new_pen);
+					undo->setText(tr("Edit line of a form"));
+				}
 				LastUsedStyle::setShapePen(new_pen);
 			}
 
@@ -457,7 +494,61 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 		//In mode not live edit, only one shape can be edited
 	else if (m_shapes_list.isEmpty())
 	{
+		if (!m_shape)
+			return nullptr;
+
 		QUndoCommand *undo = new QUndoCommand(tr("Modify the properties of a simple form"));
+
+		//Geometry
+		const bool hasGeometry = (m_shape->shapeType() == QetShapeItem::Line
+				|| m_shape->shapeType() == QetShapeItem::Rectangle
+				|| m_shape->shapeType() == QetShapeItem::Ellipse);
+		if (hasGeometry)
+		{
+			if (m_shape->shapeType() == QetShapeItem::Line)
+			{
+				const QLineF old_line = m_shape->line();
+				if (spinBoxDiffersFrom(ui->m_geom_dim1_dsb, old_line.length()))
+				{
+					QLineF new_line = old_line;
+					new_line.setLength(ui->m_geom_dim1_dsb->value());
+
+					if (new_line != old_line) {
+						new QPropertyUndoCommand(m_shape, "line", old_line, new_line, undo);
+					}
+				}
+			}
+			else
+			{
+				const QRectF old_rect = m_shape->rect().normalized();
+				const bool isEllipse = (m_shape->shapeType() == QetShapeItem::Ellipse);
+				const qreal old_dim1 = isEllipse ? old_rect.width() / 2.0 : old_rect.width();
+				const qreal old_dim2 = isEllipse ? old_rect.height() / 2.0 : old_rect.height();
+				const bool dim1_changed = spinBoxDiffersFrom(ui->m_geom_dim1_dsb, old_dim1);
+				const bool dim2_changed = spinBoxDiffersFrom(ui->m_geom_dim2_dsb, old_dim2);
+				if (dim1_changed || dim2_changed)
+				{
+					const qreal new_width = dim1_changed
+							? (isEllipse ? ui->m_geom_dim1_dsb->value() * 2.0 : ui->m_geom_dim1_dsb->value())
+							: old_rect.width();
+					const qreal new_height = dim2_changed
+							? (isEllipse ? ui->m_geom_dim2_dsb->value() * 2.0 : ui->m_geom_dim2_dsb->value())
+							: old_rect.height();
+					const QRectF new_rect(old_rect.topLeft(), QSizeF(new_width, new_height));
+
+					if (new_rect != old_rect) {
+						new QPropertyUndoCommand(m_shape, "rect", old_rect, new_rect, undo);
+					}
+				}
+			}
+
+			const qreal old_angle = m_shape->rotation();
+			const qreal new_angle = ui->m_geom_angle_dsb->value();
+			if (qAbs(old_angle - new_angle) > 0.05) {
+				new QPropertyUndoCommand(m_shape, "rotation", old_angle, new_angle, undo);
+			}
+		}
+
 		QPen old_pen = m_shape->pen();
 		QPen new_pen = old_pen;
 
@@ -487,7 +578,7 @@ QUndoCommand* ShapeGraphicsItemPropertiesWidget::associatedUndo() const
 		}
 
 		if (ui->m_close_polygon->isChecked() != m_shape->isClosed()) {
-			QPropertyUndoCommand(m_shape, "close", m_shape->isClosed(), ui->m_close_polygon->isChecked(), undo);
+			new QPropertyUndoCommand(m_shape, "close", m_shape->isClosed(), ui->m_close_polygon->isChecked(), undo);
 		}
 
 		if (m_layer_cb && m_shape)
@@ -770,6 +861,10 @@ bool ShapeGraphicsItemPropertiesWidget::setLiveEdit(bool live_edit)
 void ShapeGraphicsItemPropertiesWidget::setUpEditConnection()
 {
 	clearEditConnection();
+
+	if (!m_live_edit) {
+		return;
+	}
 
 	if (m_shape || !m_shapes_list.isEmpty())
 	{

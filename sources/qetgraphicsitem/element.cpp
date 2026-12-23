@@ -3091,7 +3091,7 @@ void Element::appendDataXml(QDomDocument &document, QDomElement &element) const
 			if (const auto real_terminal = terminal->realTerminal()) {
 				if (real_terminal->hasStage()) {
 					element_type.setAttribute(QStringLiteral("stage"),
-											  QString::number(real_terminal->stage()));
+											  QString::number(real_terminal->ownStage()));
 				}
 			}
 		}

@@ -61,6 +61,16 @@ qreal distanceToSegment(const QPointF &point, const QLineF &segment)
 	return QLineF(point, a + t * ab).length();
 }
 
+	/// A pipe or a signal has no potential to take its properties from, as
+	/// numerate() does for a wire: @p piece has those of the line @p cut
+void keepLineProperties(Conductor *piece, const Conductor *cut)
+{
+	if (piece->medium() == TerminalData::Electrical)
+		return;
+	piece->replaceSequenceNum(cut->sequenceNum());
+	piece->setProperties(cut->properties().withoutBlock());
+}
+
 /**
 	@brief The WiresOff class
 	Takes wires off their terminals while it lives. The old wires of a
@@ -421,6 +431,7 @@ QSet<Terminal *> autoBreakConductors(
 			Conductor *new_c = new Conductor(m.connect_to, t);
 			new AddGraphicsObjectCommand(new_c, diagram, QPointF(), parent);
 			new_c->applySeparatedNodePropertiesIfEmpty();
+			keepLineProperties(new_c, m.conductor);
 			ConductorAutoNumerotation can(new_c, diagram, parent);
 			can.numerate();
 			if (diagram->freezeNewConductors() || diagram->project()->isFreezeNewConductors())
@@ -435,11 +446,13 @@ QSet<Terminal *> autoBreakConductors(
 			Conductor *new_c2 = new Conductor(best_other, other_terminal);
 			new AddGraphicsObjectCommand(new_c2, diagram, QPointF(), parent);
 			new_c2->applySeparatedNodePropertiesIfEmpty();
+			keepLineProperties(new_c2, matches.first().conductor);
 			ConductorAutoNumerotation can2(new_c2, diagram, parent);
 			can2.numerate();
 			if (diagram->freezeNewConductors() || diagram->project()->isFreezeNewConductors())
 				new_c2->setFreezeLabel(true);
-			if (broken)
+				//Only a wire has a number to ask about
+			if (broken && new_c2->medium() == TerminalData::Electrical)
 				broken->append(BrokenConductor {first_side, new_c2});
 
 			broken_endpoints.insert(best_other);

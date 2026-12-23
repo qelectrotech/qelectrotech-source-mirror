@@ -46,7 +46,7 @@ class BridgePart : public QetGraphicsItem
 		explicit BridgePart(const BridgePartData &data, QGraphicsItem *parent = nullptr);
 		~BridgePart() override;
 
-		enum {Type = UserType + 1013};
+		enum {Type = UserType + 1019};
 		int type() const override {return Type;}
 
 		void setBridge(Bridge *bridge);

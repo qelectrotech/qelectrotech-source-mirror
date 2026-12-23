@@ -22,6 +22,7 @@
 #include "../TerminalStrip/terminalstrip.h"
 #include "../conductorproperties.h"
 #include "../diagram.h"
+#include "../projectcheck/circuitcheck.h"
 #include "../qetgraphicsitem/conductor.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
@@ -32,7 +33,6 @@
 #include <QHash>
 #include <QJsonArray>
 #include <QLineF>
-#include <QRegularExpression>
 #include <QSet>
 
 #include <algorithm>
@@ -174,13 +174,7 @@ double PanelWiring::outerDiameter(double s)
 
 double PanelWiring::sectionOf(const QString &text)
 {
-	static const QRegularExpression times(QStringLiteral("[xX×]"));
-	static const QRegularExpression value(QStringLiteral("[0-9]+(?:[.,][0-9]+)?"));
-	QString t = text.trimmed();
-	const int x = int(t.lastIndexOf(times));
-	if (x >= 0) t = t.mid(x + 1);
-	const QRegularExpressionMatch m = value.match(t);
-	return m.hasMatch() ? m.captured(0).replace(QLatin1Char(','), QLatin1Char('.')).toDouble() : 0;
+	return CircuitCheck::sectionOf(text);
 }
 
 Element *PanelWiring::partHolder(Element *e)

@@ -62,6 +62,9 @@ class LinkElementCommand : public QUndoCommand
 		bool m_first_redo;
 		int m_group_index = -1;
 		QMap<Element*, int> m_group_indices;
+			/// For a contact: the masters it was linked to and its contact
+			/// group on each, -1 for none
+		QMap<Element*, int> m_groups_before;
 		QList<Element *> m_linked_before; //<Linked elements before this command, or when we call "undo"
 		QList<Element *> m_linked_after;  //<Linked elements after this command, or when we recall "redo"
 };

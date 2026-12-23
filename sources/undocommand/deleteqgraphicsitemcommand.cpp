@@ -343,7 +343,19 @@ void DeleteQGraphicsItemCommand::setPotentialsOfRemovedElements()
 				continue;
 			}
 
-			ConductorProperties properties = hub_terminal->conductors().first()->properties();
+				//Those of a line of this medium: a wire takes nothing from a
+				//pipe on the same terminal
+			const QList<Conductor *> docked = hub_terminal->conductors();
+			ConductorProperties properties = docked.first()->properties();
+			for (const Conductor *c : docked) {
+				if (c->medium() == medium) {
+					properties = c->properties();
+					break;
+				}
+			}
+				//The section a cable gives its core stays with the core:
+				//no cable lists the wires made here
+			properties.dropCableSection();
 
 				//Every terminal to the hub (a star), or, when the project
 				//limits the wires per terminal (discussion #1158), one after

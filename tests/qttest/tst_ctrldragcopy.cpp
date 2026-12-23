@@ -130,7 +130,7 @@ class tst_ctrldragcopy : public QObject
 			//Duplicate with the copy on the mouse: nothing lands until the click
 		void duplicateFollowsTheMouse()
 		{
-			const QString fragment = m_diagram->selectionFragment();
+			const QString fragment = m_diagram->selectionFragment().toString();
 			m_diagram->setEventInterface(new DiagramEventAddPaste(
 				m_diagram, QPointF(300, 300), DiagramEventAddPaste::UnderCursor, fragment));
 			QCOMPARE(elementCount(), 2);

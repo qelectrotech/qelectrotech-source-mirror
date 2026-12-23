@@ -126,7 +126,8 @@ void AddTerminalToStripCommand::redo()
 {
 	if (m_new_strip) {
 		m_new_strip->addTerminals(m_terminal);
-		m_joined = joinAddedByLabel(m_new_strip, m_terminal, m_join_layout);
+		m_joined = m_join_by_label
+				&& joinAddedByLabel(m_new_strip, m_terminal, m_join_layout);
 	}
 }
 
@@ -287,7 +288,8 @@ void MoveTerminalCommand::redo()
 		for (const auto &physical_ : m_terminal) {
 			moved_.append(physical_->realTerminals());
 		}
-		m_joined = joinAddedByLabel(m_new_strip, moved_, m_join_layout);
+		m_joined = m_join_by_label
+				&& joinAddedByLabel(m_new_strip, moved_, m_join_layout);
 	}
 }
 

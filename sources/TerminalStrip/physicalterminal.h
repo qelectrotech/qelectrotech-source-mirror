@@ -98,6 +98,9 @@ class PhysicalTerminal
 		{
 			QSharedPointer<RealTerminal> head;
 			QSharedPointer<RealTerminal> drawing;
+				///The stage @a drawing had when it was joined, given back
+				///to it when an undo joins it again
+			int own_stage{-1};
 		};
 
 		PhysicalTerminal(){}

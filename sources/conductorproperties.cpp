@@ -297,6 +297,11 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 	};
 	add("type", typeToString(type));
 
+		//Written only for a medium other than electrical: a wire is saved
+		//exactly as it always was
+	if (m_medium != TerminalData::Electrical)
+		add("medium", TerminalData::mediumToString(m_medium));
+
 	if (color != QColor(Qt::black))
 		add("color", color.name());
 
@@ -331,6 +336,12 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 		add("cable_uuid", m_cable_uuid.toString());
 		add("cable_slot", QString::number(m_cable_slot));
 	}
+		//Written only when the cable gives a cross-section
+	if (m_section_from_cable)
+		add("section_from_cable", QStringLiteral("true"));
+		//and, under it, the wire's own when it had one
+	if (m_section_from_cable && !m_section_under_cable.isEmpty())
+		add("section_under_cable", m_section_under_cable);
 	add("bus", m_bus);
 	add("function", m_function);
 		//Written only when set, so a conductor without a potential type
@@ -382,6 +393,8 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 */
 void ConductorProperties::fromXml(QDomElement &e)
 {
+	m_medium = TerminalData::mediumFromString(e.attribute("medium"));
+
 		// get conductor color
 	QColor xml_color= QColor(e.attribute("color"));
 	color = (xml_color.isValid()? xml_color : QColor(Qt::black));
@@ -423,6 +436,9 @@ void ConductorProperties::fromXml(QDomElement &e)
 	m_cable              = e.attribute("cable");
 	m_cable_uuid         = QUuid(e.attribute("cable_uuid"));
 	m_cable_slot         = e.attribute("cable_slot", QString::number(-1)).toInt();
+	m_section_from_cable = e.attribute("section_from_cable") == QLatin1String("true");
+	m_section_under_cable = m_section_from_cable
+			? e.attribute("section_under_cable") : QString();
 	m_bus                = e.attribute("bus");
 	m_function           = e.attribute("function");
 	m_potential_type     = e.attribute("potential_type");
@@ -601,6 +617,18 @@ bool ConductorProperties::followDrawingStandard(bool iec)
 }
 
 /**
+	@brief cableFreeSection
+	@param properties
+	@return the cross-section @p properties holds as the wire's own: not
+	the one its cable gave (@see ConductorProperties::m_section_from_cable)
+*/
+static QString cableFreeSection(const ConductorProperties &properties)
+{
+	return properties.m_section_from_cable ? properties.m_section_under_cable
+										   : properties.m_wire_section;
+}
+
+/**
 	@brief ConductorProperties::applyForEqualAttributes
 	Test each attribute of properties in the list separatly.
 	For each attributes, if is equal, the attribute is apply to this.
@@ -630,7 +658,8 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 		m_potential_type     = cp.m_potential_type;
 		m_tension_protocol   = cp.m_tension_protocol;
 		m_wire_color         = cp.m_wire_color;
-		m_wire_section       = cp.m_wire_section;
+		if (!m_section_from_cable)
+			m_wire_section   = cableFreeSection(cp);
 		m_conductor_type     = cp.m_conductor_type;
 		text_size            = cp.text_size;
 		cond_size            = cp.cond_size;
@@ -828,14 +857,15 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 		m_wire_color = s_value;
 	equal = true;
 
-		//conductor_section
-	s_value = clist.first().m_wire_section;
+		//conductor_section: one a cable gives its core is no value of
+		//the potential, and a core keeps the one its cable gives
+	s_value = cableFreeSection(clist.first());
 	for(ConductorProperties cp : clist)
 	{
-		if (cp.m_wire_section != s_value)
+		if (cableFreeSection(cp) != s_value)
 			equal = false;
 	}
-	if (equal)
+	if (equal && !m_section_from_cable)
 		m_wire_section = s_value;
 	equal = true;
 
@@ -979,6 +1009,42 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 	if (equal)
 		m_vertical_alignment = align_value;
 	equal = true;
+}
+
+/**
+	@brief ConductorProperties::dropCableSection
+	Take away the cross-section a cable gave, for a wire which is no core
+	of it: a section of the wire's own stays, and one it held under the
+	cable's comes back.
+*/
+void ConductorProperties::dropCableSection()
+{
+	if (!m_section_from_cable) return;
+	m_section_from_cable = false;
+	m_wire_section = m_section_under_cable;
+	m_section_under_cable.clear();
+}
+
+/**
+	@brief ConductorProperties::keepCableOf
+	Before these properties go to another wire of the potential: what a
+	cable says of its core stays with that core. The wire keeps its own
+	cable reference, and its own cross-section when either of the two shows
+	one its cable gives. Between two wires of no cable, nothing is kept.
+	@param wire : the properties of the wire they go to
+*/
+void ConductorProperties::keepCableOf(const ConductorProperties &wire)
+{
+	if (m_section_from_cable || wire.m_section_from_cable) {
+		m_wire_section        = wire.m_wire_section;
+		m_section_from_cable  = wire.m_section_from_cable;
+		m_section_under_cable = wire.m_section_under_cable;
+	}
+	if (!m_cable_uuid.isNull() || !wire.m_cable_uuid.isNull()) {
+		m_cable      = wire.m_cable;
+		m_cable_uuid = wire.m_cable_uuid;
+		m_cable_slot = wire.m_cable_slot;
+	}
 }
 
 /**
@@ -1206,6 +1272,7 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 {
 	return(
 		other.type == type &&\
+		other.m_medium == m_medium &&\
 		other.color == color &&\
 		other.m_bicolor == m_bicolor &&\
 		other.m_color_2 == m_color_2 &&\
@@ -1218,6 +1285,8 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.m_cable == m_cable &&\
 		other.m_cable_uuid == m_cable_uuid &&\
 		other.m_cable_slot == m_cable_slot &&\
+		other.m_section_from_cable == m_section_from_cable &&\
+		other.m_section_under_cable == m_section_under_cable &&\
 		other.m_bus == m_bus &&\
 		other.m_function == m_function &&\
 		other.m_potential_type == m_potential_type &&\

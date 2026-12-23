@@ -633,7 +633,12 @@ void ElementsMover::endMovement()
 
 					//A new conductor is never born blocking
 				if (use_properties)
-					conductor->setProperties(others_properties.withoutBlock());
+				{
+					ConductorProperties inherited = others_properties.withoutBlock();
+						//Nor the section a cable gives its core: the new wire is no core
+					inherited.dropCableSection();
+					conductor->setProperties(inherited);
+				}
 				else
 				{
 					conductor -> setProperties(m_diagram -> defaultConductorProperties);

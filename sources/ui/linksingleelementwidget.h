@@ -18,6 +18,8 @@
 #ifndef LINKSINGLEELEMENTWIDGET_H
 #define LINKSINGLEELEMENTWIDGET_H
 
+#include "../devicebyid.h"
+
 #include <properties/elementdata.h>
 #include "abstractelementpropertieseditorwidget.h"
 
@@ -74,6 +76,16 @@ class LinkSingleElementWidget : public AbstractElementPropertiesEditorWidget
 		void clearTreeWidget();
 		void setUpHeaderLabels();
 		void updateItemsVisibility();
+		bool prepareLink();
+		void setPendingRow(QTreeWidgetItem *row);
+		bool eventFilter(QObject *watched, QEvent *event) override;
+
+			//The device ID field of a contact
+		void setUpIdField();
+		void updateIdField();
+		void idEdited();
+		void idEntered();
+		bool acceptsFullMaster(Element *master);
 
 	private slots:
 		void diagramWasRemovedFromProject();
@@ -119,6 +131,15 @@ class LinkSingleElementWidget : public AbstractElementPropertiesEditorWidget
 	QSet<QTreeWidgetItem*> m_full_masters;
 
 	int m_pending_group_index = -1;
+
+		/// The ID typed was changed and not looked up yet
+	bool m_id_edited = false;
+		/// The devices the contact may be linked to, read when the ID is
+		/// first changed: a large project has many
+	QList<DeviceById::Device> m_devices;
+		/// A question about the ID typed is open: the field losing the
+		/// focus to it is not a second answer
+	bool m_id_entering = false;
 
 	QMenu *m_context_menu{nullptr};
 	QAction *m_link_action{nullptr},
