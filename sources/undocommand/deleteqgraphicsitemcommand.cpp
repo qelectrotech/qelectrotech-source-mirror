@@ -353,6 +353,9 @@ void DeleteQGraphicsItemCommand::setPotentialsOfRemovedElements()
 					break;
 				}
 			}
+				//The section a cable gives its core stays with the core:
+				//no cable lists the wires made here
+			properties.dropCableSection();
 
 				//Every terminal to the hub (a star), or, when the project
 				//limits the wires per terminal (discussion #1158), one after

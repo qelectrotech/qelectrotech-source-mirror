@@ -127,6 +127,25 @@ namespace {
 		return (a <= b) ? (a + QLatin1Char('>') + b) : (b + QLatin1Char('>') + a);
 	}
 
+	/// Sort @p items by @p key, made once for each: a comparison making
+	/// it anew took a fifth of the save of a big folio. Items that tie are
+	/// put in order by @p tie, or keep theirs.
+	template <typename T, typename Key, typename Tie>
+	void sortByKey(QVector<T *> &items, Key key, Tie tie)
+	{
+		QVector<std::pair<QString, T *>> keyed;
+		keyed.reserve(items.size());
+		for (T *item : std::as_const(items))
+			keyed.append({key(item), item});
+		std::stable_sort(keyed.begin(), keyed.end(),
+						 [&tie](const auto &a, const auto &b) {
+			return a.first != b.first ? a.first < b.first
+									  : tie(a.second, b.second);
+		});
+		for (qsizetype i = 0 ; i < keyed.size() ; ++i)
+			items[i] = keyed.at(i).second;
+	}
+
 	/// Serialize @p items and append them to a new @p tag block of @p root,
 	/// in stacking order (@p stack_rank). items() cannot be trusted for
 	/// this: with NoIndex, the first removeItem() on the scene sorts Qt's
@@ -1759,16 +1778,15 @@ QDomDocument Diagram::toXml(bool whole_content, bool is_copy_command) {
 		// sort them into a deterministic, content-derived order before
 		// serializing. This also fixes the legacy terminal-id churn below,
 		// since those ids are assigned sequentially in element order.
-	std::stable_sort(list_elements.begin(), list_elements.end(),
-			  [](Element *a, Element *b) { return elementSortKey(a) < elementSortKey(b); });
+	sortByKey(list_elements, elementSortKey,
+			  [](Element *, Element *) { return false; });
 		//Wires that tie on their ends (common: several from one terminal)
 		//keep the order they were made in, which for a project's is its
 		//file's -- the order the scene gave them so far, except for a folio
 		//built late (lazy folios), whose scene order differed
-	std::stable_sort(list_conductors.begin(), list_conductors.end(),
+	sortByKey(list_conductors, conductorSortKey,
 			  [](Conductor *a, Conductor *b) {
-		const QString ka = conductorSortKey(a), kb = conductorSortKey(b);
-		return ka != kb ? ka < kb : a->creationRank() < b->creationRank();
+		return a->creationRank() < b->creationRank();
 	});
 
 		// A copy carries the numberings its elements follow: pasted into
@@ -2179,9 +2197,11 @@ bool Diagram::fromXml(QDomDocument &document,
 				bool consider_informations,
 				DiagramContent *content_ptr,
 				QList<CablePart *> *cables_added,
-			  QList<Bridge *> *bridges_added) {
+			  QList<Bridge *> *bridges_added,
+			  QHash<QUuid, Cable *> *shared_cables) {
 	QDomElement root = document.documentElement();
-	return(fromXml(root, position, consider_informations, content_ptr, cables_added, bridges_added));
+	return(fromXml(root, position, consider_informations, content_ptr,
+				   cables_added, bridges_added, shared_cables));
 }
 
 /**
@@ -2428,7 +2448,8 @@ bool Diagram::fromXml(QDomElement &document,
 				bool consider_informations,
 				DiagramContent *content_ptr,
 				QList<CablePart *> *cables_added,
-			QList<Bridge *> *bridges_added)
+			QList<Bridge *> *bridges_added,
+			QHash<QUuid, Cable *> *shared_cables)
 {
 	const QDomElement& root = document;
 		// The first element must be a diagram
@@ -2765,7 +2786,7 @@ bool Diagram::fromXml(QDomElement &document,
 		//own, the cables of a project are read at project level.
 	QList<CablePart *> added_cables;
 	if (cables_added) {
-		added_cables = CableCopy::read(this, root);
+		added_cables = CableCopy::read(this, root, shared_cables);
 		*cables_added = added_cables;
 	}
 
@@ -3473,13 +3494,34 @@ void Diagram::setItemGroup(QGraphicsItem *item, const QUuid &group)
 
 /**
 	@brief Diagram::selectionFragment
-	@return the selection as a copy writes it, cable lines included
+	@return the selection as a copy writes it, cable and bridge lines
+	included. The one way a copy of a selection is written, so that
+	every place which makes one -- the clipboard, a duplicate, a
+	template, a script -- carries the same thing and none of them can
+	leave the lines out.
 */
-QString Diagram::selectionFragment()
+QDomDocument Diagram::selectionFragment()
 {
 	QDomDocument document = toXml(false, true);
 	CableCopy::write(this, document);
-	return document.toString();
+	BridgeCopy::write(this, document);
+	return document;
+}
+
+/**
+	@brief Diagram::folioFragment
+	@return this whole folio as a copy writes it, cable and bridge lines
+	included. selectionFragment()'s sibling for a copy of the folio
+	rather than of a selection: a folio duplicated from the project tree
+	has nothing selected on it, so its lines would be left behind by a
+	selection's own fragment.
+*/
+QDomDocument Diagram::folioFragment()
+{
+	QDomDocument document = toXml(true, true);
+	CableCopy::writeFolio(this, document);
+	BridgeCopy::writeFolio(this, document);
+	return document;
 }
 
 /**

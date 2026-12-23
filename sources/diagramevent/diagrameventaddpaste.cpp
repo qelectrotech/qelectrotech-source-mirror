@@ -669,7 +669,8 @@ void DiagramEventAddPaste::commit()
 		if (!line.part) continue;
 
 		auto *added = new AddCableCommand(line.part->cable(), line.part.data(),
-										  m_diagram, true, line.taken);
+										  m_diagram, CableCopy::ownsCable(line),
+										  line.taken);
 		added->setText(QCoreApplication::translate("CableCopy", "Paste a cable"));
 		cable_commands << added;
 	}

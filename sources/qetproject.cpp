@@ -3481,7 +3481,7 @@ bool QETProject::writeContainerFile(const QString &path, QString *error)
 QETResult QETProject::writeCopyForOlderVersions(const QString &path)
 {
 	QString error_message;
-	if (!QET::writeXmlText(copyForOlderVersions(), path, &error_message))
+	if (!QET::writeXmlText(copyForOlderVersions().toUtf8(), path, &error_message))
 		return(error_message);
 	return(QETResult());
 }
@@ -3522,7 +3522,8 @@ static QByteArray diskHash(const QString &path, const QByteArray *content)
 	Remember the size, modification time and content hash of the project
 	file, as this QET has just read or written it. changedOnDisk() compares
 	against them.
-	@param content the bytes just read from the file, if they are at hand
+	@param content the bytes just read or written, if they are at hand:
+	they are hashed in another thread, 0.7 s for a file of 62 MB
 	@param hash their hash, if already made
 */
 void QETProject::rememberDiskState(const QByteArray *content, const QByteArray *hash)
@@ -3531,7 +3532,15 @@ void QETProject::rememberDiskState(const QByteArray *content, const QByteArray *
 	m_disk_path = m_file_path;
 	m_disk_size = info.exists() ? info.size() : -1;
 	m_disk_mtime = info.exists() ? info.lastModified() : QDateTime();
-	m_disk_hash = !info.exists() ? QByteArray() : hash ? *hash : diskHash(m_file_path, content);
+	if (!info.exists())
+		m_disk_hash = QFuture<QByteArray>();
+	else if (content && !hash)
+		m_disk_hash = QtConcurrent::run([bytes = *content]() {
+			return diskHash(QString(), &bytes);
+		});
+	else
+		m_disk_hash = QtFuture::makeReadyFuture(
+					hash ? *hash : diskHash(m_file_path));
 }
 
 /**
@@ -3556,7 +3565,9 @@ bool QETProject::changedOnDisk(QDateTime *when) const
 		return false;
 	if (info.size() == m_disk_size && info.lastModified() == m_disk_mtime)
 		return false;
-	if (!m_disk_hash.isEmpty() && diskHash(target) == m_disk_hash)
+	const QByteArray known = m_disk_hash.isValid() ? m_disk_hash.result()
+												   : QByteArray();
+	if (!known.isEmpty() && diskHash(target) == known)
 		return false;
 	if (when)
 		*when = info.lastModified();
@@ -3676,6 +3687,8 @@ QETResult QETProject::write(bool overwrite_changed)
 	QString error_message;
 		//The SHA-1 of a .qetdb written, made by its save (rememberDiskState())
 	QByteArray saved_hash;
+		//The text of a .qet written
+	QByteArray saved_text;
 	if (QetDbFile::isDatabasePath(m_file_path))
 	{
 			//Written from the project database, the saved date and path
@@ -3708,12 +3721,14 @@ QETResult QETProject::write(bool overwrite_changed)
 			//is what building them would write (toXml())
 		QHash<int, QByteArray> kept_folios;
 		QDomDocument xml_project(toXml(&kept_folios));
-		if (!QET::writeXmlText(spliceKeptFolios(xml_project.toString(4), kept_folios),
-						   m_file_path, &error_message))
+		saved_text = spliceKeptFolios(xml_project.toString(4), kept_folios).toUtf8();
+		if (!QET::writeXmlText(saved_text, m_file_path, &error_message))
 			return(failed_stamped(error_message));
 	}
 
-	if (saved_hash.isEmpty())
+	if (!saved_text.isEmpty())
+		rememberDiskState(&saved_text);
+	else if (saved_hash.isEmpty())
 		rememberDiskState();
 	else
 		rememberDiskState(nullptr, &saved_hash);

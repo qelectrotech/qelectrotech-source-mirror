@@ -55,11 +55,13 @@
 #include "qetgraphicsitem/terminalelement.h"
 #include "qetinformation.h"
 #include "qetproject.h"
+#include "qetresult.h"
 #include "ui/wiringlistdialog.h"
 #include "wiringlistdb.h"
 #include "wiringlistexport.h"
 
 #include <QTableView>
+#include <QTemporaryDir>
 #include <QtTest>
 
 namespace {
@@ -484,6 +486,7 @@ private slots:
 	void aTerminalAtAJunctionIsNamedByTheChain();
 	void aJunctionWithoutASourceIsLeftUnsaid();
 	void bothListsAgree();
+	void aFolioNotBuiltGivesTheSameRows();
 	void aJunctionWithNoSourceIsCountedInBothLists();
 	void theDialogShowsTheResolvedRowsToo();
 	void twoJunctionsInARowAreFollowed();
@@ -745,6 +748,34 @@ void tst_junctionchain::bothListsAgree()
 	cables.sort();
 	QCOMPARE(cables, QStringList({QStringLiteral("W1"),
 				      QStringLiteral("W2")}));
+}
+
+/**
+ * A project just opened has folios with no symbol built yet: the list
+ * follows the junctions of those all the same.
+ */
+void tst_junctionchain::aFolioNotBuiltGivesTheSameRows()
+{
+		//No cable: those build every folio for their cores
+	QVERIFY(drawTwoJunctionsInARow(nullptr, nullptr).device);
+	const auto rowsOf = [](QETProject *project) {
+		QStringList rows;
+		for (const WiringListRow &row : wiringListRows(project)) {
+			rows << row.values().join(QLatin1Char(';'));
+		}
+		return rows;
+	};
+	const QStringList built = rowsOf(m_project);
+	QCOMPARE(built.size(), 1);
+
+	QTemporaryDir folder;
+	const QString path = folder.filePath(QStringLiteral("chain.qet"));
+	m_project->setFilePath(path);
+	QVERIFY(m_project->write().isOk());
+	QETProject opened(path);
+	QVERIFY(opened.unloadedFolioCount() > 0);
+	QCOMPARE(rowsOf(&opened), built);
+	QVERIFY(opened.unloadedFolioCount() > 0);
 }
 
 /**

@@ -216,7 +216,11 @@ ReplaceSymbols::Result ReplaceSymbols::build(Diagram *diagram, const QList<Eleme
 			continue;
 		}
 		auto *wire = new Conductor(a, b);
-		wire->setProperties(conductor->properties());
+			//The section a cable gives its core stays with the core:
+			//the cable lists the old wire, not this one
+		ConductorProperties properties = conductor->properties();
+		properties.dropCableSection();
+		wire->setProperties(properties);
 		wire->setProfiles(conductor->profiles());
 		new AddGraphicsObjectCommand(wire, diagram, QPointF(), undo);
 	}

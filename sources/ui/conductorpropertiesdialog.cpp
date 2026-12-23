@@ -122,7 +122,6 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 			//copy it over (@see ConductorProperties::m_block_global_overwrite)
 		ConductorProperties spread = applied;
 		spread.m_block_global_overwrite = false;
-		new_value.setValue(spread);
 
 		int reached = 0;
 		foreach (Conductor *potential_conductor, potential)
@@ -139,6 +138,10 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 				continue;
 			}
 			old_value.setValue(potential_conductor->properties());
+				//Nor what the cable of this conductor says of its core
+			ConductorProperties taken = spread;
+			taken.keepCableOf(potential_conductor->properties());
+			new_value.setValue(taken);
 			new QPropertyUndoCommand (potential_conductor, "properties", old_value, new_value, undo);
 			++reached;
 		}
