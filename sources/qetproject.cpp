@@ -3539,8 +3539,13 @@ void QETProject::rememberDiskState(const QByteArray *content, const QByteArray *
 			return diskHash(QString(), &bytes);
 		});
 	else
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+		m_disk_hash = QtFuture::makeReadyValueFuture(
+					hash ? *hash : diskHash(m_file_path));
+#else
 		m_disk_hash = QtFuture::makeReadyFuture(
 					hash ? *hash : diskHash(m_file_path));
+#endif
 }
 
 /**
