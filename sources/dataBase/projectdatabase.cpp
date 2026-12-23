@@ -1846,12 +1846,14 @@ QHash<QUuid, projectDataBase::LinkRow> projectDataBase::linkRows(const QList<QUu
 	QSqlQuery device(m_data_base);
 	device.prepare(QStringLiteral("SELECT label, comment, sub_kind, position FROM qet_devices "
 								  "WHERE device_uuid = :uuid"));
-		//The first wire on it, as Element::conductors().first() finds
-		//the first one on a built folio report
+		//The first wire on it, else its first pipe or signal line, as the
+		//list finds it on a built folio report
 	QSqlQuery wire(m_data_base);
 	wire.prepare(QStringLiteral("SELECT wire_number, function, voltage, colour, section "
 								"FROM qet_wires WHERE from_device_uuid = :uuid "
-								"OR to_device_uuid = :uuid LIMIT 1"));
+								"OR to_device_uuid = :uuid "
+								"ORDER BY CASE WHEN %1 THEN 0 ELSE 1 END LIMIT 1")
+				 .arg(electricalWireSql(QStringLiteral("medium"))));
 	for (const QUuid &element : elements) {
 		device.bindValue(QStringLiteral(":uuid"), element.toString());
 		if (!device.exec() || !device.next()) {
@@ -1884,9 +1886,10 @@ QList<projectDataBase::FolioWire> projectDataBase::wiresOnFolios(const QList<QUu
 {
 	QList<FolioWire> wires;
 	QSqlQuery query(m_data_base);
-	query.prepare(QStringLiteral("SELECT c.text, e1.type, e2.type FROM conductor c "
+	query.prepare(QStringLiteral("SELECT c.text, e1.type, e2.type, m.value FROM conductor c "
 								 "LEFT JOIN element e1 ON e1.uuid = c.terminal1_element_uuid "
 								 "LEFT JOIN element e2 ON e2.uuid = c.terminal2_element_uuid "
+								 "LEFT JOIN conductor_properties m ON m.conductor_uuid = c.uuid AND m.name = 'medium' "
 								 "WHERE c.diagram_uuid = :folio ORDER BY c.rowid"));
 	for (const QUuid &folio : folios) {
 		query.bindValue(QStringLiteral(":folio"), folio.toString());
@@ -1895,7 +1898,7 @@ QList<projectDataBase::FolioWire> projectDataBase::wiresOnFolios(const QList<QUu
 		}
 		while (query.next()) {
 			wires.append({query.value(0).toString(), query.value(1).toString(),
-						  query.value(2).toString()});
+						  query.value(2).toString(), query.value(3).toString()});
 		}
 	}
 	return wires;
@@ -2194,6 +2197,32 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroups()
 		//The medium of a wire is one of its properties
 	flushConductorProperties();
 	return potentialGroupsOf(m_data_base);
+}
+
+QSet<QUuid> projectDataBase::otherMediumWires() const
+{
+	QSet<QUuid> wires;
+	QSqlQuery query(m_data_base);
+	query.exec(QStringLiteral("SELECT conductor_uuid, value FROM conductor_properties WHERE name = 'medium'"));
+	while (query.next())
+		if (TerminalData::mediumFromString(query.value(1).toString()) != TerminalData::Electrical)
+			wires.insert(QUuid(query.value(0).toString()));
+		//The table may not have the latest rows yet; what is held in
+		//memory has them
+	for (auto it = m_conductor_properties.constBegin() ; it != m_conductor_properties.constEnd() ; ++it) {
+		if (it.value().m_medium == TerminalData::Electrical)
+			wires.remove(it.key());
+		else
+			wires.insert(it.key());
+	}
+	return wires;
+}
+
+QString projectDataBase::electricalWireSql(const QString &medium)
+{
+	return QStringLiteral("COALESCE(%1, '') NOT IN ('%2', '%3')")
+			.arg(medium, TerminalData::mediumToString(TerminalData::Pipe),
+				 TerminalData::mediumToString(TerminalData::Signal));
 }
 
 /**
@@ -2612,6 +2641,8 @@ QList<TerminalBranches::Finding> projectDataBase::terminalBranches()
 	flushElementTexts();
 	flushElementPositions();
 	flushCollections();
+		//The medium of a wire is one of its properties
+	flushConductorProperties();
 	return TerminalBranches::check(m_data_base);
 }
 
@@ -6012,8 +6043,11 @@ QStringList projectDataBase::publicViewStatements()
 							 effectiveStructureSql(QStringLiteral("ei2.location"), QStringLiteral("es2.location"), QStringLiteral("di.locmach")),
 							 QStringLiteral("ei2.label"), QStringLiteral("ei2"), QStringLiteral("es2"),
 							 QStringLiteral("c.diagram_uuid"))
-			+ QStringLiteral(") AS to_structure_id "
-			"FROM conductor c "
+				//Last, the medium of the line (pipe, signal), empty for a
+				//wire: a list of wires reads only those
+			+ QStringLiteral(") AS to_structure_id, ")
+			+ property(QStringLiteral("medium"), QStringLiteral("medium")) + QStringLiteral(
+			" FROM conductor c "
 			"LEFT JOIN terminal t1 ON t1.uuid = c.terminal1_uuid AND t1.element_uuid = c.terminal1_element_uuid "
 			"LEFT JOIN terminal t2 ON t2.uuid = c.terminal2_uuid AND t2.element_uuid = c.terminal2_element_uuid "
 			"LEFT JOIN element_info ei1 ON ei1.element_uuid = c.terminal1_element_uuid "
@@ -6098,10 +6132,12 @@ QStringList projectDataBase::publicViewStatements()
 				"to_structure_id || CASE WHEN COALESCE(to_terminal, '') = '' "
 				"OR substr(to_structure_id, -length(to_terminal) - 1) = ':' || to_terminal "
 				"THEN '' ELSE ':' || to_terminal END AS other FROM qet_wires "
+				"WHERE COALESCE(medium, '') NOT IN ('pipe', 'signal') "
 				"UNION ALL SELECT to_device_uuid, wire_number, "
 				"from_structure_id || CASE WHEN COALESCE(from_terminal, '') = '' "
 				"OR substr(from_structure_id, -length(from_terminal) - 1) = ':' || from_terminal "
-				"THEN '' ELSE ':' || from_terminal END FROM qet_wires), "
+				"THEN '' ELSE ':' || from_terminal END FROM qet_wires "
+				"WHERE COALESCE(medium, '') NOT IN ('pipe', 'signal')), "
 			"numbers AS (SELECT element, group_concat(number, ', ') AS wires FROM "
 				"(SELECT DISTINCT element, number FROM ends WHERE COALESCE(number, '') <> '') "
 				"GROUP BY element), "

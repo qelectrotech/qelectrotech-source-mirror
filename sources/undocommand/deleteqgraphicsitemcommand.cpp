@@ -342,6 +342,11 @@ void DeleteQGraphicsItemCommand::setPotentialsOfRemovedElements()
 			if (hub_terminal == nullptr || terminals_to_connect_list.isEmpty()) {
 				continue;
 			}
+				//A nozzle takes one pipe: two pipes left become one, more
+				//cannot be joined without a tee symbol
+			if (medium == TerminalData::Pipe && terminals_to_connect_list.size() > 1) {
+				continue;
+			}
 
 				//Those of a line of this medium: a wire takes nothing from a
 				//pipe on the same terminal

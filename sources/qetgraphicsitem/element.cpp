@@ -4159,6 +4159,7 @@ QString Element::conductorInfoForDisplay(const QString &info_name)
 	QStringList values;
 	for (Terminal *terminal : terminals) {
 		for (Conductor *conductor : terminal->conductors()) {
+			if (conductor->medium() != TerminalData::Electrical) continue;
 			const ConductorProperties p = conductor->properties();
 			const QString value = property == QETInformation::COND_COLOR   ? p.m_wire_color
 								: property == QETInformation::COND_SECTION ? p.m_wire_section

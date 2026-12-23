@@ -309,6 +309,9 @@ void SearchAndReplaceWidget::fillItemsList()
 
 	for (Conductor *c : dc.potentialConductors())
 	{
+			//What is replaced here are the fields of wires: a pipe or a
+			//signal line is not listed, so never changed
+		if (c->medium() != TerminalData::Electrical) continue;
 		QTreeWidgetItem *qtwi = new QTreeWidgetItem(m_conductor_qtwi);
 		qtwi->setText(0, c->properties().text);
 		qtwi->setCheckState(0, Qt::Checked);

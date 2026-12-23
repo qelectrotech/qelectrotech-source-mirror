@@ -787,6 +787,12 @@ qet_add_app_test(tst_terminalmedium tst_terminalmedium.cpp)
 # terminal it starts from, kept, saved only when not electrical; only an
 # electrical one has a potential and a wire number.
 qet_add_app_test(tst_conductormedium tst_conductormedium.cpp)
+# The functions made for wires leave a pipe and a signal line alone: numbers,
+# lists and exports, cables, bridges, strips, search and replace, checks.
+qet_add_app_test(tst_mediumguards tst_mediumguards.cpp)
+add_dependencies(tst_mediumguards qelectrotech)
+target_compile_definitions(tst_mediumguards PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
 # The prefix dialog names the folders the way the collection panel does (#1802).
 qet_add_app_test(tst_prefixdialogtitles tst_prefixdialogtitles.cpp)
 # The prefix dialog also edits the company collection, and shows where the

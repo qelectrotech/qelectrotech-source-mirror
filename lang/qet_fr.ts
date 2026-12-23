@@ -12884,16 +12884,6 @@ Vous pouvez spécifier ici la valeur par défaut de ce champ pour les éléments
         <translation>Un seul conducteur par renvoi de folio</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1085"/>
-        <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
-        <translation>Une borne raccorde un médium : électrique, ou pour un symbole de procédé une tuyauterie ou un signal. Coché, deux bornes de médiums différents ne sont pas reliées ; décoché, elles le sont, et QElectroTech le signale seulement.</translation>
-    </message>
-    <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1088"/>
-        <source>Refuse to join terminals of different media</source>
-        <translation>Refuser de relier des bornes de médiums différents</translation>
-    </message>
-    <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1751"/>
         <source>Designation:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
@@ -24294,18 +24284,6 @@ Donnez-leur une autre numérotation d&apos;abord.</numerusform>
         <source>Only one conductor per sheet reference</source>
         <comment>checkbox label</comment>
         <translation>Un seul conducteur par renvoi de folio</translation>
-    </message>
-    <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="663"/>
-        <source>Refuse to join terminals of different media</source>
-        <comment>checkbox label</comment>
-        <translation>Refuser de relier des bornes de médiums différents</translation>
-    </message>
-    <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="664"/>
-        <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
-        <comment>tooltip</comment>
-        <translation>Une borne raccorde un médium : électrique, ou pour un symbole de procédé une tuyauterie ou un signal. Coché, deux bornes de médiums différents ne sont pas reliées ; décoché, elles le sont, et QElectroTech le signale seulement.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="658"/>
@@ -40177,16 +40155,22 @@ Les autres champs ne sont pas utilisés.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="784"/>
-        <source>These terminals connect different media (%1, %2): the project&apos;s wiring rules do not join them.</source>
-        <comment>connection refused between terminals of different media</comment>
-        <translation>Ces bornes raccordent des médiums différents (%1, %2) : les règles de câblage du projet ne les relient pas.</translation>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="780"/>
+        <source>A wire cannot be connected to a nozzle: a nozzle takes a pipe.</source>
+        <comment>connection refused between an electrical terminal and a nozzle</comment>
+        <translation>Un fil ne se raccorde pas à un piquage : un piquage reçoit une tuyauterie.</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="796"/>
-        <source>These terminals connect different media (%1, %2).</source>
-        <comment>connection between terminals of different media</comment>
-        <translation>Ces bornes raccordent des médiums différents (%1, %2).</translation>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="784"/>
+        <source>This nozzle is already connected: a nozzle takes one pipe. To branch a pipe, use a tee symbol.</source>
+        <comment>pipe refused by a nozzle already connected</comment>
+        <translation>Ce piquage est déjà raccordé : un piquage reçoit une seule tuyauterie. Pour dériver une tuyauterie, utilisez un symbole de té.</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="784"/>
+        <source>A line joins two terminals of the same medium: these connect different media (%1, %2).</source>
+        <comment>connection refused between terminals of different media</comment>
+        <translation>Une ligne relie deux bornes du même médium : celles-ci raccordent des médiums différents (%1, %2).</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="80"/>

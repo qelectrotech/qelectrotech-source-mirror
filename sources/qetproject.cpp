@@ -43,6 +43,7 @@
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/terminal.h"
 #include "properties/terminaldata.h"
+#include "undocommand/linkelementcommand.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "qetgraphicsitem/ViewItem/projectdbmodel.h"
@@ -7829,11 +7830,9 @@ QString reportMatchKey(const ReportElement *report, QETProject::ReportLinkKey ke
 	if (terminals.isEmpty()) {
 		return QString();
 	}
-	const QList<Conductor *> conductors = terminals.first()->conductors();
-	if (conductors.isEmpty()) {
-		return QString();
-	}
-	return conductors.first()->properties().m_function.trimmed();
+		//Of a wire: a pipe or a signal line has no function
+	const Conductor *wire = Conductor::firstWire(terminals.first()->conductors());
+	return wire ? wire->properties().m_function.trimmed() : QString();
 }
 }
 
@@ -7853,7 +7852,10 @@ QString QETProject::starReportName(const ReportElement *report)
 	const QList<Terminal *> terminals = report->terminals();
 	if (terminals.isEmpty() || terminals.first()->conductors().isEmpty())
 		return QString();
-	return terminals.first()->conductors().first()->properties().text.trimmed();
+		//Its first wire, else its first pipe or signal line
+	const QList<Conductor *> lines = terminals.first()->conductors();
+	const Conductor *wire = Conductor::firstWire(lines);
+	return (wire ? wire : lines.first())->properties().text.trimmed();
 }
 
 /**
@@ -7902,7 +7904,8 @@ QList<ReportElement *> QETProject::starReportCandidates(const ReportElement *sta
 		for (QGraphicsItem *item : diagram->items()) {
 			auto *report = dynamic_cast<ReportElement *>(item);
 			if (!report || report->linkType() != inverse || !report->isFree()
-					|| report->isReportStar())
+					|| report->isReportStar()
+					|| !LinkElementCommand::reportsShareMedium(star, report))
 				continue;
 			if (starReportName(report) == name)
 				out << report;
@@ -8070,6 +8073,16 @@ void QETProject::autoLinkReportElements()
 
 	QHash<QString, QList<ReportElement*>> freeReports;
 	QHash<QString, QList<ReportElement*>> stars;
+		//Two reports of the same key on different media are not chained: a
+		//wire does not go on as a pipe on another folio
+	const auto keyOf = [this](const ReportElement *report) {
+		const QString key = reportMatchKey(report, m_chained_reports_key);
+		const QList<Terminal *> terminals = report->terminals();
+		if (key.isEmpty() || terminals.isEmpty()
+				|| terminals.first()->medium() == TerminalData::Electrical)
+			return key;
+		return key + QChar(0x1f) + TerminalData::mediumToString(terminals.first()->medium());
+	};
 
 	for (const auto &elmt_ptr : all_report_elmts) {
 		if (!elmt_ptr) continue;
@@ -8079,7 +8092,7 @@ void QETProject::autoLinkReportElements()
 		// A star takes the free reports of its key even when it has
 		// links already (@sa Element::isReportStar())
 		if (report->isReportStar()) {
-			const QString key = reportMatchKey(report, m_chained_reports_key);
+			const QString key = keyOf(report);
 			if (!key.isEmpty()) {
 				stars[key].append(report);
 			}
@@ -8089,7 +8102,7 @@ void QETProject::autoLinkReportElements()
 		// Only auto-link reports that are currently unlinked (isFree() == true)
 		// and have a non-empty key! Never overwrite existing or manual links.
 		if (report->isFree()) {
-			const QString key = reportMatchKey(report, m_chained_reports_key);
+			const QString key = keyOf(report);
 			if (!key.isEmpty()) {
 				freeReports[key].append(report);
 			}

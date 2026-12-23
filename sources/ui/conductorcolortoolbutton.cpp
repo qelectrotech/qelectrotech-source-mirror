@@ -172,7 +172,8 @@ void ConductorColorToolButton::applyCode(const QString &text)
 
 /**
 	@brief ConductorColorToolButton::applyToSelection
-	Change the selected conductors, as one undo step.
+	Change the selected wires, as one undo step: the colour of a wire is
+	not for a conductor of another medium (a pipe, a signal line).
 	@param change : what to do to each conductor's properties
 */
 void ConductorColorToolButton::applyToSelection(
@@ -188,7 +189,10 @@ void ConductorColorToolButton::applyToSelection(
 	}
 
 	DiagramContent dc(diagram);
-	const auto selected_conductors = dc.conductors(DiagramContent::AnyConductor);
+	auto selected_conductors = dc.conductors(DiagramContent::AnyConductor);
+	selected_conductors.removeIf([](const Conductor *conductor) {
+		return conductor->medium() != TerminalData::Electrical;
+	});
 	if (selected_conductors.isEmpty()) {
 		return;
 	}

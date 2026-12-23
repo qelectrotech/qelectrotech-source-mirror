@@ -70,8 +70,9 @@ QString reportKey(Element *report)
 			.value(QStringLiteral("label")).toString().trimmed();
 	if (!label.isEmpty()) return label;
 	const QList<Terminal *> terminals = report->terminals();
-	if (terminals.isEmpty() || terminals.first()->conductors().isEmpty()) return QString();
-	return terminals.first()->conductors().first()->properties().m_function.trimmed();
+	if (terminals.isEmpty()) return QString();
+	const Conductor *wire = Conductor::firstWire(terminals.first()->conductors());
+	return wire ? wire->properties().m_function.trimmed() : QString();
 }
 
 	/// A folio report linked to no other: the one free report of the
@@ -89,7 +90,8 @@ Plan reportPlan(QETProject *project, Element *report)
 	for (Diagram *d : project->diagrams()) {
 		if (d == report->diagram()) continue;
 		for (Element *e : d->elements()) {
-			if (e->linkType() != other_type || !e->isFree() || reportKey(e) != key) continue;
+			if (e->linkType() != other_type || !e->isFree() || reportKey(e) != key
+				|| !LinkElementCommand::reportsShareMedium(report, e)) continue;
 			partner = e;
 			++count;
 		}

@@ -543,7 +543,10 @@ void LinkSingleElementWidget::buildTree()
 			
 			if (!elmt->conductors().isEmpty())
 			{
-				ConductorProperties cp = elmt->conductors().first()->properties();
+					//Its first wire, else its first pipe or signal line
+				const QList<Conductor *> lines = elmt->conductors();
+				const Conductor *wire = Conductor::firstWire(lines);
+				ConductorProperties cp = (wire ? wire : lines.first())->properties();
 				str_list << cp.text;
 				if (!str_list.last().isEmpty())
 					search_list << str_list.last();
@@ -648,6 +651,13 @@ QVector <QPointer<Element>> LinkSingleElementWidget::availableElements()
 				     m_element->elementData().m_slave_type == ElementData::PLCSlave);
 	for (int i = elmt_vector.size() - 1; i >= 0; --i) {
 		Element *elmt = elmt_vector.at(i);
+
+			//A wire does not go on as a pipe on another folio
+		if ((m_filter & ElementData::AllReport)
+				&& !LinkElementCommand::reportsShareMedium(m_element, elmt)) {
+			elmt_vector.removeAt(i);
+			continue;
+		}
 
 		if (elmt->linkType() == Element::Master) {
 			const bool master_is_plc = (elmt->elementData().m_master_type == ElementData::PLC);

@@ -116,7 +116,6 @@ class Terminal : public QGraphicsObject
 		int wireLimit() const;
 		bool hasRoomForWire() const;
 		bool sameMediumAs(const Terminal *other) const;
-		bool refusesMediumOf(const Terminal *other) const;
 
 		// methods related to XML import/export
 		static bool valideXml(QDomElement  &);

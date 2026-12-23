@@ -641,7 +641,8 @@ void ElementsMover::endMovement()
 				}
 				else
 				{
-					conductor -> setProperties(m_diagram -> defaultConductorProperties);
+					conductor -> setProperties(ConductorProperties::defaultsFor(
+						conductor -> medium(), m_diagram -> defaultConductorProperties));
 						//An empty side of a function separated terminal
 						//element takes what the separation lets through
 						//from its other side (@see Conductor::

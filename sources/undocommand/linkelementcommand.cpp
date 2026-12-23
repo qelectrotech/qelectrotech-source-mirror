@@ -102,6 +102,22 @@ bool LinkElementCommand::mergeWith(const QUndoCommand *other)
 }
 
 /**
+	@brief LinkElementCommand::reportsShareMedium
+	@param report_a
+	@param report_b
+	@return false if the terminals of these two folio reports connect
+	different media: a wire does not go on as a pipe on another folio. True
+	for a report without a terminal, which says nothing of its medium.
+*/
+bool LinkElementCommand::reportsShareMedium(const Element *report_a, const Element *report_b)
+{
+	const QList<Terminal *> terminals_a = report_a->terminals();
+	const QList<Terminal *> terminals_b = report_b->terminals();
+	return terminals_a.isEmpty() || terminals_b.isEmpty()
+			|| terminals_a.first()->sameMediumAs(terminals_b.first());
+}
+
+/**
 	@brief LinkElementCommand::isLinkable
 	@param element_a
 	@param element_b
@@ -112,6 +128,7 @@ bool LinkElementCommand::mergeWith(const QUndoCommand *other)
 	2- For element type slave and report (no matter if element is 'A' or 'B'), the element must be free (not connected to an element)
 	3- we can override the section 2 by set already_linked to true. In this case, if slave or report is already
 	linked to the other element ('A' or 'B') return true, but if linked to another element (not 'A' or 'B') return false
+4- Two reports must connect the same medium (reportsShareMedium()), unless already linked together, with already_linked true
 */
 bool LinkElementCommand::isLinkable(Element *element_a, Element *element_b, bool already_linked)
 {
@@ -122,6 +139,12 @@ bool LinkElementCommand::isLinkable(Element *element_a, Element *element_b, bool
 		if (other->isFree()) return true;
 		return already_linked && star->linkedElements().contains(other);
 	};
+
+	if ((element_a->linkType() & Element::AllReport) && (element_b->linkType() & Element::AllReport)
+			&& !reportsShareMedium(element_a, element_b)
+			&& !(already_linked && element_a->linkedElements().contains(element_b))) {
+		return false;
+	}
 
 	switch(element_a->linkType())
 	{

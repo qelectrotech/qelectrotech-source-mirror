@@ -1264,6 +1264,69 @@ ConductorProperties ConductorProperties::defaultProperties()
 }
 
 /**
+	@brief ConductorProperties::defaultsFor
+	The properties a new conductor of @p medium starts with. An electrical
+	conductor takes @p electrical, the defaults of its folio. A conductor of
+	another medium (a pipe, a signal) takes none of them: they are made for
+	wires (a wire number, its color, its section...). It starts as a plain
+	black line, without text.
+	@param medium : the medium of the new conductor
+	@param electrical : the defaults of the folio, for a wire
+	@return the properties to give the conductor
+*/
+ConductorProperties ConductorProperties::defaultsFor(TerminalData::Medium medium,
+						     const ConductorProperties &electrical)
+{
+	if (medium == TerminalData::Electrical) {
+		return electrical;
+	}
+	ConductorProperties properties;
+	properties.m_medium = medium;
+	properties.text.clear();
+	properties.m_show_text = false;
+	return properties;
+}
+
+/**
+	@brief ConductorProperties::withElectricalFieldsOf
+	These properties with, from @p own, the fields that only mean something
+	for an electrical wire: the single-line symbols (ground, neutral), the
+	definition mark, the text at each end, the cable, the wire color,
+	section and type, the potential type, the voltage / protocol, the bus,
+	the function and the second color of a bicolor wire.
+	What any line uses -- its color, style and width, its text and
+	formula -- stays the one of these properties.
+	@param own : the properties of a conductor of another medium, which
+	takes none of these fields and loses none a file gives it
+	@return the properties to give that conductor
+*/
+ConductorProperties ConductorProperties::withElectricalFieldsOf(const ConductorProperties &own) const
+{
+	ConductorProperties properties = *this;
+	properties.type = own.type;
+	properties.singleLineProperties = own.singleLineProperties;
+	properties.m_definition_mark = own.m_definition_mark;
+	properties.m_definition_mark_at = own.m_definition_mark_at;
+	properties.m_definition_mark_hides_text = own.m_definition_mark_hides_text;
+	properties.m_end_labels = own.m_end_labels;
+	properties.m_cable = own.m_cable;
+	properties.m_cable_uuid = own.m_cable_uuid;
+	properties.m_cable_slot = own.m_cable_slot;
+	properties.m_section_from_cable = own.m_section_from_cable;
+	properties.m_section_under_cable = own.m_section_under_cable;
+	properties.m_wire_color = own.m_wire_color;
+	properties.m_wire_section = own.m_wire_section;
+	properties.m_conductor_type = own.m_conductor_type;
+	properties.m_potential_type = own.m_potential_type;
+	properties.m_tension_protocol = own.m_tension_protocol;
+	properties.m_bus = own.m_bus;
+	properties.m_function = own.m_function;
+	properties.m_bicolor = own.m_bicolor;
+	properties.m_color_2 = own.m_color_2;
+	return properties;
+}
+
+/**
 	@brief ConductorProperties::operator ==
 	@param other
 	@return true if other == this

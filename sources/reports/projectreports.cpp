@@ -187,7 +187,9 @@ namespace ProjectReports
 			Report r;
 			r.id = QStringLiteral("wires");
 			r.title = Text::tr("Wire list");
-			r.source = QStringLiteral("qet_wires");
+				//No pipe and no signal line: they are no wires
+			r.source = QStringLiteral("(SELECT * FROM qet_wires WHERE %1) AS qet_wires")
+					.arg(projectDataBase::electricalWireSql(QStringLiteral("medium")));
 			r.places = {QStringLiteral("from_structure_id"), QStringLiteral("to_structure_id")};
 			r.order = QStringLiteral("folio_number, ") + number_order;
 			r.columns = {{QStringLiteral("wire_number"), Text::tr("Wire")},
@@ -196,7 +198,7 @@ namespace ProjectReports
 						 {pin(QStringLiteral("from_structure_id"), QStringLiteral("from_terminal")), Text::tr("From")},
 						 {pin(QStringLiteral("to_structure_id"), QStringLiteral("to_terminal")), Text::tr("To")},
 						 {QStringLiteral("cable"), Text::tr("Cable")},
-						 {sheet(r.source), Text::tr("Sheet")}};
+						 {sheet(QStringLiteral("qet_wires")), Text::tr("Sheet")}};
 			list << r;
 		}
 		{
