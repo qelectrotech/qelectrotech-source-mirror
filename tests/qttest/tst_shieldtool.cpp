@@ -1500,6 +1500,21 @@ class tst_shieldtool : public QObject
 			QVERIFY(strip->addTerminal(core_end));
 			QVERIFY2(strip->shieldsOf().ring.contains(cable->uuid()),
 					 "the strip does not ring a cable its shield took up");
+
+				//The cable goes, and a new one is pulled in where the
+				//old one stood: the shield says none for the cable which
+				//is gone and takes the new one up -- its field still
+				//names the dead cable, and that must not keep it
+			QVERIFY(project.removeCable(cable));
+			Cable *replacement = project.newCable();
+			replacement->setDesignation(QStringLiteral("W2"));
+			QVERIFY(wireCable(diagram, replacement, QPointF(120, 100),
+							  QPointF(240, 100)));
+			QCoreApplication::processEvents();
+			QCOMPARE(shield->cableUuid(), replacement->uuid());
+			QVERIFY2(strip->shieldsOf().ring.contains(replacement->uuid()),
+					 "the strip does not ring the cable which replaced "
+					 "the deleted one");
 		}
 };
 

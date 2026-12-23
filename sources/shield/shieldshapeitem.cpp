@@ -22,6 +22,7 @@
 #include <autoconnect.h>
 #include <conductorproperties.h>
 #include <diagram.h>
+#include <cable/cablemanager.h>
 #include "diagramevent/diagrameventaddshield.h"
 #include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/element.h>
@@ -696,11 +697,13 @@ QList<ShieldShapeItem *> ShieldShapeItem::shieldsInProject(QETProject *project)
 /**
 	@brief ShieldShapeItem::adoptCablesUnderTheirRings
 	Give every shield of @a project which has no cable the one cable
-	standing under its ring. A shield drawn before its cable has none
-	until one comes -- the ring is drawn around a cable, and nothing
-	stands around a shield whose cable was never drawn -- so a cable
-	pulled in afterwards is taken up here, the same one the tool would
-	have offered when the shield was drawn over it.
+	standing under its ring: a shield drawn before its cable, or one
+	whose cable was deleted -- the window reads none for it, its field
+	still names a cable which is gone -- until one comes. The ring is
+	drawn around a cable, and nothing stands around a shield whose
+	cable is not there, so a cable pulled in afterwards is taken up
+	here, the same one the tool would have offered when the shield was
+	drawn over it.
 
 	Nothing is done while a folio is being read: a shield saved
 	without a cable keeps it that way, and is not given one just
@@ -718,7 +721,15 @@ void ShieldShapeItem::adoptCablesUnderTheirRings(QETProject *project)
 		return;
 
 	for (auto *shield : shieldsInProject(project)) {
-		if (!shield->cableUuid().isNull() || !shield->diagram())
+		if (!shield->diagram())
+			continue;
+		const QUuid have = shield->cableUuid();
+			//A shield whose cable is still there is shield of that
+			//cable. One whose cable was deleted says none in the window
+			//and is shield of nothing -- its field still names a cable
+			//which is gone, and that must not keep it from taking up
+			//the new one standing under its ring now
+		if (!have.isNull() && CableManager::cableByUuid(project, have))
 			continue;
 		const QVector<QUuid> found = DiagramEventAddShield::cablesUnder(
 					shield->diagram(), shield->rect().normalized());
@@ -726,6 +737,10 @@ void ShieldShapeItem::adoptCablesUnderTheirRings(QETProject *project)
 			//are left to the user, who names them in the window
 		if (found.size() == 1)
 			shield->setCableUuid(found.first());
+		else if (!have.isNull())
+				//The cable it named is gone and no new one stands
+				//under the ring: say so instead of naming a dead cable
+			shield->setCableUuid(QUuid());
 	}
 }
 
