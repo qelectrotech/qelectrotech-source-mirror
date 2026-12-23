@@ -249,7 +249,11 @@ namespace DeviceTypeAssign
 		new AddGraphicsObjectCommand(fresh, diagram, symbol->pos(), undo);
 		for (const Wire &wire : std::as_const(wires)) {
 			auto *conductor = new Conductor(wire.one, wire.two);
-			conductor->setProperties(wire.properties);
+				//The section a cable gives its core stays with the
+				//core: the cable lists the old wire, not this one
+			ConductorProperties properties = wire.properties;
+			properties.dropCableSection();
+			conductor->setProperties(properties);
 			conductor->setProfiles(wire.profiles);
 			new AddGraphicsObjectCommand(conductor, diagram, QPointF(), undo);
 		}

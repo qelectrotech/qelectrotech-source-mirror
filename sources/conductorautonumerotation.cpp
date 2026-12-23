@@ -377,7 +377,10 @@ void ConductorAutoNumerotation::numeratePotential()
 			//m_conductor is a wire being created: it takes the
 			//properties of the potential, never the block one of
 			//them may carry
-		m_conductor->setProperties(cp.withoutBlock());
+		ConductorProperties inherited = cp.withoutBlock();
+			//Nor the section a cable gives its core: the new wire is no core
+		inherited.dropCableSection();
+		m_conductor->setProperties(inherited);
 		m_conductor->replaceSequenceNum(conductor_list.first()->sequenceNum());
 		return;
 	}
