@@ -786,11 +786,20 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 	Result result;
 	result.kind = Kind::WireInTwoCables;
 	QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
+			//The wires of qet_cable_cores, without the rest of that view:
+			//it lists every core of every cable, with both ends
+		"WITH core AS (SELECT DISTINCT w.value AS wire_uuid, k.cable_uuid, k.designation "
+		" FROM cable_value w "
+		" JOIN cable_value i ON i.cable_uuid = w.cable_uuid AND i.section = w.section "
+		"  AND i.ord = w.ord AND i.name = 'index' "
+		" JOIN qet_cables k ON k.cable_uuid = w.cable_uuid "
+		"  AND CAST(i.value AS INTEGER) BETWEEN 0 AND k.cores - 1 "
+		" WHERE w.section = 'cable/core' AND w.name = 'conductor') "
 		"SELECT s.wire_uuid, c.diagram_uuid, c.text, "
 		" (SELECT group_concat(designation, ', ') FROM "
-		"  (SELECT DISTINCT k.designation FROM qet_cable_cores k "
+		"  (SELECT DISTINCT k.designation FROM core k "
 		"   WHERE k.wire_uuid = s.wire_uuid ORDER BY k.designation)) AS cables "
-		"FROM (SELECT wire_uuid FROM qet_cable_cores WHERE wire_uuid IS NOT NULL "
+		"FROM (SELECT wire_uuid FROM core "
 		"      GROUP BY wire_uuid HAVING COUNT(DISTINCT cable_uuid) > 1) s "
 		"JOIN conductor c ON c.uuid = s.wire_uuid "
 		"ORDER BY (SELECT pos FROM diagram WHERE uuid = c.diagram_uuid), c.text, s.wire_uuid"));

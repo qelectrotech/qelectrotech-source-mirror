@@ -108,7 +108,9 @@ namespace DuplicateLabels
 		return element->actualLabel();
 	}
 
-	QString place(Element* element)
+	namespace
+	{
+	QString placeWith(Element* element, const StructureBoxItem::Place& reference)
 	{
 		const auto info	   = element->elementInformations();
 		QString	   plant =
@@ -117,7 +119,6 @@ namespace DuplicateLabels
 			info.value(QStringLiteral("location")).toString().trimmed();
 		// Else the structure box it is in, else its folio: the place its
 		// texts and the parts list give it (%{plant}, %{location}).
-		const StructureBoxItem::Place reference = StructureBoxItem::referencePlace(element);
 		if (plant.isEmpty()) plant = reference.plant.trimmed();
 		if (location.isEmpty()) location = reference.location.trimmed();
 		// QET stores bare names; the prefixes keep a plant apart from a
@@ -139,6 +140,21 @@ namespace DuplicateLabels
 					QLatin1Char('+'), own_higher_location.isEmpty() ? reference.higher_location : own_higher_location,
 					location)
 				+ reference.product;
+	}
+	} // namespace
+
+	QString place(Element* element)
+	{
+		return placeWith(element, StructureBoxItem::referencePlace(element));
+	}
+
+	QString place(
+		Element*							  element,
+		const QList<const StructureBoxItem*>& folio_boxes)
+	{
+		return placeWith(
+			element,
+			StructureBoxItem::referencePlace(element, folio_boxes));
 	}
 
 	Diagram* diagramOf(const QGraphicsObject* item)
@@ -302,6 +318,15 @@ namespace DuplicateLabels
 		};
 		QHash<QString, QVector<TerminalSymbol>>	 terminal_symbols;
 		QHash<Diagram*, autonum::FormulaContext> folio_variables;
+		QHash<Diagram*, QList<const StructureBoxItem*>> folio_boxes;
+		const auto placeOf = [&folio_boxes](Element* symbol)
+		{
+			Diagram* folio = symbol->diagram();
+			auto	 boxes = folio_boxes.constFind(folio);
+			if (boxes == folio_boxes.constEnd())
+				boxes = folio_boxes.insert(folio, StructureBoxItem::boxesOf(folio));
+			return place(symbol, *boxes);
+		};
 		for (Diagram* diagram : diagrams)
 		{
 			for (Conductor* wire : diagram->conductors())
@@ -347,7 +372,7 @@ namespace DuplicateLabels
 				++device;
 				// A linked device is where its master is, whichever folio
 				// shows its contacts.
-				QString				device_place = place(element);
+				QString				device_place = placeOf(element);
 				QVector<Occurrence> parts;
 				QList<Element*>		pending {element};
 				while (! pending.isEmpty())
@@ -359,7 +384,7 @@ namespace DuplicateLabels
 					visited_elements.insert(part);
 					pending.append(part->linkedElements());
 					if (part->linkType() & Element::Master)
-						device_place = place(part);
+						device_place = placeOf(part);
 					// Traverse even excluded masters: their contacts still
 					// represent one device. Only the excluded symbol's own
 					// occurrence is omitted.
@@ -393,7 +418,7 @@ namespace DuplicateLabels
 							potentials.append(++potential);
 						if (! potentials.isEmpty())
 						{
-							const QString where = place(part);
+							const QString where = placeOf(part);
 							terminal_symbols
 								[componentKey(where, label, sensitivity)]
 									.append(
