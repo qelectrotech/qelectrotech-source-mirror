@@ -509,7 +509,8 @@ void writeKept(QDomDocument &document, QDomElement &folio, const QSqlDatabase &d
 	}
 }
 
-/// The shapes, free texts, pictures and tables of a folio, from drawing_item
+/// The shapes, free texts, pictures, tables, dimension lines and terminal
+/// strip plans of a folio, from drawing_item
 void writeDrawnItems(QDomDocument &document, QDomElement &folio, const QSqlDatabase &db, const QString &uuid)
 {
 	static const QHash<QString, QString> lists = {
@@ -563,7 +564,8 @@ void writeDrawnItems(QDomDocument &document, QDomElement &folio, const QSqlDatab
 	}
 	flush();
 	for (const QString &tag : {QStringLiteral("inputs"), QStringLiteral("images"),
-							   QStringLiteral("shapes"), QStringLiteral("tables")})
+							   QStringLiteral("shapes"), QStringLiteral("tables"),
+							   QStringLiteral("dimensions"), QStringLiteral("terminal_strip_items")})
 		if (parents.contains(tag)) folio.appendChild(parents.take(tag));
 	for (const QDomElement &other : std::as_const(parents)) folio.appendChild(other);
 }

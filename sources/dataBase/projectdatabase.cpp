@@ -31,12 +31,14 @@
 #include <qetapp.h>
 #include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/diagramimageitem.h>
+#include <qetgraphicsitem/dimensionitem.h>
 #include <qetgraphicsitem/element.h>
 #include <qetgraphicsitem/independenttextitem.h>
 #include <qetgraphicsitem/qetshapeitem.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <qetgraphicsitem/ViewItem/qetgraphicstableitem.h>
 #include <qetgraphicsitem/terminal.h>
+#include <xml/terminalstripitemxml.h>
 #include <qetinformation.h>
 #include <qetproject.h>
 #include <qet.h>
@@ -44,6 +46,7 @@
 #include <ElementsCollection/xmlelementcollection.h>
 #include <titleblock/templatescollection.h>
 #include <properties/elementdata.h>
+#include <TerminalStrip/GraphicsItem/terminalstripitem.h>
 #include <TerminalStrip/terminalstrip.h>
 #include <TerminalStrip/physicalterminal.h>
 #include <TerminalStrip/realterminal.h>
@@ -4095,18 +4098,23 @@ QUuid drawingItemUuid(QObject *object)
 	if (auto t = qobject_cast<IndependentTextItem *>(object)) return t->uuid();
 	if (auto i = qobject_cast<DiagramImageItem *>(object))    return i->uuid();
 	if (auto g = qobject_cast<QetGraphicsTableItem *>(object)) return g->uuid();
+	if (auto d = qobject_cast<DimensionItem *>(object))       return d->uuid();
+	if (auto p = qobject_cast<TerminalStripItem *>(object))   return p->uuid();
 	return QUuid();
 }
 
 /// Whether @p object is kept in drawing_item: a shape, a free text, a
-/// picture or a table. Shapes, texts and pictures also have a row in
-/// their own table (drawingItemTable()).
+/// picture, a table, a dimension line or the plan of a terminal strip.
+/// Shapes, texts and pictures also have a row in their own table
+/// (drawingItemTable()).
 bool isDrawnItem(QObject *object)
 {
 	return qobject_cast<QetShapeItem *>(object)
 			|| qobject_cast<IndependentTextItem *>(object)
 			|| qobject_cast<DiagramImageItem *>(object)
-			|| qobject_cast<QetGraphicsTableItem *>(object);
+			|| qobject_cast<QetGraphicsTableItem *>(object)
+			|| qobject_cast<DimensionItem *>(object)
+			|| qobject_cast<TerminalStripItem *>(object);
 }
 
 /// Whether @p object has a row to keep at all.
@@ -4172,6 +4180,16 @@ void projectDataBase::addDrawingItem(QGraphicsItem *item)
 			//Size, name, rows shown, model and column widths: it sends one
 			//signal for all of them.
 		watch(table, &QetGraphicsTableItem::changed, changed);
+	}
+	else if (auto dimension = qobject_cast<DimensionItem *>(object)) {
+		watch(dimension, &DimensionItem::uuidChanged, changed);
+		watch(dimension, &DimensionItem::geometryChanged, changed);
+		watch(dimension, &DimensionItem::propertiesChanged, changed);
+	}
+	else if (auto plan = qobject_cast<TerminalStripItem *>(object)) {
+			//What is saved of it: the strip or device it draws, which
+			//part, and how
+		watch(plan, &TerminalStripItem::changed, changed);
 	}
 	else if (auto image = qobject_cast<DiagramImageItem *>(object)) {
 		watch(image, &DiagramImageItem::uuidChanged, changed);
@@ -4277,7 +4295,10 @@ void projectDataBase::noteEditedItem(QObject *object)
 		//anything else does: never an edit of its own folio. Nor are an
 		//element's texts (queueElementTexts()): a cross-reference or a
 		//folio report shows what changed on another folio.
-	if (qobject_cast<QetGraphicsTableItem *>(object)) {
+		//The plan of a terminal strip finds its strip or its device again
+		//when that is loaded, which is no edit either.
+	if (qobject_cast<QetGraphicsTableItem *>(object)
+		|| qobject_cast<TerminalStripItem *>(object)) {
 		return;
 	}
 	auto *item = qobject_cast<QGraphicsObject *>(object);
@@ -4466,8 +4487,9 @@ bool projectDataBase::writeDrawingItem(QObject *object)
 
 /**
 	@brief projectDataBase::writeDrawnItem
-	Write the drawing_item rows of the shape, free text, picture or table @p object,
-	from what its toXml() writes into a saved folio (group included).
+	Write the drawing_item rows of the shape, free text, picture, table,
+	dimension line or terminal strip plan @p object, from what its toXml()
+	writes into a saved folio (group included).
 */
 void projectDataBase::writeDrawnItem(QObject *object, const QUuid &uuid, Diagram *diagram)
 {
@@ -4482,7 +4504,17 @@ void projectDataBase::writeDrawnItem(QObject *object, const QUuid &uuid, Diagram
 		xml = table->toXml(document);
 	else if (auto image = qobject_cast<DiagramImageItem *>(object))
 		xml = image->toXml(document);
-	ItemGroups::write(xml, dynamic_cast<QGraphicsItem *>(object));
+	else if (auto dimension = qobject_cast<DimensionItem *>(object))
+		xml = dimension->toXml(document);
+	else if (auto plan = qobject_cast<TerminalStripItem *>(object))
+		xml = TerminalStripItemXml::toXml(plan, document);
+	if (xml.isNull()) {
+			//The plan of a strip which is gone: a saved folio leaves it out
+		forgetDrawingItemRows(uuid);
+		return;
+	}
+	if (!qobject_cast<TerminalStripItem *>(object))
+		ItemGroups::write(xml, dynamic_cast<QGraphicsItem *>(object));
 	storeDrawingItem(uuid, diagram->uuid(), xml);
 }
 
@@ -8542,12 +8574,15 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 			element_texts.insert(uuid, elementTextRowsOf(element));
 			element_values.insert(uuid, elementValueRowsOf(element));
 		}
-			//The shapes, free texts and tables, as the file holds them: for
-			//a folio not built that is what saving it writes again
+			//The shapes, free texts, tables, dimension lines and terminal
+			//strip plans, as the file holds them: for a folio not built
+			//that is what saving it writes again
 		static const QPair<QString, QString> drawn_tags[] = {
 			{QStringLiteral("shapes"), QStringLiteral("shape")},
 			{QStringLiteral("inputs"), QStringLiteral("input")},
-			{QStringLiteral("tables"), QStringLiteral("graphics_table")}};
+			{QStringLiteral("tables"), QStringLiteral("graphics_table")},
+			{QStringLiteral("dimensions"), QStringLiteral("dimension")},
+			{QStringLiteral("terminal_strip_items"), QStringLiteral("terminal_strip_item")}};
 		if (!folio_uuid.isNull())
 			for (const auto &tags : drawn_tags)
 			{

@@ -32,7 +32,9 @@
 #include <QMessageBox>
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
+#include "qetgraphicsitem/dimensionitem.h"
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "itemgroups.h"
@@ -867,6 +869,12 @@ void ElementsPanelWidget::duplicateDiagram()
 			}
 			else if (auto shape = dynamic_cast<QetShapeItem *>(item)) {
 				shape->newUuid();
+			}
+			else if (auto dimension = dynamic_cast<DimensionItem *>(item)) {
+				dimension->newUuid();
+			}
+			else if (auto plan = dynamic_cast<TerminalStripItem *>(item)) {
+				plan->newUuid();
 			}
 			else if (Conductor *cond = dynamic_cast<Conductor *>(item)) {
 				// Same reasoning for conductors: conductor.uuid is the PRIMARY
