@@ -1266,6 +1266,9 @@ private slots:
 		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("1,5")), 1.5);
 		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("2.5 mm²")), 2.5);
 		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("3x1,5")), 1.5);
+		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("3G1,5")), 1.5);
+		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("H07RN-F 5 g 2.5 mm²")), 2.5);
+		QCOMPARE(PanelWiring::sectionOf(QStringLiteral("16 mm² grey")), 16.0);
 		QCOMPARE(PanelWiring::sectionOf(QString()), 0.0);
 		QCOMPARE(PanelWiring::innerArea(40, 60), 36.0 * 56.0);
 		QCOMPARE(PanelWiring::innerArea(3, 60), 0.0);

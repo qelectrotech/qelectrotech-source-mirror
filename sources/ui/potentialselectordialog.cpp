@@ -62,13 +62,14 @@ class NewConductorPotentialSelector : public AbstractPotentialSelector
 				     m_properties_list_2,
 				     m_conductors_list_2);
 
+				//Re-add conductor to his terminals.
+			terminal_1->addConductor(conductor);
+			terminal_2->addConductor(conductor);
+
 				//There isn't a potential at terminal 1 or 2.
 			if (m_conductor_number_1 == 0
 					&& m_conductor_number_2 == 0) return;
 
-				//Re-add conductor to his terminals.
-			terminal_1->addConductor(conductor);
-			terminal_2->addConductor(conductor);
 			m_is_valid = true;
 		}
 
@@ -90,17 +91,16 @@ class NewConductorPotentialSelector : public AbstractPotentialSelector
 				int &number, QList<ConductorProperties> &properties_list,
 				QList<Conductor*> &c_list)
 		{
-			Conductor *conductor_in_potential = nullptr;
+				//Terminal have a wire linked to, we get it. A pipe or a
+				//signal drawn there has no potential.
+			Conductor *conductor_in_potential = Conductor::firstWire(terminal->conductors());
 
-				//Terminal have conductor linked to, we get it.
-			if (!terminal->conductors().isEmpty())
-				conductor_in_potential = terminal->conductors().first();
-
-				//Terminal haven't got a conductor, but if parent element is a folio report,
+				//Terminal haven't got a wire, but if parent element is a folio report,
 				//a terminal element or a junction, we search a potential through the
 				//report, or in another terminal of that element: a junction passes a
 				//potential through its own terminals, the same as a terminal does (#1500)
-			else if (terminal->parentElement()->linkType()
+			if (!conductor_in_potential
+				&& terminal->parentElement()->linkType()
 					 & (Element::Terminale | Element::Junction | Element::AllReport))
 			{
 				Element *elmt_ = terminal->parentElement();
@@ -110,9 +110,8 @@ class NewConductorPotentialSelector : public AbstractPotentialSelector
 				{
 					foreach(Terminal *t, elmt_->terminals())
 					{
-						if (t->conductors().isEmpty()) continue;
-						conductor_in_potential = t->conductors().first();
-						break;
+						conductor_in_potential = Conductor::firstWire(t->conductors());
+						if (conductor_in_potential) break;
 					}
 				}
 				else if ((elmt_->linkType() & Element::AllReport) && !elmt_->isFree())
@@ -120,8 +119,7 @@ class NewConductorPotentialSelector : public AbstractPotentialSelector
 					Element *other_report = elmt_->linkedElements().first();
 					if (other_report->terminals().isEmpty()) return;
 					Terminal *t = other_report->terminals().first();
-					if (t->conductors().isEmpty()) return;
-					conductor_in_potential= t->conductors().first();
+					conductor_in_potential = Conductor::firstWire(t->conductors());
 				}
 			}
 
@@ -159,20 +157,22 @@ class LinkReportPotentialSelector : public AbstractPotentialSelector
 				Element *other_report = report->linkedElements().first();
 				report->unlinkAllElements();
 
-				if (report->conductors().isEmpty() || other_report->conductors().isEmpty())
+				Conductor *wire_1 = Conductor::firstWire(report->conductors());
+				Conductor *wire_2 = Conductor::firstWire(other_report->conductors());
+				if (!wire_1 || !wire_2)
 					return;
 
-				m_conductor_number_1 = report->conductors().first()->relatedPotentialConductors().size() + 1;
-				m_seq_num_1 = report->conductors().first()->sequenceNum();
-				m_conductors_list_1.append(report->conductors().first()->relatedPotentialConductors().values());
-				m_conductors_list_1.append(report->conductors().first());
+				m_conductor_number_1 = wire_1->relatedPotentialConductors().size() + 1;
+				m_seq_num_1 = wire_1->sequenceNum();
+				m_conductors_list_1.append(wire_1->relatedPotentialConductors().values());
+				m_conductors_list_1.append(wire_1);
 				foreach(Conductor *c, m_conductors_list_1)
 					m_properties_list_1 << c->properties();
 
-				m_conductor_number_2 = other_report->conductors().first()->relatedPotentialConductors().size() + 1;
-				m_seq_num_2 = other_report->conductors().first()->sequenceNum();
-				m_conductors_list_2.append(other_report->conductors().first()->relatedPotentialConductors().values());
-				m_conductors_list_2.append(other_report->conductors().first());
+				m_conductor_number_2 = wire_2->relatedPotentialConductors().size() + 1;
+				m_seq_num_2 = wire_2->sequenceNum();
+				m_conductors_list_2.append(wire_2->relatedPotentialConductors().values());
+				m_conductors_list_2.append(wire_2);
 				foreach(Conductor *c, m_conductors_list_2)
 					m_properties_list_2 << c->properties();
 
@@ -500,8 +500,10 @@ void PotentialSelectorDialog::on_buttonBox_accepted()
 					fag.exec();
 
 					QString new_formula = fag.formula();
-					QSet <Conductor *> c_list = m_report->conductors().first()->relatedPotentialConductors();
-					c_list.insert(m_report->conductors().first());
+						//There is one: the dialog is not valid without it
+					Conductor *wire = Conductor::firstWire(m_report->conductors());
+					QSet <Conductor *> c_list = wire->relatedPotentialConductors();
+					c_list.insert(wire);
 					foreach(Conductor *cond, c_list)
 					{
 						old_value.setValue(cond->properties());

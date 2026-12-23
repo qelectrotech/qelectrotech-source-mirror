@@ -151,8 +151,15 @@ class Conductor : public QGraphicsObject
 		void setPropertyToPotential(
 				const ConductorProperties &property,
 				bool only_text = false);
-		void setProperties(const ConductorProperties &property);
+		void setProperties(const ConductorProperties &properties);
 		ConductorProperties properties() const;
+			/// The medium this conductor carries: electrical, a pipe or a
+			/// signal (ConductorProperties::m_medium). Set once, by the
+			/// terminal it starts from or by the file
+		TerminalData::Medium medium() const {return m_properties.m_medium;}
+			/// The first wire of @p conductors, the only ones with a
+			/// potential; nullptr when there are only pipes and signals
+		static Conductor *firstWire(const QList<Conductor *> &conductors);
 			/// This wire's own copy of its properties, whatever the store holds
 		ConductorProperties ownProperties() const {return m_properties;}
 			/// Where this wire sits and how its text was placed, from its own
@@ -194,7 +201,8 @@ class Conductor : public QGraphicsObject
 			/// terminal onto the neighbouring half conductor.
 		void setCableReference(const QString &label,
 							   const QUuid &cable_uuid,
-							   int slot);
+							   int slot,
+							   const QString &section = QString());
 
 		void setProfile(const ConductorProfile &, Qt::Corner);
 		ConductorProfile profile(Qt::Corner) const;

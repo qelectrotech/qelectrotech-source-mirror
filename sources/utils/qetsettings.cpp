@@ -20,6 +20,7 @@
 #include <QSettings>
 #include <QVariant>
 #include <QByteArray>
+#include <optional>
 
 namespace QetSettings
 {
@@ -489,14 +490,22 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_label_and_part_placing_symbol", ask);
 	}
 
+		//Read once: asked for every position turned into a cell, twice at
+		//each step of sorting linked symbols, and making a QSettings looks
+		//at the settings file on disk each time
+	static std::optional<bool> cell_from_drawn_headers;
+
 	bool cellFromDrawnHeaders()
 	{
-		return QSettings().value("diagrameditor/cell_from_drawn_headers", false)
-			.toBool();
+		if (!cell_from_drawn_headers)
+			cell_from_drawn_headers =
+					QSettings().value("diagrameditor/cell_from_drawn_headers", false).toBool();
+		return *cell_from_drawn_headers;
 	}
 
 	void setCellFromDrawnHeaders(bool drawn)
 	{
+		cell_from_drawn_headers = drawn;
 		QSettings().setValue("diagrameditor/cell_from_drawn_headers", drawn);
 	}
 

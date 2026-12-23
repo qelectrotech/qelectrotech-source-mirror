@@ -94,6 +94,9 @@ class RealTerminal
 			///the number of its position is all there is
 		bool hasStage() const;
 		void setStage(int stage);
+			///The stage chosen for this very symbol, -1 for none: what
+			///is saved. stage() of a joined drawing is its level's
+		int ownStage() const { return m_stage; }
 		QString label() const;
 		QString Xref() const;
 		QString cable() const;

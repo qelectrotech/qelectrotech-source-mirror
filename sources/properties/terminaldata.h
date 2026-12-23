@@ -79,8 +79,33 @@ class TerminalData : public PropertiesInterface
 
 		static QString typeToString(TerminalData::Type type);
 		static TerminalData::Type typeFromString(const QString &string);
-		static QString mediumToString(TerminalData::Medium medium);
-		static TerminalData::Medium mediumFromString(const QString &string);
+			/// The word the files use for @p medium, for a terminal and for a
+			/// conductor alike. Defined here, as mediumFromString(), so that
+			/// ConductorProperties can use it without the rest of the terminal
+			/// code: several tests build it on its own.
+		static QString mediumToString(TerminalData::Medium medium)
+		{
+			switch (medium) {
+				case Electrical: return QStringLiteral("electrical");
+				case Pipe:       return QStringLiteral("pipe");
+				case Signal:     return QStringLiteral("signal");
+			}
+			return QStringLiteral("electrical");
+		}
+			/// The medium @p string names. Anything else, the absence of the
+			/// attribute included, is electrical: what QET always made of a
+			/// terminal or a wire, and what it keeps making of a word written
+			/// by a later version that it does not know. Such a word, which
+			/// would otherwise go unnoticed, is said in the log.
+		static TerminalData::Medium mediumFromString(const QString &string)
+		{
+			if (string == QLatin1String("pipe"))   return Pipe;
+			if (string == QLatin1String("signal")) return Signal;
+			if (!string.isEmpty() && string != QLatin1String("electrical")) {
+				qWarning("Unknown medium \"%s\", read as electrical", qUtf8Printable(string));
+			}
+			return Electrical;
+		}
 		static QString namePrefix(TerminalData::Medium medium);
 		static QString suggestedName(TerminalData::Medium from,
 					     TerminalData::Medium to,

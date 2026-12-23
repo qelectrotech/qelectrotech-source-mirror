@@ -166,6 +166,11 @@ Conductor::Conductor(Terminal *p1, Terminal* p2) :
 	m_text_item = new ConductorTextItem(m_properties.text, this);
 	connect(m_text_item, &ConductorTextItem::textEdited, this, &Conductor::displayedTextChanged);
 
+		//The medium of its terminals: a conductor between two nozzles is a
+		//pipe. Between two media, the medium of the terminal it starts from
+		//(the one it was drawn from). Kept by setProperties() below.
+	m_properties.m_medium = p1->medium();
+
 		//Set the default conductor properties. The color, specifically, is
 		//overridden by the last one applied via the F2 color editor this
 		//session (#879), the same way LastUsedStyle already does for shapes.
@@ -1450,7 +1455,13 @@ bool Conductor::fromXml(QDomElement &dom_element)
 	if (diagram() && diagram()->project())
 		if (const auto edited = diagram()->project()->dataBase()->takeUnbuiltWireEdit(m_uuid))
 			pr = *edited;
+		//The medium the file says, not the one of the terminals: opening a
+		//file changes nothing, a wire saved between two nozzles stays a wire.
+		//Stored here, since setProperties() leaves at once when nothing else
+		//differs from the defaults of the folio
+	m_properties.m_medium = pr.m_medium;
 	setProperties(pr);
+	storeProperties();
 	storeLayout();
 	storePath();
 	storeSequence();
@@ -2689,7 +2700,8 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 			other_properties.m_potential_type = m_properties.m_potential_type;
 			other_properties.m_tension_protocol = m_properties.m_tension_protocol;
 			other_properties.m_wire_color = m_properties.m_wire_color;
-			other_properties.m_wire_section = m_properties.m_wire_section;
+			if (!m_properties.m_section_from_cable)
+				other_properties.m_wire_section = m_properties.m_wire_section;
 			other_conductor->setProperties(other_properties);
 		}
 		else
@@ -2701,6 +2713,8 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 			ConductorProperties spread = property;
 			spread.m_block_global_overwrite =
 				other_conductor->properties().m_block_global_overwrite;
+				//Nor what the cable of this wire says of its core
+			spread.keepCableOf(other_conductor->properties());
 			other_conductor->setProperties(spread);
 		}
 	}
@@ -2708,11 +2722,15 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 
 /**
 	@brief Conductor::setProperties
-	Set property as current property of conductor
-	@param property : properties
+	Set the properties of this conductor. Its medium is kept: the defaults
+	of the folio, the properties of a potential or of another wire never
+	turn a wire into a pipe or back.
+	@param properties : properties
 */
-void Conductor::setProperties(const ConductorProperties &property)
+void Conductor::setProperties(const ConductorProperties &properties)
 {
+	ConductorProperties property = properties;
+	property.m_medium = m_properties.m_medium;
 	if (m_properties == property) return;
 
 		//The run this conductor was part of, which may part now
@@ -2935,29 +2953,74 @@ void Conductor::uuidChanged(const QUuid &old_uuid)
 	detach the conductor from its cable
 	@param cable_uuid the cable this conductor is a core of
 	@param slot which core of that cable it shows, -1 when none
+	@param section the cross-section the cable gives its cores, empty when
+	it gives none
 */
 void Conductor::setCableReference(const QString &label,
 								  const QUuid &cable_uuid,
-								  int slot)
+								  int slot,
+								  const QString &section)
 {
-	if (m_properties.m_cable == label
+	const bool has_section = !cable_uuid.isNull() && !section.isEmpty();
+	const bool other_cable = m_properties.m_cable_uuid != cable_uuid;
+	const bool same_core = m_properties.m_cable == label
 		&& m_properties.m_cable_uuid == cable_uuid
-		&& m_properties.m_cable_slot == slot) {
+		&& m_properties.m_cable_slot == slot;
+	if (same_core && m_properties.m_section_from_cable == has_section
+		&& (!has_section || m_properties.m_wire_section == section)) {
 		return;
 	}
 
+	const QString section_before = m_properties.m_wire_section;
+	const QString text_before = m_properties.text;
+		//The section the wire holds of its own, under the cable's or not
+	QString own = m_properties.m_section_from_cable
+			? m_properties.m_section_under_cable : m_properties.m_wire_section;
 	m_properties.m_cable = label;
 	m_properties.m_cable_uuid = cable_uuid;
 	m_properties.m_cable_slot = slot;
 		//Becoming a core: what the three fields showed until now was
 		//the wire's own value -- the cable says what its cores are from
-		//now on, so the fields show nothing rather than a wrong value
-	if (!cable_uuid.isNull()) {
+		//now on, so the fields show nothing rather than a wrong value.
+		//A core only given a new label keeps a section it holds under
+		//its cable's
+	if (!same_core && !cable_uuid.isNull()) {
 		m_properties.m_wire_color.clear();
-		m_properties.m_wire_section.clear();
 		m_properties.m_conductor_type.clear();
+		if (other_cable || !m_properties.m_section_from_cable)
+			own.clear();
+	}
+		//The cable's section is shown over the wire's own, which comes
+		//back when the cable's goes: undoing the cable's section gives
+		//back what the core showed, and so does a reopened project
+	if (has_section) {
+		m_properties.m_wire_section = section;
+		m_properties.m_section_from_cable = true;
+		m_properties.m_section_under_cable = own;
+	} else {
+		m_properties.m_wire_section = own;
+		m_properties.m_section_from_cable = false;
+		m_properties.m_section_under_cable.clear();
 	}
 	storeProperties();
+		//A wire number written with %ws (section) or %wb (cable) shows
+		//what the cable now says, as setProperties() would compute it:
+		//the formula reads the stored properties, written just above.
+		//A frozen number stays as it is (@see refreshText)
+	if (!m_freeze_label && !m_properties.m_formula.isEmpty() && diagram()
+			&& (m_properties.m_wire_section != section_before || !same_core)) {
+		autonum::sequentialNumbers numbers = m_autoNum_seq;
+		m_properties.text = autonum::AssignVariables::formulaToLabel(
+					m_properties.m_formula, numbers, diagram(), nullptr, this);
+	}
+	if (m_properties.text != text_before) {
+		m_text_item->setPlainText(m_properties.text);
+		calculateTextItemPosition();
+		storeProperties();
+	}
+	if (m_properties.m_wire_section != section_before) {
+		updateDefinitionMark();
+	}
 		//Becoming a core of a cable, or ceasing to be one, changes what
 		//the terminal strip above this wire draws of it
 	if (diagram()) diagram()->refreshTerminalStrips();
@@ -3033,6 +3096,16 @@ void Conductor::displayedTextChanged()
 }
 
 
+Conductor *Conductor::firstWire(const QList<Conductor *> &conductors)
+{
+	for (Conductor *c : conductors) {
+		if (c->medium() == TerminalData::Electrical) {
+			return c;
+		}
+	}
+	return nullptr;
+}
+
 /**
 	@brief Conductor::relatedPotentialConductors
 	Return all conductors at the same potential of this conductor,
@@ -3047,6 +3120,9 @@ void Conductor::displayedTextChanged()
 	@param stop_at_report_links : if true, a folio report does not join
 	its two wires: a name written over the potential stays on the folio
 	it was written on (QETProject::chainsByWireFunction)
+	A potential is electrical: a conductor of another medium (a pipe, a
+	signal) has none, and the search never goes through one, even when it
+	shares a terminal with an electrical wire.
 	@sa functionSeparatedConductors
 	@return  a QSet of conductor at the same potential.
 */
@@ -3055,6 +3131,10 @@ QSet<Conductor *> Conductor::relatedPotentialConductors(const bool all_diagram,
 							const bool ignore_function_separation,
 							const bool stop_at_report_links)
 {
+	if (medium() != TerminalData::Electrical) {
+		return {};
+	}
+
 	bool declar_t_list = false;
 	if (t_list == nullptr)
 	{
@@ -3088,6 +3168,9 @@ QSet<Conductor *> Conductor::relatedPotentialConductors(const bool all_diagram,
 			}
 
 			other_conductors_list_t.removeAll(this);
+			other_conductors_list_t.removeIf([](const Conductor *c) {
+				return c->medium() != TerminalData::Electrical;
+			});
 				//Get the conductors at the same potential for each conductors of other_conductors_list_t
 			for (Conductor *c : other_conductors_list_t) {
 				other_conductors += c->relatedPotentialConductors(all_diagram, t_list,

@@ -79,6 +79,11 @@ LinkElementCommand::LinkElementCommand(Element *element_, QUndoCommand *parent):
 		//list the element shows.
 	m_linked_before = m_element->allLinkedElements();
 	m_linked_after = m_element->linkedElements();
+	if (m_element->linkType() == Element::Slave)
+		for (Element *elmt : std::as_const(m_linked_before))
+			if (elmt->linkType() == Element::Master
+				&& elmt->elementData().m_master_type != ElementData::PLC)
+				m_groups_before.insert(elmt, elmt->groupIndexForElement(m_element));
 	setText(QObject::tr("Edit the cross reference", "edite the cross reference"));
 }
 
@@ -335,6 +340,16 @@ void LinkElementCommand::undo()
 	}
 
 	makeLink(m_linked_before);
+		//Back on the master it had: with its contact group there, not the
+		//group it got on the other one (makeLink()), and the terminal
+		//names of that group
+	for (auto it = m_groups_before.cbegin() ; it != m_groups_before.cend() ; ++it)
+	{
+		it.key()->setGroupIndexForElement(m_element, it.value());
+		for (Terminal *terminal : m_element->terminals())
+			terminal->setUseMasterLabel(false);
+		it.key()->applyContactGroupLabels(m_element, it.value());
+	}
 	refreshCableLabelsForReport(m_element);
 	QUndoCommand::undo();
 }
@@ -401,13 +416,16 @@ bool LinkElementCommand::reportLinkNeedsPotentialChoice(Element *element_a, Elem
 {
 	if (!element_a || !element_b) return false;
 	if (element_a->conductors().isEmpty() || element_b->conductors().isEmpty()) return false;
+		//A pipe or a signal has no potential: each side keeps its properties
+	Conductor *wire_a = Conductor::firstWire(element_a->conductors());
+	Conductor *wire_b = Conductor::firstWire(element_b->conductors());
+	if (!wire_a || !wire_b) return false;
 
 	QSet<Conductor *> c_list;
-	for (Element *e : {element_a, element_b})
+	for (Conductor *wire : {wire_a, wire_b})
 	{
-		if (e->conductors().isEmpty()) continue;
-		c_list << e->conductors().first();
-		c_list += e->conductors().first()->relatedPotentialConductors();
+		c_list << wire;
+		c_list += wire->relatedPotentialConductors();
 	}
 	if (c_list.size() < 2) return false;
 

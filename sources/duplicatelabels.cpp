@@ -19,6 +19,7 @@
 #include "duplicatelabels.h"
 
 #include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripbridge.h"
 #include "autoNum/assignvariables.h"
 #include "diagram.h"
@@ -170,14 +171,22 @@ namespace DuplicateLabels
 				qobject_cast<TerminalElement*>(terminal->parentElement());
 			const auto real =
 				block ? block->realTerminal() : QSharedPointer<RealTerminal>();
-			const auto bridge =
-				real ? real->bridge() : QSharedPointer<TerminalStripBridge>();
-			if (! bridge) return joined;
-			for (const auto& other : bridge->realTerminals())
+			TerminalStrip* strip = real ? real->parentStrip() : nullptr;
+			if (! strip) return joined;
+			// A symbol joined to a terminal is in that terminal's bridges,
+			// and a bridged terminal brings its joined symbols (#2136).
+			for (const auto& bridge : strip->bridgesOf(real->blockHead()))
 			{
-				Element* element = other ? other->element() : nullptr;
-				if (element && element != block)
-					joined.append(element->terminals());
+				for (const auto& other : bridge->realTerminals())
+				{
+					if (! other) continue;
+					QList<Element*> drawings {other->element()};
+					for (const auto& drawing : other->joinedDrawings())
+						if (drawing) drawings.append(drawing->element());
+					for (Element* element : std::as_const(drawings))
+						if (element && element != block)
+							joined.append(element->terminals());
+				}
 			}
 			return joined;
 		}
@@ -288,6 +297,8 @@ namespace DuplicateLabels
 		{
 			Occurrence occurrence;
 			QList<int> potentials;
+			// The terminal it draws, when several symbols draw it.
+			RealTerminal* block = nullptr;
 		};
 		QHash<QString, QVector<TerminalSymbol>>	 terminal_symbols;
 		QHash<Diagram*, autonum::FormulaContext> folio_variables;
@@ -368,13 +379,27 @@ namespace DuplicateLabels
 						for (Terminal* terminal : part->terminals())
 							if (potential_of.contains(terminal))
 								potentials.append(potential_of.value(terminal));
+						// The symbols joined as one terminal (#2136) are one
+						// component, wired or not.
+						auto*	   symbol = qobject_cast<TerminalElement*>(part);
+						const auto real	  = symbol ? symbol->realTerminal() :
+													 QSharedPointer<RealTerminal>();
+						const auto head	  = real ? real->blockHead() : real;
+						RealTerminal* block =
+							head && ! head->joinedDrawings().isEmpty() ?
+								head.data() :
+								nullptr;
+						if (block && potentials.isEmpty())
+							potentials.append(++potential);
 						if (! potentials.isEmpty())
 						{
 							const QString where = place(part);
 							terminal_symbols
 								[componentKey(where, label, sensitivity)]
 									.append(
-										{{part, label, 0, where}, potentials});
+										{{part, label, 0, where},
+										 potentials,
+										 block});
 							continue;
 						}
 					}
@@ -411,9 +436,18 @@ namespace DuplicateLabels
 				while (parent.value(id, id) != id) id = parent.value(id);
 				return id;
 			};
+			QHash<RealTerminal*, int> block_of;
 			for (const TerminalSymbol& symbol : it.value())
+			{
 				for (int id : symbol.potentials)
 					parent.insert(root(id), root(symbol.potentials.first()));
+				if (! symbol.block) continue;
+				const int id = symbol.potentials.first();
+				if (block_of.contains(symbol.block))
+					parent.insert(root(id), root(block_of.value(symbol.block)));
+				else
+					block_of.insert(symbol.block, id);
+			}
 			for (TerminalSymbol symbol : it.value())
 			{
 				// Negative: never equal to a device number.

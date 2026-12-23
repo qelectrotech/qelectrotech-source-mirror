@@ -19,6 +19,7 @@
 #define CONDUCTOR_PROPERTIES_H
 
 #include "conductordashpattern.h"
+#include "properties/terminaldata.h"
 #include "qet.h"
 #include <QColor>
 #include <QSettings>
@@ -85,6 +86,14 @@ class ConductorProperties
 		//Attributes
 		ConductorType type;
 
+			/// The medium the conductor carries, with the same words as its
+			/// terminals (TerminalData::Medium): electrical, as every
+			/// conductor was, or a pipe, a signal. Written only when it is
+			/// not electrical. Conductor::setProperties() keeps the medium a
+			/// conductor has: other properties applied to it never turn a
+			/// wire into a pipe or back.
+		TerminalData::Medium m_medium = TerminalData::Electrical;
+
 		QColor
 		color,
 		m_color_2,
@@ -115,6 +124,16 @@ class ConductorProperties
 		QUuid m_cable_uuid;
 			/// Which core of that cable this conductor shows, -1 when none
 		int m_cable_slot = -1;
+			/// m_wire_section is the cross-section that cable gives its
+			/// cores, not one the user gave this wire: it goes again with
+			/// the reference, or when the cable has none any more
+		bool m_section_from_cable = false;
+			/// While m_section_from_cable is set: the section this wire
+			/// held of its own when its cable gave it one, which it shows
+			/// again when the cable's goes. Empty when it held none
+		QString m_section_under_cable;
+		void dropCableSection();
+		void keepCableOf(const ConductorProperties &wire);
 
 		int
 		text_size,

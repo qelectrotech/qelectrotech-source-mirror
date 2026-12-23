@@ -362,6 +362,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagramcontext.h
   ${QET_DIR}/sources/diagram.cpp
   ${QET_DIR}/sources/diagram.h
+  ${QET_DIR}/sources/copyfragment.cpp
+  ${QET_DIR}/sources/copyfragment.h
   ${QET_DIR}/sources/diagramposition.cpp
   ${QET_DIR}/sources/diagramposition.h
   ${QET_DIR}/sources/diagramview.cpp
@@ -493,6 +495,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/titleblocktemplaterenderer.h
   ${QET_DIR}/sources/projectorigin.cpp
   ${QET_DIR}/sources/projectorigin.h
+  ${QET_DIR}/sources/devicebyid.cpp
+  ${QET_DIR}/sources/devicebyid.h
 
   ${QET_DIR}/sources/autoNum/assignvariables.cpp
   ${QET_DIR}/sources/autoNum/assignvariables.h
@@ -1339,6 +1343,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/materiallist/partsearch.h
   ${QET_DIR}/sources/materiallist/materiallist.cpp
   ${QET_DIR}/sources/materiallist/materiallist.h
+  ${QET_DIR}/sources/materiallist/materialonlinecatalog.cpp
+  ${QET_DIR}/sources/materiallist/materialonlinecatalog.h
+  ${QET_DIR}/sources/materiallist/materialonlinecatalogdialog.cpp
+  ${QET_DIR}/sources/materiallist/materialonlinecatalogdialog.h
   ${QET_DIR}/sources/materiallist/materialselectiondialog.cpp
   ${QET_DIR}/sources/materiallist/materialselectiondialog.h
 

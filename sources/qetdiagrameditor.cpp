@@ -914,7 +914,7 @@ void QETDiagramEditor::setUpActions()
 					: dv->viewport()->rect().center();
 			dv->diagram()->setEventInterface(new DiagramEventAddPaste(
 				dv->diagram(), dv->mapToScene(view_pos), DiagramEventAddPaste::UnderCursor,
-				dv->diagram()->selectionFragment()));
+				dv->diagram()->selectionFragment().toString()));
 			return;
 		}
 

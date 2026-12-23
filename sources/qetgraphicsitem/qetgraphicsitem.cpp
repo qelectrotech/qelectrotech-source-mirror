@@ -171,7 +171,7 @@ void QetGraphicsItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 		{
 			m_first_move = false;
 			m_deselect_on_release = false;
-			const QString fragment = diagram()->selectionFragment();
+			const QString fragment = diagram()->selectionFragment().toString();
 			ungrabMouse();
 			diagram()->setEventInterface(new DiagramEventAddPaste(
 				diagram(), event->buttonDownScenePos(Qt::LeftButton),

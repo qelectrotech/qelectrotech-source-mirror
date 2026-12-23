@@ -23,6 +23,7 @@
 #include <ElementsCollection/elementslocation.h>
 #include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include <cli_export.h>
+#include <copyfragment.h>
 #include <dataBase/qetdbfile.h>
 #include <diagram.h>
 #include <bomexport.h>
@@ -694,6 +695,20 @@ QString conductorPropertyValue(const ConductorProperties &p, const QString &name
 	return QString();
 }
 
+/**
+	@return what to log when setConductorPropertyValue() refuses @p value
+	for @p name on a wire holding @p p
+*/
+QString refusedConductorValue(const QString &caller, const ConductorProperties &p,
+							  const QString &name, const QString &value)
+{
+	if (name == QLatin1String("conductor_section") && p.m_section_from_cable)
+		return QStringLiteral("qet.%1: this wire is a core of cable %2 and shows the "
+							  "cross-section of that cable; change it on the cable")
+			.arg(caller, p.m_cable);
+	return QStringLiteral("qet.%1: '%2' is not a valid value for %3").arg(caller, value, name);
+}
+
 bool setConductorPropertyValue(ConductorProperties &p, const QString &name, const QString &value)
 {
 	if (name == QLatin1String("num"))               { p.text = value; return true; }
@@ -703,7 +718,14 @@ bool setConductorPropertyValue(ConductorProperties &p, const QString &name, cons
 	if (name == QLatin1String("cable"))             { p.m_cable = value; return true; }
 	if (name == QLatin1String("tension_protocol"))  { p.m_tension_protocol = value; return true; }
 	if (name == QLatin1String("conductor_color"))   { p.m_wire_color = value; return true; }
-	if (name == QLatin1String("conductor_section")) { p.m_wire_section = value; return true; }
+	if (name == QLatin1String("conductor_section")) {
+			//A core shows the section its cable gives, which the next
+			//pass over the cables would write back: change it on the
+			//cable (@see ConductorProperties::m_section_from_cable)
+		if (p.m_section_from_cable) return value == p.m_wire_section;
+		p.m_wire_section = value;
+		return true;
+	}
 	// The two real colours are QColor, not free text: an unparseable name
 	// would otherwise be stored as an invalid colour and drawn as black.
 	if (name == QLatin1String("color") || name == QLatin1String("text_color")
@@ -1360,8 +1382,7 @@ bool QetScriptApi::setConductorProperty(int folioIndex, const QString &elementUu
 
 	ConductorProperties properties = conductor->properties();
 	if (!setConductorPropertyValue(properties, property, value)) {
-		log(QStringLiteral("qet.%1: '%2' is not a valid value for %3")
-			.arg(caller, value, property));
+		log(refusedConductorValue(caller, conductor->properties(), property, value));
 		return false;
 	}
 	return applyConductorProperties(conductor, properties);
@@ -1394,6 +1415,9 @@ bool QetScriptApi::applyConductorProperties(Conductor *conductor, const Conducto
 		ConductorProperties spread = properties;
 		spread.m_block_global_overwrite =
 			c->properties().m_block_global_overwrite;
+			//What a cable says of its core stays with that core
+		if (c != conductor)
+			spread.keepCableOf(c->properties());
 		new_value.setValue(spread);
 		m_project->undoStack()->push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
 	}
@@ -1578,15 +1602,16 @@ bool QetScriptApi::setConductorPropertyByUuid(int folioIndex, const QString &con
 	if (unbuiltConductorChange(folioIndex, QUuid(conductorUuid), property, value, &refused))
 		return true;
 	if (refused) {
-		log(QStringLiteral("qet.%1: '%2' is not a valid value for %3").arg(caller, value, property));
+		log(refusedConductorValue(caller,
+								  m_project->dataBase()->conductorProperties(QUuid(conductorUuid)),
+								  property, value));
 		return false;
 	}
 	Conductor *conductor = findConductorByUuid(folioIndex, conductorUuid, caller);
 	if (!conductor) return false;
 	ConductorProperties properties = conductor->properties();
 	if (!setConductorPropertyValue(properties, property, value)) {
-		log(QStringLiteral("qet.%1: '%2' is not a valid value for %3")
-			.arg(caller, value, property));
+		log(refusedConductorValue(caller, conductor->properties(), property, value));
 		return false;
 	}
 	return applyConductorProperties(conductor, properties);
@@ -2728,6 +2753,7 @@ QVariantMap QetScriptApi::cableProperties(const QString &cableUuid) const
 		{QStringLiteral("type"), p.type},
 		{QStringLiteral("manufacturer"), p.manufacturer},
 		{QStringLiteral("manufacturer_reference"), p.manufacturer_reference},
+		{QStringLiteral("cross_section"), p.cross_section},
 		{QStringLiteral("comment"), p.comment},
 		{QStringLiteral("installation"), p.installation},
 		{QStringLiteral("location"), p.location},
@@ -2780,6 +2806,7 @@ bool QetScriptApi::setCableProperty(const QString &cableUuid,
 	} else if (property == QLatin1String("type")) after.type = value;
 	else if (property == QLatin1String("manufacturer")) after.manufacturer = value;
 	else if (property == QLatin1String("manufacturer_reference")) after.manufacturer_reference = value;
+	else if (property == QLatin1String("cross_section")) after.cross_section = value;
 	else if (property == QLatin1String("comment")) after.comment = value;
 	else if (property == QLatin1String("installation")) after.installation = value;
 	else if (property == QLatin1String("location")) after.location = value;
@@ -6385,19 +6412,23 @@ QStringList QetScriptApi::duplicateElements(int fromFolioIndex, const QStringLis
 	const QList<QGraphicsItem *> previous = source->selectedItems();
 	source->clearSelection();
 	for (Element *e : std::as_const(chosen)) e->setSelected(true);
-	const QDomDocument document = source->toXml(false, true);
+	const QDomDocument document = source->selectionFragment();
 	source->clearSelection();
 	for (QGraphicsItem *item : previous) item->setSelected(true);
 
 	DiagramContent pasted;
 	QDomDocument copy = document;
-	target->fromXml(copy, QPointF(x, y), false, &pasted);
-	if (!pasted.count()) {
+		//The cable and bridge lines come with the items and are put
+		//down with them, all of it as one step
+	CopyFragment::Lines lines =
+			CopyFragment::read(target, copy.documentElement(), QPointF(x, y), pasted);
+	if (!pasted.count() && lines.cables.isEmpty() && lines.bridges.isEmpty()) {
 		log(QStringLiteral("qet.%1: nothing was pasted").arg(caller));
 		return created;
 	}
 	target->clearSelection();
-	target->undoStack().push(new PasteDiagramCommand(target, pasted));
+	CopyFragment::push(target, lines, pasted,
+					   pasted.count() ? new PasteDiagramCommand(target, pasted) : nullptr);
 
 	// The pasted list comes back in the scene's order, not the order the
 	// caller asked in: requesting the elements at x = 700, 100, 900 returned
@@ -7295,6 +7326,13 @@ QVariantList QetScriptApi::checkContinuity(int folioIndex)
 						//divergence.
 					if (prop == QLatin1String("cable")
 							&& !pc->properties().m_cable_uuid.isNull()) {
+						continue;
+					}
+						//Nor the section a core shows, which is its
+						//cable's: the other wires of the potential have
+						//their own or none
+					if (prop == QLatin1String("conductor_section")
+							&& pc->properties().m_section_from_cable) {
 						continue;
 					}
 					distinct_values[prop].insert(conductorPropertyValue(pc->properties(), prop));

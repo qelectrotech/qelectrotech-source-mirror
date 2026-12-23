@@ -811,12 +811,10 @@ void DiagramView::cut()
 void DiagramView::copy()
 {
 	QClipboard *clipboard = QApplication::clipboard();
-	QDomDocument document = m_diagram -> toXml(false, true);
-		//A drawn cable line is not one of the folio's items -- the cable
-		//owns it -- so it travels in a block of its own, beside the XML
-		//of the folio rather than in it.
-	CableCopy::write(m_diagram, document);
-	BridgeCopy::write(m_diagram, document);
+		//The cable and bridge lines are not the folio's items, so
+		//toXml() writes none of them: the fragment carries them in
+		//blocks of their own, beside the XML of the folio
+	QDomDocument document = m_diagram->selectionFragment();
 	QString content_clipboard = document.toString(4);
 	if (clipboard -> supportsSelection()) clipboard -> setText(content_clipboard, QClipboard::Selection);
 	clipboard -> setText(content_clipboard);
@@ -864,7 +862,8 @@ void DiagramView::paste(const QPointF &pos, QClipboard::Mode clipboard_mode) {
 		for (const CableCopy::Wired &line : std::as_const(wired)) {
 			if (!line.part) continue;
 			auto *added = new AddCableCommand(line.part->cable(), line.part.data(),
-											  m_diagram, true, line.taken);
+											  m_diagram, CableCopy::ownsCable(line),
+											  line.taken);
 			added->setText(QCoreApplication::translate("CableCopy", "Paste a cable"));
 			cable_commands << added;
 		}
@@ -1039,9 +1038,7 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 
 	// Mirrors copy(), but does not touch the system clipboard: Ctrl+D
 	// should not clobber whatever the user last copied with Ctrl+C.
-	QDomDocument document = m_diagram->toXml(false, true);
-	CableCopy::write(m_diagram, document);
-	BridgeCopy::write(m_diagram, document);
+	QDomDocument document = m_diagram->selectionFragment();
 
 	DiagramContent pasted;
 	QList<CablePart *> cable_pasted;
@@ -1106,7 +1103,8 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 	for (const CableCopy::Wired &line : std::as_const(wired)) {
 		if (!line.part) continue;
 		auto *added = new AddCableCommand(line.part->cable(), line.part.data(),
-										  m_diagram, true, line.taken);
+										  m_diagram, CableCopy::ownsCable(line),
+										  line.taken);
 		added->setText(QCoreApplication::translate("CableCopy", "Duplicate a cable"));
 		command = batchWith(command, added);
 	}
@@ -4136,7 +4134,11 @@ void DiagramView::createTemplateFromSelection()
 
 	qDebug() << "Will save template to:" << template_location.path();
 
-	QDomDocument content_xml = m_diagram->toXml(false, true);
+		//The template is a copy of the selection, written the way copy()
+		//writes one -- cable lines and bridge lines in blocks of their
+		//own, or the template would come out without them and be placed
+		//without them too
+	QDomDocument content_xml = m_diagram->selectionFragment();
 
 	QDomDocument macro_doc;
 	QDomElement root = macro_doc.createElement("qet_macro");
