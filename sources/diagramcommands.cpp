@@ -23,7 +23,9 @@
 #include "itemgroups.h"
 #include "qetproject.h"
 #include "qetgraphicsitem/conductortextitem.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
+#include "qetgraphicsitem/dimensionitem.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/elementtextitemgroup.h"
@@ -190,6 +192,12 @@ void PasteDiagramCommand::redo()
 		}
 		for (QetShapeItem *s : std::as_const(content.m_shapes)) {
 			s -> newUuid();
+		}
+		for (DimensionItem *d : std::as_const(content.m_dimensions)) {
+			d -> newUuid();
+		}
+		for (TerminalStripItem *p : std::as_const(content.m_terminal_strip)) {
+			p -> newUuid();
 		}
 
 		//this is the first paste, we do some actions for the new element

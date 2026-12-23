@@ -4697,8 +4697,8 @@ static QList<QDomElement> folioElements(const QDomDocument &document)
 	their folio is built.
 	A symbol whose label follows a numbering scheme gets the scheme's id
 	(formula_id) as linkElementsToElementAutoNums() gives a built one, and
-	a text, picture or shape saved without a uuid the one Diagram::fromXml()
-	derives from its folio's.
+	a text, picture, shape, dimension line or terminal strip plan saved
+	without a uuid the one Diagram::fromXml() derives from its folio's.
 */
 void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 {
@@ -4724,7 +4724,9 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 		QSet<QUuid> used;
 		for (const auto &[list, item] : {std::pair{QStringLiteral("inputs"), QStringLiteral("input")},
 										 std::pair{QStringLiteral("images"), QStringLiteral("image")},
-										 std::pair{QStringLiteral("shapes"), QStringLiteral("shape")}}) {
+										 std::pair{QStringLiteral("shapes"), QStringLiteral("shape")},
+										 std::pair{QStringLiteral("dimensions"), QStringLiteral("dimension")},
+										 std::pair{QStringLiteral("terminal_strip_items"), QStringLiteral("terminal_strip_item")}}) {
 			int index = 0;
 			for (QDomElement xml : QET::findInDomElement(folio, list, item)) {
 				const QUuid saved(xml.attribute(QStringLiteral("uuid")));

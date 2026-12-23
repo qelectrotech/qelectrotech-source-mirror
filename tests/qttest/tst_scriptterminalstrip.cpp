@@ -214,7 +214,7 @@ class tst_scriptterminalstrip : public QObject
 		QFile file(saved);
 		QVERIFY(file.open(QIODevice::ReadOnly));
 		const QByteArray xml = file.readAll();
-		QCOMPARE(xml.count("<terminal_strip_item>"), 1);
+		QCOMPARE(xml.count("<terminal_strip_item "), 1);
 		QVERIFY(xml.contains("<information name=\"name\">XQ47</information>"));
 		QVERIFY(xml.contains("<information name=\"comment\">cabinet door</information>"));
 	}

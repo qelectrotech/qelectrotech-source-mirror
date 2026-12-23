@@ -1134,6 +1134,13 @@ qet_add_app_test(tst_connectordeviceplan tst_connectordeviceplan.cpp)
 # and can place them all at once, every part on a folio of its own.
 qet_add_app_test(tst_terminalstripbreak tst_terminalstripbreak.cpp)
 
+# The plans of terminal strips and the dimension lines of a folio are kept
+# in a project saved as .qetdb: as they were, edited, removed or pasted.
+qet_add_app_test(tst_qetdbdrawnplans tst_qetdbdrawnplans.cpp)
+target_compile_definitions(tst_qetdbdrawnplans
+  PRIVATE
+    "QET_FIXTURES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\"")
+
 # An end stop after a terminal (issue #2136): the column of the terminal
 # block manager, the saved choice, and the room the realistic plan gives it.
 qet_add_app_test(tst_terminalendstop tst_terminalendstop.cpp)

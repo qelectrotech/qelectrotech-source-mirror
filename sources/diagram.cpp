@@ -1855,6 +1855,11 @@ QDomDocument Diagram::toXml(bool whole_content, bool is_copy_command) {
 	appendInStackingOrder(document, dom_root, QStringLiteral("dimensions"), list_dimensions, stack_rank);
 
 	if (!strip_vector.isEmpty()) {
+			//As they are stacked, like the items above
+		std::stable_sort(strip_vector.begin(), strip_vector.end(),
+						 [&stack_rank](TerminalStripItem *a, TerminalStripItem *b) {
+			return stack_rank.value(a, INT_MAX) < stack_rank.value(b, INT_MAX);
+		});
 		dom_root.appendChild(TerminalStripItemXml::toXml(strip_vector, document));
 	}
 	if (m_project && m_project->dataBase())
@@ -2778,6 +2783,15 @@ bool Diagram::fromXml(QDomElement &document,
 
 		//Load terminal strip item
 	QVector<TerminalStripItem *> added_strips { TerminalStripItemXml::fromXml(this, root) };
+	int strip_index = 0;
+	for (const auto &strip_xml : QETXML::subChild(root,
+												  QStringLiteral("terminal_strip_items"),
+												  QStringLiteral("terminal_strip_item")))
+	{
+		settle_uuid(added_strips.at(strip_index), strip_xml,
+					QStringLiteral("terminal_strip_item"), strip_index);
+		++strip_index;
+	}
 
 		//Load the cable lines a copy fragment carries -- built here
 		//rather than in the caller so that they are placed with the rest
@@ -3192,6 +3206,7 @@ void Diagram::addItem(QGraphicsItem *item)
 		case IndependentTextItem::Type:
 		case DiagramImageItem::Type:
 		case QetGraphicsTableItem::Type:
+		case TerminalStripItem::Type:
 		{
 			m_project->dataBase()->addDrawingItem(item);
 			break;
@@ -3257,6 +3272,7 @@ void Diagram::removeItem(QGraphicsItem *item)
 		case IndependentTextItem::Type:
 		case DiagramImageItem::Type:
 		case QetGraphicsTableItem::Type:
+		case TerminalStripItem::Type:
 		{
 			m_project->dataBase()->removeDrawingItem(item);
 			break;
