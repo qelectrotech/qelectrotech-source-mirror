@@ -265,7 +265,7 @@ DiagramContext CheckSettings::withPanelState(DiagramContext properties,
 	return properties;
 }
 
-QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Finding &finding)
+QStringList CheckSettings::findingParts(const ProjectCheck::Finding &finding)
 {
 		// A wire's uuid lasts: one an older file does not give is worked
 		// out from its two ends (QETProject::derivedItemUuid())
@@ -285,9 +285,13 @@ QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Fi
 	}
 	parts.removeDuplicates();
 	parts.sort();
-	const QByteArray what = parts.isEmpty()
-		? QByteArrayLiteral("text:") + finding.text.toUtf8()
-		: parts.join(QLatin1Char(' ')).toUtf8();
+	if (parts.isEmpty()) parts << QStringLiteral("text:") + finding.text;
+	return parts;
+}
+
+QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Finding &finding)
+{
+	const QByteArray what = findingParts(finding).join(QLatin1Char(' ')).toUtf8();
 		// A potential may have hundreds of wires: the id stays short
 	return ProjectCheck::id(kind) + QLatin1Char(':')
 			+ QString::fromLatin1(QCryptographicHash::hash(what, QCryptographicHash::Sha1).toHex());

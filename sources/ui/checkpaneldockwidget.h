@@ -64,6 +64,11 @@ class CheckPanelDockWidget : public QDockWidget
 		QMenu *optionsMenu() const {return m_options;}
 			/// The row of a check, after run()
 		QTreeWidgetItem *checkRow(ProjectCheck::Kind kind) const;
+			/// Show @p place on its folio, in the editor @p window: select
+			/// it and zoom on it
+			/// @return false when it is no longer in @p project
+		static bool showPlace(QETProject *project, const ProjectCheck::Place &place,
+							  QWidget *window);
 
 	public slots:
 		void run();

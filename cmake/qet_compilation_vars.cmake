@@ -1189,6 +1189,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/plcchanneldialog.h
   ${QET_DIR}/sources/projectcheck/designationside.cpp
   ${QET_DIR}/sources/projectcheck/designationside.h
+  ${QET_DIR}/sources/projectcheck/livecheck.cpp
+  ${QET_DIR}/sources/projectcheck/livecheck.h
   ${QET_DIR}/sources/projectcheck/openwireends.cpp
   ${QET_DIR}/sources/projectcheck/openwireends.h
   ${QET_DIR}/sources/projectcheck/terminalbranches.cpp

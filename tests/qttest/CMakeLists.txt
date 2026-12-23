@@ -3018,6 +3018,8 @@ target_compile_definitions(tst_terminalstage PRIVATE
 # The Check panel (#1878 B1): every check at once, each finding shown on
 # its folio; wires over the limit and repeated terminal names are new.
 qet_add_app_test(tst_projectcheck tst_projectcheck.cpp)
+# Check while drawing: only what the last edits brought in is reported.
+qet_add_app_test(tst_livecheck tst_livecheck.cpp)
 # The Check panel's own checks: the circuit read as a graph of its
 # potentials (interlocks, self-holding, wire protection, RCDs), contacts
 # with no coil, devices with no label, and their corrections (CheckFixes).
