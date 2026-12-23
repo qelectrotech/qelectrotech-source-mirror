@@ -264,6 +264,16 @@
       </widget>
      </item>
      <item>
+      <widget class="QPushButton" name="m_online_catalog_btn">
+       <property name="toolTip">
+        <string>Online Catalog... — Download and update manufacturer articles from GitHub or a custom source</string>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QPushButton" name="m_export_btn">
        <property name="toolTip">
         <string>Export... — Export all, visible, or selected entries to a CSV file</string>
