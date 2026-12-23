@@ -668,7 +668,7 @@ struct BridgePoint
 };
 
 	/**
-	 * @brief The EntrySplit struct
+	 * @brief splitByEntry
 	 * The wires of one terminal shared between the wire entries at the top
 	 * and at the bottom of its body, by the clamping point each lands on
 	 * (issue #2136): the first clamping points are the entries at the top
@@ -677,30 +677,14 @@ struct BridgePoint
 	 * symbol has as many as its form has entries; otherwise every wire
 	 * leaves at the top as before (split false).
 	 */
-	struct EntrySplit
+	Helpers::WireSplit splitByEntry(const AbstractRealTerminalInterface &terminal,
+									const QVector<AbstractRealTerminalInterface::Wire> &wires)
 	{
-		bool split{false};
-		QVector<AbstractRealTerminalInterface::Wire> top, bottom; ///< as the terminal gives them
-		QVector<AbstractRealTerminalInterface::Wire> top_places, bottom_places; ///< numbered within their side
-		int top_count{0}, bottom_count{0};
-
-			///The places the wires take on one side, after the cables:
-			///-1 when not split, which leaves the cables as before; 0 on a
-			///side with no wire, so a cable there keeps its whole width
-		int places(bool above) const
-		{
-			if (!split) {
-				return -1;
-			}
-			return above ? (top.isEmpty() ? 0 : top_count)
-						 : (bottom.isEmpty() ? 0 : bottom_count);
+			//The sides of the connection points say it before the form
+		Helpers::WireSplit result{Helpers::splitByEdge(terminal, wires)};
+		if (result.split) {
+			return result;
 		}
-	};
-
-	EntrySplit splitByEntry(const AbstractRealTerminalInterface &terminal,
-							const QVector<AbstractRealTerminalInterface::Wire> &wires)
-	{
-		EntrySplit result;
 		const int count{terminal.clampingPointCount()};
 		const auto rows{Helpers::entryRowsForForm(terminal.form())};
 		if (!Helpers::wiresByClampingPoint(wires, count)
@@ -727,10 +711,11 @@ struct BridgePoint
 
 		//The same, reading the wires only when the setting is on: with it
 		//off, the default, the wires are never split
-	EntrySplit splitByEntry(const AbstractRealTerminalInterface &terminal)
+	Helpers::WireSplit splitByEntry(const AbstractRealTerminalInterface &terminal)
 	{
-		if (!QetSettings::stripWireClampingPointsShown()) {
-			return EntrySplit();
+		if (!QetSettings::stripWireClampingPointsShown()
+			&& !terminal.usesEdges()) {
+			return Helpers::WireSplit();
 		}
 		return splitByEntry(terminal, terminal.wires());
 	}
@@ -828,34 +813,13 @@ struct BridgePoint
 				const auto split_{splitByEntry(*real_t, wires)};
 				if (split_.split)
 				{
-					const auto top_xs_ = Helpers::wireXs(level_x, level_w, cables,
-														 split_.top_places, split_.top_count);
-					for (auto i = 0 ; i < split_.top.size() ; ++i)
-					{
-						Helpers::WireCell cell_;
-						cell_.x = top_xs_.at(i);
-						cell_.top = pattern.m_realistic_length_mm * s_ * insets_.first;
-						cell_.target = Helpers::wireTarget(split_.top.at(i), wires,
-															 real_t->clampingPointCount());
-						cell_.definition = split_.top.at(i).definition;
-						cells.append(cell_);
-					}
 					const int lower_cables_ = static_cast<int>(
 						real_t->cableConnections().size()) - cables;
-					const auto bottom_xs_ = Helpers::wireXs(level_x, level_w, lower_cables_,
-															split_.bottom_places,
-															split_.bottom_count);
-					for (auto i = 0 ; i < split_.bottom.size() ; ++i)
-					{
-						Helpers::WireCell cell_;
-						cell_.x = bottom_xs_.at(i);
-						cell_.top = pattern.m_realistic_length_mm * s_ * (1 - insets_.second);
-						cell_.below = true;
-						cell_.target = Helpers::wireTarget(split_.bottom.at(i), wires,
-															 real_t->clampingPointCount());
-						cell_.definition = split_.bottom.at(i).definition;
-						cells.append(cell_);
-					}
+					const qreal length_{pattern.m_realistic_length_mm * s_};
+					Helpers::appendSplitWires(cells, split_, wires,
+						QRectF{level_x, length_ * insets_.first, level_w,
+							   length_ * (1 - insets_.first - insets_.second)},
+						cables, lower_cables_, real_t->clampingPointCount());
 					continue;
 				}
 

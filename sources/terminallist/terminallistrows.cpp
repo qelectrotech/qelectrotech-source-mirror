@@ -156,6 +156,8 @@ const QList<TerminalList::Column> &TerminalList::allColumns()
 		{QStringLiteral("installation_target"),          tr("Plant (target)")},
 		{QStringLiteral("wire"),                         tr("Wire")},
 		{QStringLiteral("wire_target"),                  tr("Internal target")},
+		{QStringLiteral("external_target"),              tr("External target")},
+		{QStringLiteral("jumper_target"),                tr("Jumper")},
 		{QStringLiteral("clamping_point"),               tr("Clamping point")},
 		{QStringLiteral("position"),                     tr("Position")},
 		{QStringLiteral("stage"),                        tr("Stage")},
@@ -188,7 +190,11 @@ const QStringList &TerminalList::defaultKeys()
 				//Added after the first lists were made (issue #2136):
 				//picked by hand, so a list made before it keeps its
 				//columns and an export its layout
-			if (column.key != QLatin1String("clamping_point")) {
+				//The two columns of a project whose terminals have an
+				//internal and an external side are picked the same way
+			if (column.key != QLatin1String("clamping_point")
+				&& column.key != QLatin1String("external_target")
+				&& column.key != QLatin1String("jumper_target")) {
 				list << column.key;
 			}
 		}
@@ -398,6 +404,16 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				}
 			}
 			row.insert(QStringLiteral("wire"), joined(wire_parts));
+				//With the sides of the terminals in use, the targets go by
+				//side, whether a wire or a cable core leads there
+			if (project->terminalSides()) {
+				const auto by_side = real->ownSideTargets();
+				wire_ends = by_side.internal;
+				row.insert(QStringLiteral("external_target"),
+						   joined(by_side.external));
+				row.insert(QStringLiteral("jumper_target"),
+						   joined(by_side.jumper));
+			}
 			row.insert(QStringLiteral("wire_target"), joined(wire_ends));
 			row.insert(QStringLiteral("clamping_point"), joined(wire_points));
 

@@ -345,6 +345,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> terminalSides() != m_terminal_sides_cb -> isChecked()) {
+		m_project -> setTerminalSides(m_terminal_sides_cb -> isChecked());
+		modified_project = true;
+	}
+
 	const bool by_function = chained_key_function_rb_ -> isChecked();
 	const QETProject::ReportLinkKey wanted_key = by_function
 			? QETProject::ReportLinkKey::Function
@@ -603,6 +608,13 @@ void ProjectMainConfigPage::initWidgets()
 
 	m_bridges_join_cb = new QCheckBox(tr("Bridges join the circuit", "checkbox label"));
 	m_bridges_join_cb -> setToolTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.", "tooltip"));
+
+	m_terminal_sides_cb = new QCheckBox(tr("Terminals have an internal and an external side", "checkbox label"));
+	m_terminal_sides_cb -> setObjectName(QStringLiteral("terminalSides"));
+	m_terminal_sides_cb -> setToolTip(tr("The Terminals tab of a terminal says which side each of its connection "
+										 "points is on. The terminal list sorts the targets by side, and the "
+										 "plans draw the internal side above the strip and the external side "
+										 "below it.", "tooltip"));
 
 	chained_reports_cb_ = new QCheckBox(tr("Enable chained folio reports for report elements", "checkbox label"));
 	chained_reports_cb_ -> setToolTip(tr("Automatically chains folio report elements that share a name in a forward/backward sequence.", "tooltip"));
@@ -882,6 +894,9 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addWidget(m_bridges_join_cb);
 	main_layout0 -> addSpacing(10);
 
+	main_layout0 -> addWidget(m_terminal_sides_cb);
+	main_layout0 -> addSpacing(10);
+
 	main_layout0 -> addWidget(chained_reports_cb_);
 	main_layout0 -> addSpacing(10);
 	main_layout0 -> addWidget(chained_key_gb_);
@@ -1049,6 +1064,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_follow_device_types_cb -> setChecked(m_project -> followDeviceTypes());
 	chained_reports_cb_ -> setChecked(m_project -> chainedReports());
 	m_bridges_join_cb -> setChecked(m_project -> bridgesJoinPotential());
+	m_terminal_sides_cb -> setChecked(m_project -> terminalSides());
 	if (m_project -> chainedReportsKey() == QETProject::ReportLinkKey::Function) {
 		chained_key_function_rb_ -> setChecked(true);
 	} else {
@@ -1186,6 +1202,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_follow_device_types_cb -> setDisabled(is_read_only);
 	chained_reports_cb_ -> setDisabled(is_read_only);
 	m_bridges_join_cb -> setDisabled(is_read_only);
+	m_terminal_sides_cb -> setDisabled(is_read_only);
 	chained_key_gb_ -> setDisabled(is_read_only || !(chained_reports_cb_ -> isChecked()));
 	terminal_label_gb_ -> setDisabled(is_read_only);
 	wiring_rules_gb_ -> setDisabled(is_read_only);

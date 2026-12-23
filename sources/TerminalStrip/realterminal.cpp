@@ -41,6 +41,40 @@
 
 namespace
 {
+	Terminal *reachedPin(Terminal *terminal, QSet<Terminal *> &visited);
+
+		/**
+		 * The side @p conductor is on at the connection point @p pin of a
+		 * terminal. A jumper goes from terminal to terminal: a jumper
+		 * point wired to a device is on the internal side.
+		 */
+	RealTerminal::Side sideAt(const Terminal *pin, const Conductor *conductor)
+	{
+		const auto side = RealTerminal::sideOf(pin);
+		if (side != RealTerminal::Side::Jumper) {
+			return side;
+		}
+		QSet<Terminal *> visited;
+		const Terminal *far = reachedPin(conductor->terminal1 == pin
+				? conductor->terminal2 : conductor->terminal1, visited);
+		const Element *reached = far ? far->parentElement() : nullptr;
+		return reached && !(reached->linkType() & Element::Terminale)
+				? RealTerminal::Side::Internal : side;
+	}
+
+		/// The edge of the drawn strip a side leaves at
+	TerminalStripDrawer::Edge edgeOf(RealTerminal::Side side)
+	{
+		switch (side) {
+			case RealTerminal::Side::Automatic:
+				return TerminalStripDrawer::Edge::Automatic;
+			case RealTerminal::Side::External:
+				return TerminalStripDrawer::Edge::Bottom;
+			default:
+				return TerminalStripDrawer::Edge::Top;
+		}
+	}
+
 		/**
 		 * The cable cores wired to one terminal element, worked out from
 		 * the cables of the project (PR #1438). A core knows its
@@ -76,7 +110,10 @@ namespace
 					});
 				if (!duplicate) {
 					cores.append({cable->uuid(), cable->designation(), wire,
-								  properties.m_cable_slot});
+								  properties.m_cable_slot,
+								  project->terminalSides()
+										? edgeOf(sideAt(terminal, conductor))
+										: TerminalStripDrawer::Edge::Automatic});
 				}
 			}
 		}
@@ -188,28 +225,18 @@ namespace
 	}
 
 		/**
-		 * What the far end of a wire standing at @p terminal is called:
-		 * a terminal of a strip by its strip and its position on it
-		 * ("X1:7"), anything else by its element and its terminal
-		 * ("K1:A1").
-		 *
-		 * A wire ending on a junction is named by what the junction leads
-		 * to instead: the junction is a connection point on the wire, so it
-		 * is never where the wire is going (#1500). The same holds for a
-		 * folio report (cross-reference): the wire is named by what it
-		 * reaches at the far side of the linked report, the first device
-		 * in the drawing there. @p visited holds the pins already named
-		 * from, so a chain of reports leading back where it came from ends
-		 * rather than runs in a circle.
+		 * The pin a wire ending at @p terminal really goes to: @p terminal
+		 * itself, or what is reached past the junctions and the folio
+		 * reports it runs through -- the pin endDesignation() names.
+		 * @p visited holds the pins already reached, so a chain of reports
+		 * leading back where it came from ends rather than runs in a
+		 * circle.
 		 */
-	QString endDesignation(Terminal *terminal, QSet<Terminal *> &visited)
+	Terminal *reachedPin(Terminal *terminal, QSet<Terminal *> &visited)
 	{
-		if (!terminal) {
-			return QString();
-		}
-		Element *element = terminal->parentElement();
+		Element *element = terminal ? terminal->parentElement() : nullptr;
 		if (!element) {
-			return QString();
+			return terminal;
 		}
 
 		if (element->linkType() & Element::AllReport) {
@@ -225,7 +252,7 @@ namespace
 					const QPointF pa{a->scenePos()}, pb{b->scenePos()};
 					return pa.y() != pb.y() ? pa.y() < pb.y() : pa.x() < pb.x();
 				});
-				return endDesignation(found.first(), visited);
+				return reachedPin(found.first(), visited);
 			}
 				//Nothing at the far side -- not linked, or linked to a
 				//symbol which carries no wire of its own: the report is
@@ -242,8 +269,35 @@ namespace
 				//and then the junction is named by what it is rather than
 				//by a guess (#1500)
 			if (!reached.isEmpty()) {
-				return endDesignation(reached.first(), visited);
+				return reachedPin(reached.first(), visited);
 			}
+		}
+		return terminal;
+	}
+
+		/**
+		 * What the far end of a wire standing at @p terminal is called:
+		 * a terminal of a strip by its strip and its position on it
+		 * ("X1:7"), anything else by its element and its terminal
+		 * ("K1:A1").
+		 *
+		 * A wire ending on a junction is named by what the junction leads
+		 * to instead: the junction is a connection point on the wire, so it
+		 * is never where the wire is going (#1500). The same holds for a
+		 * folio report (cross-reference): the wire is named by what it
+		 * reaches at the far side of the linked report, the first device
+		 * in the drawing there (reachedPin()).
+		 */
+	QString endDesignation(Terminal *terminal)
+	{
+		QSet<Terminal *> visited;
+		terminal = reachedPin(terminal, visited);
+		if (!terminal) {
+			return QString();
+		}
+		Element *element = terminal->parentElement();
+		if (!element) {
+			return QString();
 		}
 
 		auto *terminal_element = qobject_cast<TerminalElement *>(element);
@@ -286,12 +340,6 @@ namespace
 			return label;
 		}
 		return label + QLatin1Char(':') + name;
-	}
-
-	QString endDesignation(Terminal *terminal)
-	{
-		QSet<Terminal *> visited;
-		return endDesignation(terminal, visited);
 	}
 
 	// Follow a core past reports and wire junctions, stopping at devices.
@@ -1205,6 +1253,7 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 	if (m_spare || m_element.isNull()) {
 		return result;
 	}
+	const bool sides = usesSides();
 		//Pin by pin, in the order of ownWiresOf(): each wire is read from
 		//the pin it was found on, so a wire with both ends on this block
 		//(a bridge from one clamping point to another) comes back once
@@ -1221,6 +1270,8 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 			Terminal *far_end = attached == conductor->terminal1
 				? conductor->terminal2 : conductor->terminal1;
 			const int point = clampingPointOf(attached);
+			const Side side = sides ? sideAt(attached, conductor)
+									: Side::Automatic;
 
 				//A wire ending on a junction goes on through it and is named
 				//by the chain it runs in: one stub per way it continues, the
@@ -1235,7 +1286,7 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 				const QStringList chain = junctionChainLabels(far_end);
 				if (chain.isEmpty())
 				{
-					result.append({point, QString(), definitionOf(conductor)});
+					result.append({point, QString(), definitionOf(conductor), side});
 				}
 				else
 				{
@@ -1246,15 +1297,138 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 					const QStringList definition = definitionOf(conductor);
 					for (const QString &connection : chain)
 					{
-						result.append({point, connection, definition});
+						result.append({point, connection, definition, side});
 					}
 				}
 				continue;
 			}
-			result.append({point, endDesignation(far_end), definitionOf(conductor)});
+			result.append({point, endDesignation(far_end), definitionOf(conductor), side});
 		}
 	}
 	return result;
+}
+
+/**
+ * @brief RealTerminal::parseSides
+ * @param text : what sidesInfoKey() holds, such as "internal,external"
+ * @return one side per word, in the order of the connection points; a
+ * word left out or not known is Side::Automatic
+ */
+QVector<RealTerminal::Side> RealTerminal::parseSides(const QString &text)
+{
+	QVector<Side> sides_;
+	if (text.trimmed().isEmpty()) {
+		return sides_;
+	}
+	for (const QString &part_ : text.split(QLatin1Char(','))) {
+		const QString word_ = part_.trimmed();
+		sides_ << (word_ == QLatin1String("internal") ? Side::Internal
+				 : word_ == QLatin1String("external") ? Side::External
+				 : word_ == QLatin1String("jumper") ? Side::Jumper
+				 : Side::Automatic);
+	}
+	return sides_;
+}
+
+/**
+ * @brief RealTerminal::sidesText
+ * @param sides : one side per connection point
+ * @return the text parseSides() reads back, the points at the end nobody
+ * gave a side left out: empty when none has one
+ */
+QString RealTerminal::sidesText(QVector<Side> sides)
+{
+	while (!sides.isEmpty() && sides.last() == Side::Automatic) {
+		sides.removeLast();
+	}
+	QStringList words_;
+	for (const Side side_ : std::as_const(sides)) {
+		words_ << (side_ == Side::Internal ? QStringLiteral("internal")
+				 : side_ == Side::External ? QStringLiteral("external")
+				 : side_ == Side::Jumper ? QStringLiteral("jumper")
+				 : QString());
+	}
+	return words_.join(QLatin1Char(','));
+}
+
+/**
+ * @brief RealTerminal::sideOf
+ * @param pin : a connection point of a terminal symbol
+ * @return the side this copy of the symbol gives it, else the one the
+ * symbol itself does: the type *Internal* or *External terminal block*
+ * chosen for the pin in the symbol editor. Automatic when neither says.
+ */
+RealTerminal::Side RealTerminal::sideOf(const Terminal *pin)
+{
+	const Element *element_ = pin ? pin->parentElement() : nullptr;
+	if (!element_) {
+		return Side::Automatic;
+	}
+	const auto sides_ = parseSides(element_->elementInformations()
+			[sidesInfoKey()].toString());
+	const Side given_ = sides_.value(element_->terminals().indexOf(
+			const_cast<Terminal *>(pin)), Side::Automatic);
+	if (given_ != Side::Automatic) {
+		return given_;
+	}
+	switch (pin->terminalType()) {
+		case TerminalData::Inner: return Side::Internal;
+		case TerminalData::Outer: return Side::External;
+		default:                  return Side::Automatic;
+	}
+}
+
+/**
+ * @brief RealTerminal::usesSides
+ * @return true when the project of this terminal reads the sides of the
+ * terminals (QETProject::terminalSides())
+ */
+bool RealTerminal::usesSides() const
+{
+	const auto *diagram_ = m_element ? m_element->diagram() : nullptr;
+	return diagram_ && diagram_->project()
+			&& diagram_->project()->terminalSides();
+}
+
+/**
+ * @brief RealTerminal::ownSideTargets
+ * @return what the wires and the cable cores of this drawing alone go
+ * to, by side. With no side given a wire is internal and a core external.
+ */
+RealTerminal::SideTargets RealTerminal::ownSideTargets() const
+{
+	SideTargets targets_;
+	if (m_spare || m_element.isNull()) {
+		return targets_;
+	}
+		//The wires as the plan names them, one entry per way a wire goes
+		//on past a junction
+	const auto wires_ = ownClampedWires();
+	for (const auto &wire_ : wires_) {
+		if (!wire_.target.isEmpty()) {
+			(wire_.side == Side::External ? targets_.external
+				: wire_.side == Side::Jumper ? targets_.jumper
+				: targets_.internal) << wire_.target;
+		}
+	}
+	for (Terminal *pin_ : m_element->terminals()) {
+		for (const Conductor *core_ : pin_->conductors()) {
+			if (!isCableCore(core_->ownProperties())
+				|| !core_->terminal1 || !core_->terminal2) {
+				continue;
+			}
+			const QString target_ = endDesignation(pin_ == core_->terminal1
+					? core_->terminal2 : core_->terminal1);
+			if (target_.isEmpty()) {
+				continue;
+			}
+			const Side side_ = sideAt(pin_, core_);
+			(side_ == Side::Internal ? targets_.internal
+				: side_ == Side::Jumper ? targets_.jumper
+				: targets_.external) << target_;
+		}
+	}
+	return targets_;
 }
 
 /**

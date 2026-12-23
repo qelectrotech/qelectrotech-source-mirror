@@ -464,7 +464,13 @@ void TerminalStripItem::connectStrip(TerminalStrip *strip)
 		if (auto *project = strip->project()) {
 			m_strip_connections << connect(project->dataBase(),
 				&projectDataBase::dataBaseUpdated, this, [this] {
-					if (QetSettings::stripCableCoreTargetsShown()) stripChanged();
+						//A side given to a terminal moves its wires and
+						//cables to the other edge of the plan
+					if (QetSettings::stripCableCoreTargetsShown()
+						|| (terminalStrip() && terminalStrip()->project()
+							&& terminalStrip()->project()->terminalSides())) {
+						stripChanged();
+					}
 				}, Qt::QueuedConnection);
 		}
 	}

@@ -538,6 +538,8 @@ QStringList QETInformation::elementCustomInfoKeys(const QStringList &keys)
 				//A terminal's clamping points have a field of their own
 				//(issue #2136)
 			<< QStringLiteral("terminal_clamping_points")
+				//and its sides a column in the Terminals tab
+			<< QStringLiteral("terminal_sides")
 			<< ELMT_OUTSIDE_BOX;
 
 	QStringList custom;

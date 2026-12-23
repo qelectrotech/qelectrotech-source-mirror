@@ -128,6 +128,34 @@ class RealTerminal
 			///with the empty ones left out). A terminal with a twin
 			///sleeve carries two wires and gets two entries.
 		QVector<QPair<QString, QStringList>> wires() const;
+			///The side of its strip a connection point of a terminal is
+			///on (QETProject::terminalSides()). Automatic: nobody said, a
+			///plain wire is then internal and a cable external.
+		enum class Side { Automatic, Internal, External, Jumper };
+			///The side of @p pin: what this copy of the symbol was given
+			///(sidesInfoKey()), else what the symbol says of the pin
+		static Side sideOf(const Terminal *pin);
+			///The sides a sidesInfoKey() text names, in the order of
+			///Element::terminals(); a word not known is Automatic
+		static QVector<Side> parseSides(const QString &text);
+			///The text parseSides() reads, empty when all are Automatic
+		static QString sidesText(QVector<Side> sides);
+			///Key of the sides of a terminal symbol's connection points,
+			///one word per point: "internal,external"
+		static QString sidesInfoKey() { return QStringLiteral(
+				"terminal_sides"); }
+			///Whether the project of this terminal reads the sides
+		bool usesSides() const;
+			///Where the wires and the cable cores of this drawing alone
+			///go, by the side of the point each is on
+		struct SideTargets
+		{
+			QStringList internal;
+			QStringList external;
+			QStringList jumper;
+		};
+		SideTargets ownSideTargets() const;
+
 			///One wire of wires(), with the clamping point of the
 			///terminal block it lands on (issue #2136)
 		struct ClampedWire
@@ -137,6 +165,8 @@ class RealTerminal
 			int clamping_point{0};
 			QString target;
 			QStringList definition;
+				///Automatic when the project does not use the sides
+			Side side{Side::Automatic};
 		};
 			///The wires of wires(), in the same order, each with the
 			///clamping point it lands on

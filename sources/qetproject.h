@@ -126,6 +126,7 @@ class QETProject : public QObject
 	Q_PROPERTY(bool bridgesJoinPotential READ bridgesJoinPotential WRITE setBridgesJoinPotential)
 	Q_PROPERTY(bool terminalsJoinByLabel READ terminalsJoinByLabel
 			WRITE setTerminalsJoinByLabel)
+	Q_PROPERTY(bool terminalSides READ terminalSides WRITE setTerminalSides)
 
 		// constructors, destructor
 	public:
@@ -560,6 +561,13 @@ class QETProject : public QObject
 			///numbering, so a join follows a label only on demand.
 		bool terminalsJoinByLabel() const { return m_terminals_join_by_label; }
 		void setTerminalsJoinByLabel(bool join);
+			/// Each connection point of a terminal is on the internal or
+			/// the external side of its strip, or takes a jumper
+			/// (RealTerminal::sideOf()): the terminal list and the drawn
+			/// plans follow it. Off by default: nothing reads the sides
+			/// then, and lists and plans are what they always were.
+		bool terminalSides() const { return m_terminal_sides; }
+		void setTerminalSides(bool sides);
 		void setAutoElement (bool ae);
 		void autoFolioNumberingNewFolios ();
 		void autoFolioNumberingSelectedFolios(int, int, const QString&);
@@ -968,6 +976,7 @@ class QETProject : public QObject
 	bool m_terminal_strip_bridges = false;
 	bool m_bridges_join_potential = false;
 	bool m_terminals_join_by_label = false;
+	bool m_terminal_sides = false;
 		XmlElementCollection *m_elements_collection = nullptr;
 		QTimer m_save_backup_timer,
 			   m_autosave_timer;

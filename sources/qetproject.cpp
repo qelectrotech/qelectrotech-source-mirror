@@ -2938,6 +2938,23 @@ void QETProject::setTerminalsJoinByLabel(bool join)
 }
 
 /**
+	@brief QETProject::setTerminalSides
+	Read the internal and external sides of the terminals, or not. The
+	sides given to the terminals stay with them when it is switched off;
+	the plans drawn on the folios built so far follow at once.
+*/
+void QETProject::setTerminalSides(bool sides)
+{
+	if (sides == m_terminal_sides)
+		return;
+	m_terminal_sides = sides;
+	storeSettings();
+	for (Diagram *diagram : builtFolios())
+		diagram->refreshTerminalStripPlans();
+	setModified(true);
+}
+
+/**
 	@brief QETProject::setBridgesJoinPotential
 	Make the terminals a bridge joins one potential, or not (#2048). Only
 	what is worked out from the potential changes -- the numbers and the
@@ -5340,6 +5357,9 @@ void QETProject::readDefaultPropertiesXml(QDomDocument &xml_project)
 	m_terminals_join_by_label =
 			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_join"))
 			.attribute(QStringLiteral("by_label")) == QLatin1String("true");
+	m_terminal_sides =
+			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_sides"))
+			.attribute(QStringLiteral("used")) == QLatin1String("true");
 
 		// By default, use value find in the global conf of QElectroTech
 	default_border_properties_	   = BorderProperties::    defaultProperties();
@@ -6696,6 +6716,13 @@ void QETProject::writeDefaultPropertiesXml(QDomElement &xml_element)
 				xml_document.createElement(QStringLiteral("terminal_join"));
 		join.setAttribute(QStringLiteral("by_label"), QStringLiteral("true"));
 		xml_element.appendChild(join);
+	}
+		//The same for the internal and external sides of the terminals
+	if (m_terminal_sides) {
+		QDomElement sides =
+				xml_document.createElement(QStringLiteral("terminal_sides"));
+		sides.setAttribute(QStringLiteral("used"), QStringLiteral("true"));
+		xml_element.appendChild(sides);
 	}
 
 		//The numbering is written from the project database, its only

@@ -20,12 +20,16 @@
 
 #include "terminallabeldialog.h"
 
+#include <TerminalStrip/realterminal.h>
 #include <diagram.h>
 #include <qetgraphicsitem/element.h>
 #include <qetgraphicsitem/terminal.h>
+#include <qetproject.h>
+#include <undocommand/changeelementinformationcommand.h>
 #include <undocommand/setterminallabelcommand.h>
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
@@ -34,6 +38,7 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
@@ -92,13 +97,19 @@ void ElementTerminalsWidget::setElement(Element *element)
 	if (m_element == element && m_elements.isEmpty())
 		return;
 	m_elements.clear();
-	if (m_element)
+	if (m_element) {
 		disconnect(m_element.data(), &Element::terminalLabelsChanged,
 				   this, &ElementTerminalsWidget::terminalLabelsChanged);
+		disconnect(m_element.data(), &Element::elementInfoChange,
+				   this, &ElementTerminalsWidget::elementInfoChange);
+	}
 	m_element = element;
-	if (m_element)
+	if (m_element) {
 		connect(m_element.data(), &Element::terminalLabelsChanged,
 				this, &ElementTerminalsWidget::terminalLabelsChanged);
+		connect(m_element.data(), &Element::elementInfoChange,
+				this, &ElementTerminalsWidget::elementInfoChange);
+	}
 	updateUi();
 }
 
@@ -107,6 +118,8 @@ void ElementTerminalsWidget::setElements(const QList<Element *> &elements)
 	if (m_element) {
 		disconnect(m_element.data(), &Element::terminalLabelsChanged,
 				   this, &ElementTerminalsWidget::terminalLabelsChanged);
+		disconnect(m_element.data(), &Element::elementInfoChange,
+				   this, &ElementTerminalsWidget::elementInfoChange);
 	}
 	m_elements.clear();
 	for (Element *el : elements) {
@@ -140,6 +153,47 @@ void ElementTerminalsWidget::terminalLabelsChanged()
 	updateUi();
 }
 
+/**
+	@brief ElementTerminalsWidget::elementInfoChange
+	The informations of the symbol changed: only a change of its sides, an
+	undo on the drawing for one, is any of the rows' business
+*/
+void ElementTerminalsWidget::elementInfoChange()
+{
+	if (m_pushing || !m_element
+		|| m_element->elementInformations()
+				.value(RealTerminal::sidesInfoKey()).toString() == m_shown_sides)
+		return;
+	updateUi();
+}
+
+bool ElementTerminalsWidget::showsSides() const
+{
+	return m_element && (m_element->linkType() & Element::Terminale)
+			&& m_element->diagram() && m_element->diagram()->project()
+			&& m_element->diagram()->project()->terminalSides();
+}
+
+/**
+	@brief ElementTerminalsWidget::showSideColumn
+	Give the table its Side column, or take it away: it is there only in a
+	project which uses the sides
+*/
+void ElementTerminalsWidget::showSideColumn(bool shown)
+{
+	if (shown == (m_table->columnCount() == 5))
+		return;
+	m_table->setColumnCount(shown ? 5 : 4);
+	if (!shown)
+		return;
+	m_table->setHorizontalHeaderItem(4, new QTableWidgetItem(tr("Side")));
+	QHeaderView *header = m_table->horizontalHeader();
+	header->setSectionResizeMode(4, QHeaderView::ResizeToContents);
+		//Beside the name it belongs to, though the last one made: the
+		//others keep their numbers
+	header->moveSection(header->visualIndex(4), 2);
+}
+
 QString ElementTerminalsWidget::title() const
 {
 	return tr("Terminals");
@@ -156,6 +210,9 @@ void ElementTerminalsWidget::updateUi()
 	m_table->setRowCount(0);
 	m_rows.clear();
 	m_table->setEnabled(true);
+	showSideColumn(showsSides());
+	m_shown_sides = m_element ? m_element->elementInformations()
+			.value(RealTerminal::sidesInfoKey()).toString() : QString();
 
 	if (isMultiEdit()) {
 		QList<Element *> alive;
@@ -265,6 +322,7 @@ void ElementTerminalsWidget::buildMultiRow(int row, const QList<Terminal *> &ter
 	m_table->setCellWidget(row, 2, entry.font);
 	m_table->setCellWidget(row, 3, entry.reset);
 	m_rows << entry;
+	buildSide(row, terminals);
 	showRowValues(row);
 
 	connect(entry.show, &QCheckBox::clicked, this, [this, row]() {showChanged(row);});
@@ -298,12 +356,127 @@ void ElementTerminalsWidget::buildRow(int row, Terminal *terminal)
 	m_table->setCellWidget(row, 2, entry.font);
 	m_table->setCellWidget(row, 3, entry.reset);
 	m_rows << entry;
+	buildSide(row, {terminal});
 	showRowValues(row);
 
 	connect(entry.show, &QCheckBox::toggled, this, [this, row]() {showChanged(row);});
 	connect(entry.name, &QLineEdit::textChanged, this, [this, row]() {nameChanged(row);});
 	connect(entry.font, &QPushButton::clicked, this, [this, row]() {fontClicked(row);});
 	connect(entry.reset, &QPushButton::clicked, this, [this, row]() {resetClicked(row);});
+}
+
+namespace {
+		/// The side @p terminal was given on this copy of the symbol
+	RealTerminal::Side givenSide(const Terminal *terminal)
+	{
+		const Element *element = terminal->parentElement();
+		return RealTerminal::parseSides(element->elementInformations()
+				.value(RealTerminal::sidesInfoKey()).toString())
+			.value(element->terminals().indexOf(
+					const_cast<Terminal *>(terminal)),
+				   RealTerminal::Side::Automatic);
+	}
+}
+
+/**
+	@brief ElementTerminalsWidget::buildSide
+	Make the list of sides of the row @p row, of the terminals
+	@p terminals: one, or one per symbol edited together. Several with
+	different sides show the placeholder until one is chosen.
+*/
+void ElementTerminalsWidget::buildSide(int row, const QList<Terminal *> &terminals)
+{
+	if (!showsSides())
+		return;
+	auto *side = new QComboBox(m_table);
+	side->addItem(tr("Automatic", "side of a terminal"),
+				  int(RealTerminal::Side::Automatic));
+	side->addItem(tr("Internal", "side of a terminal"),
+				  int(RealTerminal::Side::Internal));
+	side->addItem(tr("External", "side of a terminal"),
+				  int(RealTerminal::Side::External));
+	side->addItem(tr("Jumper", "side of a terminal"),
+				  int(RealTerminal::Side::Jumper));
+	side->setToolTip(tr("The side of the terminal strip this connection point is on. "
+						"Automatic: the side the symbol gives it, else a wire is "
+						"internal and a cable external."));
+
+	const auto first = givenSide(terminals.first());
+	Row &entry = m_rows[row];
+	entry.side = side;
+	entry.mixed_side = std::any_of(terminals.cbegin(), terminals.cend(),
+								   [first](const Terminal *terminal) {
+		return givenSide(terminal) != first;
+	});
+	if (entry.mixed_side) {
+		side->insertItem(0, kTerminalMultiPlaceholder);
+		side->setCurrentIndex(0);
+	} else {
+		side->setCurrentIndex(side->findData(int(first)));
+	}
+	m_table->setCellWidget(row, 4, side);
+	connect(side, QOverload<int>::of(&QComboBox::currentIndexChanged),
+			this, [this, row]() {sideChanged(row);});
+}
+
+/**
+	@brief ElementTerminalsWidget::sideChanged
+	The side chosen in the row @p row; in the properties panel it is
+	applied at once
+*/
+void ElementTerminalsWidget::sideChanged(int row)
+{
+	if (row < 0 || row >= m_rows.size())
+		return;
+	m_rows[row].side_touched = true;
+	if (m_live_edit)
+		apply();
+}
+
+/**
+	@brief ElementTerminalsWidget::withSides
+	@return @p infos with the side of every row the user changed; the
+	others keep the side @p element has
+*/
+DiagramContext ElementTerminalsWidget::withSides(
+		Element *element, const DiagramContext &infos) const
+{
+	DiagramContext result = infos;
+	const auto count = element->terminals().size();
+	if (count != m_rows.size())
+		return result;
+	const QString key = RealTerminal::sidesInfoKey();
+	auto sides = RealTerminal::parseSides(infos.value(key).toString());
+	sides.resize(count);
+	bool changed = false;
+	for (int row = 0 ; row < m_rows.size() ; ++row) {
+		const Row &entry = m_rows.at(row);
+			//The placeholder of several sides carries no side
+		if (!entry.side || !entry.side_touched
+			|| !entry.side->currentData().isValid())
+			continue;
+		const auto side = static_cast<RealTerminal::Side>(
+				entry.side->currentData().toInt());
+		changed |= side != sides.at(row);
+		sides[row] = side;
+	}
+	if (!changed)
+		return result;
+	const QString text = RealTerminal::sidesText(sides);
+	result.remove(key);
+	if (!text.isEmpty())
+		result.addValue(key, text);
+	return result;
+}
+
+void ElementTerminalsWidget::applyMultiChanges(
+		QHash<Element *, DiagramContext> &contexts) const
+{
+	for (const auto &element : std::as_const(m_elements)) {
+		const auto infos = contexts.find(element.data());
+		if (element && infos != contexts.end())
+			infos.value() = withSides(element.data(), infos.value());
+	}
 }
 
 /**
@@ -426,6 +599,12 @@ void ElementTerminalsWidget::resetClicked(int row)
 	m_rows[row].show_touched = false;
 	m_rows[row].name_touched = false;
 	m_rows[row].font_touched = false;
+	if (QComboBox *side = m_rows.at(row).side) {
+		const QSignalBlocker side_blocker(side);
+		side->setCurrentIndex(side->findData(
+				int(RealTerminal::Side::Automatic)));
+		m_rows[row].side_touched = true;
+	}
 	showRowValues(row);
 	if (m_live_edit)
 		apply();
@@ -448,8 +627,12 @@ void ElementTerminalsWidget::apply()
 	m_pushing = true;
 	m_element->diagram()->undoStack().push(undo);
 	m_pushing = false;
-	for (Row &row : m_rows)
+	for (Row &row : m_rows) {
 		row.touched = false;
+		row.side_touched = false;
+	}
+	m_shown_sides = m_element->elementInformations()
+			.value(RealTerminal::sidesInfoKey()).toString();
 }
 
 /**
@@ -489,9 +672,19 @@ QUndoCommand *ElementTerminalsWidget::associatedUndo() const
 		if (was != want)
 			changes.append({uuid, was, want});
 	}
+		//The sides are informations of the symbol: a step of their own,
+		//or the two in one when a row changed both
+	const DiagramContext infos = element->elementInformations();
+	const DiagramContext sides = withSides(element, infos);
 	if (changes.isEmpty())
-		return nullptr;
-	return new SetTerminalLabelCommand(element, changes);
+		return sides == infos ? nullptr
+			: new ChangeElementInformationCommand(element, infos, sides);
+	if (sides == infos)
+		return new SetTerminalLabelCommand(element, changes);
+	auto *both = new QUndoCommand(tr("Edit the terminals of a symbol"));
+	new SetTerminalLabelCommand(element, changes, both);
+	new ChangeElementInformationCommand(element, infos, sides, both);
+	return both;
 }
 
 QList<QUndoCommand *> ElementTerminalsWidget::associatedUndos() const
