@@ -1399,6 +1399,59 @@ class tst_shieldtool : public QObject
 					 "the ring was not drawn around a cable whose shield "
 					 "lands on a terminal of another strip");
 		}
+		//A shield carried to another folio leaves its old wire behind
+		//on the folio it came from: that wire is not its connection any
+		//more, so the strip does not draw the shield as going to the
+		//earth
+		void aShieldCarriedToAnotherFolioKeepsNoEarth()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100), QPointF(260, 100)));
+
+			Element *core_end = elementAt(diagram, QPointF(100, 100));
+			QVERIFY(core_end);
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			QVERIFY(strip->addTerminal(core_end));
+
+				//A symbol which is no terminal: while the shield stands
+				//here, it goes to the earth
+			QVERIFY(addPlainSymbol(*diagram->project()));
+			Element *earth = place(diagram, QPointF(160, 300),
+								   QStringLiteral("plain"));
+			QVERIFY(earth);
+
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer;
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield && shield->connectionPoint());
+			Element *point = shield->connectionPoint();
+			QVERIFY(!point->terminals().isEmpty());
+			auto *wire = new Conductor(point->terminals().first(),
+									   earth->terminals().first());
+			diagram->addItem(wire);
+			QCoreApplication::processEvents();
+			QVERIFY2(strip->shieldsOf().pe.contains(cable->uuid()),
+					 "the shield was not drawn as going to the earth "
+					 "while it stands here");
+
+				//Carried to another folio, with the wire left behind
+			Diagram *other = project.addNewDiagram();
+			other->addItem(shield);
+			other->addItem(point);
+			QCoreApplication::processEvents();
+			QVERIFY2(!point->terminals().first()->conductors().isEmpty(),
+					 "the test needs the old wire to still be standing");
+
+			QVERIFY2(!strip->shieldsOf().pe.contains(cable->uuid()),
+					 "the strip still drew the shield as going to the "
+					 "earth although its wire is on another folio");
+		}
 };
 
 QET_APP_TEST_MAIN(tst_shieldtool)

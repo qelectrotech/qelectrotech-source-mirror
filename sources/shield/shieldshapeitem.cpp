@@ -27,6 +27,7 @@
 #include <qetgraphicsitem/terminal.h>
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/terminalstrip.h>
+#include <TerminalStrip/GraphicsItem/terminalstripitem.h>
 #include <qet.h>
 #include <qetproject.h>
 #include <undocommand/changeelementdatacommand.h>
@@ -44,6 +45,24 @@
 #include <cmath>
 
 namespace {
+
+	/**
+		Tell the strips of @a folio to draw again: what a shield brings
+		or takes away -- its ring, the earth it goes to, its mark --
+		is drawn by them. Diagram::refreshTerminalStrips() is the
+		refresh for wires above a strip and does nothing while those
+		are switched off, which has nothing to do with a shield.
+	*/
+	void refreshStripsOf(Diagram *folio)
+	{
+		if (!folio)
+			return;
+		for (QGraphicsItem *item : folio->items()) {
+			if (item && item->type() == TerminalStripItem::Type)
+				static_cast<TerminalStripItem *>(item)->refreshGeometry();
+		}
+	}
+
 		//Every shield of the session, so the folio can say which one a
 		//symbol belongs to without walking every folio of the project
 		//each time a symbol is moved
@@ -135,6 +154,9 @@ void ShieldShapeItem::setCableUuid(const QUuid &uuid)
 	if (m_cable_uuid == uuid)
 		return;
 	m_cable_uuid = uuid;
+		//The ring is drawn around the cable of this shield, so the
+		//strips have to draw again whether one appears or goes away
+	refreshStripsOf(diagram());
 	emit shieldChanged();
 }
 
@@ -287,11 +309,17 @@ QVariant ShieldShapeItem::itemChange(GraphicsItemChange change, const QVariant &
 				//there, and find the one this shield was drawn with
 			watchDiagram(diagram());
 			resolveConnectionPoint();
+				//The strips of this folio draw what the shield brings
+				//with it: its ring, and the earth if it goes there
+			refreshStripsOf(diagram());
 		} else {
 				//Leaving the folio: whatever a terminal strip says
 				//about this shield may not be true of it any more, and
 				//the folio it was on is still the one to ask
 			settleStripFlagsLater();
+				//... and that folio has to draw without this shield,
+				//whether or not a mark changed
+			refreshStripsOf(m_watched);
 			watchDiagram(nullptr);
 		}
 	}
@@ -620,10 +648,22 @@ Element *ShieldShapeItem::landingElement() const
 		return nullptr;
 	}
 	Terminal *here = point->terminals().first();
-	if (here->conductors().isEmpty()) {
+		//Only a wire standing on the folio this shield stands on is
+		//its connection: a shield carried to another folio leaves its
+		//old wire behind, and that wire still ends on this point. A
+		//wire which is not on a folio yet belongs to the step being
+		//built around this shield and counts just the same
+	Conductor *wire = nullptr;
+	for (Conductor *candidate : here->conductors()) {
+		if (candidate
+			&& (candidate->diagram() == diagram() || !candidate->diagram())) {
+			wire = candidate;
+			break;
+		}
+	}
+	if (!wire) {
 		return nullptr;
 	}
-	Conductor *wire = here->conductors().first();
 	Terminal *far_end = wire->terminal1 == here ? wire->terminal2
 												: wire->terminal1;
 	return far_end ? far_end->parentElement() : nullptr;
@@ -805,7 +845,7 @@ void ShieldShapeItem::settleStripFlags(QETProject *project, QUndoCommand *step,
 		if (!project_ptr)
 			return;
 		for (Diagram *folio : project_ptr->diagrams())
-			folio->refreshTerminalStrips();
+			refreshStripsOf(folio);
 	});
 }
 
