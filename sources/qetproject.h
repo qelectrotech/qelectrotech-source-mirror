@@ -722,6 +722,7 @@ class QETProject : public QObject
 		bool stampSaved();
 		void readProjectXml(QDomDocument &xml_project);
 		void fillDerivedUuids(QDomDocument &xml_project);
+		void renewSharedTableUuids(QDomDocument &xml_project);
 		void readDiagramsXml(QDomDocument &xml_project);
 		void readElementsCollectionXml(QDomDocument &xml_project);
 		void readProjectPropertiesXml(QDomDocument &xml_project);

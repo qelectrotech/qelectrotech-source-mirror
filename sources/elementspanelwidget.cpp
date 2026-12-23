@@ -19,6 +19,7 @@
 #include "autoNum/elementautonumschemecommand.h"
 #include "copyfragment.h"
 #include "diagram.h"
+#include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "qetgraphicsitem/conductor.h"
 #include "editor/ui/qetelementeditor.h"
 #include "elementscategoryeditor.h"
@@ -690,6 +691,7 @@ void ElementsPanelWidget::duplicateDiagram()
 	QETProject *project = diagrams_to_duplicate.first()->project();
 	if (!project || project->isReadOnly()) return;
 
+	QList<QetGraphicsTableItem *> copied_tables;
 	for (Diagram *source_diagram : diagrams_to_duplicate) {
 
 		Diagram *new_diagram = project->addNewDiagram();
@@ -718,6 +720,7 @@ void ElementsPanelWidget::duplicateDiagram()
 		DiagramContent folio_content;
 		CopyFragment::Lines lines =
 				CopyFragment::read(new_diagram, diagram_elmt, QPointF(), folio_content);
+		copied_tables << folio_content.m_tables.toList();
 
 		QSettings settings;
 		bool erase_labels = settings.value(
@@ -938,6 +941,8 @@ void ElementsPanelWidget::duplicateDiagram()
 			// numbering already is.
 		CopyFragment::commit(new_diagram, lines, folio_content);
 	}
+		// A list which runs over several of the folios runs over their copies
+	QetGraphicsTableItem::chainCopies(copied_tables);
 
 	elements_panel->reload();
 }

@@ -1852,6 +1852,20 @@ QDomDocument Diagram::toXml(bool whole_content, bool is_copy_command) {
 	appendInStackingOrder(document, dom_root, QStringLiteral("images"), list_images, stack_rank);
 	appendInStackingOrder(document, dom_root, QStringLiteral("shapes"), list_shapes, stack_rank);
 	appendInStackingOrder(document, dom_root, QStringLiteral("tables"), table_vector, stack_rank);
+	if (is_copy_command) {
+			//Its previous table may not be copied with it
+		for (auto dom_table : QETXML::subChild(dom_root, QStringLiteral("tables"),
+											   QetGraphicsTableItem::xmlTagName())) {
+			if (!dom_table.firstChildElement(QStringLiteral("model")).isNull()) continue;
+			const QUuid uuid(dom_table.attribute(QStringLiteral("uuid")));
+			for (auto table : std::as_const(table_vector)) {
+				if (table->uuid() == uuid) {
+					dom_table.appendChild(table->modelToXml(document));
+					break;
+				}
+			}
+		}
+	}
 	appendInStackingOrder(document, dom_root, QStringLiteral("dimensions"), list_dimensions, stack_rank);
 
 	if (!strip_vector.isEmpty()) {
@@ -2777,8 +2791,15 @@ bool Diagram::fromXml(QDomElement &document,
 	{
 		auto table = new QetGraphicsTableItem();
 		addItem(table);
-		table->fromXml(dom_table);
+		table->fromXml(dom_table, !consider_informations);
 		added_tables << table;
+	}
+	if (!consider_informations) {
+			//Copies: chained to each other, never to what they were made of
+		QetGraphicsTableItem::chainCopies(added_tables);
+		for (auto table : std::as_const(added_tables)) {
+			table->initLink();
+		}
 	}
 
 		//Load terminal strip item

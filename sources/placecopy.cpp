@@ -25,6 +25,7 @@
 #include "diagramcontext.h"
 #include "itemgroups.h"
 #include "placerename.h"
+#include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "qetgraphicsitem/conductor.h"
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
@@ -128,6 +129,7 @@ namespace
 	{
 		const QString plant_key = QETInformation::ELMT_PLANT;
 		QList<Element *> new_elements;
+		QList<QetGraphicsTableItem *> new_tables;
 			//What each copy was read with, and the cable and bridge
 			//lines it brought: put down once the copies have identities
 			//of their own, at the end of this
@@ -171,6 +173,7 @@ namespace
 			lines << CopyFragment::read(copy, root, QPointF(), content,
 									   &shared_cables);
 			contents << content;
+			new_tables << content.m_tables.toList();
 
 			for (QGraphicsItem *item : copy->items())
 				if (auto *element = dynamic_cast<Element *>(item))
@@ -186,6 +189,8 @@ namespace
 			//across the copied folios, and nothing outside them
 		for (Element *element : std::as_const(new_elements))
 			element->initLink(new_elements);
+			//A list which runs over several folios runs over their copies
+		QetGraphicsTableItem::chainCopies(new_tables);
 
 		QHash<QUuid, QUuid> renewed_groups;
 		for (Diagram *copy : std::as_const(copies)) {

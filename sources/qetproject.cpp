@@ -4529,6 +4529,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 		//would give, so that the database can be filled from it
 	if (lazyFolios())
 		fillDerivedUuids(xml_project);
+	renewSharedTableUuids(xml_project);
 
 		//The stores of symbol information, folio title blocks and wire
 		//properties are filled from the document before the folios are
@@ -4903,6 +4904,35 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 			wire.setAttribute(QStringLiteral("uuid"),
 							  derivedItemUuid(QStringLiteral("conductor"), ends.join(QLatin1Char('\n'))).toString());
 		}
+}
+
+/**
+	@brief QETProject::renewSharedTableUuids
+	Versions that did not give a copied table a uuid of its own saved two
+	tables with one, and a .qetdb keeps one table per uuid. Write into
+	@p xml_project a uuid of its own for each table but the first: a copied
+	folio comes after its source, so a table naming the one before it still
+	names the source. Derived from the folio's uuid, so the same file gives
+	the same uuids on every open.
+*/
+void QETProject::renewSharedTableUuids(QDomDocument &xml_project)
+{
+	QSet<QUuid> used;
+	for (const QDomElement &folio : folioElements(xml_project)) {
+		const QUuid folio_uuid(folio.attribute(QStringLiteral("uuid")));
+		for (QDomElement table : QETXML::subChild(folio, QStringLiteral("tables"),
+												  QetGraphicsTableItem::xmlTagName())) {
+			const QUuid saved(table.attribute(QStringLiteral("uuid")));
+			if (saved.isNull()) continue;
+			QUuid uuid = saved;
+			for (int n = 0 ; used.contains(uuid) ; ++n)
+				uuid = QUuid::createUuidV5(folio_uuid, QStringLiteral("table\n%1\n%2")
+										   .arg(n).arg(saved.toString()));
+			if (uuid != saved)
+				table.setAttribute(QStringLiteral("uuid"), uuid.toString());
+			used.insert(uuid);
+		}
+	}
 }
 
 /**
