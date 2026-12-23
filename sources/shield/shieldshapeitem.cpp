@@ -22,6 +22,7 @@
 #include <autoconnect.h>
 #include <conductorproperties.h>
 #include <diagram.h>
+#include "diagramevent/diagrameventaddshield.h"
 #include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/element.h>
 #include <qetgraphicsitem/terminal.h>
@@ -690,6 +691,42 @@ QList<ShieldShapeItem *> ShieldShapeItem::shieldsInProject(QETProject *project)
 		shields.append(shield.data());
 	}
 	return shields;
+}
+
+/**
+	@brief ShieldShapeItem::adoptCablesUnderTheirRings
+	Give every shield of @a project which has no cable the one cable
+	standing under its ring. A shield drawn before its cable has none
+	until one comes -- the ring is drawn around a cable, and nothing
+	stands around a shield whose cable was never drawn -- so a cable
+	pulled in afterwards is taken up here, the same one the tool would
+	have offered when the shield was drawn over it.
+
+	Nothing is done while a folio is being read: a shield saved
+	without a cable keeps it that way, and is not given one just
+	because a cable runs under its ring now.
+
+	@param project : the project whose shields are asked
+*/
+void ShieldShapeItem::adoptCablesUnderTheirRings(QETProject *project)
+{
+	if (!project)
+		return;
+	const projectDataBase *database = project->dataBase();
+	if (project->state() == QETProject::ProjectParsingRunning
+		|| (database && database->isBuildingFolio()))
+		return;
+
+	for (auto *shield : shieldsInProject(project)) {
+		if (!shield->cableUuid().isNull() || !shield->diagram())
+			continue;
+		const QVector<QUuid> found = DiagramEventAddShield::cablesUnder(
+					shield->diagram(), shield->rect().normalized());
+			//One cable under the ring is the one it shields; several
+			//are left to the user, who names them in the window
+		if (found.size() == 1)
+			shield->setCableUuid(found.first());
+	}
 }
 
 /**

@@ -75,24 +75,36 @@ class tst_shieldtool : public QObject
 
 	private:
 		/**
-			Closes a question the tool puts up while it is up. A test has
-			nobody to answer one, and a closed question gives the answer
-			which refuses: the shield is not drawn where the user would
-			have had to decide.
+			Answers a question the tool puts up while it is up. A test
+			has nobody to answer one, and a closed question gives the
+			answer which refuses: the shield is not drawn where the user
+			would have had to decide. @a say_yes answers with Yes
+			instead -- a shield drawn where no cable runs yet is only
+			drawn on Yes.
 		*/
 		struct DialogCloser
 		{
 			QTimer timer;
+			bool say_yes{false};
 
-			DialogCloser()
+			DialogCloser(bool yes = false) : say_yes(yes)
 			{
 				timer.setInterval(50);
-				QObject::connect(&timer, &QTimer::timeout, []() {
+				QObject::connect(&timer, &QTimer::timeout, [this]() {
 					for (QWidget *w : QApplication::topLevelWidgets()) {
-						if (auto *box = qobject_cast<QMessageBox *>(w))
-							box->reject();
-						else if (auto *in = qobject_cast<QInputDialog *>(w))
-							in->reject();
+						if (auto *box = qobject_cast<QMessageBox *>(w)) {
+							if (!say_yes) {
+								box->reject();
+							} else if (auto *button =
+									   box->button(QMessageBox::Yes)) {
+									//A click is what a question box
+									//answers to: accept() does not
+									//say Yes
+								button->click();
+							}
+						} else if (auto *in = qobject_cast<QInputDialog *>(w)) {
+							say_yes ? in->accept() : in->reject();
+						}
 					}
 				});
 				timer.start();
@@ -1451,6 +1463,43 @@ class tst_shieldtool : public QObject
 			QVERIFY2(!strip->shieldsOf().pe.contains(cable->uuid()),
 					 "the strip still drew the shield as going to the "
 					 "earth although its wire is on another folio");
+		}
+		//A shield drawn before its cable takes that cable up when it
+		//comes: the ring is drawn around a cable, so a shield drawn
+		//first has none until one runs under it
+		void aShieldDrawnBeforeItsCablePicksItUpWhenItComes()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Cable *cable = project.newCable();
+			cable->setDesignation(QStringLiteral("W1"));
+
+				//The shield first: no cable runs under its ring yet, and
+				//the question it asks is answered with Yes -- draw it
+				//anyway, for an internal connection
+			diagram->setEventInterface(new DiagramEventAddShield(diagram));
+			DialogCloser closer(true);
+			drawShield(diagram, QPointF(60, 100), QPointF(300, 100));
+			ShieldShapeItem *shield = onlyShield(diagram);
+			QVERIFY(shield);
+			QVERIFY2(shield->cableUuid().isNull(),
+					 "the shield found a cable before one was drawn");
+
+				//Now the cable is pulled in under the ring
+			QVERIFY(wireCable(diagram, cable, QPointF(100, 100),
+							  QPointF(260, 100)));
+			QCoreApplication::processEvents();
+			QCOMPARE(shield->cableUuid(), cable->uuid());
+
+				//And a strip holding that cable rings it
+			Element *core_end = elementAt(diagram, QPointF(100, 100));
+			QVERIFY(core_end);
+			TerminalStrip *strip = project.newTerminalStrip(
+						QString(), QString(), QStringLiteral("X1"));
+			QVERIFY(strip);
+			QVERIFY(strip->addTerminal(core_end));
+			QVERIFY2(strip->shieldsOf().ring.contains(cable->uuid()),
+					 "the strip does not ring a cable its shield took up");
 		}
 };
 

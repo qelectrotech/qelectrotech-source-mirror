@@ -133,6 +133,15 @@ class ShieldShapeItem : public QetShapeItem
 			///own cables. Nothing when @a project is null
 		static QList<ShieldShapeItem *> shieldsInProject(QETProject *project);
 
+			///Give every shield of @a project which has no cable the one
+			///cable standing under its ring: the ring is drawn around a
+			///cable, so a shield drawn before its cable has none until
+			///one comes. Asked of CableManager after the cables of a
+			///project changed. Only an unambiguous one is taken -- with
+			///several under the ring the user names them in the
+			///properties window
+		static void adoptCablesUnderTheirRings(QETProject *project);
+
 	signals:
 			///The cable or the connection point changed: everything
 			///worked out from them, the terminal strip first, says so
