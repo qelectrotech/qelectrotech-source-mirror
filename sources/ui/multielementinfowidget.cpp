@@ -662,7 +662,8 @@ void MultiElementInfoWidget::fillRows()
 			const QVariant value = m_snapshot.value(element).value(flag->key);
 			const bool is_on = value.isValid()
 					? QET::infoFlagIsTrue(value.toString())
-					: flagDefaultIsOn(flag->key);
+					: (flag->key == LABEL_SHOWN ? element->labelShown()
+												: flagDefaultIsOn(flag->key));
 			if (is_on) {
 				++on;
 			}

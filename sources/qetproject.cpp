@@ -2821,6 +2821,50 @@ void QETProject::setTerminalLabelSplit(bool split)
 }
 
 /**
+	@brief QETProject::terminalsNumberOnly
+	@return whether the terminals of this project draw their number only,
+	as if the "Show name" box of each of them was unticked. A terminal
+	which has a choice of its own (its box ticked or unticked, see
+	Element::labelShown) keeps it. Off unless the project says otherwise,
+	so a project saved without it draws as it always did.
+	@sa terminalNameHidden
+*/
+bool QETProject::terminalsNumberOnly() const {
+	return m_terminals_number_only;
+}
+
+/**
+	@brief QETProject::setTerminalsNumberOnly
+	Set whether the terminals of this project draw their number only, and
+	tell the labels of the drawings already open to draw it again.
+	@param number_only
+*/
+void QETProject::setTerminalsNumberOnly(bool number_only)
+{
+	if (number_only == m_terminals_number_only) {
+		return;
+	}
+	m_terminals_number_only = number_only;
+	storeSettings();
+	for (Diagram *diagram : diagrams()) {
+		for (Element *element : diagram->elements()) {
+			element->refreshLabelFields();
+		}
+	}
+}
+
+/**
+	@brief QETProject::terminalNameHidden
+	@return whether a terminal without a choice of its own hides its name:
+	the setting is on, and the labelling is split. The number only has
+	a place of its own once the labelling is split, so with the labelling
+	in one field the setting changes nothing.
+*/
+bool QETProject::terminalNameHidden() const {
+	return m_terminals_number_only && m_terminal_label_split;
+}
+
+/**
 	@brief QETProject::wiringRules
 	@return how many wires a terminal of this project may take
 	(discussion #1158): the project's own rules when it sets them,
@@ -5268,6 +5312,8 @@ void QETProject::readTerminalLabelSplitXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("terminal_labelling"));
 	m_terminal_label_split = !labelling.isNull()
 			&& labelling.attribute(QStringLiteral("split")) == QLatin1String("true");
+	m_terminals_number_only = !labelling.isNull()
+			&& labelling.attribute(QStringLiteral("number_only")) == QLatin1String("true");
 }
 
 /**
@@ -6190,12 +6236,17 @@ void QETProject::writeDeviceTypeRulesXml(QDomElement &xml_element)
 */
 void QETProject::writeTerminalLabelSplitXml(QDomElement &xml_element)
 {
-	if (!m_terminal_label_split) {
+	if (!m_terminal_label_split && !m_terminals_number_only) {
 		return;
 	}
 	QDomElement labelling = xml_element.ownerDocument()
 			.createElement(QStringLiteral("terminal_labelling"));
-	labelling.setAttribute(QStringLiteral("split"), QStringLiteral("true"));
+	if (m_terminal_label_split) {
+		labelling.setAttribute(QStringLiteral("split"), QStringLiteral("true"));
+	}
+	if (m_terminals_number_only) {
+		labelling.setAttribute(QStringLiteral("number_only"), QStringLiteral("true"));
+	}
 	xml_element.appendChild(labelling);
 }
 

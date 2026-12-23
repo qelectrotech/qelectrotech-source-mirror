@@ -250,7 +250,13 @@ void ElementInfoWidget::applyMultiChanges(QHash<Element *, DiagramContext> &cont
 	applyBoolFlag(m_potential_isolating_cb, QStringLiteral("potential_isolating"), false, false);
 	applyBoolFlag(m_exclude_from_bom_cb, QStringLiteral("exclude_from_bom"), false, false);
 	applyBoolFlag(m_outside_box_cb, QETInformation::ELMT_OUTSIDE_BOX, true, false);
-	applyBoolFlag(m_label_shown_cb, QStringLiteral("label_shown"), false, true);
+		//While the project hides the names, a ticked box is a choice which
+		//must be kept (@sa QETProject::terminalNameHidden)
+	const Diagram *d = alive.first()->diagram();
+	const bool name_hidden_by_project = d && d->project()
+			&& d->project()->terminalNameHidden();
+	applyBoolFlag(m_label_shown_cb, QStringLiteral("label_shown"), false,
+				  !name_hidden_by_project);
 
 	if (freeze_changes && m_freeze_cb && !m_freeze_cb->isHidden() && m_freeze_cb->isEnabled()) {
 		const Qt::CheckState st = m_freeze_cb->checkState();
@@ -998,9 +1004,20 @@ DiagramContext ElementInfoWidget::currentInfo() const
 	// which is not drawn needs an information, so that elements which
 	// draw it keep their files exactly as they are.
 	if (m_label_shown_cb) {
+		const Diagram *d = m_element->diagram();
+		const bool name_hidden_by_project = d && d->project()
+				&& d->project()->terminalNameHidden();
+		const bool has_choice = m_element->elementInformations()
+				.contains(QStringLiteral("label_shown"));
 		if (m_label_shown_cb->isChecked()) {
-			info_.remove(QStringLiteral("label_shown"));
-		} else {
+				//While the project hides the names, a ticked box is a
+				//choice which must be kept
+			if (name_hidden_by_project) {
+				info_.addValue(QStringLiteral("label_shown"), QStringLiteral("true"));
+			} else {
+				info_.remove(QStringLiteral("label_shown"));
+			}
+		} else if (has_choice || !name_hidden_by_project) {
 			info_.addValue(QStringLiteral("label_shown"), QStringLiteral("false"));
 		}
 	}

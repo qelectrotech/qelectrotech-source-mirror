@@ -3999,7 +3999,9 @@ bool Element::hasTerminalNumberText() const
 	box of the selection properties: an element whose name is not shown
 	keeps all of its data, nothing is only not drawn. An element which
 	never got the box unticked keeps drawing its name, which is why a
-	missing information means true.
+	missing information means true -- unless the project draws the
+	number only of the terminals which have no choice of their own
+	(@sa QETProject::terminalNameHidden).
 */
 bool Element::labelShown() const
 {
@@ -4009,7 +4011,10 @@ bool Element::labelShown() const
 		return true;
 	}
 	if (!m_data.m_informations.contains(QStringLiteral("label_shown"))) {
-		return true;
+			//No choice of its own: the project may hide the names of
+			//all such terminals (@sa QETProject::terminalNameHidden)
+		const Diagram *d = diagram();
+		return !(d && d->project() && d->project()->terminalNameHidden());
 	}
 	return QET::infoFlagIsTrue(
 				m_data.m_informations.value(QStringLiteral("label_shown")).toString());

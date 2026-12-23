@@ -532,6 +532,9 @@ class QETProject : public QObject
 		void refreshReportTexts();
 		bool terminalLabelSplit() const;
 		void setTerminalLabelSplit(bool split);
+		bool terminalsNumberOnly() const;
+		void setTerminalsNumberOnly(bool number_only);
+		bool terminalNameHidden() const;
 		WiringRules::Settings wiringRules() const;
 		WiringRules::Settings projectWiringRules() const;
 		void setWiringRules(const WiringRules::Settings &rules);
@@ -962,6 +965,10 @@ class QETProject : public QObject
 			/// terminal number ("1") each in their own text field (off for
 			/// a project saved without it), see terminalLabelSplit()
 		bool m_terminal_label_split = false;
+			/// Terminals which have no "Show name" choice of their own
+			/// draw their number only (off for a project saved without
+			/// it), see terminalsNumberOnly()
+		bool m_terminals_number_only = false;
 		WiringRules::Settings m_wiring_rules;
 	bool m_terminal_strip_labels = false;
 	bool m_terminal_strip_bridges = false;

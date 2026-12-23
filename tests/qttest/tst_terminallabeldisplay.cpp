@@ -29,7 +29,11 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QRadioButton>
+#include <QCheckBox>
+#include <QFile>
 #include <QSettings>
+#include <QTemporaryDir>
+#include "ui/configpage/projectconfigpages.h"
 #include "properties/elementdata.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
@@ -569,6 +573,202 @@ private slots:
 					 "The labelling of a saved project is set in its own properties, "
 					 "not in the defaults of its sheets");
 		}
+	}
+	//The project setting "Terminals show their number only", off: the
+	//drawing is the one the project always had, and the file is saved
+	//without a trace of it
+	void numberOnlyOffChangesNothing()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		QVERIFY(!project.terminalsNumberOnly());
+
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		QVERIFY(element->labelShown());
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("X1\n1"));
+		QVERIFY(!project.toXml().toString().contains(QLatin1String("number_only")));
+	}
+
+	//On: every terminal without a choice of its own draws its number
+	//only, the way an unticked Show name box draws it, and the labels
+	//already drawn follow the setting both ways
+	void numberOnlyShowsTheNumberOfEveryTerminal()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		DynamicElementTextItem *label = fieldBoundTo(element, QETInformation::ELMT_LABEL);
+		QVERIFY(label);
+		QCOMPARE(label->toPlainText(), QStringLiteral("X1\n1"));
+
+		project.setTerminalsNumberOnly(true);
+		QVERIFY(!element->labelShown());
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("1"));
+		QCOMPARE(label->toPlainText(), QStringLiteral("1"));
+		QVERIFY(label->isVisible());
+		QCOMPARE(element->actualLabel(), QStringLiteral("X1:1"));
+
+		project.setTerminalsNumberOnly(false);
+		QVERIFY(element->labelShown());
+		QCOMPARE(label->toPlainText(), QStringLiteral("X1\n1"));
+	}
+
+	//The number has a place of its own only while the labelling is
+	//split: with the labelling in one field the setting changes nothing
+	void numberOnlyNeedsTheSplitLabelling()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalsNumberOnly(true);
+
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		QVERIFY(element->labelShown());
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("X1:1"));
+	}
+
+	//A terminal's own Show name box wins, ticked or unticked, and so
+	//does a terminal which is no terminal (never hidden)
+	void numberOnlyLeavesTheOwnChoiceAlone()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setTerminalsNumberOnly(true);
+
+		Element *ticked = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(ticked);
+		DiagramContext dc = ticked->elementInformations();
+		dc.addValue(QStringLiteral("label_shown"), QStringLiteral("true"));
+		ticked->setElementInformations(dc);
+		QVERIFY(ticked->labelShown());
+		QCOMPARE(ticked->labelForDisplay(), QStringLiteral("X1\n1"));
+		DynamicElementTextItem *label = fieldBoundTo(ticked, QETInformation::ELMT_LABEL);
+		QVERIFY(label);
+		QCOMPARE(label->toPlainText(), QStringLiteral("X1\n1"));
+
+		Element *unticked = nullptr;
+		for (const QSharedPointer<RealTerminal> &real_t
+			 : project.terminalStrip().first()->realTerminals()) {
+			Element *e = real_t ? real_t->element() : nullptr;
+			if (e && e != ticked && !e->terminals().isEmpty()) { unticked = e; break; }
+		}
+		if (unticked) {
+			hideName(unticked);
+			QVERIFY(!unticked->labelShown());
+		}
+
+		Element *other = aNonTerminal(project);
+		QVERIFY(other);
+		QVERIFY(other->labelShown());
+		QCOMPARE(other->labelForDisplay(), other->actualLabel());
+	}
+
+	//Show name ticked for several terminals at once is kept as the
+	//choice of each while the project hides the names
+	void numberOnlyKeepsATickForSeveralTerminals()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setTerminalsNumberOnly(true);
+
+		QList<Element *> terminals;
+		for (Diagram *diagram : project.diagrams())
+			for (Element *element : diagram->elements())
+				if (element->elementData().m_type == ElementData::Terminal
+					&& terminals.size() < 2)
+					terminals << element;
+		QCOMPARE(terminals.size(), 2);
+		for (Element *element : std::as_const(terminals))
+			QVERIFY(!element->labelShown());
+
+		ElementInfoWidget widget(terminals);
+		QCheckBox *box = widget.findChild<QCheckBox *>(
+					QStringLiteral("m_label_shown_cb"));
+		QVERIFY(box);
+		QCOMPARE(box->checkState(), Qt::Unchecked);
+		box->setCheckState(Qt::Checked);
+
+		QHash<Element *, DiagramContext> contexts;
+		for (Element *element : std::as_const(terminals))
+			contexts.insert(element, element->elementInformations());
+		widget.applyMultiChanges(contexts);
+		for (Element *element : std::as_const(terminals)) {
+			element->setElementInformations(contexts.value(element));
+			QVERIFY(element->labelShown());
+		}
+	}
+
+	//Saved in the project, read back, and a project saved with the
+	//setting off is the file it always was
+	void numberOnlyIsSavedWithTheProject()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString path = dir.filePath(QStringLiteral("saved.qet"));
+		{
+			QETProject project(fixture);
+			QCOMPARE(project.state(), QETProject::Ok);
+			project.setTerminalLabelSplit(true);
+			project.setTerminalsNumberOnly(true);
+			QFile file(path);
+			QVERIFY(file.open(QIODevice::WriteOnly));
+			file.write(project.toXml().toByteArray());
+		}
+		QETProject reloaded(path);
+		QCOMPARE(reloaded.state(), QETProject::Ok);
+		QVERIFY(reloaded.terminalLabelSplit());
+		QVERIFY(reloaded.terminalsNumberOnly());
+		Element *element = terminalWithLabel(reloaded, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("1"));
+
+			//Split alone: the same attribute as before, nothing new
+		QETProject split_only(fixture);
+		split_only.setTerminalLabelSplit(true);
+		const QString xml = split_only.toXml().toString();
+		QVERIFY(xml.contains(QLatin1String("terminal_labelling")));
+		QVERIFY(!xml.contains(QLatin1String("number_only")));
+	}
+
+	//The setting is offered next to the split radio buttons of the
+	//project properties, follows them, and applying the page sets it
+	void numberOnlyIsOfferedInTheProjectProperties()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+
+		ProjectMainConfigPage page(&project);
+		QCheckBox *box = page.findChild<QCheckBox *>(QStringLiteral("m_terminals_number_only_cb"));
+		QVERIFY2(box, "the project properties offer the setting");
+		QCOMPARE(box->text(), QStringLiteral("Terminals show their number only"));
+		QVERIFY(!box->isChecked());
+		QVERIFY2(!box->isEnabled(), "nothing to choose while the labelling is in one field");
+
+		QRadioButton *split = nullptr;
+		const QList<QRadioButton *> radios = page.findChildren<QRadioButton *>();
+		for (QRadioButton *rb : radios) {
+			if (rb->text() == QStringLiteral("Split the label and the terminal number")) split = rb;
+		}
+		QVERIFY(split);
+		split->setChecked(true);
+		QVERIFY(box->isEnabled());
+		box->setChecked(true);
+		page.applyProjectConf();
+		QVERIFY(project.terminalLabelSplit());
+		QVERIFY(project.terminalsNumberOnly());
 	}
 };
 
