@@ -647,10 +647,15 @@ void DynamicElementTextItem::refreshLabelConnection()
 */
 void DynamicElementTextItem::refreshLabelShown()
 {
+		//A hidden name still leaves its field the terminal number to draw
+		//while the labelling is split and the symbol has no field of its
+		//own for it (@sa Element::labelForDisplay): the number must not
+		//leave the sheet with the name
 	const bool shown = !(m_text_from == ElementInfo
 						 && m_info_name == QETInformation::ELMT_LABEL)
 			|| !m_parent_element
-			|| m_parent_element.data()->labelShown();
+			|| m_parent_element.data()->labelShown()
+			|| !m_parent_element.data()->labelForDisplay().isEmpty();
 
 	if (!shown && isSelected()) {
 		setSelected(false);
