@@ -890,6 +890,27 @@ private slots:
 		QVERIFY(project.terminalLabelSplit());
 		QVERIFY(project.terminalsNumberOnly());
 	}
+
+	//The number stays a number when the project draws the names as
+	//reference designations: "1", not "=A+B-1"
+	void theNumberAloneIsNoDesignation()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setDesignationDisplay(QETProject::DesignationDisplay::Full);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		DynamicElementTextItem *label = fieldBoundTo(element, QETInformation::ELMT_LABEL);
+		QVERIFY(label);
+		QVERIFY(label->toPlainText().contains(QStringLiteral("-X1")));
+		project.setTerminalsNumberOnly(true);
+		QCOMPARE(label->toPlainText(), QStringLiteral("1"));
+			//The same for a box unticked by hand
+		project.setTerminalsNumberOnly(false);
+		hideName(element);
+		QCOMPARE(label->toPlainText(), QStringLiteral("1"));
+	}
 };
 
 QET_APP_TEST_MAIN(tst_terminallabeldisplay)

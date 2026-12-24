@@ -4087,6 +4087,11 @@ QString Element::designationOf(const QString &label, const Element *drawn_on) co
 	if (label.isEmpty() || !d || !d->project()) {
 		return label;
 	}
+		//The number of a terminal whose name is not drawn is no name:
+		//nothing goes in front of it
+	if (!labelShown()) {
+		return label;
+	}
 	const QETProject::DesignationDisplay display = d->project()->designationDisplay();
 	if (display == QETProject::DesignationDisplay::Label) {
 		return label;
