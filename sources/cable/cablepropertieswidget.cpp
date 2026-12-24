@@ -20,6 +20,7 @@
 #include "cabletextformatdialog.h"
 #include <qetapp.h>
 #include <qeticons.h>
+#include <qetinformation.h>
 #include <utils/qetutils.h>
 
 #include <QApplication>
@@ -87,11 +88,19 @@ CablePropertiesWidget::CablePropertiesWidget(QWidget *parent) :
 		//What the cable is bought as. It is not written on the drawing,
 		//so these rows have no tick and no font: the parts list is where
 		//they are read.
+		//The names are those of the same fields of an element.
+	m_article_number = addPlainField(grid, row++,
+		QETInformation::translatedInfoKey(QETInformation::ELMT_DESIGNATION));
 	m_manufacturer = addPlainField(grid, row++, tr("Manufacturer"));
-	m_manufacturer_reference = addPlainField(grid, row++, tr("Part number"));
+	m_manufacturer_reference = addPlainField(grid, row++,
+		QETInformation::translatedInfoKey(QETInformation::ELMT_MANUFACTURER_REF));
 	m_manufacturer_reference->setToolTip(
 		tr("The number this cable is ordered by. The parts list counts "
-		   "the cable under it, like the part number of an element."));
+		   "the cable under it, like the order number of an element."));
+	m_machine_manufacturer_reference = addPlainField(grid, row++,
+		QETInformation::translatedInfoKey(QETInformation::ELMT_MACHINE_MANUFACTURER_REF));
+	m_supplier = addPlainField(grid, row++,
+		QETInformation::translatedInfoKey(QETInformation::ELMT_SUPPLIER));
 		//Not drawn on the cable: its cores show it, like their colour
 	m_cross_section = addPlainField(grid, row++, tr("Cross-section"));
 	m_cross_section->setToolTip(
@@ -383,6 +392,9 @@ CableProperties CablePropertiesWidget::properties() const
 	properties.length = m_length->text().trimmed();
 	properties.manufacturer = m_manufacturer->text().trimmed();
 	properties.manufacturer_reference = m_manufacturer_reference->text().trimmed();
+	properties.article_number = m_article_number->text().trimmed();
+	properties.machine_manufacturer_reference = m_machine_manufacturer_reference->text().trimmed();
+	properties.supplier = m_supplier->text().trimmed();
 	properties.cross_section = m_cross_section->text().trimmed();
 	properties.comment = m_comment->text().trimmed();
 	properties.show_designation = m_show_designation->isChecked();
@@ -419,6 +431,9 @@ void CablePropertiesWidget::setProperties(const CableProperties &properties)
 	m_length->setText(properties.length);
 	m_manufacturer->setText(properties.manufacturer);
 	m_manufacturer_reference->setText(properties.manufacturer_reference);
+	m_article_number->setText(properties.article_number);
+	m_machine_manufacturer_reference->setText(properties.machine_manufacturer_reference);
+	m_supplier->setText(properties.supplier);
 	m_cross_section->setText(properties.cross_section);
 	m_comment->setText(properties.comment);
 	m_show_designation->setChecked(properties.show_designation);

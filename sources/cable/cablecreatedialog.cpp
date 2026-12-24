@@ -1070,8 +1070,9 @@ void CableCreateDialog::accept()
 		m_cable->setCoreColors(CableTypeList::coreColors(record));
 			//What it is bought as comes along with it, when the file
 			//says so: the parts list then counts it without retyping
-		m_cable->setManufacturer(CableTypeList::manufacturer(record));
-		m_cable->setManufacturerReference(CableTypeList::manufacturerReference(record));
+		CableProperties bought = m_cable->properties();
+		CableTypeList::fillPart(record, CableTypeList::usesMaterialList(), &bought);
+		m_cable->setProperties(bought);
 		m_cable->setCrossSection(record.value(QStringLiteral("section")).trimmed());
 		m_cable->setDesignation(CableManager::nextDesignation(project, m_diagram.data()));
 		m_cable->addPart(m_part);
@@ -1363,18 +1364,17 @@ void CableCreateDialog::acceptTypeChange()
 			|| m_designation_prefill_by_hand;
 	properties_after.installation = m_installation->text().trimmed();
 	properties_after.location = m_location->text().trimmed();
-		//A new type brings the manufacturer and the part number it is
-		//bought as, when the file gives them -- the two as one pair, so
+		//A new type brings the manufacturer and the numbers it is
+		//bought as, when the file gives them -- all as one set, so
 		//a cable never ends up with the maker of one type and the
 		//number of another. A line saying neither leaves what the cable
 		//had, often a number typed in by hand; so does taking the same
 		//type again, which is only saying yes to the other fields.
-	const QString manufacturer = CableTypeList::manufacturer(record);
-	const QString reference = CableTypeList::manufacturerReference(record);
 	if (type != before.type
-			&& (!manufacturer.isEmpty() || !reference.isEmpty())) {
-		properties_after.manufacturer = manufacturer;
-		properties_after.manufacturer_reference = reference;
+			&& (!CableTypeList::manufacturer(record).isEmpty()
+				|| !CableTypeList::manufacturerReference(record).isEmpty())) {
+		CableTypeList::fillPart(record, CableTypeList::usesMaterialList(),
+								&properties_after);
 	}
 		//The cross-section is that of the new type, none when the file
 		//gives none: the old one would be said of the new cores, and the
