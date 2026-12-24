@@ -304,6 +304,7 @@ void XRefPropertiesWidget::updateDisplay()
 	const bool is_plc = type == QLatin1String("plc");
 	ui->m_display_has_contacts_rb->setVisible(!is_plc);
 	ui->m_display_has_cross_rb->setVisible(!is_plc);
+	ui->m_display_has_nothing_rb->setVisible(!is_plc);
 	ui->m_show_terminal_name_cb->setVisible(!is_plc);
 	ui->m_show_all_slaves_cb->setVisible(!is_plc);
 

@@ -26,12 +26,14 @@
 #include "qetgraphicsitem/crossrefitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetproject.h"
+#include "ui/xrefpropertieswidget.h"
 #include "ui/configpage/configpages.h"
 #include "ui/configpage/projectconfigpages.h"
 #include "ui/projectpropertiesdialog.h"
 
 #include <QComboBox>
 #include <QDomDocument>
+#include <QRadioButton>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -185,10 +187,13 @@ private slots:
 		coil->linkToElement(contact);
 		CrossRefItem *xref = crossRefOf(coil);
 		QVERIFY(xref && !xref->boundingRect().isEmpty());
+		QVERIFY(!xref->hoveredContactsMap().isEmpty());
 
 		draw(XRefProperties::Nothing);
 		xref = crossRefOf(coil);
 		QVERIFY(!xref || xref->boundingRect().isEmpty());
+			//Nor a contact to click on, on the folio or in a PDF
+		QVERIFY(!xref || xref->hoveredContactsMap().isEmpty());
 		QCOMPARE(coil->linkedElements().size(), 1);
 
 			//Back again, and from there to nothing and the contacts
@@ -208,6 +213,24 @@ private slots:
 		coil->setElementData(data);
 		xref = crossRefOf(coil);
 		QVERIFY(xref && !xref->boundingRect().isEmpty());
+	}
+
+		// A PLC always draws its table: it is not offered to draw nothing
+	void aPlcIsNotOfferedToDrawNothing()
+	{
+		QHash<QString, XRefProperties> xrefs;
+		for (const QString &type : {QStringLiteral("coil"), QStringLiteral("plc")})
+			xrefs.insert(type, XRefProperties());
+		XRefPropertiesWidget widget(xrefs);
+		auto *types = widget.findChild<QComboBox *>(QStringLiteral("m_type_cb"));
+		auto *nothing = widget.findChild<QRadioButton *>(QStringLiteral("m_display_has_nothing_rb"));
+		QVERIFY(types && nothing);
+		for (const QString &type : {QStringLiteral("coil"), QStringLiteral("plc")}) {
+			const int row = types->findData(type);
+			QVERIFY(row >= 0);
+			types->setCurrentIndex(row);
+			QCOMPARE(nothing->isHidden(), type == QLatin1String("plc"));
+		}
 	}
 
 	void drawNothingIsSaved()

@@ -326,6 +326,12 @@ void CrossRefItem::updateLabel()
 			drawAsContacts(qp);
 		m_update_map = false;
 	}
+		//Nothing drawn: no contact to point at, nor to link to in a PDF
+	if (m_bounding_rect.isNull())
+	{
+		m_hovered_contacts_map.clear();
+		m_hovered_contact = nullptr;
+	}
 
 	autoPos();
 	update();
