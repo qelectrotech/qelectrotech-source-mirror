@@ -716,6 +716,9 @@ void DiagramEventAddPaste::commit()
 		m_move = false;
 	}
 
+		//A step of the paste that shows another folio ends this tool, as
+		//changing folio does (ProjectView::tabChanged())
+	const QPointer<DiagramEventAddPaste> self(this);
 PasteNumberingImport::push(m_diagram->views().isEmpty() ? nullptr : m_diagram->views().first(),
 							   m_diagram, m_content, m_copied_schemes, cable_commands + bridge_commands,
 							   m_move);
@@ -724,7 +727,7 @@ PasteNumberingImport::push(m_diagram->views().isEmpty() ? nullptr : m_diagram->v
 		//renewed the identity of a pasted conductor: the cores are
 		//pointed at the wires again so their cable field survives it.
 	CableCopy::repoint(wired);
-	emit finish();
+	if (self) emit finish();
 }
 
 /**

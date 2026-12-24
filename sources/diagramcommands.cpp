@@ -171,6 +171,8 @@ QSet<Element *> PasteDiagramCommand::linkToFormerPartners(
 			auto *command = new LinkElementCommand(many ? partner : e, this);
 			command->setLink(many ? e : partner);
 			command->setGroupIndex(link.second);
+				//A contact may be on another folio: the one pasted on stays
+			command->setQuiet(true);
 			linked << e;
 		}
 	}
