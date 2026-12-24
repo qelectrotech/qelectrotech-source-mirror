@@ -676,6 +676,9 @@ class QETProject : public QObject
 			/// The definition marks of this project are drawn
 			/// another way from now on
 		void definitionMarkStyleChanged();
+			/// The terminals show their label another way from now on
+			/// (terminalLabelSplit(), terminalsNumberOnly())
+		void terminalLabellingChanged();
 		void conductorAutoNumChanged();
 			/// A cable joined or left this project. Views over the
 			/// cables -- the cable list table -- listen to both to work

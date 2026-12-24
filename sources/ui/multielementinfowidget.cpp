@@ -216,6 +216,16 @@ void MultiElementInfoWidget::setElements(const QList<Element *> &elements, int o
 	}
 	m_other_items = other_items;
 
+		//The project draws the names of its terminals another way: the
+		//"Show name" box says what is drawn
+	disconnect(m_labelling_connection);
+	const Diagram *d = elements.isEmpty() ? nullptr : elements.first()->diagram();
+	if (d && d->project()) {
+		m_labelling_connection = connect(
+					d->project(), &QETProject::terminalLabellingChanged,
+					this, &MultiElementInfoWidget::elementInfoChanged);
+	}
+
 	updateUi();
 }
 

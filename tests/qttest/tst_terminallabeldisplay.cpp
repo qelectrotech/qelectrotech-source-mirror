@@ -986,6 +986,54 @@ private slots:
 		panel.apply();
 		QCOMPARE(element->elementInformations().value(key).toString(), QStringLiteral("true"));
 	}
+
+	//The box of an open panel follows the setting of the project
+	void theBoxFollowsTheProject()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		QList<Element *> terminals;
+		for (Diagram *diagram : project.diagrams())
+			for (Element *element : diagram->elements())
+				if (element->elementData().m_type == ElementData::Terminal
+					&& element->actualLabel().contains(QLatin1Char(':'))
+					&& terminals.size() < 2)
+					terminals << element;
+		if (terminals.size() < 2) {
+			terminals.clear();
+			for (const QSharedPointer<RealTerminal> &real_t
+				 : project.terminalStrip().first()->realTerminals()) {
+				Element *element = real_t ? real_t->element() : nullptr;
+				if (!element || terminals.size() == 2) continue;
+				DiagramContext dc = element->elementInformations();
+				dc.remove(QETInformation::ELMT_FORMULA);
+				dc.addValue(QETInformation::ELMT_LABEL,
+							QStringLiteral("X1:%1").arg(terminals.size() + 1));
+				element->setElementInformations(dc);
+				terminals << element;
+			}
+		}
+		QCOMPARE(terminals.size(), 2);
+
+		ElementInfoWidget one(terminals.first());
+		ElementInfoWidget two(terminals);
+		MultiElementInfoWidget many(terminals);
+		QList<QCheckBox *> boxes{showNameBox(one), showNameBox(two), showNameBox(many)};
+		for (QCheckBox *box : std::as_const(boxes))
+			QVERIFY(box && box->checkState() == Qt::Checked);
+		project.setTerminalsNumberOnly(true);
+		for (QCheckBox *box : std::as_const(boxes))
+			QTRY_COMPARE(box->checkState(), Qt::Unchecked);
+		project.setTerminalLabelSplit(false);
+		for (QCheckBox *box : std::as_const(boxes))
+			QTRY_COMPARE(box->checkState(), Qt::Checked);
+
+			//A choice not applied yet stays
+		boxes.first()->click();
+		project.setTerminalLabelSplit(true);
+		QVERIFY(!boxes.first()->isChecked());
+	}
 };
 
 QET_APP_TEST_MAIN(tst_terminallabeldisplay)

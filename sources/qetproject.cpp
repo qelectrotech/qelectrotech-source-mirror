@@ -2818,6 +2818,7 @@ void QETProject::setTerminalLabelSplit(bool split)
 			element->refreshLabelFields();
 		}
 	}
+	emit terminalLabellingChanged();
 }
 
 /**
@@ -2851,6 +2852,7 @@ void QETProject::setTerminalsNumberOnly(bool number_only)
 			element->refreshLabelFields();
 		}
 	}
+	emit terminalLabellingChanged();
 }
 
 /**

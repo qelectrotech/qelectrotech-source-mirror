@@ -151,6 +151,7 @@ void ElementInfoWidget::setElement(Element *element)
 	}
 
 	connect(m_element.data(), &Element::elementInfoChange, this, &ElementInfoWidget::elementInfoChange);
+	watchTerminalLabelling();
 }
 
 void ElementInfoWidget::setElements(const QList<Element *> &elements)
@@ -173,6 +174,7 @@ void ElementInfoWidget::setElements(const QList<Element *> &elements)
 	}
 	m_element = m_elements.isEmpty() ? nullptr : m_elements.first().data();
 	updateUi();
+	watchTerminalLabelling();
 }
 
 void ElementInfoWidget::applyMultiChanges(QHash<Element *, DiagramContext> &contexts,
@@ -1137,6 +1139,71 @@ void ElementInfoWidget::updateFreezeRow()
 	}
 	m_freeze_cb->setEnabled(!formula->text().isEmpty() || m_freeze_cb->isChecked());
 	updateNumberRow();
+}
+
+/**
+	@brief ElementInfoWidget::watchTerminalLabelling
+	Follow the terminal labelling of the project of the edited elements
+*/
+void ElementInfoWidget::watchTerminalLabelling()
+{
+	disconnect(m_labelling_connection);
+	const Diagram *d = m_element ? m_element->diagram() : nullptr;
+	if (d && d->project()) {
+		m_labelling_connection = connect(
+					d->project(), &QETProject::terminalLabellingChanged,
+					this, &ElementInfoWidget::terminalLabellingChanged);
+	}
+}
+
+/**
+	@brief ElementInfoWidget::labelShownState
+	@return what the "Show name" box must say of the edited elements
+*/
+Qt::CheckState ElementInfoWidget::labelShownState() const
+{
+	if (!isMultiEdit()) {
+		return m_element && m_element->labelShown() ? Qt::Checked
+													: Qt::Unchecked;
+	}
+	int shown = 0;
+	int all = 0;
+	for (const auto &element : m_elements) {
+		if (element) {
+			++all;
+			if (element->labelShown()) ++shown;
+		}
+	}
+	return shown == 0 ? Qt::Unchecked
+					  : shown == all ? Qt::Checked : Qt::PartiallyChecked;
+}
+
+/**
+	@brief ElementInfoWidget::terminalLabellingChanged
+	The project draws the names of its terminals another way: the "Show
+	name" box says what is drawn now. A choice not applied yet stays.
+*/
+void ElementInfoWidget::terminalLabellingChanged()
+{
+	if (!m_label_shown_cb || !m_element) {
+		return;
+	}
+	const Qt::CheckState state = labelShownState();
+	if (isMultiEdit()) {
+		const bool chosen = m_label_shown_cb->checkState()
+				!= m_multi_initial_checks.value(m_label_shown_cb);
+		m_multi_initial_checks.insert(m_label_shown_cb, state);
+		if (!chosen) {
+			m_label_shown_cb->setTristate(state == Qt::PartiallyChecked);
+			m_label_shown_cb->setCheckState(state);
+		}
+		return;
+	}
+	const bool chosen = m_label_shown_cb->isChecked() != m_label_shown_filled;
+	m_label_shown_filled = state == Qt::Checked;
+	if (!chosen) {
+		m_label_shown_cb->setChecked(m_label_shown_filled);
+	}
 }
 
 /**
