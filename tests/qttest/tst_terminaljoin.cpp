@@ -395,6 +395,74 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(clampingFindings(), QStringList());
 	}
 
+		//An accepted finding is what was accepted, not what came after it
+	void anotherContradictionIsAnotherFinding()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		setClampingPoints(head_, QStringLiteral("1,2"));
+		setClampingPoints(other_, QStringLiteral("3,4"));
+
+		QSet<QString> ids_;
+		const auto kind_ = ProjectCheck::Kind::ClampingPoints;
+		const auto look = [&]() {
+			const auto found_ = ProjectCheck::run(m_project, kind_).findings;
+			if (found_.size() != 1) return QStringLiteral("%1 findings").arg(found_.size());
+			ids_ << CheckSettings::findingId(kind_, found_.first());
+			return found_.first().text;
+		};
+		setForm(head_, ElementData::TFormFeedThrough2);
+		setForm(other_, ElementData::TFormFeedThrough4);
+		QVERIFY(look().contains(QStringLiteral("(form: ")));
+		QCOMPARE(ids_.size(), 1);
+		look();
+		QCOMPARE(ids_.size(), 1);
+
+		setForm(head_, ElementData::TFormFeedThrough2, ElementData::TTFuse);
+		setForm(other_, ElementData::TFormFeedThrough4, ElementData::TTGround);
+		QVERIFY(look().contains(QStringLiteral("(type: %1 / %2, form: ").arg(
+			ElementData::translatedTerminalType(ElementData::TTFuse),
+			ElementData::translatedTerminalType(ElementData::TTGround))));
+		QCOMPARE(ids_.size(), 2);
+
+		setForm(head_, ElementData::TFormNone);
+		setForm(other_, ElementData::TFormNone);
+		for (const auto &[real, function] : {
+				 std::make_pair(head_, ElementData::TFPhase),
+				 std::make_pair(other_, ElementData::TFNeutral)}) {
+			auto data_ = real->element()->elementData();
+			data_.setTerminalFunction(function);
+			real->element()->setElementData(data_);
+		}
+		QVERIFY(look().contains(QStringLiteral("(function: %1 / %2)").arg(
+			ElementData::translatedTerminalFunction(ElementData::TFPhase),
+			ElementData::translatedTerminalFunction(ElementData::TFNeutral))));
+		QCOMPARE(ids_.size(), 3);
+	}
+
+		//A point named on one of the symbols is shown there
+	void aPointIsShownAtTheSymbolNamingIt()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		setForm(head_, ElementData::TFormFeedThrough4);
+		setForm(other_, ElementData::TFormNone);
+		setClampingPoints(head_, QStringLiteral("1,2"));
+		setClampingPoints(other_, QStringLiteral("3,4,7"));
+		const auto found_ = ProjectCheck::run(
+			m_project, ProjectCheck::Kind::ClampingPoints).findings;
+		QCOMPARE(found_.size(), 1);
+		QVERIFY(found_.first().text.contains(QStringLiteral("clamping point 7 is used")));
+		QCOMPARE(found_.first().places.size(), 1);
+		QCOMPARE(found_.first().places.first().item.data(), other_->element());
+	}
+
 		//The layout taken before a join puts everything back
 	void theLayoutUndoesAJoin()
 	{

@@ -1626,12 +1626,8 @@ ProjectCheck::Result ProjectCheck::clampingPoints(QETProject *project)
 	const auto check = [&](const QVector<QSharedPointer<RealTerminal>> &drawings) {
 		QList<Element *> symbols;
 		QMap<int, QList<Element *>> wired;   //by clamping point, one per pin
-		QSet<int> named;
-		QStringList types, functions, forms;
-		ElementData::TerminalForm form = ElementData::TFormNone;
-		const auto add = [](QStringList &list, const QString &value) {
-			if (!list.contains(value)) list << value;
-		};
+		QMap<int, QList<Element *>> named;   //by clamping point
+		QMap<int, QString> types, functions, forms;   //by their number
 		for (const auto &drawing : drawings) {
 			Element *element = drawing ? drawing->element() : nullptr;
 			if (!element) continue;
@@ -1639,18 +1635,19 @@ ProjectCheck::Result ProjectCheck::clampingPoints(QETProject *project)
 			for (int point : RealTerminal::parseClampingPoints(
 					 element->elementInformations()
 						 .value(RealTerminal::clampingPointsInfoKey()).toString()))
-				named << point;
+				named[point] << element;
 			for (Terminal *pin : element->terminals())
 				if (!pin->conductors().isEmpty())
 					wired[RealTerminal::clampingPointOf(pin)] << element;
 			if (drawing->type() != ElementData::TTGeneric)
-				add(types, ElementData::translatedTerminalType(drawing->type()));
+				types.insert(drawing->type(),
+							 ElementData::translatedTerminalType(drawing->type()));
 			if (drawing->function() != ElementData::TFGeneric)
-				add(functions, ElementData::translatedTerminalFunction(drawing->function()));
-			if (drawing->form() != ElementData::TFormNone) {
-				add(forms, ElementData::translatedTerminalForm(drawing->form()));
-				if (form == ElementData::TFormNone) form = drawing->form();
-			}
+				functions.insert(drawing->function(),
+								 ElementData::translatedTerminalFunction(drawing->function()));
+			if (drawing->form() != ElementData::TFormNone)
+				forms.insert(drawing->form(),
+							 ElementData::translatedTerminalForm(drawing->form()));
 		}
 		if (symbols.isEmpty() || (symbols.size() < 2 && named.isEmpty())) return;
 
@@ -1670,50 +1667,58 @@ ProjectCheck::Result ProjectCheck::clampingPoints(QETProject *project)
 			if (it.value().size() < 2) continue;
 			Finding finding;
 			//: %1 is the terminal block, such as "X2:3"; %2 numbers one of its clamping points
-			finding.text = tr("%1: clamping point %2 is wired in %3 places")
-						   .arg(shown, QString::number(it.key()),
-								QString::number(it.value().size()));
+			finding.text = tr("%1: clamping point %2 is wired in %n places", nullptr,
+							  int(it.value().size()))
+						   .arg(shown, QString::number(it.key()));
 			finding.places = places(it.value());
-			finding.ids << QStringLiteral("clamping_point:%1").arg(it.key());
+				//Accepted, it is this number of wired pins
+			finding.ids << QStringLiteral("clamping_point:%1#%2")
+						   .arg(it.key()).arg(it.value().size());
 			result.findings << finding;
 		}
 
 			//A block of several forms has no number of points to hold to
-		const int count = forms.size() == 1 ? clampingPointsOf(form) : 0;
+		const int count = forms.size() == 1
+				? clampingPointsOf(ElementData::TerminalForm(forms.firstKey())) : 0;
 		if (count > 0) {
-			QSet<int> used = named;
-			for (auto it = wired.constBegin() ; it != wired.constEnd() ; ++it)
-				used << it.key();
-			QList<int> beyond;
-			for (int point : std::as_const(used))
-				if (point > count) beyond << point;
-			std::sort(beyond.begin(), beyond.end());
-			for (int point : std::as_const(beyond)) {
+				//The symbols wired there first, then those naming it
+			QMap<int, QList<Element *>> used = wired;
+			for (auto it = named.constBegin() ; it != named.constEnd() ; ++it)
+				used[it.key()] << it.value();
+			for (auto it = used.constBegin() ; it != used.constEnd() ; ++it) {
+				const int point = it.key();
+				if (point <= count) continue;
 				Finding finding;
 				//: %1 is the terminal block, such as "X2:3"; %2 numbers a clamping point; %3 is how many the block has; %4 is its form
 				finding.text = tr("%1: clamping point %2 is used, the block has %3 (%4)")
 							   .arg(shown, QString::number(point),
 									QString::number(count), forms.first());
-				finding.places = places(wired.value(point, symbols));
+				finding.places = places(it.value());
 				finding.ids << QStringLiteral("clamping_point_beyond:%1").arg(point);
 				result.findings << finding;
 			}
 		}
 
 		QStringList differ;
+		QString what;   //the same in every language
 		for (const auto &[name, values] : {std::make_pair(tr("type"), types),
 										   std::make_pair(tr("function"), functions),
-										   std::make_pair(tr("form"), forms)})
-			if (values.size() > 1)
-				//: %1 is "type", "function" or "form"; %2 lists them
-				differ << tr("%1: %2").arg(name, values.join(QStringLiteral(" / ")));
+										   std::make_pair(tr("form"), forms)}) {
+			what += QLatin1Char('#');
+			if (values.size() < 2) continue;
+			//: %1 is "type", "function" or "form"; %2 lists them
+			differ << tr("%1: %2").arg(
+				name, QStringList(values.values()).join(QStringLiteral(" / ")));
+			for (auto it = values.constBegin() ; it != values.constEnd() ; ++it)
+				what += QString::number(it.key()) + QLatin1Char(',');
+		}
 		if (!differ.isEmpty()) {
 			Finding finding;
 			//: %1 is the terminal block, such as "X2:3"; %2 says what differs, such as "form: 2-conductor / 4-conductor"
 			finding.text = tr("%1: its joined symbols differ (%2)")
 						   .arg(shown, differ.join(QStringLiteral(", ")));
 			finding.places = places(symbols);
-			finding.ids << QStringLiteral("clamping_block_differs");
+			finding.ids << QStringLiteral("clamping_block_differs") + what;
 			result.findings << finding;
 		}
 	};
