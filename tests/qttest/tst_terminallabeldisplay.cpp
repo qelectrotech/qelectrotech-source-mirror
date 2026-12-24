@@ -689,8 +689,13 @@ private slots:
 					&& terminals.size() < 2)
 					terminals << element;
 		QCOMPARE(terminals.size(), 2);
-		for (Element *element : std::as_const(terminals))
+		for (Element *element : std::as_const(terminals)) {
+			DiagramContext dc = element->elementInformations();
+			dc.remove(QETInformation::ELMT_FORMULA);
+			dc.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X1:1"));
+			element->setElementInformations(dc);
 			QVERIFY(!element->labelShown());
+		}
 
 		ElementInfoWidget widget(terminals);
 		QCheckBox *box = widget.findChild<QCheckBox *>(
@@ -727,6 +732,15 @@ private slots:
 		QCOMPARE(element->labelForDisplay(), QStringLiteral("PE"));
 		QVERIFY(label->isVisible());
 		QCOMPARE(label->toPlainText(), QStringLiteral("PE"));
+			//...and its Show name box says so
+		QVERIFY(element->labelShown());
+		dc.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X1:"));
+		element->setElementInformations(dc);
+		QVERIFY(element->labelShown());
+		QVERIFY(label->isVisible());
+		QVERIFY(label->toPlainText().startsWith(QStringLiteral("X1")));
+		dc.addValue(QETInformation::ELMT_LABEL, QStringLiteral("PE"));
+		element->setElementInformations(dc);
 		hideName(element);
 		QVERIFY(element->labelForDisplay().isEmpty());
 	}

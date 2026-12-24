@@ -3919,12 +3919,6 @@ QString Element::labelForDisplay()
 			//symbol has no field of its own for it: the number is
 			//drawn once, wherever it is drawn at all.
 		const int hidden_colon = label.lastIndexOf(QLatin1Char(':'));
-			//"PE" has no number to draw alone: hidden by the project
-			//only, it is drawn whole, or nothing would say what it is
-		if (hidden_colon < 0
-			&& !m_data.m_informations.contains(QStringLiteral("label_shown"))) {
-			return label;
-		}
 		if (hidden_colon < 0 || hasTerminalNumberText()) {
 			return QString();
 		}
@@ -4024,7 +4018,14 @@ bool Element::labelShown() const
 			//No choice of its own: the project may hide the names of
 			//all such terminals (@sa QETProject::terminalNameHidden)
 		const Diagram *d = diagram();
-		return !(d && d->project() && d->project()->terminalNameHidden());
+		if (!d || !d->project() || !d->project()->terminalNameHidden()) {
+			return true;
+		}
+			//"PE" or "X1:" has no number to draw alone: its name stays,
+			//or nothing would say what it is
+		const QString label = actualLabel();
+		const int colon = label.lastIndexOf(QLatin1Char(':'));
+		return colon < 0 || colon == label.size() - 1;
 	}
 	return QET::infoFlagIsTrue(
 				m_data.m_informations.value(QStringLiteral("label_shown")).toString());
