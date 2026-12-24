@@ -2535,7 +2535,7 @@ void Element::initLink(QETProject *prj)
 			if (elmt->uuid() == link_info.uuid) {
 				elmt->linkToElement(this);
 				if (link_info.group_index >= 0) {
-					m_group_index_map[elmt] = link_info.group_index;
+					setGroupIndexForElement(elmt, link_info.group_index);
 					applyContactGroupLabels(elmt, link_info.group_index);
 				} else if (from_rows && linkType() == Slave
 						   && elmt->linkType() == Master
@@ -2603,7 +2603,8 @@ void Element::initLink(const QList<Element *> &candidates)
 			if (elmt->uuid() == tmp_uuids_link[i].uuid) {
 				elmt->linkToElement(this);
 				if (tmp_uuids_link[i].group_index >= 0) {
-					m_group_index_map[elmt] = tmp_uuids_link[i].group_index;
+					setGroupIndexForElement(elmt,
+							tmp_uuids_link[i].group_index);
 					applyContactGroupLabels(elmt, tmp_uuids_link[i].group_index);
 				}
 				break;
@@ -2711,11 +2712,17 @@ int Element::groupIndexForElement(Element *elmt) const
  */
 void Element::setGroupIndexForElement(Element *elmt, int index)
 {
+	const int before = groupIndexForElement(elmt);
 	if (index >= 0) {
 		m_group_index_map[elmt] = index;
 	} else {
 		m_group_index_map.remove(elmt);
 	}
+		//The link is made before its entry is known: the table was laid
+		//out without it
+	if (groupIndexForElement(elmt) != before && linkType() == Master
+		&& m_data.m_master_type == ElementData::PLC)
+		emit plcTableChanged();
 }
 
 /**
@@ -3486,6 +3493,7 @@ void Element::setElementData(ElementData data)
 	{
 		const auto &new_plc = m_data.plcMasterData();
 		bool plc_changed = (old_plc.ios != new_plc.ios);
+		if (old_plc != new_plc) emit plcTableChanged();
 		bool label_changed = (old_info.value(QStringLiteral("label")) !=
 			m_data.m_informations.value(QStringLiteral("label")));
 		if (!m_group_index_map.isEmpty() && (plc_changed || label_changed))

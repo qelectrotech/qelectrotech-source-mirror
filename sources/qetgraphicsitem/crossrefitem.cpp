@@ -151,6 +151,9 @@ void CrossRefItem::setUpConnection()
 		m_update_connection << connect(m_element,
 					       &Element::linkedElementChanged,
 					       this, &CrossRefItem::linkedChanged);
+		m_update_connection << connect(m_element,
+					       &Element::plcTableChanged,
+					       this, &CrossRefItem::updateLabel);
 
 		auto diagram_ = dynamic_cast<Diagram *>(this->scene());
 		auto formula_ = autonum::AssignVariables::withPlainFolio(
@@ -1850,6 +1853,9 @@ QList<Element *> CrossRefItem::NCElements() const
  */
 void CrossRefItem::drawAsPlcTable(QPainter &painter)
 {
+		//Before any return: a table with nothing to show has no links
+	if (m_update_map) m_hovered_contacts_map.clear();
+
 	// Get PLC data from the element
 	ElementData ed = m_element->elementData();
 	if (ed.m_master_type != ElementData::PLC)
