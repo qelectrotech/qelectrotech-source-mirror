@@ -356,6 +356,27 @@ private slots:
 		link(contact, coil, 0);
 		QCOMPARE(savedGroup(&project, coil, contact), QStringLiteral("0"));
 	}
+
+		//Linked again without an entry: redo gives it none either
+	void linkedAgainWithoutAnEntry()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *plc = card(folio);
+		Element *point = symbol(folio, false, true, {300, 300});
+		QVERIFY(plc && point);
+		link(point, plc, 3);
+		project.undoStack()->clear();
+		unlink(point);
+		link(point, plc, -1);
+		QCOMPARE(at(plc, point), QStringLiteral("-1 "));
+		for (int turn = 0 ; turn < 2 ; ++turn) {
+			while (project.undoStack()->canUndo()) project.undoStack()->undo();
+			QCOMPARE(at(plc, point), QStringLiteral("3 I0.3"));
+			while (project.undoStack()->canRedo()) project.undoStack()->redo();
+			QCOMPARE(at(plc, point), QStringLiteral("-1 "));
+		}
+	}
 };
 
 QET_APP_TEST_MAIN(tst_plclinkundo)

@@ -208,6 +208,7 @@ bool LinkElementCommand::mergeWith(const QUndoCommand *other)
 		//What redo() links gets the contact group it had last
 	m_group_index = undo->m_group_index;
 	m_group_indices.insert(undo->m_group_indices);
+	m_groups_after = undo->m_groups_after;
 	return true;
 }
 
@@ -463,6 +464,21 @@ void LinkElementCommand::redo()
 	if(m_element->diagram()) m_element->diagram()->showMe();
 	const auto groups = partnerGroups(m_element);
 	makeLink(m_linked_after);
+		//Again after an undo: a channel linked without an entry does not
+		//keep the one undo() gave back
+	if (m_element->linkType() == Element::Slave)
+		for (auto it = m_groups_after.cbegin() ;
+			 it != m_groups_after.cend() ; ++it)
+			if (it.value() < 0
+				&& it.key()->elementData().m_master_type == ElementData::PLC
+				&& it.key()->groupIndexForElement(m_element) >= 0)
+			{
+				it.key()->setGroupIndexForElement(m_element, -1);
+				for (Terminal *terminal : m_element->terminals())
+					terminal->setUseMasterLabel(false);
+				clearPlcInformation(m_element);
+			}
+	m_groups_after = partnerGroups(m_element);
 	announceMoves(m_element, groups);
 
 		//If the action is to link two reports together, and the conductors
