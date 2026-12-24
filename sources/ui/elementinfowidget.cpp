@@ -888,6 +888,7 @@ void ElementInfoWidget::updateUi()
 	}
 	if (m_label_shown_cb) {
 		m_label_shown_cb->setChecked(m_element->labelShown());
+		m_label_shown_touched = false;
 	}
 	if (m_clamping_points_le) {
 		m_clamping_points_le->setText(
@@ -1003,12 +1004,12 @@ DiagramContext ElementInfoWidget::currentInfo() const
 	// The name is drawn unless the element says otherwise: only a name
 	// which is not drawn needs an information, so that elements which
 	// draw it keep their files exactly as they are.
-	if (m_label_shown_cb) {
+	// A box nobody clicked says nothing: the project may have changed
+	// what it stands for since it was filled.
+	if (m_label_shown_cb && m_label_shown_touched) {
 		const Diagram *d = m_element->diagram();
 		const bool name_hidden_by_project = d && d->project()
 				&& d->project()->terminalNameHidden();
-		const bool has_choice = m_element->elementInformations()
-				.contains(QStringLiteral("label_shown"));
 		if (m_label_shown_cb->isChecked()) {
 				//While the project hides the names, a ticked box is a
 				//choice which must be kept
@@ -1017,7 +1018,7 @@ DiagramContext ElementInfoWidget::currentInfo() const
 			} else {
 				info_.remove(QStringLiteral("label_shown"));
 			}
-		} else if (has_choice || !name_hidden_by_project) {
+		} else {
 			info_.addValue(QStringLiteral("label_shown"), QStringLiteral("false"));
 		}
 	}
@@ -1154,6 +1155,8 @@ void ElementInfoWidget::setupLabelShownRow()
 	}
 	m_label_shown_cb = new QCheckBox(tr("Show name"), this);
 	m_label_shown_cb->setObjectName(QStringLiteral("m_label_shown_cb"));
+	connect(m_label_shown_cb, &QCheckBox::toggled,
+			this, [this]() {m_label_shown_touched = true;});
 	m_label_shown_cb->setToolTip(tr("Untick to not draw the name of this element on the sheet: "
 									"its data is kept, and a terminal keeps its number."));
 

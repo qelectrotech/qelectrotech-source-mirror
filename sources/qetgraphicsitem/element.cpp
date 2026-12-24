@@ -3698,6 +3698,10 @@ QVariant Element::itemChange(GraphicsItemChange change, const QVariant &value)
 			//put in place before it is added (a dropped symbol) has no
 			//move to refresh it once it is on the folio (issue #2078)
 		StructureBoxItem::refreshTextsOf(this);
+			//A deleted terminal brought back by an undo: the project may
+			//have changed how it draws the names meanwhile
+		if (scene() && m_data.m_type == ElementData::Terminal)
+			refreshLabelFields();
 	}
 	return QetGraphicsItem::itemChange(change, value);
 }
@@ -3915,6 +3919,12 @@ QString Element::labelForDisplay()
 			//symbol has no field of its own for it: the number is
 			//drawn once, wherever it is drawn at all.
 		const int hidden_colon = label.lastIndexOf(QLatin1Char(':'));
+			//"PE" has no number to draw alone: hidden by the project
+			//only, it is drawn whole, or nothing would say what it is
+		if (hidden_colon < 0
+			&& !m_data.m_informations.contains(QStringLiteral("label_shown"))) {
+			return label;
+		}
 		if (hidden_colon < 0 || hasTerminalNumberText()) {
 			return QString();
 		}

@@ -114,6 +114,8 @@ class ElementInfoWidget : public AbstractElementPropertiesEditorWidget
 		QComboBox                        *m_scheme_cb = nullptr;
 		QCheckBox                        *m_freeze_cb = nullptr;
 		QCheckBox                        *m_label_shown_cb = nullptr;
+			/// The user changed the box since it was filled
+		bool                              m_label_shown_touched = false;
 			///The clamping points of its terminal block a terminal's
 			///pins are (issue #2136); a terminal only
 		QLineEdit                        *m_clamping_points_le = nullptr;

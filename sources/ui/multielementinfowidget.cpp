@@ -330,6 +330,12 @@ QUndoCommand *MultiElementInfoWidget::associatedUndo() const
 				}
 			} else if (flag->key == OUTSIDE_BOX && !flag->check->isChecked()) {
 				new_info.remove(flag->key);
+			} else if (flag->key == LABEL_SHOWN && flag->check->isChecked()
+					   && !(element->diagram() && element->diagram()->project()
+							&& element->diagram()->project()->terminalNameHidden())) {
+					//Shown is what a terminal without a choice is, unless
+					//the project hides the names
+				new_info.remove(flag->key);
 			} else {
 				new_info.addValue(flag->key, flagText(flag->check->isChecked()));
 			}
