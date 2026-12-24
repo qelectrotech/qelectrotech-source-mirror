@@ -142,6 +142,27 @@ static QMap<Element *, int> partnerGroups(Element *element)
 }
 
 /**
+	@brief announceMoves
+	A partner which stays linked but goes to another contact group tells
+	nobody by itself: say it, or the project saves the group it had.
+	@param element
+	@param before the partnerGroups() of @p element before the change
+*/
+static void announceMoves(Element *element, const QMap<Element *, int> &before)
+{
+	const auto now = partnerGroups(element);
+	bool moved = false;
+	for (auto it = now.cbegin() ; it != now.cend() ; ++it)
+	{
+		if (before.value(it.key(), it.value()) == it.value()) continue;
+		moved = true;
+		emit it.key()->linkedElementChanged();
+	}
+	if (moved)
+		emit element->linkedElementChanged();
+}
+
+/**
 	@brief LinkElementCommand::LinkElementCommand
 	Constructor
 	@param element_ : element where we work the link / unlink
@@ -428,6 +449,7 @@ void LinkElementCommand::undo()
 		master->applyContactGroupLabels(slave, it.value());
 		fillPlcInformation(master, slave, it.value());
 	}
+	announceMoves(m_element, groups);
 	refreshCableLabelsForReport(m_element);
 	QUndoCommand::undo();
 }
@@ -439,7 +461,9 @@ void LinkElementCommand::undo()
 void LinkElementCommand::redo()
 {
 	if(m_element->diagram()) m_element->diagram()->showMe();
+	const auto groups = partnerGroups(m_element);
 	makeLink(m_linked_after);
+	announceMoves(m_element, groups);
 
 		//If the action is to link two reports together, and the conductors
 		//of the new potential disagree on a property that matters, a

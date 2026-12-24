@@ -127,6 +127,25 @@ class tst_plclinkundo : public QObject
 				.value(QETInformation::ELMT_PLC_ADDRESS).toString());
 	}
 
+		/// The contact group @p project saves for @p contact on @p coil
+	static QString savedGroup(QETProject *project, Element *coil,
+							  Element *contact)
+	{
+		const QDomNodeList links = project->toXml()
+			.elementsByTagName(QStringLiteral("link_uuid"));
+		for (int i = 0 ; i < links.size() ; ++i) {
+			const QDomElement link = links.at(i).toElement();
+			const QDomElement symbol = link.parentNode().parentNode()
+				.toElement();
+			if (symbol.attribute(QStringLiteral("uuid"))
+					== coil->uuid().toString()
+				&& link.attribute(QStringLiteral("uuid"))
+					== contact->uuid().toString())
+				return link.attribute(QStringLiteral("group_index"));
+		}
+		return QStringLiteral("no link");
+	}
+
 private slots:
 	void initTestCase() { QETApp::instance(); }
 
@@ -313,6 +332,29 @@ private slots:
 		QCOMPARE(terminals(), QStringLiteral("b1|b2|b3|b4"));
 		while (project.undoStack()->canUndo()) project.undoStack()->undo();
 		QCOMPARE(terminals(), QStringLiteral("a1|a2||"));
+	}
+
+		//What is saved after an undo is what the drawing has
+	void theGroupIsSaved()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *coil = symbol(folio, true, false, {100, 100});
+		Element *contact = symbol(folio, false, false, {300, 300});
+		QVERIFY(coil && contact);
+		link(contact, coil, 0);
+		project.undoStack()->clear();
+		unlink(contact);
+		link(contact, coil, 1);
+		QCOMPARE(savedGroup(&project, coil, contact), QStringLiteral("1"));
+		while (project.undoStack()->canUndo()) project.undoStack()->undo();
+		QCOMPARE(coil->groupIndexForElement(contact), 0);
+		QCOMPARE(savedGroup(&project, coil, contact), QStringLiteral("0"));
+		while (project.undoStack()->canRedo()) project.undoStack()->redo();
+		QCOMPARE(savedGroup(&project, coil, contact), QStringLiteral("1"));
+			//Moved while it stays linked, as a script does
+		link(contact, coil, 0);
+		QCOMPARE(savedGroup(&project, coil, contact), QStringLiteral("0"));
 	}
 };
 
