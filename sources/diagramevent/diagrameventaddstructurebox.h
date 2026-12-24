@@ -41,7 +41,7 @@ class DiagramEventAddStructureBox : public DiagramEventAddShape
 
 	protected:
 		QetShapeItem *createShapeItem(QPointF p1, QPointF p2, QetShapeItem::ShapeType shape_type) override;
-		void shapeDrawn(QetShapeItem *shape) override;
+		QUndoCommand *shapeDrawn(QetShapeItem *shape) override;
 };
 
 #endif // DIAGRAMEVENTADDSTRUCTUREBOX_H

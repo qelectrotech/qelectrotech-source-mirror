@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "cablemanager.h"
+#include "shield/shieldshapeitem.h"
 
 #include "cable.h"
 #include <autoNum/assignvariables.h>
@@ -515,6 +516,11 @@ void CableManager::refreshLabels(QETProject *project)
 			}
 		}
 	}
+
+		//The cables changed: a shield drawn before its cable takes the
+		//one which now runs under its ring, or its ring would stand
+		//around nothing for ever
+	ShieldShapeItem::adoptCablesUnderTheirRings(project);
 }
 
 /**
