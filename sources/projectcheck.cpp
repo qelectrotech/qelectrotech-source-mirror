@@ -1587,6 +1587,7 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 
 	struct Channel {
 		QString device;
+		QString id;    ///< its card and row, in any letter case
 		QString name;  ///< "-A1, channel 3"
 		int type = 0;
 		QString function;
@@ -1661,13 +1662,15 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 							|| channel.function.compare(function, Qt::CaseInsensitive) == 0);
 				});
 				if (same == use.channels.end()) {
+						//The card by its label, not by one of its drawings, and
+						//the row; numbered, as two may have both the same
+					const QString id = QStringLiteral("channel:%1#%2")
+							.arg(device.toCaseFolded()).arg(row);
 					const auto before = std::count_if(
 								use.channels.cbegin(), use.channels.cend(),
-								[&](const Channel &channel) {return channel.device == device;});
-						//The card by its label, not by one of its drawings
-					use.ids << QStringLiteral("channel:%1#%2")
-							   .arg(device.toCaseFolded()).arg(before + 1);
-					use.channels << Channel{device, name, int(io.type), function, {card}};
+								[&](const Channel &channel) {return channel.id == id;});
+					use.ids << id + QStringLiteral("#%1").arg(before + 1);
+					use.channels << Channel{device, id, name, int(io.type), function, {card}};
 				} else {
 					same->cards.insert(card);
 					if (same->function.isEmpty()) same->function = function;

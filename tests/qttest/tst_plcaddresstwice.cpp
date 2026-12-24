@@ -291,6 +291,40 @@ private slots:
 		QVERIFY(id() != accepted);
 	}
 
+		/// Accepted on channel 1 of -A2, the address is given to its
+		/// channel 2 instead, then to a card -a1 that is not -A1
+	void anotherChannelIsAnotherFinding()
+	{
+		QETProject project;
+		const auto option = CheckSettings::Option::DuplicatesCaseSensitive;
+		const bool before = CheckSettings::value(&project, option);
+		const auto back = qScopeGuard([&]() {CheckSettings::setValue(&project, option, before);});
+		CheckSettings::setValue(&project, option, true);
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(card(folio, QStringLiteral("-A1"), {io(QStringLiteral("I0.0"))}, {100, 100}));
+		Element *a2 = card(folio, QStringLiteral("-A2"),
+						   {io(QStringLiteral("I0.0")), io(QStringLiteral("I0.1"))}, {100, 400});
+		QVERIFY(a2);
+		QSet<QString> ids;
+		const auto look = [&]() {
+			const auto found = findings(project);
+			for (const auto &finding : found)
+				ids << CheckSettings::findingId(Kind::PlcAddressTwice, finding);
+			return found.size();
+		};
+		QCOMPARE(look(), 1);
+		ElementData data = a2->elementData();
+		auto plc = data.plcMasterData();
+		std::swap(plc.ios[0], plc.ios[1]);
+		data.setPlcMasterData(plc);
+		a2->setElementData(data);
+		QCOMPARE(look(), 1);
+		QCOMPARE(ids.size(), 2);
+		QVERIFY(card(folio, QStringLiteral("-a1"), {io(QStringLiteral("I0.0"))}, {500, 100}));
+		QCOMPARE(look(), 1);
+		QCOMPARE(ids.size(), 3);
+	}
+
 		/// -A1 and -a1 are one card, P1 and p1 one plant, unless the
 		/// duplicate check compares with the letter case
 	void letterCaseAsTheDuplicateCheck()
