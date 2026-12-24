@@ -965,6 +965,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_check_while_drawing_cb">
+            <property name="text">
+             <string>Check the project while drawing</string>
+            </property>
+            <property name="toolTip">
+             <string>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_cell_from_drawn_headers_cb">
             <property name="text">
              <string>Count the cell of a position from the drawn headers when the row or column header is hidden</string>
@@ -2723,6 +2733,7 @@
   <tabstop>m_folios_by_group_cb</tabstop>
   <tabstop>m_macro_ask_labels_cb</tabstop>
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
+  <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
   <tabstop>m_wiring_rules_cb</tabstop>

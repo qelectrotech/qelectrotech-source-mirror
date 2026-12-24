@@ -577,40 +577,52 @@ void CheckPanelDockWidget::showMenu(const QPoint &pos)
 
 /**
 	@brief CheckPanelDockWidget::showRow
-	Show the place of @p row on its folio: select it and zoom on it. A wire
-	or a symbol read from the database is looked up by uuid now, building
-	its folio when it is not built yet.
+	Show the place of @p row on its folio (showPlace())
 	@return false when the row has no place or the place no longer exists
 */
 bool CheckPanelDockWidget::showRow(QTreeWidgetItem *row)
 {
 	if (!m_project || !m_places.contains(row)) return false;
-	const ProjectCheck::Place place = m_places.value(row);
+	if (showPlace(m_project, m_places.value(row), window())) return true;
+	m_summary->setText(tr("This is no longer in the project. Run the checks again."));
+	return false;
+}
 
+/**
+	@brief CheckPanelDockWidget::showPlace
+	Show @p place on its folio: select it and zoom on it. A wire
+	or a symbol read from the database is looked up by uuid now, building
+	its folio when it is not built yet.
+	@return false when the place no longer exists
+*/
+bool CheckPanelDockWidget::showPlace(QETProject *project,
+									 const ProjectCheck::Place &place,
+									 QWidget *window)
+{
 	QList<QGraphicsItem *> targets;
 	Diagram *diagram = nullptr;
 	if (place.item) {
 		diagram = DuplicateLabels::diagramOf(place.item);
-		if (diagram && m_project->folioIndex(diagram) >= 0)
+		if (diagram && project->folioIndex(diagram) >= 0)
 			targets << place.item.data();
 	} else if (place.canShow()) {
 			// The place's folio, else the folio of its first wire, from
 			// the database: only that folio is built and looked at
 		if (!place.diagram.isNull())
-			diagram = m_project->diagramByUuid(place.diagram);
+			diagram = project->diagramByUuid(place.diagram);
 		if (!diagram && !place.wires.isEmpty()) {
-			QSqlQuery query = m_project->dataBase()->newQuery();
+			QSqlQuery query = project->dataBase()->newQuery();
 			query.prepare(QStringLiteral("SELECT diagram_uuid FROM conductor WHERE uuid = :uuid"));
 			for (const QUuid &wire : place.wires) {
 				query.bindValue(QStringLiteral(":uuid"), wire.toString());
 				if (query.exec() && query.next()) {
-					diagram = m_project->diagramByUuid(QUuid(query.value(0).toString()));
+					diagram = project->diagramByUuid(QUuid(query.value(0).toString()));
 					if (diagram) break;
 				}
 			}
 		}
 		if (diagram) {
-			m_project->buildFolioToShow(diagram);
+			project->buildFolioToShow(diagram);
 			if (!place.element.isNull())
 				for (Element *element : diagram->elements())
 					if (element && element->uuid() == place.element) {
@@ -631,13 +643,10 @@ bool CheckPanelDockWidget::showRow(QTreeWidgetItem *row)
 						targets << conductor;
 		}
 	}
-	if (!diagram || targets.isEmpty()) {
-		m_summary->setText(tr("This is no longer in the project. Run the checks again."));
-		return false;
-	}
+	if (!diagram || targets.isEmpty()) return false;
 
-	if (auto *editor = qobject_cast<QETDiagramEditor *>(window()))
-		editor->activateProject(m_project.data());
+	if (auto *editor = qobject_cast<QETDiagramEditor *>(window))
+		editor->activateProject(project);
 	diagram->showMe();
 	diagram->clearSelection();
 	QRectF bounds;

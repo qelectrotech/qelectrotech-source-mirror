@@ -66,6 +66,7 @@
 #include "QWidgetAnimation/qwidgetanimation.h"
 #include "autoNum/ui/autonumberingdockwidget.h"
 #include "ui/devicenavigatordockwidget.h"
+#include "projectcheck/livecheck.h"
 #include "ui/checkpaneldockwidget.h"
 #include "ui/wirenumberpatterndialog.h"
 #include "ui/toolmenu.h"
@@ -618,6 +619,88 @@ void QETDiagramEditor::setUpCheckPanelDock()
 			m_check_panel_dock->setProject(currentProject());
 		}
 	});
+}
+
+/**
+	@brief QETDiagramEditor::updateLiveCheck
+	Check while drawing (LiveCheck): start or stop it for the current
+	project as the setting says, and show in the status bar how many
+	findings the last edits brought in.
+*/
+void QETDiagramEditor::updateLiveCheck()
+{
+	QETProject *project = currentProject();
+	const bool on = QetSettings::checkWhileDrawing();
+	auto *check = project
+			? project->findChild<LiveCheck *>(QString(), Qt::FindDirectChildrenOnly)
+			: nullptr;
+	if (on && project && !check) {
+		check = new LiveCheck(project);
+	}
+	if (check) {
+		connect(check, &LiveCheck::newsChanged, this,
+				&QETDiagramEditor::updateLiveCheck, Qt::UniqueConnection);
+		check->setActive(on);
+	}
+	if (!m_live_check_button) return;
+	const int count = check ? int(check->news().size()) : 0;
+	m_live_check_button->setVisible(count > 0);
+	m_live_check_button->setText(tr("%n new finding(s)", nullptr, count));
+}
+
+/**
+	@brief QETDiagramEditor::fillLiveCheckMenu
+	The findings of the last edits, each shown on its folio at a click;
+	one with several places (two symbols of one label) lists them
+*/
+void QETDiagramEditor::fillLiveCheckMenu()
+{
+	QMenu *menu = m_live_check_button->menu();
+		//clear() keeps the menus inside it
+	qDeleteAll(menu->findChildren<QMenu *>(QString(), Qt::FindDirectChildrenOnly));
+	menu->clear();
+	QPointer<QETProject> project = currentProject();
+	auto *check = project
+			? project->findChild<LiveCheck *>(QString(), Qt::FindDirectChildrenOnly)
+			: nullptr;
+	if (!check) return;
+	constexpr int listed = 15;
+	const auto news = check->news();
+	const auto more = [](QMenu *in, int count) {
+		if (count > listed)
+			in->addAction(tr("%n more", nullptr, count - listed))->setEnabled(false);
+	};
+	const auto add = [this, project](QMenu *in, QString text,
+									 const ProjectCheck::Place &place) {
+		text.replace(QLatin1Char('&'), QLatin1String("&&"));
+		connect(in->addAction(text), &QAction::triggered, this, [this, project, place]() {
+			if (project) CheckPanelDockWidget::showPlace(project, place, this);
+		});
+	};
+	for (int i = 0 ; i < qMin(listed, int(news.size())) ; ++i) {
+		const auto &finding = news.at(i).finding;
+		QList<ProjectCheck::Place> places;
+		for (const auto &place : finding.places)
+			if (place.canShow()) places << place;
+		if (places.size() < 2) {
+			add(menu, finding.text, places.value(0));
+			continue;
+		}
+		QString title = finding.text;
+		QMenu *sub = menu->addMenu(title.replace(QLatin1Char('&'), QLatin1String("&&")));
+		for (const auto &place : places.mid(0, listed)) {
+			QStringList parts {place.text, place.folio, place.cell};
+			parts.removeAll(QString());
+			add(sub, parts.join(QStringLiteral(", ")), place);
+		}
+		more(sub, int(places.size()));
+	}
+	more(menu, int(news.size()));
+	menu->addSeparator();
+	QPointer<LiveCheck> asked = check;
+	connect(menu->addAction(tr("Do not report these again")), &QAction::triggered,
+			this, [asked]() {if (asked) asked->dismiss();});
+	menu->addAction(m_check_project);
 }
 
 /**
@@ -1322,6 +1405,19 @@ void QETDiagramEditor::setUpActions()
 	m_layers_status_button->setAutoRaise(true);
 	m_layers_status_button->setToolTip(tr("Show or hide drawing layers, or open layer settings"));
 	statusBar()->addPermanentWidget(m_layers_status_button);
+		//Check while drawing: hidden as long as the edits bring in nothing
+	m_live_check_button = new QToolButton(this);
+	m_live_check_button->setObjectName(QStringLiteral("live_check_button"));
+	m_live_check_button->setIcon(style()->standardIcon(QStyle::SP_MessageBoxWarning));
+	m_live_check_button->setMenu(new QMenu(m_live_check_button));
+	m_live_check_button->setPopupMode(QToolButton::InstantPopup);
+	m_live_check_button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+	m_live_check_button->setAutoRaise(true);
+	m_live_check_button->setToolTip(tr("What the last edits brought in; a click lists it"));
+	connect(m_live_check_button->menu(), &QMenu::aboutToShow,
+			this, &QETDiagramEditor::fillLiveCheckMenu);
+	statusBar()->addPermanentWidget(m_live_check_button);
+	m_live_check_button->hide();
 
 	m_selection_filter_button = new QToolButton(this);
 	m_selection_filter_button->setMenu(m_selection_filter_menu);
@@ -6188,6 +6284,7 @@ void QETDiagramEditor::subWindowActivated(QMdiSubWindow *subWindows)
 	if (m_check_panel_dock && m_check_panel_dock->isVisible()) {
 		m_check_panel_dock->setProject(currentProject());
 	}
+	updateLiveCheck();
 }
 
 /**

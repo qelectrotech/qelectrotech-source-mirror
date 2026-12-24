@@ -230,6 +230,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
 	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
 	ui->m_symbol_ask_label_part_cb->setChecked(QetSettings::askLabelAndPartPlacingSymbol());
+	ui->m_check_while_drawing_cb->setChecked(QetSettings::checkWhileDrawing());
 	{
 		using Numbers = QetSettings::SplitWireNumbers;
 		QComboBox *cb = ui->m_split_wire_numbers_cb;
@@ -683,6 +684,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setFoliosListedByGroup(ui->m_folios_by_group_cb->isChecked());
 	QetSettings::setAskLabelsPlacingMacro(ui->m_macro_ask_labels_cb->isChecked());
 	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
+	QetSettings::setCheckWhileDrawing(ui->m_check_while_drawing_cb->isChecked());
 	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(
 		ui->m_split_wire_numbers_cb->currentData().toInt()));
 	QetSettings::setCellFromDrawnHeaders(ui->m_cell_from_drawn_headers_cb->isChecked());
