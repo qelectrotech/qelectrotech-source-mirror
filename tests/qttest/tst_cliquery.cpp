@@ -138,7 +138,7 @@ private slots:
 		QTest::newRow("qet_devices") << QStringLiteral("qet_devices")
 			<< QStringLiteral("folio_number,folio,position,label,plant,location,kind,sub_kind,function,"
 							  "description,designation,manufacturer,article,supplier,quantity,comment,"
-							  "symbol,device_uuid,folio_uuid,structure_id,model,higher_plant,higher_location");
+							  "symbol,device_uuid,folio_uuid,structure_id,model,higher_plant,higher_location,ean");
 		QTest::newRow("qet_wires") << QStringLiteral("qet_wires")
 			<< QStringLiteral("folio_number,folio,wire_number,from_device,from_terminal,to_device,"
 							  "to_terminal,colour,section,cable,bus,function,voltage,wire_uuid,"
@@ -156,7 +156,7 @@ private slots:
 		QTest::newRow("qet_cables") << QStringLiteral("qet_cables")
 			<< QStringLiteral("structure_id,plant,location,designation,type,cores,drawn_cores,"
 							  "wired_cores,length,folios,folio_number,folio,cable_uuid,manufacturer,article,comment,"
-							  "cross_section,article_number,internal_number,supplier");
+							  "cross_section,article_number,internal_number,supplier,ean");
 		QTest::newRow("qet_plc_io") << QStringLiteral("qet_plc_io")
 			<< QStringLiteral("structure_id,plant,location,plc,article,entry,address,type,function,"
 							  "comment,plc_folio_number,folio_number,folio,position,plc_uuid,slave_uuid");

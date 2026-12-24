@@ -90,6 +90,14 @@ class tst_partsearch : public QObject
 		QCOMPARE(scoreOf(contactor, QStringLiteral("contactor siemens")), -1);
 	}
 
+	void anEanIsFoundWhole()
+	{
+		MaterialRecord record = part(QStringLiteral("P1"), QStringLiteral("relay"));
+		record.setValue(QStringLiteral("GTIN"), QStringLiteral("4006381333931"));
+		QVERIFY(scoreOf(record, QStringLiteral("4006381333931")) > 0);
+		QCOMPARE(scoreOf(record, QStringLiteral("333")), -1);
+	}
+
 	void emptyTextReturnsAllInListOrder()
 	{
 		const QList<MaterialRecord> records{part(QStringLiteral("Z")), part(QStringLiteral("A")), part(QStringLiteral("M"))};

@@ -881,7 +881,7 @@ assigned wire in that list causes the operation to fail before any edit.
 | Property | Value |
 | --- | --- |
 | `designation`, `type`, `manufacturer`, `manufacturer_reference`, `comment`, `installation`, `location`, `length` | Text. Editing `type` changes the description and keeps the existing cores. |
-| `article_number`, `machine_manufacturer_reference`, `supplier` | Text: the article number, internal number and supplier. `article_number` is what an element keeps as `designation`; `manufacturer_reference` is the order number of both. |
+| `article_number`, `machine_manufacturer_reference`, `supplier`, `ean` | Text: the article number, internal number, supplier and EAN. `article_number` is what an element keeps as `designation`; `manufacturer_reference` is the order number of both. |
 | `cross_section` | Text, for example `1.5 mm²`. The wires which are cores of the cable take it as their section. |
 | `show_designation`, `show_type`, `show_installation`, `show_location`, `show_length`, `show_core_names` | `"true"` or `"false"` |
 | `text_offset_x`, `text_offset_y`, `core_offset_x`, `core_offset_y` | Finite scene coordinates |

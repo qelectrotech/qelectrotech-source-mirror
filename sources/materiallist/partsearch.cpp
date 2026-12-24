@@ -154,6 +154,9 @@ int PartSearch::distance(const QString &a, const QString &b)
 
 int PartSearch::score(const MaterialRecord &record, const QStringList &words)
 {
+		//A scanned code: whole or not at all, or any short number would
+		//be found somewhere in the digits of one
+	const QString ean = fold(MaterialList::ean(record.values));
 	QList<Prepared> fields;
 	for (const Field &field : Fields) {
 		const QString text = fold(record.value(QString::fromLatin1(field.column)).trimmed());
@@ -169,6 +172,7 @@ int PartSearch::score(const MaterialRecord &record, const QStringList &words)
 		int best = 0;
 		for (const Prepared &field : std::as_const(fields))
 			best = qMax(best, wordScore(word, glob, field, fuzzy));
+		if (word == ean) best = ExactScore;
 		if (best == 0) return -1;
 		total += best;
 	}

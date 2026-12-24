@@ -145,6 +145,7 @@ class CablePropertiesWidget : public QWidget
 		QLineEdit *m_manufacturer_reference = nullptr;
 		QLineEdit *m_machine_manufacturer_reference = nullptr;
 		QLineEdit *m_supplier = nullptr;
+		QLineEdit *m_ean = nullptr;
 			///The cross-section of each core, which the cores show
 		QLineEdit *m_cross_section = nullptr;
 			///A note of the user's own, never drawn either
