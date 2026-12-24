@@ -1728,6 +1728,14 @@ ProjectCheck::Result ProjectCheck::clampingPoints(QETProject *project)
 			for (const auto &level : block->realTerminals())
 				check(QVector<QSharedPointer<RealTerminal>>{level}
 					  + block->joinedDrawingsOf(level));
+		//Those in no terminal strip are joined to none
+	for (Diagram *diagram : schematicFolios(project))
+		for (Element *element : diagram->elements()) {
+			auto *terminal = qobject_cast<TerminalElement *>(element);
+			if (!terminal || !isSchematicSymbol(element)) continue;
+			const auto real = terminal->realTerminal();
+			if (real && !real->parentStrip()) check({real});
+		}
 	return result;
 }
 

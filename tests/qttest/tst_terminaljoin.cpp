@@ -463,6 +463,23 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(found_.first().places.first().item.data(), other_->element());
 	}
 
+		//Nor is a terminal in no terminal strip left out
+	void theProjectCheckReadsALooseTerminal()
+	{
+		const auto other_ = other();
+		TerminalStrip *strip = other_->parentStrip();
+		strip->unBridge({head(), other_});
+		QVERIFY(strip->removeTerminal(other_));
+		QVERIFY(!other_->parentStrip());
+		QCOMPARE(clampingFindings(), QStringList());
+		setForm(other_, ElementData::TFormFeedThrough2);
+		setClampingPoints(other_, QStringLiteral("1,3"));
+		const auto found_ = clampingFindings();
+		QCOMPARE(found_.size(), 1);
+		QVERIFY(found_.first().contains(
+			QStringLiteral("clamping point 3 is used, the block has 2")));
+	}
+
 		//The layout taken before a join puts everything back
 	void theLayoutUndoesAJoin()
 	{
