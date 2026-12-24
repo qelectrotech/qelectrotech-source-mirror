@@ -52,6 +52,11 @@ namespace BomExport
 			/// The cables which have a part number are parts too, one
 			/// each, read from qet_cables
 		bool cables = true;
+			/// One line per article number instead of manufacturer and
+			/// order number (#2145). A part without an article number is
+			/// grouped as before. The list gets a column article_number,
+			/// and part_number is named order_number.
+		bool by_article_number = false;
 	};
 	QString groupedQuery(const GroupedOptions &options = GroupedOptions());
 		/// One CSV record: every field quoted, ';' between them, '\n'
