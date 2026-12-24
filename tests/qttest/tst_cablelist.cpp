@@ -193,6 +193,18 @@ class tst_cablelist : public QObject
 					part->cable()->setProperties(properties);
 					QVERIFY(part->boundingRect().top() > 50);
 				}
+					//Upright and without a text of its own, the slashes
+					//reach out furthest: a click on them is the cable's
+				CableProperties bare;
+				part->cable()->setProperties(bare);
+				CableProperties unnamed = part->cable()->properties();
+				unnamed.show_core_names = false;
+				part->cable()->setProperties(unnamed);
+				part->setLine({300, 200}, {300, 400});
+				const QRectF box = part->boundingRect();
+				const QRectF grab = part->shape().boundingRect();
+				QVERIFY2(box.contains(grab), qPrintable(
+					QStringLiteral("%1 < %2").arg(grab.left()).arg(box.left())));
 			}
 		}
 		QVERIFY(parts > 0);
