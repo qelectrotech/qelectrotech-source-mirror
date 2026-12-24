@@ -23,6 +23,7 @@
 #include <QHash>
 #include <QList>
 #include <QObject>
+#include <QPointer>
 #include <QSet>
 #include <QUuid>
 
@@ -75,11 +76,24 @@ class WaitingContacts : public QObject
 		void followSteps(int from, int to);
 		void undoLinks(int place);
 		void redoLinks(int place);
+		bool eventFilter(QObject *watched, QEvent *event) override;
 		bool waitForTyping();
+		void stopTyping();
+		void typed();
 		void linkContacts();
-		QSet<QUuid> readDevices(const QHash<QUuid, QString> &waiting,
+			/// The ID a contact waits for, and whether it says the place too
+			/// (DeviceById::keptWithPlace())
+		struct Wait
+		{
+			QString id;
+			bool with_place = false;
+		};
+		using Waits = QHash<QUuid, Wait>;
+		QSet<QUuid> readDevices(const Waits &waiting,
 								const QHash<QUuid, DeviceById::Label> &labels);
-		QHash<QUuid, QString> waitingContacts(QHash<QUuid, DeviceById::Label> *labels);
+		Waits storedWaits(QHash<QUuid, QUuid> *at_own_place = nullptr) const;
+		bool anotherWaits() const;
+		Waits waitingContacts(QHash<QUuid, DeviceById::Label> *labels);
 		QHash<QUuid, QString> idsAtOwnPlace(const QHash<QUuid, QUuid> &contacts) const;
 
 	private:
@@ -99,8 +113,12 @@ class WaitingContacts : public QObject
 		QHash<QUuid, QPair<QString, QString>> m_placed;
 			/// Those of them which are at another place since the last step
 		QSet<QUuid> m_moved;
-			/// A field being typed in: what it gives is looked at once it is left
-		QMetaObject::Connection m_typing;
+			/// The IDs waited for when the devices were read, as they are kept
+		QHash<QUuid, QString> m_awaited;
+			/// A field being typed in: what it gives is looked at once it is
+			/// entered, left or gone
+		QPointer<QLineEdit> m_field;
+		QList<QMetaObject::Connection> m_typing;
 };
 
 #endif // WAITINGCONTACTS_H

@@ -657,7 +657,7 @@ void DeleteQGraphicsItemCommand::redo()
 		m_diagram->removeItem(item);
 
 	for (auto it = m_left_waiting.cbegin() ; it != m_left_waiting.cend() ; ++it)
-		DeviceById::setWaitingId(it.key(), it.value().second);
+		DeviceById::setKeptId(it.key(), it.value().second);
 
 		//A folio report carries a cable core over to the next sheet:
 		//taking one away (putting it back is undo, below) changes which

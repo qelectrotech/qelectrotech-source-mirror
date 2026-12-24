@@ -808,6 +808,7 @@ void LinkSingleElementWidget::linkTriggered()
 	if(!m_qtwi_at_context_menu)
 		return;
 
+	m_wait = false;
 	m_element_to_link = elementOf(m_qtwi_at_context_menu);
 	if (!prepareLink())
 		return;
@@ -1070,7 +1071,9 @@ void LinkSingleElementWidget::idEntered()
 
 	const QList<DeviceById::Device> found = DeviceById::find(m_devices, typed);
 	if (found.isEmpty() && can_wait) {
-		if (!(DeviceById::toKeep(m_element, typed) == DeviceById::keptId(m_element))) waitFor(typed);
+			//The label a linked one has is from before: it waits for none
+		if (linked || !(DeviceById::toKeep(m_element, typed) == DeviceById::keptId(m_element)))
+			waitFor(typed);
 		say(tr("No device has the ID %1 yet: this contact waits for it.").arg(typed));
 		return;
 	}
@@ -1243,6 +1246,7 @@ void LinkSingleElementWidget::headerCustomContextMenuRequested(
 
 void LinkSingleElementWidget::on_m_unlink_pb_clicked()
 {
+	m_wait = false;
 	m_unlink = true;
 	
 	if(m_live_edit)

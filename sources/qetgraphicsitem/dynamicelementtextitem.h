@@ -189,6 +189,7 @@ class DynamicElementTextItem : public DiagramTextItem
 		void clearFormulaConnection();
 		/// Whether this text draws a label, and not the terminal number or another information
 		bool drawsLabel() const;
+		bool showsWaitingLabel() const;
 		/// Watch the element the label this text draws comes from (@sa labelSource())
 		void watchLabelSource();
 		void updateReportFormulaConnection();

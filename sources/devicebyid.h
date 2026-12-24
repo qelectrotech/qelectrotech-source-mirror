@@ -69,7 +69,9 @@ namespace DeviceById
 		/// Those of @p devices with the ID @p typed, letter case as the
 		/// check for duplicate labels takes it. More than one when the ID
 		/// does not say which: it is up to the user, never guessed.
-	QList<Device> find(const QList<Device> &devices, const QString &typed);
+		/// With @p with_place an ID without a place is that of a device
+		/// which has none (keptWithPlace()).
+	QList<Device> find(const QList<Device> &devices, const QString &typed, bool with_place = false);
 
 		/// Whether @p contact may keep the ID of a device not drawn yet: a
 		/// contact of a project with QETProject::contactsFollowId(), not a
@@ -79,17 +81,22 @@ namespace DeviceById
 		/// nothing else draws. An ID at the place of the contact is kept as
 		/// the label alone, K1 for +CP1-K1, so that the drawing and the lists
 		/// show it as they show a device; its place is then the contact's,
-		/// also when that changes.
+		/// also when that changes. At another place, or for a device which
+		/// has none where others share its label, the label is the full ID.
 	struct KeptId
 	{
 		QString label;
 		bool own_place = false;
+		bool full_id = false;
 		bool operator==(const KeptId &other) const
-		{return label == other.label && own_place == other.own_place;}
+		{return label == other.label && own_place == other.own_place && full_id == other.full_id;}
 	};
 	KeptId keptId(const Element *contact);
 		/// KeptId::own_place of a contact with @p information
 	bool keptAtOwnPlace(const DiagramContext &information);
+		/// Whether the ID a contact with @p information waits for says the
+		/// place too, be it none: K1 is not any K1 then
+	bool keptWithPlace(const DiagramContext &information);
 		/// No undo step: for the commands
 	void setKeptId(Element *contact, const KeptId &id);
 		/// How @p contact would keep the ID @p id
@@ -105,7 +112,7 @@ namespace DeviceById
 	void setWaitingId(Element *contact, const QString &id);
 		/// The ID by which @p contact would find @p master again: its label
 		/// when that is enough, else its full ID
-	QString idToWaitFor(const Element *contact, Element *master);
+	KeptId idToWaitFor(const Element *contact, Element *master);
 }
 
 #endif // DEVICEBYID_H

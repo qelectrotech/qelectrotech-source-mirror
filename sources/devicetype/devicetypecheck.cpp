@@ -18,6 +18,7 @@
 #include "devicetypecheck.h"
 
 #include "../ElementsCollection/elementslocation.h"
+#include "../devicebyid.h"
 #include "../diagram.h"
 #include "../duplicatelabels.h"
 #include "../qetgraphicsitem/element.h"
@@ -291,6 +292,8 @@ namespace DeviceTypeCheck
 					if (unlinked && head == element && (element->linkType() & Element::Slave)
 						&& (all || !typeNameOf(element->elementInformations()).isEmpty()))
 						*unlinked << element;
+						//Waiting for a device it is not yet part of it
+					if (element != only && !DeviceById::waitingLabel(element).isEmpty()) continue;
 					const QString label = deviceLabel(head);
 					if (label.isEmpty()) continue;
 					if (only && label != only_label) continue;

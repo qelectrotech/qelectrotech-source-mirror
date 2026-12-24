@@ -5376,9 +5376,16 @@ static QString elementStructureIdSql(const QString &plant, const QString &locati
 									 const QString &label, const QString &own,
 									 const QString &box, const QString &folio_uuid)
 {
-	return levelsStructureIdSql(plant, location, label, box + QStringLiteral(".product"),
+	const QString id = levelsStructureIdSql(plant, location, label, box + QStringLiteral(".product"),
 		elementHigherLevelSql(QStringLiteral("higher_plant"), own, box, folio_uuid),
 		elementHigherLevelSql(QStringLiteral("higher_location"), own, box, folio_uuid));
+		//The label of a contact waiting for a device at another place is
+		//the device's full ID (DeviceById::KeptId::full_id)
+	return QStringLiteral("(CASE WHEN EXISTS(SELECT 1 FROM element_information wi "
+						  "WHERE wi.element_uuid = %1.element_uuid AND wi.name = 'waits_for_full_id' "
+						  "AND wi.value = 'true') THEN CASE WHEN substr(TRIM(%2), 1, 1) IN ('=', '+', '-') "
+						  "THEN TRIM(%2) ELSE '-' || TRIM(%2) END ELSE %3 END)")
+			.arg(own, label, id);
 }
 
 static QString levelsStructureIdSql(const QString &plant, const QString &location,

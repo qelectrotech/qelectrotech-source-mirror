@@ -582,6 +582,17 @@ bool DynamicElementTextItem::drawsLabel() const
 }
 
 /**
+	@brief DynamicElementTextItem::showsWaitingLabel
+	@return whether this text draws the ID its contact waits for: no other
+	element gives it a label then (@sa elementInfoChanged())
+*/
+bool DynamicElementTextItem::showsWaitingLabel() const
+{
+	return drawsLabel() && parentElement() && !elementUseForInfo()
+			&& !DeviceById::waitingLabel(parentElement()).isEmpty();
+}
+
+/**
 	@brief DynamicElementTextItem::watchLabelSource
 	Watch the element this text draws the label from, so that a change of
 	that label redraws this text: for a PLC slave its master, whose copy of
@@ -739,6 +750,10 @@ void DynamicElementTextItem::setTextFrom(DynamicElementTextItem::TextFrom text_f
 		if(old_text_from == UserText)
 			connect(elementUseForInfo(), &Element::elementInfoChange, this, &DynamicElementTextItem::elementInfoChanged);
 	}
+	else if (showsWaitingLabel())
+	{
+		elementInfoChanged();
+	}
 		//The label this text draws may come from another element than this
 		//one -- a slave's master -- and must be followed there as well,
 		//whichever kind of text this became (@sa labelSource())
@@ -831,6 +846,9 @@ void DynamicElementTextItem::setInfoName(const QString &info_name)
 	else if(elementUseForInfo() && m_text_from == DynamicElementTextItem::ElementInfo) {
 		setPlainText(elementUseForInfo()->infoForDisplay(info_name));
 	}
+	else if (showsWaitingLabel()) {
+		elementInfoChanged();
+	}
 
 		//A field which becomes, or stops being, the field for the
 		//terminal number changes what the label of the symbol leaves
@@ -896,6 +914,10 @@ void DynamicElementTextItem::setCompositeText(const QString &text)
 		setupFormulaConnection();
 		updateLabel();
 		updateXref();
+	}
+	else if (showsWaitingLabel())
+	{
+		elementInfoChanged();
 	}
 	else if (m_text_from == DynamicElementTextItem::CompositeText)
 	{

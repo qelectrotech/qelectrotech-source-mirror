@@ -38,6 +38,9 @@ namespace DeviceById
 			/// The information KeptId::own_place is saved as, only when set
 		const QString OwnPlaceKey = QStringLiteral("waits_at_own_place");
 
+			/// The information KeptId::full_id is saved as, only when set
+		const QString FullIdKey = QStringLiteral("waits_for_full_id");
+
 			/// @p label with its sign: K1 and -K1 are one ID
 		QString withSign(const QString &label)
 		{
@@ -203,13 +206,16 @@ namespace DeviceById
 		return false;
 	}
 
-	QList<Device> find(const QList<Device> &devices, const QString &typed)
+	QList<Device> find(const QList<Device> &devices, const QString &typed, bool with_place)
 	{
 		const Qt::CaseSensitivity sensitivity = QetSettings::duplicateLabelsCaseSensitive()
 				? Qt::CaseSensitive : Qt::CaseInsensitive;
+		const bool no_place = with_place && beginnings(typed.trimmed()).isEmpty();
+		const QString whole = withSign(typed.trimmed());
 		QList<Device> found;
 		for (const Device &device : devices)
-			if (matches(device, typed, sensitivity)) found << device;
+			if (no_place ? device.id.compare(whole, sensitivity) == 0
+						 : matches(device, typed, sensitivity)) found << device;
 		return found;
 	}
 
@@ -225,7 +231,8 @@ namespace DeviceById
 	KeptId keptId(const Element *contact)
 	{
 		const DiagramContext info = contact->elementInformations();
-		return {info.value(QStringLiteral("label")).toString(), keptAtOwnPlace(info)};
+		return {info.value(QStringLiteral("label")).toString(), keptAtOwnPlace(info),
+				info.value(FullIdKey).toString() == QLatin1String("true")};
 	}
 
 	void setKeptId(Element *contact, const KeptId &id)
@@ -236,6 +243,8 @@ namespace DeviceById
 		else info.addValue(QStringLiteral("label"), id.label);
 		if (id.own_place) info.addValue(OwnPlaceKey, QStringLiteral("true"), false);
 		else info.remove(OwnPlaceKey);
+		if (id.full_id) info.addValue(FullIdKey, QStringLiteral("true"), false);
+		else info.remove(FullIdKey);
 		contact->setElementInformations(info);
 		if (contact->diagram() && contact->diagram()->project())
 			contact->diagram()->project()->dataBase()->elementInfoChanged(contact);
@@ -252,12 +261,18 @@ namespace DeviceById
 			if (text.size() > before.size() && text.startsWith(before, Qt::CaseInsensitive))
 				return {text.mid(before.size()), true};
 		}
-		return {text, false};
+		return {text, false, true};
 	}
 
 	bool keptAtOwnPlace(const DiagramContext &information)
 	{
 		return information.value(OwnPlaceKey).toString() == QLatin1String("true");
+	}
+
+	bool keptWithPlace(const DiagramContext &information)
+	{
+		return keptAtOwnPlace(information)
+				|| information.value(FullIdKey).toString() == QLatin1String("true");
 	}
 
 	QString waitingLabel(const Element *contact)
@@ -281,15 +296,21 @@ namespace DeviceById
 		setKeptId(contact, toKeep(contact, id));
 	}
 
-	QString idToWaitFor(const Element *contact, Element *master)
+	KeptId idToWaitFor(const Element *contact, Element *master)
 	{
 		const QString label = DuplicateLabels::identifier(DuplicateLabels::displayedLabel(master));
-		if (label.isEmpty() || !contact->diagram()) return QString();
+		if (label.isEmpty() || !contact->diagram()) return KeptId();
 		const QHash<QUuid, Label> others = labels(contact->diagram()->project());
 		for (auto it = others.cbegin() ; it != others.cend() ; ++it)
 			if (it.key() != master->uuid()
 				&& withSign(it.value().label).compare(withSign(label), Qt::CaseInsensitive) == 0)
-				return idOf(master);
-		return label;
+			{
+				const QString id = idOf(master);
+				const KeptId kept = toKeep(contact, id);
+				if (kept.own_place || kept.full_id) return kept;
+					//It has no place: K1 alone would be any of them
+				return {id == withSign(label) ? label : id, false, true};
+			}
+		return toKeep(contact, label);
 	}
 }

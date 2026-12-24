@@ -27,6 +27,7 @@
 #include "undocommand/linkelementcommand.h"
 
 #include <QApplication>
+#include <QFocusEvent>
 #include <QLineEdit>
 #include <QPointer>
 #include <QSet>
@@ -61,7 +62,7 @@ void WaitingContacts::readDevices()
 		//after the step which makes one wait
 	if (!m_project->contactsFollowId()) return;
 	QHash<QUuid, DeviceById::Label> labels;
-	const QHash<QUuid, QString> waiting = waitingContacts(&labels);
+	const Waits waiting = waitingContacts(&labels);
 	if (!waiting.isEmpty()) readDevices(waiting, labels);
 }
 
@@ -69,29 +70,30 @@ void WaitingContacts::readDevices()
 	@brief WaitingContacts::readDevices
 	Read the devices anew, their @p labels, for the contacts @p waiting. This is done after
 	each step while a contact waits: the full ID, slow to work out, is read
-	only where one waits for a label with its place, and on built folios
+	only where one waits for an ID which says it, and on built folios
 	(one not built changes with its label only).
 	@return those whose ID is not the one read before, which a contact may
 	wait for
 */
-QSet<QUuid> WaitingContacts::readDevices(const QHash<QUuid, QString> &waiting,
+QSet<QUuid> WaitingContacts::readDevices(const Waits &waiting,
 										 const QHash<QUuid, DeviceById::Label> &labels)
 {
 	const QHash<QUuid, QString> labels_before = m_labels, ids_before = m_ids;
 	m_labels.clear();
 	m_ids.clear();
 	m_known = true;
-	const QStringList all_ids = waiting.values();
-	const QSet<QString> ids(all_ids.begin(), all_ids.end());
+	QHash<QString, bool> ids;
+	for (const Wait &wait : waiting)
+		ids[wait.id] |= wait.with_place || wait.id.startsWith(QLatin1Char('='))
+				|| wait.id.startsWith(QLatin1Char('+'));
 	QHash<QUuid, QSet<QUuid>> placed;
 	QSet<QUuid> fresh;
 	for (auto it = labels.cbegin() ; it != labels.cend() ; ++it) {
 		m_labels.insert(it.key(), it.value().label);
-		for (const QString &id : ids) {
-			if (!DeviceById::endsWithLabel(id, it.value().label)) continue;
+		for (auto id = ids.cbegin() ; id != ids.cend() ; ++id) {
+			if (!DeviceById::endsWithLabel(id.key(), it.value().label)) continue;
 			if (labels_before.value(it.key()) != it.value().label) fresh << it.key();
-			if (id.startsWith(QLatin1Char('=')) || id.startsWith(QLatin1Char('+')))
-				placed[it.value().folio] << it.key();
+			if (id.value()) placed[it.value().folio] << it.key();
 		}
 	}
 	if (placed.isEmpty()) return fresh;
@@ -130,13 +132,13 @@ void WaitingContacts::stackMoved(int index)
 	if (!m_project->contactsFollowId()) return;
 		//What undo and redo give back was linked, or not, when it was done
 	if (undone || redone || !m_stack->count()) {
-		disconnect(m_typing);
+		stopTyping();
 		readDevices();
 	} else if (!waitForTyping()) {
 		linkContacts();
-	} else if (!m_known) {
-			//The first contact waiting: the devices as they are now. The
-			//field may be gone without a word, with the window it is in
+	} else if (!m_known || anotherWaits()) {
+			//The devices as they are when it starts to wait: only what
+			//comes after gives one the ID
 		readDevices();
 	}
 }
@@ -213,18 +215,52 @@ void WaitingContacts::redoLinks(int place)
 	A label typed in the properties panel is a step at each key: K1 on the
 	way to K12 is no ID yet
 	@return whether a field is being typed in; the contacts are then linked
-	when it is entered or left
+	when it is entered, left or gone. Entered it may be already: Enter in a
+	window presses its OK button, which makes the step after it
 */
 bool WaitingContacts::waitForTyping()
 {
-	disconnect(m_typing);
+	stopTyping();
 	auto *field = qobject_cast<QLineEdit *>(QApplication::focusWidget());
 	if (!field || !field->isModified()) return false;
-	m_typing = connect(field, &QLineEdit::editingFinished, this, [this]() {
-		disconnect(m_typing);
-		if (m_project->contactsFollowId() && m_index > 0) linkContacts();
-	});
+	m_field = field;
+	field->installEventFilter(this);
+	m_typing << connect(field, &QLineEdit::editingFinished, this, &WaitingContacts::typed)
+			 << connect(field, &QObject::destroyed, this, &WaitingContacts::typed, Qt::QueuedConnection);
 	return true;
+}
+
+void WaitingContacts::stopTyping()
+{
+	for (const auto &connection : std::as_const(m_typing)) disconnect(connection);
+	m_typing.clear();
+	if (m_field) m_field->removeEventFilter(this);
+	m_field.clear();
+}
+
+void WaitingContacts::typed()
+{
+	if (m_typing.isEmpty()) return;
+	stopTyping();
+	if (m_project->contactsFollowId() && m_index > 0) linkContacts();
+}
+
+/**
+	@brief WaitingContacts::eventFilter
+	The field typed in is left or hidden. Not with its window only: the
+	user comes back to it
+*/
+bool WaitingContacts::eventFilter(QObject *watched, QEvent *event)
+{
+	if (watched == m_field) {
+		const auto reason = event->type() == QEvent::FocusOut
+				? static_cast<QFocusEvent *>(event)->reason() : Qt::NoFocusReason;
+		if (event->type() == QEvent::Hide
+			|| (event->type() == QEvent::FocusOut && reason != Qt::ActiveWindowFocusReason
+				&& reason != Qt::PopupFocusReason))
+			QTimer::singleShot(0, this, &WaitingContacts::typed);
+	}
+	return QObject::eventFilter(watched, event);
 }
 
 /**
@@ -235,7 +271,7 @@ bool WaitingContacts::waitForTyping()
 void WaitingContacts::linkContacts()
 {
 	QHash<QUuid, DeviceById::Label> labels;
-	const QHash<QUuid, QString> waiting = waitingContacts(&labels);
+	const Waits waiting = waitingContacts(&labels);
 	if (waiting.isEmpty() || !m_known) {
 		readDevices();
 		return;
@@ -253,9 +289,9 @@ void WaitingContacts::linkContacts()
 	QList<QUuid> contacts = waiting.keys();
 	std::sort(contacts.begin(), contacts.end());
 	for (const QUuid &uuid : std::as_const(contacts)) {
-		const QString id = waiting.value(uuid);
-		if (!moved.contains(uuid) && DeviceById::find(fresh, id).isEmpty()) continue;
-		const QList<DeviceById::Device> found = DeviceById::find(devices, id);
+		const auto [id, with_place] = waiting.value(uuid);
+		if (!moved.contains(uuid) && DeviceById::find(fresh, id, with_place).isEmpty()) continue;
+		const QList<DeviceById::Device> found = DeviceById::find(devices, id, with_place);
 		if (found.size() != 1) continue;
 		Element *contact = m_project->buildSymbol(uuid);
 		Element *master = m_project->buildSymbol(found.first().uuid);
@@ -291,16 +327,13 @@ void WaitingContacts::linkContacts()
 }
 
 /**
-	@brief WaitingContacts::waitingContacts
-	@param labels : gets the labels of the devices, when a contact waits
-	@return the ID each contact waits for by the contact's uuid, on folios
-	built or not. The place of one waiting at its own is slow to work out:
-	it is added only where a device has the label.
+	@brief WaitingContacts::storedWaits
+	@param at_own_place : gets those waiting at their own place, with their folio
+	@return the ID each contact waits for as it is kept, without that place
 */
-QHash<QUuid, QString> WaitingContacts::waitingContacts(QHash<QUuid, DeviceById::Label> *labels)
+WaitingContacts::Waits WaitingContacts::storedWaits(QHash<QUuid, QUuid> *at_own_place) const
 {
-	QHash<QUuid, QString> waiting;
-	QHash<QUuid, QUuid> at_own_place;
+	Waits waiting;
 		//The kind of a contact placed since the project was opened is not
 		//in the database: linkContacts() asks the contact itself
 	QSqlQuery query = m_project->dataBase()->newQuery(QStringLiteral(
@@ -310,10 +343,41 @@ QHash<QUuid, QString> WaitingContacts::waitingContacts(QHash<QUuid, DeviceById::
 			.arg(ElementData::slaveTypeToString(ElementData::PLCSlave)));
 	while (query.next()) {
 		const QUuid uuid(query.value(0).toString());
-		waiting.insert(uuid, query.value(1).toString().trimmed());
-		if (DeviceById::keptAtOwnPlace(m_project->dataBase()->elementInformation(uuid)))
-			at_own_place.insert(uuid, QUuid(query.value(2).toString()));
+		const DiagramContext information = m_project->dataBase()->elementInformation(uuid);
+		waiting.insert(uuid, {query.value(1).toString().trimmed(), DeviceById::keptWithPlace(information)});
+		if (at_own_place && DeviceById::keptAtOwnPlace(information))
+			at_own_place->insert(uuid, QUuid(query.value(2).toString()));
 	}
+	return waiting;
+}
+
+/**
+	@brief WaitingContacts::anotherWaits
+	@return whether a contact waits for an ID it did not wait for when the
+	devices were read
+*/
+bool WaitingContacts::anotherWaits() const
+{
+	const Waits waiting = storedWaits();
+	for (auto it = waiting.cbegin() ; it != waiting.cend() ; ++it)
+		if (m_awaited.value(it.key()) != it.value().id) return true;
+	return false;
+}
+
+/**
+	@brief WaitingContacts::waitingContacts
+	@param labels : gets the labels of the devices, when a contact waits
+	@return the ID each contact waits for by the contact's uuid, on folios
+	built or not. The place of one waiting at its own is slow to work out:
+	it is added only where a device has the label.
+*/
+WaitingContacts::Waits WaitingContacts::waitingContacts(QHash<QUuid, DeviceById::Label> *labels)
+{
+	QHash<QUuid, QUuid> at_own_place;
+	Waits waiting = storedWaits(&at_own_place);
+	m_awaited.clear();
+	for (auto it = waiting.cbegin() ; it != waiting.cend() ; ++it)
+		m_awaited.insert(it.key(), it.value().id);
 	const QHash<QUuid, QPair<QString, QString>> placed_before = m_placed;
 	m_placed.clear();
 	m_moved.clear();
@@ -328,19 +392,19 @@ QHash<QUuid, QString> WaitingContacts::waitingContacts(QHash<QUuid, DeviceById::
 	for (const DeviceById::Label &label : std::as_const(*labels)) known << folded(label.label);
 	at_own_place.removeIf([&](QHash<QUuid, QUuid>::iterator it) {
 			//A1-K1 may be K1 in the box -A1
-		const QString label = folded(waiting.value(it.key()));
+		const QString label = folded(waiting.value(it.key()).id);
 		for (int at = 0 ; at >= 0 ; at = int(label.indexOf(QLatin1Char('-'), at + 1)))
 			if (known.contains(label.mid(at))) return false;
 		return true;
 	});
 	const QHash<QUuid, QString> ids = idsAtOwnPlace(at_own_place);
 	for (auto it = ids.cbegin() ; it != ids.cend() ; ++it) {
-		const QString label = waiting.value(it.key());
+		const QString label = waiting.value(it.key()).id;
 		m_placed.insert(it.key(), {label, it.value()});
 		const auto before = placed_before.constFind(it.key());
 		if (before != placed_before.cend() && before->first == label && before->second != it.value())
 			m_moved << it.key();
-		waiting.insert(it.key(), it.value());
+		waiting.insert(it.key(), {it.value(), true});
 	}
 	return waiting;
 }

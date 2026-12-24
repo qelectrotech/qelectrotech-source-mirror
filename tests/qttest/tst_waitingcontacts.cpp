@@ -15,6 +15,9 @@
 #include <qetinformation.h>
 #include <qetproject.h>
 #include <qetresult.h>
+#include <devicetype/devicetype.h>
+#include <devicetype/devicetypelink.h>
+#include <projectcheck/checkfixes.h>
 #include <ui/elementinfopartwidget.h>
 #include <ui/elementinfowidget.h>
 #include <ui/elementpropertieswidget.h>
@@ -24,15 +27,18 @@
 #include <undocommand/linkelementcommand.h>
 
 #include <QAction>
+#include <QDialog>
 #include <QDomDocument>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMainWindow>
+#include <QPushButton>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QUndoStack>
+#include <QVBoxLayout>
 #include <QtTest>
 
 /**
@@ -625,6 +631,207 @@ class tst_waitingcontacts : public QObject
 		QCOMPARE(master->linkedElements().first()->uuid(), contact);
 		stack->undo();
 		QCOMPARE(DeviceById::waitingId(project.buildSymbol(contact)), QStringLiteral("+FIELD-K1"));
+	}
+
+	static void located(Element *element, const char *location)
+	{
+		const DiagramContext old = element->elementInformations();
+		DiagramContext info = old;
+		info.addValue(QStringLiteral("location"), QLatin1String(location));
+		element->diagram()->undoStack().push(new ChangeElementInformationCommand(element, old, info));
+	}
+
+		//In the properties window: an ID no device has, then unlinked
+	void unlinkedAfterAnUnknownId()
+	{
+		Plant plant;
+		plant.first->undoStack().push(labelled(plant.coil, "K1"));
+		type(plant.contact, "K1");
+		QVERIFY(!plant.contact->isFree());
+		ElementPropertiesWidget panel(plant.contact);
+		auto *edit = panel.findChild<QLineEdit *>(QStringLiteral("m_id_field"));
+		edit->selectAll();
+		QTest::keyClicks(edit, "K99");
+		QTest::keyClick(edit, Qt::Key_Return);
+		auto *unlink = panel.findChild<QPushButton *>(QStringLiteral("m_unlink_pb"));
+		QVERIFY(unlink);
+		unlink->click();
+		panel.apply();
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(DeviceById::waitingId(plant.contact), QString());
+	}
+
+		//Enter in a window: the field is entered first, then OK pressed
+	void theLabelIsEnteredInAWindow()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		type(plant.contact, "K1");
+		QDialog window;
+		auto *layout = new QVBoxLayout(&window);
+		auto *edit = new QLineEdit;
+		auto *ok = new QPushButton;
+		layout->addWidget(edit);
+		layout->addWidget(ok);
+		ok->setDefault(true);
+		connect(ok, &QPushButton::clicked, &window, [&]() {
+			stack->push(labelled(plant.coil, edit->text()));
+			window.accept();
+		});
+		window.show();
+		window.activateWindow();
+		QVERIFY(QTest::qWaitForWindowActive(&window));
+		edit->setFocus();
+		QTest::keyClicks(edit, "K1");
+		QTest::keyClick(edit, Qt::Key_Return);
+		QTRY_COMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		stack->undo();
+		QVERIFY(plant.contact->isFree());
+	}
+
+		//Linked while the option was off, it kept the ID it waited for
+	void aLinkedContactWaitsAgain()
+	{
+		Plant plant;
+		type(plant.contact, "K9");
+		plant.project.setContactsFollowId(false);
+		auto *link = new LinkElementCommand(plant.contact);
+		link->setLink(plant.coil);
+		plant.project.undoStack()->push(link);
+		plant.project.setContactsFollowId(true);
+		QVERIFY(!plant.contact->isFree());
+		type(plant.contact, "K9");
+		QVERIFY(plant.contact->isFree());
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("K9"));
+	}
+
+		//The deleted coil had no place, and another place has its label
+	void aDeletedCoilWithNoPlace()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		stack->push(labelled(plant.coil, "K1"));
+		type(plant.contact, "K1");
+		Element *far = place(plant.first, plant.coil_symbol, QPointF(500, 100),
+							 {{QStringLiteral("location"), QStringLiteral("CP2")}});
+		stack->push(labelled(far, "K1"));
+		remove(plant.coil);
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+		stack->push(labelled(far, "K2"));
+		stack->push(labelled(far, "K1"));
+		QVERIFY(plant.contact->isFree());
+		Element *next = place(plant.first, plant.coil_symbol, QPointF(300, 100));
+		stack->push(labelled(next, "K1"));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({next}));
+	}
+
+		//As theFieldIsGoneBeforeTheCoil(), with a contact waiting already
+	void anotherOneStartsToWait()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		stack->push(labelled(plant.coil, "K1"));
+		Element *second = place(plant.second, plant.contact_symbol, QPointF(200, 300));
+		type(second, "K9");
+		auto *edit = new QLineEdit;
+		edit->show();
+		edit->activateWindow();
+		QVERIFY(QTest::qWaitForWindowActive(edit));
+		edit->setFocus();
+		QTest::keyClicks(edit, "x");
+		auto *wait = new LinkElementCommand(plant.contact);
+		wait->setWaitingId(QStringLiteral("+CP1-K1"));
+		stack->push(wait);
+		delete edit;
+		located(plant.coil, "CP1");
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+	}
+
+		//The project check goes by the place of the ID too
+	void theCheckOffersTheRightDevice()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		located(plant.contact, "FIELD");
+		type(plant.contact, "+FIELD-K1");
+		located(plant.coil, "CP1");
+		stack->push(labelled(plant.coil, "K1"));
+		const auto offered = [&plant]() {
+			const auto kind = ProjectCheck::Kind::UnlinkedContacts;
+			const auto found = ProjectCheck::run(&plant.project, kind).findings;
+			return found.isEmpty() ? QStringLiteral("nothing found")
+								   : CheckFixes::label(&plant.project, kind, found.first());
+		};
+		QCOMPARE(offered(), QString());
+			//There already when the contact starts to wait: not linked by itself
+		type(plant.contact, "");
+		plant.project.setContactsFollowId(false);
+		stack->push(labelled(plant.contact, "K1"));
+		plant.project.setContactsFollowId(true);
+		QVERIFY(plant.contact->isFree());
+		QVERIFY2(offered().contains(QStringLiteral("K1")), qPrintable(offered()));
+	}
+
+		//The lists show the ID as it is, not behind the contact's own place
+	void anIdAtAnotherPlaceInTheLists()
+	{
+		Plant plant;
+		const auto listed = [&plant]() {
+			QSqlQuery query = plant.project.dataBase()->newQuery(QStringLiteral(
+				"SELECT structure_id FROM qet_devices WHERE device_uuid = '%1'").arg(plant.contact->uuid().toString()));
+			return query.next() ? query.value(0).toString() : QString();
+		};
+		located(plant.contact, "FIELD");
+		type(plant.contact, "+CP2-K1");
+		QCOMPARE(listed(), QStringLiteral("+CP2-K1"));
+		QVERIFY(QETInformation::elementCustomInfoKeys(plant.contact->elementInformations().keys()).isEmpty());
+		type(plant.contact, "K1");
+		QCOMPARE(listed(), QStringLiteral("+FIELD-K1"));
+	}
+
+		//A text changed while its contact waits
+	void aTextIsGivenTheLabel()
+	{
+		Plant plant;
+		type(plant.contact, "K1");
+		DynamicElementTextItem *text = plant.contact->dynamicTextItems().first();
+		text->setTextFrom(DynamicElementTextItem::CompositeText);
+		text->setCompositeText(QStringLiteral("Relay %{label}"));
+		QCOMPARE(text->toPlainText(), QStringLiteral("Relay K1"));
+		text->setCompositeText(QStringLiteral("Of %{label}"));
+		QCOMPARE(text->toPlainText(), QStringLiteral("Of K1"));
+		text->setTextFrom(DynamicElementTextItem::ElementInfo);
+		QCOMPARE(text->toPlainText(), QStringLiteral("K1"));
+		text->setInfoName(QStringLiteral("comment"));
+		text->setPlainText(QStringLiteral("old"));
+		text->setInfoName(QStringLiteral("label"));
+		QCOMPARE(text->toPlainText(), QStringLiteral("K1"));
+	}
+
+		//One waiting takes no contact of the device's type
+	void aWaitingContactTakesNoPart()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		DeviceType relay;
+		relay.name = QStringLiteral("RELAY");
+		relay.parts = {
+			{QStringLiteral("master"), QStringLiteral("coil"), QString(), {{plant.coil_symbol, {QString()}, {}}}},
+			{QStringLiteral("slave"), QStringLiteral("simple"), QStringLiteral("NO"),
+			 {{plant.contact_symbol, {QStringLiteral("13")}, {}}}}};
+		plant.project.setDeviceType(relay);
+		plant.project.setFollowDeviceTypes(true);
+		DiagramContext info = plant.coil->elementInformations();
+		info.addValue(QStringLiteral("device_type"), relay.name);
+		plant.coil->setElementInformations(info);
+		stack->push(labelled(plant.coil, "K1"));
+		plant.project.setContactsFollowId(false);
+		stack->push(labelled(plant.contact, "K1"));
+		plant.project.setContactsFollowId(true);
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("K1"));
+		Element *second = place(plant.second, plant.contact_symbol, QPointF(200, 300));
+		QVERIFY(!DeviceTypeLink::refuses(plant.coil, second));
+		QVERIFY(!DeviceTypeLink::refuses(plant.coil, plant.contact));
 	}
 
 	void aFullDeviceIsLeftToTheUser()
