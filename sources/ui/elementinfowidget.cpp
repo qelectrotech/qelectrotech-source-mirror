@@ -869,7 +869,8 @@ void ElementInfoWidget::updateUi()
 		initCheckBox(m_freeze_cb, true, true, [](Element *el) {
 			return el->isFreezeLabel();
 		});
-		initCheckBox(m_label_shown_cb, true, true, [](Element *el) {
+			//A terminal only may have its name hidden (Element::labelShown)
+		initCheckBox(m_label_shown_cb, any_terminal, all_terminal, [](Element *el) {
 			return el->labelShown();
 		});
 

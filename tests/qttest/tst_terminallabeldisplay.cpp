@@ -1034,6 +1034,28 @@ private slots:
 		project.setTerminalLabelSplit(true);
 		QVERIFY(!boxes.first()->isChecked());
 	}
+
+	//Show name is a choice of terminals: with another symbol among the
+	//edited ones the box writes nothing
+	void showNameIsForTerminalsOnly()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setTerminalsNumberOnly(true);
+		Element *terminal = terminalWithLabel(project, QStringLiteral("X1:1"));
+		Element *other = aNonTerminal(project);
+		QVERIFY(terminal && other);
+		ElementInfoWidget panel({terminal, other});
+		QCheckBox *box = showNameBox(panel);
+		QVERIFY(box && !box->isEnabled());
+		box->setCheckState(Qt::Checked);
+		QHash<Element *, DiagramContext> contexts{
+			{terminal, terminal->elementInformations()},
+			{other, other->elementInformations()}};
+		panel.applyMultiChanges(contexts);
+		QVERIFY(!contexts.value(other).contains(QStringLiteral("label_shown")));
+	}
 };
 
 QET_APP_TEST_MAIN(tst_terminallabeldisplay)
