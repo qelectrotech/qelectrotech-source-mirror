@@ -1587,7 +1587,8 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 
 	struct Channel {
 		QString device;
-		QString id;    ///< its card and row, in any letter case
+		int row = 0;   ///< its row in the drawing with the most rows
+		int rows = 0;  ///< how many that drawing has
 		QString name;  ///< "-A1, channel 3"
 		int type = 0;
 		QString function;
@@ -1662,17 +1663,16 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 							|| channel.function.compare(function, Qt::CaseInsensitive) == 0);
 				});
 				if (same == use.channels.end()) {
-						//The card by its label, not by one of its drawings, and
-						//the row; numbered, as two may have both the same
-					const QString id = QStringLiteral("channel:%1#%2")
-							.arg(device.toCaseFolded()).arg(row);
-					const auto before = std::count_if(
-								use.channels.cbegin(), use.channels.cend(),
-								[&](const Channel &channel) {return channel.id == id;});
-					use.ids << id + QStringLiteral("#%1").arg(before + 1);
-					use.channels << Channel{device, id, name, int(io.type), function, {card}};
+					use.channels << Channel{
+							device, row, int(ios.count()), name,
+							int(io.type), function, {card}};
 				} else {
 					same->cards.insert(card);
+					const int rows = int(ios.count());
+					if (rows > same->rows || (rows == same->rows && row < same->row)) {
+						same->row = row;
+						same->rows = rows;
+					}
 					if (same->function.isEmpty()) same->function = function;
 				}
 				const QList<Element *> drawn = symbols.value(row);
@@ -1695,8 +1695,16 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 					   .arg(use.address, names.join(QStringLiteral("; ")));
 		finding.places = use.places;
 			// Accepted, it is this address on these channels: one more
-			// channel is another finding, a symbol drawn for one is not
+			// channel is another finding, a symbol drawn for one is not.
+			// The card is its label, whichever drawing is read first; two
+			// channels may have both label and row the same: numbered
 		finding.ids = use.ids;
+		QHash<QString, int> met;
+		for (const Channel &channel : use.channels) {
+			const QString id = QStringLiteral("channel:%1#%2")
+							   .arg(channel.device).arg(channel.row);
+			finding.ids << id + QStringLiteral("#%1").arg(++met[id]);
+		}
 		finding.ids_only = true;
 		result.findings << finding;
 	}

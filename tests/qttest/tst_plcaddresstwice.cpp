@@ -323,6 +323,50 @@ private slots:
 		QVERIFY(card(folio, QStringLiteral("-a1"), {io(QStringLiteral("I0.0"))}, {500, 100}));
 		QCOMPARE(look(), 1);
 		QCOMPARE(ids.size(), 3);
+
+			//From -A1 to the same channel of -a1
+		QETProject other;
+		CheckSettings::setValue(&other, option, true);
+		Diagram *sheet = other.addNewDiagram();
+		const QVector<Io> used{io(QStringLiteral("I0.0"))};
+		const QVector<Io> unused{io(QStringLiteral("I0.7"))};
+		Element *large = card(sheet, QStringLiteral("-A1"), used, {100, 100});
+		Element *small = card(sheet, QStringLiteral("-a1"), unused, {100, 400});
+		QVERIFY(large && small && card(sheet, QStringLiteral("-A2"), used, {500, 100}));
+		const auto id = [&]() {
+			return CheckSettings::findingId(Kind::PlcAddressTwice, findings(other).value(0));
+		};
+		const QString accepted = id();
+		for (const auto &[changed, ios] : {std::make_pair(large, unused),
+										   std::make_pair(small, used)}) {
+			ElementData its = changed->elementData();
+			auto rows = its.plcMasterData();
+			rows.ios = ios;
+			its.setPlcMasterData(rows);
+			changed->setElementData(its);
+		}
+		QCOMPARE(findings(other).size(), 1);
+		QVERIFY(id() != accepted);
+	}
+
+		/// A card drawn whole and in part, with the address on another row
+		/// of each: the same finding whichever folio comes first
+	void theOrderOfTheFoliosDoesNotMatter()
+	{
+		const QVector<Io> whole{io(QStringLiteral("I0.1")), io(QStringLiteral("I0.0"))};
+		const QVector<Io> part{io(QStringLiteral("I0.0"))};
+		QStringList ids;
+		for (const bool whole_first : {true, false}) {
+			QETProject project;
+			Diagram *first = project.addNewDiagram();
+			Diagram *second = project.addNewDiagram();
+			QVERIFY(card(first, QStringLiteral("-A1"), whole_first ? whole : part, {100, 100}));
+			QVERIFY(card(second, QStringLiteral("-A1"), whole_first ? part : whole, {100, 100}));
+			QVERIFY(card(second, QStringLiteral("-A2"), part, {100, 400}));
+			QCOMPARE(findings(project).size(), 1);
+			ids << CheckSettings::findingId(Kind::PlcAddressTwice, findings(project).first());
+		}
+		QCOMPARE(ids.first(), ids.last());
 	}
 
 		/// -A1 and -a1 are one card, P1 and p1 one plant, unless the
