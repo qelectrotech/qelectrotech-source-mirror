@@ -753,6 +753,7 @@ private slots:
 		project.setProjectProperties(CheckSettings::withRulesOff(
 			project.projectProperties(),
 			{Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths,
+			 Kind::ClampingPoints,
 			 Kind::DesignationSide, Kind::ContactDirection, Kind::PlcLooseEnds,
 			 Kind::UnconnectedTerminals, Kind::WireProtection, Kind::ResidualCurrent,
 			 Kind::CableCoreColors, Kind::SeveralNumbers}));

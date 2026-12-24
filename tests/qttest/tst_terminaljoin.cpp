@@ -337,7 +337,7 @@ class tst_terminaljoin : public QObject
 	{
 			//A project with no join and no Clamping points: nothing
 		QCOMPARE(clampingFindings(), QStringList());
-		QVERIFY(CheckSettings::ruleEnabled(m_project, ProjectCheck::Kind::ClampingPoints));
+		QVERIFY(!CheckSettings::ruleEnabled(m_project, ProjectCheck::Kind::ClampingPoints));
 
 		const auto head_ = head();
 		const auto other_ = other();

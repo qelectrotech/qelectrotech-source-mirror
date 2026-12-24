@@ -278,7 +278,9 @@ QString ProjectCheck::toolTip(Kind kind)
 			return tr("Terminal blocks drawn by several symbols, or whose symbol has "
 					  "Clamping points filled in: a clamping point wired in more than "
 					  "one place, one the form of the block does not have, and joined "
-					  "symbols with a different type, function or form.");
+					  "symbols with a different type, function or form. A symbol "
+					  "without Clamping points has its points from 1 on. Off until it "
+					  "is switched on in Project properties.");
 		case Kind::CableTargets:
 			return tr("Cables with no label, with no core on a wire, with a core on a "
 					  "wire that no longer exists, or with a core ending at a symbol "
@@ -337,6 +339,7 @@ bool ProjectCheck::onlyForScale(Kind kind)
 bool ProjectCheck::offByDefault(Kind kind)
 {
 	return kind == Kind::DesignationSide || kind == Kind::ContactDirection
+			|| kind == Kind::ClampingPoints
 			|| kind == Kind::PlcLooseEnds || kind == Kind::UnconnectedTerminals
 			|| kind == Kind::WireProtection || kind == Kind::ResidualCurrent
 			|| kind == Kind::CableCoreColors || kind == Kind::SeveralNumbers;
