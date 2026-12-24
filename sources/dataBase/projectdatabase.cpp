@@ -5677,10 +5677,11 @@ void projectDataBase::createElementNomenclatureView()
 		columns_.replace(QStringLiteral("di.locmach"), QStringLiteral("''"));
 		columns_.replace(QStringLiteral("e.pos AS position"), QStringLiteral("st.position AS position"));
 			//The line of a joined terminal block says what its own symbol
-			//does not (joinedBlockSql())
+			//does not (joinedBlockSql()). Cast, for a query which compares it
+			//with a number without quotes: an expression is no text to SQLite
 		for (const QString &key_ : joinedBlockKeys()) {
 			create_view.replace(QStringLiteral("ei.%1 AS %1,").arg(key_),
-								QStringLiteral("COALESCE(SUBSTR(jb.%1, 7), ei.%1) AS %1,").arg(key_));
+								QStringLiteral("CAST(COALESCE(SUBSTR(jb.%1, 7), ei.%1) AS TEXT) AS %1,").arg(key_));
 		}
 		create_view += QStringLiteral(" UNION ALL SELECT ") + columns_ +
 					   QStringLiteral(" FROM spare_terminal st"

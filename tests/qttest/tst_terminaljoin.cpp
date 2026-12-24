@@ -1121,6 +1121,25 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(labels_(), before_);
 	}
 
+		//The part fields are text for a query, as the others: one written
+		//by hand may leave the quotes out
+	void thePartFieldsAreText()
+	{
+		DiagramContext info_ = head()->element()->elementInformations();
+		info_.addValue(QStringLiteral("designation"), QStringLiteral("4711"));
+		info_.addValue(QStringLiteral("quantity"), QStringLiteral("3"));
+		head()->element()->setElementInformations(info_);
+		m_project->dataBase()->updateDB();
+		const auto rows_ = [this](const QString &where) {
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			return query_.exec(QStringLiteral("SELECT COUNT(*) FROM element_nomenclature_view "
+											  "WHERE ") + where) && query_.next()
+					? query_.value(0).toInt() : -1;
+		};
+		QCOMPARE(rows_(QStringLiteral("designation = 4711")), 1);
+		QCOMPARE(rows_(QStringLiteral("designation = 4711 AND quantity > 5")), 0);
+	}
+
 		//A joined symbol is at the stage of its level, whatever its own
 	void aJoinedSymbolIsAtTheStageOfItsLevel()
 	{
