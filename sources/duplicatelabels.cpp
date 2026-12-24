@@ -75,6 +75,32 @@ namespace DuplicateLabels
 		return variables;
 	}
 
+	namespace
+	{
+
+		// The text the wire's formula gives on a folio.
+		QString formulaLabel(
+			const Conductor*			   wire,
+			const ConductorProperties&	   properties,
+			const autonum::FormulaContext& folio)
+		{
+			autonum::FormulaContext variables	= folio;
+			variables.has_conductor				= true;
+			variables.wire_function				= properties.m_function;
+			variables.wire_tension_protocol		= properties.m_tension_protocol;
+			variables.wire_color				= properties.m_wire_color;
+			variables.wire_section				= properties.m_wire_section;
+			variables.wire_type	 = properties.m_conductor_type;
+			variables.wire_cable = properties.m_cable;
+			autonum::sequentialNumbers sequence = wire->sequenceNum();
+			return autonum::AssignVariables::formulaToLabel(
+				properties.m_formula,
+				sequence,
+				variables);
+		}
+
+	} // namespace
+
 	QString displayedLabel(
 		const Conductor*			   wire,
 		const ConductorProperties&	   properties,
@@ -84,17 +110,7 @@ namespace DuplicateLabels
 		// stored text is only refreshed by some folio changes.
 		if (wire->isFreezeLabel() || properties.m_formula.isEmpty())
 			return properties.text;
-		autonum::FormulaContext variables	= folio;
-		variables.has_conductor				= true;
-		variables.wire_function				= properties.m_function;
-		variables.wire_tension_protocol		= properties.m_tension_protocol;
-		variables.wire_color				= properties.m_wire_color;
-		variables.wire_section				= properties.m_wire_section;
-		autonum::sequentialNumbers sequence = wire->sequenceNum();
-		return autonum::AssignVariables::formulaToLabel(
-			properties.m_formula,
-			sequence,
-			variables);
+		return formulaLabel(wire, properties, folio);
 	}
 
 	QString displayedLabel(Element* element)
@@ -207,9 +223,15 @@ namespace DuplicateLabels
 			return joined;
 		}
 
+		bool isElectrical(const Conductor* wire)
+		{
+			return wire->medium() == TerminalData::Electrical;
+		}
+
 		// Floods one potential from wire, numbering its terminals id. With
-		// as_joined, strip bridges join only when the project says so, and
-		// a star report joins every report it is linked to.
+		// as_joined, strip bridges join only when the project says so, a
+		// star report joins every report it is linked to, and pipes and
+		// signals are no part of it.
 		QSet<Conductor*> connectedConductors(
 			Conductor*			   wire,
 			const QSet<Diagram*>&  diagrams,
@@ -241,7 +263,8 @@ namespace DuplicateLabels
 				for (Conductor* part : terminal->conductors())
 				{
 					if (connected.contains(part)
-						|| ! diagrams.contains(part->diagram()))
+						|| ! diagrams.contains(part->diagram())
+						|| (as_joined && ! isElectrical(part)))
 						continue;
 					connected.insert(part);
 					pending.append(part->terminal1);
@@ -522,6 +545,110 @@ namespace DuplicateLabels
 		return result;
 	}
 
+	namespace
+	{
+
+		// A wire of a potential and the number it shows, as key() gives it
+		struct Numbered
+		{
+			Conductor*			wire;
+			ConductorProperties properties;
+			QString				shown;
+		};
+
+		// The numbers of a potential whose wires do not all show the same,
+		// as they are written; empty when they are one number after all:
+		// one formula reads on every wire's folio what that wire shows.
+		QStringList writtenNumbers(
+			const QVector<Numbered>&						numbered,
+			const QHash<Diagram*, autonum::FormulaContext>& folios,
+			Qt::CaseSensitivity								sensitivity)
+		{
+			// A folio which leaves its own variables as they are written
+			autonum::FormulaContext no_folio;
+			no_folio.folio		 = QStringLiteral("%F");
+			no_folio.folio_title = QStringLiteral("%T");
+			no_folio.folio_index = -1000;
+			no_folio.folio_total = -1000;
+			no_folio.plant		 = QStringLiteral("%M");
+			no_folio.locmach	 = QStringLiteral("%LM");
+			no_folio.project_properties =
+				folios.value(numbered.first().wire->diagram())
+					.project_properties;
+
+			// Each formula once, by its text with the wire's own variables
+			QMap<QString, const Numbered*>	formulas;
+			QSet<QPair<QString, Diagram*>>	used;
+			QHash<Conductor*, QString>		own;
+			for (const Numbered& number : numbered)
+			{
+				if (number.properties.m_formula.isEmpty()) continue;
+				const QString formula = key(
+					formulaLabel(number.wire, number.properties, no_folio),
+					sensitivity);
+				formulas.insert(formula, &number);
+				used.insert({formula, number.wire->diagram()});
+				own.insert(number.wire, formula);
+			}
+
+			QHash<QPair<QString, Diagram*>, QString> texts;
+			const auto reads = [&](const QString&  formula,
+								   const Numbered& number)
+			{
+				const auto on_folio =
+					qMakePair(formula, number.wire->diagram());
+				// A typed number is the formula's where a wire of that
+				// formula shows it too, not where one would show it
+				if (number.properties.m_formula.isEmpty()
+					&& ! used.contains(on_folio))
+					return false;
+				auto text = texts.constFind(on_folio);
+				if (text == texts.constEnd())
+				{
+					const Numbered* of = formulas.value(formula);
+					text			   = texts.insert(
+						  on_folio,
+						  key(formulaLabel(
+								  of->wire,
+								  of->properties,
+								  folios.value(on_folio.second)),
+							  sensitivity));
+				}
+				return *text == number.shown;
+			};
+
+			QSet<QString> written;
+			for (const Numbered& number : numbered)
+			{
+				// Its own formula first: which others read the same there
+				// depends on how the folios are numbered
+				QStringList candidates = formulas.keys();
+				const auto	own_one	   = own.constFind(number.wire);
+				if (own_one != own.constEnd()) candidates.prepend(*own_one);
+				QString as = number.shown;
+				for (const QString& formula : std::as_const(candidates))
+					if (reads(formula, number))
+					{
+						// No typed text starts with this character
+						as = QChar(0x1F) + formula;
+						break;
+					}
+				written.insert(as);
+			}
+			for (auto it = formulas.cbegin(); it != formulas.cend(); ++it)
+				if (std::all_of(
+						numbered.cbegin(),
+						numbered.cend(),
+						[&](const Numbered& number)
+						{ return reads(it.key(), number); }))
+					return {};
+			QStringList sorted(written.cbegin(), written.cend());
+			std::sort(sorted.begin(), sorted.end());
+			return sorted;
+		}
+
+	} // namespace
+
 	QVector<Group> severalNumbers(
 		QETProject*			project,
 		Qt::CaseSensitivity sensitivity)
@@ -542,7 +669,8 @@ namespace DuplicateLabels
 		{
 			for (Conductor* wire : diagram->conductors())
 			{
-				if (visited_wires.contains(wire)) continue;
+				if (visited_wires.contains(wire) || ! isElectrical(wire))
+					continue;
 				const auto connected = connectedConductors(
 					wire,
 					active_diagrams,
@@ -551,31 +679,31 @@ namespace DuplicateLabels
 					true);
 				visited_wires.unite(connected);
 
-				QStringList			 numbers;
-				QVector<Occurrence>	 occurrences;
-				QSet<QString>		 keys;
-				QHash<QString, int>	 wires_of;
+				QStringList			numbers;
+				QVector<Occurrence> occurrences;
+				QHash<QString, int> wires_of;
+				QList<QUuid>		uuids;
+				QVector<Numbered>	numbered;
+				QSet<QString>		shown_keys;
 				for (Conductor* part : connected)
 				{
+					uuids.append(part->uuid());
 					const ConductorProperties properties = part->properties();
 					if (properties.type != ConductorProperties::Multi) continue;
 					const QString label = identifier(displayedLabel(
-						part,
-						properties,
-						folio_variables.value(part->diagram())));
+						part, properties, folio_variables[part->diagram()]));
 					if (label.isEmpty()) continue;
-						// Compared as if all were on one folio: %F-1 reads
-						// 1-1 and 2-1 on two folios and is one number
-					keys.insert(key(
-						displayedLabel(
-							part,
-							properties,
-							folio_variables.value(diagram)),
-						sensitivity));
-					occurrences.append({part, label, potential, QString(), QString()});
+					numbered.append(
+						{part, properties, key(label, sensitivity)});
+					shown_keys.insert(numbered.last().shown);
+					occurrences.append(
+						{part, label, potential, QString(), QString()});
 					++wires_of[label];
 				}
-				if (keys.size() < 2) continue;
+				if (shown_keys.size() < 2) continue;
+				const QStringList written = writtenNumbers(
+					numbered, folio_variables, sensitivity);
+				if (written.isEmpty()) continue;
 
 				std::sort(
 					occurrences.begin(),
@@ -611,6 +739,9 @@ namespace DuplicateLabels
 				}
 				std::sort(numbers.begin(), numbers.end());
 				group.label = numbers.join(QStringLiteral(", "));
+				std::sort(uuids.begin(), uuids.end());
+				group.wires	  = uuids;
+				group.written = written;
 				result.append(group);
 			}
 		}
