@@ -563,6 +563,24 @@ namespace QetSettings
 	}
 
 	/**
+	* @brief stripWirePlacesShown
+	* @return whether the wires a terminal strip draws above itself
+	* (stripWiresShown()) say where they are drawn, "B3:1 (12-C4)", on a
+	* terminal block drawn by several joined symbols (issue #2136). Off by
+	* default: the plans drawn before it look the same.
+	*/
+	bool stripWirePlacesShown()
+	{
+		return QSettings().value("terminalstrip/wire_places_shown", false)
+			.toBool();
+	}
+
+	void setStripWirePlacesShown(bool shown)
+	{
+		QSettings().setValue("terminalstrip/wire_places_shown", shown);
+	}
+
+	/**
 	* @brief cableCoresByRole
 	* @return whether drawing a cable gives each wire the core of its
 	* colour or role (#2043). Off by default: the cores are given in the

@@ -158,6 +158,8 @@ namespace QetSettings
 	bool stripCableCoreTargetsShown();
 	bool stripWireClampingPointsShown();
 	void setStripWireClampingPointsShown(bool shown);
+	bool stripWirePlacesShown();
+	void setStripWirePlacesShown(bool shown);
 	void setStripCableCoreTargetsShown(bool shown);
 
 	/**

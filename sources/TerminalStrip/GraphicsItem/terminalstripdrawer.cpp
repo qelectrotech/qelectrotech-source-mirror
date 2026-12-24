@@ -1811,12 +1811,18 @@ QString Helpers::wireTarget(const AbstractRealTerminalInterface::Wire &wire,
 							const QVector<AbstractRealTerminalInterface::Wire> &wires,
 							int point_count)
 {
+	QString text_{wire.target};
+	if (!wire.place.isEmpty() && QetSettings::stripWirePlacesShown()) {
+		if (!text_.isEmpty()) {
+			text_ += QLatin1Char(' ');
+		}
+		text_ += QLatin1Char('(') + wire.place + QLatin1Char(')');
+	}
 	if (wire.clamping_point < 1 || !wiresByClampingPoint(wires, point_count)) {
-		return wire.target;
+		return text_;
 	}
 	const QString point_{QString::number(wire.clamping_point)};
-	return wire.target.isEmpty() ? point_
-								 : point_ + QStringLiteral(": ") + wire.target;
+	return text_.isEmpty() ? point_ : point_ + QStringLiteral(": ") + text_;
 }
 
 qreal Helpers::cableBoxesExtraDepth(const QVector<CableCell> &cells,

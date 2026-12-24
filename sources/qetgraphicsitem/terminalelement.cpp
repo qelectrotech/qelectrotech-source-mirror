@@ -19,7 +19,6 @@
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/terminalstrip.h>
 #include <TerminalStrip/terminalstriplabels.h>
-#include <autoNum/assignvariables.h>
 #include <diagram.h>
 #include <qetapp.h>
 #include <qetproject.h>
@@ -170,11 +169,7 @@ QString TerminalElement::otherDrawingsText() const
 {
 	QStringList places;
 	for (const TerminalElement *terminal : otherDrawings()) {
-		QString place = autonum::AssignVariables::genericXref(terminal);
-		if (place.startsWith(QLatin1Char('-'))) {
-			place.prepend(QString::number(terminal->diagram()->folioIndex() + 1));
-		}
-		places << place;
+		places << terminal->realTerminal()->drawingPlace();
 	}
 	return places.join(QStringLiteral(", "));
 }

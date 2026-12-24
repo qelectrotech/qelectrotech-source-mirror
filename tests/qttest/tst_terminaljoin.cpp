@@ -805,6 +805,30 @@ class tst_terminaljoin : public QObject
 		QVERIFY(!other_->element()->elementInformations().contains(key_));
 	}
 
+		//The wires of a joined block know where the symbol each is drawn on
+		//is; those of a terminal drawn once say nothing
+	void theWiresOfAJoinedBlockHaveAPlace()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(!other_->clampedWires().isEmpty());
+		for (const auto &wire_ : other_->clampedWires()) {
+			QCOMPARE(wire_.place, QString());
+		}
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto wires_ = head_->clampedWires();
+		QVERIFY(!wires_.isEmpty());
+		for (const auto &wire_ : wires_) {
+			QCOMPARE(wire_.place, other_->Xref());
+		}
+		QVERIFY(strip->unjoinTerminals({other_}));
+		for (const auto &wire_ : other_->clampedWires()) {
+			QCOMPARE(wire_.place, QString());
+		}
+	}
+
 		//The folio of a joined symbol is taken out of the project and put
 		//back, as the undo of its deletion does
 	void aTextForgetsARemovedFolio()

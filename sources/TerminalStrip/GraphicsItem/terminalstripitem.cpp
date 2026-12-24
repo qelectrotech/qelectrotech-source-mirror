@@ -464,7 +464,13 @@ void TerminalStripItem::connectStrip(TerminalStrip *strip)
 		if (auto *project = strip->project()) {
 			m_strip_connections << connect(project->dataBase(),
 				&projectDataBase::dataBaseUpdated, this, [this] {
-					if (QetSettings::stripCableCoreTargetsShown()) stripChanged();
+					if (QetSettings::stripCableCoreTargetsShown()
+							//A symbol moved, or its folio: the text of its
+							//wires is as wide as what it says
+						|| (QetSettings::stripWiresShown()
+							&& QetSettings::stripWirePlacesShown())) {
+						stripChanged();
+					}
 				}, Qt::QueuedConnection);
 		}
 	}
