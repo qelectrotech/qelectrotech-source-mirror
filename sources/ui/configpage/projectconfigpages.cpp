@@ -32,6 +32,7 @@
 #include <qet.h>
 #include <qeticons.h>
 #include <qetproject.h>
+#include <undocommand/keepwireroutescommand.h>
 #include <undocommand/reportlinkkeycommand.h>
 #include <wiringrules.h>
 #include <ui/wiringruleswarning.h>
@@ -324,7 +325,8 @@ void ProjectMainConfigPage::applyProjectConf()
 	}
 
 	if (m_project -> keepsWireRoutes() != m_keep_wire_routes_cb -> isChecked()) {
-		m_project -> setKeepsWireRoutes(m_keep_wire_routes_cb -> isChecked());
+		m_project -> undoStack() -> push(new KeepWireRoutesCommand(
+				m_project, m_keep_wire_routes_cb -> isChecked()));
 		modified_project = true;
 	}
 

@@ -1267,6 +1267,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/dissolvereportlinkscommand.h
   ${QET_DIR}/sources/undocommand/itemmodelcommand.cpp
   ${QET_DIR}/sources/undocommand/itemmodelcommand.h
+  ${QET_DIR}/sources/undocommand/keepwireroutescommand.cpp
+  ${QET_DIR}/sources/undocommand/keepwireroutescommand.h
   ${QET_DIR}/sources/undocommand/linkelementcommand.cpp
   ${QET_DIR}/sources/undocommand/linkelementcommand.h
   ${QET_DIR}/sources/undocommand/reportstarcommand.cpp

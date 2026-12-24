@@ -76,11 +76,34 @@ namespace {
 							  - along(points.at(run.corner - 1), run.horizontal)) < -same;
 	}
 
+		/// The points between the end and @p place on its line do not go past
+		/// it, unless the end itself does
+	void stopAt(QList<QPointF> &points, const Run &run, qreal place)
+	{
+		if (run.way * (place - along(points.first(), run.horizontal)) < -same) return;
+		for (int i = 1 ; i < run.corner ; ++i)
+			if (run.way * (place - along(points.at(i), run.horizontal)) < 0)
+				setAlong(points[i], run.horizontal, place);
+	}
+
+		/// A point that came to lie on the next one is left out
+	QList<QPointF> withoutDoubles(const QList<QPointF> &points)
+	{
+		QList<QPointF> kept;
+		for (const QPointF &point : points)
+			if (kept.isEmpty() || !equal(point.x(), kept.last().x())
+				|| !equal(point.y(), kept.last().y()))
+				kept << point;
+		return kept;
+	}
+
 		/// The first end moved by @p moved: its line goes along, and its
 		/// corner slides on the line after it
+		/// (points in between that would pass it stop there)
 	void moveFirstEnd(QList<QPointF> &points, const Run &run, const QPointF &moved)
 	{
 		for (int i = 0 ; i < run.corner ; ++i) points[i] += moved;
+		stopAt(points, run, along(points.at(run.corner), run.horizontal));
 		QPointF &corner = points[run.corner];
 		setAcross(corner, run.horizontal,
 				  across(corner, run.horizontal) + across(moved, run.horizontal));
@@ -118,11 +141,12 @@ namespace {
 			QList<QPointF> points = route;
 			for (int i = 0 ; i < points.size() ; ++i)
 				points[i] += i < (points.size() + 1) / 2 ? moved1 : moved2;
+			stopAt(points, run, along(points.last(), run.horizontal));
 			for (int i = 1 ; i < points.size() ; ++i)
 				if (run.way * (along(points.at(i), run.horizontal)
 							   - along(points.at(i - 1), run.horizontal)) < -same)
 					return {};
-			return points;
+			return withoutDoubles(points);
 		}
 		QPointF corner1 = first, corner2 = last;
 		const qreal place = along(first, run.horizontal) + run.way * stub;
@@ -174,5 +198,18 @@ QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
 	if (folds(points, run1) && !pushCorner(points, route, run1)) return {};
 		//The line pushed ahead of one end may be the last one of the other
 	if (folds(reversed(points), run2)) return {};
-	return points;
+	return withoutDoubles(points);
+}
+
+/**
+	@brief WireRoute::leavesBackwards
+	@return true if @p route starts away from where its terminal faces, by
+	@p orientation : through the symbol the terminal is on
+*/
+bool WireRoute::leavesBackwards(const QList<QPointF> &route, Qet::Orientation orientation)
+{
+	const Run run = runOf(route, orientation);
+	return run.corner
+			&& orientation == (run.horizontal ? (run.way > 0 ? Qet::West : Qet::East)
+											  : (run.way > 0 ? Qet::North : Qet::South));
 }

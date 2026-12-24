@@ -35,6 +35,7 @@ namespace WireRoute
 							  Qet::Orientation orientation1,
 							  Qet::Orientation orientation2,
 							  const QPointF &moved1, const QPointF &moved2);
+	bool leavesBackwards(const QList<QPointF> &route, Qet::Orientation orientation);
 }
 
 #endif

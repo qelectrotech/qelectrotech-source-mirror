@@ -27,8 +27,10 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
+#include "ui/configpage/projectconfigpages.h"
 #include "wireroute.h"
 
+#include <QCheckBox>
 #include <QTemporaryDir>
 #include <QUndoStack>
 
@@ -164,6 +166,13 @@ private slots:
 		QTest::newRow("straight, last end aside") << line << e << w << none << QPointF(0, 20)
 				<< Points{{0, 0}, {90, 0}, {90, 20}, {100, 20}};
 		QTest::newRow("straight, passed") << line << e << w << QPointF(150, 0) << none << Points{};
+			//Points between the end and its corner do not pass it
+		QTest::newRow("point on the line, one corner")
+				<< Points{{0, 0}, {40, 0}, {60, 0}, {60, 50}} << e << n
+				<< QPointF(30, 0) << none << Points{{30, 0}, {60, 0}, {60, 50}};
+		QTest::newRow("point on the line")
+				<< Points{{0, 0}, {40, 0}, {50, 0}, {50, 40}, {90, 40}} << e << w
+				<< QPointF(20, 5) << none << Points{{20, 5}, {50, 5}, {50, 40}, {90, 40}};
 			//Imported ends may lie a little off the line: that is no move
 		QTest::newRow("ends off the grid") << Points{{0, 0.4}, {100, 0.4}} << e << w
 				<< QPointF(-10, 0) << none << Points{{-10, 0.4}, {100, 0.4}};
@@ -318,6 +327,119 @@ private slots:
 		stack->push(new ResetConductorCommand(profiles));
 		QVERIFY(drawn(s.wire) != s.route);
 		stack->undo();
+		QCOMPARE(drawn(s.wire), s.route);
+	}
+
+		/// Switched in the project settings after a move: undone, the wire is
+		/// back in every shape it had
+	void switchingIsAnUndoStep()
+	{
+		for (const bool keep : {true, false}) {
+			QETProject project;
+			project.setKeepsWireRoutes(!keep);
+			Diagram *diagram = project.addNewDiagram();
+			const Shaped s = shaped(project, diagram);
+			QVERIFY(s.wire);
+			QUndoStack *stack = project.undoStack();
+			drag(diagram, {s.first}, {-40, -20});
+			const Points moved = drawn(s.wire);
+			QVERIFY(moved != s.route);
+			ProjectMainConfigPage page(&project);
+			page.findChild<QCheckBox *>(QStringLiteral("keepWireRoutes"))->setChecked(keep);
+			page.applyProjectConf();
+			QCOMPARE(project.keepsWireRoutes(), keep);
+			QCOMPARE(drawn(s.wire), moved);
+			drag(diagram, {s.second}, {30, 10});
+			const Points last = drawn(s.wire);
+			stack->undo();
+			QCOMPARE(drawn(s.wire), moved);
+			stack->undo();
+			QCOMPARE(project.keepsWireRoutes(), !keep);
+			QCOMPARE(drawn(s.wire), moved);
+			stack->undo();
+			QCOMPARE(drawn(s.wire), s.route);
+			for (int i = 0 ; i < 3 ; ++i) stack->redo();
+			QCOMPARE(project.keepsWireRoutes(), keep);
+			QCOMPARE(drawn(s.wire), last);
+		}
+	}
+
+		/// Replacing a symbol gives the new wire its shape before it is on
+		/// the folio
+	void aShapeGivenBeforeTheFolioIsKept()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		const ConductorProfilesGroup profiles = s.wire->profiles();
+		diagram->removeItem(s.wire);
+		s.first->setPos(s.first->pos() + QPointF(-40, 40));
+		auto *wire = new Conductor(top(s.first), top(s.second));
+		wire->setProfiles(profiles);
+		diagram->addItem(wire);
+		Points expected = s.route;
+		expected[0] += QPointF(-40, 40);
+		expected[1] += QPointF(-40, 0);
+		QCOMPARE(drawn(wire), expected);
+		delete s.wire;
+	}
+
+		/// Shaped, moved, shaped again and that undone, all while off: it is
+		/// routed automatically then, and stays so when the setting comes on
+	void anOldShapeIsNotTakenUpAgain()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		drag(diagram, {s.first}, {500, -80});
+		const Points automatic = drawn(s.wire);
+		QVERIFY(s.wire->moveSegment(1, 0, -30));
+		QVERIFY(drawn(s.wire) != automatic);
+		project.undoStack()->undo();
+		const Points now = drawn(s.wire);
+		project.setKeepsWireRoutes(true);
+		s.wire->updatePath();
+		QCOMPARE(drawn(s.wire), now);
+	}
+
+		/// A line a little off level, as imported ones may be, is no upright
+	void aLineALittleOffLevelIsKept()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		s.route[2].ry() += 0.005;
+		if (!s.wire->setPathPoints(s.route)) QSKIP("such a route is not taken");
+		drag(diagram, {s.second}, {60, 0});
+		Points expected = s.route;
+		expected[4] += QPointF(60, 0);
+		expected[5] += QPointF(60, 0);
+		const Points now = drawn(s.wire);
+		QCOMPARE(now.size(), expected.size());
+		for (int i = 0 ; i < now.size() ; ++i)
+			QVERIFY2(QLineF(now.at(i), expected.at(i)).length() < 0.02, qPrintable(QString::number(i)));
+	}
+
+		/// Turned, the symbol has its connection below: not through it
+	void aTurnedSymbolIsNotCrossed()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		s.first->setRotation(180);
+		s.wire->updatePath();
+		const Points turned = drawn(s.wire);
+		QCOMPARE(turned.first(), s.wire->terminal1->dockConductor());
+		QVERIFY(turned.at(1).y() > turned.at(0).y());
+		s.first->setRotation(0);
+		s.wire->updatePath();
 		QCOMPARE(drawn(s.wire), s.route);
 	}
 
