@@ -2825,8 +2825,8 @@ void QETProject::setTerminalLabelSplit(bool split)
 	@brief QETProject::terminalsNumberOnly
 	@return whether the terminals of this project draw their number only,
 	as if the "Show name" box of each of them was unticked. A terminal
-	which has a choice of its own (its box ticked or unticked, see
-	Element::labelShown) keeps it. Off unless the project says otherwise,
+	which has a choice of its own (its box unticked, or ticked while this
+	is on, see Element::labelShown) keeps it. Off unless the project says otherwise,
 	so a project saved without it draws as it always did.
 	@sa terminalNameHidden
 */

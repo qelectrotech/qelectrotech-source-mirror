@@ -651,7 +651,8 @@ void ProjectMainConfigPage::initWidgets()
 	m_terminals_number_only_cb -> setObjectName(QStringLiteral("m_terminals_number_only_cb"));
 	m_terminals_number_only_cb -> setToolTip(tr(
 			"Every terminal draws its number only, as if its Show name box was unticked. "
-			"A terminal whose Show name box was ticked or unticked keeps that choice. "
+			"A terminal whose Show name box was unticked, or ticked while this is on, "
+			"keeps that choice. "
 			"Available while the label and the terminal number are split.",
 			"tooltip"));
 	connect(terminal_label_split_rb_, &QRadioButton::toggled,
