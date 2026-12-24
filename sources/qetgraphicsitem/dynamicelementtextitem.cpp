@@ -904,7 +904,12 @@ void DynamicElementTextItem::setCompositeText(const QString &text)
 	{
 		DiagramContext dc;
 		if(elementUseForInfo())
+		{
 			dc = elementUseForInfo()->elementInformations();
+				//What is shown but not stored too (the terminal strip, the
+				//wires), as when the text is refreshed
+			elementUseForInfo()->addDisplayValues(dc);
+		}
 		setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc, elementUseForInfo()));
 	}
 
