@@ -1906,17 +1906,17 @@ Notă: aceste opțiuni NU permit și nu blochează numerotările automate, ci do
     <message>
         <location filename="../sources/cable/cablecoreroles.cpp" line="164"/>
         <source>green-yellow core on a wire that is not protective</source>
-        <translation type="unfinished"></translation>
+        <translation>fir verde-galben al cablului pe un fir care nu este de protecție</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecoreroles.cpp" line="171"/>
         <source>protective wire on a core that is not green-yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>fir de protecție pe un fir de cablu care nu este verde-galben</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecoreroles.cpp" line="174"/>
         <source>protective wire on the %1 core</source>
-        <translation type="unfinished"></translation>
+        <translation>fir de protecție pe firul de cablu %1</translation>
     </message>
 </context>
 <context>
@@ -2295,7 +2295,7 @@ Dacă confirmați, celălalt cablu va pierde aceste fire. Doriți să continuaț
     <message>
         <location filename="../sources/cablelist/cablelistrows.cpp" line="198"/>
         <source>Cross-section</source>
-        <translation type="unfinished"></translation>
+        <translation>Secțiune</translation>
     </message>
 </context>
 <context>
@@ -2540,12 +2540,12 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="113"/>
         <source>Choose the wire of a core: the core that was on it takes this core&apos;s place. A free core can be marked as a spare: drawing a cable gives it to a wire only when no other core is left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alegeți firul la care se leagă un fir de cablu: cel care era acolo ia locul acestuia. Un fir de cablu liber poate fi marcat ca rezervă: la desenarea unui cablu este atribuit numai când nu mai rămâne altul.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Cores:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fire de cablu:</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="159"/>
@@ -2576,7 +2576,7 @@ Doriți să le renumerotați și pe ele?</numerusform>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="221"/>
         <source>%1 (spare)</source>
         <extracomment>a free core marked as a spare, %1 is &quot;Core 4 — GY&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (rezervă)</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="282"/>
@@ -2586,12 +2586,12 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="358"/>
         <source>Edit a cable</source>
-        <translation type="unfinished"></translation>
+        <translation>Editează un cablu</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="484"/>
         <source>Not on a wire</source>
-        <translation type="unfinished"></translation>
+        <translation>Pe niciun fir</translation>
     </message>
 </context>
 <context>
@@ -2630,7 +2630,7 @@ Doriți să le renumerotați și pe ele?</numerusform>
         <location filename="../sources/cable/cablepropertieseditorwidget.cpp" line="295"/>
         <source>%1 (spare)</source>
         <extracomment>a free core marked as a spare, %1 is &quot;Core 4 — GY&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (rezervă)</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieseditorwidget.cpp" line="347"/>
@@ -2707,12 +2707,12 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="96"/>
         <source>Cross-section</source>
-        <translation type="unfinished"></translation>
+        <translation>Secțiune</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
         <source>The cross-section of each core, for example 1.5 mm². The wires which are cores of this cable take it as theirs.</source>
-        <translation type="unfinished"></translation>
+        <translation>Secțiunea fiecărui fir de cablu, de exemplu 1,5 mm². Firele din schemă care aparțin acestui cablu o preiau.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="102"/>
@@ -3100,7 +3100,7 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="330"/>
         <source>Change the wires of cable cores</source>
-        <translation type="unfinished"></translation>
+        <translation>Schimbă atribuirea firelor unui cablu</translation>
     </message>
 </context>
 <context>
@@ -3116,7 +3116,7 @@ Doriți să le renumerotați și pe ele?</numerusform>
     <message>
         <location filename="../sources/cable/editcablecommand.cpp" line="374"/>
         <source>Mark the spare cores of a cable</source>
-        <translation type="unfinished"></translation>
+        <translation>Marchează firele de rezervă ale unui cablu</translation>
     </message>
 </context>
 <context>
@@ -3432,22 +3432,22 @@ Corecție: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="51"/>
         <source>Insert circuit instance</source>
-        <translation type="unfinished"></translation>
+        <translation>Inserează o instanță de circuit</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="57"/>
         <source>for example A3</source>
-        <translation type="unfinished"></translation>
+        <translation>de exemplu A3</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="58"/>
         <source>Circuit type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tip de circuit:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="59"/>
         <source>Value set:</source>
-        <translation type="unfinished"></translation>
+        <translation>Set de valori:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="60"/>
@@ -3457,12 +3457,12 @@ Corecție: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="63"/>
         <source>Values of this instance (written as ${name} in the type&apos;s texts):</source>
-        <translation type="unfinished"></translation>
+        <translation>Valorile acestei instanțe (scrise ca ${name} în textele tipului):</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="67"/>
         <source>Variable</source>
-        <translation type="unfinished"></translation>
+        <translation>Variabilă</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="67"/>
@@ -3472,7 +3472,7 @@ Corecție: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="112"/>
         <source>(defaults)</source>
-        <translation type="unfinished"></translation>
+        <translation>(valori implicite)</translation>
     </message>
 </context>
 <context>
@@ -3480,12 +3480,12 @@ Corecție: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="191"/>
         <source>Circuit types</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipuri de circuit</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="200"/>
         <source>Rename...</source>
-        <translation type="unfinished"></translation>
+        <translation>Redenumește...</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="201"/>
@@ -3495,51 +3495,51 @@ Corecție: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="214"/>
         <source>A row per variable, a column per value set. Part numbers and quantities are variables like any other.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un rând pentru fiecare variabilă, o coloană pentru fiecare set de valori. Codurile de produs și cantitățile sunt variabile ca oricare altele.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="222"/>
         <source>Add value set...</source>
-        <translation type="unfinished"></translation>
+        <translation>Adaugă un set de valori...</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="223"/>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="375"/>
         <source>Remove value set</source>
-        <translation type="unfinished"></translation>
+        <translation>Elimină setul de valori</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="228"/>
         <source>Value sets</source>
-        <translation type="unfinished"></translation>
+        <translation>Seturi de valori</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="231"/>
         <source>Port</source>
-        <translation type="unfinished"></translation>
+        <translation>Port</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="231"/>
         <source>Symbol terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Clema simbolului</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="233"/>
         <source>Ports</source>
-        <translation type="unfinished"></translation>
+        <translation>Porturi</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="291"/>
         <source>No circuit type yet: select part of a folio and use Make circuit type.</source>
-        <translation type="unfinished"></translation>
+        <translation>Încă nu există niciun tip de circuit: selectați o parte dintr-o foaie și folosiți „Creează un tip de circuit”.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/circuits/circuitdialogs.cpp" line="299"/>
         <source>%1: %n instance(s), version %2.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %n instanță, versiunea %2.</numerusform>
+            <numerusform>%1: %n instanțe, versiunea %2.</numerusform>
+            <numerusform>%1: %n de instanțe, versiunea %2.</numerusform>
         </translation>
     </message>
     <message>
@@ -3551,48 +3551,48 @@ Corecție: %2</translation>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="350"/>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="355"/>
         <source>Add value set</source>
-        <translation type="unfinished"></translation>
+        <translation>Adaugă un set de valori</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="350"/>
         <source>Name of the value set:</source>
-        <translation type="unfinished"></translation>
+        <translation>Numele setului de valori:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="355"/>
         <source>This type already has a value set named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Acest tip are deja un set de valori numit %1.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="376"/>
         <source>Instances still use the value set &quot;%1&quot;. Detach them first, or keep the set.</source>
-        <translation type="unfinished"></translation>
+        <translation>Există instanțe care folosesc încă setul de valori „%1”. Detașați-le mai întâi sau păstrați setul.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="390"/>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="395"/>
         <source>Rename circuit type</source>
-        <translation type="unfinished"></translation>
+        <translation>Redenumește tipul de circuit</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="390"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nume:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="396"/>
         <source>The project already has a circuit type named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Proiectul are deja un tip de circuit numit %1.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="411"/>
         <source>Delete circuit type</source>
-        <translation type="unfinished"></translation>
+        <translation>Șterge tipul de circuit</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="412"/>
         <source>Instances of this type are still in the project. Detach them first: their drawing stays as ordinary drawing.</source>
-        <translation type="unfinished"></translation>
+        <translation>În proiect există încă instanțe de acest tip. Detașați-le mai întâi: desenul lor rămâne ca desen obișnuit.</translation>
     </message>
 </context>
 <context>
@@ -5138,20 +5138,20 @@ Continuați?</translation>
     <message numerus="yes">
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1566"/>
         <source>Element properties (%n selected)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Proprietățile elementului (%n selectat)</numerusform>
+            <numerusform>Proprietățile elementelor (%n selectate)</numerusform>
+            <numerusform>Proprietățile elementelor (%n selectate)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1597"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1638"/>
         <source>Edit properties... (%n selected)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Editează proprietățile... (%n selectat)</numerusform>
+            <numerusform>Editează proprietățile... (%n selectate)</numerusform>
+            <numerusform>Editează proprietățile... (%n selectate)</numerusform>
         </translation>
     </message>
     <message>
@@ -6534,26 +6534,30 @@ Continuați?</translation>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="289"/>
         <source>No cable</source>
-        <translation type="unfinished"></translation>
+        <translation>Niciun cablu</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="290"/>
         <source>No cable is assigned to the conductors this shield surrounds.
 
 Draw the shield anyway, for an internal connection?</source>
-        <translation type="unfinished"></translation>
+        <translation>Conductorilor înconjurați de acest ecran nu le este atribuit niciun cablu.
+
+Desenați totuși ecranul, pentru o legătură internă?</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="302"/>
         <source>Several cables</source>
-        <translation type="unfinished"></translation>
+        <translation>Mai multe cabluri</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="303"/>
         <source>%1 cables stand under this shield. Electrically that is not possible: one shield is the shield of one cable.
 
 Choose which cable it shields?</source>
-        <translation type="unfinished"></translation>
+        <translation>Sub acest ecran se află %1 cabluri. Electric nu este posibil: un ecran aparține unui singur cablu.
+
+Alegeți cablul pe care îl ecranează?</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="320"/>
@@ -6564,22 +6568,22 @@ Choose which cable it shields?</source>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
         <source>Shield of which cable?</source>
-        <translation type="unfinished"></translation>
+        <translation>Ecranul cărui cablu?</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="371"/>
         <source>Draw a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Desenează un ecran</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="396"/>
         <source>Left click: place the connection point of the shield (Ctrl = free position)</source>
-        <translation type="unfinished"></translation>
+        <translation>Clic stânga: plasează punctul de conectare al ecranului (Ctrl = poziție liberă)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="402"/>
         <source>Left click: draw the ring around the cable -- the first grid step is the line to the connection point; right click: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Clic stânga: desenează inelul în jurul cablului -- primul pas al grilei este linia spre punctul de conectare; clic dreapta: anulează</translation>
     </message>
 </context>
 <context>
@@ -6668,67 +6672,67 @@ Choose which cable it shields?</source>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="218"/>
         <source>These branches are wired to each other or to other symbols across the sheet: spreading them would pull the wires apart; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Aceste ramuri sunt legate între ele sau cu alte simboluri de-a latul foii: repartizarea lor ar îndepărta firele; Esc: anulează</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="221"/>
         <source>Along this line the branches would cover other symbols, texts or wires: draw another one; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>De-a lungul acestei linii ramurile ar acoperi alte simboluri, texte sau fire: desenați alta; Esc: anulează</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="222"/>
         <source>Over the whole sheet the branches would cover other symbols, texts or wires: hold and drag a line where they fit instead; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Pe toată foaia ramurile ar acoperi alte simboluri, texte sau fire: țineți apăsat și trageți o linie acolo unde încap; Esc: anulează</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="225"/>
         <source>The branches do not fit along this line: draw a longer one; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Ramurile nu încap de-a lungul acestei linii: desenați una mai lungă; Esc: anulează</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="226"/>
         <source>The branches do not fit on this sheet side by side; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Ramurile nu încap una lângă alta pe această foaie; Esc: anulează</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="228"/>
         <source>Release: spread the %n branches along this line; Esc: cancel</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Eliberați: repartizează ramura (%n) de-a lungul acestei linii; Esc: anulează</numerusform>
+            <numerusform>Eliberați: repartizează cele %n ramuri de-a lungul acestei linii; Esc: anulează</numerusform>
+            <numerusform>Eliberați: repartizează cele %n de ramuri de-a lungul acestei linii; Esc: anulează</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="231"/>
         <source>Hold and drag a horizontal line: spread the %n branches along it; single click or Enter: over the whole sheet; Esc: cancel</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Țineți apăsat și trageți o linie orizontală: repartizează ramura (%n) pe ea; un clic sau Enter: pe toată foaia; Esc: anulează</numerusform>
+            <numerusform>Țineți apăsat și trageți o linie orizontală: repartizează cele %n ramuri pe ea; un clic sau Enter: pe toată foaia; Esc: anulează</numerusform>
+            <numerusform>Țineți apăsat și trageți o linie orizontală: repartizează cele %n de ramuri pe ea; un clic sau Enter: pe toată foaia; Esc: anulează</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="246"/>
         <source>%n branches spread evenly</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n ramură repartizată uniform</numerusform>
+            <numerusform>%n ramuri repartizate uniform</numerusform>
+            <numerusform>%n de ramuri repartizate uniform</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="247"/>
         <source>The branches are already spread evenly</source>
-        <translation type="unfinished"></translation>
+        <translation>Ramurile sunt deja repartizate uniform</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="249"/>
         <source>(%n locked left in place)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(%n blocat lăsat pe loc)</numerusform>
+            <numerusform>(%n blocate lăsate pe loc)</numerusform>
+            <numerusform>(%n blocate lăsate pe loc)</numerusform>
         </translation>
     </message>
 </context>
@@ -7861,12 +7865,12 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dynamicelementtextitemeditor.cpp" line="132"/>
         <source>Changed text properties are applied to matching texts and text groups of all selected elements.</source>
-        <translation type="unfinished"></translation>
+        <translation>Proprietățile de text modificate se aplică textelor și grupurilor de texte corespunzătoare ale tuturor elementelor selectate.</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextitemeditor.cpp" line="133"/>
         <source>Some selected elements have no dynamic texts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unele elemente selectate nu au texte dinamice.</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextitemeditor.cpp" line="198"/>
@@ -8847,7 +8851,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1090"/>
         <source>Parts are disabled because not all selected elements support article data.</source>
-        <translation type="unfinished"></translation>
+        <translation>Articolele sunt dezactivate deoarece nu toate elementele selectate acceptă date de articol.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1264"/>
@@ -9267,7 +9271,7 @@ Create it?</source>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="782"/>
         <source>Information fields are disabled because not all selected elements support them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Câmpurile de informații sunt dezactivate deoarece nu toate elementele selectate le acceptă.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1060"/>
@@ -9307,17 +9311,17 @@ Create it?</source>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1170"/>
         <source>Clamping points:</source>
-        <translation type="unfinished"></translation>
+        <translation>Puncte de strângere:</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1173"/>
         <source>1, 2, ... in pin order</source>
-        <translation type="unfinished"></translation>
+        <translation>1, 2, ... în ordinea pinilor</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1174"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;. Empty: the first is 1, the next 2, and so on. For one terminal block drawn on several folios.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce puncte de strângere ale clemei sunt punctele de conectare ale acestui simbol, în ordinea lor (de sus în jos, apoi de la stânga la dreapta): „3,4” sau „3-4”. Gol: primul este 1, următorul 2 și așa mai departe. Pentru o singură clemă desenată pe mai multe foi.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1221"/>
@@ -10089,10 +10093,10 @@ Continuați?</translation>
     <message numerus="yes">
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="370"/>
         <source>Edit properties of %n element(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Editează proprietățile unui element (%n)</numerusform>
+            <numerusform>Editează proprietățile a %n elemente</numerusform>
+            <numerusform>Editează proprietățile a %n de elemente</numerusform>
         </translation>
     </message>
     <message>
@@ -10244,10 +10248,10 @@ Continuați?</translation>
     <message numerus="yes">
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="870"/>
         <source>%n element(s) selected</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n element selectat</numerusform>
+            <numerusform>%n elemente selectate</numerusform>
+            <numerusform>%n de elemente selectate</numerusform>
         </translation>
     </message>
     <message>
@@ -10637,12 +10641,12 @@ Continuați?</translation>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="184"/>
         <source>Selected elements use different symbols.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elementele selectate folosesc simboluri diferite.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="185"/>
         <source>Selected elements have different terminal counts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elementele selectate au un număr diferit de cleme.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="257"/>
@@ -13625,22 +13629,22 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="279"/>
         <source>Draw each wire of a terminal strip at its clamping point</source>
-        <translation type="unfinished"></translation>
+        <translation>Desenează fiecare fir al unui șir de cleme la punctul său de strângere</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="282"/>
         <source>With the wires drawn above the strip: one place per connection point of the terminal symbol, counted top to bottom then left to right, each wire at its own and numbered (3: K1:A1). In the realistic plan a wire on a point at the bottom of the terminal leaves from its bottom edge, the way the terminal&apos;s form places its entries. Unchecked: the wires are spread evenly over the terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cu firele desenate deasupra șirului: un loc pentru fiecare punct de conectare al simbolului clemei, numărate de sus în jos, apoi de la stânga la dreapta, fiecare fir la locul său și numerotat (3: K1:A1). În planul realist, un fir pe un punct din partea de jos a clemei pornește de la marginea ei inferioară, așa cum forma clemei își așază intrările. Nebifat: firele sunt repartizate uniform pe clemă.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
         <source>Give cable cores to wires by color and role</source>
-        <translation type="unfinished"></translation>
+        <translation>Atribuie firele de cablu după culoare și rol</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
         <source>Checked: drawing a cable gives each wire the core of its own color, the green-yellow core to a PE wire and the blue core to an N wire (from the wire&apos;s color, potential type, function or text); the other wires take the other cores in the cable&apos;s order. Unchecked: the cores are given in the cable&apos;s order.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bifat: la desenarea unui cablu, fiecare fir din schemă primește firul de cablu de culoarea sa, un fir PE pe cel verde-galben și un fir N pe cel albastru (după culoarea, tipul de potențial, funcția sau textul firului); celelalte fire primesc celelalte fire de cablu în ordinea cablului. Nebifat: atribuirea se face în ordinea cablului.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
@@ -13935,12 +13939,12 @@ pe care o creați. Sunt disponibile și
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1095"/>
         <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
-        <translation type="unfinished"></translation>
+        <translation>O clemă conectează un mediu: electric sau, la un simbol de proces, o conductă ori un semnal. Bifat: două cleme cu medii diferite nu sunt unite; nebifat: sunt unite, iar QElectroTech doar semnalează acest lucru.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1098"/>
         <source>Refuse to join terminals of different media</source>
-        <translation type="unfinished"></translation>
+        <translation>Refuză unirea clemelor cu medii diferite</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1110"/>
@@ -16163,7 +16167,7 @@ Prin importul acestui fișier confirmați că:
     <message>
         <location filename="../sources/circuits/circuitcommands.cpp" line="136"/>
         <source>insert a circuit instance</source>
-        <translation type="unfinished"></translation>
+        <translation>inserează o instanță de circuit</translation>
     </message>
 </context>
 <context>
@@ -17178,64 +17182,64 @@ Aduceți-le mai întâi într-un singur șir de cleme.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1045"/>
         <source>Will be unlinked.</source>
-        <translation type="unfinished"></translation>
+        <translation>Va fi dezlegat.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1052"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1078"/>
         <source>No device in this project has the ID %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Niciun dispozitiv din acest proiect nu are ID-ul %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1060"/>
         <source>%1 (sheet %2, %3)</source>
         <extracomment>%1 is a device&apos;s ID, %2 the number of its sheet, %3 its place there</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (foaia %2, %3)</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1066"/>
         <source>Link the contact</source>
-        <translation type="unfinished"></translation>
+        <translation>Leagă contactul</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1067"/>
         <source>Several devices have the ID %1. Which one does this contact belong to?</source>
-        <translation type="unfinished"></translation>
+        <translation>Mai multe dispozitive au ID-ul %1. Căruia îi aparține acest contact?</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1070"/>
         <source>Not linked: several devices have the ID %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nelegat: mai multe dispozitive au ID-ul %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1089"/>
         <source>Not linked to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nelegat de %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1102"/>
         <source>Will be linked to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Va fi legat de %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1117"/>
         <source>Maximum number of contacts reached</source>
-        <translation type="unfinished"></translation>
+        <translation>S-a atins numărul maxim de contacte</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1118"/>
         <source>%1 has all its contacts already (%2). Link this contact to it all the same?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 are deja toate contactele (%2). Legați totuși acest contact de el?</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="20"/>
         <source>Device ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>ID dispozitiv:</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="30"/>
         <source>The ID of the coil or other master this contact belongs to: its label, K1, or its label with its place, +CP1-K1. Enter links the contact to it; an empty ID unlinks it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ID-ul bobinei sau al altui master căruia îi aparține acest contact: eticheta sa, K1, sau eticheta cu locația sa, +CP1-K1. Enter leagă contactul de acesta; un ID gol îl dezleagă.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="44"/>
@@ -17283,7 +17287,7 @@ Aduceți-le mai întâi într-un singur șir de cleme.</translation>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="83"/>
         <source>The table shows the wires on the terminals of %1, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabelul arată firele de la clemele lui %1, câte un rând pentru fiecare: clemă, numărul firului, dispozitiv:clemă unde merge firul și foaia respectivă. O clemă fără fir nu este listată. Urmează cablarea și etichetele.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="143"/>
@@ -17308,7 +17312,7 @@ Aduceți-le mai întâi într-un singur șir de cleme.</translation>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="159"/>
         <source>The table shows the wires on the terminals of one device, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabelul arată firele de la clemele unui dispozitiv, câte un rând pentru fiecare: clemă, numărul firului, dispozitiv:clemă unde merge firul și foaia respectivă. O clemă fără fir nu este listată. Urmează cablarea și etichetele.</translation>
     </message>
 </context>
 <context>
@@ -17983,105 +17987,105 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="243"/>
         <source>Root JSON element is not an object.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elementul JSON rădăcină nu este un obiect.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="253"/>
         <source>The index.json file does not contain a &apos;manufacturers&apos; list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fișierul index.json nu conține o listă &apos;manufacturers&apos;.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="348"/>
         <source>Cannot create directory: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nu se poate crea directorul: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="725"/>
         <source>This catalog source does not publish a combined article list (all_csv) for individual search.</source>
-        <translation type="unfinished"></translation>
+        <translation>Această sursă de catalog nu publică o listă combinată de articole (all_csv) pentru căutare individuală.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="732"/>
         <source>Invalid article catalog URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>URL nevalid pentru catalogul de articole: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="751"/>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="847"/>
         <source>Operation cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Operație anulată.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="759"/>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="855"/>
         <source>HTTP %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>HTTP %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="771"/>
         <source>Checksum mismatch for the article catalog. Please refresh the catalog and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Suma de control a catalogului de articole nu corespunde. Reîmprospătați catalogul și încercați din nou.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="829"/>
         <source>Invalid data source URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>URL nevalid pentru sursa de date: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="888"/>
         <source>All Manufacturers (CSV)</source>
-        <translation type="unfinished"></translation>
+        <translation>Toți producătorii (CSV)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="912"/>
         <source>The catalog index could not be parsed (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Indexul catalogului nu a putut fi analizat (%1).</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="952"/>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="997"/>
         <source>Download cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Descărcare anulată.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="974"/>
         <source>Downloading %1 (%2/%3)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Se descarcă %1 (%2/%3)...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="982"/>
         <source>Invalid CSV URL for %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>URL CSV nevalid pentru %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1005"/>
         <source>Failed to download %1 (HTTP %2): %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Descărcarea %1 a eșuat (HTTP %2): %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1009"/>
         <source>Failed to download %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Descărcarea %1 a eșuat: %2</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1020"/>
         <source>Checksum mismatch for %1. Please refresh the catalog and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Suma de control pentru %1 nu corespunde. Reîmprospătați catalogul și încercați din nou.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1028"/>
         <source>Importing %1 (%2/%3)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Se importă %1 (%2/%3)...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1040"/>
         <source>Failed to import %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Importul %1 a eșuat: %2</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1064"/>
         <source>Imported %1 (%2/%3).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 importat (%2/%3).</translation>
     </message>
 </context>
 <context>
@@ -18091,22 +18095,22 @@ Doriți totuși să legați acest contact secundar?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1012"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1177"/>
         <source>Online Material Catalog</source>
-        <translation type="unfinished"></translation>
+        <translation>Catalog de materiale online</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="164"/>
         <source>Check / Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Verifică / Reîmprospătează</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="172"/>
         <source>Configure data source URL (index.json)</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurează URL-ul sursei de date (index.json)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="187"/>
         <source>Data source URL (index.json):</source>
-        <translation type="unfinished"></translation>
+        <translation>URL-ul sursei de date (index.json):</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="191"/>
@@ -18116,12 +18120,12 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="193"/>
         <source>Reset to default</source>
-        <translation type="unfinished"></translation>
+        <translation>Restabilește valoarea implicită</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="222"/>
         <source>Filter manufacturers...</source>
-        <translation type="unfinished"></translation>
+        <translation>Filtrează producătorii...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="227"/>
@@ -18132,12 +18136,12 @@ Doriți totuși să legați acest contact secundar?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="228"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="298"/>
         <source>Clear selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Golește selecția</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="229"/>
         <source>Select updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Selectează actualizările</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="247"/>
@@ -18148,27 +18152,27 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="248"/>
         <source>Articles</source>
-        <translation type="unfinished"></translation>
+        <translation>Articole</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="249"/>
         <source>Remote status</source>
-        <translation type="unfinished"></translation>
+        <translation>Stare la distanță</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="250"/>
         <source>Local status</source>
-        <translation type="unfinished"></translation>
+        <translation>Stare locală</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="270"/>
         <source>Manufacturers</source>
-        <translation type="unfinished"></translation>
+        <translation>Producători</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="280"/>
         <source>Search by article no., order no., GTIN, manufacturer, category, or description...</source>
-        <translation type="unfinished"></translation>
+        <translation>Căutați după nr. articol, nr. comandă, GTIN, producător, categorie sau descriere...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="287"/>
@@ -18185,7 +18189,7 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="297"/>
         <source>Select visible</source>
-        <translation type="unfinished"></translation>
+        <translation>Selectează cele vizibile</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="318"/>
@@ -18205,7 +18209,7 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="322"/>
         <source>GTIN</source>
-        <translation type="unfinished"></translation>
+        <translation>GTIN</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="323"/>
@@ -18215,18 +18219,18 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="345"/>
         <source>Articles (Article no. / GTIN)</source>
-        <translation type="unfinished"></translation>
+        <translation>Articole (nr. articol / GTIN)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="363"/>
         <source>Notice: Community-maintained database — not affiliated with, endorsed by, or officially provided by the listed manufacturers. All trademarks and product names belong to their respective owners. Verify technical data against official manufacturer datasheets before use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notă: bază de date întreținută de comunitate — fără afiliere cu producătorii enumerați, neaprobată și nefurnizată oficial de aceștia. Toate mărcile și denumirile de produse aparțin proprietarilor respectivi. Verificați datele tehnice în fișele oficiale ale producătorilor înainte de utilizare.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="381"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="777"/>
         <source>Download &amp;&amp; import selected manufacturers</source>
-        <translation type="unfinished"></translation>
+        <translation>Descarcă &amp;&amp; importă producătorii selectați</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="388"/>
@@ -18241,166 +18245,166 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="422"/>
         <source>GitHub status: %1 (Commit: %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Stare GitHub: %1 (commit: %2)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="425"/>
         <source>Catalog status: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Starea catalogului: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="430"/>
         <source>Catalog status: not loaded yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Starea catalogului: încă neîncărcat</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="435"/>
         <source>Last checked: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ultima verificare: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="437"/>
         <source>Last checked: never</source>
-        <translation type="unfinished"></translation>
+        <translation>Ultima verificare: niciodată</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="501"/>
         <source>Not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Neinstalat</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="506"/>
         <source>Up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizat</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="511"/>
         <source>Update available</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizare disponibilă</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="586"/>
         <source>No article catalog loaded yet. Click Check / Refresh or switch to this tab while online.</source>
-        <translation type="unfinished"></translation>
+        <translation>Încă nu este încărcat niciun catalog de articole. Faceți clic pe „Verifică / Reîmprospătează” sau deschideți această filă când sunteți online.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="695"/>
         <source>Showing first %1 of %2 articles — filter by manufacturer, category, article number, or GTIN. Selected: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Se afișează primele %1 din %2 articole — filtrați după producător, categorie, număr de articol sau GTIN. Selectate: %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="703"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="976"/>
         <source>Matches: %1 / %2 articles. Selected: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Potriviri: %1 / %2 articole. Selectate: %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="769"/>
         <source>Import selected articles (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Importă articolele selectate (%1)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="770"/>
         <source>Import selected articles</source>
-        <translation type="unfinished"></translation>
+        <translation>Importă articolele selectate</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="778"/>
         <source>Download &amp;&amp; import selected manufacturers (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Descarcă &amp;&amp; importă producătorii selectați (%1)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="793"/>
         <source>Checking catalog index...</source>
-        <translation type="unfinished"></translation>
+        <translation>Se verifică indexul catalogului...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="839"/>
         <source>Loading article catalog for search...</source>
-        <translation type="unfinished"></translation>
+        <translation>Se încarcă catalogul de articole pentru căutare...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1011"/>
         <source>Import failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Importul a eșuat: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1020"/>
         <source>Imported %1 selected article(s). Added: %2, Updated: %3, Unchanged: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>Articole selectate importate: %1. Adăugate: %2, actualizate: %3, neschimbate: %4</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1026"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1167"/>
         <source>, Preserved local edits: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>, modificări locale păstrate: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1040"/>
         <source>Starting download of %n manufacturer(s)...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Începe descărcarea pentru %n producător...</numerusform>
+            <numerusform>Începe descărcarea pentru %n producători...</numerusform>
+            <numerusform>Începe descărcarea pentru %n de producători...</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1049"/>
         <source>Cancelling...</source>
-        <translation type="unfinished"></translation>
+        <translation>Se anulează...</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1062"/>
         <source>Catalog loaded: %n manufacturer(s) available.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Catalog încărcat: %n producător disponibil.</numerusform>
+            <numerusform>Catalog încărcat: %n producători disponibili.</numerusform>
+            <numerusform>Catalog încărcat: %n de producători disponibili.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1069"/>
         <source>Updating article catalog...</source>
-        <translation type="unfinished"></translation>
+        <translation>Se actualizează catalogul de articole...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1078"/>
         <source>Offline / network error (%1). Showing cached catalog.</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline / eroare de rețea (%1). Se afișează catalogul din cache.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1079"/>
         <source>Unable to load catalog: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Catalogul nu poate fi încărcat: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1093"/>
         <source>Article catalog ready: %n article(s) searchable.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Catalog de articole pregătit: %n articol poate fi căutat.</numerusform>
+            <numerusform>Catalog de articole pregătit: %n articole pot fi căutate.</numerusform>
+            <numerusform>Catalog de articole pregătit: %n de articole pot fi căutate.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1102"/>
         <source>Offline / network error (%1). Showing cached articles.</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline / eroare de rețea (%1). Se afișează articolele din cache.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1103"/>
         <source>Unable to load article catalog: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Catalogul de articole nu poate fi încărcat: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1162"/>
         <source>Import complete. Added: %1, Updated: %2, Unchanged: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Import finalizat. Adăugate: %1, actualizate: %2, neschimbate: %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1174"/>
         <source>Import stopped: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Import oprit: %1</translation>
     </message>
 </context>
 <context>
@@ -18509,7 +18513,7 @@ Doriți totuși să legați acest contact secundar?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="269"/>
         <source>Online Catalog... — Download and update manufacturer articles from GitHub or a custom source</source>
-        <translation type="unfinished"></translation>
+        <translation>Catalog online... — Descarcă și actualizează articole ale producătorilor de pe GitHub sau dintr-o sursă personalizată</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="279"/>
@@ -21140,7 +21144,7 @@ Sărite: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="568"/>
         <source>The sizes come from the width, height and depth of each device&apos;s main article (Parts tab), or from its informations width_mm, height_mm and depth_mm; type them here for a device that has none.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dimensiunile provin din lățimea, înălțimea și adâncimea articolului principal al fiecărui dispozitiv (fila Articole) sau din informațiile sale width_mm, height_mm și depth_mm; introduceți-le aici pentru un dispozitiv care nu are.</translation>
     </message>
     <message>
         <source>The sizes come from the informations width_mm, height_mm and depth_mm of each device; type them here for a device that has none.</source>
@@ -23728,7 +23732,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="169"/>
         <source>Cable core colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Culorile firelor de cablu</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="191"/>
@@ -23867,7 +23871,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="304"/>
         <source>Cable cores on the wrong wire: a protective wire (PE, PEN) on a core that is not green-yellow, or a green-yellow core on a wire that is something else (IEC 60445). What a wire is comes from its potential type, its function or a text such as PE or N; a wire that says nothing is not checked. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fire de cablu pe un fir greșit: un fir de protecție (PE, PEN) pe un fir de cablu care nu este verde-galben sau un fir de cablu verde-galben pe un fir de alt tip (IEC 60445). Ce este un fir rezultă din tipul său de potențial, din funcția sa sau dintr-un text precum PE ori N; un fir care nu indică nimic nu este verificat. Dezactivat până când este activat în Proprietățile proiectului.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="397"/>
@@ -24295,7 +24299,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1692"/>
         <source>%1, core %2: %3</source>
         <extracomment>%1 is the cable, %2 the core, such as &quot;4 (GY)&quot;, %3 what is wrong</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, firul %2: %3</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1738"/>
@@ -24641,12 +24645,12 @@ Dați-le mai întâi altă numerotare.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="93"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Clemă</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="95"/>
         <source>Connected to</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectat la</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="540"/>
@@ -25007,13 +25011,13 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="498"/>
         <source>Save the path of wires drawn automatically</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Salvează traseul firelor desenate automat</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="501"/>
         <source>A wire nobody reshaped is saved with the path it is drawn along, so that a later version of QElectroTech draws it the same way. Reset conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as before: each version then draws them its own way.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Un fir pe care nu l-a modificat nimeni este salvat cu traseul pe care este desenat, astfel încât o versiune ulterioară a QElectroTech să îl deseneze la fel. „Reinițializarea conductorilor” redesenează firele selectate cu această versiune. Debifați pentru a salva numai cele două capete ale acestor fire, ca înainte: fiecare versiune le desenează atunci în felul ei.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="508"/>
@@ -25240,13 +25244,13 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="678"/>
         <source>Refuse to join terminals of different media</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Refuză unirea clemelor cu medii diferite</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="679"/>
         <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>O clemă conectează un mediu: electric sau, la un simbol de proces, o conductă ori un semnal. Bifat: două cleme cu medii diferite nu sunt unite; nebifat: sunt unite, iar QElectroTech doar semnalează acest lucru.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="779"/>
@@ -26019,7 +26023,7 @@ Dați-le mai întâi altă numerotare.</numerusform>
         <location filename="../sources/reports/projectreports.cpp" line="283"/>
         <source>spare</source>
         <comment>a cable core kept free on purpose</comment>
-        <translation type="unfinished"></translation>
+        <translation>rezervă</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="285"/>
@@ -26160,7 +26164,7 @@ Doriți să se salveze modificările ?</translation>
     <message>
         <location filename="../sources/projectview.cpp" line="358"/>
         <source>In the browser, QElectroTech can save only to the file you picked, under the name you gave it: %1. Save again and give the file a name that ends with %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>În browser, QElectroTech poate salva numai în fișierul ales de dumneavoastră, cu numele pe care i l-ați dat: %1. Salvați din nou și dați fișierului un nume care se termină cu %2.</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="379"/>
@@ -26210,7 +26214,7 @@ Doriți să se salveze modificările ?</translation>
     <message>
         <location filename="../sources/projectview.cpp" line="800"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportă</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="824"/>
@@ -27620,46 +27624,46 @@ Opțiuni disponibile:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="877"/>
         <source>Make circuit type...</source>
-        <translation type="unfinished"></translation>
+        <translation>Creează un tip de circuit...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="878"/>
         <source>Makes a circuit type of the selection, to insert as instances</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Creează din selecție un tip de circuit, pentru a fi inserat ca instanțe</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="881"/>
         <source>Insert circuit instance...</source>
-        <translation type="unfinished"></translation>
+        <translation>Inserează o instanță de circuit...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="882"/>
         <source>Puts an instance of a circuit type on the folio, with its designation and value set</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Pune pe foaie o instanță a unui tip de circuit, cu denumirea și setul său de valori</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="885"/>
         <source>Circuit types...</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipuri de circuit...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="886"/>
         <source>Edits the value sets and ports of the project&apos;s circuit types. Instances already placed keep the drawing and values they were inserted with</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Editează seturile de valori și porturile tipurilor de circuit ale proiectului. Instanțele deja plasate păstrează desenul și valorile cu care au fost inserate</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="889"/>
         <source>Detach from circuit instance</source>
-        <translation type="unfinished"></translation>
+        <translation>Detașează de instanța de circuit</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="890"/>
         <source>The selected circuit instances become ordinary drawing</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Instanțele de circuit selectate devin desen obișnuit</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="981"/>
@@ -27742,17 +27746,17 @@ Opțiuni disponibile:
         <location filename="../sources/qetdiagrameditor.cpp" line="1061"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1076"/>
         <source>Join terminals with the same label</source>
-        <translation type="unfinished"></translation>
+        <translation>Unește clemele cu aceeași etichetă</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1062"/>
         <source>Terminal symbols with the same label in one terminal strip are one terminal drawn on several folios</source>
-        <translation type="unfinished"></translation>
+        <translation>Simbolurile de cleme cu aceeași etichetă dintr-un șir de cleme sunt o singură clemă desenată pe mai multe foi</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1077"/>
         <source>Stop joining terminals with the same label</source>
-        <translation type="unfinished"></translation>
+        <translation>Nu mai uni clemele cu aceeași etichetă</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1098"/>
@@ -28209,13 +28213,13 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1720"/>
         <source>Add a pin table</source>
-        <translation type="unfinished"></translation>
+        <translation>Adaugă un tabel de pini</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1721"/>
         <source>Adds a table of the wires on the selected symbol&apos;s terminals and where each goes</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Adaugă un tabel cu firele de la clemele simbolului selectat și destinația fiecăruia</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1735"/>
@@ -28712,46 +28716,46 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2291"/>
         <source>Distribute horizontally</source>
-        <translation type="unfinished"></translation>
+        <translation>Distribuie orizontal</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2291"/>
         <source>Puts equal spaces between the selected items, the outer two staying where they are</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Pune spații egale între obiectele selectate; cele două de la margini rămân pe loc</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2292"/>
         <source>Distribute vertically</source>
-        <translation type="unfinished"></translation>
+        <translation>Distribuie vertical</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2292"/>
         <source>Puts equal spaces between the selected items from top to bottom, the outer two staying where they are</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Pune spații egale de sus în jos între obiectele selectate; cele două de la margini rămân pe loc</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2302"/>
         <source>Straighten branches</source>
-        <translation type="unfinished"></translation>
+        <translation>Îndreaptă ramurile</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2304"/>
         <source>Lines up the selected symbols wired one below the other, such as fuse, contactor and motor, under the highest one</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Aliniază sub cel mai de sus simbolurile selectate legate unul sub altul, precum siguranță, contactor și motor</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2307"/>
         <source>Spread branches evenly…</source>
-        <translation type="unfinished"></translation>
+        <translation>Repartizează ramurile uniform…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2309"/>
         <source>Puts the same distance between the selected branches, over the whole sheet or along a line you draw</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Pune aceeași distanță între ramurile selectate, pe toată foaia sau de-a lungul unei linii desenate de dumneavoastră</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2317"/>
@@ -28890,7 +28894,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2416"/>
         <source>Draw a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Desenează un ecran</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2418"/>
@@ -28975,7 +28979,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2436"/>
         <source>Draws the shield of a cable: a ring around the cable, wired from a connection point</source>
-        <translation type="unfinished"></translation>
+        <translation>Desenează ecranul unui cablu: un inel în jurul cablului, legat dintr-un punct de conectare</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2439"/>
@@ -29107,72 +29111,72 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="8002"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="8010"/>
         <source>Circuit %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuit %1</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8006"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="8013"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="8020"/>
         <source>Make circuit type</source>
-        <translation type="unfinished"></translation>
+        <translation>Creează un tip de circuit</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8007"/>
         <source>Name of the circuit type (texts written ${name} become its variables, ${designation} the instance&apos;s designation):</source>
-        <translation type="unfinished"></translation>
+        <translation>Numele tipului de circuit (textele scrise ${name} devin variabilele sale, ${designation} denumirea instanței):</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8014"/>
         <source>The project already has a circuit type named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Proiectul are deja un tip de circuit numit %1.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8021"/>
         <source>Select at least one symbol to make a circuit type of.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selectați cel puțin un simbol pentru a crea un tip de circuit.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8028"/>
         <source>make circuit type %1</source>
-        <translation type="unfinished"></translation>
+        <translation>creează tipul de circuit %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="8030"/>
         <source>Circuit type %1 made: %n variable(s), %2 port(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Tip de circuit %1 creat: %n variabilă, %2 port(uri).</numerusform>
+            <numerusform>Tip de circuit %1 creat: %n variabile, %2 port(uri).</numerusform>
+            <numerusform>Tip de circuit %1 creat: %n de variabile, %2 port(uri).</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8048"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="8060"/>
         <source>Insert circuit instance</source>
-        <translation type="unfinished"></translation>
+        <translation>Inserează o instanță de circuit</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8049"/>
         <source>The project has no circuit type yet: select part of a folio and use Make circuit type.</source>
-        <translation type="unfinished"></translation>
+        <translation>Proiectul nu are încă niciun tip de circuit: selectați o parte dintr-o foaie și folosiți „Creează un tip de circuit”.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8061"/>
         <source>The drawing of this circuit type could not be placed. A symbol it uses may be missing from the project&apos;s collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Desenul acestui tip de circuit nu a putut fi plasat. Este posibil ca un simbol folosit să lipsească din colecția proiectului.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8082"/>
         <source>edit circuit types</source>
-        <translation type="unfinished"></translation>
+        <translation>editează tipurile de circuit</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="8112"/>
         <source>detach %n circuit instance(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>detașează %n instanță de circuit</numerusform>
+            <numerusform>detașează %n instanțe de circuit</numerusform>
+            <numerusform>detașează %n de instanțe de circuit</numerusform>
         </translation>
     </message>
     <message>
@@ -29226,7 +29230,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2880"/>
         <source>Circuit types</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipuri de circuit</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2893"/>
@@ -29651,19 +29655,19 @@ simbolurile cu borne își păstrează dimensiunea și doar se mută.</translati
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="4726"/>
         <source>%n items spaced evenly (the space did not divide evenly on the grid: some gaps are one step wider)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n obiect spațiat uniform (spațiul nu se împărțea exact pe grilă: unele intervale sunt cu un pas mai late)</numerusform>
+            <numerusform>%n obiecte spațiate uniform (spațiul nu se împărțea exact pe grilă: unele intervale sunt cu un pas mai late)</numerusform>
+            <numerusform>%n de obiecte spațiate uniform (spațiul nu se împărțea exact pe grilă: unele intervale sunt cu un pas mai late)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="4727"/>
         <source>%n items spaced evenly</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n obiect spațiat uniform</numerusform>
+            <numerusform>%n obiecte spațiate uniform</numerusform>
+            <numerusform>%n de obiecte spațiate uniform</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -29678,12 +29682,12 @@ simbolurile cu borne își păstrează dimensiunea și doar se mută.</translati
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4736"/>
         <source>Select at least three unlocked elements, images, texts, shapes or groups</source>
-        <translation type="unfinished"></translation>
+        <translation>Selectați cel puțin trei elemente, imagini, texte, forme sau grupuri neblocate</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4738"/>
         <source>The selection is already evenly spaced, or the outer two are too close together</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecția este deja spațiată uniform sau cele două obiecte de la margini sunt prea apropiate</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4740"/>
@@ -29698,29 +29702,29 @@ simbolurile cu borne își păstrează dimensiunea și doar se mută.</translati
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4777"/>
         <source>Select at least two branches, such as two fuses with what is wired below them</source>
-        <translation type="unfinished"></translation>
+        <translation>Selectați cel puțin două ramuri, de exemplu două siguranțe cu ce este legat sub ele</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4785"/>
         <source>The wires of the selection that run down the sheet are already straight</source>
-        <translation type="unfinished"></translation>
+        <translation>Firele selecției care coboară pe foaie sunt deja drepte</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="4788"/>
         <source>(%n left as they are: moving them would bend other wires or cover something)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(%n lăsată așa cum este: mutarea ar îndoi alte fire sau ar acoperi ceva)</numerusform>
+            <numerusform>(%n lăsate așa cum sunt: mutarea ar îndoi alte fire sau ar acoperi ceva)</numerusform>
+            <numerusform>(%n lăsate așa cum sunt: mutarea ar îndoi alte fire sau ar acoperi ceva)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="4790"/>
         <source>(%n locked left in place)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(%n blocat lăsat pe loc)</numerusform>
+            <numerusform>(%n blocate lăsate pe loc)</numerusform>
+            <numerusform>(%n blocate lăsate pe loc)</numerusform>
         </translation>
     </message>
     <message>
@@ -32674,7 +32678,7 @@ Ce doriți să faceți?</translation>
     <message>
         <location filename="../sources/qet.cpp" line="816"/>
         <source>Unable to write file %1: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fișierul %1 nu poate fi scris: %2.</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="827"/>
@@ -33760,27 +33764,27 @@ numele tradus al acestui dosar nu a putut fi citit, așa că este afișat numele
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="226"/>
         <source>Add a pin table</source>
-        <translation type="unfinished"></translation>
+        <translation>Adaugă un tabel de pini</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="227"/>
         <source>Pins of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Pinii lui %1</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="644"/>
         <source>Add a table and the sheet titles</source>
-        <translation type="unfinished"></translation>
+        <translation>Adaugă un tabel și titlurile foilor</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="719"/>
         <source>The sheet title keeps %1: this list has no row to read it from.</source>
-        <translation type="unfinished"></translation>
+        <translation>Titlul foii păstrează %1: această listă nu are niciun rând din care să fie citit.</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="727"/>
         <source>The sheet title keeps %1: this list has no information reading as it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Titlul foii păstrează %1: această listă nu are nicio informație cu acest nume.</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="736"/>
@@ -34627,10 +34631,10 @@ Descărcați-l urmând linkul și dezarhivați-l în dosarul de instalare</trans
     <message numerus="yes">
         <location filename="../sources/undocommand/alignselectioncommand.cpp" line="201"/>
         <source>Distribute %n items</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Distribuie %n obiect</numerusform>
+            <numerusform>Distribuie %n obiecte</numerusform>
+            <numerusform>Distribuie %n de obiecte</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -36248,40 +36252,40 @@ Cum doriți să le plasați?</translation>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/jointerminalscommand.cpp" line="31"/>
         <source>Join as one terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Unește ca o singură clemă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/jointerminalscommand.cpp" line="42"/>
         <source>Unjoin a terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Separă o clemă unită</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="260"/>
         <source>Lock or unlock element position</source>
-        <translation type="unfinished"></translation>
+        <translation>Blochează sau deblochează poziția elementului</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="531"/>
         <source>Straighten %n branches</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Îndreaptă %n ramură</numerusform>
+            <numerusform>Îndreaptă %n ramuri</numerusform>
+            <numerusform>Îndreaptă %n de ramuri</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="626"/>
         <source>Spread %n branches evenly</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Repartizează uniform %n ramură</numerusform>
+            <numerusform>Repartizează uniform %n ramuri</numerusform>
+            <numerusform>Repartizează uniform %n de ramuri</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="96"/>
         <source>Cannot create cache directory: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nu se poate crea directorul cache: %1</translation>
     </message>
 </context>
 <context>
@@ -38175,12 +38179,12 @@ qet.addText(f, &quot;Text&quot;, 40, 40);
     <message>
         <location filename="../sources/autoNum/ui/selectautonumw.cpp" line="62"/>
         <source>Use the standard rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Folosește regula standard</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/selectautonumw.cpp" line="64"/>
         <source>Fill in the usual cable numbering: a dash, the sheet number, W and a number counted per sheet (-3W1, -3W2 on sheet 3). Apply it to keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Completează numerotarea obișnuită a cablurilor: o liniuță, numărul foii, W și un număr contorizat pe foaie (-3W1, -3W2 pe foaia 3). Aplicați-o pentru a o păstra.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/selectautonumw.cpp" line="77"/>
@@ -38662,32 +38666,32 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="39"/>
         <source>Sheet title:</source>
-        <translation type="unfinished"></translation>
+        <translation>Titlul foii:</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="40"/>
         <source>The title of every sheet this is put on, in the sheet&apos;s properties. Leave it empty to leave the titles as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>Titlul fiecărei foi pe care se pune, în proprietățile foii. Lăsați gol pentru a nu schimba titlurile.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="49"/>
         <source>Insert variable</source>
-        <translation type="unfinished"></translation>
+        <translation>Inserează variabilă</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="54"/>
         <source>The variables take the value of the first row of the sheet they are read on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Variabilele iau valoarea primului rând al foii pe care sunt citite.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="134"/>
         <source>No variable</source>
-        <translation type="unfinished"></translation>
+        <translation>Nicio variabilă</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="176"/>
         <source>%1 is not one of this list&apos;s informations.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 nu este una dintre informațiile acestei liste.</translation>
     </message>
 </context>
 <context>
@@ -38700,7 +38704,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="50"/>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Dreapta</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="51"/>
@@ -38710,37 +38714,37 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="52"/>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Stânga</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="53"/>
         <source>Which way the wire comes to the shield&apos;s connection point</source>
-        <translation type="unfinished"></translation>
+        <translation>Din ce parte vine firul la punctul de conectare al ecranului</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="54"/>
         <source>Connection point faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Orientarea punctului de conectare</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="59"/>
         <source>Shield of</source>
-        <translation type="unfinished"></translation>
+        <translation>Ecranul pentru</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="99"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Niciunul</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="119"/>
         <source>Turn the connection point of a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Rotește punctul de conectare al unui ecran</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.h" line="50"/>
         <source>Edit the properties of a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Editează proprietățile unui ecran</translation>
     </message>
 </context>
 <context>
@@ -38748,13 +38752,13 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/shield/shieldshapeitem.cpp" line="522"/>
         <source>Connect the connection point of a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectează punctul de conectare al unui ecran</translation>
     </message>
     <message>
         <location filename="../sources/shield/shieldshapeitem.cpp" line="834"/>
         <location filename="../sources/shield/shieldshapeitem.cpp" line="894"/>
         <source>Update the shield of a cable</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizează ecranul unui cablu</translation>
     </message>
 </context>
 <context>
@@ -41630,19 +41634,19 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="84"/>
         <source>electrical</source>
         <comment>medium of a terminal, in a sentence</comment>
-        <translation type="unfinished"></translation>
+        <translation>electric</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="81"/>
         <source>pipe</source>
         <comment>medium of a terminal, in a sentence</comment>
-        <translation type="unfinished"></translation>
+        <translation>conductă</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="82"/>
         <source>signal</source>
         <comment>medium of a terminal, in a sentence</comment>
-        <translation type="unfinished"></translation>
+        <translation>semnal</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="780"/>
@@ -41658,13 +41662,13 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="786"/>
         <source>These terminals connect different media (%1, %2): the project&apos;s wiring rules do not join them.</source>
         <comment>connection refused between terminals of different media</comment>
-        <translation type="unfinished"></translation>
+        <translation>Aceste cleme conectează medii diferite (%1, %2): regulile de cablare ale proiectului nu le unesc.</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="798"/>
         <source>These terminals connect different media (%1, %2).</source>
         <comment>connection between terminals of different media</comment>
-        <translation type="unfinished"></translation>
+        <translation>Aceste cleme conectează medii diferite (%1, %2).</translation>
     </message>
 </context>
 <context>
@@ -41731,19 +41735,19 @@ Celelalte câmpuri nu sunt folosite.</translation>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="218"/>
         <source>Electrical</source>
         <comment>terminal medium</comment>
-        <translation type="unfinished"></translation>
+        <translation>Electric</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="219"/>
         <source>Pipe (nozzle)</source>
         <comment>terminal medium</comment>
-        <translation type="unfinished"></translation>
+        <translation>Conductă (racord)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="220"/>
         <source>Signal</source>
         <comment>terminal medium</comment>
-        <translation type="unfinished"></translation>
+        <translation>Semnal</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="249"/>
@@ -41773,7 +41777,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="367"/>
         <source>Change the medium of a terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Schimbă mediul unei cleme</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="394"/>
@@ -41867,12 +41871,12 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="84"/>
         <source>Medium:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mediu:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="91"/>
         <source>The medium this terminal connects. Electrical is the default; the other media are for process symbols: a nozzle connects a pipe, an instrument a signal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mediul conectat de această clemă. Electric este valoarea implicită; celelalte medii sunt pentru simboluri de proces: un racord conectează o conductă, un instrument un semnal.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="98"/>
@@ -42113,7 +42117,7 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="159"/>
         <source>Clamping point</source>
-        <translation type="unfinished"></translation>
+        <translation>Punct de strângere</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="160"/>
@@ -42857,32 +42861,32 @@ Celelalte câmpuri nu sunt folosite.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="116"/>
         <source>Join as one terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Unește ca o singură clemă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="117"/>
         <source>The other selected terminals become further drawings of the one highest in the strip: one terminal drawn on several folios. Each keeps its own clamping points (symbol property &quot;Clamping points&quot;).</source>
-        <translation type="unfinished"></translation>
+        <translation>Celelalte cleme selectate devin desene suplimentare ale celei aflate cel mai sus în șir: o singură clemă desenată pe mai multe foi. Fiecare își păstrează propriile puncte de strângere (proprietatea simbolului „Puncte de strângere”).</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="122"/>
         <source>Unjoin the terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Separă clema unită</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="123"/>
         <source>The further drawings of the selected terminals become terminals of their own again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Desenele suplimentare ale clemelor selectate redevin cleme de sine stătătoare.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="127"/>
         <source>Join terminals with the same label...</source>
-        <translation type="unfinished"></translation>
+        <translation>Unește clemele cu aceeași etichetă...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="128"/>
         <source>Proposes to join, in this strip, the terminals that have the same label.</source>
-        <translation type="unfinished"></translation>
+        <translation>Propune unirea, în acest șir, a clemelor care au aceeași etichetă.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="206"/>
@@ -42918,26 +42922,26 @@ Delete the bridges the blocks hold now and rebuild them from the drawing? The br
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1305"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1314"/>
         <source>Join terminals with the same label</source>
-        <translation type="unfinished"></translation>
+        <translation>Unește clemele cu aceeași etichetă</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1293"/>
         <source>No two terminals of this strip that can be joined have the same label.</source>
-        <translation type="unfinished"></translation>
+        <translation>În acest șir nu există două cleme care pot fi unite și au aceeași etichetă.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1301"/>
         <source>%1: %n further drawing(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %n desen suplimentar</numerusform>
+            <numerusform>%1: %n desene suplimentare</numerusform>
+            <numerusform>%1: %n de desene suplimentare</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1306"/>
         <source>Join these terminals as one terminal block each?</source>
-        <translation type="unfinished"></translation>
+        <translation>Uniți aceste cleme, fiecare grup ca o singură clemă?</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1694"/>
@@ -43636,12 +43640,12 @@ Dublu clic pentru a merge la element</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="589"/>
         <source>End stop after</source>
-        <translation type="unfinished"></translation>
+        <translation>Opritor de capăt după</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="590"/>
         <source>Clamping points</source>
-        <translation type="unfinished"></translation>
+        <translation>Puncte de strângere</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="601"/>

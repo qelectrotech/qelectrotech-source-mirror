@@ -572,12 +572,12 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="93"/>
         <source>Location</source>
-        <translation type="unfinished"></translation>
+        <translation>Locatie</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="94"/>
         <source>Label</source>
-        <translation type="unfinished"></translation>
+        <translation>Label</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="241"/>
@@ -1891,17 +1891,17 @@ Let op: Deze opties  blokkeren NIET de Automatisch nummering, maar passen alleen
     <message>
         <location filename="../sources/cable/cablecoreroles.cpp" line="164"/>
         <source>green-yellow core on a wire that is not protective</source>
-        <translation type="unfinished"></translation>
+        <translation>groen-gele ader op een draad die geen beschermingsdraad is</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecoreroles.cpp" line="171"/>
         <source>protective wire on a core that is not green-yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>beschermingsdraad op een ader die niet groen-geel is</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablecoreroles.cpp" line="174"/>
         <source>protective wire on the %1 core</source>
-        <translation type="unfinished"></translation>
+        <translation>beschermingsdraad op ader %1</translation>
     </message>
 </context>
 <context>
@@ -2274,7 +2274,7 @@ Als u bevestigt, verliest de andere kabel deze aders. Wilt u doorgaan?</numerusf
     <message>
         <location filename="../sources/cablelist/cablelistrows.cpp" line="198"/>
         <source>Cross-section</source>
-        <translation type="unfinished"></translation>
+        <translation>Doorsnede</translation>
     </message>
 </context>
 <context>
@@ -2513,12 +2513,12 @@ Wilt u die ook hernummeren?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="113"/>
         <source>Choose the wire of a core: the core that was on it takes this core&apos;s place. A free core can be marked as a spare: drawing a cable gives it to a wire only when no other core is left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kies de draad van een ader: de ader die erop lag, neemt de plaats van deze ader in. Een vrije ader kan als reserve worden gemarkeerd: bij het tekenen van een kabel krijgt een draad die pas als er geen andere ader over is.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Cores:</source>
-        <translation type="unfinished"></translation>
+        <translation>Aders:</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="159"/>
@@ -2548,7 +2548,7 @@ Wilt u die ook hernummeren?</numerusform>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="221"/>
         <source>%1 (spare)</source>
         <extracomment>a free core marked as a spare, %1 is &quot;Core 4 — GY&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (reserve)</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="282"/>
@@ -2558,12 +2558,12 @@ Wilt u die ook hernummeren?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="358"/>
         <source>Edit a cable</source>
-        <translation type="unfinished"></translation>
+        <translation>Een kabel bewerken</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="484"/>
         <source>Not on a wire</source>
-        <translation type="unfinished"></translation>
+        <translation>Op geen enkele draad</translation>
     </message>
 </context>
 <context>
@@ -2601,7 +2601,7 @@ Wilt u die ook hernummeren?</numerusform>
         <location filename="../sources/cable/cablepropertieseditorwidget.cpp" line="295"/>
         <source>%1 (spare)</source>
         <extracomment>a free core marked as a spare, %1 is &quot;Core 4 — GY&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (reserve)</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieseditorwidget.cpp" line="347"/>
@@ -2678,12 +2678,12 @@ Wilt u die ook hernummeren?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="96"/>
         <source>Cross-section</source>
-        <translation type="unfinished"></translation>
+        <translation>Doorsnede</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
         <source>The cross-section of each core, for example 1.5 mm². The wires which are cores of this cable take it as theirs.</source>
-        <translation type="unfinished"></translation>
+        <translation>De doorsnede van elke ader, bijvoorbeeld 1,5 mm². De draden die aders van deze kabel zijn, nemen die over.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="102"/>
@@ -3071,7 +3071,7 @@ Wilt u die ook hernummeren?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="330"/>
         <source>Change the wires of cable cores</source>
-        <translation type="unfinished"></translation>
+        <translation>De draden van kabeladers wijzigen</translation>
     </message>
 </context>
 <context>
@@ -3087,7 +3087,7 @@ Wilt u die ook hernummeren?</numerusform>
     <message>
         <location filename="../sources/cable/editcablecommand.cpp" line="374"/>
         <source>Mark the spare cores of a cable</source>
-        <translation type="unfinished"></translation>
+        <translation>De reserveaders van een kabel markeren</translation>
     </message>
 </context>
 <context>
@@ -3399,22 +3399,22 @@ Correctie: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="51"/>
         <source>Insert circuit instance</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuitinstantie invoegen</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="57"/>
         <source>for example A3</source>
-        <translation type="unfinished"></translation>
+        <translation>bijvoorbeeld A3</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="58"/>
         <source>Circuit type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuittype:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="59"/>
         <source>Value set:</source>
-        <translation type="unfinished"></translation>
+        <translation>Waardenset:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="60"/>
@@ -3424,12 +3424,12 @@ Correctie: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="63"/>
         <source>Values of this instance (written as ${name} in the type&apos;s texts):</source>
-        <translation type="unfinished"></translation>
+        <translation>Waarden van deze instantie (in de teksten van het type geschreven als ${name}):</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="67"/>
         <source>Variable</source>
-        <translation type="unfinished"></translation>
+        <translation>Variabele</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="67"/>
@@ -3439,7 +3439,7 @@ Correctie: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="112"/>
         <source>(defaults)</source>
-        <translation type="unfinished"></translation>
+        <translation>(standaardwaarden)</translation>
     </message>
 </context>
 <context>
@@ -3447,12 +3447,12 @@ Correctie: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="191"/>
         <source>Circuit types</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuittypes</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="200"/>
         <source>Rename...</source>
-        <translation type="unfinished"></translation>
+        <translation>Hernoemen...</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="201"/>
@@ -3462,50 +3462,50 @@ Correctie: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="214"/>
         <source>A row per variable, a column per value set. Part numbers and quantities are variables like any other.</source>
-        <translation type="unfinished"></translation>
+        <translation>Een rij per variabele, een kolom per waardenset. Artikelnummers en hoeveelheden zijn variabelen zoals alle andere.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="222"/>
         <source>Add value set...</source>
-        <translation type="unfinished"></translation>
+        <translation>Waardenset toevoegen...</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="223"/>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="375"/>
         <source>Remove value set</source>
-        <translation type="unfinished"></translation>
+        <translation>Waardenset verwijderen</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="228"/>
         <source>Value sets</source>
-        <translation type="unfinished"></translation>
+        <translation>Waardensets</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="231"/>
         <source>Port</source>
-        <translation type="unfinished"></translation>
+        <translation>Poort</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="231"/>
         <source>Symbol terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Klem van het symbool</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="233"/>
         <source>Ports</source>
-        <translation type="unfinished"></translation>
+        <translation>Poorten</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="291"/>
         <source>No circuit type yet: select part of a folio and use Make circuit type.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nog geen circuittype: selecteer een deel van een blad en gebruik “Circuittype maken”.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/circuits/circuitdialogs.cpp" line="299"/>
         <source>%1: %n instance(s), version %2.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %n instantie, versie %2.</numerusform>
+            <numerusform>%1: %n instanties, versie %2.</numerusform>
         </translation>
     </message>
     <message>
@@ -3517,28 +3517,28 @@ Correctie: %2</translation>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="350"/>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="355"/>
         <source>Add value set</source>
-        <translation type="unfinished"></translation>
+        <translation>Waardenset toevoegen</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="350"/>
         <source>Name of the value set:</source>
-        <translation type="unfinished"></translation>
+        <translation>Naam van de waardenset:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="355"/>
         <source>This type already has a value set named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dit type heeft al een waardenset met de naam %1.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="376"/>
         <source>Instances still use the value set &quot;%1&quot;. Detach them first, or keep the set.</source>
-        <translation type="unfinished"></translation>
+        <translation>Er zijn nog instanties die de waardenset “%1” gebruiken. Maak die eerst los of behoud de set.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="390"/>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="395"/>
         <source>Rename circuit type</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuittype hernoemen</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="390"/>
@@ -3548,17 +3548,17 @@ Correctie: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="396"/>
         <source>The project already has a circuit type named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het project heeft al een circuittype met de naam %1.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="411"/>
         <source>Delete circuit type</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuittype verwijderen</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="412"/>
         <source>Instances of this type are still in the project. Detach them first: their drawing stays as ordinary drawing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Er staan nog instanties van dit type in het project. Maak die eerst los: hun tekening blijft als gewone tekening staan.</translation>
     </message>
 </context>
 <context>
@@ -5090,18 +5090,18 @@ Doorgaan?</translation>
     <message numerus="yes">
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1566"/>
         <source>Element properties (%n selected)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Elementeigenschappen (%n geselecteerd)</numerusform>
+            <numerusform>Elementeigenschappen (%n geselecteerd)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1597"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1638"/>
         <source>Edit properties... (%n selected)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Eigenschappen bewerken... (%n geselecteerd)</numerusform>
+            <numerusform>Eigenschappen bewerken... (%n geselecteerd)</numerusform>
         </translation>
     </message>
     <message>
@@ -6472,26 +6472,30 @@ Doorgaan?</translation>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="289"/>
         <source>No cable</source>
-        <translation type="unfinished"></translation>
+        <translation>Geen kabel</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="290"/>
         <source>No cable is assigned to the conductors this shield surrounds.
 
 Draw the shield anyway, for an internal connection?</source>
-        <translation type="unfinished"></translation>
+        <translation>Aan de geleiders binnen deze afscherming is geen kabel toegewezen.
+
+De afscherming toch tekenen, voor een interne verbinding?</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="302"/>
         <source>Several cables</source>
-        <translation type="unfinished"></translation>
+        <translation>Meerdere kabels</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="303"/>
         <source>%1 cables stand under this shield. Electrically that is not possible: one shield is the shield of one cable.
 
 Choose which cable it shields?</source>
-        <translation type="unfinished"></translation>
+        <translation>Onder deze afscherming liggen %1 kabels. Elektrisch is dat niet mogelijk: een afscherming hoort bij één kabel.
+
+Kiezen welke kabel ze afschermt?</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="320"/>
@@ -6502,22 +6506,22 @@ Choose which cable it shields?</source>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
         <source>Shield of which cable?</source>
-        <translation type="unfinished"></translation>
+        <translation>Afscherming van welke kabel?</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="371"/>
         <source>Draw a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Een afscherming tekenen</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="396"/>
         <source>Left click: place the connection point of the shield (Ctrl = free position)</source>
-        <translation type="unfinished"></translation>
+        <translation>Linkermuisknop: het aansluitpunt van de afscherming plaatsen (Ctrl = vrije positie)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="402"/>
         <source>Left click: draw the ring around the cable -- the first grid step is the line to the connection point; right click: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Linkermuisknop: de ring rond de kabel tekenen -- de eerste rasterstap is de lijn naar het aansluitpunt; rechtermuisknop: annuleren</translation>
     </message>
 </context>
 <context>
@@ -6606,63 +6610,63 @@ Choose which cable it shields?</source>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="218"/>
         <source>These branches are wired to each other or to other symbols across the sheet: spreading them would pull the wires apart; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Deze takken zijn over het blad met elkaar of met andere symbolen bedraad: ze verdelen zou de draden uit elkaar trekken; Esc: annuleren</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="221"/>
         <source>Along this line the branches would cover other symbols, texts or wires: draw another one; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Langs deze lijn zouden de takken andere symbolen, teksten of draden bedekken: teken een andere; Esc: annuleren</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="222"/>
         <source>Over the whole sheet the branches would cover other symbols, texts or wires: hold and drag a line where they fit instead; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Over het hele blad zouden de takken andere symbolen, teksten of draden bedekken: houd de knop ingedrukt en sleep een lijn waar ze wel passen; Esc: annuleren</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="225"/>
         <source>The branches do not fit along this line: draw a longer one; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>De takken passen niet langs deze lijn: teken een langere; Esc: annuleren</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="226"/>
         <source>The branches do not fit on this sheet side by side; Esc: cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>De takken passen niet naast elkaar op dit blad; Esc: annuleren</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="228"/>
         <source>Release: spread the %n branches along this line; Esc: cancel</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Loslaten: %n tak langs deze lijn verdelen; Esc: annuleren</numerusform>
+            <numerusform>Loslaten: de %n takken langs deze lijn verdelen; Esc: annuleren</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="231"/>
         <source>Hold and drag a horizontal line: spread the %n branches along it; single click or Enter: over the whole sheet; Esc: cancel</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ingedrukt houden en een horizontale lijn slepen: %n tak erlangs verdelen; enkele klik of Enter: over het hele blad; Esc: annuleren</numerusform>
+            <numerusform>Ingedrukt houden en een horizontale lijn slepen: de %n takken erlangs verdelen; enkele klik of Enter: over het hele blad; Esc: annuleren</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="246"/>
         <source>%n branches spread evenly</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n tak gelijkmatig verdeeld</numerusform>
+            <numerusform>%n takken gelijkmatig verdeeld</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="247"/>
         <source>The branches are already spread evenly</source>
-        <translation type="unfinished"></translation>
+        <translation>De takken zijn al gelijkmatig verdeeld</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="249"/>
         <source>(%n locked left in place)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(%n vergrendeld, op zijn plaats gelaten)</numerusform>
+            <numerusform>(%n vergrendeld, op hun plaats gelaten)</numerusform>
         </translation>
     </message>
 </context>
@@ -7796,12 +7800,12 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dynamicelementtextitemeditor.cpp" line="132"/>
         <source>Changed text properties are applied to matching texts and text groups of all selected elements.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gewijzigde teksteigenschappen worden toegepast op de overeenkomstige teksten en tekstgroepen van alle geselecteerde elementen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextitemeditor.cpp" line="133"/>
         <source>Some selected elements have no dynamic texts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sommige geselecteerde elementen hebben geen dynamische teksten.</translation>
     </message>
     <message>
         <location filename="../sources/ui/dynamicelementtextitemeditor.cpp" line="198"/>
@@ -8769,7 +8773,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1090"/>
         <source>Parts are disabled because not all selected elements support article data.</source>
-        <translation type="unfinished"></translation>
+        <translation>De artikelen zijn uitgeschakeld omdat niet alle geselecteerde elementen artikelgegevens ondersteunen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1264"/>
@@ -9193,7 +9197,7 @@ Aanmaken?</translation>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="782"/>
         <source>Information fields are disabled because not all selected elements support them.</source>
-        <translation type="unfinished"></translation>
+        <translation>De informatievelden zijn uitgeschakeld omdat niet alle geselecteerde elementen ze ondersteunen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1060"/>
@@ -9233,17 +9237,17 @@ Aanmaken?</translation>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1170"/>
         <source>Clamping points:</source>
-        <translation type="unfinished"></translation>
+        <translation>Klempunten:</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1173"/>
         <source>1, 2, ... in pin order</source>
-        <translation type="unfinished"></translation>
+        <translation>1, 2, ... in volgorde van de pinnen</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1174"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;. Empty: the first is 1, the next 2, and so on. For one terminal block drawn on several folios.</source>
-        <translation type="unfinished"></translation>
+        <translation>Welke klempunten van de klem de aansluitpunten van dit symbool zijn, in hun volgorde (van boven naar onder, dan van links naar rechts): “3,4” of “3-4”. Leeg: het eerste is 1, het volgende 2, enzovoort. Voor één klem die op meerdere bladen is getekend.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1221"/>
@@ -10019,9 +10023,9 @@ Doorgaan?</translation>
     <message numerus="yes">
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="370"/>
         <source>Edit properties of %n element(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Eigenschappen van %n element bewerken</numerusform>
+            <numerusform>Eigenschappen van %n elementen bewerken</numerusform>
         </translation>
     </message>
     <message>
@@ -10172,9 +10176,9 @@ Doorgaan?</translation>
     <message numerus="yes">
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="870"/>
         <source>%n element(s) selected</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n element geselecteerd</numerusform>
+            <numerusform>%n elementen geselecteerd</numerusform>
         </translation>
     </message>
     <message>
@@ -10564,12 +10568,12 @@ Doorgaan?</translation>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="184"/>
         <source>Selected elements use different symbols.</source>
-        <translation type="unfinished"></translation>
+        <translation>De geselecteerde elementen gebruiken verschillende symbolen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="185"/>
         <source>Selected elements have different terminal counts.</source>
-        <translation type="unfinished"></translation>
+        <translation>De geselecteerde elementen hebben een verschillend aantal klemmen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="257"/>
@@ -13588,22 +13592,22 @@ Hier kunt u de standaardwaarde voor dit veld opgeven voor de items die u gaat ma
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="279"/>
         <source>Draw each wire of a terminal strip at its clamping point</source>
-        <translation type="unfinished"></translation>
+        <translation>Elke draad van een klemmenstrook aan zijn klempunt tekenen</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="282"/>
         <source>With the wires drawn above the strip: one place per connection point of the terminal symbol, counted top to bottom then left to right, each wire at its own and numbered (3: K1:A1). In the realistic plan a wire on a point at the bottom of the terminal leaves from its bottom edge, the way the terminal&apos;s form places its entries. Unchecked: the wires are spread evenly over the terminal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Als de draden boven de strook worden getekend: één plaats per aansluitpunt van het klemsymbool, geteld van boven naar onder en dan van links naar rechts, elke draad op zijn eigen plaats en genummerd (3: K1:A1). In het realistische plan vertrekt een draad op een punt onderaan de klem vanaf de onderrand, zoals de vorm van de klem haar invoeren plaatst. Niet aangevinkt: de draden worden gelijkmatig over de klem verdeeld.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
         <source>Give cable cores to wires by color and role</source>
-        <translation type="unfinished"></translation>
+        <translation>Kabeladers aan draden toewijzen volgens kleur en functie</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
         <source>Checked: drawing a cable gives each wire the core of its own color, the green-yellow core to a PE wire and the blue core to an N wire (from the wire&apos;s color, potential type, function or text); the other wires take the other cores in the cable&apos;s order. Unchecked: the cores are given in the cable&apos;s order.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aangevinkt: bij het tekenen van een kabel krijgt elke draad de ader van zijn eigen kleur, een PE-draad de groen-gele ader en een N-draad de blauwe ader (volgens de kleur, het potentiaaltype, de functie of de tekst van de draad); de andere draden krijgen de andere aders in de volgorde van de kabel. Niet aangevinkt: de aders worden in de volgorde van de kabel toegewezen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="311"/>
@@ -13893,12 +13897,12 @@ Hier kunt u de standaardwaarde voor dit veld opgeven voor de items die u gaat ma
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1095"/>
         <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
-        <translation type="unfinished"></translation>
+        <translation>Een klem verbindt een medium: elektrisch of, bij een processymbool, een leiding of een signaal. Aangevinkt: twee klemmen van verschillende media worden niet verbonden; niet aangevinkt: ze worden verbonden en QElectroTech meldt het alleen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1098"/>
         <source>Refuse to join terminals of different media</source>
-        <translation type="unfinished"></translation>
+        <translation>Verbinden van klemmen van verschillende media weigeren</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1110"/>
@@ -16186,7 +16190,7 @@ Gebruik hiervoor de geavanceerde editor.</translation>
     <message>
         <location filename="../sources/circuits/circuitcommands.cpp" line="136"/>
         <source>insert a circuit instance</source>
-        <translation type="unfinished"></translation>
+        <translation>een circuitinstantie invoegen</translation>
     </message>
 </context>
 <context>
@@ -17024,12 +17028,12 @@ Hoe wilt u verdergaan?</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="20"/>
         <source>Device ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>Apparaat-ID:</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="30"/>
         <source>The ID of the coil or other master this contact belongs to: its label, K1, or its label with its place, +CP1-K1. Enter links the contact to it; an empty ID unlinks it.</source>
-        <translation type="unfinished"></translation>
+        <translation>De ID van de spoel of een andere master waartoe dit contact behoort: het label, K1, of het label met de plaats, +CP1-K1. Enter koppelt het contact eraan; een lege ID ontkoppelt het.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="80"/>
@@ -17206,54 +17210,54 @@ Breng ze eerst samen op één klemmenstrook.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1045"/>
         <source>Will be unlinked.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wordt ontkoppeld.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1052"/>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1078"/>
         <source>No device in this project has the ID %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Geen enkel apparaat in dit project heeft de ID %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1060"/>
         <source>%1 (sheet %2, %3)</source>
         <extracomment>%1 is a device&apos;s ID, %2 the number of its sheet, %3 its place there</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1 (blad %2, %3)</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1066"/>
         <source>Link the contact</source>
-        <translation type="unfinished"></translation>
+        <translation>Het contact koppelen</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1067"/>
         <source>Several devices have the ID %1. Which one does this contact belong to?</source>
-        <translation type="unfinished"></translation>
+        <translation>Meerdere apparaten hebben de ID %1. Bij welk hoort dit contact?</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1070"/>
         <source>Not linked: several devices have the ID %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Niet gekoppeld: meerdere apparaten hebben de ID %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1089"/>
         <source>Not linked to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Niet gekoppeld aan %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1102"/>
         <source>Will be linked to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wordt gekoppeld aan %1.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1117"/>
         <source>Maximum number of contacts reached</source>
-        <translation type="unfinished"></translation>
+        <translation>Maximaal aantal contacten bereikt</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1118"/>
         <source>%1 has all its contacts already (%2). Link this contact to it all the same?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 heeft al al zijn contacten (%2). Dit contact er toch aan koppelen?</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="44"/>
@@ -17306,7 +17310,7 @@ Breng ze eerst samen op één klemmenstrook.</translation>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="83"/>
         <source>The table shows the wires on the terminals of %1, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
-        <translation type="unfinished"></translation>
+        <translation>De tabel toont de draden op de klemmen van %1, elk op een rij: klem, draadnummer, het apparaat:klem waar de draad naartoe gaat, en het blad daarvan. Een klem zonder draad wordt niet vermeld. De tabel volgt de bedrading en de labels.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="143"/>
@@ -17331,7 +17335,7 @@ Breng ze eerst samen op één klemmenstrook.</translation>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="159"/>
         <source>The table shows the wires on the terminals of one device, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
-        <translation type="unfinished"></translation>
+        <translation>De tabel toont de draden op de klemmen van één apparaat, elk op een rij: klem, draadnummer, het apparaat:klem waar de draad naartoe gaat, en het blad daarvan. Een klem zonder draad wordt niet vermeld. De tabel volgt de bedrading en de labels.</translation>
     </message>
 </context>
 <context>
@@ -18002,105 +18006,105 @@ Wilt u dit slavecontact toch koppelen?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="243"/>
         <source>Root JSON element is not an object.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het JSON-hoofdelement is geen object.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="253"/>
         <source>The index.json file does not contain a &apos;manufacturers&apos; list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het bestand index.json bevat geen lijst &apos;manufacturers&apos;.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="348"/>
         <source>Cannot create directory: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kan de map niet aanmaken: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="725"/>
         <source>This catalog source does not publish a combined article list (all_csv) for individual search.</source>
-        <translation type="unfinished"></translation>
+        <translation>Deze catalogusbron publiceert geen gecombineerde artikellijst (all_csv) voor individueel zoeken.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="732"/>
         <source>Invalid article catalog URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ongeldige URL van de artikelcatalogus: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="751"/>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="847"/>
         <source>Operation cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bewerking geannuleerd.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="759"/>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="855"/>
         <source>HTTP %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>HTTP %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="771"/>
         <source>Checksum mismatch for the article catalog. Please refresh the catalog and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>De controlesom van de artikelcatalogus klopt niet. Vernieuw de catalogus en probeer het opnieuw.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="829"/>
         <source>Invalid data source URL: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ongeldige URL van de gegevensbron: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="888"/>
         <source>All Manufacturers (CSV)</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle fabrikanten (CSV)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="912"/>
         <source>The catalog index could not be parsed (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>De catalogusindex kon niet worden verwerkt (%1).</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="952"/>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="997"/>
         <source>Download cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Download geannuleerd.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="974"/>
         <source>Downloading %1 (%2/%3)...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 downloaden (%2/%3)...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="982"/>
         <source>Invalid CSV URL for %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Ongeldige CSV-URL voor %1: %2</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1005"/>
         <source>Failed to download %1 (HTTP %2): %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Downloaden van %1 mislukt (HTTP %2): %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1009"/>
         <source>Failed to download %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Downloaden van %1 mislukt: %2</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1020"/>
         <source>Checksum mismatch for %1. Please refresh the catalog and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>De controlesom van %1 klopt niet. Vernieuw de catalogus en probeer het opnieuw.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1028"/>
         <source>Importing %1 (%2/%3)...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 importeren (%2/%3)...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1040"/>
         <source>Failed to import %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Importeren van %1 mislukt: %2</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1064"/>
         <source>Imported %1 (%2/%3).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 geïmporteerd (%2/%3).</translation>
     </message>
 </context>
 <context>
@@ -18110,22 +18114,22 @@ Wilt u dit slavecontact toch koppelen?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1012"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1177"/>
         <source>Online Material Catalog</source>
-        <translation type="unfinished"></translation>
+        <translation>Online materiaalcatalogus</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="164"/>
         <source>Check / Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Controleren / Vernieuwen</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="172"/>
         <source>Configure data source URL (index.json)</source>
-        <translation type="unfinished"></translation>
+        <translation>URL van de gegevensbron instellen (index.json)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="187"/>
         <source>Data source URL (index.json):</source>
-        <translation type="unfinished"></translation>
+        <translation>URL van de gegevensbron (index.json):</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="191"/>
@@ -18135,12 +18139,12 @@ Wilt u dit slavecontact toch koppelen?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="193"/>
         <source>Reset to default</source>
-        <translation type="unfinished"></translation>
+        <translation>Standaard herstellen</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="222"/>
         <source>Filter manufacturers...</source>
-        <translation type="unfinished"></translation>
+        <translation>Fabrikanten filteren...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="227"/>
@@ -18151,12 +18155,12 @@ Wilt u dit slavecontact toch koppelen?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="228"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="298"/>
         <source>Clear selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Selectie wissen</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="229"/>
         <source>Select updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Updates selecteren</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="247"/>
@@ -18167,27 +18171,27 @@ Wilt u dit slavecontact toch koppelen?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="248"/>
         <source>Articles</source>
-        <translation type="unfinished"></translation>
+        <translation>Artikelen</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="249"/>
         <source>Remote status</source>
-        <translation type="unfinished"></translation>
+        <translation>Externe status</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="250"/>
         <source>Local status</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokale status</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="270"/>
         <source>Manufacturers</source>
-        <translation type="unfinished"></translation>
+        <translation>Fabrikanten</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="280"/>
         <source>Search by article no., order no., GTIN, manufacturer, category, or description...</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoeken op artikelnr., bestelnr., GTIN, fabrikant, categorie of beschrijving...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="287"/>
@@ -18204,7 +18208,7 @@ Wilt u dit slavecontact toch koppelen?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="297"/>
         <source>Select visible</source>
-        <translation type="unfinished"></translation>
+        <translation>Zichtbare selecteren</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="318"/>
@@ -18224,7 +18228,7 @@ Wilt u dit slavecontact toch koppelen?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="322"/>
         <source>GTIN</source>
-        <translation type="unfinished"></translation>
+        <translation>GTIN</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="323"/>
@@ -18234,18 +18238,18 @@ Wilt u dit slavecontact toch koppelen?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="345"/>
         <source>Articles (Article no. / GTIN)</source>
-        <translation type="unfinished"></translation>
+        <translation>Artikelen (artikelnr. / GTIN)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="363"/>
         <source>Notice: Community-maintained database — not affiliated with, endorsed by, or officially provided by the listed manufacturers. All trademarks and product names belong to their respective owners. Verify technical data against official manufacturer datasheets before use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Opmerking: door de gemeenschap onderhouden databank — niet verbonden met de vermelde fabrikanten, noch door hen goedgekeurd of officieel geleverd. Alle merken en productnamen behoren toe aan hun respectieve eigenaars. Controleer de technische gegevens vóór gebruik in de officiële gegevensbladen van de fabrikanten.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="381"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="777"/>
         <source>Download &amp;&amp; import selected manufacturers</source>
-        <translation type="unfinished"></translation>
+        <translation>Geselecteerde fabrikanten downloaden &amp;&amp; importeren</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="388"/>
@@ -18260,163 +18264,163 @@ Wilt u dit slavecontact toch koppelen?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="422"/>
         <source>GitHub status: %1 (Commit: %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub-status: %1 (commit: %2)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="425"/>
         <source>Catalog status: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Catalogusstatus: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="430"/>
         <source>Catalog status: not loaded yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Catalogusstatus: nog niet geladen</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="435"/>
         <source>Last checked: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Laatst gecontroleerd: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="437"/>
         <source>Last checked: never</source>
-        <translation type="unfinished"></translation>
+        <translation>Laatst gecontroleerd: nooit</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="501"/>
         <source>Not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Niet geïnstalleerd</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="506"/>
         <source>Up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>Up-to-date</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="511"/>
         <source>Update available</source>
-        <translation type="unfinished"></translation>
+        <translation>Update beschikbaar</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="586"/>
         <source>No article catalog loaded yet. Click Check / Refresh or switch to this tab while online.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nog geen artikelcatalogus geladen. Klik op “Controleren / Vernieuwen” of open dit tabblad terwijl u online bent.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="695"/>
         <source>Showing first %1 of %2 articles — filter by manufacturer, category, article number, or GTIN. Selected: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>De eerste %1 van %2 artikelen worden getoond — filter op fabrikant, categorie, artikelnummer of GTIN. Geselecteerd: %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="703"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="976"/>
         <source>Matches: %1 / %2 articles. Selected: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Overeenkomsten: %1 / %2 artikelen. Geselecteerd: %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="769"/>
         <source>Import selected articles (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Geselecteerde artikelen importeren (%1)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="770"/>
         <source>Import selected articles</source>
-        <translation type="unfinished"></translation>
+        <translation>Geselecteerde artikelen importeren</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="778"/>
         <source>Download &amp;&amp; import selected manufacturers (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Geselecteerde fabrikanten downloaden &amp;&amp; importeren (%1)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="793"/>
         <source>Checking catalog index...</source>
-        <translation type="unfinished"></translation>
+        <translation>Catalogusindex controleren...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="839"/>
         <source>Loading article catalog for search...</source>
-        <translation type="unfinished"></translation>
+        <translation>Artikelcatalogus laden om te zoeken...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1011"/>
         <source>Import failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Importeren mislukt: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1020"/>
         <source>Imported %1 selected article(s). Added: %2, Updated: %3, Unchanged: %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 geselecteerd(e) artikel(en) geïmporteerd. Toegevoegd: %2, bijgewerkt: %3, ongewijzigd: %4</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1026"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1167"/>
         <source>, Preserved local edits: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>, behouden lokale wijzigingen: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1040"/>
         <source>Starting download of %n manufacturer(s)...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Download van %n fabrikant starten...</numerusform>
+            <numerusform>Download van %n fabrikanten starten...</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1049"/>
         <source>Cancelling...</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuleren...</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1062"/>
         <source>Catalog loaded: %n manufacturer(s) available.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Catalogus geladen: %n fabrikant beschikbaar.</numerusform>
+            <numerusform>Catalogus geladen: %n fabrikanten beschikbaar.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1069"/>
         <source>Updating article catalog...</source>
-        <translation type="unfinished"></translation>
+        <translation>Artikelcatalogus bijwerken...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1078"/>
         <source>Offline / network error (%1). Showing cached catalog.</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline / netwerkfout (%1). De catalogus uit de cache wordt getoond.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1079"/>
         <source>Unable to load catalog: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kan de catalogus niet laden: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1093"/>
         <source>Article catalog ready: %n article(s) searchable.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Artikelcatalogus gereed: %n artikel doorzoekbaar.</numerusform>
+            <numerusform>Artikelcatalogus gereed: %n artikelen doorzoekbaar.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1102"/>
         <source>Offline / network error (%1). Showing cached articles.</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline / netwerkfout (%1). De artikelen uit de cache worden getoond.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1103"/>
         <source>Unable to load article catalog: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kan de artikelcatalogus niet laden: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1162"/>
         <source>Import complete. Added: %1, Updated: %2, Unchanged: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Importeren voltooid. Toegevoegd: %1, bijgewerkt: %2, ongewijzigd: %3</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1174"/>
         <source>Import stopped: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Importeren gestopt: %1</translation>
     </message>
 </context>
 <context>
@@ -18525,7 +18529,7 @@ Wilt u dit slavecontact toch koppelen?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="269"/>
         <source>Online Catalog... — Download and update manufacturer articles from GitHub or a custom source</source>
-        <translation type="unfinished"></translation>
+        <translation>Onlinecatalogus... — Fabrikantartikelen downloaden en bijwerken vanaf GitHub of een eigen bron</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="279"/>
@@ -21140,7 +21144,7 @@ Overgeslagen: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="568"/>
         <source>The sizes come from the width, height and depth of each device&apos;s main article (Parts tab), or from its informations width_mm, height_mm and depth_mm; type them here for a device that has none.</source>
-        <translation type="unfinished"></translation>
+        <translation>De afmetingen komen uit de breedte, hoogte en diepte van het hoofdartikel van elk apparaat (tabblad Artikelen), of uit zijn gegevens width_mm, height_mm en depth_mm; typ ze hier voor een apparaat dat er geen heeft.</translation>
     </message>
     <message>
         <source>The sizes come from the informations width_mm, height_mm and depth_mm of each device; type them here for a device that has none.</source>
@@ -23700,7 +23704,7 @@ Geef ze eerst een andere nummering.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="169"/>
         <source>Cable core colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Kleuren van de kabeladers</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="191"/>
@@ -23835,7 +23839,7 @@ Geef ze eerst een andere nummering.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="304"/>
         <source>Cable cores on the wrong wire: a protective wire (PE, PEN) on a core that is not green-yellow, or a green-yellow core on a wire that is something else (IEC 60445). What a wire is comes from its potential type, its function or a text such as PE or N; a wire that says nothing is not checked. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kabeladers op de verkeerde draad: een beschermingsdraad (PE, PEN) op een ader die niet groen-geel is, of een groen-gele ader op een ander soort draad (IEC 60445). Wat een draad is, volgt uit zijn potentiaaltype, zijn functie of een tekst zoals PE of N; een draad die niets aangeeft, wordt niet gecontroleerd. Uit tot dit in de projecteigenschappen wordt ingeschakeld.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="397"/>
@@ -24254,7 +24258,7 @@ Geef ze eerst een andere nummering.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1692"/>
         <source>%1, core %2: %3</source>
         <extracomment>%1 is the cable, %2 the core, such as &quot;4 (GY)&quot;, %3 what is wrong</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, ader %2: %3</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1738"/>
@@ -24594,7 +24598,7 @@ Geef ze eerst een andere nummering.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="95"/>
         <source>Connected to</source>
-        <translation type="unfinished"></translation>
+        <translation>Verbonden met</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="540"/>
@@ -24957,13 +24961,13 @@ Geef ze eerst een andere nummering.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="498"/>
         <source>Save the path of wires drawn automatically</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Het traject van automatisch getekende draden opslaan</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="501"/>
         <source>A wire nobody reshaped is saved with the path it is drawn along, so that a later version of QElectroTech draws it the same way. Reset conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as before: each version then draws them its own way.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Een draad die niemand heeft vervormd, wordt opgeslagen met het traject waarlangs hij is getekend, zodat een latere versie van QElectroTech hem op dezelfde manier tekent. “Reset geleiders” tekent de geselecteerde draden opnieuw met deze versie. Vink uit om van zulke draden alleen de twee uiteinden op te slaan, zoals vroeger: elke versie tekent ze dan op haar eigen manier.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="508"/>
@@ -25352,13 +25356,13 @@ Geef ze eerst een andere nummering.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="678"/>
         <source>Refuse to join terminals of different media</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Verbinden van klemmen van verschillende media weigeren</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="679"/>
         <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Een klem verbindt een medium: elektrisch of, bij een processymbool, een leiding of een signaal. Aangevinkt: twee klemmen van verschillende media worden niet verbonden; niet aangevinkt: ze worden verbonden en QElectroTech meldt het alleen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="767"/>
@@ -25954,7 +25958,7 @@ Geef ze eerst een andere nummering.</numerusform>
         <location filename="../sources/reports/projectreports.cpp" line="283"/>
         <source>spare</source>
         <comment>a cable core kept free on purpose</comment>
-        <translation type="unfinished"></translation>
+        <translation>reserve</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="285"/>
@@ -26105,7 +26109,7 @@ Wilt u wijzigingen bewaren?</translation>
     <message>
         <location filename="../sources/projectview.cpp" line="358"/>
         <source>In the browser, QElectroTech can save only to the file you picked, under the name you gave it: %1. Save again and give the file a name that ends with %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>In de browser kan QElectroTech alleen opslaan in het bestand dat u hebt gekozen, onder de naam die u het hebt gegeven: %1. Sla opnieuw op en geef het bestand een naam die eindigt op %2.</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="377"/>
@@ -26160,7 +26164,7 @@ Wilt u wijzigingen bewaren?</translation>
     <message>
         <location filename="../sources/projectview.cpp" line="800"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Exporteren</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="824"/>
@@ -27780,46 +27784,46 @@ Deselecteert alle geselecteerde elementen en selecteert de niet-geselecteerde el
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="877"/>
         <source>Make circuit type...</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuittype maken...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="878"/>
         <source>Makes a circuit type of the selection, to insert as instances</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Maakt van de selectie een circuittype, om als instanties in te voegen</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="881"/>
         <source>Insert circuit instance...</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuitinstantie invoegen...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="882"/>
         <source>Puts an instance of a circuit type on the folio, with its designation and value set</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Plaatst een instantie van een circuittype op het blad, met haar benaming en waardenset</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="885"/>
         <source>Circuit types...</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuittypes...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="886"/>
         <source>Edits the value sets and ports of the project&apos;s circuit types. Instances already placed keep the drawing and values they were inserted with</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Bewerkt de waardensets en poorten van de circuittypes van het project. Reeds geplaatste instanties behouden de tekening en waarden waarmee ze zijn ingevoegd</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="889"/>
         <source>Detach from circuit instance</source>
-        <translation type="unfinished"></translation>
+        <translation>Losmaken van circuitinstantie</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="890"/>
         <source>The selected circuit instances become ordinary drawing</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>De geselecteerde circuitinstanties worden een gewone tekening</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="901"/>
@@ -27924,17 +27928,17 @@ Deselecteert alle geselecteerde elementen en selecteert de niet-geselecteerde el
         <location filename="../sources/qetdiagrameditor.cpp" line="1061"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1076"/>
         <source>Join terminals with the same label</source>
-        <translation type="unfinished"></translation>
+        <translation>Klemmen met hetzelfde label samenvoegen</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1062"/>
         <source>Terminal symbols with the same label in one terminal strip are one terminal drawn on several folios</source>
-        <translation type="unfinished"></translation>
+        <translation>Klemsymbolen met hetzelfde label in één klemmenstrook zijn één klem die op meerdere bladen is getekend</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1077"/>
         <source>Stop joining terminals with the same label</source>
-        <translation type="unfinished"></translation>
+        <translation>Klemmen met hetzelfde label niet meer samenvoegen</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1174"/>
@@ -28321,13 +28325,13 @@ Houd Ctrl ingedrukt tijdens het verplaatsen om vrij te plaatsen.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1720"/>
         <source>Add a pin table</source>
-        <translation type="unfinished"></translation>
+        <translation>Een pinnentabel toevoegen</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1721"/>
         <source>Adds a table of the wires on the selected symbol&apos;s terminals and where each goes</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Voegt een tabel toe met de draden op de klemmen van het geselecteerde symbool en waar elke draad naartoe gaat</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1735"/>
@@ -28728,46 +28732,46 @@ Selecteert elementen</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2291"/>
         <source>Distribute horizontally</source>
-        <translation type="unfinished"></translation>
+        <translation>Horizontaal verdelen</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2291"/>
         <source>Puts equal spaces between the selected items, the outer two staying where they are</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Zet gelijke afstanden tussen de geselecteerde items; de buitenste twee blijven staan</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2292"/>
         <source>Distribute vertically</source>
-        <translation type="unfinished"></translation>
+        <translation>Verticaal verdelen</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2292"/>
         <source>Puts equal spaces between the selected items from top to bottom, the outer two staying where they are</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Zet van boven naar onder gelijke afstanden tussen de geselecteerde items; de buitenste twee blijven staan</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2302"/>
         <source>Straighten branches</source>
-        <translation type="unfinished"></translation>
+        <translation>Takken rechtzetten</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2304"/>
         <source>Lines up the selected symbols wired one below the other, such as fuse, contactor and motor, under the highest one</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Lijnt de geselecteerde symbolen die onder elkaar zijn bedraad, zoals zekering, contactor en motor, uit onder het bovenste</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2307"/>
         <source>Spread branches evenly…</source>
-        <translation type="unfinished"></translation>
+        <translation>Takken gelijkmatig verdelen…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2309"/>
         <source>Puts the same distance between the selected branches, over the whole sheet or along a line you draw</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Zet dezelfde afstand tussen de geselecteerde takken, over het hele blad of langs een lijn die u tekent</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2317"/>
@@ -28866,7 +28870,7 @@ Selecteert elementen</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2416"/>
         <source>Draw a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Een afscherming tekenen</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2418"/>
@@ -28951,7 +28955,7 @@ Selecteert elementen</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2436"/>
         <source>Draws the shield of a cable: a ring around the cable, wired from a connection point</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekent de afscherming van een kabel: een ring rond de kabel, bedraad vanaf een aansluitpunt</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2439"/>
@@ -29071,7 +29075,7 @@ Selecteert elementen</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2880"/>
         <source>Circuit types</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuittypes</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3017"/>
@@ -29443,53 +29447,53 @@ symbolen met klemmen behouden hun grootte en verplaatsen enkel.</translation>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="4726"/>
         <source>%n items spaced evenly (the space did not divide evenly on the grid: some gaps are one step wider)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n item gelijkmatig verdeeld (de ruimte was niet precies deelbaar op het raster: sommige afstanden zijn één stap groter)</numerusform>
+            <numerusform>%n items gelijkmatig verdeeld (de ruimte was niet precies deelbaar op het raster: sommige afstanden zijn één stap groter)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="4727"/>
         <source>%n items spaced evenly</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n item gelijkmatig verdeeld</numerusform>
+            <numerusform>%n items gelijkmatig verdeeld</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4736"/>
         <source>Select at least three unlocked elements, images, texts, shapes or groups</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecteer minstens drie niet-vergrendelde elementen, afbeeldingen, teksten, vormen of groepen</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4738"/>
         <source>The selection is already evenly spaced, or the outer two are too close together</source>
-        <translation type="unfinished"></translation>
+        <translation>De selectie is al gelijkmatig verdeeld, of de buitenste twee staan te dicht bij elkaar</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4777"/>
         <source>Select at least two branches, such as two fuses with what is wired below them</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecteer minstens twee takken, bijvoorbeeld twee zekeringen met wat eronder is bedraad</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4785"/>
         <source>The wires of the selection that run down the sheet are already straight</source>
-        <translation type="unfinished"></translation>
+        <translation>De draden van de selectie die over het blad naar beneden lopen, zijn al recht</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="4788"/>
         <source>(%n left as they are: moving them would bend other wires or cover something)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(%n ongewijzigd gelaten: verplaatsen zou andere draden buigen of iets bedekken)</numerusform>
+            <numerusform>(%n ongewijzigd gelaten: verplaatsen zou andere draden buigen of iets bedekken)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="4790"/>
         <source>(%n locked left in place)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(%n vergrendeld, op zijn plaats gelaten)</numerusform>
+            <numerusform>(%n vergrendeld, op hun plaats gelaten)</numerusform>
         </translation>
     </message>
     <message>
@@ -29956,70 +29960,70 @@ Toch doorgaan?</translation>
         <location filename="../sources/qetdiagrameditor.cpp" line="8002"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="8010"/>
         <source>Circuit %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuit %1</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8006"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="8013"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="8020"/>
         <source>Make circuit type</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuittype maken</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8007"/>
         <source>Name of the circuit type (texts written ${name} become its variables, ${designation} the instance&apos;s designation):</source>
-        <translation type="unfinished"></translation>
+        <translation>Naam van het circuittype (teksten geschreven als ${name} worden de variabelen ervan, ${designation} de benaming van de instantie):</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8014"/>
         <source>The project already has a circuit type named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het project heeft al een circuittype met de naam %1.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8021"/>
         <source>Select at least one symbol to make a circuit type of.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecteer minstens één symbool om er een circuittype van te maken.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8028"/>
         <source>make circuit type %1</source>
-        <translation type="unfinished"></translation>
+        <translation>circuittype %1 maken</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="8030"/>
         <source>Circuit type %1 made: %n variable(s), %2 port(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Circuittype %1 gemaakt: %n variabele, %2 poort(en).</numerusform>
+            <numerusform>Circuittype %1 gemaakt: %n variabelen, %2 poort(en).</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8048"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="8060"/>
         <source>Insert circuit instance</source>
-        <translation type="unfinished"></translation>
+        <translation>Circuitinstantie invoegen</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8049"/>
         <source>The project has no circuit type yet: select part of a folio and use Make circuit type.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het project heeft nog geen circuittype: selecteer een deel van een blad en gebruik “Circuittype maken”.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8061"/>
         <source>The drawing of this circuit type could not be placed. A symbol it uses may be missing from the project&apos;s collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>De tekening van dit circuittype kon niet worden geplaatst. Mogelijk ontbreekt een gebruikt symbool in de collectie van het project.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8082"/>
         <source>edit circuit types</source>
-        <translation type="unfinished"></translation>
+        <translation>circuittypes bewerken</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="8112"/>
         <source>detach %n circuit instance(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n circuitinstantie losmaken</numerusform>
+            <numerusform>%n circuitinstanties losmaken</numerusform>
         </translation>
     </message>
     <message>
@@ -32432,7 +32436,7 @@ Wat wil je doen?</translation>
     <message>
         <location filename="../sources/qet.cpp" line="816"/>
         <source>Unable to write file %1: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kan het bestand %1 niet schrijven: %2.</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="827"/>
@@ -33864,32 +33868,32 @@ Wilt u deze vervangen?</translation>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="226"/>
         <source>Add a pin table</source>
-        <translation type="unfinished"></translation>
+        <translation>Een pinnentabel toevoegen</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="227"/>
         <source>Pins of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Pinnen van %1</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="644"/>
         <source>Add a table and the sheet titles</source>
-        <translation type="unfinished"></translation>
+        <translation>Een tabel en de bladtitels toevoegen</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="719"/>
         <source>The sheet title keeps %1: this list has no row to read it from.</source>
-        <translation type="unfinished"></translation>
+        <translation>De bladtitel behoudt %1: deze lijst heeft geen rij om het uit te lezen.</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="727"/>
         <source>The sheet title keeps %1: this list has no information reading as it.</source>
-        <translation type="unfinished"></translation>
+        <translation>De bladtitel behoudt %1: deze lijst heeft geen gegeven met die naam.</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="736"/>
         <source>Sheet title</source>
-        <translation type="unfinished"></translation>
+        <translation>Bladtitel</translation>
     </message>
     <message>
         <location filename="../sources/editor/UndoCommand/pastepartscommand.cpp" line="62"/>
@@ -34502,9 +34506,9 @@ Download deze door de onderstaande link te volgen en pak het uit in de installat
     <message numerus="yes">
         <location filename="../sources/undocommand/alignselectioncommand.cpp" line="201"/>
         <source>Distribute %n items</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n item verdelen</numerusform>
+            <numerusform>%n items verdelen</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -36115,38 +36119,38 @@ Hoe wilt u ze plaatsen?</translation>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/jointerminalscommand.cpp" line="31"/>
         <source>Join as one terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Samenvoegen tot één klem</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/jointerminalscommand.cpp" line="42"/>
         <source>Unjoin a terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Een samengevoegde klem splitsen</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="260"/>
         <source>Lock or unlock element position</source>
-        <translation type="unfinished"></translation>
+        <translation>Elementpositie vergrendelen of ontgrendelen</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="531"/>
         <source>Straighten %n branches</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n tak rechtzetten</numerusform>
+            <numerusform>%n takken rechtzetten</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="626"/>
         <source>Spread %n branches evenly</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n tak gelijkmatig verdelen</numerusform>
+            <numerusform>%n takken gelijkmatig verdelen</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="96"/>
         <source>Cannot create cache directory: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kan de cachemap niet aanmaken: %1</translation>
     </message>
 </context>
 <context>
@@ -38049,12 +38053,12 @@ qet.addText(f, &quot;Tekst&quot;, 40, 40);
     <message>
         <location filename="../sources/autoNum/ui/selectautonumw.cpp" line="62"/>
         <source>Use the standard rule</source>
-        <translation type="unfinished"></translation>
+        <translation>De standaardregel gebruiken</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/selectautonumw.cpp" line="64"/>
         <source>Fill in the usual cable numbering: a dash, the sheet number, W and a number counted per sheet (-3W1, -3W2 on sheet 3). Apply it to keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vult de gebruikelijke kabelnummering in: een streepje, het bladnummer, W en een nummer dat per blad telt (-3W1, -3W2 op blad 3). Pas de regel toe om hem te behouden.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/selectautonumw.cpp" line="77"/>
@@ -38536,32 +38540,32 @@ De overige velden worden niet gebruikt.</translation>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="39"/>
         <source>Sheet title:</source>
-        <translation type="unfinished"></translation>
+        <translation>Bladtitel:</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="40"/>
         <source>The title of every sheet this is put on, in the sheet&apos;s properties. Leave it empty to leave the titles as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>De titel van elk blad waarop dit wordt geplaatst, in de eigenschappen van het blad. Laat leeg om de titels niet te wijzigen.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="49"/>
         <source>Insert variable</source>
-        <translation type="unfinished"></translation>
+        <translation>Variabele invoegen</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="54"/>
         <source>The variables take the value of the first row of the sheet they are read on.</source>
-        <translation type="unfinished"></translation>
+        <translation>De variabelen krijgen de waarde van de eerste rij van het blad waarop ze worden gelezen.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="134"/>
         <source>No variable</source>
-        <translation type="unfinished"></translation>
+        <translation>Geen variabele</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="176"/>
         <source>%1 is not one of this list&apos;s informations.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 is geen gegeven van deze lijst.</translation>
     </message>
 </context>
 <context>
@@ -38569,7 +38573,7 @@ De overige velden worden niet gebruikt.</translation>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="49"/>
         <source>Up</source>
-        <translation type="unfinished"></translation>
+        <translation>Omhoog</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="50"/>
@@ -38589,32 +38593,32 @@ De overige velden worden niet gebruikt.</translation>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="53"/>
         <source>Which way the wire comes to the shield&apos;s connection point</source>
-        <translation type="unfinished"></translation>
+        <translation>Van welke kant de draad bij het aansluitpunt van de afscherming komt</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="54"/>
         <source>Connection point faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Richting van het aansluitpunt</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="59"/>
         <source>Shield of</source>
-        <translation type="unfinished"></translation>
+        <translation>Afscherming van</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="99"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Geen</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="119"/>
         <source>Turn the connection point of a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Het aansluitpunt van een afscherming draaien</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.h" line="50"/>
         <source>Edit the properties of a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>De eigenschappen van een afscherming bewerken</translation>
     </message>
 </context>
 <context>
@@ -38622,13 +38626,13 @@ De overige velden worden niet gebruikt.</translation>
     <message>
         <location filename="../sources/shield/shieldshapeitem.cpp" line="522"/>
         <source>Connect the connection point of a shield</source>
-        <translation type="unfinished"></translation>
+        <translation>Het aansluitpunt van een afscherming aansluiten</translation>
     </message>
     <message>
         <location filename="../sources/shield/shieldshapeitem.cpp" line="834"/>
         <location filename="../sources/shield/shieldshapeitem.cpp" line="894"/>
         <source>Update the shield of a cable</source>
-        <translation type="unfinished"></translation>
+        <translation>De afscherming van een kabel bijwerken</translation>
     </message>
 </context>
 <context>
@@ -41502,19 +41506,19 @@ De overige velden worden niet gebruikt.</translation>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="84"/>
         <source>electrical</source>
         <comment>medium of a terminal, in a sentence</comment>
-        <translation type="unfinished"></translation>
+        <translation>elektrisch</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="81"/>
         <source>pipe</source>
         <comment>medium of a terminal, in a sentence</comment>
-        <translation type="unfinished"></translation>
+        <translation>leiding</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="82"/>
         <source>signal</source>
         <comment>medium of a terminal, in a sentence</comment>
-        <translation type="unfinished"></translation>
+        <translation>signaal</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="780"/>
@@ -41529,13 +41533,13 @@ De overige velden worden niet gebruikt.</translation>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="786"/>
         <source>These terminals connect different media (%1, %2): the project&apos;s wiring rules do not join them.</source>
         <comment>connection refused between terminals of different media</comment>
-        <translation type="unfinished"></translation>
+        <translation>Deze klemmen verbinden verschillende media (%1, %2): de bedradingsregels van het project verbinden ze niet.</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="798"/>
         <source>These terminals connect different media (%1, %2).</source>
         <comment>connection between terminals of different media</comment>
-        <translation type="unfinished"></translation>
+        <translation>Deze klemmen verbinden verschillende media (%1, %2).</translation>
     </message>
 </context>
 <context>
@@ -41594,19 +41598,19 @@ De overige velden worden niet gebruikt.</translation>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="218"/>
         <source>Electrical</source>
         <comment>terminal medium</comment>
-        <translation type="unfinished"></translation>
+        <translation>Elektrisch</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="219"/>
         <source>Pipe (nozzle)</source>
         <comment>terminal medium</comment>
-        <translation type="unfinished"></translation>
+        <translation>Leiding (aansluitstomp)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="220"/>
         <source>Signal</source>
         <comment>terminal medium</comment>
-        <translation type="unfinished"></translation>
+        <translation>Signaal</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="271"/>
@@ -41626,7 +41630,7 @@ De overige velden worden niet gebruikt.</translation>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="367"/>
         <source>Change the medium of a terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Het medium van een klem wijzigen</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="394"/>
@@ -41738,12 +41742,12 @@ De overige velden worden niet gebruikt.</translation>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="84"/>
         <source>Medium:</source>
-        <translation type="unfinished"></translation>
+        <translation>Medium:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="91"/>
         <source>The medium this terminal connects. Electrical is the default; the other media are for process symbols: a nozzle connects a pipe, an instrument a signal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het medium dat deze klem verbindt. Elektrisch is de standaard; de andere media zijn voor processymbolen: een aansluitstomp verbindt een leiding, een instrument een signaal.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="98"/>
@@ -41984,7 +41988,7 @@ De overige velden worden niet gebruikt.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="159"/>
         <source>Clamping point</source>
-        <translation type="unfinished"></translation>
+        <translation>Klempunt</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="160"/>
@@ -42727,32 +42731,32 @@ De overige velden worden niet gebruikt.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="116"/>
         <source>Join as one terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Samenvoegen tot één klem</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="117"/>
         <source>The other selected terminals become further drawings of the one highest in the strip: one terminal drawn on several folios. Each keeps its own clamping points (symbol property &quot;Clamping points&quot;).</source>
-        <translation type="unfinished"></translation>
+        <translation>De andere geselecteerde klemmen worden verdere tekeningen van de klem die het hoogst in de strook staat: één klem die op meerdere bladen is getekend. Elke klem behoudt haar eigen klempunten (symbooleigenschap “Klempunten”).</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="122"/>
         <source>Unjoin the terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>De samengevoegde klem splitsen</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="123"/>
         <source>The further drawings of the selected terminals become terminals of their own again.</source>
-        <translation type="unfinished"></translation>
+        <translation>De verdere tekeningen van de geselecteerde klemmen worden weer afzonderlijke klemmen.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="127"/>
         <source>Join terminals with the same label...</source>
-        <translation type="unfinished"></translation>
+        <translation>Klemmen met hetzelfde label samenvoegen...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="128"/>
         <source>Proposes to join, in this strip, the terminals that have the same label.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stelt voor om in deze strook de klemmen met hetzelfde label samen te voegen.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="206"/>
@@ -42788,25 +42792,25 @@ De bruggen die de stroken nu bevatten verwijderen en ze opnieuw opbouwen vanuit 
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1305"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1314"/>
         <source>Join terminals with the same label</source>
-        <translation type="unfinished"></translation>
+        <translation>Klemmen met hetzelfde label samenvoegen</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1293"/>
         <source>No two terminals of this strip that can be joined have the same label.</source>
-        <translation type="unfinished"></translation>
+        <translation>In deze strook hebben geen twee samenvoegbare klemmen hetzelfde label.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1301"/>
         <source>%1: %n further drawing(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: %n verdere tekening</numerusform>
+            <numerusform>%1: %n verdere tekeningen</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1306"/>
         <source>Join these terminals as one terminal block each?</source>
-        <translation type="unfinished"></translation>
+        <translation>Deze klemmen samenvoegen, elke groep tot één klem?</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1694"/>
@@ -43503,12 +43507,12 @@ Dubbelklik om naar het element te gaan</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="589"/>
         <source>End stop after</source>
-        <translation type="unfinished"></translation>
+        <translation>Eindsteun na</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="590"/>
         <source>Clamping points</source>
-        <translation type="unfinished"></translation>
+        <translation>Klempunten</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="601"/>
