@@ -7486,14 +7486,15 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 	}
 	disconnect(strip, nullptr, &m_data_base, nullptr);
 	if (watch) {
-		connect(strip, &TerminalStrip::orderChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
-		connect(strip, &TerminalStrip::dataChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
 			//Whatever the strip saves is written through to the database
 		auto store = [this, strip] {m_data_base.storeTerminalStrip(strip);};
 		connect(strip, &TerminalStrip::orderChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeColorChanged, &m_data_base, store);
+			//After it: this tells the parts tables to read the database
+		connect(strip, &TerminalStrip::orderChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
+		connect(strip, &TerminalStrip::dataChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
 		store();
 	}
 	if (!watch) {

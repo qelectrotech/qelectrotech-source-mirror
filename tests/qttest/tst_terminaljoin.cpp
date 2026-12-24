@@ -981,6 +981,34 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(labelOf_(other_), QStringLiteral("XJ:7"));
 	}
 
+		//A parts table on a folio reads the database when it is told to:
+		//by then the block is joined, or its symbols are apart again
+	void theLastSignalSeesTheJoinedBlock()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		int lines_ = -1;
+		const auto count_ = [this, &lines_]() {
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			query_.prepare(QStringLiteral(
+				"SELECT COUNT(*) FROM element_nomenclature_view "
+				"WHERE label = :label AND element_type = 'terminal'"));
+			query_.bindValue(QStringLiteral(":label"), head()->label());
+			lines_ = query_.exec() && query_.next() ? query_.value(0).toInt() : -1;
+		};
+		m_project->dataBase()->updateDB();
+		count_();
+		QCOMPARE(lines_, 2);
+		connect(m_project->dataBase(), &projectDataBase::dataBaseUpdated, this, count_);
+
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(lines_, 1);
+		QVERIFY(strip->unjoinTerminals({other()}));
+		QCOMPARE(lines_, 2);
+		disconnect(m_project->dataBase(), nullptr, this, nullptr);
+	}
+
 		//A joined symbol is at the stage of its level, whatever its own
 	void aJoinedSymbolIsAtTheStageOfItsLevel()
 	{
