@@ -55,6 +55,8 @@
 #include "diagramcontent.h"
 #include "diagramcontext.h"
 #include "qetgraphicsitem/terminalelement.h"
+#include "projectcheck.h"
+#include "projectcheck/checksettings.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
 #include "ui/elementinfowidget.h"
 #include "qetinformation.h"
@@ -141,6 +143,37 @@ class tst_terminaljoin : public QObject
 			}
 		}
 		return count_;
+	}
+
+		//The project check of the clamping points (stage 5)
+	QStringList clampingFindings() const
+	{
+		QStringList texts_;
+		QSet<QString> ids_;
+		const auto kind_ = ProjectCheck::Kind::ClampingPoints;
+		const auto result_ = ProjectCheck::run(m_project, kind_);
+		for (const auto &finding : result_.findings) {
+			texts_ << finding.text;
+			ids_ << CheckSettings::findingId(kind_, finding);
+			for (const auto &place : finding.places) {
+				if (!place.canShow()) texts_ << QStringLiteral("no place");
+			}
+		}
+			//Each finding can be accepted by itself
+		if (ids_.size() != result_.findings.size()) {
+			texts_ << QStringLiteral("same id twice");
+		}
+		return texts_;
+	}
+
+	static void setForm(const QSharedPointer<RealTerminal> &real,
+						ElementData::TerminalForm form,
+						ElementData::TerminalType type = ElementData::TTGeneric)
+	{
+		auto data_ = real->element()->elementData();
+		data_.setTerminalForm(form);
+		data_.setTerminalType(type);
+		real->element()->setElementData(data_);
 	}
 
   private slots:
@@ -296,6 +329,70 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(strip->physicalTerminalCount(), blocks_);
 		QCOMPARE(strip->pos(other_->physicalTerminal()), strip->pos(head_->physicalTerminal()) + 1);
 		QVERIFY(head_->clampedWires().isEmpty());
+	}
+
+		//Stage 5: points used twice, points the block does not have, and
+		//joined symbols which contradict each other
+	void theProjectCheckFindsWrongClampingPoints()
+	{
+			//A project with no join and no Clamping points: nothing
+		QCOMPARE(clampingFindings(), QStringList());
+		QVERIFY(CheckSettings::ruleEnabled(m_project, ProjectCheck::Kind::ClampingPoints));
+
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		const QString shown_ = head_->label();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+
+			//Joined, and both symbols show the points from 1 on
+		const auto twice_ = clampingFindings();
+		QVERIFY2(!twice_.isEmpty(), "both symbols are wired at one point");
+		QVERIFY2(twice_.first().contains(QStringLiteral("is wired in 2 places")),
+				 qPrintable(twice_.join(QStringLiteral(" | "))));
+		QVERIFY(twice_.first().startsWith(shown_));
+
+			//Shared out: all is well
+		setForm(head_, ElementData::TFormFeedThrough4);
+		setForm(other_, ElementData::TFormNone);
+		setClampingPoints(head_, QStringLiteral("1,2"));
+		setClampingPoints(other_, QStringLiteral("3,4"));
+		QCOMPARE(clampingFindings(), QStringList());
+
+			//Only two clamping points on the block
+		setForm(head_, ElementData::TFormFeedThrough2);
+		const QString two_ = ElementData::translatedTerminalForm(ElementData::TFormFeedThrough2);
+		QCOMPARE(clampingFindings(), QStringList({
+			QStringLiteral("%1: clamping point 3 is used, the block has 2 (%2)").arg(shown_, two_),
+			QStringLiteral("%1: clamping point 4 is used, the block has 2 (%2)").arg(shown_, two_)}));
+
+			//The joined symbol gives another form, and a type the first
+			//one leaves open: only the form contradicts
+		setForm(other_, ElementData::TFormFeedThrough4, ElementData::TTFuse);
+		QCOMPARE(clampingFindings(), QStringList({
+			QStringLiteral("%1: its joined symbols differ (form: %2 / %3)").arg(
+				shown_, two_,
+				ElementData::translatedTerminalForm(ElementData::TFormFeedThrough4))}));
+
+			//Taken apart again, each symbol is a block of its own
+		QVERIFY(strip->unjoinTerminals({other_}));
+		setClampingPoints(head_, QString());
+		setClampingPoints(other_, QString());
+		QCOMPARE(clampingFindings(), QStringList());
+	}
+
+		//A named point the block does not have, on a symbol joined to none
+	void theProjectCheckReadsASingleSymbol()
+	{
+		setForm(other(), ElementData::TFormFeedThrough4);
+		setClampingPoints(other(), QStringLiteral("4,5"));
+		const auto found_ = clampingFindings();
+		QCOMPARE(found_.size(), 1);
+		QVERIFY(found_.first().contains(
+			QStringLiteral("clamping point 5 is used, the block has 4")));
+		setClampingPoints(other(), QStringLiteral("3,4"));
+		QCOMPARE(clampingFindings(), QStringList());
 	}
 
 		//The layout taken before a join puts everything back

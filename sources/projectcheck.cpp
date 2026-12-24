@@ -27,7 +27,9 @@
 #include "projectcheck/circuitcheck.h"
 #include "projectcheck/clearancecheck.h"
 #include "ElementsCollection/elementslocation.h"
+#include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
 #include "cable/cable.h"
 #include "cable/cablecoreroles.h"
 #include "qetgraphicsitem/conductor.h"
@@ -50,6 +52,8 @@
 #include "wiringrules.h"
 
 #include <QHash>
+#include <QMap>
+#include <QSet>
 #include <algorithm>
 #include <QMetaEnum>
 #include <QSqlQuery>
@@ -132,7 +136,8 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths,
 			Kind::DesignationSide, Kind::ContactDirection, Kind::PlcLooseEnds,
 			Kind::UnlinkedContacts, Kind::UnlabelledDevices, Kind::PlcChannels,
-			Kind::LooseTerminals, Kind::CableTargets, Kind::UnconnectedTerminals,
+			Kind::LooseTerminals, Kind::ClampingPoints,
+			Kind::CableTargets, Kind::UnconnectedTerminals,
 			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent,
 			Kind::CableCoreColors, Kind::SeveralNumbers};
 }
@@ -161,6 +166,7 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::UnlabelledDevices: return tr("Devices without a label");
 		case Kind::PlcChannels: return tr("PLC channels without an address");
 		case Kind::LooseTerminals: return tr("Terminals in no terminal strip");
+		case Kind::ClampingPoints: return tr("Clamping points of terminal blocks");
 		case Kind::CableTargets: return tr("Cables without a target");
 		case Kind::UnconnectedTerminals: return tr("Unconnected terminals");
 		case Kind::ControlCircuit: return tr("Interlocks and self-holding");
@@ -268,6 +274,11 @@ QString ProjectCheck::toolTip(Kind kind)
 		case Kind::LooseTerminals:
 			return tr("Strip terminals which are in no terminal strip: the terminal "
 					  "strip editor and its lists leave them out.");
+		case Kind::ClampingPoints:
+			return tr("Terminal blocks drawn by several symbols, or whose symbol has "
+					  "Clamping points filled in: a clamping point wired in more than "
+					  "one place, one the form of the block does not have, and joined "
+					  "symbols with a different type, function or form.");
 		case Kind::CableTargets:
 			return tr("Cables with no label, with no core on a wire, with a core on a "
 					  "wire that no longer exists, or with a core ending at a symbol "
@@ -366,6 +377,7 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::UnlabelledDevices: return unlabelledDevices(project);
 		case Kind::PlcChannels: return plcChannels(project);
 		case Kind::LooseTerminals: return looseTerminals(project);
+		case Kind::ClampingPoints: return clampingPoints(project);
 		case Kind::CableTargets: return cableTargets(project);
 		case Kind::UnconnectedTerminals: return unconnectedTerminals(project);
 		case Kind::ControlCircuit: return CircuitCheck::controlCircuit(project);
@@ -1576,6 +1588,138 @@ ProjectCheck::Result ProjectCheck::looseTerminals(QETProject *project)
 			finding.places << itemPlace(project, element, shownOf(element));
 		result.findings << finding;
 	}
+	return result;
+}
+
+namespace {
+		/// How many clamping points a block of @p form has; 0 when the form
+		/// does not say
+	int clampingPointsOf(ElementData::TerminalForm form)
+	{
+		switch (form) {
+			case ElementData::TFormFeedThrough2: return 2;
+			case ElementData::TFormFeedThrough3: return 3;
+			case ElementData::TFormFeedThrough4: return 4;
+			default: return 0;
+		}
+	}
+}
+
+/**
+	@brief ProjectCheck::clampingPoints
+	The levels of terminal blocks which are drawn by several joined symbols,
+	or whose symbol names its clamping points (#2136): any other terminal is
+	left alone, its pins are its clamping points. Three findings a level can
+	have: a clamping point wired in more than one place, clamping points the
+	form of the block does not have, and symbols of one level which
+	contradict each other. A type, function or form left at its default says
+	nothing, so it contradicts nothing. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::clampingPoints(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::ClampingPoints;
+
+	const auto check = [&](const QVector<QSharedPointer<RealTerminal>> &drawings) {
+		QList<Element *> symbols;
+		QMap<int, QList<Element *>> wired;   //by clamping point, one per pin
+		QSet<int> named;
+		QStringList types, functions, forms;
+		ElementData::TerminalForm form = ElementData::TFormNone;
+		const auto add = [](QStringList &list, const QString &value) {
+			if (!list.contains(value)) list << value;
+		};
+		for (const auto &drawing : drawings) {
+			Element *element = drawing ? drawing->element() : nullptr;
+			if (!element) continue;
+			symbols << element;
+			for (int point : RealTerminal::parseClampingPoints(
+					 element->elementInformations()
+						 .value(RealTerminal::clampingPointsInfoKey()).toString()))
+				named << point;
+			for (Terminal *pin : element->terminals())
+				if (!pin->conductors().isEmpty())
+					wired[RealTerminal::clampingPointOf(pin)] << element;
+			if (drawing->type() != ElementData::TTGeneric)
+				add(types, ElementData::translatedTerminalType(drawing->type()));
+			if (drawing->function() != ElementData::TFGeneric)
+				add(functions, ElementData::translatedTerminalFunction(drawing->function()));
+			if (drawing->form() != ElementData::TFormNone) {
+				add(forms, ElementData::translatedTerminalForm(drawing->form()));
+				if (form == ElementData::TFormNone) form = drawing->form();
+			}
+		}
+		if (symbols.isEmpty() || (symbols.size() < 2 && named.isEmpty())) return;
+
+		const QString shown = shownOf(symbols.first());
+		const auto places = [&](const QList<Element *> &elements) {
+			QList<Place> list;
+			QSet<Element *> seen;
+			for (Element *element : elements) {
+				if (seen.contains(element)) continue;
+				seen << element;
+				list << itemPlace(project, element, shownOf(element));
+			}
+			return list;
+		};
+
+		for (auto it = wired.constBegin() ; it != wired.constEnd() ; ++it) {
+			if (it.value().size() < 2) continue;
+			Finding finding;
+			//: %1 is the terminal block, such as "X2:3"; %2 numbers one of its clamping points
+			finding.text = tr("%1: clamping point %2 is wired in %3 places")
+						   .arg(shown, QString::number(it.key()),
+								QString::number(it.value().size()));
+			finding.places = places(it.value());
+			finding.ids << QStringLiteral("clamping_point:%1").arg(it.key());
+			result.findings << finding;
+		}
+
+			//A block of several forms has no number of points to hold to
+		const int count = forms.size() == 1 ? clampingPointsOf(form) : 0;
+		if (count > 0) {
+			QSet<int> used = named;
+			for (auto it = wired.constBegin() ; it != wired.constEnd() ; ++it)
+				used << it.key();
+			QList<int> beyond;
+			for (int point : std::as_const(used))
+				if (point > count) beyond << point;
+			std::sort(beyond.begin(), beyond.end());
+			for (int point : std::as_const(beyond)) {
+				Finding finding;
+				//: %1 is the terminal block, such as "X2:3"; %2 numbers a clamping point; %3 is how many the block has; %4 is its form
+				finding.text = tr("%1: clamping point %2 is used, the block has %3 (%4)")
+							   .arg(shown, QString::number(point),
+									QString::number(count), forms.first());
+				finding.places = places(wired.value(point, symbols));
+				finding.ids << QStringLiteral("clamping_point_beyond:%1").arg(point);
+				result.findings << finding;
+			}
+		}
+
+		QStringList differ;
+		for (const auto &[name, values] : {std::make_pair(tr("type"), types),
+										   std::make_pair(tr("function"), functions),
+										   std::make_pair(tr("form"), forms)})
+			if (values.size() > 1)
+				//: %1 is "type", "function" or "form"; %2 lists them
+				differ << tr("%1: %2").arg(name, values.join(QStringLiteral(" / ")));
+		if (!differ.isEmpty()) {
+			Finding finding;
+			//: %1 is the terminal block, such as "X2:3"; %2 says what differs, such as "form: 2-conductor / 4-conductor"
+			finding.text = tr("%1: its joined symbols differ (%2)")
+						   .arg(shown, differ.join(QStringLiteral(", ")));
+			finding.places = places(symbols);
+			finding.ids << QStringLiteral("clamping_block_differs");
+			result.findings << finding;
+		}
+	};
+
+	for (TerminalStrip *strip : project->terminalStrip())
+		for (const auto &block : strip->physicalTerminal())
+			for (const auto &level : block->realTerminals())
+				check(QVector<QSharedPointer<RealTerminal>>{level}
+					  + block->joinedDrawingsOf(level));
 	return result;
 }
 
