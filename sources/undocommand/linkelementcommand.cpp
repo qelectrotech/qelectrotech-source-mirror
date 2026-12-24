@@ -93,6 +93,47 @@ static void fillPlcInformation(Element *master, Element *slave, int group_idx)
 }
 
 /**
+	@brief clearPlcInformation
+	Take from @p slave what fillPlcInformation() gave it
+	@param slave
+*/
+static void clearPlcInformation(Element *slave)
+{
+	DiagramContext ctx = slave->elementInformations();
+	for (const QString &key : {QETInformation::ELMT_PLC_TYPE,
+							   QETInformation::ELMT_PLC_ADDRESS,
+							   QETInformation::ELMT_PLC_FUNCTION,
+							   QETInformation::ELMT_PLC_COMMENT,
+							   QETInformation::ELMT_PLC_CROSSREF,
+							   QETInformation::ELMT_LABEL,
+							   QETInformation::ELMT_XREF})
+		ctx.remove(key);
+	slave->setElementInformations(ctx);
+}
+
+/**
+	@brief partnerGroups
+	@param element
+	@return the partners of @p element, when it is a master or a slave, and
+	the contact group, or entry of a PLC card, it has with each, -1 for none
+*/
+static QMap<Element *, int> partnerGroups(Element *element)
+{
+	QMap<Element *, int> groups;
+	const auto partners = element->allLinkedElements();
+	for (Element *partner : partners)
+	{
+		if (element->linkType() == Element::Slave
+			&& partner->linkType() == Element::Master)
+			groups.insert(partner, partner->groupIndexForElement(element));
+		else if (element->linkType() == Element::Master
+				 && partner->linkType() == Element::Slave)
+			groups.insert(partner, element->groupIndexForElement(partner));
+	}
+	return groups;
+}
+
+/**
 	@brief LinkElementCommand::LinkElementCommand
 	Constructor
 	@param element_ : element where we work the link / unlink
@@ -112,15 +153,7 @@ LinkElementCommand::LinkElementCommand(Element *element_, QUndoCommand *parent):
 		//list the element shows.
 	m_linked_before = m_element->allLinkedElements();
 	m_linked_after = m_element->linkedElements();
-	for (Element *elmt : std::as_const(m_linked_before))
-	{
-		if (m_element->linkType() == Element::Slave
-			&& elmt->linkType() == Element::Master)
-			m_groups_before.insert(elmt, elmt->groupIndexForElement(m_element));
-		else if (m_element->linkType() == Element::Master
-				 && elmt->linkType() == Element::Slave)
-			m_groups_before.insert(elmt, m_element->groupIndexForElement(elmt));
-	}
+	m_groups_before = partnerGroups(m_element);
 	setText(QObject::tr("Edit the cross reference", "edite the cross reference"));
 }
 
@@ -314,6 +347,7 @@ void LinkElementCommand::unlinkAll()
 void LinkElementCommand::undo()
 {
 	if(m_element->diagram()) m_element->diagram()->showMe();
+	const auto groups = partnerGroups(m_element);
 
 	//Clear group index for slave elements when undoing
 	if (m_element->linkType() == Element::Slave)
@@ -332,16 +366,11 @@ void LinkElementCommand::undo()
 				t->setMasterLabelIndex(0);
 			}
 
-			// Clear PLC variables on slave when unlinking from PLC master
-			DiagramContext ctx = m_element->elementInformations();
-			ctx.remove(QETInformation::ELMT_PLC_TYPE);
-			ctx.remove(QETInformation::ELMT_PLC_ADDRESS);
-			ctx.remove(QETInformation::ELMT_PLC_FUNCTION);
-			ctx.remove(QETInformation::ELMT_PLC_COMMENT);
-			ctx.remove(QETInformation::ELMT_PLC_CROSSREF);
-			ctx.remove(QETInformation::ELMT_LABEL);
-			ctx.remove(QETInformation::ELMT_XREF);
-			m_element->setElementInformations(ctx);
+			// Clear PLC variables on slave when unlinking from PLC master;
+			// the label of any other contact is its own
+			for (auto it = groups.cbegin() ; it != groups.cend() ; ++it)
+				if (it.key()->elementData().m_master_type == ElementData::PLC)
+					clearPlcInformation(m_element);
 
 			foreach(Element *elmt, m_element->linkedElements())
 			{
@@ -370,17 +399,7 @@ void LinkElementCommand::undo()
 
 				// Clear PLC variables on slave when unlinking from PLC master
 				if (m_element->elementData().m_master_type == ElementData::PLC)
-				{
-					DiagramContext ctx = slave->elementInformations();
-					ctx.remove(QETInformation::ELMT_PLC_TYPE);
-					ctx.remove(QETInformation::ELMT_PLC_ADDRESS);
-					ctx.remove(QETInformation::ELMT_PLC_FUNCTION);
-					ctx.remove(QETInformation::ELMT_PLC_COMMENT);
-					ctx.remove(QETInformation::ELMT_PLC_CROSSREF);
-					ctx.remove(QETInformation::ELMT_LABEL);
-					ctx.remove(QETInformation::ELMT_XREF);
-					slave->setElementInformations(ctx);
-				}
+					clearPlcInformation(slave);
 
 				m_element->setGroupIndexForElement(slave, -1);
 			}

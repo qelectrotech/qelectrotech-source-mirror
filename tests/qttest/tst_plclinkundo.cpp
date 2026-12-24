@@ -244,6 +244,37 @@ private slots:
 		QCOMPARE(coil->groupIndexForElement(first), 1);
 		QCOMPARE(coil->groupIndexForElement(second), 0);
 	}
+
+		//The label of a contact is its own, not the coil's: no step on the
+		//link takes it away
+	void aContactKeepsItsLabel()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *coil = symbol(folio, true, false, {100, 100});
+		Element *contact = symbol(folio, false, false, {300, 300});
+		QVERIFY(coil && contact);
+		DiagramContext info = contact->elementInformations();
+		info.addValue(QETInformation::ELMT_LABEL, QStringLiteral("K9"));
+		contact->setElementInformations(info);
+		const auto label = [contact]() {
+			return contact->elementInformations()
+				.value(QETInformation::ELMT_LABEL).toString();
+		};
+
+		link(contact, coil, 0);
+		project.undoStack()->undo();
+		QCOMPARE(label(), QStringLiteral("K9"));
+		project.undoStack()->redo();
+		project.undoStack()->clear();
+
+			//To another contact group and back
+		unlink(contact);
+		link(contact, coil, 1);
+		while (project.undoStack()->canUndo()) project.undoStack()->undo();
+		QCOMPARE(coil->groupIndexForElement(contact), 0);
+		QCOMPARE(label(), QStringLiteral("K9"));
+	}
 };
 
 QET_APP_TEST_MAIN(tst_plclinkundo)
