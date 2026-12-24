@@ -829,6 +829,10 @@ void QETDiagramEditor::setUpActions()
 				: dv->viewport()->rect().center();
 		const QPointF start_pos = dv->mapToScene(view_pos);
 
+			//A paste still on the mouse is taken away first: its symbols have
+			//the uuids of those cut, and the new paste would take them for
+			//symbols still in place and make a copy (CutPaste::isMove())
+		dv->diagram()->clearEventInterface();
 		dv->diagram()->setEventInterface(
 					new DiagramEventAddPaste(dv->diagram(), start_pos, placement));
 		dv->setFocus(Qt::OtherFocusReason);
