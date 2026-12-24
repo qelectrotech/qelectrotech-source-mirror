@@ -38,6 +38,7 @@
 #include <QCheckBox>
 #include <QPaintEngine>
 #include <QPainter>
+#include <QSet>
 #include <QStyleOptionGraphicsItem>
 
 namespace
@@ -97,6 +98,8 @@ private slots:
 
 	void referencesOnOneLine_data();
 	void referencesOnOneLine();
+	void referencesOfNarrowTerminals();
+	void aReferenceTooLongForAnySize();
 	void headerFitsItsBox_data();
 	void headerFitsItsBox();
 	void headerFitsItsBoxIsKept();
@@ -186,6 +189,71 @@ void tst_stripplantexts::referencesOnOneLine()
 	}
 }
 
+	//One size for all of them, the narrowest terminal included
+void tst_stripplantexts::referencesOfNarrowTerminals()
+{
+	TerminalStrip *strip = m_project->terminalStrip().first();
+	const auto terminals = strip->realTerminals();
+	QVERIFY(terminals.size() > 1);
+	Element *element = terminals.first()->element();
+	QVERIFY(element);
+	DiagramContext infos = element->elementInformations();
+	infos.addValue(RealTerminal::widthInfoKey(), QStringLiteral("2.5"));
+	element->setElementInformations(infos);
+	QVERIFY(terminals.first()->widthMm() > 0);
+	QStringList references;
+	for (const auto &real : terminals)
+		references << autonum::AssignVariables::genericXref(real->element());
+
+	auto *item = new TerminalStripItem(strip);
+	m_project->diagrams().first()->addItem(item);
+	QetSettings::setStripReferencesOnOneLine(true);
+	Recording device;
+	{
+		QPainter painter(&device);
+		QStyleOptionGraphicsItem option;
+		item->paint(&painter, &option, nullptr);
+	}
+	QetSettings::setStripReferencesOnOneLine(false);
+	QSet<int> sizes;
+	int written = 0;
+	for (const auto &text : device.m_engine.texts) {
+		if (!references.contains(text.text.trimmed())) continue;
+		sizes << text.pixels;
+		++written;
+	}
+	QCOMPARE(written, references.size());
+	QCOMPARE(sizes.size(), 1);
+}
+
+	//Longer than the room in the smallest size: broken, not cut off
+void tst_stripplantexts::aReferenceTooLongForAnySize()
+{
+	const QString folio = QStringList(12, QStringLiteral("building")).join(' ');
+	for (Diagram *diagram : m_project->diagrams()) {
+		diagram->border_and_titleblock.setFolio(folio);
+		diagram->border_and_titleblock.setFolioData(1, 1);
+	}
+	auto *item = new TerminalStripItem(m_project->terminalStrip().first());
+	m_project->diagrams().first()->addItem(item);
+	QetSettings::setStripReferencesOnOneLine(true);
+	Recording device;
+	{
+		QPainter painter(&device);
+		QStyleOptionGraphicsItem option;
+		item->paint(&painter, &option, nullptr);
+	}
+	QetSettings::setStripReferencesOnOneLine(false);
+	const TerminalStripLayoutPattern pattern;
+	int lines = 0;
+	for (const auto &text : device.m_engine.texts) {
+		if (!text.text.contains(QLatin1String("building"))) continue;
+		++lines;
+		QVERIFY(text.place.height() <= pattern.m_xref_text_height + 0.1);
+	}
+	QVERIFY(lines > m_project->terminalStrip().first()->realTerminals().size());
+}
+
 void tst_stripplantexts::headerFitsItsBox_data()
 {
 	QTest::addColumn<QString>("installation");
@@ -195,6 +263,13 @@ void tst_stripplantexts::headerFitsItsBox_data()
 	QTest::newRow("long word") << "WORKSHOP" << Qt::Horizontal << true;
 	QTest::newRow("many words")
 		<< "one two three four five six seven eight nine ten"
+		<< Qt::Horizontal << true;
+		//As the header of a connector
+	QTest::newRow("line breaks")
+		<< "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15"
+		<< Qt::Horizontal << true;
+	QTest::newRow("many lines")
+		<< QStringList(30, QStringLiteral("station")).join(' ')
 		<< Qt::Horizontal << true;
 	QTest::newRow("along the box") << "WORKSHOP" << Qt::Vertical << false;
 }
@@ -230,7 +305,8 @@ void tst_stripplantexts::headerFitsItsBox()
 		return list;
 	};
 		//Every word of it, and none over the edge of the box
-	const QString header = installation + " L1 " + strip->name();
+	const QString header = QString(installation).replace('\n', ' ')
+						   + " L1 " + strip->name();
 	const auto whole = [&](const QList<Text> &list) {
 		QStringList lines;
 		for (const auto &text : list) {
