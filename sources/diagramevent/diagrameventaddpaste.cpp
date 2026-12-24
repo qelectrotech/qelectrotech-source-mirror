@@ -75,6 +75,7 @@
 	const QString clipboard_text = fragment.isEmpty() ? QApplication::clipboard()->text()
 													  : fragment;
 	if (clipboard_text.isEmpty()) return;
+	m_fragment = clipboard_text;
 
 	QDomDocument document_xml;
 	if (!document_xml.setContent(clipboard_text)) return;

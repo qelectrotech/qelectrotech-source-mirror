@@ -22,6 +22,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/assignvariables.h"
 #include "diagram.h"
+#include "diagramevent/diagrameventaddpaste.h"
 #include "diagramview.h"
 #include "editor/ui/qetelementeditor.h"
 #include "exportdialog.h"
@@ -1443,10 +1444,36 @@ void ProjectView::tabChanged(int tab_id)
 	if (m_diagram_ids[tab_id] != nullptr)
 		m_diagram_ids[tab_id]->diagram()->diagramActivated();
 
-		//Clear the event interface of the previous diagram
-	if (DiagramView *dv = m_diagram_ids[m_previous_tab_index])
-		dv->diagram()->clearEventInterface();
+		//Clear the event interface of the previous diagram. A paste still
+		//waiting for its click goes on to the folio shown now
+	QString carried;
+	auto placement = DiagramEventAddPaste::UnderCursor;
+	DiagramView *previous = m_diagram_ids.value(m_previous_tab_index);
+	if (previous)
+	{
+		const auto *paste = qobject_cast<DiagramEventAddPaste *>(
+				previous->diagram()->eventInterface());
+		if (paste && paste->isRunning()
+			&& paste->placement() != DiagramEventAddPaste::InPlace) {
+			carried = paste->fragment();
+			placement = paste->placement();
+		}
+		previous->diagram()->clearEventInterface();
+	}
 	m_previous_tab_index = tab_id;
+
+	DiagramView *shown = m_diagram_ids.value(tab_id);
+	if (!carried.isEmpty() && shown && shown != previous
+		&& !shown->diagram()->isReadOnly())
+	{
+			//The pointer is on the tabs: from the middle of the folio, the
+			//items join it at its first move over the folio
+		shown->diagram()->setEventInterface(new DiagramEventAddPaste(
+				shown->diagram(),
+				shown->mapToScene(shown->viewport()->rect().center()),
+				placement, carried));
+		shown->setFocus(Qt::OtherFocusReason);
+	}
 }
 
 /**

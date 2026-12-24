@@ -106,6 +106,10 @@ class DiagramEventAddPaste : public DiagramEventInterface
 			///configured spacing; off by default
 		static bool duplicateFollowsMouse();
 		static void setDuplicateFollowsMouse(bool follows);
+			///What is carried and how, to carry it on to another folio.
+			///A copy dragged off its original (InPlace) stays on its folio
+		QString fragment() const {return m_fragment;}
+		PastePlacement placement() const {return m_placement;}
 
 	private:
 		void moveTo(const QPointF &scene_pos);
@@ -119,6 +123,8 @@ class DiagramEventAddPaste : public DiagramEventInterface
 		void removeItems();
 
 	DiagramContent m_content;
+		///What is carried, as Diagram::toXml() writes it
+	QString m_fragment;
 		///The paste moves what was cut, see CutPaste::isMove()
 	bool m_move = false;
 		///The cut it moves, to see on dropping that it still waits
