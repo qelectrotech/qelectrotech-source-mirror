@@ -18,6 +18,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "bomexport.h"
 #include "cable/cable.h"
+#include "cable/cablepart.h"
 #include "cable/editcablecommand.h"
 #include "cablelist/cablelistrows.h"
 #include "ElementsCollection/elementslocation.h"
@@ -172,6 +173,29 @@ class tst_cablelist : public QObject
 		Cable copy(&project);
 		copy.fromXml(saved);
 		QVERIFY(!copy.properties().show_core_names);
+	}
+
+		//Without the names the cable takes the room of its line and its own
+		//texts, not all the way to the corner of the folio
+	void aCableWithoutCoreNamesStaysWhereItIs()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/cable_core_names.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		int parts = 0;
+		for (Diagram *folio : project.diagrams()) {
+			for (QGraphicsItem *item : folio->items()) {
+				auto *part = qgraphicsitem_cast<CablePart *>(item);
+				if (!part || !part->cable() || part->cable()->usedCores().isEmpty()) continue;
+				++parts;
+				for (const bool named : {true, false}) {
+					CableProperties properties = part->cable()->properties();
+					properties.show_core_names = named;
+					part->cable()->setProperties(properties);
+					QVERIFY(part->boundingRect().top() > 50);
+				}
+			}
+		}
+		QVERIFY(parts > 0);
 	}
 
 	void oneRowPerCable()

@@ -891,12 +891,18 @@ QRectF CablePart::boundingRect() const
 
 	if (m_cable)
 	{
+			//Nothing written: the rectangle is empty and stands at the
+			//origin of the folio, no place of this cable
+		const auto unite = [&rect](const QRectF &core_label) {
+			if (!core_label.isEmpty()) {
+				rect = rect.united(core_label.adjusted(-3.0, -3.0, 3.0, 3.0));
+			}
+		};
 		for (const CableCore &core : m_cable->usedCores())
 		{
 			if (core.part != m_part_uuid || !coreDrawn(core)) continue;
 			const QPointF at = (core.core == m_dragged_core) ? m_drag_scene : coreDrawPosition(core);
-			rect = rect.united(coreLabelRect(at, m_cable->colorOfCore(core.core))
-							   .adjusted(-3.0, -3.0, 3.0, 3.0));
+			unite(coreLabelRect(at, m_cable->colorOfCore(core.core)));
 		}
 			//The core which is only waiting to be put down is drawn
 			//too, so its colour has to be inside what is repainted --
@@ -904,9 +910,8 @@ QRectF CablePart::boundingRect() const
 			//already stands at the line or still has to come there
 		if (m_pending_core >= 0)
 		{
-			rect = rect.united(coreLabelRect(m_drag_scene,
-											 m_cable->colorOfCore(m_pending_core))
-							   .adjusted(-3.0, -3.0, 3.0, 3.0));
+			unite(coreLabelRect(m_drag_scene,
+								m_cable->colorOfCore(m_pending_core)));
 		}
 	}
 	return rect;
