@@ -59,9 +59,9 @@ namespace
 		/// The role of a suggestion holding its part number
 	const int PartNumberRole = Qt::UserRole + 1;
 
-		/// The strip of the last terminal placed in @p project, and the last
-		/// number placed in each strip of each place: kept on the project
-		/// itself, so they go with it
+		/// The strip of the last terminal placed in @p project, and the
+		/// numbers placed in each strip of each place, the last one at the
+		/// end: kept on the project itself, so they go with it
 	const char *LastStrip = "placeLabelPartLastStrip";
 	const char *LastNumbers = "placeLabelPartLastNumbers";
 
@@ -75,17 +75,29 @@ namespace
 		return project ? project->property(LastStrip).toString() : QString();
 	}
 
-	int lastNumber(QETProject *project, const QString &strip, const QString &place)
+		/// The last number placed that is still among @p held, 0 for none:
+		/// one undone or deleted since is not gone on from
+	int lastNumber(QETProject *project, const QString &strip,
+				   const QString &place, const QSet<QString> &held)
 	{
-		return project ? project->property(LastNumbers).toMap()
-						 .value(stripKey(strip, place)).toInt() : 0;
+		if (!project) return 0;
+		const QStringList placed = project->property(LastNumbers).toMap()
+								   .value(stripKey(strip, place)).toStringList();
+		for (auto it = placed.crbegin() ; it != placed.crend() ; ++it)
+			if (held.contains(*it)) return it->toInt();
+		return 0;
 	}
 
-	void setLastTerminal(QETProject *project, const QString &strip, int number, const QString &place)
+	void setLastTerminal(QETProject *project, const QString &strip,
+						 const QString &number, const QString &place)
 	{
 		if (!project) return;
 		QVariantMap numbers = project->property(LastNumbers).toMap();
-		numbers.insert(stripKey(strip, place), number);
+		const QString key = stripKey(strip, place);
+		QStringList placed = numbers.value(key).toStringList();
+		placed.removeAll(number);
+		placed << number;
+		numbers.insert(key, placed);
 		project->setProperty(LastNumbers, numbers);
 		project->setProperty(LastStrip, strip);
 	}
@@ -487,14 +499,14 @@ bool PlaceLabelPartDialog::asksFor(Element *symbol)
 }
 
 /**
-	@return the lowest number above @p from free in the strip @p strip
-	at @p symbol's place
+	@return the lowest free number above the last one placed in the strip
+	@p strip at @p symbol's place
 */
 QString PlaceLabelPartDialog::nextFreeTerminal(Element *symbol, const QString &strip)
 {
 	const QSet<QString> held = numbersOf(symbol, withoutSign(strip));
 	int number = lastNumber(projectOf(symbol), withoutSign(strip),
-							DuplicateLabels::place(symbol)) + 1;
+							DuplicateLabels::place(symbol), held) + 1;
 	while (held.contains(QString::number(number))) ++number;
 	return QString::number(number);
 }
@@ -601,8 +613,9 @@ QUndoCommand *PlaceLabelPartDialog::apply(Element *symbol, const QString &label,
 	QString strip, number;
 	if ((symbol->linkType() & Element::Terminale) && splitTerminal(new_label, &strip, &number)) {
 		bool numeric = false;
-		const int n = number.toInt(&numeric);
-		if (numeric) setLastTerminal(project, strip, n, DuplicateLabels::place(symbol));
+		number.toInt(&numeric);
+		if (numeric)
+			setLastTerminal(project, strip, number, DuplicateLabels::place(symbol));
 	}
 	return undo;
 }
