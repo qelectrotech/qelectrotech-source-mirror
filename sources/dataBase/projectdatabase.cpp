@@ -1842,8 +1842,11 @@ QList<projectDataBase::FolioSymbol> projectDataBase::symbolsOnFolios(const QList
 	a folio not built yet (lazy folios) is listed without building it. A
 	symbol with no wire has empty wire fields; one the database does not
 	know has no entry.
+	@param wires : false leaves the wire fields empty, for a list that does
+	not show them: on a big project looking for the wires takes seconds
 */
-QHash<QUuid, projectDataBase::LinkRow> projectDataBase::linkRows(const QList<QUuid> &elements) const
+QHash<QUuid, projectDataBase::LinkRow> projectDataBase::linkRows(const QList<QUuid> &elements,
+																	bool wires) const
 {
 	QHash<QUuid, LinkRow> rows;
 	QSqlQuery device(m_data_base);
@@ -1865,6 +1868,10 @@ QHash<QUuid, projectDataBase::LinkRow> projectDataBase::linkRows(const QList<QUu
 		row.comment = device.value(1).toString();
 		row.sub_kind = device.value(2).toString();
 		row.position = device.value(3).toString();
+		if (!wires) {
+			rows.insert(element, row);
+			continue;
+		}
 		wire.bindValue(QStringLiteral(":uuid"), element.toString());
 		if (wire.exec() && wire.next()) {
 			row.wire_number = wire.value(0).toString();

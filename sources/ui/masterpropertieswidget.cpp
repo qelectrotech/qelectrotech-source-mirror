@@ -121,6 +121,15 @@ m_project(nullptr)
 		settings.setValue("link-element-widget/master-state", qba);
 	});
 
+		//A coil that loses its contacts says so once for each of them: the
+		//lists are made again once, after the last. Not for one that left
+		//its folio (a cut): the panel has nothing to show of it
+	m_update_timer.setSingleShot(true);
+	m_update_timer.setInterval(0);
+	connect(&m_update_timer, &QTimer::timeout, this, [this]() {
+		if (m_element && m_element->diagram()) updateUi();
+	});
+
 	setElement(elmt);
 }
 
@@ -171,12 +180,13 @@ void MasterPropertiesWidget::setElement(Element *element)
 	//Keep up to date this widget when the linked elements of m_element change
 	if (m_element)
 		disconnect(m_element.data(), &Element::linkedElementChanged,
-				   this, &MasterPropertiesWidget::updateUi);
+				   &m_update_timer, qOverload<>(&QTimer::start));
 
 	m_element = element;
 	connect(m_element.data(), &Element::linkedElementChanged,
-			this, &MasterPropertiesWidget::updateUi);
+			&m_update_timer, qOverload<>(&QTimer::start));
 
+	m_update_timer.stop();
 	updateUi();
 }
 
@@ -1154,7 +1164,7 @@ void MasterPropertiesWidget::addUnbuiltSlaves(QList<QTreeWidgetItem *> &items)
 	QList<QUuid> uuids;
 	for (const auto &symbol : symbols)
 		uuids << symbol.uuid;
-	const QHash<QUuid, projectDataBase::LinkRow> rows = m_project->dataBase()->linkRows(uuids);
+	const QHash<QUuid, projectDataBase::LinkRow> rows = m_project->dataBase()->linkRows(uuids, false);
 	QHash<QUuid, Diagram *> folios;
 	for (Diagram *folio : m_project->folios())
 		folios.insert(folio->uuid(), folio);
