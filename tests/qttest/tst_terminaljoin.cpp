@@ -72,6 +72,7 @@
 #include <QItemSelectionModel>
 #include <QPushButton>
 #include <QTableView>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QLineEdit>
 #include <QUndoStack>
@@ -882,8 +883,8 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(count_(), before_ - 1);
 	}
 
-		//Stage 7: the block is one line of the parts list, that of the
-		//symbol which has the part, however many symbols draw it
+		//Stage 7: the block is one line of the parts list, that of its own
+		//symbol, however many symbols draw it
 	void aJoinedBlockIsOnePart()
 	{
 		TerminalStrip *strip = head()->parentStrip();
@@ -1007,6 +1008,58 @@ class tst_terminaljoin : public QObject
 		QVERIFY(strip->unjoinTerminals({other()}));
 		QCOMPARE(lines_, 2);
 		disconnect(m_project->dataBase(), nullptr, this, nullptr);
+	}
+
+		//That line is the block's: its own label and place, and the parts
+		//any of its symbols names
+	void theLineOfAJoinedBlock()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		const auto set_ = [](const QSharedPointer<RealTerminal> &real,
+							 const QHash<QString, QString> &values) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			for (auto it = values.cbegin() ; it != values.cend() ; ++it)
+				info_.addValue(it.key(), it.value());
+			real->element()->setElementInformations(info_);
+		};
+		set_(head(), {{"label", "XJ:7"}, {"designation", ""},
+					  {"manufacturer_reference", "TB-1"}, {"comment", ""},
+					  {"quantity_auxiliary1", ""}, {"supplier", " "}});
+		set_(other(), {{"label", "XJ:9"}, {"designation", "4711"},
+					   {"manufacturer_reference", "TB-2"}, {"supplier", "S"},
+					   {"manufacturer_reference_auxiliary1", "END-1"},
+					   {"quantity_auxiliary1", "2"}});
+		const auto lines_ = [this]() {
+			m_project->dataBase()->updateDB();
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			QStringList lines;
+			if (!query_.exec(QStringLiteral(
+					"SELECT label, designation, manufacturer_reference, supplier, "
+					"manufacturer_reference_auxiliary1, quantity_auxiliary1, position "
+					"FROM element_nomenclature_view "
+					"WHERE label LIKE 'XJ:%' ORDER BY label")))
+				return QStringList{query_.lastError().text()};
+			while (query_.next()) {
+				QStringList line;
+				for (int i = 0 ; i < 6 ; ++i) line << query_.value(i).toString().trimmed();
+				lines << line.join(QLatin1Char('|'));
+			}
+			return lines;
+		};
+		const QStringList apart_{QStringLiteral("XJ:7||TB-1|||"),
+								 QStringLiteral("XJ:9|4711|TB-2|S|END-1|2")};
+		QCOMPARE(lines_(), apart_);
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-1|2")}));
+
+			//Nothing of a symbol left out of the parts list by hand
+		set_(other(), {{"exclude_from_bom", "true"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7||TB-1|||")}));
+		set_(other(), {{"exclude_from_bom", ""}});
+		QVERIFY(strip->unjoinTerminals({other()}));
+		QCOMPARE(lines_(), apart_);
 	}
 
 		//A joined symbol is at the stage of its level, whatever its own

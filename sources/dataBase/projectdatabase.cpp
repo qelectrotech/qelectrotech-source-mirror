@@ -5449,6 +5449,79 @@ static QString levelsStructureIdSql(const QString &plant, const QString &locatio
 }
 
 /**
+	@brief blockSymbolsSql
+	@return SQL of the symbols of the terminal strips, by terminal block:
+	element_uuid; line_uuid, the symbol which is the line of its block in
+	the parts list -- the block's own one, unless exclude_from_bom keeps
+	it out; n, its place in the block, 1 for that symbol; symbols, how
+	many draw the block (more than 1: joined symbols, #2136); and excluded
+*/
+static QString blockSymbolsSql()
+{
+	return QStringLiteral(
+		"SELECT element_uuid, excluded, "
+		"FIRST_VALUE(element_uuid) OVER block AS line_uuid, "
+		"ROW_NUMBER() OVER block AS n, "
+		"COUNT(*) OVER (PARTITION BY strip_uuid, head_uuid) AS symbols "
+		"FROM (SELECT t.strip_uuid, t.element_uuid, t.drawing_of, t.ord, "
+			"COALESCE(t.drawing_of, t.element_uuid) AS head_uuid, "
+			"COALESCE(LOWER(TRIM(ti.exclude_from_bom)), '') IN ('true', '1', 'yes', 'on') AS excluded "
+			"FROM (SELECT strip_uuid, section, ord, "
+				"MAX(CASE WHEN name = 'element_uuid' THEN value END) AS element_uuid, "
+				"MAX(CASE WHEN name = 'drawing_of' THEN value END) AS drawing_of "
+				"FROM terminal_strip_value "
+				"WHERE section LIKE 'terminal_strip/layout/physical_terminal%/real_terminal' "
+				"GROUP BY strip_uuid, section, ord) t "
+			"JOIN element_info ti ON ti.element_uuid = t.element_uuid) "
+		"WINDOW block AS (PARTITION BY strip_uuid, head_uuid "
+		"ORDER BY excluded, drawing_of IS NOT NULL, ord)");
+}
+
+/**
+	@brief joinedBlockKeys
+	@return the informations a joined terminal block takes from any of its
+	symbols: all but those which say what and where a symbol is
+*/
+static QStringList joinedBlockKeys()
+{
+	QStringList keys = QETInformation::elementInfoKeys();
+	for (const QString &own : {QETInformation::ELMT_LABEL,
+							   QETInformation::ELMT_FORMULA,
+							   QETInformation::ELMT_TERMINAL_NUMBER,
+							   QETInformation::ELMT_PLANT,
+							   QETInformation::ELMT_LOCATION,
+							   QETInformation::ELMT_HIGHER_PLANT,
+							   QETInformation::ELMT_HIGHER_LOCATION,
+							   QStringLiteral("exclude_from_bom")}) {
+		keys.removeAll(own);
+	}
+	return keys;
+}
+
+/**
+	@brief joinedBlockSql
+	@return SQL joining, as jb, the informations of the joined terminal
+	blocks to the symbol e which is their line: for each of
+	joinedBlockKeys() the one of the first symbol which has it, with the
+	place of that symbol in front, in six digits
+*/
+static QString joinedBlockSql()
+{
+	QString columns;
+	for (const QString &key : joinedBlockKeys()) {
+		columns += QStringLiteral(
+			", MIN(CASE WHEN TRIM(COALESCE(ji.%1, '')) <> '' "
+			"THEN SUBSTR('00000' || m.n, -6) || ji.%1 END) AS %1").arg(key);
+	}
+	return QStringLiteral(" LEFT JOIN (SELECT m.line_uuid AS element_uuid")
+			+ columns
+			+ QStringLiteral(" FROM (") + blockSymbolsSql()
+			+ QStringLiteral(") m JOIN element_info ji ON ji.element_uuid = m.element_uuid "
+							 "WHERE m.symbols > 1 AND NOT m.excluded "
+							 "GROUP BY m.line_uuid) jb ON jb.element_uuid = e.uuid");
+}
+
+/**
 	@brief projectDataBase::createElementNomenclatureView
 */
 void projectDataBase::createElementNomenclatureView()
@@ -5554,7 +5627,8 @@ void projectDataBase::createElementNomenclatureView()
 						 "di.folio AS folio,"
 						 "e.pos AS position "
 						 " FROM element_info ei, diagram_info di, element e"
-						 " LEFT JOIN ") + structurePlacesSql() + QStringLiteral(" es ON es.element_uuid = e.uuid, diagram d"
+						 " LEFT JOIN ") + structurePlacesSql() + QStringLiteral(" es ON es.element_uuid = e.uuid")
+						 + joinedBlockSql() + QStringLiteral(", diagram d"
 						 " WHERE ei.element_uuid = e.uuid AND e.diagram_uuid = d.uuid AND di.diagram_uuid = d.uuid"
 						 " AND COALESCE(LOWER(TRIM(ei.exclude_from_bom)), '') NOT IN ('true', '1', 'yes', 'on')"
 							//The element table holds every element of the project; which
@@ -5571,24 +5645,9 @@ void projectDataBase::createElementNomenclatureView()
 							 //See discussion #847.
 						 " AND e.type IN ('simple', 'terminal', 'master', 'slave', 'thumbnail')"
 							//One terminal block drawn by several joined symbols
-							//(#2136) is one part: one of them is its line, the
-							//first with part data, else the block's own symbol.
-							//One kept out by exclude_from_bom does not stand
-							//for the others.
-						 " AND e.uuid NOT IN (SELECT element_uuid FROM ("
-						 "SELECT t.element_uuid, ROW_NUMBER() OVER ("
-						 "PARTITION BY t.strip_uuid, COALESCE(t.drawing_of, t.element_uuid) "
-						 "ORDER BY COALESCE(LOWER(TRIM(ji.exclude_from_bom)), '') IN ('true', '1', 'yes', 'on'), "
-						 "TRIM(COALESCE(ji.manufacturer_reference, '')) = '' "
-						 "AND TRIM(COALESCE(ji.designation, '')) = '', "
-						 "t.drawing_of IS NOT NULL, t.ord) AS n "
-						 "FROM (SELECT strip_uuid, section, ord, "
-						 "MAX(CASE WHEN name = 'element_uuid' THEN value END) AS element_uuid, "
-						 "MAX(CASE WHEN name = 'drawing_of' THEN value END) AS drawing_of "
-						 "FROM terminal_strip_value "
-						 "WHERE section LIKE 'terminal_strip/layout/physical_terminal%/real_terminal' "
-						 "GROUP BY strip_uuid, section, ord) t "
-						 "JOIN element_info ji ON ji.element_uuid = t.element_uuid) WHERE n > 1)"));
+							//(#2136) is one part, and one line
+						 " AND e.uuid NOT IN (SELECT element_uuid FROM (")
+						 + blockSymbolsSql() + QStringLiteral(") WHERE n > 1)"));
 
 		//The spare terminals of the terminal strips (on no folio) are lines of
 		//the nomenclature too : the same columns, read in the spare_terminal
@@ -5617,6 +5676,12 @@ void projectDataBase::createElementNomenclatureView()
 		columns_.replace(QStringLiteral("di.plant"), QStringLiteral("''"));
 		columns_.replace(QStringLiteral("di.locmach"), QStringLiteral("''"));
 		columns_.replace(QStringLiteral("e.pos AS position"), QStringLiteral("st.position AS position"));
+			//The line of a joined terminal block says what its own symbol
+			//does not (joinedBlockSql())
+		for (const QString &key_ : joinedBlockKeys()) {
+			create_view.replace(QStringLiteral("ei.%1 AS %1,").arg(key_),
+								QStringLiteral("COALESCE(SUBSTR(jb.%1, 7), ei.%1) AS %1,").arg(key_));
+		}
 		create_view += QStringLiteral(" UNION ALL SELECT ") + columns_ +
 					   QStringLiteral(" FROM spare_terminal st"
 									  " WHERE COALESCE(LOWER(TRIM(st.exclude_from_bom)), '') NOT IN ('true', '1', 'yes', 'on')");
