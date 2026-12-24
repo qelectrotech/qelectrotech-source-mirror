@@ -7,7 +7,9 @@
 //
 // A PLC contact stores a copy of the master's label for its %{plc_*}
 // information. Nothing writes that copy when only the folio numbering
-// changes, so the label it draws has to come from the master itself.
+// changes, so the label it draws has to come from the master itself --
+// and so has the label its information holds, which is what the file and
+// the lists read (@sa Element::actualLabel()).
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/elementautonumschemecommand.h"
@@ -245,12 +247,12 @@ text_from="CompositeText" uuid="%8" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Re
 		pageChangeKeepsContactOnMaster(
 			project, folio, master, contact, "PLC page numbering", false);
 
-		// The copy the contact stores is not what it draws; it is written
-		// when the master's label is written, not by a folio renumbering
-		qInfo("the contact's stored label is %s",
-			  qPrintable(contact->elementInformations()
-							 .value(QETInformation::ELMT_LABEL)
-							 .toString()));
+		// What the contact's information holds follows its master,
+		// though nothing writes the copy it keeps: that copy is written
+		// when the master's label is written, not by renumbering
+		QCOMPARE(contact->elementInformations()
+				 .value(QETInformation::ELMT_LABEL).toString(),
+				 QStringLiteral("-K2"));
 	}
 
 	// A sheet inserted before the others moves every sheet after it one

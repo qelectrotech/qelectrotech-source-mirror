@@ -3118,12 +3118,12 @@ void Element::setElementInformations(DiagramContext dc)
 	@return @p informations with its label worked out from its formula
 	again, the way the drawing shows it (@sa actualLabel()).
 
-	The label of a symbol is kept twice: as the formula it is made from,
-	and as the string that formula gave. Only the formula's copy follows a
-	renumbered sheet, so the stored one is still the label of the sheet as
-	it was numbered then -- and it is the stored one every reader which is
-	not the drawing takes: the file (toXml()) and the lists and plans
-	which show a device's BMK.
+	The label of a symbol is kept twice: as the formula it is made from
+	(or, for a slave, as a copy of its master's label), and as the string
+	that gave. Only the worked out copy follows a renumbered sheet, so the
+	stored one is still the label of the sheet as it was numbered then --
+	and it is the stored one every reader which is not the drawing takes:
+	the file (toXml()) and the lists and plans which show a device's BMK.
 
 	A frozen label keeps the one it stores: freezing is what stops its
 	text fields from watching the sheet
@@ -3134,12 +3134,20 @@ void Element::setElementInformations(DiagramContext dc)
 */
 DiagramContext Element::withActualLabel(DiagramContext informations) const
 {
-	const QString formula = m_data.m_informations
-			.value(QStringLiteral("formula")).toString();
-	if (m_freeze_label || formula.isEmpty() || !diagram()) {
+	if (m_freeze_label || !diagram()) {
 		return informations;
 	}
-	informations.addValue(QStringLiteral("label"), actualLabel());
+		//Only a label which can be worked out again is written: one
+		//made from a formula, or a slave's copy of its master's label.
+		//Any other one is the stored one already, so writing it back
+		//would change nothing.
+	const QString worked_out = actualLabel();
+	const QString stored = informations
+			.value(QStringLiteral("label")).toString();
+	if (worked_out.isEmpty() || worked_out == stored) {
+		return informations;
+	}
+	informations.addValue(QStringLiteral("label"), worked_out);
 	return informations;
 }
 
@@ -4088,8 +4096,27 @@ QString Element::actualLabel() const
 {
 		//The symbol's own copy, not the store: this runs while the
 		//information is being changed, before the store has the change.
+	const QString own_label = m_data.m_informations
+			.value(QStringLiteral("label")).toString();
+
+		//A slave which keeps a copy of its master's label (a PLC slave,
+		//for its %{plc_*} information) has that copy written when the
+		//master's label is written -- not when only the sheet numbering
+		//under it changes. Read the master's label then, the way the
+		//drawing does (@sa DynamicElementTextItem::labelSource()). A
+		//contact keeps no copy of its own, so there is nothing to work
+		//out for it here.
+	if (linkType() == Slave && !own_label.isEmpty()) {
+		const QList<Element *> masters = linkedElements();
+		for (Element *master : masters) {
+			if (master && master->linkType() == Master) {
+				return master->actualLabel();
+			}
+		}
+	}
+
 	if (m_data.m_informations.value(QStringLiteral("formula")).toString().isEmpty()) {
-		return m_data.m_informations.value(QStringLiteral("label")).toString();
+		return own_label;
 	} else {
 	autonum::sequentialNumbers numbers = m_autoNum_seq;
 	return autonum::AssignVariables::formulaToLabel(
