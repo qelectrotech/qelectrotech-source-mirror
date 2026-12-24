@@ -69,6 +69,7 @@ class tst_qeticons : public QObject
 		void initTestCase();
 		void everyIconResolvesInBothThemes();
 		void darkThemeFilesReadOnDarkPalette();
+		void theLauncherIsTheInstalledOne();
 		void lightIconsStayLightInDarkTheme();
 		void scalableIconsServeEverySize();
 		void breezeIconsAreSharpAtEverySize();
@@ -311,6 +312,31 @@ void tst_qeticons::everyIconResolvesInBothThemes()
 	QIcon::setThemeName("qet");
 	for (const QString &name : {"folio-new", "folio-delete", "folio-properties", "conductor-reset"})
 		QVERIFY2(!QIcon::fromTheme(name).pixmap(22).isNull(), qPrintable(name));
+}
+
+/**
+	The snap and the software centres show QET's launcher and its icon by
+	the name of the desktop file: it must be the one CMake installs.
+*/
+void tst_qeticons::theLauncherIsTheInstalledOne()
+{
+	const auto read = [](const QString &path) {
+		QFile file(path);
+		return file.open(QIODevice::ReadOnly | QIODevice::Text)
+			? QString::fromUtf8(file.readAll()) : QString();
+	};
+	const QString cmake = read(QFINDTESTDATA("../../CMakeLists.txt"));
+	const QString snap = read(
+		QFINDTESTDATA("../../build-aux/snap/snapcraft.yaml"));
+	const QString appdata = read(
+		QFINDTESTDATA("../../misc/qelectrotech.appdata.xml"));
+	static const QRegularExpression installed(
+		R"re(install\(FILES misc/(\S+\.desktop) )re");
+	const QString name = installed.match(cmake).captured(1);
+	QVERIFY(!name.isEmpty());
+	QVERIFY(snap.contains("desktop: usr/share/applications/" + name + "\n"));
+	QVERIFY(appdata.contains(
+		"<launchable type=\"desktop-id\">" + name + "</launchable>"));
 }
 
 /**

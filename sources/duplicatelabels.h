@@ -24,6 +24,7 @@
 #include <QGraphicsObject>
 #include <QPointer>
 #include <QString>
+#include <QUuid>
 #include <QVector>
 
 class Conductor;
@@ -93,6 +94,11 @@ namespace DuplicateLabels
 		// ComponentRule::SameDesignation: the part numbers which disagree,
 		// sorted; empty for every other group.
 		QStringList			parts;
+		// severalNumbers(): the potential's wires, sorted, and its numbers
+		// as they are written ("%F-7" is one number on every folio),
+		// sorted. Neither depends on how the folios are numbered.
+		QList<QUuid>		wires	= {};
+		QStringList			written = {};
 	};
 
 	// Labels ignoring surrounding whitespace. Empty labels and QET's
@@ -151,9 +157,12 @@ namespace DuplicateLabels
 	// The opposite of a duplicate signal: one potential whose wires carry
 	// different numbers, "101" and "102". One group per potential, its
 	// label the numbers, its occurrences the first wire of each number on
-	// each folio, the number on the fewest wires first. A wire without a number is no difference, nor is a
-	// formula giving each folio its own text (%F-1). Strip bridges join
-	// signals only when the project says they do.
+	// each folio, the number on the fewest wires first. A wire without a
+	// number is no difference, nor is a formula giving each folio its own
+	// text (%F-1): the potential has one number when one text, or one of
+	// its formulas, reads on every wire's folio what that wire shows. A
+	// typed number is a formula's only on a folio with a wire of that formula.
+	// Strip bridges join signals only when the project says they do.
 	QVector<Group> severalNumbers(
 		QETProject*			project,
 		Qt::CaseSensitivity sensitivity = Qt::CaseSensitive);

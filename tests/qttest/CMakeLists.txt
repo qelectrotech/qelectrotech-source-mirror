@@ -706,6 +706,8 @@ qet_add_app_test(tst_plcchannelplacement tst_plcchannelplacement.cpp)
 qet_add_app_test(tst_plccrossref tst_plccrossref.cpp)
 # tst_typedtextalignment: a text typed in on the folio keeps its alignment point (#2275).
 qet_add_app_test(tst_typedtextalignment tst_typedtextalignment.cpp)
+# tst_plctablelinks: what a PLC card's table leads to, clicked or in a PDF (#2286).
+qet_add_app_test(tst_plctablelinks tst_plctablelinks.cpp)
 # Device types: parts and their ways to be drawn, kept by .qet, .qetdb and
 # the user's library of .qetdt files.
 qet_add_app_test(tst_devicetype tst_devicetype.cpp)

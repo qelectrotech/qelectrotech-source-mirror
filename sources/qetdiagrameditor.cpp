@@ -4662,17 +4662,19 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 		if (Element *master = selectedContactMaster(diagram))
 		{
 			ElementData::XRefDisplay start = master->elementData().m_xref_display;
+			bool draws_nothing = false;
 			if (!start.enabled)
 			{
 					//Start from what the project's setting shows now
 				const XRefProperties xrp = CrossRefItem::propertiesFor(master);
 				start.contacts = xrp.displayHas() == XRefProperties::Contacts;
+				draws_nothing = xrp.displayHas() == XRefProperties::Nothing;
 				start.position = xrp.snapTo() == XRefProperties::Label
 						? ElementData::XRefDisplay::UnderLabel : ElementData::XRefDisplay::Footer;
 				start.showUnlinked = xrp.showAllConfiguredSlaves();
 			}
 			const QRectF body = master->mapRectToScene(master->drawingRect());
-			XRefDisplayDialog dialog(start, QPointF(body.left(), body.bottom() + 10) - master->scenePos(), this);
+			XRefDisplayDialog dialog(start, QPointF(body.left(), body.bottom() + 10) - master->scenePos(), this, draws_nothing);
 			if (dialog.exec() == QDialog::Accepted)
 			{
 				ElementData data = master->elementData();
