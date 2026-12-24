@@ -60,6 +60,39 @@ static void refreshCableLabelsForReport(Element *element)
 }
 
 /**
+	@brief fillPlcInformation
+	Give @p slave the information of the entry it stands for on a PLC card
+	@param master nothing is done when it is no PLC card
+	@param slave
+	@param group_idx the entry; nothing is done when the card has none such
+*/
+static void fillPlcInformation(Element *master, Element *slave, int group_idx)
+{
+	if (master->elementData().m_master_type != ElementData::PLC)
+		return;
+	const auto &plc_data = master->elementData().plcMasterData();
+	if (group_idx < 0 || group_idx >= plc_data.ios.size())
+		return;
+
+	const auto &io = plc_data.ios.at(group_idx);
+	DiagramContext ctx = slave->elementInformations();
+	ctx.addValue(QETInformation::ELMT_PLC_TYPE,
+				 ElementData::translatedPlcIOType(io.type));
+	ctx.addValue(QETInformation::ELMT_PLC_ADDRESS, io.address);
+	ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
+	ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
+	ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
+				 master->plcCrossRefText(slave->diagram()));
+	ctx.addValue(QETInformation::ELMT_LABEL, master->actualLabel());
+	ctx.addValue(QETInformation::ELMT_PLC_TC,
+				 QString::number(io.terminalCount));
+	const QStringList eff_terms = io.effectiveTerminals();
+	for (int t = 0; t < io.terminalCount && t < 4; ++t)
+		ctx.addValue(plcTerminalKeys[t], eff_terms.value(t));
+	slave->setElementInformations(ctx);
+}
+
+/**
 	@brief LinkElementCommand::LinkElementCommand
 	Constructor
 	@param element_ : element where we work the link / unlink
@@ -79,11 +112,15 @@ LinkElementCommand::LinkElementCommand(Element *element_, QUndoCommand *parent):
 		//list the element shows.
 	m_linked_before = m_element->allLinkedElements();
 	m_linked_after = m_element->linkedElements();
-	if (m_element->linkType() == Element::Slave)
-		for (Element *elmt : std::as_const(m_linked_before))
-			if (elmt->linkType() == Element::Master
-				&& elmt->elementData().m_master_type != ElementData::PLC)
-				m_groups_before.insert(elmt, elmt->groupIndexForElement(m_element));
+	for (Element *elmt : std::as_const(m_linked_before))
+	{
+		if (m_element->linkType() == Element::Slave
+			&& elmt->linkType() == Element::Master)
+			m_groups_before.insert(elmt, elmt->groupIndexForElement(m_element));
+		else if (m_element->linkType() == Element::Master
+				 && elmt->linkType() == Element::Slave)
+			m_groups_before.insert(elmt, m_element->groupIndexForElement(elmt));
+	}
 	setText(QObject::tr("Edit the cross reference", "edite the cross reference"));
 }
 
@@ -97,7 +134,18 @@ bool LinkElementCommand::mergeWith(const QUndoCommand *other)
 	if (id() != other->id() || other->childCount()) return false;
 	LinkElementCommand const *undo = static_cast<const LinkElementCommand *> (other);
 	if (m_element != undo->m_element) return false;
+		//From one entry of a PLC card to another is a step of its own: it
+		//is undone to the entry before, not to no link at all
+	for (auto it = undo->m_groups_before.cbegin() ;
+		 it != undo->m_groups_before.cend() ; ++it)
+		if (it.value() >= 0
+			&& (it.key()->elementData().m_master_type == ElementData::PLC
+				|| m_element->elementData().m_master_type == ElementData::PLC))
+			return false;
 	m_linked_after = undo->m_linked_after;
+		//What redo() links gets the contact group it had last
+	m_group_index = undo->m_group_index;
+	m_group_indices.insert(undo->m_group_indices);
 	return true;
 }
 
@@ -339,16 +387,19 @@ void LinkElementCommand::undo()
 		}
 	}
 
-	makeLink(m_linked_before);
-		//Back on the master it had: with its contact group there, not the
-		//group it got on the other one (makeLink()), and the terminal
-		//names of that group
+	makeLink(m_linked_before, false);
+		//Back with the partners it had: in the contact group, or on the
+		//entry of the PLC card, it had there, with the names of that one
 	for (auto it = m_groups_before.cbegin() ; it != m_groups_before.cend() ; ++it)
 	{
-		it.key()->setGroupIndexForElement(m_element, it.value());
-		for (Terminal *terminal : m_element->terminals())
+		const bool is_slave = m_element->linkType() == Element::Slave;
+		Element *master = is_slave ? it.key() : m_element;
+		Element *slave = is_slave ? m_element : it.key();
+		master->setGroupIndexForElement(slave, it.value());
+		for (Terminal *terminal : slave->terminals())
 			terminal->setUseMasterLabel(false);
-		it.key()->applyContactGroupLabels(m_element, it.value());
+		master->applyContactGroupLabels(slave, it.value());
+		fillPlcInformation(master, slave, it.value());
 	}
 	refreshCableLabelsForReport(m_element);
 	QUndoCommand::undo();
@@ -482,8 +533,11 @@ void LinkElementCommand::setUpNewLink(
 	Make the link between m_element and element_list;
 	This method unlinks elements if needed.
 	@param element_list
+	@param with_groups true to give the slaves the contact groups set for
+	this command, false when undo() gives them those they had before
 */
-void LinkElementCommand::makeLink(const QList<Element *> &element_list)
+void LinkElementCommand::makeLink(const QList<Element *> &element_list,
+								  bool with_groups)
 {
 	//List is empty, that means m_element must be free, so we unlink all elements
 	if (element_list.isEmpty())
@@ -506,7 +560,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 		m_element->linkToElement(elmt);
 
 	//Set group index for slave-master links
-	if (m_element->linkType() == Element::Slave)
+	if (with_groups && m_element->linkType() == Element::Slave)
 	{
 		int group_idx = m_group_index;
 
@@ -524,43 +578,14 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 
 					// Set master labels on slave terminals
 					elmt->applyContactGroupLabels(m_element, group_idx);
-
-					if (elmt->elementData().m_master_type == ElementData::PLC)
-					{
-						const auto &plc_data = elmt->elementData().plcMasterData();
-						if (group_idx < plc_data.ios.size())
-						{
-							// Populate PLC variables on the slave
-							const auto &io = plc_data.ios.at(group_idx);
-							DiagramContext ctx = m_element->elementInformations();
-							ctx.addValue(QETInformation::ELMT_PLC_TYPE,
-								ElementData::translatedPlcIOType(io.type));
-							ctx.addValue(QETInformation::ELMT_PLC_ADDRESS, io.address);
-							ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
-							ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
-							ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-								elmt->plcCrossRefText(m_element->diagram()));
-							ctx.addValue(QETInformation::ELMT_LABEL,
-								elmt->actualLabel());
-							ctx.addValue(QETInformation::ELMT_PLC_TC,
-								QString::number(io.terminalCount));
-							const QStringList eff_terms = io.effectiveTerminals();
-							for (int t = 0; t < io.terminalCount && t < 4; ++t)
-							{
-								QString val = (t < eff_terms.size())
-									? eff_terms.at(t) : QString();
-								ctx.addValue(plcTerminalKeys[t], val);
-							}
-							m_element->setElementInformations(ctx);
-						}
-					}
+					fillPlcInformation(elmt, m_element, group_idx);
 
 					break;
 				}
 			}
 		}
 	}
-	else if (m_element->linkType() == Element::Master)
+	else if (with_groups && m_element->linkType() == Element::Master)
 	{
 		//For master linking to slaves, set group indices for each slave
 		for (auto it = m_group_indices.constBegin(); it != m_group_indices.constEnd(); ++it)
@@ -574,35 +599,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 				// Set master labels on slave terminals
 				m_element->applyContactGroupLabels(slave, group_idx);
 
-				// Populate PLC variables on the slave if master is PLC type
-				if (m_element->elementData().m_master_type == ElementData::PLC)
-				{
-					const auto &plc_data = m_element->elementData().plcMasterData();
-					if (group_idx < plc_data.ios.size())
-					{
-						const auto &io = plc_data.ios.at(group_idx);
-						DiagramContext ctx = slave->elementInformations();
-						ctx.addValue(QETInformation::ELMT_PLC_TYPE,
-							ElementData::translatedPlcIOType(io.type));
-						ctx.addValue(QETInformation::ELMT_PLC_ADDRESS, io.address);
-						ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
-						ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
-						ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-							m_element->plcCrossRefText(slave->diagram()));
-						ctx.addValue(QETInformation::ELMT_LABEL,
-							m_element->actualLabel());
-						ctx.addValue(QETInformation::ELMT_PLC_TC,
-							QString::number(io.terminalCount));
-						const QStringList eff_terms = io.effectiveTerminals();
-						for (int t = 0; t < io.terminalCount && t < 4; ++t)
-						{
-							QString val = (t < eff_terms.size())
-								? eff_terms.at(t) : QString();
-							ctx.addValue(plcTerminalKeys[t], val);
-						}
-						slave->setElementInformations(ctx);
-					}
-				}
+				fillPlcInformation(m_element, slave, group_idx);
 			}
 		}
 	}
