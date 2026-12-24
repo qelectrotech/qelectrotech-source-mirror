@@ -544,6 +544,24 @@ namespace QetSettings
 	}
 
 	/**
+	* @brief stripReferencesOnOneLine
+	* @return whether the cross-references written on the terminals of a
+	* plan are shrunk until the longest of them fits on one line, instead of
+	* being broken over several which the terminal cuts off. Off by
+	* default: the plans drawn before it look the same.
+	*/
+	bool stripReferencesOnOneLine()
+	{
+		return QSettings().value("terminalstrip/references_on_one_line", false)
+			.toBool();
+	}
+
+	void setStripReferencesOnOneLine(bool one_line)
+	{
+		QSettings().setValue("terminalstrip/references_on_one_line", one_line);
+	}
+
+	/**
 	* @brief stripWireClampingPointsShown
 	* @return whether the wires a terminal strip draws above itself
 	* (stripWiresShown()) stand each at the clamping point of the terminal

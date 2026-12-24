@@ -1430,6 +1430,26 @@ void drawMarkerTag(QPainter *painter, const QRectF &text_rect, const QString &te
 }
 
 /**
+ * @brief shrinkToLength
+ * Shrink the font of @p painter until @p text is not longer than @p room.
+ */
+void shrinkToLength(QPainter *painter, const QString &text, qreal room)
+{
+	QFont font_{painter->font()};
+	if (QFontMetricsF{font_}.horizontalAdvance(text) <= room) {
+		return;
+	}
+	if (font_.pixelSize() <= 0 && font_.pointSizeF() > 0) {
+		font_.setPixelSize(qMax(4, qRound(font_.pointSizeF() * 96.0 / 72.0)));
+	}
+	while (QFontMetricsF{font_}.horizontalAdvance(text) > room
+		   && font_.pixelSize() > 4) {
+		font_.setPixelSize(font_.pixelSize() - 1);
+	}
+	painter->setFont(font_);
+}
+
+/**
  * @brief terminalNumber
  * @param label : label of a terminal, for example "XAUZ1:1"
  * @return The number of the terminal, the part after the last ':' ("1").
@@ -1871,7 +1891,13 @@ void TerminalStripDrawer::paint(QPainter *painter)
         QRectF terminal_rect;
 
 		const auto xref_text_orientation{m_pattern->m_xref_text_orientation};
-		const auto xref_text_option{m_pattern->xrefTextOption()};
+		auto xref_text_option{m_pattern->xrefTextOption()};
+			//Written along the terminal, on one line when the user wants it
+		const bool xref_one_line{xref_text_orientation == Qt::Vertical
+								 && QetSettings::stripReferencesOnOneLine()};
+		if (xref_one_line) {
+			xref_text_option.setWrapMode(QTextOption::NoWrap);
+		}
 		const auto xref_text_height{m_pattern->m_xref_text_height};
 		const auto xref_text_y{m_pattern->m_xref_text_y};
 		QRectF xref_rect;
@@ -1891,13 +1917,19 @@ void TerminalStripDrawer::paint(QPainter *painter)
 			//Length of the longest xref of the strip, used to reserve the same
 			//zone in the body of every terminal.
 		qreal xref_zone_length_{0};
+			//and the xref itself: all of them are written in the size it needs
+		QString longest_xref_;
 		{
 			const QFontMetricsF xref_metrics_{painter->font()};
 			for (const auto &physical_t : m_strip->physicalTerminal()) {
 				for (const auto &real_t : physical_t->realTerminals()) {
 					if (real_t && !real_t->xref().isEmpty()) {
-						xref_zone_length_ = qMax(xref_zone_length_,
-												 xref_metrics_.horizontalAdvance(real_t->xref()) + 4.0);
+						const qreal length_{4.0
+							+ xref_metrics_.horizontalAdvance(real_t->xref())};
+						if (length_ > xref_zone_length_) {
+							xref_zone_length_ = length_;
+							longest_xref_ = real_t->xref();
+						}
 					}
 				}
 			}
@@ -2105,6 +2137,9 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					painter->setPen(text_color_);
 				}
 				fitTextToCell(painter, terminal_rect.width(), xref_text_orientation == Qt::Vertical);
+				if (xref_one_line) {
+					shrinkToLength(painter, longest_xref_, xref_text_height - 2);
+				}
 				if (xref_text_orientation == Qt::Vertical)
 				{
 					painter->translate(xref_rect.bottomLeft());

@@ -284,6 +284,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_references_one_line">
+            <property name="text">
+             <string>Write the cross-references of a terminal or connector plan on one line</string>
+            </property>
+            <property name="toolTip">
+             <string>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_cable_cores_by_role_cb">
             <property name="text">
              <string>Give cable cores to wires by color and role</string>
@@ -2703,6 +2713,7 @@
   <tabstop>m_strip_wires</tabstop>
   <tabstop>m_strip_cable_core_targets</tabstop>
   <tabstop>m_strip_wire_clamping_points</tabstop>
+  <tabstop>m_strip_references_one_line</tabstop>
   <tabstop>m_zoom_out_beyond_folio</tabstop>
   <tabstop>m_use_gesture_trackpad</tabstop>
   <tabstop>m_selection_rectangle_cb</tabstop>

@@ -1,0 +1,188 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+/*
+	The texts which a terminal strip plan writes in a fixed room: the
+	cross-reference on each terminal and the name in the header. Too long
+	for that room, they are broken and cut off, unless the user has them
+	shrunk.
+*/
+#include "qetapptest.h"
+
+#include "TerminalStrip/GraphicsItem/terminalstripdrawer.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
+#include "TerminalStrip/GraphicsItem/trueterminalstrip.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
+#include "autoNum/assignvariables.h"
+#include "diagram.h"
+#include "qetgraphicsitem/element.h"
+#include "qetproject.h"
+#include "ui/configpage/generalconfigurationpage.h"
+#include "utils/qetsettings.h"
+
+#include <QCheckBox>
+#include <QPaintEngine>
+#include <QPainter>
+#include <QStyleOptionGraphicsItem>
+
+namespace
+{
+		//A painter which draws nothing and keeps the texts it is given
+	struct Text {QString text; int pixels; QRectF place;};
+
+	class Recorder : public QPaintEngine
+	{
+		public:
+			Recorder() : QPaintEngine(QPaintEngine::AllFeatures) {}
+			bool begin(QPaintDevice *) override {return true;}
+			bool end() override {return true;}
+			void updateState(const QPaintEngineState &) override {}
+			void drawPixmap(const QRectF &, const QPixmap &, const QRectF &) override {}
+			void drawPolygon(const QPointF *, int, PolygonDrawMode) override {}
+			Type type() const override {return User;}
+			void drawTextItem(const QPointF &at, const QTextItem &item) override
+			{
+				const QRectF box(at.x(), at.y() - item.ascent(), item.width(),
+								 item.ascent() + item.descent());
+				texts << Text{item.text(), item.font().pixelSize(),
+							  painter()->transform().mapRect(box)};
+			}
+			QList<Text> texts;
+	};
+
+	class Recording : public QPaintDevice
+	{
+		public:
+			QPaintEngine *paintEngine() const override {return &m_engine;}
+			mutable Recorder m_engine;
+		protected:
+			int metric(PaintDeviceMetric metric) const override
+			{
+				switch (metric) {
+					case PdmWidth: case PdmHeight: return 2000;
+					case PdmDepth: return 32;
+					case PdmDevicePixelRatio: return 1;
+					case PdmDpiX: case PdmDpiY:
+					case PdmPhysicalDpiX: case PdmPhysicalDpiY: return 96;
+					default: return QPaintDevice::metric(metric);
+				}
+			}
+	};
+}
+
+class tst_stripplantexts : public QObject
+{
+	Q_OBJECT
+
+	QETProject *m_project = nullptr;
+
+private slots:
+	void init();
+	void cleanup();
+
+	void referencesOnOneLine_data();
+	void referencesOnOneLine();
+};
+
+void tst_stripplantexts::init()
+{
+	const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+	QVERIFY(!fixture.isEmpty());
+	m_project = new QETProject(fixture);
+	QCOMPARE(m_project->state(), QETProject::Ok);
+}
+
+void tst_stripplantexts::cleanup()
+{
+	delete m_project;
+	m_project = nullptr;
+}
+
+void tst_stripplantexts::referencesOnOneLine_data()
+{
+	QTest::addColumn<QString>("folio");
+	QTest::addColumn<bool>("fits");
+	QTest::newRow("short") << "4" << true;
+	QTest::newRow("long") << "178 of 178" << false;
+}
+
+	//The reference of a terminal, "178 of 178-C8": broken over lines until
+	//the user wants it on one, then as large as the room along the terminal
+void tst_stripplantexts::referencesOnOneLine()
+{
+	QFETCH(QString, folio);
+	QFETCH(bool, fits);
+	QVERIFY(!QetSettings::stripReferencesOnOneLine());
+	for (Diagram *diagram : m_project->diagrams()) {
+		diagram->border_and_titleblock.setFolio(folio);
+		diagram->border_and_titleblock.setFolioData(1, 1);
+	}
+	TerminalStrip *strip = m_project->terminalStrip().first();
+	const TerminalStripLayoutPattern pattern;
+	auto *item = new TerminalStripItem(strip);
+	m_project->diagrams().first()->addItem(item);
+	QStringList references;
+	for (const auto &real : strip->realTerminals())
+		references << autonum::AssignVariables::genericXref(real->element());
+	QVERIFY(references.first().startsWith(folio));
+
+	const auto draw = [item](Recording &device) {
+		QPainter painter(&device);
+		QStyleOptionGraphicsItem option;
+		item->paint(&painter, &option, nullptr);
+	};
+	const auto written = [&references](const Recording &device) {
+		QList<Text> list;
+		for (const auto &text : device.m_engine.texts)
+			if (references.contains(text.text.trimmed())) list << text;
+		return list;
+	};
+	Recording off, on;
+	draw(off);
+	QetSettings::setStripReferencesOnOneLine(true);
+	draw(on);
+	QetSettings::setStripReferencesOnOneLine(false);
+
+	QCOMPARE(written(off).size(), fits ? references.size() : 0);
+	QCOMPARE(written(on).size(), references.size());
+	for (const auto &text : written(on)) {
+		QCOMPARE(text.pixels, written(on).first().pixels);
+		QVERIFY(text.place.height() <= pattern.m_xref_text_height + 0.1);
+		QVERIFY(text.place.width() <= pattern.m_terminal_rect.first().width());
+	}
+		//A short one is written as before
+	if (fits) {
+		for (int i = 0 ; i < references.size() ; ++i)
+			QCOMPARE(written(on).at(i).place, written(off).at(i).place);
+	}
+
+	for (const bool wanted : {true, false}) {
+		GeneralConfigurationPage page;
+		auto *box = page.findChild<QCheckBox *>(
+			QStringLiteral("m_strip_references_one_line"));
+		QVERIFY(box);
+		QCOMPARE(box->isChecked(), !wanted);
+		box->setChecked(wanted);
+		page.applyConf();
+		QCOMPARE(QetSettings::stripReferencesOnOneLine(), wanted);
+	}
+}
+
+QET_APP_TEST_MAIN(tst_stripplantexts)
+
+#include "tst_stripplantexts.moc"
