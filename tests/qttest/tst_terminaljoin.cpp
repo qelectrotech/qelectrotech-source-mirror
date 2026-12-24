@@ -51,6 +51,7 @@
 #include "diagram.h"
 #include "duplicatelabels.h"
 #include "labellistexport.h"
+#include "ui/terminalnumberingdialog.h"
 #include "ui/terminalpropertieswidget.h"
 #include "diagramcontent.h"
 #include "diagramcontext.h"
@@ -879,6 +880,105 @@ class tst_terminaljoin : public QObject
 		QVERIFY(before_ >= 2);
 		QVERIFY(strip->joinTerminals(head(), {other()}));
 		QCOMPARE(count_(), before_ - 1);
+	}
+
+		//Stage 7: the block is one line of the parts list, that of the
+		//symbol which has the part, however many symbols draw it
+	void aJoinedBlockIsOnePart()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		const auto set_ = [](const QSharedPointer<RealTerminal> &real,
+							 const QString &key, const QString &value) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.addValue(key, value);
+			real->element()->setElementInformations(info_);
+		};
+			//The part numbers of the lines with the label of the block
+		const auto lines_ = [this]() {
+			m_project->dataBase()->updateDB();
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			query_.prepare(QStringLiteral(
+				"SELECT COALESCE(manufacturer_reference, '') "
+				"FROM element_nomenclature_view "
+				"WHERE label = :label AND element_type = 'terminal' "
+				"ORDER BY 1"));
+			query_.bindValue(QStringLiteral(":label"), head()->label());
+			QStringList parts_;
+			if (!query_.exec()) return QStringList{QStringLiteral("query error")};
+			while (query_.next()) parts_ << query_.value(0).toString();
+			return parts_;
+		};
+		const QString part_ = QStringLiteral("manufacturer_reference");
+		const QString exclude_ = QStringLiteral("exclude_from_bom");
+		set_(head(), QStringLiteral("designation"), QString());
+		set_(head(), part_, QString());
+		set_(other(), part_, QStringLiteral("TB-2"));
+		QCOMPARE(lines_(), QStringList({QString(), QStringLiteral("TB-2")}));
+
+			//Only the joined symbol has the part: it is not lost
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-2")}));
+			//Both have one: the block's own symbol gives it
+		set_(head(), part_, QStringLiteral("TB-1"));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-1")}));
+			//Left out by hand, it does not take the block with it
+		set_(head(), exclude_, QStringLiteral("true"));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-2")}));
+		set_(other(), exclude_, QStringLiteral("true"));
+		QCOMPARE(lines_(), QStringList());
+		set_(head(), exclude_, QString());
+		set_(other(), exclude_, QString());
+
+		QVERIFY(strip->unjoinTerminals({other()}));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-1"), QStringLiteral("TB-2")}));
+	}
+
+		//...and automatic numbering gives its symbols one number
+	void aJoinedBlockIsNumberedOnce()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto labelOf_ = [](const QSharedPointer<RealTerminal> &real) {
+			return real->element()->elementInformations()
+					.value(QStringLiteral("label")).toString();
+		};
+		const auto setLabel_ = [](const QSharedPointer<RealTerminal> &real,
+								  const QString &label) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			info_.addValue(QStringLiteral("label"), label);
+			real->element()->setElementInformations(info_);
+		};
+		setLabel_(head_, QStringLiteral("XJ:7"));
+		setLabel_(other_, QStringLiteral("XJ:7"));
+
+			//Two terminals: two numbers
+		{
+			TerminalNumberingDialog dialog_(nullptr, m_project);
+			QScopedPointer<QUndoCommand> command_(dialog_.getUndoCommand(m_project));
+			QVERIFY(command_);
+			command_->redo();
+			QCOMPARE(QSet<QString>({labelOf_(head_), labelOf_(other_)}),
+					 QSet<QString>({QStringLiteral("XJ:1"), QStringLiteral("XJ:2")}));
+			command_->undo();
+			QCOMPARE(labelOf_(other_), QStringLiteral("XJ:7"));
+		}
+
+			//One terminal drawn twice: one number, in one undo step
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		TerminalNumberingDialog dialog_(nullptr, m_project);
+		QScopedPointer<QUndoCommand> command_(dialog_.getUndoCommand(m_project));
+		QVERIFY(command_);
+		command_->redo();
+		QCOMPARE(labelOf_(head_), QStringLiteral("XJ:1"));
+		QCOMPARE(labelOf_(other_), QStringLiteral("XJ:1"));
+		command_->undo();
+		QCOMPARE(labelOf_(head_), QStringLiteral("XJ:7"));
+		QCOMPARE(labelOf_(other_), QStringLiteral("XJ:7"));
 	}
 
 		//A joined symbol is at the stage of its level, whatever its own

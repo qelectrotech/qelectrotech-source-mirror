@@ -4,6 +4,8 @@
 #include <qetproject.h>
 #include <diagram.h>
 #include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminalelement.h>
+#include <TerminalStrip/realterminal.h>
 #include <positionorder.h>
 #include <undocommand/changeelementinformationcommand.h>
 #include <qet.h>
@@ -192,6 +194,13 @@ QUndoCommand* TerminalNumberingDialog::getUndoCommand(QETProject *project) const
                     // Skip excluded terminal strips
                     if (excluded.contains(prefix)) continue;
 
+                    // A further drawing of a terminal block (#2136) takes
+                    // the number of its block, given in step 4
+                    if (auto *terminal = qobject_cast<TerminalElement *>(elmt)) {
+                        const auto real = terminal->realTerminal();
+                        if (real && real->isJoinedDrawing()) continue;
+                    }
+
                     // If user chose purely numeric, skip terminals with alphabetical suffixes
                     if (!alpha && !suffix.isEmpty()) {
                         bool isNum;
@@ -259,13 +268,29 @@ QUndoCommand* TerminalNumberingDialog::getUndoCommand(QETProject *project) const
             }
         }
 
-        DiagramContext oldInfo = ti.elmt->elementInformations();
-        DiagramContext newInfo = oldInfo;
-        newInfo.addValue(QStringLiteral("label"), newLabel);
+        // The terminal and its further drawings on other folios
+        QList<Element *> symbols{ti.elmt};
+        if (auto *terminal = qobject_cast<TerminalElement *>(ti.elmt)) {
+            if (const auto real = terminal->realTerminal()) {
+                for (const auto &drawing : real->joinedDrawings()) {
+                    if (drawing && drawing->element()
+                        && !QET::infoFlagIsTrue(drawing->element()->elementInformations()
+                                .value(QStringLiteral("auto_num_locked")).toString())) {
+                        symbols << drawing->element();
+                    }
+                }
+            }
+        }
 
-        // Create an undo command only if the label actually changes
-        if (oldInfo != newInfo) {
-            new ChangeElementInformationCommand(ti.elmt, oldInfo, newInfo, macro);
+        for (Element *symbol : std::as_const(symbols)) {
+            DiagramContext oldInfo = symbol->elementInformations();
+            DiagramContext newInfo = oldInfo;
+            newInfo.addValue(QStringLiteral("label"), newLabel);
+
+            // Create an undo command only if the label actually changes
+            if (oldInfo != newInfo) {
+                new ChangeElementInformationCommand(symbol, oldInfo, newInfo, macro);
+            }
         }
     }
 

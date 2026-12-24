@@ -5569,7 +5569,26 @@ void projectDataBase::createElementNomenclatureView()
 							 //own auxiliary contact, say -- is kept out by
 							 //exclude_from_bom above, not by its base type.
 							 //See discussion #847.
-						 " AND e.type IN ('simple', 'terminal', 'master', 'slave', 'thumbnail')"));
+						 " AND e.type IN ('simple', 'terminal', 'master', 'slave', 'thumbnail')"
+							//One terminal block drawn by several joined symbols
+							//(#2136) is one part: one of them is its line, the
+							//first with part data, else the block's own symbol.
+							//One kept out by exclude_from_bom does not stand
+							//for the others.
+						 " AND e.uuid NOT IN (SELECT element_uuid FROM ("
+						 "SELECT t.element_uuid, ROW_NUMBER() OVER ("
+						 "PARTITION BY t.strip_uuid, COALESCE(t.drawing_of, t.element_uuid) "
+						 "ORDER BY COALESCE(LOWER(TRIM(ji.exclude_from_bom)), '') IN ('true', '1', 'yes', 'on'), "
+						 "TRIM(COALESCE(ji.manufacturer_reference, '')) = '' "
+						 "AND TRIM(COALESCE(ji.designation, '')) = '', "
+						 "t.drawing_of IS NOT NULL, t.ord) AS n "
+						 "FROM (SELECT strip_uuid, section, ord, "
+						 "MAX(CASE WHEN name = 'element_uuid' THEN value END) AS element_uuid, "
+						 "MAX(CASE WHEN name = 'drawing_of' THEN value END) AS drawing_of "
+						 "FROM terminal_strip_value "
+						 "WHERE section LIKE 'terminal_strip/layout/physical_terminal%/real_terminal' "
+						 "GROUP BY strip_uuid, section, ord) t "
+						 "JOIN element_info ji ON ji.element_uuid = t.element_uuid) WHERE n > 1)"));
 
 		//The spare terminals of the terminal strips (on no folio) are lines of
 		//the nomenclature too : the same columns, read in the spare_terminal
