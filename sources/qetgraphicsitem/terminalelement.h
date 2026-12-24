@@ -46,6 +46,11 @@ class TerminalElement : public Element
 			/// Its texts that show its strip (%{terminal_strip}...) follow
 			/// it: called when this terminal joins or leaves a strip
 		void terminalStripChanged();
+			/// The other symbols on the folios of the project joined to
+			/// the same terminal block (issue #2136)
+		QList<TerminalElement *> otherDrawings() const;
+			/// Where they are drawn: "12-C4, 14-F2"
+		QString otherDrawingsText() const;
 
 			/// The label of its terminal strip, shown beside this terminal
 			/// when it is the strip's first on its folio (TerminalStripLabels);
@@ -68,15 +73,21 @@ class TerminalElement : public Element
 
 	private:
 		void placeStripLabel();
+		void watchOtherDrawings();
+		void updateOtherDrawings();
 
 		QSharedPointer<RealTerminal> m_real_terminal;
 		QGraphicsSimpleTextItem *m_strip_label = nullptr;
 		QGraphicsLineItem *m_bridge_line = nullptr;
 		QPointer<TerminalStrip> m_watched_strip;
 		QMetaObject::Connection m_watched_strip_connection;
-			/// Name, installation and location of the strip as the texts
-			/// show them now
-		QStringList m_shown_strip_values{QString(), QString(), QString()};
+			/// The folios the other drawings are on, and what is followed
+			/// there
+		QList<QPointer<Diagram>> m_watched_folios;
+		QList<QMetaObject::Connection> m_folio_connections;
+			/// Name, installation and location of the strip, and the other
+			/// drawings of the block, as the texts show them now
+		QStringList m_shown_strip_values{QString(), QString(), QString(), QString()};
 };
 
 #endif // TERMINALELEMENT_H
