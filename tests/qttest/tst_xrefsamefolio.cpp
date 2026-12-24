@@ -26,6 +26,7 @@
 #include "qetgraphicsitem/crossrefitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetproject.h"
+#include "ui/xrefdisplaydialog.h"
 #include "ui/xrefpropertieswidget.h"
 #include "ui/configpage/configpages.h"
 #include "ui/configpage/projectconfigpages.h"
@@ -231,6 +232,26 @@ private slots:
 			types->setCurrentIndex(row);
 			QCOMPARE(nothing->isHidden(), type == QLatin1String("plc"));
 		}
+	}
+
+		// The coil's own display window: OK without a change leaves it to the
+		// project, which draws nothing
+	void okInTheDisplayWindowDrawsNothing()
+	{
+		const ElementData::XRefDisplay own;
+		XRefDisplayDialog dialog(own, QPointF(), nullptr, true);
+		QVERIFY(dialog.display() == own);
+		auto *appearance = dialog.findChildren<QComboBox *>().value(0);
+		QVERIFY(appearance);
+		QCOMPARE(appearance->count(), 3);
+		appearance->setCurrentIndex(0);
+		QVERIFY(dialog.display().enabled);
+		QVERIFY(!dialog.display().contacts);
+
+			//Not offered where the project draws something
+		XRefDisplayDialog other(own, QPointF());
+		QCOMPARE(other.findChildren<QComboBox *>().value(0)->count(), 2);
+		QVERIFY(other.display().enabled);
 	}
 
 	void drawNothingIsSaved()

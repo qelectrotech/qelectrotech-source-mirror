@@ -362,6 +362,7 @@
   <tabstop>m_xrefpos_cb</tabstop>
   <tabstop>m_display_has_contacts_rb</tabstop>
   <tabstop>m_display_has_cross_rb</tabstop>
+  <tabstop>m_display_has_nothing_rb</tabstop>
   <tabstop>m_master_le</tabstop>
   <tabstop>m_slave_le</tabstop>
   <tabstop>m_show_power_cb</tabstop>
