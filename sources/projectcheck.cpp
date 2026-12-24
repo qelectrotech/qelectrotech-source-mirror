@@ -1545,10 +1545,12 @@ ProjectCheck::Result ProjectCheck::plcChannels(QETProject *project)
 	Compared without letter case, spaces and the % of IEC 61131-3. An
 	address with no letter (1.0) does not say what it is of: it is
 	compared among the channels of one type only, as the first input and
-	the first output are both 1.0. A number of one or two digits (3) is
-	the channel's place on its card, compared within the card. An address
-	still to be answered (?) is none. A card drawn on several folios has
-	its channels once. Reads the built folios.
+	the first output are both 1.0. A number of one or two digits (3, DI3)
+	is the channel's place on its card, compared within the card. An
+	address still to be answered (?) is none. A card drawn on several
+	folios has its channels once: two drawings of it show one channel
+	unless its type or its function differs. A card with no label yet is
+	a card of its own. Reads the built folios.
 */
 ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 {
@@ -1557,19 +1559,26 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 	const bool by_plant = CheckSettings::value(
 				project, CheckSettings::Option::DuplicatesSignalsByPlant);
 
+	struct Channel {
+		QString device;
+		QString name;  ///< "-A1, channel 3"
+		int type = 0;
+		QString function;
+		QSet<Element *> cards;  ///< the drawings of the card showing it
+	};
 	struct Use {
 		QString address;
-		QString id;
-		QStringList channels;  ///< "-A1, channel 3", each once
+		QStringList ids;
+		QList<Channel> channels;
 		QList<Place> places;
 	};
 	QStringList order;
 	QHash<QString, Use> uses;
-	QHash<QString, QSet<QString>> known;
 	static const QRegularExpression spaces(QStringLiteral("\\s"));
 	static const QRegularExpression letter(QStringLiteral("\\p{L}"));
 	static const QRegularExpression digit(QStringLiteral("\\d"));
-	static const QRegularExpression on_card(QStringLiteral("^\\d{1,2}$"));
+	static const QRegularExpression on_card(
+				QStringLiteral("^(?:[DA][IOQ]|IN|OUT|CH)?\\d{1,2}$"));
 	for (Diagram *diagram : schematicFolios(project))
 		for (Element *card : diagram->elements()) {
 			if (!isSchematicSymbol(card)) continue;
@@ -1578,12 +1587,19 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 				continue;
 			const auto ios = data.plcMasterData().ios;
 			const QString shown = shownOf(card);
-			const QString label = DuplicateLabels::displayedLabel(card).trimmed();
-			const QString device = label.isEmpty()
+			const QString label = DuplicateLabels::identifier(DuplicateLabels::displayedLabel(card));
+			const QString device = label.isEmpty() || MacroLabels::holdsPrompt(label)
 					? card->uuid().toString()
 					: DuplicateLabels::place(card) + QLatin1Char('\x1f') + label;
-			const QString plant = by_plant
-					? StructureBoxItem::placeOf(card).plant.trimmed() : QString();
+			QString plant;
+			if (by_plant) {
+					// "P1" and "=P1" are one plant, ==A1=P1 and ==A2=P1 two
+				StructureBoxItem::Place place = StructureBoxItem::placeOf(card);
+				place.plant = place.plant.trimmed();
+				if (!place.plant.isEmpty() && !place.plant.startsWith(QLatin1Char('=')))
+					place.plant.prepend(QLatin1Char('='));
+				plant = place.plantPart();
+			}
 			QHash<int, QList<Element *>> symbols;
 			for (Element *channel : card->linkedElements())
 				symbols[plcRow(card, channel)] << channel;
@@ -1604,14 +1620,25 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 				Use &use = uses[key];
 				if (use.address.isEmpty()) {
 					use.address = io.address.trimmed();
-					use.id = QStringLiteral("address:%1#%2").arg(address, type);
+					use.ids << QStringLiteral("address:%1#%2").arg(address, type);
 				}
 				//: %1 is the PLC card, %2 the channel's row in it
 				const QString name = tr("%1, channel %2").arg(shown, QString::number(row + 1));
-				const QString channel_id = device + QLatin1Char('\x1f') + QString::number(row);
-				if (!known[key].contains(channel_id)) {
-					known[key].insert(channel_id);
-					use.channels << name;
+				use.ids << QStringLiteral("channel:%1:%2")
+						   .arg(card->uuid().toString(QUuid::WithoutBraces)).arg(row);
+				const QString function = io.functionText.simplified();
+				auto same = std::find_if(use.channels.begin(), use.channels.end(),
+										 [&](const Channel &channel) {
+					return channel.device == device && channel.type == int(io.type)
+						&& !channel.cards.contains(card)
+						&& (function.isEmpty() || channel.function.isEmpty()
+							|| channel.function.compare(function, Qt::CaseInsensitive) == 0);
+				});
+				if (same == use.channels.end()) {
+					use.channels << Channel{device, name, int(io.type), function, {card}};
+				} else {
+					same->cards.insert(card);
+					if (same->function.isEmpty()) same->function = function;
 				}
 				const QList<Element *> drawn = symbols.value(row);
 				for (Element *channel : drawn)
@@ -1624,14 +1651,18 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 	for (const QString &key : std::as_const(order)) {
 		const Use use = uses.value(key);
 		if (use.channels.size() < 2) continue;
+		QStringList names;
+		for (const Channel &channel : use.channels) names << channel.name;
 		Finding finding;
 		//: %1 is the address, such as "I0.0", %2 the channels that have
 		//: it, such as "-A1, channel 1; -A2, channel 1"
 		finding.text = tr("PLC address %1 is used several times: %2")
-					   .arg(use.address, use.channels.join(QStringLiteral("; ")));
+					   .arg(use.address, names.join(QStringLiteral("; ")));
 		finding.places = use.places;
-			// Two addresses of the same two cards are two findings
-		finding.ids << use.id;
+			// Accepted, it is this address on these channels: one more
+			// channel is another finding, a symbol drawn for one is not
+		finding.ids = use.ids;
+		finding.ids_only = true;
 		result.findings << finding;
 	}
 	return result;

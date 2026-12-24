@@ -251,6 +251,96 @@ private slots:
 		QVERIFY(findings(project).isEmpty());
 	}
 
+		/// Accepted on two channels, then used on a third one
+	void oneMoreChannelIsAnotherFinding()
+	{
+		QETProject project;
+		Element *a1 = card(project.addNewDiagram(), QStringLiteral("-A1"),
+						   {io(QStringLiteral("I1.2")), io(QStringLiteral("I1.2")), io(QString())}, {100, 100});
+		QVERIFY(a1);
+		const auto id = [&]() {
+			return CheckSettings::findingId(Kind::PlcAddressTwice, findings(project).value(0));
+		};
+		const QString accepted = id();
+		ElementData data = a1->elementData();
+		auto plc = data.plcMasterData();
+		plc.ios[2].address = QStringLiteral("I1.2");
+		data.setPlcMasterData(plc);
+		a1->setElementData(data);
+		QCOMPARE(findings(project).size(), 1);
+		QVERIFY(id() != accepted);
+	}
+
+		/// Two cards still to be named are two cards
+	void cardsWithNoLabelYetAreTwo()
+	{
+		for (const char *label : {"", "_", "-A?"}) {
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			QVERIFY(card(folio, QString::fromLatin1(label), {io(QStringLiteral("I0.0"))}, {100, 100}));
+			QVERIFY(card(folio, QString::fromLatin1(label), {io(QStringLiteral("I0.0"))}, {100, 400}));
+			QVERIFY2(findings(project).size() == 1, label);
+		}
+	}
+
+		/// A second drawing with some of the channels shows the same ones;
+		/// two halves with one address for two functions do not
+	void aCardDrawnInParts()
+	{
+		const auto named = [](const char *address, const char *function) {
+			Io entry = io(QString::fromLatin1(address));
+			entry.functionText = QString::fromLatin1(function);
+			return entry;
+		};
+		QETProject project;
+		Diagram *first = project.addNewDiagram();
+		Diagram *second = project.addNewDiagram();
+		QVERIFY(card(first, QStringLiteral("-A1"),
+					 {named("I0.0", "Pump"), named("I0.1", "Fan"), named("I0.3", "Valve")}, {100, 100}));
+		QVERIFY(card(second, QStringLiteral("-A1"), {named("I0.3", "Valve")}, {100, 100}));
+		QVERIFY(card(second, QStringLiteral("-A1"), {io(QStringLiteral("I0.1"))}, {100, 400}));
+		QVERIFY(findings(project).isEmpty());
+		QVERIFY(card(second, QStringLiteral("-A1"), {named("I0.0", "Lamp")}, {500, 100}));
+		QCOMPARE(findings(project).size(), 1);
+		QVERIFY(findings(project).first().text.contains(QStringLiteral("I0.0")));
+	}
+
+		/// DI0 is the first input of any card, X10 an address
+	void aNamedChannelIsOfItsCard()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(card(folio, QStringLiteral("-A1"), {io(QStringLiteral("DI0")), io(QStringLiteral("DO 1"))}, {100, 100}));
+		QVERIFY(card(folio, QStringLiteral("-A2"), {io(QStringLiteral("DI0")), io(QStringLiteral("DO 1"))}, {100, 400}));
+		QVERIFY(findings(project).isEmpty());
+		QVERIFY(card(folio, QStringLiteral("-A3"), {io(QStringLiteral("DI0")), io(QStringLiteral("DI0"))}, {500, 100}));
+		QCOMPARE(findings(project).size(), 1);
+		QVERIFY(card(folio, QStringLiteral("-A4"), {io(QStringLiteral("X10"))}, {700, 100}));
+		QVERIFY(card(folio, QStringLiteral("-A5"), {io(QStringLiteral("X10"))}, {700, 400}));
+		QCOMPARE(findings(project).size(), 2);
+	}
+
+		/// "P1" and "=P1" are one plant, ==A1=P1 and ==A2=P1 are two
+	void aPlantIsReadAsItIsShown()
+	{
+		QETProject project;
+		const auto option = CheckSettings::Option::DuplicatesSignalsByPlant;
+		const bool before = CheckSettings::value(&project, option);
+		const auto back = qScopeGuard([&]() {CheckSettings::setValue(&project, option, before);});
+		CheckSettings::setValue(&project, option, true);
+		Diagram *folio = folioOf(project, QStringLiteral("P1"));
+		QVERIFY(card(folio, QStringLiteral("-A1"), {io(QStringLiteral("I0.0"))}, {100, 100}));
+		Element *other = card(folio, QStringLiteral("-A2"), {io(QStringLiteral("I0.0"))}, {100, 400});
+		QVERIFY(other);
+		DiagramContext info = other->elementInformations();
+		info.addValue(QStringLiteral("plant"), QStringLiteral("=P1"));
+		other->setElementInformations(info);
+		QCOMPARE(findings(project).size(), 1);
+		info.addValue(QStringLiteral("higher_plant"), QStringLiteral("A2"));
+		other->setElementInformations(info);
+		QVERIFY(findings(project).isEmpty());
+	}
+
 		/// Two plants may use one address, when the project says so
 	void eachPlantHasItsAddresses()
 	{
