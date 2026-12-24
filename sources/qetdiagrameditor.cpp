@@ -169,6 +169,8 @@
 #include "formatpainter.h"
 #include "ui/diagrameditorhandlersizewidget.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
+#include "TerminalStrip/ui/jointerminaldialog.h"
+#include "qetgraphicsitem/terminalelement.h"
 #include "wiringlistexport.h"
 #include "ui/wiringlistdialog.h"
 #include "ui/terminalnumberingdialog.h"
@@ -954,6 +956,11 @@ void QETDiagramEditor::setUpActions()
 	m_replace_symbols->setStatusTip(tr("Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires", "status bar tip"));
 	ShortcutManager::instance().registerAction(m_replace_symbols, "diagrameditor.replace_symbols", tr("Diagram editors"), QKeySequence());
 	connect(m_replace_symbols, &QAction::triggered, this, &QETDiagramEditor::replaceSelectedSymbols);
+
+	m_join_terminal = new QAction(QET::Icons::TerminalStrip, tr("Join to a terminal block..."), this);
+	m_join_terminal->setStatusTip(tr("Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_join_terminal, "diagrameditor.join_terminal", tr("Diagram editors"), QKeySequence());
+	connect(m_join_terminal, &QAction::triggered, this, &QETDiagramEditor::joinSelectedTerminal);
 
 		//Circuit types and instances: a circuit drawn once and used many
 		//times (IEC 61082-1 11.2, discussion #2207)
@@ -2970,6 +2977,7 @@ void QETDiagramEditor::setUpMenu()
 	texts_menu -> addAction(m_apply_text_format);
 	QMenu *symbols_menu = menu_edition -> addMenu(QET::Icons::Element, tr("Symbols"));
 	symbols_menu -> addAction(m_replace_symbols);
+	symbols_menu -> addAction(m_join_terminal);
 	symbols_menu -> addAction(m_show_as_dot);
 	symbols_menu -> addAction(m_find_element);
 	symbols_menu -> addAction(m_contact_display);
@@ -5096,6 +5104,7 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_select_same_symbols
 			    << m_show_as_dot
 			    << m_replace_symbols
+			    << m_join_terminal
 			    << m_make_circuit_type
 			    << m_insert_circuit_instance
 			    << m_edit_circuit_types
@@ -5147,6 +5156,8 @@ void QETDiagramEditor::slot_updateComplexActions()
 	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
+	m_join_terminal->setEnabled(!ro && selected_elements_count == 1
+		&& JoinTerminalDialog::canJoin(qobject_cast<TerminalElement *>(dc.m_elements.value(0))));
 	m_make_circuit_type->setEnabled(!ro && selected_elements_count >= 1);
 	m_insert_circuit_instance->setEnabled(!ro);
 	m_edit_circuit_types->setEnabled(!ro);
@@ -7516,6 +7527,30 @@ void QETDiagramEditor::showSelectedAsDot(bool dot)
  * @brief QETDiagramEditor::applyTextFormat
  * Applies the stored text formatting template to all selected elements in the active diagram.
  */
+/**
+	@brief QETDiagramEditor::joinSelectedTerminal
+	Ask which terminal block the selected terminal symbol is one more
+	drawing of, and join it, in one undo step (JoinTerminalDialog).
+*/
+void QETDiagramEditor::joinSelectedTerminal()
+{
+	DiagramView *dv = currentDiagramView();
+	if (!dv || !dv->diagram() || dv->diagram()->isReadOnly())
+		return;
+	Diagram *diagram = dv->diagram();
+	const QList<Element *> elements = DiagramContent(diagram).m_elements;
+	auto *symbol = elements.size() == 1
+			? qobject_cast<TerminalElement *>(elements.first()) : nullptr;
+	if (!symbol || !JoinTerminalDialog::canJoin(symbol))
+		return;
+	JoinTerminalDialog dialog(symbol, this);
+	if (dialog.exec() != QDialog::Accepted)
+		return;
+	if (QUndoCommand *undo = dialog.command())
+		diagram->undoStack().push(undo);
+	slot_updateComplexActions();
+}
+
 /**
 	@brief QETDiagramEditor::replaceSelectedSymbols
 	Ask for a symbol in the collections and put it in place of each

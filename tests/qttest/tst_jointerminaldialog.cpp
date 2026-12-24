@@ -1,0 +1,324 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+/*
+	Joining a terminal symbol to a terminal block from the folio (issue
+	#2136): which blocks are offered, which clamping points of a block are
+	free, and the join itself, one undo step.
+
+	The fixture is the one of tst_terminaljoin: the strip X1 with the
+	elements 891b70f2 (no wire of its own: its wires are cores of the cable
+	W1) and 4861e268 (one wire of its own, to de9ccb25).
+*/
+#include "qetapptest.h"
+
+#include "TerminalStrip/ui/jointerminaldialog.h"
+#include "TerminalStrip/physicalterminal.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
+#include "diagram.h"
+#include "diagramcontext.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetgraphicsitem/terminalelement.h"
+#include "qetinformation.h"
+#include "qetproject.h"
+
+#include <QCheckBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QTreeWidget>
+#include <QUndoStack>
+#include <QtTest>
+
+class tst_jointerminaldialog : public QObject
+{
+	Q_OBJECT
+
+	QETProject *m_project = nullptr;
+
+	QSharedPointer<RealTerminal> terminalOf(const QString &uuid) const
+	{
+		for (TerminalStrip *strip : m_project->terminalStrip()) {
+			for (const auto &real : strip->realTerminals()) {
+				if (real && real->element()
+					&& real->element()->uuid().toString().contains(uuid)) {
+					return real;
+				}
+			}
+		}
+		return {};
+	}
+
+	static TerminalElement *symbolOf(const QSharedPointer<RealTerminal> &real)
+	{
+		return qobject_cast<TerminalElement *>(real->element());
+	}
+
+	static void setPoints(const QSharedPointer<RealTerminal> &real, const QString &points)
+	{
+		DiagramContext info_ = real->element()->elementInformations();
+		info_.addValue(RealTerminal::clampingPointsInfoKey(), points);
+		real->element()->setElementInformations(info_);
+	}
+
+	static void setLabel(const QSharedPointer<RealTerminal> &real, const QString &label)
+	{
+		DiagramContext info_ = real->element()->elementInformations();
+		info_.addValue(QStringLiteral("label"), label);
+		info_.addValue(QStringLiteral("formula"), label);
+		real->element()->setElementInformations(info_);
+	}
+
+	static void setForm(const QSharedPointer<RealTerminal> &real, ElementData::TerminalForm form)
+	{
+		ElementData data_ = real->element()->elementData();
+		data_.setTerminalForm(form);
+		real->element()->setElementData(data_);
+	}
+
+		///Leave a wire on the connection points @p pins of @p real only,
+		///each going to a symbol that is no terminal
+	void wireOnly(const QSharedPointer<RealTerminal> &real, const QList<int> &pins)
+	{
+		Element *element_ = real->element();
+		Diagram *folio_ = element_->diagram();
+		const auto all_ = element_->terminals();
+		for (Terminal *pin_ : all_) {
+			const auto wires_ = pin_->conductors();
+			for (Conductor *wire_ : wires_) {
+				folio_->removeItem(wire_);
+				delete wire_;
+			}
+		}
+		Element *to_ = nullptr;
+		for (Element *e : folio_->elements()) {
+			if (e->elementData().m_type != ElementData::Terminal && !e->terminals().isEmpty()) {
+				to_ = e;
+				break;
+			}
+		}
+		QVERIFY(to_);
+		for (int pin_ : pins) {
+			folio_->addItem(new Conductor(all_.at(pin_), to_->terminals().first()));
+		}
+	}
+
+	QSharedPointer<RealTerminal> m_head, m_other;
+
+  private slots:
+	void init()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QVERIFY(!fixture.isEmpty());
+		m_project = new QETProject(fixture);
+		QCOMPARE(m_project->state(), QETProject::Ok);
+		m_project->loadFolios();
+		m_head = terminalOf(QStringLiteral("891b70f2"));
+		m_other = terminalOf(QStringLiteral("4861e268"));
+		QVERIFY(m_head && m_other);
+		m_head->parentStrip()->unBridge({m_head, m_other});
+	}
+
+	void cleanup()
+	{
+		m_head.clear();
+		m_other.clear();
+		delete m_project;
+		m_project = nullptr;
+	}
+
+		//A terminal of a strip is offered the others of that strip, never
+		//itself; one in no strip those of every strip
+	void theBlocksItMayJoinAreOffered()
+	{
+		TerminalElement *symbol_ = symbolOf(m_other);
+		auto list_ = JoinTerminalDialog::candidates(symbol_);
+		QVERIFY(list_.contains(m_head));
+		QVERIFY(!list_.contains(m_other));
+		QVERIFY(JoinTerminalDialog::canJoin(symbol_));
+
+		auto *second_ = new TerminalStrip(QString(), QString(), QStringLiteral("X9"), m_project);
+		QVERIFY(m_project->addTerminalStrip(second_));
+		TerminalStrip *strip_ = m_other->parentStrip();
+		QVERIFY(strip_->removeTerminal(symbol_));
+		QVERIFY(second_->addTerminal(symbol_));
+			//Alone in its strip: nothing to join
+		QVERIFY(JoinTerminalDialog::candidates(symbol_).isEmpty());
+		QVERIFY(!JoinTerminalDialog::canJoin(symbol_));
+		QVERIFY(second_->removeTerminal(symbol_));
+		QVERIFY(JoinTerminalDialog::candidates(symbol_).contains(m_head));
+
+			//Read by the menu for any selected symbol
+		QVERIFY(!JoinTerminalDialog::canJoin(nullptr));
+	}
+
+	void theSameLabelComesFirst()
+	{
+		setLabel(m_other, m_head->label());
+		QCOMPARE(JoinTerminalDialog::candidates(symbolOf(m_other)).first(), m_head);
+		QCOMPARE(JoinTerminalDialog::candidates(symbolOf(m_head)).first(), m_other);
+	}
+
+		//Taken: a point with a wire on it, or named by a symbol that has
+		//no wire yet. The form says how many there are; one that does not
+		//goes on counting
+	void theFreePointsAreFound()
+	{
+		setForm(m_other, ElementData::TFormNone);
+		wireOnly(m_other, {});
+		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>());
+		setPoints(m_other, QStringLiteral("1,3"));
+		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>({1, 3}));
+		QCOMPARE(JoinTerminalDialog::freePoints(m_other, 3), QVector<int>({2, 4, 5}));
+			//Wired: only the points with a wire
+		wireOnly(m_other, {0, 1});
+		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>({1, 3}));
+		wireOnly(m_other, {1});
+		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>({3}));
+
+		wireOnly(m_other, {0, 1});
+		setForm(m_other, ElementData::TFormFeedThrough4);
+		QCOMPARE(JoinTerminalDialog::freePoints(m_other, 3), QVector<int>({2, 4}));
+		setForm(m_other, ElementData::TFormFeedThrough3);
+		QCOMPARE(JoinTerminalDialog::freePoints(m_other, 3), QVector<int>({2}));
+	}
+
+		//A symbol of three connection points, two of them wired, fits on
+		//the two points a block has left
+	void theWiredPointsComeFirst()
+	{
+		TerminalElement *symbol_ = symbolOf(m_head);
+		QCOMPARE(symbol_->terminals().size(), 3);
+		setForm(m_other, ElementData::TFormFeedThrough4);
+		setPoints(m_other, QStringLiteral("1,2"));
+		wireOnly(m_other, {0, 1});
+		bool enough_ = false;
+		const auto proposed_ = [&]() {
+			return JoinTerminalDialog::proposedPoints(symbol_, m_other, &enough_);
+		};
+		wireOnly(m_head, {0, 2});
+		QCOMPARE(proposed_(), QVector<int>({3, 3, 4}));
+		QVERIFY(enough_);
+		wireOnly(m_head, {0, 1});
+		QCOMPARE(proposed_(), QVector<int>({3, 4}));
+		QVERIFY(enough_);
+		wireOnly(m_head, {2});
+		QCOMPARE(proposed_(), QVector<int>({4, 4, 3}));
+		QVERIFY(enough_);
+			//No wire yet: what is free, and it is said that it is less
+			//than the symbol has
+		wireOnly(m_head, {});
+		QCOMPARE(proposed_(), QVector<int>({3, 4}));
+		QVERIFY(!enough_);
+			//A block with room for all
+		setForm(m_other, ElementData::TFormNone);
+		QCOMPARE(proposed_(), QVector<int>({3, 4, 5}));
+		QVERIFY(enough_);
+	}
+
+		//The dialog proposes them, and makes the join one undo step
+	void theDialogJoins()
+	{
+		setForm(m_other, ElementData::TFormFeedThrough4);
+		setPoints(m_other, QStringLiteral("1,2"));
+		wireOnly(m_other, {0, 1});
+		wireOnly(m_head, {0, 1});
+		setLabel(m_other, QStringLiteral("X1:77"));
+		TerminalElement *symbol_ = symbolOf(m_head);
+		const DiagramContext before_ = symbol_->elementInformations();
+		const QString label_ = m_head->label();
+		QVERIFY(label_ != m_other->label());
+
+		JoinTerminalDialog dialog_(symbol_);
+		auto *list_ = dialog_.findChild<QTreeWidget *>(QStringLiteral("m_list"));
+		auto *points_ = dialog_.findChild<QLineEdit *>(QStringLiteral("m_points"));
+		auto *filter_ = dialog_.findChild<QLineEdit *>(QStringLiteral("m_filter"));
+		QVERIFY(list_ && points_ && filter_);
+		QVERIFY(list_->topLevelItemCount() >= 1);
+		filter_->setText(QStringLiteral("no such terminal"));
+		QCOMPARE(list_->topLevelItemCount(), 0);
+		QVERIFY(!dialog_.chosen());
+		QVERIFY(!dialog_.command());
+		filter_->setText(m_other->label());
+		QCOMPARE(dialog_.chosen(), m_other);
+		QCOMPARE(list_->currentItem()->text(2), m_other->Xref());
+		QCOMPARE(list_->currentItem()->text(3), QStringLiteral("1,2"));
+		QCOMPARE(points_->text(), QStringLiteral("3,4"));
+
+		QUndoStack stack_;
+		QUndoCommand *undo_ = dialog_.command();
+		QVERIFY(undo_);
+		stack_.push(undo_);
+		QCOMPARE(m_head->blockHead(), m_other);
+		QCOMPARE(m_head->label(), m_other->label());
+		QCOMPARE(RealTerminal::clampingPointOf(symbol_->terminals().first()), 3);
+
+		stack_.undo();
+		QCOMPARE(m_head->blockHead(), m_head);
+		QCOMPARE(m_head->label(), label_);
+		QCOMPARE(symbol_->elementInformations(), before_);
+		stack_.redo();
+		QCOMPARE(m_head->blockHead(), m_other);
+	}
+
+		//The label is left alone when asked, and points that say nothing
+		//cannot be accepted
+	void theLabelAndTheFieldAreTheUsers()
+	{
+		TerminalElement *symbol_ = symbolOf(m_head);
+		const QString label_ = m_head->label();
+		JoinTerminalDialog dialog_(symbol_);
+		auto *points_ = dialog_.findChild<QLineEdit *>(QStringLiteral("m_points"));
+		auto *take_ = dialog_.findChild<QCheckBox *>(QStringLiteral("m_take_label"));
+		QPushButton *ok_ = nullptr;
+		for (auto *button_ : dialog_.findChildren<QPushButton *>()) {
+			if (button_->text() == QStringLiteral("Join")) ok_ = button_;
+		}
+		QVERIFY(points_ && take_ && ok_);
+		QVERIFY(ok_->isEnabled());
+		points_->setText(QStringLiteral("4-3"));
+		QVERIFY(!ok_->isEnabled());
+		points_->clear();
+		QVERIFY(ok_->isEnabled());
+		take_->setChecked(false);
+		QUndoStack stack_;
+		stack_.push(dialog_.command());
+		QVERIFY(m_head->isJoinedDrawing());
+		QCOMPARE(m_head->label(), label_);
+		QVERIFY(!symbol_->elementInformations().contains(RealTerminal::clampingPointsInfoKey()));
+	}
+
+		//A block with no room left: nothing is proposed, and it is said
+	void aFullBlockSaysSo()
+	{
+		setForm(m_other, ElementData::TFormFeedThrough2);
+		setPoints(m_other, QStringLiteral("1,2"));
+		wireOnly(m_other, {0, 1});
+		JoinTerminalDialog dialog_(symbolOf(m_head));
+		auto *filter_ = dialog_.findChild<QLineEdit *>(QStringLiteral("m_filter"));
+		filter_->setText(m_other->label());
+		QCOMPARE(dialog_.chosen(), m_other);
+		QVERIFY(dialog_.findChild<QLineEdit *>(QStringLiteral("m_points"))->text().isEmpty());
+		QVERIFY(dialog_.findChild<QLabel *>(QStringLiteral("m_note"))->text()
+				.contains(QStringLiteral("1,2")));
+	}
+};
+
+QET_APP_TEST_MAIN(tst_jointerminaldialog)
+#include "tst_jointerminaldialog.moc"
