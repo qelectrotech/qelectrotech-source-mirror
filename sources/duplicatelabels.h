@@ -31,6 +31,7 @@ class ConductorProperties;
 class Diagram;
 class Element;
 class QETProject;
+class StructureBoxItem;
 
 namespace DuplicateLabels
 {
@@ -121,6 +122,12 @@ namespace DuplicateLabels
 	// else its folio's -- the place StructureBoxItem::placeOf() gives it.
 	// One label names one device per place.
 	QString place(Element* element);
+	// The same with the boxes of the element's folio (StructureBoxItem::
+	// boxesOf()), to place many symbols without searching the folio for
+	// each one.
+	QString place(
+		Element*							  element,
+		const QList<const StructureBoxItem*>& folio_boxes);
 
 	Diagram* diagramOf(const QGraphicsObject* item);
 
