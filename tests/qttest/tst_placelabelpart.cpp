@@ -277,6 +277,11 @@ class tst_placelabelpart : public QObject
 		QCOMPARE(PlaceLabelPartDialog::proposedLabel(in_b), QStringLiteral("X1:2"));
 		Element *after = place(project, a, terminal, QString());
 		QCOMPARE(PlaceLabelPartDialog::proposedLabel(after), QStringLiteral("X1:8"));
+			//Also after one placed elsewhere
+		undo = PlaceLabelPartDialog::apply(in_b, QStringLiteral("X1:2"), MaterialRecord());
+		QVERIFY(undo);
+		b->undoStack().push(undo);
+		QCOMPARE(PlaceLabelPartDialog::proposedLabel(after), QStringLiteral("X1:8"));
 			//What the duplicate check says of the labels proposed
 		QVERIFY(DuplicateLabels::find(&project).isEmpty());
 	}

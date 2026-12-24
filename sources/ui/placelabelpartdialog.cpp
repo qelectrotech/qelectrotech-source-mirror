@@ -59,30 +59,35 @@ namespace
 		/// The role of a suggestion holding its part number
 	const int PartNumberRole = Qt::UserRole + 1;
 
-		/// The strip, the number and the place of the last terminal placed in
-		/// @p project: kept on the project itself, so it goes with it
-	const char *LastTerminal = "placeLabelPartLastTerminal";
+		/// The strip of the last terminal placed in @p project, and the last
+		/// number placed in each strip of each place: kept on the project
+		/// itself, so they go with it
+	const char *LastStrip = "placeLabelPartLastStrip";
+	const char *LastNumbers = "placeLabelPartLastNumbers";
 
-	struct LastPlaced
+	QString stripKey(const QString &strip, const QString &place)
 	{
-		QString strip;
-		int number = 0;
-		QString place;
-	};
-
-	LastPlaced lastTerminal(QETProject *project)
-	{
-		if (!project) return {};
-		const QStringList last = project->property(LastTerminal).toStringList();
-		if (last.size() != 3) return {};
-		return {last.at(0), last.at(1).toInt(), last.at(2)};
+		return place + QLatin1Char('\x1f') + strip.toCaseFolded();
 	}
 
-	void setLastTerminal(QETProject *project, const LastPlaced &last)
+	QString lastStrip(QETProject *project)
 	{
-		if (project)
-			project->setProperty(LastTerminal, QStringList{
-					last.strip, QString::number(last.number), last.place});
+		return project ? project->property(LastStrip).toString() : QString();
+	}
+
+	int lastNumber(QETProject *project, const QString &strip, const QString &place)
+	{
+		return project ? project->property(LastNumbers).toMap()
+						 .value(stripKey(strip, place)).toInt() : 0;
+	}
+
+	void setLastTerminal(QETProject *project, const QString &strip, int number, const QString &place)
+	{
+		if (!project) return;
+		QVariantMap numbers = project->property(LastNumbers).toMap();
+		numbers.insert(stripKey(strip, place), number);
+		project->setProperty(LastNumbers, numbers);
+		project->setProperty(LastStrip, strip);
 	}
 
 	QETProject *projectOf(Element *element)
@@ -488,10 +493,8 @@ bool PlaceLabelPartDialog::asksFor(Element *symbol)
 QString PlaceLabelPartDialog::nextFreeTerminal(Element *symbol, const QString &strip)
 {
 	const QSet<QString> held = numbersOf(symbol, withoutSign(strip));
-	const LastPlaced last = lastTerminal(projectOf(symbol));
-	const bool goes_on = last.strip.compare(withoutSign(strip), Qt::CaseInsensitive) == 0
-			&& last.place == DuplicateLabels::place(symbol);
-	int number = goes_on ? last.number + 1 : 1;
+	int number = lastNumber(projectOf(symbol), withoutSign(strip),
+							DuplicateLabels::place(symbol)) + 1;
 	while (held.contains(QString::number(number))) ++number;
 	return QString::number(number);
 }
@@ -511,8 +514,8 @@ QString PlaceLabelPartDialog::proposedLabel(Element *symbol)
 	if (symbol->linkType() & Element::Terminale) {
 		const QString own = ownLabel(symbol);
 		if (!own.isEmpty()) return own;
-		const LastPlaced last = lastTerminal(projectOf(symbol));
-		const QString strip = last.strip.isEmpty() ? QStringLiteral("X1") : last.strip;
+		const QString last = lastStrip(projectOf(symbol));
+		const QString strip = last.isEmpty() ? QStringLiteral("X1") : last;
 		return strip + QLatin1Char(':') + nextFreeTerminal(symbol, strip);
 	}
 	const QString own = ownLabel(symbol);
@@ -599,7 +602,7 @@ QUndoCommand *PlaceLabelPartDialog::apply(Element *symbol, const QString &label,
 	if ((symbol->linkType() & Element::Terminale) && splitTerminal(new_label, &strip, &number)) {
 		bool numeric = false;
 		const int n = number.toInt(&numeric);
-		if (numeric) setLastTerminal(project, {strip, n, DuplicateLabels::place(symbol)});
+		if (numeric) setLastTerminal(project, strip, n, DuplicateLabels::place(symbol));
 	}
 	return undo;
 }
