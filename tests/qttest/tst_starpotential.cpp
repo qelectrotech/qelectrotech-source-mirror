@@ -30,7 +30,9 @@
 #include "ui/potentialselectordialog.h"
 #include "undocommand/reportstarcommand.h"
 
+#include <QDialogButtonBox>
 #include <QDomDocument>
+#include <QPushButton>
 #include <QRadioButton>
 #include <QTimer>
 #include <QUndoStack>
@@ -102,12 +104,15 @@ class tst_starpotential : public QObject
 		Diagram *folio = project.addNewDiagram();
 		Element *source = symbol(folio, QStringLiteral("next_report"), 200, QStringLiteral("24V"));
 		star.source = qobject_cast<ReportElement *>(source);
-		star.wires << wire(symbol(folio, QStringLiteral("simple"), 100, QStringLiteral("K0")),
-						   source, numbers.first());
+			//"-" for a report with no wire
+		if (numbers.first() != QLatin1String("-"))
+			star.wires << wire(symbol(folio, QStringLiteral("simple"), 100, QStringLiteral("K0")),
+							   source, numbers.first());
 		for (int i = 1 ; i < numbers.size() ; ++i) {
 			folio = project.addNewDiagram();
 			Element *branch = symbol(folio, QStringLiteral("previous_report"), 100, QStringLiteral("24V"));
 			star.branches << branch;
+			if (numbers.at(i) == QLatin1String("-")) continue;
 			star.wires << wire(branch, symbol(folio, QStringLiteral("simple"), 200,
 											  QStringLiteral("K%1").arg(i)), numbers.at(i));
 		}
@@ -178,44 +183,76 @@ private slots:
 	void linkingKeepsEveryBranch_data()
 	{
 		QTest::addColumn<QStringList>("numbers");
-		QTest::newRow("first branch differs") << QStringList{"24V", "1", "24V", "24V"};
-		QTest::newRow("last branch differs") << QStringList{"24V", "24V", "24V", "3"};
-		QTest::newRow("all differ") << QStringList{"24V", "1", "2", "3"};
+		QTest::addColumn<QString>("chosen");
+		QTest::newRow("first branch differs") << QStringList{"24V", "1", "24V", "24V"} << "24V";
+		QTest::newRow("last branch differs") << QStringList{"24V", "24V", "24V", "3"} << "24V";
+		QTest::newRow("all differ") << QStringList{"24V", "1", "2", "3"} << "24V";
+			//The branches with each other, not only with the source
+		QTest::newRow("a branch chosen") << QStringList{"24V", "1", "2", "3"} << "2";
+		QTest::newRow("source with no wire") << QStringList{"-", "1", "2", "2"} << "1";
+		QTest::newRow("a branch with no wire") << QStringList{"24V", "-", "2", "3"} << "3";
 	}
 	void linkingKeepsEveryBranch()
 	{
 		QFETCH(QStringList, numbers);
+		QFETCH(QString, chosen);
 		QETProject project;
 		Star star = draw(project, numbers);
 		int asked = 0;
+		bool found = false;
 		QTimer answer;
-		connect(&answer, &QTimer::timeout, this, [&asked]() {
+		connect(&answer, &QTimer::timeout, this, [&]() {
 			if (auto *dialog = qobject_cast<PotentialSelectorDialog *>(QApplication::activeModalWidget())) {
 				++asked;
-					//The first choice is the wires of the star itself
 				for (auto *choice : dialog->findChildren<QRadioButton *>())
-					if (choice->text().contains(QStringLiteral("24V"))
-						&& !choice->text().contains(QStringLiteral("Number: 1"))) {
+					if (choice->text().endsWith(QStringLiteral("Number: ") + chosen)) {
 						choice->setChecked(true);
+						found = true;
 						break;
 					}
-				dialog->accept();
+					//Pressed as the user does: it is what applies the choice
+				dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
 			}
 		});
 		answer.start(10);
 		project.undoStack()->push(ReportStar::command(star.source, true));
 		answer.stop();
 		QCOMPARE(asked, 1);
+		QVERIFY(found);
 		QCOMPARE(star.source->linkedElements().size(), 3);
+		for (const Conductor *wire : std::as_const(star.wires))
+			QCOMPARE(wire->properties().text, chosen);
 		for (Element *branch : std::as_const(star.branches))
 			QCOMPARE(branch->linkedElements(), QList<Element *>{star.source});
 
 		project.undoStack()->undo();
 		QVERIFY(star.source->isFree());
+		numbers.removeAll(QStringLiteral("-"));
 		for (int i = 0 ; i < numbers.size() ; ++i)
 			QCOMPARE(star.wires.at(i)->properties().text, numbers.at(i));
 		project.undoStack()->redo();
 		QCOMPARE(star.source->linkedElements().size(), 3);
+	}
+
+		/// A wire drawn to the unwired source of a star: its number is one
+		/// of the choices, whichever branch has the wire
+	void aWireDrawnToAStarOffersItsNumber()
+	{
+		QETProject project;
+		Star star = draw(project, {"-", "-", "24V", "24V"});
+		project.undoStack()->push(ReportStar::command(star.source, true));
+		QCOMPARE(star.source->linkedElements().size(), 3);
+		Diagram *folio = star.source->diagram();
+		Element *node = symbol(folio, QStringLiteral("terminal"), 400);
+		QVERIFY(node);
+		wire(symbol(folio, QStringLiteral("simple"), 500, QStringLiteral("K9")), node, QStringLiteral("B"));
+		Conductor *drawn = wire(node, star.source, QString());
+		PotentialSelectorDialog dialog(drawn);
+		QStringList choices;
+		for (const auto *choice : dialog.findChildren<QRadioButton *>())
+			choices << choice->text().section(QStringLiteral("Number: "), 1);
+		choices.sort();
+		QCOMPARE(choices, QStringList({"24V", "B"}));
 	}
 };
 

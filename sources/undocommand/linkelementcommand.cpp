@@ -368,17 +368,17 @@ void LinkElementCommand::redo()
 		//dialog asks what to do. See reportLinkNeedsPotentialChoice() for
 		//what "disagree" checks and the bug fixed there (bugtracker #974).
 	if (m_first_redo && (m_element->linkType() & Element::AllReport) \
-		&& m_element->conductors().size() \
-		&& std::any_of(m_linked_after.cbegin(), m_linked_after.cend(),
-					   [](Element *other) {return !other->conductors().isEmpty();}))
+		&& !m_linked_after.isEmpty())
 	{
-			//One report, or those of a star: asked once for all of them
+			//One report, or those of a star: asked once for all of them,
+			//the source having a wire or not
 		if (std::any_of(m_linked_after.cbegin(), m_linked_after.cend(),
 						[this](Element *other) {
 							return reportLinkNeedsPotentialChoice(m_element, other);}))
 		{
 			PotentialSelectorDialog psd(m_element, this);
-			psd.exec();
+			if (psd.hasChoice())
+				psd.exec();
 		}
 		m_first_redo = false;
 	}
@@ -419,10 +419,19 @@ void LinkElementCommand::redo()
 bool LinkElementCommand::reportLinkNeedsPotentialChoice(Element *element_a, Element *element_b)
 {
 	if (!element_a || !element_b) return false;
-	if (element_a->conductors().isEmpty() || element_b->conductors().isEmpty()) return false;
-		//A pipe or a signal has no potential: each side keeps its properties
-	Conductor *wire_a = Conductor::firstWire(element_a->conductors());
-	Conductor *wire_b = Conductor::firstWire(element_b->conductors());
+		//A pipe or a signal has no potential: each side keeps its properties.
+		//A report with no wire has the potential of the star it is part of
+	const auto wireOf = [](Element *report) {
+		Conductor *wire = Conductor::firstWire(report->conductors());
+		for (Terminal *own : report->terminals()) {
+			if (own->medium() != TerminalData::Electrical) continue;
+			for (Terminal *other : relatedPotentialTerminal(own))
+				if (!wire) wire = Conductor::firstWire(other->conductors());
+		}
+		return wire;
+	};
+	Conductor *wire_a = wireOf(element_a);
+	Conductor *wire_b = wireOf(element_b);
 	if (!wire_a || !wire_b) return false;
 
 	QSet<Conductor *> c_list;

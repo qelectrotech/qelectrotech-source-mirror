@@ -25,21 +25,28 @@
 class Conductor;
 class QUndoCommand;
 class Element;
+class Terminal;
 
 class AbstractPotentialSelector
 {
 	public:
-		AbstractPotentialSelector()
-			: m_conductor_number_1(0)
-			, m_conductor_number_2(0) {}
 		virtual ~AbstractPotentialSelector() {}
 		virtual bool isValid() const = 0;
 
-		autonum::sequentialNumbers m_seq_num_1, m_seq_num_2;
-		int m_conductor_number_1, m_conductor_number_2;
-		QList<ConductorProperties> m_properties_list_1,
-		m_properties_list_2;
-		QList <Conductor *> m_conductors_list_1, m_conductors_list_2;
+			/// One of the potentials to be joined: its wires, and what
+			/// each of them says
+		struct Potential
+		{
+			autonum::sequentialNumbers seq_num;
+			QList<ConductorProperties> properties;
+			QList<Conductor *> conductors;
+		};
+		QList<Potential> m_potentials;
+
+	protected:
+			/// Add the potential @p terminals are on; none when they have
+			/// no wire, or one already added
+		void addPotential(const QList<Terminal *> &terminals);
 };
 
 namespace Ui {
@@ -49,9 +56,9 @@ namespace Ui {
 /**
 	@brief The PotentialSelectorDialog class
 	This dialog is used when user try to connect
-	two existing potential together.
+	two existing potential together, or more with a star of folio reports.
 	The dialog ask to user to make a choice between
-	the properties of the two existing potential,
+	the properties of the existing potentials,
 	to apply it for the new potential.
 
 	Each constructor have a QUndoCommand parent_undo for parameter
@@ -90,6 +97,8 @@ class PotentialSelectorDialog : public QDialog
 				QUndoCommand *parent_undo = nullptr,
 				QWidget *parent = nullptr);
 		~PotentialSelectorDialog() override;
+			/// Whether there are several potentials to choose from
+		bool hasChoice() const;
 	
 
 	private slots:
@@ -108,5 +117,7 @@ class PotentialSelectorDialog : public QDialog
 		QList <ConductorProperties> m_properties_list;
 		QList <Conductor *> m_conductors_to_change;
 		int m_selected = 0;
+			/// The wires of every potential, the chosen one's included
+		QList <Conductor *> m_all_conductors;
 };
 #endif // POTENTIALSELECTORDIALOG_H
