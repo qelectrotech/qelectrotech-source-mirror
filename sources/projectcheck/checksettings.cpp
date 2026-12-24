@@ -138,6 +138,7 @@ void CheckSettings::setValue(QETProject *project, Option option, bool value)
 {
 	if (!hasOwnOptions(project)) {
 		setApplicationValue(option, value);
+		if (project) emit project->settingsChanged();
 		return;
 	}
 	if (project->isReadOnly()) return;
@@ -265,24 +266,31 @@ DiagramContext CheckSettings::withPanelState(DiagramContext properties,
 	return properties;
 }
 
-QStringList CheckSettings::findingParts(const ProjectCheck::Finding &finding)
+	/// The lasting ids of what is at @p place
+QStringList CheckSettings::placeParts(const ProjectCheck::Place &place)
 {
 		// A wire's uuid lasts: one an older file does not give is worked
 		// out from its two ends (QETProject::derivedItemUuid())
+	QStringList parts;
+	if (auto *element = qobject_cast<Element *>(place.item.data()))
+		parts << uuidId("e:", element->uuid());
+	else if (auto *conductor = qobject_cast<Conductor *>(place.item.data()))
+		parts << uuidId("w:", conductor->uuid());
+	else if (auto *shape = qobject_cast<QetShapeItem *>(place.item.data()))
+		parts << uuidId("s:", shape->uuid());
+	if (!place.element.isNull())
+		parts << uuidId("e:", place.element);
+	for (const QUuid &wire : place.wires)
+		parts << uuidId("w:", wire);
+	return parts;
+}
+
+QStringList CheckSettings::findingParts(const ProjectCheck::Finding &finding)
+{
 	QStringList parts = finding.ids;
 	for (const ProjectCheck::Place &place : finding.ids_only
-			? QList<ProjectCheck::Place>() : finding.places) {
-		if (auto *element = qobject_cast<Element *>(place.item.data()))
-			parts << uuidId("e:", element->uuid());
-		else if (auto *conductor = qobject_cast<Conductor *>(place.item.data()))
-			parts << uuidId("w:", conductor->uuid());
-		else if (auto *shape = qobject_cast<QetShapeItem *>(place.item.data()))
-			parts << uuidId("s:", shape->uuid());
-		if (!place.element.isNull())
-			parts << uuidId("e:", place.element);
-		for (const QUuid &wire : place.wires)
-			parts << uuidId("w:", wire);
-	}
+			? QList<ProjectCheck::Place>() : finding.places)
+		parts << placeParts(place);
 	parts.removeDuplicates();
 	parts.sort();
 	if (parts.isEmpty()) parts << QStringLiteral("text:") + finding.text;

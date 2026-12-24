@@ -16,14 +16,23 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetapptest.h"
+#include "ElementsCollection/elementslocation.h"
+#include "ElementsCollection/xmlelementcollection.h"
+#include "cable/cable.h"
+#include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "duplicatelabels.h"
 #include "projectcheck/checksettings.h"
 #include "projectcheck/livecheck.h"
+#include "factory/elementfactory.h"
+#include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
+#include "undocommand/addgraphicsobjectcommand.h"
 #include "undocommand/changeelementinformationcommand.h"
 #include "utils/qetsettings.h"
+#include "wiringrules.h"
 
 #include <QFile>
 #include <QSignalSpy>
@@ -212,6 +221,219 @@ class tst_livecheck : public QObject
 			label(project, symbols.at(3), QStringLiteral("-FREE1"));
 			QVERIFY(settle(check));
 			QVERIFY(check.news().isEmpty());
+		}
+
+			/// A drawing of its own: points to wire, @p count of them
+		QList<Element *> points(QETProject &project, int count)
+		{
+			const QString path = QStringLiteral("import/point.elmt");
+			auto *collection = project.embeddedElementCollection();
+			QDomDocument document;
+			document.setContent(QStringLiteral(
+				"<definition type=\"element\" link_type=\"simple\" width=\"20\" height=\"20\" "
+				"hotspot_x=\"10\" hotspot_y=\"10\"><names><name lang=\"en\">point</name></names>"
+				"<description><terminal x=\"0\" y=\"0\" orientation=\"n\" "
+				"uuid=\"{6d2a0e43-7b51-4a8e-9a5f-0c1f2d3e4b01}\"/></description></definition>"));
+			if (!collection->exist(path))
+				collection->addElementDefinition(QStringLiteral("import"), QStringLiteral("point"),
+												 document.documentElement());
+			Diagram *diagram = project.addNewDiagram();
+			QList<Element *> list;
+			for (int i = 0 ; i < count ; ++i) {
+				int state = 0;
+				Element *element = ElementFactory::Instance()->createElement(
+					ElementsLocation(QStringLiteral("embed://") + path, &project), nullptr, &state);
+				if (!element) return {};
+				diagram->addItem(element);
+				element->setPos(40 + 40 * i, 100);
+				list << element;
+			}
+			return list;
+		}
+		static Conductor *wire(QETProject &project, Element *from, Element *to,
+							   const QString &text, const QString &type = QString())
+		{
+			auto *conductor = new Conductor(from->terminals().first(), to->terminals().first());
+			ConductorProperties properties = conductor->properties();
+			properties.text = text;
+			properties.m_potential_type = type;
+			conductor->setProperties(properties);
+			project.undoStack()->push(new AddGraphicsObjectCommand(conductor, from->diagram()));
+			return conductor;
+		}
+		static void typesOn(QETProject &project, bool on)
+		{
+			PotentialTypes types = project.potentialTypes();
+			types.setEnabled(on);
+			project.setPotentialTypes(types);
+		}
+
+			/// One more wire on a potential whose fault is known is no news;
+			/// a third potential, or a third type, is
+		void aKnownPotentialMayGrow()
+		{
+			QETProject project;
+			typesOn(project, true);
+			const auto p = points(project, 14);
+			QCOMPARE(int(p.size()), 14);
+			wire(project, p[0], p[1], QStringLiteral("1"));
+			wire(project, p[2], p[3], QStringLiteral("1"));
+			wire(project, p[4], p[5], QStringLiteral("7"), QStringLiteral("L1"));
+			wire(project, p[4], p[6], QStringLiteral("7"), QStringLiteral("N"));
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+
+			wire(project, p[1], p[7], QStringLiteral("1"));
+			wire(project, p[5], p[8], QStringLiteral("7"), QStringLiteral("L1"));
+			QVERIFY(settle(check));
+			QVERIFY(check.news().isEmpty());
+
+			wire(project, p[9], p[10], QStringLiteral("1"));
+			QTRY_COMPARE(int(check.news().size()), 1);
+			QCOMPARE(check.news().first().kind, ProjectCheck::Kind::DuplicateLabels);
+				//Told to be quiet about it, then one wire more
+			check.dismiss();
+			wire(project, p[10], p[11], QStringLiteral("1"));
+			QVERIFY(settle(check));
+			QVERIFY(check.news().isEmpty());
+
+			wire(project, p[8], p[12], QStringLiteral("7"), QStringLiteral("PE"));
+			QTRY_COMPARE(int(check.news().size()), 1);
+			QCOMPARE(check.news().first().kind, ProjectCheck::Kind::PotentialTypes);
+		}
+
+			/// More wires on a terminal which had too many, a third cable
+		void aKnownProblemMadeWorseIsNews()
+		{
+			QETProject project;
+			WiringRules::Settings rules;
+			rules.own = true;
+			rules.max_wires = 2;
+			WiringRules::setMasterEnabled(true);
+			project.setWiringRules(rules);
+			const auto p = points(project, 8);
+			QCOMPARE(int(p.size()), 8);
+			Conductor *core = nullptr;
+			for (int i = 1 ; i < 4 ; ++i) core = wire(project, p[0], p[i], QString());
+			const auto cable = [&project, core](const QString &name) {
+				auto *added = new Cable(&project);
+				added->setDesignation(name);
+				added->setCoreCount(2);
+				project.addCable(added);
+				CableCore of;
+				of.core = 0;
+				of.conductor = core->uuid();
+				added->setCore(of);
+				project.dataBase()->updateDB();
+			};
+			cable(QStringLiteral("-W1"));
+			cable(QStringLiteral("-W2"));
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+
+			wire(project, p[5], p[6], QString());
+			QVERIFY(settle(check));
+			QVERIFY(check.news().isEmpty());
+			wire(project, p[0], p[4], QString());
+			QTRY_COMPARE(int(check.news().size()), 1);
+			QCOMPARE(check.news().first().kind, ProjectCheck::Kind::WiresPerTerminal);
+			check.dismiss();
+			cable(QStringLiteral("-W3"));
+			wire(project, p[6], p[7], QString());
+			QTRY_COMPARE(int(check.news().size()), 1);
+			QCOMPARE(check.news().first().kind, ProjectCheck::Kind::WireInTwoCables);
+		}
+
+			/// Two of one label, both given another one between two passes
+		void anotherLabelForBothIsNews()
+		{
+			QETProject project(copy(QStringLiteral("motor_branches.qet")));
+			const auto symbols = loneSymbols(project);
+			QVERIFY(symbols.size() >= 2);
+			label(project, symbols.at(0), QStringLiteral("-OLD1"));
+			label(project, symbols.at(1), QStringLiteral("-OLD1"));
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+			label(project, symbols.at(0), QStringLiteral("-NEW5"));
+			label(project, symbols.at(1), QStringLiteral("-NEW5"));
+			QTRY_COMPARE(int(check.news().size()), 1);
+		}
+
+			/// What was reported stays when an option is set, and what the
+			/// option brings in is not blamed on the next edit
+		void settingAnOptionIsNoEdit()
+		{
+			QETProject project;
+			const auto p = points(project, 12);
+			QCOMPARE(int(p.size()), 12);
+			wire(project, p[0], p[1], QStringLiteral("1"));
+			wire(project, p[4], p[5], QStringLiteral("7"), QStringLiteral("L1"));
+			wire(project, p[4], p[6], QStringLiteral("7"), QStringLiteral("N"));
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+			wire(project, p[2], p[3], QStringLiteral("1"));
+			QTRY_COMPARE(int(check.news().size()), 1);
+
+			const auto unused = CheckSettings::Option::UnwiredSkipContacts;
+			const auto used = CheckSettings::Option::DuplicatesCaseSensitive;
+			for (const auto option : {unused, used}) {
+				CheckSettings::setValue(&project, option, !CheckSettings::value(&project, option));
+				wire(project, p[7], p[option == used ? 8 : 9], QString());
+				QVERIFY(settle(check));
+				QCOMPARE(int(check.news().size()), 1);
+				CheckSettings::setValue(&project, option, !CheckSettings::value(&project, option));
+			}
+			typesOn(project, !project.potentialTypes().isEnabled());
+			wire(project, p[9], p[10], QString());
+			QVERIFY(settle(check));
+			QCOMPARE(int(check.news().size()), 1);
+			QCOMPARE(check.news().first().kind, ProjectCheck::Kind::DuplicateLabels);
+		}
+
+			/// Accepted, or its check switched off: gone without an edit
+		void acceptedItGoes()
+		{
+			QETProject project;
+			const auto p = points(project, 8);
+			QCOMPARE(int(p.size()), 8);
+			wire(project, p[0], p[1], QStringLiteral("1"));
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+			wire(project, p[2], p[3], QStringLiteral("1"));
+			QTRY_COMPARE(int(check.news().size()), 1);
+			CheckSettings::acceptFinding(&project, CheckSettings::findingId(
+				check.news().first().kind, check.news().first().finding), QStringLiteral("meant"));
+			QTRY_VERIFY(check.news().isEmpty());
+
+			wire(project, p[4], p[5], QStringLiteral("1"));
+			QTRY_COMPARE(int(check.news().size()), 1);
+			CheckSettings::setRuleEnabled(&project, ProjectCheck::Kind::DuplicateLabels, false);
+			QTRY_VERIFY(check.news().isEmpty());
+		}
+
+			/// An edit made while the first pass is under way is an edit
+		void anEditInTheFirstPassCounts()
+		{
+			QETProject project;
+			const auto p = points(project, 4);
+			QCOMPARE(int(p.size()), 4);
+			wire(project, p[0], p[1], QStringLiteral("1"));
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTest::qWait(0);
+			wire(project, p[2], p[3], QStringLiteral("1"));
+			QTRY_COMPARE(int(check.news().size()), 1);
 		}
 
 			/// Switched off it forgets; the parts of a finding are what its

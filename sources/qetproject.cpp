@@ -6764,6 +6764,7 @@ void QETProject::storeSettings()
 	if (m_terminal_strip_vector.count())
 		m_project_properties_handler.terminalStripLayoutHandler().toXml(root);
 	m_data_base.storeProjectSettings(root);
+	emit settingsChanged();
 }
 
 /**

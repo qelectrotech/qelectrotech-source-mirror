@@ -19,6 +19,7 @@
 #define LIVECHECK_H
 
 #include "../projectcheck.h"
+#include "../properties/potentialtypes.h"
 
 #include <QHash>
 #include <QObject>
@@ -39,10 +40,17 @@
 	reported finding goes when it is put right. The Check panel still
 	lists them all.
 
+	A finding is not new when a known one is about the same things: the
+	same kind, nothing wrong that was not wrong before, and no potential or
+	device in it that was in none. So one more wire on a potential that
+	joins two types is nothing new, a third type on it is.
+
 	The first pass builds the folios not built yet (lazy folios), with
-	its progress shown. One check runs at a time, between two events, so
-	that drawing goes on. An edit starts the pass again. It changes
-	nothing in the project.
+	its progress shown, and runs the checks in one go: no edit comes
+	between them, to be taken for what was there before. Later one check
+	runs at a time, between two events, so that drawing goes on. An edit
+	starts the pass again, and so does a setting. It changes nothing in
+	the project.
 */
 class LiveCheck : public QObject
 {
@@ -76,17 +84,29 @@ class LiveCheck : public QObject
 		void newsChanged();
 
 	private:
-		using Parts = QSet<QString>;
+			/// What a finding is about, @sa isIn()
+		struct About {
+			QSet<QString> what, ids, parts;
+			int count = 0;
+				/// The parts of each thing in it (Place::thing)
+			QList<QSet<QString>> things;
+			bool operator==(const About &other) const;
+				/// Whether nothing of it is new to @p known
+			bool isIn(const About &known) const;
+		};
+		using Abouts = QHash<int, QList<About>>;  ///< by check
 		struct Seen {
 			News news;
-			Parts parts;
+			About about;
 		};
+		static About about(const ProjectCheck::Finding &finding);
+		static bool holds(const Abouts &known, ProjectCheck::Kind kind, const About &about);
 
 		void restart();
 		void step();
+		void runCheck(ProjectCheck::Kind kind);
 		void finish();
-		QStringList options() const;
-		bool isKnown(const Seen &seen) const;
+		bool optionsChanged();
 
 		QPointer<QETProject> m_project;
 		QTimer m_timer;
@@ -96,16 +116,17 @@ class LiveCheck : public QObject
 			/// The next check of the pass, an index in kinds()
 		int m_next = 0;
 		QVector<Seen> m_pass;
-			/// What the findings not reported are about, by check, as the
-			/// last pass found them
-		QHash<int, QList<Parts>> m_known;
-			/// The same, by check and text, of all that was there at first
-			/// or dismissed since: undo may bring one back
-		QHash<QString, QList<Parts>> m_before;
+			/// What the findings not reported are about, as the last pass
+			/// found them
+		Abouts m_known;
+			/// The same of all that was there at first or dismissed since:
+			/// undo may bring one back
+		Abouts m_before;
 			/// The options the known findings were found with
 		QStringList m_options;
+		PotentialTypes m_types;
 		QVector<News> m_news;
-		QList<Parts> m_news_parts;
+		QList<About> m_news_about;
 };
 
 #endif // LIVECHECK_H

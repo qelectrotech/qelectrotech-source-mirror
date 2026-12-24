@@ -407,13 +407,18 @@ ProjectCheck::Result ProjectCheck::duplicateLabels(QETProject *project)
 			//: %2 is the plant, or the plant and location, such as "=P1+UV1".
 			finding.text = signal ? tr("Duplicate signal: %1 in %2").arg(group.label, group.place)
 								  : tr("Duplicate component: %1 in %2").arg(group.label, group.place);
+		finding.what << finding.text;
+		for (const QString &part : group.parts)
+			finding.what << QStringLiteral("part:") + part;
 		if (!group.parts.isEmpty())
 			//: %1 is the finding above, %2 the part numbers, "A9, B1".
 			finding.text = tr("%1 — different part numbers: %2")
 						   .arg(finding.text, group.parts.join(QStringLiteral(", ")));
 		for (const auto &occurrence : group.occurrences)
-			if (occurrence.item)
+			if (occurrence.item) {
 				finding.places << itemPlace(project, occurrence.item, occurrence.label);
+				finding.places.last().thing = occurrence.entity;
+			}
 		result.findings << finding;
 	}
 	return result;
@@ -438,6 +443,7 @@ ProjectCheck::Result ProjectCheck::potentialTypes(QETProject *project)
 		//: %1 is the potential types, such as "L1 / N"
 		finding.text = tr("One potential with wires of types %1")
 					   .arg(mismatch.types.join(QStringLiteral(" / ")));
+		finding.what = mismatch.types;
 		Place place;
 		place.text = tr("%n wire(s)", nullptr, int(mismatch.wires.size()));
 		place.wires = mismatch.wires;
@@ -725,6 +731,8 @@ ProjectCheck::Result ProjectCheck::wiresPerTerminal(QETProject *project)
 		finding.places << symbolPlace(folios, QUuid(query.value(0).toString()),
 									  QUuid(query.value(1).toString()),
 									  query.value(2).toString(), label);
+		finding.what << QStringLiteral("wires");
+		finding.count = wires;
 			// Two terminals of one symbol are two findings: the terminal's
 			// uuid, and its place in the symbol's definition
 		finding.ids << QStringLiteral("t:%1/%2").arg(
@@ -805,7 +813,9 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 		"SELECT s.wire_uuid, c.diagram_uuid, c.text, "
 		" (SELECT group_concat(designation, ', ') FROM "
 		"  (SELECT DISTINCT k.designation FROM core k "
-		"   WHERE k.wire_uuid = s.wire_uuid ORDER BY k.designation)) AS cables "
+		"   WHERE k.wire_uuid = s.wire_uuid ORDER BY k.designation)) AS cables, "
+		" (SELECT group_concat(DISTINCT cable_uuid) FROM core k "
+		"   WHERE k.wire_uuid = s.wire_uuid) AS cable_uuids "
 		"FROM (SELECT wire_uuid FROM core "
 		"      GROUP BY wire_uuid HAVING COUNT(DISTINCT cable_uuid) > 1) s "
 		"JOIN conductor c ON c.uuid = s.wire_uuid "
@@ -819,6 +829,7 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 		finding.text = number.isEmpty()
 			? tr("A wire is a core of two cables: %1").arg(cables)
 			: tr("Wire %1 is a core of two cables: %2").arg(number, cables);
+		finding.what = query.value(4).toString().split(QLatin1Char(','));
 		Place place;
 		place.text = number.isEmpty() ? tr("Wire") : number;
 		place.diagram = QUuid(query.value(1).toString());
@@ -1701,6 +1712,7 @@ ProjectCheck::Result ProjectCheck::cableCoreColors(QETProject *project)
 					 colour.isEmpty() ? QString::number(core.core + 1)
 									  : QStringLiteral("%1 (%2)").arg(core.core + 1).arg(colour),
 					 why);
+			finding.what << why;
 			finding.places << itemPlace(project, wire, number.isEmpty()
 										? tr("Wire") : tr("Wire %1").arg(number));
 			finding.ids << QStringLiteral("cable:%1:core:%2")

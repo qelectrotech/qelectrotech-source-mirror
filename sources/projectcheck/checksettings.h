@@ -115,6 +115,7 @@ namespace CheckSettings
 	QString findingId(ProjectCheck::Kind kind, const ProjectCheck::Finding &finding);
 		/// What findingId() is made of, sorted: the ids of the symbols
 		/// and wires, else the text
+	QStringList placeParts(const ProjectCheck::Place &place);
 	QStringList findingParts(const ProjectCheck::Finding &finding);
 		/// The findings accepted in @p project: id to note
 	QHash<QString, QString> acceptedFindings(QETProject *project);

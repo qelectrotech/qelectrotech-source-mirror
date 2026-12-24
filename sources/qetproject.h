@@ -654,6 +654,9 @@ class QETProject : public QObject
 		void diagramRemoved(QETProject *, Diagram *);
 		void projectModified(QETProject *, bool);
 		void undoStackIndexChanged(int index);
+			/// A setting of the project was stored, or one of the
+			/// application its checks go by was changed
+		void settingsChanged();
 		void projectDiagramsOrderChanged(QETProject *, int, int);
 		void diagramUsedTemplate(TitleBlockTemplatesCollection *, const QString &);
 		void readOnlyChanged(QETProject *, bool);
