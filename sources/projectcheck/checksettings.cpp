@@ -288,6 +288,8 @@ QStringList CheckSettings::placeParts(const ProjectCheck::Place &place)
 QStringList CheckSettings::findingParts(const ProjectCheck::Finding &finding)
 {
 	QStringList parts = finding.ids;
+	if (!finding.one_of.isEmpty())
+		parts << uuidId("w:", finding.one_of.first());
 	for (const ProjectCheck::Place &place : finding.ids_only
 			? QList<ProjectCheck::Place>() : finding.places)
 		parts << placeParts(place);
@@ -303,6 +305,21 @@ QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Fi
 		// A potential may have hundreds of wires: the id stays short
 	return ProjectCheck::id(kind) + QLatin1Char(':')
 			+ QString::fromLatin1(QCryptographicHash::hash(what, QCryptographicHash::Sha1).toHex());
+}
+
+QString CheckSettings::findingId(ProjectCheck::Kind kind,
+								 const ProjectCheck::Finding &finding,
+								 const QHash<QString, QString> &accepted)
+{
+	if (!accepted.isEmpty()) {
+		ProjectCheck::Finding by = finding;
+		for (const QUuid &wire : finding.one_of) {
+			by.one_of = {wire};
+			const QString id = findingId(kind, by);
+			if (accepted.contains(id)) return id;
+		}
+	}
+	return findingId(kind, finding);
 }
 
 QHash<QString, QString> CheckSettings::acceptedFindings(QETProject *project)
@@ -347,4 +364,15 @@ void CheckSettings::unacceptFinding(QETProject *project, const QString &id)
 	if (!project) return;
 	auto accepted = acceptedFindings(project);
 	if (accepted.remove(id)) setAccepted(project, accepted);
+}
+
+void CheckSettings::unacceptFinding(QETProject *project,
+									ProjectCheck::Kind kind,
+									const ProjectCheck::Finding &finding)
+{
+	if (!project) return;
+	auto accepted = acceptedFindings(project);
+	const auto before = accepted.size();
+	while (accepted.remove(findingId(kind, finding, accepted))) {}
+	if (accepted.size() != before) setAccepted(project, accepted);
 }

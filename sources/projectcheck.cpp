@@ -1745,6 +1745,13 @@ ProjectCheck::Result ProjectCheck::severalNumbers(QETProject *project)
 		for (const auto &occurrence : group.occurrences)
 			finding.places << itemPlace(project, occurrence.item,
 										tr("Wire %1").arg(occurrence.label));
+			// Accepted, it is these numbers on this potential: another
+			// number is another finding, a wire added or a folio numbered
+			// differently is not
+		for (const QString &number : group.written)
+			finding.ids << QStringLiteral("number:") + number;
+		finding.ids_only = true;
+		finding.one_of = group.wires;
 		result.findings << finding;
 	}
 	return result;

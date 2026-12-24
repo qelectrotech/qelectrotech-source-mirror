@@ -121,6 +121,10 @@ class ProjectCheck
 				/// tell a finding that got worse. Without them the text says
 			QStringList what;
 			int count = 0;
+				/// Wires any one of which names what the finding is about,
+				/// sorted: accepted by the first, it stays accepted while
+				/// that wire is there, whichever others come or go
+			QList<QUuid> one_of;
 		};
 
 		struct Result {

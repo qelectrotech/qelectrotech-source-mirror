@@ -215,7 +215,8 @@ void LiveCheck::finish()
 				|| (changed_options && !holds(reported, kind, seen.about));
 		if (there) m_before[int(kind)] << seen.about;
 		if (there || holds(m_known, kind, seen.about) || holds(m_before, kind, seen.about)
-			|| accepted.contains(CheckSettings::findingId(kind, seen.news.finding))) {
+			|| accepted.contains(CheckSettings::findingId(
+				   kind, seen.news.finding, accepted))) {
 			known[int(kind)] << seen.about;
 		} else {
 			news << seen.news;

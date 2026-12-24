@@ -22,7 +22,10 @@ layout:
 apps:
   qelectrotech:
     command: usr/bin/qelectrotech
-    common-id: qelectrotech.desktop
+    # Without this line the snap has no launcher: no icon among the
+    # applications and no "Open" in App Center (issue #2072).
+    desktop: usr/share/applications/org.qelectrotech.qelectrotech.desktop
+    common-id: org.qelectrotech.QElectroTech
     extensions:
       - kde-neon-6
     plugs: &plugs [opengl, unity7, home, removable-media, gsettings, network, cups-control, wayland, x11]

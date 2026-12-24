@@ -26,13 +26,18 @@
 #include "qetgraphicsitem/crossrefitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetproject.h"
+#include "ui/xrefdisplaydialog.h"
+#include "ui/xrefpropertieswidget.h"
 #include "ui/configpage/configpages.h"
 #include "ui/configpage/projectconfigpages.h"
 #include "ui/projectpropertiesdialog.h"
 
 #include <QComboBox>
 #include <QDomDocument>
+#include <QRadioButton>
+#include <QSettings>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QUuid>
 #include <QtTest>
 
@@ -160,6 +165,112 @@ private slots:
 		const QString cell_there = second->convertPosition(there->scenePos()).toString();
 		QCOMPARE(xref->elementPositionText(here), QStringLiteral("/.") + cell);
 		QCOMPARE(xref->elementPositionText(there), QStringLiteral("/2.") + cell_there);
+	}
+
+		// "Draw nothing" for coils: the item is there and takes no room, the
+		// links stay, and a coil with a display of its own still shows it
+	void aKindOfDeviceCanDrawNothing()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		auto draw = [&project](XRefProperties::DisplayHas display) {
+			QHash<QString, XRefProperties> xrefs = project.defaultXRefProperties();
+			XRefProperties coil_xref = xrefs.value(QStringLiteral("coil"));
+			coil_xref.setDisplayHas(display);
+			coil_xref.setSnapTo(XRefProperties::Bottom);
+			xrefs.insert(QStringLiteral("coil"), coil_xref);
+			project.setDefaultXRefProperties(xrefs);
+		};
+		draw(XRefProperties::Cross);
+		Element *coil = place(folio, define(project, QStringLiteral("coil"), QStringLiteral("master")), QPointF(100, 100));
+		Element *contact = place(folio, define(project, QStringLiteral("contact"), QStringLiteral("slave")), QPointF(300, 100));
+		QVERIFY(coil && contact);
+		coil->linkToElement(contact);
+		CrossRefItem *xref = crossRefOf(coil);
+		QVERIFY(xref && !xref->boundingRect().isEmpty());
+		QVERIFY(!xref->hoveredContactsMap().isEmpty());
+
+		draw(XRefProperties::Nothing);
+		xref = crossRefOf(coil);
+		QVERIFY(!xref || xref->boundingRect().isEmpty());
+			//Nor a contact to click on, on the folio or in a PDF
+		QVERIFY(!xref || xref->hoveredContactsMap().isEmpty());
+		QCOMPARE(coil->linkedElements().size(), 1);
+
+			//Back again, and from there to nothing and the contacts
+		for (const auto display : {XRefProperties::Cross, XRefProperties::Contacts}) {
+			draw(display);
+			xref = crossRefOf(coil);
+			QVERIFY(xref && !xref->boundingRect().isEmpty());
+			draw(XRefProperties::Nothing);
+			xref = crossRefOf(coil);
+			QVERIFY(!xref || xref->boundingRect().isEmpty());
+		}
+
+		ElementData data = coil->elementData();
+		data.m_xref_display.enabled = true;
+		data.m_xref_display.contacts = true;
+		data.m_xref_display.position = ElementData::XRefDisplay::Footer;
+		coil->setElementData(data);
+		xref = crossRefOf(coil);
+		QVERIFY(xref && !xref->boundingRect().isEmpty());
+	}
+
+		// A PLC always draws its table: it is not offered to draw nothing
+	void aPlcIsNotOfferedToDrawNothing()
+	{
+		QHash<QString, XRefProperties> xrefs;
+		for (const QString &type : {QStringLiteral("coil"), QStringLiteral("plc")})
+			xrefs.insert(type, XRefProperties());
+		XRefPropertiesWidget widget(xrefs);
+		auto *types = widget.findChild<QComboBox *>(QStringLiteral("m_type_cb"));
+		auto *nothing = widget.findChild<QRadioButton *>(QStringLiteral("m_display_has_nothing_rb"));
+		QVERIFY(types && nothing);
+		for (const QString &type : {QStringLiteral("coil"), QStringLiteral("plc")}) {
+			const int row = types->findData(type);
+			QVERIFY(row >= 0);
+			types->setCurrentIndex(row);
+			QCOMPARE(nothing->isHidden(), type == QLatin1String("plc"));
+		}
+	}
+
+		// The coil's own display window: OK without a change leaves it to the
+		// project, which draws nothing
+	void okInTheDisplayWindowDrawsNothing()
+	{
+		const ElementData::XRefDisplay own;
+		XRefDisplayDialog dialog(own, QPointF(), nullptr, true);
+		QVERIFY(dialog.display() == own);
+		auto *appearance = dialog.findChildren<QComboBox *>().value(0);
+		QVERIFY(appearance);
+		QCOMPARE(appearance->count(), 3);
+		appearance->setCurrentIndex(0);
+		QVERIFY(dialog.display().enabled);
+		QVERIFY(!dialog.display().contacts);
+
+			//Not offered where the project draws something
+		XRefDisplayDialog other(own, QPointF());
+		QCOMPARE(other.findChildren<QComboBox *>().value(0)->count(), 2);
+		QVERIFY(other.display().enabled);
+	}
+
+	void drawNothingIsSaved()
+	{
+		for (const auto display : {XRefProperties::Cross, XRefProperties::Contacts, XRefProperties::Nothing}) {
+			XRefProperties before;
+			before.setDisplayHas(display);
+			QDomDocument document;
+			XRefProperties after;
+			QVERIFY(after.fromXml(before.toXml(document)));
+			QCOMPARE(after.displayHas(), display);
+
+			QTemporaryDir dir;
+			QSettings settings(dir.filePath(QStringLiteral("s.ini")), QSettings::IniFormat);
+			before.toSettings(settings, QStringLiteral("xref"));
+			XRefProperties loaded;
+			loaded.fromSettings(settings, QStringLiteral("xref"));
+			QCOMPARE(loaded.displayHas(), display);
+		}
 	}
 
 	void presetsOnlyReplaceTheDefaults()
