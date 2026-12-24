@@ -66,6 +66,7 @@
 #include "qetproject.h"
 #include "qetresult.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDomDocument>
 #include <QFile>
@@ -1060,6 +1061,64 @@ class tst_terminaljoin : public QObject
 		set_(other(), {{"exclude_from_bom", ""}});
 		QVERIFY(strip->unjoinTerminals({other()}));
 		QCOMPARE(lines_(), apart_);
+	}
+
+		//...whatever its symbols are: a formula, a lock, no label, or a
+		//strip the dialog leaves out
+	void theNumberOfAJoinedBlock_data()
+	{
+		QTest::addColumn<QStringList>("of_head");    //label, formula, lock
+		QTest::addColumn<QStringList>("of_drawing");
+		QTest::addColumn<QString>("unticked");
+		QTest::addColumn<QStringList>("numbered");
+		const auto row_ = [](const char *name, const QStringList &of_head,
+							 const QStringList &of_drawing, const QString &unticked,
+							 const QStringList &numbered) {
+			QTest::newRow(name) << of_head << of_drawing << unticked << numbered;
+		};
+		row_("formula of the block", {"XJ:7", "XJ:7", ""}, {"XJ:5", "", ""}, "", {"XJ:7", "XJ:7"});
+		row_("formula of the drawing", {"XJ:7", "", ""}, {"XJ:7", "XJ:7", ""}, "", {"XJ:1", "XJ:1"});
+		row_("locked drawing", {"XJ:7", "", ""}, {"XJ:7", "", "true"}, "", {"XJ:7", "XJ:7"});
+		row_("locked block", {"XJ:7", "", "true"}, {"XJ:7", "", ""}, "", {"XJ:7", "XJ:7"});
+		row_("other label", {"XJ:7", "", ""}, {"XK:4", "", ""}, "", {"XJ:1", "XJ:1"});
+		row_("strip left out", {"XJ:7", "", ""}, {"XK:4", "", ""}, "XK", {"XJ:1", "XK:4"});
+		row_("block without a label", {"", "", ""}, {"XJ:4", "", ""}, "", {"XJ:1", "XJ:1"});
+	}
+	void theNumberOfAJoinedBlock()
+	{
+		QFETCH(QStringList, of_head);
+		QFETCH(QStringList, of_drawing);
+		QFETCH(QString, unticked);
+		QFETCH(QStringList, numbered);
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto set_ = [](const QSharedPointer<RealTerminal> &real, const QStringList &values) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			info_.addValue(QStringLiteral("label"), values.at(0));
+			if (!values.at(1).isEmpty())
+				info_.addValue(QStringLiteral("formula"), values.at(1));
+			info_.addValue(QStringLiteral("auto_num_locked"), values.at(2));
+			real->element()->setElementInformations(info_);
+		};
+		const auto labels_ = [&]() {
+			return QStringList{head_->element()->actualLabel(), other_->element()->actualLabel()};
+		};
+		set_(head_, of_head);
+		set_(other_, of_drawing);
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const QStringList before_ = labels_();
+
+		TerminalNumberingDialog dialog_(nullptr, m_project);
+		for (QCheckBox *box : dialog_.findChildren<QCheckBox *>())
+			if (!unticked.isEmpty() && box->text() == unticked) box->setChecked(false);
+		QScopedPointer<QUndoCommand> command_(dialog_.getUndoCommand(m_project));
+		if (command_) command_->redo();
+		QCOMPARE(labels_(), numbered);
+		if (command_) command_->undo();
+		QCOMPARE(labels_(), before_);
 	}
 
 		//A joined symbol is at the stage of its level, whatever its own
