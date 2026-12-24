@@ -952,7 +952,7 @@ QPointF CablePart::coreLabelPivot(const QPointF &at, const QString &color) const
 */
 QRectF CablePart::coreLabelRect(const QPointF &at, const QString &color) const
 {
-	if (color.isEmpty()) return QRectF();
+	if (color.isEmpty() || (m_cable && !m_cable->properties().show_core_names)) return QRectF();
 
 	const QFontMetricsF metrics(coreFont());
 	const qreal width = metrics.horizontalAdvance(color);
@@ -1352,7 +1352,7 @@ void CablePart::drawCoreMark(QPainter *painter, const QColor &ink,
 	painter->drawLine(QPointF(at.x() - slash_half, at.y() + slash_half),
 					  QPointF(at.x() + slash_half, at.y() - slash_half));
 
-	if (!color.isEmpty())
+	if (!color.isEmpty() && (!m_cable || m_cable->properties().show_core_names))
 	{
 		const qreal width = metrics.horizontalAdvance(color);
 		const qreal height = metrics.height();

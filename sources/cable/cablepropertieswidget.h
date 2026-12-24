@@ -151,6 +151,7 @@ class CablePropertiesWidget : public QWidget
 		QCheckBox *m_show_installation = nullptr;
 		QCheckBox *m_show_location = nullptr;
 		QCheckBox *m_show_length = nullptr;
+		QCheckBox *m_show_core_names = nullptr;
 			///What each text of this form is written with; a text which
 			///is not in here follows what the preferences say
 		QHash<QString, CableTextFormat> m_formats;
