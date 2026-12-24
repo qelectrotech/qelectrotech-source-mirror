@@ -5480,20 +5480,26 @@ static QString blockSymbolsSql()
 /**
 	@brief joinedBlockKeys
 	@return the informations a joined terminal block takes from any of its
-	symbols: all but those which say what and where a symbol is
+	symbols -- all but those which say what and where a symbol is -- each
+	with the part it tells of: 0 for the block, 1 to 4 for its auxiliary
+	parts, -1 for none
 */
-static QStringList joinedBlockKeys()
+static QList<QPair<QString, int>> joinedBlockKeys()
 {
-	QStringList keys = QETInformation::elementInfoKeys();
-	for (const QString &own : {QETInformation::ELMT_LABEL,
-							   QETInformation::ELMT_FORMULA,
-							   QETInformation::ELMT_TERMINAL_NUMBER,
-							   QETInformation::ELMT_PLANT,
-							   QETInformation::ELMT_LOCATION,
-							   QETInformation::ELMT_HIGHER_PLANT,
-							   QETInformation::ELMT_HIGHER_LOCATION,
-							   QStringLiteral("exclude_from_bom")}) {
-		keys.removeAll(own);
+	static const QStringList own{
+		QETInformation::ELMT_LABEL, QETInformation::ELMT_FORMULA,
+		QETInformation::ELMT_TERMINAL_NUMBER, QETInformation::ELMT_PLANT,
+		QETInformation::ELMT_LOCATION, QETInformation::ELMT_HIGHER_PLANT,
+		QETInformation::ELMT_HIGHER_LOCATION, QStringLiteral("exclude_from_bom")};
+	static const QStringList no_part{
+		QETInformation::ELMT_COMMENT, QETInformation::ELMT_FUNCTION,
+		QETInformation::ELMT_NOTES};
+	QList<QPair<QString, int>> keys;
+	for (const QString &key : QETInformation::elementInfoKeys()) {
+		if (own.contains(key)) continue;
+		const int auxiliary = key.indexOf(QLatin1String("auxiliary"));
+		keys.append({key, no_part.contains(key) ? -1
+						: auxiliary < 0 ? 0 : key.mid(auxiliary + 9).toInt()});
 	}
 	return keys;
 }
@@ -5503,22 +5509,50 @@ static QStringList joinedBlockKeys()
 	@return SQL joining, as jb, the informations of the joined terminal
 	blocks to the symbol e which is their line: for each of
 	joinedBlockKeys() the one of the first symbol which has it, with the
-	place of that symbol in front, in six digits
+	place of that symbol in front, in six digits. A symbol which names
+	another part than the ones before it tells nothing of that part:
+	the line would mix the two.
 */
 static QString joinedBlockSql()
 {
-	QString columns;
-	for (const QString &key : joinedBlockKeys()) {
-		columns += QStringLiteral(
-			", MIN(CASE WHEN TRIM(COALESCE(ji.%1, '')) <> '' "
-			"THEN SUBSTR('00000' || m.n, -6) || ji.%1 END) AS %1").arg(key);
+		//The first value of %1 in the block, with its place in front
+	const QString first = QStringLiteral(
+		"MIN(CASE WHEN TRIM(COALESCE(%1, '')) <> '' "
+		"THEN SUBSTR('00000' || n, -6) || %1 END)");
+		//Of each part, whether this symbol names no other one
+	QString same_part;
+	for (int part = 0 ; part < 5 ; ++part) {
+		const QString suffix = part
+				? QStringLiteral("_auxiliary%1").arg(part) : QString();
+		QStringList names{QETInformation::ELMT_DESIGNATION + suffix,
+						  QETInformation::ELMT_MANUFACTURER + suffix,
+						  QETInformation::ELMT_MANUFACTURER_REF + suffix,
+						  QETInformation::ELMT_MACHINE_MANUFACTURER_REF + suffix,
+						  part ? QStringLiteral("auxiliary%1").arg(part)
+							   : QETInformation::ELMT_MODEL};
+		for (QString &name : names) {
+			name = QStringLiteral("(TRIM(COALESCE(%1, '')) = '' OR LOWER(TRIM(%1)) = "
+								  "LOWER(TRIM(SUBSTR(%2 OVER (PARTITION BY line_uuid), 7))))")
+					.arg(name, first.arg(name));
+		}
+		same_part += QStringLiteral(", (%1) AS same_part%2")
+				.arg(names.join(QStringLiteral(" AND "))).arg(part);
 	}
-	return QStringLiteral(" LEFT JOIN (SELECT m.line_uuid AS element_uuid")
+	QString columns;
+	for (const auto &key : joinedBlockKeys()) {
+		columns += QStringLiteral(", ") + first.arg(key.first);
+		if (key.second >= 0) {
+			columns += QStringLiteral(" FILTER (WHERE same_part%1)").arg(key.second);
+		}
+		columns += QStringLiteral(" AS ") + key.first;
+	}
+	return QStringLiteral(" LEFT JOIN (SELECT line_uuid AS element_uuid")
 			+ columns
+			+ QStringLiteral(" FROM (SELECT m.line_uuid, m.n, ji.*") + same_part
 			+ QStringLiteral(" FROM (") + blockSymbolsSql()
 			+ QStringLiteral(") m JOIN element_info ji ON ji.element_uuid = m.element_uuid "
-							 "WHERE m.symbols > 1 AND NOT m.excluded "
-							 "GROUP BY m.line_uuid) jb ON jb.element_uuid = e.uuid");
+							 "WHERE m.symbols > 1 AND NOT m.excluded) "
+							 "GROUP BY line_uuid) jb ON jb.element_uuid = e.uuid");
 }
 
 /**
@@ -5679,9 +5713,9 @@ void projectDataBase::createElementNomenclatureView()
 			//The line of a joined terminal block says what its own symbol
 			//does not (joinedBlockSql()). Cast, for a query which compares it
 			//with a number without quotes: an expression is no text to SQLite
-		for (const QString &key_ : joinedBlockKeys()) {
-			create_view.replace(QStringLiteral("ei.%1 AS %1,").arg(key_),
-								QStringLiteral("CAST(COALESCE(SUBSTR(jb.%1, 7), ei.%1) AS TEXT) AS %1,").arg(key_));
+		for (const auto &key_ : joinedBlockKeys()) {
+			create_view.replace(QStringLiteral("ei.%1 AS %1,").arg(key_.first),
+								QStringLiteral("CAST(COALESCE(SUBSTR(jb.%1, 7), ei.%1) AS TEXT) AS %1,").arg(key_.first));
 		}
 		create_view += QStringLiteral(" UNION ALL SELECT ") + columns_ +
 					   QStringLiteral(" FROM spare_terminal st"

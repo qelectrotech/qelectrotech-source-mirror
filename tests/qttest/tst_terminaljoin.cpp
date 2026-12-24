@@ -1029,7 +1029,7 @@ class tst_terminaljoin : public QObject
 					  {"manufacturer_reference", "TB-1"}, {"comment", ""},
 					  {"quantity_auxiliary1", ""}, {"supplier", " "}});
 		set_(other(), {{"label", "XJ:9"}, {"designation", "4711"},
-					   {"manufacturer_reference", "TB-2"}, {"supplier", "S"},
+					   {"manufacturer_reference", ""}, {"supplier", "S"},
 					   {"manufacturer_reference_auxiliary1", "END-1"},
 					   {"quantity_auxiliary1", "2"}});
 		const auto lines_ = [this]() {
@@ -1050,10 +1050,22 @@ class tst_terminaljoin : public QObject
 			return lines;
 		};
 		const QStringList apart_{QStringLiteral("XJ:7||TB-1|||"),
-								 QStringLiteral("XJ:9|4711|TB-2|S|END-1|2")};
+								 QStringLiteral("XJ:9|4711||S|END-1|2")};
 		QCOMPARE(lines_(), apart_);
 		QVERIFY(strip->joinTerminals(head(), {other()}));
 		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-1|2")}));
+
+			//Another part on the other symbol: the block's own one, and
+			//nothing of the other mixed into it. The same, typed another
+			//way, is no other part
+		set_(other(), {{"manufacturer_reference", "TB-2"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7||TB-1||END-1|2")}));
+		set_(other(), {{"manufacturer_reference", " tb-1"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-1|2")}));
+		set_(head(), {{"manufacturer_reference_auxiliary1", "END-3"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-3|")}));
+		set_(head(), {{"manufacturer_reference_auxiliary1", ""}});
+		set_(other(), {{"manufacturer_reference", ""}});
 
 			//Nothing of a symbol left out of the parts list by hand
 		set_(other(), {{"exclude_from_bom", "true"}});
