@@ -87,8 +87,13 @@ static void fillPlcInformation(Element *master, Element *slave, int group_idx)
 	ctx.addValue(QETInformation::ELMT_PLC_TC,
 				 QString::number(io.terminalCount));
 	const QStringList eff_terms = io.effectiveTerminals();
-	for (int t = 0; t < io.terminalCount && t < 4; ++t)
-		ctx.addValue(plcTerminalKeys[t], eff_terms.value(t));
+	for (int t = 0; t < 4; ++t)
+	{
+		if (t < io.terminalCount)
+			ctx.addValue(plcTerminalKeys[t], eff_terms.value(t));
+		else
+			ctx.remove(plcTerminalKeys[t]);
+	}
 	slave->setElementInformations(ctx);
 }
 
@@ -105,8 +110,11 @@ static void clearPlcInformation(Element *slave)
 							   QETInformation::ELMT_PLC_FUNCTION,
 							   QETInformation::ELMT_PLC_COMMENT,
 							   QETInformation::ELMT_PLC_CROSSREF,
+							   QETInformation::ELMT_PLC_TC,
 							   QETInformation::ELMT_LABEL,
 							   QETInformation::ELMT_XREF})
+		ctx.remove(key);
+	for (const QString &key : plcTerminalKeys)
 		ctx.remove(key);
 	slave->setElementInformations(ctx);
 }

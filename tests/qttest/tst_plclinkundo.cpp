@@ -275,6 +275,45 @@ private slots:
 		QCOMPARE(coil->groupIndexForElement(contact), 0);
 		QCOMPARE(label(), QStringLiteral("K9"));
 	}
+
+		//The terminals of the other entry do not stay behind
+	void terminalsOfTheEntry()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *plc = card(folio);
+		Element *point = symbol(folio, false, true, {300, 300});
+		QVERIFY(plc && point);
+		ElementData data = plc->elementData();
+		auto entries = data.plcMasterData();
+		entries.ios[0].terminalCount = 2;
+		entries.ios[0].terminals = QStringList{"a1", "a2"};
+		entries.ios[1].terminalCount = 4;
+		entries.ios[1].terminals = QStringList{"b1", "b2", "b3", "b4"};
+		data.setPlcMasterData(entries);
+		plc->setElementData(data);
+		const auto terminals = [point]() {
+			QStringList names;
+			for (const QString &key : {QETInformation::ELMT_PLC_T1,
+									   QETInformation::ELMT_PLC_T2,
+									   QETInformation::ELMT_PLC_T3,
+									   QETInformation::ELMT_PLC_T4})
+				names << point->elementInformations().value(key).toString();
+			return names.join(QLatin1Char('|'));
+		};
+
+		link(point, plc, 0);
+		project.undoStack()->undo();
+		QCOMPARE(terminals(), QStringLiteral("|||"));
+		project.undoStack()->redo();
+		QCOMPARE(terminals(), QStringLiteral("a1|a2||"));
+		project.undoStack()->clear();
+		unlink(point, 0);
+		link(point, plc, 1);
+		QCOMPARE(terminals(), QStringLiteral("b1|b2|b3|b4"));
+		while (project.undoStack()->canUndo()) project.undoStack()->undo();
+		QCOMPARE(terminals(), QStringLiteral("a1|a2||"));
+	}
 };
 
 QET_APP_TEST_MAIN(tst_plclinkundo)
