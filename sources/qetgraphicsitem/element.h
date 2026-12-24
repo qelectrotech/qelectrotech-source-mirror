@@ -135,6 +135,10 @@ class Element : public QetGraphicsItem
 				DynamicElementTextItem *text,
 				ElementTextItemGroup *group);
 		void mirrorChanged();
+			/// The table of this PLC master has other cells: its
+			/// entries or its layout changed, or a slave got another
+			/// entry
+		void plcTableChanged();
 
 	public slots:
 		void updateConductorTexts();

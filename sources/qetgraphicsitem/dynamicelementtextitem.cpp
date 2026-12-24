@@ -2526,7 +2526,10 @@ void DynamicElementTextItem::updateXref()
 		{
 			XRefProperties xrp = CrossRefItem::propertiesFor(m_parent_element.data());
 			
-			if(m_text_from == DynamicElementTextItem::ElementInfo &&
+				//A PLC card has the cross-references in its own table, which
+				//MasterElement lays out
+			if(m_parent_element.data()->elementData().m_master_type != ElementData::PLC &&
+			   m_text_from == DynamicElementTextItem::ElementInfo &&
 			   m_info_name == "label" &&
 			   xrp.snapTo() == XRefProperties::Label &&
 			   (!m_parent_element.data()->linkedElements().isEmpty()
