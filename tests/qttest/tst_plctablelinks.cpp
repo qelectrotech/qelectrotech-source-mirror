@@ -49,7 +49,8 @@ class tst_plctablelinks : public QObject
 	static constexpr int CHANNELS = 3;
 
 		/// A PLC card (master) or a channel (slave)
-	static Element *symbol(Diagram *diagram, bool master, QPointF at)
+	static Element *symbol(Diagram *diagram, bool master, QPointF at,
+						   const QString &more = QString())
 	{
 		const QString kind = master ? QStringLiteral("plc_card")
 									: QStringLiteral("plc_point");
@@ -63,10 +64,10 @@ class tst_plctablelinks : public QObject
 <names><name lang="en">%3</name></names>
 <kindInformations><kindInformation name="type">plc</kindInformation></kindInformations>
 <description><line x1="-20" y1="-30" x2="20" y2="-30"/>
-<terminal x="0" y="30" orientation="s" uuid="%4"/></description></definition>)")
+<terminal x="0" y="30" orientation="s" uuid="%4"/>%5</description></definition>)")
 				.arg(master ? QStringLiteral("master") : QStringLiteral("slave"),
 					 QUuid::createUuid().toString(), kind,
-					 QUuid::createUuid().toString()));
+					 QUuid::createUuid().toString(), more));
 			if (!collection->addElementDefinition(QStringLiteral("import"),
 												  kind,
 												  definition.documentElement()))
@@ -91,18 +92,19 @@ class tst_plctablelinks : public QObject
 	}
 
 		/// A card of CHANNELS + 1 inputs on the first folio, a point
-		/// linked to each but the last one on the second
+		/// linked to each but the last one on the second. @p more: further
+		/// parts of the card's symbol
 	struct Linked
 	{
 		Element *card = nullptr;
 		QList<Element *> points;
 	};
-	static Linked link(QETProject &project)
+	static Linked link(QETProject &project, const QString &more = QString())
 	{
 		Diagram *folio = project.addNewDiagram();
 		Diagram *second = project.addNewDiagram();
 		Linked linked;
-		linked.card = symbol(folio, true, {100, 100});
+		linked.card = symbol(folio, true, {100, 100}, more);
 		if (!linked.card) return {};
 		ElementData data = linked.card->elementData();
 		auto plc = data.plcMasterData();
@@ -281,6 +283,71 @@ private slots:
 			if (dynamic_cast<CrossRefItem *>(item)) ++tables;
 		QCOMPARE(tables, 1);
 		QCOMPARE(rows(linked.card, linked.points), QList<int>({0, 1, 2}));
+	}
+
+		/// Nor does the setting hide the links in the card's table
+	void theLabelSettingKeepsThem()
+	{
+		QETProject project;
+		const Linked linked = link(project);
+		QVERIFY(linked.card);
+		const QString plc = QStringLiteral("plc");
+		for (const auto snap : {XRefProperties::Label, XRefProperties::Bottom,
+								XRefProperties::Label}) {
+			XRefProperties xrp = project.defaultXRefProperties(plc);
+			xrp.setSnapTo(snap);
+			project.setDefaultXRefProperties(plc, xrp);
+			QVERIFY(tableOf(linked.card)->isVisible());
+			QCOMPARE(rows(linked.card, linked.points), QList<int>({0, 1, 2}));
+		}
+	}
+
+		/// A symbol may show its table twice: each has the links
+	void eachTableOfTheSymbol()
+	{
+		QETProject project;
+		const Linked linked = link(project, QStringLiteral(
+			R"(<plc_table x="10" y="20"/><plc_table x="10" y="220"/>)"));
+		QVERIFY(linked.card);
+		QCOMPARE(links(linked.card), 2 * CHANNELS);
+		CrossRefItem *table = tableOf(linked.card);
+		QCOMPARE(table->pos(), QPointF(10, 20));
+		for (Element *point : linked.points) {
+			auto cells = table->hoveredContactsMap().values(point);
+			QCOMPARE(cells.size(), 2);
+			if (cells.at(0).top() > cells.at(1).top()) cells.swapItemsAt(0, 1);
+			QCOMPARE(cells.at(1), cells.at(0).translated(0, 200));
+			QVERIFY(table->boundingRect().contains(cells.at(1)));
+			QVERIFY(table->shape().contains(cells.at(1).center()));
+		}
+	}
+
+		/// The symbol draws its table mirrored with itself
+	void onAMirroredCard()
+	{
+		QETProject project;
+		const Linked linked = link(project,
+								   QStringLiteral(R"(<plc_table x="10" y="20"/>)"));
+		QVERIFY(linked.card);
+		CrossRefItem *table = tableOf(linked.card);
+		const auto onTheRows = [&]() {
+			for (Element *point : linked.points) {
+				const QRectF cell = table->hoveredContactsMap().value(point);
+				if (cell.isEmpty()
+					|| table->mapRectToScene(cell)
+						!= linked.card->mapRectToScene(cell.translated(10, 20)))
+					return false;
+			}
+			return true;
+		};
+		QVERIFY(onTheRows());
+		linked.card->setHorizontalMirror(true);
+		QVERIFY(onTheRows());
+			//Laid out again while mirrored
+		changeTable(linked.card, [](auto &plc) {plc.rowHeight = 20;});
+		QVERIFY(onTheRows());
+		linked.card->setHorizontalMirror(false);
+		QVERIFY(onTheRows());
 	}
 };
 

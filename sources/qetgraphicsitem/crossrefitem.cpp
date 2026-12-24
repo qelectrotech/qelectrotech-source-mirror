@@ -266,6 +266,11 @@ void CrossRefItem::updateProperties()
 			ShownKinds::setVisible(this, true);
 		else if((m_properties.snapTo() == XRefProperties::Bottom && !m_text && !m_group)) //Snap to bottom of element is the parent
 			ShownKinds::setVisible(this, true);
+			//The table of a PLC card is in the symbol, wherever the
+			//cross-references of the others stand
+		else if (m_element->elementData().m_master_type == ElementData::PLC
+				 && !m_text && !m_group)
+			ShownKinds::setVisible(this, true);
 		
 		setUpConnection();
 		updateLabel();
@@ -309,6 +314,18 @@ void CrossRefItem::updateLabel()
 		m_update_map = true;
 		drawAsPlcTable(qp);
 		m_update_map = false;
+
+			//Element::drawPlcTable() draws the same table at each position
+		const auto cells = m_hovered_contacts_map;
+		const QRectF table = m_bounding_rect;
+		for (int i = 1 ; i < positions.size() && !table.isEmpty() ; ++i) {
+			const QPointF offset = positions.at(i) - pos;
+			for (auto it = cells.cbegin() ; it != cells.cend() ; ++it)
+				m_hovered_contacts_map.insert(
+					it.key(), it.value().translated(offset));
+			m_shape_path.addRect(table.translated(offset));
+			m_bounding_rect |= table.translated(offset);
+		}
 
 		update();
 		QTimer::singleShot(0, this, [this]{ update(); });

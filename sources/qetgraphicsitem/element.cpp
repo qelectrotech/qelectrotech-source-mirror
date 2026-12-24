@@ -675,6 +675,16 @@ void Element::keepReadable(QGraphicsItem *child) const
 	if (!child || child->parentItem() != this)
 		return;
 
+		//The table of a PLC card is drawn by the symbol itself, mirrored
+		//with it (drawPlcTable()): its links stay on its rows
+	if (child->type() == CrossRefItem::Type
+		&& m_data.m_type == ElementData::Master
+		&& m_data.m_master_type == ElementData::PLC)
+	{
+		child->setTransform(QTransform());
+		return;
+	}
+
 		//A text that reads from top to bottom may be turned to read from
 		//bottom to top, see DynamicElementTextItem::readingFlip()
 	QTransform flip;
