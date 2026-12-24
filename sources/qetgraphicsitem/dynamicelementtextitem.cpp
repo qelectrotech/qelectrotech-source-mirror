@@ -1534,6 +1534,8 @@ void DynamicElementTextItem::handlerMouseMoveEvent(QetGraphicsHandlerItem *handl
 		//Keep the point the text is aligned on in place, whatever the new
 		//width and number of lines
 	setPos(pos() + m_resize_fixed_parent - mapToParent(resizeAnchor()));
+		//Typed in meanwhile, the next key goes on from this width
+	if (m_typed_in) prepareAlignment();
 	updateResizeHandlesPos();
 }
 

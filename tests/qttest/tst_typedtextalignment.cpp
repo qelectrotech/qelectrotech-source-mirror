@@ -23,9 +23,11 @@
 #include "qetapptest.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
+#include "QetGraphicsItemModeler/qetgraphicshandleritem.h"
 #include "qetproject.h"
 
 #include <QDomDocument>
+#include <QGraphicsSceneMouseEvent>
 #include <QKeyEvent>
 #include <QUndoStack>
 #include <QtTest>
@@ -95,6 +97,39 @@ class tst_typedtextalignment : public QObject
 		QCoreApplication::sendEvent(diagram, &press);
 	}
 
+		/// As a double click does, on the folio of the active window
+	static void edit(Diagram *diagram, DynamicElementTextItem *text)
+	{
+		QEvent activate(QEvent::WindowActivate);
+		QCoreApplication::sendEvent(diagram, &activate);
+		diagram->setFocus();
+		text->setFlag(QGraphicsItem::ItemIsFocusable);
+		text->setTextInteractionFlags(Qt::TextEditorInteraction);
+		text->setFocus(Qt::MouseFocusReason);
+	}
+
+		/// The left width handle of the only selected text
+	static QetGraphicsHandlerItem *leftHandle(Diagram *diagram)
+	{
+		QetGraphicsHandlerItem *left = nullptr;
+		for (QGraphicsItem *item : diagram->items()) {
+			auto *handle = dynamic_cast<QetGraphicsHandlerItem *>(item);
+			if (handle && (!left || handle->scenePos().x() < left->scenePos().x()))
+				left = handle;
+		}
+		return left;
+	}
+
+	static void mouse(Diagram *diagram, QGraphicsItem *on, QEvent::Type type,
+					  const QPointF &at)
+	{
+		QGraphicsSceneMouseEvent event(type);
+		event.setScenePos(at);
+		event.setButton(Qt::LeftButton);
+		event.setButtons(Qt::LeftButton);
+		diagram->sendEvent(on, &event);
+	}
+
 private slots:
 	void initTestCase() { QETApp::instance(); }
 
@@ -126,13 +161,7 @@ private slots:
 		const QPointF point = anchor(text);
 		const QPointF pos = text->pos();
 
-			//As a double click does, on the folio of the active window
-		QEvent activate(QEvent::WindowActivate);
-		QCoreApplication::sendEvent(diagram, &activate);
-		diagram->setFocus();
-		text->setFlag(QGraphicsItem::ItemIsFocusable);
-		text->setTextInteractionFlags(Qt::TextEditorInteraction);
-		text->setFocus(Qt::MouseFocusReason);
+		edit(diagram, text);
 		QVERIFY(text->hasFocus());
 
 		type(diagram, Qt::Key_A, QString(), Qt::ControlModifier);
@@ -153,6 +182,36 @@ private slots:
 		QVERIFY(same(text->pos(), pos));
 		project.undoStack()->redo();
 		QCOMPARE(text->text(), QStringLiteral("via\nb"));
+		QVERIFY(same(anchor(text), point));
+	}
+
+		/// Made wider with a handle while it is typed in, the text stays
+		/// where the handle left it at the next key
+	void aHandleDraggedWhileTyping()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		DynamicElementTextItem *text = textOn(
+			diagram, Qt::AlignTop | Qt::AlignRight, 0, -1);
+		QVERIFY(text);
+		const QPointF point = anchor(text);
+		text->setSelected(true);
+		edit(diagram, text);
+		QVERIFY(text->hasFocus());
+
+		QetGraphicsHandlerItem *handle = leftHandle(diagram);
+		QVERIFY(handle);
+		const qreal width = text->boundingRect().width();
+		const QPointF from = handle->scenePos();
+		const QPointF to = from - QPointF(50, 0);
+		mouse(diagram, handle, QEvent::GraphicsSceneMousePress, from);
+		mouse(diagram, handle, QEvent::GraphicsSceneMouseMove, to);
+		mouse(diagram, handle, QEvent::GraphicsSceneMouseRelease, to);
+		QVERIFY(text->boundingRect().width() > width + 40);
+		QVERIFY(same(anchor(text), point));
+		QVERIFY(text->hasFocus());
+
+		type(diagram, Qt::Key_X, QStringLiteral("x"));
 		QVERIFY(same(anchor(text), point));
 	}
 };
