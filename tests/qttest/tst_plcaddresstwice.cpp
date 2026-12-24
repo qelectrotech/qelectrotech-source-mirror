@@ -213,7 +213,8 @@ private slots:
 		QETProject project;
 		Diagram *folio = project.addNewDiagram();
 		QVector<Io> ios;
-		for (const char *address : {"?", "?", "_", "_", "-", "-", "I0.?", "I0.?"})
+		for (const char *address : {"?", "?", "_", "_", "-", "-", "I0.?", "I0.?",
+									"SPARE", "SPARE"})
 			ios << io(QString::fromLatin1(address));
 		QVERIFY(card(folio, QStringLiteral("-A1"), ios, {100, 100}));
 		QVERIFY(findings(project).isEmpty());
@@ -290,6 +291,40 @@ private slots:
 		QVERIFY(id() != accepted);
 	}
 
+		/// -A1 and -a1 are one card, P1 and p1 one plant, unless the
+		/// duplicate check compares with the letter case
+	void letterCaseAsTheDuplicateCheck()
+	{
+		QETProject project;
+		using Option = CheckSettings::Option;
+		QHash<Option, bool> before;
+		for (Option option : {Option::DuplicatesCaseSensitive, Option::DuplicatesSignalsByPlant})
+			before.insert(option, CheckSettings::value(&project, option));
+		const auto back = qScopeGuard([&]() {
+			for (auto it = before.cbegin() ; it != before.cend() ; ++it)
+				CheckSettings::setValue(&project, it.key(), it.value());
+		});
+		CheckSettings::setValue(&project, Option::DuplicatesCaseSensitive, false);
+		CheckSettings::setValue(&project, Option::DuplicatesSignalsByPlant, false);
+		Diagram *large = folioOf(project, QStringLiteral("P1"));
+		Diagram *small = folioOf(project, QStringLiteral("p1"));
+		const QVector<Io> first{io(QStringLiteral("I0.0"))};
+		QVERIFY(card(large, QStringLiteral("-A1"), first, {100, 100}));
+		QVERIFY(card(small, QStringLiteral("-a1"), first, {100, 100}));
+		QVERIFY(findings(project).isEmpty());
+
+		CheckSettings::setValue(&project, Option::DuplicatesSignalsByPlant, true);
+		const QVector<Io> second{io(QStringLiteral("I0.5"))};
+		QVERIFY(card(large, QStringLiteral("-A3"), second, {100, 400}));
+		QVERIFY(card(small, QStringLiteral("-A4"), second, {100, 400}));
+		QCOMPARE(findings(project).size(), 1);
+
+		CheckSettings::setValue(&project, Option::DuplicatesCaseSensitive, true);
+		QVERIFY(findings(project).isEmpty());
+		CheckSettings::setValue(&project, Option::DuplicatesSignalsByPlant, false);
+		QCOMPARE(findings(project).size(), 2);
+	}
+
 		/// Two cards still to be named are two cards
 	void cardsWithNoLabelYetAreTwo()
 	{
@@ -355,6 +390,11 @@ private slots:
 		info.addValue(QStringLiteral("plant"), QStringLiteral("=P1"));
 		other->setElementInformations(info);
 		QCOMPARE(findings(project).size(), 1);
+			//Only spaces: the folio's plant
+		info.addValue(QStringLiteral("plant"), QStringLiteral(" "));
+		other->setElementInformations(info);
+		QCOMPARE(findings(project).size(), 1);
+		info.addValue(QStringLiteral("plant"), QStringLiteral("=P1"));
 		info.addValue(QStringLiteral("higher_plant"), QStringLiteral("A2"));
 		other->setElementInformations(info);
 		QVERIFY(findings(project).isEmpty());

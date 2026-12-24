@@ -319,7 +319,7 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "until it is switched on in Project properties.");
 		case Kind::PlcAddressTwice:
 			return tr("One address, such as I0.0, given to several channels of the PLC "
-					  "cards. Two PLCs that each have an I0.0 are listed too, unless "
+					  "cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless "
 					  "each is in its own plant and the option \"Duplicates: a wire "
 					  "number is unique within its plant (=)\" is on. Off until it is "
 					  "switched on in Project properties.");
@@ -1566,7 +1566,9 @@ ProjectCheck::Result ProjectCheck::plcChannels(QETProject *project)
 	compared among the channels of one type only, as the first input and
 	the first output are both 1.0. A number of one or two digits (3, DI3)
 	is the channel's place on its card, compared within the card. An
-	address still to be answered (?) is none. A card drawn on several
+	address still to be answered (?) is none, nor is one with no digit
+	(SPARE). Plants and labels are compared with the letter case only when
+	the project's duplicate check does. A card drawn on several
 	folios has its channels once: two drawings of it show one channel
 	unless its type or its function differs. A card with no label yet is
 	a card of its own. Reads the built folios.
@@ -1577,6 +1579,11 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 	result.kind = Kind::PlcAddressTwice;
 	const bool by_plant = CheckSettings::value(
 				project, CheckSettings::Option::DuplicatesSignalsByPlant);
+	const bool with_case = CheckSettings::value(
+				project, CheckSettings::Option::DuplicatesCaseSensitive);
+	const auto compared = [with_case](const QString &text) {
+		return with_case ? text : text.toCaseFolded();
+	};
 
 	struct Channel {
 		QString device;
@@ -1609,15 +1616,17 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 			const QString label = DuplicateLabels::identifier(DuplicateLabels::displayedLabel(card));
 			const QString device = label.isEmpty() || MacroLabels::holdsPrompt(label)
 					? card->uuid().toString()
-					: DuplicateLabels::place(card) + QLatin1Char('\x1f') + label;
+					: compared(DuplicateLabels::place(card) + QLatin1Char('\x1f') + label);
 			QString plant;
 			if (by_plant) {
 					// "P1" and "=P1" are one plant, ==A1=P1 and ==A2=P1 two
 				StructureBoxItem::Place place = StructureBoxItem::placeOf(card);
 				place.plant = place.plant.trimmed();
+				if (place.plant.isEmpty())   //its own was only spaces
+					place.plant = StructureBoxItem::referencePlace(card).plant.trimmed();
 				if (!place.plant.isEmpty() && !place.plant.startsWith(QLatin1Char('=')))
 					place.plant.prepend(QLatin1Char('='));
-				plant = place.plantPart();
+				plant = compared(place.plantPart());
 			}
 			QHash<int, QList<Element *>> symbols;
 			for (Element *channel : card->linkedElements())
