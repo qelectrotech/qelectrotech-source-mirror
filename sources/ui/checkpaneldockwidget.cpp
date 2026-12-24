@@ -268,7 +268,7 @@ void CheckPanelDockWidget::fillCheck(QTreeWidgetItem *root, ProjectCheck::Kind k
 	for (int index = 0 ; index < result.findings.size() ; ++index) {
 		const ProjectCheck::Finding &finding = result.findings.at(index);
 		auto *row = new QTreeWidgetItem(root);
-		const QString id = CheckSettings::findingId(kind, finding);
+		const QString id = CheckSettings::findingId(kind, finding, accepted);
 		const QString fix = CheckFixes::label(m_project, kind, finding);
 		row->setData(0, finding_role, index);
 		row->setData(0, fix_role, fix);

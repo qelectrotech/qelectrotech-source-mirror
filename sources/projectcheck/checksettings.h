@@ -113,6 +113,10 @@ namespace CheckSettings
 		/// where they are drawn nor the order of the file. A finding
 		/// about none of them is known by its text.
 	QString findingId(ProjectCheck::Kind kind, const ProjectCheck::Finding &finding);
+		/// The same, or the id @p finding is in @p accepted by when any
+		/// one of several wires names it (ProjectCheck::Finding::one_of)
+	QString findingId(ProjectCheck::Kind kind, const ProjectCheck::Finding &finding,
+					  const QHash<QString, QString> &accepted);
 		/// What findingId() is made of, sorted: the ids of the symbols
 		/// and wires, else the text
 	QStringList findingParts(const ProjectCheck::Finding &finding);

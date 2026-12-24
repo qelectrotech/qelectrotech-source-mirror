@@ -172,7 +172,7 @@ void LiveCheck::finish()
 		if (!compare) m_before[textKey(seen.news)] << seen.parts;
 		if (!compare || isKnown(seen)
 			|| accepted.contains(CheckSettings::findingId(
-				   seen.news.kind, seen.news.finding))) {
+				   seen.news.kind, seen.news.finding, accepted))) {
 			known[int(seen.news.kind)] << seen.parts;
 		} else {
 			news << seen.news;

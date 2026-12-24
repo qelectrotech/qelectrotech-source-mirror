@@ -9,6 +9,7 @@
 #include "elementspanel.h"
 #include "elementspanelwidget.h"
 #include "factory/elementfactory.h"
+#include "projectcheck/checksettings.h"
 #include "projectview.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
@@ -472,6 +473,156 @@ class tst_duplicatelabels : public QObject
 		second->border_and_titleblock.setFolio("3");
 		QCOMPARE(DuplicateLabels::displayedLabel(b), QString("2-7"));
 		QCOMPARE(DuplicateLabels::severalNumbers(&project).size(), 1);
+	}
+
+	// The folios show two numbers, though each wire reads like another one
+	// somewhere else.
+	void numbersThatOnlySeemTheSame()
+	{
+		QETProject project;
+		QList<Diagram*>	  folios;
+		QList<Conductor*> wires;
+		for (const QString& number : {"1", "2", "3"})
+		{
+			folios << project.addNewDiagram();
+			folios.last()->border_and_titleblock.setFolio(number);
+		}
+		auto* source = symbol(folios.first(), "next_report");
+		auto* node	 = symbol(folios.first(), "terminal");
+		wires << wire(node, source, {});
+		source->setReportStar(true);
+		for (int i : {1, 2})
+		{
+			auto* branch = symbol(folios.at(i), "previous_report");
+			wires << wire(branch, symbol(folios.at(i)), {});
+			source->linkToElement(branch);
+		}
+		const auto set =
+			[](Conductor* on, const QString& text, const QString& formula)
+		{
+			auto properties		 = on->properties();
+			properties.text		 = text;
+			properties.m_formula = formula;
+			on->setProperties(properties);
+		};
+		const auto numbers = [&project]()
+		{
+			const auto groups = DuplicateLabels::severalNumbers(&project);
+			return groups.isEmpty() ? QString() : groups.first().label;
+		};
+		for (Conductor* each : std::as_const(wires)) set(each, {}, "%F-7");
+		QCOMPARE(numbers(), QString());
+
+		// 2-7, as the formula reads on folio 2, typed on folio 1 or 3
+		auto* typed = wire(symbol(folios.first()), node, "2-7");
+		QCOMPARE(numbers(), QString("1-7, 2-7, 3-7"));
+		set(typed, "1-7", {});
+		QCOMPARE(numbers(), QString());
+		set(wires.last(), "2-7", {});
+		QCOMPARE(numbers(), QString("1-7, 2-7"));
+
+		// Two formulas which are both empty on the first folio
+		set(typed, {}, {});
+		set(wires.at(0), {}, {});
+		set(wires.at(1), {}, "%M");
+		set(wires.at(2), {}, "%LM");
+		setPlace(folios.at(1), "A", {});
+		setPlace(folios.at(2), {}, "B");
+		QCOMPARE(numbers(), QString("A, B"));
+		set(typed, "A", {});
+		QCOMPARE(numbers(), QString("A, B"));
+
+		// The cable and the kind of wire, as the folio shows them
+		set(typed, {}, {});
+		for (int i : {1, 2})
+		{
+			auto properties				= wires.at(i)->properties();
+			properties.m_formula		= "%wb-7%wt";
+			properties.m_cable			= QStringLiteral("W%1").arg(i);
+			properties.m_conductor_type = "H07V-K";
+			wires.at(i)->setProperties(properties);
+			wires.at(i)->refreshText();
+			QCOMPARE(
+				DuplicateLabels::displayedLabel(wires.at(i)),
+				wires.at(i)->properties().text);
+		}
+		QCOMPARE(numbers(), QString("W1-7H07V-K, W2-7H07V-K"));
+	}
+
+	// Accepted, the numbers of a potential stay accepted when wires come
+	// and go or the folios are numbered differently.
+	void acceptedNumbersStayAccepted()
+	{
+		QETProject project;
+		auto*	   first  = project.addNewDiagram();
+		auto*	   second = project.addNewDiagram();
+		first->border_and_titleblock.setFolio("1");
+		second->border_and_titleblock.setFolio("2");
+		auto* out  = symbol(first, "next_report");
+		auto* in   = symbol(second, "previous_report");
+		auto* node = symbol(second, "terminal");
+		out->linkToElement(in);
+		wire(symbol(first), out, "A9");
+		for (Conductor* each : {wire(in, node, {}), wire(node, symbol(second), {})})
+		{
+			auto properties		 = each->properties();
+			properties.m_formula = "%F-7";
+			each->setProperties(properties);
+		}
+		const auto kind	   = ProjectCheck::Kind::SeveralNumbers;
+		const auto finding = [&project, kind]()
+		{ return ProjectCheck::run(&project, kind).findings.value(0); };
+		const auto isAccepted = [&]()
+		{
+			const auto accepted = CheckSettings::acceptedFindings(&project);
+			return accepted.contains(
+				CheckSettings::findingId(kind, finding(), accepted));
+		};
+		QCOMPARE(finding().places.size(), 2);
+		QVERIFY(! isAccepted());
+		CheckSettings::acceptFinding(
+			&project, CheckSettings::findingId(kind, finding()), {});
+		QVERIFY(isAccepted());
+
+		// Twenty wires more: one of them sorts before those there were
+		// (if not, once in two million runs, this tests a little less)
+		const QUuid		  by = finding().one_of.first();
+		QList<Conductor*> more;
+		for (int i = 0; i < 20; ++i)
+		{
+			more << wire(node, symbol(second), i % 2 ? "A9" : "a9");
+			more.last()->setProperties(more.last()->properties());
+		}
+		CheckSettings::setValue(
+			&project, CheckSettings::Option::DuplicatesCaseSensitive, false);
+		QVERIFY(isAccepted());
+		for (Conductor* each : std::as_const(more))
+			if (each->uuid() != by) delete each;
+		QVERIFY(isAccepted());
+
+		second->border_and_titleblock.setFolio("5");
+		QVERIFY(finding().text.contains("5-7"));
+		QVERIFY(isAccepted());
+
+		// Another number is another finding, and so is another potential
+		auto* other = wire(node, symbol(second), "B1");
+		QVERIFY(! isAccepted());
+		delete other;
+		QVERIFY(isAccepted());
+		auto* apart = symbol(first, "terminal");
+		wire(symbol(first), apart, "A9");
+		auto* formula		 = wire(apart, symbol(first), {});
+		auto  properties	 = formula->properties();
+		properties.m_formula = "%F-7";
+		formula->setProperties(properties);
+		const auto accepted = CheckSettings::acceptedFindings(&project);
+		int		   hidden	= 0;
+		const auto result	= ProjectCheck::run(&project, kind);
+		QCOMPARE(result.findings.size(), 2);
+		for (const auto& each : result.findings)
+			hidden += accepted.contains(
+				CheckSettings::findingId(kind, each, accepted));
+		QCOMPARE(hidden, 1);
 	}
 
 	// Pipes carry no potential

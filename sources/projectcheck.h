@@ -113,6 +113,10 @@ class ProjectCheck
 				/// then leaves the places out, which may change (the
 				/// wire met first of a potential) while it stays
 			bool ids_only = false;
+				/// Wires any one of which names what the finding is about,
+				/// sorted: accepted by one of them, it stays accepted when
+				/// others come or go
+			QList<QUuid> one_of;
 		};
 
 		struct Result {

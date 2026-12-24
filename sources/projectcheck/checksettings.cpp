@@ -270,6 +270,8 @@ QStringList CheckSettings::findingParts(const ProjectCheck::Finding &finding)
 		// A wire's uuid lasts: one an older file does not give is worked
 		// out from its two ends (QETProject::derivedItemUuid())
 	QStringList parts = finding.ids;
+	if (!finding.one_of.isEmpty())
+		parts << uuidId("w:", finding.one_of.first());
 	for (const ProjectCheck::Place &place : finding.ids_only
 			? QList<ProjectCheck::Place>() : finding.places) {
 		if (auto *element = qobject_cast<Element *>(place.item.data()))
@@ -295,6 +297,20 @@ QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Fi
 		// A potential may have hundreds of wires: the id stays short
 	return ProjectCheck::id(kind) + QLatin1Char(':')
 			+ QString::fromLatin1(QCryptographicHash::hash(what, QCryptographicHash::Sha1).toHex());
+}
+
+QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Finding &finding,
+								 const QHash<QString, QString> &accepted)
+{
+	if (!accepted.isEmpty()) {
+		ProjectCheck::Finding by = finding;
+		for (const QUuid &wire : finding.one_of) {
+			by.one_of = {wire};
+			const QString id = findingId(kind, by);
+			if (accepted.contains(id)) return id;
+		}
+	}
+	return findingId(kind, finding);
 }
 
 QHash<QString, QString> CheckSettings::acceptedFindings(QETProject *project)
