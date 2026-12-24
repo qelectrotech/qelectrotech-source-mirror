@@ -660,6 +660,9 @@ class QETProject : public QObject
 		void projectModified(QETProject *, bool);
 		void undoStackIndexChanged(int index);
 		void projectDiagramsOrderChanged(QETProject *, int, int);
+			/// The sides of the terminals are read, or not any more
+			/// (setTerminalSides())
+		void terminalSidesChanged();
 		void diagramUsedTemplate(TitleBlockTemplatesCollection *, const QString &);
 		void readOnlyChanged(QETProject *, bool);
 		void reportPropertiesChanged(const QString &old_str, const QString &new_str);

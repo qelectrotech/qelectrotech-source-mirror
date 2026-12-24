@@ -21,6 +21,7 @@
 #include <QSharedPointer>
 #include <QColor>
 #include <QDomElement>
+#include <QHash>
 #include <QPair>
 #include <QStringList>
 #include <QVector>
@@ -135,13 +136,16 @@ class RealTerminal
 			///The side of @p pin: what this copy of the symbol was given
 			///(sidesInfoKey()), else what the symbol says of the pin
 		static Side sideOf(const Terminal *pin);
-			///The sides a sidesInfoKey() text names, in the order of
-			///Element::terminals(); a word not known is Automatic
-		static QVector<Side> parseSides(const QString &text);
+			///The side this copy of the symbol gives @p pin
+		static Side givenSide(const Terminal *pin);
+			///The sides a sidesInfoKey() text of @p element names, by
+			///Terminal::stableUuid(); a word not known is Automatic
+		static QHash<QUuid, Side> parseSides(const QString &text,
+											 const Element *element);
 			///The text parseSides() reads, empty when all are Automatic
-		static QString sidesText(QVector<Side> sides);
+		static QString sidesText(const QHash<QUuid, Side> &sides);
 			///Key of the sides of a terminal symbol's connection points,
-			///one word per point: "internal,external"
+			///"uuid=internal" for each point given one
 		static QString sidesInfoKey() { return QStringLiteral(
 				"terminal_sides"); }
 			///Whether the project of this terminal reads the sides

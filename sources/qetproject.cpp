@@ -2951,6 +2951,7 @@ void QETProject::setTerminalSides(bool sides)
 	storeSettings();
 	for (Diagram *diagram : builtFolios())
 		diagram->refreshTerminalStripPlans();
+	emit terminalSidesChanged();
 	setModified(true);
 }
 

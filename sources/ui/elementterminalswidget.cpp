@@ -365,19 +365,6 @@ void ElementTerminalsWidget::buildRow(int row, Terminal *terminal)
 	connect(entry.reset, &QPushButton::clicked, this, [this, row]() {resetClicked(row);});
 }
 
-namespace {
-		/// The side @p terminal was given on this copy of the symbol
-	RealTerminal::Side givenSide(const Terminal *terminal)
-	{
-		const Element *element = terminal->parentElement();
-		return RealTerminal::parseSides(element->elementInformations()
-				.value(RealTerminal::sidesInfoKey()).toString())
-			.value(element->terminals().indexOf(
-					const_cast<Terminal *>(terminal)),
-				   RealTerminal::Side::Automatic);
-	}
-}
-
 /**
 	@brief ElementTerminalsWidget::buildSide
 	Make the list of sides of the row @p row, of the terminals
@@ -401,12 +388,12 @@ void ElementTerminalsWidget::buildSide(int row, const QList<Terminal *> &termina
 						"Automatic: the side the symbol gives it, else a wire is "
 						"internal and a cable external."));
 
-	const auto first = givenSide(terminals.first());
+	const auto first = RealTerminal::givenSide(terminals.first());
 	Row &entry = m_rows[row];
 	entry.side = side;
 	entry.mixed_side = std::any_of(terminals.cbegin(), terminals.cend(),
 								   [first](const Terminal *terminal) {
-		return givenSide(terminal) != first;
+		return RealTerminal::givenSide(terminal) != first;
 	});
 	if (entry.mixed_side) {
 		side->insertItem(0, kTerminalMultiPlaceholder);
@@ -442,12 +429,11 @@ DiagramContext ElementTerminalsWidget::withSides(
 		Element *element, const DiagramContext &infos) const
 {
 	DiagramContext result = infos;
-	const auto count = element->terminals().size();
-	if (count != m_rows.size())
+	const auto pins = element->terminals();
+	if (pins.size() != m_rows.size())
 		return result;
 	const QString key = RealTerminal::sidesInfoKey();
-	auto sides = RealTerminal::parseSides(infos.value(key).toString());
-	sides.resize(count);
+	auto sides = RealTerminal::parseSides(infos.value(key).toString(), element);
 	bool changed = false;
 	for (int row = 0 ; row < m_rows.size() ; ++row) {
 		const Row &entry = m_rows.at(row);
@@ -457,8 +443,9 @@ DiagramContext ElementTerminalsWidget::withSides(
 			continue;
 		const auto side = static_cast<RealTerminal::Side>(
 				entry.side->currentData().toInt());
-		changed |= side != sides.at(row);
-		sides[row] = side;
+		const QUuid point = pins.at(row)->stableUuid();
+		changed |= side != sides.value(point, RealTerminal::Side::Automatic);
+		sides.insert(point, side);
 	}
 	if (!changed)
 		return result;

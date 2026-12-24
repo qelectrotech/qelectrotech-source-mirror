@@ -37,13 +37,19 @@
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "diagram.h"
+#include "ElementsCollection/elementslocation.h"
+#include "ElementsCollection/xmlelementcollection.h"
 #include "diagramcontext.h"
+#include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
+#include "qetapp.h"
 #include "qetinformation.h"
 #include "qetproject.h"
 #include "qetresult.h"
+#include "replacesymbols.h"
+#include "terminallist/terminallistmodel.h"
 #include "terminallist/terminallistrows.h"
 #include "ui/configpage/projectconfigpages.h"
 #include "ui/elementpropertieswidget.h"
@@ -52,6 +58,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDomDocument>
 #include <QFile>
 #include <QHeaderView>
 #include <QImage>
@@ -59,6 +66,8 @@
 #include <QPaintEngine>
 #include <QPainter>
 #include <QPushButton>
+#include <QScopeGuard>
+#include <QSignalSpy>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QUndoStack>
@@ -135,8 +144,79 @@ class tst_terminalsides : public QObject
 
 	QString sides(int number) const
 	{
-		return terminal(number)->element()->elementInformations()
-				.value(RealTerminal::sidesInfoKey()).toString();
+		return sides(terminal(number)->element());
+	}
+
+		///The side given to each point, from the first one on
+	static QString sides(const Element *element)
+	{
+		QStringList words;
+		for (const Terminal *pin : element->terminals()) {
+			switch (RealTerminal::givenSide(pin)) {
+				case Side::Internal: words << QStringLiteral("internal"); break;
+				case Side::External: words << QStringLiteral("external"); break;
+				case Side::Jumper:   words << QStringLiteral("jumper"); break;
+				default:             words << QString();
+			}
+		}
+		return words.join(QLatin1Char(','));
+	}
+
+		///A new symbol @p name on the first folio, its points as given:
+		///"n:-20:<uuid>" for one looking up at y = -20
+	Element *symbol(const QString &name, const QString &link_type,
+					const QStringList &points, const QPointF &at)
+	{
+		QString pins;
+		for (const QString &point : points) {
+			pins += QStringLiteral("<terminal x=\"0\" y=\"%1\" orientation=\"%2\" uuid=\"%3\"/>")
+					.arg(point.section(QLatin1Char(':'), 1, 1),
+						 point.section(QLatin1Char(':'), 0, 0),
+						 point.section(QLatin1Char(':'), 2, 2));
+		}
+		QDomDocument definition;
+		definition.setContent(QStringLiteral(
+			"<definition type=\"element\" link_type=\"%1\" uuid=\"%2\" width=\"20\" "
+			"height=\"80\" hotspot_x=\"10\" hotspot_y=\"40\"><names><name lang=\"en\">%3"
+			"</name></names><kindInformations><kindInformation name=\"type\">generic"
+			"</kindInformation></kindInformations><description><circle x=\"-4\" y=\"-4\" "
+			"diameter=\"8\"/>%4</description></definition>")
+				.arg(link_type, QUuid::createUuid().toString(), name, pins));
+		auto *collection = m_project->embeddedElementCollection();
+		const QString file = QStringLiteral("import/%1.elmt").arg(name);
+		if (!collection->exist(file)
+			&& !collection->addElementDefinition(QStringLiteral("import"), name,
+												 definition.documentElement()))
+			return nullptr;
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://") + file, m_project), nullptr, &state);
+		if (state || !element) return nullptr;
+		m_project->diagrams().first()->addItem(element);
+		element->setPos(at);
+		return element;
+	}
+
+	Element *labelled(const QString &label) const
+	{
+		for (Element *element : m_project->diagrams().first()->elements())
+			if (element->actualLabel() == label) return element;
+		return nullptr;
+	}
+
+	Conductor *wire(Terminal *from, Terminal *to) const
+	{
+		auto *conductor = new Conductor(from, to);
+		m_project->diagrams().first()->addItem(conductor);
+		return conductor;
+	}
+
+	static void unwire(Terminal *pin)
+	{
+		for (Conductor *conductor : pin->conductors()) {
+			conductor->diagram()->removeItem(conductor);
+			delete conductor;
+		}
 	}
 
 		///One column of the terminal list, by terminal
@@ -214,18 +294,23 @@ class tst_terminalsides : public QObject
 
 	void theTextIsReadAndWritten()
 	{
-		QCOMPARE(RealTerminal::parseSides(QString()), QVector<Side>());
-		QCOMPARE(RealTerminal::parseSides(QStringLiteral(" internal ,external")),
-				 (QVector<Side>{Side::Internal, Side::External}));
+		using Sides = QHash<QUuid, Side>;
+		const Element *element = terminal(1)->element();
+		const QUuid a = element->terminals().at(0)->stableUuid();
+		const QUuid b = element->terminals().at(1)->stableUuid();
+		QCOMPARE(RealTerminal::parseSides(QString(), element), Sides());
+		QCOMPARE(RealTerminal::parseSides(QStringLiteral(" internal ,external"), element),
+				 (Sides{{a, Side::Internal}, {b, Side::External}}));
 			//A word a later version may write is no side here
-		QCOMPARE(RealTerminal::parseSides(QStringLiteral(",jumper,other")),
-				 (QVector<Side>{Side::Automatic, Side::Jumper, Side::Automatic}));
+		QCOMPARE(RealTerminal::parseSides(QStringLiteral(",jumper,other"), element),
+				 (Sides{{b, Side::Jumper}}));
 		QCOMPARE(RealTerminal::sidesText({}), QString());
-		QCOMPARE(RealTerminal::sidesText({Side::Automatic, Side::Automatic}), QString());
-		QCOMPARE(RealTerminal::sidesText({Side::Automatic, Side::Jumper, Side::Automatic}),
-				 QStringLiteral(",jumper"));
-		QCOMPARE(RealTerminal::sidesText({Side::Internal, Side::External}),
-				 QStringLiteral("internal,external"));
+		QCOMPARE(RealTerminal::sidesText({{a, Side::Automatic}}), QString());
+		const Sides both{{b, Side::External}, {a, Side::Jumper}};
+		const QString text = RealTerminal::sidesText(both);
+		QVERIFY(text.contains(b.toString(QUuid::WithoutBraces)
+							  + QStringLiteral("=external")));
+		QCOMPARE(RealTerminal::parseSides(text, element), both);
 			//It has a column of its own: no custom property
 		QVERIFY(QETInformation::elementCustomInfoKeys({RealTerminal::sidesInfoKey()}).isEmpty());
 	}
@@ -280,6 +365,181 @@ class tst_terminalsides : public QObject
 		setSides(1, QStringLiteral("jumper,external"));
 		QCOMPARE(terminal(1)->ownSideTargets().internal, QStringList({"K1:1"}));
 		QVERIFY(terminal(1)->ownSideTargets().jumper.isEmpty());
+	}
+
+		//A side belongs to its point: one more above it moves nothing
+	void aPointMoreMovesNoSide()
+	{
+		{
+			ElementTerminalsWidget tab(terminal(1)->element());
+			tab.setLiveEdit(true);
+			sideBox(tab, 0)->setCurrentText(QStringLiteral("Jumper"));
+		}
+		const QString key = RealTerminal::sidesInfoKey();
+		const QString text = terminal(1)->element()->elementInformations().value(key).toString();
+		Element *edited = symbol(QStringLiteral("edited"), QStringLiteral("terminal"), {
+				QStringLiteral("n:-30:{b8d1c0de-0200-4c1e-9e57-0000000000aa}"),
+				QStringLiteral("n:-20:{b8d1c0de-0200-4c1e-9e57-000000000001}"),
+				QStringLiteral("s:20:{b8d1c0de-0200-4c1e-9e57-000000000002}")}, {900, 300});
+		QVERIFY(edited);
+		DiagramContext infos = edited->elementInformations();
+		infos.addValue(key, text);
+		edited->setElementInformations(infos);
+		QCOMPARE(sides(edited), QStringLiteral(",jumper,external"));
+	}
+
+		//Replaced by another symbol, each point has the side it had
+	void replacingTheSymbolKeepsTheSides()
+	{
+		QVERIFY(symbol(QStringLiteral("other"), QStringLiteral("terminal"), {
+				QStringLiteral("n:-30:{b8d1c0de-0200-4c1e-9e57-0000000000ba}"),
+				QStringLiteral("n:-20:{b8d1c0de-0200-4c1e-9e57-0000000000bb}"),
+				QStringLiteral("s:20:{b8d1c0de-0200-4c1e-9e57-0000000000bc}")}, {900, 300}));
+		Element *old = terminal(1)->element();
+			//The project is found by its name when a symbol is imported
+		QVERIFY(QETApp::registerProject(m_project));
+		const auto gone = qScopeGuard([this]() {QETApp::unregisterProject(m_project);});
+			//One point has no wire
+		unwire(old->terminals().at(0));
+		const auto result = ReplaceSymbols::build(
+				old->diagram(), {old},
+				ElementsLocation(QStringLiteral("embed://import/other.elmt"), m_project));
+		QVERIFY2(result.command, qPrintable(result.problem));
+		old->diagram()->undoStack().push(result.command);
+		Element *replaced = labelled(QStringLiteral("X1:1"));
+		QVERIFY(replaced && replaced != old);
+		QCOMPARE(sides(replaced), QStringLiteral(",internal,external"));
+	}
+
+		//A jumper through a junction, or to a report leading nowhere
+	void aJumperThroughAConnectionIsAJumper()
+	{
+		Terminal *from = terminal(3)->element()->terminals().at(1);
+		Terminal *to = terminal(4)->element()->terminals().at(1);
+		unwire(from);
+		Element *junction = symbol(QStringLiteral("dot"), QStringLiteral("junction"), {
+				QStringLiteral("n:-1:{b8d1c0de-0200-4c1e-9e57-0000000000ca}"),
+				QStringLiteral("s:1:{b8d1c0de-0200-4c1e-9e57-0000000000cb}"),
+				QStringLiteral("e:0:{b8d1c0de-0200-4c1e-9e57-0000000000cc}")}, {900, 300});
+		QVERIFY(junction && (junction->linkType() & Element::Junction));
+		{
+			DiagramContext named = junction->elementInformations();
+			named.addValue(QStringLiteral("label"), QStringLiteral("DOT"));
+			junction->setElementInformations(named);
+		}
+		const auto ways = junction->terminals();
+		wire(from, ways.at(0));
+		wire(to, ways.at(1));
+		wire(terminal(2)->element()->terminals().at(1), ways.at(2));
+		QCOMPARE(terminal(3)->ownSideTargets().internal, QStringList({"K1:3"}));
+
+		unwire(from);
+		Element *report = symbol(QStringLiteral("away"), QStringLiteral("next_report"),
+			{QStringLiteral("n:-10:{b8d1c0de-0200-4c1e-9e57-0000000000cd}")}, {960, 300});
+		QVERIFY(report);
+		DiagramContext infos = report->elementInformations();
+		infos.addValue(QStringLiteral("label"), QStringLiteral("AWAY"));
+		report->setElementInformations(infos);
+		wire(from, report->terminals().first());
+		QCOMPARE(terminal(3)->ownSideTargets().internal, QStringList({"K1:3"}));
+		QCOMPARE(terminal(3)->ownSideTargets().jumper, QStringList({"AWAY"}));
+	}
+
+		//Two cores through one report, each to its own device pin
+	void aCoreKeepsItsWayThroughASharedReport()
+	{
+		Element *out = symbol(QStringLiteral("out"), QStringLiteral("next_report"),
+			{QStringLiteral("n:-10:{b8d1c0de-0200-4c1e-9e57-0000000000da}")}, {900, 300});
+		Element *in = symbol(QStringLiteral("in"), QStringLiteral("previous_report"),
+			{QStringLiteral("s:10:{b8d1c0de-0200-4c1e-9e57-0000000000db}")}, {900, 500});
+		QVERIFY(out && in);
+		out->linkToElement(in);
+		QCOMPARE(out->linkedElements().size(), 1);
+		const auto motor = labelled(QStringLiteral("M1"))->terminals();
+		const auto core = [this](Terminal *a, Terminal *b, int slot) {
+			Conductor *conductor = wire(a, b);
+			ConductorProperties properties = conductor->properties();
+			properties.m_cable = QStringLiteral("W2");
+			properties.m_cable_uuid = QUuid(QStringLiteral("{b8d1c0de-0200-4c1e-9e57-0000000000c2}"));
+			properties.m_cable_slot = slot;
+			conductor->setProperties(properties);
+		};
+		for (int slot = 0 ; slot < 2 ; ++slot) {
+			setSides(slot + 1, QStringLiteral("internal,external"));
+			Terminal *pin = terminal(slot + 1)->element()->terminals().at(1);
+			unwire(pin);
+			core(pin, out->terminals().first(), slot);
+			core(in->terminals().first(), motor.at(slot + 2), slot);
+		}
+		QCOMPARE(terminal(1)->ownSideTargets().external, QStringList({"M1:3"}));
+		QCOMPARE(terminal(2)->ownSideTargets().external, QStringList({"M1:4"}));
+	}
+
+		//A list placed on a folio follows the option
+	void aPlacedListFollowsTheOption()
+	{
+		TerminalListModel model(m_project);
+		QTest::qWait(50);
+		QSignalSpy refreshed(&model, &QAbstractItemModel::dataChanged);
+		m_project->setTerminalSides(false);
+		QTRY_VERIFY(!refreshed.isEmpty());
+	}
+
+		//The levels of a terminal end at different heights: the wires
+		//under the highest one leave room for what is written on them
+	void wiresUnderLevelsAreNotWrittenOver()
+	{
+		TerminalStrip *strip = m_project->terminalStrip().first();
+		QVERIFY(strip->groupTerminals(terminal(1)->physicalTerminal(),
+									  {terminal(2), terminal(3), terminal(4)}));
+			//and a terminal of one level beside them
+		Element *single = symbol(QStringLiteral("single"), QStringLiteral("terminal"), {
+				QStringLiteral("n:-20:{b8d1c0de-0200-4c1e-9e57-0000000000ea}"),
+				QStringLiteral("s:20:{b8d1c0de-0200-4c1e-9e57-0000000000eb}")}, {900, 300});
+		QVERIFY(single && strip->addTerminal(single));
+		wire(single->terminals().at(1), labelled(QStringLiteral("M1"))->terminals().at(2));
+		QCOMPARE(strip->realTerminals().size(), 5);
+		for (int number = 1 ; number <= 5 ; ++number) {
+			setSides(number, number == 1 || number == 3
+					? QStringLiteral("external,") : QStringLiteral(",external"));
+			for (Terminal *pin : terminal(number)->element()->terminals())
+				for (Conductor *conductor : pin->conductors()) {
+					ConductorProperties properties = conductor->properties();
+						//The longest one under the first level
+					properties.m_wire_color = number == 1
+							? QStringLiteral("black with a long green stripe")
+							: QStringLiteral("black");
+					properties.m_wire_section = QStringLiteral("1.5");
+					conductor->setProperties(properties);
+				}
+		}
+		QSharedPointer<TerminalStripLayoutPattern> layout(new TerminalStripLayoutPattern);
+		QSharedPointer<TerminalStripDrawer::AbstractTerminalStripInterface> drawn(
+				new TerminalStripDrawer::TrueTerminalStrip(strip));
+		TerminalStripDrawer::TerminalStripDrawer drawer(drawn, layout);
+		drawer.setDrawStyle(DrawStyle::Schematic);
+		TextRecorder device;
+		QPainter painter(&device);
+		drawer.paint(&painter);
+		painter.end();
+		const auto texts = device.texts();
+		int definitions = 0;
+		for (int i = 0 ; i < texts.size() ; ++i) {
+			if (!texts.at(i).first.contains(QLatin1String("black"))) continue;
+			++definitions;
+			for (int j = 0 ; j < texts.size() ; ++j)
+					//The target of the same wire, under what it is made of
+				if (texts.at(j).first.contains(QLatin1Char(':'))
+					&& qAbs(texts.at(j).second.center().x()
+							- texts.at(i).second.center().x()) < 1
+					&& texts.at(j).second.center().y() > 0
+					&& texts.at(i).second.center().y() > 0)
+					QVERIFY2(texts.at(j).second.top() > texts.at(i).second.bottom(),
+							 qPrintable(texts.at(i).first + QStringLiteral(" over ")
+										+ texts.at(j).first));
+		}
+		QVERIFY(definitions >= 4);
+		QVERIFY(staysInside(plan(DrawStyle::Schematic)));
 	}
 
 	void thePlanGetsTheEdges()
@@ -500,7 +760,7 @@ class tst_terminalsides : public QObject
 		const int before = element->diagram()->undoStack().index();
 		qobject_cast<QPushButton *>(
 				tab.findChild<QTableWidget *>()->cellWidget(1, 3))->click();
-		QCOMPARE(sides(1), QStringLiteral("internal"));
+		QCOMPARE(sides(1), QStringLiteral("internal,"));
 		QVERIFY(element->terminals().at(1)->name().isEmpty());
 		QCOMPARE(element->diagram()->undoStack().index(), before + 1);
 		element->diagram()->undoStack().undo();

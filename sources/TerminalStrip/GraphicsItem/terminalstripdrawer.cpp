@@ -860,12 +860,12 @@ void drawWires(QPainter *painter, const QVector<Helpers::WireCell> &cells,
 		//Every target stands at the same height above the highest of		//the terminals the wires end at
 	qreal top_edge{0};
 		//and the targets of the wires leaving at the bottom edge at the
-		//same depth under it (issue #2136)
+		//same depth under the lowest of them (issue #2136)
 	qreal bottom_edge{0};
 	bool any_below{false};
 	for (const Helpers::WireCell &cell : cells) {
 		if (cell.below) {
-			bottom_edge = any_below ? qMin(bottom_edge, cell.top) : cell.top;
+			bottom_edge = any_below ? qMax(bottom_edge, cell.top) : cell.top;
 			any_below = true;
 		} else {
 			top_edge = qMax(top_edge, cell.top);
@@ -1021,7 +1021,7 @@ qreal wiresBottom(const QVector<Helpers::WireCell> &cells,
 	bool any_below{false};
 	for (const Helpers::WireCell &cell : cells) {
 		if (cell.below) {
-			bottom_edge = any_below ? qMin(bottom_edge, cell.top) : cell.top;
+			bottom_edge = any_below ? qMax(bottom_edge, cell.top) : cell.top;
 			any_below = true;
 		}
 	}

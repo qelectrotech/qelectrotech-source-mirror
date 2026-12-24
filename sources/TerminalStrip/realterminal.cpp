@@ -46,7 +46,8 @@ namespace
 		/**
 		 * The side @p conductor is on at the connection point @p pin of a
 		 * terminal. A jumper goes from terminal to terminal: a jumper
-		 * point wired to a device is on the internal side.
+		 * point wired to a device is on the internal side. A junction or
+		 * a report it ends at, leading nowhere sure, is no device.
 		 */
 	RealTerminal::Side sideAt(const Terminal *pin, const Conductor *conductor)
 	{
@@ -58,7 +59,8 @@ namespace
 		const Terminal *far = reachedPin(conductor->terminal1 == pin
 				? conductor->terminal2 : conductor->terminal1, visited);
 		const Element *reached = far ? far->parentElement() : nullptr;
-		return reached && !(reached->linkType() & Element::Terminale)
+		return reached && !(reached->linkType()
+					& (Element::Terminale | Element::Junction | Element::AllReport))
 				? RealTerminal::Side::Internal : side;
 	}
 
@@ -382,7 +384,8 @@ namespace
 				&& !ConnectionSymbols::isJunction(element->location())) {
 				const auto *terminal = qobject_cast<TerminalElement *>(element);
 				// Do not follow a core back into the strip's own wiring.
-				if (terminal && terminal->parentTerminalStrip() == strip) {
+				if (terminal && strip
+					&& terminal->parentTerminalStrip() == strip) {
 					continue;
 				}
 				const QString target = endDesignation(pin);
@@ -1310,45 +1313,73 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 
 /**
  * @brief RealTerminal::parseSides
- * @param text : what sidesInfoKey() holds, such as "internal,external"
- * @return one side per word, in the order of the connection points; a
- * word left out or not known is Side::Automatic
+ * @param text : what sidesInfoKey() holds: "point=side" for each point
+ * given one, by the uuid of the point (Terminal::stableUuid()). A word
+ * alone, as in "internal,external", is the side of the point at its place.
+ * @param element : the terminal symbol @p text belongs to
+ * @return the side of each point given one, by the uuid of the point
  */
-QVector<RealTerminal::Side> RealTerminal::parseSides(const QString &text)
+QHash<QUuid, RealTerminal::Side> RealTerminal::parseSides(
+		const QString &text, const Element *element)
 {
-	QVector<Side> sides_;
-	if (text.trimmed().isEmpty()) {
+	QHash<QUuid, Side> sides_;
+	if (!element || text.trimmed().isEmpty()) {
 		return sides_;
 	}
-	for (const QString &part_ : text.split(QLatin1Char(','))) {
-		const QString word_ = part_.trimmed();
-		sides_ << (word_ == QLatin1String("internal") ? Side::Internal
-				 : word_ == QLatin1String("external") ? Side::External
-				 : word_ == QLatin1String("jumper") ? Side::Jumper
-				 : Side::Automatic);
+	const auto pins_ = element->terminals();
+	const auto parts_ = text.split(QLatin1Char(','));
+	for (int i = 0 ; i < parts_.size() ; ++i) {
+		const QString word_ = parts_.at(i).section(QLatin1Char('='), -1).trimmed();
+		const Side side_ = word_ == QLatin1String("internal") ? Side::Internal
+						 : word_ == QLatin1String("external") ? Side::External
+						 : word_ == QLatin1String("jumper") ? Side::Jumper
+						 : Side::Automatic;
+		const QUuid point_ = parts_.at(i).contains(QLatin1Char('='))
+				? QUuid(parts_.at(i).section(QLatin1Char('='), 0, 0).trimmed())
+				: i < pins_.size() ? pins_.at(i)->stableUuid() : QUuid();
+		if (side_ != Side::Automatic && !point_.isNull()) {
+			sides_.insert(point_, side_);
+		}
 	}
 	return sides_;
 }
 
 /**
  * @brief RealTerminal::sidesText
- * @param sides : one side per connection point
- * @return the text parseSides() reads back, the points at the end nobody
- * gave a side left out: empty when none has one
+ * @param sides : the side of each connection point, by its uuid
+ * @return the text parseSides() reads back, always in the same order:
+ * empty when no point has a side
  */
-QString RealTerminal::sidesText(QVector<Side> sides)
+QString RealTerminal::sidesText(const QHash<QUuid, Side> &sides)
 {
-	while (!sides.isEmpty() && sides.last() == Side::Automatic) {
-		sides.removeLast();
-	}
 	QStringList words_;
-	for (const Side side_ : std::as_const(sides)) {
-		words_ << (side_ == Side::Internal ? QStringLiteral("internal")
-				 : side_ == Side::External ? QStringLiteral("external")
-				 : side_ == Side::Jumper ? QStringLiteral("jumper")
-				 : QString());
+	for (auto it = sides.cbegin() ; it != sides.cend() ; ++it) {
+		if (it.value() == Side::Automatic) {
+			continue;
+		}
+		words_ << it.key().toString(QUuid::WithoutBraces) + QLatin1Char('=')
+				+ (it.value() == Side::Internal ? QStringLiteral("internal")
+				 : it.value() == Side::External ? QStringLiteral("external")
+				 : QStringLiteral("jumper"));
 	}
+	words_.sort();
 	return words_.join(QLatin1Char(','));
+}
+
+/**
+ * @brief RealTerminal::givenSide
+ * @param pin : a connection point of a terminal symbol
+ * @return the side this copy of the symbol gives it
+ */
+RealTerminal::Side RealTerminal::givenSide(const Terminal *pin)
+{
+	const Element *element_ = pin ? pin->parentElement() : nullptr;
+	if (!element_) {
+		return Side::Automatic;
+	}
+	return parseSides(element_->elementInformations()
+			[sidesInfoKey()].toString(), element_)
+		.value(pin->stableUuid(), Side::Automatic);
 }
 
 /**
@@ -1360,14 +1391,10 @@ QString RealTerminal::sidesText(QVector<Side> sides)
  */
 RealTerminal::Side RealTerminal::sideOf(const Terminal *pin)
 {
-	const Element *element_ = pin ? pin->parentElement() : nullptr;
-	if (!element_) {
+	if (!pin) {
 		return Side::Automatic;
 	}
-	const auto sides_ = parseSides(element_->elementInformations()
-			[sidesInfoKey()].toString());
-	const Side given_ = sides_.value(element_->terminals().indexOf(
-			const_cast<Terminal *>(pin)), Side::Automatic);
+	const Side given_ = givenSide(pin);
 	if (given_ != Side::Automatic) {
 		return given_;
 	}
@@ -1417,15 +1444,17 @@ RealTerminal::SideTargets RealTerminal::ownSideTargets() const
 				|| !core_->terminal1 || !core_->terminal2) {
 				continue;
 			}
-			const QString target_ = endDesignation(pin_ == core_->terminal1
-					? core_->terminal2 : core_->terminal1);
-			if (target_.isEmpty()) {
-				continue;
+				//The core itself, through a report several cores share
+			QStringList names_ = coreDestinations(pin_, core_, parentStrip());
+			if (names_.isEmpty()) {
+				names_ << endDesignation(pin_ == core_->terminal1
+						? core_->terminal2 : core_->terminal1);
 			}
+			names_.removeAll(QString());
 			const Side side_ = sideAt(pin_, core_);
 			(side_ == Side::Internal ? targets_.internal
 				: side_ == Side::Jumper ? targets_.jumper
-				: targets_.external) << target_;
+				: targets_.external) << names_;
 		}
 	}
 	return targets_;
