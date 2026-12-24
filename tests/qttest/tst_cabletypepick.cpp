@@ -21,6 +21,7 @@
 #include "cable/editcablecommand.h"
 #include "cablelist/cabletypelist.h"
 #include "diagram.h"
+#include "materiallist/materiallist.h"
 #include "qetapptest.h"
 #include "qetproject.h"
 
@@ -75,6 +76,22 @@ class tst_cabletypepick : public QObject
 			if (found.isEmpty()) continue;
 			table->setCurrentIndex(found.first());
 			return true;
+		}
+		return false;
+	}
+
+		///Make the line of the material file with this article current
+	static bool pickArticle(CableCreateDialog &dialog, const QString &article)
+	{
+		QTableView *table = typeTable(dialog);
+		if (!table) return false;
+		for (int row = 0; row < table->model()->rowCount(); ++row) {
+			for (int column = 0; column < table->model()->columnCount(); ++column) {
+				const QModelIndex index = table->model()->index(row, column);
+				if (index.data().toString() != article) continue;
+				table->setCurrentIndex(index);
+				return true;
+			}
 		}
 		return false;
 	}
@@ -259,6 +276,66 @@ class tst_cabletypepick : public QObject
 		QCOMPARE(cable->type(), QStringLiteral("NYM-J 3G2,5"));
 		QCOMPARE(cable->manufacturer(), QStringLiteral("Maker B"));
 		QCOMPARE(cable->manufacturerReference(), QStringLiteral("TYPED-BY-HAND"));
+	}
+
+		//Lines of the material file with one name, and one with only an
+		//article number: the cable is bought as the line which was picked
+	void changingToAnotherLineOfTheMaterialFile()
+	{
+		const QString usual = MaterialList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {
+			CableTypeList::setUsesMaterialList(false);
+			MaterialList::setConfiguredPath(usual);
+		});
+		QFile file(m_dir.filePath(QStringLiteral("materials.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("designation;description;cores;manufacturer_reference;"
+				   "machine_manufacturer_reference;supplier;section\n"
+				   "A1;FLEX 110;5;R1;M1;Shop;1.5\n"
+				   "A2;FLEX 110;3;R2;M2;Shop;2.5\n"
+				   "A3;ROUND;5;;;;\n");
+		file.close();
+		MaterialList::setConfiguredPath(file.fileName());
+		CableTypeList::setUsesMaterialList(true);
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *cable = project.newCable();
+		CableProperties properties = cable->properties();
+		properties.designation = QStringLiteral("W1");
+		properties.article_number = QStringLiteral("A2");
+		properties.manufacturer_reference = QStringLiteral("R2");
+		properties.supplier = QStringLiteral("typed in");
+		cable->setProperties(properties);
+		cable->setType(QStringLiteral("FLEX 110"));
+		cable->setCoreCount(3);
+		const auto bought = [cable]() {
+			const CableProperties p = cable->properties();
+			return QStringList({cable->type(), QString::number(cable->coreCount()),
+								p.article_number, p.manufacturer_reference,
+								p.machine_manufacturer_reference, p.supplier}).join('|');
+		};
+		{
+				//The line it has, not the first one of that name: nothing
+				//is replaced
+			CableCreateDialog dialog(folio, cable);
+			dialog.accept();
+			QCOMPARE(bought(), QStringLiteral("FLEX 110|3|A2|R2||typed in"));
+		}
+		{
+			CableCreateDialog dialog(folio, cable);
+			QVERIFY(pickArticle(dialog, QStringLiteral("A1")));
+			dialog.accept();
+			QCOMPARE(bought(), QStringLiteral("FLEX 110|5|A1|R1|M1|Shop"));
+		}
+		{
+			CableCreateDialog dialog(folio, cable);
+			QVERIFY(pickArticle(dialog, QStringLiteral("A3")));
+			dialog.accept();
+			QCOMPARE(bought(), QStringLiteral("ROUND|5|A3|||"));
+		}
+		folio->undoStack().undo();
+		QCOMPARE(bought(), QStringLiteral("FLEX 110|5|A1|R1|M1|Shop"));
 	}
 
 		//The cross-section is that of the new type, none when the file
