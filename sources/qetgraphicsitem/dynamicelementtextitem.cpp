@@ -1055,6 +1055,18 @@ void DynamicElementTextItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 }
 
 /**
+	@brief DynamicElementTextItem::sceneEvent
+	A key or a drop goes on from the text as it is now: a handle, or an
+	undo in the toolbar, may have changed its width since the last one
+	@param event
+*/
+bool DynamicElementTextItem::sceneEvent(QEvent *event)
+{
+	if (m_typed_in) prepareAlignment();
+	return DiagramTextItem::sceneEvent(event);
+}
+
+/**
 	@brief DynamicElementTextItem::focusInEvent
 	The text gets the cursor: it is typed in from here on
 	@param event
@@ -1534,8 +1546,6 @@ void DynamicElementTextItem::handlerMouseMoveEvent(QetGraphicsHandlerItem *handl
 		//Keep the point the text is aligned on in place, whatever the new
 		//width and number of lines
 	setPos(pos() + m_resize_fixed_parent - mapToParent(resizeAnchor()));
-		//Typed in meanwhile, the next key goes on from this width
-	if (m_typed_in) prepareAlignment();
 	updateResizeHandlesPos();
 }
 

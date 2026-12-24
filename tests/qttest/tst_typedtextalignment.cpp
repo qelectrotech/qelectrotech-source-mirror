@@ -214,6 +214,38 @@ private slots:
 		type(diagram, Qt::Key_X, QStringLiteral("x"));
 		QVERIFY(same(anchor(text), point));
 	}
+
+		/// The same when the drag is undone in the toolbar, which leaves
+		/// the cursor in the text
+	void aDragUndoneWhileTyping()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		DynamicElementTextItem *text = textOn(
+			diagram, Qt::AlignTop | Qt::AlignRight, 0, -1);
+		QVERIFY(text);
+		const QPointF point = anchor(text);
+		text->setSelected(true);
+		edit(diagram, text);
+		QetGraphicsHandlerItem *handle = leftHandle(diagram);
+		QVERIFY(handle);
+		const QPointF from = handle->scenePos();
+		const QPointF to = from - QPointF(50, 0);
+		mouse(diagram, handle, QEvent::GraphicsSceneMousePress, from);
+		mouse(diagram, handle, QEvent::GraphicsSceneMouseMove, to);
+		mouse(diagram, handle, QEvent::GraphicsSceneMouseRelease, to);
+		const qreal dragged = text->boundingRect().width();
+		diagram->undoStack().undo();
+		QVERIFY(text->boundingRect().width() < dragged - 40);
+		QVERIFY(text->hasFocus());
+		QVERIFY(same(anchor(text), point));
+
+		type(diagram, Qt::Key_X, QStringLiteral("x"));
+		QVERIFY(same(anchor(text), point));
+		diagram->undoStack().redo();
+		type(diagram, Qt::Key_Y, QStringLiteral("y"));
+		QVERIFY(same(anchor(text), point));
+	}
 };
 
 QET_APP_TEST_MAIN(tst_typedtextalignment)

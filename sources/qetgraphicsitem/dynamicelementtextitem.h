@@ -167,6 +167,7 @@ class DynamicElementTextItem : public DiagramTextItem
 		void refreshResizeHandlesVisibility();
 
 	protected:
+		bool sceneEvent(QEvent *event) override;
 		void focusInEvent(QFocusEvent *event) override;
 		void focusOutEvent(QFocusEvent *event) override;
 		void keyPressEvent(QKeyEvent *event) override;
