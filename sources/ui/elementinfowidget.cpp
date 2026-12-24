@@ -888,7 +888,7 @@ void ElementInfoWidget::updateUi()
 	}
 	if (m_label_shown_cb) {
 		m_label_shown_cb->setChecked(m_element->labelShown());
-		m_label_shown_touched = false;
+		m_label_shown_filled = m_label_shown_cb->isChecked();
 	}
 	if (m_clamping_points_le) {
 		m_clamping_points_le->setText(
@@ -1004,9 +1004,10 @@ DiagramContext ElementInfoWidget::currentInfo() const
 	// The name is drawn unless the element says otherwise: only a name
 	// which is not drawn needs an information, so that elements which
 	// draw it keep their files exactly as they are.
-	// A box nobody clicked says nothing: the project may have changed
-	// what it stands for since it was filled.
-	if (m_label_shown_cb && m_label_shown_touched) {
+	// A box which says what it said when it was filled is no choice: the
+	// project may have changed what it stands for since.
+	if (m_label_shown_cb
+		&& m_label_shown_cb->isChecked() != m_label_shown_filled) {
 		const Diagram *d = m_element->diagram();
 		const bool name_hidden_by_project = d && d->project()
 				&& d->project()->terminalNameHidden();
@@ -1155,8 +1156,6 @@ void ElementInfoWidget::setupLabelShownRow()
 	}
 	m_label_shown_cb = new QCheckBox(tr("Show name"), this);
 	m_label_shown_cb->setObjectName(QStringLiteral("m_label_shown_cb"));
-	connect(m_label_shown_cb, &QCheckBox::toggled,
-			this, [this]() {m_label_shown_touched = true;});
 	m_label_shown_cb->setToolTip(tr("Untick to not draw the name of this element on the sheet: "
 									"its data is kept, and a terminal keeps its number."));
 
@@ -1528,6 +1527,15 @@ void ElementInfoWidget::elementInfoChange()
 		current_info.remove((QETInformation::ELMT_LABEL ));
 	}
 
-	if(current_info != elmt_info)
+		//currentInfo() leaves a box nobody clicked out: an undo or a
+		//redo may have changed what it must say
+	const bool box_is_right = !m_label_shown_cb
+			|| m_label_shown_cb->isChecked() == m_element->labelShown();
+
+	if (current_info != elmt_info || !box_is_right) {
 		updateUi();
+	} else if (m_label_shown_cb) {
+			//The choice is stored: from now on the box is as filled
+		m_label_shown_filled = m_label_shown_cb->isChecked();
+	}
 }

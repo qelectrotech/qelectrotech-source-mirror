@@ -161,6 +161,20 @@ class tst_terminallabeldisplay : public QObject
 		return nullptr;
 	}
 
+	static QCheckBox *showNameBox(QWidget &panel)
+	{
+		for (QCheckBox *box : panel.findChildren<QCheckBox *>())
+			if (box->text() == QStringLiteral("Show name")) return box;
+		return nullptr;
+	}
+
+	//Give @p panel another comment
+	static void setComment(ElementInfoWidget &panel, const QString &text)
+	{
+		for (ElementInfoPartWidget *part : panel.findChildren<ElementInfoPartWidget *>())
+			if (part->key() == QETInformation::ELMT_COMMENT) part->setText(text);
+	}
+
 private slots:
 	//The shipped default: one field with the whole label, the way it has
 	//always been drawn
@@ -910,6 +924,67 @@ private slots:
 		project.setTerminalsNumberOnly(false);
 		hideName(element);
 		QCOMPARE(label->toPlainText(), QStringLiteral("1"));
+	}
+
+	//The box of an open panel follows undo and redo
+	void theBoxFollowsUndoAndRedo()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		ElementInfoWidget panel(element);
+			//The other boxes of the panel stored once, so that nothing but
+			//the box differs afterwards
+		setComment(panel, QStringLiteral("a"));
+		panel.apply();
+		panel.setLiveEdit(true);
+		QCheckBox *box = showNameBox(panel);
+		QVERIFY(box && box->isChecked());
+		QUndoStack &stack = element->diagram()->undoStack();
+		stack.clear();
+
+		box->click();
+		QVERIFY(!element->labelShown());
+		stack.undo();
+		QVERIFY(element->labelShown());
+		QVERIFY(box->isChecked());
+		stack.redo();
+		QVERIFY(!element->labelShown());
+		QVERIFY(!box->isChecked());
+	}
+
+	//A click counts once: editing another field later neither stores nor
+	//takes away the choice, and a box clicked twice is no choice
+	void aClickCountsOnce()
+	{
+		const QString key = QStringLiteral("label_shown");
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setTerminalsNumberOnly(true);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		{
+			ElementInfoWidget panel(element);
+			QCheckBox *box = showNameBox(panel);
+			QVERIFY(box && !box->isChecked());
+			box->click();
+			box->click();
+			panel.apply();
+			QVERIFY(!element->elementInformations().contains(key));
+		}
+		ElementInfoWidget panel(element);
+		panel.setLiveEdit(true);
+		QCheckBox *box = showNameBox(panel);
+		QVERIFY(box && !box->isChecked());
+		box->click();
+		QCOMPARE(element->elementInformations().value(key).toString(), QStringLiteral("true"));
+		project.setTerminalsNumberOnly(false);
+		setComment(panel, QStringLiteral("b"));
+		panel.apply();
+		QCOMPARE(element->elementInformations().value(key).toString(), QStringLiteral("true"));
 	}
 };
 
