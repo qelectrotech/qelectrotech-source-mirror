@@ -136,7 +136,8 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::UnlinkedContacts, Kind::UnlabelledDevices, Kind::PlcChannels,
 			Kind::LooseTerminals, Kind::CableTargets, Kind::UnconnectedTerminals,
 			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent,
-			Kind::CableCoreColors, Kind::PlcAddressTwice};
+			Kind::CableCoreColors, Kind::SeveralNumbers,
+			Kind::PlcAddressTwice};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -169,6 +170,7 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::WireProtection: return tr("Wires too thin for their protection");
 		case Kind::ResidualCurrent: return tr("Residual current devices");
 		case Kind::CableCoreColors: return tr("Cable core colors");
+		case Kind::SeveralNumbers: return tr("Potentials with several wire numbers");
 		case Kind::PlcAddressTwice: return tr("PLC addresses used twice");
 	}
 	return QString();
@@ -310,6 +312,11 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "type, its function or a text such as PE or N; a wire that says "
 					  "nothing is not checked. Off until it is switched on in Project "
 					  "properties.");
+		case Kind::SeveralNumbers:
+			return tr("Wires joined on one potential that carry different numbers, such "
+					  "as 101 and 102: two signals joined by mistake, or a number not "
+					  "changed everywhere. Wires with no number are not listed. Off "
+					  "until it is switched on in Project properties.");
 		case Kind::PlcAddressTwice:
 			return tr("One address, such as I0.0, given to several channels of the PLC "
 					  "cards. Two plants may each use it when a wire number is unique "
@@ -330,7 +337,8 @@ bool ProjectCheck::offByDefault(Kind kind)
 	return kind == Kind::DesignationSide || kind == Kind::ContactDirection
 			|| kind == Kind::PlcLooseEnds || kind == Kind::UnconnectedTerminals
 			|| kind == Kind::WireProtection || kind == Kind::ResidualCurrent
-			|| kind == Kind::CableCoreColors || kind == Kind::PlcAddressTwice;
+			|| kind == Kind::CableCoreColors || kind == Kind::SeveralNumbers
+			|| kind == Kind::PlcAddressTwice;
 }
 
 ProjectCheck::Place ProjectCheck::itemPlace(QETProject *project, QGraphicsObject *item,
@@ -374,6 +382,7 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::WireProtection: return CircuitCheck::wireProtection(project);
 		case Kind::ResidualCurrent: return CircuitCheck::residualCurrent(project);
 		case Kind::CableCoreColors: return cableCoreColors(project);
+		case Kind::SeveralNumbers: return severalNumbers(project);
 		case Kind::PlcAddressTwice: return plcAddressTwice(project);
 	}
 	return Result();
@@ -795,11 +804,20 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 	Result result;
 	result.kind = Kind::WireInTwoCables;
 	QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
+			//The wires of qet_cable_cores, without the rest of that view:
+			//it lists every core of every cable, with both ends
+		"WITH core AS (SELECT DISTINCT w.value AS wire_uuid, k.cable_uuid, k.designation "
+		" FROM cable_value w "
+		" JOIN cable_value i ON i.cable_uuid = w.cable_uuid AND i.section = w.section "
+		"  AND i.ord = w.ord AND i.name = 'index' "
+		" JOIN qet_cables k ON k.cable_uuid = w.cable_uuid "
+		"  AND CAST(i.value AS INTEGER) BETWEEN 0 AND k.cores - 1 "
+		" WHERE w.section = 'cable/core' AND w.name = 'conductor') "
 		"SELECT s.wire_uuid, c.diagram_uuid, c.text, "
 		" (SELECT group_concat(designation, ', ') FROM "
-		"  (SELECT DISTINCT k.designation FROM qet_cable_cores k "
+		"  (SELECT DISTINCT k.designation FROM core k "
 		"   WHERE k.wire_uuid = s.wire_uuid ORDER BY k.designation)) AS cables "
-		"FROM (SELECT wire_uuid FROM qet_cable_cores WHERE wire_uuid IS NOT NULL "
+		"FROM (SELECT wire_uuid FROM core "
 		"      GROUP BY wire_uuid HAVING COUNT(DISTINCT cable_uuid) > 1) s "
 		"JOIN conductor c ON c.uuid = s.wire_uuid "
 		"ORDER BY (SELECT pos FROM diagram WHERE uuid = c.diagram_uuid), c.text, s.wire_uuid"));
@@ -1834,6 +1852,32 @@ ProjectCheck::Result ProjectCheck::cableCoreColors(QETProject *project)
 						   .arg(core.core);
 			result.findings << finding;
 		}
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::severalNumbers
+	One potential, two wire numbers: DuplicateLabels::severalNumbers()
+	with the letter case option of the duplicate check. Reads the built
+	folios.
+*/
+ProjectCheck::Result ProjectCheck::severalNumbers(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::SeveralNumbers;
+	const auto groups = DuplicateLabels::severalNumbers(
+		project,
+		CheckSettings::value(project, CheckSettings::Option::DuplicatesCaseSensitive)
+			? Qt::CaseSensitive : Qt::CaseInsensitive);
+	for (const auto &group : groups) {
+		Finding finding;
+		//: %1 is the wire numbers, such as "101, 102"
+		finding.text = tr("One potential with several wire numbers: %1").arg(group.label);
+		for (const auto &occurrence : group.occurrences)
+			finding.places << itemPlace(project, occurrence.item,
+										tr("Wire %1").arg(occurrence.label));
+		result.findings << finding;
 	}
 	return result;
 }

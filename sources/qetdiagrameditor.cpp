@@ -66,6 +66,7 @@
 #include "QWidgetAnimation/qwidgetanimation.h"
 #include "autoNum/ui/autonumberingdockwidget.h"
 #include "ui/devicenavigatordockwidget.h"
+#include "projectcheck/livecheck.h"
 #include "ui/checkpaneldockwidget.h"
 #include "ui/wirenumberpatterndialog.h"
 #include "ui/toolmenu.h"
@@ -85,6 +86,7 @@
 #include "diagramevent/diagrameventaddpath.h"
 #include "diagramevent/diagrameventaddcable.h"
 #include "diagramevent/diagrameventaddbridge.h"
+#include "diagramevent/diagrameventaddshield.h"
 #include "diagramevent/diagrameventspreadbranches.h"
 #include "diagramevent/diagrameventfillet.h"
 #include "diagramevent/diagrameventaddstructurebox.h"
@@ -148,6 +150,7 @@
 #include "undocommand/addelementtextcommand.h"
 #include "undocommand/changeelementinformationcommand.h"
 #include "qetinformation.h"
+#include "utils/mainwindowstate.h"
 #include "utils/qetsettings.h"
 #include "utils/qetutils.h"
 #include "undocommand/groupitemscommand.h"
@@ -616,6 +619,88 @@ void QETDiagramEditor::setUpCheckPanelDock()
 			m_check_panel_dock->setProject(currentProject());
 		}
 	});
+}
+
+/**
+	@brief QETDiagramEditor::updateLiveCheck
+	Check while drawing (LiveCheck): start or stop it for the current
+	project as the setting says, and show in the status bar how many
+	findings the last edits brought in.
+*/
+void QETDiagramEditor::updateLiveCheck()
+{
+	QETProject *project = currentProject();
+	const bool on = QetSettings::checkWhileDrawing();
+	auto *check = project
+			? project->findChild<LiveCheck *>(QString(), Qt::FindDirectChildrenOnly)
+			: nullptr;
+	if (on && project && !check) {
+		check = new LiveCheck(project);
+	}
+	if (check) {
+		connect(check, &LiveCheck::newsChanged, this,
+				&QETDiagramEditor::updateLiveCheck, Qt::UniqueConnection);
+		check->setActive(on);
+	}
+	if (!m_live_check_button) return;
+	const int count = check ? int(check->news().size()) : 0;
+	m_live_check_button->setVisible(count > 0);
+	m_live_check_button->setText(tr("%n new finding(s)", nullptr, count));
+}
+
+/**
+	@brief QETDiagramEditor::fillLiveCheckMenu
+	The findings of the last edits, each shown on its folio at a click;
+	one with several places (two symbols of one label) lists them
+*/
+void QETDiagramEditor::fillLiveCheckMenu()
+{
+	QMenu *menu = m_live_check_button->menu();
+		//clear() keeps the menus inside it
+	qDeleteAll(menu->findChildren<QMenu *>(QString(), Qt::FindDirectChildrenOnly));
+	menu->clear();
+	QPointer<QETProject> project = currentProject();
+	auto *check = project
+			? project->findChild<LiveCheck *>(QString(), Qt::FindDirectChildrenOnly)
+			: nullptr;
+	if (!check) return;
+	constexpr int listed = 15;
+	const auto news = check->news();
+	const auto more = [](QMenu *in, int count) {
+		if (count > listed)
+			in->addAction(tr("%n more", nullptr, count - listed))->setEnabled(false);
+	};
+	const auto add = [this, project](QMenu *in, QString text,
+									 const ProjectCheck::Place &place) {
+		text.replace(QLatin1Char('&'), QLatin1String("&&"));
+		connect(in->addAction(text), &QAction::triggered, this, [this, project, place]() {
+			if (project) CheckPanelDockWidget::showPlace(project, place, this);
+		});
+	};
+	for (int i = 0 ; i < qMin(listed, int(news.size())) ; ++i) {
+		const auto &finding = news.at(i).finding;
+		QList<ProjectCheck::Place> places;
+		for (const auto &place : finding.places)
+			if (place.canShow()) places << place;
+		if (places.size() < 2) {
+			add(menu, finding.text, places.value(0));
+			continue;
+		}
+		QString title = finding.text;
+		QMenu *sub = menu->addMenu(title.replace(QLatin1Char('&'), QLatin1String("&&")));
+		for (const auto &place : places.mid(0, listed)) {
+			QStringList parts {place.text, place.folio, place.cell};
+			parts.removeAll(QString());
+			add(sub, parts.join(QStringLiteral(", ")), place);
+		}
+		more(sub, int(places.size()));
+	}
+	more(menu, int(news.size()));
+	menu->addSeparator();
+	QPointer<LiveCheck> asked = check;
+	connect(menu->addAction(tr("Do not report these again")), &QAction::triggered,
+			this, [asked]() {if (asked) asked->dismiss();});
+	menu->addAction(m_check_project);
 }
 
 /**
@@ -1320,6 +1405,19 @@ void QETDiagramEditor::setUpActions()
 	m_layers_status_button->setAutoRaise(true);
 	m_layers_status_button->setToolTip(tr("Show or hide drawing layers, or open layer settings"));
 	statusBar()->addPermanentWidget(m_layers_status_button);
+		//Check while drawing: hidden as long as the edits bring in nothing
+	m_live_check_button = new QToolButton(this);
+	m_live_check_button->setObjectName(QStringLiteral("live_check_button"));
+	m_live_check_button->setIcon(style()->standardIcon(QStyle::SP_MessageBoxWarning));
+	m_live_check_button->setMenu(new QMenu(m_live_check_button));
+	m_live_check_button->setPopupMode(QToolButton::InstantPopup);
+	m_live_check_button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+	m_live_check_button->setAutoRaise(true);
+	m_live_check_button->setToolTip(tr("What the last edits brought in; a click lists it"));
+	connect(m_live_check_button->menu(), &QMenu::aboutToShow,
+			this, &QETDiagramEditor::fillLiveCheckMenu);
+	statusBar()->addPermanentWidget(m_live_check_button);
+	m_live_check_button->hide();
 
 	m_selection_filter_button = new QToolButton(this);
 	m_selection_filter_button->setMenu(m_selection_filter_menu);
@@ -2409,6 +2507,9 @@ void QETDiagramEditor::setUpActions()
 		//A bridge across terminals: what it crosses becomes the terminals
 		//the bridge lands on.
 	m_add_bridge	   = m_add_item_actions_group.addAction(QET::Icons::Bridge,     tr("Draw a bridge"));
+		//A shield around a cable: the ring, and the connection point
+		//it is wired from
+	m_add_shield	   = m_add_item_actions_group.addAction(QET::Icons::Shield, tr("Draw a shield"));
 
 	add_text     ->setStatusTip(tr("Adds a text field to the current sheet"));
 	add_image    ->setStatusTip(tr("Add an image to the current sheet"));
@@ -2428,6 +2529,7 @@ void QETDiagramEditor::setUpActions()
 	m_add_dimension_linear->setStatusTip(tr("Adds a linear dimension to the current sheet"));
 	m_add_dimension_chain ->setStatusTip(tr("Adds a chain dimension to the current sheet"));
 	m_add_bridge    ->setStatusTip(tr("Draws a bridge over terminals: every terminal crossed becomes one of its connections"));
+	m_add_shield    ->setStatusTip(tr("Draws the shield of a cable: a ring around the cable, wired from a connection point"));
 		//A frame with its own =plant +location: the symbols drawn inside it
 		//take them (see StructureBoxItem)
 	QAction *add_structure_box = m_add_item_actions_group.addAction(QET::Icons::PartRectangle, tr("Add a structure box"));
@@ -2451,6 +2553,7 @@ void QETDiagramEditor::setUpActions()
 	m_add_dimension_linear->setData(QStringLiteral("dimension_linear"));
 	m_add_dimension_chain ->setData(QStringLiteral("dimension_chain"));
 	m_add_bridge    ->setData(QStringLiteral("bridge"));
+	m_add_shield    ->setData(QStringLiteral("shield"));
 	add_structure_box->setData(QStringLiteral("structure_box"));
 
 	add_text->setCheckable(true);
@@ -2462,6 +2565,7 @@ void QETDiagramEditor::setUpActions()
 	add_path->setCheckable(true);
 	m_add_cable->setCheckable(true);
 	m_add_bridge->setCheckable(true);
+	m_add_shield->setCheckable(true);
 	add_fillet->setCheckable(true);
 	m_add_dimension_linear->setCheckable(true);
 	m_add_dimension_chain->setCheckable(true);
@@ -4300,6 +4404,10 @@ void QETDiagramEditor::addItemGroupTriggered(QAction *action)
 	{
 		diagram_event = new DiagramEventAddBridge(d);
 	}
+	else if (value == QLatin1String("shield"))
+	{
+		diagram_event = new DiagramEventAddShield(d);
+	}
 	else if (value == "fillet")
 		diagram_event = new DiagramEventFillet (d);
 	else if (value == "image")
@@ -5731,7 +5839,7 @@ void QETDiagramEditor::readSettingsState()
 	// etat de la fenetre (barres d'outils, docks...)
 	QVariant state = settings.value("diagrameditor/state");
 	if (state.isValid()) {
-		if (!restoreState(state.toByteArray())) {
+		if (!MainWindowState::restore(this, state.toByteArray())) {
 			settings.remove("diagrameditor/state");
 		}
 	}
@@ -6176,6 +6284,7 @@ void QETDiagramEditor::subWindowActivated(QMdiSubWindow *subWindows)
 	if (m_check_panel_dock && m_check_panel_dock->isVisible()) {
 		m_check_panel_dock->setProject(currentProject());
 	}
+	updateLiveCheck();
 }
 
 /**

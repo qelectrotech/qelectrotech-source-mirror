@@ -23,6 +23,7 @@
 #include "../devicetype/devicetypeplacement.h"
 #include "../diagram.h"
 #include "../diagramevent/macrolabels.h"
+#include "../duplicatelabels.h"
 #include "../materiallist/findpartdialog.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/structureboxitem.h"
@@ -58,22 +59,30 @@ namespace
 		/// The role of a suggestion holding its part number
 	const int PartNumberRole = Qt::UserRole + 1;
 
-		/// The strip and the number of the last terminal placed in @p project:
-		/// kept on the project itself, so it goes with it
+		/// The strip, the number and the place of the last terminal placed in
+		/// @p project: kept on the project itself, so it goes with it
 	const char *LastTerminal = "placeLabelPartLastTerminal";
 
-	QPair<QString, int> lastTerminal(QETProject *project)
+	struct LastPlaced
+	{
+		QString strip;
+		int number = 0;
+		QString place;
+	};
+
+	LastPlaced lastTerminal(QETProject *project)
 	{
 		if (!project) return {};
 		const QStringList last = project->property(LastTerminal).toStringList();
-		if (last.size() != 2) return {};
-		return {last.at(0), last.at(1).toInt()};
+		if (last.size() != 3) return {};
+		return {last.at(0), last.at(1).toInt(), last.at(2)};
 	}
 
-	void setLastTerminal(QETProject *project, const QString &strip, int number)
+	void setLastTerminal(QETProject *project, const LastPlaced &last)
 	{
 		if (project)
-			project->setProperty(LastTerminal, QStringList{strip, QString::number(number)});
+			project->setProperty(LastTerminal, QStringList{
+					last.strip, QString::number(last.number), last.place});
 	}
 
 	QETProject *projectOf(Element *element)
@@ -100,18 +109,22 @@ namespace
 	}
 
 		/// The numbers the terminals of the project hold in the strip @p strip
+		/// at the place of @p symbol: X1 of =A and X1 of =B are two strips,
+		/// as for the duplicate check
 	QSet<QString> numbersOf(Element *symbol, const QString &strip)
 	{
 		QSet<QString> numbers;
 		QETProject *project = projectOf(symbol);
 		if (!project) return numbers;
+		const QString place = DuplicateLabels::place(symbol);
 		for (Diagram *diagram : project->diagrams()) {
 			for (Element *element : diagram->elements()) {
 				if (element == symbol || !(element->linkType() & Element::Terminale)) continue;
 				QString other, number;
 				if (splitTerminal(element->elementInformations()
 								  .value(QETInformation::ELMT_LABEL).toString(), &other, &number)
-					&& other.compare(strip, Qt::CaseInsensitive) == 0)
+					&& other.compare(strip, Qt::CaseInsensitive) == 0
+					&& DuplicateLabels::place(element) == place)
 					numbers << number;
 			}
 		}
@@ -470,13 +483,15 @@ bool PlaceLabelPartDialog::asksFor(Element *symbol)
 
 /**
 	@return the lowest number above @p from free in the strip @p strip
-	of @p symbol's project
+	at @p symbol's place
 */
 QString PlaceLabelPartDialog::nextFreeTerminal(Element *symbol, const QString &strip)
 {
 	const QSet<QString> held = numbersOf(symbol, withoutSign(strip));
-	const QPair<QString, int> last = lastTerminal(projectOf(symbol));
-	int number = last.first.compare(withoutSign(strip), Qt::CaseInsensitive) == 0 ? last.second + 1 : 1;
+	const LastPlaced last = lastTerminal(projectOf(symbol));
+	const bool goes_on = last.strip.compare(withoutSign(strip), Qt::CaseInsensitive) == 0
+			&& last.place == DuplicateLabels::place(symbol);
+	int number = goes_on ? last.number + 1 : 1;
 	while (held.contains(QString::number(number))) ++number;
 	return QString::number(number);
 }
@@ -496,8 +511,8 @@ QString PlaceLabelPartDialog::proposedLabel(Element *symbol)
 	if (symbol->linkType() & Element::Terminale) {
 		const QString own = ownLabel(symbol);
 		if (!own.isEmpty()) return own;
-		const QPair<QString, int> last = lastTerminal(projectOf(symbol));
-		const QString strip = last.first.isEmpty() ? QStringLiteral("X1") : last.first;
+		const LastPlaced last = lastTerminal(projectOf(symbol));
+		const QString strip = last.strip.isEmpty() ? QStringLiteral("X1") : last.strip;
 		return strip + QLatin1Char(':') + nextFreeTerminal(symbol, strip);
 	}
 	const QString own = ownLabel(symbol);
@@ -584,7 +599,7 @@ QUndoCommand *PlaceLabelPartDialog::apply(Element *symbol, const QString &label,
 	if ((symbol->linkType() & Element::Terminale) && splitTerminal(new_label, &strip, &number)) {
 		bool numeric = false;
 		const int n = number.toInt(&numeric);
-		if (numeric) setLastTerminal(project, strip, n);
+		if (numeric) setLastTerminal(project, {strip, n, DuplicateLabels::place(symbol)});
 	}
 	return undo;
 }

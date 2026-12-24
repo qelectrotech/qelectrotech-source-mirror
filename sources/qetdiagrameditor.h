@@ -97,6 +97,9 @@ class QETDiagramEditor : public QETMainWindow
 		bool drawGrid() const;
 		void openBackupFiles (QList<KAutoSaveFile *> backup_files);
 		void openWorkingCopies(const QList<WorkingCopyRecovery::LeftWorkingCopy> &copies);
+			/// Start or stop checking while drawing, as the settings say,
+			/// and show what it found
+		void updateLiveCheck();
 
 	  protected:
 		bool event(QEvent *) override;
@@ -123,6 +126,7 @@ class QETDiagramEditor : public QETMainWindow
 		void setUpAutonumberingWidget();
 		void setUpDeviceNavigatorDock();
 		void setUpCheckPanelDock();
+		void fillLiveCheckMenu();
 		void setUpActions       ();
 		void setUpToolBar       ();
 		void setUpMenu          ();
@@ -348,6 +352,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_add_dimension_linear = nullptr,  ///< Add linear dimension
 		*m_add_dimension_chain = nullptr,   ///< Add chain dimension
 		*m_add_bridge = nullptr,	///< Draw a bridge over terminals
+		*m_add_shield = nullptr,	///< Draw the shield of a cable
 		*m_draw_grid,			///< Switch the background grid display or not
 		*m_draw_guides = nullptr,	///< Switch the custom guides display or not
 		*m_cell_rulers = nullptr,	///< Keep the folio column/row headers in sight or not
@@ -424,6 +429,7 @@ class QETDiagramEditor : public QETMainWindow
 		QToolButton *m_grid_step_button = nullptr;
 		QMenu *m_layers_status_menu = nullptr;		///< Status bar: quick layer visibility toggles and settings
 		QToolButton *m_layers_status_button = nullptr;	///< Status bar: Layers button beside the selection filter
+		QToolButton *m_live_check_button = nullptr;	///< Status bar: what the last edits brought in (LiveCheck), hidden when nothing
 		QMenu *m_selection_filter_menu = nullptr;	///< What a click, a selection rectangle and Select All pick
 		QToolButton *m_selection_filter_button = nullptr;	///< Status bar: the selection filter, with the same menu
 		QToolButton *m_grid_status_button = nullptr;	///< Status bar: the grid step, with the same menu

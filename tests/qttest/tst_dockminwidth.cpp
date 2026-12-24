@@ -41,6 +41,8 @@
 #include <QVBoxLayout>
 #include <QWidgetItemV2>
 
+#include <new>
+
 /**
 	A layout item of the kind Qt's layouts make, which its widget knows
 	of, that asks its widget for its size hint when measured, and notes
@@ -491,6 +493,48 @@ class tst_dockminwidth : public QObject
 
 			editor->removeDockWidget(dock);
 			delete dock;
+		}
+
+		/**
+			A dock made at the address of one that was deleted, as may
+			happen when an editor window is closed and another opened: its
+			grid goes one half below the other too.
+		*/
+		void dockAtTheAddressOfADeletedOne()
+		{
+			QETDiagramEditor *editor = QetAppTest::editor();
+			alignas(QDockWidget) char place[sizeof(QDockWidget)];
+			for (int round = 0; round < 2; ++round) {
+				auto *dock = new (place) QDockWidget(QStringLiteral("Again"), editor);
+				auto *content = new QWidget(dock);
+				auto *outer = new QVBoxLayout(content);
+				auto *group = new QGroupBox(QStringLiteral("Group"), content);
+				auto *grid = new QGridLayout(group);
+				QLineEdit *right = nullptr;
+				for (int c = 0; c < 4; ++c) {
+					right = new QLineEdit(group);
+					right->setMinimumWidth(80);
+					grid->addWidget(right, 0, c);
+				}
+				outer->addWidget(group);
+				dock->setWidget(content);
+				editor->addDockWidget(Qt::RightDockWidgetArea, dock);
+				dock->show();
+				QTest::qWait(100);
+				editor->resizeDocks({dock}, {200}, Qt::Horizontal);
+				const auto row = [grid, right]() {
+					int row = -1, column = -1, row_span = 0, column_span = 0;
+					grid->getItemPosition(grid->indexOf(right), &row, &column,
+							      &row_span, &column_span);
+					return row;
+				};
+				const bool narrow = QTest::qWaitFor([&row]() { return row() == 1; });
+				const int width = dock->width();
+				editor->removeDockWidget(dock);
+				dock->~QDockWidget();
+				QVERIFY2(narrow, qPrintable(QStringLiteral("round %1, dock %2")
+							    .arg(round + 1).arg(width)));
+			}
 		}
 
 		/**

@@ -21,6 +21,7 @@
 #include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <connectionsymbols.h>
+#include <cutpaste.h>
 #include <scripting/liveserver.h>
 #include <scripting/assistantinfo.h>
 
@@ -230,6 +231,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
 	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
 	ui->m_symbol_ask_label_part_cb->setChecked(QetSettings::askLabelAndPartPlacingSymbol());
+	ui->m_check_while_drawing_cb->setChecked(QetSettings::checkWhileDrawing());
 	{
 		using Numbers = QetSettings::SplitWireNumbers;
 		QComboBox *cb = ui->m_split_wire_numbers_cb;
@@ -265,6 +267,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	}
 	ui->m_use_gesture_trackpad->setChecked(settings.value("diagramview/gestures", false).toBool());
 	ui->m_save_label_paste->setChecked(settings.value("diagramcommands/erase-label-on-copy", true).toBool());
+	ui->m_cut_paste_keeps_links_cb->setChecked(CutPaste::keepsLinks());
 	ui->m_autonumber_pasted->setChecked(settings.value("diagramcommands/autonumber-pasted-elements", true).toBool());
 	ui->m_enable_chained_reports->setChecked(settings.value("project/enable-chained-reports", false).toBool());
 	ui->m_remember_last_dir_cb->setChecked(QetSettings::rememberLastDir());
@@ -635,6 +638,7 @@ void GeneralConfigurationPage::applyConf()
 
 		//DIAGRAM COMMAND
 	settings.setValue("diagramcommands/erase-label-on-copy", ui->m_save_label_paste->isChecked());
+	CutPaste::setKeepsLinks(ui->m_cut_paste_keeps_links_cb->isChecked());
 	settings.setValue("diagramcommands/autonumber-pasted-elements", ui->m_autonumber_pasted->isChecked());
 	settings.setValue("project/enable-chained-reports", ui->m_enable_chained_reports->isChecked());
 	QetSettings::setRememberLastDir(ui->m_remember_last_dir_cb->isChecked());
@@ -683,6 +687,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setFoliosListedByGroup(ui->m_folios_by_group_cb->isChecked());
 	QetSettings::setAskLabelsPlacingMacro(ui->m_macro_ask_labels_cb->isChecked());
 	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
+	QetSettings::setCheckWhileDrawing(ui->m_check_while_drawing_cb->isChecked());
 	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(
 		ui->m_split_wire_numbers_cb->currentData().toInt()));
 	QetSettings::setCellFromDrawnHeaders(ui->m_cell_from_drawn_headers_cb->isChecked());

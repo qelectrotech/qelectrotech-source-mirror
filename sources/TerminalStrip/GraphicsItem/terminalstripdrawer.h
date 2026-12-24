@@ -38,6 +38,10 @@ namespace TerminalStripDrawer
 		QString name;
 		QString wire;
 		int slot{-1};
+			///True for the stub a shield of that cable comes down by,
+			///false for the terminal's own wires: a terminal can be the
+			///shield of a cable and have wires of its own at once
+		bool shield{false};
 
 		QString key() const
 		{
@@ -186,6 +190,17 @@ namespace TerminalStripDrawer
 			virtual QVector<QSharedPointer<AbstractRealTerminalInterface>> realTerminals() const = 0;
 	};
 
+		///The cables of a project which have a shield drawn: @a ring
+		///the ones a strip draws a ring around, @a pe the ones whose
+		///shield lands on no terminal at all and goes to the earth
+		///instead -- a shield landing on a terminal of another strip is
+		///drawn as that terminal's shield, not as PE
+	struct ShieldedCables
+	{
+		QVector<QUuid> ring;
+		QVector<QUuid> pe;
+	};
+
 	class AbstractTerminalStripInterface
 	{
 		public:
@@ -195,6 +210,10 @@ namespace TerminalStripDrawer
 			virtual QString location() const = 0;
 			virtual QString name() const = 0;
 			virtual bool cableAbove(const QString &) const { return false; }
+			//Which cables of the project have a shield drawn, and of
+			//those which go to the earth because their shield lands on
+			//no terminal at all
+		virtual ShieldedCables shieldsOf() const { return {}; }
 			virtual QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const = 0;
 	};
 
@@ -223,6 +242,7 @@ namespace TerminalStripDrawer
 			QString location() const override;
 			QString name() const override;
 			bool cableAbove(const QString &key) const override;
+			ShieldedCables shieldsOf() const override;
 			QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const override;
 
 		private:

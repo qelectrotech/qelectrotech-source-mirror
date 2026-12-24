@@ -499,6 +499,9 @@ class QETProject : public QObject
 		void removeDeviceType(const QString &name);
 		bool chainedReports() const;
 		void setChainedReports(bool enable);
+			/// The last cut, until it is pasted or undone (CutPaste)
+		QUuid pendingCut() const {return m_pending_cut;}
+		void setPendingCut(const QUuid &cut) {m_pending_cut = cut;}
 		bool hasChainedReportsAttribute() const;
 			/// What two folio reports must share to be chained together
 			/// (reportMatchKey()): the label each of them carries, or the
@@ -982,6 +985,7 @@ class QETProject : public QObject
 		QetDbFile::OutsideEdit m_outside_edit = QetDbFile::OutsideEdit::Refuse;
 		int m_next_backup_slot = 0;
 		QUuid m_uuid = QUuid::createUuid();
+		QUuid m_pending_cut;	///< see pendingCut()
 		QHash<QString, int> m_derived_uuid_keys;
 		QSet<QUuid> m_saved_item_uuids;
 			/// While opening: per uuid carried by several symbols, the copy

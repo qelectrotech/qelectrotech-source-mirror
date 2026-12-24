@@ -22,6 +22,7 @@
 #include <cable/cablecopy.h>
 #include <cable/cablepart.h>
 #include <cable/editcablecommand.h>
+#include <cutpaste.h>
 #include <diagram.h>
 #include <foliogrid.h>
 #include <diagramcommands.h>
@@ -89,6 +90,9 @@
 		db->setUpdateBlocked(true);
 	}
 
+	m_move = CutPaste::isMove(m_diagram->project(), document_xml);
+	if (m_move) m_cut = m_diagram->project()->pendingCut();
+
 		//Load items at their original XML coordinates. A cable line
 		//comes back through its own list rather than through the
 		//content: the cable owns it, so it is not one of the folio's
@@ -112,7 +116,8 @@
 		//copy follows, and erases it itself. None of it is written to the
 		//project's store: the copy still has the uuid of the symbol copied,
 		//whose information the store holds under it.
-	if (QSettings().value("diagramcommands/erase-label-on-copy", true).toBool())
+	if (!m_move
+		&& QSettings().value("diagramcommands/erase-label-on-copy", true).toBool())
 	{
 		for (Element *e : std::as_const(m_content.m_elements)) {
 			m_copied_information.append({e, e->elementInformations()});
@@ -700,8 +705,15 @@ void DiagramEventAddPaste::commit()
 	}
 	m_copied_information.clear();
 
+		//The cut was undone, or pasted elsewhere, while the symbols
+		//followed the cursor: what lands is a copy
+	if (m_move && m_diagram->project()->pendingCut() != m_cut) {
+		m_move = false;
+	}
+
 PasteNumberingImport::push(m_diagram->views().isEmpty() ? nullptr : m_diagram->views().first(),
-							   m_diagram, m_content, m_copied_schemes, cable_commands + bridge_commands);
+							   m_diagram, m_content, m_copied_schemes, cable_commands + bridge_commands,
+							   m_move);
 
 		//The undo stack has just run its first redo, which may have
 		//renewed the identity of a pasted conductor: the cores are

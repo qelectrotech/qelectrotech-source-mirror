@@ -156,6 +156,24 @@ class tst_cablelist : public QObject
 									QStringLiteral("=FACTORY+CP1-W1|2|3|")}));
 	}
 
+	void coreNamesCanBeLeftOffTheDrawing()
+	{
+		QETProject project;
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		QVERIFY(w1->properties().show_core_names);      //as ever, unless asked
+		QDomDocument document;
+		QVERIFY(!w1->toXml(document).hasAttribute(QStringLiteral("show_core_names")));
+
+		CableProperties properties = w1->properties();
+		properties.show_core_names = false;
+		w1->setProperties(properties);
+		const QDomElement saved = w1->toXml(document);
+		QCOMPARE(saved.attribute(QStringLiteral("show_core_names")), QStringLiteral("0"));
+		Cable copy(&project);
+		copy.fromXml(saved);
+		QVERIFY(!copy.properties().show_core_names);
+	}
+
 	void oneRowPerCable()
 	{
 		QETProject project;
