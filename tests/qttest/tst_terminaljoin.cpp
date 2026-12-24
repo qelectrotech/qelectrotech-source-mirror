@@ -50,6 +50,7 @@
 #include "TerminalStrip/terminalstripbridge.h"
 #include "diagram.h"
 #include "duplicatelabels.h"
+#include "factory/elementfactory.h"
 #include "labellistexport.h"
 #include "ui/terminalnumberingdialog.h"
 #include "ui/terminalpropertieswidget.h"
@@ -63,6 +64,7 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/terminal.h"
+#include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
 #include "qetresult.h"
 
@@ -1150,6 +1152,61 @@ class tst_terminaljoin : public QObject
 		};
 		QCOMPARE(rows_(QStringLiteral("designation = 4711")), 1);
 		QCOMPARE(rows_(QStringLiteral("designation = 4711 AND quantity > 5")), 0);
+	}
+
+		//Three symbols, or a device type: whatever the order, the line
+		//tells of one part, and all that is known of it
+	void theOnePartOfAJoinedBlock()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+			//The strip has two terminals: one more of the same symbol
+		int state_ = 0;
+		auto *element_ = qobject_cast<TerminalElement *>(ElementFactory::Instance()->createElement(
+				head()->element()->location(), nullptr, &state_));
+		QVERIFY(element_);
+		head()->element()->diagram()->addItem(element_);
+		const auto third_ = element_->realTerminal();
+		QVERIFY(strip->addTerminal(third_));
+		strip->unBridge({head(), other()});
+		const QStringList keys_{"designation", "manufacturer_reference", "device_type",
+								"supplier"};
+		const auto set_ = [&keys_](const QSharedPointer<RealTerminal> &real,
+								   const QString &label, const QString &values) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			info_.addValue(QStringLiteral("label"), label);
+			for (int i = 0 ; i < keys_.size() ; ++i)
+				info_.addValue(keys_.at(i), values.split(QLatin1Char('|')).at(i));
+			real->element()->setElementInformations(info_);
+		};
+		const auto line_ = [this, &keys_]() {
+			m_project->dataBase()->updateDB();
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			QStringList line;
+			if (!query_.exec(QStringLiteral("SELECT %1 FROM element_nomenclature_view "
+											"WHERE label LIKE 'XJ:%'")
+							 .arg(keys_.join(QLatin1Char(',')))) || !query_.next())
+				return query_.lastError().text();
+			for (int i = 0 ; i < keys_.size() ; ++i) line << query_.value(i).toString();
+			return query_.next() ? QStringLiteral("two lines") : line.join(QLatin1Char('|'));
+		};
+		set_(head(), QStringLiteral("XJ:1"), QStringLiteral("|TB-1||"));
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("99|TB-2||S2"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("4711|TB-1||S1"));
+		QVERIFY(strip->joinTerminals(head(), {other(), third_}));
+		QCOMPARE(line_(), QStringLiteral("4711|TB-1||S1"));
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("4711|TB-1||S1"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("99|TB-2||S2"));
+		QCOMPARE(line_(), QStringLiteral("4711|TB-1||S1"));
+			//Two which agree with the first and not with each other
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("4711|||"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("99|||S2"));
+		QCOMPARE(line_(), QStringLiteral("4711|TB-1||"));
+			//The device type names the part too
+		set_(head(), QStringLiteral("XJ:1"), QStringLiteral("||TA|"));
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("|TB-2|TB|S2"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("|||S3"));
+		QCOMPARE(line_(), QStringLiteral("||TA|S3"));
 	}
 
 		//A joined symbol is at the stage of its level, whatever its own

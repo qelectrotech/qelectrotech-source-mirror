@@ -5510,37 +5510,55 @@ static QList<QPair<QString, int>> joinedBlockKeys()
 	blocks to the symbol e which is their line: for each of
 	joinedBlockKeys() the one of the first symbol which has it, with the
 	place of that symbol in front, in six digits. A symbol which names
-	another part than the ones before it tells nothing of that part:
-	the line would mix the two.
+	another part than the first one which names any tells nothing of that
+	part, or the line would mix the two; neither does one which names
+	another than those which are left.
 */
 static QString joinedBlockSql()
 {
+	const QString filled = QStringLiteral("TRIM(COALESCE(%1, '')) <> ''");
 		//The first value of %1 in the block, with its place in front
 	const QString first = QStringLiteral(
-		"MIN(CASE WHEN TRIM(COALESCE(%1, '')) <> '' "
-		"THEN SUBSTR('00000' || n, -6) || %1 END)");
-		//Of each part, whether this symbol names no other one
-	QString same_part;
+		"MIN(CASE WHEN %2 THEN SUBSTR('00000' || n, -6) || %1 END)");
+	const QString agree = QStringLiteral(
+		"(TRIM(COALESCE(%1, '')) = '' OR TRIM(COALESCE(%2, '')) = '' "
+		"OR LOWER(TRIM(%1)) = LOWER(TRIM(%2)))");
+	const QString in_block = QStringLiteral(" OVER (PARTITION BY line_uuid)");
+		//Of each part: the first symbol which names one, whether this one
+		//agrees with it, and with the others which do
+	QString names_part, like_first, same_part;
 	for (int part = 0 ; part < 5 ; ++part) {
 		const QString suffix = part
 				? QStringLiteral("_auxiliary%1").arg(part) : QString();
 		QStringList names{QETInformation::ELMT_DESIGNATION + suffix,
 						  QETInformation::ELMT_MANUFACTURER + suffix,
 						  QETInformation::ELMT_MANUFACTURER_REF + suffix,
-						  QETInformation::ELMT_MACHINE_MANUFACTURER_REF + suffix,
-						  part ? QStringLiteral("auxiliary%1").arg(part)
-							   : QETInformation::ELMT_MODEL};
-		for (QString &name : names) {
-			name = QStringLiteral("(TRIM(COALESCE(%1, '')) = '' OR LOWER(TRIM(%1)) = "
-								  "LOWER(TRIM(SUBSTR(%2 OVER (PARTITION BY line_uuid), 7))))")
-					.arg(name, first.arg(name));
+						  QETInformation::ELMT_MACHINE_MANUFACTURER_REF + suffix};
+		if (part) {
+			names << QStringLiteral("auxiliary%1").arg(part);
+		} else {
+			names << QETInformation::ELMT_MODEL << QETInformation::ELMT_DEVICE_TYPE;
 		}
-		same_part += QStringLiteral(", (%1) AS same_part%2")
-				.arg(names.join(QStringLiteral(" AND "))).arg(part);
+		QStringList any, like, same;
+		for (const QString &name : std::as_const(names)) {
+			any << filled.arg(name);
+			like << agree.arg(name, QStringLiteral("MAX(CASE WHEN n = first_part%1 THEN %2 END)")
+							  .arg(QString::number(part), name) + in_block);
+			same << agree.arg(name, QStringLiteral("SUBSTR(%1, 7)").arg(
+				first.arg(name, QStringLiteral("like_first%1 AND %2")
+						  .arg(QString::number(part), filled.arg(name))) + in_block));
+		}
+		const QString and_ = QStringLiteral(" AND ");
+		names_part += QStringLiteral(", MIN(CASE WHEN %1 THEN n END)%2 AS first_part%3")
+				.arg(any.join(QStringLiteral(" OR ")), in_block, QString::number(part));
+		like_first += QStringLiteral(", (%1) AS like_first%2")
+				.arg(like.join(and_), QString::number(part));
+		same_part += QStringLiteral(", (like_first%2 AND %1) AS same_part%2")
+				.arg(same.join(and_), QString::number(part));
 	}
 	QString columns;
 	for (const auto &key : joinedBlockKeys()) {
-		columns += QStringLiteral(", ") + first.arg(key.first);
+		columns += QStringLiteral(", ") + first.arg(key.first, filled.arg(key.first));
 		if (key.second >= 0) {
 			columns += QStringLiteral(" FILTER (WHERE same_part%1)").arg(key.second);
 		}
@@ -5548,10 +5566,12 @@ static QString joinedBlockSql()
 	}
 	return QStringLiteral(" LEFT JOIN (SELECT line_uuid AS element_uuid")
 			+ columns
-			+ QStringLiteral(" FROM (SELECT m.line_uuid, m.n, ji.*") + same_part
-			+ QStringLiteral(" FROM (") + blockSymbolsSql()
+			+ QStringLiteral(" FROM (SELECT *") + same_part
+			+ QStringLiteral(" FROM (SELECT *") + like_first
+			+ QStringLiteral(" FROM (SELECT *") + names_part
+			+ QStringLiteral(" FROM (SELECT m.line_uuid, m.n, ji.* FROM (") + blockSymbolsSql()
 			+ QStringLiteral(") m JOIN element_info ji ON ji.element_uuid = m.element_uuid "
-							 "WHERE m.symbols > 1 AND NOT m.excluded) "
+							 "WHERE m.symbols > 1 AND NOT m.excluded)))) "
 							 "GROUP BY line_uuid) jb ON jb.element_uuid = e.uuid");
 }
 
