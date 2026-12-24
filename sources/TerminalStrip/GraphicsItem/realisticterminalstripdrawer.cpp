@@ -742,6 +742,10 @@ struct BridgePoint
 		}
 
 		QVector<Helpers::CableCell> cells;
+			//Worked out once for the whole strip: which of its cables
+			//have a shield drawn, shared by every terminal carrying
+			//such a cable
+		const auto shields{strip.shieldsOf()};
 		const auto columns_{geometry(&strip)};
 		for (int i_ = 0 ; i_ < columns_.size() ; ++i_)
 		{
@@ -757,7 +761,8 @@ struct BridgePoint
 				Helpers::appendCableCells(cells, strip, real_t,
 					QRectF{x_ + w_ * k / levels_, length_ * insets.first,
 						   w_ / levels_, length_ * (1 - insets.first - insets.second)},
-					above, real_t ? splitByEntry(*real_t).places(above) : -1);
+					above, real_t ? splitByEntry(*real_t).places(above) : -1,
+					shields);
 			}
 
 			x_ += w_ + gapAfterMm(columns_, i_, pattern) * s_;
@@ -914,6 +919,15 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 	extra_bottom_ = qMax(extra_bottom_, wires_bottom_ - length_);
 	QRectF rect{0, -extra_top_, width_mm_ * s_,
 				length_ + extra_bottom_ + extra_top_};
+		//The PE symbol beside a ring which goes to PE stands past the
+		//right edge of the strip when that cable is the last one: the
+		//room for it, or it is drawn over the border
+	for (const auto &cell : std::as_const(lower_cables)) {
+		if (cell.shield_to_pe) {
+			rect.setWidth(rect.width() + Helpers::pe_symbol_room);
+			break;
+		}
+	}
 	if (!lower_cables.isEmpty()) {
 		rect = rect.united(Helpers::coreTargetBoxBounds(
 			lower_cables, pattern, wires_bottom_));

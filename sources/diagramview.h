@@ -147,14 +147,21 @@ class DiagramView : public PaletteGraphicsView
 		/// Last viewport transform the rulers were painted for
 		QTransform m_rulers_transform;
 		qreal m_shown_zoom = 0;
-			/// Where the viewport stood in the window when last resized;
-			/// empty for a folio in a sub-window
+			/// Where the viewport stood in the window when last resized or
+			/// moved; empty for a folio in a sub-window
 		std::optional<QPoint> m_place;
-			/// The point of the folio the last resize wanted at the top left
-			/// corner, and the viewport transform the scroll bars allowed
-		QPointF m_resized_origin;
+			/// The point of the folio the last resize or move wanted at
+			/// the top left corner, and the viewport transform the scroll
+			/// bars allowed; no point once scrolled since
+		std::optional<QPointF> m_resized_origin;
 		QTransform m_resized_transform;
+			/// The view moves the scroll bars itself, to keep the drawing still
+		bool m_keeping_still = false;
+		bool m_move_noted = false;
 		QPoint moveSinceLastResize();
+		QPointF wantedOrigin() const;
+		void keepStill(const QPointF &origin, const QPoint &moved);
+		void keepStillAfterMove();
 		bool m_cell_lines_shown = false;
 		bool m_revision_changes_shown = true;
 		void drawRevisionChanges(QPainter *painter, const QRectF &rect);
@@ -255,6 +262,9 @@ class DiagramView : public PaletteGraphicsView
 		bool m_releasing_focus = false;
 		void paintEvent(QPaintEvent *event) override;
 		void resizeEvent(QResizeEvent *event) override;
+		void showEvent(QShowEvent *event) override;
+		void scrollContentsBy(int dx, int dy) override;
+		bool eventFilter(QObject *watched, QEvent *event) override;
 		bool viewportEvent(QEvent *event) override;
 		void drawBackground(QPainter *painter, const QRectF &rect) override;
 		void drawForeground(QPainter *painter, const QRectF &rect) override;

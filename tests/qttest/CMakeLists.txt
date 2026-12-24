@@ -81,6 +81,15 @@ add_executable(tst_darkselectionframe tst_darkselectionframe.cpp
 add_test(NAME tst_darkselectionframe COMMAND tst_darkselectionframe)
 target_include_directories(tst_darkselectionframe PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_darkselectionframe PRIVATE Qt::Test Qt::Widgets)
+# The docks of a main window keep their saved width when the window system
+# grows the window as it opens (Wayland).
+add_executable(tst_mainwindowstate tst_mainwindowstate.cpp
+  ${QET_DIR}/sources/utils/mainwindowstate.cpp ${QET_DIR}/sources/utils/mainwindowstate.h)
+add_test(NAME tst_mainwindowstate COMMAND tst_mainwindowstate)
+set_tests_properties(tst_mainwindowstate PROPERTIES
+  ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+target_include_directories(tst_mainwindowstate PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_mainwindowstate PRIVATE Qt::Test Qt::Widgets)
 # MSVC's Debug libraries make QElectroTech five to eight times slower than a
 # GCC build, for which the tests' time limits were chosen. Every limit is
 # multiplied by this scale: ctest's below, and the tests' own through
@@ -798,6 +807,7 @@ qet_add_app_test(tst_companyprefixes tst_companyprefixes.cpp)
 # A quick second click on the same spot reaches the shape tools as a
 # double-click: it must still start the next line, rectangle or ellipse.
 qet_add_app_test(tst_shapequickclick tst_shapequickclick.cpp)
+qet_add_app_test(tst_shieldtool tst_shieldtool.cpp)
 # While a tool runs, a double-click it does not use reaches it as a click
 # and never opens the properties of the item under the cursor.
 qet_add_app_test(tst_tooldoubleclick tst_tooldoubleclick.cpp)

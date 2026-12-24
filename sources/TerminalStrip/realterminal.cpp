@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "realterminal.h"
+#include "shield/shieldshapeitem.h"
 #include "GraphicsItem/terminalstripdrawer.h"
 #include "terminalstrip.h"
 #include <qetgraphicsitem/terminalelement.h>
@@ -112,7 +113,7 @@ namespace
 					});
 				if (!duplicate) {
 					cores.append({cable->uuid(), cable->designation(), wire,
-								  properties.m_cable_slot,
+								  properties.m_cable_slot, false,
 								  project->terminalSides()
 										? edgeOf(sideAt(terminal, conductor))
 										: TerminalStripDrawer::Edge::Automatic});
@@ -917,12 +918,33 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::connectionsOf(
 {
 	if (cores.isEmpty() && hasData()) {
 		if (const auto *screen = shieldCable())
-			return {{screen->uuid(), screen->designation(), {}, -1}};
+			return {{screen->uuid(), screen->designation(), {}, -1, true}};
 		const auto info = terminalData().m_informations;
 		const auto name = info.value(cableInfoKey()).toString();
 		if (!name.isEmpty()) {
-			cores.append({QUuid(), name, info.value(cableWireInfoKey()).toString()});
+				//A terminal named by hand as the shield of a cable has
+				//no shield cable to say so: the name is all there is
+			cores.append({QUuid(), name,
+						  info.value(cableWireInfoKey()).toString(), -1,
+						  isShield()});
 		}
+	}
+		//A terminal which has its own wires and is also the shield of a
+		//cable shows both: the wires, and the stub the shield comes down
+		//by. A shield lands on a terminal which is wired too -- without
+		//this the ring was only ever drawn for a terminal whose shield
+		//cable was all it had
+	if (const auto *screen = shieldCable()) {
+		const QUuid shield_uuid = screen->uuid();
+		bool already = false;
+		for (const auto &connection : cores) {
+			if (connection.uuid == shield_uuid) {
+				already = true;
+				break;
+			}
+		}
+		if (!already)
+			cores.append({shield_uuid, screen->designation(), {}, -1, true});
 	}
 	return cores;
 }
@@ -1269,6 +1291,11 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 				|| !conductor->terminal1 || !conductor->terminal2) {
 				continue;
 			}
+				//The wire of a shield is the shield's stub, drawn
+				//under the strip together with its ring: it is no wire
+				//of this terminal and is not drawn above as one
+			if (ShieldShapeItem::isShieldWire(conductor))
+				continue;
 				//The other end is the far end the wire is named by
 			Terminal *far_end = attached == conductor->terminal1
 				? conductor->terminal2 : conductor->terminal1;

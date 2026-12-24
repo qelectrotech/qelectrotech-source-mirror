@@ -33,6 +33,7 @@
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 
+#include <QScopedValueRollback>
 #include <QActionGroup>
 #include <algorithm>
 #include "diagramcommands.h"
@@ -3209,10 +3210,22 @@ void DiagramView::updateCellRulers()
 	if (margins != viewportMargins()) {
 		const QPointF origin = mapToScene(viewport()->rect().center());
 		const QPoint before = viewport()->mapToGlobal(mapFromScene(origin));
+		const QPointF corner = wantedOrigin();
+		const QPoint place = viewport()->pos();
 		setViewportMargins(margins);
-		const QPoint moved = viewport()->mapToGlobal(mapFromScene(origin)) - before;
-		horizontalScrollBar()->setValue(horizontalScrollBar()->value() + moved.x());
-		verticalScrollBar()->setValue(verticalScrollBar()->value() + moved.y());
+		if (!isVisible()) {
+				//The resize only comes when the folio is shown, by then maybe
+				//in a sub-window: done now, and noted not to be done twice
+			const QPoint moved = viewport()->pos() - place;
+			keepStill(corner, moved);
+			if (m_place) {
+				*m_place += moved;
+			}
+		} else {
+			const QPoint moved = viewport()->mapToGlobal(mapFromScene(origin)) - before;
+			horizontalScrollBar()->setValue(horizontalScrollBar()->value() + moved.x());
+			verticalScrollBar()->setValue(verticalScrollBar()->value() + moved.y());
+		}
 	}
 	placeCellRulers();
 	m_top_ruler->update();
@@ -3289,17 +3302,39 @@ QPoint DiagramView::moveSinceLastResize()
 	The drawing stays still on screen when a dock beside the view is
 	widened, narrowed or folded, as if the dock lay over it, as far as the
 	scroll bars allow. What they did not allow is caught up at the next
-	resize, so that folding and unfolding a dock changes nothing.
+	resize, so that folding and unfolding a dock changes nothing, unless
+	the folio was scrolled or zoomed in between.
 	@param event
 */
 void DiagramView::resizeEvent(QResizeEvent *event)
 {
-		//From what the last resize wanted, unless scrolled or zoomed since
-	const QPointF origin = viewportTransform() == m_resized_transform
-			? m_resized_origin : mapToScene(QPoint(0, 0));
+	const QPointF origin = wantedOrigin();
 	const QPoint moved = moveSinceLastResize();
+	const QScopedValueRollback<bool> keeping(m_keeping_still, true);
 	PaletteGraphicsView::resizeEvent(event);
+	keepStill(origin, moved);
+}
 
+/**
+	@brief DiagramView::wantedOrigin
+	@return the point of the folio to keep at the top left corner: the one
+	the last resize or move wanted, unless scrolled or zoomed since
+*/
+QPointF DiagramView::wantedOrigin() const
+{
+	return m_resized_origin && viewportTransform() == m_resized_transform
+			? *m_resized_origin : mapToScene(QPoint(0, 0));
+}
+
+/**
+	@brief DiagramView::keepStill
+	Scroll so that the drawing stays where it was on screen.
+	@param origin the point of the folio which was at the top left corner
+	@param moved how far the viewport moved in the window
+*/
+void DiagramView::keepStill(const QPointF &origin, const QPoint &moved)
+{
+	const QScopedValueRollback<bool> keeping(m_keeping_still, true);
 		//Measured, as the scroll bars may already have moved
 	const QPoint shift = mapFromScene(origin) + moved;
 	m_resized_origin = mapToScene(shift);
@@ -3307,6 +3342,67 @@ void DiagramView::resizeEvent(QResizeEvent *event)
 					+ (isRightToLeft() ? -shift.x() : shift.x()));
 	verticalScrollBar()->setValue(verticalScrollBar()->value() + shift.y());
 	m_resized_transform = viewportTransform();
+}
+
+/**
+	@brief DiagramView::showEvent
+	What is around the folio may have moved while another one was shown:
+	caught up now, so that the drawing is where it was on screen.
+*/
+void DiagramView::showEvent(QShowEvent *event)
+{
+	PaletteGraphicsView::showEvent(event);
+	keepStillAfterMove();
+}
+
+/**
+	@brief DiagramView::scrollContentsBy
+	Scrolled by the user or by a command: the next resize has nothing left
+	to catch up, even if the folio is scrolled back to the same place.
+*/
+void DiagramView::scrollContentsBy(int dx, int dy)
+{
+	if (!m_keeping_still) {
+		m_resized_origin.reset();
+	}
+	PaletteGraphicsView::scrollContentsBy(dx, dy);
+}
+
+/**
+	@brief DiagramView::eventFilter
+	The view can move in the window without a resize, as when a toolbar
+	goes from the top to the bottom: what moves is then a widget around
+	it. Looked at once the layout is done, as a resize may follow.
+*/
+bool DiagramView::eventFilter(QObject *watched, QEvent *event)
+{
+	if (event->type() == QEvent::Move && !m_move_noted && watched->isWidgetType()) {
+		const auto *widget = static_cast<const QWidget *>(watched);
+		if (!widget->isWindow() && widget->isAncestorOf(this)) {
+			m_move_noted = true;
+			QMetaObject::invokeMethod(this, &DiagramView::keepStillAfterMove,
+						  Qt::QueuedConnection);
+		}
+	}
+	return PaletteGraphicsView::eventFilter(watched, event);
+}
+
+/**
+	@brief DiagramView::keepStillAfterMove
+	Nothing to do if a resize came with the move and saw to it. A folio
+	not shown waits for showEvent().
+*/
+void DiagramView::keepStillAfterMove()
+{
+	m_move_noted = false;
+	if (!isVisible()) {
+		return;
+	}
+	const QPointF origin = wantedOrigin();
+	const QPoint moved = moveSinceLastResize();
+	if (!moved.isNull()) {
+		keepStill(origin, moved);
+	}
 }
 
 /**

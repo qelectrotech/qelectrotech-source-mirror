@@ -882,7 +882,7 @@ assigned wire in that list causes the operation to fail before any edit.
 | --- | --- |
 | `designation`, `type`, `manufacturer`, `manufacturer_reference`, `comment`, `installation`, `location`, `length` | Text. Editing `type` changes the description and keeps the existing cores. |
 | `cross_section` | Text, for example `1.5 mm²`. The wires which are cores of the cable take it as their section. |
-| `show_designation`, `show_type`, `show_installation`, `show_location`, `show_length` | `"true"` or `"false"` |
+| `show_designation`, `show_type`, `show_installation`, `show_location`, `show_length`, `show_core_names` | `"true"` or `"false"` |
 | `text_offset_x`, `text_offset_y`, `core_offset_x`, `core_offset_y` | Finite scene coordinates |
 | `font.NAME` | A QET font description, or an empty string to follow preferences. Use `designation`, `type`, `installation`, `location`, `length` or `cores` for `NAME`. |
 | `alignment.NAME` | `left`, `center`, `right` or `default` for each of the five label fields |

@@ -24,6 +24,7 @@
 
 #include "terminalstripdata.h"
 #include <properties/elementdata.h>
+#include <TerminalStrip/GraphicsItem/terminalstripdrawer.h>
 
 class Element;
 class RealTerminal;
@@ -90,6 +91,12 @@ class TerminalStrip : public QObject
 
 		TerminalStripData data() const;
 		bool cableAbove(const QString &key) const { return m_data.cableAbove(key); }
+			///Which cables of the project have a shield drawn, and of
+			///those which go to the earth because their shield lands on
+			///no terminal at all: a shield landing on a terminal of this
+			///strip or of another one is drawn as that terminal's
+			///shield, never as earth
+		TerminalStripDrawer::ShieldedCables shieldsOf() const;
 		void setData(const TerminalStripData &data);
 		void terminalDataChanged();
 

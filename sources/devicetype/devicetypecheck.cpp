@@ -21,6 +21,7 @@
 #include "../diagram.h"
 #include "../duplicatelabels.h"
 #include "../qetgraphicsitem/element.h"
+#include "../qetgraphicsitem/structureboxitem.h"
 #include "../qetgraphicsitem/terminal.h"
 #include "../qetinformation.h"
 #include "../qetproject.h"
@@ -278,9 +279,14 @@ namespace DeviceTypeCheck
 
 			QHash<QString, int> index;
 			QHash<Element *, QString> place_of;
-			const auto placeOf = [&place_of](Element *head) {
-				if (!place_of.contains(head))
-					place_of.insert(head, DuplicateLabels::place(head));
+			QHash<Diagram *, QList<const StructureBoxItem *>> boxes;
+			const auto placeOf = [&place_of, &boxes](Element *head) {
+				if (!place_of.contains(head)) {
+					Diagram *folio = head->diagram();
+					if (!boxes.contains(folio))
+						boxes.insert(folio, StructureBoxItem::boxesOf(folio));
+					place_of.insert(head, DuplicateLabels::place(head, boxes.value(folio)));
+				}
 				return place_of.value(head);
 			};
 			const bool all = project->followDeviceTypes();
