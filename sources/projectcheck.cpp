@@ -319,9 +319,10 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "until it is switched on in Project properties.");
 		case Kind::PlcAddressTwice:
 			return tr("One address, such as I0.0, given to several channels of the PLC "
-					  "cards. Two plants may each use it when a wire number is unique "
-					  "within its plant too (an option of the duplicate check). Off "
-					  "until it is switched on in Project properties.");
+					  "cards. Two PLCs that each have an I0.0 are listed too, unless "
+					  "each is in its own plant and the option \"Duplicates: a wire "
+					  "number is unique within its plant (=)\" is on. Off until it is "
+					  "switched on in Project properties.");
 	}
 	return QString();
 }
