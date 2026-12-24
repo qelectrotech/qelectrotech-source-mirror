@@ -327,6 +327,161 @@ class tst_duplicatelabels : public QObject
 		QCOMPARE(groups.first().entity_count, 2);
 	}
 
+	// One potential, two numbers: what find() cannot see, as each number
+	// is on one potential only.
+	void severalNumbersOnOnePotential()
+	{
+		QETProject project;
+		auto*	   diagram = project.addNewDiagram();
+		auto*	   middle  = symbol(diagram, "terminal");
+		auto*	   first   = wire(symbol(diagram), middle, "102");
+		auto*	   second  = wire(middle, symbol(diagram), "101");
+		isolated(diagram, "103");
+		QVERIFY(DuplicateLabels::find(&project).isEmpty());
+
+		auto groups = DuplicateLabels::severalNumbers(&project);
+		QCOMPARE(groups.size(), 1);
+		QCOMPARE(groups.first().label, QString("101, 102"));
+		QCOMPARE(groups.first().entity_count, 1);
+		QCOMPARE(groups.first().occurrences.size(), 2);
+		QCOMPARE(groups.first().occurrences.at(0).item.data(), first);
+		QCOMPARE(groups.first().occurrences.at(1).item.data(), second);
+
+		// A separation made on purpose: two signals, two numbers
+		auto info = middle->elementInformations();
+		info.addValue(
+			QStringLiteral("potential_isolating"),
+			QStringLiteral("true"));
+		middle->setElementInformations(info);
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+	}
+
+	// No number, the "_" of a new wire, spaces and a single-line wire are
+	// no other number; letter case is one if asked for.
+	void whatIsNotAnotherNumber()
+	{
+		QETProject project;
+		auto*	   diagram = project.addNewDiagram();
+		auto*	   middle  = symbol(diagram, "terminal");
+		wire(symbol(diagram), middle, "L1");
+		auto* other		 = wire(middle, symbol(diagram), {});
+		auto  properties = other->properties();
+		for (const QString& text : {"", "_", " L1 "})
+		{
+			properties.text = text;
+			other->setProperties(properties);
+			QVERIFY2(
+				DuplicateLabels::severalNumbers(&project).isEmpty(),
+				qPrintable(text));
+		}
+		properties.text = "l1";
+		other->setProperties(properties);
+		QCOMPARE(DuplicateLabels::severalNumbers(&project).size(), 1);
+		QVERIFY(DuplicateLabels::severalNumbers(
+					&project, Qt::CaseInsensitive).isEmpty());
+		properties.text = "L2";
+		properties.type = ConductorProperties::Single;
+		other->setProperties(properties);
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+	}
+
+	// Through a folio report, one place per number and folio; a formula
+	// with the folio's number reads differently on each and is one number.
+	void severalNumbersAcrossSheets()
+	{
+		QETProject project;
+		auto*	   first  = project.addNewDiagram();
+		auto*	   second = project.addNewDiagram();
+		first->border_and_titleblock.setFolio("1");
+		second->border_and_titleblock.setFolio("2");
+		auto* out  = symbol(first, "next_report");
+		auto* in   = symbol(second, "previous_report");
+		auto* node = symbol(second, "terminal");
+		auto* a	   = wire(symbol(first), out, "24V");
+		auto* b	   = wire(in, node, "25V");
+		auto* c	   = wire(node, symbol(second), "25V");
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+		out->linkToElement(in);
+		auto groups = DuplicateLabels::severalNumbers(&project);
+		QCOMPARE(groups.size(), 1);
+		QCOMPARE(groups.first().label, QString("24V, 25V"));
+		QCOMPARE(groups.first().occurrences.size(), 2);
+		QCOMPARE(groups.first().occurrences.first().item.data(), a);
+
+		// The number on the fewest wires leads, here on the second folio
+		auto single	 = a->properties();
+		single.text	 = "25V";
+		a->setProperties(single);
+		single		 = c->properties();
+		single.text	 = "24V";
+		c->setProperties(single);
+		groups = DuplicateLabels::severalNumbers(&project);
+		QCOMPARE(groups.size(), 1);
+		QCOMPARE(groups.first().occurrences.size(), 3);
+		QCOMPARE(groups.first().occurrences.at(0).item.data(), c);
+		QCOMPARE(groups.first().occurrences.at(1).item.data(), a);
+
+		for (Conductor* part : {a, b, c})
+		{
+			auto properties		 = part->properties();
+			properties.m_formula = "%F-7";
+			part->setProperties(properties);
+		}
+		QCOMPARE(DuplicateLabels::displayedLabel(a), QString("1-7"));
+		QCOMPARE(DuplicateLabels::displayedLabel(b), QString("2-7"));
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+	}
+
+	// A star: one source linked to a report on each of several folios is
+	// one potential, whichever of its wires is met first.
+	void severalNumbersFromAStar()
+	{
+		QETProject project;
+		QList<Element*> branches;
+		for (const QString& number : {"24V", "25V", "24V"})
+		{
+			auto* folio	 = project.addNewDiagram();
+			auto* branch = symbol(folio, "previous_report");
+			wire(branch, symbol(folio), number);
+			branches.append(branch);
+		}
+		auto* folio	 = project.addNewDiagram();
+		auto* source = symbol(folio, "next_report");
+		wire(symbol(folio), source, "24V");
+		source->setReportStar(true);
+		for (Element* branch : std::as_const(branches))
+			source->linkToElement(branch);
+		QCOMPARE(source->linkedElements().size(), 3);
+		const auto groups = DuplicateLabels::severalNumbers(&project);
+		QCOMPARE(groups.size(), 1);
+		QCOMPARE(groups.first().label, QString("24V, 25V"));
+		QCOMPARE(groups.first().occurrences.size(), 4);
+		QCOMPARE(groups.first().occurrences.first().label, QString("25V"));
+	}
+
+	// A bridge joins two numbers only when the project says bridges join
+	// the circuit; else it is documentation.
+	void severalNumbersOverAStripBridge()
+	{
+		QETProject project;
+		auto*	   diagram = project.addNewDiagram();
+		auto*	   a	   = symbol(diagram, "terminal");
+		auto*	   b	   = symbol(diagram, "terminal");
+		wire(symbol(diagram), a, "1");
+		wire(symbol(diagram), b, "2");
+		auto* strip = project.newTerminalStrip({}, {}, "X1");
+		QVERIFY(strip);
+		QVERIFY(strip->addTerminal(a));
+		QVERIFY(strip->addTerminal(b));
+		QVERIFY(strip->setBridge(
+			{static_cast<TerminalElement*>(a)->realTerminal(),
+			 static_cast<TerminalElement*>(b)->realTerminal()}));
+		QVERIFY(! project.bridgesJoinPotential());
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+		project.setBridgesJoinPotential(true);
+		QCOMPARE(DuplicateLabels::severalNumbers(&project).size(), 1);
+	}
+
 	void deviceRelationsIncludingExcludedMaster()
 	{
 		QETProject project;
