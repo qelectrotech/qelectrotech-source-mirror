@@ -292,8 +292,6 @@ namespace DeviceTypeCheck
 					if (unlinked && head == element && (element->linkType() & Element::Slave)
 						&& (all || !typeNameOf(element->elementInformations()).isEmpty()))
 						*unlinked << element;
-						//Waiting for a device it is not yet part of it
-					if (element != only && !DeviceById::waitingLabel(element).isEmpty()) continue;
 					const QString label = deviceLabel(head);
 					if (label.isEmpty()) continue;
 					if (only && label != only_label) continue;
@@ -314,6 +312,14 @@ namespace DeviceTypeCheck
 					else
 						device.symbols.append(element);
 				}
+			}
+				//A contact waiting for a device is not yet part of it. While
+				//the device is not drawn, its contacts are all there is of it
+			for (Device &device : list) {
+				if (!(device.symbols.first()->linkType() & Element::Master)) continue;
+				device.symbols.removeIf([only](const QPointer<Element> &symbol) {
+					return symbol != only && !DeviceById::waitingLabel(symbol).isEmpty();
+				});
 			}
 			if (only) {
 				const QString wanted = designationOf(placeOf(headOf(only)), only_label);

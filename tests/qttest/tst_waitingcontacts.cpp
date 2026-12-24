@@ -16,6 +16,7 @@
 #include <qetproject.h>
 #include <qetresult.h>
 #include <devicetype/devicetype.h>
+#include <devicetype/devicetypecheck.h>
 #include <devicetype/devicetypelink.h>
 #include <projectcheck/checkfixes.h>
 #include <ui/elementinfopartwidget.h>
@@ -832,6 +833,24 @@ class tst_waitingcontacts : public QObject
 		Element *second = place(plant.second, plant.contact_symbol, QPointF(200, 300));
 		QVERIFY(!DeviceTypeLink::refuses(plant.coil, second));
 		QVERIFY(!DeviceTypeLink::refuses(plant.coil, plant.contact));
+	}
+
+		//Of a device not drawn yet, its waiting contacts are what is known
+	void aDeviceNotDrawnIsCheckedByItsContacts()
+	{
+		Plant plant;
+		DeviceType relay;
+		relay.name = QStringLiteral("RELAY");
+		plant.project.setDeviceType(relay);
+		type(plant.contact, QStringLiteral("K1"));
+		QCOMPARE(DeviceById::waitingLabel(plant.contact), QStringLiteral("K1"));
+		DiagramContext info = plant.contact->elementInformations();
+		info.addValue(QStringLiteral("device_type"), relay.name);
+		plant.contact->setElementInformations(info);
+		const auto devices = DeviceTypeCheck::check(&plant.project);
+		QCOMPARE(devices.size(), 1);
+		QCOMPARE(devices.first().label, QStringLiteral("K1"));
+		QCOMPARE(devices.first().symbols.size(), 1);
 	}
 
 	void aFullDeviceIsLeftToTheUser()
