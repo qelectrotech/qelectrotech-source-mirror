@@ -26,6 +26,7 @@
 #include "ui/multielementinfowidget.h"
 #include "autoNum/ui/pastenumberingimport.h"
 #include "cellruler.h"
+#include "cutpaste.h"
 #include "lastusedstyle.h"
 #include "utils/colordialogdoubleclick.h"
 #include "qetproject.h"
@@ -768,7 +769,8 @@ void DiagramView::centerOnCursor()
 */
 void DiagramView::cut()
 {
-	copy();
+	const QUuid mark = CutPaste::keepsLinks() ? QUuid::createUuid() : QUuid();
+	copySelection(mark);
 	DiagramContent cut_content(m_diagram);
 		//A cable line is not held by DiagramContent: it leaves with a
 		//command of its own, which takes the cable itself away too when
@@ -788,13 +790,17 @@ void DiagramView::cut()
 	m_diagram -> clearSelection();
 
 	if (cable_cut.isEmpty() && bridge_cut.isEmpty()) {
-		m_diagram -> undoStack().push(new CutDiagramCommand(m_diagram, cut_content));
+		auto *cut_command = new CutDiagramCommand(m_diagram, cut_content);
+		cut_command->setMark(mark);
+		m_diagram -> undoStack().push(cut_command);
 		return;
 	}
 
 	QUndoCommand *command = nullptr;
 	if (cut_content.count()) {
-		command = new CutDiagramCommand(m_diagram, cut_content);
+		auto *cut_command = new CutDiagramCommand(m_diagram, cut_content);
+		cut_command->setMark(mark);
+		command = cut_command;
 	}
 	if (!cable_cut.isEmpty()) {
 		command = batchWith(command, new RemoveCableCommand(m_diagram, cable_cut));
@@ -811,11 +817,24 @@ void DiagramView::cut()
 */
 void DiagramView::copy()
 {
+	copySelection(QUuid());
+}
+
+/**
+	@brief DiagramView::copySelection
+	Put the selection on the clipboard
+	@param cut : the mark of the cut it is for (CutPaste), null for a copy
+*/
+void DiagramView::copySelection(const QUuid &cut)
+{
 	QClipboard *clipboard = QApplication::clipboard();
 		//The cable and bridge lines are not the folio's items, so
 		//toXml() writes none of them: the fragment carries them in
 		//blocks of their own, beside the XML of the folio
 	QDomDocument document = m_diagram->selectionFragment();
+	if (!cut.isNull()) {
+		CutPaste::mark(document, cut, m_diagram->project());
+	}
 	QString content_clipboard = document.toString(4);
 	if (clipboard -> supportsSelection()) clipboard -> setText(content_clipboard, QClipboard::Selection);
 	clipboard -> setText(content_clipboard);
@@ -836,6 +855,7 @@ void DiagramView::paste(const QPointF &pos, QClipboard::Mode clipboard_mode) {
 	QDomDocument document_xml;
 	if (!document_xml.setContent(text_clipboard)) return;
 
+	const bool move = CutPaste::isMove(m_diagram->project(), document_xml);
 	DiagramContent content_pasted;
 		//A cable line is not part of a DiagramContent: it comes back
 		//through its own list, carrying the colour labels it was copied
@@ -893,7 +913,7 @@ void DiagramView::paste(const QPointF &pos, QClipboard::Mode clipboard_mode) {
 	}
 PasteNumberingImport::push(this, m_diagram, content_pasted,
 								   PasteNumberingImport::copiedBy(document_xml),
-								   cable_commands + bridge_commands);
+								   cable_commands + bridge_commands, move);
 			//The stack has just renewed the identity of a pasted
 			//conductor: the cores are pointed at the wires again and
 			//the cable fields written out once more, so the entries

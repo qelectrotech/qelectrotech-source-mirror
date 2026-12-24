@@ -285,6 +285,7 @@ class DiagramView : public PaletteGraphicsView
 		virtual bool selectedItemHasFocus();
 	
 	private:
+		void copySelection(const QUuid &cut);
 		void setPointedDescription(const QString &description);
 		bool textIsBeingEdited() const;
 		void handleElementDrop(QDropEvent *);

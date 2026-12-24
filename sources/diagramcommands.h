@@ -23,6 +23,13 @@
 #include "borderproperties.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
 
+#include <QHash>
+#include <QPointer>
+#include <QSet>
+#include <QUuid>
+
+#include <utility>
+
 class DiagramTextItem;
 class Element;
 
@@ -49,8 +56,17 @@ class PasteDiagramCommand : public QUndoCommand {
 		Off for a caller which numbers them itself.
 	*/
 	void setAutoNumbering(bool enabled) {m_autonumber = enabled;}
+	/**
+		Whether the paste moves what was cut (CutPaste::isMove()): the
+		label and the links are kept. Default false: it makes a copy.
+	*/
+	void setMove(bool move) {m_move = move;}
 	static void eraseInformation(Diagram *diagram, Element *element);
 	static void setInformation(Element *element, const DiagramContext &info);
+
+	private:
+	QSet<Element *> linkToFormerPartners(
+			const QHash<Element *, QList<std::pair<QUuid, int>>> &links);
 
 	// attributes
 	private:
@@ -64,6 +80,10 @@ class PasteDiagramCommand : public QUndoCommand {
 	bool first_redo;
 	/// number the pasted elements which follow an element numbering
 	bool m_autonumber = true;
+	/// the paste moves what was cut, instead of copying it
+	bool m_move = false;
+	/// the cut the paste uses up, given back by undo
+	QUuid m_cut;
 };
 
 /**
@@ -76,8 +96,14 @@ class CutDiagramCommand : public DeleteQGraphicsItemCommand {
 	CutDiagramCommand(Diagram *, const DiagramContent &,
 			  QUndoCommand * = nullptr);
 	~CutDiagramCommand() override;
+	/// The mark the cut has on the clipboard, null for none (CutPaste)
+	void setMark(const QUuid &cut) {m_cut = cut;}
+	void undo() override;
+	void redo() override;
 	private:
 	CutDiagramCommand(const CutDiagramCommand &);
+	QPointer<QETProject> m_project;
+	QUuid m_cut;
 };
 
 /**

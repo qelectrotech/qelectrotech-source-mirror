@@ -21,6 +21,7 @@
 #include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <connectionsymbols.h>
+#include <cutpaste.h>
 #include <scripting/liveserver.h>
 #include <scripting/assistantinfo.h>
 
@@ -266,6 +267,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	}
 	ui->m_use_gesture_trackpad->setChecked(settings.value("diagramview/gestures", false).toBool());
 	ui->m_save_label_paste->setChecked(settings.value("diagramcommands/erase-label-on-copy", true).toBool());
+	ui->m_cut_paste_keeps_links_cb->setChecked(CutPaste::keepsLinks());
 	ui->m_autonumber_pasted->setChecked(settings.value("diagramcommands/autonumber-pasted-elements", true).toBool());
 	ui->m_enable_chained_reports->setChecked(settings.value("project/enable-chained-reports", false).toBool());
 	ui->m_remember_last_dir_cb->setChecked(QetSettings::rememberLastDir());
@@ -636,6 +638,7 @@ void GeneralConfigurationPage::applyConf()
 
 		//DIAGRAM COMMAND
 	settings.setValue("diagramcommands/erase-label-on-copy", ui->m_save_label_paste->isChecked());
+	CutPaste::setKeepsLinks(ui->m_cut_paste_keeps_links_cb->isChecked());
 	settings.setValue("diagramcommands/autonumber-pasted-elements", ui->m_autonumber_pasted->isChecked());
 	settings.setValue("project/enable-chained-reports", ui->m_enable_chained_reports->isChecked());
 	QetSettings::setRememberLastDir(ui->m_remember_last_dir_cb->isChecked());
