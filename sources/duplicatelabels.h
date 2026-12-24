@@ -24,6 +24,7 @@
 #include <QGraphicsObject>
 #include <QPointer>
 #include <QString>
+#include <QUuid>
 #include <QVector>
 
 class Conductor;
@@ -93,6 +94,9 @@ namespace DuplicateLabels
 		// ComponentRule::SameDesignation: the part numbers which disagree,
 		// sorted; empty for every other group.
 		QStringList			parts;
+		// severalNumbers(): the lowest uuid of the potential's wires, which
+		// names it however its wires are numbered or moved.
+		QUuid				wire = {};
 	};
 
 	// Labels ignoring surrounding whitespace. Empty labels and QET's

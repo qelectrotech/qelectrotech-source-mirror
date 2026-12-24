@@ -59,16 +59,17 @@ class tst_duplicatelabels : public QObject
 <names><name lang="en">Test symbol</name></names>
 <kindInformations><kindInformation name="type">%5</kindInformation></kindInformations>
 <description><line x1="0" y1="-10" x2="0" y2="10"/>
-<terminal x="0" y="-20" orientation="n" uuid="%3"/><terminal x="0" y="20" orientation="s" uuid="%4"/>
+<terminal x="0" y="-20" orientation="n" uuid="%3"%6/><terminal x="0" y="20" orientation="s" uuid="%4"%6/>
 </description></definition>)")
 					.arg(
-						kind,
+						kind == "pipe" ? "simple" : kind,
 						QUuid::createUuid().toString(),
 						QUuid::createUuid().toString(),
 						QUuid::createUuid().toString(),
 						kind == "slave"	   ? "simple" :
 						kind == "terminal" ? "generic" :
-											 "coil")
+											 "coil",
+						kind == "pipe" ? " medium=\"pipe\"" : "")
 					.toUtf8());
 		}
 		auto* collection = diagram->project()->embeddedElementCollection();
@@ -430,6 +431,65 @@ class tst_duplicatelabels : public QObject
 		QCOMPARE(DuplicateLabels::displayedLabel(a), QString("1-7"));
 		QCOMPARE(DuplicateLabels::displayedLabel(b), QString("2-7"));
 		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+	}
+
+	// A typed or frozen text beside a formula, on two folios
+	void aTypedNumberBesideAFormula()
+	{
+		QETProject project;
+		auto* first	 = project.addNewDiagram();
+		auto* second = project.addNewDiagram();
+		first->border_and_titleblock.setFolio("1");
+		second->border_and_titleblock.setFolio("2");
+		auto* out = symbol(first, "next_report");
+		auto* in  = symbol(second, "previous_report");
+		auto* a	  = wire(symbol(first), out, "2-7");
+		auto* b	  = wire(in, symbol(second), {});
+		out->linkToElement(in);
+		auto properties		 = b->properties();
+		properties.m_formula = "%F-7";
+		b->setProperties(properties);
+		QCOMPARE(DuplicateLabels::displayedLabel(b), QString("2-7"));
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+
+		// 1-7 is typed on the first folio, the second one shows 2-7
+		auto typed = a->properties();
+		typed.text = "1-7";
+		a->setProperties(typed);
+		const auto groups = DuplicateLabels::severalNumbers(&project);
+		QCOMPARE(groups.size(), 1);
+		QCOMPARE(groups.first().label, QString("1-7, 2-7"));
+
+		// One formula, frozen on one folio as it reads there
+		typed.m_formula = "%F-7";
+		a->setProperties(typed);
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+		properties.text = "2-7";
+		b->setProperties(properties);
+		b->setFreezeLabel(true);
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+		// Frozen as 2-7, its folio is 3 now
+		second->border_and_titleblock.setFolio("3");
+		QCOMPARE(DuplicateLabels::displayedLabel(b), QString("2-7"));
+		QCOMPARE(DuplicateLabels::severalNumbers(&project).size(), 1);
+	}
+
+	// Pipes carry no potential
+	void aPipeHasNoWireNumber()
+	{
+		QETProject project;
+		auto*	   diagram = project.addNewDiagram();
+		auto*	   middle  = symbol(diagram, "terminal");
+		wire(middle, symbol(diagram), "101");
+		auto* nozzle = symbol(diagram, "pipe");
+		auto* pipe	 = wire(nozzle, middle, "P1");
+		QCOMPARE(pipe->medium(), TerminalData::Pipe);
+		wire(nozzle, symbol(diagram, "pipe"), "P2");
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+		wire(symbol(diagram), middle, "102");
+		const auto groups = DuplicateLabels::severalNumbers(&project);
+		QCOMPARE(groups.size(), 1);
+		QCOMPARE(groups.first().label, QString("101, 102"));
 	}
 
 	// A star: one source linked to a report on each of several folios is
