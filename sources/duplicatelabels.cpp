@@ -90,8 +90,8 @@ namespace DuplicateLabels
 			variables.wire_tension_protocol		= properties.m_tension_protocol;
 			variables.wire_color				= properties.m_wire_color;
 			variables.wire_section				= properties.m_wire_section;
-			variables.wire_type					= properties.m_conductor_type;
-			variables.wire_cable				= properties.m_cable;
+			variables.wire_type	 = properties.m_conductor_type;
+			variables.wire_cable = properties.m_cable;
 			autonum::sequentialNumbers sequence = wire->sequenceNum();
 			return autonum::AssignVariables::formulaToLabel(
 				properties.m_formula,
@@ -579,6 +579,7 @@ namespace DuplicateLabels
 			// Each formula once, by its text with the wire's own variables
 			QMap<QString, const Numbered*>	formulas;
 			QSet<QPair<QString, Diagram*>>	used;
+			QHash<Conductor*, QString>		own;
 			for (const Numbered& number : numbered)
 			{
 				if (number.properties.m_formula.isEmpty()) continue;
@@ -587,6 +588,7 @@ namespace DuplicateLabels
 					sensitivity);
 				formulas.insert(formula, &number);
 				used.insert({formula, number.wire->diagram()});
+				own.insert(number.wire, formula);
 			}
 
 			QHash<QPair<QString, Diagram*>, QString> texts;
@@ -618,12 +620,17 @@ namespace DuplicateLabels
 			QSet<QString> written;
 			for (const Numbered& number : numbered)
 			{
+				// Its own formula first: which others read the same there
+				// depends on how the folios are numbered
+				QStringList candidates = formulas.keys();
+				const auto	own_one	   = own.constFind(number.wire);
+				if (own_one != own.constEnd()) candidates.prepend(*own_one);
 				QString as = number.shown;
-				for (auto it = formulas.cbegin(); it != formulas.cend(); ++it)
-					if (reads(it.key(), number))
+				for (const QString& formula : std::as_const(candidates))
+					if (reads(formula, number))
 					{
 						// No typed text starts with this character
-						as = QChar(0x1F) + it.key();
+						as = QChar(0x1F) + formula;
 						break;
 					}
 				written.insert(as);

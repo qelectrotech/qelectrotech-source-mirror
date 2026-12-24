@@ -114,8 +114,8 @@ class ProjectCheck
 				/// wire met first of a potential) while it stays
 			bool ids_only = false;
 				/// Wires any one of which names what the finding is about,
-				/// sorted: accepted by one of them, it stays accepted when
-				/// others come or go
+				/// sorted: accepted by the first, it stays accepted while
+				/// that wire is there, whichever others come or go
 			QList<QUuid> one_of;
 		};
 

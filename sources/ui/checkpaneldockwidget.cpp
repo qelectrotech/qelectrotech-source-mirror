@@ -465,7 +465,12 @@ bool CheckPanelDockWidget::setAccepted(QTreeWidgetItem *row, bool accept, const 
 	if (accept)
 		CheckSettings::acceptFinding(m_project, id, note);
 	else
-		CheckSettings::unacceptFinding(m_project, id);
+		CheckSettings::unacceptFinding(
+			m_project,
+			ProjectCheck::Kind(
+				row->parent()->data(0, kind_role).toInt()),
+			m_findings.value(row->parent()->data(0, kind_role).toInt())
+				.value(row->data(0, finding_role).toInt()));
 		// Every row of that finding: one finding may be listed twice
 		// (two places of one id)
 	const auto accepted = CheckSettings::acceptedFindings(m_project);

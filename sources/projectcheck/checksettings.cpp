@@ -299,7 +299,8 @@ QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Fi
 			+ QString::fromLatin1(QCryptographicHash::hash(what, QCryptographicHash::Sha1).toHex());
 }
 
-QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Finding &finding,
+QString CheckSettings::findingId(ProjectCheck::Kind kind,
+								 const ProjectCheck::Finding &finding,
 								 const QHash<QString, QString> &accepted)
 {
 	if (!accepted.isEmpty()) {
@@ -355,4 +356,15 @@ void CheckSettings::unacceptFinding(QETProject *project, const QString &id)
 	if (!project) return;
 	auto accepted = acceptedFindings(project);
 	if (accepted.remove(id)) setAccepted(project, accepted);
+}
+
+void CheckSettings::unacceptFinding(QETProject *project,
+									ProjectCheck::Kind kind,
+									const ProjectCheck::Finding &finding)
+{
+	if (!project) return;
+	auto accepted = acceptedFindings(project);
+	const auto before = accepted.size();
+	while (accepted.remove(findingId(kind, finding, accepted))) {}
+	if (accepted.size() != before) setAccepted(project, accepted);
 }
