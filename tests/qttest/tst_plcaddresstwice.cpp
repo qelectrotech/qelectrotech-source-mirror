@@ -271,6 +271,25 @@ private slots:
 		QVERIFY(id() != accepted);
 	}
 
+		/// Accepted, then one of the cards is drawn once more
+	void oneMoreDrawingIsTheSameFinding()
+	{
+		QETProject project;
+		const QVector<Io> ios{io(QStringLiteral("I0.0"))};
+		QVERIFY(card(project.addNewDiagram(), QStringLiteral("-A1"), ios, {100, 100}));
+		QVERIFY(card(project.addNewDiagram(), QStringLiteral("-A2"), ios, {100, 100}));
+		const auto id = [&]() {
+			return CheckSettings::findingId(Kind::PlcAddressTwice, findings(project).value(0));
+		};
+		const QString accepted = id();
+		QVERIFY(card(project.addNewDiagram(), QStringLiteral("-A1"), ios, {100, 100}));
+		QCOMPARE(findings(project).size(), 1);
+		QCOMPARE(id(), accepted);
+		QVERIFY(card(project.addNewDiagram(), QStringLiteral("-A3"), ios, {100, 100}));
+		QCOMPARE(findings(project).size(), 1);
+		QVERIFY(id() != accepted);
+	}
+
 		/// Two cards still to be named are two cards
 	void cardsWithNoLabelYetAreTwo()
 	{

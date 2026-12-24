@@ -1643,8 +1643,6 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 				}
 				//: %1 is the PLC card, %2 the channel's row in it
 				const QString name = tr("%1, channel %2").arg(shown, QString::number(row + 1));
-				use.ids << QStringLiteral("channel:%1:%2")
-						   .arg(card->uuid().toString(QUuid::WithoutBraces)).arg(row);
 				const QString function = io.functionText.simplified();
 				auto same = std::find_if(use.channels.begin(), use.channels.end(),
 										 [&](const Channel &channel) {
@@ -1654,6 +1652,12 @@ ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
 							|| channel.function.compare(function, Qt::CaseInsensitive) == 0);
 				});
 				if (same == use.channels.end()) {
+					const auto before = std::count_if(
+								use.channels.cbegin(), use.channels.cend(),
+								[&](const Channel &channel) {return channel.device == device;});
+						//The card by its label, not by one of its drawings
+					use.ids << QStringLiteral("channel:%1#%2")
+							   .arg(device.toCaseFolded()).arg(before + 1);
 					use.channels << Channel{device, name, int(io.type), function, {card}};
 				} else {
 					same->cards.insert(card);
