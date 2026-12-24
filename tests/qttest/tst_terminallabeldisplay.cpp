@@ -868,6 +868,12 @@ private slots:
 		QVERIFY(element);
 		QCOMPARE(element->labelForDisplay(), QStringLiteral("1"));
 
+			//A project saved with it, as qet-verify reads it too
+		QETProject saved(QFINDTESTDATA("fixtures/terminals_number_only.qet"));
+		QCOMPARE(saved.state(), QETProject::Ok);
+		QVERIFY(saved.terminalLabelSplit());
+		QVERIFY(saved.terminalsNumberOnly());
+
 			//Split alone: the same attribute as before, nothing new
 		QETProject split_only(fixture);
 		split_only.setTerminalLabelSplit(true);
