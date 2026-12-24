@@ -23,10 +23,12 @@
 #include "qetapptest.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/elementtextitemgroup.h"
 #include "qetgraphicsitem/qgraphicsitemutility.h"
 #include "qetproject.h"
 
 #include <QDomDocument>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QTest>
 
@@ -198,6 +200,99 @@ private slots:
 		label->setText(QString());
 		QGIUtility::setPickNearestSymbol(false);
 		QCOMPARE(clicked(on_line), right);
+	}
+
+		// A label being typed in keeps its box, empty or not
+	void anEmptyLabelBeingEditedKeepsItsBox()
+	{
+		Element *left = symbol({60, 40}, line(20, -20, 20, 20), {200, 200});
+		Element *right = symbol({60, 40}, line(20, -20, 20, 20), {230, 200});
+		QVERIFY(left && right);
+		auto *label = new DynamicElementTextItem(right);
+		label->setText(QString());
+		right->addDynamicTextItem(label);
+		label->setPos(-12, -10);
+		const QPointF on_line = label->mapFromScene(QPointF(220, 200));
+		QVERIFY(!label->contains(on_line));
+		label->setTextInteractionFlags(Qt::TextEditorInteraction);
+		QVERIFY(label->contains(on_line));
+		label->setTextInteractionFlags(Qt::NoTextInteraction);
+	}
+
+		// Nor is a group of empty texts, unless its frame is drawn
+	void anEmptyGroupIsNotInTheWay()
+	{
+		Element *left = symbol({60, 40}, line(20, -20, 20, 20), {200, 200});
+		Element *right = symbol({60, 40}, line(20, -20, 20, 20), {230, 200});
+		QVERIFY(left && right);
+		ElementTextItemGroup *group = right->addTextGroup(QStringLiteral("texts"));
+		for (int i = 0; i < 2; ++i) {
+			auto *label = new DynamicElementTextItem(right);
+			label->setText(QString());
+			right->addDynamicTextItem(label);
+			QVERIFY(right->addTextToGroup(label, group));
+		}
+		group->setPos(-14, -14);
+		const QPointF on_line = group->sceneBoundingRect().center();
+		left->setPos(on_line - QPointF(20, 0));
+		QCOMPARE(clicked(on_line), left);
+		group->setFrame(true);
+		QVERIFY(clicked(on_line) != left);
+	}
+
+		// The right-click menu looks up a point, a click a pixel: one symbol
+		// for both, whatever the zoom
+	void zoomedInTheMenuIsForTheSameSymbol()
+	{
+		Element *left = symbol({40, 40}, line(0, -20, 0, 20), {200, 200});
+		Element *right = symbol({40, 40}, line(0, -20, 0, 20), {215, 200});
+		QVERIFY(left && right);
+		const QTransform before = m_view->transform();
+		const auto back = qScopeGuard([this, before]() {m_view->setTransform(before);});
+		for (const qreal zoom : {0.5, 2.0, 4.0}) {
+			m_view->setTransform(QTransform::fromScale(zoom, zoom));
+			m_view->centerOn(200, 200);
+			QCOMPARE(clicked({200, 200}), left);
+			QCOMPARE(m_diagram->pickAt({200, 200}, m_view->transform()), left);
+		}
+	}
+
+		// Symbols drawn larger or smaller: compared as they are drawn
+	void scaledSymbols()
+	{
+		Element *large = symbol({40, 40}, line(0, -20, 0, 20), {200, 200});
+		Element *over = symbol({40, 40}, line(0, -20, 0, 20), {214, 200});
+		QVERIFY(large && over);
+		large->setSymbolScale(3);
+		QCOMPARE(large->scale(), 3.);
+			//9 from the line of the large one, 5 from the other
+		QCOMPARE(clicked({209, 200}), over);
+
+		Element *under = symbol({40, 40}, line(0, -20, 0, 20), {400, 200});
+		Element *small = symbol({80, 80}, line(30, -20, 30, 20), {400, 200});
+		QVERIFY(under && small);
+		small->setSymbolScale(0.5);
+		QCOMPARE(clicked({400, 200}), under);
+	}
+
+		// What is seen: the dot of a T-junction, not its own drawing, and
+		// the lines of the terminals
+	void whatIsDrawnCounts()
+	{
+		const QString terminals = QStringLiteral(
+			R"(<terminal x="0" y="-20" orientation="n"/><terminal x="0" y="20" orientation="s"/><terminal x="20" y="0" orientation="e"/>)");
+		Element *junction = symbol({60, 60}, line(-25, -20, -25, 20) + terminals, {200, 200});
+		Element *over = symbol({80, 80}, line(-38, -38, 38, -38), {200, 200});
+		QVERIFY(junction && over);
+			//On the line of the terminal at the right: a wire starts there
+		const QGraphicsItem *at = m_diagram->pickAt({218, 200}, m_view->transform());
+		QVERIFY(at);
+		QCOMPARE(at->topLevelItem(), junction);
+		QCOMPARE(clicked({175, 200}), junction);
+		QCOMPARE(clicked({200, 200}), over);
+		junction->setShownAsDot(true);
+		QCOMPARE(clicked({200, 200}), junction);
+		QCOMPARE(clicked({175, 200}), over);
 	}
 
 		// A selection rectangle goes by the frames

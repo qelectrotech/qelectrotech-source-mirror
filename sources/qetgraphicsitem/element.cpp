@@ -1062,8 +1062,8 @@ static qreal viewScale(const QGraphicsScene *scene)
 	@brief Element::distanceToDrawing
 	@param point in the coordinates of this symbol
 	@param reach how far to look around the point
-	@return how far the drawing of this symbol (lines, fills and fixed
-	texts) is from @p point, 0 on it; more than @p reach when nothing of it
+	@return how far the drawing of this symbol (lines, fills, fixed
+	texts and the lines of its terminals) is from @p point, 0 on it; more than @p reach when nothing of it
 	is as near as that. Found by drawing the surroundings of the point, so
 	it goes for whatever a symbol can be made of.
 */
@@ -1088,8 +1088,20 @@ qreal Element::distanceToDrawing(const QPointF &point, qreal reach) const
 		if (m_data.m_type == ElementData::Thumbnail) {
 			painter.setWorldTransform(footprintTransform(m_data), true);
 		}
-		painter.drawPicture(0, 0, m_readable_transform.isIdentity()
-							? m_picture : m_readable_picture);
+			//As paint() draws it, with the lines of its terminals
+		const std::optional<QPointF> dot = m_shown_as_dot
+				? dotPoint() : std::nullopt;
+		if (dot) {
+			drawAsDot(&painter, *dot);
+		} else {
+			painter.drawPicture(0, 0, m_readable_transform.isIdentity()
+								? m_picture : m_readable_picture);
+		}
+		if (!diagram() || diagram()->drawTerminals()) {
+			painter.setPen(QPen(Qt::black, 1));
+			for (const Terminal *terminal : m_terminals)
+				painter.drawLine(terminal->stem());
+		}
 	}
 
 	qreal nearest = reach * 2;
@@ -1135,11 +1147,13 @@ bool Element::leftToNearerSymbol(const QPointF &point) const
 			|| !(other->flags() & QGraphicsItem::ItemIsSelectable)) {
 			continue;
 		}
+			//Each measures in its own units, compared on the folio
 		if (own < 0) {
-			own = distanceToDrawing(point, reach);
+			own = distanceToDrawing(point, reach / scale()) * scale();
 		}
 		const qreal its = other->distanceToDrawing(
-				other->mapFromScene(scene_point), reach);
+				other->mapFromScene(scene_point),
+				reach / other->scale()) * other->scale();
 		if (its <= reach && its + pixel < own) {
 			return true;
 		}
@@ -1180,11 +1194,11 @@ bool Element::leftToNearerSymbol(const QPainterPath &path) const
 	if (!QGIUtility::pickNearestSymbol() || !scene()) {
 		return false;
 	}
-	const QRectF area = path.controlPointRect();
+	const QRectF area = mapToScene(path).controlPointRect();
 		//A little more than one, as the pixel may arrive turned or rounded
 	const qreal pixel = 1.5 / viewScale(scene());
 	return area.width() <= pixel && area.height() <= pixel
-			&& leftToNearerSymbol(area.center());
+			&& leftToNearerSymbol(mapFromScene(area.center()));
 }
 
 /**

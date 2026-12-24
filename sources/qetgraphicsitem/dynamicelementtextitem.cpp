@@ -2803,12 +2803,22 @@ QPainterPath DynamicElementTextItem::shape() const
 	return path;
 }
 
+/**
+	@brief DynamicElementTextItem::showsNothing
+	@return true for an empty text: there is nothing of it to click. Not
+	while it is typed in, where a click sets the cursor
+*/
+bool DynamicElementTextItem::showsNothing() const
+{
+	return toPlainText().trimmed().isEmpty() && !isEditing();
+}
+
 bool DynamicElementTextItem::contains(const QPointF &point) const
 {
 	if (m_text_height > 0 && !boundingRect().contains(point))
 		return false;
 	return DiagramTextItem::contains(point)
-			&& !(m_parent_element && toPlainText().trimmed().isEmpty()
+			&& !(m_parent_element && showsNothing()
 				 && m_parent_element->leftToNearerSymbol(
 					 mapToItem(m_parent_element, point)));
 }
@@ -2824,7 +2834,7 @@ bool DynamicElementTextItem::collidesWithPath(const QPainterPath &path,
 {
 	return DiagramTextItem::collidesWithPath(path, mode)
 			&& !(mode == Qt::IntersectsItemShape
-				 && m_parent_element && toPlainText().trimmed().isEmpty()
+				 && m_parent_element && showsNothing()
 				 && m_parent_element->leftToNearerSymbol(
 					 mapToItem(m_parent_element, path)));
 }
