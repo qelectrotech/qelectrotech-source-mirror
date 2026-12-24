@@ -54,7 +54,9 @@ void CutPaste::mark(QDomDocument &fragment, const QUuid &cut,
 	QDomElement root = fragment.documentElement();
 	root.setAttribute(mark_attribute, cut.toString());
 
-	const ElementProvider provider(project);
+		//What is cut is on a folio already built. Asked of the project, the
+		//provider would build every folio first (lazy folios)
+	const ElementProvider provider(project->builtFolios());
 	const QList<QDomElement> elements = QET::findInDomElement(
 			root, QStringLiteral("elements"), QStringLiteral("element"));
 	for (const QDomElement &xml : elements)
@@ -106,5 +108,6 @@ bool CutPaste::isMove(QETProject *project, const QDomDocument &fragment)
 	for (const QDomElement &element : elements) {
 		uuids << QUuid(element.attribute(QStringLiteral("uuid")));
 	}
-	return ElementProvider(project).fromUuids(uuids).isEmpty();
+		//The folio they were cut from is built: no need to build the others
+	return ElementProvider(project->builtFolios()).fromUuids(uuids).isEmpty();
 }
