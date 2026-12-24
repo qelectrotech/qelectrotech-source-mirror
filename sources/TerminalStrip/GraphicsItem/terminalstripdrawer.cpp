@@ -1900,10 +1900,13 @@ QRectF Helpers::coreTargetBoxBounds(const QVector<CableCell> &cells,
 								   qreal minimum_box_depth)
 {
 	QRectF bounds;
-	if (!QetSettings::stripCableCoreTargetsShown()) return bounds;
+	const bool sides = std::any_of(cells.cbegin(), cells.cend(),
+			[](const auto &cell) { return cell.name_past_wires; });
+	if (!sides && !QetSettings::stripCableCoreTargetsShown()) return bounds;
 	for (const auto &box : ::TerminalStripDrawer::targetBoxes(
 			 cells, pattern, pattern.font(), minimum_box_depth)) {
-		if (box.core_targets) {
+			//A box is wider than its terminal when its text is
+		if (box.core_targets || sides) {
 			bounds = bounds.united(QRectF{box.cable_x - box.width / 2,
 										 box.top, box.width, box.height});
 		}
@@ -2486,7 +2489,7 @@ QRectF TerminalStripDrawer::boundingRect() const
 			rect_ = rect_.united(Helpers::upperCableBounds(
 				cableCells(*m_strip, *m_pattern, true), *m_pattern, -top));
 		}
-		if (m_strip && QetSettings::stripCableCoreTargetsShown()) {
+		if (m_strip) {
 			rect_ = rect_.united(Helpers::coreTargetBoxBounds(
 				cableCells(*m_strip, *m_pattern), *m_pattern, wires_bottom));
 		}

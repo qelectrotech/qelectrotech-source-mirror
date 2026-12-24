@@ -379,6 +379,32 @@ class tst_terminalsides : public QObject
 		QCOMPARE(plan(style_), off);
 	}
 
+		//A box named wider than its terminal is inside the room too,
+		//whatever the width of the letters
+	void aLongNameStaysInThePlan_data()
+	{
+		QTest::addColumn<int>("style");
+		QTest::newRow("schematic") << int(DrawStyle::Schematic);
+		QTest::newRow("push-in") << int(DrawStyle::RealisticPushIn);
+	}
+
+	void aLongNameStaysInThePlan()
+	{
+		QFETCH(int, style);
+		for (Diagram *folio : m_project->diagrams()) {
+			for (Element *element : folio->elements()) {
+				DiagramContext infos = element->elementInformations();
+				if (infos.value(QStringLiteral("label")).toString()
+						== QLatin1String("K1")) {
+					infos.addValue(QStringLiteral("label"),
+								   QStringLiteral("K1 of the main cabinet"));
+					element->setElementInformations(infos);
+				}
+			}
+		}
+		QVERIFY(staysInside(plan(static_cast<DrawStyle>(style))));
+	}
+
 		//Without the wires on the plan nothing asks their edge
 	void withoutTheWiresOnlyTheCablesMove()
 	{

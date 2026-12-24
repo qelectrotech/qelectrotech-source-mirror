@@ -102,6 +102,9 @@ namespace TerminalStripDrawer
 		qreal cableBoxesExtraDepth(const QVector<CableCell> &cells,
 								   const TerminalStripLayoutPattern &pattern,
 								   qreal minimum_box_depth = 0);
+			//The boxes under the strip which can stand out at its ends:
+			//those of the cores, and all of them in a project which uses
+			//the sides of its terminals. Empty otherwise.
 		QRectF coreTargetBoxBounds(const QVector<CableCell> &cells,
 								   const TerminalStripLayoutPattern &pattern,
 								   qreal minimum_box_depth = 0);

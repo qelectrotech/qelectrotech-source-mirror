@@ -914,10 +914,9 @@ QRectF boundingRect(const AbstractTerminalStripInterface *strip,
 	extra_bottom_ = qMax(extra_bottom_, wires_bottom_ - length_);
 	QRectF rect{0, -extra_top_, width_mm_ * s_,
 				length_ + extra_bottom_ + extra_top_};
-	if (strip && pattern.m_cable_wire_length > 0
-		&& QetSettings::stripCableCoreTargetsShown()) {
+	if (!lower_cables.isEmpty()) {
 		rect = rect.united(Helpers::coreTargetBoxBounds(
-			cableCells(*strip, pattern), pattern, wires_bottom_));
+			lower_cables, pattern, wires_bottom_));
 	}
 	if (strip && pattern.m_cable_wire_length > 0) {
 		rect = rect.united(Helpers::upperCableBounds(
