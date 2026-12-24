@@ -97,6 +97,9 @@ private slots:
 
 	void referencesOnOneLine_data();
 	void referencesOnOneLine();
+	void headerFitsItsBox_data();
+	void headerFitsItsBox();
+	void headerFitsItsBoxIsKept();
 };
 
 void tst_stripplantexts::init()
@@ -180,6 +183,91 @@ void tst_stripplantexts::referencesOnOneLine()
 		box->setChecked(wanted);
 		page.applyConf();
 		QCOMPARE(QetSettings::stripReferencesOnOneLine(), wanted);
+	}
+}
+
+void tst_stripplantexts::headerFitsItsBox_data()
+{
+	QTest::addColumn<QString>("installation");
+	QTest::addColumn<Qt::Orientation>("orientation");
+	QTest::addColumn<bool>("shrinks");
+	QTest::newRow("short") << "A1" << Qt::Horizontal << false;
+	QTest::newRow("long word") << "WORKSHOP" << Qt::Horizontal << true;
+	QTest::newRow("many words")
+		<< "one two three four five six seven eight nine ten"
+		<< Qt::Horizontal << true;
+	QTest::newRow("along the box") << "WORKSHOP" << Qt::Vertical << false;
+}
+
+	//The header of a plan: a word wider than its box is cut off until
+	//the user wants it shrunk; what fits is written as before
+void tst_stripplantexts::headerFitsItsBox()
+{
+	QFETCH(QString, installation);
+	QFETCH(Qt::Orientation, orientation);
+	QFETCH(bool, shrinks);
+	QVERIFY(!QetSettings::stripHeaderFitsItsBox());
+	TerminalStrip *strip = m_project->terminalStrip().first();
+	strip->setInstallation(installation);
+	strip->setLocation(QStringLiteral("L1"));
+	auto pattern = QSharedPointer<TerminalStripLayoutPattern>::create();
+	pattern->m_header_text_orientation = orientation;
+	const QRectF box = pattern->m_header_rect;
+	TerminalStripDrawer::TerminalStripDrawer drawer(
+		QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>::create(strip),
+		pattern);
+
+		//What is written in the box, which is left of the terminals
+	const auto written = [&]() {
+		Recording device;
+		QPainter painter(&device);
+		drawer.paint(&painter);
+		painter.end();
+		QList<Text> list;
+		for (const auto &text : device.m_engine.texts)
+			if (text.place.center().x() < box.right()
+				&& text.place.center().y() > box.top()) list << text;
+		return list;
+	};
+		//Every word of it, and none over the edge of the box
+	const QString header = installation + " L1 " + strip->name();
+	const auto whole = [&](const QList<Text> &list) {
+		QStringList lines;
+		for (const auto &text : list) {
+			lines << text.text.trimmed();
+			if (!box.adjusted(-0.5, -0.5, 0.5, 0.5).contains(text.place))
+				return false;
+		}
+		return lines.join(' ') == header;
+	};
+	const auto off = written();
+	QetSettings::setStripHeaderFitsItsBox(true);
+	const auto on = written();
+	QetSettings::setStripHeaderFitsItsBox(false);
+
+	QVERIFY(!off.isEmpty() && !on.isEmpty());
+	QCOMPARE(whole(off), !shrinks);
+	QVERIFY(whole(on));
+	if (shrinks) {
+		QVERIFY(on.first().pixels < off.first().pixels);
+	} else {
+		QCOMPARE(on.size(), off.size());
+		for (int i = 0 ; i < on.size() ; ++i)
+			QCOMPARE(on.at(i).place, off.at(i).place);
+	}
+}
+
+void tst_stripplantexts::headerFitsItsBoxIsKept()
+{
+	for (const bool wanted : {true, false}) {
+		GeneralConfigurationPage page;
+		auto *tick = page.findChild<QCheckBox *>(
+			QStringLiteral("m_strip_header_fits"));
+		QVERIFY(tick);
+		QCOMPARE(tick->isChecked(), !wanted);
+		tick->setChecked(wanted);
+		page.applyConf();
+		QCOMPARE(QetSettings::stripHeaderFitsItsBox(), wanted);
 	}
 }
 

@@ -562,6 +562,24 @@ namespace QetSettings
 	}
 
 	/**
+	* @brief stripHeaderFitsItsBox
+	* @return whether the installation, location and name written in the
+	* header of a plan are shrunk until they fit in its box, instead of
+	* a long word being cut off at both sides. Off by default: the plans
+	* drawn before it look the same.
+	*/
+	bool stripHeaderFitsItsBox()
+	{
+		return QSettings().value("terminalstrip/header_fits_its_box", false)
+			.toBool();
+	}
+
+	void setStripHeaderFitsItsBox(bool fits)
+	{
+		QSettings().setValue("terminalstrip/header_fits_its_box", fits);
+	}
+
+	/**
 	* @brief stripWireClampingPointsShown
 	* @return whether the wires a terminal strip draws above itself
 	* (stripWiresShown()) stand each at the clamping point of the terminal

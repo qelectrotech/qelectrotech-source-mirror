@@ -25,6 +25,7 @@
 #include <QPainterPath>
 #include <QFontMetricsF>
 #include <QHash>
+#include <QTextLayout>
 
 #include <algorithm>
 
@@ -1450,6 +1451,45 @@ void shrinkToLength(QPainter *painter, const QString &text, qreal room)
 }
 
 /**
+ * @brief shrinkToBox
+ * Shrink the font of @p painter until @p text, broken over lines as
+ * @p option says, is neither wider nor higher than @p box.
+ */
+void shrinkToBox(QPainter *painter, const QString &text,
+				 const QTextOption &option, const QSizeF &box)
+{
+	const auto fits = [&](const QFont &font)
+	{
+		QTextLayout layout{text, font};
+		layout.setTextOption(option);
+		layout.beginLayout();
+		qreal height_{0};
+		bool fits_{true};
+		for (auto line_ = layout.createLine() ; line_.isValid() ;
+			 line_ = layout.createLine())
+		{
+			line_.setLineWidth(box.width());
+			height_ += line_.height();
+			fits_ = fits_ && line_.naturalTextWidth() <= box.width();
+		}
+		layout.endLayout();
+		return fits_ && height_ <= box.height();
+	};
+
+	QFont font_{painter->font()};
+	if (fits(font_)) {
+		return;
+	}
+	if (font_.pixelSize() <= 0 && font_.pointSizeF() > 0) {
+		font_.setPixelSize(qMax(4, qRound(font_.pointSizeF() * 96.0 / 72.0)));
+	}
+	while (font_.pixelSize() > 4 && !fits(font_)) {
+		font_.setPixelSize(font_.pixelSize() - 1);
+	}
+	painter->setFont(font_);
+}
+
+/**
  * @brief terminalNumber
  * @param label : label of a terminal, for example "XAUZ1:1"
  * @return The number of the terminal, the part after the last ':' ("1").
@@ -1870,6 +1910,10 @@ void TerminalStripDrawer::paint(QPainter *painter)
 		}
 
         const auto text_{m_strip->installation() + " " + m_strip->location() + " " + m_strip->name()};
+		if (QetSettings::stripHeaderFitsItsBox()) {
+			shrinkToBox(painter, text_, m_pattern->headerTextOption(),
+						text_rect.size() - QSizeF(2, 2));
+		}
         painter->drawText(text_rect, text_, m_pattern->headerTextOption());
 		painter->restore();
 
