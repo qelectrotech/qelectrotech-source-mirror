@@ -3114,6 +3114,36 @@ void Element::setElementInformations(DiagramContext dc)
 }
 
 /**
+	@brief Element::withActualLabel
+	@return @p informations with its label worked out from its formula
+	again, the way the drawing shows it (@sa actualLabel()).
+
+	The label of a symbol is kept twice: as the formula it is made from,
+	and as the string that formula gave. Only the formula's copy follows a
+	renumbered sheet, so the stored one is still the label of the sheet as
+	it was numbered then -- and it is the stored one every reader which is
+	not the drawing takes: the file (toXml()) and the lists and plans
+	which show a device's BMK.
+
+	A frozen label keeps the one it stores: freezing is what stops its
+	text fields from watching the sheet
+	(@sa DynamicElementTextItem::setupFormulaConnection()), so the
+	information must not start following it either. So does a symbol with
+	no folio to work the formula out from: actualLabel() would give the
+	formula as it is typed.
+*/
+DiagramContext Element::withActualLabel(DiagramContext informations) const
+{
+	const QString formula = m_data.m_informations
+			.value(QStringLiteral("formula")).toString();
+	if (m_freeze_label || formula.isEmpty() || !diagram()) {
+		return informations;
+	}
+	informations.addValue(QStringLiteral("label"), actualLabel());
+	return informations;
+}
+
+/**
  * @brief Element::elementData
  * @return the element data used by this element
  */
@@ -3122,7 +3152,8 @@ ElementData Element::elementData() const
 	ElementData data = m_data;
 	if (projectDataBase *store = placedStore())
 		data.m_informations = store->elementInformation(m_uuid);
-	data.m_informations = data.withCustomInfo(data.m_informations);
+	data.m_informations = withActualLabel(
+				data.withCustomInfo(data.m_informations));
 	return data;
 }
 
@@ -3130,13 +3161,17 @@ ElementData Element::elementData() const
 	@brief Element::elementInformations
 	@return this symbol's information: for a placed symbol the project's
 	store holds it, for one not placed
-	(a preview, the symbol editor) its own copy.
+	(a preview, the symbol editor) its own copy. The label in it is the
+	one the drawing shows, worked out from the formula again
+	(@sa withActualLabel()).
 */
 DiagramContext Element::elementInformations() const
 {
-	if (projectDataBase *store = placedStore())
-		return m_data.withCustomInfo(store->elementInformation(m_uuid));
-	return m_data.withCustomInfo(m_data.m_informations);
+	if (projectDataBase *store = placedStore()) {
+		const DiagramContext stored = store->elementInformation(m_uuid);
+		return withActualLabel(m_data.withCustomInfo(stored));
+	}
+	return withActualLabel(m_data.withCustomInfo(m_data.m_informations));
 }
 
 /**

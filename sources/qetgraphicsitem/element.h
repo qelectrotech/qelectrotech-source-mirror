@@ -619,6 +619,9 @@ class Element : public QetGraphicsItem
 							  const Element *drawn_on = nullptr) const;
 		void storeInformation();
 		projectDataBase *placedStore() const;
+			/// @p informations with the label worked out from its formula
+			/// again, the way the drawing shows it (@sa actualLabel())
+		DiagramContext withActualLabel(DiagramContext informations) const;
 		void appendTextsXml(QDomDocument &document, QDomElement &element) const;
 		void appendDataXml(QDomDocument &document, QDomElement &element) const;
 		void appendTerminalLabelsXml(QDomDocument &document, QDomElement &element) const;

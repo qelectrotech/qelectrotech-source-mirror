@@ -10229,13 +10229,17 @@ void projectDataBase::prepareQuery()
 QHash<QString, QString> projectDataBase::elementInfoToString(Element *elmt)
 {
 	QHash<QString, QString> hash; //Store the value for each columns
+		//Read once: the label is worked out from its formula again on
+		//every read (Element::withActualLabel()), so asking for each key
+		//in turn would work it out once per key
+	const DiagramContext informations = elmt->elementInformations();
 	for (auto key : QETInformation::elementInfoKeys())
 	{
 		if (key == "label") {
 			hash.insert(key, elmt->actualLabel());
 		}
 		else {
-			hash.insert(key, elmt->elementInformations()[key].toString());
+			hash.insert(key, informations[key].toString());
 		}
 	}
 
