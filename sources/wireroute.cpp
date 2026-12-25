@@ -205,6 +205,29 @@ QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
 }
 
 /**
+	@brief WireRoute::withEndLines
+	@param route
+	@return @p route with a short line out of each terminal of its own, if
+	it has fewer than three lines: the first and the last one of a wire
+	cannot be dragged, so there would be nothing to take hold of
+*/
+QList<QPointF> WireRoute::withEndLines(const QList<QPointF> &route)
+{
+	if (route.size() < 2 || route.size() > 3) return route;
+		//A straight wire is shared by both: a third of it at most
+	const auto out = [&route](const QPointF &from, const QPointF &to) {
+		const qreal length = qAbs(to.x() - from.x()) + qAbs(to.y() - from.y());
+		if (length < same) return from;
+		const qreal part = std::min(stub, length / (route.size() == 2 ? 3 : 2));
+		return from + (to - from) * (part / length);
+	};
+	QList<QPointF> points = route;
+	points.insert(points.size() - 1, out(route.last(), route.at(route.size() - 2)));
+	points.insert(1, out(route.first(), route.at(1)));
+	return points;
+}
+
+/**
 	@brief WireRoute::leavesBackwards
 	@return true if @p route starts away from where its terminal faces, by
 	@p orientation : through the symbol the terminal is on

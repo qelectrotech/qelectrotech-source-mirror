@@ -288,6 +288,7 @@ void Conductor::followRoute(const ConductorProfile &route)
 		generateConductorPath(p1, terminal1 -> orientation(), p2, terminal2 -> orientation());
 		return;
 	}
+	points = WireRoute::withEndLines(points);
 	for (QPointF &point : points) point = mapFromScene(point);
 	pointsToSegments(points);
 	segmentsToPath();
@@ -1243,9 +1244,14 @@ void Conductor::handlerMousePressEvent(QetGraphicsHandlerItem *qghi, QGraphicsSc
 		//we get the segment corresponding to the handler
 	if (m_vector_index > -1)
 	{
+			//The first and the last segment have none, unless there are
+			//only those (handlerPoints())
+		const QList<ConductorSegment *> list = segmentsList();
+		const int index = m_vector_index + (list.size() >= 3 ? 1 : 0);
+		if (index >= list.size()) return;
 		qghi->setColor(Qt::cyan);
 		m_moving_segment = true;
-		m_moved_segment = segmentsList().at(m_vector_index+1);
+		m_moved_segment = list.at(index);
 		before_mov_text_pos_ = m_text_item -> pos();
 
 		for(QetGraphicsHandlerItem *handler : m_handler_vector)

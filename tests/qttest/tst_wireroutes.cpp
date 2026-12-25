@@ -31,7 +31,10 @@
 #include "undocommand/rotateselectioncommand.h"
 #include "wireroute.h"
 
+#include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
+
 #include <QCheckBox>
+#include <QGraphicsSceneMouseEvent>
 #include <QTemporaryDir>
 #include <QUndoStack>
 
@@ -332,6 +335,45 @@ private slots:
 		QVERIFY(endsAtItsTerminals(s.wire));
 		project.undoStack()->undo();
 		QCOMPARE(turns(drawn(s.wire)), turns(s.route));
+	}
+
+		/// A wire that lost its corner can still be shaped with the mouse
+	void aWireWithoutCornersIsTakenHoldOf()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = corner(project, diagram);
+		QVERIFY(s.wire);
+		drag(diagram, {s.second}, {50, 0});
+		const Points before = drawn(s.wire);
+		QCOMPARE(turns(before).size(), 2);
+		diagram->clearSelection();
+		s.wire->setSelected(true);
+		QList<QGraphicsItem *> handles;
+		for (QGraphicsItem *item : diagram->items())
+			if (item->type() == QetGraphicsHandlerItem::Type) handles << item;
+		QVERIFY(!handles.isEmpty());
+		QGraphicsItem *handle = *std::min_element(handles.cbegin(), handles.cend(),
+				[](QGraphicsItem *a, QGraphicsItem *b) {
+			const QPointF middle(110, 195);
+			return QLineF(a->scenePos(), middle).length() < QLineF(b->scenePos(), middle).length();
+		});
+		const QPointF from = handle->scenePos();
+		const auto send = [diagram, handle](QEvent::Type type, const QPointF &pos) {
+			QGraphicsSceneMouseEvent event(type);
+			event.setScenePos(pos);
+			event.setButton(type == QEvent::GraphicsSceneMouseMove ? Qt::NoButton : Qt::LeftButton);
+			event.setButtons(type == QEvent::GraphicsSceneMouseRelease ? Qt::NoButton : Qt::LeftButton);
+			diagram->sendEvent(handle, &event);
+		};
+		send(QEvent::GraphicsSceneMousePress, from);
+		send(QEvent::GraphicsSceneMouseMove, from + QPointF(-40, 0));
+		send(QEvent::GraphicsSceneMouseRelease, from + QPointF(-40, 0));
+		QVERIFY(endsAtItsTerminals(s.wire));
+		QVERIFY(turns(drawn(s.wire)).size() >= 4);
+		project.undoStack()->undo();
+		QCOMPARE(turns(drawn(s.wire)), turns(before));
 	}
 
 		/// Off, the change is shared among the lines, as it always was
