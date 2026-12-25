@@ -1004,6 +1004,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/ui/freeterminaleditor.h
   ${QET_DIR}/sources/TerminalStrip/ui/freeterminalmodel.cpp
   ${QET_DIR}/sources/TerminalStrip/ui/freeterminalmodel.h
+  ${QET_DIR}/sources/TerminalStrip/ui/jointerminaldialog.cpp
+  ${QET_DIR}/sources/TerminalStrip/ui/jointerminaldialog.h
   ${QET_DIR}/sources/TerminalStrip/ui/terminalstripcreatordialog.cpp
   ${QET_DIR}/sources/TerminalStrip/ui/terminalstripcreatordialog.h
   ${QET_DIR}/sources/TerminalStrip/ui/terminalstripeditor.cpp
