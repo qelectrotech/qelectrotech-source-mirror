@@ -10409,6 +10409,7 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 		QStringLiteral("wire_crossings"), QStringLiteral("auto_conductor"), QStringLiteral("symbol_texts"),
 		QStringLiteral("designation_side"), QStringLiteral("contact_direction"),
 		QStringLiteral("plant_location"), QStringLiteral("wire_shapes"), QStringLiteral("designation_display"),
+		QStringLiteral("wire_routes"),
 		QStringLiteral("languages"),
 		QStringLiteral("terminal_labelling"), QStringLiteral("wiring_rules"),
 		QStringLiteral("chained_reports"), QStringLiteral("style"),

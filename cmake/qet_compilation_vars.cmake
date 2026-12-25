@@ -340,6 +340,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/conductordashpattern.h
   ${QET_DIR}/sources/conductorprofile.cpp
   ${QET_DIR}/sources/conductorprofile.h
+  ${QET_DIR}/sources/wireroute.cpp
+  ${QET_DIR}/sources/wireroute.h
   ${QET_DIR}/sources/conductorproperties.cpp
   ${QET_DIR}/sources/conductorproperties.h
   ${QET_DIR}/sources/conductormultiedit.h
@@ -1273,6 +1275,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/dissolvereportlinkscommand.h
   ${QET_DIR}/sources/undocommand/itemmodelcommand.cpp
   ${QET_DIR}/sources/undocommand/itemmodelcommand.h
+  ${QET_DIR}/sources/undocommand/keepwireroutescommand.cpp
+  ${QET_DIR}/sources/undocommand/keepwireroutescommand.h
   ${QET_DIR}/sources/undocommand/linkelementcommand.cpp
   ${QET_DIR}/sources/undocommand/linkelementcommand.h
   ${QET_DIR}/sources/undocommand/reportstarcommand.cpp
@@ -1311,6 +1315,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/promoteshapecommand.h
   ${QET_DIR}/sources/undocommand/rotatetextscommand.cpp
   ${QET_DIR}/sources/undocommand/rotatetextscommand.h
+  ${QET_DIR}/sources/undocommand/movedroutes.cpp
+  ${QET_DIR}/sources/undocommand/movedroutes.h
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.cpp
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.h
 

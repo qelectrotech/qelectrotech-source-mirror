@@ -1092,6 +1092,12 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 		follow(item);
 		item->setPos(item->pos() + offset);
 	}
+	if (m_diagram->project()->keepsWireRoutes()) {
+		for (Conductor *conductor : pasted.conductors(DiagramContent::AnyConductor)) {
+			conductor->translateRoute(offset);
+			conductor->updatePath();
+		}
+	}
 		//The new line is stamped beside the original like everything
 		//else -- and only after that, because where each colour label
 		//ends up decides which wire it is going to take

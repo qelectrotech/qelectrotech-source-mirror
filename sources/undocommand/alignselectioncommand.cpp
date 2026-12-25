@@ -140,8 +140,9 @@ AlignSelectionCommand::AlignSelectionCommand(Diagram *diagram, Mode mode, QUndoC
 
 	auto move = [this](QGraphicsObject *item, const QPointF &offset)
 	{
-		if (!offset.isNull())
-			new QPropertyUndoCommand(item, "pos", item->pos(), item->pos() + offset, this);
+		if (offset.isNull()) return;
+		new QPropertyUndoCommand(item, "pos", item->pos(), item->pos() + offset, this);
+		if (auto *element = qobject_cast<Element *>(item)) m_routes.add(element, offset);
 	};
 
 	if (mode == SnapToGrid)
@@ -326,6 +327,7 @@ void AlignSelectionCommand::undo()
 	if (m_diagram)
 		m_diagram->showMe();
 	QUndoCommand::undo();
+	m_routes.follow(true);
 }
 
 /**
@@ -336,6 +338,7 @@ void AlignSelectionCommand::redo()
 	if (m_diagram)
 		m_diagram->showMe();
 	QUndoCommand::redo();
+	m_routes.follow(false);
 }
 
 /**
