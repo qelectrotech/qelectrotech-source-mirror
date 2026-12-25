@@ -20,6 +20,7 @@
 
 #include "devicetypeplacement.h"
 #include "../ElementsCollection/elementslocation.h"
+#include "../TerminalStrip/realterminal.h"
 #include "../diagram.h"
 #include "../conductorprofile.h"
 #include "../diagramcontent.h"
@@ -209,6 +210,14 @@ namespace DeviceTypeAssign
 			if (info.value(given.first).toString().trimmed().isEmpty())
 				info.addValue(given.first, given.second);
 		}
+			//The sides of a strip are kept by the points of the old drawing
+		QHash<QUuid, RealTerminal::Side> sides;
+		for (auto it = terminals.cbegin() ; it != terminals.cend() ; ++it)
+			sides.insert(it.value()->stableUuid(), RealTerminal::givenSide(it.key()));
+		const QString sides_text = RealTerminal::sidesText(sides);
+		info.remove(RealTerminal::sidesInfoKey());
+		if (!sides_text.isEmpty())
+			info.addValue(RealTerminal::sidesInfoKey(), sides_text);
 		fresh->setElementInformations(info);
 
 		const auto copied_texts = fresh->dynamicTextItems();

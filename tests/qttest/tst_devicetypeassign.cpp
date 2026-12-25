@@ -9,6 +9,7 @@
 
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "TerminalStrip/realterminal.h"
 #include "devicetype/devicetypeassign.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
@@ -142,6 +143,43 @@ private slots:
 			//The drawing it came from is untouched
 		QVERIFY(ElementsLocation(drawing, &project).exist());
 		QVERIFY(fresh->location() != ElementsLocation(drawing, &project));
+	}
+
+		//The side of a terminal strip each point was given goes along
+	void keepsTheSidesOfATerminal()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QStringList names{QStringLiteral("1"), QStringLiteral("2")};
+		Element *symbol = place(folio, define(project, QStringLiteral("block"), QStringLiteral("terminal"), 2, names),
+								QStringLiteral("X1"), QPointF(100, 100));
+		QVERIFY(symbol);
+		DiagramContext info = symbol->elementInformations();
+		info.addValue(RealTerminal::sidesInfoKey(), RealTerminal::sidesText({
+				{symbol->terminals().at(0)->stableUuid(), RealTerminal::Side::Internal},
+				{symbol->terminals().at(1)->stableUuid(), RealTerminal::Side::External}}));
+		symbol->setElementInformations(info);
+		DeviceType type;
+		type.name = QStringLiteral("BLOCK");
+		DeviceType::Part part;
+		part.role = QStringLiteral("terminal");
+		DeviceType::Symbol drawing;
+		drawing.location = define(project, QStringLiteral("typed"), QStringLiteral("terminal"), 2, names);
+		drawing.pins = names;
+		part.symbols << drawing;
+		type.parts << part;
+		project.setDeviceType(type);
+
+		const auto device = DeviceTypeAssign::deviceOf(symbol, type);
+		DeviceTypeAssign::Choice theirs;
+		for (const auto &choice : DeviceTypeAssign::choices(symbol, device))
+			if (!choice.own_drawing) theirs = choice;
+		QVERIFY(theirs.possible);
+		QString error;
+		Element *fresh = DeviceTypeAssign::apply(symbol, device, theirs, &error);
+		QVERIFY2(fresh, qPrintable(error));
+		QCOMPARE(RealTerminal::givenSide(fresh->terminals().at(0)), RealTerminal::Side::Internal);
+		QCOMPARE(RealTerminal::givenSide(fresh->terminals().at(1)), RealTerminal::Side::External);
 	}
 
 	void keepsItsWiresAndUndoes()
