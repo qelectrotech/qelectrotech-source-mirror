@@ -50,7 +50,9 @@
 #include "TerminalStrip/terminalstripbridge.h"
 #include "diagram.h"
 #include "duplicatelabels.h"
+#include "factory/elementfactory.h"
 #include "labellistexport.h"
+#include "ui/terminalnumberingdialog.h"
 #include "ui/terminalpropertieswidget.h"
 #include "diagramcontent.h"
 #include "diagramcontext.h"
@@ -64,15 +66,18 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/terminal.h"
+#include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
 #include "qetresult.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDomDocument>
 #include <QFile>
 #include <QItemSelectionModel>
 #include <QPushButton>
 #include <QTableView>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QLineEdit>
 #include <QUndoStack>
@@ -1061,6 +1066,329 @@ class tst_terminaljoin : public QObject
 		QVERIFY(before_ >= 2);
 		QVERIFY(strip->joinTerminals(head(), {other()}));
 		QCOMPARE(count_(), before_ - 1);
+	}
+
+		//Stage 7: the block is one line of the parts list, that of its own
+		//symbol, however many symbols draw it
+	void aJoinedBlockIsOnePart()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		const auto set_ = [](const QSharedPointer<RealTerminal> &real,
+							 const QString &key, const QString &value) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.addValue(key, value);
+			real->element()->setElementInformations(info_);
+		};
+			//The part numbers of the lines with the label of the block
+		const auto lines_ = [this]() {
+			m_project->dataBase()->updateDB();
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			query_.prepare(QStringLiteral(
+				"SELECT COALESCE(manufacturer_reference, '') "
+				"FROM element_nomenclature_view "
+				"WHERE label = :label AND element_type = 'terminal' "
+				"ORDER BY 1"));
+			query_.bindValue(QStringLiteral(":label"), head()->label());
+			QStringList parts_;
+			if (!query_.exec()) return QStringList{QStringLiteral("query error")};
+			while (query_.next()) parts_ << query_.value(0).toString();
+			return parts_;
+		};
+		const QString part_ = QStringLiteral("manufacturer_reference");
+		const QString exclude_ = QStringLiteral("exclude_from_bom");
+		set_(head(), QStringLiteral("designation"), QString());
+		set_(head(), part_, QString());
+		set_(other(), part_, QStringLiteral("TB-2"));
+		QCOMPARE(lines_(), QStringList({QString(), QStringLiteral("TB-2")}));
+
+			//Only the joined symbol has the part: it is not lost
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-2")}));
+			//Both have one: the block's own symbol gives it
+		set_(head(), part_, QStringLiteral("TB-1"));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-1")}));
+			//Left out by hand, it does not take the block with it
+		set_(head(), exclude_, QStringLiteral("true"));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-2")}));
+		set_(other(), exclude_, QStringLiteral("true"));
+		QCOMPARE(lines_(), QStringList());
+		set_(head(), exclude_, QString());
+		set_(other(), exclude_, QString());
+
+		QVERIFY(strip->unjoinTerminals({other()}));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-1"), QStringLiteral("TB-2")}));
+	}
+
+		//...and automatic numbering gives its symbols one number
+	void aJoinedBlockIsNumberedOnce()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto labelOf_ = [](const QSharedPointer<RealTerminal> &real) {
+			return real->element()->elementInformations()
+					.value(QStringLiteral("label")).toString();
+		};
+		const auto setLabel_ = [](const QSharedPointer<RealTerminal> &real,
+								  const QString &label) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			info_.addValue(QStringLiteral("label"), label);
+			real->element()->setElementInformations(info_);
+		};
+		setLabel_(head_, QStringLiteral("XJ:7"));
+		setLabel_(other_, QStringLiteral("XJ:7"));
+
+			//Two terminals: two numbers
+		{
+			TerminalNumberingDialog dialog_(nullptr, m_project);
+			QScopedPointer<QUndoCommand> command_(dialog_.getUndoCommand(m_project));
+			QVERIFY(command_);
+			command_->redo();
+			QCOMPARE(QSet<QString>({labelOf_(head_), labelOf_(other_)}),
+					 QSet<QString>({QStringLiteral("XJ:1"), QStringLiteral("XJ:2")}));
+			command_->undo();
+			QCOMPARE(labelOf_(other_), QStringLiteral("XJ:7"));
+		}
+
+			//One terminal drawn twice: one number, in one undo step
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		TerminalNumberingDialog dialog_(nullptr, m_project);
+		QScopedPointer<QUndoCommand> command_(dialog_.getUndoCommand(m_project));
+		QVERIFY(command_);
+		command_->redo();
+		QCOMPARE(labelOf_(head_), QStringLiteral("XJ:1"));
+		QCOMPARE(labelOf_(other_), QStringLiteral("XJ:1"));
+		command_->undo();
+		QCOMPARE(labelOf_(head_), QStringLiteral("XJ:7"));
+		QCOMPARE(labelOf_(other_), QStringLiteral("XJ:7"));
+	}
+
+		//A parts table on a folio reads the database when it is told to:
+		//by then the block is joined, or its symbols are apart again
+	void theLastSignalSeesTheJoinedBlock()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		int lines_ = -1;
+		const auto count_ = [this, &lines_]() {
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			query_.prepare(QStringLiteral(
+				"SELECT COUNT(*) FROM element_nomenclature_view "
+				"WHERE label = :label AND element_type = 'terminal'"));
+			query_.bindValue(QStringLiteral(":label"), head()->label());
+			lines_ = query_.exec() && query_.next() ? query_.value(0).toInt() : -1;
+		};
+		m_project->dataBase()->updateDB();
+		count_();
+		QCOMPARE(lines_, 2);
+		connect(m_project->dataBase(), &projectDataBase::dataBaseUpdated, this, count_);
+
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(lines_, 1);
+		QVERIFY(strip->unjoinTerminals({other()}));
+		QCOMPARE(lines_, 2);
+		disconnect(m_project->dataBase(), nullptr, this, nullptr);
+	}
+
+		//That line is the block's: its own label and place, and the parts
+		//any of its symbols names
+	void theLineOfAJoinedBlock()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		const auto set_ = [](const QSharedPointer<RealTerminal> &real,
+							 const QHash<QString, QString> &values) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			for (auto it = values.cbegin() ; it != values.cend() ; ++it)
+				info_.addValue(it.key(), it.value());
+			real->element()->setElementInformations(info_);
+		};
+		set_(head(), {{"label", "XJ:7"}, {"designation", ""},
+					  {"manufacturer_reference", "TB-1"}, {"comment", ""},
+					  {"quantity_auxiliary1", ""}, {"supplier", " "}});
+		set_(other(), {{"label", "XJ:9"}, {"designation", "4711"},
+					   {"manufacturer_reference", ""}, {"supplier", "S"},
+					   {"manufacturer_reference_auxiliary1", "END-1"},
+					   {"quantity_auxiliary1", "2"}});
+		const auto lines_ = [this]() {
+			m_project->dataBase()->updateDB();
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			QStringList lines;
+			if (!query_.exec(QStringLiteral(
+					"SELECT label, designation, manufacturer_reference, supplier, "
+					"manufacturer_reference_auxiliary1, quantity_auxiliary1, position "
+					"FROM element_nomenclature_view "
+					"WHERE label LIKE 'XJ:%' ORDER BY label")))
+				return QStringList{query_.lastError().text()};
+			while (query_.next()) {
+				QStringList line;
+				for (int i = 0 ; i < 6 ; ++i) line << query_.value(i).toString().trimmed();
+				lines << line.join(QLatin1Char('|'));
+			}
+			return lines;
+		};
+		const QStringList apart_{QStringLiteral("XJ:7||TB-1|||"),
+								 QStringLiteral("XJ:9|4711||S|END-1|2")};
+		QCOMPARE(lines_(), apart_);
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-1|2")}));
+
+			//Another part on the other symbol: the block's own one, and
+			//nothing of the other mixed into it. The same, typed another
+			//way, is no other part
+		set_(other(), {{"manufacturer_reference", "TB-2"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7||TB-1||END-1|2")}));
+		set_(other(), {{"manufacturer_reference", " tb-1"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-1|2")}));
+		set_(head(), {{"manufacturer_reference_auxiliary1", "END-3"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-3|")}));
+		set_(head(), {{"manufacturer_reference_auxiliary1", ""}});
+		set_(other(), {{"manufacturer_reference", ""}});
+
+			//Nothing of a symbol left out of the parts list by hand
+		set_(other(), {{"exclude_from_bom", "true"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7||TB-1|||")}));
+		set_(other(), {{"exclude_from_bom", ""}});
+		QVERIFY(strip->unjoinTerminals({other()}));
+		QCOMPARE(lines_(), apart_);
+	}
+
+		//...whatever its symbols are: a formula, a lock, no label, or a
+		//strip the dialog leaves out
+	void theNumberOfAJoinedBlock_data()
+	{
+		QTest::addColumn<QStringList>("of_head");    //label, formula, lock
+		QTest::addColumn<QStringList>("of_drawing");
+		QTest::addColumn<QString>("unticked");
+		QTest::addColumn<QStringList>("numbered");
+		const auto row_ = [](const char *name, const QStringList &of_head,
+							 const QStringList &of_drawing, const QString &unticked,
+							 const QStringList &numbered) {
+			QTest::newRow(name) << of_head << of_drawing << unticked << numbered;
+		};
+		row_("formula of the block", {"XJ:7", "XJ:7", ""}, {"XJ:5", "", ""}, "", {"XJ:7", "XJ:7"});
+		row_("formula of the drawing", {"XJ:7", "", ""}, {"XJ:7", "XJ:7", ""}, "", {"XJ:1", "XJ:1"});
+		row_("locked drawing", {"XJ:7", "", ""}, {"XJ:7", "", "true"}, "", {"XJ:7", "XJ:7"});
+		row_("locked block", {"XJ:7", "", "true"}, {"XJ:7", "", ""}, "", {"XJ:7", "XJ:7"});
+		row_("other label", {"XJ:7", "", ""}, {"XK:4", "", ""}, "", {"XJ:1", "XJ:1"});
+		row_("strip left out", {"XJ:7", "", ""}, {"XK:4", "", ""}, "XK", {"XJ:1", "XK:4"});
+		row_("block without a label", {"", "", ""}, {"XJ:4", "", ""}, "", {"XJ:1", "XJ:1"});
+	}
+	void theNumberOfAJoinedBlock()
+	{
+		QFETCH(QStringList, of_head);
+		QFETCH(QStringList, of_drawing);
+		QFETCH(QString, unticked);
+		QFETCH(QStringList, numbered);
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto set_ = [](const QSharedPointer<RealTerminal> &real, const QStringList &values) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			info_.addValue(QStringLiteral("label"), values.at(0));
+			if (!values.at(1).isEmpty())
+				info_.addValue(QStringLiteral("formula"), values.at(1));
+			info_.addValue(QStringLiteral("auto_num_locked"), values.at(2));
+			real->element()->setElementInformations(info_);
+		};
+		const auto labels_ = [&]() {
+			return QStringList{head_->element()->actualLabel(), other_->element()->actualLabel()};
+		};
+		set_(head_, of_head);
+		set_(other_, of_drawing);
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const QStringList before_ = labels_();
+
+		TerminalNumberingDialog dialog_(nullptr, m_project);
+		for (QCheckBox *box : dialog_.findChildren<QCheckBox *>())
+			if (!unticked.isEmpty() && box->text() == unticked) box->setChecked(false);
+		QScopedPointer<QUndoCommand> command_(dialog_.getUndoCommand(m_project));
+		if (command_) command_->redo();
+		QCOMPARE(labels_(), numbered);
+		if (command_) command_->undo();
+		QCOMPARE(labels_(), before_);
+	}
+
+		//The part fields are text for a query, as the others: one written
+		//by hand may leave the quotes out
+	void thePartFieldsAreText()
+	{
+		DiagramContext info_ = head()->element()->elementInformations();
+		info_.addValue(QStringLiteral("designation"), QStringLiteral("4711"));
+		info_.addValue(QStringLiteral("quantity"), QStringLiteral("3"));
+		head()->element()->setElementInformations(info_);
+		m_project->dataBase()->updateDB();
+		const auto rows_ = [this](const QString &where) {
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			return query_.exec(QStringLiteral("SELECT COUNT(*) FROM element_nomenclature_view "
+											  "WHERE ") + where) && query_.next()
+					? query_.value(0).toInt() : -1;
+		};
+		QCOMPARE(rows_(QStringLiteral("designation = 4711")), 1);
+		QCOMPARE(rows_(QStringLiteral("designation = 4711 AND quantity > 5")), 0);
+	}
+
+		//Three symbols, or a device type: whatever the order, the line
+		//tells of one part, and all that is known of it
+	void theOnePartOfAJoinedBlock()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+			//The strip has two terminals: one more of the same symbol
+		int state_ = 0;
+		auto *element_ = qobject_cast<TerminalElement *>(ElementFactory::Instance()->createElement(
+				head()->element()->location(), nullptr, &state_));
+		QVERIFY(element_);
+		head()->element()->diagram()->addItem(element_);
+		const auto third_ = element_->realTerminal();
+		QVERIFY(strip->addTerminal(third_));
+		strip->unBridge({head(), other()});
+		const QStringList keys_{"designation", "manufacturer_reference", "device_type",
+								"supplier"};
+		const auto set_ = [&keys_](const QSharedPointer<RealTerminal> &real,
+								   const QString &label, const QString &values) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			info_.addValue(QStringLiteral("label"), label);
+			for (int i = 0 ; i < keys_.size() ; ++i)
+				info_.addValue(keys_.at(i), values.split(QLatin1Char('|')).at(i));
+			real->element()->setElementInformations(info_);
+		};
+		const auto line_ = [this, &keys_]() {
+			m_project->dataBase()->updateDB();
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			QStringList line;
+			if (!query_.exec(QStringLiteral("SELECT %1 FROM element_nomenclature_view "
+											"WHERE label LIKE 'XJ:%'")
+							 .arg(keys_.join(QLatin1Char(',')))) || !query_.next())
+				return query_.lastError().text();
+			for (int i = 0 ; i < keys_.size() ; ++i) line << query_.value(i).toString();
+			return query_.next() ? QStringLiteral("two lines") : line.join(QLatin1Char('|'));
+		};
+		set_(head(), QStringLiteral("XJ:1"), QStringLiteral("|TB-1||"));
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("99|TB-2||S2"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("4711|TB-1||S1"));
+		QVERIFY(strip->joinTerminals(head(), {other(), third_}));
+		QCOMPARE(line_(), QStringLiteral("4711|TB-1||S1"));
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("4711|TB-1||S1"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("99|TB-2||S2"));
+		QCOMPARE(line_(), QStringLiteral("4711|TB-1||S1"));
+			//Two which agree with the first and not with each other
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("4711|||"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("99|||S2"));
+		QCOMPARE(line_(), QStringLiteral("4711|TB-1||"));
+			//The device type names the part too
+		set_(head(), QStringLiteral("XJ:1"), QStringLiteral("||TA|"));
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("|TB-2|TB|S2"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("|||S3"));
+		QCOMPARE(line_(), QStringLiteral("||TA|S3"));
 	}
 
 		//A joined symbol is at the stage of its level, whatever its own
