@@ -833,6 +833,7 @@ class tst_waitingcontacts : public QObject
 		plant.project.setContactsFollowId(false);
 		QVERIFY(!ElementAutoNumSchemeCommand::labelsHeldBesides(
 					&plant.project, plant.coil).contains(QStringLiteral("K5")));
+		QVERIFY(!MacroLabels::taken(plant.first).contains(QStringLiteral("-K5")));
 		plant.project.undoStack()->push(labelled(plant.coil, "K5"));
 		QVERIFY(ProjectCheck::run(&plant.project,
 				ProjectCheck::Kind::DuplicateLabels).findings.isEmpty());
@@ -1155,6 +1156,23 @@ class tst_waitingcontacts : public QObject
 		for (Element *element : plant.second->elements())
 			if (element != plant.contact) ids << DeviceById::waitingId(element);
 		QCOMPARE(ids, QStringList({"+FIELD-K7"}));
+
+			//A coil put in its place is the device: its label is in use
+		waiting = place(plant.first, plant.contact_symbol, QPointF(500, 300));
+		type(waiting, "K9");
+		QCOMPARE(DeviceById::waitingId(waiting), QStringLiteral("K9"));
+		QVERIFY(DeviceById::holdsKeptId(waiting));
+		QVERIFY(!MacroLabels::taken(plant.first).contains(QStringLiteral("-K9")));
+		result = ReplaceSymbols::build(plant.first, {waiting}, ElementsLocation(other, &plant.project));
+		QVERIFY2(result.command, qPrintable(result.problem));
+		stack->push(result.command);
+		Element *coil = nullptr;
+		for (Element *element : plant.first->elements())
+			if (element->elementInformations().value(QStringLiteral("label")).toString()
+					== QLatin1String("K9")) coil = element;
+		QVERIFY(coil && coil->linkType() == Element::Master);
+		QVERIFY(!DeviceById::holdsKeptId(coil));
+		QVERIFY(MacroLabels::taken(plant.first).contains(QStringLiteral("-K9")));
 	}
 
 		/// A copy keeps neither the ID nor how it was kept

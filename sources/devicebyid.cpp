@@ -244,7 +244,10 @@ namespace DeviceById
 
 	bool holdsKeptId(const Element *contact)
 	{
-		return !waitingLabel(contact).isEmpty() || isKeptId(contact->elementInformations());
+		return contact->linkType() == Element::Slave
+				&& contact->elementData().m_slave_type != ElementData::PLCSlave
+				&& (!waitingLabel(contact).isEmpty()
+					|| isKeptId(contact->elementInformations()));
 	}
 
 	KeptId keptId(const Element *contact)
@@ -317,14 +320,18 @@ namespace DeviceById
 	QSet<QUuid> waitingContacts(const QETProject *project)
 	{
 		QSet<QUuid> waiting;
-		if (!project || !project->contactsFollowId()) return waiting;
+		if (!project) return waiting;
+			//With the option off, those which waited while it was on
+		const QString marked = project->contactsFollowId() ? QString() : QStringLiteral(
+			"AND EXISTS(SELECT 1 FROM element_information wi WHERE wi.element_uuid = e.uuid "
+			"AND wi.name = '%1' AND wi.value = ei.label) ").arg(WaitsKey);
 		QSqlQuery query = const_cast<QETProject *>(project)->dataBase()->newQuery(QStringLiteral(
 			"SELECT e.uuid FROM element e JOIN element_info ei ON ei.element_uuid = e.uuid "
 			"WHERE e.type = 'slave' AND COALESCE(e.sub_type, '') <> '%1' "
 			"AND COALESCE(TRIM(ei.label), '') NOT IN ('', '_') "
 			"AND e.uuid NOT IN (SELECT element_uuid FROM link "
-			"UNION SELECT linked_uuid FROM link)")
-				.arg(ElementData::slaveTypeToString(ElementData::PLCSlave)));
+			"UNION SELECT linked_uuid FROM link) %2")
+				.arg(ElementData::slaveTypeToString(ElementData::PLCSlave), marked));
 		while (query.next()) waiting << QUuid(query.value(0).toString());
 		return waiting;
 	}

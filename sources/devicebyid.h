@@ -122,7 +122,8 @@ namespace DeviceById
 		/// The same as the drawing shows it, without the contact's own place
 	QString waitingLabel(const Element *contact);
 		/// The contacts of @p project which wait, on folios built or not, as
-		/// the project database has them; none where they may not
+		/// the project database has them; where they may not, those which
+		/// waited before (holdsKeptId())
 	QSet<QUuid> waitingContacts(const QETProject *project);
 		/// Take out of @p information, of a contact which loses its label,
 		/// how it kept the ID

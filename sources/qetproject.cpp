@@ -2308,7 +2308,7 @@ QList<QETProject::SymbolNumbering> QETProject::symbolNumbering() const
 		symbol.sequence = row.sequence;
 		const ElementData::Type kind = ElementData::typeFromString(row.kind);
 		symbol.numbered = ElementData::takesSchemeNumber(kind);
-		symbol.waits = waiting.contains(row.uuid) || DeviceById::isKeptId(info);
+		symbol.waits = waiting.contains(row.uuid);
 		list << symbol;
 	}
 	return list;
