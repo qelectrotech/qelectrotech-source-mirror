@@ -201,6 +201,8 @@ namespace DeviceById
 		const QString text = typed.trimmed();
 		if (text.isEmpty()) return false;
 		if (withSign(text).compare(withSign(device.label), sensitivity) == 0) return true;
+			//In a box, with no plant or location: -A1-K1
+		if (withSign(text).compare(device.id, sensitivity) == 0) return true;
 		for (const int at : beginnings(device.id))
 			if (text.compare(QStringView(device.id).mid(at), sensitivity) == 0) return true;
 		return false;

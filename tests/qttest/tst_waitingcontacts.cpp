@@ -30,6 +30,7 @@
 #include <undocommand/removediagramcommand.h>
 #include <diagramcommands.h>
 #include <diagramevent/macrolabels.h>
+#include <qetgraphicsitem/structureboxitem.h>
 #include <replacesymbols.h>
 #include <ui/placelabelpartdialog.h>
 
@@ -731,6 +732,37 @@ class tst_waitingcontacts : public QObject
 		Element *next = place(plant.first, plant.coil_symbol, QPointF(300, 100));
 		stack->push(labelled(next, "K1"));
 		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({next}));
+	}
+
+		//A device in a box has the prefix of the box in its ID, which has no
+		//plant or location then
+	void theCoilIsInABox()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		const auto box = [&plant](const QString &prefix, const QPointF &pos) {
+			auto *item = new StructureBoxItem(pos, pos + QPointF(150, 150));
+			plant.first->addItem(item);
+			item->setPrefix(prefix);
+		};
+		box(QStringLiteral("-A1"), QPointF(50, 50));
+		box(QStringLiteral("-B2"), QPointF(250, 50));
+		Element *other = place(plant.first, plant.coil_symbol, QPointF(300, 100));
+		type(plant.contact, "-A1-K1");
+		stack->push(labelled(other, "K1"));
+		QVERIFY(plant.contact->isFree());
+		stack->push(labelled(plant.coil, "K1"));
+		QCOMPARE(DeviceById::idOf(plant.coil), QStringLiteral("-A1-K1"));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+
+			//Deleted and drawn again, and typed while it is there
+		remove(plant.coil);
+		QVERIFY(plant.contact->isFree());
+		Element *next = place(plant.first, plant.coil_symbol, QPointF(120, 100));
+		stack->push(labelled(next, "K1"));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({next}));
+		type(plant.contact, "-B2-K1");
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({other}));
 	}
 
 		//As theFieldIsGoneBeforeTheCoil(), with a contact waiting already
