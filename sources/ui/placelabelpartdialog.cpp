@@ -202,7 +202,7 @@ namespace
 			for (Element *element : diagram->elements()) {
 				if (element == symbol || (element->linkType() & (Element::AllReport | Element::Terminale))) continue;
 					//A contact waiting for the device is not the device
-				if (!DeviceById::waitingLabel(element).isEmpty()) continue;
+				if (DeviceById::holdsKeptId(element)) continue;
 				const DiagramContext info = element->elementInformations();
 				if (withoutSign(info.value(QETInformation::ELMT_LABEL).toString()).compare(wanted, Qt::CaseInsensitive) != 0)
 					continue;

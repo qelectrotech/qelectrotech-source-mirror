@@ -324,7 +324,7 @@ namespace DeviceTypeCheck
 			for (Device &device : list) {
 				if (!(device.symbols.first()->linkType() & Element::Master)) continue;
 				device.symbols.removeIf([only](const QPointer<Element> &symbol) {
-					return symbol != only && !DeviceById::waitingLabel(symbol).isEmpty();
+					return symbol != only && DeviceById::holdsKeptId(symbol);
 				});
 			}
 			if (only) {

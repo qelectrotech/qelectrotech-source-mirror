@@ -809,6 +809,35 @@ class tst_waitingcontacts : public QObject
 		QCOMPARE(label(), QString());
 	}
 
+		//Given a label of its own after that, it keeps this one
+	void labelledWithTheOptionOff()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		type(plant.contact, "K9");
+		plant.project.setContactsFollowId(false);
+		stack->push(labelled(plant.contact, "OWN"));
+		auto *link = new LinkElementCommand(plant.contact);
+		link->setLink(plant.coil);
+		stack->push(link);
+		QCOMPARE(plant.contact->elementInformations()
+				 .value(QStringLiteral("label")).toString(), QStringLiteral("OWN"));
+	}
+
+		//With the option off nothing shows the ID it waited for: it is no
+		//label in use
+	void theOldIdIsFreeWithTheOptionOff()
+	{
+		Plant plant;
+		type(plant.contact, "K5");
+		plant.project.setContactsFollowId(false);
+		QVERIFY(!ElementAutoNumSchemeCommand::labelsHeldBesides(
+					&plant.project, plant.coil).contains(QStringLiteral("K5")));
+		plant.project.undoStack()->push(labelled(plant.coil, "K5"));
+		QVERIFY(ProjectCheck::run(&plant.project,
+				ProjectCheck::Kind::DuplicateLabels).findings.isEmpty());
+	}
+
 		//A label which is the contact's own stays, as it always did
 	void anOwnLabelStaysWithTheOptionOff()
 	{

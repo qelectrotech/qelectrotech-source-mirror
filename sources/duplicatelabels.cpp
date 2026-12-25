@@ -430,7 +430,7 @@ namespace DuplicateLabels
 								.toString()))
 						continue;
 						//The ID of the device it waits for, not one of its own
-					if (! DeviceById::waitingLabel(part).isEmpty()) continue;
+					if (DeviceById::holdsKeptId(part)) continue;
 					const QString label = identifier(displayedLabel(part));
 					if (label.isEmpty()) continue;
 					if (part->linkType() & Element::Terminale)

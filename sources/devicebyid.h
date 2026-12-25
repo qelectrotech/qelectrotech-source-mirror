@@ -99,6 +99,13 @@ namespace DeviceById
 				&& full_id == other.full_id && waits == other.waits;}
 	};
 	KeptId keptId(const Element *contact);
+		/// KeptId::waits of a contact with @p information: it is marked with
+		/// the ID itself, so that a label given to it later is its own
+	bool isKeptId(const DiagramContext &information);
+		/// Whether the label of @p contact is the ID of a device it waits
+		/// for, or waited for before the option was switched off: no label
+		/// in use
+	bool holdsKeptId(const Element *contact);
 		/// KeptId::own_place of a contact with @p information
 	bool keptAtOwnPlace(const DiagramContext &information);
 		/// Whether the ID a contact with @p information waits for says the

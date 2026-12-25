@@ -2275,7 +2275,7 @@ QList<QETProject::SymbolNumbering> QETProject::symbolNumbering() const
 			symbol.scheme = QUuid(info.value(QETInformation::ELMT_FORMULA_ID).toString());
 			symbol.sequence = el->sequenceStruct();
 			symbol.numbered = el->takesSchemeNumber();
-			symbol.waits = !DeviceById::waitingLabel(el).isEmpty();
+			symbol.waits = DeviceById::holdsKeptId(el);
 			list << symbol;
 		}
 	}
@@ -2308,7 +2308,7 @@ QList<QETProject::SymbolNumbering> QETProject::symbolNumbering() const
 		symbol.sequence = row.sequence;
 		const ElementData::Type kind = ElementData::typeFromString(row.kind);
 		symbol.numbered = ElementData::takesSchemeNumber(kind);
-		symbol.waits = waiting.contains(row.uuid);
+		symbol.waits = waiting.contains(row.uuid) || DeviceById::isKeptId(info);
 		list << symbol;
 	}
 	return list;

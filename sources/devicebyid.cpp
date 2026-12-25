@@ -236,12 +236,23 @@ namespace DeviceById
 				&& contact->diagram()->project()->contactsFollowId();
 	}
 
+	bool isKeptId(const DiagramContext &information)
+	{
+		const QString id = information.value(WaitsKey).toString();
+		return !id.isEmpty() && id == information.value(QStringLiteral("label")).toString();
+	}
+
+	bool holdsKeptId(const Element *contact)
+	{
+		return !waitingLabel(contact).isEmpty() || isKeptId(contact->elementInformations());
+	}
+
 	KeptId keptId(const Element *contact)
 	{
 		const DiagramContext info = contact->elementInformations();
 		return {info.value(QStringLiteral("label")).toString(), keptAtOwnPlace(info),
 				info.value(FullIdKey).toString() == QLatin1String("true"),
-				info.value(WaitsKey).toString() == QLatin1String("true")};
+				isKeptId(info)};
 	}
 
 	void setKeptId(Element *contact, const KeptId &id)
@@ -254,7 +265,7 @@ namespace DeviceById
 		else info.remove(OwnPlaceKey);
 		if (id.full_id) info.addValue(FullIdKey, QStringLiteral("true"), false);
 		else info.remove(FullIdKey);
-		if (id.waits) info.addValue(WaitsKey, QStringLiteral("true"), false);
+		if (id.waits) info.addValue(WaitsKey, id.label, false);
 		else info.remove(WaitsKey);
 		contact->setElementInformations(info);
 		if (contact->diagram() && contact->diagram()->project())
