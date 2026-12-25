@@ -294,6 +294,26 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_references_one_line">
+            <property name="text">
+             <string>Write the cross-references of a terminal or connector plan on one line</string>
+            </property>
+            <property name="toolTip">
+             <string>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_header_fits">
+            <property name="text">
+             <string>Shrink the name in the header of a terminal or connector plan until it fits</string>
+            </property>
+            <property name="toolTip">
+             <string>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_cable_cores_by_role_cb">
             <property name="text">
              <string>Give cable cores to wires by color and role</string>
@@ -2738,6 +2758,8 @@
   <tabstop>m_strip_cable_core_targets</tabstop>
   <tabstop>m_strip_wire_clamping_points</tabstop>
   <tabstop>m_strip_wire_places</tabstop>
+  <tabstop>m_strip_references_one_line</tabstop>
+  <tabstop>m_strip_header_fits</tabstop>
   <tabstop>m_zoom_out_beyond_folio</tabstop>
   <tabstop>m_use_gesture_trackpad</tabstop>
   <tabstop>m_selection_rectangle_cb</tabstop>

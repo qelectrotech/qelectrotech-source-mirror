@@ -227,6 +227,10 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_strip_wire_clamping_points->setChecked(
 		QetSettings::stripWireClampingPointsShown());
 	ui->m_strip_wire_places->setChecked(QetSettings::stripWirePlacesShown());
+	ui->m_strip_references_one_line->setChecked(
+		QetSettings::stripReferencesOnOneLine());
+	ui->m_strip_header_fits->setChecked(
+		QetSettings::stripHeaderFitsItsBox());
 	ui->m_strip_sort_by_label->setChecked(QetSettings::stripSortedByLabel());
 	ui->m_cable_cores_by_role_cb->setChecked(QetSettings::cableCoresByRole());
 	ui->m_new_folio_group_cb->setChecked(QetSettings::newFolioTakesPreviousGroup());
@@ -727,14 +731,20 @@ void GeneralConfigurationPage::applyConf()
 	const bool core_targets = ui->m_strip_cable_core_targets->isChecked();
 	const bool clamping_points = ui->m_strip_wire_clamping_points->isChecked();
 	const bool wire_places = ui->m_strip_wire_places->isChecked();
+	const bool one_line = ui->m_strip_references_one_line->isChecked();
+	const bool header_fits = ui->m_strip_header_fits->isChecked();
 	if (ui->m_strip_wires->isChecked() != QetSettings::stripWiresShown()
 		|| core_targets != QetSettings::stripCableCoreTargetsShown()
 		|| clamping_points != QetSettings::stripWireClampingPointsShown()
-		|| wire_places != QetSettings::stripWirePlacesShown()) {
+		|| wire_places != QetSettings::stripWirePlacesShown()
+		|| one_line != QetSettings::stripReferencesOnOneLine()
+		|| header_fits != QetSettings::stripHeaderFitsItsBox()) {
 		QetSettings::setStripWiresShown(ui->m_strip_wires->isChecked());
 		QetSettings::setStripCableCoreTargetsShown(core_targets);
 		QetSettings::setStripWireClampingPointsShown(clamping_points);
 		QetSettings::setStripWirePlacesShown(wire_places);
+		QetSettings::setStripReferencesOnOneLine(one_line);
+		QetSettings::setStripHeaderFitsItsBox(header_fits);
 		for (QETProject *project : QETApp::registeredProjects())
 			for (Diagram *diagram : project->builtFolios())
 			{
