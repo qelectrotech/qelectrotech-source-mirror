@@ -189,7 +189,9 @@ class tst_jointerminaldialog : public QObject
 	{
 		setForm(m_other, ElementData::TFormNone);
 		wireOnly(m_other, {});
-		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>());
+			//Nothing said: its connection points are 1, 2 and 3
+		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>({1, 2, 3}));
+		QCOMPARE(JoinTerminalDialog::freePoints(m_other, 3), QVector<int>({4, 5, 6}));
 			//The third connection point counts on from the last named
 		setPoints(m_other, QStringLiteral("1,3"));
 		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>({1, 3, 4}));
@@ -271,6 +273,11 @@ class tst_jointerminaldialog : public QObject
 		QCOMPARE(points_->text(), QStringLiteral("2,3"));
 		QVERIFY(note_->text().endsWith(QStringLiteral(" 2.")));
 		points_->setText(QStringLiteral("3,4"));
+		QVERIFY(note_->text().isEmpty());
+			//Not to be read, or not yet: nothing is said about 1 and 2
+		points_->setText(QStringLiteral("3,"));
+		QVERIFY(note_->text().isEmpty());
+		points_->setText(QStringLiteral("4-3"));
 		QVERIFY(note_->text().isEmpty());
 		points_->setText(QStringLiteral("1-2"));
 		QVERIFY(note_->text().endsWith(QStringLiteral(" 1,2.")));

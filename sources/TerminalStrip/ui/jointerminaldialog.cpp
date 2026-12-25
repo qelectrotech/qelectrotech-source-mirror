@@ -228,11 +228,10 @@ bool JoinTerminalDialog::canJoin(const TerminalElement *symbol)
 /**
  * @brief JoinTerminalDialog::takenPoints
  * @return the clamping points of the block of @p head that a wire lands
- * on, from the lowest; and of a symbol with no wire yet, the ones its
- * connection points are if its *Clamping points* field names any (a short
- * list goes on counting). A connection point left without a wire
- * on a wired symbol takes nothing: the common terminal symbol has three
- * and uses two.
+ * on, from the lowest; and of a symbol with no wire yet, the ones all its
+ * connection points are, as it is not known which will get a wire. A
+ * connection point left without a wire on a wired symbol takes nothing:
+ * the common terminal symbol has three and uses two.
  */
 QVector<int> JoinTerminalDialog::takenPoints(
 		const QSharedPointer<RealTerminal> &head)
@@ -252,10 +251,7 @@ QVector<int> JoinTerminalDialog::takenPoints(
 				points_ << RealTerminal::clampingPointOf(pin_);
 			}
 		}
-		if (points_.isEmpty()
-			&& !RealTerminal::parseClampingPoints(
-					drawing_->element()->elementInformations().value(
-					RealTerminal::clampingPointsInfoKey()).toString()).isEmpty()) {
+		if (points_.isEmpty()) {
 			for (Terminal *pin_ : drawing_->element()->terminals()) {
 				points_ << RealTerminal::clampingPointOf(pin_);
 			}
@@ -361,6 +357,10 @@ QVector<int> JoinTerminalDialog::takenTwice(const TerminalElement *symbol,
 	}
 	const QVector<int> taken_ = takenPoints(head);
 	const QVector<int> points_ = RealTerminal::parseClampingPoints(points);
+		//Half typed, such as "3,": it names nothing yet
+	if (points_.isEmpty() && !points.trimmed().isEmpty()) {
+		return twice_;
+	}
 	const QList<Terminal *> pins_ = symbol->terminals();
 	const bool wired_ = std::any_of(pins_.cbegin(), pins_.cend(),
 			[](const Terminal *pin) {return !pin->conductors().isEmpty();});
