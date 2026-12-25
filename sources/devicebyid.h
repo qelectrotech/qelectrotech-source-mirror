@@ -111,6 +111,9 @@ namespace DeviceById
 		/// The contacts of @p project which wait, on folios built or not, as
 		/// the project database has them; none where they may not
 	QSet<QUuid> waitingContacts(const QETProject *project);
+		/// Take out of @p information, of a contact which loses its label,
+		/// how it kept the ID
+	void forgetWait(DiagramContext &information);
 		/// Let @p contact wait for the device of the ID @p id, for none when
 		/// it is empty. No undo step: for the commands
 	void setWaitingId(Element *contact, const QString &id);

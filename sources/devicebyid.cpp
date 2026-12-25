@@ -306,6 +306,12 @@ namespace DeviceById
 		return waiting;
 	}
 
+	void forgetWait(DiagramContext &information)
+	{
+		information.remove(OwnPlaceKey);
+		information.remove(FullIdKey);
+	}
+
 	void setWaitingId(Element *contact, const QString &id)
 	{
 		setKeptId(contact, toKeep(contact, id));

@@ -26,6 +26,7 @@
 #include <undocommand/changeelementinformationcommand.h>
 #include <undocommand/deleteqgraphicsitemcommand.h>
 #include <undocommand/linkelementcommand.h>
+#include <diagramcommands.h>
 #include <diagramevent/macrolabels.h>
 #include <ui/placelabelpartdialog.h>
 
@@ -887,6 +888,26 @@ class tst_waitingcontacts : public QObject
 		Element *other = place(plant.first, plant.coil_symbol, QPointF(300, 100));
 		QVERIFY(ElementAutoNumSchemeCommand::labelsHeldBesides(&plant.project, other)
 				.contains(QStringLiteral("K5")));
+	}
+
+		/// A copy keeps neither the ID nor how it was kept
+	void aCopyForgetsHowItWaited()
+	{
+		Plant plant;
+		DiagramContext info = plant.contact->elementInformations();
+		info.addValue(QStringLiteral("location"), QStringLiteral("FIELD"));
+		plant.contact->setElementInformations(info);
+		type(plant.contact, "+FIELD-K7");
+		plant.second->clearSelection();
+		plant.contact->setSelected(true);
+		QDomDocument copied = plant.second->toXml(false);
+		DiagramContent pasted;
+		plant.first->fromXml(copied, QPointF(400, 400), false, &pasted);
+		QCOMPARE(pasted.m_elements.size(), 1);
+		plant.project.undoStack()->push(new PasteDiagramCommand(plant.first, pasted));
+		const DiagramContext after = pasted.m_elements.first()->elementInformations();
+		QVERIFY(after.value(QStringLiteral("label")).toString().isEmpty());
+		QVERIFY(!after.contains(QStringLiteral("waits_at_own_place")));
 	}
 
 	void aFullDeviceIsLeftToTheUser()
