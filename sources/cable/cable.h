@@ -163,6 +163,7 @@ struct CableProperties
 	QString article_number;
 	QString machine_manufacturer_reference;
 	QString supplier;
+	QString ean;
 		///Cross-section of each core, e.g. 1.5 mm². Not drawn: every
 		///wire which is a core of this cable takes it as its own
 	QString cross_section;
@@ -215,6 +216,7 @@ struct CableProperties
 				&& machine_manufacturer_reference
 						== other.machine_manufacturer_reference
 				&& supplier == other.supplier
+				&& ean == other.ean
 				&& cross_section == other.cross_section
 				&& comment == other.comment
 				&& show_designation == other.show_designation
@@ -406,6 +408,7 @@ class Cable : public QObject
 		QString m_article_number;
 		QString m_machine_manufacturer_reference;
 		QString m_supplier;
+		QString m_ean;
 		QString m_cross_section;
 		QString m_comment;
 		QString m_type;

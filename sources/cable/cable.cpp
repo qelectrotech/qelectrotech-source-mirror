@@ -313,6 +313,7 @@ CableProperties Cable::properties() const
 	properties.article_number = m_article_number;
 	properties.machine_manufacturer_reference = m_machine_manufacturer_reference;
 	properties.supplier = m_supplier;
+	properties.ean = m_ean;
 	properties.cross_section = m_cross_section;
 	properties.comment = m_comment;
 	properties.show_designation = m_show_designation;
@@ -349,6 +350,7 @@ void Cable::setProperties(const CableProperties &properties)
 	m_article_number = properties.article_number;
 	m_machine_manufacturer_reference = properties.machine_manufacturer_reference;
 	m_supplier = properties.supplier;
+	m_ean = properties.ean;
 	m_cross_section = properties.cross_section;
 	m_comment = properties.comment;
 	m_show_designation = properties.show_designation;
@@ -873,6 +875,9 @@ QDomElement Cable::toXml(QDomDocument &document) const
 	if (!m_supplier.isEmpty()) {
 		root.setAttribute(QLatin1String("supplier"), m_supplier);
 	}
+	if (!m_ean.isEmpty()) {
+		root.setAttribute(QLatin1String("ean"), m_ean);
+	}
 	if (!m_cross_section.isEmpty()) {
 		root.setAttribute(QLatin1String("cross_section"), m_cross_section);
 	}
@@ -1032,6 +1037,7 @@ void Cable::fromXml(const QDomElement &element)
 	m_machine_manufacturer_reference = element.attribute(
 		QLatin1String("machine_manufacturer_reference"));
 	m_supplier = element.attribute(QLatin1String("supplier"));
+	m_ean = element.attribute(QLatin1String("ean"));
 	m_cross_section = element.attribute(QLatin1String("cross_section"));
 	m_comment = element.attribute(QLatin1String("comment"));
 	m_show_designation = element.attribute(

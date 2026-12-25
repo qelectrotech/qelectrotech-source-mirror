@@ -339,6 +339,60 @@ class tst_cabletypepick : public QObject
 		QCOMPARE(bought(), QStringLiteral("FLEX 110|5|A1|R1|M1|Shop"));
 	}
 
+		//Two lines which only the EAN tells apart: the window opens on the
+		//one the cable has, and the other one, found by its EAN, brings it
+	void changingToALineWithAnotherEan_data()
+	{
+		QTest::addColumn<QByteArray>("column");
+		QTest::newRow("ean") << QByteArray("ean");
+		QTest::newRow("online catalogue") << QByteArray("GTIN");
+	}
+
+	void changingToALineWithAnotherEan()
+	{
+		QFETCH(QByteArray, column);
+		const QString usual = MaterialList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {
+			CableTypeList::setUsesMaterialList(false);
+			MaterialList::setConfiguredPath(usual);
+		});
+		QFile file(m_dir.filePath(QStringLiteral("eans.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("designation;description;cores;" + column + "\n"
+				   ";FLEX 110;3;4006381333931\n"
+				   ";FLEX 110;3;4000000000006\n");
+		file.close();
+		MaterialList::setConfiguredPath(file.fileName());
+		CableTypeList::setUsesMaterialList(true);
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *cable = project.newCable();
+		CableProperties properties = cable->properties();
+		properties.designation = QStringLiteral("W1");
+		properties.supplier = QStringLiteral("typed in");
+		properties.ean = QStringLiteral("4000000000006");
+		cable->setProperties(properties);
+		cable->setType(QStringLiteral("FLEX 110"));
+		cable->setCoreCount(3);
+		{
+			CableCreateDialog dialog(folio, cable);
+			dialog.accept();
+			QCOMPARE(cable->properties().ean, QStringLiteral("4000000000006"));
+			QCOMPARE(cable->properties().supplier, QStringLiteral("typed in"));
+		}
+		{
+			CableCreateDialog dialog(folio, cable);
+			QVERIFY(pickArticle(dialog, QStringLiteral("4006381333931")));
+			dialog.accept();
+			QCOMPARE(cable->properties().ean, QStringLiteral("4006381333931"));
+			QCOMPARE(cable->properties().supplier, QString());
+		}
+		folio->undoStack().undo();
+		QCOMPARE(cable->properties().ean, QStringLiteral("4000000000006"));
+		QCOMPARE(cable->properties().supplier, QStringLiteral("typed in"));
+	}
+
 		//Two lines of one name and as many cores: the window opens on the
 		//one the cable has, though its article number was typed in, and the
 		//other one brings its numbers and its colours

@@ -193,7 +193,8 @@ class tst_projectcheck : public QObject
 						if (type == Element::Terminale
 							&& text(e, QStringLiteral("label")).isEmpty()
 							&& text(e, QStringLiteral("designation")).isEmpty()
-							&& text(e, QStringLiteral("manufacturer")).isEmpty()) continue;
+							&& text(e, QStringLiteral("manufacturer")).isEmpty()
+							&& text(e, QStringLiteral("ean")).isEmpty()) continue;
 						set << e->uuid();
 					}
 				return set;
@@ -222,6 +223,26 @@ class tst_projectcheck : public QObject
 			after.remove(two.at(1)->uuid());
 			QCOMPARE(expected(), after);
 			QCOMPARE(listed(result), after);
+
+				// A terminal with nothing but an EAN is in the list, and
+				// without it a junction, which is not
+				// (not one whose label comes from elsewhere and stays)
+			Element *terminal = nullptr;
+			for (Diagram *diagram : project.diagrams())
+				for (Element *e : diagram->elements()) {
+					if (terminal || e->linkType() != Element::Terminale) continue;
+					for (const char *key : {"label", "formula", "designation", "manufacturer",
+											"manufacturer_reference", "exclude_from_bom"})
+						set(e, QLatin1String(key), QString());
+					if (text(e, QStringLiteral("label")).isEmpty()) terminal = e;
+				}
+			QVERIFY(terminal);
+			result = ProjectCheck::run(&project, ProjectCheck::Kind::NoPartNumber);
+			QVERIFY(!listed(result).contains(terminal->uuid()));
+			set(terminal, QStringLiteral("ean"), QStringLiteral("4006381333931"));
+			result = ProjectCheck::run(&project, ProjectCheck::Kind::NoPartNumber);
+			QVERIFY(listed(result).contains(terminal->uuid()));
+			QCOMPARE(listed(result), expected());
 		}
 
 		/// A wire that is a core of two cables is listed once, with both

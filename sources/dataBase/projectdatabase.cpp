@@ -5690,6 +5690,7 @@ void projectDataBase::createElementNomenclatureView()
 					 "ei.depth AS depth,"
 					 "ei.unit_price AS unit_price,"
 					 "ei.labour_time AS labour_time,"
+					 "ei.ean AS ean,"
 						//The device type: the field of #1884, which the
 						//parts list export offers too
 					 "ei.device_type AS device_type,"
@@ -5851,7 +5852,7 @@ void projectDataBase::createPlcListView()
 			//symbol is drawn for
 		"si.xref AS xref, "
 		"s.position AS position, s.folio_number AS diagram_position, s.folio AS folio, "
-		"s.device_uuid AS slave_uuid "
+		"s.device_uuid AS slave_uuid, m.ean AS ean "
 		"FROM io JOIN qet_devices m ON m.device_uuid = io.element_uuid "
 		"LEFT JOIN link l ON l.element_uuid = io.element_uuid AND l.group_index = io.ord "
 		"LEFT JOIN qet_devices s ON s.device_uuid = l.linked_uuid "
@@ -6053,7 +6054,8 @@ QStringList projectDataBase::publicViews()
 	first of them, then its manufacturer and order number (article, as in
 	qet_devices), the user's comment, the cross-section of its cores, its
 	article number (designation in qet_devices, which is the name of a cable
-	here), its internal number and its supplier after cable_uuid. Its plant and location are its own, else the ones of
+	here), its internal number, its supplier and its
+	EAN after cable_uuid. Its plant and location are its own, else the ones of
 	that first folio, and structure_id composes them with the designation
 	(=plant+location-designation) like a device's.
 
@@ -6174,7 +6176,7 @@ QStringList projectDataBase::publicViewStatements()
 			+ QStringLiteral("COALESCE(LTRIM(TRIM(") + elementHigherLevelSql(QStringLiteral("higher_plant"), QStringLiteral("ei"), QStringLiteral("es"), QStringLiteral("e.diagram_uuid"))
 			+ QStringLiteral("), '='), '') AS higher_plant, COALESCE(LTRIM(TRIM(")
 			+ elementHigherLevelSql(QStringLiteral("higher_location"), QStringLiteral("ei"), QStringLiteral("es"), QStringLiteral("e.diagram_uuid"))
-			+ QStringLiteral("), '+'), '') AS higher_location "
+			+ QStringLiteral("), '+'), '') AS higher_location, ei.ean AS ean "
 			"FROM element e LEFT JOIN element_info ei ON ei.element_uuid = e.uuid "
 			"LEFT JOIN ") + structurePlacesSql() + QStringLiteral(" es ON es.element_uuid = e.uuid")
 			+ folio_of.arg(QStringLiteral("e.diagram_uuid")),
@@ -6337,7 +6339,8 @@ QStringList projectDataBase::publicViewStatements()
 				"MAX(CASE WHEN name = 'cross_section' THEN value END) AS cross_section, "
 				"MAX(CASE WHEN name = 'article_number' THEN value END) AS article_number, "
 				"MAX(CASE WHEN name = 'machine_manufacturer_reference' THEN value END) AS internal_number, "
-				"MAX(CASE WHEN name = 'supplier' THEN value END) AS supplier "
+				"MAX(CASE WHEN name = 'supplier' THEN value END) AS supplier, "
+				"MAX(CASE WHEN name = 'ean' THEN value END) AS ean "
 				"FROM cable_value WHERE section = 'cable' GROUP BY cable_uuid), "
 			"core AS (SELECT cable_uuid, COUNT(DISTINCT ord) AS drawn_cores, "
 				"COUNT(DISTINCT CASE WHEN name = 'conductor' AND value <> '' THEN ord END) AS wired_cores "
@@ -6365,7 +6368,7 @@ QStringList projectDataBase::publicViewStatements()
 			"designation, type, COALESCE(cores, 0) AS cores, COALESCE(k.drawn_cores, 0) AS drawn_cores, "
 			"COALESCE(k.wired_cores, 0) AS wired_cores, length, folios, folio_number, folio, "
 			"p.cable_uuid, manufacturer, article, comment, cross_section, "
-			"article_number, internal_number, supplier FROM placed p LEFT JOIN core k ON k.cable_uuid = p.cable_uuid "
+			"article_number, internal_number, supplier, ean FROM placed p LEFT JOIN core k ON k.cable_uuid = p.cable_uuid "
 			"ORDER BY structure_id, p.cable_uuid"),
 			//After qet_devices, which it reads: one row per entry of a PLC's
 			//I/O table, with the slave linked to it where one is drawn

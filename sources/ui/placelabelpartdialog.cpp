@@ -374,6 +374,7 @@ void PlaceLabelPartDialog::suggestionChosen(const QModelIndex &index)
 
 /**
 	The part typed is a line of the material list, when one has that number
+	or that EAN
 */
 void PlaceLabelPartDialog::partEdited(const QString &text)
 {
@@ -382,7 +383,8 @@ void PlaceLabelPartDialog::partEdited(const QString &text)
 	if (!wanted.isEmpty()) {
 		for (const MaterialRecord &record : std::as_const(m_data.records)) {
 			if (record.value(QStringLiteral("manufacturer_reference")).trimmed().compare(wanted, Qt::CaseInsensitive) == 0
-				|| record.value(QStringLiteral("machine_manufacturer_reference")).trimmed().compare(wanted, Qt::CaseInsensitive) == 0) {
+				|| record.value(QStringLiteral("machine_manufacturer_reference")).trimmed().compare(wanted, Qt::CaseInsensitive) == 0
+				|| MaterialList::ean(record.values) == wanted) {
 				m_record = record;
 				break;
 			}
