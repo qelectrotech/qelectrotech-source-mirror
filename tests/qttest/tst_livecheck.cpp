@@ -661,6 +661,19 @@ class tst_livecheck : public QObject
 			QTRY_VERIFY(check.news().isEmpty());
 		}
 
+			/// A new project is ready to be checked, whatever its memory
+			/// held before
+		void aNewProjectIsReady()
+		{
+			alignas(QETProject) static unsigned char memory[sizeof(QETProject)];
+			volatile unsigned char *byte = memory;
+			for (size_t i = 0 ; i < sizeof(memory) ; ++i) byte[i] = 0x5a;
+			auto *project = new (memory) QETProject;
+			const auto state = project->state();
+			project->~QETProject();
+			QCOMPARE(int(state), int(QETProject::Ok));
+		}
+
 			/// An edit made while the first pass is under way is an edit
 		void anEditInTheFirstPassCounts()
 		{
