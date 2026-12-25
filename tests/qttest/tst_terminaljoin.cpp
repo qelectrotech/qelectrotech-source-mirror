@@ -942,8 +942,25 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(text_->toPlainText(), QString());
 			//Nor do the wires of the plan name it
 		QCOMPARE(other_->drawingPlace(), QString());
+			//It is drawn once in the project now, so a wire of the symbol
+			//left there has no place either: nothing to follow when it moves
+		Terminal *from_ = head_->element()->terminals().first();
+		Terminal *to_ = nullptr;
+		for (Element *e : head_->element()->diagram()->elements()) {
+			if (!qobject_cast<TerminalElement *>(e) && !e->terminals().isEmpty()) {
+				to_ = e->terminals().first();
+			}
+		}
+		QVERIFY(to_);
+		head_->element()->diagram()->addItem(new Conductor(from_, to_));
+		QVERIFY(!head_->clampedWires().isEmpty());
+		for (const auto &wire_ : head_->clampedWires()) {
+			QCOMPARE(wire_.place, QString());
+		}
 		stack_.undo();
 		QCOMPARE(text_->toPlainText(), place_);
+		QCOMPARE(head_->clampedWires().first().place, head_->drawingPlace());
+		QVERIFY(!head_->drawingPlace().isEmpty());
 	}
 
 		//A symbol whose deletion takes no level away is not held back as

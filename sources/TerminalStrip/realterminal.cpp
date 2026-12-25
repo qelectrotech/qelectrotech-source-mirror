@@ -1239,6 +1239,7 @@ QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
 		return result;
 	}
 	const QString own_place_ = drawingPlace();
+	int in_project_ = own_place_.isEmpty() ? 0 : 1;
 	for (auto &wire_ : result) {
 		wire_.place = own_place_;
 	}
@@ -1253,6 +1254,16 @@ QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
 			wire_.place = place_;
 		}
 		result.append(wires_);
+		if (!place_.isEmpty()) {
+			++in_project_;
+		}
+	}
+		//The folios of the others are out of the project (an undo keeps
+		//them): it is drawn once there, and needs no place
+	if (in_project_ < 2) {
+		for (auto &wire_ : result) {
+			wire_.place.clear();
+		}
 	}
 	return result;
 }
