@@ -45,25 +45,75 @@ namespace
 {
 	Terminal *reachedPin(Terminal *terminal, QSet<Terminal *> &visited);
 
+		/// A symbol a wire only runs through: a corner or a connection dot
+	bool isPassedThrough(const Element *element)
+	{
+		return element->isCorner() || element->isShownAsDot()
+				|| ConnectionSymbols::isJunction(element->location());
+	}
+
 		/**
 		 * The side @p conductor is on at the connection point @p pin of a
 		 * terminal. A jumper goes from terminal to terminal: a jumper
-		 * point wired to a device is on the internal side. A junction or
-		 * a report it ends at, leading nowhere sure, is no device.
+		 * point wired to a device alone is on the internal side. A
+		 * junction or a report it ends at, leading nowhere sure, is no
+		 * device.
+		 * @param far : where @p conductor ends, when it is the wire past
+		 * a junction and not one at the pin itself
 		 */
-	RealTerminal::Side sideAt(const Terminal *pin, const Conductor *conductor)
+	RealTerminal::Side sideAt(const Terminal *pin, const Conductor *conductor,
+							  Terminal *far = nullptr)
 	{
 		const auto side = RealTerminal::sideOf(pin);
 		if (side != RealTerminal::Side::Jumper) {
 			return side;
 		}
-		QSet<Terminal *> visited;
-		const Terminal *far = reachedPin(conductor->terminal1 == pin
-				? conductor->terminal2 : conductor->terminal1, visited);
-		const Element *reached = far ? far->parentElement() : nullptr;
-		return reached && !(reached->linkType()
-					& (Element::Terminale | Element::Junction | Element::AllReport))
-				? RealTerminal::Side::Internal : side;
+		if (!far) {
+			far = conductor->terminal1 == pin ? conductor->terminal2
+											  : conductor->terminal1;
+		}
+		const auto core = conductor->ownProperties();
+		bool device = false;
+		QSet<const Element *> passed;
+			//The pin reached, and the wire it was reached by
+		QList<QPair<Terminal *, const Conductor *>> pending{{far, conductor}};
+		while (!pending.isEmpty()) {
+			const auto [pin_, by] = pending.takeFirst();
+			QSet<Terminal *> visited;
+			Terminal *end = reachedPin(pin_, visited);
+			const Element *reached = end ? end->parentElement() : nullptr;
+			if (!reached || passed.contains(reached)) {
+				continue;
+			}
+			if (!isPassedThrough(reached)) {
+				if (reached->linkType() & Element::Terminale) {
+					return side;
+				}
+				device = device || !(reached->linkType()
+						& (Element::Junction | Element::AllReport));
+				continue;
+			}
+			passed.insert(reached);
+			for (Terminal *exit : reached->terminals()) {
+				for (const Conductor *next : exit->conductors()) {
+					const auto other = next->ownProperties();
+						//Not back the way it came, which past a report is
+						//known by its pin only. Another core of the cable
+						//is another wire
+					if (next == by || (end != pin_ && exit == end)
+						|| (!core.m_cable_uuid.isNull()
+							&& !other.m_cable_uuid.isNull()
+							&& (other.m_cable_uuid != core.m_cable_uuid
+								|| other.m_cable_slot != core.m_cable_slot))) {
+						continue;
+					}
+					pending.append({next->terminal1 == exit
+										? next->terminal2 : next->terminal1,
+									next});
+				}
+			}
+		}
+		return device ? RealTerminal::Side::Internal : side;
 	}
 
 		/// The edge of the drawn strip a side leaves at
@@ -107,17 +157,18 @@ namespace
 				if (wire.isEmpty() && properties.m_cable_slot >= 0) {
 					wire = QString::number(properties.m_cable_slot + 1);
 				}
+				const auto edge = project->terminalSides()
+						? edgeOf(sideAt(terminal, conductor))
+						: TerminalStripDrawer::Edge::Automatic;
 				const auto duplicate = std::any_of(cores.cbegin(), cores.cend(),
-					[cable, &properties](const auto &core) {
+					[cable, &properties, edge](const auto &core) {
 						return core.uuid == cable->uuid()
-							&& core.slot == properties.m_cable_slot;
+							&& core.slot == properties.m_cable_slot
+							&& core.edge == edge;
 					});
 				if (!duplicate) {
 					cores.append({cable->uuid(), cable->designation(), wire,
-								  properties.m_cable_slot, false,
-								  project->terminalSides()
-										? edgeOf(sideAt(terminal, conductor))
-										: TerminalStripDrawer::Edge::Automatic});
+								  properties.m_cable_slot, false, edge});
 				}
 			}
 		}
@@ -140,7 +191,8 @@ namespace
 				const auto duplicate = std::any_of(cores.cbegin(), cores.cend(),
 					[&core](const auto &other) {
 						return other.uuid == core.uuid
-								&& other.slot == core.slot;
+								&& other.slot == core.slot
+								&& other.edge == core.edge;
 					});
 				if (!duplicate) {
 					cores.append(core);
@@ -942,7 +994,8 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::connectionsOf(
 {
 	if (cores.isEmpty() && hasData()) {
 		if (const auto *screen = shieldCable())
-			return {{screen->uuid(), screen->designation(), {}, -1, true}};
+			return {{screen->uuid(), screen->designation(), {}, -1, true,
+					 shieldEdge(screen->uuid())}};
 		const auto info = terminalData().m_informations;
 		const auto name = info.value(cableInfoKey()).toString();
 		if (!name.isEmpty()) {
@@ -968,9 +1021,48 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::connectionsOf(
 			}
 		}
 		if (!already)
-			cores.append({shield_uuid, screen->designation(), {}, -1, true});
+			cores.append({shield_uuid, screen->designation(), {}, -1, true,
+						  shieldEdge(shield_uuid)});
 	}
 	return cores;
+}
+
+/**
+ * @brief RealTerminal::shieldEdge
+ * @param cable : the cable whose shield lands on this terminal
+ * @return the edge of the drawn strip the shield comes in at: the one of
+ * the cores of that cable on this strip, as they are one cable. With none
+ * there, or some on each edge, the side all points of this terminal have.
+ */
+TerminalStripDrawer::Edge RealTerminal::shieldEdge(const QUuid &cable) const
+{
+	using TerminalStripDrawer::Edge;
+	if (!usesSides()) {
+		return Edge::Automatic;
+	}
+	QList<Edge> edges_;
+	if (const auto *strip_ = parentStrip()) {
+		for (const auto &terminal_ : strip_->realTerminals()) {
+			for (const auto &core_ : wiredCores(terminal_->wiredElements())) {
+				if (core_.uuid == cable && !edges_.contains(core_.edge)) {
+					edges_ << core_.edge;
+				}
+			}
+		}
+	}
+	if (edges_.size() == 1) {
+		return edges_.first();
+	}
+	edges_.clear();
+	for (const Element *element_ : wiredElements()) {
+		for (const Terminal *pin_ : element_->terminals()) {
+			const Edge edge_ = edgeOf(sideOf(pin_));
+			if (!edges_.contains(edge_)) {
+				edges_ << edge_;
+			}
+		}
+	}
+	return edges_.size() == 1 ? edges_.first() : Edge::Automatic;
 }
 
 QUuid RealTerminal::shieldCableUuid() const
@@ -1064,7 +1156,13 @@ namespace {
 	 * @return one entry per way the wire continues from @a at, empty when
 	 * there is none to name
 	 */
-	static QStringList junctionChainLabels(Terminal *at)
+	struct ChainEnd {
+		QString label;
+		const Conductor *wire;	///< the one which goes on from the junction
+		Terminal *far;			///< and where it ends
+	};
+
+	static QList<ChainEnd> junctionChainEnds(Terminal *at)
 	{
 			//The chain, read by the reader the cable list and the target
 			//cell use too, so the three can never disagree about which way
@@ -1072,13 +1170,14 @@ namespace {
 		const auto neighbours = junctionChainNeighbours(at);
 		if (!neighbours.first && !neighbours.second) {
 				//Not a junction, no role in the chain, or no source set
-			return QStringList();
+			return {};
 		}
 
+		QList<ChainEnd> ends;
 			//What the wire is called at the far end of @a connection
-		const auto labelAt = [](Terminal *connection) {
+		const auto addEndAt = [&ends](Terminal *connection) {
 			if (!connection) {
-				return QString();
+				return;
 			}
 			for (const Conductor *conductor : connection->conductors())
 			{
@@ -1088,23 +1187,19 @@ namespace {
 				Terminal *far = conductor->terminal1 == connection
 						? conductor->terminal2 : conductor->terminal1;
 				if (far) {
-					return endDesignation(far);
+					const QString label = endDesignation(far);
+					if (!label.isEmpty()) {
+						ends.append({label, conductor, far});
+					}
+					return;
 				}
 			}
-			return QString();
 		};
 
 			//What it comes from first, where it goes on to next
-		QStringList labels;
-		const QString from = labelAt(neighbours.first);
-		if (!from.isEmpty()) {
-			labels << from;
-		}
-		const QString to = labelAt(neighbours.second);
-		if (!to.isEmpty()) {
-			labels << to;
-		}
-		return labels;
+		addEndAt(neighbours.first);
+		addEndAt(neighbours.second);
+		return ends;
 	}
 }
 
@@ -1364,7 +1459,7 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 			{
 					//The junction end, not this terminal's own: the chain is
 					//read from the junction the wire ends on
-				const QStringList chain = junctionChainLabels(far_end);
+				const auto chain = junctionChainEnds(far_end);
 				if (chain.isEmpty())
 				{
 					result.append({point, QString(), definitionOf(conductor), side});
@@ -1376,9 +1471,11 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 						//the way the two stubs of a terminal with two wires of
 						//its own each do
 					const QStringList definition = definitionOf(conductor);
-					for (const QString &connection : chain)
+					for (const ChainEnd &end : chain)
 					{
-						result.append({point, connection, definition, side});
+						result.append({point, end.label, definition,
+									   sides ? sideAt(attached, end.wire, end.far)
+											 : side});
 					}
 				}
 				continue;

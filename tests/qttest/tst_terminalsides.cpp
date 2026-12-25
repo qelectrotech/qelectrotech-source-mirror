@@ -478,7 +478,54 @@ class tst_terminalsides : public QObject
 		QCOMPARE(terminal(3)->ownSideTargets().jumper, QStringList({"AWAY"}));
 	}
 
+		//Through a corner a jumper point goes to what is behind it
+	void aCornerIsWalkedPast()
+	{
+		Element *corner = symbol(QStringLiteral("bend"), QStringLiteral("terminal"), {
+				QStringLiteral("n:-1:{b8d1c0de-0200-4c1e-9e57-0000000000fa}"),
+				QStringLiteral("e:0:{b8d1c0de-0200-4c1e-9e57-0000000000fb}")}, {900, 300},
+			QStringLiteral("<kindInformation name=\"corner\">true</kindInformation>"));
+		QVERIFY(corner && corner->isCorner());
+		Terminal *from = terminal(3)->element()->terminals().at(1);
+		unwire(from);
+		core(from, corner->terminals().at(0), 1, 1);
+		Conductor *on = core(corner->terminals().at(1),
+							 labelled(QStringLiteral("M1"))->terminals().at(2), 1, 1);
+		QCOMPARE(terminal(3)->ownSideTargets().internal, QStringList({"K1:3", "M1:3"}));
+		QVERIFY(terminal(3)->ownSideTargets().jumper.isEmpty());
+			//and to a terminal it is a jumper
+		on->diagram()->removeItem(on);
+		delete on;
+		core(corner->terminals().at(1), terminal(4)->element()->terminals().at(1), 1, 1);
+		QCOMPARE(terminal(3)->ownSideTargets().internal, QStringList({"K1:3"}));
+	}
 
+		//Each way past a junction has the side of what is there
+	void eachWayPastAJunctionHasItsSide()
+	{
+		const QString pin = QStringLiteral("{b8d1c0de-0200-4c1e-9e57-0000000000f%1}");
+		Element *junction = symbol(QStringLiteral("chain"), QStringLiteral("junction"), {
+				QStringLiteral("n:-1:") + pin.arg(1), QStringLiteral("s:1:") + pin.arg(2),
+				QStringLiteral("e:2:") + pin.arg(3)}, {900, 300},
+			QStringLiteral("<kindInformation name=\"junction_source\">%1</kindInformation>"
+						   "<kindInformation name=\"junction_target_1\">%2</kindInformation>"
+						   "<kindInformation name=\"junction_target_2\">%3</kindInformation>")
+				.arg(pin.arg(1), pin.arg(2), pin.arg(3)));
+		QVERIFY(junction);
+		Terminal *from = terminal(3)->element()->terminals().at(1);
+		unwire(from);
+		const auto ways = junction->terminals();
+		Terminal *ends[] = {terminal(4)->element()->terminals().at(1),
+							labelled(QStringLiteral("M1"))->terminals().at(3)};
+		for (int first = 0 ; first < 2 ; ++first) {
+			wire(from, ways.at(1));
+			wire(ends[first], ways.at(0));
+			wire(ends[1 - first], ways.at(2));
+			QCOMPARE(terminal(3)->ownSideTargets().internal, QStringList({"K1:3", "M1:4"}));
+			QCOMPARE(terminal(3)->ownSideTargets().jumper, QStringList({"X1:4"}));
+			for (Terminal *way : ways) unwire(way);
+		}
+	}
 
 		//Two cores through one report, each to its own device pin
 	void aCoreKeepsItsWayThroughASharedReport()
@@ -636,7 +683,46 @@ class tst_terminalsides : public QObject
 		QCOMPARE(above(4), 0);
 	}
 
+		//The shield of a cable is drawn on the side of its cores
+	void theShieldStaysWithItsCores()
+	{
+		using TerminalStripDrawer::Edge;
+		setShield(4, 1);
+		const auto shield = [this]() {
+			for (const auto &connection : terminal(4)->cableConnections())
+				if (connection.shield) return connection.edge;
+			return Edge::Automatic;
+		};
+		QCOMPARE(shield(), Edge::Bottom);
+		setSides(1, QStringLiteral("internal,internal"));
+		QCOMPARE(shield(), Edge::Top);
+			//With no core on the strip its own points say it, when all agree
+		unwire(terminal(1)->element()->terminals().at(1));
+		QCOMPARE(shield(), Edge::Automatic);
+		setSides(4, QStringLiteral("external,external"));
+		QCOMPARE(shield(), Edge::Bottom);
+		m_project->setTerminalSides(false);
+		QCOMPARE(shield(), Edge::Automatic);
+	}
 
+		//One core on both points of a terminal, by a report, is on both sides
+	void aCoreOnBothPointsIsOnBothSides()
+	{
+		using TerminalStripDrawer::Edge;
+		Element *report = symbol(QStringLiteral("both"), QStringLiteral("previous_report"),
+			{QStringLiteral("s:10:{b8d1c0de-0200-4c1e-9e57-0000000000dc}")}, {900, 500});
+		QVERIFY(report);
+		const auto pins = terminal(1)->element()->terminals();
+		for (Terminal *pin : pins) {
+			unwire(pin);
+			core(pin, report->terminals().first(), 1, 0);
+		}
+		QList<Edge> edges;
+		for (const auto &connection : terminal(1)->cableConnections()) edges << connection.edge;
+		QCOMPARE(edges, QList<Edge>({Edge::Top, Edge::Bottom}));
+		m_project->setTerminalSides(false);
+		QCOMPARE(terminal(1)->cableConnections().size(), 1);
+	}
 
 		//The name of a cable stands past the wires and before its ring,
 		//also when its shield lands on no terminal of the strip

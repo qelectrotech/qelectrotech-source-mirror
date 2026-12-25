@@ -35,7 +35,7 @@ class Terminal;
 class TerminalElement;
 class PhysicalTerminal;
 class TerminalStripBridge;
-namespace TerminalStripDrawer { struct CableConnection; }
+namespace TerminalStripDrawer { struct CableConnection; enum class Edge; }
 
 /**
  * @brief The RealTerminal class
@@ -278,6 +278,7 @@ class RealTerminal
 		QVector<Element *> wiredElements() const;
 		QVector<TerminalStripDrawer::CableConnection> connectionsOf(
 				QVector<TerminalStripDrawer::CableConnection> cores) const;
+		TerminalStripDrawer::Edge shieldEdge(const QUuid &cable) const;
 			///The highest clamping point the pins of this drawing alone are
 		int ownClampingPointCount() const;
 
