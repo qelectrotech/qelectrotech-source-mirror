@@ -32,6 +32,8 @@
 
 #include <QHash>
 #include <QRadioButton>
+#include <QScrollArea>
+#include <QScrollBar>
 
 #include <algorithm>
 
@@ -45,7 +47,7 @@
 */
 void AbstractPotentialSelector::addPotential(const QList<Terminal *> &terminals)
 {
-	for (Conductor *wire : ConductorCreator::existingPotential(terminals))
+	for (Conductor *wire : ConductorCreator::existingPotential(terminals, true))
 	{
 		if (std::any_of(m_potentials.cbegin(), m_potentials.cend(),
 						[wire](const Potential &known) {
@@ -53,8 +55,8 @@ void AbstractPotentialSelector::addPotential(const QList<Terminal *> &terminals)
 			continue;
 		Potential potential;
 		potential.seq_num = wire->sequenceNum();
-		potential.conductors = wire->relatedPotentialConductors().values();
-		potential.conductors.append(wire);
+		potential.conductors << wire;
+		potential.conductors << wire->relatedPotentialConductors().values();
 		for (const Conductor *c : std::as_const(potential.conductors))
 			potential.properties << c->properties();
 		m_potentials << potential;
@@ -96,22 +98,29 @@ class NewConductorPotentialSelector : public AbstractPotentialSelector
 class LinkReportPotentialSelector : public AbstractPotentialSelector
 {
 	public:
-		LinkReportPotentialSelector(Element *report)
+			/// @param added : the reports @p report was just linked to;
+			/// all it is linked to when empty
+		LinkReportPotentialSelector(Element *report, const QList<Element *> &added)
 		{
 			if ((report->linkType() & Element::AllReport) && !report->isFree())
 			{
 				//We temporarily unlink report to get the existing potentials:
 				//the one of the report, and the one of what it is linked to. A
-				//star is linked to several reports, each with its potential
-				const QList<Element *> partners = report->linkedElements();
-				report->unlinkAllElements();
+				//star is linked to several reports, each with its potential;
+				//those it had before are one with it already
+				QList<Element *> partners = report->linkedElements();
+				if (!added.isEmpty())
+					partners.removeIf([&added](Element *partner) {
+						return !added.contains(partner);});
+				for (Element *partner : std::as_const(partners))
+					report->unlinkElement(partner);
 
 				addPotential(report->terminals());
-				for (const Element *partner : partners)
+				for (const Element *partner : std::as_const(partners))
 					addPotential(partner->terminals());
 
 					//We relink the report
-				for (Element *partner : partners)
+				for (Element *partner : std::as_const(partners))
 					report->linkToElement(partner);
 			}
 		}
@@ -216,10 +225,13 @@ PotentialSelectorDialog::PotentialSelectorDialog(Conductor *conductor,
 	(report must be linked to another report)
 	@param parent_undo : undo parent to use
 	@param parent : parent widget
+	@param added : the reports just linked to a star, whose other links are
+	older; all of them when empty
 */
 PotentialSelectorDialog::PotentialSelectorDialog(Element *report,
 						 QUndoCommand *parent_undo,
-						 QWidget *parent) :
+						 QWidget *parent,
+						 const QList<Element *> &added) :
 	QDialog(parent),
 	ui(new Ui::PotentialSelectorDialog),
 	m_conductor(nullptr),
@@ -228,7 +240,7 @@ PotentialSelectorDialog::PotentialSelectorDialog(Element *report,
 {
 	ui->setupUi(this);
 	QET::trackDialogGeometry(this);
-	m_potential_selector = new LinkReportPotentialSelector(report);
+	m_potential_selector = new LinkReportPotentialSelector(report, added);
 	buildWidget();
 }
 
@@ -245,7 +257,18 @@ PotentialSelectorDialog::~PotentialSelectorDialog()
 */
 bool PotentialSelectorDialog::hasChoice() const
 {
-	return m_potential_selector->m_potentials.size() > 1;
+	return m_choices.size() > 1;
+}
+
+/**
+	@brief PotentialSelectorDialog::nearestWire
+	@return the wire nearest to the join, of the first potential found: what
+	a new wire takes its number from when there is nothing to choose
+*/
+Conductor *PotentialSelectorDialog::nearestWire() const
+{
+	const auto &potentials = m_potential_selector->m_potentials;
+	return potentials.isEmpty() ? nullptr : potentials.first().conductors.first();
 }
 
 /**
@@ -255,24 +278,59 @@ bool PotentialSelectorDialog::hasChoice() const
 void PotentialSelectorDialog::buildWidget()
 {
 	const auto &potentials = m_potential_selector->m_potentials;
-		//The potential with the most conductors at first position, checked
-	QList<int> order;
+		//The potentials that say the same are one choice: a star over many
+		//folios would list the same number once for each of them
+	const auto same = [](const ConductorProperties &a, const ConductorProperties &b) {
+		return a.text == b.text && a.m_function == b.m_function
+			&& a.m_tension_protocol == b.m_tension_protocol
+			&& a.m_wire_color == b.m_wire_color
+			&& a.m_wire_section == b.m_wire_section
+			&& a.color == b.color && a.style == b.style;
+	};
 	for (int i = 0 ; i < potentials.size() ; ++i) {
-		order << i;
 		m_all_conductors << potentials.at(i).conductors;
+		const ConductorProperties &says = potentials.at(i).properties.first();
+		const auto known = std::find_if(m_choices.begin(), m_choices.end(),
+				[&](const QList<int> &choice) {
+			return same(potentials.at(choice.first()).properties.first(), says);});
+		if (known == m_choices.end())
+			m_choices << QList<int>{i};
+		else
+			known->append(i);
 	}
-	std::stable_sort(order.begin(), order.end(), [&potentials](int a, int b) {
-		return potentials.at(a).conductors.size() > potentials.at(b).conductors.size();
+	const auto wires = [&potentials](const QList<int> &choice) {
+		int count = 0;
+		for (const int i : choice)
+			count += int(potentials.at(i).conductors.size());
+		return count;
+	};
+		//The choice with the most conductors at first position, checked
+	std::stable_sort(m_choices.begin(), m_choices.end(),
+					 [&wires](const QList<int> &a, const QList<int> &b) {
+		return wires(a) > wires(b);
 	});
 
+		//More than fit on a small screen are scrolled, the buttons of the
+		//dialog stay in view
+	QVBoxLayout *layout = ui->verticalLayout;
+	QWidget *holder = this;
+	QScrollArea *area = nullptr;
 	int position = 0;
-	for (const int index : std::as_const(order))
+	if (m_choices.size() > 6) {
+		area = new QScrollArea(this);
+		area->setWidgetResizable(true);
+		area->setFrameShape(QFrame::NoFrame);
+		holder = new QWidget(area);
+		layout = new QVBoxLayout(holder);
+		position = -1;
+	}
+
+	for (const auto &choice : std::as_const(m_choices))
 	{
-		const auto &potential = potentials.at(index);
 		QString text(tr("%n conductors make up the following potential :",
 				"",
-				int(potential.conductors.size())));
-		const ConductorProperties cp = potential.properties.first();
+				wires(choice)));
+		const ConductorProperties cp = potentials.at(choice.first()).properties.first();
 		if(!cp.text.isEmpty())
 			text.append(tr("\nNumber: %1").arg(cp.text));
 		if(!cp.m_function.isEmpty())
@@ -284,22 +342,42 @@ void PotentialSelectorDialog::buildWidget()
 		if(!cp.m_wire_section.isEmpty())
 			text.append(tr("\nConductor section : %1").arg(cp.m_wire_section));
 
-		auto *button = new QRadioButton(text, this);
-		connect(button, &QRadioButton::toggled, this, [this, index](bool checked)
+		auto *button = new QRadioButton(text, holder);
+		connect(button, &QRadioButton::toggled, this, [this, choice, cp](bool checked)
 		{
 			if (!checked)
 				return;
 			const auto &all = m_potential_selector->m_potentials;
-			m_sequential_num = all.at(index).seq_num;
-			m_properties_list = all.at(index).properties;
+			m_sequential_num = all.at(choice.first()).seq_num;
+			m_properties_list.clear();
 			m_conductors_to_change.clear();
-			for (int i = 0 ; i < all.size() ; ++i)
-				if (i != index)
+			for (int i = 0 ; i < all.size() ; ++i) {
+				if (choice.contains(i))
+					m_properties_list << all.at(i).properties;
+				else
 					m_conductors_to_change << all.at(i).conductors;
+			}
+				//Wires of one potential may differ, such as the folios of
+				//a star numbered before they were one: what the choice
+				//shows is what the others get
+			for (ConductorProperties &properties : m_properties_list) {
+				properties.text = cp.text;
+				properties.m_formula = cp.m_formula;
+				properties.m_function = cp.m_function;
+				properties.m_tension_protocol = cp.m_tension_protocol;
+				properties.m_wire_color = cp.m_wire_color;
+				properties.m_wire_section = cp.m_wire_section;
+			}
 		});
-		ui->verticalLayout->insertWidget(++position, button);
-		if (position == 1)
+		layout->insertWidget(++position, button);
+		if (choice == m_choices.first())
 			button->setChecked(true);
+	}
+	if (area) {
+		area->setWidget(holder);
+		area->setMinimumWidth(holder->sizeHint().width()
+							  + area->verticalScrollBar()->sizeHint().width());
+		ui->verticalLayout->insertWidget(1, area, 1);
 	}
 
 #if TODO_LIST
@@ -313,8 +391,8 @@ void PotentialSelectorDialog::buildWidget()
 #endif
 		//Two choices that do nothing yet are not offered
 #if TODO_LIST
-	ui->verticalLayout->insertWidget(++position, rbk);
-	ui->verticalLayout->insertWidget(++position, rbb);
+	layout->insertWidget(++position, rbk);
+	layout->insertWidget(++position, rbb);
 #endif
 }
 

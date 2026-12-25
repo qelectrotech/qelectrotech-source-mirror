@@ -17,6 +17,7 @@
 */
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "conductorautonumerotation.h"
 #include "conductorproperties.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
@@ -27,13 +28,18 @@
 #include "qetgraphicsitem/reportelement.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
+#include "qetresult.h"
+#include "ui/formulaassistantdialog.h"
 #include "ui/potentialselectordialog.h"
+#include "undocommand/linkelementcommand.h"
 #include "undocommand/reportstarcommand.h"
 
 #include <QDialogButtonBox>
 #include <QDomDocument>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScrollArea>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QUndoStack>
 
@@ -232,6 +238,211 @@ private slots:
 			QCOMPARE(star.wires.at(i)->properties().text, numbers.at(i));
 		project.undoStack()->redo();
 		QCOMPARE(star.source->linkedElements().size(), 3);
+	}
+
+		/// One more report linked to a star that has its number: the star
+		/// is one potential, with all its wires, and is proposed first
+	void aBranchMoreMeetsTheWholeStar()
+	{
+		QETProject project;
+		Star star = draw(project, {"24V", "24V", "24V", "24V", "24V", "24V"});
+		project.undoStack()->push(ReportStar::command(star.source, true));
+		QCOMPARE(star.source->linkedElements().size(), 5);
+			//One folio kept its own number, as it may
+		ConductorProperties own = star.wires.last()->properties();
+		own.text = QStringLiteral("9");
+		star.wires.last()->setProperties(own);
+
+		Diagram *folio = project.addNewDiagram();
+		Element *branch = symbol(folio, QStringLiteral("previous_report"), 100, QStringLiteral("24V"));
+		Element *device = symbol(folio, QStringLiteral("simple"), 200, QStringLiteral("K8"));
+		QList<Conductor *> added {wire(branch, device, QStringLiteral("7")),
+								  wire(branch, symbol(folio, QStringLiteral("simple"), 300,
+													  QStringLiteral("K9")), QStringLiteral("7"))};
+		QStringList choices;
+		QTimer answer;
+		connect(&answer, &QTimer::timeout, this, [&]() {
+			if (auto *dialog = qobject_cast<PotentialSelectorDialog *>(QApplication::activeModalWidget())) {
+				for (auto *choice : dialog->findChildren<QRadioButton *>())
+					choices << choice->text().left(1) + choice->text().section(QStringLiteral("Number: "), 1)
+							+ (choice->isChecked() ? QStringLiteral("*") : QString());
+				dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+			}
+		});
+		answer.start(10);
+		auto *link = new LinkElementCommand(star.source);
+		link->setLinkedAfter(star.source->linkedElements() << branch);
+		project.undoStack()->push(link);
+		answer.stop();
+		QCOMPARE(choices, QStringList({"624V*", "27"}));
+		QCOMPARE(star.source->linkedElements().size(), 6);
+		for (const Conductor *wire : std::as_const(added))
+			QCOMPARE(wire->properties().text, QStringLiteral("24V"));
+			//The star itself was not in question
+		QCOMPARE(star.wires.last()->properties().text, QStringLiteral("9"));
+	}
+
+		/// Branches that say the same are one choice, and many choices are
+		/// scrolled with the buttons in view
+	void manyFoliosStayReadable()
+	{
+		QStringList numbers {"24V"};
+		for (int i = 0 ; i < 39 ; ++i) numbers << QStringLiteral("24V");
+		numbers << QStringLiteral("1");
+		QETProject project;
+		Star star = draw(project, numbers);
+		QStringList choices;
+		bool scrolled = true;
+		QTimer answer;
+		connect(&answer, &QTimer::timeout, this, [&]() {
+			if (auto *dialog = qobject_cast<PotentialSelectorDialog *>(QApplication::activeModalWidget())) {
+				for (auto *choice : dialog->findChildren<QRadioButton *>())
+					choices << choice->text().section(QStringLiteral(" "), 0, 0);
+				scrolled = dialog->findChild<QScrollArea *>() != nullptr;
+				dialog->reject();
+			}
+		});
+		answer.start(10);
+		project.undoStack()->push(ReportStar::command(star.source, true));
+		answer.stop();
+		QCOMPARE(choices, QStringList({"40", "1"}));
+		QVERIFY(!scrolled);
+
+		for (int i = 0 ; i < star.wires.size() ; ++i) {
+			ConductorProperties properties = star.wires.at(i)->properties();
+			properties.text = QString::number(i);
+			star.wires.at(i)->setProperties(properties);
+		}
+		PotentialSelectorDialog dialog(star.source);
+		QCOMPARE(dialog.findChildren<QRadioButton *>().size(), 41);
+		QVERIFY(dialog.findChild<QScrollArea *>());
+		dialog.show();
+		QVERIFY2(dialog.height() < 700, qPrintable(QString::number(dialog.height())));
+		QVERIFY(dialog.findChild<QDialogButtonBox *>()->isVisible());
+		QCOMPARE(star.source->linkedElements().size(), 40);
+	}
+
+		/// A star whose folios still have numbers of their own: a wire drawn
+		/// on it takes the one it is drawn to, and nothing is asked
+	void aWireDrawnOnAMixedStarTakesTheNearest()
+	{
+		QETProject project;
+		Star star = draw(project, {"48V", "48V", "24V", "24V"});
+		QTimer answer;
+		int asked = 0;
+		connect(&answer, &QTimer::timeout, this, [&asked]() {
+			if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+				++asked;
+				dialog->reject();
+			}
+		});
+		answer.start(10);
+		project.undoStack()->push(ReportStar::command(star.source, true));
+		QCOMPARE(asked, 1);
+		QCOMPARE(star.source->linkedElements().size(), 3);
+		asked = 0;
+		for (int i = 0 ; i < star.branches.size() ; ++i) {
+			Element *branch = star.branches.at(i);
+			Conductor *drawn = wire(branch, symbol(branch->diagram(), QStringLiteral("simple"), 300,
+												   QStringLiteral("M1")), QString());
+			ConductorAutoNumerotation(drawn, branch->diagram()).numerate();
+			QCOMPARE(drawn->properties().text, i == 0 ? QStringLiteral("48V") : QStringLiteral("24V"));
+		}
+		QCOMPARE(asked, 0);
+		QCOMPARE(star.wires.at(0)->properties().text, QStringLiteral("48V"));
+		QCOMPARE(star.wires.at(3)->properties().text, QStringLiteral("24V"));
+	}
+
+		/// The source without a wire: the database joins its branches too
+	void theDatabaseFollowsAnUnwiredSource()
+	{
+		QETProject project;
+		Star star = draw(project, {"-", "24V", "24V", "24V"});
+		project.undoStack()->push(ReportStar::command(star.source, true));
+		QVERIFY(project.dataBase()->potentialTypeMismatches().isEmpty());
+		QSet<QUuid> all;
+		for (Conductor *wire : std::as_const(star.wires)) all << wire->uuid();
+		QCOMPARE(all.size(), 3);
+		for (Conductor *wire : std::as_const(star.wires)) {
+			QCOMPARE(wire->relatedPotentialConductors(), others(star.wires, wire));
+			QCOMPARE(project.dataBase()->potentialWires(wire->uuid()).value_or(QSet<QUuid>()), all);
+		}
+	}
+
+		/// A project just opened, with one folio built: the wire there finds
+		/// those of every folio of the star
+	void aStarOnFoliosNotBuiltYet()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("star.qetdb"));
+		QSet<QUuid> all;
+		QUuid first;
+		{
+			QETProject project;
+			Star star = draw(project, {"24V", "24V", "24V", "24V"});
+			project.undoStack()->push(ReportStar::command(star.source, true));
+			for (Conductor *wire : std::as_const(star.wires)) all << wire->uuid();
+			first = star.wires.at(1)->uuid();
+				//A .qet with a star has all its folios built when opened,
+				//a .qetdb leaves them until they are needed
+			project.setFilePath(path);
+			QVERIFY(project.write().isOk());
+		}
+		const QByteArray previous = qgetenv("QET_EAGER_FOLIOS");
+		qputenv("QET_EAGER_FOLIOS", "0");
+		QETProject project(path);
+		if (previous.isNull()) qunsetenv("QET_EAGER_FOLIOS");
+		else qputenv("QET_EAGER_FOLIOS", previous);
+		QCOMPARE(project.state(), QETProject::Ok);
+		Diagram *folio = project.folios().at(1);
+		project.buildFolios({folio});
+		QVERIFY(project.unloadedFolioCount() > 0);
+		Conductor *wire = nullptr;
+		for (Conductor *c : folio->conductors())
+			if (c->uuid() == first) wire = c;
+		QVERIFY(wire);
+		QSet<QUuid> found {first};
+		for (const Conductor *c : wire->relatedPotentialConductors()) found << c->uuid();
+		QCOMPARE(found, all);
+	}
+
+		/// The chosen number has a formula a folio report cannot carry: the
+		/// one typed in its place is for every wire of the star
+	void theFormulaTypedIsForEveryWire()
+	{
+		QETProject project;
+		Star star = draw(project, {"24V", "1", "2", "3"});
+		ConductorProperties properties = star.wires.first()->properties();
+		properties.m_formula = QStringLiteral("X%id");
+		star.wires.first()->setProperties(properties);
+		const QString shown = star.wires.first()->properties().text;
+		bool typed = false;
+			//A timer does not fire again while its own slot waits for a
+			//dialog, so the second dialog has one of its own
+		QTimer type;
+		connect(&type, &QTimer::timeout, this, [&typed]() {
+			if (auto *assistant = qobject_cast<FormulaAssistantDialog *>(QApplication::activeModalWidget())) {
+				typed = true;
+				assistant->setFormula(QStringLiteral("N1"));
+				assistant->accept();
+			}
+		});
+		type.start(10);
+		QTimer answer;
+		connect(&answer, &QTimer::timeout, this, [&]() {
+			if (auto *dialog = qobject_cast<PotentialSelectorDialog *>(QApplication::activeModalWidget())) {
+				for (auto *choice : dialog->findChildren<QRadioButton *>())
+					if (choice->text().endsWith(QStringLiteral("Number: ") + shown))
+						choice->setChecked(true);
+				dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+			}
+		});
+		answer.start(10);
+		project.undoStack()->push(ReportStar::command(star.source, true));
+		answer.stop();
+		QVERIFY(typed);
+		for (const Conductor *wire : std::as_const(star.wires))
+			QCOMPARE(wire->properties().m_formula, QStringLiteral("N1"));
 	}
 
 		/// A wire drawn to the unwired source of a star: its number is one

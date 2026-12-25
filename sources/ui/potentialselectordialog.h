@@ -34,7 +34,7 @@ class AbstractPotentialSelector
 		virtual bool isValid() const = 0;
 
 			/// One of the potentials to be joined: its wires, and what
-			/// each of them says
+			/// each of them says, the wire nearest to the join first
 		struct Potential
 		{
 			autonum::sequentialNumbers seq_num;
@@ -95,10 +95,13 @@ class PotentialSelectorDialog : public QDialog
 		explicit PotentialSelectorDialog(
 				Element *report,
 				QUndoCommand *parent_undo = nullptr,
-				QWidget *parent = nullptr);
+				QWidget *parent = nullptr,
+				const QList<Element *> &added = {});
 		~PotentialSelectorDialog() override;
 			/// Whether there are several potentials to choose from
 		bool hasChoice() const;
+			/// The wire nearest to the join, nullptr when there is none
+		Conductor *nearestWire() const;
 	
 
 	private slots:
@@ -116,6 +119,9 @@ class PotentialSelectorDialog : public QDialog
 		AbstractPotentialSelector *m_potential_selector;
 		QList <ConductorProperties> m_properties_list;
 		QList <Conductor *> m_conductors_to_change;
+			/// The choices offered: the potentials that say the same
+			/// (by their place in m_potentials) are one
+		QList<QList<int>> m_choices;
 		int m_selected = 0;
 			/// The wires of every potential, the chosen one's included
 		QList <Conductor *> m_all_conductors;

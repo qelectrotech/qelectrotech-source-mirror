@@ -371,12 +371,16 @@ void LinkElementCommand::redo()
 		&& !m_linked_after.isEmpty())
 	{
 			//One report, or those of a star: asked once for all of them,
-			//the source having a wire or not
-		if (std::any_of(m_linked_after.cbegin(), m_linked_after.cend(),
+			//the source having a wire or not. The reports it was linked to
+			//before are one potential with it already
+		QList<Element *> added = m_linked_after;
+		added.removeIf([this](Element *other) {
+			return m_linked_before.contains(other);});
+		if (std::any_of(added.cbegin(), added.cend(),
 						[this](Element *other) {
 							return reportLinkNeedsPotentialChoice(m_element, other);}))
 		{
-			PotentialSelectorDialog psd(m_element, this);
+			PotentialSelectorDialog psd(m_element, this, nullptr, added);
 			if (psd.hasChoice())
 				psd.exec();
 		}
