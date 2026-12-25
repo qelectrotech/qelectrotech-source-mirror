@@ -499,6 +499,7 @@ class tst_terminalsides : public QObject
 		delete on;
 		core(corner->terminals().at(1), terminal(4)->element()->terminals().at(1), 1, 1);
 		QCOMPARE(terminal(3)->ownSideTargets().internal, QStringList({"K1:3"}));
+		QCOMPARE(terminal(3)->ownSideTargets().jumper, QStringList({"X1:4"}));
 	}
 
 		//Each way past a junction has the side of what is there
@@ -559,6 +560,36 @@ class tst_terminalsides : public QObject
 	}
 
 		//A list placed on a folio follows the option
+	void aCoreHasItsOwnSideThroughASharedReport()
+	{
+		Element *out = symbol(QStringLiteral("out"), QStringLiteral("next_report"),
+			{QStringLiteral("n:-10:{b8d1c0de-0200-4c1e-9e57-0000000000da}")}, {900, 300});
+		Element *in = symbol(QStringLiteral("in"), QStringLiteral("previous_report"),
+			{QStringLiteral("s:10:{b8d1c0de-0200-4c1e-9e57-0000000000db}")}, {900, 500});
+			//Higher on the folio than the motor
+		Element *other = symbol(QStringLiteral("other"), QStringLiteral("terminal"),
+			{QStringLiteral("n:-10:{b8d1c0de-0200-4c1e-9e57-0000000000dd}")}, {900, -900});
+		QVERIFY(out && in && other && (other->linkType() & Element::Terminale));
+		DiagramContext info = other->elementInformations();
+		info.addValue(QStringLiteral("label"), QStringLiteral("X9"));
+		other->setElementInformations(info);
+		out->linkToElement(in);
+		const QList<Terminal *> ends{labelled(QStringLiteral("M1"))->terminals().at(2),
+									 other->terminals().first()};
+		for (int slot = 0 ; slot < 2 ; ++slot) {
+			setSides(slot + 1, QStringLiteral("internal,jumper"));
+			Terminal *pin = terminal(slot + 1)->element()->terminals().at(1);
+			unwire(pin);
+			core(pin, out->terminals().first(), 2, slot);
+			core(in->terminals().first(), ends.at(slot), 2, slot);
+		}
+		QVERIFY(terminal(1)->ownSideTargets().internal.contains(QStringLiteral("M1:3")));
+		QVERIFY(terminal(1)->ownSideTargets().jumper.isEmpty());
+		const QStringList jumper = terminal(2)->ownSideTargets().jumper;
+		QVERIFY2(jumper.size() == 1 && jumper.first().startsWith(QStringLiteral("X9")),
+				 qPrintable(jumper.join(QLatin1Char(' '))));
+	}
+
 	void aPlacedListFollowsTheOption()
 	{
 		TerminalListModel model(m_project);
@@ -697,6 +728,17 @@ class tst_terminalsides : public QObject
 		QCOMPARE(shield(), Edge::Bottom);
 		setSides(1, QStringLiteral("internal,internal"));
 		QCOMPARE(shield(), Edge::Top);
+			//A core with no side is drawn below, with one which has that side
+		setSides(4, QStringLiteral("internal,internal"));
+		setSides(1, QStringLiteral("internal,external"));
+		unwire(terminal(2)->element()->terminals().at(1));
+		setSides(2, QString());
+		core(terminal(2)->element()->terminals().at(1),
+			 labelled(QStringLiteral("M1"))->terminals().at(2), 1, 1);
+		QCOMPARE(terminal(2)->cableConnections().first().edge, Edge::Automatic);
+		QCOMPARE(shield(), Edge::Bottom);
+		unwire(terminal(2)->element()->terminals().at(1));
+		setSides(4, QString());
 			//With no core on the strip its own points say it, when all agree
 		unwire(terminal(1)->element()->terminals().at(1));
 		QCOMPARE(shield(), Edge::Automatic);
@@ -721,6 +763,9 @@ class tst_terminalsides : public QObject
 		QList<Edge> edges;
 		for (const auto &connection : terminal(1)->cableConnections()) edges << connection.edge;
 		QCOMPARE(edges, QList<Edge>({Edge::Top, Edge::Bottom}));
+			//but one core, named once
+		QCOMPARE(terminal(1)->cableWire(), QStringLiteral("1"));
+		QCOMPARE(column(QStringLiteral("cable")).first(), QStringLiteral("W1:1"));
 		m_project->setTerminalSides(false);
 		QCOMPARE(terminal(1)->cableConnections().size(), 1);
 	}
@@ -768,6 +813,7 @@ class tst_terminalsides : public QObject
 		QVERIFY(!TerminalStripDrawer::Helpers::upperCableBounds(cells, layout, 400).isEmpty());
 		QVERIFY2(timer.elapsed() < 1000, qPrintable(QString::number(timer.elapsed())));
 	}
+
 		//Cable sides has no say for a cable whose points all have a side
 	void cableSidesShowsWhatItDecides()
 	{

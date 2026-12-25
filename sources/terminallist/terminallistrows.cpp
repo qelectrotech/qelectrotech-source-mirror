@@ -333,6 +333,7 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				//symbols joined to it (issue #2136)
 			const auto own_cables = real->ownCableConnections();
 			QStringList cables, types;
+			QList<QPair<QUuid, int>> named;
 			for (const TerminalStripDrawer::CableConnection &connection
 					: own_cables)
 			{
@@ -340,7 +341,14 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				if (!connection.wire.isEmpty()) {
 					cable_label += QLatin1Char(':') + connection.wire;
 				}
-				if (!cable_label.isEmpty()) {
+					//A core on two sides of the terminal is one core
+				const QPair<QUuid, int> core{connection.uuid, connection.slot};
+				const bool repeated = !connection.shield && !core.first.isNull()
+						&& named.contains(core);
+				if (!connection.shield) {
+					named << core;
+				}
+				if (!cable_label.isEmpty() && !repeated) {
 					cables << cable_label;
 				}
 

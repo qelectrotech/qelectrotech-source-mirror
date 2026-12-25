@@ -44,6 +44,7 @@
 namespace
 {
 	Terminal *reachedPin(Terminal *terminal, QSet<Terminal *> &visited);
+	QList<Terminal *> coreEnds(Terminal *start, const Conductor *first);
 
 		/// A symbol a wire only runs through: a corner or a connection dot
 	bool isPassedThrough(const Element *element)
@@ -61,18 +62,30 @@ namespace
 		 * @param far : where @p conductor ends, when it is the wire past
 		 * a junction and not one at the pin itself
 		 */
-	RealTerminal::Side sideAt(const Terminal *pin, const Conductor *conductor,
+	RealTerminal::Side sideAt(Terminal *pin, const Conductor *conductor,
 							  Terminal *far = nullptr)
 	{
 		const auto side = RealTerminal::sideOf(pin);
 		if (side != RealTerminal::Side::Jumper) {
 			return side;
 		}
+			//A core goes where it is named by, also through a report which
+			//several cores share
+		const auto core = conductor->ownProperties();
+		const bool is_core = !core.m_cable_uuid.isNull() && core.m_cable_slot >= 0;
+		const auto ends = is_core && !far ? coreEnds(pin, conductor)
+										  : QList<Terminal *>();
+		if (!ends.isEmpty()) {
+			const bool jumper = std::any_of(ends.cbegin(), ends.cend(),
+											[](const Terminal *end) {
+				return end->parentElement()->linkType() & Element::Terminale;
+			});
+			return jumper ? side : RealTerminal::Side::Internal;
+		}
 		if (!far) {
 			far = conductor->terminal1 == pin ? conductor->terminal2
 											  : conductor->terminal1;
 		}
-		const auto core = conductor->ownProperties();
 		bool device = false;
 		QSet<const Element *> passed;
 			//The pin reached, and the wire it was reached by
@@ -400,9 +413,10 @@ namespace
 
 	// Follow a core past reports and wire junctions, stopping at devices.
 	// A report shared by several cores must keep its cable and slot.
-	QStringList coreDestinations(Terminal *start, const Conductor *first,
-								 const TerminalStrip *strip)
+	// Returns the pins it ends at.
+	QList<Terminal *> coreEnds(Terminal *start, const Conductor *first)
 	{
+		QList<Terminal *> ends;
 		const auto reference = first->ownProperties();
 		struct Step {
 			Terminal *pin;
@@ -411,7 +425,6 @@ namespace
 		QList<Step> pending;
 		QSet<Terminal *> visited{start};
 		QSet<const Conductor *> walked;
-		QStringList destinations;
 		const auto cross = [&](const Conductor *wire, Terminal *pin) {
 			if (walked.contains(wire)) return;
 			walked.insert(wire);
@@ -436,16 +449,7 @@ namespace
 			}
 			if (!report && !element->isCorner() && !element->isShownAsDot()
 				&& !ConnectionSymbols::isJunction(element->location())) {
-				const auto *terminal = qobject_cast<TerminalElement *>(element);
-				// Do not follow a core back into the strip's own wiring.
-				if (terminal && strip
-					&& terminal->parentTerminalStrip() == strip) {
-					continue;
-				}
-				const QString target = endDesignation(pin);
-				if (!target.isEmpty() && !destinations.contains(target)) {
-					destinations.append(target);
-				}
+				ends.append(pin);
 				continue;
 			}
 
@@ -466,9 +470,34 @@ namespace
 				}
 			}
 		}
-		destinations.sort();
-		return destinations;
+		return ends;
 	}
+	QStringList namesOf(const QList<Terminal *> &ends)
+	{
+		QStringList names;
+		for (auto *end : ends) {
+			const QString target = endDesignation(end);
+			if (!target.isEmpty() && !names.contains(target)) {
+				names.append(target);
+			}
+		}
+		names.sort();
+		return names;
+	}
+
+	// The devices a core goes to. Not back into the wiring of strip.
+	QStringList coreDestinations(Terminal *start, const Conductor *first,
+								 const TerminalStrip *strip)
+	{
+		auto ends = coreEnds(start, first);
+		ends.removeIf([strip](const Terminal *end) {
+			const auto *terminal = qobject_cast<const TerminalElement *>(
+						end->parentElement());
+			return terminal && strip && terminal->parentTerminalStrip() == strip;
+		});
+		return namesOf(ends);
+	}
+
 
 		/**
 		 * Whether @p properties says the conductor is a core of a cable:
@@ -904,7 +933,13 @@ QString RealTerminal::cableWire() const
 	if (!cores.isEmpty())
 	{
 		QStringList wires;
+		QList<QPair<QUuid, int>> named;
 		for (const auto &core : cores) {
+				//A core on two sides is one core
+			if (named.contains({core.uuid, core.slot})) {
+				continue;
+			}
+			named.append({core.uuid, core.slot});
 			wires.append(core.wire);
 		}
 		return wires.join(QStringLiteral(", "));
@@ -1044,8 +1079,15 @@ TerminalStripDrawer::Edge RealTerminal::shieldEdge(const QUuid &cable) const
 	if (const auto *strip_ = parentStrip()) {
 		for (const auto &terminal_ : strip_->realTerminals()) {
 			for (const auto &core_ : wiredCores(terminal_->wiredElements())) {
-				if (core_.uuid == cable && !edges_.contains(core_.edge)) {
-					edges_ << core_.edge;
+				if (core_.uuid != cable) {
+					continue;
+				}
+					//With no side it is drawn where *Cable sides* says
+				const Edge edge_ = core_.edge != Edge::Automatic ? core_.edge
+						: strip_->cableAbove(core_.key()) ? Edge::Top
+														  : Edge::Bottom;
+				if (!edges_.contains(edge_)) {
+					edges_ << edge_;
 				}
 			}
 		}
@@ -1621,6 +1663,10 @@ RealTerminal::SideTargets RealTerminal::ownSideTargets() const
 			}
 				//The core itself, through a report several cores share
 			QStringList names_ = coreDestinations(pin_, core_, parentStrip());
+				//only to a terminal of this strip
+			if (names_.isEmpty()) {
+				names_ = namesOf(coreEnds(pin_, core_));
+			}
 			if (names_.isEmpty()) {
 				names_ << endDesignation(pin_ == core_->terminal1
 						? core_->terminal2 : core_->terminal1);
