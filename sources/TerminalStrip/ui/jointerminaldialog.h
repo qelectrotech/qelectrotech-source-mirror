@@ -68,6 +68,12 @@ class JoinTerminalDialog : public QDialog
 		static QVector<int> proposedPoints(const TerminalElement *symbol,
 				const QSharedPointer<RealTerminal> &head,
 				bool *enough = nullptr);
+			///The clamping points of the block of @p head that are taken
+			///and @p symbol would be on too, with @p points in its
+			///*Clamping points* field
+		static QVector<int> takenTwice(const TerminalElement *symbol,
+				const QSharedPointer<RealTerminal> &head,
+				const QString &points);
 			///The undo command joining @p symbol to @p head, with the
 			///*Clamping points* field @p points (empty takes it away) and,
 			///if @p take_label, the label of @p head; nullptr when they
@@ -83,6 +89,7 @@ class JoinTerminalDialog : public QDialog
 		void fill();
 		void chosenChanged();
 		void updateOk();
+		void updateNote();
 
 		QPointer<TerminalElement> m_symbol;
 		QVector<QSharedPointer<RealTerminal>> m_candidates;
@@ -92,6 +99,9 @@ class JoinTerminalDialog : public QDialog
 		QLabel *m_note = nullptr;
 		QCheckBox *m_take_label = nullptr;
 		QPushButton *m_ok = nullptr;
+			///Said while the field has the points proposed with it
+		QString m_too_few_for;
+		QString m_too_few_points;
 };
 
 #endif // JOINTERMINALDIALOG_H

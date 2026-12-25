@@ -119,7 +119,8 @@ JoinTerminalDialog::JoinTerminalDialog(TerminalElement *symbol,
 	m_list->setObjectName(QStringLiteral("m_list"));
 	m_list->setRootIsDecorated(false);
 	m_list->setHeaderLabels({tr("Terminal strip"), tr("Terminal"),
-							 tr("Drawn at"), tr("Clamping points taken")});
+							 tr("Drawn at"), tr("Clamping points taken"),
+							 tr("Stage")});
 	layout_->addWidget(m_list, 1);
 
 	auto *form_ = new QFormLayout;
@@ -157,7 +158,9 @@ JoinTerminalDialog::JoinTerminalDialog(TerminalElement *symbol,
 			&JoinTerminalDialog::fill);
 	connect(m_list, &QTreeWidget::currentItemChanged, this,
 			&JoinTerminalDialog::chosenChanged);
-	connect(m_list, &QTreeWidget::itemActivated, this, [this]() {
+		//Not itemActivated: some desktops send it on a single click. The
+		//Return key presses the Join button
+	connect(m_list, &QTreeWidget::itemDoubleClicked, this, [this]() {
 		if (m_ok->isEnabled()) {
 			accept();
 		}
@@ -173,12 +176,13 @@ JoinTerminalDialog::JoinTerminalDialog(TerminalElement *symbol,
  * @brief JoinTerminalDialog::candidates
  * @return the terminals @p symbol may be joined to
  * (TerminalStrip::canJoinTerminals()), in the order of the strips; the
- * ones having the label of @p symbol first
+ * ones having the label of @p symbol first, and of those the ones on its
+ * stage: the levels of a multi-level terminal share their label
  */
 QVector<QSharedPointer<RealTerminal>> JoinTerminalDialog::candidates(
 		const TerminalElement *symbol)
 {
-	QVector<QSharedPointer<RealTerminal>> same_, others_;
+	QVector<QSharedPointer<RealTerminal>> same_stage_, same_, others_;
 	const QString label_ = symbol && symbol->realTerminal()
 			? symbol->realTerminal()->label().trimmed() : QString();
 	for (TerminalStrip *strip_ : stripsFor(symbol))
@@ -190,15 +194,17 @@ QVector<QSharedPointer<RealTerminal>> JoinTerminalDialog::candidates(
 				if (!strip_->canJoinTerminals(head_, {symbol->realTerminal()})) {
 					continue;
 				}
-				if (!label_.isEmpty() && head_->label().trimmed() == label_) {
-					same_ << head_;
-				} else {
+				if (label_.isEmpty() || head_->label().trimmed() != label_) {
 					others_ << head_;
+				} else if (head_->stage() == symbol->realTerminal()->stage()) {
+					same_stage_ << head_;
+				} else {
+					same_ << head_;
 				}
 			}
 		}
 	}
-	return same_ + others_;
+	return same_stage_ + same_ + others_;
 }
 
 /**
@@ -223,7 +229,8 @@ bool JoinTerminalDialog::canJoin(const TerminalElement *symbol)
  * @brief JoinTerminalDialog::takenPoints
  * @return the clamping points of the block of @p head that a wire lands
  * on, from the lowest; and of a symbol with no wire yet, the ones its
- * *Clamping points* field names. A connection point left without a wire
+ * connection points are if its *Clamping points* field names any (a short
+ * list goes on counting). A connection point left without a wire
  * on a wired symbol takes nothing: the common terminal symbol has three
  * and uses two.
  */
@@ -245,10 +252,13 @@ QVector<int> JoinTerminalDialog::takenPoints(
 				points_ << RealTerminal::clampingPointOf(pin_);
 			}
 		}
-		if (points_.isEmpty()) {
-			points_ = RealTerminal::parseClampingPoints(
+		if (points_.isEmpty()
+			&& !RealTerminal::parseClampingPoints(
 					drawing_->element()->elementInformations().value(
-					RealTerminal::clampingPointsInfoKey()).toString());
+					RealTerminal::clampingPointsInfoKey()).toString()).isEmpty()) {
+			for (Terminal *pin_ : drawing_->element()->terminals()) {
+				points_ << RealTerminal::clampingPointOf(pin_);
+			}
 		}
 		for (int point_ : std::as_const(points_)) {
 			if (!taken_.contains(point_)) {
@@ -284,11 +294,10 @@ QVector<int> JoinTerminalDialog::freePoints(
 /**
  * @brief JoinTerminalDialog::proposedPoints
  * The *Clamping points* field names a point for each connection point in
- * turn. The wired ones get the free points; one without a wire between
- * them gets what is left, else the point of the one before it, which it
- * only needs to keep the others in their place. The ones after the last
- * wired are left out when nothing is left for them. A symbol with no wire
- * yet needs a point for each.
+ * turn. The wired ones get the free points; one without a wire gets what
+ * is left, else the point of the one before it: left out, it would count
+ * on to a point the block does not have. A symbol with no wire yet needs
+ * a point for each.
  */
 QVector<int> JoinTerminalDialog::proposedPoints(const TerminalElement *symbol,
 		const QSharedPointer<RealTerminal> &head, bool *enough)
@@ -316,6 +325,9 @@ QVector<int> JoinTerminalDialog::proposedPoints(const TerminalElement *symbol,
 	}
 	if (free_.size() < needed_ || free_.size() >= count_
 		|| !wired_.contains(true)) {
+		while (!free_.isEmpty() && free_.size() < count_) {
+			free_ << free_.last();
+		}
 		return free_;
 	}
 
@@ -327,13 +339,43 @@ QVector<int> JoinTerminalDialog::proposedPoints(const TerminalElement *symbol,
 			points_ << free_.at(next_++);
 		} else if (!spare_.isEmpty()) {
 			points_ << spare_.takeFirst();
-		} else if (next_ < needed_) {
-			points_ << (points_.isEmpty() ? free_.first() : points_.last());
 		} else {
-			break;
+			points_ << (points_.isEmpty() ? free_.first() : points_.last());
 		}
 	}
 	return points_;
+}
+
+/**
+ * @brief JoinTerminalDialog::takenTwice
+ * @return the clamping points @p symbol would share with the block of
+ * @p head, were @p points its *Clamping points* field; of a symbol with
+ * wires, the points of those only
+ */
+QVector<int> JoinTerminalDialog::takenTwice(const TerminalElement *symbol,
+		const QSharedPointer<RealTerminal> &head, const QString &points)
+{
+	QVector<int> twice_;
+	if (!symbol || !head) {
+		return twice_;
+	}
+	const QVector<int> taken_ = takenPoints(head);
+	const QVector<int> points_ = RealTerminal::parseClampingPoints(points);
+	const QList<Terminal *> pins_ = symbol->terminals();
+	const bool wired_ = std::any_of(pins_.cbegin(), pins_.cend(),
+			[](const Terminal *pin) {return !pin->conductors().isEmpty();});
+	for (int i_ = 0 ; i_ < pins_.size() ; ++i_)
+	{
+		if (wired_ && pins_.at(i_)->conductors().isEmpty()) {
+			continue;
+		}
+		const int point_ = RealTerminal::clampingPointAt(i_ + 1, points_);
+		if (taken_.contains(point_) && !twice_.contains(point_)) {
+			twice_ << point_;
+		}
+	}
+	std::sort(twice_.begin(), twice_.end());
+	return twice_;
 }
 
 QUndoCommand *JoinTerminalDialog::join(TerminalElement *symbol,
@@ -396,6 +438,7 @@ void JoinTerminalDialog::fill()
 {
 	m_list->clear();
 	const QString filter_ = m_filter->text().trimmed();
+	bool several_levels_ = false;
 	for (int i = 0 ; i < m_candidates.size() ; ++i)
 	{
 		const auto &head_ = m_candidates.at(i);
@@ -407,9 +450,14 @@ void JoinTerminalDialog::fill()
 		for (const auto &drawing_ : drawingsOf(head_)) {
 			places_ << drawing_->Xref();
 		}
+			//The levels of one terminal block usually share its label
+		const auto block_ = head_->physicalTerminal();
+		const bool levels_ = block_ && block_->levelCount() > 1;
+		several_levels_ = several_levels_ || levels_;
 		const QStringList cells_{strip_->name(), head_->label(),
 				places_.join(QStringLiteral(", ")),
-				pointsText(takenPoints(head_))};
+				pointsText(takenPoints(head_)),
+				levels_ ? QString::number(head_->stage()) : QString()};
 		if (!filter_.isEmpty()
 			&& !cells_.at(0).contains(filter_, Qt::CaseInsensitive)
 			&& !cells_.at(1).contains(filter_, Qt::CaseInsensitive)) {
@@ -418,6 +466,7 @@ void JoinTerminalDialog::fill()
 		auto *item_ = new QTreeWidgetItem(m_list, cells_);
 		item_->setData(0, Qt::UserRole, i);
 	}
+	m_list->setColumnHidden(4, !several_levels_);
 	for (int column_ = 0 ; column_ < m_list->columnCount() ; ++column_) {
 		m_list->resizeColumnToContents(column_);
 	}
@@ -433,7 +482,7 @@ void JoinTerminalDialog::fill()
 void JoinTerminalDialog::chosenChanged()
 {
 	const auto head_ = chosen();
-	m_note->clear();
+	m_too_few_for.clear();
 	if (head_ && m_symbol)
 	{
 		const QString own_ = m_symbol->elementInformations().value(
@@ -448,18 +497,44 @@ void JoinTerminalDialog::chosenChanged()
 					proposedPoints(m_symbol, head_, &enough_)));
 			if (!enough_) {
 				//: %1 is a list of numbers such as "1,2"
-				m_note->setText(tr(
+				m_too_few_for = tr(
 						"This block has fewer free clamping points than this "
 						"symbol has connection points. Taken: %1.").arg(
-						pointsText(takenPoints(head_))));
+						pointsText(takenPoints(head_)));
+				m_too_few_points = m_points->text();
 			}
 		}
 	}
 	updateOk();
 }
 
+/**
+ * @brief JoinTerminalDialog::updateNote
+ * Say what is wrong with the clamping points in the field: the block has
+ * too few left, or some are taken already
+ */
+void JoinTerminalDialog::updateNote()
+{
+	if (!m_too_few_for.isEmpty() && m_points->text() == m_too_few_points) {
+		m_note->setText(m_too_few_for);
+		return;
+	}
+	m_note->clear();
+	const auto head_ = chosen();
+	if (!head_ || !m_symbol) {
+		return;
+	}
+	const QVector<int> twice_ = takenTwice(m_symbol, head_, m_points->text());
+	if (!twice_.isEmpty()) {
+		//: %1 is a list of numbers such as "1,2"
+		m_note->setText(tr("Already taken in this block: clamping points %1.")
+						.arg(pointsText(twice_)));
+	}
+}
+
 void JoinTerminalDialog::updateOk()
 {
+	updateNote();
 	const QString points_ = m_points->text().trimmed();
 	m_ok->setEnabled(chosen()
 			&& (points_.isEmpty()

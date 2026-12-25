@@ -26,22 +26,29 @@
 */
 #include "qetapptest.h"
 
+#include "TerminalStrip/UndoCommand/groupterminalscommand.h"
 #include "TerminalStrip/ui/jointerminaldialog.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "diagram.h"
 #include "diagramcontext.h"
+#include "diagramview.h"
+#include "factory/elementfactory.h"
+#include "projectview.h"
+#include "qetdiagrameditor.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "qetinformation.h"
 #include "qetproject.h"
 
+#include <QAction>
 #include <QCheckBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QTemporaryDir>
 #include <QTreeWidget>
 #include <QUndoStack>
 #include <QtTest>
@@ -183,9 +190,10 @@ class tst_jointerminaldialog : public QObject
 		setForm(m_other, ElementData::TFormNone);
 		wireOnly(m_other, {});
 		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>());
+			//The third connection point counts on from the last named
 		setPoints(m_other, QStringLiteral("1,3"));
-		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>({1, 3}));
-		QCOMPARE(JoinTerminalDialog::freePoints(m_other, 3), QVector<int>({2, 4, 5}));
+		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>({1, 3, 4}));
+		QCOMPARE(JoinTerminalDialog::freePoints(m_other, 3), QVector<int>({2, 5, 6}));
 			//Wired: only the points with a wire
 		wireOnly(m_other, {0, 1});
 		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>({1, 3}));
@@ -215,8 +223,10 @@ class tst_jointerminaldialog : public QObject
 		wireOnly(m_head, {0, 2});
 		QCOMPARE(proposed_(), QVector<int>({3, 3, 4}));
 		QVERIFY(enough_);
+			//The last one without a wire: named too, as it would count on
+			//to a point 5 the block does not have
 		wireOnly(m_head, {0, 1});
-		QCOMPARE(proposed_(), QVector<int>({3, 4}));
+		QCOMPARE(proposed_(), QVector<int>({3, 4, 4}));
 		QVERIFY(enough_);
 		wireOnly(m_head, {2});
 		QCOMPARE(proposed_(), QVector<int>({4, 4, 3}));
@@ -224,12 +234,147 @@ class tst_jointerminaldialog : public QObject
 			//No wire yet: what is free, and it is said that it is less
 			//than the symbol has
 		wireOnly(m_head, {});
-		QCOMPARE(proposed_(), QVector<int>({3, 4}));
+		QCOMPARE(proposed_(), QVector<int>({3, 4, 4}));
 		QVERIFY(!enough_);
 			//A block with room for all
 		setForm(m_other, ElementData::TFormNone);
 		QCOMPARE(proposed_(), QVector<int>({3, 4, 5}));
 		QVERIFY(enough_);
+	}
+
+		//A symbol with no wire yet whose list is shorter than it has
+		//connection points: the list goes on counting
+	void aShortListGoesOnCounting()
+	{
+		setForm(m_head, ElementData::TFormNone);
+		wireOnly(m_head, {});
+		setPoints(m_head, QStringLiteral("3"));
+		QCOMPARE(symbolOf(m_head)->terminals().size(), 3);
+		QCOMPARE(JoinTerminalDialog::takenPoints(m_head), QVector<int>({3, 4, 5}));
+		QCOMPARE(JoinTerminalDialog::freePoints(m_head, 3), QVector<int>({1, 2, 6}));
+	}
+
+		//The symbol names points of its own that the block has taken, or
+		//they are typed: it is said, and goes when they are free
+	void takenPointsAreSaid()
+	{
+		setForm(m_other, ElementData::TFormFeedThrough4);
+		setPoints(m_other, QStringLiteral("1,2"));
+		wireOnly(m_other, {0, 1});
+		wireOnly(m_head, {0, 1});
+		setPoints(m_head, QStringLiteral("2,3"));
+		JoinTerminalDialog dialog_(symbolOf(m_head));
+		dialog_.findChild<QLineEdit *>(QStringLiteral("m_filter"))->setText(m_other->label());
+		QCOMPARE(dialog_.chosen(), m_other);
+		auto *points_ = dialog_.findChild<QLineEdit *>(QStringLiteral("m_points"));
+		auto *note_ = dialog_.findChild<QLabel *>(QStringLiteral("m_note"));
+		QCOMPARE(points_->text(), QStringLiteral("2,3"));
+		QVERIFY(note_->text().endsWith(QStringLiteral(" 2.")));
+		points_->setText(QStringLiteral("3,4"));
+		QVERIFY(note_->text().isEmpty());
+		points_->setText(QStringLiteral("1-2"));
+		QVERIFY(note_->text().endsWith(QStringLiteral(" 1,2.")));
+			//Nothing named: they are 1 and 2
+		points_->clear();
+		QVERIFY(note_->text().endsWith(QStringLiteral(" 1,2.")));
+	}
+
+		//The levels of a terminal block share its label: the list says
+		//which is which, and the one on the stage of the symbol is first
+	void theLevelsAreToldApart()
+	{
+		TerminalStrip *strip_ = m_head->parentStrip();
+			//A third symbol, of no strip: it may join those of every strip
+		int state_ = 0;
+		Element *added_ = ElementFactory::Instance()->createElement(
+				m_head->element()->location(), nullptr, &state_);
+		QVERIFY(added_ && state_ == 0);
+		m_head->element()->diagram()->addItem(added_);
+		auto *symbol_ = qobject_cast<TerminalElement *>(added_);
+		QVERIFY(symbol_ && !symbol_->parentTerminalStrip());
+		const auto third_ = symbol_->realTerminal();
+		QVERIFY(third_);
+		for (const auto &real_ : {m_head, m_other, third_}) {
+			setLabel(real_, QStringLiteral("X1:5"));
+		}
+		{
+			JoinTerminalDialog dialog_(symbolOf(third_));
+			auto *list_ = dialog_.findChild<QTreeWidget *>(QStringLiteral("m_list"));
+			QVERIFY(list_->isColumnHidden(4));
+		}
+		QUndoStack stack_;
+		stack_.push(new GroupTerminalsCommand(strip_, m_head->physicalTerminal(), {m_other}));
+		QCOMPARE(m_head->physicalTerminal()->levelCount(), 2);
+		third_->setStage(1);
+		JoinTerminalDialog dialog_(symbolOf(third_));
+		auto *list_ = dialog_.findChild<QTreeWidget *>(QStringLiteral("m_list"));
+		QVERIFY(!list_->isColumnHidden(4));
+		QCOMPARE(dialog_.chosen()->stage(), 1);
+		QCOMPARE(list_->topLevelItem(0)->text(1), QStringLiteral("X1:5"));
+		QCOMPARE(list_->topLevelItem(0)->text(4), QStringLiteral("1"));
+		QCOMPARE(list_->topLevelItem(1)->text(1), QStringLiteral("X1:5"));
+		QCOMPARE(list_->topLevelItem(1)->text(4), QStringLiteral("0"));
+	}
+
+		//Choosing a line is not joining, however the desktop opens items
+	void aClickOnlyChooses()
+	{
+		JoinTerminalDialog dialog_(symbolOf(m_head));
+		dialog_.show();
+		auto *list_ = dialog_.findChild<QTreeWidget *>(QStringLiteral("m_list"));
+		QVERIFY(list_->topLevelItemCount() >= 1);
+		emit list_->itemActivated(list_->topLevelItem(0), 0);
+		QVERIFY(dialog_.isVisible());
+		emit list_->itemDoubleClicked(list_->topLevelItem(0), 0);
+		QVERIFY(!dialog_.isVisible());
+		QCOMPARE(dialog_.result(), int(QDialog::Accepted));
+			//The Return key in the list presses Join
+		JoinTerminalDialog keys_(symbolOf(m_head));
+		keys_.show();
+		QTest::keyClick(keys_.findChild<QTreeWidget *>(QStringLiteral("m_list")), Qt::Key_Return);
+		QVERIFY(!keys_.isVisible());
+		QCOMPARE(keys_.result(), int(QDialog::Accepted));
+	}
+
+		//The menu entry follows a join and its undo with the symbol left
+		//selected
+	void theMenuFollowsAnUndo()
+	{
+		QTemporaryDir dir_;
+		const QString copy_ = dir_.filePath(QStringLiteral("copy.qet"));
+		QVERIFY(QFile::copy(QFINDTESTDATA("fixtures/every_feature.qet"), copy_));
+		QETDiagramEditor *editor_ = QetAppTest::editor();
+		QVERIFY(editor_ && editor_->openAndAddProject(copy_, false));
+		ProjectView *view_ = editor_->currentProjectView();
+		QVERIFY(view_);
+		QETProject *project_ = view_->project();
+		project_->loadFolios();
+		QETProject *own_ = m_project;
+		m_project = project_;
+		const auto head_ = terminalOf(QStringLiteral("891b70f2"));
+		const auto other_ = terminalOf(QStringLiteral("4861e268"));
+		m_project = own_;
+		QVERIFY(head_ && other_);
+		head_->parentStrip()->unBridge({head_, other_});
+		QAction *action_ = nullptr;
+		for (QAction *a : editor_->findChildren<QAction *>()) {
+			if (a->text() == QStringLiteral("Join to a terminal block...")) action_ = a;
+		}
+		QVERIFY(action_);
+		Element *symbol_ = head_->element();
+		view_->showDiagram(symbol_->diagram());
+		symbol_->diagram()->clearSelection();
+		symbol_->setSelected(true);
+		QTRY_VERIFY(action_->isEnabled());
+
+		project_->undoStack()->push(JoinTerminalDialog::join(
+				symbolOf(head_), other_, QStringLiteral("3,4,4"), false));
+		QTRY_VERIFY(!action_->isEnabled());
+		project_->undoStack()->undo();
+		QVERIFY(symbol_->isSelected());
+		QTRY_VERIFY(action_->isEnabled());
+		project_->undoStack()->setClean();
+		editor_->closeProject(project_);
 	}
 
 		//The dialog proposes them, and makes the join one undo step
@@ -259,7 +404,7 @@ class tst_jointerminaldialog : public QObject
 		QCOMPARE(dialog_.chosen(), m_other);
 		QCOMPARE(list_->currentItem()->text(2), m_other->Xref());
 		QCOMPARE(list_->currentItem()->text(3), QStringLiteral("1,2"));
-		QCOMPARE(points_->text(), QStringLiteral("3,4"));
+		QCOMPARE(points_->text(), QStringLiteral("3,4,4"));
 
 		QUndoStack stack_;
 		QUndoCommand *undo_ = dialog_.command();

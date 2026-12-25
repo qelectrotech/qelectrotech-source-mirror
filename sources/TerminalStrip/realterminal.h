@@ -149,6 +149,7 @@ class RealTerminal
 			///right -- the order %{conductor_text_N} counts in. 0 for a
 			///pin of no symbol.
 		static int clampingPointOf(const Terminal *pin);
+		static int clampingPointAt(int place, const QVector<int> &points);
 			///The clamping points a *Clamping points* property names, in
 			///the order of the pins: "3" or "1,3" or "3-4"; empty when
 			///@p text names none, or one that is not a number from 1

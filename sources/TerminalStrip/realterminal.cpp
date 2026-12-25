@@ -1073,18 +1073,28 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
 	}
 		//The symbol's *Clamping points* property, when it names one for
 		//this pin: a symbol drawing part of a block on its own folio
-	const QVector<int> points_ = parseClampingPoints(
+	return clampingPointAt(place_, parseClampingPoints(
 			element_->elementInformations()[clampingPointsInfoKey()]
-					.toString());
-	if (place_ <= points_.size()) {
-		return points_.at(place_ - 1);
+					.toString()));
+}
+
+/**
+ * @brief RealTerminal::clampingPointAt
+ * @param place : the place of a connection point in its symbol, from 1
+ * @param points : what the *Clamping points* property of the symbol names
+ * @return the clamping point that connection point is
+ */
+int RealTerminal::clampingPointAt(int place, const QVector<int> &points)
+{
+	if (place <= points.size()) {
+		return points.at(place - 1);
 	}
 		//A list shorter than the pins goes on counting from its last
 		//point: "3" on a symbol of two pins is 3 and 4
-	if (!points_.isEmpty()) {
-		return points_.last() + place_ - static_cast<int>(points_.size());
+	if (!points.isEmpty()) {
+		return points.last() + place - static_cast<int>(points.size());
 	}
-	return place_;
+	return place;
 }
 
 /**
