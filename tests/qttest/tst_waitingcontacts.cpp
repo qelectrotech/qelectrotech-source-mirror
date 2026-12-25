@@ -1058,6 +1058,34 @@ class tst_waitingcontacts : public QObject
 		QVERIFY(!after.contains(QStringLiteral("waits_at_own_place")));
 	}
 
+		/// Saved with the cursor still in the label of the coil: the link
+		/// made when it is left is a change to save
+	void savedWhileTheLabelIsTyped()
+	{
+		QTemporaryDir dir;
+		Plant plant;
+		type(plant.contact, "K5");
+		QWidget window;
+		auto *layout = new QVBoxLayout(&window);
+		auto *field = new QLineEdit(&window), *next = new QLineEdit(&window);
+		layout->addWidget(field);
+		layout->addWidget(next);
+		window.show();
+		window.activateWindow();
+		field->setFocus();
+		QTRY_VERIFY(field->hasFocus());
+		QTest::keyClicks(field, QStringLiteral("K5"));
+		plant.project.undoStack()->push(labelled(plant.coil, "K5"));
+		QVERIFY(plant.contact->isFree());
+		plant.project.setFilePath(dir.filePath(QStringLiteral("typed.qet")));
+		QVERIFY(plant.project.write().isOk());
+		plant.project.undoStack()->setClean();
+		QVERIFY(!plant.project.projectWasModified());
+		next->setFocus();
+		QTRY_COMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		QVERIFY(plant.project.projectWasModified());
+	}
+
 	void aFullDeviceIsLeftToTheUser()
 	{
 		Plant plant(true, QStringLiteral("<kindInformation name=\"max_slaves\">1</kindInformation>"));

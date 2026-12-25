@@ -63,6 +63,12 @@ class WaitingContacts : public QObject
 			/// not link the contacts which wait, the next ones do
 		void readDevices();
 
+	signals:
+			/// Contacts were linked after the step which gave the device its
+			/// ID, once the field typed in was left: the project may have
+			/// been saved between the two
+		void linkedAfterStep();
+
 	private:
 			/// The links a step made
 		struct Links
@@ -80,7 +86,7 @@ class WaitingContacts : public QObject
 		bool waitForTyping();
 		void stopTyping();
 		void typed();
-		void linkContacts();
+		bool linkContacts();
 			/// The ID a contact waits for, and whether it says the place too
 			/// (DeviceById::keptWithPlace())
 		struct Wait

@@ -242,7 +242,8 @@ void WaitingContacts::typed()
 {
 	if (m_typing.isEmpty()) return;
 	stopTyping();
-	if (m_project->contactsFollowId() && m_index > 0) linkContacts();
+	if (m_project->contactsFollowId() && m_index > 0 && linkContacts())
+		emit linkedAfterStep();
 }
 
 /**
@@ -267,18 +268,19 @@ bool WaitingContacts::eventFilter(QObject *watched, QEvent *event)
 	@brief WaitingContacts::linkContacts
 	Link the contacts waiting for an ID that a device has since the last
 	step, and has alone; or whose own place gives them such an ID since
+	@return whether there was one to link
 */
-void WaitingContacts::linkContacts()
+bool WaitingContacts::linkContacts()
 {
 	QHash<QUuid, DeviceById::Label> labels;
 	const Waits waiting = waitingContacts(&labels);
 	if (!m_known) {
 		readDevices();
-		return;
+		return false;
 	}
 	const QSet<QUuid> changed = readDevices(waiting, labels);
 	const QSet<QUuid> moved = m_moved;
-	if (changed.isEmpty() && moved.isEmpty()) return;
+	if (changed.isEmpty() && moved.isEmpty()) return false;
 	const QList<DeviceById::Device> devices = DeviceById::devices(m_project);
 	QList<DeviceById::Device> fresh;
 	for (const DeviceById::Device &device : devices)
@@ -308,7 +310,7 @@ void WaitingContacts::linkContacts()
 		made << link;
 		if (limited) typed_parts << contact;
 	}
-	if (made.isEmpty()) return;
+	if (made.isEmpty()) return false;
 
 	const QUndoCommand *step = m_stack->command(m_index - 1);
 	auto same = std::find_if(m_links.begin(), m_links.end(),
@@ -324,6 +326,7 @@ void WaitingContacts::linkContacts()
 				if (contact && !contact->linkedElements().isEmpty())
 					DeviceTypeLink::takeNextFreePart(contact);
 		});
+	return true;
 }
 
 /**

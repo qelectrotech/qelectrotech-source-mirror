@@ -503,6 +503,15 @@ void QETProject::init()
 	connect(m_undo_stack, &QUndoStack::indexChanged, this, &QETProject::tickEditedFolios);
 	connect(m_undo_stack, &QUndoStack::indexChanged,
 			this, &QETProject::undoStackIndexChanged);
+		//What contacts linked without a step of their own change is noted
+		//as a step is
+	connect(m_waiting_contacts, &WaitingContacts::linkedAfterStep, this, [this]() {
+		m_edited_since_open = true;
+		m_folios_shown.clear();
+		setModified(true);
+		m_data_base.commitWorkingCopy();
+		tickEditedFolios();
+	});
 	connect(&m_titleblocks_collection, &TitleBlockTemplatesCollection::changed, this, backup_needed);
 	connect(&m_titleblocks_collection, &TitleBlockTemplatesCollection::aboutToRemove, this, backup_needed);
 	connect(m_elements_collection, &XmlElementCollection::elementAdded, this, backup_needed);
