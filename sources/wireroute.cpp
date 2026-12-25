@@ -175,11 +175,10 @@ QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
 {
 	if (route.size() < 2) return {};
 	QList<QPointF> points = route;
-		//Both ends moved alike, or none
-	if (equal(moved1.x(), moved2.x()) && equal(moved1.y(), moved2.y())) {
-		for (QPointF &point : points) point += moved1;
-		return points;
-	}
+	const auto stands = [](const QPointF &moved) {
+		return equal(moved.x(), 0) && equal(moved.y(), 0);
+	};
+	if (stands(moved1) && stands(moved2)) return points;
 
 	const QList<QPointF> back = reversed(route);
 	const Run run1 = runOf(route, orientation1);

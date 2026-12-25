@@ -1307,6 +1307,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/promoteshapecommand.h
   ${QET_DIR}/sources/undocommand/rotatetextscommand.cpp
   ${QET_DIR}/sources/undocommand/rotatetextscommand.h
+  ${QET_DIR}/sources/undocommand/movedroutes.cpp
+  ${QET_DIR}/sources/undocommand/movedroutes.h
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.cpp
   ${QET_DIR}/sources/undocommand/movegraphicsitemcommand.h
 

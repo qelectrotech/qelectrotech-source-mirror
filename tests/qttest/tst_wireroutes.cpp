@@ -19,6 +19,8 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "diagram.h"
 #include "diagramcommands.h"
+#include "diagramevent/diagrameventaddpaste.h"
+#include "diagramview.h"
 #include "elementsmover.h"
 #include "factory/elementfactory.h"
 #include "qetapptest.h"
@@ -28,6 +30,8 @@
 #include "qetproject.h"
 #include "qetresult.h"
 #include "ui/configpage/projectconfigpages.h"
+#include "undocommand/alignselectioncommand.h"
+#include "undocommand/branchlayoutcommand.h"
 #include "undocommand/rotateselectioncommand.h"
 #include "wireroute.h"
 
@@ -199,8 +203,10 @@ private slots:
 		const QPointF none;
 
 		QTest::newRow("nothing moved") << stairs << e << w << none << none << stairs;
+			//One after the other: moved together, the whole route goes along
+			//(Conductor::translateRoute()) and neither end has moved
 		QTest::newRow("both alike") << stairs << e << w << QPointF(7, 9) << QPointF(7, 9)
-				<< Points{{7, 9}, {57, 9}, {57, 49}, {97, 49}, {97, 89}, {207, 89}};
+				<< Points{{7, 9}, {50, 9}, {50, 40}, {90, 40}, {90, 89}, {207, 89}};
 		QTest::newRow("first end") << stairs << e << w << QPointF(-20, 10) << none
 				<< Points{{-20, 10}, {50, 10}, {50, 40}, {90, 40}, {90, 80}, {200, 80}};
 		QTest::newRow("last end") << stairs << e << w << none << QPointF(30, 20)
@@ -374,6 +380,139 @@ private slots:
 		QVERIFY(turns(drawn(s.wire)).size() >= 4);
 		project.undoStack()->undo();
 		QCOMPARE(turns(drawn(s.wire)), turns(before));
+	}
+
+		/// The one symbol, then the other by the same amount: two moves of
+		/// one end each, the corners between them stay
+	void oneAfterTheOther()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		drag(diagram, {s.first}, {20, 20});
+		drag(diagram, {s.second}, {20, 20});
+		Points expected = s.route;
+		expected[0] += QPointF(20, 20);
+		expected[1] += QPointF(20, 0);
+		expected[4] += QPointF(20, 0);
+		expected[5] += QPointF(20, 20);
+		QCOMPARE(drawn(s.wire), expected);
+	}
+
+		/// Aligned on a third symbol, both move by the same amount
+	void alignedTogether()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		Element *third = place(project, diagram, {700, 260});
+		QVERIFY(third);
+		diagram->clearSelection();
+		for (Element *element : {s.first, s.second, third}) element->setSelected(true);
+		QUndoStack *stack = project.undoStack();
+		stack->push(new AlignSelectionCommand(diagram, AlignSelectionCommand::AlignTop,
+											  nullptr, third));
+		QCOMPARE(drawn(s.wire), shifted(s.route, {0, -40}));
+		stack->undo();
+		QCOMPARE(drawn(s.wire), s.route);
+		stack->redo();
+		QCOMPARE(drawn(s.wire), shifted(s.route, {0, -40}));
+			//Moved on from there
+		drag(diagram, {s.first}, {-20, 0});
+		QCOMPARE(drawn(s.wire).mid(2), shifted(s.route, {0, -40}).mid(2));
+	}
+
+		/// Branches spread evenly: a whole branch goes sideways
+	void aBranchIsMoved()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		Shaped s;
+		s.first = place(project, diagram, {100, 100});
+		s.second = place(project, diagram, {100, 260});
+		QVERIFY(s.first && s.second);
+		s.wire = new Conductor(bottom(s.first), top(s.second));
+		diagram->addItem(s.wire);
+		s.route = {{110, 120}, {110, 140}, {150, 140}, {150, 220}, {110, 220}, {110, 260}};
+		QVERIFY(s.wire->setPathPoints(s.route));
+		diagram->clearSelection();
+		s.first->setSelected(true);
+		s.second->setSelected(true);
+		SelectionBranches branches(diagram);
+		QUndoCommand *command = branches.spreadCommand({50});
+		QVERIFY(command);
+		project.undoStack()->push(command);
+		QCOMPARE(s.first->pos(), QPointF(150, 100));
+		QCOMPARE(s.second->pos(), QPointF(150, 260));
+		QCOMPARE(drawn(s.wire), shifted(s.route, {50, 0}));
+		project.undoStack()->undo();
+		QCOMPARE(drawn(s.wire), s.route);
+	}
+
+		/// Duplicated and pasted: the copy has the shape of the original,
+		/// also after its next move
+	void aCopyHasTheSameRoute()
+	{
+		Diagram *diagram = QetAppTest::diagram();
+		DiagramView *view = QetAppTest::view();
+		QVERIFY(diagram && view);
+		QETProject &project = *diagram->project();
+		project.setKeepsWireRoutes(true);
+		const auto off = qScopeGuard([&project] {project.setKeepsWireRoutes(false);});
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+
+		const auto select = [&] {
+			diagram->clearSelection();
+			s.first->setSelected(true);
+			s.second->setSelected(true);
+			s.wire->setSelected(true);
+		};
+		QList<Conductor *> known = diagram->conductors();
+		const auto copy = [&]() -> Conductor * {
+			for (Conductor *wire : diagram->conductors())
+				if (!known.contains(wire)) return wire;
+			return nullptr;
+		};
+		const auto check = [&](Conductor *wire) {
+			const QPointF by = wire->terminal1->dockConductor()
+					- s.wire->terminal1->dockConductor();
+			QVERIFY(!by.isNull());
+			QCOMPARE(drawn(wire), shifted(s.route, by));
+			drag(diagram, {wire->terminal1->parentElement()}, {-20, 0});
+			QCOMPARE(drawn(wire).mid(2), shifted(s.route, by).mid(2));
+		};
+
+		select();
+		view->duplicate(QPoint(3, 5));
+		Conductor *wire = copy();
+		QVERIFY(wire);
+		check(wire);
+		if (QTest::currentTestFailed()) return;
+
+		known = diagram->conductors();
+		select();
+		view->copy();
+		auto *paste = new DiagramEventAddPaste(diagram, {300, 400},
+											   DiagramEventAddPaste::UnderCursor);
+		diagram->setEventInterface(paste);
+		for (const QPointF &pos : {QPointF(350, 420), QPointF(500, 480)}) {
+			QGraphicsSceneMouseEvent move(QEvent::GraphicsSceneMouseMove);
+			move.setScenePos(pos);
+			paste->mouseMoveEvent(&move);
+		}
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setScenePos({500, 480});
+		release.setButton(Qt::LeftButton);
+		paste->mouseReleaseEvent(&release);
+		wire = copy();
+		QVERIFY(wire);
+		check(wire);
 	}
 
 		/// Off, the change is shared among the lines, as it always was
