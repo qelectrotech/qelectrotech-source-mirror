@@ -279,11 +279,11 @@ void Conductor::followRoute(const ConductorProfile &route)
 		//A symbol turned or mirrored since: not straight through it
 	QList<QPointF> back = points;
 	std::reverse(back.begin(), back.end());
-	const bool through =
-			(terminal1 -> orientation() != route.beginOrientation
+	const bool through = !points.isEmpty() &&
+			((terminal1 -> orientation() != route.beginOrientation
 			 && WireRoute::leavesBackwards(points, terminal1 -> orientation()))
 			|| (terminal2 -> orientation() != route.endOrientation
-				&& WireRoute::leavesBackwards(back, terminal2 -> orientation()));
+				&& WireRoute::leavesBackwards(back, terminal2 -> orientation())));
 	if (points.isEmpty() || through) {
 		generateConductorPath(p1, terminal1 -> orientation(), p2, terminal2 -> orientation());
 		return;

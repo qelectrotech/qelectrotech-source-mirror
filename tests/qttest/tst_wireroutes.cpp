@@ -28,6 +28,7 @@
 #include "qetproject.h"
 #include "qetresult.h"
 #include "ui/configpage/projectconfigpages.h"
+#include "undocommand/rotateselectioncommand.h"
 #include "wireroute.h"
 
 #include <QCheckBox>
@@ -81,6 +82,13 @@ class tst_wireroutes : public QObject
 		return nullptr;
 	}
 
+	static Terminal *bottom(Element *element)
+	{
+		for (Terminal *terminal : element->terminals())
+			if (terminal->orientation() == Qet::South) return terminal;
+		return nullptr;
+	}
+
 		/// A wire from the top of a symbol up, over, down, over and down to
 		/// the top of another: four corners
 	struct Shaped {
@@ -116,6 +124,60 @@ class tst_wireroutes : public QObject
 		mover.beginMovement(diagram);
 		for (int i = 0 ; i < 4 ; ++i) mover.continueMovement(by / 4);
 		mover.endMovement();
+	}
+
+		/// One symbol above another and a straight wire between them
+	static Shaped straight(QETProject &project, Diagram *diagram)
+	{
+		Shaped s;
+		s.first = place(project, diagram, {100, 100});
+		s.second = place(project, diagram, {100, 200});
+		if (!s.first || !s.second) return s;
+		s.wire = new Conductor(bottom(s.first), top(s.second));
+		diagram->addItem(s.wire);
+		s.route = {{110, 120}, {110, 150}, {110, 200}};
+		if (!s.wire->setPathPoints(s.route)) s.wire = nullptr;
+		return s;
+	}
+		/// A wire up from a symbol and to the left to one that is turned
+	static Shaped corner(QETProject &project, Diagram *diagram)
+	{
+		Shaped s;
+		s.first = place(project, diagram, {100, 300});
+		s.second = place(project, diagram, {60, 90});
+		if (!s.first || !s.second) return s;
+			//Turned, it is no longer the one that faces up
+		Terminal *end = top(s.second);
+		s.second->setRotation(90);
+		s.wire = new Conductor(top(s.first), end);
+		diagram->addItem(s.wire);
+		s.route = {{110, 300}, {110, 290}, {110, 100}, {70, 100}, {60, 100}};
+		if (!s.wire->setPathPoints(s.route)) s.wire = nullptr;
+		return s;
+	}
+	static bool endsAtItsTerminals(const Conductor *wire)
+	{
+		const Points points = drawn(wire);
+		return points.size() > 1
+				&& QLineF(points.first(), wire->terminal1->dockConductor()).length() < 0.01
+				&& QLineF(points.last(), wire->terminal2->dockConductor()).length() < 0.01;
+	}
+	static Points shifted(Points points, const QPointF &by)
+	{
+		for (QPointF &point : points) point += by;
+		return points;
+	}
+		/// The points where the wire turns, and its ends
+	static Points turns(const Points &points)
+	{
+		Points kept;
+		for (int i = 0 ; i < points.size() ; ++i) {
+			const bool between = i && i + 1 < points.size()
+					&& (qAbs(points.at(i - 1).x() - points.at(i + 1).x()) < 0.01
+						|| qAbs(points.at(i - 1).y() - points.at(i + 1).y()) < 0.01);
+			if (!between) kept << points.at(i);
+		}
+		return kept;
 	}
 
 private slots:
@@ -176,6 +238,12 @@ private slots:
 			//Imported ends may lie a little off the line: that is no move
 		QTest::newRow("ends off the grid") << Points{{0, 0.4}, {100, 0.4}} << e << w
 				<< QPointF(-10, 0) << none << Points{{-10, 0.4}, {100, 0.4}};
+		QTest::newRow("ends meet, straight")
+				<< Points{{0, 0}, {30, 0}, {80, 0}} << e << w
+				<< QPointF(80, 0) << none << Points{};
+		QTest::newRow("ends meet, one corner")
+				<< Points{{0, 200}, {0, 0}, {-50, 0}} << n << e
+				<< none << QPointF(50, 200) << Points{};
 		QTest::newRow("no length") << Points{{5, 5}, {5, 5}} << e << w
 				<< QPointF(10, 0) << none << Points{};
 	}
@@ -207,6 +275,63 @@ private slots:
 			QVERIFY2(reopened.keepsWireRoutes(), qPrintable(name));
 			QCOMPARE(reopened.toXml().toString().count(QLatin1String("<wire_routes")), 1);
 		}
+	}
+
+		/// A symbol dropped where the wire is left without any length
+	void theEndsMeet()
+	{
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = straight(project, diagram);
+		QVERIFY(s.wire);
+		drag(diagram, {s.first}, {0, 80});
+		QVERIFY(endsAtItsTerminals(s.wire));
+		project.undoStack()->undo();
+		QCOMPARE(turns(drawn(s.wire)), turns(s.route));
+
+			//Both, some steps down and up again
+		for (const qreal by : {80, 80, 80, 80, -80, -80, -80, -80}) {
+			const Points before = drawn(s.wire);
+			drag(diagram, {s.first, s.second}, {0, by});
+			QCOMPARE(turns(drawn(s.wire)), turns(shifted(before, {0, by})));
+		}
+
+		Element *third = place(project, diagram, {400, 300});
+		Element *fourth = place(project, diagram, {350, 100});
+		QVERIFY(third && fourth);
+		auto *wire = new Conductor(top(third), top(fourth));
+		diagram->addItem(wire);
+		QVERIFY(wire->setPathPoints({{410, 300}, {410, 100}, {360, 100}}));
+		drag(diagram, {fourth}, {50, 200});
+		QVERIFY(endsAtItsTerminals(wire));
+	}
+
+		/// Turned and moved, so that there is no route left to look at
+	void aTurnedSymbolIsMoved()
+	{
+		{
+			QETProject project;
+			project.setKeepsWireRoutes(true);
+			Diagram *diagram = project.addNewDiagram();
+			const Shaped s = corner(project, diagram);
+			QVERIFY(s.wire);
+			s.second->setRotation(270);
+			drag(diagram, {s.second}, {80, 0});
+			QVERIFY(endsAtItsTerminals(s.wire));
+		}
+		QETProject project;
+		project.setKeepsWireRoutes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = corner(project, diagram);
+		QVERIFY(s.wire);
+		diagram->clearSelection();
+		s.first->setSelected(true);
+		s.second->setSelected(true);
+		project.undoStack()->push(new RotateSelectionCommand(diagram, 90, nullptr, true));
+		QVERIFY(endsAtItsTerminals(s.wire));
+		project.undoStack()->undo();
+		QCOMPARE(turns(drawn(s.wire)), turns(s.route));
 	}
 
 		/// Off, the change is shared among the lines, as it always was

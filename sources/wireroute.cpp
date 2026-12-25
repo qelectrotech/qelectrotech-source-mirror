@@ -54,7 +54,7 @@ namespace {
 		while (i < route.size() && equal(route.at(i).x(), route.at(0).x())
 			   && equal(route.at(i).y(), route.at(0).y()))
 			++i;
-		if (i == route.size()) return run;
+		if (i >= route.size()) return run;
 		run.horizontal = qAbs(route.at(i).x() - route.at(0).x())
 				>= qAbs(route.at(i).y() - route.at(0).y());
 		run.corner = i;
@@ -146,7 +146,8 @@ namespace {
 				if (run.way * (along(points.at(i), run.horizontal)
 							   - along(points.at(i - 1), run.horizontal)) < -same)
 					return {};
-			return withoutDoubles(points);
+			points = withoutDoubles(points);
+			return points.size() < 2 ? QList<QPointF>() : points;
 		}
 		QPointF corner1 = first, corner2 = last;
 		const qreal place = along(first, run.horizontal) + run.way * stub;
@@ -198,7 +199,9 @@ QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
 	if (folds(points, run1) && !pushCorner(points, route, run1)) return {};
 		//The line pushed ahead of one end may be the last one of the other
 	if (folds(reversed(points), run2)) return {};
-	return withoutDoubles(points);
+	points = withoutDoubles(points);
+		//The ends stand on each other: there is no line left to draw
+	return points.size() < 2 ? QList<QPointF>() : points;
 }
 
 /**
