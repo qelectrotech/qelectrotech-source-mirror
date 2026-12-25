@@ -32,6 +32,7 @@
 #include "ui/configpage/projectconfigpages.h"
 #include "undocommand/alignselectioncommand.h"
 #include "undocommand/branchlayoutcommand.h"
+#include "undocommand/keepwireroutescommand.h"
 #include "undocommand/rotateselectioncommand.h"
 #include "wireroute.h"
 
@@ -513,6 +514,26 @@ private slots:
 		wire = copy();
 		QVERIFY(wire);
 		check(wire);
+	}
+
+		/// Switched on, dragged to the other side and shaped there: all
+		/// undone and done again, the last shape is still the last
+	void switchedAgainAShapeStaysTheLast()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		const Shaped s = shaped(project, diagram);
+		QVERIFY(s.wire);
+		QUndoStack *stack = project.undoStack();
+		stack->push(new KeepWireRoutesCommand(&project, true));
+		drag(diagram, {s.first}, {600, 0});
+		QVERIFY(s.wire->moveSegment(2, 30, 0));
+		const Points last = drawn(s.wire);
+		for (int i = 0 ; i < 3 ; ++i) stack->undo();
+		for (int i = 0 ; i < 3 ; ++i) stack->redo();
+		QCOMPARE(drawn(s.wire), last);
+		drag(diagram, {s.second}, {0, 20});
+		QCOMPARE(drawn(s.wire).mid(0, 4), last.mid(0, 4));
 	}
 
 		/// Off, the change is shared among the lines, as it always was

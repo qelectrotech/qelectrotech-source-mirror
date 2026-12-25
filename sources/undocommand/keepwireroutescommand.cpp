@@ -50,6 +50,17 @@ void KeepWireRoutesCommand::redo()
 		}
 	}
 	m_project->setKeepsWireRoutes(m_keep);
+		//Done again, the wires get the shapes they took the first time:
+		//taken anew they would count as newer than those of the steps after
+		//this one, which are still to be done again
+	if (m_done) {
+		for (const auto &[conductor, profiles] : std::as_const(m_after))
+			if (conductor) conductor->restoreProfiles(profiles);
+		return;
+	}
+	m_done = true;
+	for (const auto &wire : std::as_const(m_before))
+		if (wire.first) m_after.append({wire.first, wire.first->profiles()});
 }
 
 void KeepWireRoutesCommand::undo()

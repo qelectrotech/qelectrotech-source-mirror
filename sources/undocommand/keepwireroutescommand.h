@@ -43,7 +43,9 @@ class KeepWireRoutesCommand : public QUndoCommand
 	private:
 		QETProject *m_project;
 		bool m_keep;
+		bool m_done = false;
 		QList<QPair<QPointer<Conductor>, ConductorProfilesGroup>> m_before;
+		QList<QPair<QPointer<Conductor>, ConductorProfilesGroup>> m_after;
 };
 
 #endif // KEEPWIREROUTESCOMMAND_H
