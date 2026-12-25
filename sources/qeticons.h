@@ -89,6 +89,7 @@ namespace QET {
 		extern QIcon ApplyElementTextFormat;
 		extern QIcon DimensionLinear;
 		extern QIcon DimensionChain;
+		extern QIcon OnlineCatalog;
 		extern QIcon EditRedo;
 		extern QIcon EditRename;
 		extern QIcon EditSelectAll;
@@ -189,6 +190,7 @@ namespace QET {
 		extern QIcon RunDxf;
 		extern QIcon SendBackward;
 		extern QIcon Settings;
+		extern QIcon Shield;
 		extern QIcon SinglePage;
 		extern QIcon SnapToGrid;
 		extern QIcon South;

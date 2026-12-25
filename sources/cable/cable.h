@@ -158,6 +158,9 @@ struct CableProperties
 		*/
 	QString manufacturer;
 	QString manufacturer_reference;
+		///Cross-section of each core, e.g. 1.5 mm². Not drawn: every
+		///wire which is a core of this cable takes it as its own
+	QString cross_section;
 		/**
 			A note of the user's own about this cable -- how it is laid,
 			what it is for -- the same free text an element has under
@@ -171,6 +174,8 @@ struct CableProperties
 	bool show_installation = true;
 	bool show_location = true;
 	bool show_length = true;
+		///Is the name of each core written beside its slash?
+	bool show_core_names = true;
 
 		///How each text is written -- font and alignment, keyed by the
 		///names listed on CableTextFormat. A text which is not in here
@@ -201,12 +206,14 @@ struct CableProperties
 				&& length == other.length
 				&& manufacturer == other.manufacturer
 				&& manufacturer_reference == other.manufacturer_reference
+				&& cross_section == other.cross_section
 				&& comment == other.comment
 				&& show_designation == other.show_designation
 				&& show_type == other.show_type
 				&& show_installation == other.show_installation
 				&& show_location == other.show_location
 				&& show_length == other.show_length
+				&& show_core_names == other.show_core_names
 				&& texts == other.texts
 				&& text_offset == other.text_offset
 				&& core_offset == other.core_offset;
@@ -299,6 +306,9 @@ class Cable : public QObject
 			///The part number the cable is ordered by
 		QString manufacturerReference() const;
 		void setManufacturerReference(const QString &reference);
+			///Cross-section of each core, e.g. 1.5 mm²
+		QString crossSection() const;
+		void setCrossSection(const QString &cross_section);
 
 		QString comment() const;
 		void setComment(const QString &comment);
@@ -384,6 +394,7 @@ class Cable : public QObject
 		QString m_length;
 		QString m_manufacturer;
 		QString m_manufacturer_reference;
+		QString m_cross_section;
 		QString m_comment;
 		QString m_type;
 		int m_core_count = 0;
@@ -398,6 +409,7 @@ class Cable : public QObject
 		bool m_show_installation = true;
 		bool m_show_location = true;
 		bool m_show_length = true;
+		bool m_show_core_names = true;
 			///The texts this cable writes its own way, by the names
 			///listed on CableTextFormat; everything not in here follows
 			///what the preferences say

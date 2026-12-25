@@ -27,7 +27,9 @@
 #include "projectcheck/circuitcheck.h"
 #include "projectcheck/clearancecheck.h"
 #include "ElementsCollection/elementslocation.h"
+#include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
 #include "cable/cable.h"
 #include "cable/cablecoreroles.h"
 #include "qetgraphicsitem/conductor.h"
@@ -35,6 +37,7 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
+#include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "shownkinds.h"
@@ -50,8 +53,11 @@
 #include "wiringrules.h"
 
 #include <QHash>
+#include <QMap>
+#include <QSet>
 #include <algorithm>
 #include <QMetaEnum>
+#include <QRegularExpression>
 #include <QSqlQuery>
 
 namespace {
@@ -132,9 +138,11 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::ConductorClearance, Kind::TextOnLines, Kind::LineWidths,
 			Kind::DesignationSide, Kind::ContactDirection, Kind::PlcLooseEnds,
 			Kind::UnlinkedContacts, Kind::UnlabelledDevices, Kind::PlcChannels,
-			Kind::LooseTerminals, Kind::CableTargets, Kind::UnconnectedTerminals,
+			Kind::LooseTerminals, Kind::ClampingPoints,
+			Kind::CableTargets, Kind::UnconnectedTerminals,
 			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent,
-			Kind::CableCoreColors};
+			Kind::CableCoreColors, Kind::SeveralNumbers,
+			Kind::PlcAddressTwice};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -161,12 +169,15 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::UnlabelledDevices: return tr("Devices without a label");
 		case Kind::PlcChannels: return tr("PLC channels without an address");
 		case Kind::LooseTerminals: return tr("Terminals in no terminal strip");
+		case Kind::ClampingPoints: return tr("Clamping points of terminal blocks");
 		case Kind::CableTargets: return tr("Cables without a target");
 		case Kind::UnconnectedTerminals: return tr("Unconnected terminals");
 		case Kind::ControlCircuit: return tr("Interlocks and self-holding");
 		case Kind::WireProtection: return tr("Wires too thin for their protection");
 		case Kind::ResidualCurrent: return tr("Residual current devices");
 		case Kind::CableCoreColors: return tr("Cable core colors");
+		case Kind::SeveralNumbers: return tr("Potentials with several wire numbers");
+		case Kind::PlcAddressTwice: return tr("PLC addresses used twice");
 	}
 	return QString();
 }
@@ -267,6 +278,13 @@ QString ProjectCheck::toolTip(Kind kind)
 		case Kind::LooseTerminals:
 			return tr("Strip terminals which are in no terminal strip: the terminal "
 					  "strip editor and its lists leave them out.");
+		case Kind::ClampingPoints:
+			return tr("Terminal blocks drawn by several symbols, or whose symbol has "
+					  "Clamping points filled in: a clamping point wired in more than "
+					  "one place, one the form of the block does not have, and joined "
+					  "symbols with a different type, function or form. A symbol "
+					  "without Clamping points has its points from 1 on. Off until it "
+					  "is switched on in Project properties.");
 		case Kind::CableTargets:
 			return tr("Cables with no label, with no core on a wire, with a core on a "
 					  "wire that no longer exists, or with a core ending at a symbol "
@@ -307,6 +325,17 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "type, its function or a text such as PE or N; a wire that says "
 					  "nothing is not checked. Off until it is switched on in Project "
 					  "properties.");
+		case Kind::SeveralNumbers:
+			return tr("Wires joined on one potential that carry different numbers, such "
+					  "as 101 and 102: two signals joined by mistake, or a number not "
+					  "changed everywhere. Wires with no number are not listed. Off "
+					  "until it is switched on in Project properties.");
+		case Kind::PlcAddressTwice:
+			return tr("One address, such as I0.0, given to several channels of the PLC "
+					  "cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless "
+					  "each is in its own plant and the option \"Duplicates: a wire "
+					  "number is unique within its plant (=)\" is on. Off until it is "
+					  "switched on in Project properties.");
 	}
 	return QString();
 }
@@ -320,9 +349,11 @@ bool ProjectCheck::onlyForScale(Kind kind)
 bool ProjectCheck::offByDefault(Kind kind)
 {
 	return kind == Kind::DesignationSide || kind == Kind::ContactDirection
+			|| kind == Kind::ClampingPoints
 			|| kind == Kind::PlcLooseEnds || kind == Kind::UnconnectedTerminals
 			|| kind == Kind::WireProtection || kind == Kind::ResidualCurrent
-			|| kind == Kind::CableCoreColors;
+			|| kind == Kind::CableCoreColors || kind == Kind::SeveralNumbers
+			|| kind == Kind::PlcAddressTwice;
 }
 
 ProjectCheck::Place ProjectCheck::itemPlace(QETProject *project, QGraphicsObject *item,
@@ -360,12 +391,15 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::UnlabelledDevices: return unlabelledDevices(project);
 		case Kind::PlcChannels: return plcChannels(project);
 		case Kind::LooseTerminals: return looseTerminals(project);
+		case Kind::ClampingPoints: return clampingPoints(project);
 		case Kind::CableTargets: return cableTargets(project);
 		case Kind::UnconnectedTerminals: return unconnectedTerminals(project);
 		case Kind::ControlCircuit: return CircuitCheck::controlCircuit(project);
 		case Kind::WireProtection: return CircuitCheck::wireProtection(project);
 		case Kind::ResidualCurrent: return CircuitCheck::residualCurrent(project);
 		case Kind::CableCoreColors: return cableCoreColors(project);
+		case Kind::SeveralNumbers: return severalNumbers(project);
+		case Kind::PlcAddressTwice: return plcAddressTwice(project);
 	}
 	return Result();
 }
@@ -786,11 +820,20 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 	Result result;
 	result.kind = Kind::WireInTwoCables;
 	QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
+			//The wires of qet_cable_cores, without the rest of that view:
+			//it lists every core of every cable, with both ends
+		"WITH core AS (SELECT DISTINCT w.value AS wire_uuid, k.cable_uuid, k.designation "
+		" FROM cable_value w "
+		" JOIN cable_value i ON i.cable_uuid = w.cable_uuid AND i.section = w.section "
+		"  AND i.ord = w.ord AND i.name = 'index' "
+		" JOIN qet_cables k ON k.cable_uuid = w.cable_uuid "
+		"  AND CAST(i.value AS INTEGER) BETWEEN 0 AND k.cores - 1 "
+		" WHERE w.section = 'cable/core' AND w.name = 'conductor') "
 		"SELECT s.wire_uuid, c.diagram_uuid, c.text, "
 		" (SELECT group_concat(designation, ', ') FROM "
-		"  (SELECT DISTINCT k.designation FROM qet_cable_cores k "
+		"  (SELECT DISTINCT k.designation FROM core k "
 		"   WHERE k.wire_uuid = s.wire_uuid ORDER BY k.designation)) AS cables "
-		"FROM (SELECT wire_uuid FROM qet_cable_cores WHERE wire_uuid IS NOT NULL "
+		"FROM (SELECT wire_uuid FROM core "
 		"      GROUP BY wire_uuid HAVING COUNT(DISTINCT cable_uuid) > 1) s "
 		"JOIN conductor c ON c.uuid = s.wire_uuid "
 		"ORDER BY (SELECT pos FROM diagram WHERE uuid = c.diagram_uuid), c.text, s.wire_uuid"));
@@ -1527,6 +1570,163 @@ ProjectCheck::Result ProjectCheck::plcChannels(QETProject *project)
 }
 
 /**
+	@brief ProjectCheck::plcAddressTwice
+	The addresses given to more than one channel of the project's PLC
+	cards, or of the cards of one plant when the project compares its
+	wire numbers plant by plant (an option of the duplicate check). Each is
+	shown at its channel symbols, at the card when it has none.
+
+	Compared without letter case, spaces and the % of IEC 61131-3. An
+	address with no letter (1.0) does not say what it is of: it is
+	compared among the channels of one type only, as the first input and
+	the first output are both 1.0. A number of one or two digits (3, DI3)
+	is the channel's place on its card, compared within the card. An
+	address still to be answered (?) is none, nor is one with no digit
+	(SPARE). Plants and labels are compared with the letter case only when
+	the project's duplicate check does. A card drawn on several
+	folios has its channels once: two drawings of it show one channel
+	unless its type or its function differs. A card with no label yet is
+	a card of its own. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::PlcAddressTwice;
+	const bool by_plant = CheckSettings::value(
+				project, CheckSettings::Option::DuplicatesSignalsByPlant);
+	const bool with_case = CheckSettings::value(
+				project, CheckSettings::Option::DuplicatesCaseSensitive);
+	const auto compared = [with_case](const QString &text) {
+		return with_case ? text : text.toCaseFolded();
+	};
+
+	struct Channel {
+		QString device;
+		int row = 0;   ///< its row in the drawing with the most rows
+		int rows = 0;  ///< how many that drawing has
+		QString name;  ///< "-A1, channel 3"
+		int type = 0;
+		QString function;
+		QSet<Element *> cards;  ///< the drawings of the card showing it
+	};
+	struct Use {
+		QString address;
+		QStringList ids;
+		QList<Channel> channels;
+		QList<Place> places;
+	};
+	QStringList order;
+	QHash<QString, Use> uses;
+	static const QRegularExpression spaces(QStringLiteral("\\s"));
+	static const QRegularExpression letter(QStringLiteral("\\p{L}"));
+	static const QRegularExpression digit(QStringLiteral("\\d"));
+	static const QRegularExpression on_card(
+				QStringLiteral("^(?:[DA][IOQ]|IN|OUT|CH)?\\d{1,2}$"));
+	for (Diagram *diagram : schematicFolios(project))
+		for (Element *card : diagram->elements()) {
+			if (!isSchematicSymbol(card)) continue;
+			const ElementData data = card->elementData();
+			if (data.m_type != ElementData::Master || data.m_master_type != ElementData::PLC)
+				continue;
+			const auto ios = data.plcMasterData().ios;
+			const QString shown = shownOf(card);
+			const QString label = DuplicateLabels::identifier(DuplicateLabels::displayedLabel(card));
+			const QString device = label.isEmpty() || MacroLabels::holdsPrompt(label)
+					? card->uuid().toString()
+					: compared(DuplicateLabels::place(card) + QLatin1Char('\x1f') + label);
+			QString plant;
+			if (by_plant) {
+					// "P1" and "=P1" are one plant, ==A1=P1 and ==A2=P1 two
+				StructureBoxItem::Place place = StructureBoxItem::placeOf(card);
+				place.plant = place.plant.trimmed();
+				if (place.plant.isEmpty())   //its own was only spaces
+					place.plant = StructureBoxItem::referencePlace(card).plant.trimmed();
+				if (!place.plant.isEmpty() && !place.plant.startsWith(QLatin1Char('=')))
+					place.plant.prepend(QLatin1Char('='));
+				plant = compared(place.plantPart());
+			}
+			QHash<int, QList<Element *>> symbols;
+			for (Element *channel : card->linkedElements())
+				symbols[plcRow(card, channel)] << channel;
+
+			for (int row = 0 ; row < ios.count() ; ++row) {
+				const auto &io = ios.at(row);
+				QString address = io.address.toUpper().remove(spaces);
+				if (address.startsWith(QLatin1Char('%'))) address.remove(0, 1);
+				if (!address.contains(digit) || MacroLabels::holdsPrompt(address))
+					continue;
+				const QString type = address.contains(letter)
+						? QString() : QString::number(int(io.type));
+				const QString key = QStringList({
+						plant, type, address,
+						address.contains(on_card) ? device : QString()})
+						.join(QLatin1Char('\x1f'));
+				if (!uses.contains(key)) order << key;
+				Use &use = uses[key];
+				if (use.address.isEmpty()) {
+					use.address = io.address.trimmed();
+					use.ids << QStringLiteral("address:%1#%2").arg(address, type);
+				}
+				//: %1 is the PLC card, %2 the channel's row in it
+				const QString name = tr("%1, channel %2").arg(shown, QString::number(row + 1));
+				const QString function = io.functionText.simplified();
+				auto same = std::find_if(use.channels.begin(), use.channels.end(),
+										 [&](const Channel &channel) {
+					return channel.device == device && channel.type == int(io.type)
+						&& !channel.cards.contains(card)
+						&& (function.isEmpty() || channel.function.isEmpty()
+							|| channel.function.compare(function, Qt::CaseInsensitive) == 0);
+				});
+				if (same == use.channels.end()) {
+					use.channels << Channel{
+							device, row, int(ios.count()), name,
+							int(io.type), function, {card}};
+				} else {
+					same->cards.insert(card);
+					const int rows = int(ios.count());
+					if (rows > same->rows || (rows == same->rows && row < same->row)) {
+						same->row = row;
+						same->rows = rows;
+					}
+					if (same->function.isEmpty()) same->function = function;
+				}
+				const QList<Element *> drawn = symbols.value(row);
+				for (Element *channel : drawn)
+					use.places << itemPlace(project, channel, name);
+				if (drawn.isEmpty())
+					use.places << itemPlace(project, card, name);
+			}
+		}
+
+	for (const QString &key : std::as_const(order)) {
+		const Use use = uses.value(key);
+		if (use.channels.size() < 2) continue;
+		QStringList names;
+		for (const Channel &channel : use.channels) names << channel.name;
+		Finding finding;
+		//: %1 is the address, such as "I0.0", %2 the channels that have
+		//: it, such as "-A1, channel 1; -A2, channel 1"
+		finding.text = tr("PLC address %1 is used several times: %2")
+					   .arg(use.address, names.join(QStringLiteral("; ")));
+		finding.places = use.places;
+			// Accepted, it is this address on these channels: one more
+			// channel is another finding, a symbol drawn for one is not.
+			// The card is its label, whichever drawing is read first; two
+			// channels may have both label and row the same: numbered
+		finding.ids = use.ids;
+		QHash<QString, int> met;
+		for (const Channel &channel : use.channels) {
+			const QString id = QStringLiteral("channel:%1#%2")
+							   .arg(channel.device).arg(channel.row);
+			finding.ids << id + QStringLiteral("#%1").arg(++met[id]);
+		}
+		finding.ids_only = true;
+		result.findings << finding;
+	}
+	return result;
+}
+
+/**
 	@brief ProjectCheck::looseTerminals
 	The strip terminals in no terminal strip, one finding for each strip
 	label (X1 of X1:4): the terminal strip editor and its lists leave them
@@ -1560,6 +1760,151 @@ ProjectCheck::Result ProjectCheck::looseTerminals(QETProject *project)
 			finding.places << itemPlace(project, element, shownOf(element));
 		result.findings << finding;
 	}
+	return result;
+}
+
+namespace {
+		/// How many clamping points a block of @p form has; 0 when the form
+		/// does not say
+	int clampingPointsOf(ElementData::TerminalForm form)
+	{
+		switch (form) {
+			case ElementData::TFormFeedThrough2: return 2;
+			case ElementData::TFormFeedThrough3: return 3;
+			case ElementData::TFormFeedThrough4: return 4;
+			default: return 0;
+		}
+	}
+}
+
+/**
+	@brief ProjectCheck::clampingPoints
+	The levels of terminal blocks which are drawn by several joined symbols,
+	or whose symbol names its clamping points (#2136): any other terminal is
+	left alone, its pins are its clamping points. Three findings a level can
+	have: a clamping point wired in more than one place, clamping points the
+	form of the block does not have, and symbols of one level which
+	contradict each other. A type, function or form left at its default says
+	nothing, so it contradicts nothing. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::clampingPoints(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::ClampingPoints;
+
+	const auto check = [&](const QVector<QSharedPointer<RealTerminal>> &drawings) {
+		QList<Element *> symbols;
+		QMap<int, QList<Element *>> wired;   //by clamping point, one per pin
+		QMap<int, QList<Element *>> named;   //by clamping point
+		QMap<int, QString> types, functions, forms;   //by their number
+		for (const auto &drawing : drawings) {
+			Element *element = drawing ? drawing->element() : nullptr;
+			if (!element) continue;
+			symbols << element;
+			for (int point : RealTerminal::parseClampingPoints(
+					 element->elementInformations()
+						 .value(RealTerminal::clampingPointsInfoKey()).toString()))
+				named[point] << element;
+			for (Terminal *pin : element->terminals())
+				if (!pin->conductors().isEmpty())
+					wired[RealTerminal::clampingPointOf(pin)] << element;
+			if (drawing->type() != ElementData::TTGeneric)
+				types.insert(drawing->type(),
+							 ElementData::translatedTerminalType(drawing->type()));
+			if (drawing->function() != ElementData::TFGeneric)
+				functions.insert(drawing->function(),
+								 ElementData::translatedTerminalFunction(drawing->function()));
+			if (drawing->form() != ElementData::TFormNone)
+				forms.insert(drawing->form(),
+							 ElementData::translatedTerminalForm(drawing->form()));
+		}
+		if (symbols.isEmpty() || (symbols.size() < 2 && named.isEmpty())) return;
+
+		const QString shown = shownOf(symbols.first());
+		const auto places = [&](const QList<Element *> &elements) {
+			QList<Place> list;
+			QSet<Element *> seen;
+			for (Element *element : elements) {
+				if (seen.contains(element)) continue;
+				seen << element;
+				list << itemPlace(project, element, shownOf(element));
+			}
+			return list;
+		};
+
+		for (auto it = wired.constBegin() ; it != wired.constEnd() ; ++it) {
+			if (it.value().size() < 2) continue;
+			Finding finding;
+			//: %1 is the terminal block, such as "X2:3"; %2 numbers one of its clamping points
+			finding.text = tr("%1: clamping point %2 is wired in %n places", nullptr,
+							  int(it.value().size()))
+						   .arg(shown, QString::number(it.key()));
+			finding.places = places(it.value());
+				//Accepted, it is this number of wired pins
+			finding.ids << QStringLiteral("clamping_point:%1#%2")
+						   .arg(it.key()).arg(it.value().size());
+			result.findings << finding;
+		}
+
+			//A block of several forms has no number of points to hold to
+		const int count = forms.size() == 1
+				? clampingPointsOf(ElementData::TerminalForm(forms.firstKey())) : 0;
+		if (count > 0) {
+				//The symbols wired there first, then those naming it
+			QMap<int, QList<Element *>> used = wired;
+			for (auto it = named.constBegin() ; it != named.constEnd() ; ++it)
+				used[it.key()] << it.value();
+			for (auto it = used.constBegin() ; it != used.constEnd() ; ++it) {
+				const int point = it.key();
+				if (point <= count) continue;
+				Finding finding;
+				//: %1 is the terminal block, such as "X2:3"; %2 numbers a clamping point; %3 is how many the block has; %4 is its form
+				finding.text = tr("%1: clamping point %2 is used, the block has %3 (%4)")
+							   .arg(shown, QString::number(point),
+									QString::number(count), forms.first());
+				finding.places = places(it.value());
+				finding.ids << QStringLiteral("clamping_point_beyond:%1").arg(point);
+				result.findings << finding;
+			}
+		}
+
+		QStringList differ;
+		QString what;   //the same in every language
+		for (const auto &[name, values] : {std::make_pair(tr("type"), types),
+										   std::make_pair(tr("function"), functions),
+										   std::make_pair(tr("form"), forms)}) {
+			what += QLatin1Char('#');
+			if (values.size() < 2) continue;
+			//: %1 is "type", "function" or "form"; %2 lists them
+			differ << tr("%1: %2").arg(
+				name, QStringList(values.values()).join(QStringLiteral(" / ")));
+			for (auto it = values.constBegin() ; it != values.constEnd() ; ++it)
+				what += QString::number(it.key()) + QLatin1Char(',');
+		}
+		if (!differ.isEmpty()) {
+			Finding finding;
+			//: %1 is the terminal block, such as "X2:3"; %2 says what differs, such as "form: 2-conductor / 4-conductor"
+			finding.text = tr("%1: its joined symbols differ (%2)")
+						   .arg(shown, differ.join(QStringLiteral(", ")));
+			finding.places = places(symbols);
+			finding.ids << QStringLiteral("clamping_block_differs") + what;
+			result.findings << finding;
+		}
+	};
+
+	for (TerminalStrip *strip : project->terminalStrip())
+		for (const auto &block : strip->physicalTerminal())
+			for (const auto &level : block->realTerminals())
+				check(QVector<QSharedPointer<RealTerminal>>{level}
+					  + block->joinedDrawingsOf(level));
+		//Those in no terminal strip are joined to none
+	for (Diagram *diagram : schematicFolios(project))
+		for (Element *element : diagram->elements()) {
+			auto *terminal = qobject_cast<TerminalElement *>(element);
+			if (!terminal || !isSchematicSymbol(element)) continue;
+			const auto real = terminal->realTerminal();
+			if (real && !real->parentStrip()) check({real});
+		}
 	return result;
 }
 
@@ -1692,6 +2037,39 @@ ProjectCheck::Result ProjectCheck::cableCoreColors(QETProject *project)
 						   .arg(core.core);
 			result.findings << finding;
 		}
+	}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::severalNumbers
+	One potential, two wire numbers: DuplicateLabels::severalNumbers()
+	with the letter case option of the duplicate check. Reads the built
+	folios.
+*/
+ProjectCheck::Result ProjectCheck::severalNumbers(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::SeveralNumbers;
+	const auto groups = DuplicateLabels::severalNumbers(
+		project,
+		CheckSettings::value(project, CheckSettings::Option::DuplicatesCaseSensitive)
+			? Qt::CaseSensitive : Qt::CaseInsensitive);
+	for (const auto &group : groups) {
+		Finding finding;
+		//: %1 is the wire numbers, such as "101, 102"
+		finding.text = tr("One potential with several wire numbers: %1").arg(group.label);
+		for (const auto &occurrence : group.occurrences)
+			finding.places << itemPlace(project, occurrence.item,
+										tr("Wire %1").arg(occurrence.label));
+			// Accepted, it is these numbers on this potential: another
+			// number is another finding, a wire added or a folio numbered
+			// differently is not
+		for (const QString &number : group.written)
+			finding.ids << QStringLiteral("number:") + number;
+		finding.ids_only = true;
+		finding.one_of = group.wires;
+		result.findings << finding;
 	}
 	return result;
 }

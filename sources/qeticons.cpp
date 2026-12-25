@@ -82,6 +82,7 @@ namespace QET {
 		QIcon ApplyElementTextFormat;
 		QIcon DimensionLinear;
 		QIcon DimensionChain;
+		QIcon OnlineCatalog;
 		QIcon EditRedo;
 		QIcon EditRename;
 		QIcon EditSelectAll;
@@ -181,6 +182,7 @@ namespace QET {
 		QIcon RunDxf;
 		QIcon SendBackward;
 		QIcon Settings;
+		QIcon Shield;
 		QIcon SinglePage;
 		QIcon SnapToGrid;
 		QIcon South;
@@ -480,6 +482,7 @@ void QET::Icons::initIcons()
 	ApplyElementTextFormat = QIcon(":/ico/format-apply.svg");
 	DimensionLinear = QIcon(":/ico/dimension-linear.svg");
 	DimensionChain = QIcon(":/ico/dimension-chain.svg");
+	OnlineCatalog = QIcon::fromTheme("online-catalog");
 	if (rtl) {
 		EditRedo.addPixmap(QIcon::fromTheme("edit-redo").pixmap(16).transformed(reverse));
 		EditRedo.addPixmap(QIcon::fromTheme("edit-redo").pixmap(22).transformed(reverse));
@@ -604,6 +607,7 @@ void QET::Icons::initIcons()
 	RunDxf              = QIcon::fromTheme("run-dxf");
 	SendBackward        = QIcon::fromTheme("send_backward");
 	Settings            = QIcon::fromTheme("settings");
+	Shield              = QIcon::fromTheme("shield");
 	SinglePage          = QIcon::fromTheme("single_page");
 	SnapToGrid          = QIcon::fromTheme("snap-to-grid");
 	South               = QIcon::fromTheme("south");

@@ -798,20 +798,20 @@ QString QET::autosaveManagedFilePath(const QUrl &managed_file)
 */
 bool QET::writeXmlFile(QDomDocument &xml_doc, const QString &filepath, QString *error_message)
 {
-	return writeXmlText(xml_doc.toString(4), filepath, error_message);
+	return writeXmlText(xml_doc.toString(4).toUtf8(), filepath, error_message);
 }
 
 /**
 	@brief QET::writeXmlText
 	writeXmlFile() for a document already written as @p text
 */
-bool QET::writeXmlText(const QString &text, const QString &filepath, QString *error_message)
+bool QET::writeXmlText(const QByteArray &text, const QString &filepath, QString *error_message)
 {
 		//In the browser, straight into the file picked: no temporary file
 		//can be made beside it
 	if (BrowserFile::isBrowserPath(filepath)) {
 		QString why;
-		if (BrowserFile::write(filepath, text.toUtf8(), &why)) return true;
+		if (BrowserFile::write(filepath, text, &why)) return true;
 		if (error_message)
 			*error_message = QObject::tr("Unable to write file %1: %2.").arg(filepath, why);
 		return false;
@@ -831,10 +831,7 @@ bool QET::writeXmlText(const QString &text, const QString &filepath, QString *er
 		return(false);
 	}
 
-	QTextStream out(&file);
-	out.setEncoding(QStringConverter::Utf8);
-	out.setGenerateByteOrderMark(false);
-	out << text;
+	file.write(text);
 	if  (!file.commit())
 	{
 		if (error_message) {

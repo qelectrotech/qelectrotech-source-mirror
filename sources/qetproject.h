@@ -502,6 +502,9 @@ class QETProject : public QObject
 		void removeDeviceType(const QString &name);
 		bool chainedReports() const;
 		void setChainedReports(bool enable);
+			/// The last cut, until it is pasted or undone (CutPaste)
+		QUuid pendingCut() const {return m_pending_cut;}
+		void setPendingCut(const QUuid &cut) {m_pending_cut = cut;}
 		bool hasChainedReportsAttribute() const;
 			/// What two folio reports must share to be chained together
 			/// (reportMatchKey()): the label each of them carries, or the
@@ -535,6 +538,9 @@ class QETProject : public QObject
 		void refreshReportTexts();
 		bool terminalLabelSplit() const;
 		void setTerminalLabelSplit(bool split);
+		bool terminalsNumberOnly() const;
+		void setTerminalsNumberOnly(bool number_only);
+		bool terminalNameHidden() const;
 		WiringRules::Settings wiringRules() const;
 		WiringRules::Settings projectWiringRules() const;
 		void setWiringRules(const WiringRules::Settings &rules);
@@ -678,6 +684,9 @@ class QETProject : public QObject
 			/// The definition marks of this project are drawn
 			/// another way from now on
 		void definitionMarkStyleChanged();
+			/// The terminals show their label another way from now on
+			/// (terminalLabelSplit(), terminalsNumberOnly())
+		void terminalLabellingChanged();
 		void conductorAutoNumChanged();
 			/// A cable joined or left this project. Views over the
 			/// cables -- the cable list table -- listen to both to work
@@ -727,6 +736,7 @@ class QETProject : public QObject
 		bool stampSaved();
 		void readProjectXml(QDomDocument &xml_project);
 		void fillDerivedUuids(QDomDocument &xml_project);
+		void renewSharedTableUuids(QDomDocument &xml_project);
 		void readDiagramsXml(QDomDocument &xml_project);
 		void readElementsCollectionXml(QDomDocument &xml_project);
 		void readProjectPropertiesXml(QDomDocument &xml_project);
@@ -898,7 +908,7 @@ class QETProject : public QObject
 		QString m_disk_path;
 		qint64 m_disk_size = -1;
 		QDateTime m_disk_mtime;
-		QByteArray m_disk_hash;
+		QFuture<QByteArray> m_disk_hash;
 			/// Saving a .qetz may copy the part of a folio not built
 			/// (toXml(), stage D4)
 		bool m_kept_parts_trusted = false;
@@ -973,6 +983,10 @@ class QETProject : public QObject
 			/// terminal number ("1") each in their own text field (off for
 			/// a project saved without it), see terminalLabelSplit()
 		bool m_terminal_label_split = false;
+			/// Terminals which have no "Show name" choice of their own
+			/// draw their number only (off for a project saved without
+			/// it), see terminalsNumberOnly()
+		bool m_terminals_number_only = false;
 		WiringRules::Settings m_wiring_rules;
 	bool m_terminal_strip_labels = false;
 	bool m_terminal_strip_bridges = false;
@@ -992,6 +1006,7 @@ class QETProject : public QObject
 		QetDbFile::OutsideEdit m_outside_edit = QetDbFile::OutsideEdit::Refuse;
 		int m_next_backup_slot = 0;
 		QUuid m_uuid = QUuid::createUuid();
+		QUuid m_pending_cut;	///< see pendingCut()
 		QHash<QString, int> m_derived_uuid_keys;
 		QSet<QUuid> m_saved_item_uuids;
 			/// While opening: per uuid carried by several symbols, the copy

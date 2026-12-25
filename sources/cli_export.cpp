@@ -1199,7 +1199,7 @@ int resaveProject(QETProject &project, const QString &output)
 		//Through a temporary file, as the GUI saves: a run stopped
 		//part-way leaves the previous file
 	QString error;
-	if (!QET::writeXmlText(QETProject::spliceKeptFolios(doc.toString(4), kept_folios), output, &error)) {
+	if (!QET::writeXmlText(QETProject::spliceKeptFolios(doc.toString(4), kept_folios).toUtf8(), output, &error)) {
 		err << "Cannot write '" << output << "': " << error << "\n";
 		return 1;
 	}
@@ -1291,7 +1291,7 @@ int setTitleBlock(QETProject &project, const QString &output,
 		QHash<int, QByteArray> kept_folios;
 		const QDomDocument doc = project.toXml(&kept_folios);
 		QString error;
-		if (!QET::writeXmlText(QETProject::spliceKeptFolios(doc.toString(4), kept_folios), output, &error)) {
+		if (!QET::writeXmlText(QETProject::spliceKeptFolios(doc.toString(4), kept_folios).toUtf8(), output, &error)) {
 			err << "Cannot write '" << output << "': " << error << "\n";
 			return 1;
 		}

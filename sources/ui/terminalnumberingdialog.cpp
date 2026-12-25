@@ -4,6 +4,8 @@
 #include <qetproject.h>
 #include <diagram.h>
 #include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminalelement.h>
+#include <TerminalStrip/realterminal.h>
 #include <positionorder.h>
 #include <undocommand/changeelementinformationcommand.h>
 #include <qet.h>
@@ -154,6 +156,7 @@ QUndoCommand* TerminalNumberingDialog::getUndoCommand(QETProject *project) const
     // 1. Helper structure to store and sort terminal data
     struct TermInfo {
         Element *elmt;
+        QList<Element *> drawings; // further drawings of its block (#2136)
         QString prefix;
         QString suffix;
         int folioIndex;
@@ -161,6 +164,28 @@ QUndoCommand* TerminalNumberingDialog::getUndoCommand(QETProject *project) const
         qreal y;
     };
     QList<TermInfo> termList;
+
+    // Split a label into prefix (e.g., "-X1") and suffix (e.g., "1" or "A")
+    const auto splitLabel = [](const QString &label, QString &prefix, QString &suffix) {
+        const int colonIndex = label.lastIndexOf(':');
+        prefix = colonIndex == -1 ? label : label.left(colonIndex);
+        suffix = colonIndex == -1 ? QString() : label.mid(colonIndex + 1);
+    };
+    // Whether the choices made in the dialog leave a terminal of this label alone
+    const auto isLeftOut = [&](const QString &label) {
+        QString prefix, suffix;
+        splitLabel(label, prefix, suffix);
+        // Skip excluded terminal strips
+        if (excluded.contains(prefix)) return true;
+        // If user chose purely numeric, skip terminals with alphabetical suffixes
+        bool isNum = true;
+        if (!alpha && !suffix.isEmpty()) suffix.toInt(&isNum);
+        return !isNum;
+    };
+    const auto isLocked = [](const Element *elmt) {
+        return QET::infoFlagIsTrue(elmt->elementInformations()
+                .value(QStringLiteral("auto_num_locked")).toString());
+    };
 
     // 2. Collect all terminals from all folios in the project
     foreach (Diagram *diagram, terminalFolios(project)) {
@@ -170,37 +195,38 @@ QUndoCommand* TerminalNumberingDialog::getUndoCommand(QETProject *project) const
 
                 // Check if the element is actually a terminal
                 if (elmt->elementData().m_type == ElementData::Terminal) {
-                    DiagramContext info = elmt->elementInformations();
 
                     // Ignore locked terminals (if the user checked a 'lock' property)
-                    if (QET::infoFlagIsTrue(info.value(QStringLiteral("auto_num_locked")).toString())) {
-                        continue;
-                    }
+                    if (isLocked(elmt)) continue;
 
+                    // One terminal block drawn by several symbols (#2136) has
+                    // one number: its further drawings go with its own symbol
+                    QList<Element *> drawings;
+                    if (auto *terminal = qobject_cast<TerminalElement *>(elmt)) {
+                        if (const auto real = terminal->realTerminal()) {
+                            if (real->isJoinedDrawing()) continue;
+                            for (const auto &drawing : real->joinedDrawings()) {
+                                if (drawing && drawing->element()) drawings << drawing->element();
+                            }
+                        }
+                    }
+                    // A lock on one of them locks the number of the block
+                    if (std::any_of(drawings.cbegin(), drawings.cend(), isLocked)) continue;
+
+                    // The block's own symbol says the label, or else the
+                    // first drawing which has one
                     QString label = elmt->actualLabel();
-                    if (label.isEmpty()) continue;
-
-                    // Split prefix (e.g., "-X1") and suffix (e.g., "1" or "A")
-                    QString prefix = label;
-                    QString suffix = "";
-                    int colonIndex = label.lastIndexOf(':');
-                    if (colonIndex != -1) {
-                        prefix = label.left(colonIndex);
-                        suffix = label.mid(colonIndex + 1);
+                    for (Element *drawing : std::as_const(drawings)) {
+                        if (label.isEmpty()) label = drawing->actualLabel();
                     }
+                    if (label.isEmpty() || isLeftOut(label)) continue;
 
-                    // Skip excluded terminal strips
-                    if (excluded.contains(prefix)) continue;
-
-                    // If user chose purely numeric, skip terminals with alphabetical suffixes
-                    if (!alpha && !suffix.isEmpty()) {
-                        bool isNum;
-                        suffix.toInt(&isNum);
-                        if (!isNum) continue;
-                    }
+                    QString prefix, suffix;
+                    splitLabel(label, prefix, suffix);
 
                     TermInfo ti;
                     ti.elmt = elmt;
+                    ti.drawings = drawings;
                     ti.prefix = prefix;
                     ti.suffix = suffix;
                     ti.folioIndex = fIndex;
@@ -266,6 +292,22 @@ QUndoCommand* TerminalNumberingDialog::getUndoCommand(QETProject *project) const
         // Create an undo command only if the label actually changes
         if (oldInfo != newInfo) {
             new ChangeElementInformationCommand(ti.elmt, oldInfo, newInfo, macro);
+        }
+
+        // The further drawings of its block get the number it has now; a
+        // terminal with a formula keeps the label of that formula
+        if (!oldInfo.value(QStringLiteral("formula")).toString().isEmpty()) {
+            newLabel = ti.elmt->actualLabel();
+        }
+        for (Element *drawing : ti.drawings) {
+            const QString label = drawing->actualLabel();
+            if (label == newLabel || (!label.isEmpty() && isLeftOut(label))) continue;
+            DiagramContext oldDrawing = drawing->elementInformations();
+            DiagramContext newDrawing = oldDrawing;
+            // A formula of its own would put its own number back
+            newDrawing.remove(QStringLiteral("formula"));
+            newDrawing.addValue(QStringLiteral("label"), newLabel);
+            new ChangeElementInformationCommand(drawing, oldDrawing, newDrawing, macro);
         }
     }
 

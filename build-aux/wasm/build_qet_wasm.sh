@@ -124,10 +124,24 @@ cmake --build "$BUILD_DIR" --target qelectrotech --parallel "$JOBS" -- -k 0
 DIST=$BUILD_DIR/dist
 rm -rf "$DIST"
 mkdir -p "$DIST"
-for f in qelectrotech.html qelectrotech.js qelectrotech.wasm \
-	qelectrotech.data qelectrotech.worker.js qtloader.js qtlogo.svg; do
+for f in qelectrotech.js qelectrotech.wasm \
+	qelectrotech.data qelectrotech.worker.js qtloader.js; do
 	[ -f "$BUILD_DIR/$f" ] && cp "$BUILD_DIR/$f" "$DIST/"
 done
+
+# The start page is ours, with a progress bar, not the one Qt makes. That
+# one gives the name of the function which starts the program.
+ENTRY=$(sed -n 's/.*entryFunction: *window\.\([A-Za-z0-9_]*\).*/\1/p' \
+	"$BUILD_DIR/qelectrotech.html" | head -n 1)
+[ -n "$ENTRY" ] || {
+	echo "no entryFunction found in Qt's qelectrotech.html" >&2
+	exit 1
+}
+sed -e "s/@ENTRY@/$ENTRY/" \
+	-e "s/@WASM_SIZE@/$(wc -c < "$DIST/qelectrotech.wasm" | tr -d ' ')/" \
+	-e "s/@DATA_SIZE@/$(wc -c < "$DIST/qelectrotech.data" | tr -d ' ')/" \
+	"$SRC_DIR/build-aux/wasm/qelectrotech.html" > "$DIST/qelectrotech.html"
+cp "$SRC_DIR/ico/app/hicolor/128x128/apps/qelectrotech.png" "$DIST/"
 cp "$SRC_DIR/build-aux/wasm/serve.py" "$DIST/"
 ls -la "$DIST"
 echo "Done. To try it: python3 $DIST/serve.py, then open http://localhost:8000/qelectrotech.html"

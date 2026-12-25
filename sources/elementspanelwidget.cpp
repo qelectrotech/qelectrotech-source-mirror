@@ -19,6 +19,7 @@
 #include "autoNum/elementautonumschemecommand.h"
 #include "copyfragment.h"
 #include "diagram.h"
+#include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "qetgraphicsitem/conductor.h"
 #include "editor/ui/qetelementeditor.h"
 #include "elementscategoryeditor.h"
@@ -32,7 +33,9 @@
 #include <QMessageBox>
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
+#include "qetgraphicsitem/dimensionitem.h"
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "itemgroups.h"
@@ -688,6 +691,7 @@ void ElementsPanelWidget::duplicateDiagram()
 	QETProject *project = diagrams_to_duplicate.first()->project();
 	if (!project || project->isReadOnly()) return;
 
+	QList<QetGraphicsTableItem *> copied_tables;
 	for (Diagram *source_diagram : diagrams_to_duplicate) {
 
 		Diagram *new_diagram = project->addNewDiagram();
@@ -716,6 +720,7 @@ void ElementsPanelWidget::duplicateDiagram()
 		DiagramContent folio_content;
 		CopyFragment::Lines lines =
 				CopyFragment::read(new_diagram, diagram_elmt, QPointF(), folio_content);
+		copied_tables << folio_content.m_tables.toList();
 
 		QSettings settings;
 		bool erase_labels = settings.value(
@@ -868,6 +873,12 @@ void ElementsPanelWidget::duplicateDiagram()
 			else if (auto shape = dynamic_cast<QetShapeItem *>(item)) {
 				shape->newUuid();
 			}
+			else if (auto dimension = dynamic_cast<DimensionItem *>(item)) {
+				dimension->newUuid();
+			}
+			else if (auto plan = dynamic_cast<TerminalStripItem *>(item)) {
+				plan->newUuid();
+			}
 			else if (Conductor *cond = dynamic_cast<Conductor *>(item)) {
 				// Same reasoning for conductors: conductor.uuid is the PRIMARY
 				// KEY of the conductor table, and its insert is a plain INSERT,
@@ -930,6 +941,8 @@ void ElementsPanelWidget::duplicateDiagram()
 			// numbering already is.
 		CopyFragment::commit(new_diagram, lines, folio_content);
 	}
+		// A list which runs over several of the folios runs over their copies
+	QetGraphicsTableItem::chainCopies(copied_tables);
 
 	elements_panel->reload();
 }

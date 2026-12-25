@@ -676,13 +676,12 @@ bool MaterialList::load(const QString &path, MaterialListData *data, QString *er
 		return false;
 	}
 
-	data->columns.clear();
-	data->records.clear();
-	data->separator = QLatin1Char(';');
-
 	QFile file(path);
 	if (!file.open(QIODevice::ReadOnly))
 	{
+		data->columns.clear();
+		data->records.clear();
+		data->separator = QLatin1Char(';');
 		if (error) {
 			*error = file.errorString();
 		}
@@ -690,6 +689,33 @@ bool MaterialList::load(const QString &path, MaterialListData *data, QString *er
 	}
 	const QByteArray raw = file.readAll();
 	file.close();
+
+	return loadFromBytes(raw, data, error);
+}
+
+/**
+	@brief MaterialList::loadFromBytes
+	Parse a material CSV directly from raw bytes in memory.
+	@param raw raw CSV file content
+	@param data receives the columns and the records
+	@param error receives a message on failure
+	@return true on success
+*/
+bool MaterialList::loadFromBytes(const QByteArray &raw, MaterialListData *data, QString *error)
+{
+	if (error) {
+		error->clear();
+	}
+	if (!data) {
+		if (error) {
+			*error = QCoreApplication::translate("MaterialList", "Nothing to receive the materials list.");
+		}
+		return false;
+	}
+
+	data->columns.clear();
+	data->records.clear();
+	data->separator = QLatin1Char(';');
 
 	const QString content = decode(raw);
 	if (content.trimmed().isEmpty()) {

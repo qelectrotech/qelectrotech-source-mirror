@@ -30,6 +30,7 @@
 #include <QHeaderView>
 #include <QLineEdit>
 #include <QMenu>
+#include <QScopeGuard>
 #include <QScreen>
 #include <QTableView>
 #include <QTemporaryDir>
@@ -258,6 +259,70 @@ class tst_cabletypepick : public QObject
 		QCOMPARE(cable->type(), QStringLiteral("NYM-J 3G2,5"));
 		QCOMPARE(cable->manufacturer(), QStringLiteral("Maker B"));
 		QCOMPARE(cable->manufacturerReference(), QStringLiteral("TYPED-BY-HAND"));
+	}
+
+		//The cross-section is that of the new type, none when the file
+		//gives none
+	void aCrossSectionFollowsTheType_data()
+	{
+		QTest::addColumn<QString>("had");
+		QTest::addColumn<QString>("type");
+		QTest::addColumn<QString>("has");
+		QTest::newRow("the new type's") << QStringLiteral("0.5") << QStringLiteral("NYM-J 3G2,5") << QStringLiteral("2.5");
+		QTest::newRow("not given") << QStringLiteral("0.5") << QStringLiteral("OLFLEX 4G1") << QString();
+		QTest::newRow("had none") << QString() << QStringLiteral("NYM-J 3G2,5") << QStringLiteral("2.5");
+	}
+
+	void aCrossSectionFollowsTheType()
+	{
+		QFETCH(QString, had);
+		QFETCH(QString, type);
+		QFETCH(QString, has);
+		const QString usual = CableTypeList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {CableTypeList::setConfiguredPath(usual);});
+		QFile file(m_dir.filePath(QStringLiteral("sections.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("Designation;Number of cores;Core colors;Cable section\n"
+				   "designation;cores;core_colors;section\n"
+				   "NYM-J 3G2,5;3;;2.5\n"
+				   "OLFLEX 4G1;4;;\n");
+		file.close();
+		CableTypeList::setConfiguredPath(file.fileName());
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		auto *cable = new Cable(&project);
+		cable->setDesignation(QStringLiteral("W1"));
+		cable->setType(QStringLiteral("typed in"));
+		cable->setCoreCount(3);
+		cable->setCrossSection(had);
+		project.addCable(cable);
+		CableCreateDialog dialog(folio, cable);
+		QVERIFY(pick(dialog, type));
+		dialog.accept();
+		QCOMPARE(cable->type(), type);
+		QCOMPARE(cable->crossSection(), has);
+
+			//One undo puts the type and the cross-section back together
+		folio->undoStack().undo();
+		QCOMPARE(cable->type(), QStringLiteral("typed in"));
+		QCOMPARE(cable->crossSection(), had);
+
+			//The same type again keeps what was typed
+		cable->setType(type);
+		cable->setCrossSection(QStringLiteral("typed"));
+		CableCreateDialog again(folio, cable);
+		QVERIFY(pick(again, type));
+		again.accept();
+		QCOMPARE(cable->crossSection(), QStringLiteral("typed"));
+
+			//A new cable of the type starts with it
+		CablePartData part;
+		part.uuid = QUuid::createUuid();
+		CableCreateDialog created(folio, QList<CableCrossing>(), part);
+		QVERIFY(pick(created, type));
+		created.accept();
+		QVERIFY(created.cable());
+		QCOMPARE(created.cable()->crossSection(), has);
 	}
 
 	void theSameTypeAgainKeepsWhatWasTyped()

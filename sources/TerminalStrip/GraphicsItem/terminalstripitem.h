@@ -70,6 +70,10 @@ class TerminalStripItem : public QetGraphicsItem
 			///The uuid of the device of the plan, even when it is not on a
 			///folio loaded yet; null for the plan of a terminal strip
 		QUuid deviceUuid() const;
+			///What tells this plan from the others, in the saved project
+		QUuid uuid() const {return m_uuid;}
+		void setUuid(const QUuid &uuid);
+		void newUuid() {setUuid(QUuid::createUuid());}
 
 		enum {Type = UserType + 1011};
 		int type() const override {return Type;}
@@ -111,6 +115,10 @@ class TerminalStripItem : public QetGraphicsItem
 			///itself anew.
 		void refreshGeometry();
 
+	signals:
+			///Something saved with this plan changed, other than its place
+		void changed();
+
 	private:
 		void setDefaultLayout();
 		void connectDevice(Element *head);
@@ -131,6 +139,7 @@ class TerminalStripItem : public QetGraphicsItem
 		QPointer<Element> m_device;
 		QSharedPointer<TerminalStripDrawer::DevicePinPlanStrip> m_device_plan;
 		QUuid m_pending_device_uuid;
+		QUuid m_uuid{QUuid::createUuid()};
 		QList<QMetaObject::Connection> m_strip_connections;
         TerminalStripDrawer::TerminalStripDrawer m_drawer;
         QUuid m_pending_strip_uuid;

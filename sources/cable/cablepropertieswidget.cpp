@@ -92,6 +92,11 @@ CablePropertiesWidget::CablePropertiesWidget(QWidget *parent) :
 	m_manufacturer_reference->setToolTip(
 		tr("The number this cable is ordered by. The parts list counts "
 		   "the cable under it, like the part number of an element."));
+		//Not drawn on the cable: its cores show it, like their colour
+	m_cross_section = addPlainField(grid, row++, tr("Cross-section"));
+	m_cross_section->setToolTip(
+		tr("The cross-section of each core, for example 1.5 mm². The wires "
+		   "which are cores of this cable take it as theirs."));
 		//A note of the user's own, not drawn either: the cable list
 		//can show it as a column.
 	m_comment = addPlainField(grid, row++, tr("Comment"));
@@ -104,6 +109,12 @@ CablePropertiesWidget::CablePropertiesWidget(QWidget *parent) :
 	cores_label->setToolTip(tr("The font of the colors of all the cores "
 							   "of this cable, written along the line."));
 	grid->addWidget(cores_label, row, 0, Qt::AlignRight | Qt::AlignVCenter);
+	m_show_core_names = new QCheckBox(this);
+	m_show_core_names->setToolTip(tr("Tick to write this field on the drawing.",
+									 "tooltip of the tick before each field"));
+	connect(m_show_core_names, &QCheckBox::toggled,
+			this, &CablePropertiesWidget::propertiesEdited);
+	grid->addWidget(m_show_core_names, row, 1, Qt::AlignCenter);
 	addFormatButton(grid, row, QStringLiteral("cores"));
 
 		//Where that whole label stands: one distance along the line and
@@ -372,12 +383,14 @@ CableProperties CablePropertiesWidget::properties() const
 	properties.length = m_length->text().trimmed();
 	properties.manufacturer = m_manufacturer->text().trimmed();
 	properties.manufacturer_reference = m_manufacturer_reference->text().trimmed();
+	properties.cross_section = m_cross_section->text().trimmed();
 	properties.comment = m_comment->text().trimmed();
 	properties.show_designation = m_show_designation->isChecked();
 	properties.show_type = m_show_type->isChecked();
 	properties.show_installation = m_show_installation->isChecked();
 	properties.show_location = m_show_location->isChecked();
 	properties.show_length = m_show_length->isChecked();
+	properties.show_core_names = m_show_core_names->isChecked();
 	properties.texts = m_formats;
 	properties.text_offset = QPointF(m_text_offset_x->value(),
 									 m_text_offset_y->value());
@@ -406,12 +419,14 @@ void CablePropertiesWidget::setProperties(const CableProperties &properties)
 	m_length->setText(properties.length);
 	m_manufacturer->setText(properties.manufacturer);
 	m_manufacturer_reference->setText(properties.manufacturer_reference);
+	m_cross_section->setText(properties.cross_section);
 	m_comment->setText(properties.comment);
 	m_show_designation->setChecked(properties.show_designation);
 	m_show_type->setChecked(properties.show_type);
 	m_show_installation->setChecked(properties.show_installation);
 	m_show_location->setChecked(properties.show_location);
 	m_show_length->setChecked(properties.show_length);
+	m_show_core_names->setChecked(properties.show_core_names);
 
 		//Filling the form in is not the user nudging anything: those
 		//two rows are muted while they are set, so that loading a cable

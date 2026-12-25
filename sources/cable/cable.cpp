@@ -254,6 +254,27 @@ void Cable::setManufacturerReference(const QString &reference)
 }
 
 /**
+	@brief Cable::crossSection
+	@return the cross-section of each core, which the wires that are cores
+	of this cable show as theirs; empty when it was not given
+*/
+QString Cable::crossSection() const
+{
+	return m_cross_section;
+}
+
+/**
+	@brief Cable::setCrossSection
+	@param cross_section
+*/
+void Cable::setCrossSection(const QString &cross_section)
+{
+	if (m_cross_section == cross_section) return;
+	m_cross_section = cross_section;
+	emit changed();
+}
+
+/**
 	@brief Cable::comment
 	@return the note the user wrote about this cable
 */
@@ -289,12 +310,14 @@ CableProperties Cable::properties() const
 	properties.length = m_length;
 	properties.manufacturer = m_manufacturer;
 	properties.manufacturer_reference = m_manufacturer_reference;
+	properties.cross_section = m_cross_section;
 	properties.comment = m_comment;
 	properties.show_designation = m_show_designation;
 	properties.show_type = m_show_type;
 	properties.show_installation = m_show_installation;
 	properties.show_location = m_show_location;
 	properties.show_length = m_show_length;
+	properties.show_core_names = m_show_core_names;
 	properties.texts = m_texts;
 	properties.text_offset = m_text_offset;
 	properties.core_offset = m_core_offset;
@@ -320,12 +343,14 @@ void Cable::setProperties(const CableProperties &properties)
 	m_length = properties.length;
 	m_manufacturer = properties.manufacturer;
 	m_manufacturer_reference = properties.manufacturer_reference;
+	m_cross_section = properties.cross_section;
 	m_comment = properties.comment;
 	m_show_designation = properties.show_designation;
 	m_show_type = properties.show_type;
 	m_show_installation = properties.show_installation;
 	m_show_location = properties.show_location;
 	m_show_length = properties.show_length;
+	m_show_core_names = properties.show_core_names;
 	m_texts = properties.texts;
 	m_text_offset = properties.text_offset;
 	m_core_offset = properties.core_offset;
@@ -832,6 +857,9 @@ QDomElement Cable::toXml(QDomDocument &document) const
 	if (!m_manufacturer_reference.isEmpty()) {
 		root.setAttribute(QLatin1String("manufacturer_reference"), m_manufacturer_reference);
 	}
+	if (!m_cross_section.isEmpty()) {
+		root.setAttribute(QLatin1String("cross_section"), m_cross_section);
+	}
 	if (!m_comment.isEmpty()) {
 		root.setAttribute(QLatin1String("comment"), m_comment);
 	}
@@ -851,6 +879,9 @@ QDomElement Cable::toXml(QDomDocument &document) const
 	}
 	if (!m_show_length) {
 		root.setAttribute(QLatin1String("show_length"), QLatin1String("0"));
+	}
+	if (!m_show_core_names) {
+		root.setAttribute(QLatin1String("show_core_names"), QLatin1String("0"));
 	}
 	if (!m_type.isEmpty()) {
 		root.setAttribute(QLatin1String("type"), m_type);
@@ -981,6 +1012,7 @@ void Cable::fromXml(const QDomElement &element)
 	m_length = element.attribute(QLatin1String("length"));
 	m_manufacturer = element.attribute(QLatin1String("manufacturer"));
 	m_manufacturer_reference = element.attribute(QLatin1String("manufacturer_reference"));
+	m_cross_section = element.attribute(QLatin1String("cross_section"));
 	m_comment = element.attribute(QLatin1String("comment"));
 	m_show_designation = element.attribute(
 		QLatin1String("show_designation"), QLatin1String("1")).toInt() != 0;
@@ -992,6 +1024,8 @@ void Cable::fromXml(const QDomElement &element)
 		QLatin1String("show_location"), QLatin1String("1")).toInt() != 0;
 	m_show_length = element.attribute(
 		QLatin1String("show_length"), QLatin1String("1")).toInt() != 0;
+	m_show_core_names = element.attribute(
+		QLatin1String("show_core_names"), QLatin1String("1")).toInt() != 0;
 	m_type = element.attribute(QLatin1String("type"));
 	m_core_count = qMax(0, element.attribute(QLatin1String("cores"), QLatin1String("0")).toInt());
 

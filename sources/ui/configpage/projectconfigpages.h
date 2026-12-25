@@ -185,6 +185,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QGroupBox *terminal_label_gb_;
 	QRadioButton *terminal_label_combined_rb_;
 	QRadioButton *terminal_label_split_rb_;
+	QCheckBox *m_terminals_number_only_cb;
 	QLabel *terminal_label_help_;
 	QGroupBox *wiring_rules_gb_;
 	QCheckBox *use_application_rules_cb_;

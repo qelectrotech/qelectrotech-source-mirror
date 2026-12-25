@@ -34,7 +34,8 @@ class XRefProperties : public PropertiesInterface
 
 	enum DisplayHas {
 		Cross,
-		Contacts
+		Contacts,
+		Nothing     ///< the device draws none; its contacts keep their text
 	};
 
 	enum SnapTo {

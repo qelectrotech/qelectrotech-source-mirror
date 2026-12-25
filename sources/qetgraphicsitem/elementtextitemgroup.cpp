@@ -956,7 +956,9 @@ void ElementTextItemGroup::updateXref()
 		{
 			XRefProperties xrp = CrossRefItem::propertiesFor(m_parent_element);
 
-			if(xrp.snapTo() == XRefProperties::Label &&
+				//Not for a PLC card, @sa DynamicElementTextItem::updateXref()
+			if(m_parent_element->elementData().m_master_type != ElementData::PLC &&
+			   xrp.snapTo() == XRefProperties::Label &&
 			   (!m_parent_element->linkedElements().isEmpty()
 			    || CrossRefItem::showAllConfiguredSlaves(m_parent_element, xrp)))
 			{

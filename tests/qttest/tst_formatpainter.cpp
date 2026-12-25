@@ -96,6 +96,7 @@ class tst_formatpainter : public QObject
 			srcProps.show_installation = false;
 			srcProps.show_location = true;
 			srcProps.show_length = true;
+			srcProps.show_core_names = false;
 			CableTextFormat tf;
 			tf.font = QStringLiteral("Sans Serif,12,-1,5,75,0,0,0,0,0");
 			tf.alignment = Qt::AlignHCenter;
@@ -124,6 +125,7 @@ class tst_formatpainter : public QObject
 			// Formatting copied
 			QCOMPARE(applied.show_type, false);
 			QCOMPARE(applied.show_installation, false);
+			QCOMPARE(applied.show_core_names, false);
 			QCOMPARE(applied.texts.value(QStringLiteral("designation")), tf);
 			QCOMPARE(applied.text_offset, QPointF(12.0, -8.0));
 			QCOMPARE(applied.core_offset, QPointF(4.0, 6.0));

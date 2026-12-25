@@ -195,6 +195,7 @@ const QList<CableList::Column> &CableList::allColumns()
 		{QStringLiteral("manufacturer"),      tr("Manufacturer")},
 		{QStringLiteral("manufacturer_reference"), tr("Part number")},
 		{QStringLiteral("comment"),           tr("Comment")},
+		{QStringLiteral("cross_section"),     tr("Cross-section")},
 	};
 	return columns;
 }
@@ -202,8 +203,8 @@ const QList<CableList::Column> &CableList::allColumns()
 /**
 	@brief CableList::defaultKeys
 	@return the columns a freshly drawn cable list starts with: all of
-	them but the manufacturer, the part number and the comment, which
-	are offered but left off
+	them but the manufacturer, the part number, the comment and the
+	cross-section, which are offered but left off
 */
 const QStringList &CableList::defaultKeys()
 {
@@ -214,7 +215,8 @@ const QStringList &CableList::defaultKeys()
 			//the shape it always had
 		const QStringList later = {QStringLiteral("manufacturer"),
 								   QStringLiteral("manufacturer_reference"),
-								   QStringLiteral("comment")};
+								   QStringLiteral("comment"),
+								   QStringLiteral("cross_section")};
 		for (const Column &column : allColumns()) {
 			if (!later.contains(column.key)) {
 				list << column.key;
@@ -463,6 +465,7 @@ QVector<QMap<QString, QString>> CableList::rows(QETProject *project)
 		row.insert(QStringLiteral("manufacturer"), cable->manufacturer());
 		row.insert(QStringLiteral("manufacturer_reference"), cable->manufacturerReference());
 		row.insert(QStringLiteral("comment"), cable->comment());
+		row.insert(QStringLiteral("cross_section"), cable->crossSection());
 		row.insert(QStringLiteral("cores_used"),
 				   QStringLiteral("%1/%2")
 						   .arg(cable->usedCoreCount())

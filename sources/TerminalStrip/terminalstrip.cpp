@@ -25,6 +25,7 @@
 #include "physicalterminal.h"
 #include "realterminal.h"
 #include "terminalstripbridge.h"
+#include "shield/shieldshapeitem.h"
 #include <bridge/bridge.h>
 #include <limits>
 
@@ -271,6 +272,46 @@ bool TerminalStrip::removeTerminal(QSharedPointer<RealTerminal> real_t)
 	}
 
 	return false;
+}
+
+/**
+ * @brief TerminalStrip::shieldsOf
+ * Which cables of the project have a shield drawn, and of those which
+ * go to the earth: a shield which comes down onto a terminal -- one of
+ * this strip's or another's -- is drawn as that terminal's shield and
+ * never as earth, so only a shield landing on no terminal at all goes
+ * in @c pe. QET has no symbol type for an earth to ask, so "no
+ * terminal" is the test.
+ * @return the cables to ring around, and of those the ones whose
+ * shield goes to the earth
+ */
+TerminalStripDrawer::ShieldedCables TerminalStrip::shieldsOf() const
+{
+	TerminalStripDrawer::ShieldedCables out;
+	QETProject *project_ = m_project.data();
+	if (!project_) {
+		return out;
+	}
+
+	for (auto *shield : ShieldShapeItem::shieldsInProject(project_)) {
+		const QUuid cable = shield->cableUuid();
+		if (cable.isNull()) {
+			continue;
+		}
+		out.ring << cable;
+		Element *landing = shield->landingElement();
+			//Only a shield which really goes somewhere, and on no
+			//terminal, is drawn as going to the earth: an unwired
+			//connection point would claim a grounding which is not
+			//there, and one wired to a terminal of another strip is
+			//drawn as that terminal's shield
+		if (!landing
+			|| landing->elementData().m_type == ElementData::Terminal) {
+			continue;
+		}
+		out.pe << cable;
+	}
+	return out;
 }
 
 /**

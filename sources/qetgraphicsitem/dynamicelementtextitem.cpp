@@ -139,7 +139,16 @@ DynamicElementTextItem::DynamicElementTextItem(Element *parent_element) :
 		document()->setDefaultTextOption(option);
 		fitAutoTextWidth();
 	});
-	connect(document(), &QTextDocument::contentsChanged, this, &DynamicElementTextItem::fitAutoTextWidth);
+	connect(document(), &QTextDocument::contentsChanged, this, [this]()
+	{
+		fitAutoTextWidth();
+			//Typing changes the document itself, not by setPlainText():
+			//keep the alignment point in place at every key (#2275)
+		if (m_typed_in) {
+			finishAlignment();
+			prepareAlignment();
+		}
+	});
 		//The new font can make the lines wider or narrower than the width
 		//fitted for the old one: fit again, keeping the text's anchor
 	connect(this, &DiagramTextItem::fontChanged, this, [this]()
@@ -271,8 +280,7 @@ DynamicElementTextItem::~DynamicElementTextItem()
 */
 QMetaEnum DynamicElementTextItem::textFromMetaEnum()
 {
-	DynamicElementTextItem deti;
-	return deti.metaObject()->enumerator(deti.metaObject()->indexOfEnumerator("TextFrom"));
+	return staticMetaObject.enumerator(staticMetaObject.indexOfEnumerator("TextFrom"));
 }
 
 DynamicElementTextItem::DynamicElementTextItem()
@@ -660,10 +668,15 @@ void DynamicElementTextItem::refreshLabelConnection()
 */
 void DynamicElementTextItem::refreshLabelShown()
 {
+		//A hidden name still leaves its field the terminal number to draw
+		//while the labelling is split and the symbol has no field of its
+		//own for it (@sa Element::labelForDisplay): the number must not
+		//leave the sheet with the name
 	const bool shown = !(m_text_from == ElementInfo
 						 && m_info_name == QETInformation::ELMT_LABEL)
 			|| !m_parent_element
-			|| m_parent_element.data()->labelShown();
+			|| m_parent_element.data()->labelShown()
+			|| !m_parent_element.data()->labelForDisplay().isEmpty();
 
 	if (!shown && isSelected()) {
 		setSelected(false);
@@ -1062,6 +1075,40 @@ void DynamicElementTextItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 		if(!(event->modifiers() & Qt::ControlModifier))
 			QGraphicsTextItem::mouseReleaseEvent(event);
 	}
+}
+
+/**
+	@brief DynamicElementTextItem::sceneEvent
+	A key or a drop goes on from the text as it is now: a handle, or an
+	undo in the toolbar, may have changed its width since the last one
+	@param event
+*/
+bool DynamicElementTextItem::sceneEvent(QEvent *event)
+{
+	if (m_typed_in) prepareAlignment();
+	return DiagramTextItem::sceneEvent(event);
+}
+
+/**
+	@brief DynamicElementTextItem::focusInEvent
+	The text gets the cursor: it is typed in from here on
+	@param event
+*/
+void DynamicElementTextItem::focusInEvent(QFocusEvent *event)
+{
+	DiagramTextItem::focusInEvent(event);
+	prepareAlignment();
+	m_typed_in = true;
+}
+
+/**
+	@brief DynamicElementTextItem::focusOutEvent
+	@param event
+*/
+void DynamicElementTextItem::focusOutEvent(QFocusEvent *event)
+{
+	m_typed_in = false;
+	DiagramTextItem::focusOutEvent(event);
 }
 
 /**
@@ -2560,7 +2607,10 @@ void DynamicElementTextItem::updateXref()
 		{
 			XRefProperties xrp = CrossRefItem::propertiesFor(m_parent_element.data());
 			
-			if(m_text_from == DynamicElementTextItem::ElementInfo &&
+				//A PLC card has the cross-references in its own table, which
+				//MasterElement lays out
+			if(m_parent_element.data()->elementData().m_master_type != ElementData::PLC &&
+			   m_text_from == DynamicElementTextItem::ElementInfo &&
 			   m_info_name == "label" &&
 			   xrp.snapTo() == XRefProperties::Label &&
 			   (!m_parent_element.data()->linkedElements().isEmpty()

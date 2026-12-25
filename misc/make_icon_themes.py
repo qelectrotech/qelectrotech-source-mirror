@@ -190,7 +190,9 @@ SVGS = [
     "qet/scalable/folio-properties.svg",
     "qet/scalable/generic-device.svg",
     "qet/scalable/label.svg",
+    "qet/scalable/online-catalog.svg",
     "qet/scalable/pdf-import.svg",
+    "qet/scalable/shield.svg",
     "qet/scalable/snap-to-grid.svg",
 ]
 

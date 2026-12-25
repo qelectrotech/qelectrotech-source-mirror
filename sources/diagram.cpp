@@ -53,6 +53,7 @@
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
 #include "qetgraphicsitem/structureboxitem.h"
+#include "shield/shieldshapeitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetxml.h"
 #include "ui/layersdialog.h"
@@ -125,6 +126,25 @@ namespace {
 		QString a = terminalSortKey(cond->terminal1);
 		QString b = terminalSortKey(cond->terminal2);
 		return (a <= b) ? (a + QLatin1Char('>') + b) : (b + QLatin1Char('>') + a);
+	}
+
+	/// Sort @p items by @p key, made once for each: a comparison making
+	/// it anew took a fifth of the save of a big folio. Items that tie are
+	/// put in order by @p tie, or keep theirs.
+	template <typename T, typename Key, typename Tie>
+	void sortByKey(QVector<T *> &items, Key key, Tie tie)
+	{
+		QVector<std::pair<QString, T *>> keyed;
+		keyed.reserve(items.size());
+		for (T *item : std::as_const(items))
+			keyed.append({key(item), item});
+		std::stable_sort(keyed.begin(), keyed.end(),
+						 [&tie](const auto &a, const auto &b) {
+			return a.first != b.first ? a.first < b.first
+									  : tie(a.second, b.second);
+		});
+		for (qsizetype i = 0 ; i < keyed.size() ; ++i)
+			items[i] = keyed.at(i).second;
 	}
 
 	/// Serialize @p items and append them to a new @p tag block of @p root,
@@ -1759,16 +1779,15 @@ QDomDocument Diagram::toXml(bool whole_content, bool is_copy_command) {
 		// sort them into a deterministic, content-derived order before
 		// serializing. This also fixes the legacy terminal-id churn below,
 		// since those ids are assigned sequentially in element order.
-	std::stable_sort(list_elements.begin(), list_elements.end(),
-			  [](Element *a, Element *b) { return elementSortKey(a) < elementSortKey(b); });
+	sortByKey(list_elements, elementSortKey,
+			  [](Element *, Element *) { return false; });
 		//Wires that tie on their ends (common: several from one terminal)
 		//keep the order they were made in, which for a project's is its
 		//file's -- the order the scene gave them so far, except for a folio
 		//built late (lazy folios), whose scene order differed
-	std::stable_sort(list_conductors.begin(), list_conductors.end(),
+	sortByKey(list_conductors, conductorSortKey,
 			  [](Conductor *a, Conductor *b) {
-		const QString ka = conductorSortKey(a), kb = conductorSortKey(b);
-		return ka != kb ? ka < kb : a->creationRank() < b->creationRank();
+		return a->creationRank() < b->creationRank();
 	});
 
 		// A copy carries the numberings its elements follow: pasted into
@@ -1834,9 +1853,28 @@ QDomDocument Diagram::toXml(bool whole_content, bool is_copy_command) {
 	appendInStackingOrder(document, dom_root, QStringLiteral("images"), list_images, stack_rank);
 	appendInStackingOrder(document, dom_root, QStringLiteral("shapes"), list_shapes, stack_rank);
 	appendInStackingOrder(document, dom_root, QStringLiteral("tables"), table_vector, stack_rank);
+	if (is_copy_command) {
+			//Its previous table may not be copied with it
+		for (auto dom_table : QETXML::subChild(dom_root, QStringLiteral("tables"),
+											   QetGraphicsTableItem::xmlTagName())) {
+			if (!dom_table.firstChildElement(QStringLiteral("model")).isNull()) continue;
+			const QUuid uuid(dom_table.attribute(QStringLiteral("uuid")));
+			for (auto table : std::as_const(table_vector)) {
+				if (table->uuid() == uuid) {
+					dom_table.appendChild(table->modelToXml(document));
+					break;
+				}
+			}
+		}
+	}
 	appendInStackingOrder(document, dom_root, QStringLiteral("dimensions"), list_dimensions, stack_rank);
 
 	if (!strip_vector.isEmpty()) {
+			//As they are stacked, like the items above
+		std::stable_sort(strip_vector.begin(), strip_vector.end(),
+						 [&stack_rank](TerminalStripItem *a, TerminalStripItem *b) {
+			return stack_rank.value(a, INT_MAX) < stack_rank.value(b, INT_MAX);
+		});
 		dom_root.appendChild(TerminalStripItemXml::toXml(strip_vector, document));
 	}
 	if (m_project && m_project->dataBase())
@@ -2696,6 +2734,13 @@ bool Diagram::fromXml(QDomElement &document,
 						? project() -> containerPicture(picture_file)
 						: QByteArray());
 	}
+#ifdef Q_OS_WASM
+		// One after another in a browser: the threads of a new pool may
+		// start only once the main thread, waiting for them here, returns
+		// to its event loop
+	for (DiagramImageItem::Picture &picture : pictures)
+		DiagramImageItem::decodePicture(picture);
+#else
 	if (pictures.size() > 1) {
 		QThreadPool pool;
 		pool.setMaxThreadCount(std::min<int>(QThread::idealThreadCount(),
@@ -2706,6 +2751,7 @@ bool Diagram::fromXml(QDomElement &document,
 		for (DiagramImageItem::Picture &picture : pictures)
 			DiagramImageItem::decodePicture(picture);
 	}
+#endif
 
 	QList<DiagramImageItem *> added_images;
 	for (qsizetype i = 0 ; i < images_xml.size() ; ++i) {
@@ -2718,14 +2764,20 @@ bool Diagram::fromXml(QDomElement &document,
 		added_images << dii;
 	}
 
-		// Load shape
+		// Load shape: a shield is an ellipse with what it shields
+		// worked out, a structure box a rectangle with a place on it
 	QList<QetShapeItem *> added_shapes;
 	for (auto shape_xml : QET::findInDomElement(root,
 												QStringLiteral("shapes"),
 												QStringLiteral("shape"))) {
-		QetShapeItem *dii = StructureBoxItem::isStructureBoxXml(shape_xml)
-				? new StructureBoxItem(QPointF(0,0))
-				: new QetShapeItem (QPointF(0,0));
+		QetShapeItem *dii = nullptr;
+		if (ShieldShapeItem::isShieldXml(shape_xml)) {
+			dii = new ShieldShapeItem(QPointF(0,0));
+		} else if (StructureBoxItem::isStructureBoxXml(shape_xml)) {
+			dii = new StructureBoxItem(QPointF(0,0));
+		} else {
+			dii = new QetShapeItem (QPointF(0,0));
+		}
 		dii -> fromXml(shape_xml);
 		settle_uuid(dii, shape_xml, QStringLiteral("shape"), added_shapes.size());
 		ItemGroups::setGroup(dii, ItemGroups::read(shape_xml));
@@ -2754,12 +2806,28 @@ bool Diagram::fromXml(QDomElement &document,
 	{
 		auto table = new QetGraphicsTableItem();
 		addItem(table);
-		table->fromXml(dom_table);
+		table->fromXml(dom_table, !consider_informations);
 		added_tables << table;
+	}
+	if (!consider_informations) {
+			//Copies: chained to each other, never to what they were made of
+		QetGraphicsTableItem::chainCopies(added_tables);
+		for (auto table : std::as_const(added_tables)) {
+			table->initLink();
+		}
 	}
 
 		//Load terminal strip item
 	QVector<TerminalStripItem *> added_strips { TerminalStripItemXml::fromXml(this, root) };
+	int strip_index = 0;
+	for (const auto &strip_xml : QETXML::subChild(root,
+												  QStringLiteral("terminal_strip_items"),
+												  QStringLiteral("terminal_strip_item")))
+	{
+		settle_uuid(added_strips.at(strip_index), strip_xml,
+					QStringLiteral("terminal_strip_item"), strip_index);
+		++strip_index;
+	}
 
 		//Load the cable lines a copy fragment carries -- built here
 		//rather than in the caller so that they are placed with the rest
@@ -3174,6 +3242,7 @@ void Diagram::addItem(QGraphicsItem *item)
 		case IndependentTextItem::Type:
 		case DiagramImageItem::Type:
 		case QetGraphicsTableItem::Type:
+		case TerminalStripItem::Type:
 		{
 			m_project->dataBase()->addDrawingItem(item);
 			break;
@@ -3239,6 +3308,7 @@ void Diagram::removeItem(QGraphicsItem *item)
 		case IndependentTextItem::Type:
 		case DiagramImageItem::Type:
 		case QetGraphicsTableItem::Type:
+		case TerminalStripItem::Type:
 		{
 			m_project->dataBase()->removeDrawingItem(item);
 			break;

@@ -1,0 +1,281 @@
+<project title="Plans and dimensions" uuid="{1e65674c-5086-5be6-99bf-c50b462ff710}" version="0.200.1">
+    <properties/>
+    <usage enabled="true" time_spent="0"/>
+    <newdiagrams>
+        <border cols="17" colsize="60" displaycols="true" displayrows="true" rows="8" rowsize="80"/>
+        <inset author="" auto_page_num="" date="null" displayAt="bottom" filename="" folio="%id/%total" indexrev="" locmach="" plant="" title="" version=""/>
+        <conductors bicolor="false" bus="" cable="" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="1" formula="" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="_" numsize="7" onetextperfolio="0" tension_protocol="" text_color="#000000" type="multi" vertical-alignment="AlignRight" vertirotatetext="270"/>
+        <report label="%f-%l%c"/>
+        <xrefs>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="cable" xrefpos="AlignBottom"/>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="coil" xrefpos="AlignBottom"/>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="commutator" xrefpos="AlignBottom"/>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="plc" xrefpos="AlignBottom"/>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="protection" xrefpos="AlignBottom"/>
+        </xrefs>
+        <conductors_autonums auto_break_conductors="false" current_autonum="" freeze_new_conductors="false"/>
+        <folio_autonums/>
+        <element_autonums current_autonum="" freeze_new_elements="false"/>
+        <guides/>
+    </newdiagrams>
+    <diagram author="" auto_page_num="" cols="12" colsize="60" date="null" displayAt="bottom" displaycols="true" displayrows="true" filename="" folio="" freezeNewConductor="false" freezeNewElement="false" height="580" indexrev="" locmach="" order="1" plant="" rows="8" rowsize="70" title="Wiring" uuid="{b8d1c0de-0200-4c1e-9e57-000000000033}" version="0.200.1-dev">
+        <defaultconductor bicolor="false" bus="" cable="" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="1" formula="" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="_" numsize="9" onetextperfolio="0" tension_protocol="" text_color="#000000" type="multi" vertical-alignment="AlignRight" vertirotatetext="270"/>
+        <elements>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/relay.elmt" uuid="{b8d1c0de-0200-4c1e-9e57-000000000014}" x="120" y="110" z="10">
+                <terminals>
+                    <terminal id="0" orientation="2" x="0" y="26"/>
+                    <terminal id="1" orientation="2" x="60" y="26"/>
+                    <terminal id="2" orientation="2" x="120" y="26"/>
+                    <terminal id="3" orientation="2" x="180" y="26"/>
+                </terminals>
+                <inputs/>
+                <elementInformations>
+                    <elementInformation name="label" show="1">K1</elementInformation>
+                </elementInformations>
+                <dynamic_texts>
+                    <dynamic_elmt_text Halignment="AlignLeft" Valignment="AlignTop" font="Liberation Sans,9,-1,5,50,0,0,0,0,0" frame="false" keep_visual_rotation="true" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{b8d1c0de-0200-4c1e-9e57-000000000015}" x="-16" y="-10">
+                        <text>K1</text>
+                        <info_name>label</info_name>
+                    </dynamic_elmt_text>
+                </dynamic_texts>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/klemme.elmt" uuid="{b8d1c0de-0200-4c1e-9e57-000000000018}" x="120" y="260" z="10">
+                <terminals>
+                    <terminal id="4" orientation="0" x="0" y="-16"/>
+                    <terminal id="5" orientation="2" x="0" y="16"/>
+                </terminals>
+                <inputs/>
+                <elementInformations>
+                    <elementInformation name="label" show="1">X1:1</elementInformation>
+                </elementInformations>
+                <properties>
+                    <element_type terminal_function="generic" terminal_led="false" terminal_type="generic"/>
+                </properties>
+                <dynamic_texts>
+                    <dynamic_elmt_text Halignment="AlignLeft" Valignment="AlignTop" font="Liberation Sans,9,-1,5,50,0,0,0,0,0" frame="false" keep_visual_rotation="true" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{b8d1c0de-0200-4c1e-9e57-000000000019}" x="8" y="-14">
+                        <text>X1:1</text>
+                        <info_name>label</info_name>
+                    </dynamic_elmt_text>
+                </dynamic_texts>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/motor.elmt" uuid="{b8d1c0de-0200-4c1e-9e57-000000000016}" x="120" y="410" z="10">
+                <terminals>
+                    <terminal id="6" orientation="0" x="0" y="-26"/>
+                    <terminal id="7" orientation="0" x="60" y="-26"/>
+                    <terminal id="8" orientation="0" x="120" y="-26"/>
+                    <terminal id="9" orientation="0" x="180" y="-26"/>
+                </terminals>
+                <inputs/>
+                <elementInformations>
+                    <elementInformation name="label" show="1">M1</elementInformation>
+                </elementInformations>
+                <dynamic_texts>
+                    <dynamic_elmt_text Halignment="AlignLeft" Valignment="AlignTop" font="Liberation Sans,9,-1,5,50,0,0,0,0,0" frame="false" keep_visual_rotation="true" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{b8d1c0de-0200-4c1e-9e57-000000000017}" x="-16" y="-10">
+                        <text>M1</text>
+                        <info_name>label</info_name>
+                    </dynamic_elmt_text>
+                </dynamic_texts>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/klemme.elmt" uuid="{b8d1c0de-0200-4c1e-9e57-000000000020}" x="180" y="260" z="10">
+                <terminals>
+                    <terminal id="10" orientation="0" x="0" y="-16"/>
+                    <terminal id="11" orientation="2" x="0" y="16"/>
+                </terminals>
+                <inputs/>
+                <elementInformations>
+                    <elementInformation name="label" show="1">X1:2</elementInformation>
+                </elementInformations>
+                <properties>
+                    <element_type terminal_function="generic" terminal_led="false" terminal_type="generic"/>
+                </properties>
+                <dynamic_texts>
+                    <dynamic_elmt_text Halignment="AlignLeft" Valignment="AlignTop" font="Liberation Sans,9,-1,5,50,0,0,0,0,0" frame="false" keep_visual_rotation="true" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{b8d1c0de-0200-4c1e-9e57-000000000021}" x="8" y="-14">
+                        <text>X1:2</text>
+                        <info_name>label</info_name>
+                    </dynamic_elmt_text>
+                </dynamic_texts>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/klemme.elmt" uuid="{b8d1c0de-0200-4c1e-9e57-000000000022}" x="240" y="260" z="10">
+                <terminals>
+                    <terminal id="12" orientation="0" x="0" y="-16"/>
+                    <terminal id="13" orientation="2" x="0" y="16"/>
+                </terminals>
+                <inputs/>
+                <elementInformations>
+                    <elementInformation name="label" show="1">X1:3</elementInformation>
+                </elementInformations>
+                <properties>
+                    <element_type terminal_function="generic" terminal_led="false" terminal_type="generic"/>
+                </properties>
+                <dynamic_texts>
+                    <dynamic_elmt_text Halignment="AlignLeft" Valignment="AlignTop" font="Liberation Sans,9,-1,5,50,0,0,0,0,0" frame="false" keep_visual_rotation="true" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{b8d1c0de-0200-4c1e-9e57-000000000023}" x="8" y="-14">
+                        <text>X1:3</text>
+                        <info_name>label</info_name>
+                    </dynamic_elmt_text>
+                </dynamic_texts>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/klemme.elmt" uuid="{b8d1c0de-0200-4c1e-9e57-000000000024}" x="300" y="260" z="10">
+                <terminals>
+                    <terminal id="14" orientation="0" x="0" y="-16"/>
+                    <terminal id="15" orientation="2" x="0" y="16"/>
+                </terminals>
+                <inputs/>
+                <elementInformations>
+                    <elementInformation name="label" show="1">X1:4</elementInformation>
+                </elementInformations>
+                <properties>
+                    <element_type terminal_function="generic" terminal_led="false" terminal_type="generic"/>
+                </properties>
+                <dynamic_texts>
+                    <dynamic_elmt_text Halignment="AlignLeft" Valignment="AlignTop" font="Liberation Sans,9,-1,5,50,0,0,0,0,0" frame="false" keep_visual_rotation="true" rotation="0" rotation_point_center="false" text_from="ElementInfo" text_width="-1" uuid="{b8d1c0de-0200-4c1e-9e57-000000000025}" x="8" y="-14">
+                        <text>X1:4</text>
+                        <info_name>label</info_name>
+                    </dynamic_elmt_text>
+                </dynamic_texts>
+                <texts_groups/>
+            </element>
+        </elements>
+        <conductors>
+            <conductor bicolor="false" bus="" cable="" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="0" element1="{b8d1c0de-0200-4c1e-9e57-000000000014}" element1_label="K1" element1_name="Relay" element2="{b8d1c0de-0200-4c1e-9e57-000000000018}" element2_label="X1:1" element2_name="Terminal" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="1" numsize="7" onetextperfolio="0" tension_protocol="" terminal1="{b8d1c0de-0200-4c1e-9e57-000000000004}" terminal2="{b8d1c0de-0200-4c1e-9e57-000000000001}" terminalname1="1" terminalname2="" text_color="#000000" type="multi" uuid="{b8d1c0de-0200-4c1e-9e57-000000000026}" vertical-alignment="AlignRight" vertirotatetext="0" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+            <conductor bicolor="false" bus="" cable="W2" cable_slot="0" cable_uuid="{b8d1c0de-0200-4c1e-9e57-0000000000c2}" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="0" element1="{b8d1c0de-0200-4c1e-9e57-000000000014}" element1_label="K1" element1_name="Relay" element2="{b8d1c0de-0200-4c1e-9e57-000000000020}" element2_label="X1:2" element2_name="Terminal" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="3" numsize="7" onetextperfolio="0" tension_protocol="" terminal1="{b8d1c0de-0200-4c1e-9e57-000000000005}" terminal2="{b8d1c0de-0200-4c1e-9e57-000000000001}" terminalname1="2" terminalname2="" text_color="#000000" type="multi" uuid="{b8d1c0de-0200-4c1e-9e57-000000000028}" vertical-alignment="AlignRight" vertirotatetext="0" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+            <conductor bicolor="false" bus="" cable="" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="0" element1="{b8d1c0de-0200-4c1e-9e57-000000000014}" element1_label="K1" element1_name="Relay" element2="{b8d1c0de-0200-4c1e-9e57-000000000022}" element2_label="X1:3" element2_name="Terminal" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="5" numsize="7" onetextperfolio="0" tension_protocol="" terminal1="{b8d1c0de-0200-4c1e-9e57-000000000006}" terminal2="{b8d1c0de-0200-4c1e-9e57-000000000001}" terminalname1="3" terminalname2="" text_color="#000000" type="multi" uuid="{b8d1c0de-0200-4c1e-9e57-000000000030}" vertical-alignment="AlignRight" vertirotatetext="0" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+            <conductor bicolor="false" bus="" cable="W2" cable_slot="1" cable_uuid="{b8d1c0de-0200-4c1e-9e57-0000000000c2}" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="0" element1="{b8d1c0de-0200-4c1e-9e57-000000000014}" element1_label="K1" element1_name="Relay" element2="{b8d1c0de-0200-4c1e-9e57-000000000024}" element2_label="X1:4" element2_name="Terminal" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="7" numsize="7" onetextperfolio="0" tension_protocol="" terminal1="{b8d1c0de-0200-4c1e-9e57-000000000007}" terminal2="{b8d1c0de-0200-4c1e-9e57-000000000001}" terminalname1="4" terminalname2="" text_color="#000000" type="multi" uuid="{b8d1c0de-0200-4c1e-9e57-000000000032}" vertical-alignment="AlignRight" vertirotatetext="0" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+            <conductor bicolor="false" bus="" cable="W1" cable_slot="0" cable_uuid="{b8d1c0de-0200-4c1e-9e57-0000000000c1}" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="0" element1="{b8d1c0de-0200-4c1e-9e57-000000000018}" element1_label="X1:1" element1_name="Terminal" element2="{b8d1c0de-0200-4c1e-9e57-000000000016}" element2_label="M1" element2_name="Motor" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="2" numsize="7" onetextperfolio="0" tension_protocol="" terminal1="{b8d1c0de-0200-4c1e-9e57-000000000002}" terminal2="{b8d1c0de-0200-4c1e-9e57-000000000009}" terminalname1="" terminalname2="1" text_color="#000000" type="multi" uuid="{b8d1c0de-0200-4c1e-9e57-000000000027}" vertical-alignment="AlignRight" vertirotatetext="0" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+            <conductor bicolor="false" bus="" cable="" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="0" element1="{b8d1c0de-0200-4c1e-9e57-000000000020}" element1_label="X1:2" element1_name="Terminal" element2="{b8d1c0de-0200-4c1e-9e57-000000000016}" element2_label="M1" element2_name="Motor" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="4" numsize="7" onetextperfolio="0" tension_protocol="" terminal1="{b8d1c0de-0200-4c1e-9e57-000000000002}" terminal2="{b8d1c0de-0200-4c1e-9e57-000000000010}" terminalname1="" terminalname2="2" text_color="#000000" type="multi" uuid="{b8d1c0de-0200-4c1e-9e57-000000000029}" vertical-alignment="AlignRight" vertirotatetext="0" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+            <conductor bicolor="false" bus="" cable="" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="0" element1="{b8d1c0de-0200-4c1e-9e57-000000000022}" element1_label="X1:3" element1_name="Terminal" element2="{b8d1c0de-0200-4c1e-9e57-000000000024}" element2_label="X1:4" element2_name="Terminal" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="6" numsize="7" onetextperfolio="0" tension_protocol="" terminal1="{b8d1c0de-0200-4c1e-9e57-000000000002}" terminal2="{b8d1c0de-0200-4c1e-9e57-000000000002}" terminalname1="" terminalname2="" text_color="#000000" type="multi" uuid="{b8d1c0de-0200-4c1e-9e57-000000000031}" vertical-alignment="AlignRight" vertirotatetext="0" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+        </conductors>
+        <dimensions>
+            <dimension arrow_size="8.00" auto="true" center="true" comma="true" distance="4.00" dual_unit="false" font_size="8" framed="false" gap="0.00" horizontal="false" line_width="1.20" mask="false" mid_line="false" mode="linear" offset="20.00" overshoot="5.00" precision="1" prefix="" show_unit="false" style="arrows" suffix="" suppress_zero="false" text="" text_rotation="-1" unit="mm" uuid="{11111111-2222-4333-8444-555555555555}" x1="100.00" x2="300.00" y1="100.00" y2="100.00"/>
+            <dimension arrow_size="8.00" auto="true" center="true" comma="true" distance="4.00" dual_unit="false" font_size="8" framed="false" gap="0.00" horizontal="false" line_width="1.20" mask="false" mid_line="false" mode="linear" offset="20.00" overshoot="5.00" precision="1" prefix="" show_unit="false" style="arrows" suffix="" suppress_zero="false" text="" text_rotation="-1" unit="mm" uuid="{11111111-2222-4333-8444-555555555556}" x1="100.00" x2="300.00" y1="200.00" y2="200.00"/>
+        </dimensions>
+    </diagram>
+    <diagram author="" auto_page_num="" cols="12" colsize="60" date="null" displayAt="bottom" displaycols="true" displayrows="true" filename="" folio="" freezeNewConductor="false" freezeNewElement="false" height="580" indexrev="" locmach="" order="2" plant="" rows="8" rowsize="70" title="Plan" uuid="{b8d1c0de-0200-4c1e-9e57-000000000034}" version="0.200.1-dev">
+        <defaultconductor bicolor="false" bus="" cable="" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="1" formula="" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="_" numsize="9" onetextperfolio="0" tension_protocol="" text_color="#000000" type="multi" vertical-alignment="AlignRight" vertirotatetext="270"/>
+        <terminal_strip_items>
+            <terminal_strip_item>
+                <terminal_strip uuid="{b8d1c0de-0200-4c1e-9e57-0000000000d1}"/>
+                <pos x="60" y="240" z="0"/>
+            </terminal_strip_item>
+            <terminal_strip_item draw_style="realistic_push_in">
+                <terminal_strip uuid="{b8d1c0de-0200-4c1e-9e57-0000000000d1}"/>
+                <pos x="360" y="240" z="0"/>
+            </terminal_strip_item>
+        </terminal_strip_items>
+    </diagram>
+    <terminal_strip_layout bridge_point_d="5" bridge_point_y_offset_0="50" bridge_point_y_offset_1="70" bridge_point_y_offset_2="90" bridge_point_y_offset_3="110" cable_end_length="80" cable_length="60" cable_wire_length="40" connection_length="10" font_bold="0" font_family="Sans Serif" font_italic="0" font_pixel_size="15" header_h="146" header_text_alignment="132" header_text_orientation="horizontal" header_w="50" header_x="0" header_y="30" realistic_end_stops="1" realistic_group_marker="1" realistic_length_mm="60" realistic_px_per_mm="4" spacer_h="90" spacer_w="10" spacer_x="0" spacer_y="50" terminal_0_h="206" terminal_0_w="20" terminal_0_x="0" terminal_0_y="0" terminal_1_h="186" terminal_1_w="20" terminal_1_x="0" terminal_1_y="10" terminal_2_h="166" terminal_2_w="20" terminal_2_x="0" terminal_2_y="20" terminal_3_h="146" terminal_3_w="20" terminal_3_x="0" terminal_3_y="30" terminals_text_alignment="130" terminals_text_height="50" terminals_text_orientation="vertical" terminals_text_y="35" type_symbol_height="14" type_symbol_y="160" xref_text_alignment="129" xref_text_height="60" xref_text_orientation="vertical" xref_text_y="95"/>
+    <terminal_strips>
+        <terminal_strip>
+            <terminal_strip_data uuid="{b8d1c0de-0200-4c1e-9e57-0000000000d1}">
+                <informations>
+                    <information name="name">X1</information>
+                </informations>
+            </terminal_strip_data>
+            <layout>
+                <physical_terminal>
+                    <real_terminal element_uuid="{b8d1c0de-0200-4c1e-9e57-000000000018}"/>
+                </physical_terminal>
+                <physical_terminal>
+                    <real_terminal element_uuid="{b8d1c0de-0200-4c1e-9e57-000000000020}"/>
+                </physical_terminal>
+                <physical_terminal>
+                    <real_terminal element_uuid="{b8d1c0de-0200-4c1e-9e57-000000000022}"/>
+                </physical_terminal>
+                <physical_terminal>
+                    <real_terminal element_uuid="{b8d1c0de-0200-4c1e-9e57-000000000024}"/>
+                </physical_terminal>
+            </layout>
+        </terminal_strip>
+    </terminal_strips>
+    <cables>
+        <cable cores="3" designation="W1" type="3G1.5" uuid="{b8d1c0de-0200-4c1e-9e57-0000000000c1}">
+            <core conductor="{b8d1c0de-0200-4c1e-9e57-000000000027}" index="0" x="0.00" y="0.00"/>
+        </cable>
+        <cable cores="3" designation="W2" type="3G1.5" uuid="{b8d1c0de-0200-4c1e-9e57-0000000000c2}">
+            <core conductor="{b8d1c0de-0200-4c1e-9e57-000000000028}" index="0" x="0.00" y="0.00"/>
+            <core conductor="{b8d1c0de-0200-4c1e-9e57-000000000032}" index="1" x="0.00" y="0.00"/>
+        </cable>
+    </cables>
+    <collection>
+        <category name="import">
+            <names>
+                <name lang="en">import</name>
+            </names>
+            <element name="klemme.elmt">
+                <definition height="40" hotspot_x="10" hotspot_y="20" link_type="terminal" type="element" version="0.100" width="20">
+                    <uuid uuid="{b8d1c0de-0200-4c1e-9e57-000000000003}"/>
+                    <names>
+                        <name lang="en">Terminal</name>
+                    </names>
+                    <kindInformations>
+                        <kindInformation name="type">generic</kindInformation>
+                        <kindInformation name="function">generic</kindInformation>
+                    </kindInformations>
+                    <description>
+                        <circle antialias="false" diameter="8" style="line-style:normal;line-weight:normal;filling:none;color:black" x="-4" y="-4"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-20" y2="-4"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="4" y2="20"/>
+                        <terminal id="1" name="" orientation="n" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000001}" x="0" y="-20"/>
+                        <terminal id="2" name="" orientation="s" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000002}" x="0" y="20"/>
+                    </description>
+                </definition>
+            </element>
+            <element name="relay.elmt">
+                <definition height="60" hotspot_x="30" hotspot_y="30" link_type="simple" type="element" version="0.100" width="240">
+                    <uuid uuid="{b8d1c0de-0200-4c1e-9e57-000000000008}"/>
+                    <names>
+                        <name lang="en">Relay</name>
+                    </names>
+                    <description>
+                        <rect antialias="false" height="40" rx="0" ry="0" style="line-style:normal;line-weight:normal;filling:none;color:black" width="220" x="-20" y="-20"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="20" y2="30"/>
+                        <terminal id="1" name="1" orientation="s" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000004}" x="0" y="30"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="60" x2="60" y1="20" y2="30"/>
+                        <terminal id="2" name="2" orientation="s" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000005}" x="60" y="30"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="120" x2="120" y1="20" y2="30"/>
+                        <terminal id="3" name="3" orientation="s" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000006}" x="120" y="30"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="180" x2="180" y1="20" y2="30"/>
+                        <terminal id="4" name="4" orientation="s" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000007}" x="180" y="30"/>
+                    </description>
+                </definition>
+            </element>
+            <element name="motor.elmt">
+                <definition height="60" hotspot_x="30" hotspot_y="30" link_type="simple" type="element" version="0.100" width="240">
+                    <uuid uuid="{b8d1c0de-0200-4c1e-9e57-000000000013}"/>
+                    <names>
+                        <name lang="en">Motor</name>
+                    </names>
+                    <description>
+                        <rect antialias="false" height="40" rx="0" ry="0" style="line-style:normal;line-weight:normal;filling:none;color:black" width="220" x="-20" y="-20"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="0" x2="0" y1="-30" y2="-20"/>
+                        <terminal id="1" name="1" orientation="n" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000009}" x="0" y="-30"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="60" x2="60" y1="-30" y2="-20"/>
+                        <terminal id="2" name="2" orientation="n" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000010}" x="60" y="-30"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="120" x2="120" y1="-30" y2="-20"/>
+                        <terminal id="3" name="3" orientation="n" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000011}" x="120" y="-30"/>
+                        <line antialias="false" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="180" x2="180" y1="-30" y2="-20"/>
+                        <terminal id="4" name="4" orientation="n" type="Generic" uuid="{b8d1c0de-0200-4c1e-9e57-000000000012}" x="180" y="-30"/>
+                    </description>
+                </definition>
+            </element>
+        </category>
+    </collection>
+</project>
