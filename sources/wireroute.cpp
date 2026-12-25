@@ -99,11 +99,9 @@ namespace {
 
 		/// The first end moved by @p moved: its line goes along, and its
 		/// corner slides on the line after it
-		/// (points in between that would pass it stop there)
 	void moveFirstEnd(QList<QPointF> &points, const Run &run, const QPointF &moved)
 	{
 		for (int i = 0 ; i < run.corner ; ++i) points[i] += moved;
-		stopAt(points, run, along(points.at(run.corner), run.horizontal));
 		QPointF &corner = points[run.corner];
 		setAcross(corner, run.horizontal,
 				  across(corner, run.horizontal) + across(moved, run.horizontal));
@@ -193,6 +191,11 @@ QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
 	moveFirstEnd(points, run1, moved1);
 	points = reversed(points);
 	moveFirstEnd(points, run2, moved2);
+		//Not before both ends are moved: a single corner goes with each
+	stopAt(points, run2, along(points.at(run2.corner), run2.horizontal));
+	points = reversed(points);
+	stopAt(points, run1, along(points.at(run1.corner), run1.horizontal));
+	points = reversed(points);
 	if (folds(points, run2) && !pushCorner(points, back, run2)) return {};
 	points = reversed(points);
 	if (folds(points, run1) && !pushCorner(points, route, run1)) return {};

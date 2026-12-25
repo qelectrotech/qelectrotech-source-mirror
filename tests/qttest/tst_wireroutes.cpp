@@ -248,6 +248,10 @@ private slots:
 			//Imported ends may lie a little off the line: that is no move
 		QTest::newRow("ends off the grid") << Points{{0, 0.4}, {100, 0.4}} << e << w
 				<< QPointF(-10, 0) << none << Points{{-10, 0.4}, {100, 0.4}};
+			//Whichever end the wire was drawn from
+		QTest::newRow("point on the line, other end")
+				<< Points{{0, 0}, {40, 0}, {60, 0}, {60, 50}} << e << n
+				<< none << QPointF(-30, 0) << Points{{0, 0}, {30, 0}, {30, 50}};
 		QTest::newRow("ends meet, straight")
 				<< Points{{0, 0}, {30, 0}, {80, 0}} << e << w
 				<< QPointF(80, 0) << none << Points{};
