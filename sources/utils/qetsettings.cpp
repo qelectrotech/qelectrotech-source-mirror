@@ -706,6 +706,25 @@ namespace QetSettings
 	}
 
 	/**
+	* @brief checkWhileDrawing
+	* @return whether the quick checks of the Check panel run a moment
+	* after each edit, the status bar then telling what the edit brought
+	* in (LiveCheck). Off by default.
+	* @sa setCheckWhileDrawing
+	*/
+	bool checkWhileDrawing()
+	{
+		QSettings settings;
+		return settings.value("check_panel/while_drawing", false).toBool();
+	}
+
+	void setCheckWhileDrawing(bool check)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/while_drawing", check);
+	}
+
+	/**
 	* @brief newFolioTakesPreviousGroup
 	* @return whether a new folio starts with the group and sub-group of the
 	* folio it comes after (QETProject::addNewDiagram()), so a run of folios

@@ -56,7 +56,8 @@ class PasteNumberingImport
 						 Diagram *diagram,
 						 const DiagramContent &content,
 						 const QList<ElementAutoNumSchemeCommand::Scheme> &copied,
-						 const QList<QUndoCommand *> &extra = QList<QUndoCommand *>());
+						 const QList<QUndoCommand *> &extra = QList<QUndoCommand *>(),
+						 bool move = false);
 
 		static QList<ElementAutoNumSchemeCommand::Scheme> copiedBy(const QDomDocument &clipboard);
 };

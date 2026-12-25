@@ -609,11 +609,18 @@ QDomElement collectionOf(QDomDocument &document, const QSqlDatabase &db)
 	while (query.next())
 		entries.append({query.value(0).toString(), query.value(1).toString(), query.value(2).toInt(),
 						query.value(3).toBool(), query.value(4), {}});
+#ifdef Q_OS_WASM
+		//One after another in a browser: its main thread must not wait for
+		//threads
+	for (Entry &entry : entries)
+		entry.parsed.setContent(entry.content, QDomDocument::ParseOption::PreserveSpacingOnlyNodes);
+#else
 		//Each symbol parsed on its own document, all at once: the parsing
 		//was 2.3 s of 3.8 s opening f2099's 404 symbols one after another
 	QtConcurrent::blockingMap(entries, [](Entry &entry) {
 		entry.parsed.setContent(entry.content, QDomDocument::ParseOption::PreserveSpacingOnlyNodes);
 	});
+#endif
 	for (Entry &entry : entries) {
 		QDomElement item = document.importNode(entry.parsed.documentElement(), true).toElement();
 		entry.parsed = QDomDocument();

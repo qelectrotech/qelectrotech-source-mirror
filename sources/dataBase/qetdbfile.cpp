@@ -1574,19 +1574,34 @@ static bool readCopy(const QString &path, QDomDocument *document, QString *error
 		//Each table's too: the first save reuses those of the tables not
 		//written after the open (projectDataBase::openedDigests())
 	QFuture<std::pair<QString, QHash<QString, QByteArray>>> digest;
+#ifdef Q_OS_WASM
+		//Here and now in a browser: its main thread must not wait for
+		//threads
+	if (!saved_digest.isEmpty()) {
+		QHash<QString, QByteArray> tables;
+		const QString all = contentDigest(copy, {}, &tables);
+		digest = QtFuture::makeReadyValueFuture(std::make_pair(all, tables));
+	}
+#else
 	if (!saved_digest.isEmpty())
 		digest = QtConcurrent::run([copy]() {
 			QHash<QString, QByteArray> tables;
 			QString all = contentDigest(copy, {}, &tables);
 			return std::make_pair(all, tables);
 		});
+#endif
 		//A damaged index passes SQLite's quick check and the digest: the
 		//pages checked too, on a thread of their own, nothing written
 	QFuture<Repair> pages;
+#ifdef Q_OS_WASM
+	if (again)
+		pages = QtFuture::makeReadyValueFuture(repairPages(copy, path, false, true));
+#else
 	if (again)
 		pages = QtConcurrent::run([copy, path]() {
 			return repairPages(copy, path, false, true);
 		});
+#endif
 	const auto damaged = [&pages, &digest, again]() {
 		if (!pages.isValid()) return false;
 		const Repair found = pages.result();

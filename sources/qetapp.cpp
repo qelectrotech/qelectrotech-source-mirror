@@ -2740,6 +2740,8 @@ void QETApp::openConfigDialog(bool focus_materials_list)
 	cd.exec();
 	cd.setParent(nullptr, cd.windowFlags());
 	emit textGridChanged();
+	for (QETDiagramEditor *editor : diagramEditors())
+		editor->updateLiveCheck();
 
 #ifdef QET_SPACEMOUSE_SUPPORT
 	if (m_space_mouse_listener) {

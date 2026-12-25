@@ -40,15 +40,18 @@ QList<ElementAutoNumSchemeCommand::Scheme> PasteNumberingImport::copiedBy(const 
 	@param extra : commands the copy brings beside the paste itself
 	(the cable lines of a fragment, for example); they are pushed inside
 	the same macro, so one Ctrl+Z undoes all of it at once.
+	@param move : the paste moves what was cut (CutPaste::isMove())
 */
 void PasteNumberingImport::push(QWidget *parent,
 								Diagram *diagram,
 								const DiagramContent &content,
 								const QList<ElementAutoNumSchemeCommand::Scheme> &copied,
-								const QList<QUndoCommand *> &extra)
+								const QList<QUndoCommand *> &extra,
+								bool move)
 {
 	QETProject *project = diagram->project();
 	auto *paste = new PasteDiagramCommand(diagram, content);
+	paste->setMove(move);
 
 		//The paste and the commands beside it are one step: only the
 		//macros really need more than the single push.

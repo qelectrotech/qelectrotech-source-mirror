@@ -174,6 +174,8 @@ struct CableProperties
 	bool show_installation = true;
 	bool show_location = true;
 	bool show_length = true;
+		///Is the name of each core written beside its slash?
+	bool show_core_names = true;
 
 		///How each text is written -- font and alignment, keyed by the
 		///names listed on CableTextFormat. A text which is not in here
@@ -211,6 +213,7 @@ struct CableProperties
 				&& show_installation == other.show_installation
 				&& show_location == other.show_location
 				&& show_length == other.show_length
+				&& show_core_names == other.show_core_names
 				&& texts == other.texts
 				&& text_offset == other.text_offset
 				&& core_offset == other.core_offset;
@@ -406,6 +409,7 @@ class Cable : public QObject
 		bool m_show_installation = true;
 		bool m_show_location = true;
 		bool m_show_length = true;
+		bool m_show_core_names = true;
 			///The texts this cable writes its own way, by the names
 			///listed on CableTextFormat; everything not in here follows
 			///what the preferences say

@@ -76,6 +76,10 @@ namespace QetSettings
 	void setUnwiredSymbolsSkipStripTerminals(bool skip);
 	bool unwiredSymbolsSkipContacts();
 	void setUnwiredSymbolsSkipContacts(bool skip);
+		// Whether the quick checks run after each edit and the status bar
+		// tells what it brought in (LiveCheck). Off by default.
+	bool checkWhileDrawing();
+	void setCheckWhileDrawing(bool check);
 
 		// Whether a new folio takes the group and sub-group of the folio
 		// before it. Off by default.

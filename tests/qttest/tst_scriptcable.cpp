@@ -153,6 +153,8 @@ qet.redo();
 req(qet.setCableProperty(u,'comment','Control cabinet to motor'),'comment');
 req(qet.setCableProperty(u,'manufacturer_reference','REF-2'),'reference');
 req(qet.setCableProperty(u,'cross_section','1.5 mm2'),'cross-section');
+req(qet.cableProperties(u).show_core_names===true && qet.setCableProperty(u,'show_core_names','false')
+  && qet.cableProperties(u).show_core_names===false && qet.cableProperties(u).show_length===true,'core names');
 req(qet.setCableProperty(u,'text_offset_x','-12.5'),'offset');
 req(qet.setCableProperty(u,'show_location','false'),'visibility');
 req(qet.setCableProperty(u,'alignment.type','center'),'alignment');

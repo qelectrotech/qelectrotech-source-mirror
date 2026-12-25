@@ -18,6 +18,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "bomexport.h"
 #include "cable/cable.h"
+#include "cable/cablepart.h"
 #include "cable/editcablecommand.h"
 #include "cablelist/cablelistrows.h"
 #include "ElementsCollection/elementslocation.h"
@@ -154,6 +155,59 @@ class tst_cablelist : public QObject
 		QCOMPARE(rows, QStringList({QStringLiteral("=FACTORY+CP1-W1|0|1|"),
 									QStringLiteral("=FACTORY+CP1-W1|1|2|"),
 									QStringLiteral("=FACTORY+CP1-W1|2|3|")}));
+	}
+
+	void coreNamesCanBeLeftOffTheDrawing()
+	{
+		QETProject project;
+		Cable *w1 = cable(project, QStringLiteral("W1"));
+		QVERIFY(w1->properties().show_core_names);      //as ever, unless asked
+		QDomDocument document;
+		QVERIFY(!w1->toXml(document).hasAttribute(QStringLiteral("show_core_names")));
+
+		CableProperties properties = w1->properties();
+		properties.show_core_names = false;
+		w1->setProperties(properties);
+		const QDomElement saved = w1->toXml(document);
+		QCOMPARE(saved.attribute(QStringLiteral("show_core_names")), QStringLiteral("0"));
+		Cable copy(&project);
+		copy.fromXml(saved);
+		QVERIFY(!copy.properties().show_core_names);
+	}
+
+		//Without the names the cable takes the room of its line and its own
+		//texts, not all the way to the corner of the folio
+	void aCableWithoutCoreNamesStaysWhereItIs()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/cable_core_names.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		int parts = 0;
+		for (Diagram *folio : project.diagrams()) {
+			for (QGraphicsItem *item : folio->items()) {
+				auto *part = qgraphicsitem_cast<CablePart *>(item);
+				if (!part || !part->cable() || part->cable()->usedCores().isEmpty()) continue;
+				++parts;
+				for (const bool named : {true, false}) {
+					CableProperties properties = part->cable()->properties();
+					properties.show_core_names = named;
+					part->cable()->setProperties(properties);
+					QVERIFY(part->boundingRect().top() > 50);
+				}
+					//Upright and without a text of its own, the slashes
+					//reach out furthest: a click on them is the cable's
+				CableProperties bare;
+				part->cable()->setProperties(bare);
+				CableProperties unnamed = part->cable()->properties();
+				unnamed.show_core_names = false;
+				part->cable()->setProperties(unnamed);
+				part->setLine({300, 200}, {300, 400});
+				const QRectF box = part->boundingRect();
+				const QRectF grab = part->shape().boundingRect();
+				QVERIFY2(box.contains(grab), qPrintable(
+					QStringLiteral("%1 < %2").arg(grab.left()).arg(box.left())));
+			}
+		}
+		QVERIFY(parts > 0);
 	}
 
 	void oneRowPerCable()
