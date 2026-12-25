@@ -58,12 +58,12 @@ void WaitingContacts::readDevices()
 	m_placed.clear();
 	m_moved.clear();
 	m_known = false;
-		//With no contact waiting there is nothing to compare: they are read
-		//after the step which makes one wait
+		//With no contact waiting too: a step may make one wait and bring the
+		//device, as replacing the symbol of a coil does
 	if (!m_project->contactsFollowId()) return;
 	QHash<QUuid, DeviceById::Label> labels;
 	const Waits waiting = waitingContacts(&labels);
-	if (!waiting.isEmpty()) readDevices(waiting, labels);
+	readDevices(waiting, labels);
 }
 
 /**
@@ -272,7 +272,7 @@ void WaitingContacts::linkContacts()
 {
 	QHash<QUuid, DeviceById::Label> labels;
 	const Waits waiting = waitingContacts(&labels);
-	if (waiting.isEmpty() || !m_known) {
+	if (!m_known) {
 		readDevices();
 		return;
 	}
@@ -366,7 +366,7 @@ bool WaitingContacts::anotherWaits() const
 
 /**
 	@brief WaitingContacts::waitingContacts
-	@param labels : gets the labels of the devices, when a contact waits
+	@param labels : gets the labels of the devices
 	@return the ID each contact waits for by the contact's uuid, on folios
 	built or not. The place of one waiting at its own is slow to work out:
 	it is added only where a device has the label.
@@ -381,7 +381,6 @@ WaitingContacts::Waits WaitingContacts::waitingContacts(QHash<QUuid, DeviceById:
 	const QHash<QUuid, QPair<QString, QString>> placed_before = m_placed;
 	m_placed.clear();
 	m_moved.clear();
-	if (waiting.isEmpty()) return waiting;
 	*labels = DeviceById::labels(m_project);
 	if (at_own_place.isEmpty()) return waiting;
 

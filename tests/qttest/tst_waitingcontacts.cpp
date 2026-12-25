@@ -12,6 +12,7 @@
 #include <factory/elementfactory.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/element.h>
+#include <qetapp.h>
 #include <qetinformation.h>
 #include <qetproject.h>
 #include <qetresult.h>
@@ -26,11 +27,14 @@
 #include <undocommand/changeelementinformationcommand.h>
 #include <undocommand/deleteqgraphicsitemcommand.h>
 #include <undocommand/linkelementcommand.h>
+#include <undocommand/removediagramcommand.h>
 #include <diagramcommands.h>
 #include <diagramevent/macrolabels.h>
+#include <replacesymbols.h>
 #include <ui/placelabelpartdialog.h>
 
 #include <QAction>
+#include <QScopeGuard>
 #include <QDialog>
 #include <QDomDocument>
 #include <QInputDialog>
@@ -933,6 +937,105 @@ class tst_waitingcontacts : public QObject
 		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("K5"));
 		stack->redo();
 		QVERIFY(DeviceById::waitingId(plant.contact).isEmpty());
+	}
+
+		/// The contacts of the devices on a deleted folio wait for them
+	void theFolioOfTheCoilIsDeleted_data()
+	{
+		QTest::addColumn<bool>("built");
+		QTest::newRow("folios built") << true;
+		QTest::newRow("folios not built yet") << false;
+	}
+	void theFolioOfTheCoilIsDeleted()
+	{
+		QFETCH(bool, built);
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("folio.qet"));
+		QUuid contact, coil;
+		{
+			Plant plant;
+			plant.project.undoStack()->push(labelled(plant.coil, "K1"));
+			type(plant.contact, "K1");
+			contact = plant.contact->uuid();
+			coil = plant.coil->uuid();
+			plant.project.setFilePath(path);
+			QVERIFY(plant.project.write().isOk());
+		}
+		QETProject project(path);
+		if (built) project.loadFolios();
+		QUndoStack *stack = project.undoStack();
+		stack->push(new RemoveDiagramCommand(&project, project.folios().first()));
+		Element *left = project.buildSymbol(contact);
+		QVERIFY(left && left->isFree());
+		QCOMPARE(DeviceById::waitingId(left), QStringLiteral("K1"));
+		QCOMPARE(shown(left), QStringLiteral("K1"));
+		for (int i = 0 ; i < 2 ; ++i) {
+			stack->undo();
+			QCOMPARE(left->linkedElements().size(), 1);
+			QCOMPARE(left->linkedElements().first()->uuid(), coil);
+			QVERIFY(left->elementInformations().value(QStringLiteral("label")).toString().isEmpty());
+			stack->redo();
+			QVERIFY(left->isFree());
+			QCOMPARE(shown(left), QStringLiteral("K1"));
+		}
+			//The next one with the ID is linked
+		Element *next = place(left->diagram(), QStringLiteral("embed://import/coil.elmt"), QPointF(300, 100));
+		stack->push(labelled(next, "K1"));
+		QCOMPARE(left->linkedElements(), QList<Element *>({next}));
+	}
+
+		/// Without the option a deleted folio leaves the contacts as before
+	void aDeletedFolioWithTheOptionOff()
+	{
+		Plant plant(false);
+		plant.contact->linkToElement(plant.coil);
+		const DiagramContext before = plant.contact->elementInformations();
+		plant.project.undoStack()->push(new RemoveDiagramCommand(&plant.project, plant.first));
+		QCOMPARE(plant.contact->elementInformations(), before);
+		QCOMPARE(plant.contact->allLinkedElements(), QList<Element *>({plant.coil}));
+		plant.project.undoStack()->undo();
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+	}
+
+		/// A coil replaced by another symbol: its contacts go to that one.
+		/// A waiting contact replaced waits for the same device
+	void theSymbolsAreReplaced()
+	{
+		Plant plant;
+			//As the editor does: the new symbol is found by the project's number
+		QETApp::registerProject(&plant.project);
+		const auto forget = qScopeGuard([&plant] {QETApp::unregisterProject(&plant.project);});
+		QUndoStack *stack = plant.project.undoStack();
+		stack->push(labelled(plant.coil, "K1"));
+		type(plant.contact, "K1");
+		const QString other = define(plant.project, QStringLiteral("coil2"),
+									 QStringLiteral("master"), QStringLiteral("coil"));
+		auto result = ReplaceSymbols::build(plant.first, {plant.coil},
+											ElementsLocation(other, &plant.project));
+		QVERIFY2(result.command, qPrintable(result.problem));
+		stack->push(result.command);
+		QCOMPARE(plant.contact->linkedElements().size(), 1);
+		QVERIFY(plant.contact->linkedElements().first() != plant.coil);
+		QCOMPARE(shown(plant.contact), QStringLiteral("K1"));
+		stack->undo();
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		stack->redo();
+		QVERIFY(!plant.contact->isFree() && plant.contact->linkedElements().first() != plant.coil);
+
+		Element *waiting = place(plant.second, plant.contact_symbol, QPointF(300, 300),
+								 {{QStringLiteral("location"), QStringLiteral("FIELD")}});
+		type(waiting, "+FIELD-K7");
+		QCOMPARE(DeviceById::waitingId(waiting), QStringLiteral("+FIELD-K7"));
+		const QString nc = define(plant.project, QStringLiteral("nc"), QStringLiteral("slave"),
+								  QStringLiteral("simple"),
+								  QStringLiteral("<kindInformation name=\"state\">NC</kindInformation>"));
+		result = ReplaceSymbols::build(plant.second, {waiting}, ElementsLocation(nc, &plant.project));
+		QVERIFY2(result.command, qPrintable(result.problem));
+		stack->push(result.command);
+		QStringList ids;
+		for (Element *element : plant.second->elements())
+			if (element != plant.contact) ids << DeviceById::waitingId(element);
+		QCOMPARE(ids, QStringList({"+FIELD-K7"}));
 	}
 
 		/// A copy keeps neither the ID nor how it was kept

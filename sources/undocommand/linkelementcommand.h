@@ -23,6 +23,7 @@
 #include <QUndoCommand>
 #include <QMap>
 
+class Diagram;
 class Element;
 
 /**
@@ -53,6 +54,12 @@ class LinkElementCommand : public QUndoCommand
 			/// Leave the contact with no device, waiting for the one of the ID
 			/// @p id (@sa DeviceById::waitingId()); empty for none
 		void setWaitingId(const QString &id);
+			/// Under @p parent, let the contacts linked to @p device wait for
+			/// it, where they may: for a step which takes the device away.
+			/// Those on @p gone_folio and those in @p gone go with it
+		static void leaveWaiting(Element *device, QUndoCommand *parent,
+								 const QList<Element *> &gone,
+								 const Diagram *gone_folio = nullptr);
 			/// Not to show the folio of the element: for a link which is not
 			/// what the user is working on
 		void setQuiet(bool quiet) { m_quiet = quiet; }

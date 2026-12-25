@@ -28,6 +28,7 @@
 #include "undocommand/addgraphicsobjectcommand.h"
 #include "qgimanager.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
+#include "undocommand/linkelementcommand.h"
 
 #include <QHash>
 #include <QLineF>
@@ -76,7 +77,9 @@ namespace {
 	const QStringList kept_informations {
 		QStringLiteral("label"), QStringLiteral("formula"), QStringLiteral("formula_id"),
 		QStringLiteral("plant"), QStringLiteral("location"),
-		QStringLiteral("function"), QStringLiteral("comment")};
+		QStringLiteral("function"), QStringLiteral("comment"),
+			//How a contact keeps the ID it waits for (DeviceById::KeptId)
+		QStringLiteral("waits_at_own_place"), QStringLiteral("waits_for_full_id")};
 
 	/**
 		@return the name a terminal is matched by when a symbol is
@@ -177,6 +180,9 @@ ReplaceSymbols::Result ReplaceSymbols::build(Diagram *diagram, const QList<Eleme
 		gone << wire;
 	for (Element *element : elements)
 		gone << element;
+		//The contacts of a device wait for the symbol which takes its place
+	for (Element *element : elements)
+		LinkElementCommand::leaveWaiting(element, undo, elements);
 	new RemoveItemsCommand(diagram, gone, undo);
 
 	QHash<Terminal *, Terminal *> terminals;

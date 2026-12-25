@@ -380,6 +380,22 @@ void LinkElementCommand::setWaitingId(const QString &id)
 	m_waiting_id = DeviceById::toKeep(m_element, id);
 }
 
+void LinkElementCommand::leaveWaiting(Element *device, QUndoCommand *parent,
+									  const QList<Element *> &gone,
+									  const Diagram *gone_folio)
+{
+	if (device->linkType() != Element::Master
+		|| device->elementData().m_master_type == ElementData::PLC) return;
+	for (Element *contact : device->linkedElements()) {
+		if (!DeviceById::canWait(contact) || gone.contains(contact)
+			|| contact->diagram() == gone_folio) continue;
+		auto *command = new LinkElementCommand(contact, parent);
+		command->unlinkAll();
+		command->m_waiting_id = DeviceById::idToWaitFor(contact, device);
+		command->setQuiet(true);
+	}
+}
+
 /**
 	@brief LinkElementCommand::updateWaitingIds
 	A contact linked or let go by this command waits for no device any
