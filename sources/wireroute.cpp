@@ -108,7 +108,8 @@ namespace {
 	}
 
 		/// The end came past its corner: the line after the corner is pushed
-		/// ahead of it. False if that line ends in the other terminal
+		/// ahead of it, unless the other end pushed it further already.
+		/// False if that line ends in the other terminal
 	bool pushCorner(QList<QPointF> &points, const QList<QPointF> &route, const Run &run)
 	{
 		const qreal line = along(route.at(run.corner), run.horizontal);
@@ -118,8 +119,45 @@ namespace {
 		if (last == route.size() - 1) return false;
 		const qreal ahead = along(points.at(run.corner - 1), run.horizontal)
 				+ (run.corner == 1 ? run.way * stub : 0);
-		for (int i = run.corner ; i <= last ; ++i) setAlong(points[i], run.horizontal, ahead);
+		if (run.way * (ahead - along(points.at(run.corner), run.horizontal)) > 0)
+			for (int i = run.corner ; i <= last ; ++i)
+				setAlong(points[i], run.horizontal, ahead);
 		return true;
+	}
+
+		/// The points on a line of @p route stay between its two corners
+		/// where these are now, and in their order from one to the other
+	void keepBetween(QList<QPointF> &points, const QList<QPointF> &route)
+	{
+		for (int from = 0 ; from < route.size() ; ) {
+			const Run run = runOf(route.mid(from), Qet::North);
+			if (!run.corner) return;
+			const int to = from + run.corner;
+			const qreal a = along(points.at(from), run.horizontal);
+			const qreal b = along(points.at(to), run.horizontal);
+			QList<qreal> places;
+			for (int i = from + 1 ; i < to ; ++i)
+				places << qBound(std::min(a, b), along(points.at(i), run.horizontal), std::max(a, b));
+			std::sort(places.begin(), places.end());
+			if (a > b) std::reverse(places.begin(), places.end());
+			for (int i = from + 1 ; i < to ; ++i)
+				setAlong(points[i], run.horizontal, places.at(i - from - 1));
+			from = to;
+		}
+	}
+
+		/// The first point where @p points goes back over the line it came
+		/// by, 0 if there is none
+	int turnsBack(const QList<QPointF> &points)
+	{
+		for (int i = 1 ; i + 1 < points.size() ; ++i) {
+			const QPointF in = points.at(i) - points.at(i - 1);
+			const QPointF out = points.at(i + 1) - points.at(i);
+			if ((equal(in.x(), 0) && equal(out.x(), 0) && in.y() * out.y() < 0)
+				|| (equal(in.y(), 0) && equal(out.y(), 0) && in.x() * out.x() < 0))
+				return i;
+		}
+		return 0;
 	}
 
 	QList<QPointF> reversed(QList<QPointF> points)
@@ -164,7 +202,8 @@ namespace {
 	@param moved1 @param moved2 how far each end moved since
 	@return the route between the ends where they are now. Empty if the wire
 	is better routed anew: a straight wire or one with a single corner whose
-	symbol came to the other side of it.
+	symbol came to the other side of it, or one that would go through its
+	symbol.
 */
 QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
 									 Qet::Orientation orientation1,
@@ -196,12 +235,28 @@ QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
 	points = reversed(points);
 	stopAt(points, run1, along(points.at(run1.corner), run1.horizontal));
 	points = reversed(points);
-	if (folds(points, run2) && !pushCorner(points, back, run2)) return {};
+		//Both are looked at before either is pushed, for the same route from
+		//whichever end the wire was drawn
+	const bool push2 = folds(points, run2), push1 = folds(reversed(points), run1);
+	if (push2 && !pushCorner(points, back, run2)) return {};
 	points = reversed(points);
-	if (folds(points, run1) && !pushCorner(points, route, run1)) return {};
+	if (push1 && !pushCorner(points, route, run1)) return {};
 		//The line pushed ahead of one end may be the last one of the other
-	if (folds(reversed(points), run2)) return {};
+	if (folds(points, run1) || folds(reversed(points), run2)) return {};
+	keepBetween(points, route);
 	points = withoutDoubles(points);
+		//The line between two others has no length any more: they are one
+		//now, without a loose tail
+	if (!turnsBack(withoutDoubles(route))) {
+		while (const int tail = turnsBack(points)) {
+			points.removeAt(tail);
+			points = withoutDoubles(points);
+		}
+	}
+		//Not through a symbol the wire did not go through before
+	if ((run1.faced && leavesBackwards(points, orientation1))
+		|| (run2.faced && leavesBackwards(reversed(points), orientation2)))
+		return {};
 		//The ends stand on each other: there is no line left to draw
 	return points.size() < 2 ? QList<QPointF>() : points;
 }

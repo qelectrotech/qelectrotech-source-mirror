@@ -258,6 +258,33 @@ private slots:
 		QTest::newRow("ends meet, one corner")
 				<< Points{{0, 200}, {0, 0}, {-50, 0}} << n << e
 				<< none << QPointF(50, 200) << Points{};
+			//The next line keeps its points between its corners
+		const Points level {{0, 0}, {0, 40}, {90, 40}, {200, 40}, {200, 140}};
+		QTest::newRow("corner passes a point") << level << s << n
+				<< QPointF(130, 0) << none
+				<< Points{{130, 0}, {130, 40}, {200, 40}, {200, 140}};
+		QTest::newRow("corner passes the next one") << level << s << n
+				<< QPointF(250, 0) << none
+				<< Points{{250, 0}, {250, 40}, {200, 40}, {200, 140}};
+			//No line goes back over the one before it
+		QTest::newRow("no tail")
+				<< Points{{0, 0}, {50, 0}, {50, 40}, {20, 40}, {20, 100}, {200, 100}} << e << w
+				<< QPointF(0, 40) << none
+				<< Points{{0, 40}, {20, 40}, {20, 100}, {200, 100}};
+		QTest::newRow("no tail through the symbol")
+				<< Points{{0, 0}, {0, 80}, {200, 80}, {200, 0}} << s << s
+				<< none << QPointF(-200, -100) << Points{};
+		QTest::newRow("on its corner, through the symbol")
+				<< Points{{0, 0}, {90, 0}, {90, -70}, {0, -70}, {0, -110}} << e << s
+				<< QPointF(90, -70) << none << Points{};
+			//One line between both ends
+		QTest::newRow("no room between the ends")
+				<< Points{{0, 0}, {0, 30}, {0, 80}, {100, 80}, {100, 180}} << s << n
+				<< none << QPointF(60, -150) << Points{};
+		QTest::newRow("pushed by both")
+				<< Points{{0, 0}, {0, 20}, {100, 20}, {100, 0}} << s << s
+				<< QPointF(0, 30) << QPointF(0, 35)
+				<< Points{{0, 30}, {0, 45}, {100, 45}, {100, 35}};
 		QTest::newRow("no length") << Points{{5, 5}, {5, 5}} << e << w
 				<< QPointF(10, 0) << none << Points{};
 	}
