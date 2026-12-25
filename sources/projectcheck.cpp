@@ -850,9 +850,10 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 		"AND TRIM(COALESCE(ei.manufacturer_reference, '')) = '' "
 		"AND COALESCE(LOWER(TRIM(ei.exclude_from_bom)), '') NOT IN ('true', '1', 'yes', 'on') "
 		//The parts list's junctionFilter(): a terminal-type symbol with no
-		//label, designation or manufacturer is a dot where wires branch
+		//label, designation, manufacturer or EAN is a dot where wires branch
 		"AND NOT (e.type = 'terminal' AND IFNULL(ei.label, '') = '' "
-		"AND IFNULL(ei.designation, '') = '' AND IFNULL(ei.manufacturer, '') = '') "
+		"AND IFNULL(ei.designation, '') = '' AND IFNULL(ei.manufacturer, '') = '' "
+		"AND IFNULL(ei.ean, '') = '') "
 		"ORDER BY (SELECT pos FROM diagram WHERE uuid = e.diagram_uuid), e.pos"));
 	QHash<QString, QString> names;
 	FolioTexts folios(project);
