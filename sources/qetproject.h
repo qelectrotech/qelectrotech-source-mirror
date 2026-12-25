@@ -657,6 +657,9 @@ class QETProject : public QObject
 		void diagramRemoved(QETProject *, Diagram *);
 		void projectModified(QETProject *, bool);
 		void undoStackIndexChanged(int index);
+			/// A setting of the project was stored, or one of the
+			/// application its checks go by was changed
+		void settingsChanged();
 		void projectDiagramsOrderChanged(QETProject *, int, int);
 		void diagramUsedTemplate(TitleBlockTemplatesCollection *, const QString &);
 		void readOnlyChanged(QETProject *, bool);
@@ -821,7 +824,7 @@ class QETProject : public QObject
 			/// File path this project is saved to
 		QString m_file_path;
 			/// Current state of the project
-		ProjectState m_state;
+		ProjectState m_state = Ok;
 			/// Diagrams carried by the project
 		QList<Diagram *> m_diagrams_list;
 			/// Project title

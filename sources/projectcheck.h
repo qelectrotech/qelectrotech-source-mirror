@@ -101,6 +101,9 @@ class ProjectCheck
 			QUuid diagram;                   ///< the symbol's folio
 			QList<QUuid> wires;              ///< wires, found when shown, on
 											 ///< the folio diagram if given
+			int thing = 0;                   ///< places of one thing (a coil
+											 ///< and its contacts, the wires of
+											 ///< one potential) share a number
 			bool canShow() const {return item || !element.isNull() || !drawing.isNull() || !wires.isEmpty();}
 		};
 
@@ -115,6 +118,16 @@ class ProjectCheck
 				/// then leaves the places out, which may change (the
 				/// wire met first of a potential) while it stays
 			bool ids_only = false;
+				/// What is wrong, piece by piece (the types that meet, the
+				/// cables), and how many are too many: for LiveCheck, to
+				/// tell a finding that got worse. Without them the text says
+			QStringList what;
+			int count = 0;
+				/// Of a duplicate: the label they share, and how each is
+				/// written, with the formula where it has one: "%f-K1" is
+				/// the same on whatever folio
+			QString label;
+			QStringList written;
 				/// Wires any one of which names what the finding is about,
 				/// sorted: accepted by the first, it stays accepted while
 				/// that wire is there, whichever others come or go
