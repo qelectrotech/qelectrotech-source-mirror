@@ -169,6 +169,7 @@ QStringList QETInformation::elementInfoKeys()
 						 ELMT_NOTES,
 						 ELMT_MACHINE_MANUFACTURER_REF,
 						 ELMT_SUPPLIER,
+						 ELMT_EAN,
 						 ELMT_QUANTITY,
 						 ELMT_UNITY,
 						 ELMT_WIDTH,
@@ -288,7 +289,8 @@ bool QETInformation::usesTerminalConductorInfo(const QString &composite_text)
 /**
 	@brief QETInformation::terminalStripInfoKeys
 	@return the information a text of a terminal symbol can read from the
-	terminal strip it is assigned to: its name, installation and location.
+	terminal strip it is assigned to: its name, installation and location,
+	and where the other symbols joined to the same block are drawn.
 	Nothing of it is stored in the symbol; it is empty while the terminal
 	is in no strip.
 */
@@ -296,7 +298,8 @@ QStringList QETInformation::terminalStripInfoKeys()
 {
 	static const QStringList keys { ELMT_TERMINAL_STRIP,
 									ELMT_TERMINAL_STRIP_INSTALLATION,
-									ELMT_TERMINAL_STRIP_LOCATION };
+									ELMT_TERMINAL_STRIP_LOCATION,
+									ELMT_TERMINAL_STRIP_DRAWINGS };
 	return keys;
 }
 
@@ -447,6 +450,7 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == ELMT_MANUFACTURER_REF)            return QObject::tr("Order number");
 	else if (info == ELMT_MACHINE_MANUFACTURER_REF)    return QObject::tr("Internal number");
 	else if (info == ELMT_SUPPLIER)                    return QObject::tr("Supplier");
+	else if (info == ELMT_EAN)                         return QObject::tr("EAN");
 	else if (info == ELMT_QUANTITY)                    return QObject::tr("Quantity");
 	else if (info == ELMT_UNITY)                       return QObject::tr("Unity");
 	else if (info == ELMT_WIDTH)					   return QObject::tr("Width [mm]");
@@ -511,6 +515,7 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == ELMT_TERMINAL_STRIP)                return QObject::tr("Terminal strip");
 	else if (info == ELMT_TERMINAL_STRIP_INSTALLATION)   return QObject::tr("Terminal strip installation");
 	else if (info == ELMT_TERMINAL_STRIP_LOCATION)       return QObject::tr("Terminal strip location");
+	else if (info == ELMT_TERMINAL_STRIP_DRAWINGS)       return QObject::tr("Other drawings of the terminal");
 
 	QString property;
 	int connection = 0;
@@ -535,6 +540,12 @@ QStringList QETInformation::elementCustomInfoKeys(const QStringList &keys)
 			<< QStringLiteral("auto_num_locked")
 			<< QStringLiteral("potential_isolating")
 			<< QStringLiteral("label_shown")
+				//DeviceById::KeptId::own_place
+			<< QStringLiteral("waits_at_own_place")
+				//DeviceById::KeptId::full_id
+			<< QStringLiteral("waits_for_full_id")
+				//DeviceById::KeptId::waits
+			<< QStringLiteral("waits_for_device")
 				//A terminal's clamping points have a field of their own
 				//(issue #2136)
 			<< QStringLiteral("terminal_clamping_points")
@@ -591,6 +602,7 @@ QStringList QETInformation::elementEditorElementInfoKeys()
 						 ELMT_NOTES,
 						 ELMT_MACHINE_MANUFACTURER_REF,
 						 ELMT_SUPPLIER,
+						 ELMT_EAN,
 						 ELMT_QUANTITY,
 						 ELMT_UNITY,
 						 ELMT_WIDTH,

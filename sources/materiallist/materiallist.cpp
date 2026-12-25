@@ -232,7 +232,8 @@ QStringList MaterialList::columnsForBlock(int block)
 		QStringLiteral("height"),
 		QStringLiteral("depth"),
 		QStringLiteral("unit_price"),
-		QStringLiteral("labour_time")
+		QStringLiteral("labour_time"),
+		QStringLiteral("ean")
 	};
 
 	static const QStringList auxiliary_columns = {
@@ -319,10 +320,29 @@ bool MaterialList::isArticleBound(const QString &column)
 		QStringLiteral("depth"),
 		QStringLiteral("unit_price"),
 		QStringLiteral("labour_time"),
+		QStringLiteral("ean"),
 		QStringLiteral("auxiliary")
 	};
 
 	return article_columns.contains(column);
+}
+
+/**
+	@brief MaterialList::ean
+	@return the EAN among @p values, a line of a material file. The online
+	catalogue and the files made from it keep it in a column of their own,
+	GTIN: the same number, read from there when the EAN column says nothing.
+*/
+QString MaterialList::ean(const QMap<QString, QString> &values)
+{
+	for (const QString &column : {QETInformation::ELMT_EAN, QStringLiteral("GTIN"),
+								  QStringLiteral("gtin")}) {
+		const QString value = values.value(column).trimmed();
+		if (!value.isEmpty()) {
+			return value;
+		}
+	}
+	return QString();
 }
 
 /**
@@ -340,10 +360,13 @@ QHash<QString, QString> MaterialList::elementInfoFor(const MaterialRecord &recor
 {
 	QHash<QString, QString> infos;
 	for (const QString &column : columnsForBlock(block)) {
-		if (!record.values.contains(column)) {
+		const bool is_ean = column == QETInformation::ELMT_EAN;
+		if (!record.values.contains(column)
+				&& !(is_ean && (record.values.contains(QStringLiteral("GTIN"))
+								|| record.values.contains(QStringLiteral("gtin"))))) {
 			continue;
 		}
-		const QString value = record.value(column);
+		const QString value = is_ean ? ean(record.values) : record.value(column);
 		if (value.isEmpty() && !isArticleBound(column)) {
 			continue;
 		}

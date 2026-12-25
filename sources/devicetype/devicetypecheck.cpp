@@ -18,9 +18,11 @@
 #include "devicetypecheck.h"
 
 #include "../ElementsCollection/elementslocation.h"
+#include "../devicebyid.h"
 #include "../diagram.h"
 #include "../duplicatelabels.h"
 #include "../qetgraphicsitem/element.h"
+#include "../qetgraphicsitem/structureboxitem.h"
 #include "../qetgraphicsitem/terminal.h"
 #include "../qetinformation.h"
 #include "../qetproject.h"
@@ -278,9 +280,14 @@ namespace DeviceTypeCheck
 
 			QHash<QString, int> index;
 			QHash<Element *, QString> place_of;
-			const auto placeOf = [&place_of](Element *head) {
-				if (!place_of.contains(head))
-					place_of.insert(head, DuplicateLabels::place(head));
+			QHash<Diagram *, QList<const StructureBoxItem *>> boxes;
+			const auto placeOf = [&place_of, &boxes](Element *head) {
+				if (!place_of.contains(head)) {
+					Diagram *folio = head->diagram();
+					if (!boxes.contains(folio))
+						boxes.insert(folio, StructureBoxItem::boxesOf(folio));
+					place_of.insert(head, DuplicateLabels::place(head, boxes.value(folio)));
+				}
 				return place_of.value(head);
 			};
 			const bool all = project->followDeviceTypes();
@@ -311,6 +318,14 @@ namespace DeviceTypeCheck
 					else
 						device.symbols.append(element);
 				}
+			}
+				//A contact waiting for a device is not yet part of it. While
+				//the device is not drawn, its contacts are all there is of it
+			for (Device &device : list) {
+				if (!(device.symbols.first()->linkType() & Element::Master)) continue;
+				device.symbols.removeIf([only](const QPointer<Element> &symbol) {
+					return symbol != only && DeviceById::holdsKeptId(symbol);
+				});
 			}
 			if (only) {
 				const QString wanted = designationOf(placeOf(headOf(only)), only_label);

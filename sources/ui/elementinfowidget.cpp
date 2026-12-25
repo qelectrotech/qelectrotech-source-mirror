@@ -151,6 +151,7 @@ void ElementInfoWidget::setElement(Element *element)
 	}
 
 	connect(m_element.data(), &Element::elementInfoChange, this, &ElementInfoWidget::elementInfoChange);
+	watchTerminalLabelling();
 }
 
 void ElementInfoWidget::setElements(const QList<Element *> &elements)
@@ -173,6 +174,7 @@ void ElementInfoWidget::setElements(const QList<Element *> &elements)
 	}
 	m_element = m_elements.isEmpty() ? nullptr : m_elements.first().data();
 	updateUi();
+	watchTerminalLabelling();
 }
 
 void ElementInfoWidget::applyMultiChanges(QHash<Element *, DiagramContext> &contexts,
@@ -250,7 +252,13 @@ void ElementInfoWidget::applyMultiChanges(QHash<Element *, DiagramContext> &cont
 	applyBoolFlag(m_potential_isolating_cb, QStringLiteral("potential_isolating"), false, false);
 	applyBoolFlag(m_exclude_from_bom_cb, QStringLiteral("exclude_from_bom"), false, false);
 	applyBoolFlag(m_outside_box_cb, QETInformation::ELMT_OUTSIDE_BOX, true, false);
-	applyBoolFlag(m_label_shown_cb, QStringLiteral("label_shown"), false, true);
+		//While the project hides the names, a ticked box is a choice which
+		//must be kept (@sa QETProject::terminalNameHidden)
+	const Diagram *d = alive.first()->diagram();
+	const bool name_hidden_by_project = d && d->project()
+			&& d->project()->terminalNameHidden();
+	applyBoolFlag(m_label_shown_cb, QStringLiteral("label_shown"), false,
+				  !name_hidden_by_project);
 
 	if (freeze_changes && m_freeze_cb && !m_freeze_cb->isHidden() && m_freeze_cb->isEnabled()) {
 		const Qt::CheckState st = m_freeze_cb->checkState();
@@ -534,6 +542,14 @@ void ElementInfoWidget::buildInterface()
 				m_multi_edited_keys.insert(str);
 			}
 		});
+			//The ID of a device links the contacts which wait for it: what
+			//takes the ID back takes back those links
+		if (str == QETInformation::ELMT_LABEL || str == QETInformation::ELMT_PLANT
+			|| str == QETInformation::ELMT_LOCATION)
+			eipw->setUndoneByProject([this]() {
+				return m_live_edit && m_element && m_element->diagram()
+						&& m_element->diagram()->project()->contactsFollowId();
+			});
 		ui->scroll_vlayout->addWidget(eipw);
 		m_eipw_list << eipw;
 	}
@@ -861,7 +877,8 @@ void ElementInfoWidget::updateUi()
 		initCheckBox(m_freeze_cb, true, true, [](Element *el) {
 			return el->isFreezeLabel();
 		});
-		initCheckBox(m_label_shown_cb, true, true, [](Element *el) {
+			//A terminal only may have its name hidden (Element::labelShown)
+		initCheckBox(m_label_shown_cb, any_terminal, all_terminal, [](Element *el) {
 			return el->labelShown();
 		});
 
@@ -882,6 +899,7 @@ void ElementInfoWidget::updateUi()
 	}
 	if (m_label_shown_cb) {
 		m_label_shown_cb->setChecked(m_element->labelShown());
+		m_label_shown_filled = m_label_shown_cb->isChecked();
 	}
 	if (m_clamping_points_le) {
 		m_clamping_points_le->setText(
@@ -997,9 +1015,21 @@ DiagramContext ElementInfoWidget::currentInfo() const
 	// The name is drawn unless the element says otherwise: only a name
 	// which is not drawn needs an information, so that elements which
 	// draw it keep their files exactly as they are.
-	if (m_label_shown_cb) {
+	// A box which says what it said when it was filled is no choice: the
+	// project may have changed what it stands for since.
+	if (m_label_shown_cb
+		&& m_label_shown_cb->isChecked() != m_label_shown_filled) {
+		const Diagram *d = m_element->diagram();
+		const bool name_hidden_by_project = d && d->project()
+				&& d->project()->terminalNameHidden();
 		if (m_label_shown_cb->isChecked()) {
-			info_.remove(QStringLiteral("label_shown"));
+				//While the project hides the names, a ticked box is a
+				//choice which must be kept
+			if (name_hidden_by_project) {
+				info_.addValue(QStringLiteral("label_shown"), QStringLiteral("true"));
+			} else {
+				info_.remove(QStringLiteral("label_shown"));
+			}
 		} else {
 			info_.addValue(QStringLiteral("label_shown"), QStringLiteral("false"));
 		}
@@ -1118,6 +1148,71 @@ void ElementInfoWidget::updateFreezeRow()
 	}
 	m_freeze_cb->setEnabled(!formula->text().isEmpty() || m_freeze_cb->isChecked());
 	updateNumberRow();
+}
+
+/**
+	@brief ElementInfoWidget::watchTerminalLabelling
+	Follow the terminal labelling of the project of the edited elements
+*/
+void ElementInfoWidget::watchTerminalLabelling()
+{
+	disconnect(m_labelling_connection);
+	const Diagram *d = m_element ? m_element->diagram() : nullptr;
+	if (d && d->project()) {
+		m_labelling_connection = connect(
+					d->project(), &QETProject::terminalLabellingChanged,
+					this, &ElementInfoWidget::terminalLabellingChanged);
+	}
+}
+
+/**
+	@brief ElementInfoWidget::labelShownState
+	@return what the "Show name" box must say of the edited elements
+*/
+Qt::CheckState ElementInfoWidget::labelShownState() const
+{
+	if (!isMultiEdit()) {
+		return m_element && m_element->labelShown() ? Qt::Checked
+													: Qt::Unchecked;
+	}
+	int shown = 0;
+	int all = 0;
+	for (const auto &element : m_elements) {
+		if (element) {
+			++all;
+			if (element->labelShown()) ++shown;
+		}
+	}
+	return shown == 0 ? Qt::Unchecked
+					  : shown == all ? Qt::Checked : Qt::PartiallyChecked;
+}
+
+/**
+	@brief ElementInfoWidget::terminalLabellingChanged
+	The project draws the names of its terminals another way: the "Show
+	name" box says what is drawn now. A choice not applied yet stays.
+*/
+void ElementInfoWidget::terminalLabellingChanged()
+{
+	if (!m_label_shown_cb || !m_element) {
+		return;
+	}
+	const Qt::CheckState state = labelShownState();
+	if (isMultiEdit()) {
+		const bool chosen = m_label_shown_cb->checkState()
+				!= m_multi_initial_checks.value(m_label_shown_cb);
+		m_multi_initial_checks.insert(m_label_shown_cb, state);
+		if (!chosen) {
+			m_label_shown_cb->setTristate(state == Qt::PartiallyChecked);
+			m_label_shown_cb->setCheckState(state);
+		}
+		return;
+	}
+	const bool chosen = m_label_shown_cb->isChecked() != m_label_shown_filled;
+	m_label_shown_filled = state == Qt::Checked;
+	if (!chosen) {
+		m_label_shown_cb->setChecked(m_label_shown_filled);
+	}
 }
 
 /**
@@ -1508,6 +1603,15 @@ void ElementInfoWidget::elementInfoChange()
 		current_info.remove((QETInformation::ELMT_LABEL ));
 	}
 
-	if(current_info != elmt_info)
+		//currentInfo() leaves a box nobody clicked out: an undo or a
+		//redo may have changed what it must say
+	const bool box_is_right = !m_label_shown_cb
+			|| m_label_shown_cb->isChecked() == m_element->labelShown();
+
+	if (current_info != elmt_info || !box_is_right) {
 		updateUi();
+	} else if (m_label_shown_cb) {
+			//The choice is stored: from now on the box is as filled
+		m_label_shown_filled = m_label_shown_cb->isChecked();
+	}
 }

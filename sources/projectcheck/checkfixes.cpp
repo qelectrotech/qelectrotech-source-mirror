@@ -20,6 +20,7 @@
 
 #include "../autoNum/elementautonumschemecommand.h"
 #include "../diagram.h"
+#include "../devicebyid.h"
 #include "../duplicatelabels.h"
 #include "../qetgraphicsitem/conductor.h"
 #include "../qetgraphicsitem/element.h"
@@ -114,11 +115,22 @@ Plan contactPlan(QETProject *project, Element *contact)
 	Plan plan;
 	if (contact->linkType() != Element::Slave || !contact->isFree()) return plan;
 	if (contact->elementData().m_slave_type == ElementData::PLCSlave) return plan;
-	const QString label = DuplicateLabels::displayedLabel(contact).trimmed();
+	QString label = DuplicateLabels::displayedLabel(contact).trimmed();
 	if (label.isEmpty()) return plan;
 	Element *master = nullptr;
 	int count = 0;
-	for (Diagram *d : project->diagrams())
+		//The ID it waits for may say the place too
+	const QString id = DeviceById::waitingId(contact);
+	if (!id.isEmpty()) {
+		const auto found = DeviceById::find(DeviceById::devicesFor(contact, id), id,
+				DeviceById::keptWithPlace(contact->elementInformations()));
+		count = int(found.size());
+		if (count == 1) {
+			master = project->buildSymbol(found.first().uuid);
+			label = found.first().label;
+		}
+	}
+	else for (Diagram *d : project->diagrams())
 		for (Element *e : d->elements())
 			if (e->linkType() == Element::Master
 				&& e->elementData().m_master_type != ElementData::PLC
@@ -126,7 +138,7 @@ Plan contactPlan(QETProject *project, Element *contact)
 				master = e;
 				++count;
 			}
-	if (count != 1 || !LinkElementCommand::isLinkable(contact, master)) return plan;
+	if (count != 1 || !master || !LinkElementCommand::isLinkable(contact, master)) return plan;
 	//: %1 is the device's label, %2 a folio
 	plan.label = QCoreApplication::translate("CheckFixes", "Link it to %1 on folio %2")
 			.arg(label, folioName(master->diagram()));

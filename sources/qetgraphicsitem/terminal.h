@@ -109,6 +109,8 @@ class Terminal : public QGraphicsObject
 			/// the element's rotation and mirror are applied
 		Qet::Orientation definitionOrientation() const { return d->m_orientation; }
 		QPointF dockConductor() const;
+			/// The line it is drawn as, in the coordinates of its symbol
+		QLineF stem() const {return QLineF(dock_elmt_, mapToParent(mapFromScene(dockConductor())));}
 		void updateConductor();
 		void shiftInSymbol(const QPointF &offset);
 		bool isLinkedTo(Terminal *);
@@ -204,6 +206,7 @@ QList<Terminal *> relatedPotentialTerminal (const Terminal *terminal,
 						const bool all_diagram = true,
 						const bool ignore_function_separation = false,
 						const bool stop_at_report_links = false);
+QList<Terminal *> linkedReportTerminals(const Terminal *terminal);
 
 /**
 	@brief The roles of a junction: which of its connections the wire comes

@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "realterminal.h"
+#include "shield/shieldshapeitem.h"
 #include "GraphicsItem/terminalstripdrawer.h"
 #include "terminalstrip.h"
 #include <qetgraphicsitem/terminalelement.h>
@@ -36,6 +37,7 @@
 #include <qetgraphicsitem/structureboxitem.h>
 
 #include <QHash>
+#include <QSettings>
 #include <QSet>
 #include <algorithm>
 
@@ -161,7 +163,7 @@ namespace
 	void destinationPins(Terminal *terminal, QSet<Terminal *> &visited, QList<Terminal *> &found)
 	{
 		visited.insert(terminal);
-		for (Terminal *pin : relatedPotentialTerminal(terminal, true, false))
+		for (Terminal *pin : linkedReportTerminals(terminal))
 		{
 			if (!pin || visited.contains(pin)) {
 				continue;
@@ -326,7 +328,7 @@ namespace
 
 			const bool report = element->linkType() & Element::AllReport;
 			if (report && !step.through_report) {
-				for (auto *other : relatedPotentialTerminal(pin, true, false)) {
+				for (auto *other : linkedReportTerminals(pin)) {
 					pending.append({other, true});
 				}
 				continue;
@@ -744,6 +746,29 @@ QString RealTerminal::Xref() const
 }
 
 /**
+ * @brief RealTerminal::drawingPlace
+ * @return where the symbol of this terminal is, to be shown on another
+ * folio: Xref(), but a folio whose number is left empty is named by its
+ * place in the project, as a position alone says nothing there. Empty
+ * for a spare terminal, and on a folio taken out of the project (which an
+ * undo keeps).
+ */
+QString RealTerminal::drawingPlace() const
+{
+	const Diagram *folio = m_element ? m_element->diagram() : nullptr;
+	const int index = folio ? folio->folioIndex() : -1;
+	if (index < 0) {
+		return QString();
+	}
+	const bool by_number = QSettings().value(
+				QStringLiteral("genericpanel/folio"), true).toBool();
+	if (by_number && folio->border_and_titleblock.finalfolio().isEmpty()) {
+		return QString::number(index + 1) + Xref();
+	}
+	return Xref();
+}
+
+/**
  * @brief RealTerminal::cable
  * @return The name of the cable (hose) connected to this terminal.
  * The value is stored in the informations of the element.
@@ -879,12 +904,33 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::connectionsOf(
 {
 	if (cores.isEmpty() && hasData()) {
 		if (const auto *screen = shieldCable())
-			return {{screen->uuid(), screen->designation(), {}, -1}};
+			return {{screen->uuid(), screen->designation(), {}, -1, true}};
 		const auto info = terminalData().m_informations;
 		const auto name = info.value(cableInfoKey()).toString();
 		if (!name.isEmpty()) {
-			cores.append({QUuid(), name, info.value(cableWireInfoKey()).toString()});
+				//A terminal named by hand as the shield of a cable has
+				//no shield cable to say so: the name is all there is
+			cores.append({QUuid(), name,
+						  info.value(cableWireInfoKey()).toString(), -1,
+						  isShield()});
 		}
+	}
+		//A terminal which has its own wires and is also the shield of a
+		//cable shows both: the wires, and the stub the shield comes down
+		//by. A shield lands on a terminal which is wired too -- without
+		//this the ring was only ever drawn for a terminal whose shield
+		//cable was all it had
+	if (const auto *screen = shieldCable()) {
+		const QUuid shield_uuid = screen->uuid();
+		bool already = false;
+		for (const auto &connection : cores) {
+			if (connection.uuid == shield_uuid) {
+				already = true;
+				break;
+			}
+		}
+		if (!already)
+			cores.append({shield_uuid, screen->designation(), {}, -1, true});
 	}
 	return cores;
 }
@@ -1065,18 +1111,28 @@ int RealTerminal::clampingPointOf(const Terminal *pin)
 	}
 		//The symbol's *Clamping points* property, when it names one for
 		//this pin: a symbol drawing part of a block on its own folio
-	const QVector<int> points_ = parseClampingPoints(
+	return clampingPointAt(place_, parseClampingPoints(
 			element_->elementInformations()[clampingPointsInfoKey()]
-					.toString());
-	if (place_ <= points_.size()) {
-		return points_.at(place_ - 1);
+					.toString()));
+}
+
+/**
+ * @brief RealTerminal::clampingPointAt
+ * @param place : the place of a connection point in its symbol, from 1
+ * @param points : what the *Clamping points* property of the symbol names
+ * @return the clamping point that connection point is
+ */
+int RealTerminal::clampingPointAt(int place, const QVector<int> &points)
+{
+	if (place <= points.size()) {
+		return points.at(place - 1);
 	}
 		//A list shorter than the pins goes on counting from its last
 		//point: "3" on a symbol of two pins is 3 and 4
-	if (!points_.isEmpty()) {
-		return points_.last() + place_ - static_cast<int>(points_.size());
+	if (!points.isEmpty()) {
+		return points.last() + place - static_cast<int>(points.size());
 	}
-	return place_;
+	return place;
 }
 
 /**
@@ -1199,11 +1255,38 @@ QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
 	QVector<ClampedWire> result = ownClampedWires();
 		//A level drawn on several folios carries the wires of all its
 		//drawings, each at its own clamping point
-	if (!isJoinedDrawing()) {
-		for (const auto &drawing_ : joinedDrawings()) {
-			if (drawing_) {
-				result.append(drawing_->ownClampedWires());
-			}
+	if (isJoinedDrawing()) {
+		return result;
+	}
+	const auto drawings_ = joinedDrawings();
+	if (drawings_.isEmpty()) {
+		return result;
+	}
+	const QString own_place_ = drawingPlace();
+	int in_project_ = own_place_.isEmpty() ? 0 : 1;
+	for (auto &wire_ : result) {
+		wire_.place = own_place_;
+	}
+	for (const auto &drawing_ : drawings_)
+	{
+		if (!drawing_) {
+			continue;
+		}
+		auto wires_ = drawing_->ownClampedWires();
+		const QString place_ = drawing_->drawingPlace();
+		for (auto &wire_ : wires_) {
+			wire_.place = place_;
+		}
+		result.append(wires_);
+		if (!place_.isEmpty()) {
+			++in_project_;
+		}
+	}
+		//The folios of the others are out of the project (an undo keeps
+		//them): it is drawn once there, and needs no place
+	if (in_project_ < 2) {
+		for (auto &wire_ : result) {
+			wire_.place.clear();
 		}
 	}
 	return result;
@@ -1231,6 +1314,11 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 				|| !conductor->terminal1 || !conductor->terminal2) {
 				continue;
 			}
+				//The wire of a shield is the shield's stub, drawn
+				//under the strip together with its ring: it is no wire
+				//of this terminal and is not drawn above as one
+			if (ShieldShapeItem::isShieldWire(conductor))
+				continue;
 				//The other end is the far end the wire is named by
 			Terminal *far_end = attached == conductor->terminal1
 				? conductor->terminal2 : conductor->terminal1;

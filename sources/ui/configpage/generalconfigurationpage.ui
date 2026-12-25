@@ -284,6 +284,36 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_wire_places">
+            <property name="text">
+             <string>Show where each wire of a joined terminal block is drawn in terminal strip plans</string>
+            </property>
+            <property name="toolTip">
+             <string>With the wires drawn above the strip: a terminal block drawn by several joined symbols has wires on several folios, and each wire says which folio and position its symbol is at, after where it lands (K1:A1 (12-C4)).</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_references_one_line">
+            <property name="text">
+             <string>Write the cross-references of a terminal or connector plan on one line</string>
+            </property>
+            <property name="toolTip">
+             <string>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_header_fits">
+            <property name="text">
+             <string>Shrink the name in the header of a terminal or connector plan until it fits</string>
+            </property>
+            <property name="toolTip">
+             <string>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_cable_cores_by_role_cb">
             <property name="text">
              <string>Give cable cores to wires by color and role</string>
@@ -559,6 +589,16 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QCheckBox" name="m_pick_nearest_symbol_cb">
+            <property name="text">
+             <string>Where symbols overlap, click the one whose lines are nearest</string>
+            </property>
+            <property name="toolTip">
+             <string>Unticked, a click takes the topmost symbol, even in an empty corner of it. A click inside a symbol with no other near it always takes that symbol.</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
@@ -742,11 +782,25 @@
         </widget>
        </item>
        <item row="0" column="0">
-        <widget class="QCheckBox" name="m_save_label_paste">
-         <property name="text">
-          <string>Do not store the labels of items in the copy paste</string>
-         </property>
-        </widget>
+        <layout class="QVBoxLayout" name="m_copy_paste_layout">
+         <item>
+          <widget class="QCheckBox" name="m_save_label_paste">
+           <property name="text">
+            <string>Do not store the labels of items in the copy paste</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="m_cut_paste_keeps_links_cb">
+           <property name="text">
+            <string>Cut and paste keeps the label and the links of an element</string>
+           </property>
+           <property name="toolTip">
+            <string>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
        </item>
        <item row="4" column="0">
         <widget class="QCheckBox" name="m_enable_scripting">
@@ -961,6 +1015,16 @@
             </property>
             <property name="toolTip">
              <string>One small dialog per symbol: its label (the next free one is proposed) and its part number, which brings the device type. Unchecked, a symbol is placed without asking.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_check_while_drawing_cb">
+            <property name="text">
+             <string>Check the project while drawing</string>
+            </property>
+            <property name="toolTip">
+             <string>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</string>
             </property>
            </widget>
           </item>
@@ -2686,6 +2750,9 @@
   <tabstop>m_strip_wires</tabstop>
   <tabstop>m_strip_cable_core_targets</tabstop>
   <tabstop>m_strip_wire_clamping_points</tabstop>
+  <tabstop>m_strip_wire_places</tabstop>
+  <tabstop>m_strip_references_one_line</tabstop>
+  <tabstop>m_strip_header_fits</tabstop>
   <tabstop>m_zoom_out_beyond_folio</tabstop>
   <tabstop>m_use_gesture_trackpad</tabstop>
   <tabstop>m_selection_rectangle_cb</tabstop>
@@ -2696,6 +2763,7 @@
   <tabstop>m_project_lock</tabstop>
   <tabstop>m_user_name_le</tabstop>
   <tabstop>m_save_label_paste</tabstop>
+  <tabstop>m_cut_paste_keeps_links_cb</tabstop>
   <tabstop>m_previous_versions_sb</tabstop>
   <tabstop>m_reopen_projects</tabstop>
   <tabstop>m_offer_backups</tabstop>
@@ -2706,6 +2774,7 @@
   <tabstop>m_folios_by_group_cb</tabstop>
   <tabstop>m_macro_ask_labels_cb</tabstop>
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
+  <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
   <tabstop>m_wiring_rules_cb</tabstop>

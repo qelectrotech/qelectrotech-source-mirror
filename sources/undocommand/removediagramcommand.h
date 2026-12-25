@@ -46,6 +46,9 @@ class RemoveDiagramCommand : public QUndoCommand
 		QPointer<QETProject> m_project;
 		Diagram *m_diagram;
 		int m_position;
+			/// Lets the contacts on other folios wait for the devices of this
+			/// one: done while the folio is in the project
+		QUndoCommand m_leave_waiting;
 		/// true while the diagram is detached from the project (i.e. the removal is in effect)
 		bool m_owns_diagram = false;
 };

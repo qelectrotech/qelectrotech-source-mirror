@@ -1,0 +1,117 @@
+<project title="Cable without core names" uuid="{4da58b33-a080-5cc1-8808-4bc386893f40}" version="0.200.1">
+    <properties/>
+    <usage enabled="true" time_spent="0"/>
+    <newdiagrams>
+        <border cols="17" colsize="60" displaycols="true" displayrows="true" rows="8" rowsize="80"/>
+        <inset author="" auto_page_num="" date="null" displayAt="bottom" filename="" folio="" indexrev="" locmach="" plant="" title="" version=""/>
+        <conductors bicolor="false" bus="" cable="" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="1" formula="" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="_" numsize="7" onetextperfolio="0" tension_protocol="" text_color="#000000" type="multi" vertical-alignment="AlignRight" vertirotatetext="270"/>
+        <report label="%f-%l%c"/>
+        <xrefs>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="cable" xrefpos="AlignBottom"/>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="coil" xrefpos="AlignBottom"/>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="commutator" xrefpos="AlignBottom"/>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="plc" xrefpos="AlignBottom"/>
+            <xref delayprefix="" displayhas="cross" master_label="%f-%l%c" offset="0" powerprefix="" showallconfiguredslaves="false" showpowerctc="true" showterminalname="true" slave_label="(%f-%l%c)" slave_offset="0" snapto="label" stackoverlapping="true" switchprefix="" type="protection" xrefpos="AlignBottom"/>
+        </xrefs>
+        <conductors_autonums auto_break_conductors="false" current_autonum="" freeze_new_conductors="false"/>
+        <folio_autonums/>
+        <element_autonums current_autonum="" freeze_new_elements="false"/>
+        <guides/>
+    </newdiagrams>
+    <diagram author="" auto_page_num="" cols="10" colsize="60" date="null" displayAt="bottom" displaycols="true" displayrows="true" filename="" folio="" freezeNewConductor="false" freezeNewElement="false" height="420" indexrev="" locmach="" order="1" plant="" rows="5" rowsize="80" title="Cable" uuid="{00000001-0c0e-4a3e-8a11-5e7c0de00001}" version="0.200.1-dev">
+        <defaultconductor bicolor="false" bus="" cable="" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="1" formula="" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="_" numsize="9" onetextperfolio="0" tension_protocol="" text_color="#000000" type="multi" vertical-alignment="AlignRight" vertirotatetext="270"/>
+        <elements>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/end.elmt" uuid="{00000010-0c0e-4a3e-8a11-5e7c0de00001}" x="200" y="100" z="10">
+                <terminals>
+                    <terminal id="0" orientation="2" x="0" y="-4"/>
+                </terminals>
+                <inputs/>
+                <dynamic_texts/>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/end.elmt" uuid="{00000011-0c0e-4a3e-8a11-5e7c0de00001}" x="200" y="240" z="10">
+                <terminals>
+                    <terminal id="1" orientation="2" x="0" y="-4"/>
+                </terminals>
+                <inputs/>
+                <dynamic_texts/>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/end.elmt" uuid="{00000012-0c0e-4a3e-8a11-5e7c0de00001}" x="260" y="100" z="10">
+                <terminals>
+                    <terminal id="2" orientation="2" x="0" y="-4"/>
+                </terminals>
+                <inputs/>
+                <dynamic_texts/>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/end.elmt" uuid="{00000013-0c0e-4a3e-8a11-5e7c0de00001}" x="260" y="240" z="10">
+                <terminals>
+                    <terminal id="3" orientation="2" x="0" y="-4"/>
+                </terminals>
+                <inputs/>
+                <dynamic_texts/>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/end.elmt" uuid="{00000014-0c0e-4a3e-8a11-5e7c0de00001}" x="320" y="100" z="10">
+                <terminals>
+                    <terminal id="4" orientation="2" x="0" y="-4"/>
+                </terminals>
+                <inputs/>
+                <dynamic_texts/>
+                <texts_groups/>
+            </element>
+            <element freezeLabel="false" is_movable="1" orientation="0" prefix="" type="embed://import/end.elmt" uuid="{00000015-0c0e-4a3e-8a11-5e7c0de00001}" x="320" y="240" z="10">
+                <terminals>
+                    <terminal id="5" orientation="2" x="0" y="-4"/>
+                </terminals>
+                <inputs/>
+                <dynamic_texts/>
+                <texts_groups/>
+            </element>
+        </elements>
+        <conductors>
+            <conductor bicolor="false" bus="" cable="W1:BN" cable_slot="0" cable_uuid="{00000002-0c0e-4a3e-8a11-5e7c0de00001}" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="1" element1="{00000010-0c0e-4a3e-8a11-5e7c0de00001}" element1_label="" element1_name="Wire end" element2="{00000011-0c0e-4a3e-8a11-5e7c0de00001}" element2_label="" element2_name="Wire end" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="_" numsize="9" onetextperfolio="0" tension_protocol="" terminal1="{00000004-0c0e-4a3e-8a11-5e7c0de00001}" terminal2="{00000004-0c0e-4a3e-8a11-5e7c0de00001}" terminalname1="" terminalname2="" text_color="#000000" type="multi" uuid="{e9930f40-e1ad-4648-b2ee-939970d9f564}" vertical-alignment="AlignRight" vertirotatetext="270" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+            <conductor bicolor="false" bus="" cable="W1:BU" cable_slot="1" cable_uuid="{00000002-0c0e-4a3e-8a11-5e7c0de00001}" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="1" element1="{00000012-0c0e-4a3e-8a11-5e7c0de00001}" element1_label="" element1_name="Wire end" element2="{00000013-0c0e-4a3e-8a11-5e7c0de00001}" element2_label="" element2_name="Wire end" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="_" numsize="9" onetextperfolio="0" tension_protocol="" terminal1="{00000004-0c0e-4a3e-8a11-5e7c0de00001}" terminal2="{00000004-0c0e-4a3e-8a11-5e7c0de00001}" terminalname1="" terminalname2="" text_color="#000000" type="multi" uuid="{814a0373-6756-4311-aca2-9af3548c9112}" vertical-alignment="AlignRight" vertirotatetext="270" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+            <conductor bicolor="false" bus="" cable="W1:GNYE" cable_slot="2" cable_uuid="{00000002-0c0e-4a3e-8a11-5e7c0de00001}" color2="#000000" condsize="1" conductor_color="" conductor_section="" dash-size="1" displaytext="1" element1="{00000014-0c0e-4a3e-8a11-5e7c0de00001}" element1_label="" element1_name="Wire end" element2="{00000015-0c0e-4a3e-8a11-5e7c0de00001}" element2_label="" element2_name="Wire end" formula="" freezeLabel="false" function="" horizontal-alignment="AlignBottom" horizrotatetext="0" num="_" numsize="9" onetextperfolio="0" tension_protocol="" terminal1="{00000004-0c0e-4a3e-8a11-5e7c0de00001}" terminal2="{00000004-0c0e-4a3e-8a11-5e7c0de00001}" terminalname1="" terminalname2="" text_color="#000000" type="multi" uuid="{9afe901b-36ad-4530-a4ca-0b594566fe2d}" vertical-alignment="AlignRight" vertirotatetext="270" x="0" y="0">
+                <sequentialNumbers/>
+            </conductor>
+        </conductors>
+    </diagram>
+    <cables>
+        <cable cores="3" designation="W1" show_core_names="0" type="3G1.5" uuid="{00000002-0c0e-4a3e-8a11-5e7c0de00001}">
+            <colors>
+                <color>BN</color>
+                <color>BU</color>
+                <color>GNYE</color>
+            </colors>
+            <part diagram="{00000001-0c0e-4a3e-8a11-5e7c0de00001}" uuid="{be0f1085-2ae0-4c02-a8fe-5844598e472c}" x1="180.00" x2="340.00" y1="170.00" y2="170.00"/>
+            <core conductor="{e9930f40-e1ad-4648-b2ee-939970d9f564}" index="0" part="{be0f1085-2ae0-4c02-a8fe-5844598e472c}" x="200.00" y="170.00"/>
+            <core conductor="{814a0373-6756-4311-aca2-9af3548c9112}" index="1" part="{be0f1085-2ae0-4c02-a8fe-5844598e472c}" x="260.00" y="170.00"/>
+            <core conductor="{9afe901b-36ad-4530-a4ca-0b594566fe2d}" index="2" part="{be0f1085-2ae0-4c02-a8fe-5844598e472c}" x="320.00" y="170.00"/>
+        </cable>
+    </cables>
+    <collection>
+        <category name="import">
+            <names>
+                <name lang="en">Imported elements</name>
+            </names>
+            <element name="end.elmt">
+                <definition height="20" hotspot_x="10" hotspot_y="10" link_type="simple" type="element" version="0.100.0" width="20">
+                    <uuid uuid="{00000003-0c0e-4a3e-8a11-5e7c0de00001}"/>
+                    <names>
+                        <name lang="en">Wire end</name>
+                    </names>
+                    <description>
+                        <circle antialias="true" diameter="6" style="line-style:normal;line-weight:normal;filling:none;color:black" x="-3" y="-3"/>
+                        <terminal name="" orientation="s" uuid="{00000004-0c0e-4a3e-8a11-5e7c0de00001}" x="0" y="0"/>
+                    </description>
+                </definition>
+            </element>
+        </category>
+    </collection>
+</project>

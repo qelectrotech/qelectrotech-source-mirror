@@ -38,6 +38,9 @@
 #include <qetgraphicsitem/qetshapeitem.h>
 #include <qetgraphicsitem/dimensionitem.h>
 #include <ui/dimensionpropertieswidget.h>
+#include <itemgroups.h>
+#include <shield/shieldshapeitem.h>
+#include <ui/shieldpropertieswidget.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <ui/dynamicelementtextitemeditor.h>
 #include <ui/elementpropertieswidget.h>
@@ -146,6 +149,41 @@ PropertiesEditorWidget *PropertiesEditorFactory::propertiesEditor(
 	QString class_name;
 	if (editor) {
 		class_name = editor->metaObject()->className();
+	}
+
+		//A shield and the connection point it is grouped with are one
+		//thing to the user: one click on the ring selects both, and the
+		//shield's own window is what says about them what there is to
+		//say. Without this the pair falls into the window for several
+		//kinds of item below, which only lists the symbol wired from
+		//the shield. dynamic_cast, not qgraphicsitem_cast: a shield
+		//keeps the item type of every shape, so that cast would also
+		//take a plain ellipse for a shield.
+	{
+		QList<ShieldShapeItem *> shields;
+		for (QGraphicsItem *qgi : items) {
+			if (auto *shield = dynamic_cast<ShieldShapeItem *>(qgi))
+				shields << shield;
+		}
+		if (shields.size() == 1) {
+			const QUuid group = ItemGroups::groupOf(shields.first());
+			bool only_its_group = !group.isNull();
+			for (QGraphicsItem *qgi : items) {
+				if (qgi == shields.first())
+					continue;
+				if (ItemGroups::groupOf(qgi) != group) {
+					only_its_group = false;
+					break;
+				}
+			}
+			if (count_ == 1 || only_its_group) {
+				if (class_name == ShieldPropertiesWidget::staticMetaObject.className()) {
+					static_cast<ShieldPropertiesWidget *>(editor)->setItem(shields.first());
+					return editor;
+				}
+				return new ShieldPropertiesWidget(shields.first(), parent);
+			}
+		}
 	}
 
 		//The editor widget can only edit one item

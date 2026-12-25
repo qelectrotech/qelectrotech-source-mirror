@@ -164,6 +164,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QCheckBox *m_contacts_iec_cb = nullptr;
 	QCheckBox *m_plant_location_cb;
 	QCheckBox *m_keep_wire_shapes_cb = nullptr;
+	QCheckBox *m_keep_wire_routes_cb = nullptr;
 	QLabel *m_designation_display_label;
 	QComboBox *m_designation_display_cb;
 	QLabel *m_drawing_standard_label;
@@ -176,6 +177,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QComboBox *m_module_cb;
 	QCheckBox *m_symbol_iso_widths_cb;
 	QCheckBox *m_follow_device_types_cb;
+	QCheckBox *m_contacts_follow_id_cb;
 	QCheckBox *chained_reports_cb_;
 	QCheckBox *m_bridges_join_cb = nullptr;
 	QGroupBox *chained_key_gb_;
@@ -184,6 +186,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QGroupBox *terminal_label_gb_;
 	QRadioButton *terminal_label_combined_rb_;
 	QRadioButton *terminal_label_split_rb_;
+	QCheckBox *m_terminals_number_only_cb;
 	QLabel *terminal_label_help_;
 	QGroupBox *wiring_rules_gb_;
 	QCheckBox *use_application_rules_cb_;

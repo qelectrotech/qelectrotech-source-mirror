@@ -26,6 +26,7 @@
 #include "qetdiagrameditor.h"
 #include "ui/potentialselectordialog.h"
 #include "undocommand/setautonumcontextcommand.h"
+#include "utils/conductorcreator.h"
 
 /**
 	@brief ConductorAutoNumerotation::ConductorAutoNumerotation
@@ -414,7 +415,15 @@ void ConductorAutoNumerotation::numeratePotential()
 					m_conductor,
 					m_parent_undo,
 					m_conductor->diagramEditor());
-		psd.exec();
+		if (psd.hasChoice()) {
+			psd.exec();
+		}
+			//On one potential only, whose wires do not all say the same (a
+			//star numbered folio by folio): the number of the nearest one
+		else if (const Conductor *nearest = psd.nearestWire()) {
+			m_conductor->setProperties(ConductorCreator::inheritedProperties(nearest));
+			m_conductor->replaceSequenceNum(nearest->sequenceNum());
+		}
 	}
 }
 

@@ -7,7 +7,9 @@
 #include "diagramevent/diagrameventaddelement.h"
 #include "factory/elementfactory.h"
 #include "materiallist/materiallist.h"
+#include "duplicatelabels.h"
 #include "qetapptest.h"
+#include "titleblockproperties.h"
 #include "qetapp.h"
 #include "qetgraphicsitem/element.h"
 #include "qetproject.h"
@@ -240,6 +242,81 @@ class tst_placelabelpart : public QObject
 		QCOMPARE(PlaceLabelPartDialog::resolvedLabel(next, QStringLiteral("X1:9")), QStringLiteral("X1:9"));
 	}
 
+	void eachPlaceHasItsOwnStrip()
+	{
+		QETProject project;
+		const QString terminal = define(project, QStringLiteral("term"), QStringLiteral("terminal"), QStringLiteral("terminal"));
+		const auto folioIn = [&project](const QString &plant, const QString &location) {
+			Diagram *folio = project.addNewDiagram();
+			TitleBlockProperties block = folio->border_and_titleblock.exportTitleBlock();
+			block.plant = plant;
+			block.locmach = location;
+			folio->border_and_titleblock.importTitleBlock(block);
+			return folio;
+		};
+		Diagram *a = folioIn(QStringLiteral("A"), QString());
+		Diagram *b = folioIn(QStringLiteral("B"), QString());
+		Diagram *b2 = folioIn(QStringLiteral("B"), QStringLiteral("L2"));
+		for (int i = 1 ; i < 4 ; ++i)
+			QVERIFY(place(project, a, terminal, QString(), QStringLiteral("X1:%1").arg(i)));
+		QVERIFY(place(project, b, terminal, QString(), QStringLiteral("X1:1")));
+
+			//=A has X1:1 to 3 and =B X1:1 only: two strips
+		Element *in_b = place(project, b, terminal, QString());
+		QCOMPARE(PlaceLabelPartDialog::proposedLabel(in_b), QStringLiteral("X1:2"));
+		QVERIFY(PlaceLabelPartDialog::terminalExists(in_b, QStringLiteral("X1:1")));
+		QVERIFY(!PlaceLabelPartDialog::terminalExists(in_b, QStringLiteral("X1:2")));
+		Element *in_b2 = place(project, b2, terminal, QString());
+		QCOMPARE(PlaceLabelPartDialog::proposedLabel(in_b2), QStringLiteral("X1:1"));
+
+			//The last number placed goes on in its own place only
+		Element *in_a = place(project, a, terminal, QString());
+		QUndoCommand *undo = PlaceLabelPartDialog::apply(in_a, QStringLiteral("X1:7"), MaterialRecord());
+		QVERIFY(undo);
+		a->undoStack().push(undo);
+		QCOMPARE(PlaceLabelPartDialog::proposedLabel(in_b), QStringLiteral("X1:2"));
+		Element *after = place(project, a, terminal, QString());
+		QCOMPARE(PlaceLabelPartDialog::proposedLabel(after), QStringLiteral("X1:8"));
+			//Also after one placed elsewhere
+		undo = PlaceLabelPartDialog::apply(in_b, QStringLiteral("X1:2"), MaterialRecord());
+		QVERIFY(undo);
+		b->undoStack().push(undo);
+		QCOMPARE(PlaceLabelPartDialog::proposedLabel(after), QStringLiteral("X1:8"));
+			//What the duplicate check says of the labels proposed
+		QVERIFY(DuplicateLabels::find(&project).isEmpty());
+	}
+
+		/// A label undone is not gone on from, the one before it is
+	void anUndoneLabelIsNotTheLastOne()
+	{
+		QETProject project;
+		const QString terminal = define(project, QStringLiteral("term"), QStringLiteral("terminal"), QStringLiteral("terminal"));
+		Diagram *folio = project.addNewDiagram();
+		const auto give = [&](const char *label) {
+			Element *symbol = place(project, folio, terminal, QString());
+			QUndoCommand *undo = PlaceLabelPartDialog::apply(
+				symbol, QString::fromLatin1(label), MaterialRecord());
+			if (undo) folio->undoStack().push(undo);
+			return undo != nullptr;
+		};
+		const auto next = [&](const char *strip) {
+			Element *symbol = place(project, folio, terminal, QString());
+			return PlaceLabelPartDialog::resolvedLabel(symbol, QString::fromLatin1(strip));
+		};
+		QVERIFY(give("X1:7"));
+		QCOMPARE(next("X1"), QStringLiteral("X1:8"));
+		folio->undoStack().undo();
+		QCOMPARE(next("X1"), QStringLiteral("X1:1"));
+		QVERIFY(give("X2:1"));
+		QCOMPARE(next("X1"), QStringLiteral("X1:1"));
+
+		QVERIFY(give("X1:4"));
+		QVERIFY(give("X1:20"));
+		QCOMPARE(next("X1"), QStringLiteral("X1:21"));
+		folio->undoStack().undo();
+		QCOMPARE(next("X1"), QStringLiteral("X1:5"));
+	}
+
 	void aFullPartNumberThenReturnAccepts()
 	{
 		QETProject project;
@@ -258,6 +335,39 @@ class tst_placelabelpart : public QObject
 		QTest::keyClick(part, Qt::Key_Return);
 		QCOMPARE(dialog.result(), int(QDialog::Accepted));
 		QCOMPARE(dialog.part(), QStringLiteral("AC-REL-24"));
+	}
+
+		//A scanner types the EAN and Return: the part is taken
+	void aScannedEanThenReturnAccepts()
+	{
+		QTemporaryDir dir;
+		const QString usual = MaterialList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {MaterialList::setConfiguredPath(usual);});
+		const QString path = dir.filePath(QStringLiteral("eans.csv"));
+		MaterialList::setConfiguredPath(path);
+		QVERIFY(MaterialList::createFile(path));
+		MaterialRecord lamp_part;
+		lamp_part.setValue(QStringLiteral("manufacturer"), QStringLiteral("Acme"));
+		lamp_part.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("AC-LMP"));
+		lamp_part.setValue(QStringLiteral("ean"), QStringLiteral("4006381333931"));
+		QVERIFY(MaterialList::appendRecord(path, lamp_part));
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QString lamp = define(project, QStringLiteral("lamp-ean"), QStringLiteral("simple"), QStringLiteral("simple"));
+		Element *symbol = place(project, folio, lamp, QStringLiteral("H"));
+		QVERIFY(symbol);
+		PlaceLabelPartDialog dialog(symbol);
+		dialog.show();
+		QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+		QLineEdit *part = dialog.findChild<QLineEdit *>(QStringLiteral("placePart"));
+		QVERIFY(part);
+		part->setFocus();
+		QTest::keyClicks(part, QStringLiteral("4006381333931"));
+		QTest::keyClick(part, Qt::Key_Return);
+		QCOMPARE(dialog.result(), int(QDialog::Accepted));
+		QCOMPARE(dialog.record().value(QStringLiteral("manufacturer_reference")),
+				 QStringLiteral("AC-LMP"));
 	}
 
 	void returnAcceptsAfterAPartIsChosen()

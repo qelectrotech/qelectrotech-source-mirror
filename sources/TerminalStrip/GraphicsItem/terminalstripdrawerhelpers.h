@@ -63,6 +63,13 @@ namespace TerminalStripDrawer
 			QString cable;       ///< name of the cable (hose)
 			QString wire;        ///< color / number of the wire
 			bool shield{false};  ///< true if the terminal is the shield of the cable
+				///true when a shield is drawn for this cable: the strip
+				///draws a ring around it whatever the shield's other end
+				///lands on
+			bool shielded{false};
+				///true when that shield lands on no terminal at all: the
+				///strip draws the PE symbol beside the ring
+			bool shield_to_pe{false};
 			QSharedPointer<AbstractRealTerminalInterface> terminal; ///< to ask where the cable goes
 			QUuid cable_uuid;
 			int cable_slot{-1};
@@ -70,11 +77,18 @@ namespace TerminalStripDrawer
 		};
 		int upperCableCount(const AbstractTerminalStripInterface &strip,
 							const AbstractRealTerminalInterface &terminal);
+			///The room the PE symbol needs past the right edge of the
+			///strip: the ring of a shield which goes to PE stands at its
+			///cable, and that cable can be the last one of the strip
+		constexpr qreal pe_symbol_room{16};
+			///@a shields : the cables of the project with a shield drawn
+			///-- worked out once by the caller, not once by terminal
 		void appendCableCells(QVector<CableCell> &cells,
 							  const AbstractTerminalStripInterface &strip,
 							  const QSharedPointer<AbstractRealTerminalInterface> &terminal,
 							  const QRectF &terminal_rect, bool above,
-							  int wire_places = -1);
+							  int wire_places = -1,
+							  const ShieldedCables &shields = {});
 			//Draw the cables under the terminals, whichever style draws them :
 			//consecutive terminals with the same cable share one cable, which ends
 			//together in a short stub and a box naming where it goes (see drawCables()
@@ -142,7 +156,9 @@ namespace TerminalStripDrawer
 			//after its clamping point ("3: B3:1") when the wires of its
 			//terminal, @p wires on a block of @p point_count points, stand
 			//at their clamping points (wiresByClampingPoint()); spread
-			//evenly instead, they carry no number
+			//evenly instead, they carry no number. For a terminal drawn by
+			//several joined symbols, followed by where the wire is drawn,
+			//"B3:1 (12-C4)", when QetSettings::stripWirePlacesShown()
 		QString wireTarget(const AbstractRealTerminalInterface::Wire &wire,
 						   const QVector<AbstractRealTerminalInterface::Wire> &wires,
 						   int point_count);

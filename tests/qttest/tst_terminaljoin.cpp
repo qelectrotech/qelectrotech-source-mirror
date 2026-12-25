@@ -44,33 +44,49 @@
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/GraphicsItem/terminalstripdrawer.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "TerminalStrip/terminalstripautoimport.h"
 #include "TerminalStrip/UndoCommand/changeterminallevel.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripbridge.h"
 #include "diagram.h"
 #include "duplicatelabels.h"
+#include "factory/elementfactory.h"
 #include "labellistexport.h"
+#include "ui/terminalnumberingdialog.h"
 #include "ui/terminalpropertieswidget.h"
 #include "diagramcontent.h"
 #include "diagramcontext.h"
 #include "qetgraphicsitem/terminalelement.h"
+#include "projectcheck.h"
+#include "projectcheck/checksettings.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
+#include "undocommand/removediagramcommand.h"
+#include "ui/configpage/generalconfigurationpage.h"
 #include "ui/elementinfowidget.h"
+#include "utils/qetsettings.h"
 #include "qetinformation.h"
 #include "dataBase/projectdatabase.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/terminal.h"
+#include "qetapp.h"
+#include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
 #include "qetresult.h"
 
+#include <QCheckBox>
 #include <QComboBox>
+#include <QGraphicsScene>
+#include <QScopeGuard>
+#include <QSettings>
+#include <QSignalSpy>
 #include <QDomDocument>
 #include <QFile>
 #include <QItemSelectionModel>
 #include <QPushButton>
 #include <QTableView>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QLineEdit>
 #include <QUndoStack>
@@ -141,6 +157,37 @@ class tst_terminaljoin : public QObject
 			}
 		}
 		return count_;
+	}
+
+		//The project check of the clamping points (stage 5)
+	QStringList clampingFindings() const
+	{
+		QStringList texts_;
+		QSet<QString> ids_;
+		const auto kind_ = ProjectCheck::Kind::ClampingPoints;
+		const auto result_ = ProjectCheck::run(m_project, kind_);
+		for (const auto &finding : result_.findings) {
+			texts_ << finding.text;
+			ids_ << CheckSettings::findingId(kind_, finding);
+			for (const auto &place : finding.places) {
+				if (!place.canShow()) texts_ << QStringLiteral("no place");
+			}
+		}
+			//Each finding can be accepted by itself
+		if (ids_.size() != result_.findings.size()) {
+			texts_ << QStringLiteral("same id twice");
+		}
+		return texts_;
+	}
+
+	static void setForm(const QSharedPointer<RealTerminal> &real,
+						ElementData::TerminalForm form,
+						ElementData::TerminalType type = ElementData::TTGeneric)
+	{
+		auto data_ = real->element()->elementData();
+		data_.setTerminalForm(form);
+		data_.setTerminalType(type);
+		real->element()->setElementData(data_);
 	}
 
   private slots:
@@ -296,6 +343,155 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(strip->physicalTerminalCount(), blocks_);
 		QCOMPARE(strip->pos(other_->physicalTerminal()), strip->pos(head_->physicalTerminal()) + 1);
 		QVERIFY(head_->clampedWires().isEmpty());
+	}
+
+		//Stage 5: points used twice, points the block does not have, and
+		//joined symbols which contradict each other
+	void theProjectCheckFindsWrongClampingPoints()
+	{
+			//A project with no join and no Clamping points: nothing
+		QCOMPARE(clampingFindings(), QStringList());
+		QVERIFY(!CheckSettings::ruleEnabled(m_project, ProjectCheck::Kind::ClampingPoints));
+
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		const QString shown_ = head_->label();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+
+			//Joined, and both symbols show the points from 1 on
+		const auto twice_ = clampingFindings();
+		QVERIFY2(!twice_.isEmpty(), "both symbols are wired at one point");
+		QVERIFY2(twice_.first().contains(QStringLiteral("is wired in 2 places")),
+				 qPrintable(twice_.join(QStringLiteral(" | "))));
+		QVERIFY(twice_.first().startsWith(shown_));
+
+			//Shared out: all is well
+		setForm(head_, ElementData::TFormFeedThrough4);
+		setForm(other_, ElementData::TFormNone);
+		setClampingPoints(head_, QStringLiteral("1,2"));
+		setClampingPoints(other_, QStringLiteral("3,4"));
+		QCOMPARE(clampingFindings(), QStringList());
+
+			//Only two clamping points on the block
+		setForm(head_, ElementData::TFormFeedThrough2);
+		const QString two_ = ElementData::translatedTerminalForm(ElementData::TFormFeedThrough2);
+		QCOMPARE(clampingFindings(), QStringList({
+			QStringLiteral("%1: clamping point 3 is used, the block has 2 (%2)").arg(shown_, two_),
+			QStringLiteral("%1: clamping point 4 is used, the block has 2 (%2)").arg(shown_, two_)}));
+
+			//The joined symbol gives another form, and a type the first
+			//one leaves open: only the form contradicts
+		setForm(other_, ElementData::TFormFeedThrough4, ElementData::TTFuse);
+		QCOMPARE(clampingFindings(), QStringList({
+			QStringLiteral("%1: its joined symbols differ (form: %2 / %3)").arg(
+				shown_, two_,
+				ElementData::translatedTerminalForm(ElementData::TFormFeedThrough4))}));
+
+			//Taken apart again, each symbol is a block of its own
+		QVERIFY(strip->unjoinTerminals({other_}));
+		setClampingPoints(head_, QString());
+		setClampingPoints(other_, QString());
+		QCOMPARE(clampingFindings(), QStringList());
+	}
+
+		//A named point the block does not have, on a symbol joined to none
+	void theProjectCheckReadsASingleSymbol()
+	{
+		setForm(other(), ElementData::TFormFeedThrough4);
+		setClampingPoints(other(), QStringLiteral("4,5"));
+		const auto found_ = clampingFindings();
+		QCOMPARE(found_.size(), 1);
+		QVERIFY(found_.first().contains(
+			QStringLiteral("clamping point 5 is used, the block has 4")));
+		setClampingPoints(other(), QStringLiteral("3,4"));
+		QCOMPARE(clampingFindings(), QStringList());
+	}
+
+		//An accepted finding is what was accepted, not what came after it
+	void anotherContradictionIsAnotherFinding()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		setClampingPoints(head_, QStringLiteral("1,2"));
+		setClampingPoints(other_, QStringLiteral("3,4"));
+
+		QSet<QString> ids_;
+		const auto kind_ = ProjectCheck::Kind::ClampingPoints;
+		const auto look = [&]() {
+			const auto found_ = ProjectCheck::run(m_project, kind_).findings;
+			if (found_.size() != 1) return QStringLiteral("%1 findings").arg(found_.size());
+			ids_ << CheckSettings::findingId(kind_, found_.first());
+			return found_.first().text;
+		};
+		setForm(head_, ElementData::TFormFeedThrough2);
+		setForm(other_, ElementData::TFormFeedThrough4);
+		QVERIFY(look().contains(QStringLiteral("(form: ")));
+		QCOMPARE(ids_.size(), 1);
+		look();
+		QCOMPARE(ids_.size(), 1);
+
+		setForm(head_, ElementData::TFormFeedThrough2, ElementData::TTFuse);
+		setForm(other_, ElementData::TFormFeedThrough4, ElementData::TTGround);
+		QVERIFY(look().contains(QStringLiteral("(type: %1 / %2, form: ").arg(
+			ElementData::translatedTerminalType(ElementData::TTFuse),
+			ElementData::translatedTerminalType(ElementData::TTGround))));
+		QCOMPARE(ids_.size(), 2);
+
+		setForm(head_, ElementData::TFormNone);
+		setForm(other_, ElementData::TFormNone);
+		for (const auto &[real, function] : {
+				 std::make_pair(head_, ElementData::TFPhase),
+				 std::make_pair(other_, ElementData::TFNeutral)}) {
+			auto data_ = real->element()->elementData();
+			data_.setTerminalFunction(function);
+			real->element()->setElementData(data_);
+		}
+		QVERIFY(look().contains(QStringLiteral("(function: %1 / %2)").arg(
+			ElementData::translatedTerminalFunction(ElementData::TFPhase),
+			ElementData::translatedTerminalFunction(ElementData::TFNeutral))));
+		QCOMPARE(ids_.size(), 3);
+	}
+
+		//A point named on one of the symbols is shown there
+	void aPointIsShownAtTheSymbolNamingIt()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		setForm(head_, ElementData::TFormFeedThrough4);
+		setForm(other_, ElementData::TFormNone);
+		setClampingPoints(head_, QStringLiteral("1,2"));
+		setClampingPoints(other_, QStringLiteral("3,4,7"));
+		const auto found_ = ProjectCheck::run(
+			m_project, ProjectCheck::Kind::ClampingPoints).findings;
+		QCOMPARE(found_.size(), 1);
+		QVERIFY(found_.first().text.contains(QStringLiteral("clamping point 7 is used")));
+		QCOMPARE(found_.first().places.size(), 1);
+		QCOMPARE(found_.first().places.first().item.data(), other_->element());
+	}
+
+		//Nor is a terminal in no terminal strip left out
+	void theProjectCheckReadsALooseTerminal()
+	{
+		const auto other_ = other();
+		TerminalStrip *strip = other_->parentStrip();
+		strip->unBridge({head(), other_});
+		QVERIFY(strip->removeTerminal(other_));
+		QVERIFY(!other_->parentStrip());
+		QCOMPARE(clampingFindings(), QStringList());
+		setForm(other_, ElementData::TFormFeedThrough2);
+		setClampingPoints(other_, QStringLiteral("1,3"));
+		const auto found_ = clampingFindings();
+		QCOMPARE(found_.size(), 1);
+		QVERIFY(found_.first().contains(
+			QStringLiteral("clamping point 3 is used, the block has 2")));
 	}
 
 		//The layout taken before a join puts everything back
@@ -716,6 +912,243 @@ class tst_terminaljoin : public QObject
 		QCOMPARE(text_->toPlainText(), QStringLiteral("X3"));
 	}
 
+		//A text of a joined symbol can show where the other symbols of
+		//its terminal block are, and follows them when they move, when
+		//folios are added or reordered, and when one leaves the block
+	void aTextShowsTheOtherDrawings()
+	{
+		const QString key_ = QETInformation::ELMT_TERMINAL_STRIP_DRAWINGS;
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto add_ = [&key_](const QSharedPointer<RealTerminal> &real, bool composite) {
+			auto *text_ = new DynamicElementTextItem(real->element());
+			if (composite) {
+				text_->setTextFrom(DynamicElementTextItem::CompositeText);
+				text_->setCompositeText(QStringLiteral("> %{") + key_ + QLatin1Char('}'));
+			} else {
+				text_->setInfoName(key_);
+				text_->setTextFrom(DynamicElementTextItem::ElementInfo);
+			}
+			real->element()->addDynamicTextItem(text_);
+			return text_;
+		};
+		auto *of_head_ = add_(head_, false);
+		auto *of_other_ = add_(other_, true);
+			//Drawn once: nothing to show
+		QCOMPARE(of_head_->toPlainText(), QString());
+		QCOMPARE(of_other_->toPlainText(), QStringLiteral("> "));
+
+		QUndoStack stack_;
+		stack_.push(new JoinTerminalsCommand(strip, head_, {other_}));
+		QVERIFY(!other_->Xref().isEmpty());
+		QCOMPARE(of_head_->toPlainText(), other_->Xref());
+		QCOMPARE(of_other_->toPlainText(), QStringLiteral("> ") + head_->Xref());
+
+			//One of them moves
+		const QString before_ = other_->Xref();
+		const QPointF pos_ = other_->element()->pos();
+		other_->element()->setPos(pos_ + QPointF(200, 200));
+		QVERIFY(other_->Xref() != before_);
+		QCOMPARE(of_head_->toPlainText(), other_->Xref());
+		other_->element()->setPos(pos_);
+		QCOMPARE(of_head_->toPlainText(), before_);
+
+			//A folio goes before theirs, and is moved to the end
+		m_project->addNewDiagram(0);
+		QVERIFY(other_->Xref() != before_);
+		QCOMPARE(of_head_->toPlainText(), other_->Xref());
+		QCOMPARE(of_other_->toPlainText(), QStringLiteral("> ") + head_->Xref());
+		const QString moved_ = other_->Xref();
+		m_project->diagramOrderChanged(0, int(m_project->diagrams().size()) - 1);
+		QVERIFY(other_->Xref() != moved_);
+		QCOMPARE(of_head_->toPlainText(), other_->Xref());
+
+			//Their folio has no number: its place in the project
+		Diagram *folio_ = other_->element()->diagram();
+		const TitleBlockProperties properties_ =
+				folio_->border_and_titleblock.exportTitleBlock();
+		TitleBlockProperties no_number_ = properties_;
+		no_number_.folio.clear();
+		folio_->border_and_titleblock.importTitleBlock(no_number_);
+		QVERIFY(other_->Xref().startsWith(QLatin1Char('-')));
+		QCOMPARE(of_head_->toPlainText(),
+				 QString::number(folio_->folioIndex() + 1) + other_->Xref());
+		folio_->border_and_titleblock.importTitleBlock(properties_);
+		QCOMPARE(of_head_->toPlainText(), other_->Xref());
+
+			//No longer joined, and back
+		stack_.undo();
+		QCOMPARE(of_head_->toPlainText(), QString());
+		QCOMPARE(of_other_->toPlainText(), QStringLiteral("> "));
+		stack_.redo();
+		QCOMPARE(of_head_->toPlainText(), other_->Xref());
+
+			//A deleted symbol is no longer named
+		DiagramContent content_;
+		content_.m_elements << other_->element();
+		content_.m_terminal_elements << qobject_cast<TerminalElement *>(other_->element());
+		stack_.push(new DeleteQGraphicsItemCommand(other_->element()->diagram(), content_));
+		QCOMPARE(of_head_->toPlainText(), QString());
+		stack_.undo();
+		QCOMPARE(of_head_->toPlainText(), other_->Xref());
+		QCOMPARE(of_other_->toPlainText(), QStringLiteral("> ") + head_->Xref());
+
+			//Nothing of it is stored in the symbols
+		QVERIFY(!head_->element()->elementInformations().contains(key_));
+		QVERIFY(!other_->element()->elementInformations().contains(key_));
+	}
+
+		//The wires of a joined block know where the symbol each is drawn on
+		//is; those of a terminal drawn once say nothing
+	void theWiresOfAJoinedBlockHaveAPlace()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(!other_->clampedWires().isEmpty());
+		for (const auto &wire_ : other_->clampedWires()) {
+			QCOMPARE(wire_.place, QString());
+		}
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto wires_ = head_->clampedWires();
+		QVERIFY(!wires_.isEmpty());
+		for (const auto &wire_ : wires_) {
+			QCOMPARE(wire_.place, other_->Xref());
+		}
+		QVERIFY(strip->unjoinTerminals({other_}));
+		for (const auto &wire_ : other_->clampedWires()) {
+			QCOMPARE(wire_.place, QString());
+		}
+	}
+
+		//The place follows the number the folio ends up with, and how the
+		//settings write it; a number may start with a dash
+	void aTextFollowsNumbersAndSettings()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		auto *text_ = new DynamicElementTextItem(head_->element());
+		text_->setInfoName(QETInformation::ELMT_TERMINAL_STRIP_DRAWINGS);
+		text_->setTextFrom(DynamicElementTextItem::ElementInfo);
+		head_->element()->addDynamicTextItem(text_);
+		Diagram *folio_ = other_->element()->diagram();
+		BorderTitleBlock &border_ = folio_->border_and_titleblock;
+
+			//As the folio numbering of the project does it
+		border_.setFolio(QStringLiteral("%autonum"));
+		border_.setFolioData(folio_->folioIndex() + 1,
+							 int(m_project->diagrams().size()),
+							 QStringLiteral("A10"));
+		QVERIFY(other_->Xref().startsWith(QStringLiteral("A10-")));
+		QCOMPARE(text_->toPlainText(), other_->Xref());
+
+		TitleBlockProperties dashed_ = border_.exportTitleBlock();
+		dashed_.folio = QStringLiteral("-A1");
+		border_.importTitleBlock(dashed_);
+		QVERIFY(other_->Xref().startsWith(QStringLiteral("-A1-")));
+		QCOMPARE(text_->toPlainText(), other_->Xref());
+
+		QETApp::registerProject(m_project);
+		const auto put_back_ = qScopeGuard([this]() {
+			QETApp::unregisterProject(m_project);
+			QSettings().remove(QStringLiteral("genericpanel/folio"));
+		});
+		GeneralConfigurationPage page_;
+		auto *box_ = page_.findChild<QCheckBox *>(QStringLiteral("m_use_folio_label"));
+		QVERIFY(box_ && box_->isChecked());
+		box_->setChecked(false);
+		page_.applyConf();
+		QVERIFY(!other_->Xref().startsWith(QStringLiteral("-A1-")));
+		QCOMPARE(text_->toPlainText(), other_->Xref());
+	}
+
+		//The plan of the strip is drawn again when a joined symbol moves,
+		//with the wires and their places shown only
+	void thePlanFollowsAMovedSymbol()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto put_back_ = qScopeGuard([]() {
+			QetSettings::setStripWiresShown(false);
+			QetSettings::setStripWirePlacesShown(false);
+		});
+		QGraphicsScene scene_;
+		scene_.addItem(new TerminalStripItem(strip));
+		QCoreApplication::processEvents();
+		QSignalSpy redrawn_(&scene_, &QGraphicsScene::changed);
+		Element *element_ = other_->element();
+		element_->setPos(element_->pos() + QPointF(200, 200));
+		QCoreApplication::processEvents();
+		QCOMPARE(int(redrawn_.size()), 0);
+
+		QetSettings::setStripWiresShown(true);
+		QetSettings::setStripWirePlacesShown(true);
+		element_->setPos(element_->pos() - QPointF(200, 200));
+		QTRY_VERIFY(!redrawn_.isEmpty());
+	}
+
+		//The folio of a joined symbol is taken out of the project and put
+		//back, as the undo of its deletion does
+	void aTextForgetsARemovedFolio()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		Diagram *folio_ = m_project->addNewDiagram();
+		Element *element_ = other_->element();
+		QList<Conductor *> wires_ = element_->conductors();
+		for (Conductor *wire_ : std::as_const(wires_)) {
+			element_->diagram()->removeItem(wire_);
+			delete wire_;
+		}
+		element_->diagram()->removeItem(element_);
+		folio_->addItem(element_);
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		auto *text_ = new DynamicElementTextItem(head_->element());
+		text_->setInfoName(QETInformation::ELMT_TERMINAL_STRIP_DRAWINGS);
+		text_->setTextFrom(DynamicElementTextItem::ElementInfo);
+		head_->element()->addDynamicTextItem(text_);
+			//A new folio has no number yet: named by its place
+		const QString place_ = QString::number(folio_->folioIndex() + 1)
+				+ other_->Xref();
+		QCOMPARE(text_->toPlainText(), place_);
+
+		QUndoStack stack_;
+		stack_.push(new RemoveDiagramCommand(m_project, folio_));
+		QCOMPARE(text_->toPlainText(), QString());
+			//Nor do the wires of the plan name it
+		QCOMPARE(other_->drawingPlace(), QString());
+			//It is drawn once in the project now, so a wire of the symbol
+			//left there has no place either: nothing to follow when it moves
+		Terminal *from_ = head_->element()->terminals().first();
+		Terminal *to_ = nullptr;
+		for (Element *e : head_->element()->diagram()->elements()) {
+			if (!qobject_cast<TerminalElement *>(e) && !e->terminals().isEmpty()) {
+				to_ = e->terminals().first();
+			}
+		}
+		QVERIFY(to_);
+		head_->element()->diagram()->addItem(new Conductor(from_, to_));
+		QVERIFY(!head_->clampedWires().isEmpty());
+		for (const auto &wire_ : head_->clampedWires()) {
+			QCOMPARE(wire_.place, QString());
+		}
+		stack_.undo();
+		QCOMPARE(text_->toPlainText(), place_);
+		QCOMPARE(head_->clampedWires().first().place, head_->drawingPlace());
+		QVERIFY(!head_->drawingPlace().isEmpty());
+	}
+
 		//A symbol whose deletion takes no level away is not held back as
 		//a level of a multi-level terminal: a joined drawing, or a level
 		//that a joined drawing goes on drawing
@@ -879,6 +1312,329 @@ class tst_terminaljoin : public QObject
 		QVERIFY(before_ >= 2);
 		QVERIFY(strip->joinTerminals(head(), {other()}));
 		QCOMPARE(count_(), before_ - 1);
+	}
+
+		//Stage 7: the block is one line of the parts list, that of its own
+		//symbol, however many symbols draw it
+	void aJoinedBlockIsOnePart()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		const auto set_ = [](const QSharedPointer<RealTerminal> &real,
+							 const QString &key, const QString &value) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.addValue(key, value);
+			real->element()->setElementInformations(info_);
+		};
+			//The part numbers of the lines with the label of the block
+		const auto lines_ = [this]() {
+			m_project->dataBase()->updateDB();
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			query_.prepare(QStringLiteral(
+				"SELECT COALESCE(manufacturer_reference, '') "
+				"FROM element_nomenclature_view "
+				"WHERE label = :label AND element_type = 'terminal' "
+				"ORDER BY 1"));
+			query_.bindValue(QStringLiteral(":label"), head()->label());
+			QStringList parts_;
+			if (!query_.exec()) return QStringList{QStringLiteral("query error")};
+			while (query_.next()) parts_ << query_.value(0).toString();
+			return parts_;
+		};
+		const QString part_ = QStringLiteral("manufacturer_reference");
+		const QString exclude_ = QStringLiteral("exclude_from_bom");
+		set_(head(), QStringLiteral("designation"), QString());
+		set_(head(), part_, QString());
+		set_(other(), part_, QStringLiteral("TB-2"));
+		QCOMPARE(lines_(), QStringList({QString(), QStringLiteral("TB-2")}));
+
+			//Only the joined symbol has the part: it is not lost
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-2")}));
+			//Both have one: the block's own symbol gives it
+		set_(head(), part_, QStringLiteral("TB-1"));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-1")}));
+			//Left out by hand, it does not take the block with it
+		set_(head(), exclude_, QStringLiteral("true"));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-2")}));
+		set_(other(), exclude_, QStringLiteral("true"));
+		QCOMPARE(lines_(), QStringList());
+		set_(head(), exclude_, QString());
+		set_(other(), exclude_, QString());
+
+		QVERIFY(strip->unjoinTerminals({other()}));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("TB-1"), QStringLiteral("TB-2")}));
+	}
+
+		//...and automatic numbering gives its symbols one number
+	void aJoinedBlockIsNumberedOnce()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto labelOf_ = [](const QSharedPointer<RealTerminal> &real) {
+			return real->element()->elementInformations()
+					.value(QStringLiteral("label")).toString();
+		};
+		const auto setLabel_ = [](const QSharedPointer<RealTerminal> &real,
+								  const QString &label) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			info_.addValue(QStringLiteral("label"), label);
+			real->element()->setElementInformations(info_);
+		};
+		setLabel_(head_, QStringLiteral("XJ:7"));
+		setLabel_(other_, QStringLiteral("XJ:7"));
+
+			//Two terminals: two numbers
+		{
+			TerminalNumberingDialog dialog_(nullptr, m_project);
+			QScopedPointer<QUndoCommand> command_(dialog_.getUndoCommand(m_project));
+			QVERIFY(command_);
+			command_->redo();
+			QCOMPARE(QSet<QString>({labelOf_(head_), labelOf_(other_)}),
+					 QSet<QString>({QStringLiteral("XJ:1"), QStringLiteral("XJ:2")}));
+			command_->undo();
+			QCOMPARE(labelOf_(other_), QStringLiteral("XJ:7"));
+		}
+
+			//One terminal drawn twice: one number, in one undo step
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		TerminalNumberingDialog dialog_(nullptr, m_project);
+		QScopedPointer<QUndoCommand> command_(dialog_.getUndoCommand(m_project));
+		QVERIFY(command_);
+		command_->redo();
+		QCOMPARE(labelOf_(head_), QStringLiteral("XJ:1"));
+		QCOMPARE(labelOf_(other_), QStringLiteral("XJ:1"));
+		command_->undo();
+		QCOMPARE(labelOf_(head_), QStringLiteral("XJ:7"));
+		QCOMPARE(labelOf_(other_), QStringLiteral("XJ:7"));
+	}
+
+		//A parts table on a folio reads the database when it is told to:
+		//by then the block is joined, or its symbols are apart again
+	void theLastSignalSeesTheJoinedBlock()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		sameLabel();
+		int lines_ = -1;
+		const auto count_ = [this, &lines_]() {
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			query_.prepare(QStringLiteral(
+				"SELECT COUNT(*) FROM element_nomenclature_view "
+				"WHERE label = :label AND element_type = 'terminal'"));
+			query_.bindValue(QStringLiteral(":label"), head()->label());
+			lines_ = query_.exec() && query_.next() ? query_.value(0).toInt() : -1;
+		};
+		m_project->dataBase()->updateDB();
+		count_();
+		QCOMPARE(lines_, 2);
+		connect(m_project->dataBase(), &projectDataBase::dataBaseUpdated, this, count_);
+
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(lines_, 1);
+		QVERIFY(strip->unjoinTerminals({other()}));
+		QCOMPARE(lines_, 2);
+		disconnect(m_project->dataBase(), nullptr, this, nullptr);
+	}
+
+		//That line is the block's: its own label and place, and the parts
+		//any of its symbols names
+	void theLineOfAJoinedBlock()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+		strip->unBridge({head(), other()});
+		const auto set_ = [](const QSharedPointer<RealTerminal> &real,
+							 const QHash<QString, QString> &values) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			for (auto it = values.cbegin() ; it != values.cend() ; ++it)
+				info_.addValue(it.key(), it.value());
+			real->element()->setElementInformations(info_);
+		};
+		set_(head(), {{"label", "XJ:7"}, {"designation", ""},
+					  {"manufacturer_reference", "TB-1"}, {"comment", ""},
+					  {"quantity_auxiliary1", ""}, {"supplier", " "}});
+		set_(other(), {{"label", "XJ:9"}, {"designation", "4711"},
+					   {"manufacturer_reference", ""}, {"supplier", "S"},
+					   {"manufacturer_reference_auxiliary1", "END-1"},
+					   {"quantity_auxiliary1", "2"}});
+		const auto lines_ = [this]() {
+			m_project->dataBase()->updateDB();
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			QStringList lines;
+			if (!query_.exec(QStringLiteral(
+					"SELECT label, designation, manufacturer_reference, supplier, "
+					"manufacturer_reference_auxiliary1, quantity_auxiliary1, position "
+					"FROM element_nomenclature_view "
+					"WHERE label LIKE 'XJ:%' ORDER BY label")))
+				return QStringList{query_.lastError().text()};
+			while (query_.next()) {
+				QStringList line;
+				for (int i = 0 ; i < 6 ; ++i) line << query_.value(i).toString().trimmed();
+				lines << line.join(QLatin1Char('|'));
+			}
+			return lines;
+		};
+		const QStringList apart_{QStringLiteral("XJ:7||TB-1|||"),
+								 QStringLiteral("XJ:9|4711||S|END-1|2")};
+		QCOMPARE(lines_(), apart_);
+		QVERIFY(strip->joinTerminals(head(), {other()}));
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-1|2")}));
+
+			//Another part on the other symbol: the block's own one, and
+			//nothing of the other mixed into it. The same, typed another
+			//way, is no other part
+		set_(other(), {{"manufacturer_reference", "TB-2"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7||TB-1||END-1|2")}));
+		set_(other(), {{"manufacturer_reference", " tb-1"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-1|2")}));
+		set_(head(), {{"manufacturer_reference_auxiliary1", "END-3"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7|4711|TB-1|S|END-3|")}));
+		set_(head(), {{"manufacturer_reference_auxiliary1", ""}});
+		set_(other(), {{"manufacturer_reference", ""}});
+
+			//Nothing of a symbol left out of the parts list by hand
+		set_(other(), {{"exclude_from_bom", "true"}});
+		QCOMPARE(lines_(), QStringList({QStringLiteral("XJ:7||TB-1|||")}));
+		set_(other(), {{"exclude_from_bom", ""}});
+		QVERIFY(strip->unjoinTerminals({other()}));
+		QCOMPARE(lines_(), apart_);
+	}
+
+		//...whatever its symbols are: a formula, a lock, no label, or a
+		//strip the dialog leaves out
+	void theNumberOfAJoinedBlock_data()
+	{
+		QTest::addColumn<QStringList>("of_head");    //label, formula, lock
+		QTest::addColumn<QStringList>("of_drawing");
+		QTest::addColumn<QString>("unticked");
+		QTest::addColumn<QStringList>("numbered");
+		const auto row_ = [](const char *name, const QStringList &of_head,
+							 const QStringList &of_drawing, const QString &unticked,
+							 const QStringList &numbered) {
+			QTest::newRow(name) << of_head << of_drawing << unticked << numbered;
+		};
+		row_("formula of the block", {"XJ:7", "XJ:7", ""}, {"XJ:5", "", ""}, "", {"XJ:7", "XJ:7"});
+		row_("formula of the drawing", {"XJ:7", "", ""}, {"XJ:7", "XJ:7", ""}, "", {"XJ:1", "XJ:1"});
+		row_("locked drawing", {"XJ:7", "", ""}, {"XJ:7", "", "true"}, "", {"XJ:7", "XJ:7"});
+		row_("locked block", {"XJ:7", "", "true"}, {"XJ:7", "", ""}, "", {"XJ:7", "XJ:7"});
+		row_("other label", {"XJ:7", "", ""}, {"XK:4", "", ""}, "", {"XJ:1", "XJ:1"});
+		row_("strip left out", {"XJ:7", "", ""}, {"XK:4", "", ""}, "XK", {"XJ:1", "XK:4"});
+		row_("block without a label", {"", "", ""}, {"XJ:4", "", ""}, "", {"XJ:1", "XJ:1"});
+	}
+	void theNumberOfAJoinedBlock()
+	{
+		QFETCH(QStringList, of_head);
+		QFETCH(QStringList, of_drawing);
+		QFETCH(QString, unticked);
+		QFETCH(QStringList, numbered);
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		const auto set_ = [](const QSharedPointer<RealTerminal> &real, const QStringList &values) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			info_.addValue(QStringLiteral("label"), values.at(0));
+			if (!values.at(1).isEmpty())
+				info_.addValue(QStringLiteral("formula"), values.at(1));
+			info_.addValue(QStringLiteral("auto_num_locked"), values.at(2));
+			real->element()->setElementInformations(info_);
+		};
+		const auto labels_ = [&]() {
+			return QStringList{head_->element()->actualLabel(), other_->element()->actualLabel()};
+		};
+		set_(head_, of_head);
+		set_(other_, of_drawing);
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const QStringList before_ = labels_();
+
+		TerminalNumberingDialog dialog_(nullptr, m_project);
+		for (QCheckBox *box : dialog_.findChildren<QCheckBox *>())
+			if (!unticked.isEmpty() && box->text() == unticked) box->setChecked(false);
+		QScopedPointer<QUndoCommand> command_(dialog_.getUndoCommand(m_project));
+		if (command_) command_->redo();
+		QCOMPARE(labels_(), numbered);
+		if (command_) command_->undo();
+		QCOMPARE(labels_(), before_);
+	}
+
+		//The part fields are text for a query, as the others: one written
+		//by hand may leave the quotes out
+	void thePartFieldsAreText()
+	{
+		DiagramContext info_ = head()->element()->elementInformations();
+		info_.addValue(QStringLiteral("designation"), QStringLiteral("4711"));
+		info_.addValue(QStringLiteral("quantity"), QStringLiteral("3"));
+		head()->element()->setElementInformations(info_);
+		m_project->dataBase()->updateDB();
+		const auto rows_ = [this](const QString &where) {
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			return query_.exec(QStringLiteral("SELECT COUNT(*) FROM element_nomenclature_view "
+											  "WHERE ") + where) && query_.next()
+					? query_.value(0).toInt() : -1;
+		};
+		QCOMPARE(rows_(QStringLiteral("designation = 4711")), 1);
+		QCOMPARE(rows_(QStringLiteral("designation = 4711 AND quantity > 5")), 0);
+	}
+
+		//Three symbols, or a device type: whatever the order, the line
+		//tells of one part, and all that is known of it
+	void theOnePartOfAJoinedBlock()
+	{
+		TerminalStrip *strip = head()->parentStrip();
+			//The strip has two terminals: one more of the same symbol
+		int state_ = 0;
+		auto *element_ = qobject_cast<TerminalElement *>(ElementFactory::Instance()->createElement(
+				head()->element()->location(), nullptr, &state_));
+		QVERIFY(element_);
+		head()->element()->diagram()->addItem(element_);
+		const auto third_ = element_->realTerminal();
+		QVERIFY(strip->addTerminal(third_));
+		strip->unBridge({head(), other()});
+		const QStringList keys_{"designation", "manufacturer_reference", "device_type",
+								"supplier"};
+		const auto set_ = [&keys_](const QSharedPointer<RealTerminal> &real,
+								   const QString &label, const QString &values) {
+			DiagramContext info_ = real->element()->elementInformations();
+			info_.remove(QStringLiteral("formula"));
+			info_.addValue(QStringLiteral("label"), label);
+			for (int i = 0 ; i < keys_.size() ; ++i)
+				info_.addValue(keys_.at(i), values.split(QLatin1Char('|')).at(i));
+			real->element()->setElementInformations(info_);
+		};
+		const auto line_ = [this, &keys_]() {
+			m_project->dataBase()->updateDB();
+			QSqlQuery query_ = m_project->dataBase()->newQuery();
+			QStringList line;
+			if (!query_.exec(QStringLiteral("SELECT %1 FROM element_nomenclature_view "
+											"WHERE label LIKE 'XJ:%'")
+							 .arg(keys_.join(QLatin1Char(',')))) || !query_.next())
+				return query_.lastError().text();
+			for (int i = 0 ; i < keys_.size() ; ++i) line << query_.value(i).toString();
+			return query_.next() ? QStringLiteral("two lines") : line.join(QLatin1Char('|'));
+		};
+		set_(head(), QStringLiteral("XJ:1"), QStringLiteral("|TB-1||"));
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("99|TB-2||S2"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("4711|TB-1||S1"));
+		QVERIFY(strip->joinTerminals(head(), {other(), third_}));
+		QCOMPARE(line_(), QStringLiteral("4711|TB-1||S1"));
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("4711|TB-1||S1"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("99|TB-2||S2"));
+		QCOMPARE(line_(), QStringLiteral("4711|TB-1||S1"));
+			//Two which agree with the first and not with each other
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("4711|||"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("99|||S2"));
+		QCOMPARE(line_(), QStringLiteral("4711|TB-1||"));
+			//The device type names the part too
+		set_(head(), QStringLiteral("XJ:1"), QStringLiteral("||TA|"));
+		set_(other(), QStringLiteral("XJ:2"), QStringLiteral("|TB-2|TB|S2"));
+		set_(third_, QStringLiteral("XJ:3"), QStringLiteral("|||S3"));
+		QCOMPARE(line_(), QStringLiteral("||TA|S3"));
 	}
 
 		//A joined symbol is at the stage of its level, whatever its own

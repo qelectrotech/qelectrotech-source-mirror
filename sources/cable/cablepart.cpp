@@ -56,6 +56,13 @@ namespace {
 const qreal slash_half = 3.5;
 	///How far from a slash or its colour the mouse still counts as holding it
 const qreal slash_grab = 6.0;
+
+	/// What a click on the slash of a core drawn at @p at may hit
+QRectF slashGrabRect(const QPointF &at)
+{
+	return QRectF(at - QPointF(18.0, slash_grab),
+				  QSizeF(24.0, slash_grab * 2.0));
+}
 	///How far the colour of a core may stand from the wire it names:
 	///close enough to read as one thing, far enough away that the tail of
 	///a letter like "g" does not run into the wire. The text is turned by
@@ -891,12 +898,20 @@ QRectF CablePart::boundingRect() const
 
 	if (m_cable)
 	{
+			//Nothing written: the rectangle is empty and stands at the
+			//origin of the folio, no place of this cable
+		const auto unite = [&rect](const QRectF &core_label) {
+			if (!core_label.isEmpty()) {
+				rect = rect.united(core_label.adjusted(-3.0, -3.0, 3.0, 3.0));
+			}
+		};
 		for (const CableCore &core : m_cable->usedCores())
 		{
 			if (core.part != m_part_uuid || !coreDrawn(core)) continue;
 			const QPointF at = (core.core == m_dragged_core) ? m_drag_scene : coreDrawPosition(core);
-			rect = rect.united(coreLabelRect(at, m_cable->colorOfCore(core.core))
-							   .adjusted(-3.0, -3.0, 3.0, 3.0));
+			unite(coreLabelRect(at, m_cable->colorOfCore(core.core)));
+				//It may reach out further than the line: see shape()
+			rect = rect.united(slashGrabRect(at));
 		}
 			//The core which is only waiting to be put down is drawn
 			//too, so its colour has to be inside what is repainted --
@@ -904,9 +919,8 @@ QRectF CablePart::boundingRect() const
 			//already stands at the line or still has to come there
 		if (m_pending_core >= 0)
 		{
-			rect = rect.united(coreLabelRect(m_drag_scene,
-											 m_cable->colorOfCore(m_pending_core))
-							   .adjusted(-3.0, -3.0, 3.0, 3.0));
+			unite(coreLabelRect(m_drag_scene,
+								m_cable->colorOfCore(m_pending_core)));
 		}
 	}
 	return rect;
@@ -952,7 +966,7 @@ QPointF CablePart::coreLabelPivot(const QPointF &at, const QString &color) const
 */
 QRectF CablePart::coreLabelRect(const QPointF &at, const QString &color) const
 {
-	if (color.isEmpty()) return QRectF();
+	if (color.isEmpty() || (m_cable && !m_cable->properties().show_core_names)) return QRectF();
 
 	const QFontMetricsF metrics(coreFont());
 	const qreal width = metrics.horizontalAdvance(color);
@@ -1161,8 +1175,7 @@ QPainterPath CablePart::shape() const
 				//and clicking the letters has to do what clicking the
 				//slash does. The label stands to the left of the slash,
 				//so the grab reaches that way rather than the other.
-			result.addRect(QRectF(at - QPointF(18.0, slash_grab),
-								  QSizeF(24.0, slash_grab * 2.0)));
+			result.addRect(slashGrabRect(at));
 			const QRectF text = coreLabelRect(at, m_cable->colorOfCore(core.core));
 			if (!text.isEmpty()) {
 				result.addRect(text.adjusted(-3.0, -3.0, 3.0, 3.0));
@@ -1352,7 +1365,7 @@ void CablePart::drawCoreMark(QPainter *painter, const QColor &ink,
 	painter->drawLine(QPointF(at.x() - slash_half, at.y() + slash_half),
 					  QPointF(at.x() + slash_half, at.y() - slash_half));
 
-	if (!color.isEmpty())
+	if (!color.isEmpty() && (!m_cable || m_cable->properties().show_core_names))
 	{
 		const qreal width = metrics.horizontalAdvance(color);
 		const qreal height = metrics.height();

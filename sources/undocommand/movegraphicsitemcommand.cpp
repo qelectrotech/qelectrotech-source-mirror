@@ -179,6 +179,7 @@ void MoveGraphicsItemCommand::updateConductors(bool is_redo)
 {
 	//Recalculate the path of 'conductors_to_move'
 	for (const auto &conductor : std::as_const(m_content.m_conductors_to_move)) {
+		conductor->translateRoute(is_redo ? m_movement : -m_movement);
 		conductor->updatePath();
 		if(conductor->textItem()->wasMovedByUser() == true){
 			if(is_redo)

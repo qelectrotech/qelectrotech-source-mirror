@@ -21,12 +21,16 @@
 #include "autoNum/elementautonumschemecommand.h"
 #include "copyfragment.h"
 #include "dataBase/projectdatabase.h"
+#include "devicebyid.h"
 #include "diagram.h"
 #include "diagramcontext.h"
 #include "itemgroups.h"
 #include "placerename.h"
+#include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "qetgraphicsitem/conductor.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
+#include "qetgraphicsitem/dimensionitem.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/independenttextitem.h"
@@ -101,6 +105,7 @@ namespace
 		for (const QString &key : {QStringLiteral("formula"), QStringLiteral("label"),
 								   QStringLiteral("comment"), QStringLiteral("location")})
 			info.addValue(key, QString());
+		DeviceById::forgetWait(info);
 		for (const QString &key : {
 				QETInformation::ELMT_PLC_TYPE, QETInformation::ELMT_PLC_ADDRESS,
 				QETInformation::ELMT_PLC_FUNCTION, QETInformation::ELMT_PLC_COMMENT,
@@ -126,6 +131,7 @@ namespace
 	{
 		const QString plant_key = QETInformation::ELMT_PLANT;
 		QList<Element *> new_elements;
+		QList<QetGraphicsTableItem *> new_tables;
 			//What each copy was read with, and the cable and bridge
 			//lines it brought: put down once the copies have identities
 			//of their own, at the end of this
@@ -169,6 +175,7 @@ namespace
 			lines << CopyFragment::read(copy, root, QPointF(), content,
 									   &shared_cables);
 			contents << content;
+			new_tables << content.m_tables.toList();
 
 			for (QGraphicsItem *item : copy->items())
 				if (auto *element = dynamic_cast<Element *>(item))
@@ -184,6 +191,8 @@ namespace
 			//across the copied folios, and nothing outside them
 		for (Element *element : std::as_const(new_elements))
 			element->initLink(new_elements);
+			//A list which runs over several folios runs over their copies
+		QetGraphicsTableItem::chainCopies(new_tables);
 
 		QHash<QUuid, QUuid> renewed_groups;
 		for (Diagram *copy : std::as_const(copies)) {
@@ -215,6 +224,10 @@ namespace
 					image->newUuid();
 				else if (auto *shape = dynamic_cast<QetShapeItem *>(item))
 					shape->newUuid();
+				else if (auto *dimension = dynamic_cast<DimensionItem *>(item))
+					dimension->newUuid();
+				else if (auto *plan = dynamic_cast<TerminalStripItem *>(item))
+					plan->newUuid();
 				else if (auto *conductor = dynamic_cast<Conductor *>(item))
 						//Its text, the wire number, is kept as a label is
 					conductor->newUuid();

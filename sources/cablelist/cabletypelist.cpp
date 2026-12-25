@@ -17,6 +17,7 @@
 */
 #include "cabletypelist.h"
 
+#include <cable/cable.h>
 #include <materiallist/materiallist.h>
 #include <qetinformation.h>
 
@@ -488,6 +489,29 @@ QString CableTypeList::manufacturer(const CableTypeRecord &record)
 QString CableTypeList::manufacturerReference(const CableTypeRecord &record)
 {
 	return record.value(QETInformation::ELMT_MANUFACTURER_REF).trimmed();
+}
+
+/**
+	@brief CableTypeList::fillPart
+	Give a cable what this type is bought as
+	@param record
+	@param unified true for a line of the material file. Its designation
+	column is the article number; in the file of cable types it is the
+	name of the type, and there is no article number.
+	@param properties the manufacturer, the three numbers, the supplier and
+	the EAN are written, empty where the file says nothing
+*/
+void CableTypeList::fillPart(const CableTypeRecord &record, bool unified,
+							 CableProperties *properties)
+{
+	properties->manufacturer = manufacturer(record);
+	properties->manufacturer_reference = manufacturerReference(record);
+	properties->article_number = unified
+			? record.value(QETInformation::ELMT_DESIGNATION).trimmed() : QString();
+	properties->machine_manufacturer_reference =
+			record.value(QETInformation::ELMT_MACHINE_MANUFACTURER_REF).trimmed();
+	properties->supplier = record.value(QETInformation::ELMT_SUPPLIER).trimmed();
+	properties->ean = MaterialList::ean(record.values);
 }
 
 namespace {
@@ -1018,7 +1042,12 @@ bool CableTypeList::loadFromMaterialList(const QString &path, CableTypeListData 
 		QStringLiteral("designation"),
 		QStringLiteral("manufacturer"),
 		QStringLiteral("manufacturer_reference"),
+		QStringLiteral("machine_manufacturer_reference"),
 		QStringLiteral("supplier"),
+		QStringLiteral("ean"),
+			//The EAN too, see MaterialList::ean()
+		QStringLiteral("GTIN"),
+		QStringLiteral("gtin"),
 		QStringLiteral("unity"),
 		QStringLiteral("unit_price"),
 		QStringLiteral("notes")

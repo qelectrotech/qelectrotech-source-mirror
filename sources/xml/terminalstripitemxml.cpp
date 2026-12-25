@@ -89,6 +89,7 @@ QDomElement TerminalStripItemXml::toXml(TerminalStripItem *item, QDomDocument &d
 			//The pin plan of a connector drawn as a device : its head symbol
 			//instead of a strip
 		auto dom_element = document.createElement(STRIP_ITEM_TAG_NAME);
+		dom_element.setAttribute(QStringLiteral("uuid"), item->uuid().toString());
 
 		auto dom_device = document.createElement(QStringLiteral("device"));
 		dom_device.setAttribute(QStringLiteral("uuid"), item->deviceUuid().toString());
@@ -107,6 +108,7 @@ QDomElement TerminalStripItemXml::toXml(TerminalStripItem *item, QDomDocument &d
 	{
 		//Terminal strip item dom element
 		auto dom_element = document.createElement(STRIP_ITEM_TAG_NAME);
+		dom_element.setAttribute(QStringLiteral("uuid"), item->uuid().toString());
 
 		auto dom_strip = document.createElement(QStringLiteral("terminal_strip"));
 		dom_strip.setAttribute(QStringLiteral("uuid"), item->terminalStrip()->uuid().toString());
@@ -147,6 +149,13 @@ bool TerminalStripItemXml::fromXml(TerminalStripItem *item, QETProject *project,
 	if (xml_elmt.tagName() == STRIP_ITEM_TAG_NAME)
 	{
 		bool a{false};
+
+			//Saved before the plans carried one : it keeps the one it was
+			//made with, until the folio gives it a lasting one
+		const QUuid own_uuid(xml_elmt.attribute(QStringLiteral("uuid")));
+		if (!own_uuid.isNull()) {
+			item->setUuid(own_uuid);
+		}
 
 		const auto device_ = xml_elmt.firstChildElement(QStringLiteral("device"));
 		if (!device_.isNull())
