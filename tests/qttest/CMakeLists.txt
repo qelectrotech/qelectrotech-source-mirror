@@ -704,6 +704,8 @@ qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
 # tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...
 qet_add_app_test(tst_plcchannelplacement tst_plcchannelplacement.cpp)
 qet_add_app_test(tst_plccrossref tst_plccrossref.cpp)
+# tst_typedtextalignment: a text typed in on the folio keeps its alignment point (#2275).
+qet_add_app_test(tst_typedtextalignment tst_typedtextalignment.cpp)
 # tst_plctablelinks: what a PLC card's table leads to, clicked or in a PDF (#2286).
 qet_add_app_test(tst_plctablelinks tst_plctablelinks.cpp)
 # Device types: parts and their ways to be drawn, kept by .qet, .qetdb and
