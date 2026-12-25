@@ -362,6 +362,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> terminalsNumberOnly() != m_terminals_number_only_cb -> isChecked()) {
+		m_project -> setTerminalsNumberOnly(m_terminals_number_only_cb -> isChecked());
+		modified_project = true;
+	}
+
 		//Following the application's rules stores nothing in the project
 	WiringRules::Settings wiring_rules;
 	if (!use_application_rules_cb_ -> isChecked()) {
@@ -641,6 +646,17 @@ void ProjectMainConfigPage::initWidgets()
 			"which a terminal symbol may place where it wants -- and hide when it must. "
 			"A symbol without such a field shows the two, one under the other.",
 			"tooltip"));
+	m_terminals_number_only_cb = new QCheckBox(tr("Terminals show their number only",
+												  "checkbox label"));
+	m_terminals_number_only_cb -> setObjectName(QStringLiteral("m_terminals_number_only_cb"));
+	m_terminals_number_only_cb -> setToolTip(tr(
+			"Every terminal draws its number only, as if its Show name box was unticked. "
+			"A terminal whose Show name box was unticked, or ticked while this is on, "
+			"keeps that choice. "
+			"Available while the label and the terminal number are split.",
+			"tooltip"));
+	connect(terminal_label_split_rb_, &QRadioButton::toggled,
+			m_terminals_number_only_cb, &QCheckBox::setEnabled);
 	terminal_label_help_ = new QLabel(tr("Only the drawing changes: what is written in the element, "
 										 "the numbering, the sorting and the exports keep the whole label.",
 										 "informative label"));
@@ -890,6 +906,7 @@ void ProjectMainConfigPage::initLayout()
 	QVBoxLayout *terminal_label_layout = new QVBoxLayout(terminal_label_gb_);
 	terminal_label_layout -> addWidget(terminal_label_combined_rb_);
 	terminal_label_layout -> addWidget(terminal_label_split_rb_);
+	terminal_label_layout -> addWidget(m_terminals_number_only_cb);
 	terminal_label_layout -> addWidget(terminal_label_help_);
 	main_layout0 -> addWidget(terminal_label_gb_);
 	main_layout0 -> addSpacing(10);
@@ -1059,6 +1076,8 @@ void ProjectMainConfigPage::readValuesFromProject()
 	} else {
 		terminal_label_combined_rb_ -> setChecked(true);
 	}
+	m_terminals_number_only_cb -> setChecked(m_project -> terminalsNumberOnly());
+	m_terminals_number_only_cb -> setEnabled(terminal_label_split_rb_ -> isChecked());
 
 	const int project_origin_index = origin_cb_->findData(ProjectOrigin::toString(m_project->origin()));
 	origin_cb_->setCurrentIndex(qMax(0, project_origin_index));

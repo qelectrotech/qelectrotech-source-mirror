@@ -55,16 +55,19 @@ class LinkElementCommand : public QUndoCommand
 
 	private:
 		void setUpNewLink (const QList<Element *> &element_list, bool already_link);
-		void makeLink (const QList <Element *> &element_list);
+		void makeLink (const QList <Element *> &element_list,
+					   bool with_groups = true);
 
 	private:
 		Element *m_element;
 		bool m_first_redo;
 		int m_group_index = -1;
 		QMap<Element*, int> m_group_indices;
-			/// For a contact: the masters it was linked to and its contact
-			/// group on each, -1 for none
+			/// The partners it was linked to and the contact group, or entry
+			/// of a PLC card, it had with each, -1 for none
 		QMap<Element*, int> m_groups_before;
+			/// The same after redo()
+		QMap<Element*, int> m_groups_after;
 		QList<Element *> m_linked_before; //<Linked elements before this command, or when we call "undo"
 		QList<Element *> m_linked_after;  //<Linked elements after this command, or when we recall "redo"
 };

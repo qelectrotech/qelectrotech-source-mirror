@@ -9,6 +9,7 @@
 #include "elementspanel.h"
 #include "elementspanelwidget.h"
 #include "factory/elementfactory.h"
+#include "projectcheck/checksettings.h"
 #include "projectview.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
@@ -59,16 +60,17 @@ class tst_duplicatelabels : public QObject
 <names><name lang="en">Test symbol</name></names>
 <kindInformations><kindInformation name="type">%5</kindInformation></kindInformations>
 <description><line x1="0" y1="-10" x2="0" y2="10"/>
-<terminal x="0" y="-20" orientation="n" uuid="%3"/><terminal x="0" y="20" orientation="s" uuid="%4"/>
+<terminal x="0" y="-20" orientation="n" uuid="%3"%6/><terminal x="0" y="20" orientation="s" uuid="%4"%6/>
 </description></definition>)")
 					.arg(
-						kind,
+						kind == "pipe" ? "simple" : kind,
 						QUuid::createUuid().toString(),
 						QUuid::createUuid().toString(),
 						QUuid::createUuid().toString(),
 						kind == "slave"	   ? "simple" :
 						kind == "terminal" ? "generic" :
-											 "coil")
+											 "coil",
+						kind == "pipe" ? " medium=\"pipe\"" : "")
 					.toUtf8());
 		}
 		auto* collection = diagram->project()->embeddedElementCollection();
@@ -430,6 +432,269 @@ class tst_duplicatelabels : public QObject
 		QCOMPARE(DuplicateLabels::displayedLabel(a), QString("1-7"));
 		QCOMPARE(DuplicateLabels::displayedLabel(b), QString("2-7"));
 		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+	}
+
+	// A typed or frozen text beside a formula, on two folios
+	void aTypedNumberBesideAFormula()
+	{
+		QETProject project;
+		auto* first	 = project.addNewDiagram();
+		auto* second = project.addNewDiagram();
+		first->border_and_titleblock.setFolio("1");
+		second->border_and_titleblock.setFolio("2");
+		auto* out = symbol(first, "next_report");
+		auto* in  = symbol(second, "previous_report");
+		auto* a	  = wire(symbol(first), out, "2-7");
+		auto* b	  = wire(in, symbol(second), {});
+		out->linkToElement(in);
+		auto properties		 = b->properties();
+		properties.m_formula = "%F-7";
+		b->setProperties(properties);
+		QCOMPARE(DuplicateLabels::displayedLabel(b), QString("2-7"));
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+
+		// 1-7 is typed on the first folio, the second one shows 2-7
+		auto typed = a->properties();
+		typed.text = "1-7";
+		a->setProperties(typed);
+		const auto groups = DuplicateLabels::severalNumbers(&project);
+		QCOMPARE(groups.size(), 1);
+		QCOMPARE(groups.first().label, QString("1-7, 2-7"));
+
+		// One formula, frozen on one folio as it reads there
+		typed.m_formula = "%F-7";
+		a->setProperties(typed);
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+		properties.text = "2-7";
+		b->setProperties(properties);
+		b->setFreezeLabel(true);
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+		// Frozen as 2-7, its folio is 3 now
+		second->border_and_titleblock.setFolio("3");
+		QCOMPARE(DuplicateLabels::displayedLabel(b), QString("2-7"));
+		QCOMPARE(DuplicateLabels::severalNumbers(&project).size(), 1);
+	}
+
+	// The folios show two numbers, though each wire reads like another one
+	// somewhere else.
+	void numbersThatOnlySeemTheSame()
+	{
+		QETProject project;
+		QList<Diagram*>	  folios;
+		QList<Conductor*> wires;
+		for (const QString& number : {"1", "2", "3"})
+		{
+			folios << project.addNewDiagram();
+			folios.last()->border_and_titleblock.setFolio(number);
+		}
+		auto* source = symbol(folios.first(), "next_report");
+		auto* node	 = symbol(folios.first(), "terminal");
+		wires << wire(node, source, {});
+		source->setReportStar(true);
+		for (int i : {1, 2})
+		{
+			auto* branch = symbol(folios.at(i), "previous_report");
+			wires << wire(branch, symbol(folios.at(i)), {});
+			source->linkToElement(branch);
+		}
+		const auto set =
+			[](Conductor* on, const QString& text, const QString& formula)
+		{
+			auto properties		 = on->properties();
+			properties.text		 = text;
+			properties.m_formula = formula;
+			on->setProperties(properties);
+		};
+		const auto numbers = [&project]()
+		{
+			const auto groups = DuplicateLabels::severalNumbers(&project);
+			return groups.isEmpty() ? QString() : groups.first().label;
+		};
+		for (Conductor* each : std::as_const(wires)) set(each, {}, "%F-7");
+		QCOMPARE(numbers(), QString());
+
+		// 2-7, as the formula reads on folio 2, typed on folio 1 or 3
+		auto* typed = wire(symbol(folios.first()), node, "2-7");
+		QCOMPARE(numbers(), QString("1-7, 2-7, 3-7"));
+		set(typed, "1-7", {});
+		QCOMPARE(numbers(), QString());
+		set(wires.last(), "2-7", {});
+		QCOMPARE(numbers(), QString("1-7, 2-7"));
+
+		// Two formulas which are both empty on the first folio
+		set(typed, {}, {});
+		set(wires.at(0), {}, {});
+		set(wires.at(1), {}, "%M");
+		set(wires.at(2), {}, "%LM");
+		setPlace(folios.at(1), "A", {});
+		setPlace(folios.at(2), {}, "B");
+		QCOMPARE(numbers(), QString("A, B"));
+		set(typed, "A", {});
+		QCOMPARE(numbers(), QString("A, B"));
+
+		// The cable and the kind of wire, as the folio shows them
+		set(typed, {}, {});
+		for (int i : {1, 2})
+		{
+			auto properties				= wires.at(i)->properties();
+			properties.m_formula		= "%wb-7%wt";
+			properties.m_cable			= QStringLiteral("W%1").arg(i);
+			properties.m_conductor_type = "H07V-K";
+			wires.at(i)->setProperties(properties);
+			wires.at(i)->refreshText();
+			QCOMPARE(
+				DuplicateLabels::displayedLabel(wires.at(i)),
+				wires.at(i)->properties().text);
+		}
+		QCOMPARE(numbers(), QString("W1-7H07V-K, W2-7H07V-K"));
+	}
+
+	// Accepted, the numbers of a potential stay accepted when wires come
+	// and go or the folios are numbered differently.
+	void acceptedNumbersStayAccepted()
+	{
+		QETProject project;
+		auto*	   first  = project.addNewDiagram();
+		auto*	   second = project.addNewDiagram();
+		first->border_and_titleblock.setFolio("1");
+		second->border_and_titleblock.setFolio("2");
+		auto* out  = symbol(first, "next_report");
+		auto* in   = symbol(second, "previous_report");
+		auto* node = symbol(second, "terminal");
+		out->linkToElement(in);
+		wire(symbol(first), out, "A9");
+		const QList<Conductor*> numbered {
+			wire(in, node, {}), wire(node, symbol(second), {})};
+		for (Conductor* each : numbered)
+		{
+			auto properties		 = each->properties();
+			properties.m_formula = "%F-7";
+			each->setProperties(properties);
+		}
+		const auto kind	   = ProjectCheck::Kind::SeveralNumbers;
+		const auto finding = [&project, kind]()
+		{ return ProjectCheck::run(&project, kind).findings.value(0); };
+		const auto isAccepted = [&]()
+		{
+			const auto accepted = CheckSettings::acceptedFindings(&project);
+			return accepted.contains(
+				CheckSettings::findingId(kind, finding(), accepted));
+		};
+		QCOMPARE(finding().places.size(), 2);
+		QVERIFY(! isAccepted());
+		CheckSettings::acceptFinding(
+			&project, CheckSettings::findingId(kind, finding()), {});
+		QVERIFY(isAccepted());
+
+		// Twenty wires more: one of them sorts before those there were
+		// (if not, once in two million runs, this tests a little less)
+		const QUuid		  by = finding().one_of.first();
+		QList<Conductor*> more;
+		for (int i = 0; i < 20; ++i)
+			more << wire(node, symbol(second), i % 2 ? "A9" : "a9");
+		QVERIFY(isAccepted());
+		for (Conductor* each : std::as_const(more))
+			if (each->uuid() != by) delete each;
+		QVERIFY(isAccepted());
+
+		second->border_and_titleblock.setFolio("5");
+		QVERIFY(finding().text.contains("5-7"));
+		QVERIFY(isAccepted());
+
+		// Another number is another finding, and so is another potential
+		auto* other = wire(node, symbol(second), "B1");
+		QVERIFY(! isAccepted());
+		delete other;
+		QVERIFY(isAccepted());
+		auto* apart = symbol(first, "terminal");
+		wire(symbol(first), apart, "A9");
+		auto* formula		 = wire(apart, symbol(first), {});
+		auto  properties	 = formula->properties();
+		properties.m_formula = "%F-7";
+		formula->setProperties(properties);
+		const auto accepted = CheckSettings::acceptedFindings(&project);
+		int		   hidden	= 0;
+		const auto result	= ProjectCheck::run(&project, kind);
+		QCOMPARE(result.findings.size(), 2);
+		for (const auto& each : result.findings)
+			hidden += accepted.contains(
+				CheckSettings::findingId(kind, each, accepted));
+		QCOMPARE(hidden, 1);
+
+		// Both accepted, then joined: taken back once is taken back
+		for (const auto& each : result.findings)
+			CheckSettings::acceptFinding(
+				&project, CheckSettings::findingId(kind, each), {});
+		wire(apart, out, "A9");
+		QCOMPARE(ProjectCheck::run(&project, kind).findings.size(), 1);
+		QVERIFY(isAccepted());
+		CheckSettings::unacceptFinding(&project, kind, finding());
+		QVERIFY(! isAccepted());
+	}
+
+	// %F and %f read the same while the folios are numbered by position:
+	// each wire is known by its own formula nevertheless.
+	void twoFormulasReadingTheSame()
+	{
+		QETProject project;
+		auto*	   diagram = project.addNewDiagram();
+		diagram->border_and_titleblock.setFolio("1");
+		auto* node = symbol(diagram, "terminal");
+		wire(symbol(diagram), node, "B1");
+		for (const QString& formula : {"%F-7", "%f-7"})
+		{
+			auto* each			 = wire(node, symbol(diagram), {});
+			auto  properties	 = each->properties();
+			properties.m_formula = formula;
+			each->setProperties(properties);
+		}
+		const auto written = [&project]()
+		{
+			return DuplicateLabels::severalNumbers(&project)
+				.value(0)
+				.written;
+		};
+		const QStringList before = written();
+		QCOMPARE(before.size(), 3);
+		diagram->border_and_titleblock.setFolio("5");
+		QCOMPARE(written(), before);
+	}
+
+	// Two cables, two numbers: no duplicate, as the folio shows them
+	void numbersWithTheCableName()
+	{
+		QETProject project;
+		auto*	   diagram = project.addNewDiagram();
+		for (const QString& cable : {"W1", "W2"})
+		{
+			auto* each			 = isolated(diagram, {});
+			auto  properties	 = each->properties();
+			properties.m_formula = "%wb-7";
+			properties.m_cable	 = cable;
+			each->setProperties(properties);
+			QCOMPARE(DuplicateLabels::displayedLabel(each), cable + "-7");
+		}
+		QVERIFY(DuplicateLabels::find(&project).isEmpty());
+		isolated(diagram, "W1-7");
+		QCOMPARE(DuplicateLabels::find(&project).size(), 1);
+	}
+
+	// Pipes carry no potential
+	void aPipeHasNoWireNumber()
+	{
+		QETProject project;
+		auto*	   diagram = project.addNewDiagram();
+		auto*	   middle  = symbol(diagram, "terminal");
+		wire(middle, symbol(diagram), "101");
+		auto* nozzle = symbol(diagram, "pipe");
+		auto* pipe	 = wire(nozzle, middle, "P1");
+		QCOMPARE(pipe->medium(), TerminalData::Pipe);
+		wire(nozzle, symbol(diagram, "pipe"), "P2");
+		QVERIFY(DuplicateLabels::severalNumbers(&project).isEmpty());
+		wire(symbol(diagram), middle, "102");
+		const auto groups = DuplicateLabels::severalNumbers(&project);
+		QCOMPARE(groups.size(), 1);
+		QCOMPARE(groups.first().label, QString("101, 102"));
 	}
 
 	// A star: one source linked to a report on each of several folios is

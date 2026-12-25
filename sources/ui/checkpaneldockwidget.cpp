@@ -268,7 +268,7 @@ void CheckPanelDockWidget::fillCheck(QTreeWidgetItem *root, ProjectCheck::Kind k
 	for (int index = 0 ; index < result.findings.size() ; ++index) {
 		const ProjectCheck::Finding &finding = result.findings.at(index);
 		auto *row = new QTreeWidgetItem(root);
-		const QString id = CheckSettings::findingId(kind, finding);
+		const QString id = CheckSettings::findingId(kind, finding, accepted);
 		const QString fix = CheckFixes::label(m_project, kind, finding);
 		row->setData(0, finding_role, index);
 		row->setData(0, fix_role, fix);
@@ -465,7 +465,12 @@ bool CheckPanelDockWidget::setAccepted(QTreeWidgetItem *row, bool accept, const 
 	if (accept)
 		CheckSettings::acceptFinding(m_project, id, note);
 	else
-		CheckSettings::unacceptFinding(m_project, id);
+		CheckSettings::unacceptFinding(
+			m_project,
+			ProjectCheck::Kind(
+				row->parent()->data(0, kind_role).toInt()),
+			m_findings.value(row->parent()->data(0, kind_role).toInt())
+				.value(row->data(0, finding_role).toInt()));
 		// Every row of that finding: one finding may be listed twice
 		// (two places of one id)
 	const auto accepted = CheckSettings::acceptedFindings(m_project);

@@ -167,6 +167,9 @@ class DynamicElementTextItem : public DiagramTextItem
 		void refreshResizeHandlesVisibility();
 
 	protected:
+		bool sceneEvent(QEvent *event) override;
+		void focusInEvent(QFocusEvent *event) override;
+		void focusOutEvent(QFocusEvent *event) override;
 		void keyPressEvent(QKeyEvent *event) override;
 		void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
 		void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
@@ -252,6 +255,8 @@ class DynamicElementTextItem : public DiagramTextItem
 		qreal m_text_height = -1;
 			/// The text was emptied with its alignment kept (setPlainText())
 		bool m_emptied_aligned = false;
+			///The text is being typed in on the folio
+		bool m_typed_in = false;
 		QPointF m_initial_position;
 		bool m_keep_visual_rotation = true;
 		bool m_rotation_point_center = false;
