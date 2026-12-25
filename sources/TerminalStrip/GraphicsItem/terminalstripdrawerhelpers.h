@@ -163,7 +163,9 @@ namespace TerminalStripDrawer
 			//after its clamping point ("3: B3:1") when the wires of its
 			//terminal, @p wires on a block of @p point_count points, stand
 			//at their clamping points (wiresByClampingPoint()); spread
-			//evenly instead, they carry no number
+			//evenly instead, they carry no number. For a terminal drawn by
+			//several joined symbols, followed by where the wire is drawn,
+			//"B3:1 (12-C4)", when QetSettings::stripWirePlacesShown()
 		QString wireTarget(const AbstractRealTerminalInterface::Wire &wire,
 						   const QVector<AbstractRealTerminalInterface::Wire> &wires,
 						   int point_count);

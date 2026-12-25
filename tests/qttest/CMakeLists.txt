@@ -575,6 +575,9 @@ endfunction()
 # places it, and the symbol of a button can be changed.
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
 
+# Where symbols overlap, a click takes the one whose drawing is nearest.
+qet_add_app_test(tst_picknearestsymbol tst_picknearestsymbol.cpp)
+
 # The hash of a .qet just saved, by which a change from outside is noticed.
 qet_add_app_test(tst_savedfilehash tst_savedfilehash.cpp)
 
@@ -699,11 +702,19 @@ qet_add_app_test(tst_plclist tst_plclist.cpp)
 # the table lands on, with the variables of the Content tab read from
 # the first row of each of those sheets.
 qet_add_app_test(tst_sheettitle tst_sheettitle.cpp)
+# tst_plclinkundo: undo of a link gives back the PLC entry or contact group.
+qet_add_app_test(tst_plclinkundo tst_plclinkundo.cpp)
 # tst_plclooseends: IEC 61082-1 7.4.7, PLC entries with no channel and channels with no card.
 qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
+# One address on several channels of the PLC cards.
+qet_add_app_test(tst_plcaddresstwice tst_plcaddresstwice.cpp)
 # tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...
 qet_add_app_test(tst_plcchannelplacement tst_plcchannelplacement.cpp)
 qet_add_app_test(tst_plccrossref tst_plccrossref.cpp)
+# tst_typedtextalignment: a text typed in on the folio keeps its alignment point (#2275).
+qet_add_app_test(tst_typedtextalignment tst_typedtextalignment.cpp)
+# tst_plctablelinks: what a PLC card's table leads to, clicked or in a PDF (#2286).
+qet_add_app_test(tst_plctablelinks tst_plctablelinks.cpp)
 # Device types: parts and their ways to be drawn, kept by .qet, .qetdb and
 # the user's library of .qetdt files.
 qet_add_app_test(tst_devicetype tst_devicetype.cpp)
@@ -740,6 +751,8 @@ qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
 # A copy carried under the cursor shows what will land: the erased label
 # is erased already (issue #2122).
 qet_add_app_test(tst_pastepreviewlabels tst_pastepreviewlabels.cpp)
+# Cut and paste keeps the label and the links (discussion #1174).
+qet_add_app_test(tst_cutpastelinks tst_cutpastelinks.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
 # Layers of the free drawing: kept, shown and hidden.
@@ -824,6 +837,9 @@ qet_add_app_test(tst_symbolpicturecache tst_symbolpicturecache.cpp)
 # What a terminal strip says about the wires which end at it, and how
 # long the stub it draws above itself has to be for it.
 qet_add_app_test(tst_stripwires tst_stripwires.cpp)
+# The cross-references and the header of a terminal strip plan, shrunk
+# until they fit when the user wants it.
+qet_add_app_test(tst_stripplantexts tst_stripplantexts.cpp)
 # The clamping point of each wire of a terminal block (issue #2136): the
 # manager and terminal list columns, and the plans' setting, off by default.
 qet_add_app_test(tst_terminalclamping tst_terminalclamping.cpp)
@@ -3044,6 +3060,8 @@ target_compile_definitions(tst_terminalstage PRIVATE
 # The Check panel (#1878 B1): every check at once, each finding shown on
 # its folio; wires over the limit and repeated terminal names are new.
 qet_add_app_test(tst_projectcheck tst_projectcheck.cpp)
+# Check while drawing: only what the last edits brought in is reported.
+qet_add_app_test(tst_livecheck tst_livecheck.cpp)
 # The Check panel's own checks: the circuit read as a graph of its
 # potentials (interlocks, self-holding, wire protection, RCDs), contacts
 # with no coil, devices with no label, and their corrections (CheckFixes).

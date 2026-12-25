@@ -160,6 +160,9 @@ namespace TerminalStripDrawer
 					//lands on, from 1; 0 when unknown (issue #2136)
 				int clamping_point{0};
 				Edge edge{Edge::Automatic};
+					//Where the symbol the wire is drawn on is ("12-C4"),
+					//for a terminal drawn by several joined symbols
+				QString place;
 			};
 			virtual QVector<Wire> wires() const { return QVector<Wire>(); }
 			//How many clamping points the terminal block has, 0 when unknown

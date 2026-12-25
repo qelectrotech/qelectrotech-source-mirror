@@ -5449,6 +5449,133 @@ static QString levelsStructureIdSql(const QString &plant, const QString &locatio
 }
 
 /**
+	@brief blockSymbolsSql
+	@return SQL of the symbols of the terminal strips, by terminal block:
+	element_uuid; line_uuid, the symbol which is the line of its block in
+	the parts list -- the block's own one, unless exclude_from_bom keeps
+	it out; n, its place in the block, 1 for that symbol; symbols, how
+	many draw the block (more than 1: joined symbols, #2136); and excluded
+*/
+static QString blockSymbolsSql()
+{
+	return QStringLiteral(
+		"SELECT element_uuid, excluded, "
+		"FIRST_VALUE(element_uuid) OVER block AS line_uuid, "
+		"ROW_NUMBER() OVER block AS n, "
+		"COUNT(*) OVER (PARTITION BY strip_uuid, head_uuid) AS symbols "
+		"FROM (SELECT t.strip_uuid, t.element_uuid, t.drawing_of, t.ord, "
+			"COALESCE(t.drawing_of, t.element_uuid) AS head_uuid, "
+			"COALESCE(LOWER(TRIM(ti.exclude_from_bom)), '') IN ('true', '1', 'yes', 'on') AS excluded "
+			"FROM (SELECT strip_uuid, section, ord, "
+				"MAX(CASE WHEN name = 'element_uuid' THEN value END) AS element_uuid, "
+				"MAX(CASE WHEN name = 'drawing_of' THEN value END) AS drawing_of "
+				"FROM terminal_strip_value "
+				"WHERE section LIKE 'terminal_strip/layout/physical_terminal%/real_terminal' "
+				"GROUP BY strip_uuid, section, ord) t "
+			"JOIN element_info ti ON ti.element_uuid = t.element_uuid) "
+		"WINDOW block AS (PARTITION BY strip_uuid, head_uuid "
+		"ORDER BY excluded, drawing_of IS NOT NULL, ord)");
+}
+
+/**
+	@brief joinedBlockKeys
+	@return the informations a joined terminal block takes from any of its
+	symbols -- all but those which say what and where a symbol is -- each
+	with the part it tells of: 0 for the block, 1 to 4 for its auxiliary
+	parts, -1 for none
+*/
+static QList<QPair<QString, int>> joinedBlockKeys()
+{
+	static const QStringList own{
+		QETInformation::ELMT_LABEL, QETInformation::ELMT_FORMULA,
+		QETInformation::ELMT_TERMINAL_NUMBER, QETInformation::ELMT_PLANT,
+		QETInformation::ELMT_LOCATION, QETInformation::ELMT_HIGHER_PLANT,
+		QETInformation::ELMT_HIGHER_LOCATION, QStringLiteral("exclude_from_bom")};
+	static const QStringList no_part{
+		QETInformation::ELMT_COMMENT, QETInformation::ELMT_FUNCTION,
+		QETInformation::ELMT_NOTES};
+	QList<QPair<QString, int>> keys;
+	for (const QString &key : QETInformation::elementInfoKeys()) {
+		if (own.contains(key)) continue;
+		const int auxiliary = key.indexOf(QLatin1String("auxiliary"));
+		keys.append({key, no_part.contains(key) ? -1
+						: auxiliary < 0 ? 0 : key.mid(auxiliary + 9).toInt()});
+	}
+	return keys;
+}
+
+/**
+	@brief joinedBlockSql
+	@return SQL joining, as jb, the informations of the joined terminal
+	blocks to the symbol e which is their line: for each of
+	joinedBlockKeys() the one of the first symbol which has it, with the
+	place of that symbol in front, in six digits. A symbol which names
+	another part than the first one which names any tells nothing of that
+	part, or the line would mix the two; neither does one which names
+	another than those which are left.
+*/
+static QString joinedBlockSql()
+{
+	const QString filled = QStringLiteral("TRIM(COALESCE(%1, '')) <> ''");
+		//The first value of %1 in the block, with its place in front
+	const QString first = QStringLiteral(
+		"MIN(CASE WHEN %2 THEN SUBSTR('00000' || n, -6) || %1 END)");
+	const QString agree = QStringLiteral(
+		"(TRIM(COALESCE(%1, '')) = '' OR TRIM(COALESCE(%2, '')) = '' "
+		"OR LOWER(TRIM(%1)) = LOWER(TRIM(%2)))");
+	const QString in_block = QStringLiteral(" OVER (PARTITION BY line_uuid)");
+		//Of each part: the first symbol which names one, whether this one
+		//agrees with it, and with the others which do
+	QString names_part, like_first, same_part;
+	for (int part = 0 ; part < 5 ; ++part) {
+		const QString suffix = part
+				? QStringLiteral("_auxiliary%1").arg(part) : QString();
+		QStringList names{QETInformation::ELMT_DESIGNATION + suffix,
+						  QETInformation::ELMT_MANUFACTURER + suffix,
+						  QETInformation::ELMT_MANUFACTURER_REF + suffix,
+						  QETInformation::ELMT_MACHINE_MANUFACTURER_REF + suffix};
+		if (part) {
+			names << QStringLiteral("auxiliary%1").arg(part);
+		} else {
+			names << QETInformation::ELMT_MODEL << QETInformation::ELMT_DEVICE_TYPE;
+		}
+		QStringList any, like, same;
+		for (const QString &name : std::as_const(names)) {
+			any << filled.arg(name);
+			like << agree.arg(name, QStringLiteral("MAX(CASE WHEN n = first_part%1 THEN %2 END)")
+							  .arg(QString::number(part), name) + in_block);
+			same << agree.arg(name, QStringLiteral("SUBSTR(%1, 7)").arg(
+				first.arg(name, QStringLiteral("like_first%1 AND %2")
+						  .arg(QString::number(part), filled.arg(name))) + in_block));
+		}
+		const QString and_ = QStringLiteral(" AND ");
+		names_part += QStringLiteral(", MIN(CASE WHEN %1 THEN n END)%2 AS first_part%3")
+				.arg(any.join(QStringLiteral(" OR ")), in_block, QString::number(part));
+		like_first += QStringLiteral(", (%1) AS like_first%2")
+				.arg(like.join(and_), QString::number(part));
+		same_part += QStringLiteral(", (like_first%2 AND %1) AS same_part%2")
+				.arg(same.join(and_), QString::number(part));
+	}
+	QString columns;
+	for (const auto &key : joinedBlockKeys()) {
+		columns += QStringLiteral(", ") + first.arg(key.first, filled.arg(key.first));
+		if (key.second >= 0) {
+			columns += QStringLiteral(" FILTER (WHERE same_part%1)").arg(key.second);
+		}
+		columns += QStringLiteral(" AS ") + key.first;
+	}
+	return QStringLiteral(" LEFT JOIN (SELECT line_uuid AS element_uuid")
+			+ columns
+			+ QStringLiteral(" FROM (SELECT *") + same_part
+			+ QStringLiteral(" FROM (SELECT *") + like_first
+			+ QStringLiteral(" FROM (SELECT *") + names_part
+			+ QStringLiteral(" FROM (SELECT m.line_uuid, m.n, ji.* FROM (") + blockSymbolsSql()
+			+ QStringLiteral(") m JOIN element_info ji ON ji.element_uuid = m.element_uuid "
+							 "WHERE m.symbols > 1 AND NOT m.excluded)))) "
+							 "GROUP BY line_uuid) jb ON jb.element_uuid = e.uuid");
+}
+
+/**
 	@brief projectDataBase::createElementNomenclatureView
 */
 void projectDataBase::createElementNomenclatureView()
@@ -5554,7 +5681,8 @@ void projectDataBase::createElementNomenclatureView()
 						 "di.folio AS folio,"
 						 "e.pos AS position "
 						 " FROM element_info ei, diagram_info di, element e"
-						 " LEFT JOIN ") + structurePlacesSql() + QStringLiteral(" es ON es.element_uuid = e.uuid, diagram d"
+						 " LEFT JOIN ") + structurePlacesSql() + QStringLiteral(" es ON es.element_uuid = e.uuid")
+						 + joinedBlockSql() + QStringLiteral(", diagram d"
 						 " WHERE ei.element_uuid = e.uuid AND e.diagram_uuid = d.uuid AND di.diagram_uuid = d.uuid"
 						 " AND COALESCE(LOWER(TRIM(ei.exclude_from_bom)), '') NOT IN ('true', '1', 'yes', 'on')"
 							//The element table holds every element of the project; which
@@ -5569,7 +5697,11 @@ void projectDataBase::createElementNomenclatureView()
 							 //own auxiliary contact, say -- is kept out by
 							 //exclude_from_bom above, not by its base type.
 							 //See discussion #847.
-						 " AND e.type IN ('simple', 'terminal', 'master', 'slave', 'thumbnail')"));
+						 " AND e.type IN ('simple', 'terminal', 'master', 'slave', 'thumbnail')"
+							//One terminal block drawn by several joined symbols
+							//(#2136) is one part, and one line
+						 " AND e.uuid NOT IN (SELECT element_uuid FROM (")
+						 + blockSymbolsSql() + QStringLiteral(") WHERE n > 1)"));
 
 		//The spare terminals of the terminal strips (on no folio) are lines of
 		//the nomenclature too : the same columns, read in the spare_terminal
@@ -5598,6 +5730,13 @@ void projectDataBase::createElementNomenclatureView()
 		columns_.replace(QStringLiteral("di.plant"), QStringLiteral("''"));
 		columns_.replace(QStringLiteral("di.locmach"), QStringLiteral("''"));
 		columns_.replace(QStringLiteral("e.pos AS position"), QStringLiteral("st.position AS position"));
+			//The line of a joined terminal block says what its own symbol
+			//does not (joinedBlockSql()). Cast, for a query which compares it
+			//with a number without quotes: an expression is no text to SQLite
+		for (const auto &key_ : joinedBlockKeys()) {
+			create_view.replace(QStringLiteral("ei.%1 AS %1,").arg(key_.first),
+								QStringLiteral("CAST(COALESCE(SUBSTR(jb.%1, 7), ei.%1) AS TEXT) AS %1,").arg(key_.first));
+		}
 		create_view += QStringLiteral(" UNION ALL SELECT ") + columns_ +
 					   QStringLiteral(" FROM spare_terminal st"
 									  " WHERE COALESCE(LOWER(TRIM(st.exclude_from_bom)), '') NOT IN ('true', '1', 'yes', 'on')");
@@ -5891,9 +6030,10 @@ QStringList projectDataBase::publicViews()
 	themselves (cable_value, what Cable::toXml() writes): designation, type,
 	the number of cores its type has, the cores drawn and the ones of them
 	wired to a conductor, its length, the folios it is drawn on and the
-	first of them, then its manufacturer and part number (article, as in
-	qet_devices), the user's comment and the cross-section of its cores
-	after cable_uuid. Its plant and location are its own, else the ones of
+	first of them, then its manufacturer and order number (article, as in
+	qet_devices), the user's comment, the cross-section of its cores, its
+	article number (designation in qet_devices, which is the name of a cable
+	here), its internal number and its supplier after cable_uuid. Its plant and location are its own, else the ones of
 	that first folio, and structure_id composes them with the designation
 	(=plant+location-designation) like a device's.
 
@@ -6174,7 +6314,10 @@ QStringList projectDataBase::publicViewStatements()
 				"MAX(CASE WHEN name = 'manufacturer' THEN value END) AS manufacturer, "
 				"MAX(CASE WHEN name = 'manufacturer_reference' THEN value END) AS article, "
 				"MAX(CASE WHEN name = 'comment' THEN value END) AS comment, "
-				"MAX(CASE WHEN name = 'cross_section' THEN value END) AS cross_section "
+				"MAX(CASE WHEN name = 'cross_section' THEN value END) AS cross_section, "
+				"MAX(CASE WHEN name = 'article_number' THEN value END) AS article_number, "
+				"MAX(CASE WHEN name = 'machine_manufacturer_reference' THEN value END) AS internal_number, "
+				"MAX(CASE WHEN name = 'supplier' THEN value END) AS supplier "
 				"FROM cable_value WHERE section = 'cable' GROUP BY cable_uuid), "
 			"core AS (SELECT cable_uuid, COUNT(DISTINCT ord) AS drawn_cores, "
 				"COUNT(DISTINCT CASE WHEN name = 'conductor' AND value <> '' THEN ord END) AS wired_cores "
@@ -6201,7 +6344,8 @@ QStringList projectDataBase::publicViewStatements()
 			+ QStringLiteral(" AS structure_id, eff_plant AS plant, eff_location AS location, "
 			"designation, type, COALESCE(cores, 0) AS cores, COALESCE(k.drawn_cores, 0) AS drawn_cores, "
 			"COALESCE(k.wired_cores, 0) AS wired_cores, length, folios, folio_number, folio, "
-			"p.cable_uuid, manufacturer, article, comment, cross_section FROM placed p LEFT JOIN core k ON k.cable_uuid = p.cable_uuid "
+			"p.cable_uuid, manufacturer, article, comment, cross_section, "
+			"article_number, internal_number, supplier FROM placed p LEFT JOIN core k ON k.cable_uuid = p.cable_uuid "
 			"ORDER BY structure_id, p.cable_uuid"),
 			//After qet_devices, which it reads: one row per entry of a PLC's
 			//I/O table, with the slave linked to it where one is drawn

@@ -277,8 +277,44 @@ class tst_placelabelpart : public QObject
 		QCOMPARE(PlaceLabelPartDialog::proposedLabel(in_b), QStringLiteral("X1:2"));
 		Element *after = place(project, a, terminal, QString());
 		QCOMPARE(PlaceLabelPartDialog::proposedLabel(after), QStringLiteral("X1:8"));
+			//Also after one placed elsewhere
+		undo = PlaceLabelPartDialog::apply(in_b, QStringLiteral("X1:2"), MaterialRecord());
+		QVERIFY(undo);
+		b->undoStack().push(undo);
+		QCOMPARE(PlaceLabelPartDialog::proposedLabel(after), QStringLiteral("X1:8"));
 			//What the duplicate check says of the labels proposed
 		QVERIFY(DuplicateLabels::find(&project).isEmpty());
+	}
+
+		/// A label undone is not gone on from, the one before it is
+	void anUndoneLabelIsNotTheLastOne()
+	{
+		QETProject project;
+		const QString terminal = define(project, QStringLiteral("term"), QStringLiteral("terminal"), QStringLiteral("terminal"));
+		Diagram *folio = project.addNewDiagram();
+		const auto give = [&](const char *label) {
+			Element *symbol = place(project, folio, terminal, QString());
+			QUndoCommand *undo = PlaceLabelPartDialog::apply(
+				symbol, QString::fromLatin1(label), MaterialRecord());
+			if (undo) folio->undoStack().push(undo);
+			return undo != nullptr;
+		};
+		const auto next = [&](const char *strip) {
+			Element *symbol = place(project, folio, terminal, QString());
+			return PlaceLabelPartDialog::resolvedLabel(symbol, QString::fromLatin1(strip));
+		};
+		QVERIFY(give("X1:7"));
+		QCOMPARE(next("X1"), QStringLiteral("X1:8"));
+		folio->undoStack().undo();
+		QCOMPARE(next("X1"), QStringLiteral("X1:1"));
+		QVERIFY(give("X2:1"));
+		QCOMPARE(next("X1"), QStringLiteral("X1:1"));
+
+		QVERIFY(give("X1:4"));
+		QVERIFY(give("X1:20"));
+		QCOMPARE(next("X1"), QStringLiteral("X1:21"));
+		folio->undoStack().undo();
+		QCOMPARE(next("X1"), QStringLiteral("X1:5"));
 	}
 
 	void aFullPartNumberThenReturnAccepts()

@@ -76,6 +76,10 @@ namespace QetSettings
 	void setUnwiredSymbolsSkipStripTerminals(bool skip);
 	bool unwiredSymbolsSkipContacts();
 	void setUnwiredSymbolsSkipContacts(bool skip);
+		// Whether the quick checks run after each edit and the status bar
+		// tells what it brought in (LiveCheck). Off by default.
+	bool checkWhileDrawing();
+	void setCheckWhileDrawing(bool check);
 
 		// Whether a new folio takes the group and sub-group of the folio
 		// before it. Off by default.
@@ -152,8 +156,14 @@ namespace QetSettings
 	bool stripWiresShown();
 	void setStripWiresShown(bool shown);
 	bool stripCableCoreTargetsShown();
+	bool stripReferencesOnOneLine();
+	void setStripReferencesOnOneLine(bool one_line);
+	bool stripHeaderFitsItsBox();
+	void setStripHeaderFitsItsBox(bool fits);
 	bool stripWireClampingPointsShown();
 	void setStripWireClampingPointsShown(bool shown);
+	bool stripWirePlacesShown();
+	void setStripWirePlacesShown(bool shown);
 	void setStripCableCoreTargetsShown(bool shown);
 
 	/**

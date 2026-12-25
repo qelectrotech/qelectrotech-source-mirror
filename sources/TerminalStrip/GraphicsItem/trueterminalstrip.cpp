@@ -264,7 +264,8 @@ namespace TerminalStripDrawer
 						   entry.side == RealTerminal::Side::Automatic
 								? Edge::Automatic
 								: entry.side == RealTerminal::Side::External
-									? Edge::Bottom : Edge::Top});
+									? Edge::Bottom : Edge::Top,
+						   entry.place});
 		}
 		return result;
 	}

@@ -1556,6 +1556,61 @@ void drawMarkerTag(QPainter *painter, const QRectF &text_rect, const QString &te
 }
 
 /**
+ * @brief shrinkToLength
+ * Shrink the font of @p painter until @p text is not longer than @p room.
+ * @return false if it is still longer in the smallest size
+ */
+bool shrinkToLength(QPainter *painter, const QString &text, qreal room)
+{
+	QFont font_{painter->font()};
+	if (QFontMetricsF{font_}.horizontalAdvance(text) <= room) {
+		return true;
+	}
+	if (font_.pixelSize() <= 0 && font_.pointSizeF() > 0) {
+		font_.setPixelSize(qMax(4, qRound(font_.pointSizeF() * 96.0 / 72.0)));
+	}
+	while (QFontMetricsF{font_}.horizontalAdvance(text) > room
+		   && font_.pixelSize() > 4) {
+		font_.setPixelSize(font_.pixelSize() - 1);
+	}
+	painter->setFont(font_);
+	return QFontMetricsF{font_}.horizontalAdvance(text) <= room;
+}
+
+/**
+ * @brief shrinkToBox
+ * Shrink the font of @p painter until @p text, broken over lines as
+ * @p option says, is neither wider nor higher than @p box.
+ */
+void shrinkToBox(QPainter *painter, const QString &text,
+				 const QTextOption &option, const QSizeF &box)
+{
+		//Measured by the call which draws it: line breaks in the text and
+		//the room between the lines count too
+	const auto fits = [&](const QFont &font, const QSizeF &room)
+	{
+		painter->setFont(font);
+		const auto size_{painter->boundingRect(QRectF{QPointF{0, 0}, room},
+											   text, option).size()};
+		return size_.width() <= room.width()
+				&& size_.height() <= room.height();
+	};
+
+	QFont font_{painter->font()};
+	if (fits(font_, box)) {
+		return;
+	}
+	if (font_.pixelSize() <= 0 && font_.pointSizeF() > 0) {
+		font_.setPixelSize(qMax(4, qRound(font_.pointSizeF() * 96.0 / 72.0)));
+	}
+		//Written smaller, it keeps clear of the edges
+	while (font_.pixelSize() > 4 && !fits(font_, box - QSizeF{2, 2})) {
+		font_.setPixelSize(font_.pixelSize() - 1);
+	}
+	painter->setFont(font_);
+}
+
+/**
  * @brief terminalNumber
  * @param label : label of a terminal, for example "XAUZ1:1"
  * @return The number of the terminal, the part after the last ':' ("1").
@@ -1942,12 +1997,18 @@ QString Helpers::wireTarget(const AbstractRealTerminalInterface::Wire &wire,
 							const QVector<AbstractRealTerminalInterface::Wire> &wires,
 							int point_count)
 {
+	QString text_{wire.target};
+	if (!wire.place.isEmpty() && QetSettings::stripWirePlacesShown()) {
+		if (!text_.isEmpty()) {
+			text_ += QLatin1Char(' ');
+		}
+		text_ += QLatin1Char('(') + wire.place + QLatin1Char(')');
+	}
 	if (wire.clamping_point < 1 || !wiresByClampingPoint(wires, point_count)) {
-		return wire.target;
+		return text_;
 	}
 	const QString point_{QString::number(wire.clamping_point)};
-	return wire.target.isEmpty() ? point_
-								 : point_ + QStringLiteral(": ") + wire.target;
+	return text_.isEmpty() ? point_ : point_ + QStringLiteral(": ") + text_;
 }
 
 qreal Helpers::cableBoxesExtraDepth(const QVector<CableCell> &cells,
@@ -2073,6 +2134,10 @@ void TerminalStripDrawer::paint(QPainter *painter)
 		}
 
         const auto text_{m_strip->installation() + " " + m_strip->location() + " " + m_strip->name()};
+		if (QetSettings::stripHeaderFitsItsBox()) {
+			shrinkToBox(painter, text_, m_pattern->headerTextOption(),
+						text_rect.size());
+		}
         painter->drawText(text_rect, text_, m_pattern->headerTextOption());
 		painter->restore();
 
@@ -2095,6 +2160,9 @@ void TerminalStripDrawer::paint(QPainter *painter)
 
 		const auto xref_text_orientation{m_pattern->m_xref_text_orientation};
 		const auto xref_text_option{m_pattern->xrefTextOption()};
+			//Written along the terminal, on one line when the user wants it
+		const bool xref_one_line{xref_text_orientation == Qt::Vertical
+								 && QetSettings::stripReferencesOnOneLine()};
 		const auto xref_text_height{m_pattern->m_xref_text_height};
 		const auto xref_text_y{m_pattern->m_xref_text_y};
 		QRectF xref_rect;
@@ -2114,17 +2182,54 @@ void TerminalStripDrawer::paint(QPainter *painter)
 			//Length of the longest xref of the strip, used to reserve the same
 			//zone in the body of every terminal.
 		qreal xref_zone_length_{0};
+			//and all of them: they are written in one size, which fits the
+			//narrowest terminal which has one. One too long in any size is
+			//written as without the setting, and counts for neither
+		QStringList xrefs_;
+		qreal narrowest_{0};
 		{
+			QFont smallest_{painter->font()};
+			smallest_.setPixelSize(4);
+			const QFontMetricsF smallest_metrics_{smallest_};
 			const QFontMetricsF xref_metrics_{painter->font()};
 			for (const auto &physical_t : m_strip->physicalTerminal()) {
-				for (const auto &real_t : physical_t->realTerminals()) {
-					if (real_t && !real_t->xref().isEmpty()) {
-						xref_zone_length_ = qMax(xref_zone_length_,
-												 xref_metrics_.horizontalAdvance(real_t->xref()) + 4.0);
+				const auto real_terminals_{physical_t->realTerminals()};
+				auto index_{4 - real_terminals_.size()};
+				for (const auto &real_t : real_terminals_) {
+					const auto level_{index_++};
+					if (!real_t || real_t->xref().isEmpty()) {
+						continue;
 					}
+					xref_zone_length_ = qMax(xref_zone_length_,
+											 xref_metrics_.horizontalAdvance(real_t->xref()) + 4.0);
+					if (smallest_metrics_.horizontalAdvance(real_t->xref())
+							> xref_text_height - 2) {
+						continue;
+					}
+					if (level_ >= 0 && level_ < 4) {
+						const auto width_{terminalRect(*m_pattern, level_,
+													   real_t).width()};
+						narrowest_ = narrowest_ > 0
+								? qMin(narrowest_, width_) : width_;
+					}
+					xrefs_ << real_t->xref();
 				}
 			}
 			xref_zone_length_ = qMin(xref_zone_length_, qreal(xref_text_height));
+		}
+		QFont xref_font_;
+		if (xref_one_line)
+		{
+			painter->save();
+			fitTextToCell(painter, narrowest_, true);
+			xref_font_ = painter->font();
+			for (const auto &xref_ : std::as_const(xrefs_)) {
+				painter->setFont(xref_font_);
+				if (shrinkToLength(painter, xref_, xref_text_height - 2)) {
+					xref_font_ = painter->font();
+				}
+			}
+			painter->restore();
 		}
 
 			//Length of the marker tags of the strip, calibrated on the longest number
@@ -2340,6 +2445,14 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					painter->setPen(text_color_);
 				}
 				fitTextToCell(painter, terminal_rect.width(), xref_text_orientation == Qt::Vertical);
+				auto xref_string = shared_real_terminal->xref();
+				auto xref_option_{xref_text_option};
+				if (xref_one_line && xrefs_.contains(xref_string)
+					&& QFontMetricsF{xref_font_}.horizontalAdvance(xref_string)
+							<= xref_text_height - 2) {
+					painter->setFont(xref_font_);
+					xref_option_.setWrapMode(QTextOption::NoWrap);
+				}
 				if (xref_text_orientation == Qt::Vertical)
 				{
 					painter->translate(xref_rect.bottomLeft());
@@ -2356,9 +2469,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					transform.rotate(270);
 				}
 
-				auto xref_string = shared_real_terminal->xref();
-
-				const auto mapped_xref_text_rect = transform.mapRect(painter->boundingRect(xref_rect, xref_string, xref_text_option));
+				const auto mapped_xref_text_rect = transform.mapRect(painter->boundingRect(xref_rect, xref_string, xref_option_));
 				if (!xref_string.isEmpty()) {
 					m_xref_rects.append({mapped_xref_text_rect, physical_index, i});
 				}
@@ -2375,7 +2486,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					m_hovered_xref.real = i;
 				}
 
-				painter->drawText(xref_rect, xref_string, xref_text_option);
+				painter->drawText(xref_rect, xref_string, xref_option_);
 
 				if (m_preview_draw)
 				{

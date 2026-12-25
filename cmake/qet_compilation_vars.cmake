@@ -364,6 +364,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagram.h
   ${QET_DIR}/sources/copyfragment.cpp
   ${QET_DIR}/sources/copyfragment.h
+  ${QET_DIR}/sources/cutpaste.cpp
+  ${QET_DIR}/sources/cutpaste.h
   ${QET_DIR}/sources/diagramposition.cpp
   ${QET_DIR}/sources/diagramposition.h
   ${QET_DIR}/sources/diagramview.cpp
@@ -1191,6 +1193,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/plcchanneldialog.h
   ${QET_DIR}/sources/projectcheck/designationside.cpp
   ${QET_DIR}/sources/projectcheck/designationside.h
+  ${QET_DIR}/sources/projectcheck/livecheck.cpp
+  ${QET_DIR}/sources/projectcheck/livecheck.h
   ${QET_DIR}/sources/projectcheck/openwireends.cpp
   ${QET_DIR}/sources/projectcheck/openwireends.h
   ${QET_DIR}/sources/projectcheck/terminalbranches.cpp

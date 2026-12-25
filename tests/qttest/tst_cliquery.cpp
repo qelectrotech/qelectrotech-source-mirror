@@ -156,7 +156,7 @@ private slots:
 		QTest::newRow("qet_cables") << QStringLiteral("qet_cables")
 			<< QStringLiteral("structure_id,plant,location,designation,type,cores,drawn_cores,"
 							  "wired_cores,length,folios,folio_number,folio,cable_uuid,manufacturer,article,comment,"
-							  "cross_section");
+							  "cross_section,article_number,internal_number,supplier");
 		QTest::newRow("qet_plc_io") << QStringLiteral("qet_plc_io")
 			<< QStringLiteral("structure_id,plant,location,plc,article,entry,address,type,function,"
 							  "comment,plc_folio_number,folio_number,folio,position,plc_uuid,slave_uuid");

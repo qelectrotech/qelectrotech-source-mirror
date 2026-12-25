@@ -459,6 +459,13 @@ void TerminalStripItem::connectStrip(TerminalStrip *strip)
 							<< connect(strip, &TerminalStrip::bridgeChanged, this, &TerminalStripItem::stripChanged)
 							<< connect(strip, &TerminalStrip::bridgeColorChanged, this, &TerminalStripItem::stripChanged)
 							<< connect(strip, &TerminalStrip::dataChanged, this, &TerminalStripItem::stripChanged)
+								//The text of the wires is as wide as what it says
+							<< connect(strip, &TerminalStrip::drawingPlacesChanged, this, [this] {
+									if (QetSettings::stripWiresShown()
+										&& QetSettings::stripWirePlacesShown()) {
+										stripChanged();
+									}
+								})
 								//Then nothing is left to save of this plan
 							<< connect(strip, &QObject::destroyed, this, &TerminalStripItem::changed);
 		if (auto *project = strip->project()) {
