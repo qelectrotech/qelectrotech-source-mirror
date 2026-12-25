@@ -341,8 +341,16 @@ class tst_cabletypepick : public QObject
 
 		//Two lines which only the EAN tells apart: the window opens on the
 		//one the cable has, and the other one, found by its EAN, brings it
+	void changingToALineWithAnotherEan_data()
+	{
+		QTest::addColumn<QByteArray>("column");
+		QTest::newRow("ean") << QByteArray("ean");
+		QTest::newRow("online catalogue") << QByteArray("GTIN");
+	}
+
 	void changingToALineWithAnotherEan()
 	{
+		QFETCH(QByteArray, column);
 		const QString usual = MaterialList::configuredPath();
 		const auto put_back = qScopeGuard([&usual]() {
 			CableTypeList::setUsesMaterialList(false);
@@ -350,7 +358,7 @@ class tst_cabletypepick : public QObject
 		});
 		QFile file(m_dir.filePath(QStringLiteral("eans.csv")));
 		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
-		file.write("designation;description;cores;ean\n"
+		file.write("designation;description;cores;" + column + "\n"
 				   ";FLEX 110;3;4006381333931\n"
 				   ";FLEX 110;3;4000000000006\n");
 		file.close();
