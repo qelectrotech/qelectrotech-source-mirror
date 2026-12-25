@@ -61,7 +61,7 @@
            <bool>false</bool>
           </property>
           <property name="toolTip">
-           <string>One line per article number, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</string>
+           <string>One line per article number and unit, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</string>
           </property>
           <property name="text">
            <string>Group by article number</string>

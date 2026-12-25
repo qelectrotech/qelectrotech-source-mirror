@@ -49,11 +49,11 @@ namespace BomExport
 		bool costing = false;
 			/// The name of that last line
 		QString total_label = QStringLiteral("Total");
-			/// The cables which have a part number are parts too, one
-			/// each, read from qet_cables
+			/// The cables which have an order or an article number are
+			/// parts too, one each, read from qet_cables
 		bool cables = true;
-			/// One line per article number instead of manufacturer and
-			/// order number (#2145). A part without an article number is
+			/// One line per article number and unit instead of
+			/// manufacturer, order number and unit (#2145). A part without an article number is
 			/// grouped as before. The list gets a column article_number,
 			/// and part_number is named order_number.
 		bool by_article_number = false;

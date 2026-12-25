@@ -199,10 +199,10 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 		}
 	}
 		//A cable is bought like any other part: one of it per cable, named
-		//by its type, listed under its own designation. Only a cable with a
-		//part number is one -- a cable says nothing else about being ordered,
-		//and a parts list of every drawn cable with nothing to order it by
-		//would only be noise. Its length is free text, so it is not added up.
+		//by its type, listed under its own designation. Only a cable with an
+		//order or an article number is one -- a cable says nothing else about
+		//being ordered, and a parts list of every drawn cable with nothing to
+		//order it by would only be noise. Its length is free text, so it is not added up.
 	if (options.cables)
 	{
 		source += QStringLiteral(
@@ -217,10 +217,8 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 			//A cable has no price or time of its own either
 			+ (options.costing ? QStringLiteral("NULL AS price, NULL AS labour, ") : QString())
 			+ QStringLiteral("'cable:' || cable_uuid AS item_key "
-			"FROM qet_cables WHERE TRIM(COALESCE(article, '')) <> ''")
-			+ (options.by_article_number
-			   ? QStringLiteral(" OR TRIM(COALESCE(article_number, '')) <> ''")
-			   : QString());
+			"FROM qet_cables WHERE TRIM(COALESCE(article, '')) <> '' "
+			"OR TRIM(COALESCE(article_number, '')) <> ''");
 	}
 
 		//How many of an element one line counts: its quantity field, or
@@ -242,12 +240,17 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 	const QString quantity = options.sum_quantity ? QStringLiteral("SUM(qty)")
 												  : QStringLiteral("COUNT(*)");
 		//By article number, the manufacturer and the order number only tell
-		//about the line: all of them are shown when its parts disagree
+		//about the line: all of them are shown when its parts disagree, and
+		//with several manufacturers each order number names its own
 	const QString grouped = options.by_article_number
 		? QStringLiteral(
 			"SELECT p.article_number, "
 			"COALESCE(GROUP_CONCAT(DISTINCT NULLIF(p.manufacturer, '')), '') AS manufacturer, "
-			"COALESCE(GROUP_CONCAT(DISTINCT NULLIF(p.article, '')), '') AS article, "
+			"COALESCE(CASE WHEN COUNT(DISTINCT NULLIF(p.manufacturer, '')) > 1 "
+			"OR COUNT(DISTINCT CASE WHEN p.article <> '' THEN p.manufacturer END) > 1 "
+			"THEN GROUP_CONCAT(DISTINCT CASE WHEN p.article <> '' "
+			"THEN TRIM(p.manufacturer || ' ' || p.article) END) "
+			"ELSE GROUP_CONCAT(DISTINCT NULLIF(p.article, '')) END, '') AS article, "
 			"MIN(p.name) AS name, p.unit AS unit, %1 AS qty, "
 			"GROUP_CONCAT(DISTINCT p.label) AS refs%3 FROM (%2) p "
 			"GROUP BY p.article_number, p.unit, "
