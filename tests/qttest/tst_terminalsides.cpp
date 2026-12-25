@@ -663,6 +663,32 @@ class tst_terminalsides : public QObject
 		QVERIFY2(name().top() >= 330, qPrintable(QString::number(name().top())));
 	}
 
+		//Cable sides has no say for a cable whose points all have a side
+	void cableSidesShowsWhatItDecides()
+	{
+		TerminalStripEditor editor(m_project);
+		editor.setCurrentStrip(m_project->terminalStrip().first());
+		auto *button = editor.findChild<QPushButton *>(QStringLiteral("m_cable_sides_pb"));
+		QVERIFY(button);
+		for (const bool on : {true, false}) {
+			m_project->setTerminalSides(on);
+			QList<bool> enabled;
+			bool help = false;
+			QTimer::singleShot(0, &editor, [&]() {
+				auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+				if (!dialog) return;
+				for (const auto *side : dialog->findChildren<QComboBox *>())
+					enabled << side->isEnabled();
+				for (const auto *label : dialog->findChildren<QLabel *>())
+					help |= label->text().contains(QLatin1String("grey"));
+				dialog->reject();
+			});
+			button->click();
+				//W1 has a side on its only core, W2 on one of two
+			QCOMPARE(enabled, QList<bool>({!on, true}));
+			QCOMPARE(help, on);
+		}
+	}
 
 	void thePlansAreDrawnWhole_data()
 	{
