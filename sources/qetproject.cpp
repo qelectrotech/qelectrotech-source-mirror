@@ -17,6 +17,7 @@
 */
 
 #include "qetproject.h"
+#include "devicebyid.h"
 #include "waitingcontacts.h"
 #include "qetunits.h"
 #include "qetgraphicsitem/dimensionitem.h"
@@ -2265,6 +2266,7 @@ QList<QETProject::SymbolNumbering> QETProject::symbolNumbering() const
 			symbol.scheme = QUuid(info.value(QETInformation::ELMT_FORMULA_ID).toString());
 			symbol.sequence = el->sequenceStruct();
 			symbol.numbered = el->takesSchemeNumber();
+			symbol.waits = !DeviceById::waitingLabel(el).isEmpty();
 			list << symbol;
 		}
 	}
@@ -2284,6 +2286,7 @@ QList<QETProject::SymbolNumbering> QETProject::symbolNumbering() const
 		//(never persisted -- a scheme rename between calls must see it).
 	QHash<QUuid, QString> title_cache;
 	QHash<QString, QUuid> id_cache;
+	const QSet<QUuid> waiting = DeviceById::waitingContacts(this);
 	for (const projectDataBase::FolioSymbol &row : m_data_base.symbolsOnFolios(unbuilt_in_order))
 	{
 		const DiagramContext info = m_data_base.elementInformation(row.uuid);
@@ -2296,6 +2299,7 @@ QList<QETProject::SymbolNumbering> QETProject::symbolNumbering() const
 		symbol.sequence = row.sequence;
 		const ElementData::Type kind = ElementData::typeFromString(row.kind);
 		symbol.numbered = ElementData::takesSchemeNumber(kind);
+		symbol.waits = waiting.contains(row.uuid);
 		list << symbol;
 	}
 	return list;

@@ -20,6 +20,7 @@
 
 #include <QHash>
 #include <QList>
+#include <QSet>
 #include <QString>
 #include <QUuid>
 
@@ -107,6 +108,9 @@ namespace DeviceById
 	QString waitingId(const Element *contact);
 		/// The same as the drawing shows it, without the contact's own place
 	QString waitingLabel(const Element *contact);
+		/// The contacts of @p project which wait, on folios built or not, as
+		/// the project database has them; none where they may not
+	QSet<QUuid> waitingContacts(const QETProject *project);
 		/// Let @p contact wait for the device of the ID @p id, for none when
 		/// it is empty. No undo step: for the commands
 	void setWaitingId(Element *contact, const QString &id);

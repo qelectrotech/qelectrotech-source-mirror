@@ -21,6 +21,7 @@
 #include "../devicetype/devicetypeassign.h"
 #include "../devicetype/devicetypecheck.h"
 #include "../devicetype/devicetypeplacement.h"
+#include "../devicebyid.h"
 #include "../diagram.h"
 #include "../diagramevent/macrolabels.h"
 #include "../duplicatelabels.h"
@@ -200,6 +201,8 @@ namespace
 		for (Diagram *diagram : project->diagrams()) {
 			for (Element *element : diagram->elements()) {
 				if (element == symbol || (element->linkType() & (Element::AllReport | Element::Terminale))) continue;
+					//A contact waiting for the device is not the device
+				if (!DeviceById::waitingLabel(element).isEmpty()) continue;
 				const DiagramContext info = element->elementInformations();
 				if (withoutSign(info.value(QETInformation::ELMT_LABEL).toString()).compare(wanted, Qt::CaseInsensitive) != 0)
 					continue;

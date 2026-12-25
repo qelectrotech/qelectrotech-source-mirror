@@ -328,6 +328,8 @@ class QETProject : public QObject
 			QUuid scheme;   ///< the element numbering scheme it follows
 			autonum::sequentialNumbers sequence;
 			bool numbered = false; ///< neither a slave nor a report
+				/// The label is the ID of the device a contact waits for
+			bool waits = false;
 		};
 		QList<SymbolNumbering> symbolNumbering() const;
 

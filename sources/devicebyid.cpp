@@ -291,6 +291,21 @@ namespace DeviceById
 				? label : idAtPlaceOf(const_cast<Element *>(contact), label);
 	}
 
+	QSet<QUuid> waitingContacts(const QETProject *project)
+	{
+		QSet<QUuid> waiting;
+		if (!project || !project->contactsFollowId()) return waiting;
+		QSqlQuery query = const_cast<QETProject *>(project)->dataBase()->newQuery(QStringLiteral(
+			"SELECT e.uuid FROM element e JOIN element_info ei ON ei.element_uuid = e.uuid "
+			"WHERE e.type = 'slave' AND COALESCE(e.sub_type, '') <> '%1' "
+			"AND COALESCE(TRIM(ei.label), '') NOT IN ('', '_') "
+			"AND e.uuid NOT IN (SELECT element_uuid FROM link "
+			"UNION SELECT linked_uuid FROM link)")
+				.arg(ElementData::slaveTypeToString(ElementData::PLCSlave)));
+		while (query.next()) waiting << QUuid(query.value(0).toString());
+		return waiting;
+	}
+
 	void setWaitingId(Element *contact, const QString &id)
 	{
 		setKeptId(contact, toKeep(contact, id));

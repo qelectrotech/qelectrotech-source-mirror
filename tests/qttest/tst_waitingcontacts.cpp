@@ -26,6 +26,8 @@
 #include <undocommand/changeelementinformationcommand.h>
 #include <undocommand/deleteqgraphicsitemcommand.h>
 #include <undocommand/linkelementcommand.h>
+#include <diagramevent/macrolabels.h>
+#include <ui/placelabelpartdialog.h>
 
 #include <QAction>
 #include <QDialog>
@@ -851,6 +853,40 @@ class tst_waitingcontacts : public QObject
 		QCOMPARE(devices.size(), 1);
 		QCOMPARE(devices.first().label, QStringLiteral("K1"));
 		QCOMPARE(devices.first().symbols.size(), 1);
+	}
+
+		/// The ID is not the label of a device: the coil may take it, and
+		/// the contact's place is not that of the coil
+	void theCoilPlacedMayTakeTheId()
+	{
+		Plant plant;
+		type(plant.contact, "K1");
+		QVERIFY(!MacroLabels::taken(plant.first).contains(QStringLiteral("-K1")));
+		DiagramContext info = plant.contact->elementInformations();
+		info.addValue(QStringLiteral("location"), QStringLiteral("FIELD"));
+		plant.contact->setElementInformations(info);
+		plant.project.undoStack()->push(PlaceLabelPartDialog::apply(
+				plant.coil, QStringLiteral("K1"), MaterialRecord()));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		QCOMPARE(plant.coil->elementInformations().value(QStringLiteral("label")).toString(),
+				 QStringLiteral("K1"));
+		QVERIFY(plant.coil->elementInformations().value(QStringLiteral("location")).toString().isEmpty());
+			//Now it is the coil's
+		QVERIFY(MacroLabels::taken(plant.first).contains(QStringLiteral("-K1")));
+	}
+
+		/// Only the ID waited for is free for a device: not the label of a
+		/// linked contact or of a report
+	void otherLabelsStayInUse()
+	{
+		Plant plant;
+		plant.contact->linkToElement(plant.coil);
+		DiagramContext info = plant.contact->elementInformations();
+		info.addValue(QStringLiteral("label"), QStringLiteral("K5"));
+		plant.contact->setElementInformations(info);
+		Element *other = place(plant.first, plant.coil_symbol, QPointF(300, 100));
+		QVERIFY(ElementAutoNumSchemeCommand::labelsHeldBesides(&plant.project, other)
+				.contains(QStringLiteral("K5")));
 	}
 
 	void aFullDeviceIsLeftToTheUser()
