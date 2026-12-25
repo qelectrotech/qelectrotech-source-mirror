@@ -377,7 +377,7 @@ qreal longerCable(const QVector<CableCell> &cells,
 	for (const auto &cell : cells) {
 		name = qMax(name, metrics.horizontalAdvance(cell.cable));
 			//The ellipse of a shield stands between the name and the end
-		if (cell.shield) {
+		if (cell.shield || cell.shielded) {
 			shield = 18;
 		}
 	}

@@ -36,6 +36,7 @@
 #include "TerminalStrip/GraphicsItem/trueterminalstrip.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/ui/terminalstripeditor.h"
 #include "diagram.h"
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
@@ -58,10 +59,12 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDialog>
 #include <QDomDocument>
 #include <QFile>
 #include <QHeaderView>
 #include <QImage>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPaintEngine>
 #include <QPainter>
@@ -70,6 +73,7 @@
 #include <QSignalSpy>
 #include <QTableWidget>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QUndoStack>
 #include <QtTest>
 
@@ -165,7 +169,8 @@ class tst_terminalsides : public QObject
 		///A new symbol @p name on the first folio, its points as given:
 		///"n:-20:<uuid>" for one looking up at y = -20
 	Element *symbol(const QString &name, const QString &link_type,
-					const QStringList &points, const QPointF &at)
+					const QStringList &points, const QPointF &at,
+					const QString &kinds = QString())
 	{
 		QString pins;
 		for (const QString &point : points) {
@@ -179,9 +184,9 @@ class tst_terminalsides : public QObject
 			"<definition type=\"element\" link_type=\"%1\" uuid=\"%2\" width=\"20\" "
 			"height=\"80\" hotspot_x=\"10\" hotspot_y=\"40\"><names><name lang=\"en\">%3"
 			"</name></names><kindInformations><kindInformation name=\"type\">generic"
-			"</kindInformation></kindInformations><description><circle x=\"-4\" y=\"-4\" "
+			"</kindInformation>%5</kindInformations><description><circle x=\"-4\" y=\"-4\" "
 			"diameter=\"8\"/>%4</description></definition>")
-				.arg(link_type, QUuid::createUuid().toString(), name, pins));
+				.arg(link_type, QUuid::createUuid().toString(), name, pins, kinds));
 		auto *collection = m_project->embeddedElementCollection();
 		const QString file = QStringLiteral("import/%1.elmt").arg(name);
 		if (!collection->exist(file)
@@ -209,6 +214,34 @@ class tst_terminalsides : public QObject
 		auto *conductor = new Conductor(from, to);
 		m_project->diagrams().first()->addItem(conductor);
 		return conductor;
+	}
+
+		///A wire which is the core @p slot of the cable W@p number
+	Conductor *core(Terminal *from, Terminal *to, int number, int slot) const
+	{
+		Conductor *conductor = wire(from, to);
+		ConductorProperties properties = conductor->properties();
+		properties.m_cable = QStringLiteral("W%1").arg(number);
+		properties.m_cable_uuid = cable(number);
+		properties.m_cable_slot = slot;
+		conductor->setProperties(properties);
+		return conductor;
+	}
+
+	static QUuid cable(int number)
+	{
+		return QUuid(QStringLiteral("{b8d1c0de-0200-4c1e-9e57-0000000000c%1}").arg(number));
+	}
+
+		///Make the terminal the one the shield of W@p number lands on
+	void setShield(int terminal_number, int number) const
+	{
+		Element *element = terminal(terminal_number)->element();
+		ElementData data = element->elementData();
+		data.m_informations.addValue(RealTerminal::shieldInfoKey(), QStringLiteral("true"));
+		data.m_informations.addValue(RealTerminal::shieldCableInfoKey(),
+									 cable(number).toString());
+		element->setElementData(data);
 	}
 
 	static void unwire(Terminal *pin)
@@ -445,6 +478,8 @@ class tst_terminalsides : public QObject
 		QCOMPARE(terminal(3)->ownSideTargets().jumper, QStringList({"AWAY"}));
 	}
 
+
+
 		//Two cores through one report, each to its own device pin
 	void aCoreKeepsItsWayThroughASharedReport()
 	{
@@ -542,6 +577,32 @@ class tst_terminalsides : public QObject
 		QVERIFY(staysInside(plan(DrawStyle::Schematic)));
 	}
 
+		//Without the option too, wires go down at the clamping points of
+		//levels of different depth: the targets start under the lowest one
+	void targetsStartUnderTheLowestLevel()
+	{
+		using TerminalStripDrawer::Helpers::WireCell;
+		const auto cells = [](qreal other) {
+			return QVector<WireCell>{
+				{20, 206, QStringLiteral("M1:1"), {QStringLiteral("black")}, true},
+				{60, other, QStringLiteral("M1:2"), {QStringLiteral("black")}, true}};
+		};
+		const TerminalStripLayoutPattern layout;
+		const auto target = [&](qreal other) {
+			TextRecorder device;
+			QPainter painter(&device);
+			TerminalStripDrawer::Helpers::drawWires(&painter, cells(other), layout);
+			painter.end();
+			for (const auto &text : device.texts())
+				if (text.first == QLatin1String("M1:1")) return text.second.top();
+			return qreal(0);
+		};
+		QVERIFY(target(206) > 206);
+		QCOMPARE(target(156), target(206));
+		QCOMPARE(TerminalStripDrawer::Helpers::wiresBottom(cells(156), layout),
+				 TerminalStripDrawer::Helpers::wiresBottom(cells(206), layout));
+	}
+
 	void thePlanGetsTheEdges()
 	{
 		using TerminalStripDrawer::Edge;
@@ -574,6 +635,34 @@ class tst_terminalsides : public QObject
 		QCOMPARE(above(2), 1);
 		QCOMPARE(above(4), 0);
 	}
+
+
+
+		//The name of a cable stands past the wires and before its ring,
+		//also when its shield lands on no terminal of the strip
+	void theNameLeavesRoomForTheRing()
+	{
+		TerminalStripDrawer::Helpers::CableCell cell;
+		cell.x = 100;
+		cell.bottom = 200;
+		cell.cable = QStringLiteral("A cable with quite a long name");
+		cell.cable_uuid = QUuid::createUuid();
+		cell.name_past_wires = true;
+		const auto name = [&cell]() {
+			TextRecorder device;
+			QPainter painter(&device);
+			const TerminalStripLayoutPattern layout;
+			TerminalStripDrawer::Helpers::drawCables(&painter, {cell}, layout, false, 330);
+			painter.end();
+			for (const auto &text : device.texts())
+				if (text.first == cell.cable) return text.second;
+			return QRectF();
+		};
+		QVERIFY(name().top() >= 330);
+		cell.shielded = true;
+		QVERIFY2(name().top() >= 330, qPrintable(QString::number(name().top())));
+	}
+
 
 	void thePlansAreDrawnWhole_data()
 	{
