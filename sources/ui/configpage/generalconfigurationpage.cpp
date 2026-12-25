@@ -46,6 +46,7 @@
 #include "panel/panelfootprint.h"
 #include <textgrid.h>
 #include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminalelement.h>
 #include <elementtextpattern.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <wiringrules.h>
@@ -664,6 +665,9 @@ void GeneralConfigurationPage::applyConf()
 #endif
 	}
 		//GENERIC PANEL
+	const bool places_change =
+			ui->m_use_folio_label->isChecked() != settings.value("genericpanel/folio", true).toBool()
+			|| ui->m_cell_from_drawn_headers_cb->isChecked() != QetSettings::cellFromDrawnHeaders();
 	settings.setValue("genericpanel/folio",ui->m_use_folio_label->isChecked());
 
 
@@ -692,6 +696,14 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(
 		ui->m_split_wire_numbers_cb->currentData().toInt()));
 	QetSettings::setCellFromDrawnHeaders(ui->m_cell_from_drawn_headers_cb->isChecked());
+	if (places_change) {
+			//The texts showing where a terminal is drawn elsewhere
+		for (QETProject *project : QETApp::registeredProjects())
+			for (Diagram *diagram : project->builtFolios())
+				for (Element *element : diagram->elements())
+					if (auto *terminal = qobject_cast<TerminalElement *>(element))
+						terminal->terminalStripChanged();
+	}
 	if (ui->m_terminal_conductor_color->isChecked() != Terminal::takesConductorColor()) {
 		Terminal::setTakesConductorColor(ui->m_terminal_conductor_color->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())

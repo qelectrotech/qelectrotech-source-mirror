@@ -44,6 +44,7 @@
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/GraphicsItem/terminalstripdrawer.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "TerminalStrip/terminalstripautoimport.h"
 #include "TerminalStrip/UndoCommand/changeterminallevel.h"
 #include "TerminalStrip/terminalstrip.h"
@@ -57,16 +58,24 @@
 #include "qetgraphicsitem/terminalelement.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
 #include "undocommand/removediagramcommand.h"
+#include "ui/configpage/generalconfigurationpage.h"
 #include "ui/elementinfowidget.h"
+#include "utils/qetsettings.h"
 #include "qetinformation.h"
 #include "dataBase/projectdatabase.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/terminal.h"
+#include "qetapp.h"
 #include "qetproject.h"
 #include "qetresult.h"
 
+#include <QCheckBox>
 #include <QComboBox>
+#include <QGraphicsScene>
+#include <QScopeGuard>
+#include <QSettings>
+#include <QSignalSpy>
 #include <QDomDocument>
 #include <QFile>
 #include <QItemSelectionModel>
@@ -829,6 +838,78 @@ class tst_terminaljoin : public QObject
 		}
 	}
 
+		//The place follows the number the folio ends up with, and how the
+		//settings write it; a number may start with a dash
+	void aTextFollowsNumbersAndSettings()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		auto *text_ = new DynamicElementTextItem(head_->element());
+		text_->setInfoName(QETInformation::ELMT_TERMINAL_STRIP_DRAWINGS);
+		text_->setTextFrom(DynamicElementTextItem::ElementInfo);
+		head_->element()->addDynamicTextItem(text_);
+		Diagram *folio_ = other_->element()->diagram();
+		BorderTitleBlock &border_ = folio_->border_and_titleblock;
+
+			//As the folio numbering of the project does it
+		border_.setFolio(QStringLiteral("%autonum"));
+		border_.setFolioData(folio_->folioIndex() + 1,
+							 int(m_project->diagrams().size()),
+							 QStringLiteral("A10"));
+		QVERIFY(other_->Xref().startsWith(QStringLiteral("A10-")));
+		QCOMPARE(text_->toPlainText(), other_->Xref());
+
+		TitleBlockProperties dashed_ = border_.exportTitleBlock();
+		dashed_.folio = QStringLiteral("-A1");
+		border_.importTitleBlock(dashed_);
+		QVERIFY(other_->Xref().startsWith(QStringLiteral("-A1-")));
+		QCOMPARE(text_->toPlainText(), other_->Xref());
+
+		QETApp::registerProject(m_project);
+		const auto put_back_ = qScopeGuard([this]() {
+			QETApp::unregisterProject(m_project);
+			QSettings().remove(QStringLiteral("genericpanel/folio"));
+		});
+		GeneralConfigurationPage page_;
+		auto *box_ = page_.findChild<QCheckBox *>(QStringLiteral("m_use_folio_label"));
+		QVERIFY(box_ && box_->isChecked());
+		box_->setChecked(false);
+		page_.applyConf();
+		QVERIFY(!other_->Xref().startsWith(QStringLiteral("-A1-")));
+		QCOMPARE(text_->toPlainText(), other_->Xref());
+	}
+
+		//The plan of the strip is drawn again when a joined symbol moves,
+		//with the wires and their places shown only
+	void thePlanFollowsAMovedSymbol()
+	{
+		const auto head_ = head();
+		const auto other_ = other();
+		TerminalStrip *strip = head_->parentStrip();
+		strip->unBridge({head_, other_});
+		QVERIFY(strip->joinTerminals(head_, {other_}));
+		const auto put_back_ = qScopeGuard([]() {
+			QetSettings::setStripWiresShown(false);
+			QetSettings::setStripWirePlacesShown(false);
+		});
+		QGraphicsScene scene_;
+		scene_.addItem(new TerminalStripItem(strip));
+		QCoreApplication::processEvents();
+		QSignalSpy redrawn_(&scene_, &QGraphicsScene::changed);
+		Element *element_ = other_->element();
+		element_->setPos(element_->pos() + QPointF(200, 200));
+		QCoreApplication::processEvents();
+		QCOMPARE(int(redrawn_.size()), 0);
+
+		QetSettings::setStripWiresShown(true);
+		QetSettings::setStripWirePlacesShown(true);
+		element_->setPos(element_->pos() - QPointF(200, 200));
+		QTRY_VERIFY(!redrawn_.isEmpty());
+	}
+
 		//The folio of a joined symbol is taken out of the project and put
 		//back, as the undo of its deletion does
 	void aTextForgetsARemovedFolio()
@@ -859,6 +940,8 @@ class tst_terminaljoin : public QObject
 		QUndoStack stack_;
 		stack_.push(new RemoveDiagramCommand(m_project, folio_));
 		QCOMPARE(text_->toPlainText(), QString());
+			//Nor do the wires of the plan name it
+		QCOMPARE(other_->drawingPlace(), QString());
 		stack_.undo();
 		QCOMPARE(text_->toPlainText(), place_);
 	}
