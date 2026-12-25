@@ -765,6 +765,23 @@ class tst_waitingcontacts : public QObject
 		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({other}));
 	}
 
+		//The coil has its label, and gets the ID by the box drawn around it
+	void aBoxIsDrawnAroundTheCoil()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		stack->push(labelled(plant.coil, "K1"));
+		type(plant.contact, "-A1-K1");
+		QVERIFY(plant.contact->isFree());
+		auto *box = new StructureBoxItem(QPointF(50, 50), QPointF(200, 200));
+		box->setPrefix(QStringLiteral("-A1"));
+		stack->push(new AddGraphicsObjectCommand(box, plant.first));
+		QCOMPARE(DeviceById::idOf(plant.coil), QStringLiteral("-A1-K1"));
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		stack->undo();
+		QVERIFY(plant.contact->isFree());
+	}
+
 		//As theFieldIsGoneBeforeTheCoil(), with a contact waiting already
 	void anotherOneStartsToWait()
 	{

@@ -83,9 +83,7 @@ QSet<QUuid> WaitingContacts::readDevices(const Waits &waiting,
 	m_ids.clear();
 	m_known = true;
 	QHash<QString, bool> ids;
-	for (const Wait &wait : waiting)
-		ids[wait.id] |= wait.with_place || wait.id.startsWith(QLatin1Char('='))
-				|| wait.id.startsWith(QLatin1Char('+'));
+	for (const Wait &wait : waiting) ids[wait.id] |= wait.with_place;
 	QHash<QUuid, QSet<QUuid>> placed;
 	QSet<QUuid> fresh;
 	for (auto it = labels.cbegin() ; it != labels.cend() ; ++it) {
@@ -93,7 +91,9 @@ QSet<QUuid> WaitingContacts::readDevices(const Waits &waiting,
 		for (auto id = ids.cbegin() ; id != ids.cend() ; ++id) {
 			if (!DeviceById::endsWithLabel(id.key(), it.value().label)) continue;
 			if (labels_before.value(it.key()) != it.value().label) fresh << it.key();
-			if (id.value()) placed[it.value().folio] << it.key();
+				//It says more than the label: the place, or the box
+			if (id.value() || !DeviceById::endsWithLabel(it.value().label, id.key()))
+				placed[it.value().folio] << it.key();
 		}
 	}
 	if (placed.isEmpty()) return fresh;
