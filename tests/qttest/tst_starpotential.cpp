@@ -360,6 +360,39 @@ private slots:
 		QCOMPARE(numbers, QStringList({"7x24V", "2x1"}));
 	}
 
+		/// A folio whose wire is drawn in another colour or line style is a
+		/// choice of its own
+	void aRedBranchIsAskedAbout_data()
+	{
+		QTest::addColumn<bool>("colour");
+		QTest::newRow("colour") << true;
+		QTest::newRow("line style") << false;
+	}
+	void aRedBranchIsAskedAbout()
+	{
+		QFETCH(bool, colour);
+		QETProject project;
+		Star star = draw(project, {"24V", "24V", "24V", "24V"});
+		ConductorProperties properties = star.wires.last()->properties();
+		if (colour) properties.color = Qt::red;
+		else properties.style = Qt::DashLine;
+		star.wires.last()->setProperties(properties);
+		int choices = 0;
+		QTimer answer;
+		connect(&answer, &QTimer::timeout, this, [&choices]() {
+			if (auto *dialog = qobject_cast<PotentialSelectorDialog *>(QApplication::activeModalWidget())) {
+				choices = dialog->findChildren<QRadioButton *>().size();
+				dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+			}
+		});
+		answer.start(10);
+		project.undoStack()->push(ReportStar::command(star.source, true));
+		answer.stop();
+		QCOMPARE(choices, 2);
+		QCOMPARE(star.wires.last()->properties().color, star.wires.first()->properties().color);
+		QCOMPARE(star.wires.last()->properties().style, star.wires.first()->properties().style);
+	}
+
 		/// The number chosen goes to the other wires. The section and the
 		/// function, which differ in the potential chosen, go to none
 	void aChoiceLeavesWhatDiffers_data()

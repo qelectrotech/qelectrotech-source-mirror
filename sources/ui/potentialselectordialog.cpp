@@ -286,9 +286,11 @@ void PotentialSelectorDialog::buildWidget()
 	const auto sameNumber = [](const ConductorProperties &a, const ConductorProperties &b) {
 		return a.text == b.text && a.m_formula == b.m_formula;
 	};
-		//What a choice shows, of the wire nearest to the join
+		//What a choice shows, and how it is drawn, of the wire nearest to
+		//the join
 	const auto looksSame = [](const ConductorProperties &a, const ConductorProperties &b) {
-		return a.m_function == b.m_function
+		return a.color == b.color && a.style == b.style
+			&& a.m_function == b.m_function
 			&& a.m_tension_protocol == b.m_tension_protocol
 			&& a.m_wire_color == b.m_wire_color
 			&& a.m_wire_section == b.m_wire_section;
