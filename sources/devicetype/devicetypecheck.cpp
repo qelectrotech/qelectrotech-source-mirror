@@ -18,6 +18,7 @@
 #include "devicetypecheck.h"
 
 #include "../ElementsCollection/elementslocation.h"
+#include "../devicebyid.h"
 #include "../diagram.h"
 #include "../duplicatelabels.h"
 #include "../qetgraphicsitem/element.h"
@@ -317,6 +318,14 @@ namespace DeviceTypeCheck
 					else
 						device.symbols.append(element);
 				}
+			}
+				//A contact waiting for a device is not yet part of it. While
+				//the device is not drawn, its contacts are all there is of it
+			for (Device &device : list) {
+				if (!(device.symbols.first()->linkType() & Element::Master)) continue;
+				device.symbols.removeIf([only](const QPointer<Element> &symbol) {
+					return symbol != only && DeviceById::holdsKeptId(symbol);
+				});
 			}
 			if (only) {
 				const QString wanted = designationOf(placeOf(headOf(only)), only_label);

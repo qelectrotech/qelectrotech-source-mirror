@@ -19,6 +19,7 @@
 
 #include "autoconnect.h"
 #include "autoNum/elementautonumschemecommand.h"
+#include "devicebyid.h"
 #include "diagram.h"
 #include "elementprovider.h"
 #include "itemgroups.h"
@@ -283,6 +284,7 @@ void PasteDiagramCommand::redo()
 				dc.remove(QETInformation::ELMT_PLC_COMMENT);
 				dc.remove(QETInformation::ELMT_PLC_CROSSREF);
 				dc.remove(QETInformation::ELMT_LABEL);
+				DeviceById::forgetWait(dc);
 				dc.remove(QETInformation::ELMT_PLC_TC);
 				dc.remove(QETInformation::ELMT_PLC_T1);
 				dc.remove(QETInformation::ELMT_PLC_T2);

@@ -501,6 +501,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/projectorigin.h
   ${QET_DIR}/sources/devicebyid.cpp
   ${QET_DIR}/sources/devicebyid.h
+  ${QET_DIR}/sources/waitingcontacts.cpp
+  ${QET_DIR}/sources/waitingcontacts.h
 
   ${QET_DIR}/sources/autoNum/assignvariables.cpp
   ${QET_DIR}/sources/autoNum/assignvariables.h

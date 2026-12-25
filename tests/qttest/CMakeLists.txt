@@ -729,6 +729,8 @@ qet_add_app_test(tst_devicetypeeditor tst_devicetypeeditor.cpp)
 qet_add_app_test(tst_devicetypelink tst_devicetypelink.cpp)
 # Linking a contact by typing the ID of its device
 qet_add_app_test(tst_devicebyid tst_devicebyid.cpp)
+# Contacts waiting for the device of their ID
+qet_add_app_test(tst_waitingcontacts tst_waitingcontacts.cpp)
 # Asking which device type a master placed is
 qet_add_app_test(tst_devicetypechooser tst_devicetypechooser.cpp)
 # The label and the part asked when a symbol is placed
