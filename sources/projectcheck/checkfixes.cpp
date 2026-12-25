@@ -120,7 +120,7 @@ Plan contactPlan(QETProject *project, Element *contact)
 		//The ID it waits for may say the place too
 	const QString id = DeviceById::waitingId(contact);
 	if (!id.isEmpty()) {
-		const auto found = DeviceById::find(DeviceById::devicesFor(contact), id,
+		const auto found = DeviceById::find(DeviceById::devicesFor(contact, id), id,
 				DeviceById::keptWithPlace(contact->elementInformations()));
 		count = int(found.size());
 		if (count == 1) {

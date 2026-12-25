@@ -113,7 +113,7 @@ namespace DeviceById
 		return idAtPlaceOf(master, DuplicateLabels::displayedLabel(master).trimmed());
 	}
 
-	QList<Device> devicesFor(Element *contact)
+	QList<Device> devicesFor(Element *contact, const QString &id)
 	{
 		QList<Device> devices;
 		Diagram *own_folio = contact ? contact->diagram() : nullptr;
@@ -121,9 +121,12 @@ namespace DeviceById
 		if (!project) return devices;
 
 		const QString own_place = DuplicateLabels::place(contact);
+		const auto wanted = [&id](const QString &label) {
+			return !label.isEmpty() && (id.isEmpty() || endsWithLabel(id, label));
+		};
 		const auto add = [&](Device device) {
 			device.label = DuplicateLabels::identifier(device.label);
-			if (device.label.isEmpty()) return;
+			if (!wanted(device.label)) return;
 			device.same_place = device.id.compare(own_place + withSign(device.label),
 												  Qt::CaseInsensitive) == 0;
 			devices << device;
@@ -142,6 +145,7 @@ namespace DeviceById
 				Device device;
 				device.uuid = element->uuid();
 				device.label = DuplicateLabels::displayedLabel(element);
+				if (!wanted(DuplicateLabels::identifier(device.label))) continue;
 				device.id = idOf(element);
 				device.folio = number;
 				device.position = folio->convertPosition(element->scenePos()).toString();

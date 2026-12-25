@@ -54,7 +54,9 @@ namespace DeviceById
 	QString idOf(Element *master);
 		/// Every device with a label @p contact may be linked to: those of
 		/// its own place first, then by folio
-	QList<Device> devicesFor(Element *contact);
+		/// Given an @p id, only those with a label which that ID may end
+		/// with (endsWithLabel()): their places are slow to work out
+	QList<Device> devicesFor(Element *contact, const QString &id = QString());
 		/// Every device of @p project with a label, in the order of the
 		/// folios, all read from the project database
 	QList<Device> devices(QETProject *project);
