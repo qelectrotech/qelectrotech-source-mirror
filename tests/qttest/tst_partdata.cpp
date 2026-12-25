@@ -17,6 +17,7 @@
 */
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "bomexport.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
@@ -126,6 +127,23 @@ class tst_partdata : public QObject
 	}
 
 private slots:
+		//A terminal known by its EAN only is a part, not a junction
+	void anEanIsNoJunction()
+	{
+		QETProject project;
+		QString error;
+		QSqlQuery query = project.dataBase()->newQuery(
+			QStringLiteral("SELECT ean FROM (SELECT 'terminal' AS element_type, "
+						   "'' AS label, '' AS designation, '' AS manufacturer, "
+						   "'' AS manufacturer_reference, '4006381333931' AS ean "
+						   "UNION ALL SELECT 'terminal', '', '', '', '', NULL) WHERE ")
+				+ BomExport::junctionFilter(), &error);
+		QCOMPARE(error, QString());
+		QVERIFY(query.next());
+		QCOMPARE(query.value(0).toString(), QStringLiteral("4006381333931"));
+		QVERIFY(!query.next());
+	}
+
 	void initTestCase()
 	{
 		QVERIFY(m_dir.isValid());

@@ -76,7 +76,8 @@ QString BomExport::junctionFilter()
 						  "AND IFNULL(label, '') = '' "
 						  "AND IFNULL(designation, '') = '' "
 						  "AND IFNULL(manufacturer, '') = '' "
-						  "AND IFNULL(manufacturer_reference, '') = '')");
+						  "AND IFNULL(manufacturer_reference, '') = '' "
+						  "AND IFNULL(ean, '') = '')");
 }
 
 /**
