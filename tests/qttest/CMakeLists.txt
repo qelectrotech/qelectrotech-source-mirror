@@ -3090,6 +3090,9 @@ qet_add_app_test(tst_chainedreportkey tst_chainedreportkey.cpp)
 # left out of its master's contact mirror): links, undo, save and load.
 qet_add_app_test(tst_starandpairxref tst_starandpairxref.cpp)
 
+# A star folio report joins the wires of all its partners into one potential.
+qet_add_app_test(tst_starpotential tst_starpotential.cpp)
+
 # A core of a cable: section, colour and type are locked in the dialog and
 # show a small sign saying why, so an edit cannot write over the cable
 qet_add_app_test(tst_cablelockedfields tst_cablelockedfields.cpp)

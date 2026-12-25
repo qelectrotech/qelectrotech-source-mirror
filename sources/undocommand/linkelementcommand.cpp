@@ -486,13 +486,21 @@ void LinkElementCommand::redo()
 		//dialog asks what to do. See reportLinkNeedsPotentialChoice() for
 		//what "disagree" checks and the bug fixed there (bugtracker #974).
 	if (m_first_redo && (m_element->linkType() & Element::AllReport) \
-		&& m_element->conductors().size() \
-		&& m_linked_after.size() && m_linked_after.first()->conductors().size())
+		&& !m_linked_after.isEmpty())
 	{
-		if (reportLinkNeedsPotentialChoice(m_element, m_linked_after.first()))
+			//One report, or those of a star: asked once for all of them,
+			//the source having a wire or not. The reports it was linked to
+			//before are one potential with it already
+		QList<Element *> added = m_linked_after;
+		added.removeIf([this](Element *other) {
+			return m_linked_before.contains(other);});
+		if (std::any_of(added.cbegin(), added.cend(),
+						[this](Element *other) {
+							return reportLinkNeedsPotentialChoice(m_element, other);}))
 		{
-			PotentialSelectorDialog psd(m_element, this);
-			psd.exec();
+			PotentialSelectorDialog psd(m_element, this, nullptr, added);
+			if (psd.hasChoice())
+				psd.exec();
 		}
 		m_first_redo = false;
 	}
@@ -533,10 +541,19 @@ void LinkElementCommand::redo()
 bool LinkElementCommand::reportLinkNeedsPotentialChoice(Element *element_a, Element *element_b)
 {
 	if (!element_a || !element_b) return false;
-	if (element_a->conductors().isEmpty() || element_b->conductors().isEmpty()) return false;
-		//A pipe or a signal has no potential: each side keeps its properties
-	Conductor *wire_a = Conductor::firstWire(element_a->conductors());
-	Conductor *wire_b = Conductor::firstWire(element_b->conductors());
+		//A pipe or a signal has no potential: each side keeps its properties.
+		//A report with no wire has the potential of the star it is part of
+	const auto wireOf = [](Element *report) {
+		Conductor *wire = Conductor::firstWire(report->conductors());
+		for (Terminal *own : report->terminals()) {
+			if (own->medium() != TerminalData::Electrical) continue;
+			for (Terminal *other : relatedPotentialTerminal(own))
+				if (!wire) wire = Conductor::firstWire(other->conductors());
+		}
+		return wire;
+	};
+	Conductor *wire_a = wireOf(element_a);
+	Conductor *wire_b = wireOf(element_b);
 	if (!wire_a || !wire_b) return false;
 
 	QSet<Conductor *> c_list;
