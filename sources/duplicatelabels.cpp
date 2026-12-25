@@ -255,11 +255,6 @@ namespace DuplicateLabels
 				pending.append(relatedPotentialTerminal(terminal, true));
 				if (! as_joined)
 					pending.append(bridgedTerminals(terminal));
-				else if (terminal->parentElement()->linkType() & Element::AllReport)
-						// A star report has a partner on many folios, and
-						// relatedPotentialTerminal() gives the first
-					for (Element* partner : terminal->parentElement()->linkedElements())
-						pending.append(partner->terminals());
 				for (Conductor* part : terminal->conductors())
 				{
 					if (connected.contains(part)
