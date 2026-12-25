@@ -59,6 +59,9 @@ class TerminalStrip : public QObject
 			//Emitted when the data of the strip (name...) or of one of its
 			//terminals (width, color, type...) is changed : what is drawn changes
 		void dataChanged();
+			//Emitted when a symbol of a terminal drawn by several joined
+			//symbols is somewhere else now, or its folio has another number
+		void drawingPlacesChanged();
 	public:
 
 		TerminalStrip(QETProject *project);

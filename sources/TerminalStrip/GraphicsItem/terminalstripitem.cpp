@@ -459,18 +459,19 @@ void TerminalStripItem::connectStrip(TerminalStrip *strip)
 							<< connect(strip, &TerminalStrip::bridgeChanged, this, &TerminalStripItem::stripChanged)
 							<< connect(strip, &TerminalStrip::bridgeColorChanged, this, &TerminalStripItem::stripChanged)
 							<< connect(strip, &TerminalStrip::dataChanged, this, &TerminalStripItem::stripChanged)
+								//The text of the wires is as wide as what it says
+							<< connect(strip, &TerminalStrip::drawingPlacesChanged, this, [this] {
+									if (QetSettings::stripWiresShown()
+										&& QetSettings::stripWirePlacesShown()) {
+										stripChanged();
+									}
+								})
 								//Then nothing is left to save of this plan
 							<< connect(strip, &QObject::destroyed, this, &TerminalStripItem::changed);
 		if (auto *project = strip->project()) {
 			m_strip_connections << connect(project->dataBase(),
 				&projectDataBase::dataBaseUpdated, this, [this] {
-					if (QetSettings::stripCableCoreTargetsShown()
-							//A symbol moved, or its folio: the text of its
-							//wires is as wide as what it says
-						|| (QetSettings::stripWiresShown()
-							&& QetSettings::stripWirePlacesShown())) {
-						stripChanged();
-					}
+					if (QetSettings::stripCableCoreTargetsShown()) stripChanged();
 				}, Qt::QueuedConnection);
 		}
 	}

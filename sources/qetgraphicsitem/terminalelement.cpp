@@ -124,6 +124,10 @@ void TerminalElement::terminalStripChanged()
 	if (shown == m_shown_strip_values) {
 		return;
 	}
+		//The terminal strip plans can show it at the wires
+	if (strip && shown.last() != m_shown_strip_values.last()) {
+		emit strip->drawingPlacesChanged();
+	}
 	m_shown_strip_values = shown;
 	updateTerminalStripTexts();
 }
@@ -216,6 +220,8 @@ void TerminalElement::watchOtherDrawings()
 			<< connect(border, &BorderTitleBlock::borderChanged,
 					   this, &TerminalElement::terminalStripChanged)
 			<< connect(border, &BorderTitleBlock::displayChanged,
+					   this, &TerminalElement::terminalStripChanged)
+			<< connect(border, &BorderTitleBlock::finalFolioChanged,
 					   this, &TerminalElement::terminalStripChanged);
 	}
 	if (QETProject *project = folios.first()->project())
