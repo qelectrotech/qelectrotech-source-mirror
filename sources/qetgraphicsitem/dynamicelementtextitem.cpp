@@ -2085,6 +2085,8 @@ void DynamicElementTextItem::updateLabel()
 			if (element) {
 				dc.addValue(QETInformation::ELMT_LABEL,           label_element->labelForDisplay());
 				dc.addValue(QETInformation::ELMT_TERMINAL_NUMBER, element->terminalNumberForDisplay());
+			} else if (showsWaitingLabel()) {
+				dc.addValue(QETInformation::ELMT_LABEL, DeviceById::waitingLabel(parentElement()));
 			}
 			setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc, element));
 		}

@@ -890,6 +890,29 @@ class tst_waitingcontacts : public QObject
 				.contains(QStringLiteral("K5")));
 	}
 
+		/// A composite text keeps the ID when the project is opened
+	void aCompositeTextShowsTheIdAfterOpening()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("composite.qet"));
+		QUuid uuid;
+		{
+			Plant plant;
+			auto *text = plant.contact->dynamicTextItems().first();
+			text->setTextFrom(DynamicElementTextItem::CompositeText);
+			text->setCompositeText(QStringLiteral("coil %{label}"));
+			type(plant.contact, "K5");
+			QCOMPARE(shown(plant.contact), QStringLiteral("coil K5"));
+			text->refreshLabelConnection();
+			QCOMPARE(shown(plant.contact), QStringLiteral("coil K5"));
+			uuid = plant.contact->uuid();
+			plant.project.setFilePath(path);
+			QVERIFY(plant.project.write().isOk());
+		}
+		QETProject project(path);
+		QCOMPARE(shown(project.buildSymbol(uuid)), QStringLiteral("coil K5"));
+	}
+
 		/// A copy keeps neither the ID nor how it was kept
 	void aCopyForgetsHowItWaited()
 	{
