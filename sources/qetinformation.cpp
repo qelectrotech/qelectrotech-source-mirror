@@ -539,6 +539,8 @@ QStringList QETInformation::elementCustomInfoKeys(const QStringList &keys)
 			<< QStringLiteral("waits_at_own_place")
 				//DeviceById::KeptId::full_id
 			<< QStringLiteral("waits_for_full_id")
+				//DeviceById::KeptId::waits
+			<< QStringLiteral("waits_for_device")
 				//A terminal's clamping points have a field of their own
 				//(issue #2136)
 			<< QStringLiteral("terminal_clamping_points")

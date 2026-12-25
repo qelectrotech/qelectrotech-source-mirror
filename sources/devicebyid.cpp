@@ -40,6 +40,8 @@ namespace DeviceById
 
 			/// The information KeptId::full_id is saved as, only when set
 		const QString FullIdKey = QStringLiteral("waits_for_full_id");
+			/// The information KeptId::waits is saved as, only when set
+		const QString WaitsKey = QStringLiteral("waits_for_device");
 
 			/// @p label with its sign: K1 and -K1 are one ID
 		QString withSign(const QString &label)
@@ -238,7 +240,8 @@ namespace DeviceById
 	{
 		const DiagramContext info = contact->elementInformations();
 		return {info.value(QStringLiteral("label")).toString(), keptAtOwnPlace(info),
-				info.value(FullIdKey).toString() == QLatin1String("true")};
+				info.value(FullIdKey).toString() == QLatin1String("true"),
+				info.value(WaitsKey).toString() == QLatin1String("true")};
 	}
 
 	void setKeptId(Element *contact, const KeptId &id)
@@ -251,6 +254,8 @@ namespace DeviceById
 		else info.remove(OwnPlaceKey);
 		if (id.full_id) info.addValue(FullIdKey, QStringLiteral("true"), false);
 		else info.remove(FullIdKey);
+		if (id.waits) info.addValue(WaitsKey, QStringLiteral("true"), false);
+		else info.remove(WaitsKey);
 		contact->setElementInformations(info);
 		if (contact->diagram() && contact->diagram()->project())
 			contact->diagram()->project()->dataBase()->elementInfoChanged(contact);
@@ -259,15 +264,16 @@ namespace DeviceById
 	KeptId toKeep(const Element *contact, const QString &id)
 	{
 		const QString text = id.trimmed();
-		if (!contact->diagram() || beginnings(text).isEmpty()) return {text, false};
+		if (text.isEmpty()) return KeptId();
+		if (!contact->diagram() || beginnings(text).isEmpty()) return {text, false, false, true};
 			//Typed with all of the contact's place, or from its location on
 		const QString place = DuplicateLabels::place(const_cast<Element *>(contact));
 		for (const int at : beginnings(place)) {
 			const QString before = place.mid(at) + QLatin1Char('-');
 			if (text.size() > before.size() && text.startsWith(before, Qt::CaseInsensitive))
-				return {text.mid(before.size()), true};
+				return {text.mid(before.size()), true, false, true};
 		}
-		return {text, false, true};
+		return {text, false, true, true};
 	}
 
 	bool keptAtOwnPlace(const DiagramContext &information)
@@ -316,6 +322,7 @@ namespace DeviceById
 	{
 		information.remove(OwnPlaceKey);
 		information.remove(FullIdKey);
+		information.remove(WaitsKey);
 	}
 
 	void setWaitingId(Element *contact, const QString &id)
@@ -336,7 +343,7 @@ namespace DeviceById
 				const KeptId kept = toKeep(contact, id);
 				if (kept.own_place || kept.full_id) return kept;
 					//It has no place: K1 alone would be any of them
-				return {id == withSign(label) ? label : id, false, true};
+				return {id == withSign(label) ? label : id, false, true, true};
 			}
 		return toKeep(contact, label);
 	}

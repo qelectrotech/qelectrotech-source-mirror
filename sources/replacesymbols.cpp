@@ -79,7 +79,8 @@ namespace {
 		QStringLiteral("plant"), QStringLiteral("location"),
 		QStringLiteral("function"), QStringLiteral("comment"),
 			//How a contact keeps the ID it waits for (DeviceById::KeptId)
-		QStringLiteral("waits_at_own_place"), QStringLiteral("waits_for_full_id")};
+		QStringLiteral("waits_at_own_place"), QStringLiteral("waits_for_full_id"),
+		QStringLiteral("waits_for_device")};
 
 	/**
 		@return the name a terminal is matched by when a symbol is

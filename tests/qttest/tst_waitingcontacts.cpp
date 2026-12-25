@@ -782,6 +782,47 @@ class tst_waitingcontacts : public QObject
 		QVERIFY(plant.contact->isFree());
 	}
 
+		//Linked by hand with the option off, a contact which waited keeps
+		//nothing of it: the ID would count as a label of its own
+	void linkedWithTheOptionOff()
+	{
+		Plant plant;
+		QUndoStack *stack = plant.project.undoStack();
+		stack->push(labelled(plant.coil, "K1"));
+		type(plant.contact, "K9");
+		Element *other = place(plant.first, plant.coil_symbol, QPointF(300, 100));
+		plant.project.setContactsFollowId(false);
+		stack->push(labelled(other, "K9"));
+		auto *link = new LinkElementCommand(plant.contact);
+		link->setLink(plant.coil);
+		stack->push(link);
+		const auto label = [&plant]() {
+			return plant.contact->elementInformations()
+					.value(QStringLiteral("label")).toString();
+		};
+		QCOMPARE(label(), QString());
+		QVERIFY(ProjectCheck::run(&plant.project,
+				ProjectCheck::Kind::DuplicateLabels).findings.isEmpty());
+		stack->undo();
+		QCOMPARE(label(), QStringLiteral("K9"));
+		stack->redo();
+		QCOMPARE(label(), QString());
+	}
+
+		//A label which is the contact's own stays, as it always did
+	void anOwnLabelStaysWithTheOptionOff()
+	{
+		Plant plant(false);
+		QUndoStack *stack = plant.project.undoStack();
+		stack->push(labelled(plant.coil, "K1"));
+		stack->push(labelled(plant.contact, "OWN"));
+		auto *link = new LinkElementCommand(plant.contact);
+		link->setLink(plant.coil);
+		stack->push(link);
+		QCOMPARE(plant.contact->elementInformations()
+				 .value(QStringLiteral("label")).toString(), QStringLiteral("OWN"));
+	}
+
 		//As theFieldIsGoneBeforeTheCoil(), with a contact waiting already
 	void anotherOneStartsToWait()
 	{

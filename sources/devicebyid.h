@@ -86,13 +86,17 @@ namespace DeviceById
 		/// show it as they show a device; its place is then the contact's,
 		/// also when that changes. At another place, or for a device which
 		/// has none where others share its label, the label is the full ID.
+		/// Marked as waiting, to tell the ID from a label the contact had
+		/// for itself, also while the project lets no contact wait.
 	struct KeptId
 	{
 		QString label;
 		bool own_place = false;
 		bool full_id = false;
+		bool waits = false;
 		bool operator==(const KeptId &other) const
-		{return label == other.label && own_place == other.own_place && full_id == other.full_id;}
+		{return label == other.label && own_place == other.own_place
+				&& full_id == other.full_id && waits == other.waits;}
 	};
 	KeptId keptId(const Element *contact);
 		/// KeptId::own_place of a contact with @p information

@@ -400,7 +400,7 @@ void LinkElementCommand::leaveWaiting(Element *device, QUndoCommand *parent,
 	@brief LinkElementCommand::updateWaitingIds
 	A contact linked or let go by this command waits for no device any
 	more, but the ID it was given (setWaitingId()). Only in a project
-	where contacts may wait.
+	where contacts may wait, or for a contact which waited while they might.
 */
 void LinkElementCommand::updateWaitingIds()
 {
@@ -418,10 +418,13 @@ void LinkElementCommand::updateWaitingIds()
 			if (!contacts.contains(it.key())) contacts << it.key();
 	}
 	for (Element *contact : std::as_const(contacts)) {
-		if (!DeviceById::canWait(contact)) continue;
+			//Where none may wait any more, it forgets the ID it waited for
+			//before, but keeps a label of its own
+		const bool can_wait = DeviceById::canWait(contact);
+		if (!can_wait && !DeviceById::keptId(contact).waits) continue;
 		if (!m_labels_before.contains(contact))
 			m_labels_before.insert(contact, DeviceById::keptId(contact));
-		DeviceById::setKeptId(contact, contact == m_element
+		DeviceById::setKeptId(contact, can_wait && contact == m_element
 							  ? m_waiting_id : DeviceById::KeptId());
 	}
 }
