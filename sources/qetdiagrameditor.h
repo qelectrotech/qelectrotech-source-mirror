@@ -252,6 +252,7 @@ class QETDiagramEditor : public QETMainWindow
 		void placeSymbolTexts(Qt::Alignment where);
 		void replaceSelectedSymbols();
 		void joinSelectedTerminal();
+		void updateJoinTerminalAction();
 			/// Circuit types and instances (IEC 61082-1 11.2, #2207)
 		void makeCircuitType();
 		void insertCircuitInstance();

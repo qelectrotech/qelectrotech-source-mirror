@@ -961,6 +961,10 @@ void QETDiagramEditor::setUpActions()
 	m_join_terminal->setStatusTip(tr("Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip", "status bar tip"));
 	ShortcutManager::instance().registerAction(m_join_terminal, "diagrameditor.join_terminal", tr("Diagram editors"), QKeySequence());
 	connect(m_join_terminal, &QAction::triggered, this, &QETDiagramEditor::joinSelectedTerminal);
+		//The terminal strips say whether there is a block to join, and they
+		//change with the selection left as it is: an undo, their editor
+	connect(&undo_group, &QUndoGroup::indexChanged,
+			this, &QETDiagramEditor::updateJoinTerminalAction, Qt::QueuedConnection);
 
 		//Circuit types and instances: a circuit drawn once and used many
 		//times (IEC 61082-1 11.2, discussion #2207)
@@ -5156,8 +5160,7 @@ void QETDiagramEditor::slot_updateComplexActions()
 	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
-	m_join_terminal->setEnabled(!ro && selected_elements_count == 1
-		&& JoinTerminalDialog::canJoin(qobject_cast<TerminalElement *>(dc.m_elements.value(0))));
+	updateJoinTerminalAction();
 	m_make_circuit_type->setEnabled(!ro && selected_elements_count >= 1);
 	m_insert_circuit_instance->setEnabled(!ro);
 	m_edit_circuit_types->setEnabled(!ro);
@@ -7524,9 +7527,23 @@ void QETDiagramEditor::showSelectedAsDot(bool dot)
 }
 
 /**
- * @brief QETDiagramEditor::applyTextFormat
- * Applies the stored text formatting template to all selected elements in the active diagram.
- */
+	@brief QETDiagramEditor::updateJoinTerminalAction
+	Offer to join the selected symbol when it is one terminal and there is
+	a terminal block it may be joined to
+*/
+void QETDiagramEditor::updateJoinTerminalAction()
+{
+	DiagramView *dv = currentDiagramView();
+	Diagram *diagram = dv ? dv->diagram() : nullptr;
+	bool can_join = false;
+	if (diagram && !diagram->isReadOnly()) {
+		const QList<Element *> elements = DiagramContent(diagram).m_elements;
+		can_join = elements.size() == 1
+			&& JoinTerminalDialog::canJoin(qobject_cast<TerminalElement *>(elements.first()));
+	}
+	m_join_terminal->setEnabled(can_join);
+}
+
 /**
 	@brief QETDiagramEditor::joinSelectedTerminal
 	Ask which terminal block the selected terminal symbol is one more
@@ -7551,6 +7568,10 @@ void QETDiagramEditor::joinSelectedTerminal()
 	slot_updateComplexActions();
 }
 
+/**
+ * @brief QETDiagramEditor::applyTextFormat
+ * Applies the stored text formatting template to all selected elements in the active diagram.
+ */
 /**
 	@brief QETDiagramEditor::replaceSelectedSymbols
 	Ask for a symbol in the collections and put it in place of each
