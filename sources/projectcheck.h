@@ -76,13 +76,15 @@ class ProjectCheck
 			UnlabelledDevices, ///< main functions (masters) with no label
 			PlcChannels,       ///< PLC channels with no card or no address
 			LooseTerminals,    ///< strip terminals in no terminal strip
+			ClampingPoints,    ///< clamping points used twice or not on the block (#2136)
 			CableTargets,      ///< cables with no label or a core on no wire
 			UnconnectedTerminals, ///< free terminals of a wired symbol
 			ControlCircuit,    ///< interlocks and self-holding (CircuitCheck)
 			WireProtection,    ///< In of a protective device above Iz of its wires
 			ResidualCurrent,   ///< RCDs in series, socket-outlets with no RCD
 			CableCoreColors,   ///< PE on a core not green-yellow, or the reverse (#2043)
-			SeveralNumbers     ///< DuplicateLabels::severalNumbers()
+			SeveralNumbers,    ///< DuplicateLabels::severalNumbers()
+			PlcAddressTwice    ///< one PLC address on several channels
 		};
 		Q_ENUM(Kind)
 
@@ -99,6 +101,9 @@ class ProjectCheck
 			QUuid diagram;                   ///< the symbol's folio
 			QList<QUuid> wires;              ///< wires, found when shown, on
 											 ///< the folio diagram if given
+			int thing = 0;                   ///< places of one thing (a coil
+											 ///< and its contacts, the wires of
+											 ///< one potential) share a number
 			bool canShow() const {return item || !element.isNull() || !drawing.isNull() || !wires.isEmpty();}
 		};
 
@@ -113,6 +118,20 @@ class ProjectCheck
 				/// then leaves the places out, which may change (the
 				/// wire met first of a potential) while it stays
 			bool ids_only = false;
+				/// What is wrong, piece by piece (the types that meet, the
+				/// cables), and how many are too many: for LiveCheck, to
+				/// tell a finding that got worse. Without them the text says
+			QStringList what;
+			int count = 0;
+				/// Of a duplicate: the label they share, and how each is
+				/// written, with the formula where it has one: "%f-K1" is
+				/// the same on whatever folio
+			QString label;
+			QStringList written;
+				/// Wires any one of which names what the finding is about,
+				/// sorted: accepted by the first, it stays accepted while
+				/// that wire is there, whichever others come or go
+			QList<QUuid> one_of;
 		};
 
 		struct Result {
@@ -169,9 +188,11 @@ class ProjectCheck
 		static Result unlabelledDevices(QETProject *project);
 		static Result plcChannels(QETProject *project);
 		static Result looseTerminals(QETProject *project);
+		static Result clampingPoints(QETProject *project);
 		static Result cableTargets(QETProject *project);
 		static Result cableCoreColors(QETProject *project);
 		static Result severalNumbers(QETProject *project);
+		static Result plcAddressTwice(QETProject *project);
 		static Result unconnectedTerminals(QETProject *project);
 };
 

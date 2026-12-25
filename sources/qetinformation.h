@@ -57,6 +57,9 @@ namespace QETInformation
 	static QString ELMT_TERMINAL_STRIP               = "terminal_strip";
 	static QString ELMT_TERMINAL_STRIP_INSTALLATION  = "terminal_strip_installation";
 	static QString ELMT_TERMINAL_STRIP_LOCATION      = "terminal_strip_location";
+		//Where the other symbols joined to the same terminal block are
+		//drawn (issue #2136)
+	static QString ELMT_TERMINAL_STRIP_DRAWINGS      = "terminal_strip_other_drawings";
 	static QString ELMT_FORMULA                      = "formula";
 	/**
 		Uuid of the project's element numbering scheme the element's

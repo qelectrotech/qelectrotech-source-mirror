@@ -27,12 +27,41 @@
 #include <qetgraphicsitem/reportelement.h>
 #include <qetgraphicsitem/terminal.h>
 #include <ui_potentialselectordialog.h>
+#include <utils/conductorcreator.h>
 #include "formulaassistantdialog.h"
 
 #include <QHash>
 #include <QRadioButton>
+#include <QScrollArea>
+#include <QScrollBar>
+
+#include <algorithm>
 
 //### BEGIN PRIVATE CLASS ###//
+
+/**
+	@brief AbstractPotentialSelector::addPotential
+	@param terminals : where to look for a wire. One without a wire of its
+	own can be on a potential all the same, through a folio report or the
+	other side of a terminal (@see ConductorCreator::existingPotential)
+*/
+void AbstractPotentialSelector::addPotential(const QList<Terminal *> &terminals)
+{
+	for (Conductor *wire : ConductorCreator::existingPotential(terminals, true))
+	{
+		if (std::any_of(m_potentials.cbegin(), m_potentials.cend(),
+						[wire](const Potential &known) {
+							return known.conductors.contains(wire);}))
+			continue;
+		Potential potential;
+		potential.seq_num = wire->sequenceNum();
+		potential.conductors << wire;
+		potential.conductors << wire->relatedPotentialConductors().values();
+		for (const Conductor *c : std::as_const(potential.conductors))
+			potential.properties << c->properties();
+		m_potentials << potential;
+	}
+}
 
 /**
 	@brief The NewConductorPotentialSelector class
@@ -41,8 +70,7 @@
 class NewConductorPotentialSelector : public AbstractPotentialSelector
 {
 	public:
-		NewConductorPotentialSelector(Conductor *conductor) :
-			m_is_valid(false)
+		NewConductorPotentialSelector(Conductor *conductor)
 		{
 			Terminal *terminal_1 = conductor->terminal1;
 			Terminal *terminal_2 = conductor->terminal2;
@@ -51,94 +79,16 @@ class NewConductorPotentialSelector : public AbstractPotentialSelector
 			terminal_1->removeConductor(conductor);
 			terminal_2->removeConductor(conductor);
 
-			getPotential(terminal_1,
-				     m_seq_num_1,
-				     m_conductor_number_1,
-				     m_properties_list_1,
-				     m_conductors_list_1);
-			getPotential(terminal_2,
-				     m_seq_num_2,
-				     m_conductor_number_2,
-				     m_properties_list_2,
-				     m_conductors_list_2);
+			addPotential({terminal_1});
+			addPotential({terminal_2});
 
 				//Re-add conductor to his terminals.
 			terminal_1->addConductor(conductor);
 			terminal_2->addConductor(conductor);
-
-				//There isn't a potential at terminal 1 or 2.
-			if (m_conductor_number_1 == 0
-					&& m_conductor_number_2 == 0) return;
-
-			m_is_valid = true;
 		}
 
-		bool isValid() const override {return m_is_valid;}
-
-		/**
-			@brief getPotential
-			Get the conductor properties of the potential at terminal,
-			and the number of wire in this potential.
-			@param terminal
-			@param seq_num
-			@param number
-			@param properties_list
-			@param c_list
-		*/
-		void getPotential(
-				Terminal *terminal,
-				autonum::sequentialNumbers &seq_num ,
-				int &number, QList<ConductorProperties> &properties_list,
-				QList<Conductor*> &c_list)
-		{
-				//Terminal have a wire linked to, we get it. A pipe or a
-				//signal drawn there has no potential.
-			Conductor *conductor_in_potential = Conductor::firstWire(terminal->conductors());
-
-				//Terminal haven't got a wire, but if parent element is a folio report,
-				//a terminal element or a junction, we search a potential through the
-				//report, or in another terminal of that element: a junction passes a
-				//potential through its own terminals, the same as a terminal does (#1500)
-			if (!conductor_in_potential
-				&& terminal->parentElement()->linkType()
-					 & (Element::Terminale | Element::Junction | Element::AllReport))
-			{
-				Element *elmt_ = terminal->parentElement();
-
-				if ((elmt_->linkType() & (Element::Terminale | Element::Junction))
-					&& !elmt_->terminals().isEmpty())
-				{
-					foreach(Terminal *t, elmt_->terminals())
-					{
-						conductor_in_potential = Conductor::firstWire(t->conductors());
-						if (conductor_in_potential) break;
-					}
-				}
-				else if ((elmt_->linkType() & Element::AllReport) && !elmt_->isFree())
-				{
-					Element *other_report = elmt_->linkedElements().first();
-					if (other_report->terminals().isEmpty()) return;
-					Terminal *t = other_report->terminals().first();
-					conductor_in_potential = Conductor::firstWire(t->conductors());
-				}
-			}
-
-			if (!conductor_in_potential)
-				return;
-			seq_num = conductor_in_potential->sequenceNum();
-			//We add +1 because conductor_in_potential isn't count by relatedPotentialConductors
-			number = conductor_in_potential->relatedPotentialConductors().size()+1;
-
-			c_list = conductor_in_potential->relatedPotentialConductors().values();
-			c_list.append(conductor_in_potential);
-			foreach(Conductor *c, c_list)
-				properties_list.append(c->properties());
-		}
-
-		~NewConductorPotentialSelector() override {}
-
-	private :
-		bool m_is_valid;
+			//There isn't a potential at terminal 1 or 2.
+		bool isValid() const override {return !m_potentials.isEmpty();}
 };
 
 /**
@@ -148,46 +98,34 @@ class NewConductorPotentialSelector : public AbstractPotentialSelector
 class LinkReportPotentialSelector : public AbstractPotentialSelector
 {
 	public:
-		LinkReportPotentialSelector(Element *report) :
-			m_is_valid(false)
+			/// @param added : the reports @p report was just linked to;
+			/// all it is linked to when empty
+		LinkReportPotentialSelector(Element *report, const QList<Element *> &added)
 		{
 			if ((report->linkType() & Element::AllReport) && !report->isFree())
 			{
-				//We temporarily unlink report to get the two existing potential
-				Element *other_report = report->linkedElements().first();
-				report->unlinkAllElements();
+				//We temporarily unlink report to get the existing potentials:
+				//the one of the report, and the one of what it is linked to. A
+				//star is linked to several reports, each with its potential;
+				//those it had before are one with it already
+				QList<Element *> partners = report->linkedElements();
+				if (!added.isEmpty())
+					partners.removeIf([&added](Element *partner) {
+						return !added.contains(partner);});
+				for (Element *partner : std::as_const(partners))
+					report->unlinkElement(partner);
 
-				Conductor *wire_1 = Conductor::firstWire(report->conductors());
-				Conductor *wire_2 = Conductor::firstWire(other_report->conductors());
-				if (!wire_1 || !wire_2)
-					return;
-
-				m_conductor_number_1 = wire_1->relatedPotentialConductors().size() + 1;
-				m_seq_num_1 = wire_1->sequenceNum();
-				m_conductors_list_1.append(wire_1->relatedPotentialConductors().values());
-				m_conductors_list_1.append(wire_1);
-				foreach(Conductor *c, m_conductors_list_1)
-					m_properties_list_1 << c->properties();
-
-				m_conductor_number_2 = wire_2->relatedPotentialConductors().size() + 1;
-				m_seq_num_2 = wire_2->sequenceNum();
-				m_conductors_list_2.append(wire_2->relatedPotentialConductors().values());
-				m_conductors_list_2.append(wire_2);
-				foreach(Conductor *c, m_conductors_list_2)
-					m_properties_list_2 << c->properties();
+				addPotential(report->terminals());
+				for (const Element *partner : std::as_const(partners))
+					addPotential(partner->terminals());
 
 					//We relink the report
-				report->linkToElement(other_report);
-				m_is_valid = true;
+				for (Element *partner : std::as_const(partners))
+					report->linkToElement(partner);
 			}
 		}
 
-		~LinkReportPotentialSelector() override {}
-
-		bool isValid() const override {return m_is_valid;}
-
-	private:
-		bool m_is_valid;
+		bool isValid() const override {return m_potentials.size() > 1;}
 };
 
 //### END PRIVATE CLASS ###//
@@ -287,10 +225,13 @@ PotentialSelectorDialog::PotentialSelectorDialog(Conductor *conductor,
 	(report must be linked to another report)
 	@param parent_undo : undo parent to use
 	@param parent : parent widget
+	@param added : the reports just linked to a star, whose other links are
+	older; all of them when empty
 */
 PotentialSelectorDialog::PotentialSelectorDialog(Element *report,
 						 QUndoCommand *parent_undo,
-						 QWidget *parent) :
+						 QWidget *parent,
+						 const QList<Element *> &added) :
 	QDialog(parent),
 	ui(new Ui::PotentialSelectorDialog),
 	m_conductor(nullptr),
@@ -299,7 +240,7 @@ PotentialSelectorDialog::PotentialSelectorDialog(Element *report,
 {
 	ui->setupUi(this);
 	QET::trackDialogGeometry(this);
-	m_potential_selector = new LinkReportPotentialSelector(report);
+	m_potential_selector = new LinkReportPotentialSelector(report, added);
 	buildWidget();
 }
 
@@ -310,56 +251,148 @@ PotentialSelectorDialog::~PotentialSelectorDialog()
 }
 
 /**
+	@brief PotentialSelectorDialog::hasChoice
+	@return whether there are several potentials to choose from: there is
+	nothing to ask otherwise
+*/
+bool PotentialSelectorDialog::hasChoice() const
+{
+	return m_choices.size() > 1;
+}
+
+/**
+	@brief PotentialSelectorDialog::nearestWire
+	@return the wire nearest to the join, of the first potential found: what
+	a new wire takes its number from when there is nothing to choose
+*/
+Conductor *PotentialSelectorDialog::nearestWire() const
+{
+	const auto &potentials = m_potential_selector->m_potentials;
+	return potentials.isEmpty() ? nullptr : potentials.first().conductors.first();
+}
+
+/**
 	@brief PotentialSelectorDialog::buildWidget
 	Build the dialog
 */
 void PotentialSelectorDialog::buildWidget()
 {
-	QString text1(tr("%n conductors make up the following potential :",
-			 "",
-			 m_potential_selector->m_conductor_number_1));
+	const auto &potentials = m_potential_selector->m_potentials;
+		//The potentials of a star that say the same are one choice: over
+		//many folios it would list the same number once for each of them.
+		//Two potentials are always two choices, and one whose own wires
+		//have several numbers is a choice of its own
+	const bool star = potentials.size() > 2;
+	const auto sameNumber = [](const ConductorProperties &a, const ConductorProperties &b) {
+		return a.text == b.text && a.m_formula == b.m_formula;
+	};
+		//What a choice shows, and how it is drawn, of the wire nearest to
+		//the join
+	const auto looksSame = [](const ConductorProperties &a, const ConductorProperties &b) {
+		return a.color == b.color && a.style == b.style
+			&& a.m_function == b.m_function
+			&& a.m_tension_protocol == b.m_tension_protocol
+			&& a.m_wire_color == b.m_wire_color
+			&& a.m_wire_section == b.m_wire_section;
+	};
+	for (int i = 0 ; i < potentials.size() ; ++i) {
+		m_all_conductors << potentials.at(i).conductors;
+		const ConductorProperties &says = potentials.at(i).properties.first();
+		const auto agree = [&](int index) {
+			const auto &all = potentials.at(index).properties;
+			return looksSame(all.first(), says)
+				&& std::all_of(all.cbegin(), all.cend(),
+							   [&](const ConductorProperties &one) {return sameNumber(one, says);});
+		};
+		const auto known = !star || !agree(i) ? m_choices.end()
+				: std::find_if(m_choices.begin(), m_choices.end(),
+							   [&](const QList<int> &choice) {return agree(choice.first());});
+		if (known == m_choices.end())
+			m_choices << QList<int>{i};
+		else
+			known->append(i);
+	}
+	const auto wires = [&potentials](const QList<int> &choice) {
+		int count = 0;
+		for (const int i : choice)
+			count += int(potentials.at(i).conductors.size());
+		return count;
+	};
+		//The choice with the most conductors at first position, checked
+	std::stable_sort(m_choices.begin(), m_choices.end(),
+					 [&wires](const QList<int> &a, const QList<int> &b) {
+		return wires(a) > wires(b);
+	});
 
-	ConductorProperties cp1;
-	if(!m_potential_selector->m_properties_list_1.isEmpty())
-		cp1 = m_potential_selector->m_properties_list_1.first();;
+		//More than fit on a small screen are scrolled, the buttons of the
+		//dialog stay in view
+	QVBoxLayout *layout = ui->verticalLayout;
+	QWidget *holder = this;
+	QScrollArea *area = nullptr;
+	int position = 0;
+	if (m_choices.size() > 6) {
+		area = new QScrollArea(this);
+		area->setWidgetResizable(true);
+		area->setFrameShape(QFrame::NoFrame);
+		holder = new QWidget(area);
+		layout = new QVBoxLayout(holder);
+		position = -1;
+	}
 
-	if(!cp1.text.isEmpty())
-		text1.append(tr("\nNumber: %1").arg(cp1.text));
-	if(!cp1.m_function.isEmpty())
-		text1.append(tr("\nFunction : %1").arg(cp1.m_function));
-	if(!cp1.m_tension_protocol.isEmpty())
-		text1.append(tr("\nVoltage / Protocol : %1")
-			     .arg(cp1.m_tension_protocol));
-	if(!cp1.m_wire_color.isEmpty())
-		text1.append(tr("\nConductor color : %1")
-			     .arg(cp1.m_wire_color));
-	if(!cp1.m_wire_section.isEmpty())
-		text1.append(tr("\nConductor section : %1")
-			     .arg(cp1.m_wire_section));
+	for (const auto &choice : std::as_const(m_choices))
+	{
+		QString text(tr("%n conductors make up the following potential :",
+				"",
+				wires(choice)));
+		const ConductorProperties cp = potentials.at(choice.first()).properties.first();
+		if(!cp.text.isEmpty())
+			text.append(tr("\nNumber: %1").arg(cp.text));
+		if(!cp.m_function.isEmpty())
+			text.append(tr("\nFunction : %1").arg(cp.m_function));
+		if(!cp.m_tension_protocol.isEmpty())
+			text.append(tr("\nVoltage / Protocol : %1").arg(cp.m_tension_protocol));
+		if(!cp.m_wire_color.isEmpty())
+			text.append(tr("\nConductor color : %1").arg(cp.m_wire_color));
+		if(!cp.m_wire_section.isEmpty())
+			text.append(tr("\nConductor section : %1").arg(cp.m_wire_section));
 
-	QString text2(tr("%n conductors make up the following potential :",
-			 "",
-			 m_potential_selector->m_conductor_number_2));
-	ConductorProperties cp2;
-	if(!m_potential_selector->m_properties_list_2.isEmpty())
-		cp2 = m_potential_selector->m_properties_list_2.first();
-
-	if(!cp2.text.isEmpty())
-		text2.append(tr("\nNumber: %1").arg(cp2.text));
-	if(!cp2.m_function.isEmpty())
-		text2.append(tr("\nFunction : %1").arg(cp2.m_function));
-	if(!cp2.m_tension_protocol.isEmpty())
-		text2.append(tr("\nVoltage / Protocol : %1")
-			     .arg(cp2.m_tension_protocol));
-	if(!cp2.m_wire_color.isEmpty())
-		text2.append(tr("\nConductor color : %1")
-			     .arg(cp2.m_wire_color));
-	if(!cp2.m_wire_section.isEmpty())
-		text2.append(tr("\nConductor section : %1")
-			     .arg(cp2.m_wire_section));
-
-	QRadioButton *rb1 = new QRadioButton(text1, this);
-	QRadioButton *rb2 = new QRadioButton(text2, this);
+		auto *button = new QRadioButton(text, holder);
+		connect(button, &QRadioButton::toggled, this, [this, choice, cp](bool checked)
+		{
+			if (!checked)
+				return;
+			const auto &all = m_potential_selector->m_potentials;
+			m_sequential_num = all.at(choice.first()).seq_num;
+			m_properties_list.clear();
+			m_conductors_to_change.clear();
+			for (int i = 0 ; i < all.size() ; ++i) {
+				if (choice.contains(i))
+					m_properties_list << all.at(i).properties;
+				else
+					m_conductors_to_change << all.at(i).conductors;
+			}
+				//Wires of one potential may have several numbers, such as
+				//the folios of a star numbered before they were one: the
+				//number shown is the one the others get. What else differs
+				//in the potential, such as the section, is left as it is
+			for (ConductorProperties &properties : m_properties_list) {
+				properties.text = cp.text;
+				properties.m_formula = cp.m_formula;
+			}
+		});
+		layout->insertWidget(++position, button);
+		if (choice == m_choices.first())
+			button->setChecked(true);
+	}
+	if (area) {
+		area->setWidget(holder);
+		area->setMinimumWidth(holder->sizeHint().width()
+							  + area->verticalScrollBar()->sizeHint().width());
+			//Room for four of them, else the dialog opens on less than two
+		area->setMinimumHeight(holder->sizeHint().height() * 4
+							   / m_choices.size());
+		ui->verticalLayout->insertWidget(1, area, 1);
+	}
 
 #if TODO_LIST
 #pragma message("@TODO Add Kabel and Bus to qet")
@@ -370,55 +403,10 @@ void PotentialSelectorDialog::buildWidget()
 				tr("Add to bus: %1")
 				.arg("wouldn't this be nice?"), this);
 #endif
-	connect(rb1, &QRadioButton::toggled, [this](bool t)
-	{
-		if(t)
-		{
-			this->m_sequential_num =
-					this->m_potential_selector->m_seq_num_1;
-			this->m_properties_list =
-					this->m_potential_selector
-					->m_properties_list_1;
-			this->m_conductors_to_change =
-					this->m_potential_selector
-					->m_conductors_list_2;
-		}
-	});
-	connect(rb2, &QRadioButton::toggled, [this](bool t)
-	{
-		if(t)
-		{
-			this->m_sequential_num =
-					this->m_potential_selector->m_seq_num_2;
-			this->m_properties_list =
-					this->m_potential_selector
-					->m_properties_list_2;
-			this->m_conductors_to_change =
-					this->m_potential_selector
-					->m_conductors_list_1;
-		}
-	});
-
-	//Set the radio button of potential with the bigger number of conductors,
-	//at first position, and check it
-	if (m_potential_selector->m_conductor_number_1 >=
-			m_potential_selector->m_conductor_number_2)
-	{
-		ui->verticalLayout->insertWidget(1, rb1);
-		ui->verticalLayout->insertWidget(2, rb2);
-		rb1->setChecked(true);
-	}
-	else
-	{
-		ui->verticalLayout->insertWidget(1, rb2);
-		ui->verticalLayout->insertWidget(2, rb1);
-		rb2->setChecked(true);
-	}
-
 		//Two choices that do nothing yet are not offered
 #if TODO_LIST
-	ui->verticalLayout->insertWidget(3, rbk);
-	ui->verticalLayout->insertWidget(4, rbb);
+	layout->insertWidget(++position, rbk);
+	layout->insertWidget(++position, rbb);
 #endif
 }
 
@@ -500,11 +488,7 @@ void PotentialSelectorDialog::on_buttonBox_accepted()
 					fag.exec();
 
 					QString new_formula = fag.formula();
-						//There is one: the dialog is not valid without it
-					Conductor *wire = Conductor::firstWire(m_report->conductors());
-					QSet <Conductor *> c_list = wire->relatedPotentialConductors();
-					c_list.insert(wire);
-					foreach(Conductor *cond, c_list)
+					foreach(Conductor *cond, m_all_conductors)
 					{
 						old_value.setValue(cond->properties());
 						ConductorProperties new_properties = cond->properties();

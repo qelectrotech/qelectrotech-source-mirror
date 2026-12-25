@@ -171,6 +171,7 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 		return QStringLiteral(
 			"SELECT TRIM(COALESCE(manufacturer%1, '')) AS manufacturer, "
 			"TRIM(COALESCE(manufacturer_reference%1, '')) AS article, "
+			"%3"
 			"COALESCE(NULLIF(TRIM(description%1), ''), designation%1, '') AS name, "
 			"label, TRIM(COALESCE(unity%1, '')) AS unit, "
 			"CAST(REPLACE(COALESCE(NULLIF(TRIM(quantity%1), ''), '1'), ',', '.') AS REAL) AS qty, "
@@ -184,7 +185,11 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 						//An auxiliary block has no price or time of its own
 					 (options.costing && !suffix.isEmpty())
 						 ? QStringLiteral("NULL AS price, NULL AS labour, ")
-						 : costing_columns);
+						 : costing_columns,
+					 options.by_article_number
+						 ? QStringLiteral("TRIM(COALESCE(designation%1, '')) AS article_number, ")
+							   .arg(suffix)
+						 : QString());
 	};
 	QString source = part(QString());
 	if (options.auxiliaries)
@@ -195,21 +200,26 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 		}
 	}
 		//A cable is bought like any other part: one of it per cable, named
-		//by its type, listed under its own designation. Only a cable with a
-		//part number is one -- a cable says nothing else about being ordered,
-		//and a parts list of every drawn cable with nothing to order it by
-		//would only be noise. Its length is free text, so it is not added up.
+		//by its type, listed under its own designation. Only a cable with an
+		//order or an article number is one -- a cable says nothing else about
+		//being ordered, and a parts list of every drawn cable with nothing to
+		//order it by would only be noise. Its length is free text, so it is not added up.
 	if (options.cables)
 	{
 		source += QStringLiteral(
 			" UNION ALL SELECT TRIM(COALESCE(manufacturer, '')) AS manufacturer, "
-			"TRIM(article) AS article, "
+			"TRIM(COALESCE(article, '')) AS article, ")
+			+ (options.by_article_number
+			   ? QStringLiteral("TRIM(COALESCE(article_number, '')) AS article_number, ")
+			   : QString())
+			+ QStringLiteral(
 			"COALESCE(NULLIF(TRIM(type), ''), designation, '') AS name, "
 			"designation AS label, '' AS unit, 1.0 AS qty, ")
 			//A cable has no price or time of its own either
 			+ (options.costing ? QStringLiteral("NULL AS price, NULL AS labour, ") : QString())
 			+ QStringLiteral("'cable:' || cable_uuid AS item_key "
-			"FROM qet_cables WHERE TRIM(COALESCE(article, '')) <> ''");
+			"FROM qet_cables WHERE TRIM(COALESCE(article, '')) <> '' "
+			"OR TRIM(COALESCE(article_number, '')) <> ''");
 	}
 
 		//How many of an element one line counts: its quantity field, or
@@ -228,29 +238,58 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 				.arg(same(QStringLiteral("price")), same(QStringLiteral("labour")), times)
 			: QString();
 
-	const QString grouped = QStringLiteral(
-		"SELECT manufacturer, article, MIN(name) AS name, unit, %1 AS qty, "
-		"GROUP_CONCAT(DISTINCT label) AS refs%3 FROM (%2) "
-		"GROUP BY manufacturer, article, unit, "
-		"CASE WHEN TRIM(article) = '' THEN COALESCE(label, '') || item_key ELSE '' END")
-			.arg(options.sum_quantity ? QStringLiteral("SUM(qty)") : QStringLiteral("COUNT(*)"),
-				 source, grouped_costing);
+	const QString quantity = options.sum_quantity ? QStringLiteral("SUM(qty)")
+												  : QStringLiteral("COUNT(*)");
+		//By article number, the manufacturer and the order number only tell
+		//about the line: all of them are shown when its parts disagree, and
+		//with several manufacturers each order number names its own
+	const QString grouped = options.by_article_number
+		? QStringLiteral(
+			"SELECT p.article_number, "
+			"COALESCE(GROUP_CONCAT(DISTINCT NULLIF(p.manufacturer, '')), '') AS manufacturer, "
+			"COALESCE(CASE WHEN COUNT(DISTINCT NULLIF(p.manufacturer, '')) > 1 "
+			"OR COUNT(DISTINCT CASE WHEN p.article <> '' THEN p.manufacturer END) > 1 "
+			"THEN GROUP_CONCAT(DISTINCT CASE WHEN p.article <> '' "
+			"THEN TRIM(p.manufacturer || ' ' || p.article) END) "
+			"ELSE GROUP_CONCAT(DISTINCT NULLIF(p.article, '')) END, '') AS article, "
+			"MIN(p.name) AS name, p.unit AS unit, %1 AS qty, "
+			"GROUP_CONCAT(DISTINCT p.label) AS refs%3 FROM (%2) p "
+			"GROUP BY p.article_number, p.unit, "
+			"CASE WHEN p.article_number = '' THEN p.manufacturer ELSE '' END, "
+			"CASE WHEN p.article_number = '' THEN p.article ELSE '' END, "
+			"CASE WHEN p.article_number = '' AND p.article = '' "
+			"THEN COALESCE(p.label, '') || p.item_key ELSE '' END")
+				.arg(quantity, source, grouped_costing)
+		: QStringLiteral(
+			"SELECT manufacturer, article, MIN(name) AS name, unit, %1 AS qty, "
+			"GROUP_CONCAT(DISTINCT label) AS refs%3 FROM (%2) "
+			"GROUP BY manufacturer, article, unit, "
+			"CASE WHEN TRIM(article) = '' THEN COALESCE(label, '') || item_key ELSE '' END")
+				.arg(quantity, source, grouped_costing);
+	const QString first_key = options.by_article_number
+			? QStringLiteral("article_number, ") : QString();
+	const QString number_column = options.by_article_number
+			? QStringLiteral("order_number") : QStringLiteral("part_number");
 
 	QStringList columns;
 	if (options.numbering) {
-		columns << QStringLiteral("ROW_NUMBER() OVER (ORDER BY manufacturer, article, name, refs) AS number");
+		columns << QStringLiteral("ROW_NUMBER() OVER (ORDER BY %1manufacturer, article, name, refs) AS number")
+				   .arg(first_key);
 	}
 	columns << QStringLiteral("qty AS quantity")
-			<< QStringLiteral("name")
-			<< QStringLiteral("article AS part_number");
+			<< QStringLiteral("name");
+	if (options.by_article_number) {
+		columns << QStringLiteral("article_number");
+	}
+	columns << QStringLiteral("article AS ") + number_column;
 	if (options.references) {
 		columns << QStringLiteral("refs AS \"references\"");
 	}
 	columns << QStringLiteral("manufacturer") << QStringLiteral("unit");
 
 	if (!options.costing) {
-		return QStringLiteral("SELECT %1 FROM (%2) ORDER BY manufacturer, article, name, refs")
-				.arg(columns.join(QStringLiteral(", ")), grouped);
+		return QStringLiteral("SELECT %1 FROM (%2) ORDER BY %3manufacturer, article, name, refs")
+				.arg(columns.join(QStringLiteral(", ")), grouped, first_key);
 	}
 
 		//Written out as a plain decimal, at most four places and no
@@ -278,6 +317,7 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 		  << QStringLiteral("'%1'").arg(QString(options.total_label)
 											.replace(QLatin1Char('\''), QStringLiteral("''")))
 		  << QStringLiteral("NULL");
+	if (options.by_article_number) total << QStringLiteral("NULL");
 	if (options.references) total << QStringLiteral("NULL");
 	total << QStringLiteral("NULL") << QStringLiteral("NULL")
 		  << QStringLiteral("NULL") << decimal(QStringLiteral("TOTAL(total_price)"))
@@ -292,8 +332,8 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 		names << column.section(QStringLiteral(" AS "), -1);
 	}
 	return QStringLiteral(
-		"SELECT %1 FROM (%2 UNION ALL %3) ORDER BY last_line, manufacturer, part_number, name, sort_refs")
-			.arg(names.join(QStringLiteral(", ")), parts, sum);
+		"SELECT %1 FROM (%2 UNION ALL %3) ORDER BY last_line, %4manufacturer, %5, name, sort_refs")
+			.arg(names.join(QStringLiteral(", ")), parts, sum, first_key, number_column);
 }
 
 bool BomExport::isNumber(const QVariant &value)

@@ -174,6 +174,7 @@ bool PhysicalTerminal::removeTerminal(
 		m_joined = joined_;
 	}
 	terminal->setPhysicalTerminal(QSharedPointer<PhysicalTerminal>());
+	updateDrawingTexts();
 	return true;
 }
 
@@ -193,6 +194,7 @@ bool PhysicalTerminal::joinDrawing(const QSharedPointer<RealTerminal> &head,
 	}
 	m_joined.append({head, drawing, drawing->ownStage()});
 	drawing->setPhysicalTerminal(sharedRef());
+	updateDrawingTexts();
 	return true;
 }
 
@@ -210,6 +212,7 @@ bool PhysicalTerminal::unjoinDrawing(
 		{
 			m_joined.removeAt(i);
 			drawing->setPhysicalTerminal(QSharedPointer<PhysicalTerminal>());
+			updateDrawingTexts();
 			return true;
 		}
 	}
@@ -239,6 +242,25 @@ void PhysicalTerminal::setJoinedDrawings(const QVector<JoinedDrawing> &joined)
 			joined_.drawing->setStage(joined_.own_stage);
 			joined_.drawing->setPhysicalTerminal(sharedRef());
 		}
+	}
+	updateDrawingTexts();
+}
+
+/**
+ * @brief PhysicalTerminal::updateDrawingTexts
+ * Refresh the texts of the symbols of this block that show where its
+ * other drawings are (issue #2136)
+ */
+void PhysicalTerminal::updateDrawingTexts() const
+{
+	auto terminals_ = m_real_terminal;
+	for (const auto &joined : m_joined) {
+		terminals_.append(joined.drawing);
+	}
+	for (const auto &real_t : std::as_const(terminals_)) {
+		if (real_t)
+			if (auto *terminal = qobject_cast<TerminalElement *>(real_t->element()))
+				terminal->terminalStripChanged();
 	}
 }
 

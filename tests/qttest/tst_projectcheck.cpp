@@ -324,6 +324,26 @@ class tst_projectcheck : public QObject
 				if (place.item == other) ++shows_other;
 			}
 			QCOMPARE(shows_other, 1);
+
+				// Accepted, then another wrong number: another finding
+			const auto id = [&]() {
+				return CheckSettings::findingId(
+					kind, ProjectCheck::run(&project, kind).findings.value(0));
+			};
+			const QString accepted = id();
+			properties.text = QStringLiteral("9");
+			other->setProperties(properties);
+			QVERIFY(id() != accepted);
+			properties.text = QStringLiteral("8");
+			other->setProperties(properties);
+			QCOMPARE(id(), accepted);
+				// The same numbers, on more of the wires
+			for (Conductor *wire : std::as_const(potential))
+				if (wire != other && potential.size() > 2) {
+					wire->setProperties(properties);
+					break;
+				}
+			QCOMPARE(id(), accepted);
 		}
 
 		/// A limit of 1 lists exactly the terminals the folios show with

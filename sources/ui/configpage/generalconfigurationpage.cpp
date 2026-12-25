@@ -46,6 +46,7 @@
 #include "panel/panelfootprint.h"
 #include <textgrid.h>
 #include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminalelement.h>
 #include <elementtextpattern.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <wiringrules.h>
@@ -213,6 +214,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_update_follows_moved_origin_cb->setChecked(Element::updateFollowsMovedOrigin());
 	ui->m_selection_frame_radius_sb->setValue(QGIUtility::selectionFrameRadius());
 	ui->m_strong_selection_cb->setChecked(QGIUtility::strongSelection());
+	ui->m_pick_nearest_symbol_cb->setChecked(QGIUtility::pickNearestSymbol());
 	ui->m_zoom_out_beyond_folio->setChecked(settings.value("diagrameditor/zoom-out-beyond-of-folio", false).toBool());
 	ui->m_zoom_step_sb->setValue(DiagramView::zoomStep());
 	ui->m_jump_zoom_sb->setValue(DiagramView::jumpZoom());
@@ -225,6 +227,11 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		QetSettings::stripCableCoreTargetsShown());
 	ui->m_strip_wire_clamping_points->setChecked(
 		QetSettings::stripWireClampingPointsShown());
+	ui->m_strip_wire_places->setChecked(QetSettings::stripWirePlacesShown());
+	ui->m_strip_references_one_line->setChecked(
+		QetSettings::stripReferencesOnOneLine());
+	ui->m_strip_header_fits->setChecked(
+		QetSettings::stripHeaderFitsItsBox());
 	ui->m_strip_sort_by_label->setChecked(QetSettings::stripSortedByLabel());
 	ui->m_cable_cores_by_role_cb->setChecked(QetSettings::cableCoresByRole());
 	ui->m_new_folio_group_cb->setChecked(QetSettings::newFolioTakesPreviousGroup());
@@ -663,6 +670,9 @@ void GeneralConfigurationPage::applyConf()
 #endif
 	}
 		//GENERIC PANEL
+	const bool places_change =
+			ui->m_use_folio_label->isChecked() != settings.value("genericpanel/folio", true).toBool()
+			|| ui->m_cell_from_drawn_headers_cb->isChecked() != QetSettings::cellFromDrawnHeaders();
 	settings.setValue("genericpanel/folio",ui->m_use_folio_label->isChecked());
 
 
@@ -678,6 +688,7 @@ void GeneralConfigurationPage::applyConf()
 	Element::setUpdateFollowsMovedOrigin(ui->m_update_follows_moved_origin_cb->isChecked());
 	QGIUtility::setSelectionFrameRadius(ui->m_selection_frame_radius_sb->value());
 	QGIUtility::setStrongSelection(ui->m_strong_selection_cb->isChecked());
+	QGIUtility::setPickNearestSymbol(ui->m_pick_nearest_symbol_cb->isChecked());
 	settings.setValue("diagrameditor/zoom-out-beyond-of-folio", ui->m_zoom_out_beyond_folio->isChecked());
 	DiagramView::setZoomStep(ui->m_zoom_step_sb->value());
 	DiagramView::setJumpZoom(ui->m_jump_zoom_sb->value());
@@ -691,6 +702,14 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(
 		ui->m_split_wire_numbers_cb->currentData().toInt()));
 	QetSettings::setCellFromDrawnHeaders(ui->m_cell_from_drawn_headers_cb->isChecked());
+	if (places_change) {
+			//The texts showing where a terminal is drawn elsewhere
+		for (QETProject *project : QETApp::registeredProjects())
+			for (Diagram *diagram : project->builtFolios())
+				for (Element *element : diagram->elements())
+					if (auto *terminal = qobject_cast<TerminalElement *>(element))
+						terminal->terminalStripChanged();
+	}
 	if (ui->m_terminal_conductor_color->isChecked() != Terminal::takesConductorColor()) {
 		Terminal::setTakesConductorColor(ui->m_terminal_conductor_color->isChecked());
 		for (QETProject *project : QETApp::registeredProjects())
@@ -713,12 +732,21 @@ void GeneralConfigurationPage::applyConf()
 	}
 	const bool core_targets = ui->m_strip_cable_core_targets->isChecked();
 	const bool clamping_points = ui->m_strip_wire_clamping_points->isChecked();
+	const bool wire_places = ui->m_strip_wire_places->isChecked();
+	const bool one_line = ui->m_strip_references_one_line->isChecked();
+	const bool header_fits = ui->m_strip_header_fits->isChecked();
 	if (ui->m_strip_wires->isChecked() != QetSettings::stripWiresShown()
 		|| core_targets != QetSettings::stripCableCoreTargetsShown()
-		|| clamping_points != QetSettings::stripWireClampingPointsShown()) {
+		|| clamping_points != QetSettings::stripWireClampingPointsShown()
+		|| wire_places != QetSettings::stripWirePlacesShown()
+		|| one_line != QetSettings::stripReferencesOnOneLine()
+		|| header_fits != QetSettings::stripHeaderFitsItsBox()) {
 		QetSettings::setStripWiresShown(ui->m_strip_wires->isChecked());
 		QetSettings::setStripCableCoreTargetsShown(core_targets);
 		QetSettings::setStripWireClampingPointsShown(clamping_points);
+		QetSettings::setStripWirePlacesShown(wire_places);
+		QetSettings::setStripReferencesOnOneLine(one_line);
+		QetSettings::setStripHeaderFitsItsBox(header_fits);
 		for (QETProject *project : QETApp::registeredProjects())
 			for (Diagram *diagram : project->builtFolios())
 			{

@@ -3645,6 +3645,7 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_select_same_symbols;
 			list << qde->m_show_as_dot;
 			list << qde->m_replace_symbols;
+			list << qde->m_join_terminal;
 			list << qde->m_make_circuit_type;
 			list << qde->m_detach_circuit_instance;
 			list << qde->m_add_pin_table;

@@ -135,6 +135,10 @@ class Element : public QetGraphicsItem
 				DynamicElementTextItem *text,
 				ElementTextItemGroup *group);
 		void mirrorChanged();
+			/// The table of this PLC master has other cells: its
+			/// entries or its layout changed, or a slave got another
+			/// entry
+		void plcTableChanged();
 
 	public slots:
 		void updateConductorTexts();
@@ -534,6 +538,13 @@ class Element : public QetGraphicsItem
 				const QStyleOptionGraphicsItem *,
 				QWidget *) override;
 		QRectF boundingRect() const override;
+		bool contains(const QPointF &point) const override;
+		bool collidesWithPath(
+				const QPainterPath &path,
+				Qt::ItemSelectionMode mode = Qt::IntersectsItemShape) const override;
+		qreal distanceToDrawing(const QPointF &point, qreal reach) const;
+		bool leftToNearerSymbol(const QPointF &point) const;
+		bool leftToNearerSymbol(const QPainterPath &path) const;
 	protected:
 		void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
 		void mouseReleaseEvent(
@@ -594,7 +605,7 @@ class Element : public QetGraphicsItem
 	ElementData m_data;
 	QList<QPointF> m_plc_table_positions;  // Positions of plc_table parts in the element definition
 
-	void drawPlcTable(QPainter *painter);
+	void drawPlcTable(QPainter *painter) const;
 	void setMirror(bool horizontal, bool vertical);
 	void applyMirrorTransform();
 	void keepChildrenReadable() const;

@@ -251,6 +251,8 @@ class QETDiagramEditor : public QETMainWindow
 		void applyTextFormat();
 		void placeSymbolTexts(Qt::Alignment where);
 		void replaceSelectedSymbols();
+		void joinSelectedTerminal();
+		void updateJoinTerminalAction();
 			/// Circuit types and instances (IEC 61082-1 11.2, #2207)
 		void makeCircuitType();
 		void insertCircuitInstance();
@@ -280,6 +282,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_text_clearance = nullptr,	///< Move texts off the wires they sit on
 		*m_show_as_dot = nullptr,	///< Draw the selected T-junctions as a dot
 		*m_replace_symbols = nullptr,	///< Replace the selected symbols by one from a collection
+		*m_join_terminal = nullptr,	///< Join the selected terminal symbol to a terminal block
 		*m_make_circuit_type = nullptr,	///< A circuit type made of the selection
 		*m_insert_circuit_instance = nullptr,	///< An instance of a circuit type put on the folio
 		*m_edit_circuit_types = nullptr,	///< The project's circuit types: value sets, ports

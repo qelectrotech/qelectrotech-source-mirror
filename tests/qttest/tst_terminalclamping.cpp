@@ -114,6 +114,7 @@ class tst_terminalclamping : public QObject
 	{
 		QetSettings::setStripWireClampingPointsShown(false);
 		QetSettings::setStripCableCoreTargetsShown(false);
+		QetSettings::setStripWirePlacesShown(false);
 		delete m_project;
 		m_project = nullptr;
 	}
@@ -203,6 +204,25 @@ class tst_terminalclamping : public QObject
 		QCOMPARE(wireXs(0, 40, 0, spread_, 3), (QVector<qreal>{10, 30}));
 		QCOMPARE(wireTarget(spread_.at(0), spread_, 3), QStringLiteral("K1"));
 		QCOMPARE(wireTarget(spread_.at(1), spread_, 3), QStringLiteral("K2"));
+	}
+
+		//A wire of a block drawn by several symbols says where it is drawn,
+		//only with the setting
+	void aWireSaysWhereItIsDrawn()
+	{
+		using TerminalStripDrawer::Helpers::wireTarget;
+		auto wire_ = wire(3, QStringLiteral("K1:A1"));
+		wire_.place = QStringLiteral("12-C4");
+		QVERIFY(!QetSettings::stripWirePlacesShown());
+		QCOMPARE(wireTarget(wire_, {wire_}, 4), QStringLiteral("K1:A1"));
+		QetSettings::setStripWirePlacesShown(true);
+		QCOMPARE(wireTarget(wire_, {wire_}, 4), QStringLiteral("K1:A1 (12-C4)"));
+		QCOMPARE(wireTarget(wire(3, QStringLiteral("K1:A1")), {wire_}, 4),
+				 QStringLiteral("K1:A1"));
+		QetSettings::setStripWireClampingPointsShown(true);
+		QCOMPARE(wireTarget(wire_, {wire_}, 4), QStringLiteral("3: K1:A1 (12-C4)"));
+		wire_.target.clear();
+		QCOMPARE(wireTarget(wire_, {wire_}, 4), QStringLiteral("3: (12-C4)"));
 	}
 
 		//The cables drawn above the strip take places of the same width as

@@ -28,18 +28,69 @@
 #include <algorithm>
 
 namespace {
-	QString textKey(const LiveCheck::News &news)
-	{
-		return ProjectCheck::id(news.kind) + QLatin1Char(':') + news.finding.text;
-	}
+		/// How soon the first pass is tried again, in ms: an edit made
+		/// before it counts as made before
+	constexpr int first_pass_retry = 50;
+}
 
-		/// Whether one of @p known holds all of @p parts
-	bool holds(const QList<QSet<QString>> &known, const QSet<QString> &parts)
-	{
-		return std::any_of(known.begin(), known.end(), [&parts](const auto &k) {
-			return k.contains(parts);
-		});
+bool LiveCheck::About::operator==(const About &other) const
+{
+	return what == other.what && ids == other.ids && parts == other.parts
+			&& label == other.label && written == other.written
+			&& count == other.count && things == other.things;
+}
+
+bool LiveCheck::About::isIn(const About &known) const
+{
+		//A folio put in front changes the label a formula shows, and
+		//typing another formula for the same label changes how it is written
+	const bool same_label = label == known.label
+			|| (!written.isEmpty() && known.written.contains(written));
+	return same_label && count <= known.count
+			&& known.what.contains(what) && known.ids.contains(ids)
+			&& std::all_of(things.begin(), things.end(), [&known](const QSet<QString> &thing) {
+				return known.parts.intersects(thing);
+			});
+}
+
+bool LiveCheck::About::isAgain(const About &before) const
+{
+		//Undo brings the label back as it was shown, not only its formula
+	return what == before.what && label == before.label
+			&& count == before.count && isIn(before);
+}
+
+LiveCheck::About LiveCheck::about(const ProjectCheck::Finding &finding)
+{
+	About about;
+	about.what = QSet<QString>(finding.what.begin(), finding.what.end());
+	about.label = finding.label;
+	about.written = QSet<QString>(finding.written.begin(), finding.written.end());
+	if (about.what.isEmpty() && about.label.isEmpty()) about.what << finding.text;
+	about.ids = QSet<QString>(finding.ids.begin(), finding.ids.end());
+	about.count = finding.count;
+	QHash<int, int> index;
+	for (const auto &place : finding.places) {
+		const QStringList ids = CheckSettings::placeParts(place);
+		if (ids.isEmpty()) continue;
+		const QSet<QString> parts(ids.begin(), ids.end());
+		about.parts |= parts;
+		if (!index.contains(place.thing)) {
+			index.insert(place.thing, int(about.things.size()));
+			about.things << QSet<QString>();
+		}
+		about.things[index.value(place.thing)] |= parts;
 	}
+	return about;
+}
+
+bool LiveCheck::holds(const Abouts &known, ProjectCheck::Kind kind, const About &about)
+{
+	const auto of_kind = known.constFind(int(kind));
+	return of_kind != known.cend()
+			&& std::any_of(of_kind->begin(), of_kind->end(), [&about](const About &k) {
+				return about.isIn(k);
+			});
 }
 
 LiveCheck::LiveCheck(QETProject *project) :
@@ -50,6 +101,7 @@ LiveCheck::LiveCheck(QETProject *project) :
 	connect(&m_timer, &QTimer::timeout, this, &LiveCheck::step);
 	connect(project->undoStack(), &QUndoStack::indexChanged,
 			this, &LiveCheck::restart);
+	connect(project, &QETProject::settingsChanged, this, &LiveCheck::restart);
 }
 
 QList<ProjectCheck::Kind> LiveCheck::kinds()
@@ -81,7 +133,7 @@ void LiveCheck::setActive(bool active)
 	m_timer.stop();
 	if (m_news.isEmpty()) return;
 	m_news.clear();
-	m_news_parts.clear();
+	m_news_about.clear();
 	emit newsChanged();
 }
 
@@ -89,17 +141,18 @@ void LiveCheck::dismiss()
 {
 	if (m_news.isEmpty()) return;
 	for (int i = 0 ; i < m_news.size() ; ++i) {
-		m_known[int(m_news.at(i).kind)] << m_news_parts.at(i);
-		m_before[textKey(m_news.at(i))] << m_news_parts.at(i);
+		m_known[int(m_news.at(i).kind)] << m_news_about.at(i);
+		m_before[int(m_news.at(i).kind)] << m_news_about.at(i);
 	}
 	m_news.clear();
-	m_news_parts.clear();
+	m_news_about.clear();
 	emit newsChanged();
 }
 
 void LiveCheck::restart()
 {
-	if (!m_active) return;
+		//The first pass is not put off: it is to come before the edits
+	if (!m_active || !m_ready) return;
 	m_next = 0;
 	m_pass.clear();
 	m_timer.start(m_quiet_time);
@@ -107,7 +160,8 @@ void LiveCheck::restart()
 
 /**
 	@brief LiveCheck::step
-	One piece of a pass: the folios built, once, or one check. Waits while a
+	One piece of a pass: the folios built, once, or one check; all of the
+	first pass. Waits while a
 	mouse button is down or a dialog is open: something is being drawn or
 	edited then.
 */
@@ -117,7 +171,7 @@ void LiveCheck::step()
 	if (QApplication::mouseButtons() != Qt::NoButton
 		|| QApplication::activeModalWidget()
 		|| m_project->state() != QETProject::Ok) {
-		m_timer.start(m_quiet_time);
+		m_timer.start(m_ready ? m_quiet_time : first_pass_retry);
 		return;
 	}
 
@@ -127,63 +181,81 @@ void LiveCheck::step()
 			//its rows do not fit
 		QET::buildFoliosShowingProgress(m_project, tr("Check while drawing"),
 										QApplication::activeWindow());
-		m_timer.start(0);
+		if (m_ready) {
+			m_timer.start(0);
+			return;
+		}
+	}
+	if (!m_ready) {
+		for (const auto kind : kinds()) runCheck(kind);
+		finish();
 		return;
 	}
 
 	const auto checks = kinds();
 	if (m_next < checks.size()) {
-		const auto kind = checks.at(m_next++);
-		if (CheckSettings::ruleEnabled(m_project, kind))
-			for (const auto &finding : ProjectCheck::run(m_project, kind).findings) {
-				const QStringList parts = CheckSettings::findingParts(finding);
-				m_pass.append({{kind, finding}, Parts(parts.begin(), parts.end())});
-			}
+		runCheck(checks.at(m_next++));
 		m_timer.start(0);
 		return;
 	}
 	finish();
 }
 
-/**
-	@brief LiveCheck::isKnown
-	Whether a known finding is about all that @p seen is about. It
-	need not be the same: of three symbols labelled -K1 one gets another
-	label, and the two left are nothing new.
-*/
-bool LiveCheck::isKnown(const Seen &seen) const
+void LiveCheck::runCheck(ProjectCheck::Kind kind)
 {
-	return holds(m_known.value(int(seen.news.kind)), seen.parts)
-			|| holds(m_before.value(textKey(seen.news)), seen.parts);
+	if (!CheckSettings::ruleEnabled(m_project, kind)) return;
+	for (const auto &finding : ProjectCheck::run(m_project, kind).findings)
+		m_pass.append({{kind, finding}, about(finding)});
 }
 
+/**
+	@brief LiveCheck::finish
+	The first pass notes what it found. So does one after another option
+	was set, but for what was reported already: setting it is no edit
+*/
 void LiveCheck::finish()
 {
-	const QStringList now = options();
-		//The first pass, or other options than the known findings were
-		//found with: nothing to compare with
-	const bool compare = m_ready && now == m_options;
-	if (!compare) m_before.clear();
+	const bool first = !m_ready;
+	const bool changed_options = optionsChanged();
 	const auto accepted = CheckSettings::acceptedFindings(m_project);
-	QHash<int, QList<Parts>> known;
+	Abouts reported;
+	for (int i = 0 ; i < m_news.size() ; ++i)
+		reported[int(m_news.at(i).kind)] << m_news_about.at(i);
+		//An option may make a reported finding smaller, or larger
+	const auto was_reported = [&reported](ProjectCheck::Kind kind, const About &about) {
+		const auto of_kind = reported.value(int(kind));
+		return std::any_of(of_kind.begin(), of_kind.end(), [&about](const About &r) {
+			return about.isIn(r) || r.isIn(about);
+		});
+	};
+		//What was there before and is back, by undo
+	const auto is_back = [this](ProjectCheck::Kind kind, const About &about) {
+		const auto of_kind = m_before.value(int(kind));
+		return std::any_of(of_kind.begin(), of_kind.end(), [&about](const About &b) {
+			return about.isAgain(b);
+		});
+	};
+	Abouts known;
 	QVector<News> news;
-	QList<Parts> news_parts;
+	QList<About> news_about;
 	for (const Seen &seen : std::as_const(m_pass)) {
-		if (!compare) m_before[textKey(seen.news)] << seen.parts;
-		if (!compare || isKnown(seen)
+		const auto kind = seen.news.kind;
+		const bool there = first
+				|| (changed_options && !was_reported(kind, seen.about));
+		if (there) m_before[int(kind)] << seen.about;
+		if (there || holds(m_known, kind, seen.about) || is_back(kind, seen.about)
 			|| accepted.contains(CheckSettings::findingId(
-				   seen.news.kind, seen.news.finding))) {
-			known[int(seen.news.kind)] << seen.parts;
+				   kind, seen.news.finding, accepted))) {
+			known[int(kind)] << seen.about;
 		} else {
 			news << seen.news;
-			news_parts << seen.parts;
+			news_about << seen.about;
 		}
 	}
-	const bool changed = news_parts != m_news_parts;
+	const bool changed = news_about != m_news_about;
 	m_known = known;
-	m_options = now;
 	m_news = news;
-	m_news_parts = news_parts;
+	m_news_about = news_about;
 	m_pass.clear();
 	m_next = 0;
 	m_ready = true;
@@ -191,20 +263,26 @@ void LiveCheck::finish()
 }
 
 /**
-	@brief LiveCheck::options
-	@return everything set outside the drawing that changes what the
-	checks find: changing it is no edit to report
+	@brief LiveCheck::optionsChanged
+	@return whether anything set outside the drawing that changes what
+	these checks find is not as it was at the last pass
 */
-QStringList LiveCheck::options() const
+bool LiveCheck::optionsChanged()
 {
+	using Option = CheckSettings::Option;
 	QStringList list;
-	for (const auto option : CheckSettings::options())
+	for (const auto option : {Option::DuplicatesCaseSensitive, Option::DuplicatesByDesignation,
+							  Option::DuplicatesSignalsByPlant})
 		list << QString::number(CheckSettings::value(m_project, option));
 	for (const auto kind : kinds())
 		list << QString::number(CheckSettings::ruleEnabled(m_project, kind));
 	const auto rules = m_project->wiringRules();
 	const bool master = WiringRules::masterEnabled();
 	list << QString::number(WiringRules::limit(rules, master, false))
-		 << QString::number(WiringRules::limit(rules, master, true));
-	return list;
+		 << QString::number(WiringRules::limit(rules, master, true))
+		 << QString::number(m_project->bridgesJoinPotential());
+	const bool changed = list != m_options || m_project->potentialTypes() != m_types;
+	m_options = list;
+	m_types = m_project->potentialTypes();
+	return changed;
 }
