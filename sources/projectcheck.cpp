@@ -37,6 +37,7 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
+#include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "shownkinds.h"
@@ -56,6 +57,7 @@
 #include <QSet>
 #include <algorithm>
 #include <QMetaEnum>
+#include <QRegularExpression>
 #include <QSqlQuery>
 
 namespace {
@@ -139,7 +141,8 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::LooseTerminals, Kind::ClampingPoints,
 			Kind::CableTargets, Kind::UnconnectedTerminals,
 			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent,
-			Kind::CableCoreColors, Kind::SeveralNumbers};
+			Kind::CableCoreColors, Kind::SeveralNumbers,
+			Kind::PlcAddressTwice};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -174,6 +177,7 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::ResidualCurrent: return tr("Residual current devices");
 		case Kind::CableCoreColors: return tr("Cable core colors");
 		case Kind::SeveralNumbers: return tr("Potentials with several wire numbers");
+		case Kind::PlcAddressTwice: return tr("PLC addresses used twice");
 	}
 	return QString();
 }
@@ -326,6 +330,12 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "as 101 and 102: two signals joined by mistake, or a number not "
 					  "changed everywhere. Wires with no number are not listed. Off "
 					  "until it is switched on in Project properties.");
+		case Kind::PlcAddressTwice:
+			return tr("One address, such as I0.0, given to several channels of the PLC "
+					  "cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless "
+					  "each is in its own plant and the option \"Duplicates: a wire "
+					  "number is unique within its plant (=)\" is on. Off until it is "
+					  "switched on in Project properties.");
 	}
 	return QString();
 }
@@ -342,7 +352,8 @@ bool ProjectCheck::offByDefault(Kind kind)
 			|| kind == Kind::ClampingPoints
 			|| kind == Kind::PlcLooseEnds || kind == Kind::UnconnectedTerminals
 			|| kind == Kind::WireProtection || kind == Kind::ResidualCurrent
-			|| kind == Kind::CableCoreColors || kind == Kind::SeveralNumbers;
+			|| kind == Kind::CableCoreColors || kind == Kind::SeveralNumbers
+			|| kind == Kind::PlcAddressTwice;
 }
 
 ProjectCheck::Place ProjectCheck::itemPlace(QETProject *project, QGraphicsObject *item,
@@ -388,6 +399,7 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::ResidualCurrent: return CircuitCheck::residualCurrent(project);
 		case Kind::CableCoreColors: return cableCoreColors(project);
 		case Kind::SeveralNumbers: return severalNumbers(project);
+		case Kind::PlcAddressTwice: return plcAddressTwice(project);
 	}
 	return Result();
 }
@@ -1554,6 +1566,163 @@ ProjectCheck::Result ProjectCheck::plcChannels(QETProject *project)
 				result.findings << finding;
 			}
 		}
+	return result;
+}
+
+/**
+	@brief ProjectCheck::plcAddressTwice
+	The addresses given to more than one channel of the project's PLC
+	cards, or of the cards of one plant when the project compares its
+	wire numbers plant by plant (an option of the duplicate check). Each is
+	shown at its channel symbols, at the card when it has none.
+
+	Compared without letter case, spaces and the % of IEC 61131-3. An
+	address with no letter (1.0) does not say what it is of: it is
+	compared among the channels of one type only, as the first input and
+	the first output are both 1.0. A number of one or two digits (3, DI3)
+	is the channel's place on its card, compared within the card. An
+	address still to be answered (?) is none, nor is one with no digit
+	(SPARE). Plants and labels are compared with the letter case only when
+	the project's duplicate check does. A card drawn on several
+	folios has its channels once: two drawings of it show one channel
+	unless its type or its function differs. A card with no label yet is
+	a card of its own. Reads the built folios.
+*/
+ProjectCheck::Result ProjectCheck::plcAddressTwice(QETProject *project)
+{
+	Result result;
+	result.kind = Kind::PlcAddressTwice;
+	const bool by_plant = CheckSettings::value(
+				project, CheckSettings::Option::DuplicatesSignalsByPlant);
+	const bool with_case = CheckSettings::value(
+				project, CheckSettings::Option::DuplicatesCaseSensitive);
+	const auto compared = [with_case](const QString &text) {
+		return with_case ? text : text.toCaseFolded();
+	};
+
+	struct Channel {
+		QString device;
+		int row = 0;   ///< its row in the drawing with the most rows
+		int rows = 0;  ///< how many that drawing has
+		QString name;  ///< "-A1, channel 3"
+		int type = 0;
+		QString function;
+		QSet<Element *> cards;  ///< the drawings of the card showing it
+	};
+	struct Use {
+		QString address;
+		QStringList ids;
+		QList<Channel> channels;
+		QList<Place> places;
+	};
+	QStringList order;
+	QHash<QString, Use> uses;
+	static const QRegularExpression spaces(QStringLiteral("\\s"));
+	static const QRegularExpression letter(QStringLiteral("\\p{L}"));
+	static const QRegularExpression digit(QStringLiteral("\\d"));
+	static const QRegularExpression on_card(
+				QStringLiteral("^(?:[DA][IOQ]|IN|OUT|CH)?\\d{1,2}$"));
+	for (Diagram *diagram : schematicFolios(project))
+		for (Element *card : diagram->elements()) {
+			if (!isSchematicSymbol(card)) continue;
+			const ElementData data = card->elementData();
+			if (data.m_type != ElementData::Master || data.m_master_type != ElementData::PLC)
+				continue;
+			const auto ios = data.plcMasterData().ios;
+			const QString shown = shownOf(card);
+			const QString label = DuplicateLabels::identifier(DuplicateLabels::displayedLabel(card));
+			const QString device = label.isEmpty() || MacroLabels::holdsPrompt(label)
+					? card->uuid().toString()
+					: compared(DuplicateLabels::place(card) + QLatin1Char('\x1f') + label);
+			QString plant;
+			if (by_plant) {
+					// "P1" and "=P1" are one plant, ==A1=P1 and ==A2=P1 two
+				StructureBoxItem::Place place = StructureBoxItem::placeOf(card);
+				place.plant = place.plant.trimmed();
+				if (place.plant.isEmpty())   //its own was only spaces
+					place.plant = StructureBoxItem::referencePlace(card).plant.trimmed();
+				if (!place.plant.isEmpty() && !place.plant.startsWith(QLatin1Char('=')))
+					place.plant.prepend(QLatin1Char('='));
+				plant = compared(place.plantPart());
+			}
+			QHash<int, QList<Element *>> symbols;
+			for (Element *channel : card->linkedElements())
+				symbols[plcRow(card, channel)] << channel;
+
+			for (int row = 0 ; row < ios.count() ; ++row) {
+				const auto &io = ios.at(row);
+				QString address = io.address.toUpper().remove(spaces);
+				if (address.startsWith(QLatin1Char('%'))) address.remove(0, 1);
+				if (!address.contains(digit) || MacroLabels::holdsPrompt(address))
+					continue;
+				const QString type = address.contains(letter)
+						? QString() : QString::number(int(io.type));
+				const QString key = QStringList({
+						plant, type, address,
+						address.contains(on_card) ? device : QString()})
+						.join(QLatin1Char('\x1f'));
+				if (!uses.contains(key)) order << key;
+				Use &use = uses[key];
+				if (use.address.isEmpty()) {
+					use.address = io.address.trimmed();
+					use.ids << QStringLiteral("address:%1#%2").arg(address, type);
+				}
+				//: %1 is the PLC card, %2 the channel's row in it
+				const QString name = tr("%1, channel %2").arg(shown, QString::number(row + 1));
+				const QString function = io.functionText.simplified();
+				auto same = std::find_if(use.channels.begin(), use.channels.end(),
+										 [&](const Channel &channel) {
+					return channel.device == device && channel.type == int(io.type)
+						&& !channel.cards.contains(card)
+						&& (function.isEmpty() || channel.function.isEmpty()
+							|| channel.function.compare(function, Qt::CaseInsensitive) == 0);
+				});
+				if (same == use.channels.end()) {
+					use.channels << Channel{
+							device, row, int(ios.count()), name,
+							int(io.type), function, {card}};
+				} else {
+					same->cards.insert(card);
+					const int rows = int(ios.count());
+					if (rows > same->rows || (rows == same->rows && row < same->row)) {
+						same->row = row;
+						same->rows = rows;
+					}
+					if (same->function.isEmpty()) same->function = function;
+				}
+				const QList<Element *> drawn = symbols.value(row);
+				for (Element *channel : drawn)
+					use.places << itemPlace(project, channel, name);
+				if (drawn.isEmpty())
+					use.places << itemPlace(project, card, name);
+			}
+		}
+
+	for (const QString &key : std::as_const(order)) {
+		const Use use = uses.value(key);
+		if (use.channels.size() < 2) continue;
+		QStringList names;
+		for (const Channel &channel : use.channels) names << channel.name;
+		Finding finding;
+		//: %1 is the address, such as "I0.0", %2 the channels that have
+		//: it, such as "-A1, channel 1; -A2, channel 1"
+		finding.text = tr("PLC address %1 is used several times: %2")
+					   .arg(use.address, names.join(QStringLiteral("; ")));
+		finding.places = use.places;
+			// Accepted, it is this address on these channels: one more
+			// channel is another finding, a symbol drawn for one is not.
+			// The card is its label, whichever drawing is read first; two
+			// channels may have both label and row the same: numbered
+		finding.ids = use.ids;
+		QHash<QString, int> met;
+		for (const Channel &channel : use.channels) {
+			const QString id = QStringLiteral("channel:%1#%2")
+							   .arg(channel.device).arg(channel.row);
+			finding.ids << id + QStringLiteral("#%1").arg(++met[id]);
+		}
+		finding.ids_only = true;
+		result.findings << finding;
+	}
 	return result;
 }
 

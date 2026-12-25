@@ -83,7 +83,8 @@ class ProjectCheck
 			WireProtection,    ///< In of a protective device above Iz of its wires
 			ResidualCurrent,   ///< RCDs in series, socket-outlets with no RCD
 			CableCoreColors,   ///< PE on a core not green-yellow, or the reverse (#2043)
-			SeveralNumbers     ///< DuplicateLabels::severalNumbers()
+			SeveralNumbers,    ///< DuplicateLabels::severalNumbers()
+			PlcAddressTwice    ///< one PLC address on several channels
 		};
 		Q_ENUM(Kind)
 
@@ -178,6 +179,7 @@ class ProjectCheck
 		static Result cableTargets(QETProject *project);
 		static Result cableCoreColors(QETProject *project);
 		static Result severalNumbers(QETProject *project);
+		static Result plcAddressTwice(QETProject *project);
 		static Result unconnectedTerminals(QETProject *project);
 };
 
