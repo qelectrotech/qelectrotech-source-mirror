@@ -320,8 +320,98 @@ private slots:
 		QVERIFY(dialog.findChild<QScrollArea *>());
 		dialog.show();
 		QVERIFY2(dialog.height() < 700, qPrintable(QString::number(dialog.height())));
+			//At least three of them are in view, also when the size
+			//remembered is the one of a choice between two
+		dialog.resize(dialog.width(), 1);
+		QVERIFY(dialog.findChild<QScrollArea *>()->viewport()->height()
+				>= 3 * dialog.findChild<QRadioButton *>()->height());
 		QVERIFY(dialog.findChild<QDialogButtonBox *>()->isVisible());
 		QCOMPARE(star.source->linkedElements().size(), 40);
+	}
+
+		/// Folios with wires of two sections are one choice when their
+		/// numbers agree
+	void sectionsDoNotSplitTheChoices()
+	{
+		QETProject project;
+		Star star = draw(project, {"24V", "24V", "24V", "24V", "1"});
+		for (Element *branch : star.branches) {
+			Conductor *thick = wire(branch, symbol(branch->diagram(), QStringLiteral("simple"), 300),
+									branch == star.branches.last() ? QStringLiteral("1")
+																   : QStringLiteral("24V"));
+			ConductorProperties properties = thick->properties();
+			properties.m_wire_section = QStringLiteral("2.5");
+			thick->setProperties(properties);
+		}
+		QTimer answer;
+		connect(&answer, &QTimer::timeout, this, []() {
+			if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+				dialog->reject();
+		});
+		answer.start(10);
+		project.undoStack()->push(ReportStar::command(star.source, true));
+		answer.stop();
+		QCOMPARE(star.source->linkedElements().size(), 4);
+		PotentialSelectorDialog dialog(star.source);
+		QStringList numbers;
+		for (auto *choice : dialog.findChildren<QRadioButton *>())
+			numbers << choice->text().section(QStringLiteral(" "), 0, 0) + QLatin1Char('x')
+					   + choice->text().section(QStringLiteral("Number:"), 1).simplified();
+		QCOMPARE(numbers, QStringList({"7x24V", "2x1"}));
+	}
+
+		/// The number chosen goes to the other wires. The section and the
+		/// function, which differ in the potential chosen, go to none
+	void aChoiceLeavesWhatDiffers_data()
+	{
+		QTest::addColumn<bool>("drawn");
+		QTest::newRow("a wire is drawn") << true;
+		QTest::newRow("two arrows are linked") << false;
+	}
+	void aChoiceLeavesWhatDiffers()
+	{
+		QFETCH(bool, drawn);
+		const auto say = [](Conductor *wire, const QString &section, const QString &function) {
+			ConductorProperties properties = wire->properties();
+			properties.m_wire_section = section;
+			properties.m_function = function;
+			wire->setProperties(properties);
+		};
+		const auto said = [](const Conductor *wire) {
+			const ConductorProperties p = wire->properties();
+			return QStringList({p.text, p.m_wire_section, p.m_function}).join(QLatin1Char('/'));
+		};
+		QETProject project;
+		Star pair = draw(project, {"24V", "1"});
+		Diagram *folio = pair.source->diagram();
+		Conductor *thick = wire(symbol(folio, QStringLiteral("simple"), 50), pair.source,
+								QStringLiteral("24V"));
+		say(pair.wires.first(), QStringLiteral("1.5"), QStringLiteral("feed"));
+		say(thick, QStringLiteral("2.5"), QStringLiteral("return"));
+		Conductor *other = pair.wires.last();
+		if (drawn) {
+			Element *hub = symbol(folio, QStringLiteral("simple"), 400);
+			other = wire(hub, symbol(folio, QStringLiteral("simple"), 500), QStringLiteral("1"));
+			say(other, QStringLiteral("4"), QStringLiteral("x"));
+			auto *join = new Conductor(pair.source->terminals().first(), hub->terminals().last());
+			folio->addItem(join);
+			PotentialSelectorDialog dialog(join);
+			QVERIFY(dialog.hasChoice());
+			dialog.findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+			QCOMPARE(join->properties().text, QStringLiteral("24V"));
+			QVERIFY(join->properties().m_wire_section.isEmpty());
+		} else {
+			say(other, QStringLiteral("4"), QStringLiteral("x"));
+			pair.source->linkToElement(pair.branches.first());
+			QUndoCommand undo;
+			PotentialSelectorDialog dialog(pair.source, &undo);
+			QVERIFY(dialog.hasChoice());
+			dialog.findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+			undo.redo();
+		}
+		QCOMPARE(said(pair.wires.first()), QStringLiteral("24V/1.5/feed"));
+		QCOMPARE(said(thick), QStringLiteral("24V/2.5/return"));
+		QCOMPARE(said(other), QStringLiteral("24V/4/x"));
 	}
 
 		/// A star whose folios still have numbers of their own: a wire drawn

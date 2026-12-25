@@ -281,23 +281,26 @@ void PotentialSelectorDialog::buildWidget()
 		//The potentials of a star that say the same are one choice: over
 		//many folios it would list the same number once for each of them.
 		//Two potentials are always two choices, and one whose own wires
-		//differ is a choice of its own
+		//have several numbers is a choice of its own
 	const bool star = potentials.size() > 2;
-	const auto same = [](const ConductorProperties &a, const ConductorProperties &b) {
-		return a.text == b.text && a.m_formula == b.m_formula
-			&& a.m_function == b.m_function
+	const auto sameNumber = [](const ConductorProperties &a, const ConductorProperties &b) {
+		return a.text == b.text && a.m_formula == b.m_formula;
+	};
+		//What a choice shows, of the wire nearest to the join
+	const auto looksSame = [](const ConductorProperties &a, const ConductorProperties &b) {
+		return a.m_function == b.m_function
 			&& a.m_tension_protocol == b.m_tension_protocol
 			&& a.m_wire_color == b.m_wire_color
-			&& a.m_wire_section == b.m_wire_section
-			&& a.color == b.color && a.style == b.style;
+			&& a.m_wire_section == b.m_wire_section;
 	};
 	for (int i = 0 ; i < potentials.size() ; ++i) {
 		m_all_conductors << potentials.at(i).conductors;
 		const ConductorProperties &says = potentials.at(i).properties.first();
 		const auto agree = [&](int index) {
 			const auto &all = potentials.at(index).properties;
-			return std::all_of(all.cbegin(), all.cend(),
-							   [&](const ConductorProperties &one) {return same(one, says);});
+			return looksSame(all.first(), says)
+				&& std::all_of(all.cbegin(), all.cend(),
+							   [&](const ConductorProperties &one) {return sameNumber(one, says);});
 		};
 		const auto known = !star || !agree(i) ? m_choices.end()
 				: std::find_if(m_choices.begin(), m_choices.end(),
@@ -366,16 +369,13 @@ void PotentialSelectorDialog::buildWidget()
 				else
 					m_conductors_to_change << all.at(i).conductors;
 			}
-				//Wires of one potential may differ, such as the folios of
-				//a star numbered before they were one: what the choice
-				//shows is what the others get
+				//Wires of one potential may have several numbers, such as
+				//the folios of a star numbered before they were one: the
+				//number shown is the one the others get. What else differs
+				//in the potential, such as the section, is left as it is
 			for (ConductorProperties &properties : m_properties_list) {
 				properties.text = cp.text;
 				properties.m_formula = cp.m_formula;
-				properties.m_function = cp.m_function;
-				properties.m_tension_protocol = cp.m_tension_protocol;
-				properties.m_wire_color = cp.m_wire_color;
-				properties.m_wire_section = cp.m_wire_section;
 			}
 		});
 		layout->insertWidget(++position, button);
@@ -386,6 +386,9 @@ void PotentialSelectorDialog::buildWidget()
 		area->setWidget(holder);
 		area->setMinimumWidth(holder->sizeHint().width()
 							  + area->verticalScrollBar()->sizeHint().width());
+			//Room for four of them, else the dialog opens on less than two
+		area->setMinimumHeight(holder->sizeHint().height() * 4
+							   / m_choices.size());
 		ui->verticalLayout->insertWidget(1, area, 1);
 	}
 
