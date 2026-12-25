@@ -37,6 +37,7 @@
 #include <qetgraphicsitem/structureboxitem.h>
 
 #include <QHash>
+#include <QSettings>
 #include <QSet>
 #include <algorithm>
 
@@ -736,15 +737,22 @@ QString RealTerminal::Xref() const
  * @return where the symbol of this terminal is, to be shown on another
  * folio: Xref(), but a folio whose number is left empty is named by its
  * place in the project, as a position alone says nothing there. Empty
- * for a spare terminal.
+ * for a spare terminal, and on a folio taken out of the project (which an
+ * undo keeps).
  */
 QString RealTerminal::drawingPlace() const
 {
-	QString place = Xref();
-	if (place.startsWith(QLatin1Char('-')) && m_element->diagram()) {
-		place.prepend(QString::number(m_element->diagram()->folioIndex() + 1));
+	const Diagram *folio = m_element ? m_element->diagram() : nullptr;
+	const int index = folio ? folio->folioIndex() : -1;
+	if (index < 0) {
+		return QString();
 	}
-	return place;
+	const bool by_number = QSettings().value(
+				QStringLiteral("genericpanel/folio"), true).toBool();
+	if (by_number && folio->border_and_titleblock.finalfolio().isEmpty()) {
+		return QString::number(index + 1) + Xref();
+	}
+	return Xref();
 }
 
 /**
