@@ -466,6 +466,11 @@ class tst_terminalsides : public QObject
 		wire(to, ways.at(1));
 		wire(terminal(2)->element()->terminals().at(1), ways.at(2));
 		QCOMPARE(terminal(3)->ownSideTargets().internal, QStringList({"K1:3"}));
+			//the core of a cable too
+		unwire(from);
+		core(from, ways.at(0), 1, 1);
+		QCOMPARE(terminal(3)->ownSideTargets().internal, QStringList({"K1:3"}));
+		QCOMPARE(terminal(3)->ownSideTargets().jumper.size(), 1);
 
 		unwire(from);
 		Element *report = symbol(QStringLiteral("away"), QStringLiteral("next_report"),

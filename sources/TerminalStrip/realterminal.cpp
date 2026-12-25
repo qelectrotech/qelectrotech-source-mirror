@@ -76,11 +76,18 @@ namespace
 		const auto ends = is_core && !far ? coreEnds(pin, conductor)
 										  : QList<Terminal *>();
 		if (!ends.isEmpty()) {
-			const bool jumper = std::any_of(ends.cbegin(), ends.cend(),
-											[](const Terminal *end) {
-				return end->parentElement()->linkType() & Element::Terminale;
-			});
-			return jumper ? side : RealTerminal::Side::Internal;
+			bool device = false;
+			for (Terminal *end : ends) {
+					//Past a junction symbol of one's own, as the name goes
+				QSet<Terminal *> visited;
+				const auto type = reachedPin(end, visited)
+						->parentElement()->linkType();
+				if (type & Element::Terminale) {
+					return side;
+				}
+				device = device || !(type & (Element::Junction | Element::AllReport));
+			}
+			return device ? RealTerminal::Side::Internal : side;
 		}
 		if (!far) {
 			far = conductor->terminal1 == pin ? conductor->terminal2
