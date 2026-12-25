@@ -699,6 +699,8 @@ qet_add_app_test(tst_plclist tst_plclist.cpp)
 # the table lands on, with the variables of the Content tab read from
 # the first row of each of those sheets.
 qet_add_app_test(tst_sheettitle tst_sheettitle.cpp)
+# tst_plclinkundo: undo of a link gives back the PLC entry or contact group.
+qet_add_app_test(tst_plclinkundo tst_plclinkundo.cpp)
 # tst_plclooseends: IEC 61082-1 7.4.7, PLC entries with no channel and channels with no card.
 qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
 # One address on several channels of the PLC cards.
