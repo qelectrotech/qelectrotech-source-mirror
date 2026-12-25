@@ -5693,7 +5693,7 @@ void projectDataBase::createPlcListView()
 			//symbol is drawn for
 		"si.xref AS xref, "
 		"s.position AS position, s.folio_number AS diagram_position, s.folio AS folio, "
-		"s.device_uuid AS slave_uuid "
+		"s.device_uuid AS slave_uuid, m.ean AS ean "
 		"FROM io JOIN qet_devices m ON m.device_uuid = io.element_uuid "
 		"LEFT JOIN link l ON l.element_uuid = io.element_uuid AND l.group_index = io.ord "
 		"LEFT JOIN qet_devices s ON s.device_uuid = l.linked_uuid "
