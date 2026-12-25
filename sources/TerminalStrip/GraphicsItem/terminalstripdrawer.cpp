@@ -25,7 +25,6 @@
 #include <QPainterPath>
 #include <QFontMetricsF>
 #include <QHash>
-#include <QTextLayout>
 
 #include <algorithm>
 
@@ -1462,22 +1461,24 @@ void shrinkToBox(QPainter *painter, const QString &text,
 {
 		//Measured by the call which draws it: line breaks in the text and
 		//the room between the lines count too
-	const auto fits = [&](const QFont &font)
+	const auto fits = [&](const QFont &font, const QSizeF &room)
 	{
 		painter->setFont(font);
-		const auto size_{painter->boundingRect(QRectF{QPointF{0, 0}, box},
+		const auto size_{painter->boundingRect(QRectF{QPointF{0, 0}, room},
 											   text, option).size()};
-		return size_.width() <= box.width() && size_.height() <= box.height();
+		return size_.width() <= room.width()
+				&& size_.height() <= room.height();
 	};
 
 	QFont font_{painter->font()};
-	if (fits(font_)) {
+	if (fits(font_, box)) {
 		return;
 	}
 	if (font_.pixelSize() <= 0 && font_.pointSizeF() > 0) {
 		font_.setPixelSize(qMax(4, qRound(font_.pointSizeF() * 96.0 / 72.0)));
 	}
-	while (font_.pixelSize() > 4 && !fits(font_)) {
+		//Written smaller, it keeps clear of the edges
+	while (font_.pixelSize() > 4 && !fits(font_, box - QSizeF{2, 2})) {
 		font_.setPixelSize(font_.pixelSize() - 1);
 	}
 	painter->setFont(font_);
@@ -1906,7 +1907,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
         const auto text_{m_strip->installation() + " " + m_strip->location() + " " + m_strip->name()};
 		if (QetSettings::stripHeaderFitsItsBox()) {
 			shrinkToBox(painter, text_, m_pattern->headerTextOption(),
-						text_rect.size() - QSizeF(2, 2));
+						text_rect.size());
 		}
         painter->drawText(text_rect, text_, m_pattern->headerTextOption());
 		painter->restore();
@@ -1929,7 +1930,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
         QRectF terminal_rect;
 
 		const auto xref_text_orientation{m_pattern->m_xref_text_orientation};
-		auto xref_text_option{m_pattern->xrefTextOption()};
+		const auto xref_text_option{m_pattern->xrefTextOption()};
 			//Written along the terminal, on one line when the user wants it
 		const bool xref_one_line{xref_text_orientation == Qt::Vertical
 								 && QetSettings::stripReferencesOnOneLine()};
@@ -1952,9 +1953,9 @@ void TerminalStripDrawer::paint(QPainter *painter)
 			//Length of the longest xref of the strip, used to reserve the same
 			//zone in the body of every terminal.
 		qreal xref_zone_length_{0};
-			//and the xref itself: all of them are written in the size it
-			//needs, on the narrowest terminal
-		QString longest_xref_;
+			//and all of them: they are written in one size, which fits the
+			//narrowest terminal which has one
+		QStringList xrefs_;
 		qreal narrowest_{0};
 		{
 			const QFontMetricsF xref_metrics_{painter->font()};
@@ -1962,19 +1963,19 @@ void TerminalStripDrawer::paint(QPainter *painter)
 				const auto real_terminals_{physical_t->realTerminals()};
 				auto index_{4 - real_terminals_.size()};
 				for (const auto &real_t : real_terminals_) {
-					if (index_ >= 0 && index_ < 4) {
-						const auto width_{terminalRect(*m_pattern, index_, real_t).width()};
-						narrowest_ = narrowest_ > 0 ? qMin(narrowest_, width_) : width_;
+					const auto level_{index_++};
+					if (!real_t || real_t->xref().isEmpty()) {
+						continue;
 					}
-					++index_;
-					if (real_t && !real_t->xref().isEmpty()) {
-						const qreal length_{4.0
-							+ xref_metrics_.horizontalAdvance(real_t->xref())};
-						if (length_ > xref_zone_length_) {
-							xref_zone_length_ = length_;
-							longest_xref_ = real_t->xref();
-						}
+					if (level_ >= 0 && level_ < 4) {
+						const auto width_{terminalRect(*m_pattern, level_,
+													   real_t).width()};
+						narrowest_ = narrowest_ > 0
+								? qMin(narrowest_, width_) : width_;
 					}
+					xrefs_ << real_t->xref();
+					xref_zone_length_ = qMax(xref_zone_length_,
+											 xref_metrics_.horizontalAdvance(real_t->xref()) + 4.0);
 				}
 			}
 			xref_zone_length_ = qMin(xref_zone_length_, qreal(xref_text_height));
@@ -1984,11 +1985,15 @@ void TerminalStripDrawer::paint(QPainter *painter)
 		{
 			painter->save();
 			fitTextToCell(painter, narrowest_, true);
-				//Too long in any size, it is broken as without the setting
-			if (shrinkToLength(painter, longest_xref_, xref_text_height - 2)) {
-				xref_text_option.setWrapMode(QTextOption::NoWrap);
-			}
 			xref_font_ = painter->font();
+				//One too long in any size is written as without the setting,
+				//and does not make the others small
+			for (const auto &xref_ : std::as_const(xrefs_)) {
+				painter->setFont(xref_font_);
+				if (shrinkToLength(painter, xref_, xref_text_height - 2)) {
+					xref_font_ = painter->font();
+				}
+			}
 			painter->restore();
 		}
 
@@ -2193,8 +2198,13 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					painter->setPen(text_color_);
 				}
 				fitTextToCell(painter, terminal_rect.width(), xref_text_orientation == Qt::Vertical);
-				if (xref_one_line) {
+				auto xref_string = shared_real_terminal->xref();
+				auto xref_option_{xref_text_option};
+				if (xref_one_line
+					&& QFontMetricsF{xref_font_}.horizontalAdvance(xref_string)
+							<= xref_text_height - 2) {
 					painter->setFont(xref_font_);
+					xref_option_.setWrapMode(QTextOption::NoWrap);
 				}
 				if (xref_text_orientation == Qt::Vertical)
 				{
@@ -2212,9 +2222,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					transform.rotate(270);
 				}
 
-				auto xref_string = shared_real_terminal->xref();
-
-				const auto mapped_xref_text_rect = transform.mapRect(painter->boundingRect(xref_rect, xref_string, xref_text_option));
+				const auto mapped_xref_text_rect = transform.mapRect(painter->boundingRect(xref_rect, xref_string, xref_option_));
 				if (!xref_string.isEmpty()) {
 					m_xref_rects.append({mapped_xref_text_rect, physical_index, i});
 				}
@@ -2231,7 +2239,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					m_hovered_xref.real = i;
 				}
 
-				painter->drawText(xref_rect, xref_string, xref_text_option);
+				painter->drawText(xref_rect, xref_string, xref_option_);
 
 				if (m_preview_draw)
 				{

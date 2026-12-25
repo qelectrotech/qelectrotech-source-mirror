@@ -289,7 +289,7 @@
              <string>Write the cross-references of a terminal or connector plan on one line</string>
             </property>
             <property name="toolTip">
-             <string>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off.</string>
+             <string>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</string>
             </property>
            </widget>
           </item>

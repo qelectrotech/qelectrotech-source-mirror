@@ -100,6 +100,8 @@ private slots:
 	void referencesOnOneLine();
 	void referencesOfNarrowTerminals();
 	void aReferenceTooLongForAnySize();
+	void oneTooLongLeavesTheOthers();
+	void aTerminalWithoutReferenceDoesNotCount();
 	void headerFitsItsBox_data();
 	void headerFitsItsBox();
 	void headerFitsItsBoxIsKept();
@@ -252,6 +254,74 @@ void tst_stripplantexts::aReferenceTooLongForAnySize()
 		QVERIFY(text.place.height() <= pattern.m_xref_text_height + 0.1);
 	}
 	QVERIFY(lines > m_project->terminalStrip().first()->realTerminals().size());
+}
+
+	//One reference too long for any size is written as without the option;
+	//the others keep their size
+void tst_stripplantexts::oneTooLongLeavesTheOthers()
+{
+	TerminalStrip *strip = m_project->terminalStrip().first();
+	Diagram *far_away = m_project->addNewDiagram();
+	Element *moved = strip->realTerminals().first()->element();
+	QVERIFY(moved);
+	moved->diagram()->removeItem(moved);
+	far_away->addItem(moved);
+	for (Diagram *diagram : m_project->diagrams()) {
+		diagram->border_and_titleblock.setFolio(diagram == far_away
+			? QStringList(12, QStringLiteral("building")).join(' ')
+			: QStringLiteral("4"));
+		diagram->border_and_titleblock.setFolioData(1, 1);
+	}
+	auto *item = new TerminalStripItem(strip);
+	m_project->diagrams().first()->addItem(item);
+	QList<QList<QPair<int, QString>>> drawn;
+	for (const bool one_line : {false, true}) {
+		QetSettings::setStripReferencesOnOneLine(one_line);
+		Recording device;
+		QPainter painter(&device);
+		QStyleOptionGraphicsItem option;
+		item->paint(&painter, &option, nullptr);
+		painter.end();
+		drawn << QList<QPair<int, QString>>();
+		for (const auto &text : device.m_engine.texts)
+			drawn.last() << qMakePair(text.pixels, text.text);
+	}
+	QetSettings::setStripReferencesOnOneLine(false);
+	const auto has = [](const QList<QPair<int, QString>> &texts, const QString &part) {
+		return std::any_of(texts.begin(), texts.end(), [&part](const auto &text) {
+			return text.second.contains(part);
+		});
+	};
+	QVERIFY(has(drawn.first(), QStringLiteral("building")));
+	QVERIFY(has(drawn.first(), QStringLiteral("4-")));
+	QCOMPARE(drawn.last(), drawn.first());
+}
+
+	//A narrow terminal on which no reference is written
+void tst_stripplantexts::aTerminalWithoutReferenceDoesNotCount()
+{
+	TerminalStrip *strip = m_project->terminalStrip().first();
+	ElementData data;
+	data.m_informations.addValue(RealTerminal::widthInfoKey(),
+								 QStringLiteral("2.5"));
+	auto spare = RealTerminal::createSpare(data);
+	QVERIFY(strip->addTerminal(spare));
+	QVERIFY(spare->widthMm() > 0);
+	auto *item = new TerminalStripItem(strip);
+	m_project->diagrams().first()->addItem(item);
+	QList<QList<int>> sizes;
+	for (const bool one_line : {false, true}) {
+		QetSettings::setStripReferencesOnOneLine(one_line);
+		Recording device;
+		QPainter painter(&device);
+		QStyleOptionGraphicsItem option;
+		item->paint(&painter, &option, nullptr);
+		painter.end();
+		sizes << QList<int>();
+		for (const auto &text : device.m_engine.texts) sizes.last() << text.pixels;
+	}
+	QetSettings::setStripReferencesOnOneLine(false);
+	QCOMPARE(sizes.last(), sizes.first());
 }
 
 void tst_stripplantexts::headerFitsItsBox_data()
