@@ -1044,6 +1044,7 @@ bool CableTypeList::loadFromMaterialList(const QString &path, CableTypeListData 
 		QStringLiteral("manufacturer_reference"),
 		QStringLiteral("machine_manufacturer_reference"),
 		QStringLiteral("supplier"),
+		QStringLiteral("ean"),
 		QStringLiteral("unity"),
 		QStringLiteral("unit_price"),
 		QStringLiteral("notes")

@@ -559,6 +559,7 @@ void CableCreateDialog::loadTypeFile()
 				same(bought.manufacturer_reference, has.manufacturer_reference);
 				same(bought.machine_manufacturer_reference,
 					 has.machine_manufacturer_reference);
+				same(bought.ean, has.ean);
 				same(bought.manufacturer, has.manufacturer);
 				if (fit > current_fit) {
 					current_fit = fit;
@@ -1397,7 +1398,8 @@ void CableCreateDialog::acceptTypeChange()
 			&& (!bought.manufacturer.isEmpty()
 				|| !bought.manufacturer_reference.isEmpty()
 				|| !bought.article_number.isEmpty()
-				|| !bought.machine_manufacturer_reference.isEmpty())) {
+				|| !bought.machine_manufacturer_reference.isEmpty()
+				|| !bought.ean.isEmpty())) {
 		CableTypeList::fillPart(record, CableTypeList::usesMaterialList(),
 								&properties_after);
 	}
