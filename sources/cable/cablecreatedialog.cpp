@@ -528,6 +528,7 @@ void CableCreateDialog::loadTypeFile()
 
 	const int needed = neededCores();
 	int current_row = -1;
+	int current_fit = 0;
 	int legacy_row = -1;
 	for (int row = 0; row < m_types.records.size(); ++row)
 	{
@@ -543,9 +544,26 @@ void CableCreateDialog::loadTypeFile()
 		const bool unsuitable = fewer && !changeMode();
 		if (changeMode() && !m_change->type().isEmpty())
 		{
-			if (current_row < 0
-				&& CableTypeList::typeName(record, unified) == m_change->type()) {
-				current_row = row;
+			if (CableTypeList::typeName(record, unified) == m_change->type()) {
+					//Several lines may have one name: the line is the one
+					//with most of its numbers and its maker, then the one
+					//with its cores
+				const CableProperties has = m_change->properties();
+				CableProperties bought;
+				CableTypeList::fillPart(record, unified, &bought);
+				int fit = cores == m_change->coreCount() ? 2 : 1;
+				const auto same = [&fit](const QString &its, const QString &had) {
+					if (!its.isEmpty() && its == had) fit += 2;
+				};
+				same(bought.article_number, has.article_number);
+				same(bought.manufacturer_reference, has.manufacturer_reference);
+				same(bought.machine_manufacturer_reference,
+					 has.machine_manufacturer_reference);
+				same(bought.manufacturer, has.manufacturer);
+				if (fit > current_fit) {
+					current_fit = fit;
+					current_row = row;
+				}
 			}
 			else if (unified && legacy_row < 0
 				&& CableTypeList::designation(record).trimmed() == m_change->type()) {
@@ -578,6 +596,7 @@ void CableCreateDialog::loadTypeFile()
 	if (current_row < 0) {
 		current_row = legacy_row;
 	}
+	m_type_row = current_row;
 	if (current_row >= 0 && m_new_proxy)
 	{
 		const QModelIndex source = m_new_model->index(current_row, 0);
@@ -1367,19 +1386,25 @@ void CableCreateDialog::acceptTypeChange()
 		//A new type brings the manufacturer and the numbers it is
 		//bought as, when the file gives them -- all as one set, so
 		//a cable never ends up with the maker of one type and the
-		//number of another. A line saying neither leaves what the cable
-		//had, often a number typed in by hand; so does taking the same
-		//type again, which is only saying yes to the other fields.
-	if (type != before.type
-			&& (!CableTypeList::manufacturer(record).isEmpty()
-				|| !CableTypeList::manufacturerReference(record).isEmpty())) {
+		//number of another. A line saying none of them leaves what the
+		//cable had, often a number typed in by hand; so does taking the
+		//same line again, which is only saying yes to the other fields.
+		//Another line may well have the same name.
+	const bool other_type = type != before.type || index.row() != m_type_row;
+	CableProperties bought;
+	CableTypeList::fillPart(record, CableTypeList::usesMaterialList(), &bought);
+	if (other_type
+			&& (!bought.manufacturer.isEmpty()
+				|| !bought.manufacturer_reference.isEmpty()
+				|| !bought.article_number.isEmpty()
+				|| !bought.machine_manufacturer_reference.isEmpty())) {
 		CableTypeList::fillPart(record, CableTypeList::usesMaterialList(),
 								&properties_after);
 	}
 		//The cross-section is that of the new type, none when the file
 		//gives none: the old one would be said of the new cores, and the
 		//check of the wires would believe it
-	if (type != before.type) {
+	if (other_type) {
 		properties_after.cross_section = record.value(QStringLiteral("section")).trimmed();
 	}
 
