@@ -575,6 +575,9 @@ endfunction()
 # places it, and the symbol of a button can be changed.
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
 
+# Where symbols overlap, a click takes the one whose drawing is nearest.
+qet_add_app_test(tst_picknearestsymbol tst_picknearestsymbol.cpp)
+
 # The hash of a .qet just saved, by which a change from outside is noticed.
 qet_add_app_test(tst_savedfilehash tst_savedfilehash.cpp)
 
