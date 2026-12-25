@@ -601,7 +601,7 @@ class Element : public QetGraphicsItem
 	ElementData m_data;
 	QList<QPointF> m_plc_table_positions;  // Positions of plc_table parts in the element definition
 
-	void drawPlcTable(QPainter *painter);
+	void drawPlcTable(QPainter *painter) const;
 	void setMirror(bool horizontal, bool vertical);
 	void applyMirrorTransform();
 	void keepChildrenReadable() const;

@@ -2806,11 +2806,12 @@ QPainterPath DynamicElementTextItem::shape() const
 /**
 	@brief DynamicElementTextItem::showsNothing
 	@return true for an empty text: there is nothing of it to click. Not
-	while it is typed in, where a click sets the cursor
+	while it is typed in, where a click sets the cursor, nor with a
+	frame, which is drawn around nothing too
 */
 bool DynamicElementTextItem::showsNothing() const
 {
-	return toPlainText().trimmed().isEmpty() && !isEditing();
+	return !m_frame && toPlainText().trimmed().isEmpty() && !isEditing();
 }
 
 bool DynamicElementTextItem::contains(const QPointF &point) const

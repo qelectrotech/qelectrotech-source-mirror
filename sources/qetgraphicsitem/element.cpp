@@ -1063,18 +1063,13 @@ static qreal viewScale(const QGraphicsScene *scene)
 	@param point in the coordinates of this symbol
 	@param reach how far to look around the point
 	@return how far the drawing of this symbol (lines, fills, fixed
-	texts and the lines of its terminals) is from @p point, 0 on it; more than @p reach when nothing of it
-	is as near as that. Found by drawing the surroundings of the point, so
+	texts, the table of a PLC card and the lines of its terminals) is
+	from @p point, 0 on it; more than @p reach when nothing of it is as
+	near as that. Found by drawing the surroundings of the point, so
 	it goes for whatever a symbol can be made of.
 */
 qreal Element::distanceToDrawing(const QPointF &point, qreal reach) const
 {
-		//The table of a PLC card is drawn at each paint, over all of it
-	if (m_data.m_type == ElementData::Master
-		&& m_data.m_master_type == ElementData::PLC) {
-		return boundingRect().contains(point) ? 0 : reach * 2;
-	}
-
 	constexpr int steps = 10;
 	constexpr int side = steps * 2 + 1;
 	QImage around(side, side, QImage::Format_ARGB32_Premultiplied);
@@ -1096,6 +1091,8 @@ qreal Element::distanceToDrawing(const QPointF &point, qreal reach) const
 		} else {
 			painter.drawPicture(0, 0, m_readable_transform.isIdentity()
 								? m_picture : m_readable_picture);
+				//The table of a PLC card is not in the picture
+			drawPlcTable(&painter);
 		}
 		if (!diagram() || diagram()->drawTerminals()) {
 			painter.setPen(QPen(Qt::black, 1));
@@ -4768,7 +4765,7 @@ void Element::updateConductorTexts()
 	Draw the PLC table directly from in-memory ElementData.
 	This overlays the stale picture from the .elmt file with current data.
 */
-void Element::drawPlcTable(QPainter *painter)
+void Element::drawPlcTable(QPainter *painter) const
 {
 	if (!painter || !painter->isActive() || !scene())
 		return;

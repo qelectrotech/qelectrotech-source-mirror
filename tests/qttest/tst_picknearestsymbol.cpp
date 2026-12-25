@@ -196,8 +196,14 @@ private slots:
 		label->setText(QStringLiteral("K1 K1"));
 		QCOMPARE(clicked(on_line), right);
 
-			//Off, the empty one takes the click for its symbol
+			//Its frame is drawn, empty or not
 		label->setText(QString());
+		QCOMPARE(clicked(on_line), left);
+		label->setFrame(true);
+		QVERIFY(clicked(on_line) != left);
+		label->setFrame(false);
+
+			//Off, the empty one takes the click for its symbol
 		QGIUtility::setPickNearestSymbol(false);
 		QCOMPARE(clicked(on_line), right);
 	}
@@ -293,6 +299,30 @@ private slots:
 		junction->setShownAsDot(true);
 		QCOMPARE(clicked({200, 200}), junction);
 		QCOMPARE(clicked({175, 200}), over);
+	}
+
+		// A PLC card goes by its table, and by its lines without one: an
+		// empty part of its frame is no drawing
+	void aPlcCardIsWhatIsDrawnOfIt()
+	{
+		Element *under = symbol({40, 40}, line(0, -20, 0, 20), {200, 200});
+		Element *card = symbol({200, 200}, line(-90, -90, 90, -90), {200, 200});
+		QVERIFY(under && card);
+		ElementData data = card->elementData();
+		data.m_type = ElementData::Master;
+		data.m_master_type = ElementData::PLC;
+		card->setElementData(data);
+		QCOMPARE(clicked({200, 190}), under);
+		QCOMPARE(clicked({150, 110}), card);
+
+			//Its table starts at the insertion point
+		auto plc = data.plcMasterData();
+		plc.ios.append(ElementData::PlcIO());
+		plc.showHeaders = true;
+		data.setPlcMasterData(plc);
+		card->setElementData(data);
+		QCOMPARE(clicked({200, 190}), under);
+		QCOMPARE(clicked({200, 204}), card);
 	}
 
 		// A selection rectangle goes by the frames
