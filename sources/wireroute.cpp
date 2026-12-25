@@ -160,6 +160,18 @@ namespace {
 		return 0;
 	}
 
+		/// @p points with no point twice in a row and no line which goes
+		/// back over the one before it
+	QList<QPointF> withoutTails(const QList<QPointF> &points)
+	{
+		QList<QPointF> kept = withoutDoubles(points);
+		while (const int tail = turnsBack(kept)) {
+			kept.removeAt(tail);
+			kept = withoutDoubles(kept);
+		}
+		return kept;
+	}
+
 	QList<QPointF> reversed(QList<QPointF> points)
 	{
 		std::reverse(points.begin(), points.end());
@@ -196,7 +208,7 @@ namespace {
 
 /**
 	@brief WireRoute::followEnds
-	@param route the points of the wire as it was shaped, each line
+	@param shape the points of the wire as it was shaped, each line
 	horizontal or vertical
 	@param orientation1 @param orientation2 where its terminals face
 	@param moved1 @param moved2 how far each end moved since
@@ -205,18 +217,22 @@ namespace {
 	symbol came to the other side of it, or one that would go through its
 	symbol.
 */
-QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
+QList<QPointF> WireRoute::followEnds(const QList<QPointF> &shape,
 									 Qet::Orientation orientation1,
 									 Qet::Orientation orientation2,
 									 const QPointF &moved1, const QPointF &moved2)
 {
-	if (route.size() < 2) return {};
-	QList<QPointF> points = route;
+	if (shape.size() < 2) return {};
 	const auto stands = [](const QPointF &moved) {
 		return equal(moved.x(), 0) && equal(moved.y(), 0);
 	};
-	if (stands(moved1) && stands(moved2)) return points;
+	if (stands(moved1) && stands(moved2)) return shape;
 
+		//A line dragged past its terminal left the short line out of it
+		//as a tail, before QET took that out
+	const QList<QPointF> route = withoutTails(shape);
+	if (route.size() < 2) return {};
+	QList<QPointF> points = route;
 	const QList<QPointF> back = reversed(route);
 	const Run run1 = runOf(route, orientation1);
 	const Run run2 = runOf(back, orientation2);
@@ -244,15 +260,9 @@ QList<QPointF> WireRoute::followEnds(const QList<QPointF> &route,
 		//The line pushed ahead of one end may be the last one of the other
 	if (folds(points, run1) || folds(reversed(points), run2)) return {};
 	keepBetween(points, route);
-	points = withoutDoubles(points);
-		//The line between two others has no length any more: they are one
-		//now, without a loose tail
-	if (!turnsBack(withoutDoubles(route))) {
-		while (const int tail = turnsBack(points)) {
-			points.removeAt(tail);
-			points = withoutDoubles(points);
-		}
-	}
+		//Where the line between two others has no length any more they are
+		//one now, without a loose tail
+	points = withoutTails(points);
 		//Not through a symbol the wire did not go through before
 	if ((run1.faced && leavesBackwards(points, orientation1))
 		|| (run2.faced && leavesBackwards(reversed(points), orientation2)))

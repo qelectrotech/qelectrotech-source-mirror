@@ -277,6 +277,16 @@ private slots:
 		QTest::newRow("on its corner, through the symbol")
 				<< Points{{0, 0}, {90, 0}, {90, -70}, {0, -70}, {0, -110}} << e << s
 				<< QPointF(90, -70) << none << Points{};
+			//A shape of before QET took the tail at a terminal out: the
+			//line stays where it was dragged to, past the terminal
+		QTest::newRow("a tail at the terminal")
+				<< Points{{0, 0}, {0, -10}, {0, 50}, {140, 50}, {140, -100}, {300, -100}, {300, 0}}
+				<< n << n << none << QPointF(20, 0)
+				<< Points{{0, 0}, {0, 50}, {140, 50}, {140, -100}, {320, -100}, {320, 0}};
+		QTest::newRow("its corner twice")
+				<< Points{{0, 0}, {0, -40}, {0, -40}, {-80, -40}} << n << e
+				<< QPointF(40, 20) << QPointF(-70, -60)
+				<< Points{{40, 20}, {40, -100}, {-150, -100}};
 			//One line between both ends
 		QTest::newRow("no room between the ends")
 				<< Points{{0, 0}, {0, 30}, {0, 80}, {100, 80}, {100, 180}} << s << n
@@ -547,9 +557,7 @@ private slots:
 		check(wire);
 	}
 
-		/// Switched on, dragged to the other side and shaped there: all
-		/// undone and done again, the last shape is still the last
-		/// Also on a folio which was not built when the setting was switched
+		/// The same on a folio which was not built when it was switched
 	void switchedBeforeTheFolioWasBuilt()
 	{
 		QTemporaryDir dir;
@@ -581,6 +589,8 @@ private slots:
 		}
 	}
 
+		/// Switched on, dragged to the other side and shaped there: all
+		/// undone and done again, the last shape is still the last
 	void switchedAgainAShapeStaysTheLast()
 	{
 		QETProject project;

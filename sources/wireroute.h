@@ -31,7 +31,7 @@
 */
 namespace WireRoute
 {
-	QList<QPointF> followEnds(const QList<QPointF> &route,
+	QList<QPointF> followEnds(const QList<QPointF> &shape,
 							  Qet::Orientation orientation1,
 							  Qet::Orientation orientation2,
 							  const QPointF &moved1, const QPointF &moved2);
