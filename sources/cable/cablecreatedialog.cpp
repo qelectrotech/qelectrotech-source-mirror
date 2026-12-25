@@ -546,14 +546,20 @@ void CableCreateDialog::loadTypeFile()
 		{
 			if (CableTypeList::typeName(record, unified) == m_change->type()) {
 					//Several lines may have one name: the line is the one
-					//with its numbers, then the one with its cores
+					//with most of its numbers and its maker, then the one
+					//with its cores
 				const CableProperties has = m_change->properties();
 				CableProperties bought;
 				CableTypeList::fillPart(record, unified, &bought);
-				int fit = 1;
-				if (cores == m_change->coreCount()) fit += 1;
-				if (bought.article_number == has.article_number
-					&& bought.manufacturer_reference == has.manufacturer_reference) fit += 2;
+				int fit = cores == m_change->coreCount() ? 2 : 1;
+				const auto same = [&fit](const QString &its, const QString &had) {
+					if (!its.isEmpty() && its == had) fit += 2;
+				};
+				same(bought.article_number, has.article_number);
+				same(bought.manufacturer_reference, has.manufacturer_reference);
+				same(bought.machine_manufacturer_reference,
+					 has.machine_manufacturer_reference);
+				same(bought.manufacturer, has.manufacturer);
 				if (fit > current_fit) {
 					current_fit = fit;
 					current_row = row;

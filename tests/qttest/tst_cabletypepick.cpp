@@ -80,7 +80,7 @@ class tst_cabletypepick : public QObject
 		return false;
 	}
 
-		///Make the line of the material file with this article current
+		///Make the line with this article, or any other cell, current
 	static bool pickArticle(CableCreateDialog &dialog, const QString &article)
 	{
 		QTableView *table = typeTable(dialog);
@@ -324,7 +324,8 @@ class tst_cabletypepick : public QObject
 		}
 		{
 			CableCreateDialog dialog(folio, cable);
-			QVERIFY(pickArticle(dialog, QStringLiteral("A1")));
+				//By its internal number, which has a column too
+			QVERIFY(pickArticle(dialog, QStringLiteral("M1")));
 			dialog.accept();
 			QCOMPARE(bought(), QStringLiteral("FLEX 110|5|A1|R1|M1|Shop"));
 		}
@@ -336,6 +337,52 @@ class tst_cabletypepick : public QObject
 		}
 		folio->undoStack().undo();
 		QCOMPARE(bought(), QStringLiteral("FLEX 110|5|A1|R1|M1|Shop"));
+	}
+
+		//Two lines of one name and as many cores: the window opens on the
+		//one the cable has, though its article number was typed in, and the
+		//other one brings its numbers and its colours
+	void changingToTheSameTypeOfAnotherMaker()
+	{
+		const QString usual = CableTypeList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {
+			CableTypeList::setConfiguredPath(usual);
+		});
+		QFile file(m_dir.filePath(QStringLiteral("makers.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("designation;cores;core_colors;manufacturer;manufacturer_reference\n"
+				   "FLEX 3G1;3;BN,BU,GNYE;Maker A;R1\n"
+				   "FLEX 3G1;3;BK,GY,GNYE;Maker B;R2\n");
+		file.close();
+		CableTypeList::setConfiguredPath(file.fileName());
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *cable = project.newCable();
+		CableProperties properties = cable->properties();
+		properties.designation = QStringLiteral("W1");
+		properties.article_number = QStringLiteral("typed in");
+		properties.manufacturer = QStringLiteral("Maker B");
+		properties.manufacturer_reference = QStringLiteral("R2");
+		cable->setProperties(properties);
+		cable->setType(QStringLiteral("FLEX 3G1"));
+		cable->setCoreCount(3);
+		cable->setCoreColors({QStringLiteral("BK"), QStringLiteral("GY"),
+							  QStringLiteral("GNYE")});
+		{
+			CableCreateDialog dialog(folio, cable);
+			dialog.accept();
+			QCOMPARE(cable->properties().article_number, QStringLiteral("typed in"));
+			QCOMPARE(cable->manufacturerReference(), QStringLiteral("R2"));
+			QCOMPARE(cable->colorOfCore(0), QStringLiteral("BK"));
+		}
+		CableCreateDialog dialog(folio, cable);
+		QVERIFY(pickArticle(dialog, QStringLiteral("R1")));
+		dialog.accept();
+		QCOMPARE(cable->manufacturer(), QStringLiteral("Maker A"));
+		QCOMPARE(cable->manufacturerReference(), QStringLiteral("R1"));
+		QCOMPARE(cable->colorOfCore(0), QStringLiteral("BN"));
+		QVERIFY(cable->properties().article_number.isEmpty());
 	}
 
 		//The cross-section is that of the new type, none when the file
