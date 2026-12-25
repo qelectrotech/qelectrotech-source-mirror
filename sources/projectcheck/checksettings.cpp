@@ -20,6 +20,7 @@
 
 #include "../diagramcontext.h"
 #include "../qet.h"
+#include "../qetapp.h"
 #include "../qetgraphicsitem/conductor.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
@@ -138,7 +139,11 @@ void CheckSettings::setValue(QETProject *project, Option option, bool value)
 {
 	if (!hasOwnOptions(project)) {
 		setApplicationValue(option, value);
-		if (project) emit project->settingsChanged();
+			//It goes for every project without options of its own
+		auto projects = QETApp::registeredProjects().values();
+		if (project && !projects.contains(project)) projects << project;
+		for (QETProject *one : std::as_const(projects))
+			if (!hasOwnOptions(one)) emit one->settingsChanged();
 		return;
 	}
 	if (project->isReadOnly()) return;

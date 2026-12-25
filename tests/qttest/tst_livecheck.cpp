@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetapptest.h"
+#include "qetapp.h"
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "cable/cable.h"
@@ -35,6 +36,7 @@
 #include "wiringrules.h"
 
 #include <QFile>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QUndoStack>
@@ -396,6 +398,114 @@ class tst_livecheck : public QObject
 			QVERIFY(settle(check));
 			QCOMPARE(int(check.news().size()), 1);
 			QCOMPARE(check.news().first().kind, ProjectCheck::Kind::DuplicateLabels);
+		}
+
+			/// Too many wires, put right, and one too many again: that is
+			/// news, though there were more at first. Undone, it is not
+		void putRightAndBrokenAgainIsNews()
+		{
+			QETProject project;
+			WiringRules::Settings rules;
+			rules.own = true;
+			rules.max_wires = 2;
+			WiringRules::setMasterEnabled(true);
+			project.setWiringRules(rules);
+			const auto p = points(project, 8);
+			QCOMPARE(int(p.size()), 8);
+			for (int i = 1 ; i < 5 ; ++i) wire(project, p[0], p[i], QString());
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+
+			project.undoStack()->undo();
+			project.undoStack()->undo();
+			QVERIFY(settle(check));
+			QVERIFY(check.news().isEmpty());
+			project.undoStack()->redo();
+			project.undoStack()->redo();
+			QVERIFY(settle(check));
+			QVERIFY(check.news().isEmpty());
+			project.undoStack()->undo();
+			project.undoStack()->undo();
+			QVERIFY(settle(check));
+			wire(project, p[0], p[6], QString());
+			QTRY_COMPARE(int(check.news().size()), 1);
+			QCOMPARE(check.news().first().kind, ProjectCheck::Kind::WiresPerTerminal);
+		}
+
+			/// One of three given another label: the two left are the
+			/// duplicate of before, though its text is another
+		void aDuplicateWithOneSpellingLessIsNoNews()
+		{
+			const auto option = CheckSettings::Option::DuplicatesCaseSensitive;
+			const bool was = CheckSettings::value(nullptr, option);
+			const auto put_back = qScopeGuard([option, was]() {
+				CheckSettings::setValue(nullptr, option, was);
+			});
+			CheckSettings::setValue(nullptr, option, false);
+			QETProject project(copy(QStringLiteral("motor_branches.qet")));
+			const auto symbols = loneSymbols(project);
+			QVERIFY(symbols.size() >= 3);
+			label(project, symbols.at(0), QStringLiteral("-OLD1"));
+			label(project, symbols.at(1), QStringLiteral("-OLD1"));
+			label(project, symbols.at(2), QStringLiteral("-old1"));
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+			label(project, symbols.at(2), QStringLiteral("-NEW6"));
+			QVERIFY(settle(check));
+			QVERIFY(check.news().isEmpty());
+		}
+
+			/// An option that adds to a reported finding leaves it reported,
+			/// and what it finds by itself is not blamed on the next edit,
+			/// in any project the option goes for
+		void anOptionThatFindsMore()
+		{
+			const auto option = CheckSettings::Option::DuplicatesCaseSensitive;
+			const bool was = CheckSettings::value(nullptr, option);
+			const auto put_back = qScopeGuard([option, was]() {
+				CheckSettings::setValue(nullptr, option, was);
+			});
+			CheckSettings::setValue(nullptr, option, true);
+			QETProject project(copy(QStringLiteral("motor_branches.qet")));
+			QETProject other;
+			QETApp::registerProject(&project);
+			QETApp::registerProject(&other);
+			const auto unregister = qScopeGuard([&project, &other]() {
+				QETApp::unregisterProject(&project);
+				QETApp::unregisterProject(&other);
+			});
+			const auto symbols = loneSymbols(project);
+			QVERIFY(symbols.size() >= 6);
+			label(project, symbols.at(0), QStringLiteral("-k1"));
+			label(project, symbols.at(1), QStringLiteral("-K1"));
+			label(project, symbols.at(3), QStringLiteral("-a1"));
+			label(project, symbols.at(4), QStringLiteral("-A1"));
+			const auto p = points(other, 6);
+			QCOMPARE(int(p.size()), 6);
+			wire(other, p[0], p[1], QStringLiteral("x1"));
+			LiveCheck check(&project), other_check(&other);
+			for (LiveCheck *one : {&check, &other_check}) {
+				one->setQuietTime(10);
+				one->setActive(true);
+			}
+			QTRY_VERIFY(check.isReady() && other_check.isReady());
+			label(project, symbols.at(2), QStringLiteral("-K1"));
+			QTRY_COMPARE(int(check.news().size()), 1);
+
+			CheckSettings::setValue(&project, option, false);
+			QVERIFY(settle(check));
+			QCOMPARE(int(check.news().size()), 1);
+			QVERIFY(check.news().first().finding.text.contains(QStringLiteral("-k1")));
+			label(project, symbols.at(5), QStringLiteral("-FREE1"));
+			QVERIFY(settle(check));
+			QCOMPARE(int(check.news().size()), 1);
+				//In the other project the edit comes after the option
+			wire(other, p[2], p[3], QStringLiteral("X1"));
+			QTRY_COMPARE(int(other_check.news().size()), 1);
 		}
 
 			/// Accepted, or its check switched off: gone without an edit

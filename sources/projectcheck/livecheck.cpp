@@ -47,6 +47,11 @@ bool LiveCheck::About::isIn(const About &known) const
 			});
 }
 
+bool LiveCheck::About::isAgain(const About &before) const
+{
+	return what == before.what && count == before.count && isIn(before);
+}
+
 LiveCheck::About LiveCheck::about(const ProjectCheck::Finding &finding)
 {
 	About about;
@@ -206,15 +211,29 @@ void LiveCheck::finish()
 	Abouts reported;
 	for (int i = 0 ; i < m_news.size() ; ++i)
 		reported[int(m_news.at(i).kind)] << m_news_about.at(i);
+		//An option may make a reported finding smaller, or larger
+	const auto was_reported = [&reported](ProjectCheck::Kind kind, const About &about) {
+		const auto of_kind = reported.value(int(kind));
+		return std::any_of(of_kind.begin(), of_kind.end(), [&about](const About &r) {
+			return about.isIn(r) || r.isIn(about);
+		});
+	};
+		//What was there before and is back, by undo
+	const auto is_back = [this](ProjectCheck::Kind kind, const About &about) {
+		const auto of_kind = m_before.value(int(kind));
+		return std::any_of(of_kind.begin(), of_kind.end(), [&about](const About &b) {
+			return about.isAgain(b);
+		});
+	};
 	Abouts known;
 	QVector<News> news;
 	QList<About> news_about;
 	for (const Seen &seen : std::as_const(m_pass)) {
 		const auto kind = seen.news.kind;
 		const bool there = first
-				|| (changed_options && !holds(reported, kind, seen.about));
+				|| (changed_options && !was_reported(kind, seen.about));
 		if (there) m_before[int(kind)] << seen.about;
-		if (there || holds(m_known, kind, seen.about) || holds(m_before, kind, seen.about)
+		if (there || holds(m_known, kind, seen.about) || is_back(kind, seen.about)
 			|| accepted.contains(CheckSettings::findingId(
 				   kind, seen.news.finding, accepted))) {
 			known[int(kind)] << seen.about;

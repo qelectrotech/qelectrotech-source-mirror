@@ -93,6 +93,9 @@ class LiveCheck : public QObject
 			bool operator==(const About &other) const;
 				/// Whether nothing of it is new to @p known
 			bool isIn(const About &known) const;
+				/// Whether it is @p before once more: put right and then
+				/// made anew, a smaller fault is news
+			bool isAgain(const About &before) const;
 		};
 		using Abouts = QHash<int, QList<About>>;  ///< by check
 		struct Seen {

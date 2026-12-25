@@ -407,7 +407,10 @@ ProjectCheck::Result ProjectCheck::duplicateLabels(QETProject *project)
 			//: %2 is the plant, or the plant and location, such as "=P1+UV1".
 			finding.text = signal ? tr("Duplicate signal: %1 in %2").arg(group.label, group.place)
 								  : tr("Duplicate component: %1 in %2").arg(group.label, group.place);
-		finding.what << finding.text;
+			//What they share, however it is written and wherever they are
+		if (!group.occurrences.isEmpty())
+			finding.what << DuplicateLabels::key(group.occurrences.first().label,
+												 Qt::CaseInsensitive);
 		for (const QString &part : group.parts)
 			finding.what << QStringLiteral("part:") + part;
 		if (!group.parts.isEmpty())
