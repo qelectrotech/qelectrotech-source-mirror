@@ -1954,10 +1954,14 @@ void TerminalStripDrawer::paint(QPainter *painter)
 			//zone in the body of every terminal.
 		qreal xref_zone_length_{0};
 			//and all of them: they are written in one size, which fits the
-			//narrowest terminal which has one
+			//narrowest terminal which has one. One too long in any size is
+			//written as without the setting, and counts for neither
 		QStringList xrefs_;
 		qreal narrowest_{0};
 		{
+			QFont smallest_{painter->font()};
+			smallest_.setPixelSize(4);
+			const QFontMetricsF smallest_metrics_{smallest_};
 			const QFontMetricsF xref_metrics_{painter->font()};
 			for (const auto &physical_t : m_strip->physicalTerminal()) {
 				const auto real_terminals_{physical_t->realTerminals()};
@@ -1967,6 +1971,12 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					if (!real_t || real_t->xref().isEmpty()) {
 						continue;
 					}
+					xref_zone_length_ = qMax(xref_zone_length_,
+											 xref_metrics_.horizontalAdvance(real_t->xref()) + 4.0);
+					if (smallest_metrics_.horizontalAdvance(real_t->xref())
+							> xref_text_height - 2) {
+						continue;
+					}
 					if (level_ >= 0 && level_ < 4) {
 						const auto width_{terminalRect(*m_pattern, level_,
 													   real_t).width()};
@@ -1974,8 +1984,6 @@ void TerminalStripDrawer::paint(QPainter *painter)
 								? qMin(narrowest_, width_) : width_;
 					}
 					xrefs_ << real_t->xref();
-					xref_zone_length_ = qMax(xref_zone_length_,
-											 xref_metrics_.horizontalAdvance(real_t->xref()) + 4.0);
 				}
 			}
 			xref_zone_length_ = qMin(xref_zone_length_, qreal(xref_text_height));
@@ -1986,8 +1994,6 @@ void TerminalStripDrawer::paint(QPainter *painter)
 			painter->save();
 			fitTextToCell(painter, narrowest_, true);
 			xref_font_ = painter->font();
-				//One too long in any size is written as without the setting,
-				//and does not make the others small
 			for (const auto &xref_ : std::as_const(xrefs_)) {
 				painter->setFont(xref_font_);
 				if (shrinkToLength(painter, xref_, xref_text_height - 2)) {
@@ -2200,7 +2206,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 				fitTextToCell(painter, terminal_rect.width(), xref_text_orientation == Qt::Vertical);
 				auto xref_string = shared_real_terminal->xref();
 				auto xref_option_{xref_text_option};
-				if (xref_one_line
+				if (xref_one_line && xrefs_.contains(xref_string)
 					&& QFontMetricsF{xref_font_}.horizontalAdvance(xref_string)
 							<= xref_text_height - 2) {
 					painter->setFont(xref_font_);

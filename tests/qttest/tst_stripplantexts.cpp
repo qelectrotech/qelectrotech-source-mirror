@@ -266,6 +266,10 @@ void tst_stripplantexts::oneTooLongLeavesTheOthers()
 	QVERIFY(moved);
 	moved->diagram()->removeItem(moved);
 	far_away->addItem(moved);
+		//Its terminal is a narrow one
+	DiagramContext infos = moved->elementInformations();
+	infos.addValue(RealTerminal::widthInfoKey(), QStringLiteral("2.5"));
+	moved->setElementInformations(infos);
 	for (Diagram *diagram : m_project->diagrams()) {
 		diagram->border_and_titleblock.setFolio(diagram == far_away
 			? QStringList(12, QStringLiteral("building")).join(' ')
