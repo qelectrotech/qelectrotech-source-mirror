@@ -39,6 +39,8 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScrollArea>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QUndoStack>
@@ -351,6 +353,67 @@ private slots:
 		QCOMPARE(asked, 0);
 		QCOMPARE(star.wires.at(0)->properties().text, QStringLiteral("48V"));
 		QCOMPARE(star.wires.at(3)->properties().text, QStringLiteral("24V"));
+	}
+
+		/// Two arrows linked one to one: asked whenever their wires do not
+		/// all agree, also when the two next to the join do
+	void twoArrowsAreAskedAsBefore_data()
+	{
+		QTest::addColumn<QString>("second");
+		QTest::addColumn<QString>("formula");
+		QTest::newRow("another number behind") << "6" << "";
+		QTest::newRow("another formula behind") << "5" << "X";
+	}
+	void twoArrowsAreAskedAsBefore()
+	{
+		QFETCH(QString, second);
+		QFETCH(QString, formula);
+		QETProject project;
+		Star pair = draw(project, {"5", "5"});
+		Conductor *more = wire(symbol(pair.source->diagram(), QStringLiteral("simple"), 50,
+									  QStringLiteral("K7")), pair.source, second);
+		ConductorProperties properties = more->properties();
+		properties.m_formula = formula;
+		more->setProperties(properties);
+		pair.source->linkToElement(pair.branches.first());
+		PotentialSelectorDialog dialog(pair.source);
+		QVERIFY(dialog.hasChoice());
+		QCOMPARE(dialog.findChildren<QRadioButton *>().size(), 2);
+	}
+
+		/// A file another program wrote may name a link on one side only,
+		/// whichever side that is
+	void theDatabaseFollowsALinkOfOneSide()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("pair.qetdb"));
+		QStringList reports;
+		{
+			QETProject project;
+			Star pair = draw(project, {"1", "1"});
+			pair.source->linkToElement(pair.branches.first());
+			reports << pair.source->uuid().toString() << pair.branches.first()->uuid().toString();
+			project.setFilePath(path);
+			QVERIFY(project.write().isOk());
+		}
+		const QString name = QStringLiteral("one_side");
+		{
+			QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+			db.setDatabaseName(path);
+			QVERIFY(db.open());
+			QCOMPARE(projectDataBase::potentialGroupsOf(db).count, 1);
+			for (const QString &side : std::as_const(reports)) {
+				QVERIFY(db.transaction());
+				QSqlQuery query(db);
+				QVERIFY(query.exec(QStringLiteral("DELETE FROM link WHERE element_uuid = '%1'").arg(side)));
+				QCOMPARE(query.numRowsAffected(), 1);
+				QCOMPARE(projectDataBase::potentialGroupsOf(db).count, 1);
+				query.finish();
+				QVERIFY(db.rollback());
+			}
+			db.close();
+		}
+		QSqlDatabase::removeDatabase(name);
 	}
 
 		/// The source without a wire: the database joins its branches too

@@ -229,9 +229,8 @@ namespace DuplicateLabels
 		}
 
 		// Floods one potential from wire, numbering its terminals id. With
-		// as_joined, strip bridges join only when the project says so, a
-		// star report joins every report it is linked to, and pipes and
-		// signals are no part of it.
+		// as_joined, strip bridges join only when the project says so, and
+		// pipes and signals are no part of it.
 		QSet<Conductor*> connectedConductors(
 			Conductor*			   wire,
 			const QSet<Diagram*>&  diagrams,

@@ -278,10 +278,14 @@ Conductor *PotentialSelectorDialog::nearestWire() const
 void PotentialSelectorDialog::buildWidget()
 {
 	const auto &potentials = m_potential_selector->m_potentials;
-		//The potentials that say the same are one choice: a star over many
-		//folios would list the same number once for each of them
+		//The potentials of a star that say the same are one choice: over
+		//many folios it would list the same number once for each of them.
+		//Two potentials are always two choices, and one whose own wires
+		//differ is a choice of its own
+	const bool star = potentials.size() > 2;
 	const auto same = [](const ConductorProperties &a, const ConductorProperties &b) {
-		return a.text == b.text && a.m_function == b.m_function
+		return a.text == b.text && a.m_formula == b.m_formula
+			&& a.m_function == b.m_function
 			&& a.m_tension_protocol == b.m_tension_protocol
 			&& a.m_wire_color == b.m_wire_color
 			&& a.m_wire_section == b.m_wire_section
@@ -290,9 +294,14 @@ void PotentialSelectorDialog::buildWidget()
 	for (int i = 0 ; i < potentials.size() ; ++i) {
 		m_all_conductors << potentials.at(i).conductors;
 		const ConductorProperties &says = potentials.at(i).properties.first();
-		const auto known = std::find_if(m_choices.begin(), m_choices.end(),
-				[&](const QList<int> &choice) {
-			return same(potentials.at(choice.first()).properties.first(), says);});
+		const auto agree = [&](int index) {
+			const auto &all = potentials.at(index).properties;
+			return std::all_of(all.cbegin(), all.cend(),
+							   [&](const ConductorProperties &one) {return same(one, says);});
+		};
+		const auto known = !star || !agree(i) ? m_choices.end()
+				: std::find_if(m_choices.begin(), m_choices.end(),
+							   [&](const QList<int> &choice) {return agree(choice.first());});
 		if (known == m_choices.end())
 			m_choices << QList<int>{i};
 		else

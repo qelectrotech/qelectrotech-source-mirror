@@ -119,8 +119,8 @@ class PotentialSelectorDialog : public QDialog
 		AbstractPotentialSelector *m_potential_selector;
 		QList <ConductorProperties> m_properties_list;
 		QList <Conductor *> m_conductors_to_change;
-			/// The choices offered: the potentials that say the same
-			/// (by their place in m_potentials) are one
+			/// The choices offered, each by the places of its potentials in
+			/// m_potentials: those of a star that say the same are one
 		QList<QList<int>> m_choices;
 		int m_selected = 0;
 			/// The wires of every potential, the chosen one's included
