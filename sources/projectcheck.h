@@ -121,6 +121,11 @@ class ProjectCheck
 				/// tell a finding that got worse. Without them the text says
 			QStringList what;
 			int count = 0;
+				/// Of a duplicate: the label they share, and how each is
+				/// written, with the formula where it has one: "%f-K1" is
+				/// the same on whatever folio
+			QString label;
+			QStringList written;
 				/// Wires any one of which names what the finding is about,
 				/// sorted: accepted by the first, it stays accepted while
 				/// that wire is there, whichever others come or go

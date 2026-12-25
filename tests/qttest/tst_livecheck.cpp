@@ -19,6 +19,8 @@
 #include "qetapp.h"
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
 #include "cable/cable.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
@@ -506,6 +508,98 @@ class tst_livecheck : public QObject
 				//In the other project the edit comes after the option
 			wire(other, p[2], p[3], QStringLiteral("X1"));
 			QTRY_COMPARE(int(other_check.news().size()), 1);
+		}
+
+			/// A folio put in front changes the labels its number is in:
+			/// the duplicates behind it are those of before
+		void aFolioInFrontIsNoNews()
+		{
+			QETProject project(copy(QStringLiteral("motor_branches.qet")));
+			const auto symbols = loneSymbols(project);
+			QVERIFY(symbols.size() >= 3);
+			for (int i = 0 ; i < 2 ; ++i) {
+				label(project, symbols.at(i), QString());
+				DiagramContext info = symbols.at(i)->elementInformations();
+				info.addValue(QStringLiteral("formula"), QStringLiteral("%f-K1"));
+				symbols.at(i)->setElementInformations(info);
+			}
+			const auto p = points(project, 6);
+			for (int i = 0 ; i < 4 ; i += 2) {
+				Conductor *one = wire(project, p[i], p[i + 1], QStringLiteral("1"));
+				ConductorProperties properties = one->properties();
+				properties.m_formula = QStringLiteral("%f.9");
+				one->setProperties(properties);
+			}
+			const auto shown = [&project]() {
+				QStringList list;
+				for (const auto &finding : ProjectCheck::run(
+						 &project, ProjectCheck::Kind::DuplicateLabels).findings)
+					list << finding.text;
+				return list;
+			};
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+			const auto before = shown();
+			project.addNewDiagram(0);
+			label(project, symbols.at(2), QStringLiteral("-FREE7"));
+			QVERIFY(settle(check));
+			QVERIFY(shown() != before);
+			QCOMPARE(shown().size(), before.size());
+			QVERIFY(check.news().isEmpty());
+
+				//One more wire on it, with its number typed in
+			wire(project, p[3], p[4], p[2]->terminals().first()->conductors()
+											 .first()->properties().text);
+			QVERIFY(settle(check));
+			QVERIFY(check.news().isEmpty());
+		}
+
+			/// Bridges set to join potentials: what that finds is not
+			/// blamed on the next edit
+		void joiningByBridgesIsAnOption()
+		{
+			QETProject project(copy(QStringLiteral("bridge_tracks.qet")));
+			typesOn(project, true);
+			TerminalStrip *strip = project.terminalStrip().value(0);
+			QVERIFY(strip);
+			QList<QSharedPointer<RealTerminal>> ends;
+			for (const auto &real : strip->realTerminals())
+				if (real->element() && strip->bridgesOf(real).isEmpty()
+					&& real->element()->terminals().first()->conductors().isEmpty())
+					ends << real;
+			QVERIFY(ends.size() >= 2);
+			ends = ends.mid(0, 2);
+			QVERIFY(strip->setBridge(ends));
+			const auto p = points(project, 4);
+			for (int i = 0 ; i < 2 ; ++i) {
+				p[i]->diagram()->removeItem(p[i]);
+				ends.at(i)->element()->diagram()->addItem(p[i]);
+				wire(project, ends.at(i)->element(), p[i], QString(),
+					 i ? QStringLiteral("N") : QStringLiteral("L1"));
+			}
+
+			const auto found = [&project](ProjectCheck::Kind kind) {
+				return int(ProjectCheck::run(&project, kind).findings.size());
+			};
+			const int types = found(ProjectCheck::Kind::PotentialTypes);
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+
+			project.setBridgesJoinPotential(true);
+			label(project, p[2], QStringLiteral("-K76"));
+			QVERIFY(settle(check));
+			QCOMPARE(found(ProjectCheck::Kind::PotentialTypes), types + 1);
+			QVERIFY(check.news().isEmpty());
+
+				//Inheriting places changes no check: a fault made next is news
+			project.setPlantAndLocationInherited(true);
+			label(project, p[2], QStringLiteral("-K77"));
+			label(project, p[3], QStringLiteral("-K77"));
+			QTRY_COMPARE(int(check.news().size()), 1);
 		}
 
 			/// Accepted, or its check switched off: gone without an edit

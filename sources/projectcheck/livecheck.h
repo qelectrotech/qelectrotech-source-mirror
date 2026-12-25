@@ -86,7 +86,8 @@ class LiveCheck : public QObject
 	private:
 			/// What a finding is about, @sa isIn()
 		struct About {
-			QSet<QString> what, ids, parts;
+			QSet<QString> what, ids, parts, written;
+			QString label;
 			int count = 0;
 				/// The parts of each thing in it (Place::thing)
 			QList<QSet<QString>> things;

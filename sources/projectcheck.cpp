@@ -378,6 +378,24 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 }
 
 /**
+	@brief writtenLabel
+	@return the formula of the label of @p item, or @p shown when it has
+	none or it is frozen
+*/
+static QString writtenLabel(QGraphicsObject *item, const QString &shown)
+{
+	QString formula;
+	if (const auto *wire = qobject_cast<Conductor *>(item)) {
+		if (!wire->isFreezeLabel()) formula = wire->properties().m_formula;
+	} else if (const auto *element = qobject_cast<Element *>(item)) {
+		if (!element->isFreezeLabel())
+			formula = element->elementInformations()
+					  .value(QStringLiteral("formula")).toString();
+	}
+	return formula.trimmed().isEmpty() ? shown : formula;
+}
+
+/**
 	@brief ProjectCheck::duplicateLabels
 	DuplicateLabels::find() with the options last chosen in its window, or
 	the project's own (CheckSettings).
@@ -409,7 +427,7 @@ ProjectCheck::Result ProjectCheck::duplicateLabels(QETProject *project)
 								  : tr("Duplicate component: %1 in %2").arg(group.label, group.place);
 			//What they share, however it is written and wherever they are
 		if (!group.occurrences.isEmpty())
-			finding.what << DuplicateLabels::key(group.occurrences.first().label,
+			finding.label = DuplicateLabels::key(group.occurrences.first().label,
 												 Qt::CaseInsensitive);
 		for (const QString &part : group.parts)
 			finding.what << QStringLiteral("part:") + part;
@@ -419,6 +437,9 @@ ProjectCheck::Result ProjectCheck::duplicateLabels(QETProject *project)
 						   .arg(finding.text, group.parts.join(QStringLiteral(", ")));
 		for (const auto &occurrence : group.occurrences)
 			if (occurrence.item) {
+				finding.written << DuplicateLabels::key(
+					writtenLabel(occurrence.item, occurrence.label),
+					Qt::CaseInsensitive);
 				finding.places << itemPlace(project, occurrence.item, occurrence.label);
 				finding.places.last().thing = occurrence.entity;
 			}

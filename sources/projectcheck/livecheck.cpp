@@ -36,12 +36,18 @@ namespace {
 bool LiveCheck::About::operator==(const About &other) const
 {
 	return what == other.what && ids == other.ids && parts == other.parts
+			&& label == other.label && written == other.written
 			&& count == other.count && things == other.things;
 }
 
 bool LiveCheck::About::isIn(const About &known) const
 {
-	return count <= known.count && known.what.contains(what) && known.ids.contains(ids)
+		//A folio put in front changes the label a formula shows, and
+		//typing another formula for the same label changes how it is written
+	const bool same_label = label == known.label
+			|| (!written.isEmpty() && known.written.contains(written));
+	return same_label && count <= known.count
+			&& known.what.contains(what) && known.ids.contains(ids)
 			&& std::all_of(things.begin(), things.end(), [&known](const QSet<QString> &thing) {
 				return known.parts.intersects(thing);
 			});
@@ -56,7 +62,9 @@ LiveCheck::About LiveCheck::about(const ProjectCheck::Finding &finding)
 {
 	About about;
 	about.what = QSet<QString>(finding.what.begin(), finding.what.end());
-	if (about.what.isEmpty()) about.what << finding.text;
+	about.label = finding.label;
+	about.written = QSet<QString>(finding.written.begin(), finding.written.end());
+	if (about.what.isEmpty() && about.label.isEmpty()) about.what << finding.text;
 	about.ids = QSet<QString>(finding.ids.begin(), finding.ids.end());
 	about.count = finding.count;
 	QHash<int, int> index;
@@ -270,8 +278,7 @@ bool LiveCheck::optionsChanged()
 	const bool master = WiringRules::masterEnabled();
 	list << QString::number(WiringRules::limit(rules, master, false))
 		 << QString::number(WiringRules::limit(rules, master, true))
-		 << QString::number(m_project->bridgesJoinPotential())
-		 << QString::number(m_project->plantAndLocationInherited());
+		 << QString::number(m_project->bridgesJoinPotential());
 	const bool changed = list != m_options || m_project->potentialTypes() != m_types;
 	m_options = list;
 	m_types = m_project->potentialTypes();
