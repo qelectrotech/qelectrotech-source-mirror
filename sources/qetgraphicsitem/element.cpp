@@ -3721,6 +3721,10 @@ QVariant Element::itemChange(GraphicsItemChange change, const QVariant &value)
 			//put in place before it is added (a dropped symbol) has no
 			//move to refresh it once it is on the folio (issue #2078)
 		StructureBoxItem::refreshTextsOf(this);
+			//A deleted terminal brought back by an undo: the project may
+			//have changed how it draws the names meanwhile
+		if (scene() && m_data.m_type == ElementData::Terminal)
+			refreshLabelFields();
 	}
 	return QetGraphicsItem::itemChange(change, value);
 }
@@ -4022,7 +4026,9 @@ bool Element::hasTerminalNumberText() const
 	box of the selection properties: an element whose name is not shown
 	keeps all of its data, nothing is only not drawn. An element which
 	never got the box unticked keeps drawing its name, which is why a
-	missing information means true.
+	missing information means true -- unless the project draws the
+	number only of the terminals which have no choice of their own
+	(@sa QETProject::terminalNameHidden).
 */
 bool Element::labelShown() const
 {
@@ -4032,7 +4038,17 @@ bool Element::labelShown() const
 		return true;
 	}
 	if (!m_data.m_informations.contains(QStringLiteral("label_shown"))) {
-		return true;
+			//No choice of its own: the project may hide the names of
+			//all such terminals (@sa QETProject::terminalNameHidden)
+		const Diagram *d = diagram();
+		if (!d || !d->project() || !d->project()->terminalNameHidden()) {
+			return true;
+		}
+			//"PE" or "X1:" has no number to draw alone: its name stays,
+			//or nothing would say what it is
+		const QString label = actualLabel();
+		const int colon = label.lastIndexOf(QLatin1Char(':'));
+		return colon < 0 || colon == label.size() - 1;
 	}
 	return QET::infoFlagIsTrue(
 				m_data.m_informations.value(QStringLiteral("label_shown")).toString());
@@ -4092,6 +4108,11 @@ QString Element::designationOf(const QString &label, const Element *drawn_on) co
 {
 	const Diagram *d = diagram();
 	if (label.isEmpty() || !d || !d->project()) {
+		return label;
+	}
+		//The number of a terminal whose name is not drawn is no name:
+		//nothing goes in front of it
+	if (!labelShown()) {
 		return label;
 	}
 	const QETProject::DesignationDisplay display = d->project()->designationDisplay();
