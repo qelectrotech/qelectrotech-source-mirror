@@ -2028,13 +2028,17 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 		}
 	}
 
-		//The symbols each symbol is linked to, in one read
+		//The symbols each symbol is linked to, in one read; both ways, as a
+		//file written by another program may name a link on one side only
 	QHash<QString, QStringList> partners_of;
 	{
 		QSqlQuery query(db);
 		query.exec(QStringLiteral("SELECT element_uuid, linked_uuid FROM link ORDER BY element_uuid, ord, rowid"));
 		while (query.next())
+		{
 			partners_of[query.value(0).toString()] << query.value(1).toString();
+			partners_of[query.value(1).toString()] << query.value(0).toString();
+		}
 	}
 	QSet<QString> reports_done;
 
