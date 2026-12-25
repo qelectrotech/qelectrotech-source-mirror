@@ -194,6 +194,26 @@ void ElementTerminalsWidget::showSideColumn(bool shown)
 	header->moveSection(header->visualIndex(4), 2);
 }
 
+/**
+	@brief ElementTerminalsWidget::followProject
+	The Side column comes and goes when the project of the symbol shown
+	switches its sides on or off
+*/
+void ElementTerminalsWidget::followProject()
+{
+	QETProject *project = m_element && m_element->diagram()
+			? m_element->diagram()->project() : nullptr;
+	if (m_project == project)
+		return;
+	if (m_project)
+		disconnect(m_project.data(), &QETProject::terminalSidesChanged,
+				   this, &ElementTerminalsWidget::updateUi);
+	m_project = project;
+	if (m_project)
+		connect(m_project.data(), &QETProject::terminalSidesChanged,
+				this, &ElementTerminalsWidget::updateUi);
+}
+
 QString ElementTerminalsWidget::title() const
 {
 	return tr("Terminals");
@@ -207,6 +227,7 @@ QString ElementTerminalsWidget::title() const
 */
 void ElementTerminalsWidget::updateUi()
 {
+	followProject();
 	m_table->setRowCount(0);
 	m_rows.clear();
 	m_table->setEnabled(true);
@@ -386,7 +407,8 @@ void ElementTerminalsWidget::buildSide(int row, const QList<Terminal *> &termina
 				  int(RealTerminal::Side::Jumper));
 	side->setToolTip(tr("The side of the terminal strip this connection point is on. "
 						"Automatic: the side the symbol gives it, else a wire is "
-						"internal and a cable external."));
+						"internal and a cable external. Jumper: a wire to another "
+						"terminal; one to a device alone is internal."));
 
 	const auto first = RealTerminal::givenSide(terminals.first());
 	Row &entry = m_rows[row];

@@ -619,7 +619,8 @@ void ProjectMainConfigPage::initWidgets()
 	m_terminal_sides_cb -> setToolTip(tr("The Terminals tab of a terminal says which side each of its connection "
 										 "points is on. The terminal list sorts the targets by side, and the "
 										 "plans draw the internal side above the strip and the external side "
-										 "below it.", "tooltip"));
+										 "below it. On the plans, a connection point with no side stays where "
+										 "it is without this option.", "tooltip"));
 
 	chained_reports_cb_ = new QCheckBox(tr("Enable chained folio reports for report elements", "checkbox label"));
 	chained_reports_cb_ -> setToolTip(tr("Automatically chains folio report elements that share a name in a forward/backward sequence.", "tooltip"));

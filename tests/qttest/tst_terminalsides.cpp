@@ -873,11 +873,9 @@ class tst_terminalsides : public QObject
 			//It comes and goes with the option, always in its place
 		for (int times = 0 ; times < 2 ; ++times) {
 			m_project->setTerminalSides(true);
-			of_terminal.updateUi();
 			QCOMPARE(table->horizontalHeader()->visualIndex(4), 2);
 			QVERIFY(sideBox(of_terminal, 0));
 			m_project->setTerminalSides(false);
-			of_terminal.updateUi();
 			QCOMPARE(table->columnCount(), 4);
 		}
 	}
