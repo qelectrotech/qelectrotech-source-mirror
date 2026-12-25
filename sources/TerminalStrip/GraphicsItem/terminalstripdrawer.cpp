@@ -355,17 +355,15 @@ QFont boxFont(const QFont &font, const QVector<QString> &lines, qreal room)
 }
 
 /**
- * @brief longerCable
- * How much longer than the settings say the cables of @a cells are drawn:
- * enough for their names to stand past the wires on the same side, which
- * reach @a wires_depth. One length for all of them, so that their ends
- * stand in a row. Nothing in a project which does not use the sides of its
- * terminals.
- * @param edge : outward coordinate of the terminals the cable starts at
+ * @brief cableNamesEnd
+ * How deep the cables of @a cells reach at least when their names stand
+ * past the wires on the same side, which reach @a wires_depth. One depth
+ * for all of them, so that their ends stand in a row. 0 when the names
+ * do not stand there: nothing in a project which does not use the sides of
+ * its terminals. The same for every cell: worked out once for all of them.
  */
-qreal longerCable(const QVector<CableCell> &cells,
-				  const TerminalStripLayoutPattern &pattern,
-				  const QFont &font, qreal wires_depth, qreal edge)
+qreal cableNamesEnd(const QVector<CableCell> &cells, const QFont &font,
+					qreal wires_depth)
 {
 	if (wires_depth <= 0
 		|| std::none_of(cells.cbegin(), cells.cend(), [](const auto &cell) {
@@ -381,9 +379,21 @@ qreal longerCable(const QVector<CableCell> &cells,
 			shield = 18;
 		}
 	}
-	return qMax<qreal>(0, wires_depth + name + 4 + shield
-					   - (edge + pattern.m_cable_wire_length
-						  + qMax<qreal>(0, pattern.m_cable_length)));
+	return wires_depth + name + 4 + shield;
+}
+
+/**
+ * @brief longerCable
+ * How much longer than the settings say a cable is drawn to reach
+ * @a names_end (cableNamesEnd())
+ * @param edge : outward coordinate of the terminals the cable starts at
+ */
+qreal longerCable(qreal names_end, const TerminalStripLayoutPattern &pattern,
+				  qreal edge)
+{
+	return names_end <= 0 ? 0
+		: qMax<qreal>(0, names_end - (edge + pattern.m_cable_wire_length
+									  + qMax<qreal>(0, pattern.m_cable_length)));
 }
 
 /**
@@ -403,6 +413,7 @@ QVector<TargetBox> targetBoxes(const QVector<CableCell> &cells,
 							   const QFont &font,
 							   qreal minimum_box_depth = 0)
 {
+	const qreal names_end{cableNamesEnd(cells, font, minimum_box_depth)};
 	QVector<TargetBox> boxes;
 	const qreal wire_length{pattern.m_cable_wire_length};
 	if (wire_length <= 0) {
@@ -453,7 +464,7 @@ QVector<TargetBox> targetBoxes(const QVector<CableCell> &cells,
 		box.first = first;
 		box.end_zone = max_bottom + wire_length + cable_length;
 		box.bar_2_y = box.end_zone
-			+ longerCable(cells, pattern, font, minimum_box_depth, max_bottom);
+			+ longerCable(names_end, pattern, max_bottom);
 		box.min_x = first_wire.x;
 		box.max_x = cells.at(wires.last()).x;
 		box.cable_x = (box.min_x + box.max_x) / 2;
@@ -534,6 +545,8 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 				const TerminalStripLayoutPattern &pattern, bool above,
 				qreal minimum_box_depth)
 {
+	const qreal names_end{cableNamesEnd(cells, painter->font(),
+										minimum_box_depth)};
 	const qreal wire_length{pattern.m_cable_wire_length};
 	if (wire_length <= 0 || cells.isEmpty()) {
 		return;
@@ -659,8 +672,7 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 		const qreal max_x{wires.last().x};
 		const qreal cable_x{(min_x + max_x) / 2};
 		const qreal bar_1_y{max_bottom + wire_length};
-		const qreal longer{longerCable(cells, pattern, painter->font(),
-									   minimum_box_depth, max_bottom)};
+		const qreal longer{longerCable(names_end, pattern, max_bottom)};
 		const qreal bar_2_y{bar_1_y + cable_length + longer};
 
 			//Wires between the terminals and the cable
@@ -1905,11 +1917,13 @@ QRectF Helpers::upperCableBounds(const QVector<CableCell> &cells,
 	const auto length = pattern.m_cable_wire_length
 		+ qMax<qreal>(0, pattern.m_cable_length)
 		+ qMax<qreal>(0, pattern.m_cable_end_length);
+	const auto names_end = ::TerminalStripDrawer::cableNamesEnd(
+		cells, pattern.font(), minimum_box_depth);
 	for (const auto &cell : cells) {
 		if (cell.cable.isEmpty()) continue;
 		const auto depth = qMax(length, metrics.horizontalAdvance(cell.cable))
 			+ ::TerminalStripDrawer::longerCable(
-				cells, pattern, pattern.font(), minimum_box_depth, cell.bottom);
+				names_end, pattern, cell.bottom);
 		const auto margin = qMax<qreal>(12, metrics.height() + 4);
 		bounds = bounds.united(QRectF{cell.x - margin, -cell.bottom - depth - 8,
 									 2 * margin, depth + 8});
@@ -2028,10 +2042,12 @@ qreal Helpers::cableBoxesExtraDepth(const QVector<CableCell> &cells,
 	}
 		//A cable with nothing to name at its end has no box, but can be
 		//drawn longer too
+	const qreal names_end{::TerminalStripDrawer::cableNamesEnd(
+		cells, pattern.font(), minimum_box_depth)};
 	for (const auto &cell : cells) {
 		if (!cell.cable.isEmpty()) {
 			extra = qMax(extra, ::TerminalStripDrawer::longerCable(
-				cells, pattern, pattern.font(), minimum_box_depth, cell.bottom));
+				names_end, pattern, cell.bottom));
 		}
 	}
 	return qMax<qreal>(0, extra);

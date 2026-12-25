@@ -57,6 +57,7 @@
 #include "ui/elementterminalswidget.h"
 #include "utils/qetsettings.h"
 
+#include <QElapsedTimer>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
@@ -749,6 +750,24 @@ class tst_terminalsides : public QObject
 		QVERIFY2(name().top() >= 330, qPrintable(QString::number(name().top())));
 	}
 
+		/// The names are measured once and not once for every terminal:
+		/// that took seconds here
+	void aBigStripIsDrawnSoon()
+	{
+		QVector<TerminalStripDrawer::Helpers::CableCell> cells(2000);
+		for (int i = 0 ; i < cells.size() ; ++i) {
+			cells[i].x = 20 * i;
+			cells[i].bottom = 206;
+			cells[i].cable = QStringLiteral("W%1").arg(i);
+			cells[i].name_past_wires = true;
+		}
+		const TerminalStripLayoutPattern layout;
+		QElapsedTimer timer;
+		timer.start();
+		QVERIFY(TerminalStripDrawer::Helpers::cableBoxesExtraDepth(cells, layout, 400) > 0);
+		QVERIFY(!TerminalStripDrawer::Helpers::upperCableBounds(cells, layout, 400).isEmpty());
+		QVERIFY2(timer.elapsed() < 1000, qPrintable(QString::number(timer.elapsed())));
+	}
 		//Cable sides has no say for a cable whose points all have a side
 	void cableSidesShowsWhatItDecides()
 	{
