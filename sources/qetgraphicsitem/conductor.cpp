@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include <algorithm>
 #include <qetgraphicsitem/conductor.h>
 #include <palettegraphicsview.h>
 #include <shownkinds.h>
@@ -2579,7 +2580,11 @@ void Conductor::setProfile(const ConductorProfile &cp, Qt::Corner path_type) {
 	if (currentPathType() == path_type) {
 		if (conductor_profiles[path_type].isNull()) {
 			generateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
-			modified_path = false;
+				//Shaped all the same when it has a shape for its symbols
+				//standing another way: undoing their move brings it back
+			modified_path = std::any_of(
+						conductor_profiles.cbegin(), conductor_profiles.cend(),
+						[](const ConductorProfile &profile) {return !profile.isNull();});
 			storePath();
 		} else {
 			updateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());

@@ -848,6 +848,9 @@ qet_add_app_test(tst_jointerminaldialog tst_jointerminaldialog.cpp)
 # A copy of a conductor definition keeps the point its right-aligned texts
 # stand on, as a copy of a folio report does.
 qet_add_app_test(tst_conductordefcopy tst_conductordefcopy.cpp)
+# A wire shaped by hand is saved with its shape after moving a symbol to the
+# other side, shaping it there and undoing both.
+qet_add_app_test(tst_shapedwireundo tst_shapedwireundo.cpp)
 # The projects of the last session are opened again at start, and the
 # ones open when the editor closes are kept for the next start.
 qet_add_app_test(tst_autoconnecthand tst_autoconnecthand.cpp)
