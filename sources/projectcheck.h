@@ -76,6 +76,7 @@ class ProjectCheck
 			UnlabelledDevices, ///< main functions (masters) with no label
 			PlcChannels,       ///< PLC channels with no card or no address
 			LooseTerminals,    ///< strip terminals in no terminal strip
+			ClampingPoints,    ///< clamping points used twice or not on the block (#2136)
 			CableTargets,      ///< cables with no label or a core on no wire
 			UnconnectedTerminals, ///< free terminals of a wired symbol
 			ControlCircuit,    ///< interlocks and self-holding (CircuitCheck)
@@ -173,6 +174,7 @@ class ProjectCheck
 		static Result unlabelledDevices(QETProject *project);
 		static Result plcChannels(QETProject *project);
 		static Result looseTerminals(QETProject *project);
+		static Result clampingPoints(QETProject *project);
 		static Result cableTargets(QETProject *project);
 		static Result cableCoreColors(QETProject *project);
 		static Result severalNumbers(QETProject *project);
