@@ -2753,6 +2753,10 @@ QVariantMap QetScriptApi::cableProperties(const QString &cableUuid) const
 		{QStringLiteral("type"), p.type},
 		{QStringLiteral("manufacturer"), p.manufacturer},
 		{QStringLiteral("manufacturer_reference"), p.manufacturer_reference},
+		{QStringLiteral("article_number"), p.article_number},
+		{QStringLiteral("machine_manufacturer_reference"), p.machine_manufacturer_reference},
+		{QStringLiteral("supplier"), p.supplier},
+		{QStringLiteral("ean"), p.ean},
 		{QStringLiteral("cross_section"), p.cross_section},
 		{QStringLiteral("comment"), p.comment},
 		{QStringLiteral("installation"), p.installation},
@@ -2763,6 +2767,7 @@ QVariantMap QetScriptApi::cableProperties(const QString &cableUuid) const
 		{QStringLiteral("show_installation"), p.show_installation},
 		{QStringLiteral("show_location"), p.show_location},
 		{QStringLiteral("show_length"), p.show_length},
+		{QStringLiteral("show_core_names"), p.show_core_names},
 		{QStringLiteral("text_offset_x"), p.text_offset.x()},
 		{QStringLiteral("text_offset_y"), p.text_offset.y()},
 		{QStringLiteral("core_offset_x"), p.core_offset.x()},
@@ -2806,6 +2811,10 @@ bool QetScriptApi::setCableProperty(const QString &cableUuid,
 	} else if (property == QLatin1String("type")) after.type = value;
 	else if (property == QLatin1String("manufacturer")) after.manufacturer = value;
 	else if (property == QLatin1String("manufacturer_reference")) after.manufacturer_reference = value;
+	else if (property == QLatin1String("article_number")) after.article_number = value;
+	else if (property == QLatin1String("machine_manufacturer_reference")) after.machine_manufacturer_reference = value;
+	else if (property == QLatin1String("supplier")) after.supplier = value;
+	else if (property == QLatin1String("ean")) after.ean = value;
 	else if (property == QLatin1String("cross_section")) after.cross_section = value;
 	else if (property == QLatin1String("comment")) after.comment = value;
 	else if (property == QLatin1String("installation")) after.installation = value;
@@ -2818,7 +2827,8 @@ bool QetScriptApi::setCableProperty(const QString &cableUuid,
 		else if (property == QLatin1String("show_type")) after.show_type = show;
 		else if (property == QLatin1String("show_installation")) after.show_installation = show;
 		else if (property == QLatin1String("show_location")) after.show_location = show;
-		else after.show_length = show;
+		else if (property == QLatin1String("show_length")) after.show_length = show;
+		else after.show_core_names = show;
 	} else if (property.contains(QLatin1String("_offset_"))) {
 		bool ok = false;
 		const double offset = value.toDouble(&ok);

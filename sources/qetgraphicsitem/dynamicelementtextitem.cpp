@@ -138,7 +138,16 @@ DynamicElementTextItem::DynamicElementTextItem(Element *parent_element) :
 		document()->setDefaultTextOption(option);
 		fitAutoTextWidth();
 	});
-	connect(document(), &QTextDocument::contentsChanged, this, &DynamicElementTextItem::fitAutoTextWidth);
+	connect(document(), &QTextDocument::contentsChanged, this, [this]()
+	{
+		fitAutoTextWidth();
+			//Typing changes the document itself, not by setPlainText():
+			//keep the alignment point in place at every key (#2275)
+		if (m_typed_in) {
+			finishAlignment();
+			prepareAlignment();
+		}
+	});
 		//The new font can make the lines wider or narrower than the width
 		//fitted for the old one: fit again, keeping the text's anchor
 	connect(this, &DiagramTextItem::fontChanged, this, [this]()
@@ -647,10 +656,15 @@ void DynamicElementTextItem::refreshLabelConnection()
 */
 void DynamicElementTextItem::refreshLabelShown()
 {
+		//A hidden name still leaves its field the terminal number to draw
+		//while the labelling is split and the symbol has no field of its
+		//own for it (@sa Element::labelForDisplay): the number must not
+		//leave the sheet with the name
 	const bool shown = !(m_text_from == ElementInfo
 						 && m_info_name == QETInformation::ELMT_LABEL)
 			|| !m_parent_element
-			|| m_parent_element.data()->labelShown();
+			|| m_parent_element.data()->labelShown()
+			|| !m_parent_element.data()->labelForDisplay().isEmpty();
 
 	if (!shown && isSelected()) {
 		setSelected(false);
@@ -899,7 +913,12 @@ void DynamicElementTextItem::setCompositeText(const QString &text)
 	{
 		DiagramContext dc;
 		if(elementUseForInfo())
+		{
 			dc = elementUseForInfo()->elementInformations();
+				//What is shown but not stored too (the terminal strip, the
+				//wires), as when the text is refreshed
+			elementUseForInfo()->addDisplayValues(dc);
+		}
 		setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc, elementUseForInfo()));
 	}
 
@@ -1038,6 +1057,40 @@ void DynamicElementTextItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 		if(!(event->modifiers() & Qt::ControlModifier))
 			QGraphicsTextItem::mouseReleaseEvent(event);
 	}
+}
+
+/**
+	@brief DynamicElementTextItem::sceneEvent
+	A key or a drop goes on from the text as it is now: a handle, or an
+	undo in the toolbar, may have changed its width since the last one
+	@param event
+*/
+bool DynamicElementTextItem::sceneEvent(QEvent *event)
+{
+	if (m_typed_in) prepareAlignment();
+	return DiagramTextItem::sceneEvent(event);
+}
+
+/**
+	@brief DynamicElementTextItem::focusInEvent
+	The text gets the cursor: it is typed in from here on
+	@param event
+*/
+void DynamicElementTextItem::focusInEvent(QFocusEvent *event)
+{
+	DiagramTextItem::focusInEvent(event);
+	prepareAlignment();
+	m_typed_in = true;
+}
+
+/**
+	@brief DynamicElementTextItem::focusOutEvent
+	@param event
+*/
+void DynamicElementTextItem::focusOutEvent(QFocusEvent *event)
+{
+	m_typed_in = false;
+	DiagramTextItem::focusOutEvent(event);
 }
 
 /**
@@ -2521,7 +2574,10 @@ void DynamicElementTextItem::updateXref()
 		{
 			XRefProperties xrp = CrossRefItem::propertiesFor(m_parent_element.data());
 			
-			if(m_text_from == DynamicElementTextItem::ElementInfo &&
+				//A PLC card has the cross-references in its own table, which
+				//MasterElement lays out
+			if(m_parent_element.data()->elementData().m_master_type != ElementData::PLC &&
+			   m_text_from == DynamicElementTextItem::ElementInfo &&
 			   m_info_name == "label" &&
 			   xrp.snapTo() == XRefProperties::Label &&
 			   (!m_parent_element.data()->linkedElements().isEmpty()
@@ -2803,11 +2859,41 @@ QPainterPath DynamicElementTextItem::shape() const
 	return path;
 }
 
+/**
+	@brief DynamicElementTextItem::showsNothing
+	@return true for an empty text: there is nothing of it to click. Not
+	while it is typed in, where a click sets the cursor, nor with a
+	frame, which is drawn around nothing too
+*/
+bool DynamicElementTextItem::showsNothing() const
+{
+	return !m_frame && toPlainText().trimmed().isEmpty() && !isEditing();
+}
+
 bool DynamicElementTextItem::contains(const QPointF &point) const
 {
 	if (m_text_height > 0 && !boundingRect().contains(point))
 		return false;
-	return DiagramTextItem::contains(point);
+	return DiagramTextItem::contains(point)
+			&& !(m_parent_element && showsNothing()
+				 && m_parent_element->leftToNearerSymbol(
+					 mapToItem(m_parent_element, point)));
+}
+
+/**
+	@brief DynamicElementTextItem::collidesWithPath
+	A text showing nothing, as the label of a symbol without one, leaves
+	the mouse to a symbol drawn nearer, as its own symbol does
+	(@see Element::leftToNearerSymbol)
+*/
+bool DynamicElementTextItem::collidesWithPath(const QPainterPath &path,
+											  Qt::ItemSelectionMode mode) const
+{
+	return DiagramTextItem::collidesWithPath(path, mode)
+			&& !(mode == Qt::IntersectsItemShape
+				 && m_parent_element && showsNothing()
+				 && m_parent_element->leftToNearerSymbol(
+					 mapToItem(m_parent_element, path)));
 }
 
 /**

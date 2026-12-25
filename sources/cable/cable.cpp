@@ -310,6 +310,10 @@ CableProperties Cable::properties() const
 	properties.length = m_length;
 	properties.manufacturer = m_manufacturer;
 	properties.manufacturer_reference = m_manufacturer_reference;
+	properties.article_number = m_article_number;
+	properties.machine_manufacturer_reference = m_machine_manufacturer_reference;
+	properties.supplier = m_supplier;
+	properties.ean = m_ean;
 	properties.cross_section = m_cross_section;
 	properties.comment = m_comment;
 	properties.show_designation = m_show_designation;
@@ -317,6 +321,7 @@ CableProperties Cable::properties() const
 	properties.show_installation = m_show_installation;
 	properties.show_location = m_show_location;
 	properties.show_length = m_show_length;
+	properties.show_core_names = m_show_core_names;
 	properties.texts = m_texts;
 	properties.text_offset = m_text_offset;
 	properties.core_offset = m_core_offset;
@@ -342,6 +347,10 @@ void Cable::setProperties(const CableProperties &properties)
 	m_length = properties.length;
 	m_manufacturer = properties.manufacturer;
 	m_manufacturer_reference = properties.manufacturer_reference;
+	m_article_number = properties.article_number;
+	m_machine_manufacturer_reference = properties.machine_manufacturer_reference;
+	m_supplier = properties.supplier;
+	m_ean = properties.ean;
 	m_cross_section = properties.cross_section;
 	m_comment = properties.comment;
 	m_show_designation = properties.show_designation;
@@ -349,6 +358,7 @@ void Cable::setProperties(const CableProperties &properties)
 	m_show_installation = properties.show_installation;
 	m_show_location = properties.show_location;
 	m_show_length = properties.show_length;
+	m_show_core_names = properties.show_core_names;
 	m_texts = properties.texts;
 	m_text_offset = properties.text_offset;
 	m_core_offset = properties.core_offset;
@@ -855,6 +865,19 @@ QDomElement Cable::toXml(QDomDocument &document) const
 	if (!m_manufacturer_reference.isEmpty()) {
 		root.setAttribute(QLatin1String("manufacturer_reference"), m_manufacturer_reference);
 	}
+	if (!m_article_number.isEmpty()) {
+		root.setAttribute(QLatin1String("article_number"), m_article_number);
+	}
+	if (!m_machine_manufacturer_reference.isEmpty()) {
+		root.setAttribute(QLatin1String("machine_manufacturer_reference"),
+						  m_machine_manufacturer_reference);
+	}
+	if (!m_supplier.isEmpty()) {
+		root.setAttribute(QLatin1String("supplier"), m_supplier);
+	}
+	if (!m_ean.isEmpty()) {
+		root.setAttribute(QLatin1String("ean"), m_ean);
+	}
 	if (!m_cross_section.isEmpty()) {
 		root.setAttribute(QLatin1String("cross_section"), m_cross_section);
 	}
@@ -877,6 +900,9 @@ QDomElement Cable::toXml(QDomDocument &document) const
 	}
 	if (!m_show_length) {
 		root.setAttribute(QLatin1String("show_length"), QLatin1String("0"));
+	}
+	if (!m_show_core_names) {
+		root.setAttribute(QLatin1String("show_core_names"), QLatin1String("0"));
 	}
 	if (!m_type.isEmpty()) {
 		root.setAttribute(QLatin1String("type"), m_type);
@@ -1007,6 +1033,11 @@ void Cable::fromXml(const QDomElement &element)
 	m_length = element.attribute(QLatin1String("length"));
 	m_manufacturer = element.attribute(QLatin1String("manufacturer"));
 	m_manufacturer_reference = element.attribute(QLatin1String("manufacturer_reference"));
+	m_article_number = element.attribute(QLatin1String("article_number"));
+	m_machine_manufacturer_reference = element.attribute(
+		QLatin1String("machine_manufacturer_reference"));
+	m_supplier = element.attribute(QLatin1String("supplier"));
+	m_ean = element.attribute(QLatin1String("ean"));
 	m_cross_section = element.attribute(QLatin1String("cross_section"));
 	m_comment = element.attribute(QLatin1String("comment"));
 	m_show_designation = element.attribute(
@@ -1019,6 +1050,8 @@ void Cable::fromXml(const QDomElement &element)
 		QLatin1String("show_location"), QLatin1String("1")).toInt() != 0;
 	m_show_length = element.attribute(
 		QLatin1String("show_length"), QLatin1String("1")).toInt() != 0;
+	m_show_core_names = element.attribute(
+		QLatin1String("show_core_names"), QLatin1String("1")).toInt() != 0;
 	m_type = element.attribute(QLatin1String("type"));
 	m_core_count = qMax(0, element.attribute(QLatin1String("cores"), QLatin1String("0")).toInt());
 

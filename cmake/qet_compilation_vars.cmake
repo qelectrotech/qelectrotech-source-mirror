@@ -364,6 +364,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagram.h
   ${QET_DIR}/sources/copyfragment.cpp
   ${QET_DIR}/sources/copyfragment.h
+  ${QET_DIR}/sources/cutpaste.cpp
+  ${QET_DIR}/sources/cutpaste.h
   ${QET_DIR}/sources/diagramposition.cpp
   ${QET_DIR}/sources/diagramposition.h
   ${QET_DIR}/sources/diagramview.cpp
@@ -618,6 +620,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagramevent/diagrameventaddbridge.h
   ${QET_DIR}/sources/diagramevent/diagrameventaddstructurebox.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventaddstructurebox.h
+  ${QET_DIR}/sources/diagramevent/diagrameventaddshield.cpp
+  ${QET_DIR}/sources/diagramevent/diagrameventaddshield.h
   ${QET_DIR}/sources/diagramevent/diagrameventaddtext.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventaddtext.h
   ${QET_DIR}/sources/diagramevent/diagrameventinterface.cpp
@@ -1000,6 +1004,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/ui/freeterminaleditor.h
   ${QET_DIR}/sources/TerminalStrip/ui/freeterminalmodel.cpp
   ${QET_DIR}/sources/TerminalStrip/ui/freeterminalmodel.h
+  ${QET_DIR}/sources/TerminalStrip/ui/jointerminaldialog.cpp
+  ${QET_DIR}/sources/TerminalStrip/ui/jointerminaldialog.h
   ${QET_DIR}/sources/TerminalStrip/ui/terminalstripcreatordialog.cpp
   ${QET_DIR}/sources/TerminalStrip/ui/terminalstripcreatordialog.h
   ${QET_DIR}/sources/TerminalStrip/ui/terminalstripeditor.cpp
@@ -1189,6 +1195,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/plcchanneldialog.h
   ${QET_DIR}/sources/projectcheck/designationside.cpp
   ${QET_DIR}/sources/projectcheck/designationside.h
+  ${QET_DIR}/sources/projectcheck/livecheck.cpp
+  ${QET_DIR}/sources/projectcheck/livecheck.h
   ${QET_DIR}/sources/projectcheck/openwireends.cpp
   ${QET_DIR}/sources/projectcheck/openwireends.h
   ${QET_DIR}/sources/projectcheck/terminalbranches.cpp
@@ -1317,6 +1325,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/utils/dialogplacement.h
   ${QET_DIR}/sources/utils/macosxopenevent.cpp
   ${QET_DIR}/sources/utils/macosxopenevent.h
+  ${QET_DIR}/sources/utils/mainwindowstate.cpp
+  ${QET_DIR}/sources/utils/mainwindowstate.h
   ${QET_DIR}/sources/utils/qetsettings.cpp
   ${QET_DIR}/sources/utils/qetsettings.h
   ${QET_DIR}/sources/utils/qetutils.cpp
@@ -1395,6 +1405,14 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/bridge/bridgepart.h
   ${QET_DIR}/sources/bridge/bridgeundocommands.cpp
   ${QET_DIR}/sources/bridge/bridgeundocommands.h
+
+  ${QET_DIR}/sources/ui/shieldpropertieswidget.cpp
+  ${QET_DIR}/sources/ui/shieldpropertieswidget.h
+
+  ${QET_DIR}/sources/shield/shieldconnection.cpp
+  ${QET_DIR}/sources/shield/shieldconnection.h
+  ${QET_DIR}/sources/shield/shieldshapeitem.cpp
+  ${QET_DIR}/sources/shield/shieldshapeitem.h
 
   ${QET_DIR}/sources/cable/addcablecommand.cpp
   ${QET_DIR}/sources/cable/addcablecommand.h

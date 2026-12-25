@@ -1461,11 +1461,60 @@ namespace {
 	}
 }
 
+namespace {
+	/**
+		The reports @p report is linked to, their folios built.
+		A partner on a folio not built yet (lazy folios) is built, so that
+		a potential is followed as far as when every folio is; not while
+		folios are being read or built, which would build whole report
+		chains
+	*/
+	QList<Element *> linkedReports(Element *report)
+	{
+		QETProject *project = report->diagram() ? report->diagram()->project() : nullptr;
+		const bool may_build = project
+				&& project->state() != QETProject::ProjectParsingRunning;
+		const QSet<QUuid> waiting = project && project->unloadedFolioCount()
+				? project->dataBase()->waitingPartners(report->uuid(), project->symbolsOnUnbuiltFolios())
+				: QSet<QUuid>();
+		if (!waiting.isEmpty() && may_build) {
+			project->buildFoliosHoldingSymbols(waiting);
+		}
+			//A partner built alone (stage D5b) has no wires
+			//yet: its folio is built
+		QList<Diagram *> no_wires;
+		for (Element *partner : report->linkedElements()) {
+			Diagram *folio = partner->diagram();
+			if (folio && !folio->isLoaded() && !no_wires.contains(folio))
+				no_wires << folio;
+		}
+		if (!no_wires.isEmpty() && may_build) {
+			project->buildFolios(no_wires);
+		}
+		return report->linkedElements();
+	}
+}
+
+/**
+	@brief linkedReportTerminals
+	@return the terminals of the first report the folio report of
+	@p terminal is linked to: where a wire ending there goes on, for a
+	text that names one place. The other reports of a star are on the
+	same potential, see relatedPotentialTerminal(), but a wire going to
+	one of them does not go to the others.
+*/
+QList<Terminal *> linkedReportTerminals(const Terminal *terminal)
+{
+	const QList<Element *> partners = linkedReports(terminal->parentElement());
+	return partners.isEmpty() ? QList<Terminal *>() : partners.first()->terminals();
+}
+
 /**
 	@brief Conductor::relatedPotentialTerminal
 	Return terminal at the same potential from the same
 	parent element of terminal.
-	For folio report, return the terminal of linked other report.
+	For folio report, return the terminal of linked other report, and of
+	every other report the star among them is linked to.
 	For Terminal element, return the other terminal of terminal element.
 	For junction, the same: its terminals share one potential, so a wire
 	passes through it with its voltage, colour and section.
@@ -1501,32 +1550,17 @@ QList<Terminal *> relatedPotentialTerminal (
 		if (stop_at_report_links) {
 			return {};
 		}
-			//The report's partner on a folio not built yet (lazy folios)
-			//is built, so that a potential is followed as far as when every
-			//folio is; not while folios are being read or built, which
-			//would build whole report chains
-		Element *report = terminal->parentElement();
-		QETProject *project = report->diagram() ? report->diagram()->project() : nullptr;
-		const QSet<QUuid> waiting = project && project->unloadedFolioCount()
-				? project->dataBase()->waitingPartners(report->uuid(), project->symbolsOnUnbuiltFolios())
-				: QSet<QUuid>();
-		if (!waiting.isEmpty() && project
-				&& project->state() != QETProject::ProjectParsingRunning) {
-			project->buildFoliosHoldingSymbols(waiting);
-		}
-		QList <Element *> elmt_list = terminal -> parentElement() -> linkedElements();
-			//A partner built alone (stage D5b) has no wires
-			//yet: its folio is built
-		if (!elmt_list.isEmpty() && project && elmt_list.first()->diagram()
-				&& !elmt_list.first()->diagram()->isLoaded()
-				&& project->state() != QETProject::ProjectParsingRunning) {
-			project->buildFolios({elmt_list.first()->diagram()});
-			elmt_list = terminal->parentElement()->linkedElements();
-		}
-		if (!elmt_list.isEmpty())
-		{
-			return (elmt_list.first()->terminals());
-		}
+			//A star has a report on each of many folios, and a report of
+			//its is one of them: all their wires are one potential
+		QList<Element *> reports {terminal->parentElement()};
+		QList<Terminal *> joined;
+		for (int i = 0 ; i < reports.size() ; ++i)
+			for (Element *partner : linkedReports(reports.at(i)))
+				if (!reports.contains(partner)) {
+					reports << partner;
+					joined << partner->terminals();
+				}
+		return joined;
 	}
 	// If terminal parent element is a Terminal element, or a junction:
 	// both pass a potential through their own terminals, which is the whole

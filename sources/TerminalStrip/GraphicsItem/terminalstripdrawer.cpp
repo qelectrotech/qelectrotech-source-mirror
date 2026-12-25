@@ -160,6 +160,36 @@ void drawDiodeReversedSymbol(QPainter *painter)
 }
 
 /**
+ * @brief drawPeSymbol
+ * The symbol of the protective earth: the stem the shield's wire arrives
+ * by, ended by the three bars of the earth. Drawn by the strip itself for
+ * a shield which comes down onto no terminal of it -- never taken from a
+ * collection, so every project and every drawing style shows the same one,
+ * even a project which has no PE symbol of its own.
+ * The pen must be set, the brush is ignored.
+ * @param painter
+ * @param height : from the top of the stem, where the wire arrives, down
+ * to the lowest bar. Nothing is drawn when it is not positive.
+ */
+void drawPeSymbol(QPainter *painter, qreal height)
+{
+	if (!(height > 0)) {
+		return;
+	}
+	const qreal gap{height * 0.18};
+	const qreal stem{height - 2 * gap};
+	const qreal half{height * 0.62};
+	painter->drawLine(QPointF{0, 0}, QPointF{0, stem});
+	for (int i = 0 ; i < 3 ; ++i)
+	{
+		const qreal half_bar{half * (1 - i * 0.3)};
+		const qreal bar_y{stem + i * gap};
+		painter->drawLine(QPointF{-half_bar, bar_y},
+						  QPointF{half_bar, bar_y});
+	}
+}
+
+/**
  * @brief drawScaled
  * Call @a draw with the painter moved by @a dx and scaled by @a factor.
  * The width of the pen is kept constant.
@@ -558,6 +588,8 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 
 		QVector<CableCell> wires, shields;
 		qreal max_bottom{cells.at(first).bottom};
+		bool to_pe{false};
+		bool shielded{false};
 		for (auto i = first ; i <= last ; ++i)
 		{
 			max_bottom = qMax(max_bottom, cells.at(i).bottom);
@@ -566,12 +598,27 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 			} else {
 				wires << cells.at(i);
 			}
+				//The shield of this cable lands on no terminal at all:
+				//it goes to the earth, and the PE symbol is drawn beside
+				//the ring
+			to_pe = to_pe || cells.at(i).shield_to_pe;
+				//And a shield is drawn for this cable, whatever its
+				//other end lands on
+			shielded = shielded || cells.at(i).shielded;
 		}
 			//A cable with only a shield is drawn like a cable with only one wire
+		const bool only_a_shield{wires.isEmpty()};
 		if (wires.isEmpty()) {
 			wires = shields;
 			shields.clear();
 		}
+			//The ring goes around a cable whose shield lands on a
+			//terminal of this strip, around one which goes to the earth,
+			//and around one whose shield lands on a terminal of another
+			//strip: the cable is shielded whatever the shield's other
+			//end does. A cable which is nothing but its shield keeps
+			//being drawn as the one wire it is
+		const bool ring{!shields.isEmpty() || (shielded && !only_a_shield)};
 
 		const qreal min_x{wires.first().x};
 		const qreal max_x{wires.last().x};
@@ -637,9 +684,10 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 			//The shield, linked to an ellipse around the cable
 		const qreal ellipse_ry{6};
 		const qreal ellipse_rx{qMax<qreal>((max_x - min_x) / 2 + 4, 12)};
-		const qreal ellipse_y{shields.isEmpty() ? bar_2_y : qMax(bar_1_y + ellipse_ry, bar_2_y - 12)};
+		const qreal ellipse_y{ring ? qMax(bar_1_y + ellipse_ry, bar_2_y - 12)
+								  : bar_2_y};
 
-		if (!shields.isEmpty())
+		if (ring)
 		{
 			for (const auto &shield : std::as_const(shields))
 			{
@@ -656,10 +704,27 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 			painter->restore();
 		}
 
+			//A shield which comes down onto no terminal of the strip
+			//leaves the ring for the PE: the symbol of the protective
+			//earth, its stem starting at the edge of the ring. Drawn
+			//here and never taken from a collection, so every project
+			//and every drawing style shows the same one -- and a project
+			//without any PE symbol shows it too
+		if (to_pe)
+		{
+			painter->save();
+			painter->translate(cable_x + ellipse_rx, y(ellipse_y));
+			if (above) {
+				painter->scale(1, -1);
+			}
+			drawPeSymbol(painter, qMin<qreal>(10, cable_length * 0.4));
+			painter->restore();
+		}
+
 			//Name of the cable, at the left of the cable, above the ellipse
 		const qreal name_width{font_metrics.horizontalAdvance(cells.at(first).cable)};
 		const qreal name_top{bar_1_y};
-		const qreal name_bottom{shields.isEmpty() ? bar_2_y : ellipse_y - ellipse_ry};
+		const qreal name_bottom{ring ? ellipse_y - ellipse_ry : bar_2_y};
 		painter->save();
 		painter->translate(cable_x - 2, y((name_top + name_bottom) / 2)
 						   + name_width / 2);
@@ -1034,6 +1099,10 @@ QVector<CableCell> cableCells(const AbstractTerminalStripInterface &strip,
 							  bool above = false)
 {
 	QVector<CableCell> cells;
+		//Worked out once for the whole strip: which of its cables have
+		//a shield drawn, one answer shared by every terminal carrying
+		//such a cable
+	const auto shields{strip.shieldsOf()};
 	qreal x_offset{pattern.m_header_rect.width() + pattern.m_spacer_rect.width()};
 	for (const auto &physical_t : strip.physicalTerminal())
 	{
@@ -1053,7 +1122,7 @@ QVector<CableCell> cableCells(const AbstractTerminalStripInterface &strip,
 			const auto size = cells.size();
 			Helpers::appendCableCells(cells, strip, real_terminal_vector[i],
 				QRectF{x_offset, terminal_rect.top(), terminal_rect.width(),
-					   terminal_rect.height()}, above);
+					   terminal_rect.height()}, above, -1, shields);
 			if (cells.size() == size) cells.append(CableCell{});
 			x_offset += terminal_rect.width();
 		}
@@ -1430,6 +1499,61 @@ void drawMarkerTag(QPainter *painter, const QRectF &text_rect, const QString &te
 }
 
 /**
+ * @brief shrinkToLength
+ * Shrink the font of @p painter until @p text is not longer than @p room.
+ * @return false if it is still longer in the smallest size
+ */
+bool shrinkToLength(QPainter *painter, const QString &text, qreal room)
+{
+	QFont font_{painter->font()};
+	if (QFontMetricsF{font_}.horizontalAdvance(text) <= room) {
+		return true;
+	}
+	if (font_.pixelSize() <= 0 && font_.pointSizeF() > 0) {
+		font_.setPixelSize(qMax(4, qRound(font_.pointSizeF() * 96.0 / 72.0)));
+	}
+	while (QFontMetricsF{font_}.horizontalAdvance(text) > room
+		   && font_.pixelSize() > 4) {
+		font_.setPixelSize(font_.pixelSize() - 1);
+	}
+	painter->setFont(font_);
+	return QFontMetricsF{font_}.horizontalAdvance(text) <= room;
+}
+
+/**
+ * @brief shrinkToBox
+ * Shrink the font of @p painter until @p text, broken over lines as
+ * @p option says, is neither wider nor higher than @p box.
+ */
+void shrinkToBox(QPainter *painter, const QString &text,
+				 const QTextOption &option, const QSizeF &box)
+{
+		//Measured by the call which draws it: line breaks in the text and
+		//the room between the lines count too
+	const auto fits = [&](const QFont &font, const QSizeF &room)
+	{
+		painter->setFont(font);
+		const auto size_{painter->boundingRect(QRectF{QPointF{0, 0}, room},
+											   text, option).size()};
+		return size_.width() <= room.width()
+				&& size_.height() <= room.height();
+	};
+
+	QFont font_{painter->font()};
+	if (fits(font_, box)) {
+		return;
+	}
+	if (font_.pixelSize() <= 0 && font_.pointSizeF() > 0) {
+		font_.setPixelSize(qMax(4, qRound(font_.pointSizeF() * 96.0 / 72.0)));
+	}
+		//Written smaller, it keeps clear of the edges
+	while (font_.pixelSize() > 4 && !fits(font_, box - QSizeF{2, 2})) {
+		font_.setPixelSize(font_.pixelSize() - 1);
+	}
+	painter->setFont(font_);
+}
+
+/**
  * @brief terminalNumber
  * @param label : label of a terminal, for example "XAUZ1:1"
  * @return The number of the terminal, the part after the last ':' ("1").
@@ -1600,7 +1724,8 @@ int Helpers::upperCableCount(const AbstractTerminalStripInterface &strip,
 void Helpers::appendCableCells(
 	QVector<CableCell> &cells, const AbstractTerminalStripInterface &strip,
 	const QSharedPointer<AbstractRealTerminalInterface> &terminal,
-	const QRectF &terminal_rect, bool above, int wire_places)
+	const QRectF &terminal_rect, bool above, int wire_places,
+	const ShieldedCables &shields)
 {
 	if (!terminal) return;
 	auto cables = terminal->cableConnections();
@@ -1622,7 +1747,18 @@ void Helpers::appendCableCells(
 		cell.bottom = above ? -terminal_rect.top() : terminal_rect.bottom();
 		cell.cable = cable.name;
 		cell.wire = cable.wire;
-		cell.shield = terminal->isShield();
+			//Only the stub the shield comes down by is the shield's:
+			//the terminal's own wires stay its own, even on a terminal
+			//which is the shield of a cable as well
+		cell.shield = cable.shield;
+			//What the strip draws for this cable: a ring whenever a
+			//shield is drawn for it, and the PE symbol beside that ring
+			//only when the shield lands on no terminal at all -- one
+			//landing on a terminal of another strip is drawn as that
+			//terminal's shield, not as earth
+		cell.shielded = shields.ring.contains(cable.uuid);
+		cell.shield_to_pe = !cell.shield
+				&& shields.pe.contains(cable.uuid);
 		cell.terminal = terminal;
 		cell.cable_uuid = cable.uuid;
 		cell.cable_slot = cable.slot;
@@ -1730,12 +1866,18 @@ QString Helpers::wireTarget(const AbstractRealTerminalInterface::Wire &wire,
 							const QVector<AbstractRealTerminalInterface::Wire> &wires,
 							int point_count)
 {
+	QString text_{wire.target};
+	if (!wire.place.isEmpty() && QetSettings::stripWirePlacesShown()) {
+		if (!text_.isEmpty()) {
+			text_ += QLatin1Char(' ');
+		}
+		text_ += QLatin1Char('(') + wire.place + QLatin1Char(')');
+	}
 	if (wire.clamping_point < 1 || !wiresByClampingPoint(wires, point_count)) {
-		return wire.target;
+		return text_;
 	}
 	const QString point_{QString::number(wire.clamping_point)};
-	return wire.target.isEmpty() ? point_
-								 : point_ + QStringLiteral(": ") + wire.target;
+	return text_.isEmpty() ? point_ : point_ + QStringLiteral(": ") + text_;
 }
 
 qreal Helpers::cableBoxesExtraDepth(const QVector<CableCell> &cells,
@@ -1850,6 +1992,10 @@ void TerminalStripDrawer::paint(QPainter *painter)
 		}
 
         const auto text_{m_strip->installation() + " " + m_strip->location() + " " + m_strip->name()};
+		if (QetSettings::stripHeaderFitsItsBox()) {
+			shrinkToBox(painter, text_, m_pattern->headerTextOption(),
+						text_rect.size());
+		}
         painter->drawText(text_rect, text_, m_pattern->headerTextOption());
 		painter->restore();
 
@@ -1872,6 +2018,9 @@ void TerminalStripDrawer::paint(QPainter *painter)
 
 		const auto xref_text_orientation{m_pattern->m_xref_text_orientation};
 		const auto xref_text_option{m_pattern->xrefTextOption()};
+			//Written along the terminal, on one line when the user wants it
+		const bool xref_one_line{xref_text_orientation == Qt::Vertical
+								 && QetSettings::stripReferencesOnOneLine()};
 		const auto xref_text_height{m_pattern->m_xref_text_height};
 		const auto xref_text_y{m_pattern->m_xref_text_y};
 		QRectF xref_rect;
@@ -1891,17 +2040,54 @@ void TerminalStripDrawer::paint(QPainter *painter)
 			//Length of the longest xref of the strip, used to reserve the same
 			//zone in the body of every terminal.
 		qreal xref_zone_length_{0};
+			//and all of them: they are written in one size, which fits the
+			//narrowest terminal which has one. One too long in any size is
+			//written as without the setting, and counts for neither
+		QStringList xrefs_;
+		qreal narrowest_{0};
 		{
+			QFont smallest_{painter->font()};
+			smallest_.setPixelSize(4);
+			const QFontMetricsF smallest_metrics_{smallest_};
 			const QFontMetricsF xref_metrics_{painter->font()};
 			for (const auto &physical_t : m_strip->physicalTerminal()) {
-				for (const auto &real_t : physical_t->realTerminals()) {
-					if (real_t && !real_t->xref().isEmpty()) {
-						xref_zone_length_ = qMax(xref_zone_length_,
-												 xref_metrics_.horizontalAdvance(real_t->xref()) + 4.0);
+				const auto real_terminals_{physical_t->realTerminals()};
+				auto index_{4 - real_terminals_.size()};
+				for (const auto &real_t : real_terminals_) {
+					const auto level_{index_++};
+					if (!real_t || real_t->xref().isEmpty()) {
+						continue;
 					}
+					xref_zone_length_ = qMax(xref_zone_length_,
+											 xref_metrics_.horizontalAdvance(real_t->xref()) + 4.0);
+					if (smallest_metrics_.horizontalAdvance(real_t->xref())
+							> xref_text_height - 2) {
+						continue;
+					}
+					if (level_ >= 0 && level_ < 4) {
+						const auto width_{terminalRect(*m_pattern, level_,
+													   real_t).width()};
+						narrowest_ = narrowest_ > 0
+								? qMin(narrowest_, width_) : width_;
+					}
+					xrefs_ << real_t->xref();
 				}
 			}
 			xref_zone_length_ = qMin(xref_zone_length_, qreal(xref_text_height));
+		}
+		QFont xref_font_;
+		if (xref_one_line)
+		{
+			painter->save();
+			fitTextToCell(painter, narrowest_, true);
+			xref_font_ = painter->font();
+			for (const auto &xref_ : std::as_const(xrefs_)) {
+				painter->setFont(xref_font_);
+				if (shrinkToLength(painter, xref_, xref_text_height - 2)) {
+					xref_font_ = painter->font();
+				}
+			}
+			painter->restore();
 		}
 
 			//Length of the marker tags of the strip, calibrated on the longest number
@@ -2105,6 +2291,14 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					painter->setPen(text_color_);
 				}
 				fitTextToCell(painter, terminal_rect.width(), xref_text_orientation == Qt::Vertical);
+				auto xref_string = shared_real_terminal->xref();
+				auto xref_option_{xref_text_option};
+				if (xref_one_line && xrefs_.contains(xref_string)
+					&& QFontMetricsF{xref_font_}.horizontalAdvance(xref_string)
+							<= xref_text_height - 2) {
+					painter->setFont(xref_font_);
+					xref_option_.setWrapMode(QTextOption::NoWrap);
+				}
 				if (xref_text_orientation == Qt::Vertical)
 				{
 					painter->translate(xref_rect.bottomLeft());
@@ -2121,9 +2315,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					transform.rotate(270);
 				}
 
-				auto xref_string = shared_real_terminal->xref();
-
-				const auto mapped_xref_text_rect = transform.mapRect(painter->boundingRect(xref_rect, xref_string, xref_text_option));
+				const auto mapped_xref_text_rect = transform.mapRect(painter->boundingRect(xref_rect, xref_string, xref_option_));
 				if (!xref_string.isEmpty()) {
 					m_xref_rects.append({mapped_xref_text_rect, physical_index, i});
 				}
@@ -2140,7 +2332,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					m_hovered_xref.real = i;
 				}
 
-				painter->drawText(xref_rect, xref_string, xref_text_option);
+				painter->drawText(xref_rect, xref_string, xref_option_);
 
 				if (m_preview_draw)
 				{
@@ -2330,6 +2522,20 @@ QRectF TerminalStripDrawer::boundingRect() const
 		if (m_strip && QetSettings::stripCableCoreTargetsShown()) {
 			rect_ = rect_.united(Helpers::coreTargetBoxBounds(
 				cableCells(*m_strip, *m_pattern), *m_pattern));
+		}
+
+			//The PE symbol beside a ring which goes to PE stands past
+			//the right edge of the strip when that cable is the last
+			//one: the room for it, or it is drawn over the border
+		if (m_strip)
+		{
+			for (const auto &cell : cableCells(*m_strip, *m_pattern)) {
+				if (cell.shield_to_pe) {
+					rect_.setWidth(rect_.width()
+								   + Helpers::pe_symbol_room);
+					break;
+				}
+			}
 		}
 	}
 
@@ -2521,6 +2727,19 @@ QString SectionStrip::name() const
 bool SectionStrip::cableAbove(const QString &key) const
 {
 	return m_strip ? m_strip->cableAbove(key) : false;
+}
+
+/**
+ * @brief SectionStrip::shieldsToPe
+ * The cables of the whole strip whose shield goes to PE: the cells of a
+ * cable all fall into one part, so the answer is the same in every part
+ * and only the cells which stand in this part are marked with it.
+ * @return the cables of the strip whose shield does not land on a
+ * terminal of it
+ */
+ShieldedCables SectionStrip::shieldsOf() const
+{
+	return m_strip ? m_strip->shieldsOf() : ShieldedCables();
 }
 
 /**

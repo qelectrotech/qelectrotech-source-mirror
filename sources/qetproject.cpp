@@ -2818,6 +2818,52 @@ void QETProject::setTerminalLabelSplit(bool split)
 			element->refreshLabelFields();
 		}
 	}
+	emit terminalLabellingChanged();
+}
+
+/**
+	@brief QETProject::terminalsNumberOnly
+	@return whether the terminals of this project draw their number only,
+	as if the "Show name" box of each of them was unticked. A terminal
+	which has a choice of its own (its box unticked, or ticked while this
+	is on, see Element::labelShown) keeps it. Off unless the project says otherwise,
+	so a project saved without it draws as it always did.
+	@sa terminalNameHidden
+*/
+bool QETProject::terminalsNumberOnly() const {
+	return m_terminals_number_only;
+}
+
+/**
+	@brief QETProject::setTerminalsNumberOnly
+	Set whether the terminals of this project draw their number only, and
+	tell the labels of the drawings already open to draw it again.
+	@param number_only
+*/
+void QETProject::setTerminalsNumberOnly(bool number_only)
+{
+	if (number_only == m_terminals_number_only) {
+		return;
+	}
+	m_terminals_number_only = number_only;
+	storeSettings();
+	for (Diagram *diagram : diagrams()) {
+		for (Element *element : diagram->elements()) {
+			element->refreshLabelFields();
+		}
+	}
+	emit terminalLabellingChanged();
+}
+
+/**
+	@brief QETProject::terminalNameHidden
+	@return whether a terminal without a choice of its own hides its name:
+	the setting is on, and the labelling is split. The number only has
+	a place of its own once the labelling is split, so with the labelling
+	in one field the setting changes nothing.
+*/
+bool QETProject::terminalNameHidden() const {
+	return m_terminals_number_only && m_terminal_label_split;
 }
 
 /**
@@ -3539,8 +3585,13 @@ void QETProject::rememberDiskState(const QByteArray *content, const QByteArray *
 			return diskHash(QString(), &bytes);
 		});
 	else
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+		m_disk_hash = QtFuture::makeReadyValueFuture(
+					hash ? *hash : diskHash(m_file_path));
+#else
 		m_disk_hash = QtFuture::makeReadyFuture(
 					hash ? *hash : diskHash(m_file_path));
+#endif
 }
 
 /**
@@ -4529,6 +4580,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 		//would give, so that the database can be filled from it
 	if (lazyFolios())
 		fillDerivedUuids(xml_project);
+	renewSharedTableUuids(xml_project);
 
 		//The stores of symbol information, folio title blocks and wire
 		//properties are filled from the document before the folios are
@@ -4697,8 +4749,8 @@ static QList<QDomElement> folioElements(const QDomDocument &document)
 	their folio is built.
 	A symbol whose label follows a numbering scheme gets the scheme's id
 	(formula_id) as linkElementsToElementAutoNums() gives a built one, and
-	a text, picture or shape saved without a uuid the one Diagram::fromXml()
-	derives from its folio's.
+	a text, picture, shape, dimension line or terminal strip plan saved
+	without a uuid the one Diagram::fromXml() derives from its folio's.
 */
 void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 {
@@ -4724,7 +4776,9 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 		QSet<QUuid> used;
 		for (const auto &[list, item] : {std::pair{QStringLiteral("inputs"), QStringLiteral("input")},
 										 std::pair{QStringLiteral("images"), QStringLiteral("image")},
-										 std::pair{QStringLiteral("shapes"), QStringLiteral("shape")}}) {
+										 std::pair{QStringLiteral("shapes"), QStringLiteral("shape")},
+										 std::pair{QStringLiteral("dimensions"), QStringLiteral("dimension")},
+										 std::pair{QStringLiteral("terminal_strip_items"), QStringLiteral("terminal_strip_item")}}) {
 			int index = 0;
 			for (QDomElement xml : QET::findInDomElement(folio, list, item)) {
 				const QUuid saved(xml.attribute(QStringLiteral("uuid")));
@@ -4901,6 +4955,35 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 			wire.setAttribute(QStringLiteral("uuid"),
 							  derivedItemUuid(QStringLiteral("conductor"), ends.join(QLatin1Char('\n'))).toString());
 		}
+}
+
+/**
+	@brief QETProject::renewSharedTableUuids
+	Versions that did not give a copied table a uuid of its own saved two
+	tables with one, and a .qetdb keeps one table per uuid. Write into
+	@p xml_project a uuid of its own for each table but the first: a copied
+	folio comes after its source, so a table naming the one before it still
+	names the source. Derived from the folio's uuid, so the same file gives
+	the same uuids on every open.
+*/
+void QETProject::renewSharedTableUuids(QDomDocument &xml_project)
+{
+	QSet<QUuid> used;
+	for (const QDomElement &folio : folioElements(xml_project)) {
+		const QUuid folio_uuid(folio.attribute(QStringLiteral("uuid")));
+		for (QDomElement table : QETXML::subChild(folio, QStringLiteral("tables"),
+												  QetGraphicsTableItem::xmlTagName())) {
+			const QUuid saved(table.attribute(QStringLiteral("uuid")));
+			if (saved.isNull()) continue;
+			QUuid uuid = saved;
+			for (int n = 0 ; used.contains(uuid) ; ++n)
+				uuid = QUuid::createUuidV5(folio_uuid, QStringLiteral("table\n%1\n%2")
+										   .arg(n).arg(saved.toString()));
+			if (uuid != saved)
+				table.setAttribute(QStringLiteral("uuid"), uuid.toString());
+			used.insert(uuid);
+		}
+	}
 }
 
 /**
@@ -5268,6 +5351,8 @@ void QETProject::readTerminalLabelSplitXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("terminal_labelling"));
 	m_terminal_label_split = !labelling.isNull()
 			&& labelling.attribute(QStringLiteral("split")) == QLatin1String("true");
+	m_terminals_number_only = !labelling.isNull()
+			&& labelling.attribute(QStringLiteral("number_only")) == QLatin1String("true");
 }
 
 /**
@@ -6190,12 +6275,17 @@ void QETProject::writeDeviceTypeRulesXml(QDomElement &xml_element)
 */
 void QETProject::writeTerminalLabelSplitXml(QDomElement &xml_element)
 {
-	if (!m_terminal_label_split) {
+	if (!m_terminal_label_split && !m_terminals_number_only) {
 		return;
 	}
 	QDomElement labelling = xml_element.ownerDocument()
 			.createElement(QStringLiteral("terminal_labelling"));
-	labelling.setAttribute(QStringLiteral("split"), QStringLiteral("true"));
+	if (m_terminal_label_split) {
+		labelling.setAttribute(QStringLiteral("split"), QStringLiteral("true"));
+	}
+	if (m_terminals_number_only) {
+		labelling.setAttribute(QStringLiteral("number_only"), QStringLiteral("true"));
+	}
 	xml_element.appendChild(labelling);
 }
 
@@ -6727,6 +6817,7 @@ void QETProject::storeSettings()
 	if (m_terminal_strip_vector.count())
 		m_project_properties_handler.terminalStripLayoutHandler().toXml(root);
 	m_data_base.storeProjectSettings(root);
+	emit settingsChanged();
 }
 
 /**
@@ -7449,14 +7540,15 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 	}
 	disconnect(strip, nullptr, &m_data_base, nullptr);
 	if (watch) {
-		connect(strip, &TerminalStrip::orderChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
-		connect(strip, &TerminalStrip::dataChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
 			//Whatever the strip saves is written through to the database
 		auto store = [this, strip] {m_data_base.storeTerminalStrip(strip);};
 		connect(strip, &TerminalStrip::orderChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeColorChanged, &m_data_base, store);
+			//After it: this tells the parts tables to read the database
+		connect(strip, &TerminalStrip::orderChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
+		connect(strip, &TerminalStrip::dataChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
 		store();
 	}
 	if (!watch) {

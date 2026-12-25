@@ -63,6 +63,7 @@
 #include <ElementsCollection/elementscollectionwidget.h>
 #include "scaleelementdialog.h"
 #include <toolbarsettings.h>
+#include <utils/mainwindowstate.h>
 #include <diagram.h>
 #include <qetproject.h>
 #include <qetgraphicsitem/element.h>
@@ -1212,7 +1213,7 @@ void QETElementEditor::readSettingsState()
 
 	QVariant state = settings.value("elementeditor/state");
 	if (state.isValid()) {
-		if (!restoreState(state.toByteArray())) {
+		if (!MainWindowState::restore(this, state.toByteArray())) {
 			settings.remove("elementeditor/state");
 		}
 	}

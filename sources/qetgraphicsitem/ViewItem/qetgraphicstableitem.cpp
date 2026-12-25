@@ -674,17 +674,7 @@ QDomElement QetGraphicsTableItem::toXml(QDomDocument &dom_document) const
 	else if (m_model) //There is not a previous table, we need to save the model
 	{
 			//Add model
-		auto dom_model = dom_document.createElement("model");
-		if (auto project_db_model = dynamic_cast<ProjectDBModel *>(m_model.data())) {
-			dom_model.appendChild(project_db_model->toXml(dom_document));
-		}
-		else if (auto cable_model = dynamic_cast<CableListModel *>(m_model.data())) {
-			dom_model.appendChild(cable_model->toXml(dom_document));
-		}
-		else if (auto terminal_model = dynamic_cast<TerminalListModel *>(m_model.data())) {
-			dom_model.appendChild(terminal_model->toXml(dom_document));
-		}
-		dom_table.appendChild(dom_model);
+		dom_table.appendChild(modelToXml(dom_document));
 
 	}
 
@@ -692,12 +682,35 @@ QDomElement QetGraphicsTableItem::toXml(QDomDocument &dom_document) const
 }
 
 /**
+	@brief QetGraphicsTableItem::modelToXml
+	@return the element holding the model of this table. toXml() writes it
+	for the first table of a chain only; a copy carries it for the others
+	too (Diagram::toXml()), as it can leave the first one behind.
+*/
+QDomElement QetGraphicsTableItem::modelToXml(QDomDocument &dom_document) const
+{
+	auto dom_model = dom_document.createElement("model");
+	if (auto project_db_model = dynamic_cast<ProjectDBModel *>(m_model.data())) {
+		dom_model.appendChild(project_db_model->toXml(dom_document));
+	}
+	else if (auto cable_model = dynamic_cast<CableListModel *>(m_model.data())) {
+		dom_model.appendChild(cable_model->toXml(dom_document));
+	}
+	else if (auto terminal_model = dynamic_cast<TerminalListModel *>(m_model.data())) {
+		dom_model.appendChild(terminal_model->toXml(dom_document));
+	}
+	return dom_model;
+}
+
+/**
 	@brief QetGraphicsTableItem::fromXml
 	Restore the table from xml.
 	Make this item is already in a diagram to
 	@param dom_element
+	@param copy true if this table is a copy of the one saved: it gets a
+	uuid and a model of its own, and follows no table until chainCopies()
 */
-void QetGraphicsTableItem::fromXml(const QDomElement &dom_element)
+void QetGraphicsTableItem::fromXml(const QDomElement &dom_element, bool copy)
 {
 	if (dom_element.tagName() != xmlTagName()) {
 		return;
@@ -729,7 +742,14 @@ void QetGraphicsTableItem::fromXml(const QDomElement &dom_element)
 				QString::number(0)).toInt();
 
 	auto vector_ = QETXML::directChild(dom_element, "previous_table");
-	if (vector_.size()) { //Table have a previous table
+	if (copy) {
+		m_copied_uuid = m_uuid;
+		m_uuid = QUuid::createUuid();
+		if (vector_.size()) {
+			m_copied_previous_uuid = QUuid(vector_.first().attribute("uuid"));
+		}
+	}
+	if (vector_.size() && !copy) { //Table have a previous table
 		m_pending_previous_table_uuid = QUuid(
 					vector_.first().attribute("uuid"));
 	}
@@ -781,6 +801,40 @@ void QetGraphicsTableItem::fromXml(const QDomElement &dom_element)
 		//width it was saved with
 	setUpColumnAndRowMinimumSize();
 	emit changed();
+}
+
+/**
+	@brief QetGraphicsTableItem::chainCopies
+	Chain the tables of @p copies, read by fromXml() as copies, the way the
+	tables they were made of are. A copy whose previous table was not copied
+	with it starts a list of its own; no copy joins the chain it came from.
+	@param copies the copies made together, on one folio or on several
+*/
+void QetGraphicsTableItem::chainCopies(const QList<QetGraphicsTableItem *> &copies)
+{
+	for (QetGraphicsTableItem *copy : copies)
+	{
+		if (copy->m_copied_previous_uuid.isNull() || copy->previousTable()) {
+			continue;
+		}
+		for (QetGraphicsTableItem *previous : copies)
+		{
+			if (previous == copy || previous->nextTable()
+				|| previous->m_copied_uuid != copy->m_copied_previous_uuid) {
+				continue;
+			}
+				//It takes the model of the previous one: its own is
+				//used by nobody else
+			QPointer<QAbstractItemModel> own_model = copy->model();
+			const QSize size = copy->size();
+			copy->setPreviousTable(previous);
+			copy->setSize(size);
+			if (own_model && own_model != copy->model()) {
+				own_model->deleteLater();
+			}
+			break;
+		}
+	}
 }
 
 /**

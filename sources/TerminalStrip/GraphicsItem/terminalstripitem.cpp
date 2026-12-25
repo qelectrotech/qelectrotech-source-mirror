@@ -68,6 +68,13 @@ void TerminalStripItem::setDevice(Element *head)
 	setDefaultLayout();
 	prepareGeometryChange();
 	update();
+	emit changed();
+}
+
+void TerminalStripItem::setUuid(const QUuid &uuid)
+{
+	m_uuid = uuid;
+	emit changed();
 }
 
 QPointer<Element> TerminalStripItem::device() const {
@@ -89,6 +96,7 @@ void TerminalStripItem::setTerminalStrip(TerminalStrip *strip)
 	if (!m_drawer.haveLayout()) {
 		setDefaultLayout();
 	}
+	emit changed();
 }
 
 /**
@@ -127,6 +135,7 @@ void TerminalStripItem::setSection(int first, int count)
 	prepareGeometryChange();
 	updateDrawerStrip();
 	update();
+	emit changed();
 }
 
 int TerminalStripItem::sectionFirst() const
@@ -400,6 +409,7 @@ void TerminalStripItem::setDrawStyle(TerminalStripLayoutPattern::DrawStyle style
 		setToolTip(QString());
 	}
 	update();
+	emit changed();
 }
 
 TerminalStripLayoutPattern::DrawStyle TerminalStripItem::drawStyle() const {
@@ -448,7 +458,16 @@ void TerminalStripItem::connectStrip(TerminalStrip *strip)
 		m_strip_connections << connect(strip, &TerminalStrip::orderChanged, this, &TerminalStripItem::stripChanged)
 							<< connect(strip, &TerminalStrip::bridgeChanged, this, &TerminalStripItem::stripChanged)
 							<< connect(strip, &TerminalStrip::bridgeColorChanged, this, &TerminalStripItem::stripChanged)
-							<< connect(strip, &TerminalStrip::dataChanged, this, &TerminalStripItem::stripChanged);
+							<< connect(strip, &TerminalStrip::dataChanged, this, &TerminalStripItem::stripChanged)
+								//The text of the wires is as wide as what it says
+							<< connect(strip, &TerminalStrip::drawingPlacesChanged, this, [this] {
+									if (QetSettings::stripWiresShown()
+										&& QetSettings::stripWirePlacesShown()) {
+										stripChanged();
+									}
+								})
+								//Then nothing is left to save of this plan
+							<< connect(strip, &QObject::destroyed, this, &TerminalStripItem::changed);
 		if (auto *project = strip->project()) {
 			m_strip_connections << connect(project->dataBase(),
 				&projectDataBase::dataBaseUpdated, this, [this] {

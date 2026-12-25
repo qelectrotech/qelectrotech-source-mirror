@@ -754,6 +754,28 @@ class tst_conductormedium : public QObject
 			}
 		}
 
+		/// Media may be mixed: a wire that ends on the terminal of a pipe
+		/// has a number, and it is offered to a wire drawn there
+		void aWireOnAPipeTerminalOffersItsNumber()
+		{
+			m_next_y += 100;
+			Element *one = symbol({0, m_next_y}, QString());
+			Element *two = symbol({200, m_next_y}, QString());
+			Element *vessel = symbol({400, m_next_y}, QStringLiteral("pipe"));
+			QVERIFY(one && two && vessel);
+			Conductor *there = draw(east(one), west(vessel));
+			QCOMPARE(there->medium(), TerminalData::Electrical);
+			setText(there, QStringLiteral("X8"));
+			Element *three = symbol({200, m_next_y + 50}, QString());
+			setText(draw(west(two), west(three)), QStringLiteral("X9"));
+			PotentialSelectorDialog dialog(draw(west(two), west(vessel)));
+			QStringList choices;
+			for (const QRadioButton *choice : dialog.findChildren<QRadioButton *>())
+				choices << choice->text().section(QStringLiteral("Number: "), 1);
+			choices.sort();
+			QCOMPARE(choices, QStringList({QStringLiteral("X8"), QStringLiteral("X9")}));
+		}
+
 		/// Two reports linked: which number to keep is asked for wires only
 		void linkedReportsOfPipesAskNothing()
 		{

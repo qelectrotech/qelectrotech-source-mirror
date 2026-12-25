@@ -93,7 +93,8 @@ class tst_groupedbom : public QObject
 				"manufacturer_auxiliary4, manufacturer_reference_auxiliary4, designation_auxiliary4, "
 				"description_auxiliary4, quantity_auxiliary4, unity_auxiliary4)")));
 			QVERIFY(q.exec(QStringLiteral(
-				"CREATE TABLE qet_cables (designation, type, manufacturer, article, cable_uuid)")));
+				"CREATE TABLE qet_cables (designation, type, manufacturer, article, cable_uuid, "
+				"article_number)")));
 		}
 
 		void cleanup()
@@ -145,6 +146,88 @@ class tst_groupedbom : public QObject
 			QCOMPARE(run(o).size(), 3);
 		}
 
+			// By article number (#2145): the manufacturer and order number
+			// only describe the line; a part without one is grouped as before
+		void byArticleNumber()
+		{
+			QSqlQuery q(m_db);
+			QVERIFY(q.exec(QStringLiteral(
+				"INSERT INTO qet_cables VALUES ('W1', '3G1.5', 'Maker A', 'CAB-1', 'u1', '500'), "
+				"('W2', '3G1.5', NULL, NULL, 'u2', '500'), ('W3', '5G4', NULL, NULL, 'u3', NULL)")));
+			add("K1", "ABB", "A9", "100");
+			add("K2", "Siemens", "3RT", "100 ");
+			add("K3", "ABB", "A9", "101");
+			add("F1", "ABB", "B1", "");
+			add("F2", "ABB", "B1", "");
+			BomExport::GroupedOptions o;
+			o.by_article_number = true;
+			QStringList columns;
+			const auto rows = run(o, &columns);
+			QCOMPARE(columns, (QStringList{"number", "quantity", "name", "article_number",
+										   "order_number", "references", "manufacturer", "unit"}));
+			QCOMPARE(rows.size(), 4);
+			QCOMPARE(rows[0], (QStringList{"1", "2", "", "", "B1", "F1,F2", "ABB", ""}));
+			QCOMPARE(rows[1], (QStringList{"2", "2", "100", "100", "ABB A9,Siemens 3RT", "K1,K2", "ABB,Siemens", ""}));
+			QCOMPARE(rows[2], (QStringList{"3", "1", "101", "101", "A9", "K3", "ABB", ""}));
+			QCOMPARE(rows[3], (QStringList{"4", "2", "3G1.5", "500", "CAB-1", "W1,W2", "Maker A", ""}));
+
+				// Not ticked: by manufacturer and order number, as ever
+			o.by_article_number = false;
+			const auto plain = run(o, &columns);
+			QCOMPARE(columns[3], QStringLiteral("part_number"));
+				// W2 has an article number and no order number: listed too,
+				// as a symbol is
+			QCOMPARE(plain.size(), 5);
+			QCOMPARE(plain[0], (QStringList{"1", "1", "3G1.5", "", "W2", "", ""}));
+			QCOMPARE(plain[1][4], QStringLiteral("K1,K3"));
+		}
+
+			// Which maker an order number belongs to, and one line for each
+			// unit
+		void byArticleNumberTellsTheMaker()
+		{
+			add("K1", "ABB", "", "100");
+			add("K2", "Siemens", "3RT", "100");
+			add("K3", "ABB", "A9", "101");
+			add("K4", "", "X1", "101");
+			add("K5", "ABB", "A9", "102");
+			add("K6", "", "", "102");
+			QSqlQuery q(m_db);
+			QVERIFY(q.exec(QStringLiteral(
+				"INSERT INTO element_nomenclature_view (label, designation, unity) "
+				"VALUES ('K7', '102', 'm')")));
+			BomExport::GroupedOptions o;
+			o.by_article_number = true;
+			QStringList lines;
+			const auto rows = run(o);
+			for (const QStringList &row : rows)
+				lines << QStringList{row[3], row[4], row[5], row[6], row[7]}.join('|');
+			QCOMPARE(lines, (QStringList{
+				"100|Siemens 3RT|K1,K2|ABB,Siemens|",
+				"101|ABB A9,X1|K3,K4|ABB|",
+				"102||K7||m",
+				"102|A9|K5,K6|ABB|"}));
+		}
+
+		void byArticleNumberWithPrices()
+		{
+			addCostingColumns();
+			addPriced("K1", "A9", "10", "0.5", "2");
+			add("K2", "Siemens", "3RT", "Part A9");
+			BomExport::GroupedOptions o;
+			o.by_article_number = true;
+			o.costing = true;
+			QStringList columns;
+			const auto rows = run(o, &columns);
+			QCOMPARE(rows.size(), 2);
+			QCOMPARE(rows[0][columns.indexOf("article_number")], QStringLiteral("Part A9"));
+			QCOMPARE(rows[0][columns.indexOf("quantity")], QStringLiteral("3"));
+			QCOMPARE(rows[0][columns.indexOf("total_price")], QStringLiteral("20"));
+			QCOMPARE(rows[1][columns.indexOf("name")], QStringLiteral("Total"));
+			QCOMPARE(rows[1][columns.indexOf("total_price")], QStringLiteral("20"));
+			QVERIFY(rows[1][columns.indexOf("order_number")].isEmpty());
+		}
+
 		void rowsWithNothingToOrderStayOut()
 		{
 			add("J1", "", "", "");
@@ -167,10 +250,10 @@ class tst_groupedbom : public QObject
 			QSqlQuery q(m_db);
 			QVERIFY(q.exec(QStringLiteral(
 				"INSERT INTO qet_cables VALUES "
-				"('W1', 'INSTRUMENT 12PR', 'Maker A', 'CAB-0001 ', '{1}'), "
-				"('W2', 'INSTRUMENT 12PR', 'Maker A', 'CAB-0001', '{2}'), "
-				"('W3', 'CONTROL 6C+E', '', '', '{3}'), "
-				"('W4', '', '', 'BFAP05AA006', '{4}')")));
+				"('W1', 'INSTRUMENT 12PR', 'Maker A', 'CAB-0001 ', '{1}', ''), "
+				"('W2', 'INSTRUMENT 12PR', 'Maker A', 'CAB-0001', '{2}', ''), "
+				"('W3', 'CONTROL 6C+E', '', '', '{3}', ''), "
+				"('W4', '', '', 'BFAP05AA006', '{4}', '')")));
 			add("K1", "ABB", "A9", "Contactor");
 			BomExport::GroupedOptions o;
 			o.numbering = false;

@@ -99,6 +99,9 @@ class RealTerminal
 		int ownStage() const { return m_stage; }
 		QString label() const;
 		QString Xref() const;
+			///Xref() as another folio shows it: a folio without a number
+			///is named by its place in the project
+		QString drawingPlace() const;
 		QString cable() const;
 		QString cableWire() const;
 		QStringList cableCoreTargets(const QString &cable_name,
@@ -137,6 +140,9 @@ class RealTerminal
 			int clamping_point{0};
 			QString target;
 			QStringList definition;
+				///Where the symbol the wire is drawn on is ("12-C4"), for
+				///a level drawn by several joined symbols; else empty
+			QString place;
 		};
 			///The wires of wires(), in the same order, each with the
 			///clamping point it lands on
@@ -149,6 +155,7 @@ class RealTerminal
 			///right -- the order %{conductor_text_N} counts in. 0 for a
 			///pin of no symbol.
 		static int clampingPointOf(const Terminal *pin);
+		static int clampingPointAt(int place, const QVector<int> &points);
 			///The clamping points a *Clamping points* property names, in
 			///the order of the pins: "3" or "1,3" or "3-4"; empty when
 			///@p text names none, or one that is not a number from 1
