@@ -556,6 +556,42 @@ class tst_livecheck : public QObject
 			QVERIFY(check.news().isEmpty());
 		}
 
+			/// Two symbols with one formula, put right by moving one, then
+			/// the other moved to it: another label, so that is news
+		void anotherLabelOfOneFormulaIsNews()
+		{
+			QETProject project;
+			const auto p = points(project, 20);
+			QCOMPARE(int(p.size()), 20);
+			for (int i = 0 ; i < 2 ; ++i) {
+				p[i]->setPos(100, 200 + 40 * i);
+				label(project, p[i], QString());
+				DiagramContext info = p[i]->elementInformations();
+				info.addValue(QStringLiteral("formula"), QStringLiteral("-K%c"));
+				p[i]->setElementInformations(info);
+			}
+			const QString before = DuplicateLabels::displayedLabel(p[0]);
+			QCOMPARE(DuplicateLabels::displayedLabel(p[1]), before);
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QTRY_VERIFY(check.isReady());
+
+			p[0]->setPos(500, 200);
+			label(project, p[2], QStringLiteral("-FREE1"));
+			QVERIFY(settle(check));
+			QVERIFY(check.news().isEmpty());
+			QVERIFY(DuplicateLabels::displayedLabel(p[0]) != before);
+			p[1]->setPos(500, 240);
+			label(project, p[2], QStringLiteral("-FREE2"));
+			QTRY_COMPARE(int(check.news().size()), 1);
+				//Both back where they were: the duplicate of before
+			p[0]->setPos(100, 200);
+			p[1]->setPos(100, 240);
+			label(project, p[2], QStringLiteral("-FREE3"));
+			QTRY_VERIFY(check.news().isEmpty());
+		}
+
 			/// Bridges set to join potentials: what that finds is not
 			/// blamed on the next edit
 		void joiningByBridgesIsAnOption()

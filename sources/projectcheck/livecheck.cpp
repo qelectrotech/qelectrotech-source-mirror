@@ -55,7 +55,9 @@ bool LiveCheck::About::isIn(const About &known) const
 
 bool LiveCheck::About::isAgain(const About &before) const
 {
-	return what == before.what && count == before.count && isIn(before);
+		//Undo brings the label back as it was shown, not only its formula
+	return what == before.what && label == before.label
+			&& count == before.count && isIn(before);
 }
 
 LiveCheck::About LiveCheck::about(const ProjectCheck::Finding &finding)
