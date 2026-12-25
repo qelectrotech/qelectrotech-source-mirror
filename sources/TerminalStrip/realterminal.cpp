@@ -37,6 +37,7 @@
 #include <qetgraphicsitem/structureboxitem.h>
 
 #include <QHash>
+#include <QSettings>
 #include <QSet>
 #include <algorithm>
 
@@ -732,6 +733,29 @@ QString RealTerminal::Xref() const
 }
 
 /**
+ * @brief RealTerminal::drawingPlace
+ * @return where the symbol of this terminal is, to be shown on another
+ * folio: Xref(), but a folio whose number is left empty is named by its
+ * place in the project, as a position alone says nothing there. Empty
+ * for a spare terminal, and on a folio taken out of the project (which an
+ * undo keeps).
+ */
+QString RealTerminal::drawingPlace() const
+{
+	const Diagram *folio = m_element ? m_element->diagram() : nullptr;
+	const int index = folio ? folio->folioIndex() : -1;
+	if (index < 0) {
+		return QString();
+	}
+	const bool by_number = QSettings().value(
+				QStringLiteral("genericpanel/folio"), true).toBool();
+	if (by_number && folio->border_and_titleblock.finalfolio().isEmpty()) {
+		return QString::number(index + 1) + Xref();
+	}
+	return Xref();
+}
+
+/**
  * @brief RealTerminal::cable
  * @return The name of the cable (hose) connected to this terminal.
  * The value is stored in the informations of the element.
@@ -1207,11 +1231,38 @@ QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
 	QVector<ClampedWire> result = ownClampedWires();
 		//A level drawn on several folios carries the wires of all its
 		//drawings, each at its own clamping point
-	if (!isJoinedDrawing()) {
-		for (const auto &drawing_ : joinedDrawings()) {
-			if (drawing_) {
-				result.append(drawing_->ownClampedWires());
-			}
+	if (isJoinedDrawing()) {
+		return result;
+	}
+	const auto drawings_ = joinedDrawings();
+	if (drawings_.isEmpty()) {
+		return result;
+	}
+	const QString own_place_ = drawingPlace();
+	int in_project_ = own_place_.isEmpty() ? 0 : 1;
+	for (auto &wire_ : result) {
+		wire_.place = own_place_;
+	}
+	for (const auto &drawing_ : drawings_)
+	{
+		if (!drawing_) {
+			continue;
+		}
+		auto wires_ = drawing_->ownClampedWires();
+		const QString place_ = drawing_->drawingPlace();
+		for (auto &wire_ : wires_) {
+			wire_.place = place_;
+		}
+		result.append(wires_);
+		if (!place_.isEmpty()) {
+			++in_project_;
+		}
+	}
+		//The folios of the others are out of the project (an undo keeps
+		//them): it is drawn once there, and needs no place
+	if (in_project_ < 2) {
+		for (auto &wire_ : result) {
+			wire_.place.clear();
 		}
 	}
 	return result;

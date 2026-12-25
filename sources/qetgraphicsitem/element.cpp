@@ -4390,7 +4390,8 @@ bool Element::showsTerminalStripInfo(const QString &info_name) const
 	@brief Element::terminalStripInfoForDisplay
 	@param info_name : one of QETInformation::terminalStripInfoKeys()
 	@return the name, installation or location of the terminal strip this
-	terminal symbol is assigned to in the terminal strip editor; empty
+	terminal symbol is assigned to in the terminal strip editor, or where
+	the other symbols joined to its block are drawn (issue #2136); empty
 	while it is in no strip, and for any other symbol. Display only,
 	nothing is stored (issue #2046).
 */
@@ -4409,6 +4410,9 @@ QString Element::terminalStripInfoForDisplay(const QString &info_name) const
 	}
 	if (info_name == QETInformation::ELMT_TERMINAL_STRIP_LOCATION) {
 		return strip->location();
+	}
+	if (info_name == QETInformation::ELMT_TERMINAL_STRIP_DRAWINGS) {
+		return terminal->otherDrawingsText();
 	}
 	return QString();
 }
