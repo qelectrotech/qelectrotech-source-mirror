@@ -193,9 +193,16 @@ const QList<CableList::Column> &CableList::allColumns()
 		{QStringLiteral("length"),            tr("Length")},
 		{QStringLiteral("cores_used"),        tr("Used cores")},
 		{QStringLiteral("manufacturer"),      tr("Manufacturer")},
-		{QStringLiteral("manufacturer_reference"), tr("Part number")},
+		{QStringLiteral("manufacturer_reference"),
+			QETInformation::translatedInfoKey(QETInformation::ELMT_MANUFACTURER_REF)},
 		{QStringLiteral("comment"),           tr("Comment")},
 		{QStringLiteral("cross_section"),     tr("Cross-section")},
+		{QStringLiteral("article_number"),
+			QETInformation::translatedInfoKey(QETInformation::ELMT_DESIGNATION)},
+		{QStringLiteral("machine_manufacturer_reference"),
+			QETInformation::translatedInfoKey(QETInformation::ELMT_MACHINE_MANUFACTURER_REF)},
+		{QStringLiteral("supplier"),
+			QETInformation::translatedInfoKey(QETInformation::ELMT_SUPPLIER)},
 	};
 	return columns;
 }
@@ -203,8 +210,8 @@ const QList<CableList::Column> &CableList::allColumns()
 /**
 	@brief CableList::defaultKeys
 	@return the columns a freshly drawn cable list starts with: all of
-	them but the manufacturer, the part number, the comment and the
-	cross-section, which are offered but left off
+	them but the manufacturer, the numbers it is bought by, the supplier,
+	the comment and the cross-section, which are offered but left off
 */
 const QStringList &CableList::defaultKeys()
 {
@@ -216,7 +223,10 @@ const QStringList &CableList::defaultKeys()
 		const QStringList later = {QStringLiteral("manufacturer"),
 								   QStringLiteral("manufacturer_reference"),
 								   QStringLiteral("comment"),
-								   QStringLiteral("cross_section")};
+								   QStringLiteral("cross_section"),
+								   QStringLiteral("article_number"),
+								   QStringLiteral("machine_manufacturer_reference"),
+								   QStringLiteral("supplier")};
 		for (const Column &column : allColumns()) {
 			if (!later.contains(column.key)) {
 				list << column.key;
@@ -466,6 +476,11 @@ QVector<QMap<QString, QString>> CableList::rows(QETProject *project)
 		row.insert(QStringLiteral("manufacturer_reference"), cable->manufacturerReference());
 		row.insert(QStringLiteral("comment"), cable->comment());
 		row.insert(QStringLiteral("cross_section"), cable->crossSection());
+		const CableProperties properties = cable->properties();
+		row.insert(QStringLiteral("article_number"), properties.article_number);
+		row.insert(QStringLiteral("machine_manufacturer_reference"),
+				   properties.machine_manufacturer_reference);
+		row.insert(QStringLiteral("supplier"), properties.supplier);
 		row.insert(QStringLiteral("cores_used"),
 				   QStringLiteral("%1/%2")
 						   .arg(cable->usedCoreCount())

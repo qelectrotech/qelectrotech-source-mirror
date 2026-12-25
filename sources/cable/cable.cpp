@@ -310,6 +310,9 @@ CableProperties Cable::properties() const
 	properties.length = m_length;
 	properties.manufacturer = m_manufacturer;
 	properties.manufacturer_reference = m_manufacturer_reference;
+	properties.article_number = m_article_number;
+	properties.machine_manufacturer_reference = m_machine_manufacturer_reference;
+	properties.supplier = m_supplier;
 	properties.cross_section = m_cross_section;
 	properties.comment = m_comment;
 	properties.show_designation = m_show_designation;
@@ -343,6 +346,9 @@ void Cable::setProperties(const CableProperties &properties)
 	m_length = properties.length;
 	m_manufacturer = properties.manufacturer;
 	m_manufacturer_reference = properties.manufacturer_reference;
+	m_article_number = properties.article_number;
+	m_machine_manufacturer_reference = properties.machine_manufacturer_reference;
+	m_supplier = properties.supplier;
 	m_cross_section = properties.cross_section;
 	m_comment = properties.comment;
 	m_show_designation = properties.show_designation;
@@ -857,6 +863,16 @@ QDomElement Cable::toXml(QDomDocument &document) const
 	if (!m_manufacturer_reference.isEmpty()) {
 		root.setAttribute(QLatin1String("manufacturer_reference"), m_manufacturer_reference);
 	}
+	if (!m_article_number.isEmpty()) {
+		root.setAttribute(QLatin1String("article_number"), m_article_number);
+	}
+	if (!m_machine_manufacturer_reference.isEmpty()) {
+		root.setAttribute(QLatin1String("machine_manufacturer_reference"),
+						  m_machine_manufacturer_reference);
+	}
+	if (!m_supplier.isEmpty()) {
+		root.setAttribute(QLatin1String("supplier"), m_supplier);
+	}
 	if (!m_cross_section.isEmpty()) {
 		root.setAttribute(QLatin1String("cross_section"), m_cross_section);
 	}
@@ -1012,6 +1028,10 @@ void Cable::fromXml(const QDomElement &element)
 	m_length = element.attribute(QLatin1String("length"));
 	m_manufacturer = element.attribute(QLatin1String("manufacturer"));
 	m_manufacturer_reference = element.attribute(QLatin1String("manufacturer_reference"));
+	m_article_number = element.attribute(QLatin1String("article_number"));
+	m_machine_manufacturer_reference = element.attribute(
+		QLatin1String("machine_manufacturer_reference"));
+	m_supplier = element.attribute(QLatin1String("supplier"));
 	m_cross_section = element.attribute(QLatin1String("cross_section"));
 	m_comment = element.attribute(QLatin1String("comment"));
 	m_show_designation = element.attribute(

@@ -6030,9 +6030,10 @@ QStringList projectDataBase::publicViews()
 	themselves (cable_value, what Cable::toXml() writes): designation, type,
 	the number of cores its type has, the cores drawn and the ones of them
 	wired to a conductor, its length, the folios it is drawn on and the
-	first of them, then its manufacturer and part number (article, as in
-	qet_devices), the user's comment and the cross-section of its cores
-	after cable_uuid. Its plant and location are its own, else the ones of
+	first of them, then its manufacturer and order number (article, as in
+	qet_devices), the user's comment, the cross-section of its cores, its
+	article number (designation in qet_devices, which is the name of a cable
+	here), its internal number and its supplier after cable_uuid. Its plant and location are its own, else the ones of
 	that first folio, and structure_id composes them with the designation
 	(=plant+location-designation) like a device's.
 
@@ -6313,7 +6314,10 @@ QStringList projectDataBase::publicViewStatements()
 				"MAX(CASE WHEN name = 'manufacturer' THEN value END) AS manufacturer, "
 				"MAX(CASE WHEN name = 'manufacturer_reference' THEN value END) AS article, "
 				"MAX(CASE WHEN name = 'comment' THEN value END) AS comment, "
-				"MAX(CASE WHEN name = 'cross_section' THEN value END) AS cross_section "
+				"MAX(CASE WHEN name = 'cross_section' THEN value END) AS cross_section, "
+				"MAX(CASE WHEN name = 'article_number' THEN value END) AS article_number, "
+				"MAX(CASE WHEN name = 'machine_manufacturer_reference' THEN value END) AS internal_number, "
+				"MAX(CASE WHEN name = 'supplier' THEN value END) AS supplier "
 				"FROM cable_value WHERE section = 'cable' GROUP BY cable_uuid), "
 			"core AS (SELECT cable_uuid, COUNT(DISTINCT ord) AS drawn_cores, "
 				"COUNT(DISTINCT CASE WHEN name = 'conductor' AND value <> '' THEN ord END) AS wired_cores "
@@ -6340,7 +6344,8 @@ QStringList projectDataBase::publicViewStatements()
 			+ QStringLiteral(" AS structure_id, eff_plant AS plant, eff_location AS location, "
 			"designation, type, COALESCE(cores, 0) AS cores, COALESCE(k.drawn_cores, 0) AS drawn_cores, "
 			"COALESCE(k.wired_cores, 0) AS wired_cores, length, folios, folio_number, folio, "
-			"p.cable_uuid, manufacturer, article, comment, cross_section FROM placed p LEFT JOIN core k ON k.cable_uuid = p.cable_uuid "
+			"p.cable_uuid, manufacturer, article, comment, cross_section, "
+			"article_number, internal_number, supplier FROM placed p LEFT JOIN core k ON k.cable_uuid = p.cable_uuid "
 			"ORDER BY structure_id, p.cable_uuid"),
 			//After qet_devices, which it reads: one row per entry of a PLC's
 			//I/O table, with the slave linked to it where one is drawn
