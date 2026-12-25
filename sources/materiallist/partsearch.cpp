@@ -172,7 +172,7 @@ int PartSearch::score(const MaterialRecord &record, const QStringList &words)
 		int best = 0;
 		for (const Prepared &field : std::as_const(fields))
 			best = qMax(best, wordScore(word, glob, field, fuzzy));
-		if (word == ean) best = ExactScore;
+		if (word == ean) best = qMax(best, int(ExactScore));
 		if (best == 0) return -1;
 		total += best;
 	}

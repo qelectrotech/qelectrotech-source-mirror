@@ -301,6 +301,39 @@ class tst_placelabelpart : public QObject
 		QCOMPARE(dialog.part(), QStringLiteral("AC-REL-24"));
 	}
 
+		//A scanner types the EAN and Return: the part is taken
+	void aScannedEanThenReturnAccepts()
+	{
+		QTemporaryDir dir;
+		const QString usual = MaterialList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {MaterialList::setConfiguredPath(usual);});
+		const QString path = dir.filePath(QStringLiteral("eans.csv"));
+		MaterialList::setConfiguredPath(path);
+		QVERIFY(MaterialList::createFile(path));
+		MaterialRecord lamp_part;
+		lamp_part.setValue(QStringLiteral("manufacturer"), QStringLiteral("Acme"));
+		lamp_part.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("AC-LMP"));
+		lamp_part.setValue(QStringLiteral("ean"), QStringLiteral("4006381333931"));
+		QVERIFY(MaterialList::appendRecord(path, lamp_part));
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QString lamp = define(project, QStringLiteral("lamp-ean"), QStringLiteral("simple"), QStringLiteral("simple"));
+		Element *symbol = place(project, folio, lamp, QStringLiteral("H"));
+		QVERIFY(symbol);
+		PlaceLabelPartDialog dialog(symbol);
+		dialog.show();
+		QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+		QLineEdit *part = dialog.findChild<QLineEdit *>(QStringLiteral("placePart"));
+		QVERIFY(part);
+		part->setFocus();
+		QTest::keyClicks(part, QStringLiteral("4006381333931"));
+		QTest::keyClick(part, Qt::Key_Return);
+		QCOMPARE(dialog.result(), int(QDialog::Accepted));
+		QCOMPARE(dialog.record().value(QStringLiteral("manufacturer_reference")),
+				 QStringLiteral("AC-LMP"));
+	}
+
 	void returnAcceptsAfterAPartIsChosen()
 	{
 		QETProject project;

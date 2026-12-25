@@ -96,6 +96,11 @@ class tst_partsearch : public QObject
 		record.setValue(QStringLiteral("GTIN"), QStringLiteral("4006381333931"));
 		QVERIFY(scoreOf(record, QStringLiteral("4006381333931")) > 0);
 		QCOMPARE(scoreOf(record, QStringLiteral("333")), -1);
+			//Never below the same number in another field
+		MaterialRecord both = part(QStringLiteral("4006381333931"), QStringLiteral("relay"));
+		const int number_only = scoreOf(both, QStringLiteral("4006381333931"));
+		both.setValue(QStringLiteral("ean"), QStringLiteral("4006381333931"));
+		QCOMPARE(scoreOf(both, QStringLiteral("4006381333931")), number_only);
 	}
 
 	void emptyTextReturnsAllInListOrder()
