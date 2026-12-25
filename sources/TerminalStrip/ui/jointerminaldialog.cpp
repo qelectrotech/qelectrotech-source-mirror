@@ -78,6 +78,54 @@ namespace
 		return drawings_;
 	}
 
+		///The clamping points a block has in use
+	struct UsedPoints
+	{
+			///A wire lands on it
+		QVector<int> wired;
+			///Of a symbol with no wire yet, all its connection points
+		QVector<int> waiting;
+			///Those of waiting such a symbol can miss: the common terminal
+			///symbol has three connection points and uses two
+		QVector<int> spare;
+	};
+
+	UsedPoints usedPoints(const QSharedPointer<RealTerminal> &head)
+	{
+		UsedPoints used_;
+		QVector<int> needed_;
+		for (const auto &drawing_ : drawingsOf(head))
+		{
+			if (!drawing_ || !drawing_->element()) {
+				continue;
+			}
+			QVector<int> wired_, all_;
+			for (Terminal *pin_ : drawing_->element()->terminals())
+			{
+				const int point_ = RealTerminal::clampingPointOf(pin_);
+				if (!all_.contains(point_)) {
+					all_ << point_;
+				}
+				if (!pin_->conductors().isEmpty()) {
+					wired_ << point_;
+				}
+			}
+			if (wired_.isEmpty()) {
+				used_.waiting << all_;
+				needed_ << all_.mid(0, 2);
+				used_.spare << all_.mid(2);
+			} else {
+				used_.wired << wired_;
+			}
+		}
+		const auto drop_ = [](QVector<int> &from, const QVector<int> &points) {
+			from.removeIf([&points](int point) {return points.contains(point);});
+		};
+		drop_(used_.waiting, used_.wired);
+		drop_(used_.spare, used_.wired + needed_);
+		return used_;
+	}
+
 	QString pointsText(const QVector<int> &points)
 	{
 		QStringList list_;
@@ -240,26 +288,10 @@ QVector<int> JoinTerminalDialog::takenPoints(
 	if (!head) {
 		return taken_;
 	}
-	for (const auto &drawing_ : drawingsOf(head))
-	{
-		if (!drawing_ || !drawing_->element()) {
-			continue;
-		}
-		QVector<int> points_;
-		for (Terminal *pin_ : drawing_->element()->terminals()) {
-			if (!pin_->conductors().isEmpty()) {
-				points_ << RealTerminal::clampingPointOf(pin_);
-			}
-		}
-		if (points_.isEmpty()) {
-			for (Terminal *pin_ : drawing_->element()->terminals()) {
-				points_ << RealTerminal::clampingPointOf(pin_);
-			}
-		}
-		for (int point_ : std::as_const(points_)) {
-			if (!taken_.contains(point_)) {
-				taken_ << point_;
-			}
+	const UsedPoints used_ = usedPoints(head);
+	for (int point_ : used_.wired + used_.waiting) {
+		if (!taken_.contains(point_)) {
+			taken_ << point_;
 		}
 	}
 	std::sort(taken_.begin(), taken_.end());
@@ -293,7 +325,8 @@ QVector<int> JoinTerminalDialog::freePoints(
  * turn. The wired ones get the free points; one without a wire gets what
  * is left, else the point of the one before it: left out, it would count
  * on to a point the block does not have. A symbol with no wire yet needs
- * a point for each.
+ * a point for each. When too few are free, a point that a symbol of the
+ * block with no wire yet can miss is proposed too, the highest first.
  */
 QVector<int> JoinTerminalDialog::proposedPoints(const TerminalElement *symbol,
 		const QSharedPointer<RealTerminal> &head, bool *enough)
@@ -317,6 +350,22 @@ QVector<int> JoinTerminalDialog::proposedPoints(const TerminalElement *symbol,
 			? wired_.count(true) : count_);
 	QVector<int> free_ = freePoints(head, count_);
 	if (enough) {
+		*enough = free_.size() >= needed_;
+	}
+	QVector<int> lent_ = usedPoints(head).spare;
+	std::sort(lent_.begin(), lent_.end());
+	const int last_ = pointCount(head);
+		//One without a wire can do with two as well
+	const int wanted_ = wired_.contains(true) ? needed_ : std::min(count_, 2);
+	while (free_.size() < wanted_ && !lent_.isEmpty())
+	{
+		const int point_ = lent_.takeLast();
+		if (!free_.contains(point_) && (last_ == 0 || point_ <= last_)) {
+			free_ << point_;
+		}
+	}
+	std::sort(free_.begin(), free_.end());
+	if (enough && wired_.contains(true)) {
 		*enough = free_.size() >= needed_;
 	}
 	if (free_.size() < needed_ || free_.size() >= count_
@@ -515,21 +564,32 @@ void JoinTerminalDialog::chosenChanged()
  */
 void JoinTerminalDialog::updateNote()
 {
-	if (!m_too_few_for.isEmpty() && m_points->text() == m_too_few_points) {
-		m_note->setText(m_too_few_for);
-		return;
-	}
 	m_note->clear();
 	const auto head_ = chosen();
 	if (!head_ || !m_symbol) {
 		return;
 	}
-	const QVector<int> twice_ = takenTwice(m_symbol, head_, m_points->text());
-	if (!twice_.isEmpty()) {
-		//: %1 is a list of numbers such as "1,2"
-		m_note->setText(tr("Already taken in this block: clamping points %1.")
-						.arg(pointsText(twice_)));
+		//One a wire lands on is taken; one of a symbol with no wire yet
+		//may stay free of wires
+	const QVector<int> wired_ = usedPoints(head_).wired;
+	QVector<int> taken_, waiting_;
+	for (int point_ : takenTwice(m_symbol, head_, m_points->text())) {
+		(wired_.contains(point_) ? taken_ : waiting_) << point_;
 	}
+	QStringList notes_;
+	if (!m_too_few_for.isEmpty() && m_points->text() == m_too_few_points) {
+		notes_ << m_too_few_for;
+	} else if (!taken_.isEmpty()) {
+		//: %1 is a list of numbers such as "1,2"
+		notes_ << tr("Already taken in this block: clamping points %1.")
+				  .arg(pointsText(taken_));
+	}
+	if (!waiting_.isEmpty()) {
+		//: %1 is a list of numbers such as "1,2"
+		notes_ << tr("Also named by a symbol of this block that has no wire "
+					 "yet: clamping points %1.").arg(pointsText(waiting_));
+	}
+	m_note->setText(notes_.join(QLatin1Char(' ')));
 }
 
 void JoinTerminalDialog::updateOk()

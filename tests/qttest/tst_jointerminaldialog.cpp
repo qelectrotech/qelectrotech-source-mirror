@@ -244,6 +244,51 @@ class tst_jointerminaldialog : public QObject
 		QVERIFY(enough_);
 	}
 
+		//A symbol of the block that has no wire yet names three points and
+		//will use two: its third is proposed when it is needed, and said
+	void aPointAnUnwiredSymbolCanMissIsLent()
+	{
+		TerminalElement *symbol_ = symbolOf(m_head);
+		setForm(m_other, ElementData::TFormFeedThrough4);
+		wireOnly(m_other, {});
+		wireOnly(m_head, {0, 1});
+		QCOMPARE(JoinTerminalDialog::takenPoints(m_other), QVector<int>({1, 2, 3}));
+		bool enough_ = false;
+		const auto proposed_ = [&]() {
+			return JoinTerminalDialog::proposedPoints(symbol_, m_other, &enough_);
+		};
+		QCOMPARE(proposed_(), QVector<int>({3, 4, 4}));
+		QVERIFY(enough_);
+		{
+			JoinTerminalDialog dialog_(symbol_);
+			dialog_.findChild<QLineEdit *>(QStringLiteral("m_filter"))->setText(m_other->label());
+			auto *points_ = dialog_.findChild<QLineEdit *>(QStringLiteral("m_points"));
+			auto *note_ = dialog_.findChild<QLabel *>(QStringLiteral("m_note"));
+			QCOMPARE(points_->text(), QStringLiteral("3,4,4"));
+			QVERIFY(note_->text().startsWith(QStringLiteral("Also named")));
+			QVERIFY(note_->text().endsWith(QStringLiteral(" 3.")));
+			points_->setText(QStringLiteral("4,4,4"));
+			QVERIFY(note_->text().isEmpty());
+		}
+			//One wire needs one point: the free one
+		wireOnly(m_head, {0});
+		QCOMPARE(proposed_().first(), 4);
+		QVERIFY(enough_);
+			//Three wires: 1 and 2 are not lent
+		wireOnly(m_head, {0, 1, 2});
+		QVERIFY(!proposed_().contains(2));
+		QVERIFY(!enough_);
+			//Neither has a wire
+		wireOnly(m_head, {});
+		QCOMPARE(proposed_(), QVector<int>({3, 4, 4}));
+		QVERIFY(!enough_);
+			//A block of two points has none to lend
+		setForm(m_other, ElementData::TFormFeedThrough2);
+		wireOnly(m_head, {0, 1});
+		QVERIFY(proposed_().isEmpty());
+		QVERIFY(!enough_);
+	}
+
 		//A symbol with no wire yet whose list is shorter than it has
 		//connection points: the list goes on counting
 	void aShortListGoesOnCounting()
