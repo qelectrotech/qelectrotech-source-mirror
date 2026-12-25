@@ -549,6 +549,38 @@ private slots:
 
 		/// Switched on, dragged to the other side and shaped there: all
 		/// undone and done again, the last shape is still the last
+		/// Also on a folio which was not built when the setting was switched
+	void switchedBeforeTheFolioWasBuilt()
+	{
+		QTemporaryDir dir;
+		const QString file = dir.filePath(QStringLiteral("two.qet"));
+		{
+			QETProject project;
+			project.addNewDiagram();
+			QVERIFY(shaped(project, project.addNewDiagram()).wire);
+			project.setFilePath(file);
+			QVERIFY(project.write().isOk());
+		}
+		QETProject project(file);
+		if (!project.unloadedFolioCount()) QSKIP("All folios are built at once");
+		QUndoStack *stack = project.undoStack();
+		stack->push(new KeepWireRoutesCommand(&project, true));
+		QVERIFY(project.unloadedFolioCount());
+		Diagram *diagram = project.diagrams().last();
+		QCOMPARE(diagram->conductors().size(), 1);
+		Conductor *wire = diagram->conductors().first();
+		const Points first = drawn(wire);
+		drag(diagram, {wire->terminal1->parentElement()}, {600, 0});
+		QVERIFY(wire->moveSegment(2, 30, 0));
+		const Points last = drawn(wire);
+		for (int times = 0 ; times < 2 ; ++times) {
+			for (int i = 0 ; i < 3 ; ++i) stack->undo();
+			QCOMPARE(drawn(wire), first);
+			for (int i = 0 ; i < 3 ; ++i) stack->redo();
+			QCOMPARE(drawn(wire), last);
+		}
+	}
+
 	void switchedAgainAShapeStaysTheLast()
 	{
 		QETProject project;

@@ -38,34 +38,52 @@ KeepWireRoutesCommand::KeepWireRoutesCommand(QETProject *project, bool keep, QUn
 				 : QObject::tr("Do not keep the routes of wires", "undo caption"));
 }
 
-void KeepWireRoutesCommand::redo()
+/**
+	@brief KeepWireRoutesCommand::shapes
+	@return the shapes each wire on the built folios was given
+*/
+KeepWireRoutesCommand::Shapes KeepWireRoutesCommand::shapes() const
 {
-	m_before.clear();
+	Shapes shapes;
 	for (Diagram *diagram : m_project->builtFolios()) {
 		for (Conductor *conductor : diagram->conductors()) {
 			const ConductorProfilesGroup profiles = conductor->profiles();
 			if (std::any_of(profiles.cbegin(), profiles.cend(),
 							[](const ConductorProfile &profile) {return !profile.isNull();}))
-				m_before.append({conductor, profiles});
+				shapes.append({conductor, profiles});
 		}
 	}
+	return shapes;
+}
+
+void KeepWireRoutesCommand::restore(const Shapes &shapes)
+{
+	for (const auto &[conductor, profiles] : shapes)
+		if (conductor) conductor->restoreProfiles(profiles);
+}
+
+void KeepWireRoutesCommand::redo()
+{
+	const Shapes now = shapes();
 	m_project->setKeepsWireRoutes(m_keep);
 		//Done again, the wires get the shapes they took the first time:
 		//taken anew they would count as newer than those of the steps after
 		//this one, which are still to be done again
 	if (m_done) {
-		for (const auto &[conductor, profiles] : std::as_const(m_after))
-			if (conductor) conductor->restoreProfiles(profiles);
+		restore(now);
+		restore(m_after);
 		return;
 	}
 	m_done = true;
+	m_before = now;
 	for (const auto &wire : std::as_const(m_before))
 		if (wire.first) m_after.append({wire.first, wire.first->profiles()});
 }
 
 void KeepWireRoutesCommand::undo()
 {
+	const Shapes now = shapes();
 	m_project->setKeepsWireRoutes(!m_keep);
-	for (const auto &[conductor, profiles] : std::as_const(m_before))
-		if (conductor) conductor->restoreProfiles(profiles);
+	restore(now);
+	restore(m_before);
 }

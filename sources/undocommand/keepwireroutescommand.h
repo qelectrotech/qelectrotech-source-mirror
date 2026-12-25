@@ -30,7 +30,8 @@ class QETProject;
 	Switch whether the wires of a project keep their route when a symbol
 	moves (QETProject::setKeepsWireRoutes()). Each shaped wire then goes on
 	from the way it is drawn: undo gives it back the shapes it had, which
-	the steps before this one count on.
+	the steps before this one count on. A wire on a folio built only later
+	was not changed by it, and undo and redo leave it alone too.
 */
 class KeepWireRoutesCommand : public QUndoCommand
 {
@@ -41,11 +42,15 @@ class KeepWireRoutesCommand : public QUndoCommand
 		void redo() override;
 
 	private:
+		using Shapes = QList<QPair<QPointer<Conductor>, ConductorProfilesGroup>>;
+		Shapes shapes() const;
+		static void restore(const Shapes &shapes);
+
 		QETProject *m_project;
 		bool m_keep;
 		bool m_done = false;
-		QList<QPair<QPointer<Conductor>, ConductorProfilesGroup>> m_before;
-		QList<QPair<QPointer<Conductor>, ConductorProfilesGroup>> m_after;
+		Shapes m_before;
+		Shapes m_after;
 };
 
 #endif // KEEPWIREROUTESCOMMAND_H
