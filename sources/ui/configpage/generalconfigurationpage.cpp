@@ -214,6 +214,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_update_follows_moved_origin_cb->setChecked(Element::updateFollowsMovedOrigin());
 	ui->m_selection_frame_radius_sb->setValue(QGIUtility::selectionFrameRadius());
 	ui->m_strong_selection_cb->setChecked(QGIUtility::strongSelection());
+	ui->m_pick_nearest_symbol_cb->setChecked(QGIUtility::pickNearestSymbol());
 	ui->m_zoom_out_beyond_folio->setChecked(settings.value("diagrameditor/zoom-out-beyond-of-folio", false).toBool());
 	ui->m_zoom_step_sb->setValue(DiagramView::zoomStep());
 	ui->m_jump_zoom_sb->setValue(DiagramView::jumpZoom());
@@ -687,6 +688,7 @@ void GeneralConfigurationPage::applyConf()
 	Element::setUpdateFollowsMovedOrigin(ui->m_update_follows_moved_origin_cb->isChecked());
 	QGIUtility::setSelectionFrameRadius(ui->m_selection_frame_radius_sb->value());
 	QGIUtility::setStrongSelection(ui->m_strong_selection_cb->isChecked());
+	QGIUtility::setPickNearestSymbol(ui->m_pick_nearest_symbol_cb->isChecked());
 	settings.setValue("diagrameditor/zoom-out-beyond-of-folio", ui->m_zoom_out_beyond_folio->isChecked());
 	DiagramView::setZoomStep(ui->m_zoom_step_sb->value());
 	DiagramView::setJumpZoom(ui->m_jump_zoom_sb->value());

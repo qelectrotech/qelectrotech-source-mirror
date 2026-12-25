@@ -152,6 +152,10 @@ class DynamicElementTextItem : public DiagramTextItem
 		QRectF boundingRect() const override;
 		QPainterPath shape() const override;
 		bool contains(const QPointF &point) const override;
+		bool showsNothing() const;
+		bool collidesWithPath(
+				const QPainterPath &path,
+				Qt::ItemSelectionMode mode = Qt::IntersectsItemShape) const override;
 		void setXref_item(Qt::AlignmentFlag m_exHrefPos, int slave_offset = 0);
 
 		void setKeepVisualRotation(bool set);

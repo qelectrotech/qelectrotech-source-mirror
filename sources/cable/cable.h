@@ -151,13 +151,18 @@ struct CableProperties
 		///Length, typed in by hand
 	QString length;
 		/**
-			Who makes the cable and the number it is ordered by -- the
-			same two fields an element has, under the same names, so the
-			parts list counts a cable like any other part. Neither is
-			drawn: they are what is bought, not what is read on the sheet.
+			What the cable is bought as: the part fields an element has,
+			under the same names, so the parts list counts a cable like
+			any other part. Only the article number is named otherwise:
+			an element keeps it as "designation", which is the name of a
+			cable. None is drawn: they are what is bought, not what is
+			read on the sheet.
 		*/
 	QString manufacturer;
 	QString manufacturer_reference;
+	QString article_number;
+	QString machine_manufacturer_reference;
+	QString supplier;
 		///Cross-section of each core, e.g. 1.5 mm². Not drawn: every
 		///wire which is a core of this cable takes it as its own
 	QString cross_section;
@@ -206,6 +211,10 @@ struct CableProperties
 				&& length == other.length
 				&& manufacturer == other.manufacturer
 				&& manufacturer_reference == other.manufacturer_reference
+				&& article_number == other.article_number
+				&& machine_manufacturer_reference
+						== other.machine_manufacturer_reference
+				&& supplier == other.supplier
 				&& cross_section == other.cross_section
 				&& comment == other.comment
 				&& show_designation == other.show_designation
@@ -303,7 +312,7 @@ class Cable : public QObject
 		void setLength(const QString &length);
 		QString manufacturer() const;
 		void setManufacturer(const QString &manufacturer);
-			///The part number the cable is ordered by
+			///The number the cable is ordered by
 		QString manufacturerReference() const;
 		void setManufacturerReference(const QString &reference);
 			///Cross-section of each core, e.g. 1.5 mm²
@@ -394,6 +403,9 @@ class Cable : public QObject
 		QString m_length;
 		QString m_manufacturer;
 		QString m_manufacturer_reference;
+		QString m_article_number;
+		QString m_machine_manufacturer_reference;
+		QString m_supplier;
 		QString m_cross_section;
 		QString m_comment;
 		QString m_type;

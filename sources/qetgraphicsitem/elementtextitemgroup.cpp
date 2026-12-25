@@ -739,6 +739,41 @@ QRectF ElementTextItemGroup::boundingRect() const
 	return rect;
 }
 
+/**
+	@brief ElementTextItemGroup::contains
+	A group whose texts all show nothing leaves the mouse to a symbol
+	drawn nearer, as each of its texts does
+	(@see DynamicElementTextItem::collidesWithPath)
+*/
+bool ElementTextItemGroup::contains(const QPointF &point) const
+{
+	return QGraphicsItemGroup::contains(point)
+			&& !(showsNothing() && m_parent_element->leftToNearerSymbol(
+					 mapToItem(m_parent_element, point)));
+}
+
+bool ElementTextItemGroup::collidesWithPath(const QPainterPath &path,
+											Qt::ItemSelectionMode mode) const
+{
+	return QGraphicsItemGroup::collidesWithPath(path, mode)
+			&& !(mode == Qt::IntersectsItemShape && showsNothing()
+				 && m_parent_element->leftToNearerSymbol(
+					 mapToItem(m_parent_element, path)));
+}
+
+/**
+	@brief ElementTextItemGroup::showsNothing
+	@return true if nothing of this group of a symbol is drawn
+*/
+bool ElementTextItemGroup::showsNothing() const
+{
+	if (!m_parent_element || m_frame || m_slave_Xref_item)
+		return false;
+	const auto list = texts();
+	return std::all_of(list.cbegin(), list.cend(),
+					   [](const DynamicElementTextItem *text) {return text->showsNothing();});
+}
+
 void ElementTextItemGroup::setRotation(qreal angle)
 {	
 	QGraphicsItemGroup::setRotation(angle);
