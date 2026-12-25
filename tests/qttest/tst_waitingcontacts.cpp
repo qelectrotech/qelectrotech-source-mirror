@@ -913,6 +913,28 @@ class tst_waitingcontacts : public QObject
 		QCOMPARE(shown(project.buildSymbol(uuid)), QStringLiteral("coil K5"));
 	}
 
+		/// Linked and let go from the coil's side is one step: done again,
+		/// the contact waits for none
+	void letGoFromTheCoilAndDoneAgain()
+	{
+		Plant plant;
+		type(plant.contact, "K5");
+		QUndoStack *stack = plant.project.undoStack();
+		auto *link = new LinkElementCommand(plant.coil);
+		link->setLink(QList<Element *>({plant.contact}));
+		stack->push(link);
+		QCOMPARE(plant.contact->linkedElements(), QList<Element *>({plant.coil}));
+		auto *unlink = new LinkElementCommand(plant.coil);
+		unlink->unlinkAll();
+		stack->push(unlink);
+		QCOMPARE(stack->count(), 2);
+		QVERIFY(DeviceById::waitingId(plant.contact).isEmpty());
+		stack->undo();
+		QCOMPARE(DeviceById::waitingId(plant.contact), QStringLiteral("K5"));
+		stack->redo();
+		QVERIFY(DeviceById::waitingId(plant.contact).isEmpty());
+	}
+
 		/// A copy keeps neither the ID nor how it was kept
 	void aCopyForgetsHowItWaited()
 	{

@@ -377,7 +377,7 @@ void LinkElementCommand::unlinkAll()
 void LinkElementCommand::setWaitingId(const QString &id)
 {
 	m_linked_after.clear();
-	m_waiting_id = id;
+	m_waiting_id = DeviceById::toKeep(m_element, id);
 }
 
 /**
@@ -396,12 +396,17 @@ void LinkElementCommand::updateWaitingIds()
 			if (!m_linked_before.contains(elmt)) contacts << elmt;
 		for (Element *elmt : std::as_const(m_linked_before))
 			if (!m_linked_after.contains(elmt)) contacts << elmt;
+			//Linked and let go by two steps which are one now
+		for (auto it = m_labels_before.cbegin() ;
+			 it != m_labels_before.cend() ; ++it)
+			if (!contacts.contains(it.key())) contacts << it.key();
 	}
 	for (Element *contact : std::as_const(contacts)) {
 		if (!DeviceById::canWait(contact)) continue;
 		if (!m_labels_before.contains(contact))
 			m_labels_before.insert(contact, DeviceById::keptId(contact));
-		DeviceById::setWaitingId(contact, contact == m_element ? m_waiting_id : QString());
+		DeviceById::setKeptId(contact, contact == m_element
+							  ? m_waiting_id : DeviceById::KeptId());
 	}
 }
 
