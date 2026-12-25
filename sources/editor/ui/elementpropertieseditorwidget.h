@@ -139,6 +139,8 @@ class ElementPropertiesEditorWidget : public QDialog
 	private:
 		Ui::ElementPropertiesEditorWidget *ui;
 		ElementData m_data;
+			//the layout picture being edited, kept in m_data on OK only
+		ElementData::ReferenceData m_layout_reference;
 			/// The symbol's connections, while the dialog is open
 		QList<Connection> m_connections;
 

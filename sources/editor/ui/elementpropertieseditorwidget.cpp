@@ -241,6 +241,7 @@ ElementPropertiesEditorWidget::ElementPropertiesEditorWidget(ElementData data, Q
 {
 	ui->setupUi(this);
 	QET::trackDialogGeometry(this);
+	m_layout_reference = m_data.m_layout_reference;
 	setUpLayoutReference();
 	setUpInterface();
 	upDateInterface();
@@ -1052,6 +1053,23 @@ void ElementPropertiesEditorWidget::junctionRoleChanged(int row)
 }
 
 /**
+	@brief onWhite
+	@return @p pixmap drawn on white, so a black drawing with a transparent
+	background stays readable on a dark palette
+*/
+static QPixmap onWhite(const QPixmap &pixmap)
+{
+	if (pixmap.isNull())
+		return pixmap;
+	QPixmap result(pixmap.size());
+	result.setDevicePixelRatio(pixmap.devicePixelRatio());
+	result.fill(Qt::white);
+	QPainter painter(&result);
+	painter.drawPixmap(0, 0, pixmap);
+	return result;
+}
+
+/**
 	@brief ElementPropertiesEditorWidget::setUpLayoutReference
 	The picture of the device for a cabinet layout: "Choose…" offers a
 	file or a symbol of the collection. The buttons are connected to
@@ -1072,11 +1090,11 @@ void ElementPropertiesEditorWidget::setUpLayoutReference()
 
 /**
 	@brief ElementPropertiesEditorWidget::updateLayoutReference
-	Shows m_data.m_layout_reference, without changing it
+	Shows the picture being edited, without changing it
 */
 void ElementPropertiesEditorWidget::updateLayoutReference()
 {
-	const ElementData::ReferenceData &ref = m_data.m_layout_reference;
+	const ElementData::ReferenceData &ref = m_layout_reference;
 	const QSignalBlocker blocker(ui->m_layout_reference_convert_cb);
 	ui->m_layout_reference_clear_pb->setEnabled(!ref.isEmpty());
 
@@ -1094,9 +1112,9 @@ void ElementPropertiesEditorWidget::updateLayoutReference()
 		if (!ref.data.isEmpty())
 			ui->m_layout_reference_preview_lbl->setPixmap(layoutReferencePreview(ref.data, ref.format));
 		else if (location.exist())
-			ui->m_layout_reference_preview_lbl->setPixmap(
+			ui->m_layout_reference_preview_lbl->setPixmap(onWhite(
 						ElementPictureFactory::instance()->pixmap(location).scaled(
-							48, 48, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+							48, 48, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
 		else
 			ui->m_layout_reference_preview_lbl->setPixmap(QPixmap());
 	} else {
@@ -1123,7 +1141,9 @@ QPixmap ElementPropertiesEditorWidget::layoutReferencePreview(const QByteArray &
 		if (!renderer.isValid())
 			return QPixmap();
 		QPixmap pixmap(target_size);
-		pixmap.fill(Qt::transparent);
+			//on white, like the sheet the picture is drawn for: black
+			//ink stays readable on a dark palette
+		pixmap.fill(Qt::white);
 		QPainter painter(&pixmap);
 		QSizeF svg_size = renderer.viewBoxF().size();
 		if (svg_size.isEmpty())
@@ -1142,7 +1162,7 @@ QPixmap ElementPropertiesEditorWidget::layoutReferencePreview(const QByteArray &
 	QPixmap pixmap;
 	if (!pixmap.loadFromData(data))
 		return QPixmap();
-	return pixmap.scaled(target_size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+	return onWhite(pixmap.scaled(target_size, Qt::KeepAspectRatio, Qt::SmoothTransformation));
 }
 
 /**
@@ -1194,10 +1214,10 @@ void ElementPropertiesEditorWidget::pickLayoutReferenceFile()
 		return;
 	}
 
-	m_data.m_layout_reference = ElementData::ReferenceData();
-	m_data.m_layout_reference.source = QStringLiteral("direct");
-	m_data.m_layout_reference.data = data;
-	m_data.m_layout_reference.format = format;
+	m_layout_reference = ElementData::ReferenceData();
+	m_layout_reference.source = QStringLiteral("direct");
+	m_layout_reference.data = data;
+	m_layout_reference.format = format;
 	updateLayoutReference();
 }
 
@@ -1219,9 +1239,9 @@ void ElementPropertiesEditorWidget::pickLayoutReferenceElement()
 		return;
 	}
 
-	m_data.m_layout_reference = ElementData::ReferenceData();
-	m_data.m_layout_reference.source = QStringLiteral("reference");
-	m_data.m_layout_reference.reference = location.toString();
+	m_layout_reference = ElementData::ReferenceData();
+	m_layout_reference.source = QStringLiteral("reference");
+	m_layout_reference.reference = location.toString();
 	updateLayoutReference();
 }
 
@@ -1230,7 +1250,7 @@ void ElementPropertiesEditorWidget::pickLayoutReferenceElement()
 */
 void ElementPropertiesEditorWidget::clearLayoutReference()
 {
-	m_data.m_layout_reference = ElementData::ReferenceData();
+	m_layout_reference = ElementData::ReferenceData();
 	updateLayoutReference();
 }
 
@@ -1242,7 +1262,7 @@ void ElementPropertiesEditorWidget::clearLayoutReference()
 */
 void ElementPropertiesEditorWidget::convertLayoutReference(bool checked)
 {
-	ElementData::ReferenceData &ref = m_data.m_layout_reference;
+	ElementData::ReferenceData &ref = m_layout_reference;
 	if (ref.source != QLatin1String("reference"))
 		return;
 
@@ -1269,6 +1289,9 @@ void ElementPropertiesEditorWidget::convertLayoutReference(bool checked)
 */
 void ElementPropertiesEditorWidget::on_m_buttonBox_accepted()
 {
+		//The layout picture is edited apart and only kept on OK: Cancel
+		//leaves the symbol's picture as it was
+	m_data.m_layout_reference = m_layout_reference;
 	m_data.m_type = ui->m_base_type_cb->currentData().value<ElementData::Type>();
 	const QString typed_layer = ui->m_default_layer_cb->currentText().trimmed();
 	const int matched_idx = ui->m_default_layer_cb->findText(typed_layer);

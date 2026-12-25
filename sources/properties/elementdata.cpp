@@ -333,11 +333,32 @@ QDomElement ElementData::kindInfoToXml(QDomDocument &document)
 }
 
 /**
+	@brief isPlainXmlText
+	@return true if @p data can go into a CDATA section unchanged: UTF-8
+	text with no character XML forbids and no "]]>", which would end the
+	section early. An SVG saved in UTF-16 or gzip-compressed is not.
+*/
+static bool isPlainXmlText(const QByteArray &data)
+{
+	if (data.contains(QByteArrayLiteral("]]>")))
+		return false;
+	const QString text = QString::fromUtf8(data);
+	if (text.toUtf8() != data)
+		return false;
+	for (const QChar c : text) {
+		if (c.unicode() < 0x20 && c != u'\t' && c != u'\n' && c != u'\r')
+			return false;
+		if (c.unicode() == 0xFFFE || c.unicode() == 0xFFFF)
+			return false;
+	}
+	return true;
+}
+
+/**
 	@brief ElementData::referenceDataToXml
 	Writes @p ref as an element named @p tag_name. An SVG is written as a
 	CDATA section, readable in the .elmt; any other file, and an SVG that
-	contains "]]>" (which would end the CDATA section early), as base64
-	with encoding="base64".
+	isPlainXmlText() refuses, as base64 with encoding="base64".
 */
 QDomElement ElementData::referenceDataToXml(QDomDocument &document,
 											const ReferenceData &ref,
@@ -353,8 +374,7 @@ QDomElement ElementData::referenceDataToXml(QDomDocument &document,
 
 	if (!ref.data.isEmpty()) {
 		element.setAttribute(QStringLiteral("format"), ref.format);
-		if (ref.format == QLatin1String("svg")
-				&& !ref.data.contains(QByteArrayLiteral("]]>"))) {
+		if (ref.format == QLatin1String("svg") && isPlainXmlText(ref.data)) {
 			element.appendChild(document.createCDATASection(QString::fromUtf8(ref.data)));
 		} else {
 			element.setAttribute(QStringLiteral("encoding"), QStringLiteral("base64"));

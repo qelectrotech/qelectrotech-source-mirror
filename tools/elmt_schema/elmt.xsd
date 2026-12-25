@@ -204,6 +204,7 @@
         <xs:element name="elementInformations" type="elementInformations" minOccurs="0"/>
         <xs:element name="customInformations" type="customInformations" minOccurs="0"/>
         <xs:element name="informations" type="xs:string" minOccurs="0"/>
+        <xs:element name="layoutReference" type="layoutReference" minOccurs="0"/>
         <xs:element name="description" type="description"/>
       </xs:all>
       <xs:attribute name="type" use="required">
@@ -291,6 +292,42 @@
         </xs:complexType>
       </xs:element>
     </xs:sequence>
+  </xs:complexType>
+
+  <!-- The picture of the device for a cabinet layout: a file embedded
+       in the symbol (source="direct"), or another symbol of the collection
+       (source="reference"), optionally with that symbol converted to SVG.
+       The file is the text: an SVG as is (CDATA), anything else base64. -->
+  <xs:complexType name="layoutReference">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="source" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="direct"/>
+              <xs:enumeration value="reference"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="reference" type="xs:string"/>
+        <xs:attribute name="format">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="svg"/>
+              <xs:enumeration value="png"/>
+              <xs:enumeration value="jpg"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="encoding">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="base64"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
   </xs:complexType>
 
   <xs:complexType name="kindInformations">

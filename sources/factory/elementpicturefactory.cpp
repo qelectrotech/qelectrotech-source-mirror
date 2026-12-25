@@ -25,6 +25,7 @@
 #include <qetunits.h>
 #include <qetversion.h>
 #include <utils/qetutils.h>
+#include <print/printdrawing.h>
 
 #include <QAbstractTextDocumentLayout>
 #include <QBuffer>
@@ -365,9 +366,23 @@ QByteArray ElementPictureFactory::getSvg(const ElementsLocation &location)
 		//The picture is drawn around the hotspot
 	if (pic.isNull())
 		return QByteArray();
+		//A QPicture does not count the full extent of its texts: take the
+		//box the symbol declares too (width, height and hotspot, which the
+		//symbol editor fits around every part, texts included)
+	QRect content_rect = pic.boundingRect();
+	{
+		auto root = location.pugiXml().document_element();
+		const int w = qBound(0, root.attribute("width").as_int(), 1000000);
+		const int h = qBound(0, root.attribute("height").as_int(), 1000000);
+		if (w > 0 && h > 0) {
+			const QRect declared(-root.attribute("hotspot_x").as_int(),
+								 -root.attribute("hotspot_y").as_int(), w, h);
+			content_rect = content_rect.isValid() ? content_rect.united(declared)
+												  : declared;
+		}
+	}
 		//A symbol of one straight line has no height or no width: give it
 		//one pixel, so it is still drawn
-	QRect content_rect = pic.boundingRect();
 	if (content_rect.width() <= 0 && content_rect.height() <= 0)
 		return QByteArray();
 	content_rect.setWidth(qMax(content_rect.width(), 1));
@@ -379,11 +394,9 @@ QByteArray ElementPictureFactory::getSvg(const ElementsLocation &location)
 
 	QSvgGenerator generator;
 	generator.setOutputDevice(&buffer);
-		//A QPicture is recorded at 96 DPI and QSvgGenerator defaults to
-		//72: left unset, every shape would be scaled by 0.75
-	generator.setResolution(96);
-	generator.setSize(content_rect.size());
-	generator.setViewBox(QRect(QPoint(0, 0), content_rect.size()));
+		//The resolution of a QPicture, which is not 96 dpi on every
+		//system (72 on macOS), as the SVG export does
+	QetPrint::setUpSvg(generator, content_rect.size());
 	generator.setTitle(location.name());
 
 	QPainter painter(&generator);
