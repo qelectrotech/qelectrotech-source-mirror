@@ -1938,7 +1938,7 @@ QString projectDataBase::terminalName(const QUuid &terminal, const QUuid &elemen
 	from the conductor, element and link tables as they are (see
 	elementTypesOnFolios()), followed as Conductor::relatedPotentialConductors()
 	follows them over every folio: through a wire's ends, from a folio
-	report to the terminals of the first symbol it is linked to, and from a
+	report to the terminals of every report of its star, and from a
 	terminal block's terminal to its others. Nothing when a terminal block
 	on the way isolates its terminals (their groups are in its definition,
 	not in the database), @p wire has no row, or it is of another medium
@@ -1964,7 +1964,7 @@ std::optional<QSet<QUuid>> projectDataBase::potentialWires(const QUuid &wire)
 	@return the potentials of the whole project, found in one pass over the
 	conductor, element and link tables, by the rules potentialWires() follows
 	for one wire: through a wire's ends, from a folio report to the terminals
-	of the first symbol it is linked to, and from a terminal block's terminal
+	of every report of its star, and from a terminal block's terminal
 	to its others. A group is unknown when a terminal block in it isolates its
 	terminals (their groups are in its definition, not in the database): a
 	check must not call that a mismatch. Wires without a row are not listed,
@@ -2028,17 +2028,15 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 		}
 	}
 
-		//The first symbol each symbol is linked to, in one read
-	QHash<QString, QString> first_partner;
+		//The symbols each symbol is linked to, in one read
+	QHash<QString, QStringList> partners_of;
 	{
 		QSqlQuery query(db);
 		query.exec(QStringLiteral("SELECT element_uuid, linked_uuid FROM link ORDER BY element_uuid, ord, rowid"));
-		while (query.next()) {
-			const QString element = query.value(0).toString();
-			if (!first_partner.contains(element))
-				first_partner.insert(element, query.value(1).toString());
-		}
+		while (query.next())
+			partners_of[query.value(0).toString()] << query.value(1).toString();
 	}
+	QSet<QString> reports_done;
 
 		//The terminal blocks that isolate their terminals, from the table
 		//the symbols write their information through, so a .qetdb read
@@ -2059,16 +2057,34 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 		query.exec(QStringLiteral("SELECT uuid, type FROM element"));
 		while (query.next()) {
 			const QString element = query.value(0).toString();
-			const auto own = nodes_of.constFind(element);
-			if (own == nodes_of.constEnd()) continue;
 			const ElementData::Type kind = ElementData::typeFromString(query.value(1).toString());
 			if (kind & ElementData::AllReport) {
-				const auto partner = nodes_of.constFind(first_partner.value(element));
-				if (partner == nodes_of.constEnd()) continue;
-				for (int a : *own)
-					for (int b : *partner)
-						join(a, b);
-			} else if (kind & ElementData::Terminal) {
+					//Every report of a star, also through one with no wire
+				if (reports_done.contains(element)) continue;
+				reports_done << element;
+				QStringList star {element};
+				QList<int> wired;
+				int reports_with_wires = 0;
+				for (int i = 0 ; i < star.size() ; ++i) {
+					const auto nodes = nodes_of.constFind(star.at(i));
+					if (nodes != nodes_of.constEnd()) {
+						++reports_with_wires;
+						wired << nodes.value();
+					}
+					for (const QString &partner : partners_of.value(star.at(i)))
+						if (!reports_done.contains(partner)) {
+							reports_done << partner;
+							star << partner;
+						}
+				}
+				if (reports_with_wires > 1)
+					for (int a : std::as_const(wired))
+						join(wired.first(), a);
+				continue;
+			}
+			const auto own = nodes_of.constFind(element);
+			if (own == nodes_of.constEnd()) continue;
+			if (kind & ElementData::Terminal) {
 				for (int a : *own)
 					join(own->first(), a);
 				if (isolating.contains(element))
