@@ -320,6 +320,7 @@ void ElementPropertiesWidget::apply()
 				art_w->applyMultiChanges(contexts);
 			} else if (auto *term_w = qobject_cast<ElementTerminalsWidget *>(aepew)) {
 				extra_undos << term_w->associatedUndos();
+				term_w->applyMultiChanges(contexts);
 			} else if (auto *txt_w = qobject_cast<DynamicElementTextItemEditor *>(aepew)) {
 				extra_undos << txt_w->associatedUndos();
 			}

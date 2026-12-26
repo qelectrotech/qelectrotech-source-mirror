@@ -73,6 +73,10 @@ namespace TerminalStripDrawer
 			QSharedPointer<AbstractRealTerminalInterface> terminal; ///< to ask where the cable goes
 			QUuid cable_uuid;
 			int cable_slot{-1};
+				///Both edges of the strip carry wires and cables (the
+				///sides of its terminals are used): the name of the cable
+				///is written past the writing of the wires next to it
+			bool name_past_wires{false};
 			QString key() const { return CableConnection{cable_uuid, cable, {}}.key(); }
 		};
 		int upperCableCount(const AbstractTerminalStripInterface &strip,
@@ -112,6 +116,9 @@ namespace TerminalStripDrawer
 		qreal cableBoxesExtraDepth(const QVector<CableCell> &cells,
 								   const TerminalStripLayoutPattern &pattern,
 								   qreal minimum_box_depth = 0);
+			//The boxes under the strip which can stand out at its ends:
+			//those of the cores, and all of them in a project which uses
+			//the sides of its terminals. Empty otherwise.
 		QRectF coreTargetBoxBounds(const QVector<CableCell> &cells,
 								   const TerminalStripLayoutPattern &pattern,
 								   qreal minimum_box_depth = 0);
@@ -162,6 +169,46 @@ namespace TerminalStripDrawer
 		QString wireTarget(const AbstractRealTerminalInterface::Wire &wire,
 						   const QVector<AbstractRealTerminalInterface::Wire> &wires,
 						   int point_count);
+			//The wires of a terminal shared between the top and the bottom
+			//edge of the strip, by the entries of its form or by the
+			//sides of its connection points
+		struct WireSplit
+		{
+			using Wires = QVector<AbstractRealTerminalInterface::Wire>;
+			bool split{false};
+			Wires top, bottom; ///< as the terminal gives them
+			Wires top_places, bottom_places; ///< numbered within their side
+			int top_count{0}, bottom_count{0};
+
+				///The places the wires take on one side, after the cables:
+				///-1 when not split, which leaves the cables as before; 0
+				///on a side with no wire, so a cable there keeps its whole
+				///width
+			int places(bool above) const
+			{
+				if (!split) {
+					return -1;
+				}
+				return above ? (top.isEmpty() ? 0 : top_count)
+							 : (bottom.isEmpty() ? 0 : bottom_count);
+			}
+		};
+			//The wires split by the edge each gives, one with none at the
+			//top as before; not split when the project does not use the
+			//sides of its terminals, or no wire of this one has a side
+		WireSplit splitByEdge(const AbstractRealTerminalInterface &terminal,
+							  const WireSplit::Wires &wires);
+			//One cell per wire of @p split, drawn on @p rect, the body of
+			//the terminal: the top ones after @p upper_cables cables, the
+			//bottom ones after @p lower_cables
+		void appendSplitWires(QVector<WireCell> &cells, const WireSplit &split,
+							  const WireSplit::Wires &wires, const QRectF &rect,
+							  int upper_cables, int lower_cables,
+							  int point_count);
+			//Whether @p cable is drawn above the strip: by the side of its
+			//connection point, else as *Cable sides* says of the cable
+		bool cableIsAbove(const AbstractTerminalStripInterface &strip,
+						  const CableConnection &cable);
 			//The y of the lowest point the wires leaving the strip at its
 			//bottom edge reach (WireCell::below); 0 when there are none
 		qreal wiresBottom(const QVector<WireCell> &cells,

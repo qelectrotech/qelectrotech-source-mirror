@@ -3153,6 +3153,16 @@ void Diagram::refreshTerminalStrips()
 	if (!QetSettings::stripWiresShown()) {
 		return;
 	}
+	refreshTerminalStripPlans();
+}
+
+/**
+	@brief Diagram::refreshTerminalStripPlans
+	Draw the terminal strips placed on this folio again, whose size may
+	have changed too
+*/
+void Diagram::refreshTerminalStripPlans()
+{
 	for (QGraphicsItem *item : items())
 	{
 		if (item && item->type() == TerminalStripItem::Type) {
