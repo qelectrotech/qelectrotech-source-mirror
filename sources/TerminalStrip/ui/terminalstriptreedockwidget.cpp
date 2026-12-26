@@ -458,13 +458,27 @@ void TerminalStripTreeDockWidget::addFreeTerminal()
 		return;
 	}
 
-		//Sort the terminal element by label
-	std::sort(vector_.begin(), vector_.end(), [](TerminalElement *a, TerminalElement *b)
-	{
-		return QETUtils::naturalLessThan(
-					a->elementData().m_informations.value(QETInformation::ELMT_LABEL).toString(),
-					b->elementData().m_informations.value(QETInformation::ELMT_LABEL).toString());
-	});
+		//The label is worked out from its formula again on every read
+		//(@sa Element::withActualLabel()), so work it out once a
+		//terminal here rather than once every comparison of the sort
+	QVector<QPair<QString, TerminalElement *>> labelled;
+	labelled.reserve(vector_.size());
+	for (TerminalElement *terminal : std::as_const(vector_)) {
+		labelled.append(qMakePair(terminal->elementData().m_informations
+									  .value(QETInformation::ELMT_LABEL)
+									  .toString(),
+								  terminal));
+	}
+	std::sort(labelled.begin(), labelled.end(),
+			  [](const QPair<QString, TerminalElement *> &a,
+				 const QPair<QString, TerminalElement *> &b)
+			  {
+				  return QETUtils::naturalLessThan(a.first, b.first);
+			  });
+	vector_.clear();
+	for (const auto &entry : std::as_const(labelled)) {
+		vector_.append(entry.second);
+	}
 
 	auto free_terminal_item = ui->m_tree_view->topLevelItem(1);
 

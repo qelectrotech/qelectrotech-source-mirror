@@ -623,6 +623,15 @@ class projectDataBase : public QObject
 
 	public:
 		void spareTerminalsChanged();
+			/**
+				A folio's number changed without its place changing: the
+				labels and wire texts made from a formula show it, and so
+				do the copies of the label each symbol stores (@sa
+				Element::refreshStoredLabel()), and the folio's own rows
+				(diagram, diagram_info). Brought up to date at the next
+				updateDB().
+			*/
+		void folioNumbersChanged();
 			//The name a placed symbol gave one of its terminals, so the
 			//lists read the name the drawing shows. A terminal instance
 			//is only told apart by its uuid together with its element's
@@ -692,6 +701,7 @@ class projectDataBase : public QObject
 		void putRowsInFolioOrder();
 		QHash<QString, std::pair<qint64, qint64>> folioRowRanges(const QUuid &folio);
 		void refreshFolioTexts();
+		void refreshNumberedFolioTexts();
 		bool placeFolioRows(const QUuid &folio, const QHash<QString, std::pair<qint64, qint64>> &ranges);
 		QStringList rebuildMismatches();
 		void populateElementInfoTableFromFolios();
@@ -755,6 +765,10 @@ class projectDataBase : public QObject
 		QHash<QString, qint64> m_ordered_rows;
 			//A folio was added, removed or moved since the last update
 		bool m_folio_places_changed = false;
+			//A folio's number changed since the last update: the labels
+			//and texts made from a formula show it, and so does what a
+			//symbol stores of its own label
+		bool m_folio_numbers_changed = false;
 		QSqlDatabase m_data_base;
 		QSqlQuery m_insert_elements_query,
 				  m_insert_element_info_query,

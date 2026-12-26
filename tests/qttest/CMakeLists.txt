@@ -1002,6 +1002,12 @@ qet_add_app_test(tst_symbolcustominfo tst_symbolcustominfo.cpp)
 # way a contact of a coil shows the coil's.
 qet_add_app_test(tst_plcslavelabel tst_plcslavelabel.cpp)
 
+# The label of a symbol is kept twice, as the formula it is made from and
+# as the string that formula gave: a sheet renumbered changed what the
+# drawing showed while the stored copy -- which the file and the lists
+# read -- kept the label the sheet had then.
+qet_add_app_test(tst_storedlabel tst_storedlabel.cpp)
+
 # Deleting a folio and then linking one of its symbols to another symbol:
 # undo twice brings the folio back and the symbol with the partner it had
 # before, which it used to lose entirely.
