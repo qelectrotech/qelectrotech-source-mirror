@@ -126,7 +126,8 @@ bool designationIsTaken(QETProject *project, const QString &designation)
 	the order they are met along the line. That order is what gives each
 	core its place, and therefore its colour, so it has to be the order
 	of the drawing and not the order the conductors happen to be stored
-	in.
+	in. A cable is made of wires: a conductor of another medium (a pipe, a
+	signal line) is run across without becoming a core.
 	@param diagram the folio the line is drawn on
 	@param line the line, in scene coordinates
 	@return the crossings, ordered from the start of the line
@@ -146,6 +147,7 @@ QList<CableCrossing> CableManager::crossedConductors(Diagram *diagram, const QLi
 	const QPointF direction = line.p2() - start;
 	for (Conductor *conductor : diagram->conductors())
 	{
+		if (conductor->medium() != TerminalData::Electrical) continue;
 		QPointF where;
 		if (!crossingOf(diagram, line, conductor, &where)) continue;
 

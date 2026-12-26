@@ -296,6 +296,45 @@ class tst_circuitcheck : public QObject
 			}
 		}
 
+		/// Two signal lines drawn by hand to the two terminals
+		/// of an interlock do not bridge it: they carry no potential
+		void aSignalLineJoinsNoPotential()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *diagram = project.addNewDiagram();
+			Element *k1 = nullptr, *k2 = nullptr;
+			QVERIFY(reversing(diagram, 2, &k1, &k2));
+			QVERIFY(texts(ProjectCheck::run(&project, ProjectCheck::Kind::ControlCircuit)).isEmpty());
+
+			QDomDocument definition;
+			QVERIFY(definition.setContent(QString(
+				R"(<definition type="element" link_type="simple" uuid="%1" width="20" height="40" hotspot_x="10" hotspot_y="20">
+<names><name lang="en">Instrument</name></names>
+<description><line x1="0" y1="-10" x2="0" y2="10"/>
+<terminal x="0" y="-20" orientation="n" name="S" medium="signal" uuid="%2"/></description></definition>)")
+					.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString())));
+			QVERIFY(project.embeddedElementCollection()->addElementDefinition(
+					QStringLiteral("import"), QStringLiteral("instrument"), definition.documentElement()));
+			Element *instrument = place(diagram, QStringLiteral("instrument"), QStringLiteral("LT1"));
+			QVERIFY(instrument);
+
+			int bridged = 0;
+			const QList<Element *> elements = diagram->elements();
+			for (Element *element : elements) {
+				if (!pin(element, QStringLiteral("21"))) continue;
+				for (const QString &name : {QStringLiteral("21"), QStringLiteral("22")}) {
+					Conductor *line = wire(pin(instrument, QStringLiteral("S")), pin(element, name));
+					QVERIFY(line);
+					QCOMPARE(line->medium(), TerminalData::Signal);
+				}
+				++bridged;
+			}
+			QCOMPARE(bridged, 2);
+			const QStringList found = texts(ProjectCheck::run(&project, ProjectCheck::Kind::ControlCircuit));
+			QVERIFY2(found.isEmpty(), qPrintable(found.join(QLatin1Char('\n'))));
+		}
+
 		/// No rail named and no protective device: nothing is assumed, the
 		/// note says what was not checked
 		void noSupplyIsANote()

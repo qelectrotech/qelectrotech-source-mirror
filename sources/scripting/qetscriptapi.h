@@ -741,7 +741,8 @@ class QetScriptApi : public QObject
 		bool runFlag(const QString &flag, const QStringList &args);
 		Diagram *built(Diagram *folio) const;
 		Conductor *findConductorByUuid(int folioIndex, const QString &conductorUuid, const QString &caller);
-		bool applyConductorProperties(Conductor *conductor, const ConductorProperties &properties);
+		bool applyConductorProperties(Conductor *conductor, const ConductorProperties &properties,
+									  const QString &caller);
 		bool unbuiltConductorChange(int folioIndex, const QUuid &wire, const QString &property,
 									const QString &value, bool *refused);
 		std::optional<DiagramContext> unbuiltInformation(int folioIndex, const QString &elementUuid) const;

@@ -171,7 +171,8 @@ namespace
 			visited.insert(pin);
 			for (const Conductor *wire : pin->conductors())
 			{
-				if (!wire || !wire->terminal1 || !wire->terminal2) {
+				if (!wire || !wire->terminal1 || !wire->terminal2
+					|| wire->medium() != TerminalData::Electrical) {
 					continue;
 				}
 				Terminal *far = wire->terminal1 == pin ? wire->terminal2 : wire->terminal1;
@@ -350,6 +351,7 @@ namespace
 									  : element->terminals();
 			for (auto *exit : exits) {
 				for (auto *wire : exit->conductors()) {
+					if (wire->medium() != TerminalData::Electrical) continue;
 					const auto properties = wire->ownProperties();
 					const bool same_core = !reference.m_cable_uuid.isNull()
 						&& properties.m_cable_uuid == reference.m_cable_uuid
@@ -380,6 +382,17 @@ namespace
 	}
 
 		/**
+		 * Whether @p conductor is a wire of its own: electrical, and no
+		 * core of a cable. A signal line drawn to a terminal is no wire
+		 * of the strip.
+		 */
+	bool isOwnWire(const Conductor *conductor)
+	{
+		return conductor->medium() == TerminalData::Electrical
+			&& !isCableCore(conductor->ownProperties());
+	}
+
+		/**
 		 * The wires of @p element which are no core of a cable: a cable
 		 * says where its cores go and what they are made of itself, and
 		 * is drawn under the strip with the rest of the cable. Every
@@ -396,7 +409,7 @@ namespace
 		{
 			for (const auto conductor : terminal->conductors())
 			{
-				if (!isCableCore(conductor->ownProperties())) {
+				if (isOwnWire(conductor)) {
 					wires << conductor;
 				}
 			}
@@ -1031,7 +1044,8 @@ namespace {
 			}
 			for (const Conductor *conductor : connection->conductors())
 			{
-				if (!conductor || !conductor->terminal1 || !conductor->terminal2) {
+				if (!conductor || !conductor->terminal1 || !conductor->terminal2
+					|| conductor->medium() != TerminalData::Electrical) {
 					continue;
 				}
 				Terminal *far = conductor->terminal1 == connection
@@ -1296,7 +1310,7 @@ QVector<RealTerminal::ClampedWire> RealTerminal::ownClampedWires() const
 	{
 		for (const Conductor *conductor : attached->conductors())
 		{
-			if (isCableCore(conductor->ownProperties())
+			if (!isOwnWire(conductor)
 				|| !conductor->terminal1 || !conductor->terminal2) {
 				continue;
 			}
@@ -1359,7 +1373,7 @@ QVector<QPair<QString, QStringList>> RealTerminal::wiresOfPin(Terminal *pin)
 	}
 	for (const Conductor *conductor : pin->conductors())
 	{
-		if (isCableCore(conductor->ownProperties()) || !conductor->terminal1 || !conductor->terminal2) {
+		if (!isOwnWire(conductor) || !conductor->terminal1 || !conductor->terminal2) {
 			continue;
 		}
 		Terminal *far_end = conductor->terminal1 == pin ? conductor->terminal2 : conductor->terminal1;
@@ -1850,14 +1864,16 @@ bool RealTerminal::hasEndStopAfter() const {
 
 /**
  * @brief RealTerminal::conductor
- * @return
+ * @return the number of the first wire of this terminal
  */
 QString RealTerminal::conductor() const {
 	if (m_element)
 	{
 		const auto conductors_{m_element->conductors()};
-		if (conductors_.size()) {
-			return conductors_.first()->properties().text;
+		for (const Conductor *conductor_ : conductors_) {
+			if (conductor_->medium() == TerminalData::Electrical) {
+				return conductor_->properties().text;
+			}
 		}
 	}
 	return QString();

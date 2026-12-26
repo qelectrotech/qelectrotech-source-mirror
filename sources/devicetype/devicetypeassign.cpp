@@ -90,6 +90,15 @@ namespace DeviceTypeAssign
 				else if (!old_ones.at(i)->conductors().isEmpty())
 					return false;
 			}
+				//No line goes to a terminal of another medium
+			for (Terminal *terminal : old_ones) {
+				for (const Conductor *line : terminal->conductors()) {
+					if (!map->value(line->terminal1, line->terminal1)->sameMediumAs(
+								map->value(line->terminal2, line->terminal2))
+							&& line->terminal1->sameMediumAs(line->terminal2))
+						return false;
+				}
+			}
 			return true;
 		}
 	}

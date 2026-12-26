@@ -28,12 +28,13 @@ class tst_devicetypeassign : public QObject
 	Q_OBJECT
 
 	static QString define(QETProject &project, const QString &name, const QString &link_type,
-						  int terminals, const QStringList &names = {})
+						  int terminals, const QStringList &names = {}, const QString &medium = {})
 	{
 		QString lines;
 		for (int i = 0 ; i < terminals ; ++i)
-			lines += QStringLiteral("<terminal x=\"%1\" y=\"20\" orientation=\"s\" uuid=\"%2\" name=\"%3\"/>")
-					.arg(i * 20).arg(QUuid::createUuid().toString()).arg(names.value(i));
+			lines += QStringLiteral("<terminal x=\"%1\" y=\"20\" orientation=\"s\" uuid=\"%2\" name=\"%3\"%4/>")
+					.arg(i * 20).arg(QUuid::createUuid().toString()).arg(names.value(i))
+					.arg(medium.isEmpty() ? QString() : QStringLiteral(" medium=\"%1\"").arg(medium));
 		const QString kinds = link_type == QLatin1String("slave")
 				? QStringLiteral("<kindInformations><kindInformation name=\"type\">simple</kindInformation>"
 								 "<kindInformation name=\"state\">NO</kindInformation></kindInformations>")
@@ -390,6 +391,101 @@ private slots:
 		QVERIFY(folio->elements().contains(symbol));
 		QCOMPARE(folio->conductors().size(), 1);
 		QCOMPARE(folio->undoStack().count(), steps);
+	}
+
+		/// The drawing of the type has as many terminals, but electrical
+		/// ones where the symbol has nozzles: its pipe has nowhere to go
+	void aPipeDoesNotGoToAnElectricalTerminal()
+	{
+		for (const bool piped : {true, false}) {
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			const QString vessel = define(project, QStringLiteral("vessel"), QStringLiteral("simple"), 2,
+										  {}, QStringLiteral("pipe"));
+			const QString coil = define(project, QStringLiteral("coil"), QStringLiteral("simple"), 2,
+										{QStringLiteral("A1"), QStringLiteral("A2")});
+			Element *symbol = place(folio, vessel, QStringLiteral("K1"), QPointF(100, 100));
+			Element *neighbour = place(folio, vessel, QStringLiteral("X1"), QPointF(100, 300));
+			QVERIFY(symbol && neighbour);
+			if (piped)
+				folio->addItem(new Conductor(symbol->terminals().at(0), neighbour->terminals().at(0)));
+			DeviceType type = contactor(coil);
+			project.setDeviceType(type);
+
+			const auto device = DeviceTypeAssign::deviceOf(symbol, type);
+			DeviceTypeAssign::Choice theirs;
+			for (const auto &choice : DeviceTypeAssign::choices(symbol, device))
+				if (choice.part == 0 && !choice.own_drawing) theirs = choice;
+			QCOMPARE(theirs.part, 0);
+			QString error;
+			Element *fresh = DeviceTypeAssign::apply(symbol, device, theirs, &error);
+			QCOMPARE(fresh == nullptr, piped);
+			QCOMPARE(error.isEmpty(), !piped);
+			QCOMPARE(folio->elements().contains(symbol), piped);
+			QCOMPARE(folio->conductors().size(), piped ? 1 : 0);
+		}
+	}
+
+		// The two ends of the line count: a signal line does not go to a
+		// nozzle; the line an older version drew from a signal terminal to a
+		// nozzle does, since it then joins two nozzles
+	void aSignalLineDoesNotGoToANozzle()
+	{
+		for (const bool to_signal : {true, false}) {
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			const QStringList names {QStringLiteral("A1"), QStringLiteral("A2")};
+			const QString sensor = define(project, QStringLiteral("sensor"), QStringLiteral("simple"), 2,
+										  {}, QStringLiteral("signal"));
+			const QString pump = define(project, QStringLiteral("pump"), QStringLiteral("simple"), 2,
+										names, QStringLiteral("pipe"));
+			const QString other = define(project, QStringLiteral("other"), QStringLiteral("simple"), 2,
+										 {}, to_signal ? QStringLiteral("signal") : QStringLiteral("pipe"));
+			Element *symbol = place(folio, sensor, QStringLiteral("K1"), QPointF(100, 100));
+			Element *neighbour = place(folio, other, QStringLiteral("X1"), QPointF(100, 300));
+			QVERIFY(symbol && neighbour);
+			folio->addItem(new Conductor(symbol->terminals().at(0), neighbour->terminals().at(0)));
+			DeviceType type = contactor(pump);
+			project.setDeviceType(type);
+
+			const auto device = DeviceTypeAssign::deviceOf(symbol, type);
+			DeviceTypeAssign::Choice theirs;
+			for (const auto &choice : DeviceTypeAssign::choices(symbol, device))
+				if (choice.part == 0 && !choice.own_drawing) theirs = choice;
+			QCOMPARE(theirs.part, 0);
+			QString error;
+			Element *fresh = DeviceTypeAssign::apply(symbol, device, theirs, &error);
+			QCOMPARE(fresh == nullptr, to_signal);
+			QCOMPARE(folio->conductors().size(), 1);
+		}
+	}
+
+		// A wire an older version joined to a nozzle does not keep the symbol
+		// at its other end from taking a drawing of the type
+	void anOlderWireOnANozzleStays()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QStringList names {QStringLiteral("A1"), QStringLiteral("A2")};
+		const QString plain = define(project, QStringLiteral("plain"), QStringLiteral("simple"), 2);
+		const QString coil = define(project, QStringLiteral("coil"), QStringLiteral("simple"), 2, names);
+		const QString vessel = define(project, QStringLiteral("vessel"), QStringLiteral("simple"), 2,
+									  {}, QStringLiteral("pipe"));
+		Element *symbol = place(folio, plain, QStringLiteral("K1"), QPointF(100, 100));
+		Element *neighbour = place(folio, vessel, QStringLiteral("X1"), QPointF(100, 300));
+		QVERIFY(symbol && neighbour);
+		folio->addItem(new Conductor(symbol->terminals().at(0), neighbour->terminals().at(0)));
+		DeviceType type = contactor(coil);
+		project.setDeviceType(type);
+
+		const auto device = DeviceTypeAssign::deviceOf(symbol, type);
+		DeviceTypeAssign::Choice theirs;
+		for (const auto &choice : DeviceTypeAssign::choices(symbol, device))
+			if (choice.part == 0 && !choice.own_drawing) theirs = choice;
+		QCOMPARE(theirs.part, 0);
+		QString error;
+		QVERIFY2(DeviceTypeAssign::apply(symbol, device, theirs, &error), qPrintable(error));
+		QCOMPARE(folio->conductors().size(), 1);
 	}
 
 	void aContactChoosesNoOrNcAndLinksToItsCoil()

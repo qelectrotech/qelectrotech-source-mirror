@@ -2,6 +2,7 @@
 #include "qetapptest.h"
 
 #include "autobreakconductor.h"
+#include "autoconnect.h"
 #include "autoNum/numerotationcontext.h"
 #include "conductorautonumerotation.h"
 #include "conductorproperties.h"
@@ -9,6 +10,7 @@
 #include "diagram.h"
 #include "diagramcontent.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "elementsmover.h"
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
@@ -27,6 +29,7 @@
 #include <QDomDocument>
 #include <QFile>
 #include <QRadioButton>
+#include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -239,6 +242,52 @@ class tst_conductormedium : public QObject
 			if (QTest::currentTestFailed()) return;
 			xml.removeAttribute(QStringLiteral("medium"));
 			readAgain(TerminalData::Electrical);
+		}
+
+		/// A pipe drawn before pipes left the fields of wires alone may have
+		/// some: opened, changed and saved, it keeps them, and takes no other
+		void aPipeKeepsTheWireFieldsOfItsFile()
+		{
+			Conductor *wire = drawBetween(QString(), QString());
+			Conductor *pipe = drawBetween(QStringLiteral("pipe"), QStringLiteral("pipe"));
+			QVERIFY(wire && pipe);
+			ConductorProperties fields = wire->properties();
+			fields.m_function = QStringLiteral("feed");
+			fields.m_wire_section = QStringLiteral("2.5");
+			fields.m_tension_protocol = QStringLiteral("24V");
+			fields.m_bus = QStringLiteral("B1");
+			fields.m_end_labels = true;
+			wire->setProperties(fields);
+			pipe->setProperties(fields);
+			QVERIFY(pipe->properties().m_function.isEmpty());
+
+			QDomDocument doc;
+			QDomElement xml = saved(wire, doc);
+			xml.setAttribute(QStringLiteral("medium"), QStringLiteral("pipe"));
+			const auto check = [&] {
+				QDomDocument again;
+				const QDomElement now = saved(pipe, again);
+				const QDomNamedNodeMap attributes = xml.attributes();
+				for (const char *name : {"function", "conductor_section", "tension_protocol", "bus"}) {
+					const QString key = QString::fromLatin1(name);
+					QVERIFY2(!xml.attribute(key).isEmpty(), name);
+					QCOMPARE(now.attribute(key), xml.attribute(key));
+				}
+				QCOMPARE(pipe->medium(), TerminalData::Pipe);
+				QVERIFY(pipe->properties().m_end_labels);
+				QCOMPARE(m_project.dataBase()->conductorProperties(pipe->uuid()).m_function,
+						 QStringLiteral("feed"));
+			};
+			QVERIFY(pipe->fromXml(xml));
+			check();
+			if (QTest::currentTestFailed()) return;
+
+			ConductorProperties others = m_folio->defaultConductorProperties;
+			others.color = Qt::blue;
+			others.m_function = QStringLiteral("other");
+			pipe->setProperties(others);
+			QCOMPARE(pipe->properties().color, QColor(Qt::blue));
+			check();
 		}
 
 		void aWireIsSavedAsBefore()
@@ -491,8 +540,69 @@ class tst_conductormedium : public QObject
 				QCOMPARE(piece->medium(), line->medium());
 				QCOMPARE(piece->properties().text, QStringLiteral("L100"));
 				QCOMPARE(piece->properties().color, QColor(Qt::blue));
-				QCOMPARE(piece->properties().m_function, QStringLiteral("feed"));
+				QCOMPARE(piece->properties().m_function, medium.isEmpty() ? QStringLiteral("feed") : QString());
 			}
+		}
+
+		/// A valve which has a pipe on one side, put on another line: a nozzle
+		/// takes one pipe, so the line is left whole
+		void aConnectedNozzleCutsNoLine_data()
+		{
+			QTest::addColumn<int>("side");
+			QTest::newRow("free valve") << -1;
+			QTest::newRow("west nozzle connected") << 0;
+			QTest::newRow("east nozzle connected") << 1;
+		}
+
+		void aConnectedNozzleCutsNoLine()
+		{
+			QFETCH(int, side);
+			m_project.setAutoBreakConductor(true);
+			const QString pipe = QStringLiteral("pipe");
+			Conductor *line = drawBetween(pipe, pipe);
+			QVERIFY(line);
+			Terminal *from = line->terminal1, *to = line->terminal2;
+			Element *valve = symbol({100, m_next_y}, pipe);
+			m_next_y += 100;
+			Element *vessel = symbol({100, m_next_y}, pipe);
+			QVERIFY(valve && vessel);
+			if (side >= 0)
+				draw(valve->terminals().at(side), west(vessel));
+
+			auto *step = new QUndoCommand(QStringLiteral("cut"));
+			QList<Conductor *> handled;
+			QSet<Terminal *> used;
+			autoBreakConductors(m_folio, valve, step, handled, used);
+			m_folio->undoStack().push(step);
+			QCOMPARE(handled.isEmpty(), side >= 0);
+			QCOMPARE(from->conductors().size(), 1);
+			QCOMPARE(from->conductors() == to->conductors(), side >= 0);
+			for (int i : {0, 1})
+				QCOMPARE(valve->terminals().at(i)->conductors().size(),
+						 side < 0 || side == i ? 1 : 0);
+		}
+
+		/// Two pipes on one nozzle, from an older file, pass over a valve
+		/// put there: a nozzle of the valve never takes both
+		void twoPipesOfOneNozzleAreNotJoinedToOneNozzle()
+		{
+			const QString pipe = QStringLiteral("pipe");
+			m_project.setAutoBreakConductor(true);
+			Conductor *line = drawBetween(pipe, pipe);
+			Element *farther = symbol({-200, m_next_y}, pipe);
+			QVERIFY(line && farther);
+			draw(east(farther), line->terminal2);
+			QCOMPARE(line->terminal2->conductors().size(), 2);
+			Element *valve = symbol({100, m_next_y}, pipe);
+			QVERIFY(valve);
+
+			auto *step = new QUndoCommand(QStringLiteral("cut"));
+			QList<Conductor *> handled;
+			QSet<Terminal *> used;
+			autoBreakConductors(m_folio, valve, step, handled, used);
+			m_folio->undoStack().push(step);
+			QVERIFY(west(valve)->conductors().size() <= 1);
+			QVERIFY(east(valve)->conductors().size() <= 1);
 		}
 
 		/// The lasso, and a script: pipes take no wire number, move no
@@ -519,11 +629,8 @@ class tst_conductormedium : public QObject
 			Conductor *line = lasso(row(pipe));
 			QVERIFY(line);
 			QCOMPARE(line->medium(), TerminalData::Pipe);
-			QVERIFY(line->properties() == [this] {
-				ConductorProperties p = m_folio->defaultConductorProperties;
-				p.m_medium = TerminalData::Pipe;
-				return p;
-			}());
+			QVERIFY(line->properties() == ConductorProperties::defaultsFor(
+						TerminalData::Pipe, m_folio->defaultConductorProperties));
 			QCOMPARE(nextNumber(), QStringLiteral("W%1").arg(before.mid(1).toInt() + 1));
 
 				//Two pipes that differ: nothing to choose
@@ -566,81 +673,174 @@ class tst_conductormedium : public QObject
 			QCOMPARE(added->properties().text, QStringLiteral("X7"));
 		}
 
-		/// A script may join two media, in any order: the conductor starts
-		/// from the left terminal, which alone tells a wire from a pipe
-		void aScriptNumbersByTheTerminalOnTheLeft()
+		/// Two terminals of different media, in any order: no conductor, no
+		/// step to undo
+		void twoMediaAreNotJoined()
 		{
-			numberTheWires();
-			const auto join = [this](const QString &left, const QString &right, bool left_first) {
-				m_next_y += 100;
-				Terminal *a = east(symbol({0, m_next_y}, left));
-				Terminal *b = west(symbol({200, m_next_y}, right));
-				ConductorCreator creator(m_folio, left_first ? QList<Terminal *>{a, b}
-															 : QList<Terminal *>{b, a});
-				return a->conductors().value(0);
-			};
-			const QString pipe = QStringLiteral("pipe");
-			const QString unnumbered = m_folio->defaultConductorProperties.text;
-			int number = 0;
-			for (const bool left_first : {true, false}) {
-				const Conductor *line = join(pipe, QString(), left_first);
-				QVERIFY(line);
-				QCOMPARE(line->medium(), TerminalData::Pipe);
-				QCOMPARE(line->properties().text, unnumbered);
-				const Conductor *wire = join(QString(), pipe, left_first);
-				QVERIFY(wire);
-				QCOMPARE(wire->medium(), TerminalData::Electrical);
-				QCOMPARE(wire->properties().text, QStringLiteral("W%1").arg(++number));
-			}
-
-				//With a wire already on the electrical terminal: a wire takes
-				//its number, a pipe does not, in any order too
-			for (const bool wire_first : {true, false}) {
-				for (const bool from_wire : {true, false}) {
+			const QStringList media {QString(), QStringLiteral("pipe"), QStringLiteral("signal")};
+			for (const QString &left : media) {
+				for (const QString &right : media) {
 					m_next_y += 100;
-					Element *wired = symbol({from_wire ? 0. : 200., m_next_y}, QString());
-					Element *nozzle = symbol({from_wire ? 200. : 0., m_next_y}, pipe);
-					setText(draw(west(symbol({400, m_next_y}, QString())), west(wired)),
-							QStringLiteral("X9"));
-					ConductorCreator creator(m_folio, wire_first
-							? QList<Terminal *>{west(wired), west(nozzle)}
-							: QList<Terminal *>{west(nozzle), west(wired)});
-					const Conductor *joined = west(nozzle)->conductors().value(0);
-					QVERIFY(joined);
-					QCOMPARE(joined->medium(), from_wire ? TerminalData::Electrical : TerminalData::Pipe);
-					QCOMPARE(joined->properties().text, from_wire ? QStringLiteral("X9") : unnumbered);
+					Terminal *a = east(symbol({0, m_next_y}, left));
+					Terminal *b = west(symbol({200, m_next_y}, right));
+					const int steps = m_folio->undoStack().count();
+					ConductorCreator creator(m_folio, {a, b});
+					QCOMPARE(a->isLinkedTo(b), left == right);
+					if (left != right) QCOMPARE(m_folio->undoStack().count(), steps);
 				}
 			}
 		}
 
-		/// The terminals wired one after another, as when the project limits
-		/// the wires of a terminal: the pipe that starts from a nozzle in the
-		/// middle takes neither the number of the wire before it nor its
-		/// sequence
-		void aPipeInAChainTakesNoWireNumber()
+		/// Three valves in line, all their nozzles in the lasso: a pipe from
+		/// each valve to the next, none across a valve, one on each nozzle
+		void theLassoFollowsALineOfPipes()
 		{
-			numberTheWires();
-			WiringRules::Settings chain;
-			chain.own = true;
-			chain.max_wires = 2;
-			m_project.setWiringRules(chain);
 			m_next_y += 100;
-			Element *left = symbol({0, m_next_y}, QString());
-			Element *nozzle = symbol({200, m_next_y}, QStringLiteral("pipe"));
-			Element *right = symbol({400, m_next_y}, QString());
-			ConductorCreator creator(m_folio, {west(left), west(nozzle), west(right)});
-			m_project.setWiringRules(WiringRules::Settings());
+			const QString pipe = QStringLiteral("pipe");
+			Element *a = symbol({0, m_next_y}, pipe);
+			Element *b = symbol({200, m_next_y}, pipe);
+			Element *c = symbol({400, m_next_y}, pipe);
+			QVERIFY(a && b && c);
+			ConductorCreator::create(m_folio, QPolygonF(QRectF(-20, m_next_y - 5, 440, 10)));
+			QVERIFY(west(a)->conductors().isEmpty());
+			QVERIFY(east(c)->conductors().isEmpty());
+			for (const auto &[from, to] : {std::pair(a, b), std::pair(b, c)}) {
+				QCOMPARE(east(from)->conductors().size(), 1);
+				QCOMPARE(west(to)->conductors(), east(from)->conductors());
+			}
 
-			const Conductor *wire = west(left)->conductors().value(0);
-			const Conductor *pipe = west(right)->conductors().value(0);
-			QVERIFY(wire && pipe && wire != pipe);
-			QCOMPARE(wire->medium(), TerminalData::Electrical);
-			QVERIFY(wire->properties().text.startsWith(QLatin1Char('W')));
-			QCOMPARE(pipe->medium(), TerminalData::Pipe);
-			ConductorProperties defaults = m_folio->defaultConductorProperties;
-			defaults.m_medium = TerminalData::Pipe;
-			QVERIFY(pipe->properties() == defaults);
-			QVERIFY(pipe->sequenceNum() == autonum::sequentialNumbers());
+				//Again: every nozzle between two valves has its pipe, and one
+				//valve alone has nowhere to go. No empty step to undo
+			const int steps = m_folio->undoStack().count();
+			ConductorCreator::create(m_folio, QPolygonF(QRectF(180, m_next_y - 5, 40, 10)));
+			ConductorCreator(m_folio, {west(a), west(b), east(b)});
+			Element *valve = symbol({200, m_next_y + 100}, pipe);
+			ConductorCreator(m_folio, {west(valve), east(valve), west(b)});
+			ConductorCreator::create(m_folio, QPolygonF(QRectF(180, m_next_y + 95, 40, 10)));
+			QVERIFY(valve->conductors().isEmpty());
+			QCOMPARE(m_folio->undoStack().count(), steps);
+			m_next_y += 100;
+
+				//Two nozzles of one symbol asked for by name are joined, as by hand
+			ConductorCreator(m_folio, {west(a), east(symbol({600, m_next_y}, pipe))});
+			QCOMPARE(west(a)->conductors().size(), 1);
+			Element *vessel = symbol({800, m_next_y}, pipe);
+			ConductorCreator(m_folio, {west(vessel), east(vessel)});
+			QCOMPARE(west(vessel)->conductors().size(), 1);
+		}
+
+		/// A valve in the middle has its pipe on both sides: the lasso joins
+		/// the ones before and after it, past its nozzles
+		void theLassoPassesOverConnectedNozzles()
+		{
+			m_next_y += 200;
+			const QString pipe = QStringLiteral("pipe");
+			Element *a = symbol({0, m_next_y}, pipe);
+			Element *b = symbol({200, m_next_y}, pipe);
+			Element *c = symbol({400, m_next_y}, pipe);
+			Element *below = symbol({200, m_next_y + 100}, pipe);
+			QVERIFY(a && b && c && below);
+			draw(west(b), west(below));
+			draw(east(b), east(below));
+			m_next_y += 100;
+			ConductorCreator(m_folio, {east(a), west(b), east(b), west(c)});
+			QCOMPARE(east(a)->conductors().size(), 1);
+			QCOMPARE(east(a)->conductors(), west(c)->conductors());
+			QCOMPARE(west(b)->conductors().size(), 1);
+		}
+
+		/// The pipes QElectroTech draws between symbols which face each other,
+		/// put there or moved there, take no default made for wires
+		void aPipeDrawnAutomaticallyTakesNoWireDefault_data()
+		{
+			QTest::addColumn<bool>("moved");
+			QTest::newRow("placed") << false;
+			QTest::newRow("moved") << true;
+		}
+
+		void aPipeDrawnAutomaticallyTakesNoWireDefault()
+		{
+			QFETCH(bool, moved);
+			const ConductorProperties before = m_folio->defaultConductorProperties;
+			const bool auto_before = m_project.autoConductor();
+			const auto restore = qScopeGuard([&] {
+				m_folio->defaultConductorProperties = before;
+				m_project.setAutoConductor(auto_before);
+			});
+			m_folio->defaultConductorProperties.text = QStringLiteral("W0");
+			m_project.setAutoConductor(moved);
+			for (const QString &medium : {QString(), QStringLiteral("pipe")}) {
+				m_next_y += 200;
+				Element *a = symbol({3000, m_next_y}, medium);
+				Element *b = symbol({3200, m_next_y + (moved ? 50 : 0)}, medium);
+				QVERIFY(a && b);
+				if (moved) {
+					m_folio->clearSelection();
+					b->setSelected(true);
+					ElementsMover &mover = m_folio->elementsMover();
+					QVERIFY(mover.beginMovement(m_folio) > 0);
+					mover.continueMovement(QPointF(0, -50));
+					mover.endMovement();
+				} else {
+					auto *step = new QUndoCommand(QStringLiteral("join"));
+					QCOMPARE(AutoConnect::connectOnce(m_folio, {b}, step), 1);
+					m_folio->undoStack().push(step);
+				}
+				QCOMPARE(east(a)->conductors().size(), 1);
+				QCOMPARE(east(a)->conductors(), west(b)->conductors());
+					//The wire has the default, or the number of the folio
+				QCOMPARE(east(a)->conductors().first()->properties().text.isEmpty(), !medium.isEmpty());
+			}
+		}
+
+		/// A symbol removed: the two pipes of an older file on its nozzle
+		/// become one; three cannot, a nozzle takes one pipe
+		void theNozzlesOfARemovedSymbolTakeOnePipe()
+		{
+			for (const int pipes : {2, 3}) {
+				m_next_y += 400;
+				const QString pipe = QStringLiteral("pipe");
+				Element *removed = symbol({400, m_next_y}, pipe);
+				QVERIFY(removed);
+				QList<Terminal *> ends;
+				for (int i = 0 ; i < pipes ; ++i) {
+					Element *other = symbol({100, m_next_y + 100 * i}, pipe);
+					QVERIFY(other);
+					ends << east(other);
+					draw(ends.last(), west(removed));
+				}
+				DiagramContent content;
+				content.m_elements << removed;
+				content.m_other_conductors = removed->conductors();
+				m_folio->undoStack().push(new DeleteQGraphicsItemCommand(m_folio, content));
+				for (Terminal *end : std::as_const(ends))
+					QCOMPARE(end->conductors().size(), pipes == 2 ? 1 : 0);
+			}
+		}
+
+		/// Terminals of two media asked for together: those of the medium of
+		/// the first are joined, the others left alone, all to one terminal or
+		/// one after another (as when the project limits the wires of a terminal)
+		void theFirstTerminalSaysTheMedium()
+		{
+			const auto reset = qScopeGuard([this] { m_project.setWiringRules(WiringRules::Settings()); });
+			for (const int max_wires : {0, 2}) {
+				WiringRules::Settings rules;
+				rules.own = true;
+				rules.max_wires = max_wires;
+				m_project.setWiringRules(rules);
+				for (const QString &other : {QStringLiteral("signal"), QStringLiteral("pipe")}) {
+					m_next_y += 100;
+					Element *left = symbol({0, m_next_y}, QString());
+					Element *middle = symbol({200, m_next_y}, other);
+					Element *right = symbol({400, m_next_y}, QString());
+					QVERIFY(left && middle && right);
+					ConductorCreator creator(m_folio, {west(left), west(middle), west(right)});
+					QVERIFY(west(left)->isLinkedTo(west(right)));
+					QCOMPARE(west(left)->conductors().size(), 1);
+					QVERIFY(west(middle)->conductors().isEmpty());
+				}
+			}
 		}
 
 		/// The choice between two potentials is between those of the wires,
@@ -754,8 +954,29 @@ class tst_conductormedium : public QObject
 			}
 		}
 
-		/// Media may be mixed: a wire that ends on the terminal of a pipe
-		/// has a number, and it is offered to a wire drawn there
+		/// Two folio reports are linked when they connect the same medium,
+		/// and only then: a wire does not go on as a pipe on another folio.
+		/// Two linked already, by an older version, stay so
+		void reportsOfTwoMediaAreNeverLinked()
+		{
+			const QStringList media {QString(), QStringLiteral("pipe"), QStringLiteral("signal")};
+			for (const QString &from : media) {
+				for (const QString &to : media) {
+					m_next_y += 100;
+					Element *next = symbol({0, m_next_y}, from, QStringLiteral("next_report"));
+					Element *previous = symbol({400, m_next_y}, to, QStringLiteral("previous_report"));
+					QVERIFY(next && previous);
+					QCOMPARE(LinkElementCommand::isLinkable(next, previous), from == to);
+					QCOMPARE(LinkElementCommand::isLinkable(previous, next), from == to);
+					next->linkToElement(previous);
+					QVERIFY(!next->isFree());
+					QVERIFY(LinkElementCommand::isLinkable(next, previous, true));
+				}
+			}
+		}
+
+		/// A file of an older version can hold a wire that ends on the
+		/// terminal of a pipe: its number is still offered there
 		void aWireOnAPipeTerminalOffersItsNumber()
 		{
 			m_next_y += 100;

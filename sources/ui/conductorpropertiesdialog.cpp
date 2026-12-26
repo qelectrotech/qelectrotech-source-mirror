@@ -90,6 +90,10 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 		//this dialog writes itself: applyChanges() leaves it as it is,
 		//or the block would come from whatever was shown in the dialog
 	applied.m_block_global_overwrite = cpd.blockGlobalOverwrite();
+		//A pipe or a signal line takes no field of wires: no empty undo step
+	const bool is_wire = conductor->medium() == TerminalData::Electrical;
+	if (!is_wire)
+		applied = applied.withElectricalFieldsOf(conductor->properties());
 	if (applied == conductor->properties()) return;
 
 	QVariant old_value, new_value;
@@ -100,7 +104,7 @@ void ConductorPropertiesDialog::PropertiesDialog(Conductor *conductor,
 		//on in a project chaining its reports by the wire function: the
 		//folio report links of the potential go first, and the chaining
 		//makes them again with the new name
-	const bool renames = cpd.properties().m_function
+	const bool renames = is_wire && cpd.properties().m_function
 			!= conductor->properties().m_function;
 	QETProject *project = conductor->diagram() ? conductor->diagram()->project() : nullptr;
 	const bool stop_at_report_links = renames && project

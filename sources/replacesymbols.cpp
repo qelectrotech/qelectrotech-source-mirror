@@ -218,7 +218,12 @@ ReplaceSymbols::Result ReplaceSymbols::build(Diagram *diagram, const QList<Eleme
 		const bool from_old_2 = elements.contains(conductor->terminal2->parentElement());
 		Terminal *a = from_old_1 ? terminals.value(conductor->terminal1) : conductor->terminal1;
 		Terminal *b = from_old_2 ? terminals.value(conductor->terminal2) : conductor->terminal2;
-		if (!a || !b || a == b) {
+			//Nor a line which would join two media: refused by hand, not
+			//made here either. One which did already, from an older
+			//version, is kept
+		if (!a || !b || a == b
+				|| (!a->sameMediumAs(b)
+					&& conductor->terminal1->sameMediumAs(conductor->terminal2))) {
 			++result.lost_wires;
 			continue;
 		}

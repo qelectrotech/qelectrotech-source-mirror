@@ -2191,14 +2191,18 @@ void DynamicElementTextItem::setPotentialConductor()
 
 		QList<Conductor *> c_list = element_terminals.first()->conductors();
 
-		if(!c_list.isEmpty() && c_list.contains(m_watched_conductor.data()))
+			//The first wire, else the first pipe or signal line: one watched
+			//already stays, unless it is no wire and there is one now
+		Conductor *wire = Conductor::firstWire(c_list);
+		if(!c_list.isEmpty() && c_list.contains(m_watched_conductor.data())
+				&& (!wire || m_watched_conductor->medium() == TerminalData::Electrical))
 			return;
 		else if(!c_list.isEmpty())
 		{
 			if(!m_watched_conductor.isNull())
 				disconnect(m_watched_conductor.data(), &Conductor::propertiesChange, this, &DynamicElementTextItem::conductorPropertiesChanged);
 			
-			m_watched_conductor = c_list.first();
+			m_watched_conductor = wire ? wire : c_list.first();
 			connect(m_watched_conductor.data(), &Conductor::propertiesChange, this, &DynamicElementTextItem::conductorPropertiesChanged);
 		}
 		else if(m_watched_conductor.isNull() && m_other_report
@@ -2207,7 +2211,9 @@ void DynamicElementTextItem::setPotentialConductor()
 		{
 			if (!m_other_report.data()->terminals().first()->conductors().isEmpty())
 			{
-				m_watched_conductor = m_other_report.data()->terminals().first()->conductors().first();
+				const QList<Conductor *> lines = m_other_report.data()->terminals().first()->conductors();
+				Conductor *other_wire = Conductor::firstWire(lines);
+				m_watched_conductor = other_wire ? other_wire : lines.first();
 				connect(m_watched_conductor.data(), &Conductor::propertiesChange, this, &DynamicElementTextItem::conductorPropertiesChanged);
 			}
 		}

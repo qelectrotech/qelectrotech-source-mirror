@@ -67,13 +67,17 @@ public:
         Used by toCsv() and by the headless command-line export.
         @param unassigned_junctions, when given, is set to how many junctions
         have no source connection set and so stayed in the list unresolved
+        @param other_media, when given, is set to how many lines of another
+        medium than electrical (pipes, signal lines) were left out
     */
-    QString toCsvString(int *unassigned_junctions = nullptr) const;
+    QString toCsvString(int *unassigned_junctions = nullptr,
+                        int *other_media = nullptr) const;
     /**
         The same list as rows, the headings first: what a workbook is
         written from, so a ';' or '"' in a label stays in its cell
     */
-    QList<QStringList> toRows(int *unassigned_junctions = nullptr) const;
+    QList<QStringList> toRows(int *unassigned_junctions = nullptr,
+                              int *other_media = nullptr) const;
     /**
         @p rows as this list's CSV: fields unquoted, as it has always been
         written. The same as ConductorNumExport::wiresNum() for its rows.
@@ -110,7 +114,8 @@ private:
     QHash<QString, JunctionRoles> junctionRoles(const QDomElement &root) const;
 
     QMap<QString, ElementInfo> collectElementsInfo(const QDomElement &root) const;
-    QList<ConductorData> collectConductors(const QDomElement &root) const;
+    QList<ConductorData> collectConductors(const QDomElement &root,
+                                           int *other_media = nullptr) const;
 };
 
 #endif // WIRINGLISTEXPORT_H

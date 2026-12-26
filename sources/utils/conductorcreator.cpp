@@ -43,6 +43,17 @@
 ConductorCreator::ConductorCreator(Diagram *d, QList<Terminal *> terminals_list) :
 	m_terminals_list(terminals_list)
 {
+		//Two terminals are asked for by name (a script); more are those of
+		//a lasso, where the pipe goes from one symbol to the next along a
+		//line, not from the inlet of a valve to its outlet
+	const bool from_symbol_to_symbol = m_terminals_list.size() > 2;
+		//One medium, the one of the first terminal: no line joins two.
+		//A nozzle takes one pipe: one which has its own is passed over
+	const Terminal *first = m_terminals_list.value(0);
+	m_terminals_list.removeIf([first](const Terminal *t) {
+		return !t->sameMediumAs(first)
+				|| (t->medium() == TerminalData::Pipe && !t->hasRoomForWire());
+	});
 	if (m_terminals_list.size() <= 1) {
 		return;
 	}
@@ -51,12 +62,27 @@ ConductorCreator::ConductorCreator(Diagram *d, QList<Terminal *> terminals_list)
 	if (!setUpPropertieToUse()) {
 		return;
 	}
+		//Nozzles are joined one after another too
+	const bool nozzles = std::any_of(m_terminals_list.cbegin(), m_terminals_list.cend(),
+									 [](const Terminal *t) { return t->medium() == TerminalData::Pipe; });
+	const bool chain = nozzles || (d->project()
+			&& WiringRules::chainsWires(d->project()->wiringRules(), WiringRules::masterEnabled()));
+	auto pairs = terminalPairs(chain);
+	if (nozzles)
+	{
+		pairs.removeIf([from_symbol_to_symbol](const QPair<Terminal *, Terminal *> &pair) {
+			return !pair.first->canBeLinkedTo(pair.second)
+					|| (from_symbol_to_symbol
+						&& pair.first->parentElement() == pair.second->parentElement());
+		});
+		if (pairs.isEmpty()) {
+			return;
+		}
+	}
 	d->undoStack().beginMacro(QObject::tr("Creation of conductors"));
-	
-	const bool chain = d->project()
-			&& WiringRules::chainsWires(d->project()->wiringRules(), WiringRules::masterEnabled());
+
 	QList<Conductor *> c_list;
-	for (const auto &pair : terminalPairs(chain))
+	for (const auto &pair : std::as_const(pairs))
 	{
 			//Checked as the chain is built: the wire before this one may
 			//have just filled a terminal.
@@ -64,10 +90,10 @@ ConductorCreator::ConductorCreator(Diagram *d, QList<Terminal *> terminals_list)
 			continue;
 		}
 		Conductor *cond = new Conductor(pair.first, pair.second);
-			//In a chain, a conductor may start from a terminal of another
-			//medium than the first one: the number is for the wires
+			//The properties and the number are for the wires
 		const bool is_wire = cond->medium() == TerminalData::Electrical;
-		cond->setProperties(is_wire ? m_properties : d->defaultConductorProperties);
+		cond->setProperties(is_wire ? m_properties : ConductorProperties::defaultsFor(
+				cond->medium(), d->defaultConductorProperties));
 			//No potential was found for these terminals: a function
 			//separated terminal element they are on keeps its own side's
 			//properties to that side, and what the separation lets through
@@ -137,7 +163,12 @@ void ConductorCreator::create(Diagram *d, const QPolygonF &polygon)
 			group->append(t);
 		}
 	}
-	by_medium.removeIf([](const QList<Terminal *> &g) { return g.size() <= 1; });
+		//One valve alone has nowhere to go: no pipe from its inlet to its outlet
+	by_medium.removeIf([](const QList<Terminal *> &g) {
+		return g.size() <= 1
+				|| (g.size() == 2 && g.first()->medium() == TerminalData::Pipe
+					&& g.first()->parentElement() == g.last()->parentElement());
+	});
 
 	if (by_medium.isEmpty()) {
 		return;
@@ -363,7 +394,9 @@ QList<QPair<Terminal *, Terminal *>> ConductorCreator::terminalPairs(bool chain)
 	{
 		QList<QPointF> points;
 		for (Terminal *t : std::as_const(m_terminals_list)) {
-			points << t->scenePos();
+				//The item of a terminal stands where its symbol does: the
+				//ends tell the inlet of a valve from its outlet
+			points << (t->medium() == TerminalData::Pipe ? t->dockConductor() : t->scenePos());
 		}
 		const QList<int> order = WiringRules::chainOrder(points);
 		for (int i = 1 ; i < order.size() ; ++i)

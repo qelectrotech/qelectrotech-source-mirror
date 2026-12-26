@@ -180,13 +180,17 @@ Conductor::Conductor(Terminal *p1, Terminal* p2) :
 	Diagram *dia = p1->diagram() ? p1->diagram() : p2->diagram();
 	if (dia)
 	{
-		ConductorProperties properties = dia->defaultConductorProperties;
-		if (LastUsedStyle::hasConductorColor())
-			properties.color = LastUsedStyle::conductorColor();
-			//A colour code from the toolbar also gives the colour text
-			//and, for green-yellow, the stripes
-		if (const auto *code = ConductorColorCodes::find(LastUsedStyle::conductorColorCode()))
-			ConductorColorCodes::apply(*code, properties);
+		ConductorProperties properties = ConductorProperties::defaultsFor(
+					medium(), dia->defaultConductorProperties);
+			//The colour chosen for the next wires is not for a pipe
+		if (medium() == TerminalData::Electrical) {
+			if (LastUsedStyle::hasConductorColor())
+				properties.color = LastUsedStyle::conductorColor();
+				//A colour code from the toolbar also gives the colour text
+				//and, for green-yellow, the stripes
+			if (const auto *code = ConductorColorCodes::find(LastUsedStyle::conductorColorCode()))
+				ConductorColorCodes::apply(*code, properties);
+		}
 		setProperties(properties);
 	}
 }
@@ -1587,6 +1591,10 @@ bool Conductor::fromXml(QDomElement &dom_element)
 		//Stored here, since setProperties() leaves at once when nothing else
 		//differs from the defaults of the folio
 	m_properties.m_medium = pr.m_medium;
+		//As are the fields of a wire a file gives to a pipe: it keeps them,
+		//though it takes none
+	if (pr.m_medium != TerminalData::Electrical)
+		m_properties = m_properties.withElectricalFieldsOf(pr);
 	setProperties(pr);
 	storeProperties();
 	storeLayout();
@@ -2866,6 +2874,10 @@ void Conductor::setProperties(const ConductorProperties &properties)
 {
 	ConductorProperties property = properties;
 	property.m_medium = m_properties.m_medium;
+		//A conductor of another medium takes none of the wire fields
+		//(cable, definition mark, single-line symbols, wire color...)
+	if (property.m_medium != TerminalData::Electrical)
+		property = property.withElectricalFieldsOf(m_properties);
 	if (m_properties == property) return;
 
 		//The run this conductor was part of, which may part now
@@ -3096,6 +3108,8 @@ void Conductor::setCableReference(const QString &label,
 								  int slot,
 								  const QString &section)
 {
+		//A cable is made of wires: a pipe or a signal is no core
+	if (m_properties.m_medium != TerminalData::Electrical) return;
 	const bool has_section = !cable_uuid.isNull() && !section.isEmpty();
 	const bool other_cable = m_properties.m_cable_uuid != cable_uuid;
 	const bool same_core = m_properties.m_cable == label
@@ -3547,6 +3561,9 @@ qreal Conductor::drawnWidth() const
 */
 bool Conductor::potentialTypeFormat(PotentialType *type) const
 {
+		//A pipe or a signal line has no potential, so no potential type
+	if (m_properties.m_medium != TerminalData::Electrical)
+		return false;
 	const Diagram *parent_diagram = diagram();
 	QETProject *project = parent_diagram ? parent_diagram->project() : nullptr;
 	if (!project || !project->potentialTypes().isEnabled())

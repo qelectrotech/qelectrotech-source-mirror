@@ -502,8 +502,9 @@ class projectDataBase : public QObject
 		};
 		QHash<QUuid, LinkRow> linkRows(const QList<QUuid> &elements) const;
 			/// A wire placed on a folio: its text and the kinds of the
-			/// symbols at its ends (ElementData::typeToString())
-		struct FolioWire { QString text; QString kind1; QString kind2; };
+			/// symbols at its ends (ElementData::typeToString()); its
+			/// medium, as the file writes it (empty for an electrical one)
+		struct FolioWire { QString text; QString kind1; QString kind2; QString medium; };
 		QList<FolioWire> wiresOnFolios(const QList<QUuid> &folios) const;
 		QString elementLabel(const QUuid &element) const;
 		QString terminalName(const QUuid &terminal, const QUuid &element) const;
@@ -520,6 +521,16 @@ class projectDataBase : public QObject
 			/// The same from the tables of @p db alone, so a .qetdb read by
 			/// itself, without opening the project, gives the project's answer
 		static PotentialGroups potentialGroupsOf(const QSqlDatabase &db);
+			/// The conductors of another medium than electrical (pipes...),
+			/// which are no wires: from the conductor_properties table, then
+			/// from the properties this database holds in memory, not
+			/// written to the table yet
+		QSet<QUuid> otherMediumWires() const;
+			/// An SQL condition true for a wire whose medium, read in the
+			/// column @p medium (as qet_wires has it), is electrical: empty,
+			/// or any word TerminalData::mediumFromString() reads so. The
+			/// lists of wires keep only those
+		static QString electricalWireSql(const QString &medium);
 			/// A potential that reaches more than one potential type
 		struct PotentialMismatch {
 			int potential = 0;

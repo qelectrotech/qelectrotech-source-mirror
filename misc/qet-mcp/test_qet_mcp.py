@@ -2037,7 +2037,7 @@ class ReadToolContracts(unittest.TestCase):
         self.assertEqual((r["count"], r["truncated"]), (3, False))
         first, second, third = r["conductors"]
         self.assertEqual(first, {
-            "folio": 1, "uuid": "", "num": "W1", "formula": "F", "cable": "C1", "bus": "B",
+            "folio": 1, "uuid": "", "medium": "", "num": "W1", "formula": "F", "cable": "C1", "bus": "B",
             "function": "L1", "color": "red", "section": "1.5", "type": "multi",
             # legacy ends resolved through the folio's terminal ids
             "key": f"1:{self.A}@0,-10,n--{self.A}@0,10,s"})
