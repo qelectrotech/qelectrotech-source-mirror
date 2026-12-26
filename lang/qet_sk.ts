@@ -1282,7 +1282,7 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="64"/>
         <source>One line per article number and unit, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</source>
-        <translation>Jeden riadok na číslo položky a jednotku, bez ohľadu na výrobcu a číslo objednávky. Diely bez čísla položky sú zoskupené podľa výrobcu a čísla objednávky.</translation>
+        <translation>Jeden riadok na každé číslo položky a jednotku bez ohľadu na výrobcu a objednávacie číslo. Diely bez čísla položky sa zoskupia podľa výrobcu a objednávacieho čísla.</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="67"/>
@@ -2538,7 +2538,7 @@ Chcete ich tiež prečíslovať?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="123"/>
         <source>Choose the wire of a core: the core that was on it takes this core&apos;s place. A free core can be marked as a spare: drawing a cable gives it to a wire only when no other core is left.</source>
-        <translation>Vyberte vodič pre žilu: žila, ktorá na ňom bola, prejde na miesto tejto žily. Voľnú žilu možno označiť ako rezervu: pri kreslení kábla sa pridelí vodiču, iba keď už nezostáva žiadna iná žila.</translation>
+        <translation>Vyberte vodič pre žilu: žila, ktorá na ňom bola doteraz, prejde na miesto tejto žily. Voľnú žilu možno označiť ako rezervu: pri kreslení kábla sa priradí vodiču iba vtedy, keď už nezostáva žiadna iná žila.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="128"/>
@@ -2703,7 +2703,7 @@ Chcete ich tiež prečíslovať?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the order number of an element.</source>
-        <translation>Číslo, pod ktorým sa tento kábel objednáva. Zoznam dielov počíta kábel pod týmto číslom, rovnako ako číslo objednávky prvku.</translation>
+        <translation>Číslo, pod ktorým sa tento kábel objednáva. Zoznam dielov počíta kábel pod týmto číslom, podobne ako pod objednávacím číslom prvku.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
@@ -3532,7 +3532,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="291"/>
         <source>No circuit type yet: select part of a folio and use Make circuit type.</source>
-        <translation>Zatiaľ žiadny typ obvodu: vyberte časť listu a použite Vytvoriť typ obvodu.</translation>
+        <translation>Zatiaľ neexistuje žiadny typ obvodu: vyberte časť listu a použite funkciu Vytvoriť typ obvodu.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/circuits/circuitdialogs.cpp" line="299"/>
@@ -3567,7 +3567,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="376"/>
         <source>Instances still use the value set &quot;%1&quot;. Detach them first, or keep the set.</source>
-        <translation>Inštancie stále používajú sadu hodnôt „%1“. Najprv ich odpojte alebo sadu ponechajte.</translation>
+        <translation>Sadu hodnôt „%1“ stále používajú inštancie. Najprv ich odpojte alebo sadu ponechajte.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="390"/>
@@ -3583,7 +3583,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="396"/>
         <source>The project already has a circuit type named %1.</source>
-        <translation>Projekt už má typ obvodu s názvom %1.</translation>
+        <translation>Projekt už obsahuje typ obvodu s názvom %1.</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="411"/>
@@ -3593,7 +3593,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="412"/>
         <source>Instances of this type are still in the project. Detach them first: their drawing stays as ordinary drawing.</source>
-        <translation>Inštancie tohto typu sú stále v projekte. Najprv ich odpojte: ich kresba zostane ako bežná kresba.</translation>
+        <translation>V projekte sú stále inštancie tohto typu. Najprv ich odpojte: ich kresba zostane ako bežná kresba.</translation>
     </message>
 </context>
 <context>
@@ -5122,9 +5122,9 @@ Pokračovať?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1566"/>
         <source>Element properties (%n selected)</source>
         <translation>
-            <numerusform>Vlastnosti prvku (%n vybraný)</numerusform>
-            <numerusform>Vlastnosti prvkov (%n vybrané)</numerusform>
-            <numerusform>Vlastnosti prvkov (%n vybraných)</numerusform>
+            <numerusform>Vlastnosti prvku (vybraný %n)</numerusform>
+            <numerusform>Vlastnosti prvkov (vybrané %n)</numerusform>
+            <numerusform>Vlastnosti prvkov (vybraných %n)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -5132,9 +5132,9 @@ Pokračovať?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1638"/>
         <source>Edit properties... (%n selected)</source>
         <translation>
-            <numerusform>Upraviť vlastnosti... (%n vybraný)</numerusform>
-            <numerusform>Upraviť vlastnosti... (%n vybrané)</numerusform>
-            <numerusform>Upraviť vlastnosti... (%n vybraných)</numerusform>
+            <numerusform>Upraviť vlastnosti... (vybraný %n)</numerusform>
+            <numerusform>Upraviť vlastnosti... (vybrané %n)</numerusform>
+            <numerusform>Upraviť vlastnosti... (vybraných %n)</numerusform>
         </translation>
     </message>
     <message>
@@ -5819,7 +5819,7 @@ Pokračovať?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="154"/>
         <source>Parts</source>
-        <translation>Časti</translation>
+        <translation>Diely</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="157"/>
@@ -5936,7 +5936,7 @@ Pokračovať?</translation>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="51"/>
         <source>Parts</source>
-        <translation>Časti</translation>
+        <translation>Diely</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="52"/>
@@ -6521,21 +6521,21 @@ Pokračovať?</translation>
 Draw the shield anyway, for an internal connection?</source>
         <translation>Vodičom, ktoré toto tienenie obopína, nie je priradený žiadny kábel.
 
-Nakresliť tienenie aj tak, pre vnútorné prepojenie?</translation>
+Chcete tienenie napriek tomu nakresliť, napríklad pre vnútorné spojenie?</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="302"/>
         <source>Several cables</source>
-        <translation>Viac káblov</translation>
+        <translation>Viacero káblov</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="303"/>
         <source>%1 cables stand under this shield. Electrically that is not possible: one shield is the shield of one cable.
 
 Choose which cable it shields?</source>
-        <translation>Pod týmto tienením je %1 káblov. Elektricky to nie je možné: jedno tienenie je tienením jedného kábla.
+        <translation>Počet káblov pod týmto tienením: %1. Elektricky to nie je možné: jedno tienenie patrí jednému káblu.
 
-Vybrať, ktorý kábel tieni?</translation>
+Chcete vybrať, ktorý kábel tieni?</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="320"/>
@@ -6546,7 +6546,7 @@ Vybrať, ktorý kábel tieni?</translation>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
         <source>Shield of which cable?</source>
-        <translation>Tienenie ktorého kábla?</translation>
+        <translation>Ktorému káblu patrí tienenie?</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="371"/>
@@ -6556,12 +6556,12 @@ Vybrať, ktorý kábel tieni?</translation>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="396"/>
         <source>Left click: place the connection point of the shield (Ctrl = free position)</source>
-        <translation>Ľavé kliknutie: umiestniť pripájací bod tienenia (Ctrl = voľná poloha)</translation>
+        <translation>Ľavé tlačidlo myši: umiestnenie bodu pripojenia tienenia (Ctrl = voľné umiestnenie)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="402"/>
         <source>Left click: draw the ring around the cable -- the first grid step is the line to the connection point; right click: cancel</source>
-        <translation>Ľavé kliknutie: nakresliť krúžok okolo kábla -- prvý krok mriežky je čiara k pripájaciemu bodu; pravé kliknutie: zrušiť</translation>
+        <translation>Ľavé tlačidlo myši: nakreslenie prstenca okolo kábla -- prvý krok mriežky tvorí čiara k bodu pripojenia; pravé tlačidlo myši: zrušiť</translation>
     </message>
 </context>
 <context>
@@ -6650,7 +6650,7 @@ Vybrať, ktorý kábel tieni?</translation>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="218"/>
         <source>These branches are wired to each other or to other symbols across the sheet: spreading them would pull the wires apart; Esc: cancel</source>
-        <translation>Tieto vetvy sú naprieč listom prepojené navzájom alebo s inými symbolmi: ich rozostúpenie by vodiče roztrhlo; Esc: zrušiť</translation>
+        <translation>Tieto vetvy sú prepojené navzájom alebo s inými symbolmi naprieč listom: rozloženie by vodiče roztiahlo; Esc: zrušiť</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="221"/>
@@ -6660,7 +6660,7 @@ Vybrať, ktorý kábel tieni?</translation>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="222"/>
         <source>Over the whole sheet the branches would cover other symbols, texts or wires: hold and drag a line where they fit instead; Esc: cancel</source>
-        <translation>Cez celý list by vetvy prekryli iné symboly, texty alebo vodiče: namiesto toho podržte tlačidlo a potiahnite čiaru tam, kde sa zmestia; Esc: zrušiť</translation>
+        <translation>Na celom liste by vetvy prekryli iné symboly, texty alebo vodiče: podržte tlačidlo a potiahnite čiaru tam, kde sa zmestia; Esc: zrušiť</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="225"/>
@@ -6676,18 +6676,18 @@ Vybrať, ktorý kábel tieni?</translation>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="228"/>
         <source>Release: spread the %n branches along this line; Esc: cancel</source>
         <translation>
-            <numerusform>Uvoľnite: rozložiť %n vetvu pozdĺž tejto čiary; Esc: zrušiť</numerusform>
-            <numerusform>Uvoľnite: rozložiť %n vetvy pozdĺž tejto čiary; Esc: zrušiť</numerusform>
-            <numerusform>Uvoľnite: rozložiť %n vetiev pozdĺž tejto čiary; Esc: zrušiť</numerusform>
+            <numerusform>Uvoľnenie: rozloženie %n vetvy pozdĺž tejto čiary; Esc: zrušiť</numerusform>
+            <numerusform>Uvoľnenie: rozloženie %n vetiev pozdĺž tejto čiary; Esc: zrušiť</numerusform>
+            <numerusform>Uvoľnenie: rozloženie %n vetiev pozdĺž tejto čiary; Esc: zrušiť</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="231"/>
         <source>Hold and drag a horizontal line: spread the %n branches along it; single click or Enter: over the whole sheet; Esc: cancel</source>
         <translation>
-            <numerusform>Podržte a potiahnite vodorovnú čiaru: rozložiť pozdĺž nej %n vetvu; jedno kliknutie alebo Enter: cez celý list; Esc: zrušiť</numerusform>
-            <numerusform>Podržte a potiahnite vodorovnú čiaru: rozložiť pozdĺž nej %n vetvy; jedno kliknutie alebo Enter: cez celý list; Esc: zrušiť</numerusform>
-            <numerusform>Podržte a potiahnite vodorovnú čiaru: rozložiť pozdĺž nej %n vetiev; jedno kliknutie alebo Enter: cez celý list; Esc: zrušiť</numerusform>
+            <numerusform>Podržte a potiahnite vodorovnú čiaru: rozloženie %n vetvy pozdĺž nej; kliknutie alebo Enter: na celý list; Esc: zrušiť</numerusform>
+            <numerusform>Podržte a potiahnite vodorovnú čiaru: rozloženie %n vetiev pozdĺž nej; kliknutie alebo Enter: na celý list; Esc: zrušiť</numerusform>
+            <numerusform>Podržte a potiahnite vodorovnú čiaru: rozloženie %n vetiev pozdĺž nej; kliknutie alebo Enter: na celý list; Esc: zrušiť</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -6708,9 +6708,9 @@ Vybrať, ktorý kábel tieni?</translation>
         <location filename="../sources/diagramevent/diagrameventspreadbranches.cpp" line="249"/>
         <source>(%n locked left in place)</source>
         <translation>
-            <numerusform>(%n zamknutý ponechaný na mieste)</numerusform>
-            <numerusform>(%n zamknuté ponechané na mieste)</numerusform>
-            <numerusform>(%n zamknutých ponechaných na mieste)</numerusform>
+            <numerusform>(uzamknuté, ponechané na mieste: %n)</numerusform>
+            <numerusform>(uzamknuté, ponechané na mieste: %n)</numerusform>
+            <numerusform>(uzamknuté, ponechané na mieste: %n)</numerusform>
         </translation>
     </message>
 </context>
@@ -8336,7 +8336,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/editor/esevent/eseventmeasure.cpp" line="91"/>
         <source>Tape measure: %1 mm (%2 px at %3 px/mm) | ΔX: %4 mm | ΔY: %5 mm | Angle: %6°</source>
-        <translation>Meracie pásmo: %1 mm (%2 px pri %3 px/mm) | ΔX: %4 mm | ΔY: %5 mm | Uhol: %6°</translation>
+        <translation>Meradlo: %1 mm (%2 px pri %3 px/mm) | ΔX: %4 mm | ΔY: %5 mm | Uhol: %6°</translation>
     </message>
     <message>
         <location filename="../sources/editor/esevent/eseventmeasure.cpp" line="115"/>
@@ -8890,7 +8890,7 @@ Vytvoriť ho?</translation>
     <message>
         <location filename="../sources/ui/elementarticleswidget.h" line="71"/>
         <source>Parts</source>
-        <translation>Časti</translation>
+        <translation>Položky</translation>
     </message>
 </context>
 <context>
@@ -9262,12 +9262,12 @@ Zobrazovaný názov prvku sa upravuje samostatne vo vlastnostiach prvku.</transl
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1268"/>
         <source>1, 2, ... in pin order</source>
-        <translation>1, 2, ... v poradí pinov</translation>
+        <translation>1, 2, ... v poradí vývodov</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1269"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;. Empty: the first is 1, the next 2, and so on. For one terminal block drawn on several folios.</source>
-        <translation>Ktorým upínacím miestam svorky zodpovedajú pripájacie body tohto symbolu, v ich poradí (zhora nadol, potom zľava doprava): „3,4“ alebo „3-4“. Prázdne: prvý je 1, ďalší 2 atď. Pre jednu svorku nakreslenú na viacerých listoch.</translation>
+        <translation>Ktorým upínacím miestam radovej svorky zodpovedajú body pripojenia tohto symbolu, v ich poradí (zhora nadol, potom zľava doprava): „3,4“ alebo „3-4“. Prázdne: prvý je 1, ďalší 2 atď. Určené pre jednu radovú svorku nakreslenú na viacerých listoch.</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1316"/>
@@ -10290,9 +10290,9 @@ Pokračovať?</translation>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="870"/>
         <source>%n element(s) selected</source>
         <translation>
-            <numerusform>%n vybraný prvok</numerusform>
-            <numerusform>%n vybrané prvky</numerusform>
-            <numerusform>%n vybraných prvkov</numerusform>
+            <numerusform>Vybraný %n prvok</numerusform>
+            <numerusform>Vybrané %n prvky</numerusform>
+            <numerusform>Vybraných %n prvkov</numerusform>
         </translation>
     </message>
     <message>
@@ -11185,7 +11185,7 @@ Zapísané do %4</translation>
     <message>
         <location filename="../sources/elementspanelwidget.cpp" line="78"/>
         <source>Set the plant, location, document kind... of every sheet of this group at once</source>
-        <translation>Nastaviť naraz inštaláciu, umiestnenie, druh dokumentu... každého listu tejto skupiny</translation>
+        <translation>Nastaví naraz inštaláciu, umiestnenie, druh dokumentu... všetkých listov tejto skupiny</translation>
     </message>
     <message>
         <location filename="../sources/elementspanelwidget.cpp" line="79"/>
@@ -12583,9 +12583,9 @@ Pole „Prírastok“ sa v tomto prípade nepoužíva.</translation>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="68"/>
         <source>Group %1: %n folio(s). A value set here is given to every folio of the group that has the group&apos;s value.</source>
         <translation>
-            <numerusform>Skupina %1: %n list. Hodnota nastavená tu sa pridelí každému listu skupiny, ktorý má hodnotu skupiny.</numerusform>
-            <numerusform>Skupina %1: %n listy. Hodnota nastavená tu sa pridelí každému listu skupiny, ktorý má hodnotu skupiny.</numerusform>
-            <numerusform>Skupina %1: %n listov. Hodnota nastavená tu sa pridelí každému listu skupiny, ktorý má hodnotu skupiny.</numerusform>
+            <numerusform>Skupina %1: %n list. Tu nastavená hodnota sa priradí každému listu skupiny, ktorý má hodnotu skupiny.</numerusform>
+            <numerusform>Skupina %1: %n listy. Tu nastavená hodnota sa priradí každému listu skupiny, ktorý má hodnotu skupiny.</numerusform>
+            <numerusform>Skupina %1: %n listov. Tu nastavená hodnota sa priradí každému listu skupiny, ktorý má hodnotu skupiny.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -12760,7 +12760,7 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="73"/>
         <source>Choose a variable, and see what the formula gives</source>
-        <translation>Vyberte premennú a pozrite sa, čo vzorec vráti</translation>
+        <translation>Vyberte premennú a pozrite si výsledok vzorca</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="94"/>
@@ -12770,7 +12770,7 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="98"/>
         <source>Variables that work in %1. Double-click one to add it to the formula at the cursor.</source>
-        <translation>Premenné, ktoré fungujú v: %1. Dvojitým kliknutím sa premenná pridá do vzorca na miesto kurzora.</translation>
+        <translation>Premenné použiteľné v tomto vzorci (%1). Dvojitým kliknutím vložíte premennú do vzorca na miesto kurzora.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
@@ -12785,7 +12785,7 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Gives, for example</source>
-        <translation>Vráti napríklad</translation>
+        <translation>Výsledok, napríklad</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="138"/>
@@ -12810,7 +12810,7 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="221"/>
         <source>Gives, with example values: %1</source>
-        <translation>S ukážkovými hodnotami vráti: %1</translation>
+        <translation>Výsledok pre vzorové hodnoty: %1</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="246"/>
@@ -12820,7 +12820,7 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="250"/>
         <source>%1 does not work here: it works in %2.</source>
-        <translation>%1 tu nefunguje: funguje v: %2.</translation>
+        <translation>%1 tu nefunguje. Kde sa dá použiť: %2.</translation>
     </message>
 </context>
 <context>
@@ -13667,47 +13667,47 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="282"/>
         <source>With the wires drawn above the strip: one place per connection point of the terminal symbol, counted top to bottom then left to right, each wire at its own and numbered (3: K1:A1). In the realistic plan a wire on a point at the bottom of the terminal leaves from its bottom edge, the way the terminal&apos;s form places its entries. Unchecked: the wires are spread evenly over the terminal.</source>
-        <translation>Keď sú vodiče kreslené nad svorkovnicou: jedno miesto pre každý pripájací bod symbolu svorky, počítané zhora nadol a potom zľava doprava, každý vodič pri svojom mieste a s číslom (3: K1:A1). V realistickom pláne vodič na bode v spodnej časti svorky vychádza z jej spodnej hrany, tak ako tvar svorky umiestňuje svoje vstupy. Nezaškrtnuté: vodiče sú rovnomerne rozložené po svorke.</translation>
+        <translation>Ak sa vodiče kreslia nad svorkovnicou: jedno miesto pre každý bod pripojenia symbolu svorky, počítané zhora nadol a potom zľava doprava, každý vodič na svojom mieste a očíslovaný (3: K1:A1). V realistickom pláne vychádza vodič na bode v spodnej časti svorky z jej spodného okraja, tak ako sú vstupy umiestnené podľa tvaru svorky. Ak nie je zaškrtnuté, vodiče sa po svorke rozložia rovnomerne.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
         <source>Show where each wire of a joined terminal block is drawn in terminal strip plans</source>
-        <translation>Ukázať v plánoch svorkovníc, kde je nakreslený každý vodič spojenej svorky</translation>
+        <translation>Zobraziť v plánoch svorkovníc, kde je nakreslený každý vodič spojenej radovej svorky</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
         <source>With the wires drawn above the strip: a terminal block drawn by several joined symbols has wires on several folios, and each wire says which folio and position its symbol is at, after where it lands (K1:A1 (12-C4)).</source>
-        <translation>Keď sú vodiče kreslené nad svorkovnicou: svorka nakreslená viacerými spojenými symbolmi má vodiče na viacerých listoch a každý vodič za svojím cieľom uvádza list a polohu svojho symbolu (K1:A1 (12-C4)).</translation>
+        <translation>Ak sa vodiče kreslia nad svorkovnicou: radová svorka nakreslená viacerými spojenými symbolmi má vodiče na viacerých listoch a pri každom vodiči sa za jeho cieľom uvádza list a poloha jeho symbolu (K1:A1 (12-C4)).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
         <source>Write the cross-references of a terminal or connector plan on one line</source>
-        <translation>Písať krížové odkazy plánu svoriek alebo konektora do jedného riadka</translation>
+        <translation>Písať krížové odkazy v pláne svoriek alebo konektorov do jedného riadka</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
         <source>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</source>
-        <translation>Zaškrtnuté: krížové odkazy pri svorkách sa zmenšia, všetky na rovnakú veľkosť, kým sa nezmestí najdlhší. Nezaškrtnuté: dlhý odkaz sa rozdelí na viac riadkov, ktoré svorka oreže. Iba pre rozloženie, ktoré ich píše zvislo, ako predvolené rozloženie.</translation>
+        <translation>Ak je zaškrtnuté, krížové odkazy na svorkách sa zmenšia, všetky na rovnakú veľkosť, kým sa nezmestí najdlhší z nich. Ak nie je zaškrtnuté, dlhý odkaz sa rozdelí do viacerých riadkov, ktoré svorka oreže. Platí iba pre rozloženie, ktoré ich píše zvislo, ako je to v predvolenom.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="309"/>
         <source>Shrink the name in the header of a terminal or connector plan until it fits</source>
-        <translation>Zmenšiť názov v hlavičke plánu svoriek alebo konektora, kým sa nezmestí</translation>
+        <translation>Zmenšiť názov v hlavičke plánu svoriek alebo konektorov, aby sa zmestil</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="312"/>
         <source>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</source>
-        <translation>Zaškrtnuté: inštalácia, umiestnenie a názov sa píšu menším písmom, keď sú pre hlavičku príliš dlhé. Nezaškrtnuté: príliš dlhé slovo sa oreže.</translation>
+        <translation>Ak je zaškrtnuté, inštalácia, umiestnenie a názov sa napíšu menším písmom, keď sú pre hlavičku príliš dlhé. Ak nie je zaškrtnuté, príliš dlhé slovo sa oreže.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="319"/>
         <source>Give cable cores to wires by color and role</source>
-        <translation>Prideľovať žily kábla vodičom podľa farby a úlohy</translation>
+        <translation>Priraďovať žily kábla vodičom podľa farby a funkcie</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="322"/>
         <source>Checked: drawing a cable gives each wire the core of its own color, the green-yellow core to a PE wire and the blue core to an N wire (from the wire&apos;s color, potential type, function or text); the other wires take the other cores in the cable&apos;s order. Unchecked: the cores are given in the cable&apos;s order.</source>
-        <translation>Zaškrtnuté: pri kreslení kábla dostane každý vodič žilu svojej farby, vodič PE zeleno-žltú žilu a vodič N modrú žilu (podľa farby, typu potenciálu, funkcie alebo textu vodiča); ostatné vodiče dostanú ostatné žily v poradí kábla. Nezaškrtnuté: žily sa prideľujú v poradí kábla.</translation>
+        <translation>Ak je zaškrtnuté, pri kreslení kábla dostane každý vodič žilu svojej farby, vodič PE zeleno-žltú a vodič N modrú žilu (podľa farby vodiča, typu potenciálu, funkcie alebo textu); ostatné vodiče dostanú zvyšné žily v poradí podľa kábla. Ak nie je zaškrtnuté, žily sa priraďujú v poradí podľa kábla.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="341"/>
@@ -13777,12 +13777,12 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="595"/>
         <source>Where symbols overlap, click the one whose lines are nearest</source>
-        <translation>Kde sa symboly prekrývajú, vybrať kliknutím ten, ktorého čiary sú najbližšie</translation>
+        <translation>Ak sa symboly prekrývajú, kliknúť na ten, ktorého čiary sú najbližšie</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="598"/>
         <source>Unticked, a click takes the topmost symbol, even in an empty corner of it. A click inside a symbol with no other near it always takes that symbol.</source>
-        <translation>Nezaškrtnuté: kliknutie vyberie najvyššie ležiaci symbol, aj v jeho prázdnom rohu. Kliknutie dovnútra symbolu, ktorý nemá v blízkosti žiadny iný, vždy vyberie tento symbol.</translation>
+        <translation>Ak nie je zaškrtnuté, kliknutím sa vyberie symbol, ktorý je najvyššie, a to aj v jeho prázdnom rohu. Kliknutím do symbolu, pri ktorom nie je žiadny iný, sa vždy vyberie tento symbol.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="608"/>
@@ -13862,12 +13862,12 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
         <source>Cut and paste keeps the label and the links of an element</source>
-        <translation>Vystrihnutie a vloženie zachová označenie a prepojenia prvku</translation>
+        <translation>Vystrihnutie a vloženie zachová štítok a prepojenia prvku</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="799"/>
         <source>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</source>
-        <translation>Cievka, kontakt alebo odkaz na list, ktorý sa vystrihne a potom vloží do toho istého projektu, si zachová označenie a zostane prepojený s tými istými prvkami. Toto prvé vloženie zachová označenie bez ohľadu na voľbu vyššie. Druhé vloženie vytvorí kópiu.</translation>
+        <translation>Cievka, kontakt alebo odkaz na list, ktoré vystrihnete a potom vložíte do toho istého projektu, si zachovajú štítok a zostanú prepojené s rovnakými prvkami. Prvé vloženie zachová štítok bez ohľadu na vyššie uvedenú možnosť. Druhým vložením vznikne kópia.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="808"/>
@@ -13953,12 +13953,12 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="937"/>
         <source>File type Save As starts on for a new project</source>
-        <translation>Typ súboru, ktorým začína Uložiť ako pri novom projekte</translation>
+        <translation>Typ súboru, ktorý ponúkne Uložiť ako pri novom projekte</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="947"/>
         <source>The file type selected in Save As when a project that has no file yet is saved: .qetz unless you choose another here. You can still pick another one in the dialog. A project that was opened from a file starts on .qetz. .qetdb is used only while it is offered above.</source>
-        <translation>Typ súboru vybraný v okne Uložiť ako pri ukladaní projektu, ktorý ešte nemá súbor: .qetz, ak tu nevyberiete iný. V okne môžete stále vybrať iný. Projekt otvorený zo súboru začína s .qetz. Typ .qetdb sa použije, iba keď je ponúkaný vyššie.</translation>
+        <translation>Typ súboru vybraný v dialógu Uložiť ako pri ukladaní projektu, ktorý ešte nemá súbor: .qetz, ak tu nevyberiete iný. V dialógu môžete stále zvoliť iný typ. Pri projekte otvorenom zo súboru sa ponúkne .qetz. Typ .qetdb sa použije iba vtedy, keď je ponúkaný vyššie.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="978"/>
@@ -13988,12 +13988,12 @@ aj textové a číselné vstupy.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1024"/>
         <source>Check the project while drawing</source>
-        <translation>Kontrolovať projekt pri kreslení</translation>
+        <translation>Kontrolovať projekt počas kreslenia</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1027"/>
         <source>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</source>
-        <translation>Chvíľu po každej úprave stavový riadok oznámi, čo spôsobila: dvakrát použité označenie alebo číslo vodiča, vodič v dvoch kábloch, priveľa vodičov na svorke, nezodpovedajúce typy potenciálov alebo žily káblov. Zistenia, ktoré projekt už mal, sa neopakujú; panel Kontrola ich uvádza všetky. Všetky listy projektu sa potom načítajú pri jeho otvorení.</translation>
+        <translation>Chvíľu po každej úprave stavový riadok oznámi, čo úprava spôsobila: dvakrát použitý štítok alebo číslo vodiča, vodič v dvoch kábloch, priveľa vodičov na svorke, nezhodné typy potenciálov alebo žily kábla. Zistenia, ktoré už projekt obsahoval, sa neopakujú; všetky sú uvedené v paneli Kontrola. Po otvorení projektu sa potom načítajú všetky jeho listy.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1034"/>
@@ -14155,12 +14155,12 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1496"/>
         <source>Read and save cable types directly inside the materials list file, instead of maintaining a separate cable type file.</source>
-        <translation>Čítať a ukladať typy káblov priamo v súbore so zoznamom materiálov namiesto udržiavania samostatného súboru typov káblov.</translation>
+        <translation>Čítať a ukladať typy káblov priamo v súbore so zoznamom materiálov namiesto udržiavania samostatného súboru s typmi káblov.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1499"/>
         <source>Use the materials list file for cable types</source>
-        <translation>Použiť pre typy káblov súbor so zoznamom materiálov</translation>
+        <translation>Použiť súbor so zoznamom materiálov pre typy káblov</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1506"/>
@@ -14245,7 +14245,7 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2695"/>
         <source>Off, the default: the position and size fields of the symbol editor are in pixels. On: they show and take millimetres, at 2 px per mm, or at the scale of the project the symbol belongs to when that project is drawn to scale. Symbols are still saved in pixels.</source>
-        <translation>Vypnuté (predvolené): polia polohy a veľkosti v editore symbolov sú v pixeloch. Zapnuté: zobrazujú a prijímajú milimetre, 2 px na mm, alebo v mierke projektu, do ktorého symbol patrí, keď je projekt kreslený v mierke. Symboly sa stále ukladajú v pixeloch.</translation>
+        <translation>Vypnuté (predvolené): polia polohy a veľkosti v editore symbolov sú v pixeloch. Zapnuté: zobrazujú a prijímajú milimetre v mierke 2 px na mm alebo v mierke projektu, do ktorého symbol patrí, ak je projekt kreslený v mierke. Symboly sa naďalej ukladajú v pixeloch.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2698"/>
@@ -14518,18 +14518,18 @@ Do you want to import its entries into the materials list when saving?
 
 The original cable types file will remain unchanged.</source>
         <translation>
-            <numerusform>Našiel sa existujúci súbor typov káblov (%1, %n položka).
-Chcete pri uložení importovať jeho položky do zoznamu materiálov?
+            <numerusform>Našiel sa existujúci súbor s typmi káblov (%1, %n záznam).
+Chcete pri ukladaní importovať jeho záznamy do zoznamu materiálov?
 
-Pôvodný súbor typov káblov zostane nezmenený.</numerusform>
-            <numerusform>Našiel sa existujúci súbor typov káblov (%1, %n položky).
-Chcete pri uložení importovať jeho položky do zoznamu materiálov?
+Pôvodný súbor s typmi káblov zostane nezmenený.</numerusform>
+            <numerusform>Našiel sa existujúci súbor s typmi káblov (%1, %n záznamy).
+Chcete pri ukladaní importovať jeho záznamy do zoznamu materiálov?
 
-Pôvodný súbor typov káblov zostane nezmenený.</numerusform>
-            <numerusform>Našiel sa existujúci súbor typov káblov (%1, %n položiek).
-Chcete pri uložení importovať jeho položky do zoznamu materiálov?
+Pôvodný súbor s typmi káblov zostane nezmenený.</numerusform>
+            <numerusform>Našiel sa existujúci súbor s typmi káblov (%1, %n záznamov).
+Chcete pri ukladaní importovať jeho záznamy do zoznamu materiálov?
 
-Pôvodný súbor typov káblov zostane nezmenený.</numerusform>
+Pôvodný súbor s typmi káblov zostane nezmenený.</numerusform>
         </translation>
     </message>
     <message>
@@ -14546,13 +14546,13 @@ Pôvodný súbor typov káblov zostane nezmenený.</numerusform>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="940"/>
         <source>Could not import the cable types file:
 %1</source>
-        <translation>Súbor typov káblov sa nepodarilo importovať:
+        <translation>Súbor s typmi káblov sa nepodarilo importovať:
 %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="946"/>
         <source>Imported %1 cable type(s) into the materials list (%2 already present).</source>
-        <translation>Počet typov káblov importovaných do zoznamu materiálov: %1 (už prítomné: %2).</translation>
+        <translation>Počet typov káblov importovaných do zoznamu materiálov: %1 (už existujúcich: %2).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="949"/>
@@ -16509,12 +16509,12 @@ Na úpravu použite pokročilý editor.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="150"/>
         <source>Join to a terminal block</source>
-        <translation>Spojiť so svorkou</translation>
+        <translation>Spojiť s radovou svorkou</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="153"/>
         <source>This symbol becomes one more drawing of the terminal block you choose: the block has the wires of all its symbols, and is one terminal in the lists.</source>
-        <translation>Tento symbol sa stane ďalším nákresom vybranej svorky: svorka má vodiče všetkých svojich symbolov a v zoznamoch je jednou svorkou.</translation>
+        <translation>Tento symbol sa stane ďalším nákresom vybranej radovej svorky: svorka má vodiče všetkých svojich symbolov a v zoznamoch je uvedená ako jedna svorka.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="162"/>
@@ -16534,7 +16534,7 @@ Na úpravu použite pokročilý editor.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Drawn at</source>
-        <translation>Nakreslené v</translation>
+        <translation>Nakreslené na</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
@@ -16549,12 +16549,12 @@ Na úpravu použite pokročilý editor.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="177"/>
         <source>1, 2, ... in pin order</source>
-        <translation>1, 2, ... v poradí pinov</translation>
+        <translation>1, 2, ... v poradí vývodov</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="178"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;.</source>
-        <translation>Ktorým upínacím miestam svorky zodpovedajú pripájacie body tohto symbolu, v ich poradí (zhora nadol, potom zľava doprava): „3,4“ alebo „3-4“.</translation>
+        <translation>Ktorým upínacím miestam radovej svorky zodpovedajú body pripojenia tohto symbolu, v ich poradí (zhora nadol, potom zľava doprava): „3,4“ alebo „3-4“.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="184"/>
@@ -16564,7 +16564,7 @@ Na úpravu použite pokročilý editor.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="192"/>
         <source>Give this symbol the label of the terminal block</source>
-        <translation>Dať tomuto symbolu označenie svorky</translation>
+        <translation>Dať tomuto symbolu štítok radovej svorky</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="200"/>
@@ -16575,19 +16575,19 @@ Na úpravu použite pokročilý editor.</translation>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="549"/>
         <source>This block has fewer free clamping points than this symbol has connection points. Taken: %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation>Táto svorka má menej voľných upínacích miest, než má tento symbol pripájacích bodov. Obsadené: %1.</translation>
+        <translation>Táto svorka má menej voľných upínacích miest, než má tento symbol bodov pripojenia. Obsadené: %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="584"/>
         <source>Already taken in this block: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation>V tejto svorke už obsadené: upínacie miesta %1.</translation>
+        <translation>Upínacie miesta, ktoré sú už v tejto svorke obsadené: %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="589"/>
         <source>Also named by a symbol of this block that has no wire yet: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation>Uvedené aj symbolom tejto svorky, ktorý ešte nemá vodič: upínacie miesta %1.</translation>
+        <translation>Upínacie miesta, ktoré uvádza aj iný, zatiaľ nezapojený symbol tejto svorky: %1.</translation>
     </message>
 </context>
 <context>
@@ -17227,7 +17227,7 @@ Ako chcete postupovať?</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="30"/>
         <source>The ID of the coil or other master this contact belongs to: its label, K1, or its label with its place, +CP1-K1. Enter links the contact to it; an empty ID unlinks it.</source>
-        <translation>ID cievky alebo iného nadradeného prvku, ku ktorému tento kontakt patrí: jeho označenie, K1, alebo označenie s umiestnením, +CP1-K1. Enter kontakt prepojí; prázdne ID prepojenie zruší.</translation>
+        <translation>ID cievky alebo iného nadriadeného prvku, ku ktorému tento kontakt patrí: jeho štítok K1 alebo štítok s umiestnením +CP1-K1. Klávesom Enter sa kontakt prepojí; prázdne ID prepojenie zruší.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="80"/>
@@ -17414,7 +17414,7 @@ Najprv ich presuňte do jednej svorkovnice.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1087"/>
         <source>No device has the ID %1 yet: this contact waits for it.</source>
-        <translation>Žiadny prístroj ešte nemá ID %1: tento kontakt naň čaká.</translation>
+        <translation>Žiadny prístroj zatiaľ nemá ID %1: tento kontakt naň čaká.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1091"/>
@@ -17436,12 +17436,12 @@ Najprv ich presuňte do jednej svorkovnice.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1106"/>
         <source>Several devices have the ID %1. Which one does this contact belong to?</source>
-        <translation>Viac prístrojov má ID %1. Ku ktorému tento kontakt patrí?</translation>
+        <translation>ID %1 má viacero prístrojov. Ku ktorému z nich patrí tento kontakt?</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1109"/>
         <source>Not linked: several devices have the ID %1.</source>
-        <translation>Neprepojené: viac prístrojov má ID %1.</translation>
+        <translation>Neprepojené: ID %1 má viacero prístrojov.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1128"/>
@@ -17456,12 +17456,12 @@ Najprv ich presuňte do jednej svorkovnice.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1182"/>
         <source>Maximum number of contacts reached</source>
-        <translation>Dosiahol sa maximálny počet kontaktov</translation>
+        <translation>Dosiahnutý maximálny počet kontaktov</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1183"/>
         <source>%1 has all its contacts already (%2). Link this contact to it all the same?</source>
-        <translation>%1 už má všetky svoje kontakty (%2). Prepojiť s ním tento kontakt aj tak?</translation>
+        <translation>%1 už má všetky svoje kontakty (%2). Chcete tento kontakt napriek tomu prepojiť?</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.ui" line="44"/>
@@ -17514,7 +17514,7 @@ Najprv ich presuňte do jednej svorkovnice.</translation>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="84"/>
         <source>The table shows the wires on the terminals of %1, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
-        <translation>Tabuľka zobrazuje vodiče na svorkách prístroja %1, každý v jednom riadku: svorka, číslo vodiča, prístroj:svorka, kam vodič vedie, a jeho list. Svorka bez vodiča sa neuvádza. Tabuľka sleduje zapojenie a označenia.</translation>
+        <translation>Tabuľka zobrazuje vodiče na svorkách prístroja %1, každý v jednom riadku: svorka, číslo vodiča, prístroj:svorka, kam vodič vedie, a príslušný list. Svorka bez vodiča sa neuvádza. Tabuľka sleduje zapojenie a štítky.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="144"/>
@@ -17539,7 +17539,7 @@ Najprv ich presuňte do jednej svorkovnice.</translation>
     <message>
         <location filename="../sources/factory/ui/listquerywidget.h" line="160"/>
         <source>The table shows the wires on the terminals of one device, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
-        <translation>Tabuľka zobrazuje vodiče na svorkách jedného prístroja, každý v jednom riadku: svorka, číslo vodiča, prístroj:svorka, kam vodič vedie, a jeho list. Svorka bez vodiča sa neuvádza. Tabuľka sleduje zapojenie a označenia.</translation>
+        <translation>Tabuľka zobrazuje vodiče na svorkách jedného prístroja, každý v jednom riadku: svorka, číslo vodiča, prístroj:svorka, kam vodič vedie, a príslušný list. Svorka bez vodiča sa neuvádza. Tabuľka sleduje zapojenie a štítky.</translation>
     </message>
 </context>
 <context>
@@ -17547,7 +17547,7 @@ Najprv ich presuňte do jednej svorkovnice.</translation>
     <message>
         <location filename="../sources/projectcheck/livecheck.cpp" line="182"/>
         <source>Check while drawing</source>
-        <translation>Kontrola pri kreslení</translation>
+        <translation>Kontrola počas kreslenia</translation>
     </message>
 </context>
 <context>
@@ -18228,7 +18228,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="348"/>
         <source>Cannot create directory: %1</source>
-        <translation>Nie je možné vytvoriť priečinok: %1</translation>
+        <translation>Nemožno vytvoriť priečinok: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="725"/>
@@ -18255,7 +18255,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="771"/>
         <source>Checksum mismatch for the article catalog. Please refresh the catalog and try again.</source>
-        <translation>Kontrolný súčet katalógu položiek nesúhlasí. Obnovte katalóg a skúste to znova.</translation>
+        <translation>Kontrolný súčet katalógu položiek sa nezhoduje. Obnovte katalóg a skúste to znova.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="829"/>
@@ -18301,7 +18301,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1020"/>
         <source>Checksum mismatch for %1. Please refresh the catalog and try again.</source>
-        <translation>Kontrolný súčet pre %1 nesúhlasí. Obnovte katalóg a skúste to znova.</translation>
+        <translation>Kontrolný súčet pre %1 sa nezhoduje. Obnovte katalóg a skúste to znova.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="1028"/>
@@ -18331,7 +18331,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="164"/>
         <source>Check / Refresh</source>
-        <translation>Skontrolovať / Obnoviť</translation>
+        <translation>Skontrolovať / obnoviť</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="172"/>
@@ -18403,7 +18403,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="280"/>
         <source>Search by article no., order no., GTIN, manufacturer, category, or description...</source>
-        <translation>Hľadať podľa čísla položky, čísla objednávky, GTIN, výrobcu, kategórie alebo popisu...</translation>
+        <translation>Hľadať podľa čísla položky, objednávacieho čísla, GTIN, výrobcu, kategórie alebo popisu...</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="287"/>
@@ -18450,12 +18450,12 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="345"/>
         <source>Articles (Article no. / GTIN)</source>
-        <translation>Položky (číslo položky / GTIN)</translation>
+        <translation>Položky (č. položky / GTIN)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="363"/>
         <source>Notice: Community-maintained database — not affiliated with, endorsed by, or officially provided by the listed manufacturers. All trademarks and product names belong to their respective owners. Verify technical data against official manufacturer datasheets before use.</source>
-        <translation>Upozornenie: Databáza udržiavaná komunitou – nie je prepojená s uvedenými výrobcami, nie je nimi schválená ani oficiálne poskytovaná. Všetky ochranné známky a názvy výrobkov patria ich príslušným vlastníkom. Pred použitím overte technické údaje v oficiálnych katalógových listoch výrobcov.</translation>
+        <translation>Upozornenie: databázu udržiava komunita — nie je prepojená s uvedenými výrobcami, nie je nimi schválená ani oficiálne poskytovaná. Všetky ochranné známky a názvy výrobkov patria ich príslušným vlastníkom. Technické údaje si pred použitím overte v oficiálnych technických listoch výrobcu.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="381"/>
@@ -18476,7 +18476,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="422"/>
         <source>GitHub status: %1 (Commit: %2)</source>
-        <translation>Stav GitHub: %1 (commit: %2)</translation>
+        <translation>Stav GitHubu: %1 (commit: %2)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="425"/>
@@ -18491,12 +18491,12 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="435"/>
         <source>Last checked: %1</source>
-        <translation>Naposledy skontrolované: %1</translation>
+        <translation>Posledná kontrola: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="437"/>
         <source>Last checked: never</source>
-        <translation>Naposledy skontrolované: nikdy</translation>
+        <translation>Posledná kontrola: nikdy</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="501"/>
@@ -18516,7 +18516,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="586"/>
         <source>No article catalog loaded yet. Click Check / Refresh or switch to this tab while online.</source>
-        <translation>Zatiaľ nie je načítaný žiadny katalóg položiek. Kliknite na Skontrolovať / Obnoviť alebo prejdite na túto kartu, keď ste online.</translation>
+        <translation>Zatiaľ nie je načítaný žiadny katalóg položiek. Kliknite na Skontrolovať / obnoviť alebo prejdite na túto kartu, keď ste online.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="695"/>
@@ -18574,9 +18574,9 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1040"/>
         <source>Starting download of %n manufacturer(s)...</source>
         <translation>
-            <numerusform>Spúšťa sa sťahovanie %n výrobcu...</numerusform>
-            <numerusform>Spúšťa sa sťahovanie %n výrobcov...</numerusform>
-            <numerusform>Spúšťa sa sťahovanie %n výrobcov...</numerusform>
+            <numerusform>Spúšťa sa sťahovanie pre %n výrobcu...</numerusform>
+            <numerusform>Spúšťa sa sťahovanie pre %n výrobcov...</numerusform>
+            <numerusform>Spúšťa sa sťahovanie pre %n výrobcov...</numerusform>
         </translation>
     </message>
     <message>
@@ -18606,15 +18606,15 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1079"/>
         <source>Unable to load catalog: %1</source>
-        <translation>Katalóg sa nepodarilo načítať: %1</translation>
+        <translation>Nemožno načítať katalóg: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1093"/>
         <source>Article catalog ready: %n article(s) searchable.</source>
         <translation>
-            <numerusform>Katalóg položiek pripravený: možno vyhľadávať v %n položke.</numerusform>
-            <numerusform>Katalóg položiek pripravený: možno vyhľadávať v %n položkách.</numerusform>
-            <numerusform>Katalóg položiek pripravený: možno vyhľadávať v %n položkách.</numerusform>
+            <numerusform>Katalóg položiek je pripravený: možno vyhľadávať v %n položke.</numerusform>
+            <numerusform>Katalóg položiek je pripravený: možno vyhľadávať v %n položkách.</numerusform>
+            <numerusform>Katalóg položiek je pripravený: možno vyhľadávať v %n položkách.</numerusform>
         </translation>
     </message>
     <message>
@@ -18625,7 +18625,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1103"/>
         <source>Unable to load article catalog: %1</source>
-        <translation>Katalóg položiek sa nepodarilo načítať: %1</translation>
+        <translation>Nemožno načítať katalóg položiek: %1</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="1162"/>
@@ -18744,7 +18744,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="269"/>
         <source>Online Catalog... — Download and update manufacturer articles from GitHub or a custom source</source>
-        <translation>Online katalóg... — Stiahnuť a aktualizovať položky výrobcov z GitHubu alebo vlastného zdroja</translation>
+        <translation>Online katalóg... — stiahnutie a aktualizácia položiek výrobcov z GitHubu alebo vlastného zdroja</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="279"/>
@@ -18785,7 +18785,7 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="146"/>
         <source>How many cores this cable has. The dash means unspecified.</source>
-        <translation>Koľko žíl má tento kábel. Pomlčka znamená neuvedené.</translation>
+        <translation>Koľko žíl má tento kábel. Pomlčka znamená neurčené.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="162"/>
@@ -21370,7 +21370,7 @@ Preskočené: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="568"/>
         <source>The sizes come from the width, height and depth of each device&apos;s main article (Parts tab), or from its informations width_mm, height_mm and depth_mm; type them here for a device that has none.</source>
-        <translation>Rozmery pochádzajú zo šírky, výšky a hĺbky hlavnej položky každého prístroja (karta Diely) alebo z jeho informácií width_mm, height_mm a depth_mm; pri prístroji, ktorý ich nemá, ich zadajte tu.</translation>
+        <translation>Rozmery sa preberajú zo šírky, výšky a hĺbky hlavnej položky každého prístroja (karta Diely) alebo z jeho informácií width_mm, height_mm a depth_mm; pre prístroj, ktorý ich nemá, ich zadajte tu.</translation>
     </message>
     <message>
         <source>The sizes come from the informations width_mm, height_mm and depth_mm of each device; type them here for a device that has none.</source>
@@ -23059,9 +23059,9 @@ Napätie/Protokol: %1</translation>
         <location filename="../sources/ui/potentialselectordialog.cpp" line="344"/>
         <source>%n conductors make up the following potential :</source>
         <translation>
-            <numerusform>%n vodič vytvára nasledujúce Napätie:</numerusform>
-            <numerusform>%n vodiče vytvárajú nasledujúce Napätie:</numerusform>
-            <numerusform>%n vodičov vytvára nasledujúce Napätie:</numerusform>
+            <numerusform>%n vodič vytvára nasledujúci potenciál:</numerusform>
+            <numerusform>%n vodiče vytvárajú nasledujúci potenciál:</numerusform>
+            <numerusform>%n vodičov vytvára nasledujúci potenciál:</numerusform>
         </translation>
     </message>
     <message>
@@ -23927,7 +23927,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="172"/>
         <source>Clamping points of terminal blocks</source>
-        <translation>Upínacie miesta svoriek</translation>
+        <translation>Upínacie miesta radových svoriek</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="173"/>
@@ -24077,7 +24077,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="282"/>
         <source>Terminal blocks drawn by several symbols, or whose symbol has Clamping points filled in: a clamping point wired in more than one place, one the form of the block does not have, and joined symbols with a different type, function or form. A symbol without Clamping points has its points from 1 on. Off until it is switched on in Project properties.</source>
-        <translation>Svorky nakreslené viacerými symbolmi alebo svorky, ktorých symbol má vyplnené pole Upínacie miesta: upínacie miesto zapojené na viac než jednom mieste, miesto, ktoré tvar svorky nemá, a spojené symboly s odlišným typom, funkciou alebo tvarom. Symbol bez poľa Upínacie miesta má svoje miesta od 1. Vypnuté, kým sa nezapne vo vlastnostiach projektu.</translation>
+        <translation>Radové svorky nakreslené viacerými symbolmi alebo také, ktorých symbol má vyplnené Upínacie miesta: upínacie miesto zapojené na viacerých miestach, miesto, ktoré tvar svorky nemá, a spojené symboly s rôznym typom, funkciou alebo tvarom. Symbol bez vyplnených upínacích miest ich má číslované od 1. Vypnuté, kým sa nezapne vo Vlastnostiach projektu.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="289"/>
@@ -24107,17 +24107,17 @@ Najprv im priraďte iné číslovanie.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="322"/>
         <source>Cable cores on the wrong wire: a protective wire (PE, PEN) on a core that is not green-yellow, or a green-yellow core on a wire that is something else (IEC 60445). What a wire is comes from its potential type, its function or a text such as PE or N; a wire that says nothing is not checked. Off until it is switched on in Project properties.</source>
-        <translation>Žily káblov na nesprávnom vodiči: ochranný vodič (PE, PEN) na žile, ktorá nie je zeleno-žltá, alebo zeleno-žltá žila na vodiči, ktorý je niečím iným (IEC 60445). Čím vodič je, sa určuje z typu jeho potenciálu, z jeho funkcie alebo z textu, ako je PE alebo N; vodič, ktorý nič neuvádza, sa nekontroluje. Vypnuté, kým sa nezapne vo vlastnostiach projektu.</translation>
+        <translation>Žily kábla na nesprávnom vodiči: ochranný vodič (PE, PEN) na žile, ktorá nie je zeleno-žltá, alebo zeleno-žltá žila na inom vodiči (IEC 60445). O aký vodič ide, sa určuje z typu jeho potenciálu, funkcie alebo textu, napríklad PE či N; vodič bez týchto údajov sa nekontroluje. Vypnuté, kým sa nezapne vo Vlastnostiach projektu.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="329"/>
         <source>Wires joined on one potential that carry different numbers, such as 101 and 102: two signals joined by mistake, or a number not changed everywhere. Wires with no number are not listed. Off until it is switched on in Project properties.</source>
-        <translation>Vodiče spojené na jednom potenciáli, ktoré majú rôzne čísla, napríklad 101 a 102: dva omylom spojené signály alebo číslo, ktoré sa nezmenilo všade. Vodiče bez čísla sa neuvádzajú. Vypnuté, kým sa nezapne vo vlastnostiach projektu.</translation>
+        <translation>Vodiče spojené na jednom potenciáli, ktoré majú rôzne čísla, napríklad 101 a 102: omylom spojené dva signály alebo číslo, ktoré nebolo zmenené všade. Vodiče bez čísla sa neuvádzajú. Vypnuté, kým sa nezapne vo Vlastnostiach projektu.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="334"/>
         <source>One address, such as I0.0, given to several channels of the PLC cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless each is in its own plant and the option &quot;Duplicates: a wire number is unique within its plant (=)&quot; is on. Off until it is switched on in Project properties.</source>
-        <translation>Jedna adresa, napríklad I0.0, pridelená viacerým kanálom kariet PLC. Adresa bez číslice, napríklad SPARE, sa vynechá. Uvádzajú sa aj dve PLC, z ktorých každé má I0.0, okrem prípadu, keď je každé vo vlastnej inštalácii a je zapnutá voľba „Duplicity: číslo vodiča je v rámci jednej inštalácie (=) jedinečné“. Vypnuté, kým sa nezapne vo vlastnostiach projektu.</translation>
+        <translation>Jedna adresa, napríklad I0.0, priradená viacerým kanálom PLC kariet. Adresa bez číslice, napríklad SPARE, sa vynecháva. Uvádzajú sa aj dve PLC, z ktorých každé má I0.0, okrem prípadu, keď je každé vo vlastnej inštalácii a je zapnutá možnosť „Duplicity: číslo vodiča je v rámci jednej inštalácie (=) jedinečné“. Vypnuté, kým sa nezapne vo Vlastnostiach projektu.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="449"/>
@@ -24409,7 +24409,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1902"/>
         <source>%1: clamping point %2 is used, the block has %3 (%4)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers a clamping point; %3 is how many the block has; %4 is its form</extracomment>
-        <translation>%1: je použité upínacie miesto %2, svorka ich má %3 (%4)</translation>
+        <translation>%1: použité je upínacie miesto %2, svorka ich má %3 (%4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1913"/>
@@ -25326,7 +25326,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="517"/>
         <source>A wire nobody reshaped is saved with the path it is drawn along, so that a later version of QElectroTech draws it the same way. Reset conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as before: each version then draws them its own way.</source>
         <comment>tooltip</comment>
-        <translation>Vodič, ktorého tvar nikto nezmenil, sa uloží s trasou, po ktorej je nakreslený, aby ho neskoršia verzia QElectroTechu nakreslila rovnako. Obnoviť predvolené vodiče nakreslí vybrané vodiče znova touto verziou. Zrušte zaškrtnutie, ak sa majú pri takýchto vodičoch ako predtým ukladať iba ich dva konce: každá verzia ich potom nakreslí po svojom.</translation>
+        <translation>Vodič, ktorého tvar nikto neupravil, sa uloží s trasou, po ktorej je nakreslený, aby ho aj novšia verzia QElectroTechu nakreslila rovnako. Funkcia Obnoviť predvolené vodiče nakreslí vybrané vodiče znova touto verziou. Ak nie je zaškrtnuté, z takých vodičov sa uložia iba ich dva konce ako doteraz: každá verzia ich potom nakreslí po svojom.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
@@ -25338,7 +25338,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
         <source>Moving a symbol changes a wire shaped by hand, or imported with its route, only up to its first corner: the other corners stay where they are. Uncheck to share the change among all the lines of the wire, as before. A wire nobody shaped is routed anew either way.</source>
         <comment>tooltip</comment>
-        <translation>Presun symbolu zmení ručne vytvarovaný vodič alebo vodič importovaný so svojou trasou iba po jeho prvý roh: ostatné rohy zostanú na mieste. Zrušte zaškrtnutie, ak chcete zmenu rozdeliť medzi všetky čiary vodiča ako predtým. Vodič, ktorý nikto netvaroval, sa v každom prípade vedie nanovo.</translation>
+        <translation>Presun symbolu zmení ručne upravený alebo s trasou importovaný vodič iba po jeho prvý roh: ostatné rohy zostanú na mieste. Ak nie je zaškrtnuté, zmena sa rozloží na všetky úseky vodiča ako doteraz. Vodič, ktorého tvar nikto neupravil, dostane v oboch prípadoch novú trasu.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
@@ -25512,13 +25512,13 @@ Najprv im priraďte iné číslovanie.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
         <source>Contacts wait for the device of their ID</source>
         <comment>checkbox label</comment>
-        <translation>Kontakty čakajú na prístroj svojho ID</translation>
+        <translation>Kontakty čakajú na prístroj so svojím ID</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
         <source>A contact may be given the ID of a device that is not drawn yet. It shows that ID, and is linked when one device gets it. A contact whose device is deleted waits for it again. Uncheck to link contacts to drawn devices only.</source>
         <comment>tooltip</comment>
-        <translation>Kontaktu možno dať ID prístroja, ktorý ešte nie je nakreslený. Zobrazuje toto ID a prepojí sa, keď ho niektorý prístroj dostane. Kontakt, ktorého prístroj sa vymaže, naň znova čaká. Zrušte zaškrtnutie, ak chcete kontakty prepájať iba s nakreslenými prístrojmi.</translation>
+        <translation>Kontaktu možno zadať ID prístroja, ktorý ešte nie je nakreslený. Kontakt toto ID zobrazuje a prepojí sa, keď ho dostane niektorý prístroj. Kontakt, ktorého prístroj bol vymazaný, naň znova čaká. Ak nie je zaškrtnuté, kontakty možno prepojiť iba s nakreslenými prístrojmi.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="640"/>
@@ -25633,13 +25633,13 @@ Najprv im priraďte iné číslovanie.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="680"/>
         <source>Terminals show their number only</source>
         <comment>checkbox label</comment>
-        <translation>Svorky ukazujú iba svoje číslo</translation>
+        <translation>Svorky zobrazujú iba svoje číslo</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
         <source>Every terminal draws its number only, as if its Show name box was unticked. A terminal whose Show name box was unticked, or ticked while this is on, keeps that choice. Available while the label and the terminal number are split.</source>
         <comment>tooltip</comment>
-        <translation>Každá svorka kreslí iba svoje číslo, akoby jej políčko „Zobraziť názov“ nebolo zaškrtnuté. Svorka, ktorej políčko „Zobraziť názov“ bolo odškrtnuté, alebo zaškrtnuté pri zapnutej tejto voľbe, si túto voľbu zachová. Dostupné, keď sú označenie a číslo svorky oddelené.</translation>
+        <translation>Každá svorka vykreslí iba svoje číslo, akoby jej políčko Zobraziť názov nebolo zaškrtnuté. Svorka, ktorej políčko Zobraziť názov nebolo zaškrtnuté alebo bolo zaškrtnuté počas zapnutia tejto možnosti, si túto voľbu ponechá. Dostupné, ak sú štítok a číslo svorky rozdelené.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
@@ -26097,12 +26097,12 @@ Najprv im priraďte iné číslovanie.</numerusform>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1059"/>
         <source>Check only the folios of one folio group or sub-group</source>
-        <translation>Kontrolovať iba listy jednej skupiny alebo podskupiny listov</translation>
+        <translation>Zaškrtnúť iba listy jednej skupiny alebo podskupiny listov</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1060"/>
         <source>Check one group...</source>
-        <translation>Kontrolovať jednu skupinu...</translation>
+        <translation>Zaškrtnúť jednu skupinu...</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/print/projectprintwindow.cpp" line="1065"/>
@@ -26484,7 +26484,7 @@ Chcete uložiť zmeny?</translation>
     <message>
         <location filename="../sources/projectview.cpp" line="361"/>
         <source>In the browser, QElectroTech can save only to the file you picked, under the name you gave it: %1. Save again and give the file a name that ends with %2.</source>
-        <translation>V prehliadači môže QElectroTech ukladať iba do súboru, ktorý ste vybrali, pod názvom, ktorý ste mu dali: %1. Uložte znova a dajte súboru názov, ktorý sa končí na %2.</translation>
+        <translation>V prehliadači môže QElectroTech ukladať iba do súboru, ktorý ste vybrali, a pod názvom, ktorý ste mu dali: %1. Uložte znova a zadajte názov súboru, ktorý sa končí na %2.</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="380"/>
@@ -28171,13 +28171,13 @@ Dostupné možnosti:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="964"/>
         <source>Join to a terminal block...</source>
-        <translation>Spojiť so svorkou...</translation>
+        <translation>Spojiť s radovou svorkou...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
         <source>Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip</source>
         <comment>status bar tip</comment>
-        <translation>Urobí z vybraného symbolu svorky ďalší nákres svorky zo svorkovnice</translation>
+        <translation>Vytvorí z vybraného symbolu svorky ďalší nákres radovej svorky zo svorkovnice</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
@@ -28210,7 +28210,7 @@ Dostupné možnosti:
         <location filename="../sources/qetdiagrameditor.cpp" line="984"/>
         <source>Edits the value sets and ports of the project&apos;s circuit types. Instances already placed keep the drawing and values they were inserted with</source>
         <comment>status bar tip</comment>
-        <translation>Upravuje sady hodnôt a porty typov obvodov projektu. Už umiestnené inštancie si ponechajú kresbu a hodnoty, s ktorými boli vložené</translation>
+        <translation>Upraví sady hodnôt a porty typov obvodov projektu. Už umiestnené inštancie si ponechajú kresbu a hodnoty, s ktorými boli vložené</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="987"/>
@@ -28221,7 +28221,7 @@ Dostupné možnosti:
         <location filename="../sources/qetdiagrameditor.cpp" line="988"/>
         <source>The selected circuit instances become ordinary drawing</source>
         <comment>status bar tip</comment>
-        <translation>Z vybraných inštancií obvodu sa stane bežná kresba</translation>
+        <translation>Vybrané inštancie obvodu sa zmenia na bežnú kresbu</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="999"/>
@@ -28326,17 +28326,17 @@ Dostupné možnosti:
         <location filename="../sources/qetdiagrameditor.cpp" line="1159"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1174"/>
         <source>Join terminals with the same label</source>
-        <translation>Spájať svorky s rovnakým označením</translation>
+        <translation>Spájať svorky s rovnakým štítkom</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1160"/>
         <source>Terminal symbols with the same label in one terminal strip are one terminal drawn on several folios</source>
-        <translation>Symboly svoriek s rovnakým označením v jednej svorkovnici sú jednou svorkou nakreslenou na viacerých listoch</translation>
+        <translation>Symboly svoriek s rovnakým štítkom v jednej svorkovnici sú jednou svorkou nakreslenou na viacerých listoch</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1175"/>
         <source>Stop joining terminals with the same label</source>
-        <translation>Prestať spájať svorky s rovnakým označením</translation>
+        <translation>Prestať spájať svorky s rovnakým štítkom</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1272"/>
@@ -28495,7 +28495,7 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1431"/>
         <source>What the last edits brought in; a click lists it</source>
-        <translation>Čo spôsobili posledné úpravy; kliknutím sa zobrazí zoznam</translation>
+        <translation>Čo spôsobili posledné úpravy; kliknutím zobrazíte zoznam</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1442"/>
@@ -28730,13 +28730,13 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1831"/>
         <source>Add a pin table</source>
-        <translation>Pridať tabuľku pinov</translation>
+        <translation>Pridať tabuľku vývodov</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1832"/>
         <source>Adds a table of the wires on the selected symbol&apos;s terminals and where each goes</source>
         <comment>status bar tip</comment>
-        <translation>Pridá tabuľku vodičov na svorkách vybraného symbolu a miest, kam každý vedie</translation>
+        <translation>Pridá tabuľku vodičov na svorkách vybraného symbolu a miest, kam vedú</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1846"/>
@@ -29169,13 +29169,13 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2418"/>
         <source>Spread branches evenly…</source>
-        <translation>Rozložiť vetvy rovnomerne…</translation>
+        <translation>Rovnomerne rozložiť vetvy…</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2420"/>
         <source>Puts the same distance between the selected branches, over the whole sheet or along a line you draw</source>
         <comment>status bar tip</comment>
-        <translation>Vytvorí medzi vybranými vetvami rovnakú vzdialenosť, cez celý list alebo pozdĺž čiary, ktorú nakreslíte</translation>
+        <translation>Vytvorí medzi vybranými vetvami rovnaké vzdialenosti na celom liste alebo pozdĺž nakreslenej čiary</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2428"/>
@@ -29359,7 +29359,7 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2547"/>
         <source>Draws the shield of a cable: a ring around the cable, wired from a connection point</source>
-        <translation>Nakreslí tienenie kábla: krúžok okolo kábla zapojený z pripájacieho bodu</translation>
+        <translation>Nakreslí tienenie kábla: prstenec okolo kábla zapojený z bodu pripojenia</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2550"/>
@@ -29892,9 +29892,9 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         <location filename="../sources/qetdiagrameditor.cpp" line="4840"/>
         <source>%n items spaced evenly (the space did not divide evenly on the grid: some gaps are one step wider)</source>
         <translation>
-            <numerusform>%n položka rovnomerne rozložená (priestor sa na mriežke nedal rozdeliť rovnomerne: niektoré medzery sú o krok širšie)</numerusform>
-            <numerusform>%n položky rovnomerne rozložené (priestor sa na mriežke nedal rozdeliť rovnomerne: niektoré medzery sú o krok širšie)</numerusform>
-            <numerusform>%n položiek rovnomerne rozložených (priestor sa na mriežke nedal rozdeliť rovnomerne: niektoré medzery sú o krok širšie)</numerusform>
+            <numerusform>%n položka rovnomerne rozložená (miesto sa nedalo presne rozdeliť podľa mriežky: niektoré medzery sú o krok širšie)</numerusform>
+            <numerusform>%n položky rovnomerne rozložené (miesto sa nedalo presne rozdeliť podľa mriežky: niektoré medzery sú o krok širšie)</numerusform>
+            <numerusform>%n položiek rovnomerne rozložených (miesto sa nedalo presne rozdeliť podľa mriežky: niektoré medzery sú o krok širšie)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -29909,12 +29909,12 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4850"/>
         <source>Select at least three unlocked elements, images, texts, shapes or groups</source>
-        <translation>Vyberte aspoň tri nezamknuté prvky, obrázky, texty, tvary alebo skupiny</translation>
+        <translation>Vyberte aspoň tri neuzamknuté prvky, obrázky, texty, tvary alebo skupiny</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4852"/>
         <source>The selection is already evenly spaced, or the outer two are too close together</source>
-        <translation>Výber je už rovnomerne rozložený alebo sú krajné dve položky príliš blízko seba</translation>
+        <translation>Výber je už rozložený rovnomerne alebo sú krajné dve položky príliš blízko pri sebe</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4891"/>
@@ -29930,18 +29930,18 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         <location filename="../sources/qetdiagrameditor.cpp" line="4902"/>
         <source>(%n left as they are: moving them would bend other wires or cover something)</source>
         <translation>
-            <numerusform>(%n ponechaný bez zmeny: presunutie by ohlo iné vodiče alebo niečo prekrylo)</numerusform>
-            <numerusform>(%n ponechané bez zmeny: presunutie by ohlo iné vodiče alebo niečo prekrylo)</numerusform>
-            <numerusform>(%n ponechaných bez zmeny: presunutie by ohlo iné vodiče alebo niečo prekrylo)</numerusform>
+            <numerusform>(ponechané bez zmeny: %n; posunutie by ohlo iné vodiče alebo niečo prekrylo)</numerusform>
+            <numerusform>(ponechané bez zmeny: %n; posunutie by ohlo iné vodiče alebo niečo prekrylo)</numerusform>
+            <numerusform>(ponechané bez zmeny: %n; posunutie by ohlo iné vodiče alebo niečo prekrylo)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="4904"/>
         <source>(%n locked left in place)</source>
         <translation>
-            <numerusform>(%n zamknutý ponechaný na mieste)</numerusform>
-            <numerusform>(%n zamknuté ponechané na mieste)</numerusform>
-            <numerusform>(%n zamknutých ponechaných na mieste)</numerusform>
+            <numerusform>(uzamknuté, ponechané na mieste: %n)</numerusform>
+            <numerusform>(uzamknuté, ponechané na mieste: %n)</numerusform>
+            <numerusform>(uzamknuté, ponechané na mieste: %n)</numerusform>
         </translation>
     </message>
     <message>
@@ -30380,7 +30380,7 @@ Napriek tomu pokračovať?</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8173"/>
         <source>The project already has a circuit type named %1.</source>
-        <translation>Projekt už má typ obvodu s názvom %1.</translation>
+        <translation>Projekt už obsahuje typ obvodu s názvom %1.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8180"/>
@@ -30396,9 +30396,9 @@ Napriek tomu pokračovať?</translation>
         <location filename="../sources/qetdiagrameditor.cpp" line="8189"/>
         <source>Circuit type %1 made: %n variable(s), %2 port(s).</source>
         <translation>
-            <numerusform>Typ obvodu %1 vytvorený: %n premenná, počet portov: %2.</numerusform>
-            <numerusform>Typ obvodu %1 vytvorený: %n premenné, počet portov: %2.</numerusform>
-            <numerusform>Typ obvodu %1 vytvorený: %n premenných, počet portov: %2.</numerusform>
+            <numerusform>Typ obvodu %1 bol vytvorený: %n premenná, počet portov: %2.</numerusform>
+            <numerusform>Typ obvodu %1 bol vytvorený: %n premenné, počet portov: %2.</numerusform>
+            <numerusform>Typ obvodu %1 bol vytvorený: %n premenných, počet portov: %2.</numerusform>
         </translation>
     </message>
     <message>
@@ -30410,12 +30410,12 @@ Napriek tomu pokračovať?</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8208"/>
         <source>The project has no circuit type yet: select part of a folio and use Make circuit type.</source>
-        <translation>Projekt zatiaľ nemá žiadny typ obvodu: vyberte časť listu a použite Vytvoriť typ obvodu.</translation>
+        <translation>Projekt zatiaľ nemá žiadny typ obvodu: vyberte časť listu a použite funkciu Vytvoriť typ obvodu.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8220"/>
         <source>The drawing of this circuit type could not be placed. A symbol it uses may be missing from the project&apos;s collection.</source>
-        <translation>Kresbu tohto typu obvodu sa nepodarilo umiestniť. V zbierke projektu môže chýbať symbol, ktorý používa.</translation>
+        <translation>Kresbu tohto typu obvodu sa nepodarilo umiestniť. V kolekcii projektu možno chýba symbol, ktorý používa.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8241"/>
@@ -31576,7 +31576,7 @@ Ak z toho chcete vytvoriť skript, požiadajte o to svojho AI asistenta – tla�
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1325"/>
         <source>Add a connector pin</source>
-        <translation>Pridať pin konektora</translation>
+        <translation>Pridať vývod konektora</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1327"/>
@@ -32973,7 +32973,7 @@ What do you wish to do ?</source>
     <message>
         <location filename="../sources/qet.cpp" line="816"/>
         <source>Unable to write file %1: %2.</source>
-        <translation>Nie je možné zapísať súbor %1: %2.</translation>
+        <translation>Nemožno zapísať súbor %1: %2.</translation>
     </message>
     <message>
         <location filename="../sources/qet.cpp" line="827"/>
@@ -34323,12 +34323,12 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="226"/>
         <source>Add a pin table</source>
-        <translation>Pridať tabuľku pinov</translation>
+        <translation>Pridať tabuľku vývodov</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="227"/>
         <source>Pins of %1</source>
-        <translation>Piny prístroja %1</translation>
+        <translation>Vývody prístroja %1</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="644"/>
@@ -34338,12 +34338,12 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="719"/>
         <source>The sheet title keeps %1: this list has no row to read it from.</source>
-        <translation>Názov listu ponechá %1: tento zoznam nemá riadok, z ktorého by sa dal prečítať.</translation>
+        <translation>V názve listu zostáva %1: tento zoznam nemá riadok, z ktorého by sa dala hodnota načítať.</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="727"/>
         <source>The sheet title keeps %1: this list has no information reading as it.</source>
-        <translation>Názov listu ponechá %1: tento zoznam nemá informáciu s týmto názvom.</translation>
+        <translation>V názve listu zostáva %1: tento zoznam nemá informáciu s týmto názvom.</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="736"/>
@@ -36600,17 +36600,17 @@ Ako ich chcete umiestniť?</translation>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="439"/>
         <location filename="../sources/TerminalStrip/UndoCommand/jointerminalscommand.cpp" line="31"/>
         <source>Join as one terminal block</source>
-        <translation>Spojiť do jednej svorky</translation>
+        <translation>Spojiť ako jednu radovú svorku</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/UndoCommand/jointerminalscommand.cpp" line="42"/>
         <source>Unjoin a terminal block</source>
-        <translation>Rozdeliť spojenú svorku</translation>
+        <translation>Zrušiť spojenie radovej svorky</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="260"/>
         <source>Lock or unlock element position</source>
-        <translation>Zamknúť alebo odomknúť polohu prvku</translation>
+        <translation>Uzamknúť alebo odomknúť polohu prvku</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="538"/>
@@ -36633,7 +36633,7 @@ Ako ich chcete umiestniť?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="96"/>
         <source>Cannot create cache directory: %1</source>
-        <translation>Nie je možné vytvoriť priečinok vyrovnávacej pamäte: %1</translation>
+        <translation>Nemožno vytvoriť priečinok vyrovnávacej pamäte: %1</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="37"/>
@@ -36645,7 +36645,7 @@ Ako ich chcete umiestniť?</translation>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="38"/>
         <source>Do not keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation>Nezachovávať trasy vodičov</translation>
+        <translation>Nezachovať trasy vodičov</translation>
     </message>
 </context>
 <context>
@@ -38543,7 +38543,7 @@ qet.addText(f, &quot;Text&quot;, 40, 40);</translation>
     <message>
         <location filename="../sources/autoNum/ui/selectautonumw.cpp" line="64"/>
         <source>Fill in the usual cable numbering: a dash, the sheet number, W and a number counted per sheet (-3W1, -3W2 on sheet 3). Apply it to keep it.</source>
-        <translation>Vyplní obvyklé číslovanie káblov: pomlčka, číslo listu, W a číslo počítané na každom liste (-3W1, -3W2 na liste 3). Ak ho chcete zachovať, použite ho.</translation>
+        <translation>Vyplní bežné číslovanie káblov: pomlčka, číslo listu, W a číslo počítané pre každý list (-3W1, -3W2 na liste 3). Ak ho chcete zachovať, použite ho.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/selectautonumw.cpp" line="77"/>
@@ -39029,7 +39029,7 @@ Ostatné polia sa nepoužívajú.</translation>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="40"/>
         <source>The title of every sheet this is put on, in the sheet&apos;s properties. Leave it empty to leave the titles as they are.</source>
-        <translation>Názov každého listu, na ktorý sa toto umiestni, vo vlastnostiach listu. Ak chcete názvy ponechať bez zmeny, nechajte prázdne.</translation>
+        <translation>Názov vo vlastnostiach každého listu, na ktorý sa táto tabuľka umiestni. Ak majú názvy zostať bez zmeny, nechajte pole prázdne.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="49"/>
@@ -39039,7 +39039,7 @@ Ostatné polia sa nepoužívajú.</translation>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="54"/>
         <source>The variables take the value of the first row of the sheet they are read on.</source>
-        <translation>Premenné preberajú hodnotu prvého riadka listu, na ktorom sa čítajú.</translation>
+        <translation>Premenné prevezmú hodnotu prvého riadka listu, na ktorom sa čítajú.</translation>
     </message>
     <message>
         <location filename="../sources/factory/ui/sheettitlewidget.cpp" line="134"/>
@@ -39077,12 +39077,12 @@ Ostatné polia sa nepoužívajú.</translation>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="53"/>
         <source>Which way the wire comes to the shield&apos;s connection point</source>
-        <translation>Z ktorej strany vodič prichádza k pripájaciemu bodu tienenia</translation>
+        <translation>Z ktorej strany vedie vodič k bodu pripojenia tienenia</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="54"/>
         <source>Connection point faces</source>
-        <translation>Pripájací bod smeruje</translation>
+        <translation>Bod pripojenia smeruje</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="59"/>
@@ -39092,12 +39092,12 @@ Ostatné polia sa nepoužívajú.</translation>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="99"/>
         <source>None</source>
-        <translation>Žiadne</translation>
+        <translation>Žiadny</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="119"/>
         <source>Turn the connection point of a shield</source>
-        <translation>Otočiť pripájací bod tienenia</translation>
+        <translation>Otočiť bod pripojenia tienenia</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.h" line="50"/>
@@ -39110,7 +39110,7 @@ Ostatné polia sa nepoužívajú.</translation>
     <message>
         <location filename="../sources/shield/shieldshapeitem.cpp" line="522"/>
         <source>Connect the connection point of a shield</source>
-        <translation>Pripojiť pripájací bod tienenia</translation>
+        <translation>Zapojiť bod pripojenia tienenia</translation>
     </message>
     <message>
         <location filename="../sources/shield/shieldshapeitem.cpp" line="834"/>
@@ -42029,7 +42029,7 @@ Ostatné polia sa nepoužívajú.</translation>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="47"/>
         <source>The summary reads as a contents page: the name of each folio group, then of each sub-group, on a row of its own above its folios. Not for a query written by hand that reads more than the folio list.</source>
-        <translation>Súhrn sa číta ako stránka obsahu: názov každej skupiny listov a potom každej podskupiny je na vlastnom riadku nad jej listami. Neplatí pre ručne napísaný dotaz, ktorý číta viac než zoznam listov.</translation>
+        <translation>Súhrn sa číta ako obsah: názov každej skupiny listov a potom každej podskupiny je v samostatnom riadku nad jej listami. Neplatí pre ručne napísaný dopyt, ktorý číta viac než zoznam listov.</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="212"/>
@@ -42062,7 +42062,7 @@ Ostatné polia sa nepoužívajú.</translation>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="84"/>
         <source>electrical</source>
         <comment>medium of a terminal, in a sentence</comment>
-        <translation>elektrické</translation>
+        <translation>elektrické vedenie</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="81"/>
@@ -42179,7 +42179,7 @@ Ostatné polia sa nepoužívajú.</translation>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="218"/>
         <source>Electrical</source>
         <comment>terminal medium</comment>
-        <translation>Elektrické</translation>
+        <translation>Elektrické vedenie</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.cpp" line="219"/>
@@ -42310,7 +42310,7 @@ Ostatné polia sa nepoužívajú.</translation>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="91"/>
         <source>The medium this terminal connects. Electrical is the default; the other media are for process symbols: a nozzle connects a pipe, an instrument a signal.</source>
-        <translation>Médium, ktoré táto svorka spája. Predvolené je elektrické; ostatné médiá sú pre procesné symboly: hrdlo spája potrubie, prístroj signál.</translation>
+        <translation>Médium, ktoré táto svorka pripája. Predvolené je elektrické vedenie; ostatné médiá sú určené pre procesné symboly: hrdlo pripája potrubie, merací prístroj signál.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/terminaleditor.ui" line="98"/>
@@ -43287,32 +43287,32 @@ Ostatné polia sa nepoužívajú.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="116"/>
         <source>Join as one terminal block</source>
-        <translation>Spojiť do jednej svorky</translation>
+        <translation>Spojiť ako jednu radovú svorku</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="117"/>
         <source>The other selected terminals become further drawings of the one highest in the strip: one terminal drawn on several folios. Each keeps its own clamping points (symbol property &quot;Clamping points&quot;).</source>
-        <translation>Z ostatných vybraných svoriek sa stanú ďalšie nákresy svorky, ktorá je vo svorkovnici najvyššie: jedna svorka nakreslená na viacerých listoch. Každá si ponechá vlastné upínacie miesta (vlastnosť symbolu „Upínacie miesta“).</translation>
+        <translation>Ostatné vybrané svorky sa stanú ďalšími nákresmi tej, ktorá je vo svorkovnici najvyššie: jedna svorka nakreslená na viacerých listoch. Každá si ponechá vlastné upínacie miesta (vlastnosť symbolu „Upínacie miesta“).</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="122"/>
         <source>Unjoin the terminal block</source>
-        <translation>Rozdeliť spojenú svorku</translation>
+        <translation>Zrušiť spojenie radovej svorky</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="123"/>
         <source>The further drawings of the selected terminals become terminals of their own again.</source>
-        <translation>Z ďalších nákresov vybraných svoriek sa znova stanú samostatné svorky.</translation>
+        <translation>Ďalšie nákresy vybraných svoriek sa znova stanú samostatnými svorkami.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="127"/>
         <source>Join terminals with the same label...</source>
-        <translation>Spojiť svorky s rovnakým označením...</translation>
+        <translation>Spojiť svorky s rovnakým štítkom...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="128"/>
         <source>Proposes to join, in this strip, the terminals that have the same label.</source>
-        <translation>Navrhne spojiť v tejto svorkovnici svorky, ktoré majú rovnaké označenie.</translation>
+        <translation>Navrhne v tejto svorkovnici spojiť svorky, ktoré majú rovnaký štítok.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="206"/>
@@ -43348,12 +43348,12 @@ Odstrániť aktuálne prepojky svorkovníc a vytvoriť ich znova z výkresu? Ru�
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1305"/>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1314"/>
         <source>Join terminals with the same label</source>
-        <translation>Spájať svorky s rovnakým označením</translation>
+        <translation>Spájať svorky s rovnakým štítkom</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1293"/>
         <source>No two terminals of this strip that can be joined have the same label.</source>
-        <translation>Žiadne dve svorky tejto svorkovnice, ktoré možno spojiť, nemajú rovnaké označenie.</translation>
+        <translation>Žiadne dve svorky tejto svorkovnice, ktoré možno spojiť, nemajú rovnaký štítok.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1301"/>
@@ -43367,7 +43367,7 @@ Odstrániť aktuálne prepojky svorkovníc a vytvoriť ich znova z výkresu? Ru�
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1306"/>
         <source>Join these terminals as one terminal block each?</source>
-        <translation>Spojiť tieto svorky, každú skupinu do jednej svorky?</translation>
+        <translation>Chcete každú skupinu týchto svoriek spojiť do jednej radovej svorky?</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1694"/>
@@ -45787,7 +45787,7 @@ Možno použiť nasledujúce premenné:
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
         <source>Draw nothing (project setting)</source>
-        <translation>Nič nekresliť (nastavenie projektu)</translation>
+        <translation>Nekresliť nič (nastavenie projektu)</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
@@ -45945,7 +45945,7 @@ Možno použiť nasledujúce premenné:
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="191"/>
         <source>Draw nothing</source>
-        <translation>Nič nekresliť</translation>
+        <translation>Nekresliť nič</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="207"/>
@@ -46164,32 +46164,32 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="69"/>
         <source>Folio name</source>
-        <translation>Názov listu</translation>
+        <translation>Označenie listu</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="70"/>
         <source>What is written in the folio field of the title block.</source>
-        <translation>To, čo je napísané v poli listu v záhlaví výkresu.</translation>
+        <translation>Text zapísaný v poli List v záhlaví výkresu.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="72"/>
         <source>Folio number, other folios only</source>
-        <translation>Číslo listu, iba na iných listoch</translation>
+        <translation>Číslo listu, iba iné listy</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="73"/>
         <source>The folio number, left out when the text is on that folio. For cross references: &quot;/3.B2&quot;, or &quot;/.B2&quot; on the same sheet.</source>
-        <translation>Číslo listu, ktoré sa vynechá, keď je text na tom istom liste. Pre krížové odkazy: „/3.B2“ alebo „/.B2“ na tom istom liste.</translation>
+        <translation>Číslo listu, ktoré sa vynechá, ak je text na tom istom liste. Pre krížové odkazy: „/3.B2“ alebo „/.B2“ na rovnakom liste.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="76"/>
         <source>Folio name, other folios only</source>
-        <translation>Názov listu, iba na iných listoch</translation>
+        <translation>Označenie listu, iba iné listy</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="77"/>
         <source>The folio name, left out when the text is on that folio.</source>
-        <translation>Názov listu, ktorý sa vynechá, keď je text na tom istom liste.</translation>
+        <translation>Označenie listu, ktoré sa vynechá, ak je text na tom istom liste.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="79"/>
@@ -46224,12 +46224,12 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="88"/>
         <source>Folio title</source>
-        <translation>Názov výkresu listu</translation>
+        <translation>Názov listu</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="89"/>
         <source>The title of the folio.</source>
-        <translation>Názov výkresu na liste.</translation>
+        <translation>Názov listu.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="91"/>
@@ -46279,12 +46279,12 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="108"/>
         <source>Prefix of the symbol</source>
-        <translation>Prefix symbolu</translation>
+        <translation>Predpona symbolu</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="109"/>
         <source>The label prefix of the symbol, such as K or Q.</source>
-        <translation>Prefix označenia symbolu, napríklad K alebo Q.</translation>
+        <translation>Predpona štítka symbolu, napríklad K alebo Q.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="114"/>
@@ -46309,7 +46309,7 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="119"/>
         <source>The voltage or protocol set in the wire&apos;s properties.</source>
-        <translation>Napätie alebo protokol nastavený vo vlastnostiach vodiča.</translation>
+        <translation>Napätie alebo protokol nastavené vo vlastnostiach vodiča.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="121"/>
@@ -46364,7 +46364,7 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="138"/>
         <source>A running number: 1, 2, 3... The number after it says which counter of the numbering rule is meant.</source>
-        <translation>Priebežné číslo: 1, 2, 3... Číslo za ním určuje, ktoré počítadlo pravidla číslovania sa myslí.</translation>
+        <translation>Priebežné číslo: 1, 2, 3... Číslo za ním určuje, o ktoré počítadlo pravidla číslovania ide.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="141"/>
@@ -46374,7 +46374,7 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="142"/>
         <source>A running number that each folio counts on its own.</source>
-        <translation>Priebežné číslo, ktoré si každý list počíta samostatne.</translation>
+        <translation>Priebežné číslo, ktoré každý list počíta samostatne.</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="144"/>
@@ -46384,7 +46384,7 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="145"/>
         <source>A running number written with two digits: 01, 02, 03...</source>
-        <translation>Priebežné číslo písané dvoma číslicami: 01, 02, 03...</translation>
+        <translation>Priebežné číslo zapísané dvoma číslicami: 01, 02, 03...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="147"/>
@@ -46404,7 +46404,7 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="151"/>
         <source>A running number written with three digits: 001, 002...</source>
-        <translation>Priebežné číslo písané tromi číslicami: 001, 002...</translation>
+        <translation>Priebežné číslo zapísané tromi číslicami: 001, 002...</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="153"/>
@@ -46439,7 +46439,7 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="184"/>
         <source>a symbol&apos;s label</source>
-        <translation>označenie symbolu</translation>
+        <translation>štítok symbolu</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="186"/>
@@ -46449,7 +46449,7 @@ Chcete ho nahradiť?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="188"/>
         <source>cross reference and folio report texts</source>
-        <translation>texty krížových odkazov a odkazov na list</translation>
+        <translation>texty krížových odkazov a odkazov na listy</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="190"/>
