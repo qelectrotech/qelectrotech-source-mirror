@@ -472,7 +472,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="29"/>
         <source>Search:</source>
-        <translation type="unfinished">Keresés:</translation>
+        <translation>Keresés:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="36"/>
@@ -532,7 +532,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="118"/>
         <source>Position</source>
-        <translation type="unfinished">Pozíció</translation>
+        <translation>Pozíció</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="138"/>
@@ -547,7 +547,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
         <source>Terminal plan</source>
-        <translation type="unfinished">Sorkapocs terv</translation>
+        <translation>Sorkapocs terv</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
@@ -562,22 +562,22 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="91"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Sorkapocsléc</translation>
+        <translation>Sorkapocsléc</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="92"/>
         <source>Plant</source>
-        <translation type="unfinished">Beépítés</translation>
+        <translation>Beépítés</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="93"/>
         <source>Location</source>
-        <translation type="unfinished">Elhelyezkedés</translation>
+        <translation>Elhelyezkedés</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="94"/>
         <source>Label</source>
-        <translation type="unfinished">Címke</translation>
+        <translation>Címke</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="241"/>
@@ -1171,7 +1171,7 @@
     <message>
         <location filename="../sources/autoNum/ui/autonumberingmanagementw.cpp" line="205"/>
         <source>%1 - %2</source>
-        <translation type="unfinished">%1 - %2</translation>
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/autonumberingmanagementw.cpp" line="209"/>
@@ -1279,12 +1279,12 @@ Megjegyzés: ezek a lehetőségek NEM engedélyezik, vagy blokkolják az Automat
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="64"/>
         <source>One line per article number and unit, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cikkszámonként és egységenként egy sor, a gyártótól és a rendelési számtól függetlenül. A cikkszám nélküli alkatrészek gyártó és rendelési szám szerint vannak csoportosítva.</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="67"/>
         <source>Group by article number</source>
-        <translation type="unfinished"></translation>
+        <translation>Csoportosítás cikkszám szerint</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="77"/>
@@ -1364,17 +1364,17 @@ Megjegyzés: ezek a lehetőségek NEM engedélyezik, vagy blokkolják az Automat
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="198"/>
         <source>No.</source>
-        <translation type="unfinished">Sz.</translation>
+        <translation>Sz.</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="199"/>
         <source>Quantity</source>
-        <translation type="unfinished">Mennyiség</translation>
+        <translation>Mennyiség</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="200"/>
         <source>Name</source>
-        <translation type="unfinished">Név</translation>
+        <translation>Név</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="201"/>
@@ -1389,7 +1389,7 @@ Megjegyzés: ezek a lehetőségek NEM engedélyezik, vagy blokkolják az Automat
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="208"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Gyártó</translation>
+        <translation>Gyártó</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="209"/>
@@ -2255,7 +2255,7 @@ Ha megerősíti, a másik kábel elveszíti ezeket az ereket. Folytatja?</numeru
     <message>
         <location filename="../sources/cablelist/cablelistrows.cpp" line="195"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Gyártó</translation>
+        <translation>Gyártó</translation>
     </message>
     <message>
         <source>Part number</source>
@@ -2480,24 +2480,24 @@ Ezeket is újra szeretné számozni?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Core</source>
-        <translation type="unfinished">Ér</translation>
+        <translation>Ér</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Color</source>
-        <translation type="unfinished">Szín</translation>
+        <translation>Szín</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="388"/>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="401"/>
         <source>Wire</source>
-        <translation type="unfinished">Vezeték</translation>
+        <translation>Vezeték</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Spare</source>
-        <translation type="unfinished">Tartalék</translation>
+        <translation>Tartalék</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="123"/>
@@ -2650,7 +2650,7 @@ Ezeket is újra szeretné számozni?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="94"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Gyártó</translation>
+        <translation>Gyártó</translation>
     </message>
     <message>
         <source>Part number</source>
@@ -2663,7 +2663,7 @@ Ezeket is újra szeretné számozni?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the order number of an element.</source>
-        <translation type="unfinished"></translation>
+        <translation>Az a szám, amellyel ezt a kábelt rendelik. Az alkatrészlista e szám alatt számolja a kábelt, ahogy egy elem rendelési számát.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
@@ -3007,7 +3007,7 @@ Ezeket is újra szeretné számozni?</numerusform>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="528"/>
         <source>Cables</source>
-        <translation type="unfinished">Kábelek</translation>
+        <translation>Kábelek</translation>
     </message>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="726"/>
@@ -3210,7 +3210,7 @@ Ezeket is újra szeretné számozni?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="195"/>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="212"/>
         <source>No project is open.</source>
-        <translation type="unfinished">Nincs megnyitott projekt.</translation>
+        <translation>Nincs megnyitott projekt.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="149"/>
@@ -3225,7 +3225,7 @@ Ezeket is újra szeretné számozni?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="184"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">%1. tervlap olvasása (összesen %2)...</translation>
+        <translation>%1. tervlap olvasása (összesen %2)...</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="325"/>
@@ -3237,7 +3237,7 @@ Ezeket is újra szeretné számozni?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="333"/>
         <source>%1: %2</source>
         <extracomment>%1 is the check, %2 why it found nothing to check</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="352"/>
@@ -3405,7 +3405,7 @@ Javítás: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="60"/>
         <source>Designation:</source>
-        <translation type="unfinished">Megnevezés:</translation>
+        <translation>Megnevezés:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="63"/>
@@ -3420,7 +3420,7 @@ Javítás: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="67"/>
         <source>Value</source>
-        <translation type="unfinished">Érték</translation>
+        <translation>Érték</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="112"/>
@@ -3443,7 +3443,7 @@ Javítás: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="201"/>
         <source>Delete</source>
-        <translation type="unfinished">Törlés</translation>
+        <translation>Törlés</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="214"/>
@@ -3496,7 +3496,7 @@ Javítás: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="301"/>
         <source>Default</source>
-        <translation type="unfinished">Alapértelmezett</translation>
+        <translation>Alapértelmezett</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="350"/>
@@ -3669,7 +3669,7 @@ Javítás: %2</translation>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="52"/>
         <source>Yellow</source>
-        <translation type="unfinished">Sárga</translation>
+        <translation>Sárga</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="53"/>
@@ -3967,7 +3967,7 @@ Javítás: %2</translation>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="254"/>
         <source> %</source>
-        <translation type="unfinished"> %</translation>
+        <translation> %</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="273"/>
@@ -3997,7 +3997,7 @@ Javítás: %2</translation>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="356"/>
         <source>…</source>
-        <translation type="unfinished">…</translation>
+        <translation>…</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="408"/>
@@ -4202,7 +4202,7 @@ Javítás: %2</translation>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="421"/>
         <source> mm</source>
         <comment>suffix of a width in millimetres</comment>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="543"/>
@@ -4263,7 +4263,7 @@ A tervlap „Tervlaponként egy potenciálszöveg megjelenítése” beállítá
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="48"/>
         <source>Corner</source>
-        <translation type="unfinished">Sarok</translation>
+        <translation>Sarok</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="50"/>
@@ -4593,21 +4593,21 @@ Folytatja?</translation>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="275"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Line</source>
-        <translation type="unfinished">Vonal</translation>
+        <translation>Vonal</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="158"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="276"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Circle</source>
-        <translation type="unfinished">Kör</translation>
+        <translation>Kör</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="163"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="277"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Négyszög</translation>
+        <translation>Négyszög</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="171"/>
@@ -4625,12 +4625,12 @@ Folytatja?</translation>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="205"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="393"/>
         <source>Rotation :</source>
-        <translation type="unfinished">Forgatás :</translation>
+        <translation>Forgatás :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="222"/>
         <source>Length :</source>
-        <translation type="unfinished">Hosszúság :</translation>
+        <translation>Hosszúság :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="242"/>
@@ -4693,7 +4693,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="410"/>
         <source>Size :</source>
-        <translation type="unfinished">Méret :</translation>
+        <translation>Méret :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="417"/>
@@ -4703,7 +4703,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="436"/>
         <source>Alignment :</source>
-        <translation type="unfinished">Igazítás :</translation>
+        <translation>Igazítás :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="443"/>
@@ -4718,7 +4718,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="452"/>
         <source>Center</source>
-        <translation type="unfinished">Középre</translation>
+        <translation>Középre</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="457"/>
@@ -4838,7 +4838,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.ui" line="50"/>
         <source>...</source>
-        <translation type="unfinished">...</translation>
+        <translation>...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.ui" line="53"/>
@@ -4888,7 +4888,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="109"/>
         <source>Terminals</source>
-        <translation type="unfinished">Sorkapcsok</translation>
+        <translation>Sorkapcsok</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="110"/>
@@ -4903,18 +4903,18 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="112"/>
         <source>Position</source>
-        <translation type="unfinished">Pozíció</translation>
+        <translation>Pozíció</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="113"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="299"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="620"/>
         <source>Coil</source>
-        <translation type="unfinished">Tekercs</translation>
+        <translation>Tekercs</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="300"/>
@@ -4939,7 +4939,7 @@ Folytatja?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="624"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1130"/>
         <source>Master</source>
-        <translation type="unfinished">Mester</translation>
+        <translation>Mester</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="307"/>
@@ -4979,7 +4979,7 @@ Folytatja?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="319"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="630"/>
         <source>Contact</source>
-        <translation type="unfinished">Érintkező</translation>
+        <translation>Érintkező</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="322"/>
@@ -5022,7 +5022,7 @@ Folytatja?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="715"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1133"/>
         <source>Cable</source>
-        <translation type="unfinished">Kábel</translation>
+        <translation>Kábel</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="698"/>
@@ -5038,7 +5038,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1131"/>
         <source>Slave</source>
-        <translation type="unfinished">Alárendelt</translation>
+        <translation>Alárendelt</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1134"/>
@@ -5048,7 +5048,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1135"/>
         <source>Symbol</source>
-        <translation type="unfinished">Szimbólum</translation>
+        <translation>Szimbólum</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1469"/>
@@ -5066,7 +5066,7 @@ Folytatja?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1618"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1642"/>
         <source>Refresh</source>
-        <translation type="unfinished">Frissítés</translation>
+        <translation>Frissítés</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1566"/>
@@ -5119,7 +5119,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="22"/>
         <source>Scheme:</source>
-        <translation type="unfinished">Rajz:</translation>
+        <translation>Rajz:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="39"/>
@@ -5129,7 +5129,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="46"/>
         <source>Delete</source>
-        <translation type="unfinished">Törlés</translation>
+        <translation>Törlés</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="59"/>
@@ -5209,12 +5209,12 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="192"/>
         <source>Terminals</source>
-        <translation type="unfinished">Sorkapcsok</translation>
+        <translation>Sorkapcsok</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="199"/>
         <source>Cables</source>
-        <translation type="unfinished">Kábelek</translation>
+        <translation>Kábelek</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="206"/>
@@ -5319,7 +5319,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.cpp" line="601"/>
         <source>Custom</source>
-        <translation type="unfinished">Testre szabás</translation>
+        <translation>Testre szabás</translation>
     </message>
 </context>
 <context>
@@ -5338,7 +5338,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
         <source>Symbol</source>
-        <translation type="unfinished">Szimbólum</translation>
+        <translation>Szimbólum</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
@@ -5354,7 +5354,7 @@ Folytatja?</translation>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="65"/>
         <source>%1: %2</source>
         <extracomment>%1 is a part&apos;s number in the type, %2 how it reads (&quot;contact NO 13 14&quot;)</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -5387,17 +5387,17 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Sheet</source>
-        <translation type="unfinished">Tervlap</translation>
+        <translation>Tervlap</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Position</source>
-        <translation type="unfinished">Pozíció</translation>
+        <translation>Pozíció</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="88"/>
         <source>Refresh</source>
-        <translation type="unfinished">Frissítés</translation>
+        <translation>Frissítés</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="90"/>
@@ -5417,7 +5417,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="125"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">%1. tervlap olvasása (összesen %2)...</translation>
+        <translation>%1. tervlap olvasása (összesen %2)...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="147"/>
@@ -5522,7 +5522,7 @@ Folytatja?</translation>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="252"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="259"/>
@@ -5612,7 +5612,7 @@ Folytatja?</translation>
         <location filename="../sources/ui/devicetypechooser.cpp" line="267"/>
         <source>%1 - %2</source>
         <extracomment>%1 is a device type&apos;s name, %2 its description</extracomment>
-        <translation type="unfinished">%1 - %2</translation>
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="268"/>
@@ -5625,17 +5625,17 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="71"/>
         <source>Master</source>
-        <translation type="unfinished">Mester</translation>
+        <translation>Mester</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="72"/>
         <source>Slave</source>
-        <translation type="unfinished">Alárendelt</translation>
+        <translation>Alárendelt</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="73"/>
         <source>Simple</source>
-        <translation type="unfinished">Egyszerű</translation>
+        <translation>Egyszerű</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="74"/>
@@ -5645,7 +5645,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="80"/>
         <source>Coil</source>
-        <translation type="unfinished">Tekercs</translation>
+        <translation>Tekercs</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="81"/>
@@ -5720,7 +5720,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="131"/>
         <source>Description:</source>
-        <translation type="unfinished">Leírás:</translation>
+        <translation>Leírás:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="134"/>
@@ -5730,17 +5730,17 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="138"/>
         <source>Information</source>
-        <translation type="unfinished">Információ</translation>
+        <translation>Információ</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="138"/>
         <source>Value</source>
-        <translation type="unfinished">Érték</translation>
+        <translation>Érték</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="144"/>
         <source>Add</source>
-        <translation type="unfinished">Hozzáad</translation>
+        <translation>Hozzáad</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="145"/>
@@ -5751,7 +5751,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="154"/>
         <source>Parts</source>
-        <translation type="unfinished">Alkatrészek</translation>
+        <translation>Alkatrészek</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="157"/>
@@ -5781,7 +5781,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
         <source>Symbol</source>
-        <translation type="unfinished">Szimbólum</translation>
+        <translation>Szimbólum</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
@@ -5806,12 +5806,12 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="183"/>
         <source>Up</source>
-        <translation type="unfinished">Fel</translation>
+        <translation>Fel</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="184"/>
         <source>Down</source>
-        <translation type="unfinished">Le</translation>
+        <translation>Le</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="185"/>
@@ -5858,17 +5858,17 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="50"/>
         <source>Name</source>
-        <translation type="unfinished">Név</translation>
+        <translation>Név</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="50"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="51"/>
         <source>Parts</source>
-        <translation type="unfinished">Alkatrészek</translation>
+        <translation>Alkatrészek</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="52"/>
@@ -5913,7 +5913,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="94"/>
         <source>Delete</source>
-        <translation type="unfinished">Törlés</translation>
+        <translation>Törlés</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="97"/>
@@ -6468,7 +6468,7 @@ Kiválasztja, melyik kábelt árnyékolja?</translation>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="320"/>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
         <source>Cable</source>
-        <translation type="unfinished">Kábel</translation>
+        <translation>Kábel</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
@@ -6501,12 +6501,12 @@ Kiválasztja, melyik kábelt árnyékolja?</translation>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="74"/>
         <source>Plant (=)</source>
-        <translation type="unfinished">Beépítés (=)</translation>
+        <translation>Beépítés (=)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="75"/>
         <source>Location (+)</source>
-        <translation type="unfinished">Elhelyezkedés (+)</translation>
+        <translation>Elhelyezkedés (+)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="76"/>
@@ -7049,17 +7049,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3839"/>
         <source>Schematic</source>
-        <translation type="unfinished">Sematikus</translation>
+        <translation>Sematikus</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3840"/>
         <source>Realistic (push-in)</source>
-        <translation type="unfinished">Valósághű (rugós, push-in)</translation>
+        <translation>Valósághű (rugós, push-in)</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3841"/>
         <source>Realistic (screw)</source>
-        <translation type="unfinished">Valósághű (csavaros)</translation>
+        <translation>Valósághű (csavaros)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramview.cpp" line="3864"/>
@@ -7082,32 +7082,32 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3960"/>
         <source>Align left</source>
-        <translation type="unfinished">Balra igazítás</translation>
+        <translation>Balra igazítás</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3961"/>
         <source>Centre horizontally</source>
-        <translation type="unfinished">Vízszintes középre igazítás</translation>
+        <translation>Vízszintes középre igazítás</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3962"/>
         <source>Align right</source>
-        <translation type="unfinished">Jobbra igazítás</translation>
+        <translation>Jobbra igazítás</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3963"/>
         <source>Align top</source>
-        <translation type="unfinished">Felülre igazítás</translation>
+        <translation>Felülre igazítás</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3964"/>
         <source>Centre vertically</source>
-        <translation type="unfinished">Függőleges középre igazítás</translation>
+        <translation>Függőleges középre igazítás</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3965"/>
         <source>Align bottom</source>
-        <translation type="unfinished">Alulra igazítás</translation>
+        <translation>Alulra igazítás</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="4120"/>
@@ -7257,7 +7257,7 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="405"/>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="431"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="301"/>
@@ -7293,7 +7293,7 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="379"/>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="457"/>
         <source> px</source>
-        <translation type="unfinished"> px</translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="398"/>
@@ -7333,7 +7333,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="560"/>
         <source>Appearance</source>
-        <translation type="unfinished">Megjelenés</translation>
+        <translation>Megjelenés</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="569"/>
@@ -7358,7 +7358,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="611"/>
         <source> pt</source>
-        <translation type="unfinished"> pt</translation>
+        <translation> pt</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="72"/>
@@ -7378,7 +7378,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="76"/>
         <source>Horizontal</source>
-        <translation type="unfinished">Vízszintes</translation>
+        <translation>Vízszintes</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="83"/>
@@ -7541,17 +7541,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="118"/>
         <source>Sheet</source>
-        <translation type="unfinished">Tervlap</translation>
+        <translation>Tervlap</translation>
     </message>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="118"/>
         <source>Position</source>
-        <translation type="unfinished">Pozíció</translation>
+        <translation>Pozíció</translation>
     </message>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="139"/>
         <source>Refresh</source>
-        <translation type="unfinished">Frissítés</translation>
+        <translation>Frissítés</translation>
     </message>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="160"/>
@@ -8228,7 +8228,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="2160"/>
         <source>%1 mm</source>
-        <translation type="unfinished">%1 mm</translation>
+        <translation>%1 mm</translation>
     </message>
 </context>
 <context>
@@ -8349,17 +8349,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Gyártó</translation>
+        <translation>Gyártó</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="137"/>
         <source>Content</source>
-        <translation type="unfinished">Tartalom</translation>
+        <translation>Tartalom</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="139"/>
@@ -8464,12 +8464,12 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="263"/>
         <source>Preview</source>
-        <translation type="unfinished">Előnézet</translation>
+        <translation>Előnézet</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="290"/>
         <source>Import</source>
-        <translation type="unfinished">Importálás</translation>
+        <translation>Importálás</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
@@ -8480,7 +8480,7 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
         <source>Cancel</source>
-        <translation type="unfinished">Mégse</translation>
+        <translation>Mégse</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="398"/>
@@ -8492,7 +8492,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="407"/>
         <source>EPLAN parts (*.edz)</source>
-        <translation type="unfinished">EPLAN alkatrész (*.edz)</translation>
+        <translation>EPLAN alkatrész (*.edz)</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="417"/>
@@ -8664,7 +8664,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="793"/>
         <source>Quantity</source>
-        <translation type="unfinished">Mennyiség</translation>
+        <translation>Mennyiség</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="816"/>
@@ -8750,7 +8750,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1485"/>
         <source>No materials list</source>
-        <translation type="unfinished">Nincs anyaglista</translation>
+        <translation>Nincs anyaglista</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1486"/>
@@ -8759,7 +8759,7 @@ Hold Shift and drag to move this text on its own</source>
 
 Create it?</source>
         <comment>message asking to create the material file</comment>
-        <translation type="unfinished">Ezen a helyen nincs anyaglista-fájl:
+        <translation>Ezen a helyen nincs anyaglista-fájl:
 %1
 
 Létrehozza?</translation>
@@ -8767,21 +8767,21 @@ Létrehozza?</translation>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1500"/>
         <source>Cannot create</source>
-        <translation type="unfinished">Nem hozható létre</translation>
+        <translation>Nem hozható létre</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1501"/>
         <source>Cannot create the file:
 %1
 %2</source>
-        <translation type="unfinished">A fájl nem hozható létre:
+        <translation>A fájl nem hozható létre:
 %1
 %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.h" line="71"/>
         <source>Parts</source>
-        <translation type="unfinished">Alkatrészek</translation>
+        <translation>Alkatrészek</translation>
     </message>
 </context>
 <context>
@@ -8927,7 +8927,7 @@ Létrehozza?</translation>
     <message>
         <location filename="../sources/elementdialog.cpp" line="122"/>
         <source>Search...</source>
-        <translation type="unfinished">Keresés...</translation>
+        <translation>Keresés...</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="128"/>
@@ -9169,7 +9169,7 @@ Létrehozza?</translation>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1233"/>
         <source>Show name</source>
-        <translation type="unfinished">Név mutatása</translation>
+        <translation>Név mutatása</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1235"/>
@@ -9509,32 +9509,32 @@ Folytatja?</translation>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1236"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1273"/>
         <source>Cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Kép az elosztószekrény-elrendezéshez</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="429"/>
         <source>A picture of the device, drawn for it in a cabinet layout: an SVG, PNG or JPEG file, or another symbol of the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>A készülék képe, amely az elosztószekrény-elrendezésben a készülék helyén jelenik meg: SVG-, PNG- vagy JPEG-fájl, vagy a gyűjtemény egy másik szimbóluma.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="476"/>
         <source>Convert to SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>Átalakítás SVG formátumba</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="479"/>
         <source>Embed the chosen symbol as an SVG, so the picture does not depend on the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>A kiválasztott szimbólum beágyazása SVG-ként, hogy a kép ne függjön a gyűjteménytől.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="486"/>
         <source>Choose…</source>
-        <translation type="unfinished">Kiválasztás…</translation>
+        <translation>Kiválasztás…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="496"/>
         <source>Clear</source>
-        <translation type="unfinished">Törlés</translation>
+        <translation>Törlés</translation>
     </message>
     <message>
         <source>Potential separation</source>
@@ -9736,7 +9736,7 @@ Folytatja?</translation>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="614"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="624"/>
         <source>Add a custom property</source>
-        <translation type="unfinished">Egyedi tulajdonság hozzáadása</translation>
+        <translation>Egyedi tulajdonság hozzáadása</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="559"/>
@@ -9818,7 +9818,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="977"/>
         <source>Source</source>
-        <translation type="unfinished">Forrás</translation>
+        <translation>Forrás</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="978"/>
@@ -9838,62 +9838,62 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1082"/>
         <source>File…</source>
-        <translation type="unfinished"></translation>
+        <translation>Fájl…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1083"/>
         <source>Symbol…</source>
-        <translation type="unfinished"></translation>
+        <translation>Szimbólum…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1102"/>
         <source>Embedded %1 file</source>
-        <translation type="unfinished"></translation>
+        <translation>Beágyazott %1 fájl</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1109"/>
         <source>%1 (not found)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (nem található)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1179"/>
         <source>File too large</source>
-        <translation type="unfinished"></translation>
+        <translation>A fájl túl nagy</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1180"/>
         <source>The picture is %1 KB, more than the 100 KB a symbol may embed. Use a simple drawing or icon rather than a photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>A kép %1 KB, több, mint a szimbólumba beágyazható 100 KB. Fénykép helyett használjon egyszerű rajzot vagy ikont.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1193"/>
         <source>Choose a cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Kép választása az elosztószekrény-elrendezéshez</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1194"/>
         <source>Pictures (*.svg *.png *.jpg *.jpeg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Képek (*.svg *.png *.jpg *.jpeg)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1201"/>
         <source>The file could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>A fájlt nem sikerült beolvasni.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1213"/>
         <source>The file is not a picture that can be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>A fájl nem beolvasható kép.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1237"/>
         <source>A symbol embedded in a project can&apos;t be used: it would not be found when that project is not open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Projektbe ágyazott szimbólum nem használható: nem lenne megtalálható, amikor az a projekt nincs megnyitva.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1274"/>
         <source>The symbol could not be converted to SVG.</source>
-        <translation type="unfinished"></translation>
+        <translation>A szimbólumot nem sikerült SVG formátumba alakítani.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1550"/>
@@ -10221,7 +10221,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="879"/>
         <source>Type: %1</source>
-        <translation type="unfinished">Típus : %1</translation>
+        <translation>Típus : %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.h" line="53"/>
@@ -10536,7 +10536,7 @@ Folytatja?</translation>
         <location filename="../sources/editor/elementscene.cpp" line="329"/>
         <source>move</source>
         <comment>undo caption</comment>
-        <translation type="unfinished">áthelyezés</translation>
+        <translation>áthelyezés</translation>
     </message>
     <message>
         <location filename="../sources/editor/elementscene.cpp" line="991"/>
@@ -10578,29 +10578,29 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="73"/>
         <source>Show</source>
-        <translation type="unfinished">Megjelenítés</translation>
+        <translation>Megjelenítés</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="73"/>
         <source>Name</source>
-        <translation type="unfinished">Név</translation>
+        <translation>Név</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="74"/>
         <source>Text properties</source>
-        <translation type="unfinished">Szöveg tulajdonságok</translation>
+        <translation>Szöveg tulajdonságok</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="74"/>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="260"/>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="293"/>
         <source>Reset</source>
-        <translation type="unfinished">Visszaállítás</translation>
+        <translation>Visszaállítás</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="145"/>
         <source>Terminals</source>
-        <translation type="unfinished">Sorkapcsok</translation>
+        <translation>Sorkapcsok</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="184"/>
@@ -10937,7 +10937,7 @@ A fájl importálásával Ön megerősíti, hogy:
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
         <source>Cancel</source>
-        <translation type="unfinished">Mégse</translation>
+        <translation>Mégse</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1035"/>
@@ -11344,7 +11344,7 @@ Kiírva ide: %4</translation>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="89"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="99"/>
         <source>Company collection</source>
-        <translation type="unfinished">Gyári gyűjtemény</translation>
+        <translation>Gyári gyűjtemény</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="90"/>
@@ -11364,7 +11364,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="109"/>
         <source>Manufacturer:</source>
-        <translation type="unfinished">Gyártó:</translation>
+        <translation>Gyártó:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="110"/>
@@ -11374,7 +11374,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="111"/>
         <source>Type:</source>
-        <translation type="unfinished">Típus :</translation>
+        <translation>Típus :</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="112"/>
@@ -11446,7 +11446,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="192"/>
         <source>Import</source>
-        <translation type="unfinished">Importálás</translation>
+        <translation>Importálás</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="224"/>
@@ -11548,7 +11548,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="484"/>
         <source>type</source>
-        <translation type="unfinished">típus</translation>
+        <translation>típus</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="485"/>
@@ -11754,7 +11754,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="151"/>
         <source>Done</source>
-        <translation type="unfinished">Kész</translation>
+        <translation>Kész</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="85"/>
@@ -11810,7 +11810,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="143"/>
         <source>Import</source>
-        <translation type="unfinished">Importálás</translation>
+        <translation>Importálás</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="210"/>
@@ -11845,7 +11845,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="248"/>
         <source>The file %1 does not exist.</source>
-        <translation type="unfinished">A %1 fájl nem létezik.</translation>
+        <translation>A %1 fájl nem létezik.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="100"/>
@@ -11880,7 +11880,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
         <source>Cancel</source>
-        <translation type="unfinished">Mégse</translation>
+        <translation>Mégse</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
@@ -12281,13 +12281,13 @@ Kiírva ide: %4</translation>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="182"/>
         <source>Category</source>
-        <translation type="unfinished">Kategória</translation>
+        <translation>Kategória</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="181"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Gyártó</translation>
+        <translation>Gyártó</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
@@ -12307,7 +12307,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="122"/>
         <source>Supplier</source>
-        <translation type="unfinished">Beszállító</translation>
+        <translation>Beszállító</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="145"/>
@@ -12337,7 +12337,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="181"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="182"/>
@@ -12372,7 +12372,7 @@ Kiírva ide: %4</translation>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="432"/>
         <source>All</source>
-        <translation type="unfinished">Összes</translation>
+        <translation>Összes</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="457"/>
@@ -12487,7 +12487,7 @@ A „;Növekedés”; mező nincs használva.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="44"/>
         <source>Location:</source>
-        <translation type="unfinished">Helye :</translation>
+        <translation>Helye :</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="45"/>
@@ -12720,12 +12720,12 @@ Szöveg és szám szintén bevihető.</translation>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Name</source>
-        <translation type="unfinished">Név</translation>
+        <translation>Név</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
@@ -12834,7 +12834,7 @@ Szöveg és szám szintén bevihető.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="127"/>
         <source>Terminal block</source>
-        <translation type="unfinished">Sorkapocs</translation>
+        <translation>Sorkapocs</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="132"/>
@@ -13138,7 +13138,7 @@ Szöveg és szám szintén bevihető.</translation>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="427"/>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="470"/>
         <source> %</source>
-        <translation type="unfinished"> %</translation>
+        <translation> %</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="571"/>
@@ -13286,7 +13286,7 @@ Szöveg és szám szintén bevihető.</translation>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1878"/>
         <source>Type:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished">Típus :</translation>
+        <translation>Típus :</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1921"/>
@@ -13304,7 +13304,7 @@ Szöveg és szám szintén bevihető.</translation>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2007"/>
         <source>Length:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished">Hosszúság :</translation>
+        <translation>Hosszúság :</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2151"/>
@@ -13529,32 +13529,32 @@ Szöveg és szám szintén bevihető.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
         <source>Show where each wire of a joined terminal block is drawn in terminal strip plans</source>
-        <translation type="unfinished"></translation>
+        <translation>A sorkapocstervekben annak feltüntetése, hogy az egyesített sorkapocs egyes vezetékei hol vannak megrajzolva</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
         <source>With the wires drawn above the strip: a terminal block drawn by several joined symbols has wires on several folios, and each wire says which folio and position its symbol is at, after where it lands (K1:A1 (12-C4)).</source>
-        <translation type="unfinished"></translation>
+        <translation>Ha a vezetékek a léc fölé vannak rajzolva: a több egyesített szimbólummal rajzolt sorkapocsnak több tervlapon vannak vezetékei, és minden vezeték a célja után megadja, hogy a szimbóluma melyik tervlapon és pozícióban van (K1:A1 (12-C4)).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
         <source>Write the cross-references of a terminal or connector plan on one line</source>
-        <translation type="unfinished"></translation>
+        <translation>A sorkapocs- vagy csatlakozóterv kereszthivatkozásainak írása egy sorba</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
         <source>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bejelölve: a kapcsoknál lévő kereszthivatkozások mind azonos méretűre kicsinyülnek, amíg a leghosszabb is elfér. Nincs bejelölve: a hosszú hivatkozás több sorba törik, amelyeket a kapocs levág. Csak olyan elrendezéshez, amely függőlegesen írja őket, mint az alapértelmezett.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="309"/>
         <source>Shrink the name in the header of a terminal or connector plan until it fits</source>
-        <translation type="unfinished"></translation>
+        <translation>A sorkapocs- vagy csatlakozóterv fejlécében lévő név kicsinyítése, amíg elfér</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="312"/>
         <source>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bejelölve: a beépítés, az elhelyezkedés és a név kisebb betűvel jelenik meg, ha túl hosszú a fejléchez. Nincs bejelölve: a túl hosszú szó levágásra kerül.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="319"/>
@@ -13614,7 +13614,7 @@ Szöveg és szám szintén bevihető.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="519"/>
         <source>Selection</source>
-        <translation type="unfinished">Kijelölés</translation>
+        <translation>Kijelölés</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="578"/>
@@ -13634,12 +13634,12 @@ Szöveg és szám szintén bevihető.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="595"/>
         <source>Where symbols overlap, click the one whose lines are nearest</source>
-        <translation type="unfinished"></translation>
+        <translation>Átfedő szimbólumoknál annak kiválasztása kattintáskor, amelynek a vonalai a legközelebb vannak</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="598"/>
         <source>Unticked, a click takes the topmost symbol, even in an empty corner of it. A click inside a symbol with no other near it always takes that symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ha nincs bejelölve, a kattintás a legfelső szimbólumot választja ki, még annak üres sarkában is. Ha egy szimbólum közelében nincs másik, a belsejébe kattintva mindig az a szimbólum lesz kiválasztva.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="608"/>
@@ -13719,12 +13719,12 @@ Szöveg és szám szintén bevihető.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
         <source>Cut and paste keeps the label and the links of an element</source>
-        <translation type="unfinished"></translation>
+        <translation>A kivágás és beillesztés megőrzi az elem címkéjét és kapcsolatait</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="799"/>
         <source>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>A kivágott, majd ugyanabba a projektbe beillesztett tekercs, érintkező vagy lapközi hivatkozás megőrzi a címkéjét, és ugyanazokhoz az elemekhez kapcsolódik. Ez az első beillesztés a fenti beállítástól függetlenül megőrzi a címkét. A második beillesztés másolatot készít.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="808"/>
@@ -13845,12 +13845,12 @@ Szöveg és szám szintén bevihető.</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1024"/>
         <source>Check the project while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>A projekt ellenőrzése rajzolás közben</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1027"/>
         <source>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Minden módosítás után röviddel az állapotsor jelzi, mit okozott: kétszer használt címkét vagy vezetékszámot, két kábelben szereplő vezetéket, túl sok vezetéket egy kapcson, nem egyező potenciáltípusokat vagy kábelereket. A projektben már meglévő észrevételek nem ismétlődnek meg; az Ellenőrzés panel mindet felsorolja. Ilyenkor a projekt összes tervlapja beolvasásra kerül a megnyitáskor.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1034"/>
@@ -14041,7 +14041,7 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1516"/>
         <source>Cable</source>
-        <translation type="unfinished">Kábel</translation>
+        <translation>Kábel</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1574"/>
@@ -14496,7 +14496,7 @@ Az eredeti kábeltípusfájl változatlan marad.</numerusform>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="570"/>
         <source>Import</source>
-        <translation type="unfinished">Importálás</translation>
+        <translation>Importálás</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="571"/>
@@ -15689,7 +15689,7 @@ Bármilyen beállítás, ami más mint a „Nincs kerekítés”  renderelési h
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="86"/>
         <source>Restore proportions</source>
-        <translation type="unfinished">Arányok visszaállítása</translation>
+        <translation>Arányok visszaállítása</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="88"/>
@@ -15704,12 +15704,12 @@ Bármilyen beállítás, ami más mint a „Nincs kerekítés”  renderelési h
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="92"/>
         <source>X :</source>
-        <translation type="unfinished">X :</translation>
+        <translation>X :</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="93"/>
         <source>Y :</source>
-        <translation type="unfinished">Y :</translation>
+        <translation>Y :</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="94"/>
@@ -15765,7 +15765,7 @@ Bármilyen beállítás, ami más mint a „Nincs kerekítés”  renderelési h
         <location filename="../sources/editor/ui/imageeditor.cpp" line="201"/>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="222"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Kép hozzáadása</translation>
+        <translation>Kép hozzáadása</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="202"/>
@@ -15811,7 +15811,7 @@ Bármilyen beállítás, ami más mint a „Nincs kerekítés”  renderelési h
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="394"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Kép átméretezése</translation>
+        <translation>Kép átméretezése</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="409"/>
@@ -15821,7 +15821,7 @@ Bármilyen beállítás, ami más mint a „Nincs kerekítés”  renderelési h
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="426"/>
         <source>Replace an image</source>
-        <translation type="unfinished">Kép cseréje</translation>
+        <translation>Kép cseréje</translation>
     </message>
 </context>
 <context>
@@ -16055,12 +16055,12 @@ A fájl importálásával Ön megerősíti, hogy:
     <message>
         <location filename="../sources/import/importconsent.cpp" line="86"/>
         <source>I have read and accept these terms and conditions.</source>
-        <translation type="unfinished">Elolvastam és elfogadom ezeket a meghatározásokat és feltételeket.</translation>
+        <translation>Elolvastam és elfogadom ezeket a meghatározásokat és feltételeket.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="91"/>
         <source>Import</source>
-        <translation type="unfinished">Importálás</translation>
+        <translation>Importálás</translation>
     </message>
 </context>
 <context>
@@ -16346,17 +16346,17 @@ Ehhez speciális szerkesztőt kell használni.</translation>
     <message>
         <location filename="../sources/itemdescription.cpp" line="53"/>
         <source>Thumbnail</source>
-        <translation type="unfinished">Bélyegkép</translation>
+        <translation>Bélyegkép</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="54"/>
         <source>Conductor definition</source>
-        <translation type="unfinished">Vezetékek meghatározása</translation>
+        <translation>Vezetékek meghatározása</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="55"/>
         <source>Symbol</source>
-        <translation type="unfinished">Szimbólum</translation>
+        <translation>Szimbólum</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="72"/>
@@ -16411,7 +16411,7 @@ Ehhez speciális szerkesztőt kell használni.</translation>
     <message>
         <location filename="../sources/itemdescription.cpp" line="115"/>
         <source>Conductor</source>
-        <translation type="unfinished">Vezeték</translation>
+        <translation>Vezeték</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="115"/>
@@ -16436,7 +16436,7 @@ Ehhez speciális szerkesztőt kell használni.</translation>
     <message>
         <location filename="../sources/itemdescription.cpp" line="129"/>
         <source>Table</source>
-        <translation type="unfinished">Táblázat</translation>
+        <translation>Táblázat</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="136"/>
@@ -16461,85 +16461,85 @@ Ehhez speciális szerkesztőt kell használni.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="150"/>
         <source>Join to a terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Egyesítés sorkapoccsal</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="153"/>
         <source>This symbol becomes one more drawing of the terminal block you choose: the block has the wires of all its symbols, and is one terminal in the lists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ez a szimbólum a kiválasztott sorkapocs újabb rajza lesz: a sorkapocshoz az összes szimbólumának vezetékei tartoznak, és a listákban egyetlen kapocsként szerepel.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="162"/>
         <source>Filter</source>
-        <translation type="unfinished">Szűrő</translation>
+        <translation>Szűrő</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Sorkapocsléc</translation>
+        <translation>Sorkapocsléc</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Sorkapocs</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Drawn at</source>
-        <translation type="unfinished"></translation>
+        <translation>Rajz helye</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Clamping points taken</source>
-        <translation type="unfinished"></translation>
+        <translation>Foglalt szorítási pontok</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="171"/>
         <source>Stage</source>
-        <translation type="unfinished">Sziget</translation>
+        <translation>Szint</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="177"/>
         <source>1, 2, ... in pin order</source>
-        <translation type="unfinished">1, 2, ... a tűk sorrendjében</translation>
+        <translation>1, 2, ... a tűk sorrendjében</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="178"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>A sorkapocs mely szorítási pontjainak felelnek meg e szimbólum csatlakozási pontjai, sorrendjük szerint (fentről lefelé, majd balról jobbra): „3,4” vagy „3-4”.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="184"/>
         <source>Clamping points:</source>
-        <translation type="unfinished">Szorítási pontok:</translation>
+        <translation>Szorítási pontok:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="192"/>
         <source>Give this symbol the label of the terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>A szimbólum kapja meg a sorkapocs címkéjét</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="200"/>
         <source>Join</source>
-        <translation type="unfinished">Összekötés</translation>
+        <translation>Egyesítés</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="549"/>
         <source>This block has fewer free clamping points than this symbol has connection points. Taken: %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ennek a sorkapocsnak kevesebb szabad szorítási pontja van, mint ahány csatlakozási pontja ennek a szimbólumnak. Foglalt: %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="584"/>
         <source>Already taken in this block: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ebben a sorkapocsban már foglalt szorítási pontok: %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="589"/>
         <source>Also named by a symbol of this block that has no wire yet: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>E sorkapocs egy még vezeték nélküli szimbóluma által is megadott szorítási pontok: %1.</translation>
     </message>
 </context>
 <context>
@@ -16648,7 +16648,7 @@ Ehhez speciális szerkesztőt kell használni.</translation>
     <message>
         <location filename="../sources/labellistexport.cpp" line="440"/>
         <source>Error</source>
-        <translation type="unfinished">Hiba</translation>
+        <translation>Hiba</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="440"/>
@@ -16692,12 +16692,12 @@ Ehhez speciális szerkesztőt kell használni.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="150"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="151"/>
         <source>Color</source>
-        <translation type="unfinished">Szín</translation>
+        <translation>Szín</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="152"/>
@@ -16707,7 +16707,7 @@ Ehhez speciális szerkesztőt kell használni.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="153"/>
         <source>Print</source>
-        <translation type="unfinished">Nyomtatás</translation>
+        <translation>Nyomtatás</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="154"/>
@@ -16745,12 +16745,12 @@ Ehhez speciális szerkesztőt kell használni.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="193"/>
         <source>Import...</source>
-        <translation type="unfinished">Importálás...</translation>
+        <translation>Importálás...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="194"/>
         <source>Export...</source>
-        <translation type="unfinished">Exportálás...</translation>
+        <translation>Exportálás...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="196"/>
@@ -16771,7 +16771,7 @@ Ehhez speciális szerkesztőt kell használni.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
@@ -16788,13 +16788,13 @@ Ehhez speciális szerkesztőt kell használni.</translation>
         <location filename="../sources/ui/layersdialog.cpp" line="226"/>
         <location filename="../sources/ui/layersdialog.cpp" line="493"/>
         <source>Show</source>
-        <translation type="unfinished">Megjelenítés</translation>
+        <translation>Megjelenítés</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="232"/>
         <location filename="../sources/ui/layersdialog.cpp" line="502"/>
         <source>Delete</source>
-        <translation type="unfinished">Törlés</translation>
+        <translation>Törlés</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="246"/>
@@ -16921,22 +16921,22 @@ Biztosan eltávolítja ezt a réteget?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="901"/>
         <source>Line</source>
-        <translation type="unfinished">Vonal</translation>
+        <translation>Vonal</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="903"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Négyszög</translation>
+        <translation>Négyszög</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="905"/>
         <source>Ellipse</source>
-        <translation type="unfinished">Elipszis</translation>
+        <translation>Elipszis</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="906"/>
         <source>Polygon</source>
-        <translation type="unfinished">Sokszög</translation>
+        <translation>Sokszög</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="907"/>
@@ -16972,22 +16972,22 @@ Biztosan eltávolítja ezt a réteget?
         <location filename="../sources/ui/layersdialog.cpp" line="953"/>
         <location filename="../sources/ui/layersdialog.cpp" line="968"/>
         <source>Cross-reference</source>
-        <translation type="unfinished">Kereszthivatkozás</translation>
+        <translation>Kereszthivatkozás</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="972"/>
         <source>Symbol</source>
-        <translation type="unfinished">Szimbólum</translation>
+        <translation>Szimbólum</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="980"/>
         <source>Text</source>
-        <translation type="unfinished">Szöveg</translation>
+        <translation>Szöveg</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="985"/>
         <source>Element</source>
-        <translation type="unfinished">Elem</translation>
+        <translation>Elem</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="998"/>
@@ -17049,7 +17049,7 @@ Hogyan szeretné folytatni?</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1598"/>
         <source>Description:</source>
-        <translation type="unfinished">Leírás:</translation>
+        <translation>Leírás:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1600"/>
@@ -17399,7 +17399,7 @@ Előbb hozza őket egy sorkapocslécre.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1010"/>
         <source>Waiting for the device with this ID.</source>
-        <translation type="unfinished"></translation>
+        <translation>Várakozás az ezzel az azonosítóval rendelkező készülékre.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1077"/>
@@ -17409,7 +17409,7 @@ Előbb hozza őket egy sorkapocslécre.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1087"/>
         <source>No device has the ID %1 yet: this contact waits for it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Még egyetlen készüléknek sincs %1 azonosítója: ez az érintkező arra vár.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1091"/>
@@ -17497,7 +17497,7 @@ Előbb hozza őket egy sorkapocslécre.</translation>
     <message>
         <location filename="../sources/projectcheck/livecheck.cpp" line="182"/>
         <source>Check while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Ellenőrzés rajzolás közben</translation>
     </message>
 </context>
 <context>
@@ -17635,17 +17635,17 @@ Ez a beállítás itt található: QElectroTech konfigurálása &gt; Általános
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="48"/>
         <source>Label</source>
-        <translation type="unfinished">Címke</translation>
+        <translation>Címke</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="49"/>
         <source>Value</source>
-        <translation type="unfinished">Érték</translation>
+        <translation>Érték</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="50"/>
         <source>Text</source>
-        <translation type="unfinished">Szöveg</translation>
+        <translation>Szöveg</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="62"/>
@@ -17693,17 +17693,17 @@ Ez a beállítás itt található: QElectroTech konfigurálása &gt; Általános
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Category</source>
-        <translation type="unfinished">Kategória</translation>
+        <translation>Kategória</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="104"/>
@@ -17713,7 +17713,7 @@ Ez a beállítás itt található: QElectroTech konfigurálása &gt; Általános
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="105"/>
         <source>Search:</source>
-        <translation type="unfinished">Keresés:</translation>
+        <translation>Keresés:</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="125"/>
@@ -17797,7 +17797,7 @@ Ez a beállítás itt található: QElectroTech konfigurálása &gt; Általános
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="238"/>
         <source>Cancel</source>
-        <translation type="unfinished">Mégse</translation>
+        <translation>Mégse</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="252"/>
@@ -18070,7 +18070,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="60"/>
         <source>Edit entry</source>
-        <translation type="unfinished">Bejegyzés szerkesztése</translation>
+        <translation>Bejegyzés szerkesztése</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="61"/>
@@ -18080,12 +18080,12 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="104"/>
         <source>e.g. 80.5</source>
-        <translation type="unfinished">pl. 80.5</translation>
+        <translation>pl. 80.5</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="105"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
-        <translation type="unfinished">Tizedes szám ponttal mint elválasztóval (pl. 80.5)</translation>
+        <translation>Tizedes szám ponttal mint elválasztóval (pl. 80.5)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="122"/>
@@ -18288,7 +18288,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="191"/>
         <source>Apply</source>
-        <translation type="unfinished">Alkalmaz</translation>
+        <translation>Alkalmaz</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="193"/>
@@ -18303,7 +18303,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="227"/>
         <source>Select all</source>
-        <translation type="unfinished">Összes kijelölése</translation>
+        <translation>Összes kijelölése</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="228"/>
@@ -18320,7 +18320,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="247"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="319"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Gyártó</translation>
+        <translation>Gyártó</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="248"/>
@@ -18351,13 +18351,13 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="287"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="538"/>
         <source>All manufacturers</source>
-        <translation type="unfinished">Minden gyártó</translation>
+        <translation>Minden gyártó</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="293"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="540"/>
         <source>All categories</source>
-        <translation type="unfinished">Minden kategória</translation>
+        <translation>Minden kategória</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="297"/>
@@ -18367,17 +18367,17 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="318"/>
         <source>Category</source>
-        <translation type="unfinished">Kategória</translation>
+        <translation>Kategória</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="320"/>
         <source>Article number</source>
-        <translation type="unfinished">Cikkszám</translation>
+        <translation>Cikkszám</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="321"/>
         <source>Order number</source>
-        <translation type="unfinished">Rendelési szám</translation>
+        <translation>Rendelési szám</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="322"/>
@@ -18387,7 +18387,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="323"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="345"/>
@@ -18408,12 +18408,12 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="388"/>
         <source>Cancel</source>
-        <translation type="unfinished">Mégse</translation>
+        <translation>Mégse</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="394"/>
         <source>Close</source>
-        <translation type="unfinished">Bezárás</translation>
+        <translation>Bezárás</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="422"/>
@@ -18626,12 +18626,12 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="142"/>
         <source>Article number</source>
-        <translation type="unfinished">Cikkszám</translation>
+        <translation>Cikkszám</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="147"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="155"/>
@@ -18646,7 +18646,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="196"/>
         <source>Value</source>
-        <translation type="unfinished">Érték</translation>
+        <translation>Érték</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="210"/>
@@ -18695,7 +18695,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="340"/>
         <source>Save</source>
-        <translation type="unfinished">Mentés</translation>
+        <translation>Mentés</translation>
     </message>
     <message>
         <source>Add a new item to the list</source>
@@ -18731,7 +18731,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="162"/>
         <source>e.g. 80.5</source>
-        <translation type="unfinished">pl. 80.5</translation>
+        <translation>pl. 80.5</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="376"/>
@@ -18741,12 +18741,12 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="377"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Gyártó</translation>
+        <translation>Gyártó</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="378"/>
         <source>Category</source>
-        <translation type="unfinished">Kategória</translation>
+        <translation>Kategória</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="381"/>
@@ -18772,7 +18772,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="504"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="510"/>
         <source>All</source>
-        <translation type="unfinished">Összes</translation>
+        <translation>Összes</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="531"/>
@@ -18793,7 +18793,7 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="705"/>
         <source>The color of each core, separated by a comma and in the order of the cores.</source>
-        <translation type="unfinished">Az egyes erek színe, vesszővel elválasztva, az erek sorrendjében.</translation>
+        <translation>Az egyes erek színe, vesszővel elválasztva, az erek sorrendjében.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="733"/>
@@ -18843,12 +18843,12 @@ Mégis össze szeretné kapcsolni ezt az alárendelt kontaktust?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1133"/>
         <source>Nothing filled in</source>
-        <translation type="unfinished">Nincs kitöltve semmi</translation>
+        <translation>Nincs kitöltve semmi</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1134"/>
         <source>Fill in at least one field to create an entry.</source>
-        <translation type="unfinished">Bejegyzés létrehozásához töltsön ki legalább egy mezőt.</translation>
+        <translation>Bejegyzés létrehozásához töltsön ki legalább egy mezőt.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1146"/>
@@ -18966,12 +18966,12 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1463"/>
         <source>Copy</source>
-        <translation type="unfinished">Másolás</translation>
+        <translation>Másolás</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1467"/>
         <source>Select All</source>
-        <translation type="unfinished">Összes kiválasztása</translation>
+        <translation>Összes kiválasztása</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1491"/>
@@ -19017,12 +19017,12 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1559"/>
         <source>Edit</source>
-        <translation type="unfinished">Szerkesztés</translation>
+        <translation>Szerkesztés</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1563"/>
         <source>Duplicate</source>
-        <translation type="unfinished">Duplikálás</translation>
+        <translation>Duplikálás</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1567"/>
@@ -19032,7 +19032,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1572"/>
         <source>Export...</source>
-        <translation type="unfinished">Exportálás...</translation>
+        <translation>Exportálás...</translation>
     </message>
 </context>
 <context>
@@ -19068,7 +19068,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="525"/>
         <source>Show name</source>
-        <translation type="unfinished">Név mutatása</translation>
+        <translation>Név mutatása</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="526"/>
@@ -19617,12 +19617,12 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Position</source>
-        <translation type="unfinished">Pozíció</translation>
+        <translation>Pozíció</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Symbol</source>
-        <translation type="unfinished">Szimbólum</translation>
+        <translation>Szimbólum</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
@@ -19632,7 +19632,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="71"/>
         <source>Refresh</source>
-        <translation type="unfinished">Frissítés</translation>
+        <translation>Frissítés</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="86"/>
@@ -19720,7 +19720,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="652"/>
         <source>%1: %2</source>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="657"/>
@@ -19794,7 +19794,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
         <source>Refresh</source>
-        <translation type="unfinished">Frissítés</translation>
+        <translation>Frissítés</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
@@ -19825,12 +19825,12 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
@@ -19900,7 +19900,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1189"/>
         <source>Rotation</source>
-        <translation type="unfinished">Forgatás</translation>
+        <translation>Forgatás</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1205"/>
@@ -19920,7 +19920,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1243"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1257"/>
@@ -19940,7 +19940,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1294"/>
         <source>Undo</source>
-        <translation type="unfinished">Visszavonás</translation>
+        <translation>Visszavonás</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1298"/>
@@ -19950,7 +19950,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1302"/>
         <source>Redo</source>
-        <translation type="unfinished">Újrakészít</translation>
+        <translation>Újrakészít</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1306"/>
@@ -19973,7 +19973,7 @@ Kihagyva: %3</translation>
         <location filename="../sources/panel/panel3dview.cpp" line="1376"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1438"/>
         <source>Apply</source>
-        <translation type="unfinished">Alkalmaz</translation>
+        <translation>Alkalmaz</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1324"/>
@@ -20566,12 +20566,12 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="346"/>
         <source>Width:</source>
-        <translation type="unfinished">Szélesség :</translation>
+        <translation>Szélesség :</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="347"/>
         <source>Height:</source>
-        <translation type="unfinished">Magasság :</translation>
+        <translation>Magasság :</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="348"/>
@@ -21005,19 +21005,19 @@ Kihagyva: %3</translation>
         <location filename="../sources/panel/panelmenu.cpp" line="401"/>
         <location filename="../sources/panel/panelmenu.cpp" line="496"/>
         <source>Designation</source>
-        <translation type="unfinished">Megnevezés</translation>
+        <translation>Megnevezés</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="325"/>
         <location filename="../sources/panel/panelmenu.cpp" line="404"/>
         <source>Width</source>
-        <translation type="unfinished">Szélesség</translation>
+        <translation>Szélesség</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="326"/>
         <location filename="../sources/panel/panelmenu.cpp" line="492"/>
         <source>Height</source>
-        <translation type="unfinished">Magasság</translation>
+        <translation>Magasság</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="327"/>
@@ -21091,12 +21091,12 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
         <source>horizontal</source>
-        <translation type="unfinished">vízszintes</translation>
+        <translation>vízszintes</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
         <source>vertical</source>
-        <translation type="unfinished">Függőleges</translation>
+        <translation>Függőleges</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="389"/>
@@ -21127,12 +21127,12 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="402"/>
         <source>Orientation</source>
-        <translation type="unfinished">Tájolás</translation>
+        <translation>Tájolás</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="403"/>
         <source>Length</source>
-        <translation type="unfinished">Hossz</translation>
+        <translation>Hossz</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="405"/>
@@ -21204,7 +21204,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="481"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Négyszög</translation>
+        <translation>Négyszög</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="482"/>
@@ -21309,7 +21309,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="621"/>
         <source>Terminals</source>
-        <translation type="unfinished">Sorkapcsok</translation>
+        <translation>Sorkapcsok</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="621"/>
@@ -21511,7 +21511,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="87"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Négyszög</translation>
+        <translation>Négyszög</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="88"/>
@@ -21521,7 +21521,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="98"/>
         <source>Designation</source>
-        <translation type="unfinished">Megnevezés</translation>
+        <translation>Megnevezés</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="103"/>
@@ -21583,7 +21583,7 @@ Kihagyva: %3</translation>
         <location filename="../sources/panel/panelshapewidget.cpp" line="114"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="191"/>
         <source>Height</source>
-        <translation type="unfinished">Magasság</translation>
+        <translation>Magasság</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="115"/>
@@ -21623,13 +21623,13 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="185"/>
         <source>Length</source>
-        <translation type="unfinished">Hossz</translation>
+        <translation>Hossz</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="186"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="190"/>
         <source>Width</source>
-        <translation type="unfinished">Szélesség</translation>
+        <translation>Szélesség</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="195"/>
@@ -21695,7 +21695,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Wire</source>
-        <translation type="unfinished">Vezeték</translation>
+        <translation>Vezeték</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
@@ -21705,7 +21705,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>To</source>
-        <translation type="unfinished">ig</translation>
+        <translation>Hová</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
@@ -21832,7 +21832,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="44"/>
         <source>Fuse</source>
-        <translation type="unfinished">Biztosíték</translation>
+        <translation>Biztosíték</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="45"/>
@@ -21962,7 +21962,7 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.cpp" line="473"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Kép átméretezése</translation>
+        <translation>Kép átméretezése</translation>
     </message>
 </context>
 <context>
@@ -22083,12 +22083,12 @@ Kihagyva: %3</translation>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Gyártó</translation>
+        <translation>Gyártó</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
@@ -22165,37 +22165,37 @@ Importálja őket? Az elemek ekkor a következő számokat kapják, 1-től kezdv
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="77"/>
         <source>Custom</source>
-        <translation type="unfinished">Testre szabás</translation>
+        <translation>Testre szabás</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="91"/>
         <source>Size:</source>
-        <translation type="unfinished">Méret:</translation>
+        <translation>Méret:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="92"/>
         <source>Width:</source>
-        <translation type="unfinished">Szélesség :</translation>
+        <translation>Szélesség :</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="93"/>
         <source>Height:</source>
-        <translation type="unfinished">Magasság :</translation>
+        <translation>Magasság :</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="96"/>
         <source>Orientation</source>
-        <translation type="unfinished">Tájolás</translation>
+        <translation>Tájolás</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="97"/>
         <source>Portrait</source>
-        <translation type="unfinished">Álló helyzetben</translation>
+        <translation>Álló helyzetben</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="99"/>
         <source>Landscape</source>
-        <translation type="unfinished">Fekvő helyzetben</translation>
+        <translation>Fekvő helyzetben</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="110"/>
@@ -22326,7 +22326,7 @@ Importálja őket? Az elemek ekkor a következő számokat kapják, 1-től kezdv
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="252"/>
         <source>Label</source>
-        <translation type="unfinished">Címke</translation>
+        <translation>Címke</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="268"/>
@@ -22341,7 +22341,7 @@ Importálja őket? Az elemek ekkor a következő számokat kapják, 1-től kezdv
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="408"/>
         <source>No materials list</source>
-        <translation type="unfinished">Nincs anyaglista</translation>
+        <translation>Nincs anyaglista</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="409"/>
@@ -22436,7 +22436,7 @@ Importálja őket? Az elemek ekkor a következő számokat kapják, 1-től kezdv
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="72"/>
         <source>Refresh</source>
-        <translation type="unfinished">Frissítés</translation>
+        <translation>Frissítés</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="73"/>
@@ -22488,7 +22488,7 @@ Importálja őket? Az elemek ekkor a következő számokat kapják, 1-től kezdv
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="178"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">%1. tervlap olvasása (összesen %2)...</translation>
+        <translation>%1. tervlap olvasása (összesen %2)...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="221"/>
@@ -22596,17 +22596,17 @@ Importálja őket? Az elemek ekkor a következő számokat kapják, 1-től kezdv
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Address</source>
-        <translation type="unfinished">Cím</translation>
+        <translation>Cím</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="53"/>
         <source>Function</source>
-        <translation type="unfinished">Funkció</translation>
+        <translation>Funkció</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="59"/>
@@ -22738,47 +22738,47 @@ Importálja őket? Az elemek ekkor a következő számokat kapják, 1-től kezdv
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="52"/>
         <source>Available information</source>
-        <translation type="unfinished">Elérhető információ</translation>
+        <translation>Elérhető információ</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="64"/>
         <source>Add selection</source>
-        <translation type="unfinished">Kiválasztás hozzáadása</translation>
+        <translation>Kiválasztás hozzáadása</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="65"/>
         <source>Delete selection</source>
-        <translation type="unfinished">A kiválasztás törlése</translation>
+        <translation>A kiválasztás törlése</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="66"/>
         <source>go up the selection</source>
-        <translation type="unfinished">felfelé a listában</translation>
+        <translation>felfelé a listában</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="67"/>
         <source>go down the selection</source>
-        <translation type="unfinished">lefelé a listában</translation>
+        <translation>lefelé a listában</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="75"/>
         <source>Information to display</source>
-        <translation type="unfinished">Információ kijelzése</translation>
+        <translation>Információ kijelzése</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="84"/>
         <source>Custom SQL Query</source>
-        <translation type="unfinished">Egyéni SQL lekérdezés</translation>
+        <translation>Egyéni SQL lekérdezés</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="246"/>
         <source>Position</source>
-        <translation type="unfinished">Pozíció</translation>
+        <translation>Pozíció</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="247"/>
         <source>Sheet position</source>
-        <translation type="unfinished">Tervlap pozíció</translation>
+        <translation>Tervlap pozíció</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="248"/>
@@ -22877,7 +22877,7 @@ Importálja őket? Az elemek ekkor a következő számokat kapják, 1-től kezdv
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="69"/>
         <source>Refresh</source>
-        <translation type="unfinished">Frissítés</translation>
+        <translation>Frissítés</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="96"/>
@@ -23075,7 +23075,7 @@ Az összeférhetetlen változók a következők:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="89"/>
         <source>Name</source>
-        <translation type="unfinished">Név</translation>
+        <translation>Név</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="89"/>
@@ -23090,7 +23090,7 @@ Az összeférhetetlen változók a következők:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="89"/>
         <source>Width</source>
-        <translation type="unfinished">Szélesség</translation>
+        <translation>Szélesség</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
@@ -23100,7 +23100,7 @@ Az összeférhetetlen változók a következők:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
         <source>Conductor section</source>
-        <translation type="unfinished">Vezető keresztmetszete</translation>
+        <translation>Vezető keresztmetszete</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="91"/>
@@ -23110,7 +23110,7 @@ Az összeférhetetlen változók a következők:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="106"/>
         <source>Add</source>
-        <translation type="unfinished">Hozzáad</translation>
+        <translation>Hozzáad</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="107"/>
@@ -23152,13 +23152,13 @@ Az összeférhetetlen változók a következők:
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="255"/>
         <source>Solid line</source>
         <comment>conductor style: solid line</comment>
-        <translation type="unfinished">Folyamatos vonal</translation>
+        <translation>Folyamatos vonal</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="256"/>
         <source>Dashed line</source>
         <comment>conductor style: dashed line</comment>
-        <translation type="unfinished">Szagatott vonal</translation>
+        <translation>Szagatott vonal</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="257"/>
@@ -23775,7 +23775,7 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="172"/>
         <source>Clamping points of terminal blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Sorkapcsok szorítási pontjai</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="173"/>
@@ -23810,12 +23810,12 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="179"/>
         <source>Potentials with several wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Több vezetékszámmal rendelkező potenciálok</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="180"/>
         <source>PLC addresses used twice</source>
-        <translation type="unfinished"></translation>
+        <translation>Kétszer használt PLC-címek</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="202"/>
@@ -23925,7 +23925,7 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="282"/>
         <source>Terminal blocks drawn by several symbols, or whose symbol has Clamping points filled in: a clamping point wired in more than one place, one the form of the block does not have, and joined symbols with a different type, function or form. A symbol without Clamping points has its points from 1 on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Több szimbólummal rajzolt sorkapcsok, vagy amelyek szimbólumánál ki van töltve a Szorítási pontok mező: több helyen bekötött szorítási pont, olyan pont, amellyel a sorkapocs formája nem rendelkezik, valamint eltérő típusú, funkciójú vagy formájú egyesített szimbólumok. A Szorítási pontok nélküli szimbólum pontjai 1-től kezdődnek. Kikapcsolva, amíg a projekt tulajdonságaiban be nem kapcsolják.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="289"/>
@@ -23960,12 +23960,12 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="329"/>
         <source>Wires joined on one potential that carry different numbers, such as 101 and 102: two signals joined by mistake, or a number not changed everywhere. Wires with no number are not listed. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Egy potenciálon összekötött, eltérő számú vezetékek, például 101 és 102: két tévesen összekötött jel, vagy egy nem mindenhol módosított szám. A szám nélküli vezetékek nem szerepelnek. Kikapcsolva, amíg a projekt tulajdonságaiban be nem kapcsolják.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="334"/>
         <source>One address, such as I0.0, given to several channels of the PLC cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless each is in its own plant and the option &quot;Duplicates: a wire number is unique within its plant (=)&quot; is on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>A PLC-kártyák több csatornájának adott azonos cím, például I0.0. A számjegy nélküli cím, például SPARE, kimarad. Két olyan PLC is megjelenik, amelynek egyaránt van I0.0 címe, kivéve, ha mindegyik a saját beépítésében van, és be van kapcsolva az „Ismétlődések: a vezetékszám a beépítésén (=) belül egyedi” beállítás. Kikapcsolva, amíg a projekt tulajdonságaiban be nem kapcsolják.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="449"/>
@@ -24026,7 +24026,7 @@ Először adjon nekik másik számozást.</numerusform>
 %1 is the junction, %2 the finding above
 ----------
 %1 is &quot;type&quot;, &quot;function&quot; or &quot;form&quot;; %2 lists them</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="617"/>
@@ -24129,7 +24129,7 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="717"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="738"/>
@@ -24178,7 +24178,7 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="2075"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire</source>
-        <translation type="unfinished">Vezeték</translation>
+        <translation>Vezeték</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="996"/>
@@ -24330,13 +24330,13 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1711"/>
         <source>%1, channel %2</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, %2. csatorna</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1749"/>
         <source>PLC address %1 is used several times: %2</source>
         <extracomment>%1 is the address, such as &quot;I0.0&quot;, %2 the channels that have it, such as &quot;-A1, channel 1; -A2, channel 1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 PLC-cím többször van használva: %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1796"/>
@@ -24357,36 +24357,36 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1879"/>
         <source>%1: clamping point %2 is wired in %n places</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers one of its clamping points</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: a(z) %2. szorítási pont %n helyen van bekötve</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1902"/>
         <source>%1: clamping point %2 is used, the block has %3 (%4)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers a clamping point; %3 is how many the block has; %4 is its form</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: a(z) %2. szorítási pont használatban van, a sorkapocsnak %3 van (%4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1913"/>
         <source>type</source>
-        <translation type="unfinished">típus</translation>
+        <translation>típus</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1914"/>
         <source>function</source>
-        <translation type="unfinished"></translation>
+        <translation>funkció</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1915"/>
         <source>form</source>
-        <translation type="unfinished"></translation>
+        <translation>forma</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1927"/>
         <source>%1: its joined symbols differ (%2)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 says what differs, such as &quot;form: 2-conductor / 4-conductor&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: az egyesített szimbólumai eltérnek (%2)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1975"/>
@@ -24432,7 +24432,7 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="2102"/>
         <source>One potential with several wire numbers: %1</source>
         <extracomment>%1 is the wire numbers, such as &quot;101, 102&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Egy potenciál több vezetékszámmal: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="2151"/>
@@ -24626,12 +24626,12 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="58"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="89"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="59"/>
         <source>Designation</source>
-        <translation type="unfinished">Megnevezés</translation>
+        <translation>Megnevezés</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="60"/>
@@ -24649,13 +24649,13 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="77"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="96"/>
         <source>Sheet</source>
-        <translation type="unfinished">Tervlap</translation>
+        <translation>Tervlap</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="64"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="94"/>
         <source>Wire</source>
-        <translation type="unfinished">Vezeték</translation>
+        <translation>Vezeték</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="65"/>
@@ -24665,12 +24665,12 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="66"/>
         <source>To</source>
-        <translation type="unfinished">ig</translation>
+        <translation>Hová</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="67"/>
         <source>Cable</source>
-        <translation type="unfinished">Kábel</translation>
+        <translation>Kábel</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="68"/>
@@ -24685,18 +24685,18 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="72"/>
         <source>Address</source>
-        <translation type="unfinished">Cím</translation>
+        <translation>Cím</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="73"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="81"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="74"/>
         <source>Function</source>
-        <translation type="unfinished">Funkció</translation>
+        <translation>Funkció</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="75"/>
@@ -24716,7 +24716,7 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="82"/>
         <source>Terminals</source>
-        <translation type="unfinished">Sorkapcsok</translation>
+        <translation>Sorkapcsok</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="83"/>
@@ -24741,12 +24741,12 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="88"/>
         <source>Date</source>
-        <translation type="unfinished">Dátum</translation>
+        <translation>Dátum</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="90"/>
         <source>Author</source>
-        <translation type="unfinished">Szerző</translation>
+        <translation>Szerző</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="91"/>
@@ -24909,7 +24909,7 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/ui/projectlanguagesdialog.cpp" line="207"/>
         <source>Add text</source>
-        <translation type="unfinished">Szöveg hozzáadása</translation>
+        <translation>Szöveg hozzáadása</translation>
     </message>
     <message>
         <location filename="../sources/ui/projectlanguagesdialog.cpp" line="208"/>
@@ -25134,13 +25134,13 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
         <source>Keep the route of a wire when a symbol moves</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>A vezeték nyomvonalának megőrzése szimbólum áthelyezésekor</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
         <source>Moving a symbol changes a wire shaped by hand, or imported with its route, only up to its first corner: the other corners stay where they are. Uncheck to share the change among all the lines of the wire, as before. A wire nobody shaped is routed anew either way.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Egy szimbólum áthelyezése a kézzel alakított vagy nyomvonalával együtt importált vezetéket csak az első sarkáig módosítja: a többi sarok a helyén marad. Törölje a jelölést, ha a változást a korábbiak szerint a vezeték összes vonala között szeretné elosztani. A senki által nem alakított vezeték mindenképpen új nyomvonalat kap.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
@@ -25206,7 +25206,7 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="587"/>
         <source>%1 mm</source>
         <comment>drawing module</comment>
-        <translation type="unfinished">%1 mm</translation>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="589"/>
@@ -25272,13 +25272,13 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
         <source>Contacts wait for the device of their ID</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Az érintkezők várnak az azonosítójuk szerinti készülékre</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
         <source>A contact may be given the ID of a device that is not drawn yet. It shows that ID, and is linked when one device gets it. A contact whose device is deleted waits for it again. Uncheck to link contacts to drawn devices only.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Egy érintkező megkaphatja egy még meg nem rajzolt készülék azonosítóját. Megjeleníti ezt az azonosítót, és összekapcsolódik, amikor egy készülék megkapja. Az az érintkező, amelynek készülékét törölték, ismét várni fog rá. Törölje a jelölést, ha az érintkezőket csak megrajzolt készülékekhez szeretné kapcsolni.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="640"/>
@@ -25332,13 +25332,13 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="680"/>
         <source>Terminals show their number only</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>A kapcsok csak a számukat mutatják</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
         <source>Every terminal draws its number only, as if its Show name box was unticked. A terminal whose Show name box was unticked, or ticked while this is on, keeps that choice. Available while the label and the terminal number are split.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Minden kapocs csak a számát rajzolja ki, mintha a „Név mutatása” jelölőnégyzete üres lenne. Az a kapocs, amelynek „Név mutatása” jelölőnégyzetét törölték, vagy e beállítás bekapcsolt állapotában bejelölték, megőrzi ezt a választást. Akkor érhető el, ha a címke és a kapocsszám külön van választva.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
@@ -25894,7 +25894,7 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="293"/>
         <source>Show</source>
-        <translation type="unfinished">Megjelenítés</translation>
+        <translation>Megjelenítés</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="309"/>
@@ -25969,12 +25969,12 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="178"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="179"/>
         <source>Model</source>
-        <translation type="unfinished">Modell</translation>
+        <translation>Modell</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="180"/>
@@ -25996,14 +25996,14 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/reports/projectreports.cpp" line="281"/>
         <location filename="../sources/reports/projectreports.cpp" line="303"/>
         <source>Sheet</source>
-        <translation type="unfinished">Tervlap</translation>
+        <translation>Tervlap</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="183"/>
         <location filename="../sources/reports/projectreports.cpp" line="245"/>
         <location filename="../sources/reports/projectreports.cpp" line="304"/>
         <source>Position</source>
-        <translation type="unfinished">Pozíció</translation>
+        <translation>Pozíció</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="189"/>
@@ -26014,7 +26014,7 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/reports/projectreports.cpp" line="195"/>
         <location filename="../sources/reports/projectreports.cpp" line="277"/>
         <source>Wire</source>
-        <translation type="unfinished">Vezeték</translation>
+        <translation>Vezeték</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="196"/>
@@ -26037,14 +26037,14 @@ Először adjon nekik másik számozást.</numerusform>
         <location filename="../sources/reports/projectreports.cpp" line="199"/>
         <location filename="../sources/reports/projectreports.cpp" line="280"/>
         <source>To</source>
-        <translation type="unfinished">ig</translation>
+        <translation>Hová</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="200"/>
         <location filename="../sources/reports/projectreports.cpp" line="259"/>
         <location filename="../sources/reports/projectreports.cpp" line="275"/>
         <source>Cable</source>
-        <translation type="unfinished">Kábel</translation>
+        <translation>Kábel</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="209"/>
@@ -26105,18 +26105,18 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="255"/>
         <source>Cable list</source>
-        <translation type="unfinished">Kábellista</translation>
+        <translation>Kábellista</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="260"/>
         <location filename="../sources/reports/projectreports.cpp" line="301"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="261"/>
         <source>Cores</source>
-        <translation type="unfinished">Erek</translation>
+        <translation>Erek</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="262"/>
@@ -26126,7 +26126,7 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="263"/>
         <source>Length</source>
-        <translation type="unfinished">Hossz</translation>
+        <translation>Hossz</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="265"/>
@@ -26152,7 +26152,7 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="287"/>
         <source>Spare</source>
-        <translation type="unfinished">Tartalék</translation>
+        <translation>Tartalék</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="293"/>
@@ -26172,12 +26172,12 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="300"/>
         <source>Address</source>
-        <translation type="unfinished">Cím</translation>
+        <translation>Cím</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="302"/>
         <source>Function</source>
-        <translation type="unfinished">Funkció</translation>
+        <translation>Funkció</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="323"/>
@@ -26217,17 +26217,17 @@ Először adjon nekik másik számozást.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Plant</source>
-        <translation type="unfinished">Beépítés</translation>
+        <translation>Beépítés</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Location</source>
-        <translation type="unfinished">Elhelyezkedés</translation>
+        <translation>Elhelyezkedés</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Designation</source>
-        <translation type="unfinished">Megnevezés</translation>
+        <translation>Megnevezés</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="435"/>
@@ -26637,7 +26637,7 @@ Folytatja?</translation>
     <message>
         <location filename="../sources/qetapp.cpp" line="1038"/>
         <source>QElectroTech</source>
-        <translation type="unfinished">QElectroTech</translation>
+        <translation>QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="1039"/>
@@ -27791,14 +27791,14 @@ Szabad elhelyezéshez mozgatás közben tartsa lenyomva a Ctrl-t.</translation>
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="650"/>
         <source>%n new finding(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n új észrevétel</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="703"/>
         <source>Do not report these again</source>
-        <translation type="unfinished"></translation>
+        <translation>Ezek ne jelenjenek meg újra</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="737"/>
@@ -27913,13 +27913,13 @@ Szabad elhelyezéshez mozgatás közben tartsa lenyomva a Ctrl-t.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="964"/>
         <source>Join to a terminal block...</source>
-        <translation type="unfinished"></translation>
+        <translation>Egyesítés sorkapoccsal...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
         <source>Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>A kijelölt kapocsszimbólumot egy sorkapocsléc valamelyik sorkapcsának újabb rajzává teszi</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
@@ -28182,7 +28182,7 @@ Szabad elhelyezéshez mozgatás közben tartsa lenyomva a Ctrl-t.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1398"/>
         <source>Conductors</source>
-        <translation type="unfinished">Vezetékek</translation>
+        <translation>Vezetékek</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1399"/>
@@ -28208,7 +28208,7 @@ Szabad elhelyezéshez mozgatás közben tartsa lenyomva a Ctrl-t.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1431"/>
         <source>What the last edits brought in; a click lists it</source>
-        <translation type="unfinished"></translation>
+        <translation>Amit az utolsó módosítások okoztak; kattintásra listázza</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1442"/>
@@ -29134,7 +29134,7 @@ Szabad elhelyezéshez mozgatás közben tartsa lenyomva a Ctrl-t.</translation>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="79"/>
         <source>Align</source>
         <comment>toolbar title</comment>
-        <translation type="unfinished">Igazítás</translation>
+        <translation>Igazítás</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2771"/>
@@ -29821,7 +29821,7 @@ a kapoccsal rendelkező szimbólumok megtartják méretüket, és csak elmozduln
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7754"/>
         <source>all</source>
-        <translation type="unfinished">Összes</translation>
+        <translation>Összes</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7755"/>
@@ -29836,7 +29836,7 @@ a kapoccsal rendelkező szimbólumok megtartják méretüket, és csak elmozduln
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
         <source>No.</source>
-        <translation type="unfinished">Sz.</translation>
+        <translation>Sz.</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
@@ -29982,7 +29982,7 @@ a kapoccsal rendelkező szimbólumok megtartják méretüket, és csak elmozduln
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
         <source>Name</source>
-        <translation type="unfinished">Név</translation>
+        <translation>Név</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
@@ -29992,12 +29992,12 @@ a kapoccsal rendelkező szimbólumok megtartják méretüket, és csak elmozduln
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7991"/>
         <source>Symbol</source>
-        <translation type="unfinished">Szimbólum</translation>
+        <translation>Szimbólum</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7992"/>
         <source>Wire</source>
-        <translation type="unfinished">Vezeték</translation>
+        <translation>Vezeték</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7994"/>
@@ -30036,7 +30036,7 @@ a kapoccsal rendelkező szimbólumok megtartják méretüket, és csak elmozduln
         <location filename="../sources/qetdiagrameditor.cpp" line="8076"/>
         <source>Untitled sheet</source>
         <comment>Fallback label when a diagram has no title</comment>
-        <translation type="unfinished">Cím nélküli tervlap</translation>
+        <translation>Cím nélküli tervlap</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8080"/>
@@ -31318,7 +31318,7 @@ Ha szkriptet szeretne készíteni belőle, kérje meg AI-asszisztensét: az alá
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1327"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Kép hozzáadása</translation>
+        <translation>Kép hozzáadása</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1354"/>
@@ -31451,7 +31451,7 @@ Ha szkriptet szeretne készíteni belőle, kérje meg AI-asszisztensét: az alá
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1669"/>
         <source>Drawing</source>
-        <translation type="unfinished">Rajz</translation>
+        <translation>Rajz</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1670"/>
@@ -31461,7 +31461,7 @@ Ha szkriptet szeretne készíteni belőle, kérje meg AI-asszisztensét: az alá
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1671"/>
         <source>Terminals</source>
-        <translation type="unfinished">Sorkapcsok</translation>
+        <translation>Sorkapcsok</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1675"/>
@@ -31477,7 +31477,7 @@ Ha szkriptet szeretne készíteni belőle, kérje meg AI-asszisztensét: az alá
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1700"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1731"/>
         <source>Grid %1</source>
-        <translation type="unfinished">Rács %1</translation>
+        <translation>Rács %1</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1701"/>
@@ -31507,12 +31507,12 @@ Ha szkriptet szeretne készíteni belőle, kérje meg AI-asszisztensét: az alá
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1733"/>
         <source>Zoom %1 %</source>
-        <translation type="unfinished">Nagyítás %1 %</translation>
+        <translation>Nagyítás %1 %</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1751"/>
         <source>Collections</source>
-        <translation type="unfinished">Gyűjtemény</translation>
+        <translation>Gyűjtemény</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1769"/>
@@ -33530,7 +33530,7 @@ Cserélni akarod?</translation>
     <message>
         <location filename="../sources/qetinformation.cpp" line="453"/>
         <source>EAN</source>
-        <translation type="unfinished"></translation>
+        <translation>EAN</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="456"/>
@@ -33780,7 +33780,7 @@ Cserélni akarod?</translation>
     <message>
         <location filename="../sources/qetinformation.cpp" line="513"/>
         <source>Exclude from the bill of materials</source>
-        <translation type="unfinished">Kizárás az anyagjegyzékből</translation>
+        <translation>Kizárás az anyagjegyzékből</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="514"/>
@@ -33805,7 +33805,7 @@ Cserélni akarod?</translation>
     <message>
         <location filename="../sources/qetinformation.cpp" line="518"/>
         <source>Other drawings of the terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>A kapocs további rajzai</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="523"/>
@@ -33930,7 +33930,7 @@ Cserélni akarod?</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4617"/>
         <source>Delete</source>
-        <translation type="unfinished">Törlés</translation>
+        <translation>Törlés</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6623"/>
@@ -34060,7 +34060,7 @@ Cserélni akarod?</translation>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="736"/>
         <source>Sheet title</source>
-        <translation type="unfinished">Tervlap címe</translation>
+        <translation>Tervlap címe</translation>
     </message>
     <message>
         <location filename="../sources/editor/UndoCommand/pastepartscommand.cpp" line="62"/>
@@ -34219,7 +34219,7 @@ Cserélni akarod?</translation>
         <location filename="../sources/properties/elementdata.cpp" line="1275"/>
         <source>Terminal block</source>
         <comment>terminal form</comment>
-        <translation type="unfinished">Sorkapocs</translation>
+        <translation>Sorkapocs</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1277"/>
@@ -34971,7 +34971,7 @@ Bekapcsolása: QElectroTech konfigurálása &gt; Általános &gt; Projektek, vag
     <message>
         <location filename="../sources/formulabuilder.cpp" line="82"/>
         <source>Values</source>
-        <translation type="unfinished">Értékek</translation>
+        <translation>Értékek</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="83"/>
@@ -35056,7 +35056,7 @@ Bekapcsolása: QElectroTech konfigurálása &gt; Általános &gt; Projektek, vag
         <location filename="../sources/formulabuilder.cpp" line="100"/>
         <location filename="../sources/formulabuilder.cpp" line="101"/>
         <source>Value</source>
-        <translation type="unfinished">Érték</translation>
+        <translation>Érték</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="94"/>
@@ -35093,7 +35093,7 @@ Bekapcsolása: QElectroTech konfigurálása &gt; Általános &gt; Projektek, vag
         <location filename="../sources/formulabuilder.cpp" line="118"/>
         <location filename="../sources/formulabuilder.cpp" line="119"/>
         <source>Number</source>
-        <translation type="unfinished">Szám</translation>
+        <translation>Szám</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="96"/>
@@ -35142,7 +35142,7 @@ Bekapcsolása: QElectroTech konfigurálása &gt; Általános &gt; Projektek, vag
     <message>
         <location filename="../sources/formulabuilder.cpp" line="100"/>
         <source>Is empty</source>
-        <translation type="unfinished">Üres</translation>
+        <translation>Üres</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="100"/>
@@ -35152,7 +35152,7 @@ Bekapcsolása: QElectroTech konfigurálása &gt; Általános &gt; Projektek, vag
     <message>
         <location filename="../sources/formulabuilder.cpp" line="101"/>
         <source>Is not empty</source>
-        <translation type="unfinished">Nem üres</translation>
+        <translation>Nem üres</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="101"/>
@@ -35353,7 +35353,7 @@ Bekapcsolása: QElectroTech konfigurálása &gt; Általános &gt; Projektek, vag
     <message>
         <location filename="../sources/formulabuilder.cpp" line="115"/>
         <source>Add</source>
-        <translation type="unfinished">Hozzáad</translation>
+        <translation>Hozzáad</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="115"/>
@@ -35594,12 +35594,12 @@ Bekapcsolása: QElectroTech konfigurálása &gt; Általános &gt; Projektek, vag
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="215"/>
         <source>Bold</source>
-        <translation type="unfinished">Félkövér</translation>
+        <translation>Félkövér</translation>
     </message>
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="216"/>
         <source>Italic</source>
-        <translation type="unfinished">Dőlt</translation>
+        <translation>Dőlt</translation>
     </message>
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="231"/>
@@ -35954,7 +35954,7 @@ Hogyan szeretné elhelyezni őket?</translation>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="172"/>
         <source>Spare</source>
         <comment>a pin of a connector&apos;s device type drawn nowhere</comment>
-        <translation type="unfinished">Tartalék</translation>
+        <translation>Tartalék</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/dissolvereportlinkscommand.cpp" line="36"/>
@@ -35992,7 +35992,7 @@ Hogyan szeretné elhelyezni őket?</translation>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="73"/>
         <source>%1: %2</source>
         <extracomment>%1 is a filter (&quot;Category&quot;), %2 its value (&quot;Relay&quot;)</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="105"/>
@@ -36038,7 +36038,7 @@ Hogyan szeretné elhelyezni őket?</translation>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="142"/>
         <source>Cancel</source>
-        <translation type="unfinished">Mégse</translation>
+        <translation>Mégse</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="191"/>
@@ -36082,7 +36082,7 @@ Hogyan szeretné elhelyezni őket?</translation>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="185"/>
         <source>Cross-references</source>
-        <translation type="unfinished">Kereszthivatkozások</translation>
+        <translation>Kereszthivatkozások</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="186"/>
@@ -36092,7 +36092,7 @@ Hogyan szeretné elhelyezni őket?</translation>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="187"/>
         <source>Pictures</source>
-        <translation type="unfinished">Képek</translation>
+        <translation>Képek</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="189"/>
@@ -36177,7 +36177,7 @@ Hogyan szeretné elhelyezni őket?</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="104"/>
         <source>Default</source>
-        <translation type="unfinished">Alapértelmezett</translation>
+        <translation>Alapértelmezett</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="106"/>
@@ -36217,13 +36217,13 @@ Hogyan szeretné elhelyezni őket?</translation>
     <message>
         <location filename="../sources/editor/esevent/eseventaddimage.cpp" line="89"/>
         <source>image</source>
-        <translation type="unfinished">egy kép</translation>
+        <translation>egy kép</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.h" line="65"/>
         <source>image</source>
         <comment>element part name</comment>
-        <translation type="unfinished">egy kép</translation>
+        <translation>egy kép</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1865"/>
@@ -36259,7 +36259,7 @@ Hogyan szeretné elhelyezni őket?</translation>
     <message>
         <location filename="../sources/ui/foliobuildprogress.cpp" line="85"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">%1. tervlap olvasása (összesen %2)...</translation>
+        <translation>%1. tervlap olvasása (összesen %2)...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="439"/>
@@ -36300,13 +36300,13 @@ Hogyan szeretné elhelyezni őket?</translation>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="37"/>
         <source>Keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>A vezetékek nyomvonalának megőrzése</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="38"/>
         <source>Do not keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>A vezetékek nyomvonalának megőrzése nélkül</translation>
     </message>
 </context>
 <context>
@@ -36869,7 +36869,7 @@ semmi sem változott.</translation>
     <message>
         <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="130"/>
         <source>frozen</source>
-        <translation type="unfinished">rögzítve</translation>
+        <translation>rögzítve</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="134"/>
@@ -37455,7 +37455,7 @@ Hozd létre saját szövegedet a következő változók használatával:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="75"/>
         <source>Refresh</source>
-        <translation type="unfinished">Frissítés</translation>
+        <translation>Frissítés</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="76"/>
@@ -37480,7 +37480,7 @@ Hozd létre saját szövegedet a következő változók használatával:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="119"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">%1. tervlap olvasása (összesen %2)...</translation>
+        <translation>%1. tervlap olvasása (összesen %2)...</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/reportsdialog.cpp" line="150"/>
@@ -37502,7 +37502,7 @@ Hozd létre saját szövegedet a következő változók használatával:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="179"/>
         <source>Export to CSV</source>
-        <translation type="unfinished">Exportálás CSV formátumba</translation>
+        <translation>Exportálás CSV formátumba</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="179"/>
@@ -37522,7 +37522,7 @@ Hozd létre saját szövegedet a következő változók használatával:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="188"/>
         <source>PDF files (*.pdf)</source>
-        <translation type="unfinished">PDF-fájlok (*.pdf)</translation>
+        <translation>PDF-fájlok (*.pdf)</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="200"/>
@@ -37571,17 +37571,17 @@ Hozd létre saját szövegedet a következő változók használatával:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Date</source>
-        <translation type="unfinished">Dátum</translation>
+        <translation>Dátum</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Author</source>
-        <translation type="unfinished">Szerző</translation>
+        <translation>Szerző</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -37682,12 +37682,12 @@ Hozd létre saját szövegedet a következő változók használatával:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="423"/>
         <source>Description:</source>
-        <translation type="unfinished">Leírás:</translation>
+        <translation>Leírás:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="424"/>
         <source>Date:</source>
-        <translation type="unfinished">Dátum:</translation>
+        <translation>Dátum:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="425"/>
@@ -38724,7 +38724,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="49"/>
         <source>Up</source>
-        <translation type="unfinished">Fel</translation>
+        <translation>Fel</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="50"/>
@@ -38734,7 +38734,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="51"/>
         <source>Down</source>
-        <translation type="unfinished">Le</translation>
+        <translation>Le</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="52"/>
@@ -39065,7 +39065,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="214"/>
         <source>Import</source>
-        <translation type="unfinished">Importálás</translation>
+        <translation>Importálás</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="385"/>
@@ -39120,7 +39120,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="405"/>
         <source>Done</source>
-        <translation type="unfinished">Kész</translation>
+        <translation>Kész</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="417"/>
@@ -39195,7 +39195,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
         <source>Cancel</source>
-        <translation type="unfinished">Mégse</translation>
+        <translation>Mégse</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
@@ -39384,22 +39384,22 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1757"/>
         <source>Description</source>
-        <translation type="unfinished">Részletezés</translation>
+        <translation>Részletezés</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1758"/>
         <source>Color</source>
-        <translation type="unfinished">Szín</translation>
+        <translation>Szín</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1759"/>
         <source>Show</source>
-        <translation type="unfinished">Megjelenítés</translation>
+        <translation>Megjelenítés</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1760"/>
         <source>Print</source>
-        <translation type="unfinished">Nyomtatás</translation>
+        <translation>Nyomtatás</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1761"/>
@@ -39424,12 +39424,12 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1797"/>
         <source>Import...</source>
-        <translation type="unfinished">Importálás...</translation>
+        <translation>Importálás...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1798"/>
         <source>Export...</source>
-        <translation type="unfinished">Exportálás...</translation>
+        <translation>Exportálás...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1800"/>
@@ -39547,7 +39547,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="48"/>
         <source>Plant (=)</source>
-        <translation type="unfinished">Beépítés (=)</translation>
+        <translation>Beépítés (=)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="49"/>
@@ -39557,7 +39557,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="50"/>
         <source>Location (+)</source>
-        <translation type="unfinished">Elhelyezkedés (+)</translation>
+        <translation>Elhelyezkedés (+)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="51"/>
@@ -39573,7 +39573,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="64"/>
         <source> pt</source>
-        <translation type="unfinished"> pt</translation>
+        <translation> pt</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="65"/>
@@ -41673,19 +41673,19 @@ A többi mező nincs használva.</translation>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="787"/>
         <source>A wire cannot be connected to a nozzle: a nozzle takes a pipe.</source>
         <comment>connection refused between an electrical terminal and a nozzle</comment>
-        <translation type="unfinished"></translation>
+        <translation>Vezeték nem csatlakoztatható csonkhoz: a csonkhoz csővezeték tartozik.</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="791"/>
         <source>A line joins two terminals of the same medium: these connect different media (%1, %2).</source>
         <comment>connection refused between terminals of different media</comment>
-        <translation type="unfinished"></translation>
+        <translation>Egy vonal két azonos közegű kapcsot köt össze: ezek eltérő közegeket kötnek össze (%1, %2).</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="797"/>
         <source>This nozzle is already connected: a nozzle takes one pipe. To branch a pipe, use a tee symbol.</source>
         <comment>pipe refused by a nozzle already connected</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ez a csonk már csatlakoztatva van: egy csonkhoz egy csővezeték tartozik. Csővezeték leágaztatásához használjon T-idom szimbólumot.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="802"/>
@@ -41999,17 +41999,17 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="61"/>
         <source>Layout</source>
-        <translation type="unfinished">Elrendezés</translation>
+        <translation>Elrendezés</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="63"/>
         <source>include headers</source>
-        <translation type="unfinished">fejlécet tartalmaz</translation>
+        <translation>fejlécet tartalmaz</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="70"/>
         <source>Preview</source>
-        <translation type="unfinished">Előnézet</translation>
+        <translation>Előnézet</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="110"/>
@@ -42019,7 +42019,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="115"/>
         <source>Save As... </source>
-        <translation type="unfinished">Mentés más néven... </translation>
+        <translation>Mentés más néven... </translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="116"/>
@@ -42029,7 +42029,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="128"/>
         <source>Error</source>
-        <translation type="unfinished">Hiba</translation>
+        <translation>Hiba</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="129"/>
@@ -42044,47 +42044,47 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="6"/>
         <source>Text properties</source>
-        <translation type="unfinished">Szöveg tulajdonságok</translation>
+        <translation>Szöveg tulajdonságok</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="12"/>
         <source>Font</source>
-        <translation type="unfinished">Betűtípus</translation>
+        <translation>Betűtípus</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="32"/>
         <source>X :</source>
-        <translation type="unfinished">X :</translation>
+        <translation>X :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="49"/>
         <source>Y :</source>
-        <translation type="unfinished">Y :</translation>
+        <translation>Y :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="66"/>
         <source>Rotation :</source>
-        <translation type="unfinished">Forgatás :</translation>
+        <translation>Forgatás :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="76"/>
         <source>°</source>
-        <translation type="unfinished">°</translation>
+        <translation>°</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="92"/>
         <source>Alignment</source>
-        <translation type="unfinished">Igazítás</translation>
+        <translation>Igazítás</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="99"/>
         <source>Color :</source>
-        <translation type="unfinished">Szín :</translation>
+        <translation>Szín :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="116"/>
         <source>Frame the text</source>
-        <translation type="unfinished">Szöveg bekeretezése</translation>
+        <translation>Szöveg bekeretezése</translation>
     </message>
 </context>
 <context>
@@ -42122,7 +42122,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="153"/>
         <source>Cable type</source>
-        <translation type="unfinished">Kábeltípus</translation>
+        <translation>Kábeltípus</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="154"/>
@@ -42142,7 +42142,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="157"/>
         <source>Wire</source>
-        <translation type="unfinished">Vezeték</translation>
+        <translation>Vezeték</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="158"/>
@@ -42157,17 +42157,17 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="160"/>
         <source>Position</source>
-        <translation type="unfinished">Pozíció</translation>
+        <translation>Pozíció</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="161"/>
         <source>Stage</source>
-        <translation type="unfinished">Sziget</translation>
+        <translation>Szint</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="162"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="163"/>
@@ -42177,17 +42177,17 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="164"/>
         <source>Color</source>
-        <translation type="unfinished">Szín</translation>
+        <translation>Szín</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="165"/>
         <source>Section (mm²)</source>
-        <translation type="unfinished">Keresztmetszet (mm²)</translation>
+        <translation>Keresztmetszet (mm²)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="166"/>
         <source>Width (mm)</source>
-        <translation type="unfinished">Szélesség (mm)</translation>
+        <translation>Szélesség (mm)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="172"/>
@@ -42200,12 +42200,12 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="40"/>
         <source>Edit columns...</source>
-        <translation type="unfinished">Oszlopok szerkesztése...</translation>
+        <translation>Oszlopok szerkesztése...</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="41"/>
         <source>Refresh</source>
-        <translation type="unfinished">Frissítés</translation>
+        <translation>Frissítés</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="78"/>
@@ -42282,12 +42282,12 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="20"/>
         <source>Type</source>
-        <translation type="unfinished">Típus</translation>
+        <translation>Típus</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="30"/>
         <source>Function</source>
-        <translation type="unfinished">Funkció</translation>
+        <translation>Funkció</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="40"/>
@@ -42297,27 +42297,27 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="50"/>
         <source>Stage</source>
-        <translation type="unfinished">Sziget</translation>
+        <translation>Szint</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="60"/>
         <source>Section (mm²)</source>
-        <translation type="unfinished">Keresztmetszet (mm²)</translation>
+        <translation>Keresztmetszet (mm²)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="74"/>
         <source>Width (mm)</source>
-        <translation type="unfinished">Szélesség (mm)</translation>
+        <translation>Szélesség (mm)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="88"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Gyártó</translation>
+        <translation>Gyártó</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="102"/>
         <source>Color</source>
-        <translation type="unfinished">Szín</translation>
+        <translation>Szín</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="116"/>
@@ -42329,12 +42329,12 @@ A többi mező nincs használva.</translation>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="143"/>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="410"/>
         <source>None (default)</source>
-        <translation type="unfinished">Nincs (alapértelmezett)</translation>
+        <translation>Nincs (alapértelmezett)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="135"/>
         <source>%1 mm²</source>
-        <translation type="unfinished">%1 mm²</translation>
+        <translation>%1 mm²</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="138"/>
@@ -42349,12 +42349,12 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="401"/>
         <source> mm²</source>
-        <translation type="unfinished"> mm²</translation>
+        <translation> mm²</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="402"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
 </context>
 <context>
@@ -42362,32 +42362,32 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="52"/>
         <source>Available columns</source>
-        <translation type="unfinished">Elérhető oszlopok</translation>
+        <translation>Elérhető oszlopok</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="64"/>
         <source>Add the selected column</source>
-        <translation type="unfinished">A kijelölt oszlop hozzáadása</translation>
+        <translation>A kijelölt oszlop hozzáadása</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="65"/>
         <source>Remove the selected column</source>
-        <translation type="unfinished">A kijelölt oszlop eltávolítása</translation>
+        <translation>A kijelölt oszlop eltávolítása</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="66"/>
         <source>Move the selected column up</source>
-        <translation type="unfinished">A kijelölt oszlop feljebb mozgatása</translation>
+        <translation>A kijelölt oszlop feljebb mozgatása</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="67"/>
         <source>Move the selected column down</source>
-        <translation type="unfinished">A kijelölt oszlop lejjebb mozgatása</translation>
+        <translation>A kijelölt oszlop lejjebb mozgatása</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="75"/>
         <source>Table columns</source>
-        <translation type="unfinished">A táblázat oszlopai</translation>
+        <translation>A táblázat oszlopai</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="88"/>
@@ -42654,7 +42654,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="203"/>
         <source>Terminal block</source>
-        <translation type="unfinished">Sorkapocs</translation>
+        <translation>Sorkapocs</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="208"/>
@@ -42854,7 +42854,7 @@ A többi mező nincs használva.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="831"/>
         <source>Select</source>
-        <translation type="unfinished">Kiválasztás</translation>
+        <translation>Kiválasztás</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="832"/>
@@ -42979,12 +42979,12 @@ Törli a tömbökben jelenleg lévő áthidalásokat, és újraépíti őket a r
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1705"/>
         <source>Below</source>
-        <translation type="unfinished">Lent</translation>
+        <translation>Lent</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1706"/>
         <source>Above</source>
-        <translation type="unfinished">Fent</translation>
+        <translation>Fent</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1738"/>
@@ -43008,12 +43008,12 @@ Mégis beállítja itt?</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1818"/>
         <source>Bridging terminals together</source>
-        <translation type="unfinished">Sorkapcsok áthidalása egymással</translation>
+        <translation>Sorkapcsok áthidalása egymással</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1933"/>
         <source>Unapplied edits</source>
-        <translation type="unfinished">Nem alkalmazott módosítások</translation>
+        <translation>Nem alkalmazott módosítások</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1934"/>
@@ -43049,7 +43049,7 @@ Mégis beállítja itt?</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1977"/>
         <source>Color</source>
-        <translation type="unfinished">Szín</translation>
+        <translation>Szín</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1996"/>
@@ -43721,7 +43721,7 @@ A Ctrl+Enter visszaadja a cellát, az Escape elveti a szöveget.</translation>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="73"/>
         <source> px</source>
         <comment>spinbox suffix of a width in pixels</comment>
-        <translation type="unfinished"> px</translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="74"/>
@@ -43739,7 +43739,7 @@ A Ctrl+Enter visszaadja a cellát, az Escape elveti a szöveget.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="70"/>
         <source>Expand all</source>
-        <translation type="unfinished">Összes kibontása</translation>
+        <translation>Összes kibontása</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="71"/>
@@ -43749,7 +43749,7 @@ A Ctrl+Enter visszaadja a cellát, az Escape elveti a szöveget.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="73"/>
         <source>Collapse all</source>
-        <translation type="unfinished">Összes összecsukása</translation>
+        <translation>Összes összecsukása</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="74"/>
@@ -43991,7 +43991,7 @@ A Ctrl+Enter visszaadja a cellát, az Escape elveti a szöveget.</translation>
     <message>
         <location filename="../sources/utils/textsizebox.cpp" line="45"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
 </context>
 <context>
@@ -44042,7 +44042,7 @@ A Ctrl+Enter visszaadja a cellát, az Escape elveti a szöveget.</translation>
         <location filename="../sources/titleblock/dimensionwidget.cpp" line="160"/>
         <source>Alignment:</source>
         <comment>default dialog label</comment>
-        <translation type="unfinished">Igazítás:</translation>
+        <translation>Igazítás:</translation>
     </message>
     <message>
         <location filename="../sources/titleblock/dimensionwidget.cpp" line="162"/>
@@ -45393,7 +45393,7 @@ A következő változók használhatók:
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="56"/>
         <source>Cross</source>
-        <translation type="unfinished">Kereszt</translation>
+        <translation>Kereszt</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="57"/>
@@ -45403,12 +45403,12 @@ A következő változók használhatók:
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
         <source>Draw nothing (project setting)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ne rajzoljon semmit (projektbeállítás)</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
         <source>Appearance</source>
-        <translation type="unfinished">Megjelenés</translation>
+        <translation>Megjelenés</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="64"/>
@@ -45433,7 +45433,7 @@ A következő változók használhatók:
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="69"/>
         <source>Position</source>
-        <translation type="unfinished">Pozíció</translation>
+        <translation>Pozíció</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="79"/>
@@ -45561,7 +45561,7 @@ A következő változók használhatók:
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="191"/>
         <source>Draw nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Ne rajzoljon semmit</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="207"/>
@@ -45877,7 +45877,7 @@ Lecseréli?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="94"/>
         <source>Location</source>
-        <translation type="unfinished">Elhelyezkedés</translation>
+        <translation>Elhelyezkedés</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="95"/>
@@ -45887,7 +45887,7 @@ Lecseréli?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="99"/>
         <source>Symbol</source>
-        <translation type="unfinished">Szimbólum</translation>
+        <translation>Szimbólum</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="100"/>
@@ -45922,7 +45922,7 @@ Lecseréli?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="114"/>
         <source>Wire</source>
-        <translation type="unfinished">Vezeték</translation>
+        <translation>Vezeték</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="115"/>
@@ -45957,7 +45957,7 @@ Lecseréli?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="124"/>
         <source>Wire section</source>
-        <translation type="unfinished">Vezető keresztmetszete</translation>
+        <translation>Vezető keresztmetszete</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="125"/>
@@ -45977,7 +45977,7 @@ Lecseréli?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="130"/>
         <source>Cable</source>
-        <translation type="unfinished">Kábel</translation>
+        <translation>Kábel</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="131"/>

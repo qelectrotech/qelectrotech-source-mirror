@@ -472,7 +472,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="29"/>
         <source>Search:</source>
-        <translation type="unfinished">Αναζήτηση:</translation>
+        <translation>Αναζήτηση:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="36"/>
@@ -532,7 +532,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="118"/>
         <source>Position</source>
-        <translation type="unfinished">Θέση</translation>
+        <translation>Θέση</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="138"/>
@@ -547,7 +547,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
         <source>Terminal plan</source>
-        <translation type="unfinished">Σχέδιο ακροδεκτών</translation>
+        <translation>Σχέδιο ακροδεκτών</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
@@ -562,12 +562,12 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="91"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Σειρά ακροδεκτών</translation>
+        <translation>Σειρά ακροδεκτών</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="92"/>
         <source>Plant</source>
-        <translation type="unfinished">Εγκατάσταση</translation>
+        <translation>Εγκατάσταση</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="93"/>
@@ -577,7 +577,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="94"/>
         <source>Label</source>
-        <translation type="unfinished">Ετικέτα</translation>
+        <translation>Ετικέτα</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="241"/>
@@ -1174,7 +1174,7 @@
     <message>
         <location filename="../sources/autoNum/ui/autonumberingmanagementw.cpp" line="205"/>
         <source>%1 - %2</source>
-        <translation type="unfinished">%1 - %2</translation>
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/autonumberingmanagementw.cpp" line="209"/>
@@ -1284,12 +1284,12 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="64"/>
         <source>One line per article number and unit, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</source>
-        <translation type="unfinished"></translation>
+        <translation>Μία γραμμή ανά αριθμό άρθρου και μονάδα, ανεξάρτητα από τον κατασκευαστή και τον αριθμό παραγγελίας. Τα εξαρτήματα χωρίς αριθμό άρθρου ομαδοποιούνται κατά κατασκευαστή και αριθμό παραγγελίας.</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="67"/>
         <source>Group by article number</source>
-        <translation type="unfinished"></translation>
+        <translation>Ομαδοποίηση κατά αριθμό άρθρου</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="77"/>
@@ -1374,12 +1374,12 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="199"/>
         <source>Quantity</source>
-        <translation type="unfinished">Ποσότητα</translation>
+        <translation>Ποσότητα</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="200"/>
         <source>Name</source>
-        <translation type="unfinished">Όνομα</translation>
+        <translation>Όνομα</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="201"/>
@@ -1394,7 +1394,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="208"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Κατασκευαστής</translation>
+        <translation>Κατασκευαστής</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="209"/>
@@ -1686,7 +1686,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <location filename="../sources/bridge/bridgecreatedialog.cpp" line="111"/>
         <location filename="../sources/bridge/bridgecreatedialog.cpp" line="217"/>
         <source>Name:</source>
-        <translation type="unfinished">Όνομα:</translation>
+        <translation>Όνομα:</translation>
     </message>
     <message>
         <location filename="../sources/bridge/bridgecreatedialog.cpp" line="115"/>
@@ -2268,7 +2268,7 @@ If you confirm, the other cable will lose these cores. Do you want to continue?<
     <message>
         <location filename="../sources/cablelist/cablelistrows.cpp" line="195"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Κατασκευαστής</translation>
+        <translation>Κατασκευαστής</translation>
     </message>
     <message>
         <source>Part number</source>
@@ -2499,24 +2499,24 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Core</source>
-        <translation type="unfinished">Κλώνος</translation>
+        <translation>Κλώνος</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Color</source>
-        <translation type="unfinished">Χρώμα</translation>
+        <translation>Χρώμα</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="388"/>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="401"/>
         <source>Wire</source>
-        <translation type="unfinished">Αγωγός</translation>
+        <translation>Αγωγός</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Spare</source>
-        <translation type="unfinished">Εφεδρικός</translation>
+        <translation>Εφεδρικός</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="123"/>
@@ -2671,7 +2671,7 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="94"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Κατασκευαστής</translation>
+        <translation>Κατασκευαστής</translation>
     </message>
     <message>
         <source>Part number</source>
@@ -2684,7 +2684,7 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the order number of an element.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ο αριθμός με τον οποίο παραγγέλνεται αυτό το καλώδιο. Η λίστα εξαρτημάτων μετρά το καλώδιο με αυτόν τον αριθμό, όπως τον αριθμό παραγγελίας ενός στοιχείου.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
@@ -3028,7 +3028,7 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="528"/>
         <source>Cables</source>
-        <translation type="unfinished">Καλώδια</translation>
+        <translation>Καλώδια</translation>
     </message>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="726"/>
@@ -3231,7 +3231,7 @@ Do you want to renumber them too?</source>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="195"/>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="212"/>
         <source>No project is open.</source>
-        <translation type="unfinished">Δεν υπάρχει ανοιχτό έργο.</translation>
+        <translation>Δεν υπάρχει ανοιχτό έργο.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="149"/>
@@ -3246,7 +3246,7 @@ Do you want to renumber them too?</source>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="184"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Ανάγνωση φύλλου %1 από %2...</translation>
+        <translation>Ανάγνωση φύλλου %1 από %2...</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="325"/>
@@ -3258,7 +3258,7 @@ Do you want to renumber them too?</source>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="333"/>
         <source>%1: %2</source>
         <extracomment>%1 is the check, %2 why it found nothing to check</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="352"/>
@@ -3430,7 +3430,7 @@ Fix: %2</source>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="60"/>
         <source>Designation:</source>
-        <translation type="unfinished">Ονομασία:</translation>
+        <translation>Ονομασία:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="63"/>
@@ -3445,7 +3445,7 @@ Fix: %2</source>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="67"/>
         <source>Value</source>
-        <translation type="unfinished">Τιμή</translation>
+        <translation>Τιμή</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="112"/>
@@ -3468,7 +3468,7 @@ Fix: %2</source>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="201"/>
         <source>Delete</source>
-        <translation type="unfinished">Διαγραφή</translation>
+        <translation>Διαγραφή</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="214"/>
@@ -3522,7 +3522,7 @@ Fix: %2</source>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="301"/>
         <source>Default</source>
-        <translation type="unfinished">Προεπιλογή</translation>
+        <translation>Προεπιλογή</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="350"/>
@@ -3554,7 +3554,7 @@ Fix: %2</source>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="390"/>
         <source>Name:</source>
-        <translation type="unfinished">Όνομα:</translation>
+        <translation>Όνομα:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="396"/>
@@ -3696,7 +3696,7 @@ Fix: %2</source>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="52"/>
         <source>Yellow</source>
-        <translation type="unfinished">Κίτρινο</translation>
+        <translation>Κίτρινο</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="53"/>
@@ -3965,7 +3965,7 @@ Fix: %2</source>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="421"/>
         <source> mm</source>
         <comment>suffix of a width in millimetres</comment>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="543"/>
@@ -4108,7 +4108,7 @@ Locked by this sheet&apos;s “Show one potential text per sheet” option, in S
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="254"/>
         <source> %</source>
-        <translation type="unfinished"> %</translation>
+        <translation> %</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="273"/>
@@ -4138,7 +4138,7 @@ Locked by this sheet&apos;s “Show one potential text per sheet” option, in S
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="356"/>
         <source>…</source>
-        <translation type="unfinished">…</translation>
+        <translation>…</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="408"/>
@@ -4292,7 +4292,7 @@ Locked by this sheet&apos;s “Show one potential text per sheet” option, in S
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="48"/>
         <source>Corner</source>
-        <translation type="unfinished">Γωνία</translation>
+        <translation>Γωνία</translation>
     </message>
     <message>
         <location filename="../sources/connectionsymbols.cpp" line="50"/>
@@ -4623,21 +4623,21 @@ Continue?</source>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="275"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Line</source>
-        <translation type="unfinished">Γραμμή</translation>
+        <translation>Γραμμή</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="158"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="276"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Circle</source>
-        <translation type="unfinished">Κύκλος</translation>
+        <translation>Κύκλος</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="163"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="277"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Rectangle</source>
-        <translation type="unfinished">παραλληλόγραμμο</translation>
+        <translation>παραλληλόγραμμο</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="171"/>
@@ -4655,12 +4655,12 @@ Continue?</source>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="205"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="393"/>
         <source>Rotation :</source>
-        <translation type="unfinished">Περιστροφή:</translation>
+        <translation>Περιστροφή:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="222"/>
         <source>Length :</source>
-        <translation type="unfinished">Μήκος:</translation>
+        <translation>Μήκος:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="242"/>
@@ -4723,7 +4723,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="410"/>
         <source>Size :</source>
-        <translation type="unfinished">Μέγεθος:</translation>
+        <translation>Μέγεθος:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="417"/>
@@ -4733,7 +4733,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="436"/>
         <source>Alignment :</source>
-        <translation type="unfinished">Στοίχιση:</translation>
+        <translation>Στοίχιση:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="443"/>
@@ -4743,17 +4743,17 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="447"/>
         <source>Left</source>
-        <translation type="unfinished">Αριστερά</translation>
+        <translation>Αριστερά</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="452"/>
         <source>Center</source>
-        <translation type="unfinished">Κέντρο</translation>
+        <translation>Κέντρο</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="457"/>
         <source>Right</source>
-        <translation type="unfinished">Δεξιά</translation>
+        <translation>Δεξιά</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="465"/>
@@ -4773,7 +4773,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="479"/>
         <source>Bottom</source>
-        <translation type="unfinished">Κάτω</translation>
+        <translation>Κάτω</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="497"/>
@@ -4868,7 +4868,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.ui" line="50"/>
         <source>...</source>
-        <translation type="unfinished">...</translation>
+        <translation>...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.ui" line="53"/>
@@ -4918,7 +4918,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="109"/>
         <source>Terminals</source>
-        <translation type="unfinished">Ακροδέκτες</translation>
+        <translation>Ακροδέκτες</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="110"/>
@@ -4933,18 +4933,18 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="112"/>
         <source>Position</source>
-        <translation type="unfinished">Θέση</translation>
+        <translation>Θέση</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="113"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="299"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="620"/>
         <source>Coil</source>
-        <translation type="unfinished">Πηνίο</translation>
+        <translation>Πηνίο</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="300"/>
@@ -4969,7 +4969,7 @@ Continue?</source>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="624"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1130"/>
         <source>Master</source>
-        <translation type="unfinished">Κύριο</translation>
+        <translation>Κύριο</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="307"/>
@@ -5009,14 +5009,14 @@ Continue?</source>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="319"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="630"/>
         <source>Contact</source>
-        <translation type="unfinished">Επαφή</translation>
+        <translation>Επαφή</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="322"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="632"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1132"/>
         <source>Terminal</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="324"/>
@@ -5052,7 +5052,7 @@ Continue?</source>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="715"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1133"/>
         <source>Cable</source>
-        <translation type="unfinished">Καλώδιο</translation>
+        <translation>Καλώδιο</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="698"/>
@@ -5068,7 +5068,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1131"/>
         <source>Slave</source>
-        <translation type="unfinished">Βοηθητικό</translation>
+        <translation>Βοηθητικό</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1134"/>
@@ -5078,7 +5078,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1135"/>
         <source>Symbol</source>
-        <translation type="unfinished">Σύμβολο</translation>
+        <translation>Σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1469"/>
@@ -5096,7 +5096,7 @@ Continue?</source>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1618"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1642"/>
         <source>Refresh</source>
-        <translation type="unfinished">Ανανέωση</translation>
+        <translation>Ανανέωση</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1566"/>
@@ -5151,7 +5151,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="22"/>
         <source>Scheme:</source>
-        <translation type="unfinished">Σχήμα:</translation>
+        <translation>Σχήμα:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="39"/>
@@ -5161,7 +5161,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="46"/>
         <source>Delete</source>
-        <translation type="unfinished">Διαγραφή</translation>
+        <translation>Διαγραφή</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="59"/>
@@ -5241,12 +5241,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="192"/>
         <source>Terminals</source>
-        <translation type="unfinished">Ακροδέκτες</translation>
+        <translation>Ακροδέκτες</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="199"/>
         <source>Cables</source>
-        <translation type="unfinished">Καλώδια</translation>
+        <translation>Καλώδια</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="206"/>
@@ -5351,7 +5351,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.cpp" line="601"/>
         <source>Custom</source>
-        <translation type="unfinished">Προσαρμοσμένο</translation>
+        <translation>Προσαρμοσμένο</translation>
     </message>
 </context>
 <context>
@@ -5370,7 +5370,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
         <source>Symbol</source>
-        <translation type="unfinished">Σύμβολο</translation>
+        <translation>Σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
@@ -5386,7 +5386,7 @@ Continue?</source>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="65"/>
         <source>%1: %2</source>
         <extracomment>%1 is a part&apos;s number in the type, %2 how it reads (&quot;contact NO 13 14&quot;)</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -5419,17 +5419,17 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Sheet</source>
-        <translation type="unfinished">Φύλλο</translation>
+        <translation>Φύλλο</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Position</source>
-        <translation type="unfinished">Θέση</translation>
+        <translation>Θέση</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="88"/>
         <source>Refresh</source>
-        <translation type="unfinished">Ανανέωση</translation>
+        <translation>Ανανέωση</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="90"/>
@@ -5449,7 +5449,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="125"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Ανάγνωση φύλλου %1 από %2...</translation>
+        <translation>Ανάγνωση φύλλου %1 από %2...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="147"/>
@@ -5558,7 +5558,7 @@ Continue?</source>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="252"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="259"/>
@@ -5651,7 +5651,7 @@ Continue?</source>
         <location filename="../sources/ui/devicetypechooser.cpp" line="267"/>
         <source>%1 - %2</source>
         <extracomment>%1 is a device type&apos;s name, %2 its description</extracomment>
-        <translation type="unfinished">%1 - %2</translation>
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="268"/>
@@ -5664,27 +5664,27 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="71"/>
         <source>Master</source>
-        <translation type="unfinished">Κύριο</translation>
+        <translation>Κύριο</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="72"/>
         <source>Slave</source>
-        <translation type="unfinished">Βοηθητικό</translation>
+        <translation>Βοηθητικό</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="73"/>
         <source>Simple</source>
-        <translation type="unfinished">Απλό</translation>
+        <translation>Απλό</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="74"/>
         <source>Terminal</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="80"/>
         <source>Coil</source>
-        <translation type="unfinished">Πηνίο</translation>
+        <translation>Πηνίο</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="81"/>
@@ -5754,12 +5754,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="128"/>
         <source>Name:</source>
-        <translation type="unfinished">Όνομα:</translation>
+        <translation>Όνομα:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="131"/>
         <source>Description:</source>
-        <translation type="unfinished">Περιγραφή:</translation>
+        <translation>Περιγραφή:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="134"/>
@@ -5774,12 +5774,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="138"/>
         <source>Value</source>
-        <translation type="unfinished">Τιμή</translation>
+        <translation>Τιμή</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="144"/>
         <source>Add</source>
-        <translation type="unfinished">Προσθήκη</translation>
+        <translation>Προσθήκη</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="145"/>
@@ -5790,7 +5790,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="154"/>
         <source>Parts</source>
-        <translation type="unfinished">Τμήματα</translation>
+        <translation>Τμήματα</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="157"/>
@@ -5820,7 +5820,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
         <source>Symbol</source>
-        <translation type="unfinished">Σύμβολο</translation>
+        <translation>Σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
@@ -5845,12 +5845,12 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="183"/>
         <source>Up</source>
-        <translation type="unfinished">Επάνω</translation>
+        <translation>Επάνω</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="184"/>
         <source>Down</source>
-        <translation type="unfinished">Κάτω</translation>
+        <translation>Κάτω</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="185"/>
@@ -5897,17 +5897,17 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="50"/>
         <source>Name</source>
-        <translation type="unfinished">Όνομα</translation>
+        <translation>Όνομα</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="50"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="51"/>
         <source>Parts</source>
-        <translation type="unfinished">Τμήματα</translation>
+        <translation>Τμήματα</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="52"/>
@@ -5952,7 +5952,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="94"/>
         <source>Delete</source>
-        <translation type="unfinished">Διαγραφή</translation>
+        <translation>Διαγραφή</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="97"/>
@@ -6024,7 +6024,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="351"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Αρχεία CSV (*.csv)</translation>
+        <translation>Αρχεία CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="357"/>
@@ -6512,7 +6512,7 @@ Choose which cable it shields?</source>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="320"/>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
         <source>Cable</source>
-        <translation type="unfinished">Καλώδιο</translation>
+        <translation>Καλώδιο</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
@@ -6545,12 +6545,12 @@ Choose which cable it shields?</source>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="74"/>
         <source>Plant (=)</source>
-        <translation type="unfinished">Εγκατάσταση (=)</translation>
+        <translation>Εγκατάσταση (=)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="75"/>
         <source>Location (+)</source>
-        <translation type="unfinished">Τοποθεσία (+)</translation>
+        <translation>Τοποθεσία (+)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="76"/>
@@ -7098,17 +7098,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3839"/>
         <source>Schematic</source>
-        <translation type="unfinished">Σχηματικό</translation>
+        <translation>Σχηματικό</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3840"/>
         <source>Realistic (push-in)</source>
-        <translation type="unfinished">Ρεαλιστικό (ελατηρίου, push-in)</translation>
+        <translation>Ρεαλιστικό (ελατηρίου, push-in)</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3841"/>
         <source>Realistic (screw)</source>
-        <translation type="unfinished">Ρεαλιστικό (βιδωτό)</translation>
+        <translation>Ρεαλιστικό (βιδωτό)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramview.cpp" line="3864"/>
@@ -7132,32 +7132,32 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3960"/>
         <source>Align left</source>
-        <translation type="unfinished">Στοίχιση αριστερά</translation>
+        <translation>Στοίχιση αριστερά</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3961"/>
         <source>Centre horizontally</source>
-        <translation type="unfinished">Κεντράρισμα οριζόντια</translation>
+        <translation>Κεντράρισμα οριζόντια</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3962"/>
         <source>Align right</source>
-        <translation type="unfinished">Στοίχιση δεξιά</translation>
+        <translation>Στοίχιση δεξιά</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3963"/>
         <source>Align top</source>
-        <translation type="unfinished">Στοίχιση πάνω</translation>
+        <translation>Στοίχιση πάνω</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3964"/>
         <source>Centre vertically</source>
-        <translation type="unfinished">Κεντράρισμα κατακόρυφα</translation>
+        <translation>Κεντράρισμα κατακόρυφα</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3965"/>
         <source>Align bottom</source>
-        <translation type="unfinished">Στοίχιση κάτω</translation>
+        <translation>Στοίχιση κάτω</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="4120"/>
@@ -7308,7 +7308,7 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="405"/>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="431"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="301"/>
@@ -7344,7 +7344,7 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="379"/>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="457"/>
         <source> px</source>
-        <translation type="unfinished"> px</translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="398"/>
@@ -7384,7 +7384,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="560"/>
         <source>Appearance</source>
-        <translation type="unfinished">Εμφάνιση</translation>
+        <translation>Εμφάνιση</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="569"/>
@@ -7409,7 +7409,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.ui" line="611"/>
         <source> pt</source>
-        <translation type="unfinished"> pt</translation>
+        <translation> pt</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="72"/>
@@ -7429,7 +7429,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="76"/>
         <source>Horizontal</source>
-        <translation type="unfinished">Οριζόντια</translation>
+        <translation>Οριζόντια</translation>
     </message>
     <message>
         <location filename="../sources/ui/dimensionpropertiesdialog.cpp" line="83"/>
@@ -7592,17 +7592,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="118"/>
         <source>Sheet</source>
-        <translation type="unfinished">Φύλλο</translation>
+        <translation>Φύλλο</translation>
     </message>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="118"/>
         <source>Position</source>
-        <translation type="unfinished">Θέση</translation>
+        <translation>Θέση</translation>
     </message>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="139"/>
         <source>Refresh</source>
-        <translation type="unfinished">Ανανέωση</translation>
+        <translation>Ανανέωση</translation>
     </message>
     <message>
         <location filename="../sources/ui/duplicatelabelsdialog.cpp" line="160"/>
@@ -8281,7 +8281,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="2160"/>
         <source>%1 mm</source>
-        <translation type="unfinished">%1 mm</translation>
+        <translation>%1 mm</translation>
     </message>
 </context>
 <context>
@@ -8409,17 +8409,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Κατασκευαστής</translation>
+        <translation>Κατασκευαστής</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="137"/>
         <source>Content</source>
-        <translation type="unfinished">Περιεχόμενο</translation>
+        <translation>Περιεχόμενο</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="139"/>
@@ -8524,12 +8524,12 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="263"/>
         <source>Preview</source>
-        <translation type="unfinished">Προεπισκόπηση</translation>
+        <translation>Προεπισκόπηση</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="290"/>
         <source>Import</source>
-        <translation type="unfinished">Εισαγωγή</translation>
+        <translation>Εισαγωγή</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
@@ -8540,7 +8540,7 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
         <source>Cancel</source>
-        <translation type="unfinished">Ακύρωση</translation>
+        <translation>Ακύρωση</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="398"/>
@@ -8552,7 +8552,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="407"/>
         <source>EPLAN parts (*.edz)</source>
-        <translation type="unfinished">Εξαρτήματα EPLAN (*.edz)</translation>
+        <translation>Εξαρτήματα EPLAN (*.edz)</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="417"/>
@@ -8729,7 +8729,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="793"/>
         <source>Quantity</source>
-        <translation type="unfinished">Ποσότητα</translation>
+        <translation>Ποσότητα</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="816"/>
@@ -8815,7 +8815,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1485"/>
         <source>No materials list</source>
-        <translation type="unfinished">Δεν υπάρχει λίστα υλικών</translation>
+        <translation>Δεν υπάρχει λίστα υλικών</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1486"/>
@@ -8824,7 +8824,7 @@ Hold Shift and drag to move this text on its own</source>
 
 Create it?</source>
         <comment>message asking to create the material file</comment>
-        <translation type="unfinished">Δεν υπάρχει αρχείο λίστας υλικών σε αυτή τη θέση:
+        <translation>Δεν υπάρχει αρχείο λίστας υλικών σε αυτή τη θέση:
 %1
 
 Να δημιουργηθεί;</translation>
@@ -8832,21 +8832,21 @@ Create it?</source>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1500"/>
         <source>Cannot create</source>
-        <translation type="unfinished">Δεν είναι δυνατή η δημιουργία</translation>
+        <translation>Δεν είναι δυνατή η δημιουργία</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1501"/>
         <source>Cannot create the file:
 %1
 %2</source>
-        <translation type="unfinished">Δεν είναι δυνατή η δημιουργία του αρχείου:
+        <translation>Δεν είναι δυνατή η δημιουργία του αρχείου:
 %1
 %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.h" line="71"/>
         <source>Parts</source>
-        <translation type="unfinished">Τμήματα</translation>
+        <translation>Τμήματα</translation>
     </message>
 </context>
 <context>
@@ -8992,7 +8992,7 @@ Create it?</source>
     <message>
         <location filename="../sources/elementdialog.cpp" line="122"/>
         <source>Search...</source>
-        <translation type="unfinished">Αναζήτηση...</translation>
+        <translation>Αναζήτηση...</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="128"/>
@@ -9230,7 +9230,7 @@ Create it?</source>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1233"/>
         <source>Show name</source>
-        <translation type="unfinished">Εμφάνιση ονόματος</translation>
+        <translation>Εμφάνιση ονόματος</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementinfowidget.cpp" line="1235"/>
@@ -9515,7 +9515,7 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="273"/>
         <source>Form</source>
-        <translation type="unfinished">Φόρμα</translation>
+        <translation>Φόρμα</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="286"/>
@@ -9585,32 +9585,32 @@ Continue?</source>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1236"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1273"/>
         <source>Cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Εικόνα για τη διάταξη ερμαρίου</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="429"/>
         <source>A picture of the device, drawn for it in a cabinet layout: an SVG, PNG or JPEG file, or another symbol of the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Μια εικόνα της συσκευής, που σχεδιάζεται στη θέση της σε μια διάταξη ερμαρίου: ένα αρχείο SVG, PNG ή JPEG, ή άλλο σύμβολο της συλλογής.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="476"/>
         <source>Convert to SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>Μετατροπή σε SVG</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="479"/>
         <source>Embed the chosen symbol as an SVG, so the picture does not depend on the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ενσωμάτωση του επιλεγμένου συμβόλου ως SVG, ώστε η εικόνα να μην εξαρτάται από τη συλλογή.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="486"/>
         <source>Choose…</source>
-        <translation type="unfinished">Επιλογή…</translation>
+        <translation>Επιλογή…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="496"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Εκκαθάριση</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="389"/>
@@ -9793,7 +9793,7 @@ Continue?</source>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="614"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="624"/>
         <source>Add a custom property</source>
-        <translation type="unfinished">Προσθήκη προσαρμοσμένης ιδιότητας</translation>
+        <translation>Προσθήκη προσαρμοσμένης ιδιότητας</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="559"/>
@@ -9875,7 +9875,7 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="977"/>
         <source>Source</source>
-        <translation type="unfinished">Πηγαίος κώδικας</translation>
+        <translation>Πηγαίος κώδικας</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="978"/>
@@ -9895,62 +9895,62 @@ Continue?</source>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1082"/>
         <source>File…</source>
-        <translation type="unfinished"></translation>
+        <translation>Αρχείο…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1083"/>
         <source>Symbol…</source>
-        <translation type="unfinished"></translation>
+        <translation>Σύμβολο…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1102"/>
         <source>Embedded %1 file</source>
-        <translation type="unfinished"></translation>
+        <translation>Ενσωματωμένο αρχείο %1</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1109"/>
         <source>%1 (not found)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (δεν βρέθηκε)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1179"/>
         <source>File too large</source>
-        <translation type="unfinished"></translation>
+        <translation>Το αρχείο είναι πολύ μεγάλο</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1180"/>
         <source>The picture is %1 KB, more than the 100 KB a symbol may embed. Use a simple drawing or icon rather than a photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Η εικόνα είναι %1 KB, περισσότερα από τα 100 KB που μπορεί να ενσωματώσει ένα σύμβολο. Χρησιμοποιήστε ένα απλό σχέδιο ή εικονίδιο αντί για φωτογραφία.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1193"/>
         <source>Choose a cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Επιλογή εικόνας για τη διάταξη ερμαρίου</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1194"/>
         <source>Pictures (*.svg *.png *.jpg *.jpeg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Εικόνες (*.svg *.png *.jpg *.jpeg)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1201"/>
         <source>The file could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Δεν ήταν δυνατή η ανάγνωση του αρχείου.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1213"/>
         <source>The file is not a picture that can be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το αρχείο δεν είναι εικόνα που μπορεί να διαβαστεί.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1237"/>
         <source>A symbol embedded in a project can&apos;t be used: it would not be found when that project is not open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ένα σύμβολο ενσωματωμένο σε έργο δεν μπορεί να χρησιμοποιηθεί: δεν θα βρισκόταν όταν αυτό το έργο δεν είναι ανοιχτό.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1274"/>
         <source>The symbol could not be converted to SVG.</source>
-        <translation type="unfinished"></translation>
+        <translation>Δεν ήταν δυνατή η μετατροπή του συμβόλου σε SVG.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1550"/>
@@ -10280,7 +10280,7 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="879"/>
         <source>Type: %1</source>
-        <translation type="unfinished">Τύπος: %1</translation>
+        <translation>Τύπος: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.h" line="53"/>
@@ -10595,7 +10595,7 @@ Continue?</source>
         <location filename="../sources/editor/elementscene.cpp" line="329"/>
         <source>move</source>
         <comment>undo caption</comment>
-        <translation type="unfinished">μετακίνηση</translation>
+        <translation>μετακίνηση</translation>
     </message>
     <message>
         <location filename="../sources/editor/elementscene.cpp" line="991"/>
@@ -10637,29 +10637,29 @@ Continue?</source>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="73"/>
         <source>Show</source>
-        <translation type="unfinished">Προβολή</translation>
+        <translation>Προβολή</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="73"/>
         <source>Name</source>
-        <translation type="unfinished">Όνομα</translation>
+        <translation>Όνομα</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="74"/>
         <source>Text properties</source>
-        <translation type="unfinished">Ιδιότητες κειμένου</translation>
+        <translation>Ιδιότητες κειμένου</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="74"/>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="260"/>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="293"/>
         <source>Reset</source>
-        <translation type="unfinished">Επαναφορά</translation>
+        <translation>Επαναφορά</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="145"/>
         <source>Terminals</source>
-        <translation type="unfinished">Ακροδέκτες</translation>
+        <translation>Ακροδέκτες</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="184"/>
@@ -10985,7 +10985,7 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1009"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Αρχεία CSV (*.csv)</translation>
+        <translation>Αρχεία CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
@@ -10995,7 +10995,7 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
         <source>Cancel</source>
-        <translation type="unfinished">Ακύρωση</translation>
+        <translation>Ακύρωση</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1035"/>
@@ -11404,7 +11404,7 @@ Written to %4</source>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="89"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="99"/>
         <source>Company collection</source>
-        <translation type="unfinished">Συλλογή της εταιρείας</translation>
+        <translation>Συλλογή της εταιρείας</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="90"/>
@@ -11424,7 +11424,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="109"/>
         <source>Manufacturer:</source>
-        <translation type="unfinished">Κατασκευαστής:</translation>
+        <translation>Κατασκευαστής:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="110"/>
@@ -11434,7 +11434,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="111"/>
         <source>Type:</source>
-        <translation type="unfinished">Τύπος:</translation>
+        <translation>Τύπος:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="112"/>
@@ -11506,7 +11506,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="192"/>
         <source>Import</source>
-        <translation type="unfinished">Εισαγωγή</translation>
+        <translation>Εισαγωγή</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="224"/>
@@ -11608,7 +11608,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="484"/>
         <source>type</source>
-        <translation type="unfinished">Τύπος:</translation>
+        <translation>Τύπος:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="485"/>
@@ -11817,7 +11817,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="151"/>
         <source>Done</source>
-        <translation type="unfinished">Τέλος</translation>
+        <translation>Τέλος</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="85"/>
@@ -11873,7 +11873,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="143"/>
         <source>Import</source>
-        <translation type="unfinished">Εισαγωγή</translation>
+        <translation>Εισαγωγή</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="210"/>
@@ -11908,7 +11908,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="248"/>
         <source>The file %1 does not exist.</source>
-        <translation type="unfinished">Δεν υπάρχει το αρχείο %1.</translation>
+        <translation>Δεν υπάρχει το αρχείο %1.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="100"/>
@@ -11943,7 +11943,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
         <source>Cancel</source>
-        <translation type="unfinished">Ακύρωση</translation>
+        <translation>Ακύρωση</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
@@ -12344,13 +12344,13 @@ Written to %4</source>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="182"/>
         <source>Category</source>
-        <translation type="unfinished">Κατηγορία</translation>
+        <translation>Κατηγορία</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="181"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Κατασκευαστής</translation>
+        <translation>Κατασκευαστής</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
@@ -12370,7 +12370,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="122"/>
         <source>Supplier</source>
-        <translation type="unfinished">Προμηθευτής</translation>
+        <translation>Προμηθευτής</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="145"/>
@@ -12400,7 +12400,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="181"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="182"/>
@@ -12435,7 +12435,7 @@ Written to %4</source>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="432"/>
         <source>All</source>
-        <translation type="unfinished">Όλες</translation>
+        <translation>Όλες</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="457"/>
@@ -12540,7 +12540,7 @@ The &quot;Incrementation&quot; field is not used.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="42"/>
         <source>Plant:</source>
-        <translation type="unfinished">Εγκατάσταση</translation>
+        <translation>Εγκατάσταση</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="43"/>
@@ -12550,7 +12550,7 @@ The &quot;Incrementation&quot; field is not used.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="44"/>
         <source>Location:</source>
-        <translation type="unfinished">Τοποθεσία :</translation>
+        <translation>Τοποθεσία :</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="45"/>
@@ -12787,12 +12787,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Name</source>
-        <translation type="unfinished">Όνομα</translation>
+        <translation>Όνομα</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
@@ -12901,7 +12901,7 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="127"/>
         <source>Terminal block</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="132"/>
@@ -13045,7 +13045,7 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminalmodel.cpp" line="242"/>
         <source>Form</source>
-        <translation type="unfinished">Φόρμα</translation>
+        <translation>Φόρμα</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminalmodel.cpp" line="243"/>
@@ -13299,7 +13299,7 @@ that you create. Text and number inputs are
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="427"/>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="470"/>
         <source> %</source>
-        <translation type="unfinished"> %</translation>
+        <translation> %</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="571"/>
@@ -13447,7 +13447,7 @@ that you create. Text and number inputs are
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1878"/>
         <source>Type:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished">Τύπος:</translation>
+        <translation>Τύπος:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1921"/>
@@ -13465,7 +13465,7 @@ that you create. Text and number inputs are
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2007"/>
         <source>Length:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished">Μήκος:</translation>
+        <translation>Μήκος:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2157"/>
@@ -13685,32 +13685,32 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
         <source>Show where each wire of a joined terminal block is drawn in terminal strip plans</source>
-        <translation type="unfinished"></translation>
+        <translation>Εμφάνιση στα σχέδια ακροδεκτών του σημείου όπου σχεδιάζεται κάθε αγωγός μιας ενωμένης κλέμας</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
         <source>With the wires drawn above the strip: a terminal block drawn by several joined symbols has wires on several folios, and each wire says which folio and position its symbol is at, after where it lands (K1:A1 (12-C4)).</source>
-        <translation type="unfinished"></translation>
+        <translation>Όταν οι αγωγοί σχεδιάζονται πάνω από τη σειρά: μια κλέμα σχεδιασμένη με πολλά ενωμένα σύμβολα έχει αγωγούς σε πολλά φύλλα, και κάθε αγωγός αναφέρει μετά τον προορισμό του το φύλλο και τη θέση του συμβόλου του (K1:A1 (12-C4)).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
         <source>Write the cross-references of a terminal or connector plan on one line</source>
-        <translation type="unfinished"></translation>
+        <translation>Εγγραφή των διασταυρούμενων παραπομπών ενός σχεδίου ακροδεκτών ή συνδετήρα σε μία γραμμή</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
         <source>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Επιλεγμένο: οι διασταυρούμενες παραπομπές στους ακροδέκτες μικραίνουν, όλες στο ίδιο μέγεθος, μέχρι να χωρέσει η μεγαλύτερη. Μη επιλεγμένο: μια μεγάλη παραπομπή σπάει σε πολλές γραμμές, τις οποίες κόβει ο ακροδέκτης. Μόνο για διάταξη που τις γράφει κατακόρυφα, όπως η προεπιλεγμένη.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="309"/>
         <source>Shrink the name in the header of a terminal or connector plan until it fits</source>
-        <translation type="unfinished"></translation>
+        <translation>Σμίκρυνση του ονόματος στην κεφαλίδα ενός σχεδίου ακροδεκτών ή συνδετήρα μέχρι να χωρέσει</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="312"/>
         <source>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Επιλεγμένο: η εγκατάσταση, η τοποθεσία και το όνομα γράφονται μικρότερα όταν είναι πολύ μεγάλα για την κεφαλίδα. Μη επιλεγμένο: μια πολύ μεγάλη λέξη κόβεται.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="319"/>
@@ -13770,7 +13770,7 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="519"/>
         <source>Selection</source>
-        <translation type="unfinished">Επιλογή</translation>
+        <translation>Επιλογή</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="578"/>
@@ -13790,12 +13790,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="595"/>
         <source>Where symbols overlap, click the one whose lines are nearest</source>
-        <translation type="unfinished"></translation>
+        <translation>Όπου τα σύμβολα επικαλύπτονται, κλικ σε εκείνο με τις πλησιέστερες γραμμές</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="598"/>
         <source>Unticked, a click takes the topmost symbol, even in an empty corner of it. A click inside a symbol with no other near it always takes that symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation>Μη επιλεγμένο: ένα κλικ παίρνει το ανώτερο σύμβολο, ακόμη και σε κενή γωνία του. Ένα κλικ μέσα σε σύμβολο χωρίς άλλο κοντά του παίρνει πάντα αυτό το σύμβολο.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="608"/>
@@ -13875,12 +13875,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
         <source>Cut and paste keeps the label and the links of an element</source>
-        <translation type="unfinished"></translation>
+        <translation>Η αποκοπή και επικόλληση διατηρεί την ετικέτα και τις συνδέσεις ενός στοιχείου</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="799"/>
         <source>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ένα πηνίο, μια επαφή ή μια παραπομπή φύλλου που αποκόπτεται και έπειτα επικολλάται στο ίδιο έργο διατηρεί την ετικέτα της και παραμένει συνδεδεμένη με τα ίδια στοιχεία. Αυτή η πρώτη επικόλληση διατηρεί την ετικέτα ό,τι και αν ορίζει η παραπάνω επιλογή. Μια δεύτερη επικόλληση δημιουργεί αντίγραφο.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="808"/>
@@ -14001,12 +14001,12 @@ that you create. Text and number inputs are
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1024"/>
         <source>Check the project while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Έλεγχος του έργου κατά τη σχεδίαση</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1027"/>
         <source>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Λίγο μετά από κάθε επεξεργασία, η γραμμή κατάστασης αναφέρει τι προκάλεσε: μια ετικέτα ή έναν αριθμό αγωγού που χρησιμοποιείται δύο φορές, έναν αγωγό σε δύο καλώδια, πάρα πολλούς αγωγούς σε έναν ακροδέκτη, τύπους δυναμικού ή κλώνους καλωδίων που δεν ταιριάζουν. Τα ευρήματα που είχε ήδη το έργο δεν επαναλαμβάνονται· το πλαίσιο Έλεγχος τα εμφανίζει όλα. Τότε όλα τα φύλλα ενός έργου διαβάζονται κατά το άνοιγμά του.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1034"/>
@@ -14197,7 +14197,7 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1516"/>
         <source>Cable</source>
-        <translation type="unfinished">Καλώδιο</translation>
+        <translation>Καλώδιο</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1574"/>
@@ -14572,7 +14572,7 @@ The original cable types file will remain unchanged.</source>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="570"/>
         <source>Import</source>
-        <translation type="unfinished">Εισαγωγή</translation>
+        <translation>Εισαγωγή</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="571"/>
@@ -15762,7 +15762,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="86"/>
         <source>Restore proportions</source>
-        <translation type="unfinished">Επαναφορά αναλογιών</translation>
+        <translation>Επαναφορά αναλογιών</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="88"/>
@@ -15777,12 +15777,12 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="92"/>
         <source>X :</source>
-        <translation type="unfinished">X :</translation>
+        <translation>X :</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="93"/>
         <source>Y :</source>
-        <translation type="unfinished">Y :</translation>
+        <translation>Y :</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="94"/>
@@ -15838,7 +15838,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
         <location filename="../sources/editor/ui/imageeditor.cpp" line="201"/>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="222"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Προσθήκη εικόνας</translation>
+        <translation>Προσθήκη εικόνας</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="202"/>
@@ -15884,7 +15884,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="394"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Αλλαγή μεγέθους εικόνας</translation>
+        <translation>Αλλαγή μεγέθους εικόνας</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="409"/>
@@ -15894,7 +15894,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="426"/>
         <source>Replace an image</source>
-        <translation type="unfinished">Αντικατάσταση εικόνας</translation>
+        <translation>Αντικατάσταση εικόνας</translation>
     </message>
 </context>
 <context>
@@ -16128,12 +16128,12 @@ By importing this file, you confirm that:
     <message>
         <location filename="../sources/import/importconsent.cpp" line="86"/>
         <source>I have read and accept these terms and conditions.</source>
-        <translation type="unfinished">Έχω διαβάσει και αποδέχομαι αυτούς τους όρους και τις προϋποθέσεις.</translation>
+        <translation>Έχω διαβάσει και αποδέχομαι αυτούς τους όρους και τις προϋποθέσεις.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="91"/>
         <source>Import</source>
-        <translation type="unfinished">Εισαγωγή</translation>
+        <translation>Εισαγωγή</translation>
     </message>
 </context>
 <context>
@@ -16409,7 +16409,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/itemdescription.cpp" line="51"/>
         <source>Terminal</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="52"/>
@@ -16419,17 +16419,17 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/itemdescription.cpp" line="53"/>
         <source>Thumbnail</source>
-        <translation type="unfinished">Μικρογραφία</translation>
+        <translation>Μικρογραφία</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="54"/>
         <source>Conductor definition</source>
-        <translation type="unfinished">Ορισμός αγωγού</translation>
+        <translation>Ορισμός αγωγού</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="55"/>
         <source>Symbol</source>
-        <translation type="unfinished">Σύμβολο</translation>
+        <translation>Σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="72"/>
@@ -16484,7 +16484,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/itemdescription.cpp" line="115"/>
         <source>Conductor</source>
-        <translation type="unfinished">Αγωγός</translation>
+        <translation>Αγωγός</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="115"/>
@@ -16509,7 +16509,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/itemdescription.cpp" line="129"/>
         <source>Table</source>
-        <translation type="unfinished">Πίνακας</translation>
+        <translation>Πίνακας</translation>
     </message>
     <message>
         <location filename="../sources/itemdescription.cpp" line="136"/>
@@ -16535,85 +16535,85 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="150"/>
         <source>Join to a terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Ένωση με μια κλέμα</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="153"/>
         <source>This symbol becomes one more drawing of the terminal block you choose: the block has the wires of all its symbols, and is one terminal in the lists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Αυτό το σύμβολο γίνεται ένα ακόμη σχέδιο της κλέμας που επιλέγετε: η κλέμα έχει τους αγωγούς όλων των συμβόλων της και είναι ένας ακροδέκτης στις λίστες.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="162"/>
         <source>Filter</source>
-        <translation type="unfinished">Φιλτράρισμα</translation>
+        <translation>Φιλτράρισμα</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Σειρά ακροδεκτών</translation>
+        <translation>Σειρά ακροδεκτών</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Drawn at</source>
-        <translation type="unfinished"></translation>
+        <translation>Σχεδιασμένη σε</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Clamping points taken</source>
-        <translation type="unfinished"></translation>
+        <translation>Κατειλημμένα σημεία σύσφιξης</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="171"/>
         <source>Stage</source>
-        <translation type="unfinished">Στάδιο</translation>
+        <translation>Επίπεδο</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="177"/>
         <source>1, 2, ... in pin order</source>
-        <translation type="unfinished">1, 2, ... με τη σειρά των ακίδων</translation>
+        <translation>1, 2, ... με τη σειρά των ακίδων</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="178"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Σε ποια σημεία σύσφιξης της κλέμας αντιστοιχούν τα σημεία σύνδεσης αυτού του συμβόλου, με τη σειρά τους (από πάνω προς τα κάτω, έπειτα από αριστερά προς τα δεξιά): «3,4» ή «3-4».</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="184"/>
         <source>Clamping points:</source>
-        <translation type="unfinished">Σημεία σύσφιξης:</translation>
+        <translation>Σημεία σύσφιξης:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="192"/>
         <source>Give this symbol the label of the terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Απόδοση της ετικέτας της κλέμας σε αυτό το σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="200"/>
         <source>Join</source>
-        <translation type="unfinished">Ένωση</translation>
+        <translation>Ένωση</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="549"/>
         <source>This block has fewer free clamping points than this symbol has connection points. Taken: %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Αυτή η κλέμα έχει λιγότερα ελεύθερα σημεία σύσφιξης από όσα σημεία σύνδεσης έχει αυτό το σύμβολο. Κατειλημμένα: %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="584"/>
         <source>Already taken in this block: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ήδη κατειλημμένα σε αυτή την κλέμα: σημεία σύσφιξης %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="589"/>
         <source>Also named by a symbol of this block that has no wire yet: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Αναφέρονται επίσης από ένα σύμβολο αυτής της κλέμας που δεν έχει ακόμη αγωγό: σημεία σύσφιξης %1.</translation>
     </message>
 </context>
 <context>
@@ -16718,12 +16718,12 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/labellistexport.cpp" line="433"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Αρχεία CSV (*.csv)</translation>
+        <translation>Αρχεία CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="440"/>
         <source>Error</source>
-        <translation type="unfinished">Σφάλμα</translation>
+        <translation>Σφάλμα</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="440"/>
@@ -16767,12 +16767,12 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="150"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="151"/>
         <source>Color</source>
-        <translation type="unfinished">Χρώμα</translation>
+        <translation>Χρώμα</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="152"/>
@@ -16782,7 +16782,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="153"/>
         <source>Print</source>
-        <translation type="unfinished">Εκτύπωση</translation>
+        <translation>Εκτύπωση</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="154"/>
@@ -16820,12 +16820,12 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="193"/>
         <source>Import...</source>
-        <translation type="unfinished">Εισαγωγή...</translation>
+        <translation>Εισαγωγή...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="194"/>
         <source>Export...</source>
-        <translation type="unfinished">Εξαγωγή...</translation>
+        <translation>Εξαγωγή...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="196"/>
@@ -16846,7 +16846,7 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
@@ -16863,13 +16863,13 @@ Please use the advanced editor for this.</source>
         <location filename="../sources/ui/layersdialog.cpp" line="226"/>
         <location filename="../sources/ui/layersdialog.cpp" line="493"/>
         <source>Show</source>
-        <translation type="unfinished">Προβολή</translation>
+        <translation>Προβολή</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="232"/>
         <location filename="../sources/ui/layersdialog.cpp" line="502"/>
         <source>Delete</source>
-        <translation type="unfinished">Διαγραφή</translation>
+        <translation>Διαγραφή</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="246"/>
@@ -16996,22 +16996,22 @@ Do you really want to remove this layer?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="901"/>
         <source>Line</source>
-        <translation type="unfinished">Γραμμή</translation>
+        <translation>Γραμμή</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="903"/>
         <source>Rectangle</source>
-        <translation type="unfinished">παραλληλόγραμμο</translation>
+        <translation>παραλληλόγραμμο</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="905"/>
         <source>Ellipse</source>
-        <translation type="unfinished">Έλλειψη</translation>
+        <translation>Έλλειψη</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="906"/>
         <source>Polygon</source>
-        <translation type="unfinished">Πολύγωνο</translation>
+        <translation>Πολύγωνο</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="907"/>
@@ -17047,22 +17047,22 @@ Do you really want to remove this layer?
         <location filename="../sources/ui/layersdialog.cpp" line="953"/>
         <location filename="../sources/ui/layersdialog.cpp" line="968"/>
         <source>Cross-reference</source>
-        <translation type="unfinished">Διασταυρούμενη αναφορά</translation>
+        <translation>Διασταυρούμενη αναφορά</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="972"/>
         <source>Symbol</source>
-        <translation type="unfinished">Σύμβολο</translation>
+        <translation>Σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="980"/>
         <source>Text</source>
-        <translation type="unfinished">Κείμενο</translation>
+        <translation>Κείμενο</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="985"/>
         <source>Element</source>
-        <translation type="unfinished">Στοιχείο</translation>
+        <translation>Στοιχείο</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="998"/>
@@ -17124,7 +17124,7 @@ How would you like to proceed?</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1598"/>
         <source>Description:</source>
-        <translation type="unfinished">Περιγραφή:</translation>
+        <translation>Περιγραφή:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1600"/>
@@ -17429,7 +17429,7 @@ Bring them into one terminal strip first.</source>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1010"/>
         <source>Waiting for the device with this ID.</source>
-        <translation type="unfinished"></translation>
+        <translation>Αναμονή για τη συσκευή με αυτό το ID.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1077"/>
@@ -17439,7 +17439,7 @@ Bring them into one terminal strip first.</source>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1087"/>
         <source>No device has the ID %1 yet: this contact waits for it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Καμία συσκευή δεν έχει ακόμη το ID %1: αυτή η επαφή την περιμένει.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1091"/>
@@ -17572,7 +17572,7 @@ Bring them into one terminal strip first.</source>
     <message>
         <location filename="../sources/projectcheck/livecheck.cpp" line="182"/>
         <source>Check while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Έλεγχος κατά τη σχεδίαση</translation>
     </message>
 </context>
 <context>
@@ -17711,17 +17711,17 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="48"/>
         <source>Label</source>
-        <translation type="unfinished">Ετικέτα</translation>
+        <translation>Ετικέτα</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="49"/>
         <source>Value</source>
-        <translation type="unfinished">Τιμή</translation>
+        <translation>Τιμή</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="50"/>
         <source>Text</source>
-        <translation type="unfinished">Κείμενο</translation>
+        <translation>Κείμενο</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="62"/>
@@ -17769,17 +17769,17 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Category</source>
-        <translation type="unfinished">Κατηγορία</translation>
+        <translation>Κατηγορία</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="104"/>
@@ -17789,7 +17789,7 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="105"/>
         <source>Search:</source>
-        <translation type="unfinished">Αναζήτηση:</translation>
+        <translation>Αναζήτηση:</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="125"/>
@@ -17873,7 +17873,7 @@ This setting is in Configure QElectroTech &gt; General &gt; Projects.</source>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="238"/>
         <source>Cancel</source>
-        <translation type="unfinished">Ακύρωση</translation>
+        <translation>Ακύρωση</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="252"/>
@@ -18149,7 +18149,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="60"/>
         <source>Edit entry</source>
-        <translation type="unfinished">Επεξεργασία καταχώρισης</translation>
+        <translation>Επεξεργασία καταχώρισης</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="61"/>
@@ -18159,12 +18159,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="104"/>
         <source>e.g. 80.5</source>
-        <translation type="unfinished">π.χ. 80.5</translation>
+        <translation>π.χ. 80.5</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="105"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
-        <translation type="unfinished">Δεκαδικός αριθμός με τελεία ως διαχωριστικό (π.χ. 80.5)</translation>
+        <translation>Δεκαδικός αριθμός με τελεία ως διαχωριστικό (π.χ. 80.5)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="122"/>
@@ -18367,7 +18367,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="191"/>
         <source>Apply</source>
-        <translation type="unfinished">Εφαρμογή</translation>
+        <translation>Εφαρμογή</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="193"/>
@@ -18382,7 +18382,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="227"/>
         <source>Select all</source>
-        <translation type="unfinished">Επιλογή όλων</translation>
+        <translation>Επιλογή όλων</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="228"/>
@@ -18399,7 +18399,7 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="247"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="319"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Κατασκευαστής</translation>
+        <translation>Κατασκευαστής</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="248"/>
@@ -18430,13 +18430,13 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="287"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="538"/>
         <source>All manufacturers</source>
-        <translation type="unfinished">Όλοι οι κατασκευαστές</translation>
+        <translation>Όλοι οι κατασκευαστές</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="293"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="540"/>
         <source>All categories</source>
-        <translation type="unfinished">Όλες οι κατηγορίες</translation>
+        <translation>Όλες οι κατηγορίες</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="297"/>
@@ -18446,17 +18446,17 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="318"/>
         <source>Category</source>
-        <translation type="unfinished">Κατηγορία</translation>
+        <translation>Κατηγορία</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="320"/>
         <source>Article number</source>
-        <translation type="unfinished">Αριθμός άρθρου</translation>
+        <translation>Αριθμός άρθρου</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="321"/>
         <source>Order number</source>
-        <translation type="unfinished">Αριθμός παραγγελίας</translation>
+        <translation>Αριθμός παραγγελίας</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="322"/>
@@ -18466,7 +18466,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="323"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="345"/>
@@ -18487,12 +18487,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="388"/>
         <source>Cancel</source>
-        <translation type="unfinished">Ακύρωση</translation>
+        <translation>Ακύρωση</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="394"/>
         <source>Close</source>
-        <translation type="unfinished">Κλείσιμο</translation>
+        <translation>Κλείσιμο</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="422"/>
@@ -18708,12 +18708,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="142"/>
         <source>Article number</source>
-        <translation type="unfinished">Αριθμός άρθρου</translation>
+        <translation>Αριθμός άρθρου</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="147"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="155"/>
@@ -18728,7 +18728,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="196"/>
         <source>Value</source>
-        <translation type="unfinished">Τιμή</translation>
+        <translation>Τιμή</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="210"/>
@@ -18777,7 +18777,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="340"/>
         <source>Save</source>
-        <translation type="unfinished">Αποθήκευση</translation>
+        <translation>Αποθήκευση</translation>
     </message>
     <message>
         <source>Add a new item to the list</source>
@@ -18813,7 +18813,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="162"/>
         <source>e.g. 80.5</source>
-        <translation type="unfinished">π.χ. 80.5</translation>
+        <translation>π.χ. 80.5</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="376"/>
@@ -18823,12 +18823,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="377"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Κατασκευαστής</translation>
+        <translation>Κατασκευαστής</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="378"/>
         <source>Category</source>
-        <translation type="unfinished">Κατηγορία</translation>
+        <translation>Κατηγορία</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="381"/>
@@ -18854,7 +18854,7 @@ Do you still want to link this slave contact?</source>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="504"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="510"/>
         <source>All</source>
-        <translation type="unfinished">Όλες</translation>
+        <translation>Όλες</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="531"/>
@@ -18875,7 +18875,7 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="705"/>
         <source>The color of each core, separated by a comma and in the order of the cores.</source>
-        <translation type="unfinished">Το χρώμα κάθε κλώνου, χωρισμένο με κόμμα και με τη σειρά των κλώνων.</translation>
+        <translation>Το χρώμα κάθε κλώνου, χωρισμένο με κόμμα και με τη σειρά των κλώνων.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="733"/>
@@ -18925,12 +18925,12 @@ Do you still want to link this slave contact?</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1133"/>
         <source>Nothing filled in</source>
-        <translation type="unfinished">Δεν συμπληρώθηκε τίποτα</translation>
+        <translation>Δεν συμπληρώθηκε τίποτα</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1134"/>
         <source>Fill in at least one field to create an entry.</source>
-        <translation type="unfinished">Συμπληρώστε τουλάχιστον ένα πεδίο για να δημιουργήσετε καταχώριση.</translation>
+        <translation>Συμπληρώστε τουλάχιστον ένα πεδίο για να δημιουργήσετε καταχώριση.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1146"/>
@@ -19051,7 +19051,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1463"/>
         <source>Copy</source>
-        <translation type="unfinished">Αντιγραφή</translation>
+        <translation>Αντιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1467"/>
@@ -19102,12 +19102,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1559"/>
         <source>Edit</source>
-        <translation type="unfinished">Επεξεργασία</translation>
+        <translation>Επεξεργασία</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1563"/>
         <source>Duplicate</source>
-        <translation type="unfinished">Αναπαραγωγή</translation>
+        <translation>Αναπαραγωγή</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1567"/>
@@ -19117,7 +19117,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1572"/>
         <source>Export...</source>
-        <translation type="unfinished">Εξαγωγή...</translation>
+        <translation>Εξαγωγή...</translation>
     </message>
 </context>
 <context>
@@ -19153,7 +19153,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="525"/>
         <source>Show name</source>
-        <translation type="unfinished">Εμφάνιση ονόματος</translation>
+        <translation>Εμφάνιση ονόματος</translation>
     </message>
     <message>
         <location filename="../sources/ui/multielementinfowidget.cpp" line="526"/>
@@ -19702,12 +19702,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Position</source>
-        <translation type="unfinished">Θέση</translation>
+        <translation>Θέση</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Symbol</source>
-        <translation type="unfinished">Σύμβολο</translation>
+        <translation>Σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
@@ -19717,7 +19717,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="71"/>
         <source>Refresh</source>
-        <translation type="unfinished">Ανανέωση</translation>
+        <translation>Ανανέωση</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="86"/>
@@ -19806,7 +19806,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="652"/>
         <source>%1: %2</source>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="657"/>
@@ -19880,7 +19880,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
         <source>Refresh</source>
-        <translation type="unfinished">Ανανέωση</translation>
+        <translation>Ανανέωση</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
@@ -19911,12 +19911,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>X</source>
-        <translation type="unfinished">Χ</translation>
+        <translation>Χ</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>Y</source>
-        <translation type="unfinished">Υ</translation>
+        <translation>Υ</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
@@ -19986,7 +19986,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1189"/>
         <source>Rotation</source>
-        <translation type="unfinished">Περιστροφή</translation>
+        <translation>Περιστροφή</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1205"/>
@@ -20006,7 +20006,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1243"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1257"/>
@@ -20036,7 +20036,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1302"/>
         <source>Redo</source>
-        <translation type="unfinished">Επαναφορά</translation>
+        <translation>Επαναφορά</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1306"/>
@@ -20059,7 +20059,7 @@ Skipped: %3</source>
         <location filename="../sources/panel/panel3dview.cpp" line="1376"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1438"/>
         <source>Apply</source>
-        <translation type="unfinished">Εφαρμογή</translation>
+        <translation>Εφαρμογή</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1324"/>
@@ -20668,7 +20668,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="347"/>
         <source>Height:</source>
-        <translation type="unfinished">Ύψος:</translation>
+        <translation>Ύψος:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="348"/>
@@ -20723,7 +20723,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>From</source>
-        <translation type="unfinished">Από</translation>
+        <translation>Από</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="361"/>
@@ -21102,19 +21102,19 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelmenu.cpp" line="401"/>
         <location filename="../sources/panel/panelmenu.cpp" line="496"/>
         <source>Designation</source>
-        <translation type="unfinished">Ονομασία</translation>
+        <translation>Ονομασία</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="325"/>
         <location filename="../sources/panel/panelmenu.cpp" line="404"/>
         <source>Width</source>
-        <translation type="unfinished">Πλάτος</translation>
+        <translation>Πλάτος</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="326"/>
         <location filename="../sources/panel/panelmenu.cpp" line="492"/>
         <source>Height</source>
-        <translation type="unfinished">Ύψος</translation>
+        <translation>Ύψος</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="327"/>
@@ -21188,12 +21188,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
         <source>horizontal</source>
-        <translation type="unfinished">οριζόντια</translation>
+        <translation>οριζόντια</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
         <source>vertical</source>
-        <translation type="unfinished">κατακόρυφα</translation>
+        <translation>κατακόρυφα</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="389"/>
@@ -21224,12 +21224,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="402"/>
         <source>Orientation</source>
-        <translation type="unfinished">Προσανατολισμός</translation>
+        <translation>Προσανατολισμός</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="403"/>
         <source>Length</source>
-        <translation type="unfinished">Μήκος</translation>
+        <translation>Μήκος</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="405"/>
@@ -21302,7 +21302,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="481"/>
         <source>Rectangle</source>
-        <translation type="unfinished">παραλληλόγραμμο</translation>
+        <translation>παραλληλόγραμμο</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="482"/>
@@ -21407,7 +21407,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="621"/>
         <source>Terminals</source>
-        <translation type="unfinished">Ακροδέκτες</translation>
+        <translation>Ακροδέκτες</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="621"/>
@@ -21501,7 +21501,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="803"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Αρχεία CSV (*.csv)</translation>
+        <translation>Αρχεία CSV (*.csv)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelmenu.cpp" line="822"/>
@@ -21611,7 +21611,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="87"/>
         <source>Rectangle</source>
-        <translation type="unfinished">παραλληλόγραμμο</translation>
+        <translation>παραλληλόγραμμο</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="88"/>
@@ -21621,7 +21621,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="98"/>
         <source>Designation</source>
-        <translation type="unfinished">Ονομασία</translation>
+        <translation>Ονομασία</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="103"/>
@@ -21683,7 +21683,7 @@ Skipped: %3</source>
         <location filename="../sources/panel/panelshapewidget.cpp" line="114"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="191"/>
         <source>Height</source>
-        <translation type="unfinished">Ύψος</translation>
+        <translation>Ύψος</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="115"/>
@@ -21723,13 +21723,13 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="185"/>
         <source>Length</source>
-        <translation type="unfinished">Μήκος</translation>
+        <translation>Μήκος</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="186"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="190"/>
         <source>Width</source>
-        <translation type="unfinished">Πλάτος</translation>
+        <translation>Πλάτος</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="195"/>
@@ -21772,7 +21772,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="232"/>
         <source>File not found: %1</source>
-        <translation type="unfinished">Το αρχείο δεν βρέθηκε: %1</translation>
+        <translation>Το αρχείο δεν βρέθηκε: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="263"/>
@@ -21795,17 +21795,17 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Wire</source>
-        <translation type="unfinished">Αγωγός</translation>
+        <translation>Αγωγός</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>From</source>
-        <translation type="unfinished">Από</translation>
+        <translation>Από</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>To</source>
-        <translation type="unfinished">Μέχρι</translation>
+        <translation>Μέχρι</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
@@ -21936,7 +21936,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="44"/>
         <source>Fuse</source>
-        <translation type="unfinished">Ασφάλεια</translation>
+        <translation>Ασφάλεια</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="45"/>
@@ -21956,7 +21956,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="48"/>
         <source>Terminal</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="49"/>
@@ -22036,7 +22036,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="64"/>
         <source>Other</source>
-        <translation type="unfinished">Άλλο</translation>
+        <translation>Άλλο</translation>
     </message>
 </context>
 <context>
@@ -22066,7 +22066,7 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.cpp" line="473"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Αλλαγή μεγέθους εικόνας</translation>
+        <translation>Αλλαγή μεγέθους εικόνας</translation>
     </message>
 </context>
 <context>
@@ -22187,12 +22187,12 @@ Skipped: %3</source>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Κατασκευαστής</translation>
+        <translation>Κατασκευαστής</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
@@ -22274,12 +22274,12 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="77"/>
         <source>Custom</source>
-        <translation type="unfinished">Προσαρμοσμένο</translation>
+        <translation>Προσαρμοσμένο</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="91"/>
         <source>Size:</source>
-        <translation type="unfinished">Μέγεθος:</translation>
+        <translation>Μέγεθος:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="92"/>
@@ -22289,22 +22289,22 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="93"/>
         <source>Height:</source>
-        <translation type="unfinished">Ύψος:</translation>
+        <translation>Ύψος:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="96"/>
         <source>Orientation</source>
-        <translation type="unfinished">Προσανατολισμός</translation>
+        <translation>Προσανατολισμός</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="97"/>
         <source>Portrait</source>
-        <translation type="unfinished">Κάθετα</translation>
+        <translation>Κάθετα</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="99"/>
         <source>Landscape</source>
-        <translation type="unfinished">Οριζόντια</translation>
+        <translation>Οριζόντια</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="110"/>
@@ -22436,7 +22436,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="252"/>
         <source>Label</source>
-        <translation type="unfinished">Ετικέτα</translation>
+        <translation>Ετικέτα</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="268"/>
@@ -22451,7 +22451,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="408"/>
         <source>No materials list</source>
-        <translation type="unfinished">Δεν υπάρχει λίστα υλικών</translation>
+        <translation>Δεν υπάρχει λίστα υλικών</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="409"/>
@@ -22546,7 +22546,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="72"/>
         <source>Refresh</source>
-        <translation type="unfinished">Ανανέωση</translation>
+        <translation>Ανανέωση</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="73"/>
@@ -22599,7 +22599,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="178"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Ανάγνωση φύλλου %1 από %2...</translation>
+        <translation>Ανάγνωση φύλλου %1 από %2...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="221"/>
@@ -22709,17 +22709,17 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Address</source>
-        <translation type="unfinished">Διεύθυνση</translation>
+        <translation>Διεύθυνση</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="53"/>
         <source>Function</source>
-        <translation type="unfinished">Λειτουργία</translation>
+        <translation>Λειτουργία</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="59"/>
@@ -22851,47 +22851,47 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="52"/>
         <source>Available information</source>
-        <translation type="unfinished">Διαθέσιμες πληροφορίες</translation>
+        <translation>Διαθέσιμες πληροφορίες</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="64"/>
         <source>Add selection</source>
-        <translation type="unfinished">Προσθήκη επιλογής</translation>
+        <translation>Προσθήκη επιλογής</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="65"/>
         <source>Delete selection</source>
-        <translation type="unfinished">Διαγραφή της επιλογής</translation>
+        <translation>Διαγραφή της επιλογής</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="66"/>
         <source>go up the selection</source>
-        <translation type="unfinished">Ανέβασμα επιλογής</translation>
+        <translation>Ανέβασμα επιλογής</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="67"/>
         <source>go down the selection</source>
-        <translation type="unfinished">Κατέβασμα επιλογής</translation>
+        <translation>Κατέβασμα επιλογής</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="75"/>
         <source>Information to display</source>
-        <translation type="unfinished">Πληροφορίες προς εμφάνιση</translation>
+        <translation>Πληροφορίες προς εμφάνιση</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="84"/>
         <source>Custom SQL Query</source>
-        <translation type="unfinished">Προσαρμοσμένο ερώτημα SQL</translation>
+        <translation>Προσαρμοσμένο ερώτημα SQL</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="246"/>
         <source>Position</source>
-        <translation type="unfinished">Θέση</translation>
+        <translation>Θέση</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="247"/>
         <source>Sheet position</source>
-        <translation type="unfinished">Θέση σελίδας</translation>
+        <translation>Θέση σελίδας</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="248"/>
@@ -22990,7 +22990,7 @@ Import them? The elements will then receive the next numbers, starting from 1. O
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="69"/>
         <source>Refresh</source>
-        <translation type="unfinished">Ανανέωση</translation>
+        <translation>Ανανέωση</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialcheckdialog.cpp" line="96"/>
@@ -23121,7 +23121,7 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialsourceswidget.cpp" line="43"/>
         <source>Terminal</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialsourceswidget.cpp" line="43"/>
@@ -23189,7 +23189,7 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="89"/>
         <source>Name</source>
-        <translation type="unfinished">Όνομα</translation>
+        <translation>Όνομα</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="89"/>
@@ -23204,7 +23204,7 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="89"/>
         <source>Width</source>
-        <translation type="unfinished">Πλάτος</translation>
+        <translation>Πλάτος</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
@@ -23214,7 +23214,7 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="90"/>
         <source>Conductor section</source>
-        <translation type="unfinished">Τμήμα αγωγού</translation>
+        <translation>Τμήμα αγωγού</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="91"/>
@@ -23224,7 +23224,7 @@ The following variables are incompatible:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="106"/>
         <source>Add</source>
-        <translation type="unfinished">Προσθήκη</translation>
+        <translation>Προσθήκη</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="107"/>
@@ -23272,13 +23272,13 @@ The following variables are incompatible:
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="256"/>
         <source>Dashed line</source>
         <comment>conductor style: dashed line</comment>
-        <translation type="unfinished">Διακεκομμένη</translation>
+        <translation>Διακεκομμένη</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="257"/>
         <source>Dots and dashes</source>
         <comment>conductor style: dashed and dotted line</comment>
-        <translation type="unfinished">Παύλες και τελείες</translation>
+        <translation>Παύλες και τελείες</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="258"/>
@@ -23904,7 +23904,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="172"/>
         <source>Clamping points of terminal blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Σημεία σύσφιξης των κλεμών</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="173"/>
@@ -23939,12 +23939,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="179"/>
         <source>Potentials with several wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Δυναμικά με πολλούς αριθμούς αγωγών</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="180"/>
         <source>PLC addresses used twice</source>
-        <translation type="unfinished"></translation>
+        <translation>Διευθύνσεις PLC που χρησιμοποιούνται δύο φορές</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="202"/>
@@ -24054,7 +24054,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="282"/>
         <source>Terminal blocks drawn by several symbols, or whose symbol has Clamping points filled in: a clamping point wired in more than one place, one the form of the block does not have, and joined symbols with a different type, function or form. A symbol without Clamping points has its points from 1 on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Κλέμες σχεδιασμένες με πολλά σύμβολα, ή των οποίων το σύμβολο έχει συμπληρωμένο το πεδίο Σημεία σύσφιξης: ένα σημείο σύσφιξης καλωδιωμένο σε περισσότερες από μία θέσεις, ένα σημείο που δεν έχει η μορφή της κλέμας, και ενωμένα σύμβολα με διαφορετικό τύπο, λειτουργία ή μορφή. Ένα σύμβολο χωρίς Σημεία σύσφιξης έχει τα σημεία του από το 1 και μετά. Ανενεργό μέχρι να ενεργοποιηθεί στις Ιδιότητες του έργου.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="289"/>
@@ -24089,12 +24089,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/projectcheck.cpp" line="329"/>
         <source>Wires joined on one potential that carry different numbers, such as 101 and 102: two signals joined by mistake, or a number not changed everywhere. Wires with no number are not listed. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Αγωγοί ενωμένοι σε ένα δυναμικό που φέρουν διαφορετικούς αριθμούς, όπως 101 και 102: δύο σήματα ενωμένα κατά λάθος, ή ένας αριθμός που δεν άλλαξε παντού. Οι αγωγοί χωρίς αριθμό δεν εμφανίζονται. Ανενεργό μέχρι να ενεργοποιηθεί στις Ιδιότητες του έργου.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="334"/>
         <source>One address, such as I0.0, given to several channels of the PLC cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless each is in its own plant and the option &quot;Duplicates: a wire number is unique within its plant (=)&quot; is on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Μία διεύθυνση, όπως I0.0, που δόθηκε σε πολλά κανάλια των καρτών PLC. Μια διεύθυνση χωρίς ψηφίο, όπως SPARE, παραλείπεται. Εμφανίζονται επίσης δύο PLC που έχουν το καθένα ένα I0.0, εκτός αν το καθένα βρίσκεται στη δική του εγκατάσταση και η επιλογή «Διπλότυπα: ένας αριθμός αγωγού είναι μοναδικός εντός της εγκατάστασής του (=)» είναι ενεργή. Ανενεργό μέχρι να ενεργοποιηθεί στις Ιδιότητες του έργου.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="449"/>
@@ -24156,7 +24156,7 @@ Give them another numbering first.</source>
 %1 is the junction, %2 the finding above
 ----------
 %1 is &quot;type&quot;, &quot;function&quot; or &quot;form&quot;; %2 lists them</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="617"/>
@@ -24264,7 +24264,7 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="717"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="738"/>
@@ -24313,7 +24313,7 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="2075"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire</source>
-        <translation type="unfinished">Αγωγός</translation>
+        <translation>Αγωγός</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="996"/>
@@ -24465,13 +24465,13 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="1711"/>
         <source>%1, channel %2</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, κανάλι %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1749"/>
         <source>PLC address %1 is used several times: %2</source>
         <extracomment>%1 is the address, such as &quot;I0.0&quot;, %2 the channels that have it, such as &quot;-A1, channel 1; -A2, channel 1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Η διεύθυνση PLC %1 χρησιμοποιείται πολλές φορές: %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1796"/>
@@ -24494,37 +24494,37 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="1879"/>
         <source>%1: clamping point %2 is wired in %n places</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers one of its clamping points</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: το σημείο σύσφιξης %2 είναι καλωδιωμένο σε %n θέση</numerusform>
+            <numerusform>%1: το σημείο σύσφιξης %2 είναι καλωδιωμένο σε %n θέσεις</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1902"/>
         <source>%1: clamping point %2 is used, the block has %3 (%4)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers a clamping point; %3 is how many the block has; %4 is its form</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: χρησιμοποιείται το σημείο σύσφιξης %2, η κλέμα έχει %3 (%4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1913"/>
         <source>type</source>
-        <translation type="unfinished">Τύπος:</translation>
+        <translation>Τύπος:</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1914"/>
         <source>function</source>
-        <translation type="unfinished"></translation>
+        <translation>λειτουργία</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1915"/>
         <source>form</source>
-        <translation type="unfinished"></translation>
+        <translation>μορφή</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1927"/>
         <source>%1: its joined symbols differ (%2)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 says what differs, such as &quot;form: 2-conductor / 4-conductor&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: τα ενωμένα σύμβολά της διαφέρουν (%2)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1975"/>
@@ -24571,7 +24571,7 @@ Give them another numbering first.</source>
         <location filename="../sources/projectcheck.cpp" line="2102"/>
         <source>One potential with several wire numbers: %1</source>
         <extracomment>%1 is the wire numbers, such as &quot;101, 102&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ένα δυναμικό με πολλούς αριθμούς αγωγών: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="2151"/>
@@ -24776,12 +24776,12 @@ Give them another numbering first.</source>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="58"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="89"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="59"/>
         <source>Designation</source>
-        <translation type="unfinished">Ονομασία</translation>
+        <translation>Ονομασία</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="60"/>
@@ -24799,28 +24799,28 @@ Give them another numbering first.</source>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="77"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="96"/>
         <source>Sheet</source>
-        <translation type="unfinished">Φύλλο</translation>
+        <translation>Φύλλο</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="64"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="94"/>
         <source>Wire</source>
-        <translation type="unfinished">Αγωγός</translation>
+        <translation>Αγωγός</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="65"/>
         <source>From</source>
-        <translation type="unfinished">Από</translation>
+        <translation>Από</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="66"/>
         <source>To</source>
-        <translation type="unfinished">Μέχρι</translation>
+        <translation>Μέχρι</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="67"/>
         <source>Cable</source>
-        <translation type="unfinished">Καλώδιο</translation>
+        <translation>Καλώδιο</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="68"/>
@@ -24835,18 +24835,18 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="72"/>
         <source>Address</source>
-        <translation type="unfinished">Διεύθυνση</translation>
+        <translation>Διεύθυνση</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="73"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="81"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="74"/>
         <source>Function</source>
-        <translation type="unfinished">Λειτουργία</translation>
+        <translation>Λειτουργία</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="75"/>
@@ -24866,7 +24866,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="82"/>
         <source>Terminals</source>
-        <translation type="unfinished">Ακροδέκτες</translation>
+        <translation>Ακροδέκτες</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="83"/>
@@ -24881,7 +24881,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="85"/>
         <source>Sheets</source>
-        <translation type="unfinished">Σελίδες</translation>
+        <translation>Σελίδες</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="87"/>
@@ -24891,12 +24891,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="88"/>
         <source>Date</source>
-        <translation type="unfinished">Ημερομηνία </translation>
+        <translation>Ημερομηνία </translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="90"/>
         <source>Author</source>
-        <translation type="unfinished">Συγγραφέας </translation>
+        <translation>Συγγραφέας </translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="91"/>
@@ -24906,7 +24906,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="93"/>
         <source>Terminal</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="95"/>
@@ -25060,7 +25060,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/ui/projectlanguagesdialog.cpp" line="207"/>
         <source>Add text</source>
-        <translation type="unfinished">Προσθήκη κειμένου</translation>
+        <translation>Προσθήκη κειμένου</translation>
     </message>
     <message>
         <location filename="../sources/ui/projectlanguagesdialog.cpp" line="208"/>
@@ -25077,7 +25077,7 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/projectlanguagesdialog.cpp" line="219"/>
         <location filename="../sources/ui/projectlanguagesdialog.cpp" line="228"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Αρχεία CSV (*.csv)</translation>
+        <translation>Αρχεία CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/ui/projectlanguagesdialog.cpp" line="223"/>
@@ -25286,13 +25286,13 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
         <source>Keep the route of a wire when a symbol moves</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Διατήρηση της διαδρομής ενός αγωγού όταν μετακινείται ένα σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
         <source>Moving a symbol changes a wire shaped by hand, or imported with its route, only up to its first corner: the other corners stay where they are. Uncheck to share the change among all the lines of the wire, as before. A wire nobody shaped is routed anew either way.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Η μετακίνηση ενός συμβόλου αλλάζει έναν αγωγό που διαμορφώθηκε με το χέρι, ή εισήχθη με τη διαδρομή του, μόνο μέχρι την πρώτη γωνία του: οι άλλες γωνίες μένουν στη θέση τους. Αποεπιλέξτε για να μοιράζεται η αλλαγή σε όλες τις γραμμές του αγωγού, όπως πριν. Ένας αγωγός που δεν διαμόρφωσε κανείς χαράσσεται εκ νέου σε κάθε περίπτωση.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
@@ -25358,7 +25358,7 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="587"/>
         <source>%1 mm</source>
         <comment>drawing module</comment>
-        <translation type="unfinished">%1 mm</translation>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="589"/>
@@ -25424,13 +25424,13 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
         <source>Contacts wait for the device of their ID</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Οι επαφές περιμένουν τη συσκευή του ID τους</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
         <source>A contact may be given the ID of a device that is not drawn yet. It shows that ID, and is linked when one device gets it. A contact whose device is deleted waits for it again. Uncheck to link contacts to drawn devices only.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Σε μια επαφή μπορεί να δοθεί το ID μιας συσκευής που δεν έχει σχεδιαστεί ακόμη. Εμφανίζει αυτό το ID και συνδέεται όταν το λάβει μια συσκευή. Μια επαφή της οποίας η συσκευή διαγράφεται την περιμένει ξανά. Αποεπιλέξτε για να συνδέονται οι επαφές μόνο με σχεδιασμένες συσκευές.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="640"/>
@@ -25484,13 +25484,13 @@ Give them another numbering first.</source>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="680"/>
         <source>Terminals show their number only</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Οι ακροδέκτες εμφανίζουν μόνο τον αριθμό τους</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
         <source>Every terminal draws its number only, as if its Show name box was unticked. A terminal whose Show name box was unticked, or ticked while this is on, keeps that choice. Available while the label and the terminal number are split.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Κάθε ακροδέκτης σχεδιάζει μόνο τον αριθμό του, σαν να μην ήταν επιλεγμένο το πλαίσιο «Εμφάνιση ονόματος». Ένας ακροδέκτης του οποίου το πλαίσιο «Εμφάνιση ονόματος» αποεπιλέχθηκε, ή επιλέχθηκε ενώ αυτή η επιλογή είναι ενεργή, διατηρεί αυτή τη ρύθμιση. Διαθέσιμο όταν η ετικέτα και ο αριθμός ακροδέκτη είναι χωριστά.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
@@ -26046,7 +26046,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="293"/>
         <source>Show</source>
-        <translation type="unfinished">Προβολή</translation>
+        <translation>Προβολή</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="309"/>
@@ -26122,12 +26122,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="178"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="179"/>
         <source>Model</source>
-        <translation type="unfinished">Μοντέλο</translation>
+        <translation>Μοντέλο</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="180"/>
@@ -26149,14 +26149,14 @@ Give them another numbering first.</source>
         <location filename="../sources/reports/projectreports.cpp" line="281"/>
         <location filename="../sources/reports/projectreports.cpp" line="303"/>
         <source>Sheet</source>
-        <translation type="unfinished">Φύλλο</translation>
+        <translation>Φύλλο</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="183"/>
         <location filename="../sources/reports/projectreports.cpp" line="245"/>
         <location filename="../sources/reports/projectreports.cpp" line="304"/>
         <source>Position</source>
-        <translation type="unfinished">Θέση</translation>
+        <translation>Θέση</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="189"/>
@@ -26167,7 +26167,7 @@ Give them another numbering first.</source>
         <location filename="../sources/reports/projectreports.cpp" line="195"/>
         <location filename="../sources/reports/projectreports.cpp" line="277"/>
         <source>Wire</source>
-        <translation type="unfinished">Αγωγός</translation>
+        <translation>Αγωγός</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="196"/>
@@ -26184,20 +26184,20 @@ Give them another numbering first.</source>
         <location filename="../sources/reports/projectreports.cpp" line="198"/>
         <location filename="../sources/reports/projectreports.cpp" line="279"/>
         <source>From</source>
-        <translation type="unfinished">Από</translation>
+        <translation>Από</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="199"/>
         <location filename="../sources/reports/projectreports.cpp" line="280"/>
         <source>To</source>
-        <translation type="unfinished">Μέχρι</translation>
+        <translation>Μέχρι</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="200"/>
         <location filename="../sources/reports/projectreports.cpp" line="259"/>
         <location filename="../sources/reports/projectreports.cpp" line="275"/>
         <source>Cable</source>
-        <translation type="unfinished">Καλώδιο</translation>
+        <translation>Καλώδιο</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="209"/>
@@ -26233,7 +26233,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="234"/>
         <source>Sheets</source>
-        <translation type="unfinished">Σελίδες</translation>
+        <translation>Σελίδες</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="240"/>
@@ -26248,7 +26248,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="246"/>
         <source>Terminal</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="247"/>
@@ -26258,18 +26258,18 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="255"/>
         <source>Cable list</source>
-        <translation type="unfinished">Λίστα καλωδίων</translation>
+        <translation>Λίστα καλωδίων</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="260"/>
         <location filename="../sources/reports/projectreports.cpp" line="301"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="261"/>
         <source>Cores</source>
-        <translation type="unfinished">Κλώνοι</translation>
+        <translation>Κλώνοι</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="262"/>
@@ -26279,7 +26279,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="263"/>
         <source>Length</source>
-        <translation type="unfinished">Μήκος</translation>
+        <translation>Μήκος</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="265"/>
@@ -26305,7 +26305,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="287"/>
         <source>Spare</source>
-        <translation type="unfinished">Εφεδρικός</translation>
+        <translation>Εφεδρικός</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="293"/>
@@ -26325,12 +26325,12 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="300"/>
         <source>Address</source>
-        <translation type="unfinished">Διεύθυνση</translation>
+        <translation>Διεύθυνση</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="302"/>
         <source>Function</source>
-        <translation type="unfinished">Λειτουργία</translation>
+        <translation>Λειτουργία</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="323"/>
@@ -26370,7 +26370,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Plant</source>
-        <translation type="unfinished">Εγκατάσταση</translation>
+        <translation>Εγκατάσταση</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
@@ -26380,7 +26380,7 @@ Give them another numbering first.</source>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Designation</source>
-        <translation type="unfinished">Ονομασία</translation>
+        <translation>Ονομασία</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="435"/>
@@ -26737,7 +26737,7 @@ Do you want to continue?</source>
     <message>
         <location filename="../sources/qetapp.cpp" line="1038"/>
         <source>QElectroTech</source>
-        <translation type="unfinished">QElectroTech</translation>
+        <translation>QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="1039"/>
@@ -27591,15 +27591,15 @@ Available options:
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="650"/>
         <source>%n new finding(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n νέο εύρημα</numerusform>
+            <numerusform>%n νέα ευρήματα</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="703"/>
         <source>Do not report these again</source>
-        <translation type="unfinished"></translation>
+        <translation>Να μην αναφερθούν ξανά</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="768"/>
@@ -27726,13 +27726,13 @@ Available options:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="964"/>
         <source>Join to a terminal block...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ένωση με μια κλέμα...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
         <source>Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Κάνει το επιλεγμένο σύμβολο ακροδέκτη ένα ακόμη σχέδιο μιας κλέμας μιας σειράς ακροδεκτών</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
@@ -28012,7 +28012,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1398"/>
         <source>Conductors</source>
-        <translation type="unfinished">Αγωγοί</translation>
+        <translation>Αγωγοί</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1399"/>
@@ -28038,7 +28038,7 @@ Hold Ctrl while moving to place freely.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1431"/>
         <source>What the last edits brought in; a click lists it</source>
-        <translation type="unfinished"></translation>
+        <translation>Τι προκάλεσαν οι τελευταίες επεξεργασίες· ένα κλικ εμφανίζει τη λίστα</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1442"/>
@@ -28914,7 +28914,7 @@ Hold Ctrl while moving to place freely.</source>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="79"/>
         <source>Align</source>
         <comment>toolbar title</comment>
-        <translation type="unfinished">Στοίχιση</translation>
+        <translation>Στοίχιση</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2771"/>
@@ -29624,7 +29624,7 @@ symbols with terminals keep their size and only move.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7754"/>
         <source>all</source>
-        <translation type="unfinished">Όλα</translation>
+        <translation>Όλα</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7755"/>
@@ -29785,7 +29785,7 @@ symbols with terminals keep their size and only move.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
         <source>Name</source>
-        <translation type="unfinished">Όνομα</translation>
+        <translation>Όνομα</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
@@ -29795,12 +29795,12 @@ symbols with terminals keep their size and only move.</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7991"/>
         <source>Symbol</source>
-        <translation type="unfinished">Σύμβολο</translation>
+        <translation>Σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7992"/>
         <source>Wire</source>
-        <translation type="unfinished">Αγωγός</translation>
+        <translation>Αγωγός</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="7994"/>
@@ -29840,7 +29840,7 @@ symbols with terminals keep their size and only move.</source>
         <location filename="../sources/qetdiagrameditor.cpp" line="8076"/>
         <source>Untitled sheet</source>
         <comment>Fallback label when a diagram has no title</comment>
-        <translation type="unfinished">Ανώνυμη σελίδα</translation>
+        <translation>Ανώνυμη σελίδα</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="8080"/>
@@ -31505,7 +31505,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1327"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Προσθήκη εικόνας</translation>
+        <translation>Προσθήκη εικόνας</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1354"/>
@@ -31603,7 +31603,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1471"/>
         <source>Left</source>
-        <translation type="unfinished">Αριστερά</translation>
+        <translation>Αριστερά</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1472"/>
@@ -31628,7 +31628,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1669"/>
         <source>Drawing</source>
-        <translation type="unfinished">Σχέδιο</translation>
+        <translation>Σχέδιο</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1670"/>
@@ -31638,7 +31638,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1671"/>
         <source>Terminals</source>
-        <translation type="unfinished">Ακροδέκτες</translation>
+        <translation>Ακροδέκτες</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1675"/>
@@ -31654,7 +31654,7 @@ To make a script of it, ask your AI assistant: the button below copies the reque
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1700"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1731"/>
         <source>Grid %1</source>
-        <translation type="unfinished">Πλέγμα %1</translation>
+        <translation>Πλέγμα %1</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1701"/>
@@ -31684,12 +31684,12 @@ To make a script of it, ask your AI assistant: the button below copies the reque
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1733"/>
         <source>Zoom %1 %</source>
-        <translation type="unfinished">Μεγέθυνση %1 %</translation>
+        <translation>Μεγέθυνση %1 %</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1751"/>
         <source>Collections</source>
-        <translation type="unfinished">Συλλογές</translation>
+        <translation>Συλλογές</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1769"/>
@@ -33735,7 +33735,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="453"/>
         <source>EAN</source>
-        <translation type="unfinished"></translation>
+        <translation>EAN</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="456"/>
@@ -33985,7 +33985,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="513"/>
         <source>Exclude from the bill of materials</source>
-        <translation type="unfinished">Εξαίρεση από τη λίστα υλικών</translation>
+        <translation>Εξαίρεση από τη λίστα υλικών</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="514"/>
@@ -34010,7 +34010,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetinformation.cpp" line="518"/>
         <source>Other drawings of the terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Άλλα σχέδια του ακροδέκτη</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="523"/>
@@ -34135,7 +34135,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="4617"/>
         <source>Delete</source>
-        <translation type="unfinished">Διαγραφή</translation>
+        <translation>Διαγραφή</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="6623"/>
@@ -34265,7 +34265,7 @@ Do you want to replace it ?</source>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="736"/>
         <source>Sheet title</source>
-        <translation type="unfinished">Τίτλος σελίδας</translation>
+        <translation>Τίτλος σελίδας</translation>
     </message>
     <message>
         <location filename="../sources/editor/UndoCommand/pastepartscommand.cpp" line="62"/>
@@ -34419,7 +34419,7 @@ Do you want to replace it ?</source>
         <location filename="../sources/properties/elementdata.cpp" line="1275"/>
         <source>Terminal block</source>
         <comment>terminal form</comment>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1277"/>
@@ -35194,7 +35194,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <location filename="../sources/formulabuilder.cpp" line="82"/>
         <source>Values</source>
-        <translation type="unfinished">Τιμές</translation>
+        <translation>Τιμές</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="83"/>
@@ -35279,7 +35279,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
         <location filename="../sources/formulabuilder.cpp" line="100"/>
         <location filename="../sources/formulabuilder.cpp" line="101"/>
         <source>Value</source>
-        <translation type="unfinished">Τιμή</translation>
+        <translation>Τιμή</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="94"/>
@@ -35316,7 +35316,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
         <location filename="../sources/formulabuilder.cpp" line="118"/>
         <location filename="../sources/formulabuilder.cpp" line="119"/>
         <source>Number</source>
-        <translation type="unfinished">Αριθμός</translation>
+        <translation>Αριθμός</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="96"/>
@@ -35365,7 +35365,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <location filename="../sources/formulabuilder.cpp" line="100"/>
         <source>Is empty</source>
-        <translation type="unfinished">Είναι κενό</translation>
+        <translation>Είναι κενό</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="100"/>
@@ -35375,7 +35375,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <location filename="../sources/formulabuilder.cpp" line="101"/>
         <source>Is not empty</source>
-        <translation type="unfinished">Δεν είναι κενό</translation>
+        <translation>Δεν είναι κενό</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="101"/>
@@ -35576,7 +35576,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <location filename="../sources/formulabuilder.cpp" line="115"/>
         <source>Add</source>
-        <translation type="unfinished">Προσθήκη</translation>
+        <translation>Προσθήκη</translation>
     </message>
     <message>
         <location filename="../sources/formulabuilder.cpp" line="115"/>
@@ -35817,12 +35817,12 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="215"/>
         <source>Bold</source>
-        <translation type="unfinished">Έντονα</translation>
+        <translation>Έντονα</translation>
     </message>
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="216"/>
         <source>Italic</source>
-        <translation type="unfinished">Πλάγια</translation>
+        <translation>Πλάγια</translation>
     </message>
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="231"/>
@@ -35842,7 +35842,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="249"/>
         <source>Left</source>
-        <translation type="unfinished">Αριστερά</translation>
+        <translation>Αριστερά</translation>
     </message>
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="250"/>
@@ -35852,7 +35852,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="251"/>
         <source>Right</source>
-        <translation type="unfinished">Δεξιά</translation>
+        <translation>Δεξιά</translation>
     </message>
     <message>
         <location filename="../sources/titleblock/titleblockbulkformat.cpp" line="252"/>
@@ -36179,7 +36179,7 @@ How do you want to place them?</source>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="172"/>
         <source>Spare</source>
         <comment>a pin of a connector&apos;s device type drawn nowhere</comment>
-        <translation type="unfinished">Εφεδρικός</translation>
+        <translation>Εφεδρικός</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/dissolvereportlinkscommand.cpp" line="36"/>
@@ -36217,7 +36217,7 @@ How do you want to place them?</source>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="73"/>
         <source>%1: %2</source>
         <extracomment>%1 is a filter (&quot;Category&quot;), %2 its value (&quot;Relay&quot;)</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="105"/>
@@ -36264,7 +36264,7 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="142"/>
         <source>Cancel</source>
-        <translation type="unfinished">Ακύρωση</translation>
+        <translation>Ακύρωση</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="191"/>
@@ -36308,7 +36308,7 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="185"/>
         <source>Cross-references</source>
-        <translation type="unfinished">Διασταυρούμενες αναφορές</translation>
+        <translation>Διασταυρούμενες αναφορές</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="186"/>
@@ -36318,7 +36318,7 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="187"/>
         <source>Pictures</source>
-        <translation type="unfinished">Εικόνες</translation>
+        <translation>Εικόνες</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="189"/>
@@ -36403,7 +36403,7 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="104"/>
         <source>Default</source>
-        <translation type="unfinished">Προεπιλογή</translation>
+        <translation>Προεπιλογή</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="106"/>
@@ -36443,13 +36443,13 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/editor/esevent/eseventaddimage.cpp" line="89"/>
         <source>image</source>
-        <translation type="unfinished">εικόνα</translation>
+        <translation>εικόνα</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.h" line="65"/>
         <source>image</source>
         <comment>element part name</comment>
-        <translation type="unfinished">εικόνα</translation>
+        <translation>εικόνα</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1865"/>
@@ -36480,12 +36480,12 @@ How do you want to place them?</source>
     <message>
         <location filename="../sources/ui/foliobuildprogress.cpp" line="49"/>
         <source>Reading the folios...</source>
-        <translation type="unfinished">Ανάγνωση των φύλλων...</translation>
+        <translation>Ανάγνωση των φύλλων...</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliobuildprogress.cpp" line="85"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Ανάγνωση φύλλου %1 από %2...</translation>
+        <translation>Ανάγνωση φύλλου %1 από %2...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="439"/>
@@ -36528,13 +36528,13 @@ How do you want to place them?</source>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="37"/>
         <source>Keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>Διατήρηση των διαδρομών των αγωγών</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="38"/>
         <source>Do not keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>Χωρίς διατήρηση των διαδρομών των αγωγών</translation>
     </message>
 </context>
 <context>
@@ -37098,7 +37098,7 @@ nothing has been changed.</source>
     <message>
         <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="130"/>
         <source>frozen</source>
-        <translation type="unfinished">παγωμένο</translation>
+        <translation>παγωμένο</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="134"/>
@@ -37686,7 +37686,7 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="75"/>
         <source>Refresh</source>
-        <translation type="unfinished">Ανανέωση</translation>
+        <translation>Ανανέωση</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="76"/>
@@ -37711,7 +37711,7 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="119"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Ανάγνωση φύλλου %1 από %2...</translation>
+        <translation>Ανάγνωση φύλλου %1 από %2...</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/reportsdialog.cpp" line="150"/>
@@ -37729,12 +37729,12 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="174"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Αρχεία CSV (*.csv)</translation>
+        <translation>Αρχεία CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="179"/>
         <source>Export to CSV</source>
-        <translation type="unfinished">Εξαγωγή ως CSV</translation>
+        <translation>Εξαγωγή ως CSV</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="179"/>
@@ -37755,7 +37755,7 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="188"/>
         <source>PDF files (*.pdf)</source>
-        <translation type="unfinished">Αρχεία PDF (*.pdf)</translation>
+        <translation>Αρχεία PDF (*.pdf)</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="200"/>
@@ -37805,17 +37805,17 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Date</source>
-        <translation type="unfinished">Ημερομηνία </translation>
+        <translation>Ημερομηνία </translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Author</source>
-        <translation type="unfinished">Συγγραφέας </translation>
+        <translation>Συγγραφέας </translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -37825,7 +37825,7 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Sheets</source>
-        <translation type="unfinished">Σελίδες</translation>
+        <translation>Σελίδες</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -37916,12 +37916,12 @@ Create your own text using the following variables:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="423"/>
         <source>Description:</source>
-        <translation type="unfinished">Περιγραφή:</translation>
+        <translation>Περιγραφή:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="424"/>
         <source>Date:</source>
-        <translation type="unfinished">Ημερομηνία: </translation>
+        <translation>Ημερομηνία: </translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="425"/>
@@ -38957,22 +38957,22 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="49"/>
         <source>Up</source>
-        <translation type="unfinished">Επάνω</translation>
+        <translation>Επάνω</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="50"/>
         <source>Right</source>
-        <translation type="unfinished">Δεξιά</translation>
+        <translation>Δεξιά</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="51"/>
         <source>Down</source>
-        <translation type="unfinished">Κάτω</translation>
+        <translation>Κάτω</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="52"/>
         <source>Left</source>
-        <translation type="unfinished">Αριστερά</translation>
+        <translation>Αριστερά</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="53"/>
@@ -39299,7 +39299,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="214"/>
         <source>Import</source>
-        <translation type="unfinished">Εισαγωγή</translation>
+        <translation>Εισαγωγή</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="385"/>
@@ -39354,7 +39354,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="405"/>
         <source>Done</source>
-        <translation type="unfinished">Τέλος</translation>
+        <translation>Τέλος</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="417"/>
@@ -39429,7 +39429,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
         <source>Cancel</source>
-        <translation type="unfinished">Ακύρωση</translation>
+        <translation>Ακύρωση</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
@@ -39619,22 +39619,22 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1757"/>
         <source>Description</source>
-        <translation type="unfinished">Περιγραφή</translation>
+        <translation>Περιγραφή</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1758"/>
         <source>Color</source>
-        <translation type="unfinished">Χρώμα</translation>
+        <translation>Χρώμα</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1759"/>
         <source>Show</source>
-        <translation type="unfinished">Προβολή</translation>
+        <translation>Προβολή</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1760"/>
         <source>Print</source>
-        <translation type="unfinished">Εκτύπωση</translation>
+        <translation>Εκτύπωση</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1761"/>
@@ -39659,12 +39659,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1797"/>
         <source>Import...</source>
-        <translation type="unfinished">Εισαγωγή...</translation>
+        <translation>Εισαγωγή...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1798"/>
         <source>Export...</source>
-        <translation type="unfinished">Εξαγωγή...</translation>
+        <translation>Εξαγωγή...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1800"/>
@@ -39782,7 +39782,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="48"/>
         <source>Plant (=)</source>
-        <translation type="unfinished">Εγκατάσταση (=)</translation>
+        <translation>Εγκατάσταση (=)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="49"/>
@@ -39792,7 +39792,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="50"/>
         <source>Location (+)</source>
-        <translation type="unfinished">Τοποθεσία (+)</translation>
+        <translation>Τοποθεσία (+)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="51"/>
@@ -39808,7 +39808,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="64"/>
         <source> pt</source>
-        <translation type="unfinished"> pt</translation>
+        <translation> pt</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="65"/>
@@ -41908,19 +41908,19 @@ The other fields are not used.</source>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="787"/>
         <source>A wire cannot be connected to a nozzle: a nozzle takes a pipe.</source>
         <comment>connection refused between an electrical terminal and a nozzle</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ένας αγωγός δεν μπορεί να συνδεθεί σε στόμιο: ένα στόμιο δέχεται σωλήνωση.</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="791"/>
         <source>A line joins two terminals of the same medium: these connect different media (%1, %2).</source>
         <comment>connection refused between terminals of different media</comment>
-        <translation type="unfinished"></translation>
+        <translation>Μια γραμμή ενώνει δύο ακροδέκτες του ίδιου μέσου: αυτοί συνδέουν διαφορετικά μέσα (%1, %2).</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="797"/>
         <source>This nozzle is already connected: a nozzle takes one pipe. To branch a pipe, use a tee symbol.</source>
         <comment>pipe refused by a nozzle already connected</comment>
-        <translation type="unfinished"></translation>
+        <translation>Αυτό το στόμιο είναι ήδη συνδεδεμένο: ένα στόμιο δέχεται μία σωλήνωση. Για διακλάδωση σωλήνωσης, χρησιμοποιήστε ένα σύμβολο ταυ.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="802"/>
@@ -42235,17 +42235,17 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="61"/>
         <source>Layout</source>
-        <translation type="unfinished">Διάταξη</translation>
+        <translation>Διάταξη</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="63"/>
         <source>include headers</source>
-        <translation type="unfinished">Συμπερίληψη επικεφαλίδων</translation>
+        <translation>Συμπερίληψη επικεφαλίδων</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="70"/>
         <source>Preview</source>
-        <translation type="unfinished">Προεπισκόπηση</translation>
+        <translation>Προεπισκόπηση</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="110"/>
@@ -42255,17 +42255,17 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="115"/>
         <source>Save As... </source>
-        <translation type="unfinished">Αποθήκευση ως...</translation>
+        <translation>Αποθήκευση ως...</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="116"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Αρχεία CSV (*.csv)</translation>
+        <translation>Αρχεία CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="128"/>
         <source>Error</source>
-        <translation type="unfinished">Σφάλμα</translation>
+        <translation>Σφάλμα</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="129"/>
@@ -42280,47 +42280,47 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="6"/>
         <source>Text properties</source>
-        <translation type="unfinished">Ιδιότητες κειμένου</translation>
+        <translation>Ιδιότητες κειμένου</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="12"/>
         <source>Font</source>
-        <translation type="unfinished">Γραμματοσειρά</translation>
+        <translation>Γραμματοσειρά</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="32"/>
         <source>X :</source>
-        <translation type="unfinished">X :</translation>
+        <translation>X :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="49"/>
         <source>Y :</source>
-        <translation type="unfinished">Y :</translation>
+        <translation>Y :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="66"/>
         <source>Rotation :</source>
-        <translation type="unfinished">Περιστροφή:</translation>
+        <translation>Περιστροφή:</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="76"/>
         <source>°</source>
-        <translation type="unfinished">°</translation>
+        <translation>°</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="92"/>
         <source>Alignment</source>
-        <translation type="unfinished">Στοίχιση</translation>
+        <translation>Στοίχιση</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="99"/>
         <source>Color :</source>
-        <translation type="unfinished">Χρώμα:</translation>
+        <translation>Χρώμα:</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="116"/>
         <source>Frame the text</source>
-        <translation type="unfinished">Πλαίσιο στο κείμενο</translation>
+        <translation>Πλαίσιο στο κείμενο</translation>
     </message>
 </context>
 <context>
@@ -42333,7 +42333,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="148"/>
         <source>Sheet number</source>
-        <translation type="unfinished">Αριθμός σελίδας</translation>
+        <translation>Αριθμός σελίδας</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="149"/>
@@ -42358,7 +42358,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="153"/>
         <source>Cable type</source>
-        <translation type="unfinished">Τύπος καλωδίου</translation>
+        <translation>Τύπος καλωδίου</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="154"/>
@@ -42378,7 +42378,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="157"/>
         <source>Wire</source>
-        <translation type="unfinished">Αγωγός</translation>
+        <translation>Αγωγός</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="158"/>
@@ -42393,37 +42393,37 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="160"/>
         <source>Position</source>
-        <translation type="unfinished">Θέση</translation>
+        <translation>Θέση</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="161"/>
         <source>Stage</source>
-        <translation type="unfinished">Στάδιο</translation>
+        <translation>Επίπεδο</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="162"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="163"/>
         <source>Form</source>
-        <translation type="unfinished">Φόρμα</translation>
+        <translation>Μορφή</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="164"/>
         <source>Color</source>
-        <translation type="unfinished">Χρώμα</translation>
+        <translation>Χρώμα</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="165"/>
         <source>Section (mm²)</source>
-        <translation type="unfinished">Διατομή (mm²)</translation>
+        <translation>Διατομή (mm²)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="166"/>
         <source>Width (mm)</source>
-        <translation type="unfinished">Πλάτος (mm)</translation>
+        <translation>Πλάτος (mm)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="172"/>
@@ -42436,12 +42436,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="40"/>
         <source>Edit columns...</source>
-        <translation type="unfinished">Επεξεργασία στηλών...</translation>
+        <translation>Επεξεργασία στηλών...</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="41"/>
         <source>Refresh</source>
-        <translation type="unfinished">Ανανέωση</translation>
+        <translation>Ανανέωση</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="78"/>
@@ -42513,47 +42513,47 @@ The other fields are not used.</source>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="14"/>
         <location filename="../sources/ui/terminalpropertieswidget.h" line="50"/>
         <source>Terminal</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="20"/>
         <source>Type</source>
-        <translation type="unfinished">Τύπος</translation>
+        <translation>Τύπος</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="30"/>
         <source>Function</source>
-        <translation type="unfinished">Λειτουργία</translation>
+        <translation>Λειτουργία</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="40"/>
         <source>Form</source>
-        <translation type="unfinished">Φόρμα</translation>
+        <translation>Φόρμα</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="50"/>
         <source>Stage</source>
-        <translation type="unfinished">Στάδιο</translation>
+        <translation>Επίπεδο</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="60"/>
         <source>Section (mm²)</source>
-        <translation type="unfinished">Διατομή (mm²)</translation>
+        <translation>Διατομή (mm²)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="74"/>
         <source>Width (mm)</source>
-        <translation type="unfinished">Πλάτος (mm)</translation>
+        <translation>Πλάτος (mm)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="88"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Κατασκευαστής</translation>
+        <translation>Κατασκευαστής</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="102"/>
         <source>Color</source>
-        <translation type="unfinished">Χρώμα</translation>
+        <translation>Χρώμα</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="116"/>
@@ -42565,12 +42565,12 @@ The other fields are not used.</source>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="143"/>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="410"/>
         <source>None (default)</source>
-        <translation type="unfinished">Κανένα (προεπιλογή)</translation>
+        <translation>Κανένα (προεπιλογή)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="135"/>
         <source>%1 mm²</source>
-        <translation type="unfinished">%1 mm²</translation>
+        <translation>%1 mm²</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="138"/>
@@ -42585,12 +42585,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="401"/>
         <source> mm²</source>
-        <translation type="unfinished"> mm²</translation>
+        <translation> mm²</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="402"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
 </context>
 <context>
@@ -42598,32 +42598,32 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="52"/>
         <source>Available columns</source>
-        <translation type="unfinished">Διαθέσιμες στήλες</translation>
+        <translation>Διαθέσιμες στήλες</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="64"/>
         <source>Add the selected column</source>
-        <translation type="unfinished">Προσθήκη της επιλεγμένης στήλης</translation>
+        <translation>Προσθήκη της επιλεγμένης στήλης</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="65"/>
         <source>Remove the selected column</source>
-        <translation type="unfinished">Αφαίρεση της επιλεγμένης στήλης</translation>
+        <translation>Αφαίρεση της επιλεγμένης στήλης</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="66"/>
         <source>Move the selected column up</source>
-        <translation type="unfinished">Μετακίνηση της επιλεγμένης στήλης προς τα πάνω</translation>
+        <translation>Μετακίνηση της επιλεγμένης στήλης προς τα πάνω</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="67"/>
         <source>Move the selected column down</source>
-        <translation type="unfinished">Μετακίνηση της επιλεγμένης στήλης προς τα κάτω</translation>
+        <translation>Μετακίνηση της επιλεγμένης στήλης προς τα κάτω</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="75"/>
         <source>Table columns</source>
-        <translation type="unfinished">Στήλες πίνακα</translation>
+        <translation>Στήλες πίνακα</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="88"/>
@@ -42890,7 +42890,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="203"/>
         <source>Terminal block</source>
-        <translation type="unfinished">Ακροδέκτης</translation>
+        <translation>Ακροδέκτης</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="208"/>
@@ -43090,7 +43090,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="831"/>
         <source>Select</source>
-        <translation type="unfinished">Κατάσταση Λειτουργίας Επιλογής</translation>
+        <translation>Κατάσταση Λειτουργίας Επιλογής</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="832"/>
@@ -43217,12 +43217,12 @@ Delete the bridges the blocks hold now and rebuild them from the drawing? The br
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1705"/>
         <source>Below</source>
-        <translation type="unfinished">Κάτω</translation>
+        <translation>Κάτω</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1706"/>
         <source>Above</source>
-        <translation type="unfinished">Πάνω</translation>
+        <translation>Πάνω</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1738"/>
@@ -43246,12 +43246,12 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1818"/>
         <source>Bridging terminals together</source>
-        <translation type="unfinished">Γεφύρωση ακροδεκτών μεταξύ τους</translation>
+        <translation>Γεφύρωση ακροδεκτών μεταξύ τους</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1933"/>
         <source>Unapplied edits</source>
-        <translation type="unfinished">Μη εφαρμοσμένες αλλαγές</translation>
+        <translation>Μη εφαρμοσμένες αλλαγές</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1934"/>
@@ -43287,7 +43287,7 @@ Set it here anyway?</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1977"/>
         <source>Color</source>
-        <translation type="unfinished">Χρώμα</translation>
+        <translation>Χρώμα</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1996"/>
@@ -43864,7 +43864,7 @@ Double-click to go to the element</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="582"/>
         <source>Form</source>
-        <translation type="unfinished">Φόρμα</translation>
+        <translation>Φόρμα</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="583"/>
@@ -43961,7 +43961,7 @@ Ctrl+Return gives the cell back, Escape throws the text away.</source>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="73"/>
         <source> px</source>
         <comment>spinbox suffix of a width in pixels</comment>
-        <translation type="unfinished"> px</translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="74"/>
@@ -43974,7 +43974,7 @@ Ctrl+Return gives the cell back, Escape throws the text away.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="70"/>
         <source>Expand all</source>
-        <translation type="unfinished">Ανάπτυξη όλων</translation>
+        <translation>Ανάπτυξη όλων</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="71"/>
@@ -43984,7 +43984,7 @@ Ctrl+Return gives the cell back, Escape throws the text away.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="73"/>
         <source>Collapse all</source>
-        <translation type="unfinished">Σύμπτυξη όλων</translation>
+        <translation>Σύμπτυξη όλων</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="74"/>
@@ -44233,7 +44233,7 @@ Ctrl+Return gives the cell back, Escape throws the text away.</source>
     <message>
         <location filename="../sources/utils/textsizebox.cpp" line="45"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
 </context>
 <context>
@@ -44284,7 +44284,7 @@ Ctrl+Return gives the cell back, Escape throws the text away.</source>
         <location filename="../sources/titleblock/dimensionwidget.cpp" line="160"/>
         <source>Alignment:</source>
         <comment>default dialog label</comment>
-        <translation type="unfinished">Στοίχιση:</translation>
+        <translation>Στοίχιση:</translation>
     </message>
     <message>
         <location filename="../sources/titleblock/dimensionwidget.cpp" line="162"/>
@@ -44314,7 +44314,7 @@ Ctrl+Return gives the cell back, Escape throws the text away.</source>
         <location filename="../sources/titleblock/dimensionwidget.cpp" line="166"/>
         <source>Bottom</source>
         <comment>default dialog label</comment>
-        <translation type="unfinished">Κάτω</translation>
+        <translation>Κάτω</translation>
     </message>
     <message>
         <location filename="../sources/titleblock/dimensionwidget.cpp" line="167"/>
@@ -45411,7 +45411,7 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="156"/>
         <source>Diagram editors</source>
-        <translation type="unfinished">Επεξεργαστές διαγραμμάτων</translation>
+        <translation>Επεξεργαστές διαγραμμάτων</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="196"/>
@@ -45639,7 +45639,7 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="56"/>
         <source>Cross</source>
-        <translation type="unfinished">Σταυρός</translation>
+        <translation>Σταυρός</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="57"/>
@@ -45649,12 +45649,12 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
         <source>Draw nothing (project setting)</source>
-        <translation type="unfinished"></translation>
+        <translation>Να μη σχεδιάζεται τίποτα (ρύθμιση έργου)</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
         <source>Appearance</source>
-        <translation type="unfinished">Εμφάνιση</translation>
+        <translation>Εμφάνιση</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="64"/>
@@ -45679,7 +45679,7 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="69"/>
         <source>Position</source>
-        <translation type="unfinished">Θέση</translation>
+        <translation>Θέση</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="79"/>
@@ -45807,7 +45807,7 @@ The following variables can be used:
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="191"/>
         <source>Draw nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Να μη σχεδιάζεται τίποτα</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="207"/>
@@ -46132,7 +46132,7 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="99"/>
         <source>Symbol</source>
-        <translation type="unfinished">Σύμβολο</translation>
+        <translation>Σύμβολο</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="100"/>
@@ -46167,7 +46167,7 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="114"/>
         <source>Wire</source>
-        <translation type="unfinished">Αγωγός</translation>
+        <translation>Αγωγός</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="115"/>
@@ -46222,7 +46222,7 @@ Do you want to replace it?</source>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="130"/>
         <source>Cable</source>
-        <translation type="unfinished">Καλώδιο</translation>
+        <translation>Καλώδιο</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="131"/>

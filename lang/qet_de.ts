@@ -472,7 +472,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="29"/>
         <source>Search:</source>
-        <translation type="unfinished">Suchen:</translation>
+        <translation>Suchen:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="36"/>
@@ -542,17 +542,17 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="145"/>
         <source>Close</source>
-        <translation type="unfinished">Schließen</translation>
+        <translation>Schließen</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
         <source>Terminal plan</source>
-        <translation type="unfinished">Klemmenplan</translation>
+        <translation>Klemmenplan</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
         <source>Section</source>
-        <translation type="unfinished">Querschnitt</translation>
+        <translation>Abschnitt</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
@@ -567,7 +567,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="92"/>
         <source>Plant</source>
-        <translation type="unfinished">Anlage</translation>
+        <translation>Anlage</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="93"/>
@@ -1287,12 +1287,12 @@ Bemerkung: diese Optionen verhindern NICHT das automatische Nummerieren.</transl
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="64"/>
         <source>One line per article number and unit, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine Zeile je Artikelnummer und Einheit, unabhängig von Hersteller und Bestellnummer. Teile ohne Artikelnummer werden nach Hersteller und Bestellnummer zusammengefasst.</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="67"/>
         <source>Group by article number</source>
-        <translation type="unfinished"></translation>
+        <translation>Nach Artikelnummer zusammenfassen</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="77"/>
@@ -2502,12 +2502,12 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Core</source>
-        <translation type="unfinished">Ader</translation>
+        <translation>Ader</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Color</source>
-        <translation type="unfinished">Farbe</translation>
+        <translation>Farbe</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
@@ -2519,7 +2519,7 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Spare</source>
-        <translation type="unfinished">Reserve</translation>
+        <translation>Reserve</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="123"/>
@@ -2687,7 +2687,7 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the order number of an element.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Nummer, unter der dieses Kabel bestellt wird. Die Teileliste zählt das Kabel unter ihr, wie bei der Bestellnummer eines Elements.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
@@ -3031,7 +3031,7 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="528"/>
         <source>Cables</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="726"/>
@@ -3128,25 +3128,25 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="102"/>
         <source>Link it to the report %1 on folio %2</source>
         <extracomment>%1 is the key of the reports (a label or a wire function), %2 a folio</extracomment>
-        <translation type="unfinished">Mit dem Folienverweis %1 auf Seite %2 verknüpfen</translation>
+        <translation>Mit dem Folienverweis %1 auf Seite %2 verknüpfen</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="143"/>
         <source>Link it to %1 on folio %2</source>
         <extracomment>%1 is the device&apos;s label, %2 a folio</extracomment>
-        <translation type="unfinished">Mit %1 auf Seite %2 verknüpfen</translation>
+        <translation>Mit %1 auf Seite %2 verknüpfen</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="166"/>
         <source>Give it number %1 of %2</source>
         <extracomment>%1 is a number, %2 the name of an element numbering</extracomment>
-        <translation type="unfinished">Nummer %1 von %2 vergeben</translation>
+        <translation>Nummer %1 von %2 vergeben</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/checkfixes.cpp" line="169"/>
         <source>Give it the label %1</source>
         <extracomment>%1 is a label, such as &quot;-K3&quot;</extracomment>
-        <translation type="unfinished">Betriebsmittelkennzeichen %1 vergeben</translation>
+        <translation>Betriebsmittelkennzeichen %1 vergeben</translation>
     </message>
 </context>
 <context>
@@ -3321,19 +3321,19 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="420"/>
         <source>Nothing found, but not everything could be checked: see the list.</source>
-        <translation type="unfinished">Nichts gefunden, aber nicht alles konnte geprüft werden: siehe Liste.</translation>
+        <translation>Nichts gefunden, aber nicht alles konnte geprüft werden: siehe Liste.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="375"/>
         <source>%1: nothing found, not everything checked</source>
         <extracomment>%1 is the check</extracomment>
-        <translation type="unfinished">%1: nichts gefunden, nicht alles geprüft</translation>
+        <translation>%1: nichts gefunden, nicht alles geprüft</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="373"/>
         <source>%1: nothing found, %n accepted, not everything checked</source>
         <extracomment>%1 is the check; %n counts the findings the project accepted</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1: nichts gefunden, %n akzeptiert, nicht alles geprüft</numerusform>
             <numerusform>%1: nichts gefunden, %n akzeptiert, nicht alles geprüft</numerusform>
         </translation>
@@ -3383,7 +3383,7 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <source>%1
 Fix: %2</source>
         <extracomment>%1 is the finding, %2 what its correction does</extracomment>
-        <translation type="unfinished">%1
+        <translation>%1
 Beheben: %2</translation>
     </message>
     <message>
@@ -3392,20 +3392,20 @@ Beheben: %2</translation>
         <source>%1
 %2</source>
         <extracomment>%1 is the check&apos;s tool tip, %2 what it could not check</extracomment>
-        <translation type="unfinished">%1
+        <translation>%1
 %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="564"/>
         <source>Fix: %1</source>
         <extracomment>%1 is what the correction does, such as &quot;Link it to -K1 on folio 3&quot;</extracomment>
-        <translation type="unfinished">Beheben: %1</translation>
+        <translation>Beheben: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="700"/>
         <source>Done: %1. %2</source>
         <extracomment>%1 is what the correction did, %2 the summary of the new run</extracomment>
-        <translation type="unfinished">Erledigt: %1. %2</translation>
+        <translation>Erledigt: %1. %2</translation>
     </message>
 </context>
 <context>
@@ -3433,7 +3433,7 @@ Beheben: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="60"/>
         <source>Designation:</source>
-        <translation type="unfinished">Bezeichnung:</translation>
+        <translation>Bezeichnung:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="63"/>
@@ -3448,7 +3448,7 @@ Beheben: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="67"/>
         <source>Value</source>
-        <translation type="unfinished">Wert</translation>
+        <translation>Wert</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="112"/>
@@ -3471,7 +3471,7 @@ Beheben: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="201"/>
         <source>Delete</source>
-        <translation type="unfinished">Löschen</translation>
+        <translation>Löschen</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="214"/>
@@ -3525,7 +3525,7 @@ Beheben: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="301"/>
         <source>Default</source>
-        <translation type="unfinished">Standard</translation>
+        <translation>Standard</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="350"/>
@@ -3557,7 +3557,7 @@ Beheben: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="390"/>
         <source>Name:</source>
-        <translation type="unfinished">Name:</translation>
+        <translation>Name:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="396"/>
@@ -3999,12 +3999,12 @@ Beheben: %2</translation>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="224"/>
         <source>Text at each end of the conductor</source>
-        <translation type="unfinished">Text an beiden Leiterenden</translation>
+        <translation>Text an beiden Leiterenden</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="221"/>
         <source>The conductor&apos;s text is also written at each end of the conductor, along its direction.</source>
-        <translation type="unfinished">Der Leitertext steht zusätzlich an beiden Enden des Leiters, in seiner Richtung.</translation>
+        <translation>Der Leitertext steht zusätzlich an beiden Enden des Leiters, in seiner Richtung.</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="248"/>
@@ -6529,7 +6529,7 @@ Auswählen, welches Kabel er schirmt?</translation>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="320"/>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
         <source>Cable</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
@@ -7115,17 +7115,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3839"/>
         <source>Schematic</source>
-        <translation type="unfinished">Schematisch</translation>
+        <translation>Schematisch</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3840"/>
         <source>Realistic (push-in)</source>
-        <translation type="unfinished">Realistisch (Federzug, Push-in)</translation>
+        <translation>Realistisch (Federzug, Push-in)</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3841"/>
         <source>Realistic (screw)</source>
-        <translation type="unfinished">Realistisch (Schraubklemme)</translation>
+        <translation>Realistisch (Schraubklemme)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramview.cpp" line="3864"/>
@@ -7149,32 +7149,32 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3960"/>
         <source>Align left</source>
-        <translation type="unfinished">Linksbündig ausrichten</translation>
+        <translation>Linksbündig ausrichten</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3961"/>
         <source>Centre horizontally</source>
-        <translation type="unfinished">Horizontal zentrieren</translation>
+        <translation>Horizontal zentrieren</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3962"/>
         <source>Align right</source>
-        <translation type="unfinished">Rechtsbündig ausrichten</translation>
+        <translation>Rechtsbündig ausrichten</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3963"/>
         <source>Align top</source>
-        <translation type="unfinished">Oben ausrichten</translation>
+        <translation>Oben ausrichten</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3964"/>
         <source>Centre vertically</source>
-        <translation type="unfinished">Vertikal zentrieren</translation>
+        <translation>Vertikal zentrieren</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3965"/>
         <source>Align bottom</source>
-        <translation type="unfinished">Unten ausrichten</translation>
+        <translation>Unten ausrichten</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="4120"/>
@@ -8468,22 +8468,22 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Part</source>
-        <translation type="unfinished">Teil</translation>
+        <translation>Teil</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Hersteller</translation>
+        <translation>Hersteller</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="137"/>
         <source>Content</source>
-        <translation type="unfinished">Inhalt</translation>
+        <translation>Inhalt</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="139"/>
@@ -8503,7 +8503,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="144"/>
         <source>Remove</source>
-        <translation type="unfinished">Entfernen</translation>
+        <translation>Entfernen</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="159"/>
@@ -8543,7 +8543,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="182"/>
         <source>Category:</source>
-        <translation type="unfinished">Kategorie:</translation>
+        <translation>Kategorie:</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="187"/>
@@ -8588,7 +8588,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="263"/>
         <source>Preview</source>
-        <translation type="unfinished">Vorschau</translation>
+        <translation>Vorschau</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="290"/>
@@ -8604,7 +8604,7 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
         <source>Cancel</source>
-        <translation type="unfinished">Abbrechen</translation>
+        <translation>Abbrechen</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="398"/>
@@ -8616,7 +8616,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="407"/>
         <source>EPLAN parts (*.edz)</source>
-        <translation type="unfinished">EPLAN-Dateien (*.edz)</translation>
+        <translation>EPLAN-Dateien (*.edz)</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="417"/>
@@ -9056,7 +9056,7 @@ Erstellen?</translation>
     <message>
         <location filename="../sources/elementdialog.cpp" line="122"/>
         <source>Search...</source>
-        <translation type="unfinished">Suchen...</translation>
+        <translation>Suchen...</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="128"/>
@@ -9638,32 +9638,32 @@ Fortfahren?</translation>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1236"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1273"/>
         <source>Cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Bild für den Schaltschrankaufbau</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="429"/>
         <source>A picture of the device, drawn for it in a cabinet layout: an SVG, PNG or JPEG file, or another symbol of the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Bild des Geräts, das im Schaltschrankaufbau für das Gerät gezeichnet wird: eine SVG-, PNG- oder JPEG-Datei oder ein anderes Symbol der Sammlung.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="476"/>
         <source>Convert to SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>In SVG umwandeln</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="479"/>
         <source>Embed the chosen symbol as an SVG, so the picture does not depend on the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das gewählte Symbol als SVG einbetten, damit das Bild nicht von der Sammlung abhängt.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="486"/>
         <source>Choose…</source>
-        <translation type="unfinished">Wählen…</translation>
+        <translation>Wählen…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="496"/>
         <source>Clear</source>
-        <translation type="unfinished">Leeren</translation>
+        <translation>Leeren</translation>
     </message>
     <message>
         <source>Potential separation</source>
@@ -9967,62 +9967,62 @@ Fortfahren?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1082"/>
         <source>File…</source>
-        <translation type="unfinished"></translation>
+        <translation>Datei…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1083"/>
         <source>Symbol…</source>
-        <translation type="unfinished"></translation>
+        <translation>Symbol…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1102"/>
         <source>Embedded %1 file</source>
-        <translation type="unfinished"></translation>
+        <translation>Eingebettete %1-Datei</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1109"/>
         <source>%1 (not found)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (nicht gefunden)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1179"/>
         <source>File too large</source>
-        <translation type="unfinished"></translation>
+        <translation>Datei zu groß</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1180"/>
         <source>The picture is %1 KB, more than the 100 KB a symbol may embed. Use a simple drawing or icon rather than a photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Bild ist %1 KB groß, mehr als die 100 KB, die ein Symbol einbetten darf. Verwenden Sie eine einfache Zeichnung oder ein Icon statt eines Fotos.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1193"/>
         <source>Choose a cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Bild für den Schaltschrankaufbau wählen</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1194"/>
         <source>Pictures (*.svg *.png *.jpg *.jpeg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilder (*.svg *.png *.jpg *.jpeg)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1201"/>
         <source>The file could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Datei konnte nicht gelesen werden.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1213"/>
         <source>The file is not a picture that can be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Datei ist kein lesbares Bild.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1237"/>
         <source>A symbol embedded in a project can&apos;t be used: it would not be found when that project is not open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein in ein Projekt eingebettetes Symbol kann nicht verwendet werden: Es würde nicht gefunden, wenn dieses Projekt nicht geöffnet ist.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1274"/>
         <source>The symbol could not be converted to SVG.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Symbol konnte nicht in SVG umgewandelt werden.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1550"/>
@@ -10351,7 +10351,7 @@ Fortfahren?</translation>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="879"/>
         <source>Type: %1</source>
-        <translation type="unfinished">Typ: %1</translation>
+        <translation>Typ: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.h" line="53"/>
@@ -12626,22 +12626,22 @@ In diesem Fall wird das Feld &quot;Inkrementierung&quot; ignoriert.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="41"/>
         <source>Higher-level function (==):</source>
-        <translation type="unfinished">Funktion auf höherer Ebene (==)</translation>
+        <translation>Funktion auf höherer Ebene (==)</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="42"/>
         <source>Plant:</source>
-        <translation type="unfinished">Anlage:</translation>
+        <translation>Anlage:</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="43"/>
         <source>Higher-level location (++):</source>
-        <translation type="unfinished">Standort auf höherer Ebene (++)</translation>
+        <translation>Standort auf höherer Ebene (++)</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="44"/>
         <source>Location:</source>
-        <translation type="unfinished">Ort:</translation>
+        <translation>Ort:</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="45"/>
@@ -12651,12 +12651,12 @@ In diesem Fall wird das Feld &quot;Inkrementierung&quot; ignoriert.
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="46"/>
         <source>Folio group:</source>
-        <translation type="unfinished">Seitengruppe:</translation>
+        <translation>Seitengruppe:</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="47"/>
         <source>Folio sub-group:</source>
-        <translation type="unfinished">Seiten-Untergruppe:</translation>
+        <translation>Seiten-Untergruppe:</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="59"/>
@@ -12878,12 +12878,12 @@ Texte und Zahlen sind ebenso erlaubt.</translation>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Name</source>
-        <translation type="unfinished">Name</translation>
+        <translation>Name</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
@@ -12898,7 +12898,7 @@ Texte und Zahlen sind ebenso erlaubt.</translation>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="144"/>
         <source>Insert</source>
-        <translation type="unfinished">Einfügen</translation>
+        <translation>Einfügen</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="218"/>
@@ -13764,32 +13764,32 @@ Hier unten kann der Standardwert dieses Textfeldes für Ihre eigenen Bauteile de
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
         <source>Show where each wire of a joined terminal block is drawn in terminal strip plans</source>
-        <translation type="unfinished"></translation>
+        <translation>In Klemmenplänen anzeigen, wo jeder Leiter einer zusammengefassten Klemme gezeichnet ist</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
         <source>With the wires drawn above the strip: a terminal block drawn by several joined symbols has wires on several folios, and each wire says which folio and position its symbol is at, after where it lands (K1:A1 (12-C4)).</source>
-        <translation type="unfinished"></translation>
+        <translation>Wenn die Leiter über der Klemmleiste gezeichnet werden: Eine mit mehreren zusammengefassten Symbolen gezeichnete Klemme hat Leiter auf mehreren Seiten, und jeder Leiter gibt nach seinem Ziel an, auf welcher Seite und Position sein Symbol steht (K1:A1 (12-C4)).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
         <source>Write the cross-references of a terminal or connector plan on one line</source>
-        <translation type="unfinished"></translation>
+        <translation>Querverweise eines Klemmen- oder Steckerplans in eine Zeile schreiben</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
         <source>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktiviert: Die Querverweise an den Klemmen werden alle auf dieselbe Größe verkleinert, bis der längste passt. Deaktiviert: Ein langer Querverweis wird auf mehrere Zeilen umbrochen, die die Klemme abschneidet. Nur für ein Layout, das sie senkrecht schreibt, wie das Standardlayout.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="309"/>
         <source>Shrink the name in the header of a terminal or connector plan until it fits</source>
-        <translation type="unfinished"></translation>
+        <translation>Name im Kopf eines Klemmen- oder Steckerplans verkleinern, bis er passt</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="312"/>
         <source>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktiviert: Anlage, Ort und Name werden kleiner geschrieben, wenn sie für den Kopf zu lang sind. Deaktiviert: Ein zu langes Wort wird abgeschnitten.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="319"/>
@@ -13869,12 +13869,12 @@ Hier unten kann der Standardwert dieses Textfeldes für Ihre eigenen Bauteile de
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="595"/>
         <source>Where symbols overlap, click the one whose lines are nearest</source>
-        <translation type="unfinished"></translation>
+        <translation>Bei überlappenden Symbolen das anklicken, dessen Linien am nächsten liegen</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="598"/>
         <source>Unticked, a click takes the topmost symbol, even in an empty corner of it. A click inside a symbol with no other near it always takes that symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation>Deaktiviert nimmt ein Klick das oberste Symbol, auch in einer leeren Ecke davon. Ein Klick in ein Symbol ohne ein anderes in der Nähe nimmt immer dieses Symbol.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="608"/>
@@ -13954,12 +13954,12 @@ Hier unten kann der Standardwert dieses Textfeldes für Ihre eigenen Bauteile de
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
         <source>Cut and paste keeps the label and the links of an element</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausschneiden und Einfügen behält das Kennzeichen und die Verknüpfungen eines Elements</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="799"/>
         <source>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine Spule, ein Kontakt oder ein Folienverweis, der ausgeschnitten und im selben Projekt eingefügt wird, behält sein Kennzeichen und bleibt mit denselben Elementen verknüpft. Dieses erste Einfügen behält das Kennzeichen unabhängig von der Option darüber. Ein zweites Einfügen erzeugt eine Kopie.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="808"/>
@@ -14100,12 +14100,12 @@ Hier unten kann der Standardwert dieses Textfeldes für Ihre eigenen Bauteile de
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1024"/>
         <source>Check the project while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Projekt beim Zeichnen prüfen</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1027"/>
         <source>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurz nach jeder Bearbeitung meldet die Statusleiste, was sie verursacht hat: ein doppelt verwendetes Kennzeichen oder eine doppelte Leiternummer, ein Leiter in zwei Kabeln, zu viele Leiter an einer Klemme, nicht zusammenpassende Potenzialtypen oder Kabeladern. Fundstellen, die das Projekt schon hatte, werden nicht wiederholt; das Prüfungsfenster listet alle auf. Dann werden alle Seiten eines Projekts beim Öffnen gelesen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1034"/>
@@ -14143,7 +14143,7 @@ Hier unten kann der Standardwert dieses Textfeldes für Ihre eigenen Bauteile de
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1157"/>
         <source>Layers</source>
-        <translation type="unfinished">Layers</translation>
+        <translation>Layers</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1163"/>
@@ -14296,7 +14296,7 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1516"/>
         <source>Cable</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1574"/>
@@ -15862,7 +15862,7 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="86"/>
         <source>Restore proportions</source>
-        <translation type="unfinished">Proportionen wiederherstellen</translation>
+        <translation>Proportionen wiederherstellen</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="88"/>
@@ -15892,7 +15892,7 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="95"/>
         <source>Height :</source>
-        <translation type="unfinished">Höhe:</translation>
+        <translation>Höhe:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="96"/>
@@ -15938,7 +15938,7 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
         <location filename="../sources/editor/ui/imageeditor.cpp" line="201"/>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="222"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Bild einfügen</translation>
+        <translation>Bild einfügen</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="202"/>
@@ -15984,7 +15984,7 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="394"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Die Größe eines Bildes ändern</translation>
+        <translation>Die Größe eines Bildes ändern</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="409"/>
@@ -15994,7 +15994,7 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="426"/>
         <source>Replace an image</source>
-        <translation type="unfinished">Ein Bild ersetzen</translation>
+        <translation>Ein Bild ersetzen</translation>
     </message>
 </context>
 <context>
@@ -16228,7 +16228,7 @@ Mit dem Import dieser Datei bestätigen Sie, dass:
     <message>
         <location filename="../sources/import/importconsent.cpp" line="86"/>
         <source>I have read and accept these terms and conditions.</source>
-        <translation type="unfinished">Ich habe diese Bedingungen gelesen und akzeptiere sie.</translation>
+        <translation>Ich habe diese Bedingungen gelesen und akzeptiere sie.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="91"/>
@@ -16646,85 +16646,85 @@ Please use the advanced editor for this.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="150"/>
         <source>Join to a terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Mit einer Klemme zusammenfassen</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="153"/>
         <source>This symbol becomes one more drawing of the terminal block you choose: the block has the wires of all its symbols, and is one terminal in the lists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieses Symbol wird zu einer weiteren Darstellung der gewählten Klemme: Die Klemme hat die Leiter aller ihrer Symbole und ist in den Listen eine einzige Klemme.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="162"/>
         <source>Filter</source>
-        <translation type="unfinished">Filter</translation>
+        <translation>Filter</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal strip</source>
-        <translation type="unfinished"></translation>
+        <translation>Klemmleiste</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Klemme</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Drawn at</source>
-        <translation type="unfinished"></translation>
+        <translation>Gezeichnet bei</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Clamping points taken</source>
-        <translation type="unfinished"></translation>
+        <translation>Belegte Klemmstellen</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="171"/>
         <source>Stage</source>
-        <translation type="unfinished">Etage</translation>
+        <translation>Etage</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="177"/>
         <source>1, 2, ... in pin order</source>
-        <translation type="unfinished">1, 2, ... in Reihenfolge der Pins</translation>
+        <translation>1, 2, ... in Reihenfolge der Pins</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="178"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Welchen Klemmstellen der Klemme die Anschlusspunkte dieses Symbols entsprechen, in ihrer Reihenfolge (von oben nach unten, dann von links nach rechts): „3,4“ oder „3-4“.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="184"/>
         <source>Clamping points:</source>
-        <translation type="unfinished">Klemmstellen:</translation>
+        <translation>Klemmstellen:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="192"/>
         <source>Give this symbol the label of the terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Diesem Symbol das Kennzeichen der Klemme geben</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="200"/>
         <source>Join</source>
-        <translation type="unfinished">Verbinden</translation>
+        <translation>Zusammenfassen</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="549"/>
         <source>This block has fewer free clamping points than this symbol has connection points. Taken: %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Diese Klemme hat weniger freie Klemmstellen, als dieses Symbol Anschlusspunkte hat. Belegt: %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="584"/>
         <source>Already taken in this block: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>In dieser Klemme schon belegt: Klemmstellen %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="589"/>
         <source>Also named by a symbol of this block that has no wire yet: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Auch von einem Symbol dieser Klemme angegeben, das noch keinen Leiter hat: Klemmstellen %1.</translation>
     </message>
 </context>
 <context>
@@ -17540,7 +17540,7 @@ Bringen Sie sie zuerst auf eine Klemmleiste.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1010"/>
         <source>Waiting for the device with this ID.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wartet auf das Gerät mit dieser ID.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1077"/>
@@ -17550,7 +17550,7 @@ Bringen Sie sie zuerst auf eine Klemmleiste.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1087"/>
         <source>No device has the ID %1 yet: this contact waits for it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Noch hat kein Gerät die ID %1: Dieser Kontakt wartet darauf.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1091"/>
@@ -17683,7 +17683,7 @@ Bringen Sie sie zuerst auf eine Klemmleiste.</translation>
     <message>
         <location filename="../sources/projectcheck/livecheck.cpp" line="182"/>
         <source>Check while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Prüfung beim Zeichnen</translation>
     </message>
 </context>
 <context>
@@ -18482,7 +18482,7 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="191"/>
         <source>Apply</source>
-        <translation type="unfinished">Anwenden</translation>
+        <translation>Anwenden</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="193"/>
@@ -18497,7 +18497,7 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="227"/>
         <source>Select all</source>
-        <translation type="unfinished">Alles auswählen</translation>
+        <translation>Alles auswählen</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="228"/>
@@ -18514,7 +18514,7 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="247"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="319"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Hersteller</translation>
+        <translation>Hersteller</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="248"/>
@@ -18545,13 +18545,13 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="287"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="538"/>
         <source>All manufacturers</source>
-        <translation type="unfinished">Alle Hersteller</translation>
+        <translation>Alle Hersteller</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="293"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="540"/>
         <source>All categories</source>
-        <translation type="unfinished">Alle Kategorien</translation>
+        <translation>Alle Kategorien</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="297"/>
@@ -18561,17 +18561,17 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="318"/>
         <source>Category</source>
-        <translation type="unfinished">Kategorie</translation>
+        <translation>Kategorie</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="320"/>
         <source>Article number</source>
-        <translation type="unfinished">Artikelnummer</translation>
+        <translation>Artikelnummer</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="321"/>
         <source>Order number</source>
-        <translation type="unfinished">Bestellnummer</translation>
+        <translation>Bestellnummer</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="322"/>
@@ -18581,7 +18581,7 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="323"/>
         <source>Description</source>
-        <translation type="unfinished">Beschreibung</translation>
+        <translation>Beschreibung</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="345"/>
@@ -18602,12 +18602,12 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="388"/>
         <source>Cancel</source>
-        <translation type="unfinished">Abbrechen</translation>
+        <translation>Abbrechen</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="394"/>
         <source>Close</source>
-        <translation type="unfinished">Schließen</translation>
+        <translation>Schließen</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="422"/>
@@ -18990,7 +18990,7 @@ Möchten Sie diesen Slave-Kontakt trotzdem verbinden?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="705"/>
         <source>The color of each core, separated by a comma and in the order of the cores.</source>
-        <translation type="unfinished">Die Farbe jeder Ader, durch Kommas getrennt und in der Reihenfolge der Adern.</translation>
+        <translation>Die Farbe jeder Ader, durch Kommas getrennt und in der Reihenfolge der Adern.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="733"/>
@@ -20026,12 +20026,12 @@ Ignoriert: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
@@ -20121,7 +20121,7 @@ Ignoriert: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1243"/>
         <source> mm</source>
-        <translation type="unfinished">mm</translation>
+        <translation>mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1257"/>
@@ -20151,7 +20151,7 @@ Ignoriert: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1302"/>
         <source>Redo</source>
-        <translation type="unfinished">Wiederholen</translation>
+        <translation>Wiederholen</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1306"/>
@@ -20174,7 +20174,7 @@ Ignoriert: %3</translation>
         <location filename="../sources/panel/panel3dview.cpp" line="1376"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1438"/>
         <source>Apply</source>
-        <translation type="unfinished">Anwenden</translation>
+        <translation>Anwenden</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1324"/>
@@ -20673,54 +20673,54 @@ Ignoriert: %3</translation>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="108"/>
         <source>Single enclosure, free-standing</source>
-        <translation type="unfinished">Einzelschrank, frei stehend</translation>
+        <translation>Einzelschrank, frei stehend</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="109"/>
         <source>Single enclosure, against a wall</source>
-        <translation type="unfinished">Einzelschrank, an der Wand</translation>
+        <translation>Einzelschrank, an der Wand</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="110"/>
         <source>First or last of a row, free-standing</source>
-        <translation type="unfinished">Anfang oder Ende einer Reihe, frei stehend</translation>
+        <translation>Anfang oder Ende einer Reihe, frei stehend</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="111"/>
         <source>First or last of a row, against a wall</source>
-        <translation type="unfinished">Anfang oder Ende einer Reihe, an der Wand</translation>
+        <translation>Anfang oder Ende einer Reihe, an der Wand</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="112"/>
         <source>Middle of a row, free-standing</source>
-        <translation type="unfinished">Mitte einer Reihe, frei stehend</translation>
+        <translation>Mitte einer Reihe, frei stehend</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="113"/>
         <source>Middle of a row, against a wall</source>
-        <translation type="unfinished">Mitte einer Reihe, an der Wand</translation>
+        <translation>Mitte einer Reihe, an der Wand</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="114"/>
         <source>Middle of a row, against a wall, top covered</source>
-        <translation type="unfinished">Mitte einer Reihe, an der Wand, Dach abgedeckt</translation>
+        <translation>Mitte einer Reihe, an der Wand, Dach abgedeckt</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="221"/>
         <location filename="../sources/panel/panelclimate.cpp" line="442"/>
         <location filename="../sources/panel/panelclimate.cpp" line="468"/>
         <source>layout</source>
-        <translation type="unfinished">Aufbau</translation>
+        <translation>Aufbau</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="218"/>
         <source>schematic</source>
-        <translation type="unfinished">Schaltplan</translation>
+        <translation>Schaltplan</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="196"/>
         <source>symbol</source>
-        <translation type="unfinished">Symbol</translation>
+        <translation>Symbol</translation>
     </message>
 </context>
 <context>
@@ -20728,233 +20728,233 @@ Ignoriert: %3</translation>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="294"/>
         <source>Heat balance of the enclosure</source>
-        <translation type="unfinished">Wärmebilanz des Schaltschranks</translation>
+        <translation>Wärmebilanz des Schaltschranks</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="318"/>
         <source>Which faces of the enclosure give off heat (surface factors of IEC/TR 60890)</source>
-        <translation type="unfinished">Welche Flächen des Schaltschranks Wärme abgeben (Flächenfaktoren nach IEC/TR 60890)</translation>
+        <translation>Welche Flächen des Schaltschranks Wärme abgeben (Flächenfaktoren nach IEC/TR 60890)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="322"/>
         <source>The warmest air the devices allow inside the enclosure</source>
-        <translation type="unfinished">Die wärmste Luft, die die Geräte im Schaltschrank zulassen</translation>
+        <translation>Die wärmste Luft, die die Geräte im Schaltschrank zulassen</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="325"/>
         <source>The coldest air the devices allow inside the enclosure</source>
-        <translation type="unfinished">Die kälteste Luft, die die Geräte im Schaltschrank zulassen</translation>
+        <translation>Die kälteste Luft, die die Geräte im Schaltschrank zulassen</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="327"/>
         <source>Heat transfer coefficient of the walls. 3.85 is 1/(0.13 + 0.13): still air on both sides of a thin metal wall (EN ISO 6946)</source>
-        <translation type="unfinished">Wärmedurchgangskoeffizient der Wände. 3,85 ist 1/(0,13 + 0,13): ruhende Luft auf beiden Seiten einer dünnen Metallwand (EN ISO 6946)</translation>
+        <translation>Wärmedurchgangskoeffizient der Wände. 3,85 ist 1/(0,13 + 0,13): ruhende Luft auf beiden Seiten einer dünnen Metallwand (EN ISO 6946)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="331"/>
         <source>The share of the devices&apos; power loss there at the same time (1: all at full load)</source>
-        <translation type="unfinished">Der Anteil der Verlustleistung der Geräte, der gleichzeitig auftritt (1: alle unter Volllast)</translation>
+        <translation>Der Anteil der Verlustleistung der Geräte, der gleichzeitig auftritt (1: alle unter Volllast)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="333"/>
         <source>Power loss not in the table: wiring, busbars, devices not on the layout</source>
-        <translation type="unfinished">Verlustleistung, die nicht in der Tabelle steht: Verdrahtung, Sammelschienen, Geräte außerhalb des Aufbaus</translation>
+        <translation>Verlustleistung, die nicht in der Tabelle steht: Verdrahtung, Sammelschienen, Geräte außerhalb des Aufbaus</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="336"/>
         <source>estimated: %1 mm</source>
-        <translation type="unfinished">geschätzt: %1 mm</translation>
+        <translation>geschätzt: %1 mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="343"/>
         <source>Enclosure</source>
-        <translation type="unfinished">Schaltschrank</translation>
+        <translation>Schaltschrank</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="345"/>
         <source>Installation:</source>
-        <translation type="unfinished">Aufstellung:</translation>
+        <translation>Aufstellung:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="346"/>
         <source>Width:</source>
-        <translation type="unfinished">Breite:</translation>
+        <translation>Breite:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="347"/>
         <source>Height:</source>
-        <translation type="unfinished">Höhe:</translation>
+        <translation>Höhe:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="348"/>
         <source>Depth:</source>
-        <translation type="unfinished">Tiefe:</translation>
+        <translation>Tiefe:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="349"/>
         <source>Heat transfer of the walls k:</source>
-        <translation type="unfinished">Wärmedurchgang der Wände k:</translation>
+        <translation>Wärmedurchgang der Wände k:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="350"/>
         <source>Highest ambient temperature:</source>
-        <translation type="unfinished">Höchste Umgebungstemperatur:</translation>
+        <translation>Höchste Umgebungstemperatur:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="351"/>
         <source>Highest inside temperature allowed:</source>
-        <translation type="unfinished">Höchste zulässige Innentemperatur:</translation>
+        <translation>Höchste zulässige Innentemperatur:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="352"/>
         <source>Lowest ambient temperature:</source>
-        <translation type="unfinished">Niedrigste Umgebungstemperatur:</translation>
+        <translation>Niedrigste Umgebungstemperatur:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="353"/>
         <source>Lowest inside temperature allowed:</source>
-        <translation type="unfinished">Niedrigste zulässige Innentemperatur:</translation>
+        <translation>Niedrigste zulässige Innentemperatur:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="354"/>
         <source>Simultaneity factor:</source>
-        <translation type="unfinished">Gleichzeitigkeitsfaktor:</translation>
+        <translation>Gleichzeitigkeitsfaktor:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="355"/>
         <source>Further power loss:</source>
-        <translation type="unfinished">Weitere Verlustleistung:</translation>
+        <translation>Weitere Verlustleistung:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>Device</source>
-        <translation type="unfinished">Gerät</translation>
+        <translation>Gerät</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>Power loss (W)</source>
-        <translation type="unfinished">Verlustleistung (W)</translation>
+        <translation>Verlustleistung (W)</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>From</source>
-        <translation type="unfinished">Herkunft</translation>
+        <translation>Herkunft</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="361"/>
         <source>The power loss of each device; a value typed here, 0 included, is kept by the device on the layout (information power_loss_w). Clear the cell to take the value of the symbol or the schematic again.</source>
-        <translation type="unfinished">Die Verlustleistung jedes Geräts; ein hier eingegebener Wert, auch 0, wird am Gerät des Aufbaus gespeichert (Information power_loss_w). Zelle leeren, um wieder den Wert des Symbols oder des Schaltplans zu nehmen.</translation>
+        <translation>Die Verlustleistung jedes Geräts; ein hier eingegebener Wert, auch 0, wird am Gerät des Aufbaus gespeichert (Information power_loss_w). Zelle leeren, um wieder den Wert des Symbols oder des Schaltplans zu nehmen.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="388"/>
         <source>A guide value for planning: even power loss, mixed air inside, sea level. It does not replace the verification of the temperature rise of IEC 61439-1.</source>
-        <translation type="unfinished">Ein Richtwert für die Planung: gleichmäßig verteilte Verlustleistung, durchmischte Innenluft, Meereshöhe. Er ersetzt nicht den Erwärmungsnachweis nach IEC 61439-1.</translation>
+        <translation>Ein Richtwert für die Planung: gleichmäßig verteilte Verlustleistung, durchmischte Innenluft, Meereshöhe. Er ersetzt nicht den Erwärmungsnachweis nach IEC 61439-1.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="480"/>
         <source>A size not given is estimated from the mounting surface.</source>
-        <translation type="unfinished">Ein nicht angegebenes Maß wird aus der Montagefläche geschätzt.</translation>
+        <translation>Ein nicht angegebenes Maß wird aus der Montagefläche geschätzt.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="485"/>
         <source>Power loss of the devices</source>
-        <translation type="unfinished">Verlustleistung der Geräte</translation>
+        <translation>Verlustleistung der Geräte</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="485"/>
         <location filename="../sources/panel/panelclimate.cpp" line="487"/>
         <source>%1 W</source>
-        <translation type="unfinished">%1 W</translation>
+        <translation>%1 W</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="486"/>
         <source>Devices without power loss</source>
-        <translation type="unfinished">Geräte ohne Verlustleistung</translation>
+        <translation>Geräte ohne Verlustleistung</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="487"/>
         <source>Power loss counted P</source>
-        <translation type="unfinished">Gerechnete Verlustleistung P</translation>
+        <translation>Gerechnete Verlustleistung P</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="488"/>
         <source>Effective surface A&lt;sub&gt;e&lt;/sub&gt;</source>
-        <translation type="unfinished">Wirksame Oberfläche A&lt;sub&gt;e&lt;/sub&gt;</translation>
+        <translation>Wirksame Oberfläche A&lt;sub&gt;e&lt;/sub&gt;</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="488"/>
         <source>%1 m²</source>
-        <translation type="unfinished">%1 m²</translation>
+        <translation>%1 m²</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="489"/>
         <source>Heat through the walls k·A&lt;sub&gt;e&lt;/sub&gt;</source>
-        <translation type="unfinished">Wärmedurchgang der Wände k·A&lt;sub&gt;e&lt;/sub&gt;</translation>
+        <translation>Wärmedurchgang der Wände k·A&lt;sub&gt;e&lt;/sub&gt;</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="489"/>
         <source>%1 W/K</source>
-        <translation type="unfinished">%1 W/K</translation>
+        <translation>%1 W/K</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="490"/>
         <source>Temperature rise without cooling</source>
-        <translation type="unfinished">Übertemperatur ohne Kühlung</translation>
+        <translation>Übertemperatur ohne Kühlung</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="490"/>
         <source>%1 K</source>
-        <translation type="unfinished">%1 K</translation>
+        <translation>%1 K</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="491"/>
         <source>Inside without cooling</source>
-        <translation type="unfinished">Innen ohne Kühlung</translation>
+        <translation>Innen ohne Kühlung</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="491"/>
         <source>%1 °C</source>
-        <translation type="unfinished">%1 °C</translation>
+        <translation>%1 °C</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="494"/>
         <source>No cooling needed: the walls give off the power loss below %1 °C inside.</source>
-        <translation type="unfinished">Keine Kühlung nötig: die Wände geben die Verlustleistung unter %1 °C innen ab.</translation>
+        <translation>Keine Kühlung nötig: die Wände geben die Verlustleistung unter %1 °C innen ab.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="497"/>
         <source>Cooling needed: take away %1 W to keep %2 °C inside.</source>
-        <translation type="unfinished">Kühlung nötig: %1 W abführen, um innen %2 °C zu halten.</translation>
+        <translation>Kühlung nötig: %1 W abführen, um innen %2 °C zu halten.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="501"/>
         <source>Filter fan: at least %1 m³/h</source>
-        <translation type="unfinished">Filterlüfter: mindestens %1 m³/h</translation>
+        <translation>Filterlüfter: mindestens %1 m³/h</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="502"/>
         <source>Air/air heat exchanger: at least %1 W/K</source>
-        <translation type="unfinished">Luft/Luft-Wärmetauscher: mindestens %1 W/K</translation>
+        <translation>Luft/Luft-Wärmetauscher: mindestens %1 W/K</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="504"/>
         <source>The air outside is not cooler than allowed inside: a fan or a heat exchanger cannot do it.</source>
-        <translation type="unfinished">Die Luft außen ist nicht kühler als innen zulässig: ein Lüfter oder Wärmetauscher reicht nicht.</translation>
+        <translation>Die Luft außen ist nicht kühler als innen zulässig: ein Lüfter oder Wärmetauscher reicht nicht.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="510"/>
         <source>Heating needed: bring in %1 W to keep %2 °C inside at %3 °C outside, devices off.</source>
-        <translation type="unfinished">Heizung nötig: %1 W zuführen, um innen %2 °C bei %3 °C außen zu halten, Geräte aus.</translation>
+        <translation>Heizung nötig: %1 W zuführen, um innen %2 °C bei %3 °C außen zu halten, Geräte aus.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="513"/>
         <source>No heating needed.</source>
-        <translation type="unfinished">Keine Heizung nötig.</translation>
+        <translation>Keine Heizung nötig.</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="522"/>
         <source>edit heat balance of %1</source>
-        <translation type="unfinished">Wärmebilanz von %1 bearbeiten</translation>
+        <translation>Wärmebilanz von %1 bearbeiten</translation>
     </message>
 </context>
 <context>
@@ -21599,12 +21599,12 @@ Ignoriert: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="253"/>
         <source>Heat balance of the enclosure...</source>
-        <translation type="unfinished">Wärmebilanz des Schaltschranks...</translation>
+        <translation>Wärmebilanz des Schaltschranks...</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="255"/>
         <source>Power loss of the devices, temperature inside the enclosure and the cooling or heating it needs</source>
-        <translation type="unfinished">Verlustleistung der Geräte, Temperatur im Schaltschrank und nötige Kühlung oder Heizung</translation>
+        <translation>Verlustleistung der Geräte, Temperatur im Schaltschrank und nötige Kühlung oder Heizung</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="246"/>
@@ -22181,7 +22181,7 @@ Ignoriert: %3</translation>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.cpp" line="473"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Die Größe eines Bildes ändern</translation>
+        <translation>Die Größe eines Bildes ändern</translation>
     </message>
 </context>
 <context>
@@ -22819,22 +22819,22 @@ Sollen sie importiert werden? Die Bauteile erhalten dann die nächsten Nummern, 
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Entry</source>
-        <translation type="unfinished">Eingang</translation>
+        <translation>Eintrag</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Address</source>
-        <translation type="unfinished">Adresse</translation>
+        <translation>Adresse</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="53"/>
         <source>Function</source>
-        <translation type="unfinished">Funktion</translation>
+        <translation>Funktion</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="59"/>
@@ -22844,7 +22844,7 @@ Sollen sie importiert werden? Die Bauteile erhalten dann die nächsten Nummern, 
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="63"/>
         <source>Choose...</source>
-        <translation type="unfinished">Auswählen...</translation>
+        <translation>Auswählen...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="69"/>
@@ -23011,7 +23011,7 @@ Sollen sie importiert werden? Die Bauteile erhalten dann die nächsten Nummern, 
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="248"/>
         <source>Type PLC in full</source>
-        <translation type="unfinished">SPS-Typ vollständig</translation>
+        <translation>SPS-Typ vollständig</translation>
     </message>
 </context>
 <context>
@@ -24089,7 +24089,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="282"/>
         <source>Terminal blocks drawn by several symbols, or whose symbol has Clamping points filled in: a clamping point wired in more than one place, one the form of the block does not have, and joined symbols with a different type, function or form. A symbol without Clamping points has its points from 1 on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Klemmen, die mit mehreren Symbolen gezeichnet sind oder deren Symbol das Feld Klemmstellen ausgefüllt hat: eine an mehr als einer Stelle verdrahtete Klemmstelle, eine Klemmstelle, die die Bauform der Klemme nicht hat, und zusammengefasste Symbole mit unterschiedlichem Typ, unterschiedlicher Funktion oder Bauform. Ein Symbol ohne Klemmstellen hat seine Punkte ab 1. Aus, bis sie in den Projekteigenschaften eingeschaltet wird.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="322"/>
@@ -24099,12 +24099,12 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="329"/>
         <source>Wires joined on one potential that carry different numbers, such as 101 and 102: two signals joined by mistake, or a number not changed everywhere. Wires with no number are not listed. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Auf einem Potenzial verbundene Leiter mit unterschiedlichen Nummern, etwa 101 und 102: zwei versehentlich verbundene Signale oder eine nicht überall geänderte Nummer. Leiter ohne Nummer werden nicht aufgeführt. Aus, bis sie in den Projekteigenschaften eingeschaltet wird.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="334"/>
         <source>One address, such as I0.0, given to several channels of the PLC cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless each is in its own plant and the option &quot;Duplicates: a wire number is unique within its plant (=)&quot; is on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine Adresse, etwa I0.0, die mehreren Kanälen der SPS-Karten gegeben wurde. Eine Adresse ohne Ziffer, etwa SPARE, wird ausgelassen. Auch zwei SPS mit je einem I0.0 werden aufgeführt, außer jede liegt in ihrer eigenen Anlage und die Option „Doppelte Einträge: Eine Drahtnummer ist innerhalb ihres Werks eindeutig (=)“ ist eingeschaltet. Aus, bis sie in den Projekteigenschaften eingeschaltet wird.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="449"/>
@@ -24379,52 +24379,52 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="168"/>
         <source>Contacts without their device</source>
-        <translation type="unfinished">Kontakte ohne ihr Gerät</translation>
+        <translation>Kontakte ohne ihr Gerät</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="169"/>
         <source>Devices without a label</source>
-        <translation type="unfinished">Geräte ohne Betriebsmittelkennzeichen</translation>
+        <translation>Geräte ohne Betriebsmittelkennzeichen</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="170"/>
         <source>PLC channels without an address</source>
-        <translation type="unfinished">SPS-Kanäle ohne Adresse</translation>
+        <translation>SPS-Kanäle ohne Adresse</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="171"/>
         <source>Terminals in no terminal strip</source>
-        <translation type="unfinished">Klemmen in keiner Klemmleiste</translation>
+        <translation>Klemmen in keiner Klemmleiste</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="172"/>
         <source>Clamping points of terminal blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Klemmstellen von Klemmen</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="173"/>
         <source>Cables without a target</source>
-        <translation type="unfinished">Kabel ohne Ziel</translation>
+        <translation>Kabel ohne Ziel</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="174"/>
         <source>Unconnected terminals</source>
-        <translation type="unfinished">Nicht angeschlossene Anschlüsse</translation>
+        <translation>Nicht angeschlossene Anschlüsse</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="175"/>
         <source>Interlocks and self-holding</source>
-        <translation type="unfinished">Verriegelungen und Selbsthaltung</translation>
+        <translation>Verriegelungen und Selbsthaltung</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="176"/>
         <source>Wires too thin for their protection</source>
-        <translation type="unfinished">Leiter zu dünn für ihre Absicherung</translation>
+        <translation>Leiter zu dünn für ihre Absicherung</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="177"/>
         <source>Residual current devices</source>
-        <translation type="unfinished">Fehlerstrom-Schutzeinrichtungen</translation>
+        <translation>Fehlerstrom-Schutzeinrichtungen</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="178"/>
@@ -24434,104 +24434,104 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="179"/>
         <source>Potentials with several wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Potenziale mit mehreren Leiternummern</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="180"/>
         <source>PLC addresses used twice</source>
-        <translation type="unfinished"></translation>
+        <translation>Doppelt verwendete SPS-Adressen</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="269"/>
         <source>Contacts linked to no coil or main function: their cross-reference is missing. The contacts Device types already lists are left out, and PLC channels, which PLC channels lists.</source>
-        <translation type="unfinished">Kontakte, die mit keiner Spule oder Hauptfunktion verknüpft sind: Ihr Querverweis fehlt. Die Kontakte, die Gerätetypen schon aufführt, werden ausgelassen, ebenso SPS-Kanäle, die SPS-Kanäle aufführt.</translation>
+        <translation>Kontakte, die mit keiner Spule oder Hauptfunktion verknüpft sind: Ihr Querverweis fehlt. Die Kontakte, die Gerätetypen schon aufführt, werden ausgelassen, ebenso SPS-Kanäle, die SPS-Kanäle aufführt.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="273"/>
         <source>Main functions (coils, protective devices, PLC cards...) with no label: no contact can point to them, and no list can name them.</source>
-        <translation type="unfinished">Hauptfunktionen (Spulen, Schutzorgane, SPS-Karten...) ohne Betriebsmittelkennzeichen: Kein Kontakt kann auf sie verweisen, und keine Liste kann sie benennen.</translation>
+        <translation>Hauptfunktionen (Spulen, Schutzorgane, SPS-Karten...) ohne Betriebsmittelkennzeichen: Kein Kontakt kann auf sie verweisen, und keine Liste kann sie benennen.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="276"/>
         <source>PLC channels linked to a card but to none of its channels, and channels of a card that are used but have no address.</source>
-        <translation type="unfinished">SPS-Kanäle, die mit einer Karte, aber mit keinem ihrer Kanäle verknüpft sind, und belegte Kanäle einer Karte ohne Adresse.</translation>
+        <translation>SPS-Kanäle, die mit einer Karte, aber mit keinem ihrer Kanäle verknüpft sind, und belegte Kanäle einer Karte ohne Adresse.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="279"/>
         <source>Strip terminals which are in no terminal strip: the terminal strip editor and its lists leave them out.</source>
-        <translation type="unfinished">Reihenklemmen, die in keiner Klemmleiste sind: Der Klemmleisten-Editor und seine Listen lassen sie aus.</translation>
+        <translation>Reihenklemmen, die in keiner Klemmleiste sind: Der Klemmleisten-Editor und seine Listen lassen sie aus.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="289"/>
         <source>Cables with no label, with no core on a wire, with a core on a wire that no longer exists, or with a core ending at a symbol with no label.</source>
-        <translation type="unfinished">Kabel ohne Betriebsmittelkennzeichen, ohne Ader auf einem Leiter, mit einer Ader auf einem Leiter, den es nicht mehr gibt, oder mit einer Ader, die an einem Symbol ohne Betriebsmittelkennzeichen endet.</translation>
+        <translation>Kabel ohne Betriebsmittelkennzeichen, ohne Ader auf einem Leiter, mit einer Ader auf einem Leiter, den es nicht mehr gibt, oder mit einer Ader, die an einem Symbol ohne Betriebsmittelkennzeichen endet.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="293"/>
         <source>Terminals left free on a symbol that has wires, and strip terminals wired on one side only. A spare contact is often free on purpose: off until it is switched on in Project properties.</source>
-        <translation type="unfinished">Freie Anschlüsse eines Symbols, das Leiter hat, und nur einseitig angeschlossene Reihenklemmen. Ein Reservekontakt ist oft absichtlich frei: aus, bis sie in den Projekteigenschaften eingeschaltet wird.</translation>
+        <translation>Freie Anschlüsse eines Symbols, das Leiter hat, und nur einseitig angeschlossene Reihenklemmen. Ein Reservekontakt ist oft absichtlich frei: aus, bis sie in den Projekteigenschaften eingeschaltet wird.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="297"/>
         <source>The control circuit read as a graph of its potentials. Contactors whose main contacts short-circuit the supply when both are closed (reversing, star-delta) must be interlocked by normally closed contacts of each other (IEC 60204-1, 9.3.4); a self-holding contact needs a contact that can switch it off; a circuit needs a stable state. The supply is found from the functions of the wires (L+, M, N...) or from the protective devices in front.</source>
-        <translation type="unfinished">Der Steuerstromkreis als Graph seiner Potentiale. Schütze, deren Hauptkontakte die Versorgung kurzschließen, wenn beide geschlossen sind (Wendeschaltung, Stern-Dreieck), müssen durch Öffner des jeweils anderen verriegelt sein (IEC 60204-1, 9.3.4); eine Selbsthaltung braucht einen Kontakt, der sie abschalten kann; ein Stromkreis braucht einen stabilen Zustand. Die Versorgung wird aus den Funktionen der Leiter (L+, M, N...) oder aus den vorgeschalteten Schutzorganen ermittelt.</translation>
+        <translation>Der Steuerstromkreis als Graph seiner Potentiale. Schütze, deren Hauptkontakte die Versorgung kurzschließen, wenn beide geschlossen sind (Wendeschaltung, Stern-Dreieck), müssen durch Öffner des jeweils anderen verriegelt sein (IEC 60204-1, 9.3.4); eine Selbsthaltung braucht einen Kontakt, der sie abschalten kann; ein Stromkreis braucht einen stabilen Zustand. Die Versorgung wird aus den Funktionen der Leiter (L+, M, N...) oder aus den vorgeschalteten Schutzorganen ermittelt.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="305"/>
         <source>Wires behind a protective device whose rated current In is above the current-carrying capacity Iz of the wire (IEC 60364-4-43, 433.1). Iz is taken for PVC insulated copper, single cores in a duct (reference method B1), three loaded conductors, 40 °C: IEC 60364-5-52 table B.52.4 times 0.87 of table B.52.14. In is the current rating of the device, else read from its designation (C16, 10 A). Off until it is switched on in Project properties: another installation method gives another Iz.</source>
-        <translation type="unfinished">Leiter hinter einem Schutzorgan, dessen Bemessungsstrom In über der Strombelastbarkeit Iz des Leiters liegt (IEC 60364-4-43, 433.1). Iz gilt für PVC-isoliertes Kupfer, Einzeladern im Kanal (Referenzverlegeart B1), drei belastete Leiter, 40 °C: IEC 60364-5-52 Tabelle B.52.4 mal 0,87 aus Tabelle B.52.14. In ist der Bemessungsstrom des Geräts, sonst aus seiner Bezeichnung gelesen (C16, 10 A). Aus, bis sie in den Projekteigenschaften eingeschaltet wird: Eine andere Verlegeart ergibt ein anderes Iz.</translation>
+        <translation>Leiter hinter einem Schutzorgan, dessen Bemessungsstrom In über der Strombelastbarkeit Iz des Leiters liegt (IEC 60364-4-43, 433.1). Iz gilt für PVC-isoliertes Kupfer, Einzeladern im Kanal (Referenzverlegeart B1), drei belastete Leiter, 40 °C: IEC 60364-5-52 Tabelle B.52.4 mal 0,87 aus Tabelle B.52.14. In ist der Bemessungsstrom des Geräts, sonst aus seiner Bezeichnung gelesen (C16, 10 A). Aus, bis sie in den Projekteigenschaften eingeschaltet wird: Eine andere Verlegeart ergibt ein anderes Iz.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="314"/>
         <source>Residual current devices in series that are not selective (the one in front must be of type S, with at least three times the rated residual current of the other), and socket-outlets with no RCD of at most 30 mA in front (IEC 60364-4-41, 411.3.3). Read from the names and texts of the symbols. Off until it is switched on in Project properties: a machine or an installation for skilled persons may need no such protection.</source>
-        <translation type="unfinished">Fehlerstrom-Schutzeinrichtungen in Reihe, die nicht selektiv sind (die vorgeschaltete muss vom Typ S sein, mit mindestens dem dreifachen Bemessungsdifferenzstrom der anderen), und Steckdosen ohne vorgeschaltete Fehlerstrom-Schutzeinrichtung von höchstens 30 mA (IEC 60364-4-41, 411.3.3). Aus den Namen und Texten der Symbole gelesen. Aus, bis sie in den Projekteigenschaften eingeschaltet wird: Eine Maschine oder eine Anlage für Elektrofachkräfte braucht diesen Schutz unter Umständen nicht.</translation>
+        <translation>Fehlerstrom-Schutzeinrichtungen in Reihe, die nicht selektiv sind (die vorgeschaltete muss vom Typ S sein, mit mindestens dem dreifachen Bemessungsdifferenzstrom der anderen), und Steckdosen ohne vorgeschaltete Fehlerstrom-Schutzeinrichtung von höchstens 30 mA (IEC 60364-4-41, 411.3.3). Aus den Namen und Texten der Symbole gelesen. Aus, bis sie in den Projekteigenschaften eingeschaltet wird: Eine Maschine oder eine Anlage für Elektrofachkräfte braucht diesen Schutz unter Umständen nicht.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1519"/>
         <source>%1: contact linked to no coil or main function</source>
         <extracomment>%1 is the contact&apos;s label or name</extracomment>
-        <translation type="unfinished">%1: Kontakt mit keiner Spule oder Hauptfunktion verknüpft</translation>
+        <translation>%1: Kontakt mit keiner Spule oder Hauptfunktion verknüpft</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1542"/>
         <source>%1: device with no label</source>
         <extracomment>%1 is the symbol&apos;s name, such as &quot;Coil&quot;</extracomment>
-        <translation type="unfinished">%1: Gerät ohne Betriebsmittelkennzeichen</translation>
+        <translation>%1: Gerät ohne Betriebsmittelkennzeichen</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1574"/>
         <source>%1: PLC channel linked to %2 but to none of its channels</source>
         <extracomment>%1 is the channel, %2 the PLC card</extracomment>
-        <translation type="unfinished">%1: SPS-Kanal mit %2 verknüpft, aber mit keinem seiner Kanäle</translation>
+        <translation>%1: SPS-Kanal mit %2 verknüpft, aber mit keinem seiner Kanäle</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1578"/>
         <source>%1: PLC channel with no address (channel %2 of %3)</source>
         <extracomment>%1 is the channel, %2 its row in the card, %3 the card</extracomment>
-        <translation type="unfinished">%1: SPS-Kanal ohne Adresse (Kanal %2 von %3)</translation>
+        <translation>%1: SPS-Kanal ohne Adresse (Kanal %2 von %3)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1602"/>
         <source>%1: channel %2 is used but has no address</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
-        <translation type="unfinished">%1: Kanal %2 ist belegt, hat aber keine Adresse</translation>
+        <translation>%1: Kanal %2 ist belegt, hat aber keine Adresse</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1711"/>
         <source>%1, channel %2</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, Kanal %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1749"/>
         <source>PLC address %1 is used several times: %2</source>
         <extracomment>%1 is the address, such as &quot;I0.0&quot;, %2 the channels that have it, such as &quot;-A1, channel 1; -A2, channel 1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>SPS-Adresse %1 wird mehrfach verwendet: %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1796"/>
         <source>%n terminal(s) with no label in no terminal strip</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n Klemme ohne Kennzeichen in keiner Klemmleiste</numerusform>
             <numerusform>%n Klemmen ohne Kennzeichen in keiner Klemmleiste</numerusform>
         </translation>
@@ -24540,7 +24540,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1798"/>
         <source>%1: %n terminal(s) in no terminal strip</source>
         <extracomment>%1 is the strip&apos;s label, such as &quot;X1&quot;</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1: %n Klemme in keiner Klemmleiste</numerusform>
             <numerusform>%1: %n Klemmen in keiner Klemmleiste</numerusform>
         </translation>
@@ -24549,49 +24549,49 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1879"/>
         <source>%1: clamping point %2 is wired in %n places</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers one of its clamping points</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: Klemmstelle %2 ist an %n Stelle verdrahtet</numerusform>
+            <numerusform>%1: Klemmstelle %2 ist an %n Stellen verdrahtet</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1902"/>
         <source>%1: clamping point %2 is used, the block has %3 (%4)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers a clamping point; %3 is how many the block has; %4 is its form</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: Klemmstelle %2 wird verwendet, die Klemme hat %3 (%4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1913"/>
         <source>type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1914"/>
         <source>function</source>
-        <translation type="unfinished"></translation>
+        <translation>Funktion</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1915"/>
         <source>form</source>
-        <translation type="unfinished"></translation>
+        <translation>Bauform</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1927"/>
         <source>%1: its joined symbols differ (%2)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 says what differs, such as &quot;form: 2-conductor / 4-conductor&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: Ihre zusammengefassten Symbole unterscheiden sich (%2)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1998"/>
         <source>%1: cable with no label</source>
         <extracomment>%1 is the cable&apos;s type</extracomment>
-        <translation type="unfinished">%1: Kabel ohne Betriebsmittelkennzeichen</translation>
+        <translation>%1: Kabel ohne Betriebsmittelkennzeichen</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="2001"/>
         <source>%1: none of its %n core(s) is on a wire</source>
         <extracomment>%1 is the cable</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1: seine %n Ader liegt auf keinem Leiter</numerusform>
             <numerusform>%1: keine seiner %n Adern liegt auf einem Leiter</numerusform>
         </translation>
@@ -24600,13 +24600,13 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="2026"/>
         <source>%1: core(s) %2 on a wire that no longer exists</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
-        <translation type="unfinished">%1: Ader(n) %2 auf einem Leiter, den es nicht mehr gibt</translation>
+        <translation>%1: Ader(n) %2 auf einem Leiter, den es nicht mehr gibt</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="2030"/>
         <source>%1: core(s) %2 end at a symbol with no label</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
-        <translation type="unfinished">%1: Ader(n) %2 enden an einem Symbol ohne Betriebsmittelkennzeichen</translation>
+        <translation>%1: Ader(n) %2 enden an einem Symbol ohne Betriebsmittelkennzeichen</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="2068"/>
@@ -24618,18 +24618,18 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="2102"/>
         <source>One potential with several wire numbers: %1</source>
         <extracomment>%1 is the wire numbers, such as &quot;101, 102&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ein Potenzial mit mehreren Leiternummern: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="2151"/>
         <source>%1: strip terminal wired on one side only, %2 free</source>
-        <translation type="unfinished">%1: Reihenklemme nur einseitig angeschlossen, %2 frei</translation>
+        <translation>%1: Reihenklemme nur einseitig angeschlossen, %2 frei</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="2154"/>
         <source>%1: %n terminal(s) not connected: %2</source>
         <extracomment>%1 is the symbol, %2 its free terminals, such as &quot;13, 14&quot;</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1: %n Anschluss nicht angeschlossen: %2</numerusform>
             <numerusform>%1: %n Anschlüsse nicht angeschlossen: %2</numerusform>
         </translation>
@@ -24640,42 +24640,42 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="2105"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire %1</source>
-        <translation type="unfinished">Leiter %1</translation>
+        <translation>Leiter %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
         <source>%1 on</source>
-        <translation type="unfinished">%1 an</translation>
+        <translation>%1 an</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
         <source>%1 off</source>
-        <translation type="unfinished">%1 aus</translation>
+        <translation>%1 aus</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="943"/>
         <source>%1 actuated</source>
-        <translation type="unfinished">%1 betätigt</translation>
+        <translation>%1 betätigt</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="944"/>
         <source>%1 not actuated</source>
-        <translation type="unfinished">%1 nicht betätigt</translation>
+        <translation>%1 nicht betätigt</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="946"/>
         <source>the supply alone</source>
-        <translation type="unfinished">der Versorgung allein</translation>
+        <translation>der Versorgung allein</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1090"/>
         <source>The project has no coil with two terminals.</source>
-        <translation type="unfinished">Das Projekt hat keine Spule mit zwei Anschlüssen.</translation>
+        <translation>Das Projekt hat keine Spule mit zwei Anschlüssen.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1109"/>
         <source>The supply of the control circuit was not found (no wire with the function L+ and M, and no protective device in front): %n coil(s) not checked.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Die Versorgung des Steuerstromkreises wurde nicht gefunden (kein Leiter mit der Funktion L+ und M und kein vorgeschaltetes Schutzorgan): %n Spule nicht geprüft.</numerusform>
             <numerusform>Die Versorgung des Steuerstromkreises wurde nicht gefunden (kein Leiter mit der Funktion L+ und M und kein vorgeschaltetes Schutzorgan): %n Spulen nicht geprüft.</numerusform>
         </translation>
@@ -24683,55 +24683,55 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1112"/>
         <source>No coil of the project has a contact.</source>
-        <translation type="unfinished">Keine Spule des Projekts hat einen Kontakt.</translation>
+        <translation>Keine Spule des Projekts hat einen Kontakt.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1157"/>
         <source>%1 and %2 can pull in at the same time (with %3), but their main contacts then short-circuit the supply: each needs a normally closed contact of the other in its coil circuit (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 a state of the inputs, such as &quot;S2 actuated, S3 actuated&quot;</extracomment>
-        <translation type="unfinished">%1 und %2 können gleichzeitig anziehen (mit %3), ihre Hauptkontakte schließen dann die Versorgung kurz: Jeder braucht einen Öffner des anderen in seinem Spulenkreis (IEC 60204-1, 9.3.4)</translation>
+        <translation>%1 und %2 können gleichzeitig anziehen (mit %3), ihre Hauptkontakte schließen dann die Versorgung kurz: Jeder braucht einen Öffner des anderen in seinem Spulenkreis (IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1166"/>
         <source>%1 and %2 are interlocked in one direction only: the coil circuit of %3 has no normally closed contact of %4 (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 the one lacking the interlock, %4 the other</extracomment>
-        <translation type="unfinished">%1 und %2 sind nur in einer Richtung verriegelt: Der Spulenkreis von %3 hat keinen Öffner von %4 (IEC 60204-1, 9.3.4)</translation>
+        <translation>%1 und %2 sind nur in einer Richtung verriegelt: Der Spulenkreis von %3 hat keinen Öffner von %4 (IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1173"/>
         <source>%1 and %2 are kept apart only by push-buttons or switches, not by normally closed contacts of each other: a welded contact lets both be on (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors</extracomment>
-        <translation type="unfinished">%1 und %2 sind nur durch Taster oder Schalter getrennt, nicht durch Öffner des jeweils anderen: Ein verschweißter Kontakt lässt beide anziehen (IEC 60204-1, 9.3.4)</translation>
+        <translation>%1 und %2 sind nur durch Taster oder Schalter getrennt, nicht durch Öffner des jeweils anderen: Ein verschweißter Kontakt lässt beide anziehen (IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1190"/>
         <source>%1 holds itself through its own normally open contact, and nothing in that path can switch it off</source>
         <extracomment>%1 is a contactor or relay</extracomment>
-        <translation type="unfinished">%1 hält sich über den eigenen Schließer, und nichts in diesem Pfad kann ihn abschalten</translation>
+        <translation>%1 hält sich über den eigenen Schließer, und nichts in diesem Pfad kann ihn abschalten</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1284"/>
         <source>No stable state with %1: %2 switch on and off without end</source>
         <extracomment>%1 is a state of the inputs, %2 the coils</extracomment>
-        <translation type="unfinished">Kein stabiler Zustand mit %1: %2 schalten ohne Ende ein und aus</translation>
+        <translation>Kein stabiler Zustand mit %1: %2 schalten ohne Ende ein und aus</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1294"/>
         <source>Never supplied from the rails found, interlock not checked: %1.</source>
         <extracomment>%1 lists pairs of contactors, such as &quot;K1 / K2&quot;</extracomment>
-        <translation type="unfinished">Von den gefundenen Schienen nie versorgt, Verriegelung nicht geprüft: %1.</translation>
+        <translation>Von den gefundenen Schienen nie versorgt, Verriegelung nicht geprüft: %1.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1298"/>
         <source>Circuit too large to follow, not checked: %1.</source>
         <extracomment>%1 lists coils</extracomment>
-        <translation type="unfinished">Stromkreis zu groß zum Verfolgen, nicht geprüft: %1.</translation>
+        <translation>Stromkreis zu groß zum Verfolgen, nicht geprüft: %1.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1439"/>
         <source>%1: protected with %2 A, but %n wire(s) behind it are too thin: %3 mm² carries %4 A (PVC, method B1, 40 °C)</source>
         <extracomment>%1 is the protective device, %2 its rated current in A, %3 a cross-section in mm², %4 a current in A</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1: mit %2 A abgesichert, aber %n Leiter dahinter ist zu dünn: %3 mm² trägt %4 A (PVC, Verlegeart B1, 40 °C)</numerusform>
             <numerusform>%1: mit %2 A abgesichert, aber %n Leiter dahinter sind zu dünn: %3 mm² trägt %4 A (PVC, Verlegeart B1, 40 °C)</numerusform>
         </translation>
@@ -24739,7 +24739,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1448"/>
         <source>%n protective device(s) with no current rating, not checked.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n Schutzorgan ohne Bemessungsstrom, nicht geprüft.</numerusform>
             <numerusform>%n Schutzorgane ohne Bemessungsstrom, nicht geprüft.</numerusform>
         </translation>
@@ -24747,7 +24747,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1461"/>
         <source>%n wire(s) with no cross-section between 1.5 and 120 mm², not checked.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n Leiter ohne Querschnitt zwischen 1,5 und 120 mm², nicht geprüft.</numerusform>
             <numerusform>%n Leiter ohne Querschnitt zwischen 1,5 und 120 mm², nicht geprüft.</numerusform>
         </translation>
@@ -24756,24 +24756,24 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1543"/>
         <source>%1 behind %2 is not selective: the one in front must be of type S, with an IΔn of at least 3 × %3 mA</source>
         <extracomment>%1 and %2 are RCDs, %3 a rated residual current in mA</extracomment>
-        <translation type="unfinished">%1 hinter %2 ist nicht selektiv: Der vorgeschaltete muss vom Typ S sein, mit einem IΔn von mindestens 3 × %3 mA</translation>
+        <translation>%1 hinter %2 ist nicht selektiv: Der vorgeschaltete muss vom Typ S sein, mit einem IΔn von mindestens 3 × %3 mA</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1583"/>
         <source>%1: socket-outlet with no RCD in front: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
-        <translation type="unfinished">%1: Steckdose ohne vorgeschaltete Fehlerstrom-Schutzeinrichtung: Sie braucht eine von höchstens 30 mA (IEC 60364-4-41, 411.3.3)</translation>
+        <translation>%1: Steckdose ohne vorgeschaltete Fehlerstrom-Schutzeinrichtung: Sie braucht eine von höchstens 30 mA (IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1586"/>
         <source>%1: socket-outlet behind an RCD of more than 30 mA: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
-        <translation type="unfinished">%1: Steckdose hinter einer Fehlerstrom-Schutzeinrichtung über 30 mA: Sie braucht eine von höchstens 30 mA (IEC 60364-4-41, 411.3.3)</translation>
+        <translation>%1: Steckdose hinter einer Fehlerstrom-Schutzeinrichtung über 30 mA: Sie braucht eine von höchstens 30 mA (IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1593"/>
         <source>%n case(s) not decided: an RCD with no IΔn in its texts (such as 30 mA).</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n Fall nicht entschieden: eine Fehlerstrom-Schutzeinrichtung ohne IΔn in ihren Texten (etwa 30 mA).</numerusform>
             <numerusform>%n Fälle nicht entschieden: eine Fehlerstrom-Schutzeinrichtung ohne IΔn in ihren Texten (etwa 30 mA).</numerusform>
         </translation>
@@ -24781,7 +24781,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1606"/>
         <source>%n socket-outlet(s) whose supply was not followed back to a protective device.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n Steckdose, deren Zuleitung nicht bis zu einem Schutzorgan zurückverfolgt wurde.</numerusform>
             <numerusform>%n Steckdosen, deren Zuleitung nicht bis zu einem Schutzorgan zurückverfolgt wurde.</numerusform>
         </translation>
@@ -24789,7 +24789,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1598"/>
         <source>%n residual current device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n Fehlerstrom-Schutzeinrichtung, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
             <numerusform>%n Fehlerstrom-Schutzeinrichtungen, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
         </translation>
@@ -24797,7 +24797,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1453"/>
         <source>%n protective device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n Schutzorgan, dessen Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
             <numerusform>%n Schutzorgane, deren Einspeiseseite nicht gefunden wurde (kein Quellensymbol und keine offene Zuleitung), nicht geprüft.</numerusform>
         </translation>
@@ -24805,7 +24805,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1457"/>
         <source>%n protective device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n Schutzorgan nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
             <numerusform>%n Schutzorgane nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
         </translation>
@@ -24813,7 +24813,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message numerus="yes">
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="1602"/>
         <source>%n residual current device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n Fehlerstrom-Schutzeinrichtung nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
             <numerusform>%n Fehlerstrom-Schutzeinrichtungen nicht geprüft: Einspeiseseite nicht gefunden (Quellensymbol an der Einspeisung setzen)</numerusform>
         </translation>
@@ -24833,7 +24833,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1274"/>
         <location filename="../sources/projectcheck.cpp" line="1301"/>
         <source>Shape</source>
-        <translation type="unfinished">Form</translation>
+        <translation>Form</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1296"/>
@@ -25036,7 +25036,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="540"/>
         <source>Revisions</source>
-        <translation type="unfinished">Änderungen</translation>
+        <translation>Änderungen</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="544"/>
@@ -25417,13 +25417,13 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
         <source>Keep the route of a wire when a symbol moves</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Verlauf eines Leiters beibehalten, wenn ein Symbol verschoben wird</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
         <source>Moving a symbol changes a wire shaped by hand, or imported with its route, only up to its first corner: the other corners stay where they are. Uncheck to share the change among all the lines of the wire, as before. A wire nobody shaped is routed anew either way.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Das Verschieben eines Symbols ändert einen von Hand geformten oder mit seinem Verlauf importierten Leiter nur bis zu seiner ersten Ecke: Die anderen Ecken bleiben, wo sie sind. Deaktivieren, um die Änderung wie bisher auf alle Linien des Leiters zu verteilen. Ein Leiter, den niemand geformt hat, wird in jedem Fall neu verlegt.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
@@ -25560,13 +25560,13 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
         <source>Contacts wait for the device of their ID</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Kontakte warten auf das Gerät ihrer ID</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
         <source>A contact may be given the ID of a device that is not drawn yet. It shows that ID, and is linked when one device gets it. A contact whose device is deleted waits for it again. Uncheck to link contacts to drawn devices only.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ein Kontakt kann die ID eines noch nicht gezeichneten Geräts erhalten. Er zeigt diese ID an und wird verknüpft, sobald ein Gerät sie bekommt. Ein Kontakt, dessen Gerät gelöscht wird, wartet wieder darauf. Deaktivieren, um Kontakte nur mit gezeichneten Geräten zu verknüpfen.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="640"/>
@@ -25644,13 +25644,13 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="680"/>
         <source>Terminals show their number only</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Klemmen zeigen nur ihre Nummer</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
         <source>Every terminal draws its number only, as if its Show name box was unticked. A terminal whose Show name box was unticked, or ticked while this is on, keeps that choice. Available while the label and the terminal number are split.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Jede Klemme zeichnet nur ihre Nummer, als wäre ihr Kästchen „Name anzeigen“ deaktiviert. Eine Klemme, deren Kästchen „Name anzeigen“ deaktiviert wurde oder aktiviert wurde, während diese Option eingeschaltet ist, behält diese Wahl. Verfügbar, solange Kennzeichen und Klemmennummer getrennt sind.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
@@ -26210,7 +26210,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <location filename="../sources/print/projectprintwindow.cpp" line="103"/>
         <location filename="../sources/print/projectprintwindow.cpp" line="1457"/>
         <source>Export to PDF</source>
-        <translation type="unfinished">Als PDF exportieren</translation>
+        <translation>Als PDF exportieren</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1458"/>
@@ -26435,7 +26435,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="287"/>
         <source>Spare</source>
-        <translation type="unfinished">Reserve</translation>
+        <translation>Reserve</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="293"/>
@@ -26638,7 +26638,7 @@ Do you want to save changes?</source>
     <message>
         <location filename="../sources/projectview.cpp" line="803"/>
         <source>Export</source>
-        <translation type="unfinished">Exportieren</translation>
+        <translation>Exportieren</translation>
     </message>
     <message>
         <location filename="../sources/projectview.cpp" line="827"/>
@@ -28048,15 +28048,15 @@ Verfügbare Optionen:
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="650"/>
         <source>%n new finding(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n neue Fundstelle</numerusform>
+            <numerusform>%n neue Fundstellen</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="703"/>
         <source>Do not report these again</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese nicht mehr melden</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="737"/>
@@ -28172,13 +28172,13 @@ Verfügbare Optionen:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="964"/>
         <source>Join to a terminal block...</source>
-        <translation type="unfinished"></translation>
+        <translation>Mit einer Klemme zusammenfassen...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
         <source>Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Macht das ausgewählte Klemmensymbol zu einer weiteren Darstellung einer Klemme einer Klemmleiste</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
@@ -28506,7 +28506,7 @@ Halten Sie während des Verschiebens die Strg-Taste gedrückt, um die Texte frei
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1431"/>
         <source>What the last edits brought in; a click lists it</source>
-        <translation type="unfinished"></translation>
+        <translation>Was die letzten Bearbeitungen verursacht haben; ein Klick listet es auf</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1442"/>
@@ -29419,7 +29419,7 @@ Halten Sie während des Verschiebens die Strg-Taste gedrückt, um die Texte frei
         <location filename="../sources/diagramtoolbarsettings.cpp" line="79"/>
         <source>Align</source>
         <comment>toolbar title</comment>
-        <translation type="unfinished">Ausrichten</translation>
+        <translation>Ausrichten</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2771"/>
@@ -31710,7 +31710,7 @@ please wait while importing...</source>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1327"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Bild einfügen</translation>
+        <translation>Bild einfügen</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1354"/>
@@ -33967,7 +33967,7 @@ Möchten Sie sie ersetzen?</translation>
     <message>
         <location filename="../sources/qetinformation.cpp" line="453"/>
         <source>EAN</source>
-        <translation type="unfinished"></translation>
+        <translation>EAN</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="456"/>
@@ -34242,7 +34242,7 @@ Möchten Sie sie ersetzen?</translation>
     <message>
         <location filename="../sources/qetinformation.cpp" line="518"/>
         <source>Other drawings of the terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Weitere Darstellungen der Klemme</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="523"/>
@@ -34427,7 +34427,7 @@ Möchten Sie sie ersetzen?</translation>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="145"/>
         <source>Terminal list</source>
-        <translation type="unfinished">Klemmenliste</translation>
+        <translation>Klemmenliste</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="173"/>
@@ -34497,7 +34497,7 @@ Möchten Sie sie ersetzen?</translation>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="736"/>
         <source>Sheet title</source>
-        <translation type="unfinished">Seitentitel</translation>
+        <translation>Seitentitel</translation>
     </message>
     <message>
         <location filename="../sources/editor/UndoCommand/pastepartscommand.cpp" line="62"/>
@@ -36619,13 +36619,13 @@ Wie möchten Sie sie platzieren?</translation>
     <message>
         <location filename="../sources/editor/esevent/eseventaddimage.cpp" line="89"/>
         <source>image</source>
-        <translation type="unfinished">eines Bildes</translation>
+        <translation>eines Bildes</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.h" line="65"/>
         <source>image</source>
         <comment>element part name</comment>
-        <translation type="unfinished">eines Bildes</translation>
+        <translation>eines Bildes</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1865"/>
@@ -36656,12 +36656,12 @@ Wie möchten Sie sie platzieren?</translation>
     <message>
         <location filename="../sources/ui/foliobuildprogress.cpp" line="49"/>
         <source>Reading the folios...</source>
-        <translation type="unfinished">Seiten werden gelesen...</translation>
+        <translation>Seiten werden gelesen...</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliobuildprogress.cpp" line="85"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Seite %1 von %2 wird gelesen...</translation>
+        <translation>Seite %1 von %2 wird gelesen...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="439"/>
@@ -36704,13 +36704,13 @@ Wie möchten Sie sie platzieren?</translation>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="37"/>
         <source>Keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>Leiterverläufe beibehalten</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="38"/>
         <source>Do not keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>Leiterverläufe nicht beibehalten</translation>
     </message>
 </context>
 <context>
@@ -38002,7 +38002,7 @@ Folgende Variablen sind verfügbar:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Sheets</source>
-        <translation type="unfinished">Seiten</translation>
+        <translation>Seiten</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -38093,12 +38093,12 @@ Folgende Variablen sind verfügbar:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="423"/>
         <source>Description:</source>
-        <translation type="unfinished">Beschreibung:</translation>
+        <translation>Beschreibung:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="424"/>
         <source>Date:</source>
-        <translation type="unfinished">Datum:</translation>
+        <translation>Datum:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="425"/>
@@ -39851,67 +39851,67 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1745"/>
         <source>Filter:</source>
-        <translation type="unfinished">Filter:</translation>
+        <translation>Filter:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1748"/>
         <source>Search by name or description...</source>
-        <translation type="unfinished">Nach Name oder Beschreibung suchen...</translation>
+        <translation>Nach Name oder Beschreibung suchen...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1756"/>
         <source>Layer</source>
-        <translation type="unfinished">Layer</translation>
+        <translation>Layer</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1757"/>
         <source>Description</source>
-        <translation type="unfinished">Beschreibung</translation>
+        <translation>Beschreibung</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1758"/>
         <source>Color</source>
-        <translation type="unfinished">Farbe</translation>
+        <translation>Farbe</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1759"/>
         <source>Show</source>
-        <translation type="unfinished">Anzeigen</translation>
+        <translation>Anzeigen</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1760"/>
         <source>Print</source>
-        <translation type="unfinished">Drucken</translation>
+        <translation>Drucken</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1761"/>
         <source>Locked</source>
-        <translation type="unfinished">Gesperrt</translation>
+        <translation>Gesperrt</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1794"/>
         <source>Add new layer...</source>
-        <translation type="unfinished">Layer hinzufügen...</translation>
+        <translation>Layer hinzufügen...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1795"/>
         <source>Rename layer...</source>
-        <translation type="unfinished">Layer umbenennen...</translation>
+        <translation>Layer umbenennen...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1796"/>
         <source>Remove layer</source>
-        <translation type="unfinished">Layer entfernen</translation>
+        <translation>Layer entfernen</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1797"/>
         <source>Import...</source>
-        <translation type="unfinished">Importieren...</translation>
+        <translation>Importieren...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1798"/>
         <source>Export...</source>
-        <translation type="unfinished">Exportieren...</translation>
+        <translation>Exportieren...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1800"/>
@@ -39974,12 +39974,12 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2044"/>
         <source>Reset to individual color</source>
-        <translation type="unfinished">Auf individuelle Farbe zurücksetzen</translation>
+        <translation>Auf individuelle Farbe zurücksetzen</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2045"/>
         <source>Choose color...</source>
-        <translation type="unfinished">Farbe wählen...</translation>
+        <translation>Farbe wählen...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="2185"/>
@@ -42114,7 +42114,7 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="217"/>
         <source>Revisions</source>
-        <translation type="unfinished">Änderungen</translation>
+        <translation>Änderungen</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/summaryquerywidget.cpp" line="219"/>
@@ -42155,19 +42155,19 @@ Andere Felder werden nicht verwendet.</translation>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="787"/>
         <source>A wire cannot be connected to a nozzle: a nozzle takes a pipe.</source>
         <comment>connection refused between an electrical terminal and a nozzle</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ein Leiter kann nicht an einen Stutzen angeschlossen werden: An einen Stutzen gehört eine Rohrleitung.</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="791"/>
         <source>A line joins two terminals of the same medium: these connect different media (%1, %2).</source>
         <comment>connection refused between terminals of different media</comment>
-        <translation type="unfinished"></translation>
+        <translation>Eine Linie verbindet zwei Anschlüsse desselben Mediums: Diese verbinden verschiedene Medien (%1, %2).</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="797"/>
         <source>This nozzle is already connected: a nozzle takes one pipe. To branch a pipe, use a tee symbol.</source>
         <comment>pipe refused by a nozzle already connected</comment>
-        <translation type="unfinished"></translation>
+        <translation>Dieser Stutzen ist schon angeschlossen: Ein Stutzen nimmt eine Rohrleitung auf. Zum Abzweigen einer Rohrleitung ein T-Stück-Symbol verwenden.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="802"/>
@@ -42487,17 +42487,17 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="61"/>
         <source>Layout</source>
-        <translation type="unfinished">Layout</translation>
+        <translation>Layout</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="63"/>
         <source>include headers</source>
-        <translation type="unfinished">Überschriften einschließen</translation>
+        <translation>Überschriften einschließen</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="70"/>
         <source>Preview</source>
-        <translation type="unfinished">Vorschau</translation>
+        <translation>Vorschau</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="110"/>
@@ -42507,7 +42507,7 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="115"/>
         <source>Save As... </source>
-        <translation type="unfinished">Speichern unter... </translation>
+        <translation>Speichern unter... </translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="116"/>
@@ -42517,7 +42517,7 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="128"/>
         <source>Error</source>
-        <translation type="unfinished">Fehler</translation>
+        <translation>Fehler</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="129"/>
@@ -42580,12 +42580,12 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="147"/>
         <source>Folio</source>
-        <translation type="unfinished">Seite</translation>
+        <translation>Seite</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="148"/>
         <source>Sheet number</source>
-        <translation type="unfinished">Seitennummer</translation>
+        <translation>Seitennummer</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="149"/>
@@ -42600,7 +42600,7 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="151"/>
         <source>Terminal number</source>
-        <translation type="unfinished">Klemmennummer</translation>
+        <translation>Klemmennummer</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="152"/>
@@ -42610,7 +42610,7 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="153"/>
         <source>Cable type</source>
-        <translation type="unfinished">Kabeltyp</translation>
+        <translation>Kabeltyp</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="154"/>
@@ -42650,12 +42650,12 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="161"/>
         <source>Stage</source>
-        <translation type="unfinished">Etage</translation>
+        <translation>Etage</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="162"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="163"/>
@@ -42665,17 +42665,17 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="164"/>
         <source>Color</source>
-        <translation type="unfinished">Farbe</translation>
+        <translation>Farbe</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="165"/>
         <source>Section (mm²)</source>
-        <translation type="unfinished">Querschnitt (mm²)</translation>
+        <translation>Querschnitt (mm²)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="166"/>
         <source>Width (mm)</source>
-        <translation type="unfinished">Breite (mm)</translation>
+        <translation>Breite (mm)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="172"/>
@@ -42688,12 +42688,12 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="40"/>
         <source>Edit columns...</source>
-        <translation type="unfinished">Spalten bearbeiten...</translation>
+        <translation>Spalten bearbeiten...</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="41"/>
         <source>Refresh</source>
-        <translation type="unfinished">Aktualisieren</translation>
+        <translation>Aktualisieren</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="78"/>
@@ -42850,32 +42850,32 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="52"/>
         <source>Available columns</source>
-        <translation type="unfinished">Verfügbare Spalten</translation>
+        <translation>Verfügbare Spalten</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="64"/>
         <source>Add the selected column</source>
-        <translation type="unfinished">Die ausgewählte Spalte hinzufügen</translation>
+        <translation>Die ausgewählte Spalte hinzufügen</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="65"/>
         <source>Remove the selected column</source>
-        <translation type="unfinished">Die ausgewählte Spalte entfernen</translation>
+        <translation>Die ausgewählte Spalte entfernen</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="66"/>
         <source>Move the selected column up</source>
-        <translation type="unfinished">Die ausgewählte Spalte nach oben verschieben</translation>
+        <translation>Die ausgewählte Spalte nach oben verschieben</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="67"/>
         <source>Move the selected column down</source>
-        <translation type="unfinished">Die ausgewählte Spalte nach unten verschieben</translation>
+        <translation>Die ausgewählte Spalte nach unten verschieben</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="75"/>
         <source>Table columns</source>
-        <translation type="unfinished">Tabellenspalten</translation>
+        <translation>Tabellenspalten</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="88"/>
@@ -43506,12 +43506,12 @@ Trotzdem hier festlegen?</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1818"/>
         <source>Bridging terminals together</source>
-        <translation type="unfinished">Klemmen brücken</translation>
+        <translation>Klemmen brücken</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1933"/>
         <source>Unapplied edits</source>
-        <translation type="unfinished">Nicht übernommene Änderungen</translation>
+        <translation>Nicht übernommene Änderungen</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1934"/>
@@ -43547,7 +43547,7 @@ Trotzdem hier festlegen?</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1977"/>
         <source>Color</source>
-        <translation type="unfinished">Farbe</translation>
+        <translation>Farbe</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1996"/>
@@ -44221,7 +44221,7 @@ Strg+Eingabe gibt die Zelle zurück, Escape verwirft den Text.</translation>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="73"/>
         <source> px</source>
         <comment>spinbox suffix of a width in pixels</comment>
-        <translation type="unfinished"> px</translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="74"/>
@@ -45529,22 +45529,22 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="426"/>
         <source>Unknown field %1</source>
-        <translation type="unfinished">Unbekanntes Feld %1</translation>
+        <translation>Unbekanntes Feld %1</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="443"/>
         <source>The pattern needs the counter {n}</source>
-        <translation type="unfinished">Das Muster braucht den Zähler {n}</translation>
+        <translation>Das Muster braucht den Zähler {n}</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="435"/>
         <source>%1 is too wide: %2 digits at most</source>
-        <translation type="unfinished">%1 ist zu breit: höchstens %2 Stellen</translation>
+        <translation>%1 ist zu breit: höchstens %2 Stellen</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/wirenumberpattern.cpp" line="731"/>
         <source>Number wires by pattern</source>
-        <translation type="unfinished">Leiter nach Muster nummerieren</translation>
+        <translation>Leiter nach Muster nummerieren</translation>
     </message>
 </context>
 <context>
@@ -45552,137 +45552,137 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="43"/>
         <source>Wire numbers by pattern</source>
-        <translation type="unfinished">Leiternummern nach Muster</translation>
+        <translation>Leiternummern nach Muster</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="48"/>
         <source>New wires take their number from the pattern</source>
-        <translation type="unfinished">Neue Leiter erhalten ihre Nummer aus dem Muster</translation>
+        <translation>Neue Leiter erhalten ihre Nummer aus dem Muster</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="51"/>
         <source>{page} folio, {column} column, {row} row, {location} location (+), {plant} plant (=), {n} counter, {n:2} at least two digits, {n:A} letters A, B ... Z, AA</source>
-        <translation type="unfinished">{page} Seite, {column} Spalte, {row} Zeile, {location} Ort (+), {plant} Anlage (=), {n} Zähler, {n:2} mindestens zwei Stellen, {n:A} Buchstaben A, B ... Z, AA</translation>
+        <translation>{page} Seite, {column} Spalte, {row} Zeile, {location} Ort (+), {plant} Anlage (=), {n} Zähler, {n:2} mindestens zwei Stellen, {n:A} Buchstaben A, B ... Z, AA</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="55"/>
         <source>Pattern:</source>
-        <translation type="unfinished">Muster:</translation>
+        <translation>Muster:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="57"/>
         <source>Starts again on each folio</source>
-        <translation type="unfinished">Beginnt auf jeder Seite neu</translation>
+        <translation>Beginnt auf jeder Seite neu</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="58"/>
         <source>Starts again in each location (+)</source>
-        <translation type="unfinished">Beginnt an jedem Ort (+) neu</translation>
+        <translation>Beginnt an jedem Ort (+) neu</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="59"/>
         <source>One counter for the project</source>
-        <translation type="unfinished">Ein Zähler für das Projekt</translation>
+        <translation>Ein Zähler für das Projekt</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="60"/>
         <source>Counter:</source>
-        <translation type="unfinished">Zähler:</translation>
+        <translation>Zähler:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="63"/>
         <source>Numbers left free after each folio, for wires drawn later; the next folios keep their numbers</source>
-        <translation type="unfinished">Nummern, die nach jeder Seite frei bleiben, für später gezeichnete Leiter; die folgenden Seiten behalten ihre Nummern</translation>
+        <translation>Nummern, die nach jeder Seite frei bleiben, für später gezeichnete Leiter; die folgenden Seiten behalten ihre Nummern</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="66"/>
         <source>Reserve per folio:</source>
-        <translation type="unfinished">Reserve je Seite:</translation>
+        <translation>Reserve je Seite:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="68"/>
         <source>By columns (left to right)</source>
-        <translation type="unfinished">Nach Spalten (von links nach rechts)</translation>
+        <translation>Nach Spalten (von links nach rechts)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="69"/>
         <source>By rows (top down)</source>
-        <translation type="unfinished">Nach Zeilen (von oben nach unten)</translation>
+        <translation>Nach Zeilen (von oben nach unten)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="70"/>
         <source>Order on the folio:</source>
-        <translation type="unfinished">Reihenfolge auf der Seite:</translation>
+        <translation>Reihenfolge auf der Seite:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="73"/>
         <source>Fixed: numbers stay, new wires take the first free one</source>
-        <translation type="unfinished">Fest: Nummern bleiben, neue Leiter nehmen die erste freie</translation>
+        <translation>Fest: Nummern bleiben, neue Leiter nehmen die erste freie</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="75"/>
         <source>Recalculate: number every wire anew, in order</source>
-        <translation type="unfinished">Neu berechnen: alle Leiter der Reihe nach neu nummerieren</translation>
+        <translation>Neu berechnen: alle Leiter der Reihe nach neu nummerieren</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="76"/>
         <source>Numbers typed by hand (L1, +24V) and frozen wires stay in both</source>
-        <translation type="unfinished">Von Hand geschriebene Nummern (L1, +24V) und eingefrorene Leiter bleiben in beiden Fällen</translation>
+        <translation>Von Hand geschriebene Nummern (L1, +24V) und eingefrorene Leiter bleiben in beiden Fällen</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="79"/>
         <source>Numbering:</source>
-        <translation type="unfinished">Nummerierung:</translation>
+        <translation>Nummerierung:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="82"/>
         <source>First number:</source>
-        <translation type="unfinished">Erste Nummer:</translation>
+        <translation>Erste Nummer:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="97"/>
         <source>Now</source>
-        <translation type="unfinished">Jetzt</translation>
+        <translation>Jetzt</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="97"/>
         <source>New</source>
-        <translation type="unfinished">Neu</translation>
+        <translation>Neu</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="103"/>
         <source>Number wires now</source>
-        <translation type="unfinished">Leiter jetzt nummerieren</translation>
+        <translation>Leiter jetzt nummerieren</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="149"/>
         <source>Wire numbers by pattern...</source>
-        <translation type="unfinished">Leiternummern nach Muster...</translation>
+        <translation>Leiternummern nach Muster...</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="150"/>
         <source>Number the wires by a pattern like {page}.{n:2}: counter per folio, location or project, reserve per folio, by columns or rows</source>
-        <translation type="unfinished">Leiter nach einem Muster wie {page}.{n:2} nummerieren: Zähler je Seite, Ort oder Projekt, Reserve je Seite, nach Spalten oder Zeilen</translation>
+        <translation>Leiter nach einem Muster wie {page}.{n:2} nummerieren: Zähler je Seite, Ort oder Projekt, Reserve je Seite, nach Spalten oder Zeilen</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="156"/>
         <source>Diagram editors</source>
-        <translation type="unfinished">Schaltplaneditoren</translation>
+        <translation>Schaltplaneditoren</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="196"/>
         <source>(none)</source>
-        <translation type="unfinished">(keine)</translation>
+        <translation>(keine)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="202"/>
         <source>Every wire already has its number</source>
-        <translation type="unfinished">Jeder Leiter hat schon seine Nummer</translation>
+        <translation>Jeder Leiter hat schon seine Nummer</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="90"/>
         <source>This pattern has no fixed text around the counter: names typed by hand that it could give, such as PE for {n:A}, are numbered anew. Freeze those wires to keep them.</source>
-        <translation type="unfinished">Dieses Muster hat keinen festen Text um den Zähler: von Hand eingegebene Namen, die es ergeben kann, etwa PE bei {n:A}, werden neu nummeriert. Diese Leiter einfrieren, um sie zu behalten.</translation>
+        <translation>Dieses Muster hat keinen festen Text um den Zähler: von Hand eingegebene Namen, die es ergeben kann, etwa PE bei {n:A}, werden neu nummeriert. Diese Leiter einfrieren, um sie zu behalten.</translation>
     </message>
 </context>
 <context>
@@ -45910,7 +45910,7 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
         <source>Draw nothing (project setting)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nichts zeichnen (Projekteinstellung)</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
@@ -46068,7 +46068,7 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="191"/>
         <source>Draw nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Nichts zeichnen</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="207"/>
@@ -46288,7 +46288,7 @@ Möchten Sie die Datei ersetzen?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="65"/>
         <source>Folio</source>
-        <translation type="unfinished">Seite</translation>
+        <translation>Seite</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="66"/>
@@ -46393,7 +46393,7 @@ Möchten Sie die Datei ersetzen?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="99"/>
         <source>Symbol</source>
-        <translation type="unfinished">Symbol</translation>
+        <translation>Symbol</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="100"/>
@@ -46463,7 +46463,7 @@ Möchten Sie die Datei ersetzen?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="124"/>
         <source>Wire section</source>
-        <translation type="unfinished">Leiterquerschnitt</translation>
+        <translation>Leiterquerschnitt</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="125"/>
@@ -46483,7 +46483,7 @@ Möchten Sie die Datei ersetzen?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="130"/>
         <source>Cable</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="131"/>

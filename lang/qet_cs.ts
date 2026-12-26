@@ -472,7 +472,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="29"/>
         <source>Search:</source>
-        <translation type="unfinished">Hledat:</translation>
+        <translation>Hledat:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="36"/>
@@ -532,7 +532,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="118"/>
         <source>Position</source>
-        <translation type="unfinished">Poloha</translation>
+        <translation>Poloha</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="138"/>
@@ -547,7 +547,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
         <source>Terminal plan</source>
-        <translation type="unfinished">Plán svorek</translation>
+        <translation>Plán svorek</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
@@ -562,22 +562,22 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="91"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Svorkovnice</translation>
+        <translation>Svorkovnice</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="92"/>
         <source>Plant</source>
-        <translation type="unfinished">Instalace</translation>
+        <translation>Instalace</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="93"/>
         <source>Location</source>
-        <translation type="unfinished">Umístění</translation>
+        <translation>Umístění</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="94"/>
         <source>Label</source>
-        <translation type="unfinished">Štítek</translation>
+        <translation>Štítek</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="241"/>
@@ -1182,7 +1182,7 @@
     <message>
         <location filename="../sources/autoNum/ui/autonumberingmanagementw.cpp" line="205"/>
         <source>%1 - %2</source>
-        <translation type="unfinished">%1 - %2</translation>
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/autonumberingmanagementw.cpp" line="209"/>
@@ -1294,12 +1294,12 @@ Poznámka: tyto volby automatické číslování ani NEPOVOLÍ ani nezakáží, 
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="64"/>
         <source>One line per article number and unit, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeden řádek na číslo druhu zboží a jednotku, bez ohledu na výrobce a číslo objednávky. Díly bez čísla druhu zboží jsou seskupeny podle výrobce a čísla objednávky.</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="67"/>
         <source>Group by article number</source>
-        <translation type="unfinished"></translation>
+        <translation>Seskupit podle čísla druhu zboží</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="77"/>
@@ -2290,7 +2290,7 @@ Pokud potvrdíte, druhý kabel tyto žíly ztratí. Chcete pokračovat?</numerus
     <message>
         <location filename="../sources/cablelist/cablelistrows.cpp" line="195"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Výrobce</translation>
+        <translation>Výrobce</translation>
     </message>
     <message>
         <source>Part number</source>
@@ -2527,24 +2527,24 @@ Chcete je také přečíslovat?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Core</source>
-        <translation type="unfinished">Žíla</translation>
+        <translation>Žíla</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Color</source>
-        <translation type="unfinished">Barva</translation>
+        <translation>Barva</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="388"/>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="401"/>
         <source>Wire</source>
-        <translation type="unfinished">Vodič</translation>
+        <translation>Vodič</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Spare</source>
-        <translation type="unfinished">Rezerva</translation>
+        <translation>Rezerva</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="123"/>
@@ -2701,7 +2701,7 @@ Chcete je také přečíslovat?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="94"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Výrobce</translation>
+        <translation>Výrobce</translation>
     </message>
     <message>
         <source>Part number</source>
@@ -2714,7 +2714,7 @@ Chcete je také přečíslovat?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the order number of an element.</source>
-        <translation type="unfinished"></translation>
+        <translation>Číslo, pod kterým se tento kabel objednává. Seznam součástí počítá kabel pod tímto číslem, stejně jako číslo objednávky prvku.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
@@ -3058,7 +3058,7 @@ Chcete je také přečíslovat?</numerusform>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="528"/>
         <source>Cables</source>
-        <translation type="unfinished">Kabely</translation>
+        <translation>Kabely</translation>
     </message>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="726"/>
@@ -3242,7 +3242,7 @@ Chcete je také přečíslovat?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
         <source>Folio</source>
-        <translation type="unfinished">List</translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
@@ -3261,7 +3261,7 @@ Chcete je také přečíslovat?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="195"/>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="212"/>
         <source>No project is open.</source>
-        <translation type="unfinished">Není otevřen žádný projekt.</translation>
+        <translation>Není otevřen žádný projekt.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="149"/>
@@ -3271,12 +3271,12 @@ Chcete je také přečíslovat?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="171"/>
         <source>Reading the folios...</source>
-        <translation type="unfinished">Čtou se listy...</translation>
+        <translation>Čtou se listy...</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="184"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Čte se list %1 z %2...</translation>
+        <translation>Čte se list %1 z %2...</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="325"/>
@@ -3288,7 +3288,7 @@ Chcete je také přečíslovat?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="333"/>
         <source>%1: %2</source>
         <extracomment>%1 is the check, %2 why it found nothing to check</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="352"/>
@@ -3464,7 +3464,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="60"/>
         <source>Designation:</source>
-        <translation type="unfinished">Označení:</translation>
+        <translation>Označení:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="63"/>
@@ -3479,7 +3479,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="67"/>
         <source>Value</source>
-        <translation type="unfinished">Hodnota</translation>
+        <translation>Hodnota</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="112"/>
@@ -3502,7 +3502,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="201"/>
         <source>Delete</source>
-        <translation type="unfinished">Smazat</translation>
+        <translation>Smazat</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="214"/>
@@ -3557,7 +3557,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="301"/>
         <source>Default</source>
-        <translation type="unfinished">Výchozí</translation>
+        <translation>Výchozí</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="350"/>
@@ -3589,7 +3589,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="390"/>
         <source>Name:</source>
-        <translation type="unfinished">Název:</translation>
+        <translation>Název:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="396"/>
@@ -3732,7 +3732,7 @@ Oprava: %2</translation>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="52"/>
         <source>Yellow</source>
-        <translation type="unfinished">Žlutá</translation>
+        <translation>Žlutá</translation>
     </message>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="53"/>
@@ -4003,7 +4003,7 @@ Oprava: %2</translation>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="421"/>
         <source> mm</source>
         <comment>suffix of a width in millimetres</comment>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="543"/>
@@ -4176,7 +4176,7 @@ Uzamčeno volbou „Zobrazit jeden text potenciálu na list“ tohoto listu ve v
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="356"/>
         <source>…</source>
-        <translation type="unfinished">…</translation>
+        <translation>…</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.ui" line="408"/>
@@ -4650,7 +4650,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="125"/>
         <source>Remove</source>
-        <translation type="unfinished">Odstranit</translation>
+        <translation>Odstranit</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="145"/>
@@ -4662,21 +4662,21 @@ Pokračovat?</translation>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="275"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Line</source>
-        <translation type="unfinished">Čára</translation>
+        <translation>Čára</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="158"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="276"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Circle</source>
-        <translation type="unfinished">Kruh</translation>
+        <translation>Kruh</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="163"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="277"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Obdélník</translation>
+        <translation>Obdélník</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="171"/>
@@ -4694,12 +4694,12 @@ Pokračovat?</translation>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="205"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="393"/>
         <source>Rotation :</source>
-        <translation type="unfinished">Otočení:</translation>
+        <translation>Otočení:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="222"/>
         <source>Length :</source>
-        <translation type="unfinished">Délka:</translation>
+        <translation>Délka:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="242"/>
@@ -4762,7 +4762,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="410"/>
         <source>Size :</source>
-        <translation type="unfinished">Velikost:</translation>
+        <translation>Velikost:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="417"/>
@@ -4772,7 +4772,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="436"/>
         <source>Alignment :</source>
-        <translation type="unfinished">Zarovnání:</translation>
+        <translation>Zarovnání:</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="443"/>
@@ -4782,7 +4782,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="447"/>
         <source>Left</source>
-        <translation type="unfinished">Vlevo</translation>
+        <translation>Vlevo</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="452"/>
@@ -4792,7 +4792,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="457"/>
         <source>Right</source>
-        <translation type="unfinished">Vpravo</translation>
+        <translation>Vpravo</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="465"/>
@@ -4802,7 +4802,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="469"/>
         <source>Top</source>
-        <translation type="unfinished">Nahoře</translation>
+        <translation>Nahoře</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="474"/>
@@ -4812,7 +4812,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="479"/>
         <source>Bottom</source>
-        <translation type="unfinished">Dole</translation>
+        <translation>Dole</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="497"/>
@@ -4907,7 +4907,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.ui" line="50"/>
         <source>...</source>
-        <translation type="unfinished">...</translation>
+        <translation>...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.ui" line="53"/>
@@ -4917,7 +4917,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.ui" line="67"/>
         <source>Value:</source>
-        <translation type="unfinished">Hodnota:</translation>
+        <translation>Hodnota:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.ui" line="109"/>
@@ -4957,7 +4957,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="109"/>
         <source>Terminals</source>
-        <translation type="unfinished">Svorky</translation>
+        <translation>Svorky</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="110"/>
@@ -4967,23 +4967,23 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="111"/>
         <source>Folio</source>
-        <translation type="unfinished">List</translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="112"/>
         <source>Position</source>
-        <translation type="unfinished">Poloha</translation>
+        <translation>Poloha</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="113"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="299"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="620"/>
         <source>Coil</source>
-        <translation type="unfinished">Cívka</translation>
+        <translation>Cívka</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="300"/>
@@ -5008,7 +5008,7 @@ Pokračovat?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="624"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1130"/>
         <source>Master</source>
-        <translation type="unfinished">Nadřízený</translation>
+        <translation>Nadřízený</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="307"/>
@@ -5048,14 +5048,14 @@ Pokračovat?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="319"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="630"/>
         <source>Contact</source>
-        <translation type="unfinished">Kontakt</translation>
+        <translation>Kontakt</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="322"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="632"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1132"/>
         <source>Terminal</source>
-        <translation type="unfinished">Svorka</translation>
+        <translation>Svorka</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="324"/>
@@ -5091,7 +5091,7 @@ Pokračovat?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="715"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1133"/>
         <source>Cable</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="698"/>
@@ -5107,7 +5107,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1131"/>
         <source>Slave</source>
-        <translation type="unfinished">Podřízený</translation>
+        <translation>Podřízený</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1134"/>
@@ -5117,7 +5117,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1135"/>
         <source>Symbol</source>
-        <translation type="unfinished">Symbol</translation>
+        <translation>Symbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1469"/>
@@ -5135,7 +5135,7 @@ Pokračovat?</translation>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1618"/>
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1642"/>
         <source>Refresh</source>
-        <translation type="unfinished">Obnovit</translation>
+        <translation>Obnovit</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicenavigatordockwidget.cpp" line="1566"/>
@@ -5192,7 +5192,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="22"/>
         <source>Scheme:</source>
-        <translation type="unfinished">Schéma:</translation>
+        <translation>Schéma:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="39"/>
@@ -5202,7 +5202,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="46"/>
         <source>Delete</source>
-        <translation type="unfinished">Smazat</translation>
+        <translation>Smazat</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="59"/>
@@ -5282,12 +5282,12 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="192"/>
         <source>Terminals</source>
-        <translation type="unfinished">Svorky</translation>
+        <translation>Svorky</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="199"/>
         <source>Cables</source>
-        <translation type="unfinished">Kabely</translation>
+        <translation>Kabely</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.ui" line="206"/>
@@ -5392,7 +5392,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicenavigatorfilterdialog.cpp" line="601"/>
         <source>Custom</source>
-        <translation type="unfinished">Vlastní</translation>
+        <translation>Vlastní</translation>
     </message>
 </context>
 <context>
@@ -5411,7 +5411,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
         <source>Symbol</source>
-        <translation type="unfinished">Symbol</translation>
+        <translation>Symbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="53"/>
@@ -5427,7 +5427,7 @@ Pokračovat?</translation>
         <location filename="../sources/ui/devicetypechangedialog.cpp" line="65"/>
         <source>%1: %2</source>
         <extracomment>%1 is a part&apos;s number in the type, %2 how it reads (&quot;contact NO 13 14&quot;)</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -5460,17 +5460,17 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Sheet</source>
-        <translation type="unfinished">List</translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="71"/>
         <source>Position</source>
-        <translation type="unfinished">Poloha</translation>
+        <translation>Poloha</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="88"/>
         <source>Refresh</source>
-        <translation type="unfinished">Obnovit</translation>
+        <translation>Obnovit</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="90"/>
@@ -5485,17 +5485,17 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="111"/>
         <source>Reading the folios...</source>
-        <translation type="unfinished">Čtou se listy...</translation>
+        <translation>Čtou se listy...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="125"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Čte se list %1 z %2...</translation>
+        <translation>Čte se list %1 z %2...</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="147"/>
         <source>%1 — %2</source>
-        <translation type="unfinished">%1 — %2</translation>
+        <translation>%1 — %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="171"/>
@@ -5603,7 +5603,7 @@ Pokračovat?</translation>
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="252"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/devicetypecheckdialog.cpp" line="259"/>
@@ -5699,7 +5699,7 @@ Pokračovat?</translation>
         <location filename="../sources/ui/devicetypechooser.cpp" line="267"/>
         <source>%1 - %2</source>
         <extracomment>%1 is a device type&apos;s name, %2 its description</extracomment>
-        <translation type="unfinished">%1 - %2</translation>
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypechooser.cpp" line="268"/>
@@ -5712,27 +5712,27 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="71"/>
         <source>Master</source>
-        <translation type="unfinished">Nadřízený</translation>
+        <translation>Nadřízený</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="72"/>
         <source>Slave</source>
-        <translation type="unfinished">Podřízený</translation>
+        <translation>Podřízený</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="73"/>
         <source>Simple</source>
-        <translation type="unfinished">Jednoduchý</translation>
+        <translation>Jednoduchý</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="74"/>
         <source>Terminal</source>
-        <translation type="unfinished">Svorka</translation>
+        <translation>Svorka</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="80"/>
         <source>Coil</source>
-        <translation type="unfinished">Cívka</translation>
+        <translation>Cívka</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="81"/>
@@ -5802,12 +5802,12 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="128"/>
         <source>Name:</source>
-        <translation type="unfinished">Název:</translation>
+        <translation>Název:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="131"/>
         <source>Description:</source>
-        <translation type="unfinished">Popis:</translation>
+        <translation>Popis:</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="134"/>
@@ -5817,12 +5817,12 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="138"/>
         <source>Information</source>
-        <translation type="unfinished">Informace</translation>
+        <translation>Informace</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="138"/>
         <source>Value</source>
-        <translation type="unfinished">Hodnota</translation>
+        <translation>Hodnota</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="144"/>
@@ -5833,12 +5833,12 @@ Pokračovat?</translation>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="145"/>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="182"/>
         <source>Remove</source>
-        <translation type="unfinished">Odstranit</translation>
+        <translation>Odstranit</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="154"/>
         <source>Parts</source>
-        <translation type="unfinished">Části</translation>
+        <translation>Části</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="157"/>
@@ -5858,7 +5858,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
         <source>Kind</source>
-        <translation type="unfinished">Druh</translation>
+        <translation>Druh</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="164"/>
@@ -5868,7 +5868,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
         <source>Symbol</source>
-        <translation type="unfinished">Symbol</translation>
+        <translation>Symbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="165"/>
@@ -5898,7 +5898,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="184"/>
         <source>Down</source>
-        <translation type="unfinished">Dolů</translation>
+        <translation>Dolů</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypeeditor.cpp" line="185"/>
@@ -5945,17 +5945,17 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="50"/>
         <source>Name</source>
-        <translation type="unfinished">Název</translation>
+        <translation>Název</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="50"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="51"/>
         <source>Parts</source>
-        <translation type="unfinished">Části</translation>
+        <translation>Části</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="52"/>
@@ -6000,7 +6000,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="94"/>
         <source>Delete</source>
-        <translation type="unfinished">Smazat</translation>
+        <translation>Smazat</translation>
     </message>
     <message>
         <location filename="../sources/ui/devicetypesdialog.cpp" line="97"/>
@@ -6565,7 +6565,7 @@ Vybrat, který kabel stíní?</translation>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="320"/>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
         <source>Cable</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
@@ -6598,12 +6598,12 @@ Vybrat, který kabel stíní?</translation>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="74"/>
         <source>Plant (=)</source>
-        <translation type="unfinished">Instalace (=)</translation>
+        <translation>Instalace (=)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="75"/>
         <source>Location (+)</source>
-        <translation type="unfinished">Umístění (+)</translation>
+        <translation>Umístění (+)</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddstructurebox.cpp" line="76"/>
@@ -7156,17 +7156,17 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/diagramview.cpp" line="3839"/>
         <source>Schematic</source>
-        <translation type="unfinished">Schematický</translation>
+        <translation>Schematický</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3840"/>
         <source>Realistic (push-in)</source>
-        <translation type="unfinished">Realistický (pružinová, push-in)</translation>
+        <translation>Realistický (pružinová, push-in)</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3841"/>
         <source>Realistic (screw)</source>
-        <translation type="unfinished">Realistický (šroubová)</translation>
+        <translation>Realistický (šroubová)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramview.cpp" line="3864"/>
@@ -7191,32 +7191,32 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/diagramview.cpp" line="3960"/>
         <source>Align left</source>
-        <translation type="unfinished">Zarovnat vlevo</translation>
+        <translation>Zarovnat vlevo</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3961"/>
         <source>Centre horizontally</source>
-        <translation type="unfinished">Vystředit vodorovně</translation>
+        <translation>Vystředit vodorovně</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3962"/>
         <source>Align right</source>
-        <translation type="unfinished">Zarovnat vpravo</translation>
+        <translation>Zarovnat vpravo</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3963"/>
         <source>Align top</source>
-        <translation type="unfinished">Zarovnat nahoru</translation>
+        <translation>Zarovnat nahoru</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3964"/>
         <source>Centre vertically</source>
-        <translation type="unfinished">Vystředit svisle</translation>
+        <translation>Vystředit svisle</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3965"/>
         <source>Align bottom</source>
-        <translation type="unfinished">Zarovnat dolů</translation>
+        <translation>Zarovnat dolů</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="4120"/>
@@ -8342,7 +8342,7 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="2160"/>
         <source>%1 mm</source>
-        <translation type="unfinished">%1 mm</translation>
+        <translation>%1 mm</translation>
     </message>
 </context>
 <context>
@@ -8477,17 +8477,17 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Výrobce</translation>
+        <translation>Výrobce</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="137"/>
         <source>Content</source>
-        <translation type="unfinished">Obsah</translation>
+        <translation>Obsah</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="139"/>
@@ -8507,7 +8507,7 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="144"/>
         <source>Remove</source>
-        <translation type="unfinished">Odstranit</translation>
+        <translation>Odstranit</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="159"/>
@@ -8592,12 +8592,12 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="263"/>
         <source>Preview</source>
-        <translation type="unfinished">Náhled</translation>
+        <translation>Náhled</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="290"/>
         <source>Import</source>
-        <translation type="unfinished">Zavést</translation>
+        <translation>Zavést</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
@@ -8608,7 +8608,7 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="398"/>
@@ -8620,7 +8620,7 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="407"/>
         <source>EPLAN parts (*.edz)</source>
-        <translation type="unfinished">Díly EPLAN (*.edz)</translation>
+        <translation>Díly EPLAN (*.edz)</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="417"/>
@@ -8802,7 +8802,7 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="793"/>
         <source>Quantity</source>
-        <translation type="unfinished">Množství</translation>
+        <translation>Množství</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="816"/>
@@ -8812,7 +8812,7 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="818"/>
         <source>Remove</source>
-        <translation type="unfinished">Odstranit</translation>
+        <translation>Odstranit</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="848"/>
@@ -8888,7 +8888,7 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1485"/>
         <source>No materials list</source>
-        <translation type="unfinished">Žádný seznam materiálu</translation>
+        <translation>Žádný seznam materiálu</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1486"/>
@@ -8897,7 +8897,7 @@ Podržte klávesu Shift a tažením přesuňte pouze tento text</translation>
 
 Create it?</source>
         <comment>message asking to create the material file</comment>
-        <translation type="unfinished">V tomto umístění není žádný soubor seznamu materiálu:
+        <translation>V tomto umístění není žádný soubor seznamu materiálu:
 %1
 
 Vytvořit jej?</translation>
@@ -8905,21 +8905,21 @@ Vytvořit jej?</translation>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1500"/>
         <source>Cannot create</source>
-        <translation type="unfinished">Nelze vytvořit</translation>
+        <translation>Nelze vytvořit</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="1501"/>
         <source>Cannot create the file:
 %1
 %2</source>
-        <translation type="unfinished">Nelze vytvořit soubor:
+        <translation>Nelze vytvořit soubor:
 %1
 %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.h" line="71"/>
         <source>Parts</source>
-        <translation type="unfinished">Části</translation>
+        <translation>Části</translation>
     </message>
 </context>
 <context>
@@ -9065,7 +9065,7 @@ Vytvořit jej?</translation>
     <message>
         <location filename="../sources/elementdialog.cpp" line="122"/>
         <source>Search...</source>
-        <translation type="unfinished">Hledat...</translation>
+        <translation>Hledat...</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="128"/>
@@ -9588,7 +9588,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="273"/>
         <source>Form</source>
-        <translation type="unfinished">Formulář</translation>
+        <translation>Formulář</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="286"/>
@@ -9658,32 +9658,32 @@ Pokračovat?</translation>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1236"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1273"/>
         <source>Cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Obrázek pro rozmístění v rozvaděči</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="429"/>
         <source>A picture of the device, drawn for it in a cabinet layout: an SVG, PNG or JPEG file, or another symbol of the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Obrázek zařízení, který se kreslí na jeho místě v rozmístění v rozvaděči: soubor SVG, PNG nebo JPEG, nebo jiný symbol sbírky.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="476"/>
         <source>Convert to SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>Převést do SVG</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="479"/>
         <source>Embed the chosen symbol as an SVG, so the picture does not depend on the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vložit vybraný symbol jako SVG, aby obrázek nezávisel na sbírce.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="486"/>
         <source>Choose…</source>
-        <translation type="unfinished">Vybrat…</translation>
+        <translation>Vybrat…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="496"/>
         <source>Clear</source>
-        <translation type="unfinished">Vyprázdnit</translation>
+        <translation>Vyprázdnit</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="389"/>
@@ -9866,7 +9866,7 @@ Pokračovat?</translation>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="614"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="624"/>
         <source>Add a custom property</source>
-        <translation type="unfinished">Přidat vlastní vlastnost</translation>
+        <translation>Přidat vlastní vlastnost</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="559"/>
@@ -9948,7 +9948,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="977"/>
         <source>Source</source>
-        <translation type="unfinished">Zdroj</translation>
+        <translation>Zdroj</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="978"/>
@@ -9968,62 +9968,62 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1082"/>
         <source>File…</source>
-        <translation type="unfinished"></translation>
+        <translation>Soubor…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1083"/>
         <source>Symbol…</source>
-        <translation type="unfinished"></translation>
+        <translation>Symbol…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1102"/>
         <source>Embedded %1 file</source>
-        <translation type="unfinished"></translation>
+        <translation>Vložený soubor %1</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1109"/>
         <source>%1 (not found)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (nenalezeno)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1179"/>
         <source>File too large</source>
-        <translation type="unfinished"></translation>
+        <translation>Soubor je příliš velký</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1180"/>
         <source>The picture is %1 KB, more than the 100 KB a symbol may embed. Use a simple drawing or icon rather than a photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Obrázek má %1 KB, více než 100 KB, které lze do symbolu vložit. Místo fotografie použijte jednoduchou kresbu nebo ikonu.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1193"/>
         <source>Choose a cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Vybrat obrázek pro rozmístění v rozvaděči</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1194"/>
         <source>Pictures (*.svg *.png *.jpg *.jpeg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Obrázky (*.svg *.png *.jpg *.jpeg)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1201"/>
         <source>The file could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Soubor se nepodařilo přečíst.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1213"/>
         <source>The file is not a picture that can be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Soubor není obrázek, který lze přečíst.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1237"/>
         <source>A symbol embedded in a project can&apos;t be used: it would not be found when that project is not open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Symbol vložený v projektu nelze použít: nebyl by nalezen, když tento projekt není otevřen.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1274"/>
         <source>The symbol could not be converted to SVG.</source>
-        <translation type="unfinished"></translation>
+        <translation>Symbol se nepodařilo převést do SVG.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1550"/>
@@ -10354,7 +10354,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="879"/>
         <source>Type: %1</source>
-        <translation type="unfinished">Typ: %1</translation>
+        <translation>Typ: %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.h" line="53"/>
@@ -10669,7 +10669,7 @@ Pokračovat?</translation>
         <location filename="../sources/editor/elementscene.cpp" line="329"/>
         <source>move</source>
         <comment>undo caption</comment>
-        <translation type="unfinished">Přesunutí</translation>
+        <translation>Přesunutí</translation>
     </message>
     <message>
         <location filename="../sources/editor/elementscene.cpp" line="991"/>
@@ -10711,17 +10711,17 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="73"/>
         <source>Show</source>
-        <translation type="unfinished">Zobrazit</translation>
+        <translation>Zobrazit</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="73"/>
         <source>Name</source>
-        <translation type="unfinished">Název</translation>
+        <translation>Název</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="74"/>
         <source>Text properties</source>
-        <translation type="unfinished">Vlastnosti textu</translation>
+        <translation>Vlastnosti textu</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="74"/>
@@ -10733,7 +10733,7 @@ Pokračovat?</translation>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="145"/>
         <source>Terminals</source>
-        <translation type="unfinished">Svorky</translation>
+        <translation>Svorky</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="184"/>
@@ -11068,7 +11068,7 @@ Importem tohoto souboru potvrzujete, že:
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1035"/>
@@ -11479,7 +11479,7 @@ Zapsáno do %4</translation>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="89"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="99"/>
         <source>Company collection</source>
-        <translation type="unfinished">Podniková sbírka</translation>
+        <translation>Podniková sbírka</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="90"/>
@@ -11499,7 +11499,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="109"/>
         <source>Manufacturer:</source>
-        <translation type="unfinished">Výrobce:</translation>
+        <translation>Výrobce:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="110"/>
@@ -11509,7 +11509,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="111"/>
         <source>Type:</source>
-        <translation type="unfinished">Typ:</translation>
+        <translation>Typ:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="112"/>
@@ -11581,7 +11581,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="192"/>
         <source>Import</source>
-        <translation type="unfinished">Zavést</translation>
+        <translation>Zavést</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="224"/>
@@ -11683,7 +11683,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="484"/>
         <source>type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="485"/>
@@ -11895,7 +11895,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="151"/>
         <source>Done</source>
-        <translation type="unfinished">Hotovo</translation>
+        <translation>Hotovo</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="85"/>
@@ -11951,7 +11951,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="143"/>
         <source>Import</source>
-        <translation type="unfinished">Zavést</translation>
+        <translation>Zavést</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="210"/>
@@ -11986,7 +11986,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="248"/>
         <source>The file %1 does not exist.</source>
-        <translation type="unfinished">Soubor %1 neexistuje.</translation>
+        <translation>Soubor %1 neexistuje.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="100"/>
@@ -12021,7 +12021,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
@@ -12422,13 +12422,13 @@ Zapsáno do %4</translation>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="182"/>
         <source>Category</source>
-        <translation type="unfinished">Kategorie</translation>
+        <translation>Kategorie</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="181"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Výrobce</translation>
+        <translation>Výrobce</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="121"/>
@@ -12448,7 +12448,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="122"/>
         <source>Supplier</source>
-        <translation type="unfinished">Dodavatel</translation>
+        <translation>Dodavatel</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="145"/>
@@ -12473,12 +12473,12 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="181"/>
         <source>Part number</source>
-        <translation type="unfinished">Číslo dílu</translation>
+        <translation>Číslo dílu</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="181"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="182"/>
@@ -12513,7 +12513,7 @@ Zapsáno do %4</translation>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="432"/>
         <source>All</source>
-        <translation type="unfinished">Vše</translation>
+        <translation>Vše</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="457"/>
@@ -12617,7 +12617,7 @@ Pole „Přírůstek“ se nepoužívá.</translation>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="42"/>
         <source>Plant:</source>
-        <translation type="unfinished">Instalace:</translation>
+        <translation>Instalace:</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="43"/>
@@ -12627,7 +12627,7 @@ Pole „Přírůstek“ se nepoužívá.</translation>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="44"/>
         <source>Location:</source>
-        <translation type="unfinished">Umístění:</translation>
+        <translation>Umístění:</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="45"/>
@@ -12867,12 +12867,12 @@ textu a čísel.</translation>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Name</source>
-        <translation type="unfinished">Název</translation>
+        <translation>Název</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
@@ -12981,7 +12981,7 @@ textu a čísel.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="127"/>
         <source>Terminal block</source>
-        <translation type="unfinished">Svorkovnice</translation>
+        <translation>Svorkovnice</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="132"/>
@@ -13125,7 +13125,7 @@ textu a čísel.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminalmodel.cpp" line="242"/>
         <source>Form</source>
-        <translation type="unfinished">Formulář</translation>
+        <translation>Formulář</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminalmodel.cpp" line="243"/>
@@ -13466,7 +13466,7 @@ Stanovte výchozí hodnotu textového pole pro nové prvky níže:</translation>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1878"/>
         <source>Type:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished">Typ:</translation>
+        <translation>Typ:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1921"/>
@@ -13484,7 +13484,7 @@ Stanovte výchozí hodnotu textového pole pro nové prvky níže:</translation>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2007"/>
         <source>Length:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
-        <translation type="unfinished">Délka:</translation>
+        <translation>Délka:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2151"/>
@@ -13724,32 +13724,32 @@ Stanovte výchozí hodnotu textového pole pro nové prvky níže:</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
         <source>Show where each wire of a joined terminal block is drawn in terminal strip plans</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukázat v plánech svorkovnic, kde je nakreslen každý vodič sloučené svorky</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
         <source>With the wires drawn above the strip: a terminal block drawn by several joined symbols has wires on several folios, and each wire says which folio and position its symbol is at, after where it lands (K1:A1 (12-C4)).</source>
-        <translation type="unfinished"></translation>
+        <translation>Když jsou vodiče kresleny nad svorkovnicí: svorka nakreslená několika sloučenými symboly má vodiče na několika listech a každý vodič za svým cílem uvádí list a polohu svého symbolu (K1:A1 (12-C4)).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
         <source>Write the cross-references of a terminal or connector plan on one line</source>
-        <translation type="unfinished"></translation>
+        <translation>Psát křížové odkazy plánu svorek nebo konektoru na jeden řádek</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
         <source>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zaškrtnuto: křížové odkazy u svorek se zmenší, všechny na stejnou velikost, dokud se nevejde nejdelší. Nezaškrtnuto: dlouhý odkaz se rozdělí na několik řádků, které svorka ořízne. Pouze pro rozvržení, které je píše svisle, jako výchozí rozvržení.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="309"/>
         <source>Shrink the name in the header of a terminal or connector plan until it fits</source>
-        <translation type="unfinished"></translation>
+        <translation>Zmenšit název v záhlaví plánu svorek nebo konektoru, dokud se nevejde</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="312"/>
         <source>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zaškrtnuto: instalace, umístění a název se píší menším písmem, když jsou pro záhlaví příliš dlouhé. Nezaškrtnuto: příliš dlouhé slovo se ořízne.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="319"/>
@@ -13804,12 +13804,12 @@ Stanovte výchozí hodnotu textového pole pro nové prvky níže:</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="467"/>
         <source>Whole folio</source>
-        <translation type="unfinished">Celý list</translation>
+        <translation>Celý list</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="519"/>
         <source>Selection</source>
-        <translation type="unfinished">Výběr</translation>
+        <translation>Výběr</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="578"/>
@@ -13829,12 +13829,12 @@ Stanovte výchozí hodnotu textového pole pro nové prvky níže:</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="595"/>
         <source>Where symbols overlap, click the one whose lines are nearest</source>
-        <translation type="unfinished"></translation>
+        <translation>Kde se symboly překrývají, vybrat klepnutím ten, jehož čáry jsou nejblíže</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="598"/>
         <source>Unticked, a click takes the topmost symbol, even in an empty corner of it. A click inside a symbol with no other near it always takes that symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nezaškrtnuto: klepnutí vybere symbol ležící nejvýše, i v jeho prázdném rohu. Klepnutí dovnitř symbolu, který nemá poblíž žádný jiný, vždy vybere tento symbol.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="608"/>
@@ -13914,12 +13914,12 @@ Stanovte výchozí hodnotu textového pole pro nové prvky níže:</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
         <source>Cut and paste keeps the label and the links of an element</source>
-        <translation type="unfinished"></translation>
+        <translation>Vyjmutí a vložení zachová štítek a propojení prvku</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="799"/>
         <source>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cívka, kontakt nebo odkaz na list, který je vyjmut a poté vložen do stejného projektu, si zachová štítek a zůstane propojen se stejnými prvky. Toto první vložení zachová štítek bez ohledu na volbu výše. Druhé vložení vytvoří kopii.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="808"/>
@@ -14064,12 +14064,12 @@ Stanovte výchozí hodnotu textového pole pro nové prvky níže:</translation>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1024"/>
         <source>Check the project while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontrolovat projekt při kreslení</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1027"/>
         <source>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chvíli po každé úpravě stavový řádek oznámí, co způsobila: dvakrát použitý štítek nebo číslo vodiče, vodič ve dvou kabelech, příliš mnoho vodičů na svorce, neodpovídající typy potenciálů nebo žíly kabelů. Nálezy, které projekt již měl, se neopakují; panel Kontrola je uvádí všechny. Všechny listy projektu se pak načtou při jeho otevření.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1034"/>
@@ -14270,7 +14270,7 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1516"/>
         <source>Cable</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1564"/>
@@ -14664,7 +14664,7 @@ Původní soubor typů kabelů zůstane beze změny.</numerusform>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="570"/>
         <source>Import</source>
-        <translation type="unfinished">Zavést</translation>
+        <translation>Zavést</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="571"/>
@@ -15856,7 +15856,7 @@ Jakékoli jiné nastavení než „Bez zaokrouhlení“ může způsobit chyby v
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="86"/>
         <source>Restore proportions</source>
-        <translation type="unfinished">Obnovit proporce</translation>
+        <translation>Obnovit proporce</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="88"/>
@@ -15871,12 +15871,12 @@ Jakékoli jiné nastavení než „Bez zaokrouhlení“ může způsobit chyby v
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="92"/>
         <source>X :</source>
-        <translation type="unfinished">X:</translation>
+        <translation>X:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="93"/>
         <source>Y :</source>
-        <translation type="unfinished">Y:</translation>
+        <translation>Y:</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="94"/>
@@ -15932,7 +15932,7 @@ Jakékoli jiné nastavení než „Bez zaokrouhlení“ může způsobit chyby v
         <location filename="../sources/editor/ui/imageeditor.cpp" line="201"/>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="222"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Přidat obrázek</translation>
+        <translation>Přidat obrázek</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="202"/>
@@ -15978,7 +15978,7 @@ Jakékoli jiné nastavení než „Bez zaokrouhlení“ může způsobit chyby v
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="394"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Změnit velikost obrázku</translation>
+        <translation>Změnit velikost obrázku</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="409"/>
@@ -15988,7 +15988,7 @@ Jakékoli jiné nastavení než „Bez zaokrouhlení“ může způsobit chyby v
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="426"/>
         <source>Replace an image</source>
-        <translation type="unfinished">Nahradit obrázek</translation>
+        <translation>Nahradit obrázek</translation>
     </message>
 </context>
 <context>
@@ -16222,12 +16222,12 @@ Zavedením tohoto souboru potvrzujete, že:
     <message>
         <location filename="../sources/import/importconsent.cpp" line="86"/>
         <source>I have read and accept these terms and conditions.</source>
-        <translation type="unfinished">Přečetl(a) jsem si tyto podmínky a souhlasím s nimi.</translation>
+        <translation>Přečetl(a) jsem si tyto podmínky a souhlasím s nimi.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="91"/>
         <source>Import</source>
-        <translation type="unfinished">Zavést</translation>
+        <translation>Zavést</translation>
     </message>
 </context>
 <context>
@@ -16630,85 +16630,85 @@ Na toto , prosím, použijte pokročilý editor.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="150"/>
         <source>Join to a terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Sloučit se svorkou</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="153"/>
         <source>This symbol becomes one more drawing of the terminal block you choose: the block has the wires of all its symbols, and is one terminal in the lists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tento symbol se stane dalším nákresem vybrané svorky: svorka má vodiče všech svých symbolů a v seznamech je jednou svorkou.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="162"/>
         <source>Filter</source>
-        <translation type="unfinished">Filtrovat</translation>
+        <translation>Filtrovat</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Svorkovnice</translation>
+        <translation>Svorkovnice</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal</source>
-        <translation type="unfinished">Svorka</translation>
+        <translation>Svorka</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Drawn at</source>
-        <translation type="unfinished"></translation>
+        <translation>Nakresleno v</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Clamping points taken</source>
-        <translation type="unfinished"></translation>
+        <translation>Obsazená upínací místa</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="171"/>
         <source>Stage</source>
-        <translation type="unfinished">Stupeň</translation>
+        <translation>Stupeň</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="177"/>
         <source>1, 2, ... in pin order</source>
-        <translation type="unfinished">1, 2, ... v pořadí pinů</translation>
+        <translation>1, 2, ... v pořadí pinů</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="178"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kterým upínacím místům svorky odpovídají přípojné body tohoto symbolu, v jejich pořadí (shora dolů, poté zleva doprava): „3,4“ nebo „3-4“.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="184"/>
         <source>Clamping points:</source>
-        <translation type="unfinished">Upínací místa:</translation>
+        <translation>Upínací místa:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="192"/>
         <source>Give this symbol the label of the terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Dát tomuto symbolu štítek svorky</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="200"/>
         <source>Join</source>
-        <translation type="unfinished">Spojit</translation>
+        <translation>Sloučit</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="549"/>
         <source>This block has fewer free clamping points than this symbol has connection points. Taken: %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Tato svorka má méně volných upínacích míst, než má tento symbol přípojných bodů. Obsazeno: %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="584"/>
         <source>Already taken in this block: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>V této svorce již obsazena: upínací místa %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="589"/>
         <source>Also named by a symbol of this block that has no wire yet: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Uvedena také symbolem této svorky, který ještě nemá vodič: upínací místa %1.</translation>
     </message>
 </context>
 <context>
@@ -16819,7 +16819,7 @@ Na toto , prosím, použijte pokročilý editor.</translation>
     <message>
         <location filename="../sources/labellistexport.cpp" line="440"/>
         <source>Error</source>
-        <translation type="unfinished">Chyba</translation>
+        <translation>Chyba</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="440"/>
@@ -16863,12 +16863,12 @@ Na toto , prosím, použijte pokročilý editor.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="150"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="151"/>
         <source>Color</source>
-        <translation type="unfinished">Barva</translation>
+        <translation>Barva</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="152"/>
@@ -16878,7 +16878,7 @@ Na toto , prosím, použijte pokročilý editor.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="153"/>
         <source>Print</source>
-        <translation type="unfinished">Tisk</translation>
+        <translation>Tisk</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="154"/>
@@ -16916,12 +16916,12 @@ Na toto , prosím, použijte pokročilý editor.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="193"/>
         <source>Import...</source>
-        <translation type="unfinished">Zavést...</translation>
+        <translation>Zavést...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="194"/>
         <source>Export...</source>
-        <translation type="unfinished">Vyvést...</translation>
+        <translation>Vyvést...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="196"/>
@@ -16937,12 +16937,12 @@ Na toto , prosím, použijte pokročilý editor.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Folio</source>
-        <translation type="unfinished">List</translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
@@ -16953,19 +16953,19 @@ Na toto , prosím, použijte pokročilý editor.</translation>
         <location filename="../sources/ui/layersdialog.cpp" line="225"/>
         <location filename="../sources/ui/layersdialog.cpp" line="495"/>
         <source>Select all</source>
-        <translation type="unfinished">Vybrat vše</translation>
+        <translation>Vybrat vše</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="226"/>
         <location filename="../sources/ui/layersdialog.cpp" line="493"/>
         <source>Show</source>
-        <translation type="unfinished">Zobrazit</translation>
+        <translation>Zobrazit</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="232"/>
         <location filename="../sources/ui/layersdialog.cpp" line="502"/>
         <source>Delete</source>
-        <translation type="unfinished">Smazat</translation>
+        <translation>Smazat</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="246"/>
@@ -16980,7 +16980,7 @@ Na toto , prosím, použijte pokročilý editor.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="262"/>
         <source>Remove</source>
-        <translation type="unfinished">Odstranit</translation>
+        <translation>Odstranit</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="264"/>
@@ -17092,22 +17092,22 @@ Opravdu chcete tuto vrstvu odstranit?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="901"/>
         <source>Line</source>
-        <translation type="unfinished">Čára</translation>
+        <translation>Čára</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="903"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Obdélník</translation>
+        <translation>Obdélník</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="905"/>
         <source>Ellipse</source>
-        <translation type="unfinished">Elipsa</translation>
+        <translation>Elipsa</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="906"/>
         <source>Polygon</source>
-        <translation type="unfinished">Mnohoúhelník</translation>
+        <translation>Mnohoúhelník</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="907"/>
@@ -17117,7 +17117,7 @@ Opravdu chcete tuto vrstvu odstranit?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="908"/>
         <source>Shape</source>
-        <translation type="unfinished">Tvar</translation>
+        <translation>Tvar</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="917"/>
@@ -17127,7 +17127,7 @@ Opravdu chcete tuto vrstvu odstranit?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="922"/>
         <source>Picture</source>
-        <translation type="unfinished">Obrázek</translation>
+        <translation>Obrázek</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="931"/>
@@ -17137,28 +17137,28 @@ Opravdu chcete tuto vrstvu odstranit?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="948"/>
         <source>Wire number</source>
-        <translation type="unfinished">Číslo vodiče</translation>
+        <translation>Číslo vodiče</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="953"/>
         <location filename="../sources/ui/layersdialog.cpp" line="968"/>
         <source>Cross-reference</source>
-        <translation type="unfinished">Křížový odkaz</translation>
+        <translation>Křížový odkaz</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="972"/>
         <source>Symbol</source>
-        <translation type="unfinished">Symbol</translation>
+        <translation>Symbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="980"/>
         <source>Text</source>
-        <translation type="unfinished">Text</translation>
+        <translation>Text</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="985"/>
         <source>Element</source>
-        <translation type="unfinished">Prvek</translation>
+        <translation>Prvek</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="998"/>
@@ -17220,7 +17220,7 @@ Jak chcete pokračovat?</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1598"/>
         <source>Description:</source>
-        <translation type="unfinished">Popis:</translation>
+        <translation>Popis:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1600"/>
@@ -17525,7 +17525,7 @@ Nejprve je seskupte do jedné svorkovnice.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1010"/>
         <source>Waiting for the device with this ID.</source>
-        <translation type="unfinished"></translation>
+        <translation>Čeká se na zařízení s tímto ID.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1077"/>
@@ -17535,7 +17535,7 @@ Nejprve je seskupte do jedné svorkovnice.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1087"/>
         <source>No device has the ID %1 yet: this contact waits for it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Žádné zařízení ještě nemá ID %1: tento kontakt na ně čeká.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1091"/>
@@ -17668,7 +17668,7 @@ Nejprve je seskupte do jedné svorkovnice.</translation>
     <message>
         <location filename="../sources/projectcheck/livecheck.cpp" line="182"/>
         <source>Check while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontrola při kreslení</translation>
     </message>
 </context>
 <context>
@@ -17793,7 +17793,7 @@ Toto nastavení najdete v Konfigurovat QElectroTech &gt; Obecné &gt; Projekty.<
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="42"/>
         <source>Kind</source>
-        <translation type="unfinished">Druh</translation>
+        <translation>Druh</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="42"/>
@@ -17808,17 +17808,17 @@ Toto nastavení najdete v Konfigurovat QElectroTech &gt; Obecné &gt; Projekty.<
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="48"/>
         <source>Label</source>
-        <translation type="unfinished">Štítek</translation>
+        <translation>Štítek</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="49"/>
         <source>Value</source>
-        <translation type="unfinished">Hodnota</translation>
+        <translation>Hodnota</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="50"/>
         <source>Text</source>
-        <translation type="unfinished">Text</translation>
+        <translation>Text</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="62"/>
@@ -17866,17 +17866,17 @@ Toto nastavení najdete v Konfigurovat QElectroTech &gt; Obecné &gt; Projekty.<
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Category</source>
-        <translation type="unfinished">Kategorie</translation>
+        <translation>Kategorie</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="104"/>
@@ -17886,7 +17886,7 @@ Toto nastavení najdete v Konfigurovat QElectroTech &gt; Obecné &gt; Projekty.<
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="105"/>
         <source>Search:</source>
-        <translation type="unfinished">Hledat:</translation>
+        <translation>Hledat:</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="125"/>
@@ -17970,7 +17970,7 @@ Toto nastavení najdete v Konfigurovat QElectroTech &gt; Obecné &gt; Projekty.<
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="238"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="252"/>
@@ -18172,7 +18172,7 @@ S MCP serverem qet: přečti jej pomocí qet_recording_read, napiš skript, kter
     <message>
         <location filename="../sources/ui/masterpropertieswidget.cpp" line="325"/>
         <source>That link cannot be made</source>
-        <translation type="unfinished">Tento odkaz nelze vytvořit</translation>
+        <translation>Tento odkaz nelze vytvořit</translation>
     </message>
     <message>
         <location filename="../sources/ui/masterpropertieswidget.cpp" line="326"/>
@@ -18249,7 +18249,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="60"/>
         <source>Edit entry</source>
-        <translation type="unfinished">Upravit položku</translation>
+        <translation>Upravit položku</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="61"/>
@@ -18259,12 +18259,12 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="104"/>
         <source>e.g. 80.5</source>
-        <translation type="unfinished">např. 80.5</translation>
+        <translation>např. 80.5</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="105"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
-        <translation type="unfinished">Desetinné číslo s tečkou jako oddělovačem (např. 80.5)</translation>
+        <translation>Desetinné číslo s tečkou jako oddělovačem (např. 80.5)</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialentrydialog.cpp" line="122"/>
@@ -18467,7 +18467,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="191"/>
         <source>Apply</source>
-        <translation type="unfinished">Použít</translation>
+        <translation>Použít</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="193"/>
@@ -18482,7 +18482,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="227"/>
         <source>Select all</source>
-        <translation type="unfinished">Vybrat vše</translation>
+        <translation>Vybrat vše</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="228"/>
@@ -18499,7 +18499,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="247"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="319"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Výrobce</translation>
+        <translation>Výrobce</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="248"/>
@@ -18530,13 +18530,13 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="287"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="538"/>
         <source>All manufacturers</source>
-        <translation type="unfinished">Všichni výrobci</translation>
+        <translation>Všichni výrobci</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="293"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="540"/>
         <source>All categories</source>
-        <translation type="unfinished">Všechny kategorie</translation>
+        <translation>Všechny kategorie</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="297"/>
@@ -18546,17 +18546,17 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="318"/>
         <source>Category</source>
-        <translation type="unfinished">Kategorie</translation>
+        <translation>Kategorie</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="320"/>
         <source>Article number</source>
-        <translation type="unfinished">Číslo druhu zboží</translation>
+        <translation>Číslo druhu zboží</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="321"/>
         <source>Order number</source>
-        <translation type="unfinished">Číslo objednávky</translation>
+        <translation>Číslo objednávky</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="322"/>
@@ -18566,7 +18566,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="323"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="345"/>
@@ -18587,12 +18587,12 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="388"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="394"/>
         <source>Close</source>
-        <translation type="unfinished">Zavřít</translation>
+        <translation>Zavřít</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="422"/>
@@ -18811,12 +18811,12 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="142"/>
         <source>Article number</source>
-        <translation type="unfinished">Číslo druhu zboží</translation>
+        <translation>Číslo druhu zboží</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="147"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="155"/>
@@ -18831,7 +18831,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="196"/>
         <source>Value</source>
-        <translation type="unfinished">Hodnota</translation>
+        <translation>Hodnota</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="210"/>
@@ -18880,7 +18880,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.ui" line="340"/>
         <source>Save</source>
-        <translation type="unfinished">Uložit</translation>
+        <translation>Uložit</translation>
     </message>
     <message>
         <source>Add a new item to the list</source>
@@ -18916,7 +18916,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="162"/>
         <source>e.g. 80.5</source>
-        <translation type="unfinished">např. 80.5</translation>
+        <translation>např. 80.5</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="376"/>
@@ -18926,18 +18926,18 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="377"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Výrobce</translation>
+        <translation>Výrobce</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="378"/>
         <source>Category</source>
-        <translation type="unfinished">Kategorie</translation>
+        <translation>Kategorie</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="381"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="485"/>
         <source>Off</source>
-        <translation type="unfinished">Vypnuto</translation>
+        <translation>Vypnuto</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="465"/>
@@ -18957,7 +18957,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="504"/>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="510"/>
         <source>All</source>
-        <translation type="unfinished">Vše</translation>
+        <translation>Vše</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="531"/>
@@ -18978,7 +18978,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="705"/>
         <source>The color of each core, separated by a comma and in the order of the cores.</source>
-        <translation type="unfinished">Barva každé žíly, oddělené čárkou a v pořadí žil.</translation>
+        <translation>Barva každé žíly, oddělené čárkou a v pořadí žil.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="733"/>
@@ -18998,7 +18998,7 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="774"/>
         <source>Edit on several lines</source>
-        <translation type="unfinished">Upravit na několika řádcích</translation>
+        <translation>Upravit na několika řádcích</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="816"/>
@@ -19028,12 +19028,12 @@ Chcete přesto propojit tento podřízený kontakt?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1133"/>
         <source>Nothing filled in</source>
-        <translation type="unfinished">Nic nevyplněno</translation>
+        <translation>Nic nevyplněno</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1134"/>
         <source>Fill in at least one field to create an entry.</source>
-        <translation type="unfinished">Pro vytvoření položky vyplňte alespoň jedno pole.</translation>
+        <translation>Pro vytvoření položky vyplňte alespoň jedno pole.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1146"/>
@@ -19157,12 +19157,12 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1463"/>
         <source>Copy</source>
-        <translation type="unfinished">Kopírovat</translation>
+        <translation>Kopírovat</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1467"/>
         <source>Select All</source>
-        <translation type="unfinished">Vybrat vše</translation>
+        <translation>Vybrat vše</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1491"/>
@@ -19213,17 +19213,17 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1563"/>
         <source>Duplicate</source>
-        <translation type="unfinished">Zdvojit</translation>
+        <translation>Zdvojit</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1567"/>
         <source>Remove</source>
-        <translation type="unfinished">Odstranit</translation>
+        <translation>Odstranit</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="1572"/>
         <source>Export...</source>
-        <translation type="unfinished">Vyvést...</translation>
+        <translation>Vyvést...</translation>
     </message>
 </context>
 <context>
@@ -19804,17 +19804,17 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Folio</source>
-        <translation type="unfinished">List</translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Position</source>
-        <translation type="unfinished">Poloha</translation>
+        <translation>Poloha</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Symbol</source>
-        <translation type="unfinished">Symbol</translation>
+        <translation>Symbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
@@ -19824,7 +19824,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="71"/>
         <source>Refresh</source>
-        <translation type="unfinished">Obnovit</translation>
+        <translation>Obnovit</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="86"/>
@@ -19863,7 +19863,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="178"/>
         <source>These wires no longer exist. Refresh the results.</source>
-        <translation type="unfinished">Tyto vodiče již neexistují. Obnovte výsledky.</translation>
+        <translation>Tyto vodiče již neexistují. Obnovte výsledky.</translation>
     </message>
 </context>
 <context>
@@ -19914,7 +19914,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="652"/>
         <source>%1: %2</source>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="657"/>
@@ -19968,7 +19968,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1037"/>
         <source>Top</source>
-        <translation type="unfinished">Nahoře</translation>
+        <translation>Nahoře</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1037"/>
@@ -19988,7 +19988,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
         <source>Refresh</source>
-        <translation type="unfinished">Obnovit</translation>
+        <translation>Obnovit</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
@@ -20019,12 +20019,12 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
@@ -20094,7 +20094,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1189"/>
         <source>Rotation</source>
-        <translation type="unfinished">Otočení</translation>
+        <translation>Otočení</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1205"/>
@@ -20114,7 +20114,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1243"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1257"/>
@@ -20134,7 +20134,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1294"/>
         <source>Undo</source>
-        <translation type="unfinished">Zpět</translation>
+        <translation>Zpět</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1298"/>
@@ -20144,7 +20144,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1302"/>
         <source>Redo</source>
-        <translation type="unfinished">Znovu</translation>
+        <translation>Znovu</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1306"/>
@@ -20167,7 +20167,7 @@ Přeskočeno: %3</translation>
         <location filename="../sources/panel/panel3dview.cpp" line="1376"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1438"/>
         <source>Apply</source>
-        <translation type="unfinished">Použít</translation>
+        <translation>Použít</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1324"/>
@@ -20787,7 +20787,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="347"/>
         <source>Height:</source>
-        <translation type="unfinished">Výška:</translation>
+        <translation>Výška:</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="348"/>
@@ -20842,7 +20842,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>From</source>
-        <translation type="unfinished">Od</translation>
+        <translation>Od</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="361"/>
@@ -21221,19 +21221,19 @@ Přeskočeno: %3</translation>
         <location filename="../sources/panel/panelmenu.cpp" line="401"/>
         <location filename="../sources/panel/panelmenu.cpp" line="496"/>
         <source>Designation</source>
-        <translation type="unfinished">Označení</translation>
+        <translation>Označení</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="325"/>
         <location filename="../sources/panel/panelmenu.cpp" line="404"/>
         <source>Width</source>
-        <translation type="unfinished">Šířka</translation>
+        <translation>Šířka</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="326"/>
         <location filename="../sources/panel/panelmenu.cpp" line="492"/>
         <source>Height</source>
-        <translation type="unfinished">Výška</translation>
+        <translation>Výška</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="327"/>
@@ -21307,12 +21307,12 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
         <source>horizontal</source>
-        <translation type="unfinished">Vodorovný</translation>
+        <translation>Vodorovný</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
         <source>vertical</source>
-        <translation type="unfinished">Svislý</translation>
+        <translation>Svislý</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="389"/>
@@ -21343,12 +21343,12 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="402"/>
         <source>Orientation</source>
-        <translation type="unfinished">Orientace</translation>
+        <translation>Orientace</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="403"/>
         <source>Length</source>
-        <translation type="unfinished">Délka</translation>
+        <translation>Délka</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="405"/>
@@ -21422,7 +21422,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="481"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Obdélník</translation>
+        <translation>Obdélník</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="482"/>
@@ -21437,7 +21437,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="490"/>
         <source>Kind</source>
-        <translation type="unfinished">Druh</translation>
+        <translation>Druh</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="491"/>
@@ -21527,7 +21527,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="621"/>
         <source>Terminals</source>
-        <translation type="unfinished">Svorky</translation>
+        <translation>Svorky</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="621"/>
@@ -21677,7 +21677,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="57"/>
         <source>Kind</source>
-        <translation type="unfinished">Druh</translation>
+        <translation>Druh</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="64"/>
@@ -21733,7 +21733,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="87"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Obdélník</translation>
+        <translation>Obdélník</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="88"/>
@@ -21743,7 +21743,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="98"/>
         <source>Designation</source>
-        <translation type="unfinished">Označení</translation>
+        <translation>Označení</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="103"/>
@@ -21805,7 +21805,7 @@ Přeskočeno: %3</translation>
         <location filename="../sources/panel/panelshapewidget.cpp" line="114"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="191"/>
         <source>Height</source>
-        <translation type="unfinished">Výška</translation>
+        <translation>Výška</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="115"/>
@@ -21845,13 +21845,13 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="185"/>
         <source>Length</source>
-        <translation type="unfinished">Délka</translation>
+        <translation>Délka</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="186"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="190"/>
         <source>Width</source>
-        <translation type="unfinished">Šířka</translation>
+        <translation>Šířka</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="195"/>
@@ -21894,7 +21894,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="232"/>
         <source>File not found: %1</source>
-        <translation type="unfinished">Soubor nenalezen: %1</translation>
+        <translation>Soubor nenalezen: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="263"/>
@@ -21917,17 +21917,17 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Wire</source>
-        <translation type="unfinished">Vodič</translation>
+        <translation>Vodič</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>From</source>
-        <translation type="unfinished">Od</translation>
+        <translation>Od</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>To</source>
-        <translation type="unfinished">Do</translation>
+        <translation>Do</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
@@ -22062,7 +22062,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="44"/>
         <source>Fuse</source>
-        <translation type="unfinished">Pojistka</translation>
+        <translation>Pojistka</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="45"/>
@@ -22082,7 +22082,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="48"/>
         <source>Terminal</source>
-        <translation type="unfinished">Svorka</translation>
+        <translation>Svorka</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="49"/>
@@ -22162,7 +22162,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/materiallist/partcategory.cpp" line="64"/>
         <source>Other</source>
-        <translation type="unfinished">Jiné</translation>
+        <translation>Jiné</translation>
     </message>
 </context>
 <context>
@@ -22192,7 +22192,7 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.cpp" line="473"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Změnit velikost obrázku</translation>
+        <translation>Změnit velikost obrázku</translation>
     </message>
 </context>
 <context>
@@ -22308,17 +22308,17 @@ Přeskočeno: %3</translation>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Part number</source>
-        <translation type="unfinished">Číslo dílu</translation>
+        <translation>Číslo dílu</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Výrobce</translation>
+        <translation>Výrobce</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
@@ -22405,12 +22405,12 @@ Zavést je? Prvky pak obdrží další čísla, počínaje 1. Jinak budou vlože
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="77"/>
         <source>Custom</source>
-        <translation type="unfinished">Vlastní</translation>
+        <translation>Vlastní</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="91"/>
         <source>Size:</source>
-        <translation type="unfinished">Velikost:</translation>
+        <translation>Velikost:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="92"/>
@@ -22420,22 +22420,22 @@ Zavést je? Prvky pak obdrží další čísla, počínaje 1. Jinak budou vlože
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="93"/>
         <source>Height:</source>
-        <translation type="unfinished">Výška:</translation>
+        <translation>Výška:</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="96"/>
         <source>Orientation</source>
-        <translation type="unfinished">Orientace</translation>
+        <translation>Orientace</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="97"/>
         <source>Portrait</source>
-        <translation type="unfinished">Na výšku</translation>
+        <translation>Na výšku</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="99"/>
         <source>Landscape</source>
-        <translation type="unfinished">Na šířku</translation>
+        <translation>Na šířku</translation>
     </message>
     <message>
         <location filename="../sources/print/pdfpagesetupdialog.cpp" line="110"/>
@@ -22568,7 +22568,7 @@ Zavést je? Prvky pak obdrží další čísla, počínaje 1. Jinak budou vlože
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="252"/>
         <source>Label</source>
-        <translation type="unfinished">Štítek</translation>
+        <translation>Štítek</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="268"/>
@@ -22578,12 +22578,12 @@ Zavést je? Prvky pak obdrží další čísla, počínaje 1. Jinak budou vlože
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="274"/>
         <source>Part number</source>
-        <translation type="unfinished">Číslo dílu</translation>
+        <translation>Číslo dílu</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="408"/>
         <source>No materials list</source>
-        <translation type="unfinished">Žádný seznam materiálu</translation>
+        <translation>Žádný seznam materiálu</translation>
     </message>
     <message>
         <location filename="../sources/ui/placelabelpartdialog.cpp" line="409"/>
@@ -22678,7 +22678,7 @@ Zavést je? Prvky pak obdrží další čísla, počínaje 1. Jinak budou vlože
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="72"/>
         <source>Refresh</source>
-        <translation type="unfinished">Obnovit</translation>
+        <translation>Obnovit</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="73"/>
@@ -22727,12 +22727,12 @@ Zavést je? Prvky pak obdrží další čísla, počínaje 1. Jinak budou vlože
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="165"/>
         <source>Reading the folios...</source>
-        <translation type="unfinished">Čtou se listy...</translation>
+        <translation>Čtou se listy...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="178"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Čte se list %1 z %2...</translation>
+        <translation>Čte se list %1 z %2...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="221"/>
@@ -22844,17 +22844,17 @@ Zavést je? Prvky pak obdrží další čísla, počínaje 1. Jinak budou vlože
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Address</source>
-        <translation type="unfinished">Adresa</translation>
+        <translation>Adresa</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="53"/>
         <source>Function</source>
-        <translation type="unfinished">Funkce</translation>
+        <translation>Funkce</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="59"/>
@@ -22986,47 +22986,47 @@ Zavést je? Prvky pak obdrží další čísla, počínaje 1. Jinak budou vlože
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="52"/>
         <source>Available information</source>
-        <translation type="unfinished">Dostupné informace</translation>
+        <translation>Dostupné informace</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="64"/>
         <source>Add selection</source>
-        <translation type="unfinished">Přidat výběr</translation>
+        <translation>Přidat výběr</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="65"/>
         <source>Delete selection</source>
-        <translation type="unfinished">Smazat výběr</translation>
+        <translation>Smazat výběr</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="66"/>
         <source>go up the selection</source>
-        <translation type="unfinished">Přesunout výběr nahoru</translation>
+        <translation>Přesunout výběr nahoru</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="67"/>
         <source>go down the selection</source>
-        <translation type="unfinished">Přesunout výběr dolů</translation>
+        <translation>Přesunout výběr dolů</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="75"/>
         <source>Information to display</source>
-        <translation type="unfinished">Informace k zobrazení</translation>
+        <translation>Informace k zobrazení</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="84"/>
         <source>Custom SQL Query</source>
-        <translation type="unfinished">Vlastní dotaz SQL</translation>
+        <translation>Vlastní dotaz SQL</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="246"/>
         <source>Position</source>
-        <translation type="unfinished">Poloha</translation>
+        <translation>Poloha</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="247"/>
         <source>Sheet position</source>
-        <translation type="unfinished">Poloha listu</translation>
+        <translation>Poloha listu</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="248"/>
@@ -23260,7 +23260,7 @@ Následující proměnné jsou neslučitelné:
     <message>
         <location filename="../sources/ui/potentialsourceswidget.cpp" line="43"/>
         <source>Terminal</source>
-        <translation type="unfinished">Svorka</translation>
+        <translation>Svorka</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialsourceswidget.cpp" line="43"/>
@@ -23362,7 +23362,7 @@ Následující proměnné jsou neslučitelné:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="91"/>
         <source>Conductor type</source>
-        <translation type="unfinished">Typ vodiče</translation>
+        <translation>Typ vodiče</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="106"/>
@@ -23962,12 +23962,12 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="151"/>
         <source>Duplicate signals and components</source>
-        <translation type="unfinished">Zdvojit signály a součástky</translation>
+        <translation>Zdvojit signály a součástky</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="152"/>
         <source>Potential types</source>
-        <translation type="unfinished">Druhy potenciálu</translation>
+        <translation>Druhy potenciálu</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="153"/>
@@ -24067,7 +24067,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="172"/>
         <source>Clamping points of terminal blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Upínací místa svorek</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="173"/>
@@ -24102,12 +24102,12 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="179"/>
         <source>Potentials with several wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Potenciály s více čísly vodičů</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="180"/>
         <source>PLC addresses used twice</source>
-        <translation type="unfinished"></translation>
+        <translation>Dvakrát použité adresy PLC</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="202"/>
@@ -24217,7 +24217,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="282"/>
         <source>Terminal blocks drawn by several symbols, or whose symbol has Clamping points filled in: a clamping point wired in more than one place, one the form of the block does not have, and joined symbols with a different type, function or form. A symbol without Clamping points has its points from 1 on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Svorky nakreslené několika symboly nebo svorky, jejichž symbol má vyplněné pole Upínací místa: upínací místo zapojené na více než jednom místě, místo, které tvar svorky nemá, a sloučené symboly s odlišným typem, funkcí nebo tvarem. Symbol bez pole Upínací místa má svá místa od 1. Vypnuto, dokud se nezapne ve vlastnostech projektu.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="289"/>
@@ -24252,22 +24252,22 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="329"/>
         <source>Wires joined on one potential that carry different numbers, such as 101 and 102: two signals joined by mistake, or a number not changed everywhere. Wires with no number are not listed. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vodiče spojené na jednom potenciálu, které mají různá čísla, například 101 a 102: dva omylem spojené signály nebo číslo, které nebylo všude změněno. Vodiče bez čísla se neuvádějí. Vypnuto, dokud se nezapne ve vlastnostech projektu.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="334"/>
         <source>One address, such as I0.0, given to several channels of the PLC cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless each is in its own plant and the option &quot;Duplicates: a wire number is unique within its plant (=)&quot; is on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jedna adresa, například I0.0, přidělená několika kanálům karet PLC. Adresa bez číslice, například SPARE, se vynechá. Uvádějí se i dvě PLC, z nichž každé má I0.0, ledaže je každé ve své vlastní instalaci a je zapnuta volba „Duplicity: číslo vodiče je jedinečné v rámci své instalace (=)“. Vypnuto, dokud se nezapne ve vlastnostech projektu.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="449"/>
         <source>Duplicate signal: %1</source>
-        <translation type="unfinished">Zdvojit signál: %1</translation>
+        <translation>Zdvojit signál: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="450"/>
         <source>Duplicate component: %1</source>
-        <translation type="unfinished">Zdvojit součástku: %1</translation>
+        <translation>Zdvojit součástku: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="453"/>
@@ -24278,7 +24278,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="454"/>
         <source>Duplicate component: %1 in %2</source>
-        <translation type="unfinished">Zdvojit součástku: %1 v %2</translation>
+        <translation>Zdvojit součástku: %1 v %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="463"/>
@@ -24320,7 +24320,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
 %1 is the junction, %2 the finding above
 ----------
 %1 is &quot;type&quot;, &quot;function&quot; or &quot;form&quot;; %2 lists them</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="617"/>
@@ -24433,7 +24433,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="717"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="738"/>
@@ -24482,7 +24482,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="2075"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire</source>
-        <translation type="unfinished">Vodič</translation>
+        <translation>Vodič</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="996"/>
@@ -24550,7 +24550,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1274"/>
         <location filename="../sources/projectcheck.cpp" line="1301"/>
         <source>Shape</source>
-        <translation type="unfinished">Tvar</translation>
+        <translation>Tvar</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1296"/>
@@ -24634,13 +24634,13 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1711"/>
         <source>%1, channel %2</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, kanál %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1749"/>
         <source>PLC address %1 is used several times: %2</source>
         <extracomment>%1 is the address, such as &quot;I0.0&quot;, %2 the channels that have it, such as &quot;-A1, channel 1; -A2, channel 1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Adresa PLC %1 je použita několikrát: %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1796"/>
@@ -24665,38 +24665,38 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1879"/>
         <source>%1: clamping point %2 is wired in %n places</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers one of its clamping points</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: upínací místo %2 je zapojeno na %n místě</numerusform>
+            <numerusform>%1: upínací místo %2 je zapojeno na %n místech</numerusform>
+            <numerusform>%1: upínací místo %2 je zapojeno na %n místech</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1902"/>
         <source>%1: clamping point %2 is used, the block has %3 (%4)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers a clamping point; %3 is how many the block has; %4 is its form</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: je použito upínací místo %2, svorka jich má %3 (%4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1913"/>
         <source>type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1914"/>
         <source>function</source>
-        <translation type="unfinished"></translation>
+        <translation>funkce</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1915"/>
         <source>form</source>
-        <translation type="unfinished"></translation>
+        <translation>tvar</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1927"/>
         <source>%1: its joined symbols differ (%2)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 says what differs, such as &quot;form: 2-conductor / 4-conductor&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: její sloučené symboly se liší (%2)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1975"/>
@@ -24744,7 +24744,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="2102"/>
         <source>One potential with several wire numbers: %1</source>
         <extracomment>%1 is the wire numbers, such as &quot;101, 102&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Jeden potenciál s více čísly vodičů: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="2151"/>
@@ -24960,12 +24960,12 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="58"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="89"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="59"/>
         <source>Designation</source>
-        <translation type="unfinished">Označení</translation>
+        <translation>Označení</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="60"/>
@@ -24983,28 +24983,28 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="77"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="96"/>
         <source>Sheet</source>
-        <translation type="unfinished">List</translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="64"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="94"/>
         <source>Wire</source>
-        <translation type="unfinished">Vodič</translation>
+        <translation>Vodič</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="65"/>
         <source>From</source>
-        <translation type="unfinished">Od</translation>
+        <translation>Od</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="66"/>
         <source>To</source>
-        <translation type="unfinished">Do</translation>
+        <translation>Do</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="67"/>
         <source>Cable</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="68"/>
@@ -25019,18 +25019,18 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="72"/>
         <source>Address</source>
-        <translation type="unfinished">Adresa</translation>
+        <translation>Adresa</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="73"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="81"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="74"/>
         <source>Function</source>
-        <translation type="unfinished">Funkce</translation>
+        <translation>Funkce</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="75"/>
@@ -25050,7 +25050,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="82"/>
         <source>Terminals</source>
-        <translation type="unfinished">Svorky</translation>
+        <translation>Svorky</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="83"/>
@@ -25065,7 +25065,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="85"/>
         <source>Sheets</source>
-        <translation type="unfinished">Listy</translation>
+        <translation>Listy</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="87"/>
@@ -25075,12 +25075,12 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="88"/>
         <source>Date</source>
-        <translation type="unfinished">Datum</translation>
+        <translation>Datum</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="90"/>
         <source>Author</source>
-        <translation type="unfinished">Autor</translation>
+        <translation>Autor</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="91"/>
@@ -25090,7 +25090,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="93"/>
         <source>Terminal</source>
-        <translation type="unfinished">Svorka</translation>
+        <translation>Svorka</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="95"/>
@@ -25472,13 +25472,13 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
         <source>Keep the route of a wire when a symbol moves</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Zachovat trasu vodiče při přesunu symbolu</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
         <source>Moving a symbol changes a wire shaped by hand, or imported with its route, only up to its first corner: the other corners stay where they are. Uncheck to share the change among all the lines of the wire, as before. A wire nobody shaped is routed anew either way.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Přesun symbolu změní ručně vytvarovaný vodič nebo vodič zavedený se svou trasou pouze po jeho první roh: ostatní rohy zůstanou na místě. Zrušte zaškrtnutí, chcete-li změnu rozdělit mezi všechny čáry vodiče jako dříve. Vodič, který nikdo netvaroval, se v každém případě vede znovu.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
@@ -25544,7 +25544,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="587"/>
         <source>%1 mm</source>
         <comment>drawing module</comment>
-        <translation type="unfinished">%1 mm</translation>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="589"/>
@@ -25598,13 +25598,13 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
         <source>Contacts wait for the device of their ID</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Kontakty čekají na zařízení svého ID</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
         <source>A contact may be given the ID of a device that is not drawn yet. It shows that ID, and is linked when one device gets it. A contact whose device is deleted waits for it again. Uncheck to link contacts to drawn devices only.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Kontaktu lze dát ID zařízení, které ještě není nakresleno. Zobrazuje toto ID a propojí se, jakmile je některé zařízení dostane. Kontakt, jehož zařízení je smazáno, na ně znovu čeká. Zrušte zaškrtnutí, chcete-li kontakty propojovat pouze s nakreslenými zařízeními.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="643"/>
@@ -25651,13 +25651,13 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="680"/>
         <source>Terminals show their number only</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Svorky ukazují pouze své číslo</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
         <source>Every terminal draws its number only, as if its Show name box was unticked. A terminal whose Show name box was unticked, or ticked while this is on, keeps that choice. Available while the label and the terminal number are split.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Každá svorka kreslí pouze své číslo, jako by její políčko „Zobrazit název“ nebylo zaškrtnuté. Svorka, jejíž políčko „Zobrazit název“ bylo odškrtnuto, nebo zaškrtnuto při zapnuté této volbě, si tuto volbu zachová. Dostupné, pokud jsou štítek a číslo svorky oddělené.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
@@ -26237,7 +26237,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="293"/>
         <source>Show</source>
-        <translation type="unfinished">Zobrazit</translation>
+        <translation>Zobrazit</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="309"/>
@@ -26272,7 +26272,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/print/projectprintwindow.cpp" line="103"/>
         <location filename="../sources/print/projectprintwindow.cpp" line="1457"/>
         <source>Export to PDF</source>
-        <translation type="unfinished">Vyvedení do PDF</translation>
+        <translation>Vyvedení do PDF</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1458"/>
@@ -26314,18 +26314,18 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="178"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="179"/>
         <source>Model</source>
-        <translation type="unfinished">Model</translation>
+        <translation>Model</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="180"/>
         <location filename="../sources/reports/projectreports.cpp" line="298"/>
         <source>Part number</source>
-        <translation type="unfinished">Číslo dílu</translation>
+        <translation>Číslo dílu</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="181"/>
@@ -26341,14 +26341,14 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/reports/projectreports.cpp" line="281"/>
         <location filename="../sources/reports/projectreports.cpp" line="303"/>
         <source>Sheet</source>
-        <translation type="unfinished">List</translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="183"/>
         <location filename="../sources/reports/projectreports.cpp" line="245"/>
         <location filename="../sources/reports/projectreports.cpp" line="304"/>
         <source>Position</source>
-        <translation type="unfinished">Poloha</translation>
+        <translation>Poloha</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="189"/>
@@ -26359,7 +26359,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
         <location filename="../sources/reports/projectreports.cpp" line="195"/>
         <location filename="../sources/reports/projectreports.cpp" line="277"/>
         <source>Wire</source>
-        <translation type="unfinished">Vodič</translation>
+        <translation>Vodič</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="196"/>
@@ -26370,26 +26370,26 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="197"/>
         <source>Colour</source>
-        <translation type="unfinished">Barva</translation>
+        <translation>Barva</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="198"/>
         <location filename="../sources/reports/projectreports.cpp" line="279"/>
         <source>From</source>
-        <translation type="unfinished">Od</translation>
+        <translation>Od</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="199"/>
         <location filename="../sources/reports/projectreports.cpp" line="280"/>
         <source>To</source>
-        <translation type="unfinished">Do</translation>
+        <translation>Do</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="200"/>
         <location filename="../sources/reports/projectreports.cpp" line="259"/>
         <location filename="../sources/reports/projectreports.cpp" line="275"/>
         <source>Cable</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="209"/>
@@ -26425,7 +26425,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="234"/>
         <source>Sheets</source>
-        <translation type="unfinished">Listy</translation>
+        <translation>Listy</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="240"/>
@@ -26440,7 +26440,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="246"/>
         <source>Terminal</source>
-        <translation type="unfinished">Svorka</translation>
+        <translation>Svorka</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="247"/>
@@ -26450,18 +26450,18 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="255"/>
         <source>Cable list</source>
-        <translation type="unfinished">Seznam kabelů</translation>
+        <translation>Seznam kabelů</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="260"/>
         <location filename="../sources/reports/projectreports.cpp" line="301"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="261"/>
         <source>Cores</source>
-        <translation type="unfinished">Žíly</translation>
+        <translation>Žíly</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="262"/>
@@ -26471,7 +26471,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="263"/>
         <source>Length</source>
-        <translation type="unfinished">Délka</translation>
+        <translation>Délka</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="265"/>
@@ -26497,7 +26497,7 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="287"/>
         <source>Spare</source>
-        <translation type="unfinished">Rezerva</translation>
+        <translation>Rezerva</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="293"/>
@@ -26517,12 +26517,12 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="300"/>
         <source>Address</source>
-        <translation type="unfinished">Adresa</translation>
+        <translation>Adresa</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="302"/>
         <source>Function</source>
-        <translation type="unfinished">Funkce</translation>
+        <translation>Funkce</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="323"/>
@@ -26562,17 +26562,17 @@ Nejprve jim dejte jiné číslování.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Plant</source>
-        <translation type="unfinished">Instalace</translation>
+        <translation>Instalace</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Location</source>
-        <translation type="unfinished">Umístění</translation>
+        <translation>Umístění</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Designation</source>
-        <translation type="unfinished">Označení</translation>
+        <translation>Označení</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="435"/>
@@ -26930,7 +26930,7 @@ Chcete pokračovat?</translation>
     <message>
         <location filename="../sources/qetapp.cpp" line="1038"/>
         <source>QElectroTech</source>
-        <translation type="unfinished">QElectroTech</translation>
+        <translation>QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="1039"/>
@@ -28194,16 +28194,16 @@ Dostupné volby:
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="650"/>
         <source>%n new finding(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n nový nález</numerusform>
+            <numerusform>%n nové nálezy</numerusform>
+            <numerusform>%n nových nálezů</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="703"/>
         <source>Do not report these again</source>
-        <translation type="unfinished"></translation>
+        <translation>Tyto již nehlásit</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="768"/>
@@ -28330,13 +28330,13 @@ Dostupné volby:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="964"/>
         <source>Join to a terminal block...</source>
-        <translation type="unfinished"></translation>
+        <translation>Sloučit se svorkou...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
         <source>Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Udělá z vybraného symbolu svorky další nákres svorky ze svorkovnice</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
@@ -28628,7 +28628,7 @@ Pro volné umístění držte při přesouvání Ctrl.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1398"/>
         <source>Conductors</source>
-        <translation type="unfinished">Vodiče</translation>
+        <translation>Vodiče</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1399"/>
@@ -28654,7 +28654,7 @@ Pro volné umístění držte při přesouvání Ctrl.</translation>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1431"/>
         <source>What the last edits brought in; a click lists it</source>
-        <translation type="unfinished"></translation>
+        <translation>Co způsobily poslední úpravy; klepnutím se zobrazí seznam</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1442"/>
@@ -29553,7 +29553,7 @@ Pro volné umístění držte při přesouvání Ctrl.</translation>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="79"/>
         <source>Align</source>
         <comment>toolbar title</comment>
-        <translation type="unfinished">Zarovnat</translation>
+        <translation>Zarovnat</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2771"/>
@@ -31751,7 +31751,7 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1327"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Přidat obrázek</translation>
+        <translation>Přidat obrázek</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1354"/>
@@ -31849,12 +31849,12 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1471"/>
         <source>Left</source>
-        <translation type="unfinished">Vlevo</translation>
+        <translation>Vlevo</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1472"/>
         <source>Top</source>
-        <translation type="unfinished">Nahoře</translation>
+        <translation>Nahoře</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1654"/>
@@ -31874,7 +31874,7 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1669"/>
         <source>Drawing</source>
-        <translation type="unfinished">Výkres</translation>
+        <translation>Výkres</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1670"/>
@@ -31884,7 +31884,7 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1671"/>
         <source>Terminals</source>
-        <translation type="unfinished">Svorky</translation>
+        <translation>Svorky</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1675"/>
@@ -31900,7 +31900,7 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1700"/>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1731"/>
         <source>Grid %1</source>
-        <translation type="unfinished">Mřížka %1</translation>
+        <translation>Mřížka %1</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1701"/>
@@ -31915,7 +31915,7 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1720"/>
         <source>%1 %</source>
-        <translation type="unfinished">%1 %</translation>
+        <translation>%1 %</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1725"/>
@@ -31930,12 +31930,12 @@ Chcete-li z něj vytvořit skript, požádejte svého asistenta AI: tlačítko n
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1733"/>
         <source>Zoom %1 %</source>
-        <translation type="unfinished">Zvětšení %1 %</translation>
+        <translation>Zvětšení %1 %</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1751"/>
         <source>Collections</source>
-        <translation type="unfinished">Sbírky</translation>
+        <translation>Sbírky</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1769"/>
@@ -33992,7 +33992,7 @@ Chcete je nahradit?</translation>
     <message>
         <location filename="../sources/qetinformation.cpp" line="453"/>
         <source>EAN</source>
-        <translation type="unfinished"></translation>
+        <translation>EAN</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="456"/>
@@ -34267,7 +34267,7 @@ Chcete je nahradit?</translation>
     <message>
         <location filename="../sources/qetinformation.cpp" line="518"/>
         <source>Other drawings of the terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Další nákresy svorky</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="523"/>
@@ -34522,7 +34522,7 @@ Chcete je nahradit?</translation>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="736"/>
         <source>Sheet title</source>
-        <translation type="unfinished">Název listu</translation>
+        <translation>Název listu</translation>
     </message>
     <message>
         <location filename="../sources/editor/UndoCommand/pastepartscommand.cpp" line="62"/>
@@ -34681,7 +34681,7 @@ Chcete je nahradit?</translation>
         <location filename="../sources/properties/elementdata.cpp" line="1275"/>
         <source>Terminal block</source>
         <comment>terminal form</comment>
-        <translation type="unfinished">Svorkovnice</translation>
+        <translation>Svorkovnice</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1277"/>
@@ -36456,7 +36456,7 @@ Jak je chcete umístit?</translation>
         <location filename="../sources/TerminalStrip/connectorpinplan.cpp" line="172"/>
         <source>Spare</source>
         <comment>a pin of a connector&apos;s device type drawn nowhere</comment>
-        <translation type="unfinished">Rezerva</translation>
+        <translation>Rezerva</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/dissolvereportlinkscommand.cpp" line="36"/>
@@ -36494,7 +36494,7 @@ Jak je chcete umístit?</translation>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="73"/>
         <source>%1: %2</source>
         <extracomment>%1 is a filter (&quot;Category&quot;), %2 its value (&quot;Relay&quot;)</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="105"/>
@@ -36542,7 +36542,7 @@ Jak je chcete umístit?</translation>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="142"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="191"/>
@@ -36586,7 +36586,7 @@ Jak je chcete umístit?</translation>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="185"/>
         <source>Cross-references</source>
-        <translation type="unfinished">Křížové odkazy</translation>
+        <translation>Křížové odkazy</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="186"/>
@@ -36596,7 +36596,7 @@ Jak je chcete umístit?</translation>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="187"/>
         <source>Pictures</source>
-        <translation type="unfinished">Obrázky</translation>
+        <translation>Obrázky</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="189"/>
@@ -36681,7 +36681,7 @@ Jak je chcete umístit?</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="104"/>
         <source>Default</source>
-        <translation type="unfinished">Výchozí</translation>
+        <translation>Výchozí</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="106"/>
@@ -36721,13 +36721,13 @@ Jak je chcete umístit?</translation>
     <message>
         <location filename="../sources/editor/esevent/eseventaddimage.cpp" line="89"/>
         <source>image</source>
-        <translation type="unfinished">Obrázek</translation>
+        <translation>Obrázek</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.h" line="65"/>
         <source>image</source>
         <comment>element part name</comment>
-        <translation type="unfinished">Obrázek</translation>
+        <translation>Obrázek</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1865"/>
@@ -36758,12 +36758,12 @@ Jak je chcete umístit?</translation>
     <message>
         <location filename="../sources/ui/foliobuildprogress.cpp" line="49"/>
         <source>Reading the folios...</source>
-        <translation type="unfinished">Čtou se listy...</translation>
+        <translation>Čtou se listy...</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliobuildprogress.cpp" line="85"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Čte se list %1 z %2...</translation>
+        <translation>Čte se list %1 z %2...</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="439"/>
@@ -36808,13 +36808,13 @@ Jak je chcete umístit?</translation>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="37"/>
         <source>Keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>Zachovat trasy vodičů</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="38"/>
         <source>Do not keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>Nezachovávat trasy vodičů</translation>
     </message>
 </context>
 <context>
@@ -37379,7 +37379,7 @@ nic nebylo změněno.</translation>
     <message>
         <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="130"/>
         <source>frozen</source>
-        <translation type="unfinished">zmrazeno</translation>
+        <translation>zmrazeno</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="134"/>
@@ -37970,7 +37970,7 @@ Vytvořte svůj vlastní text pomocí následujících proměnných:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="75"/>
         <source>Refresh</source>
-        <translation type="unfinished">Obnovit</translation>
+        <translation>Obnovit</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="76"/>
@@ -37990,12 +37990,12 @@ Vytvořte svůj vlastní text pomocí následujících proměnných:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="105"/>
         <source>Reading the folios...</source>
-        <translation type="unfinished">Čtou se listy...</translation>
+        <translation>Čtou se listy...</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="119"/>
         <source>Reading folio %1 of %2...</source>
-        <translation type="unfinished">Čte se list %1 z %2...</translation>
+        <translation>Čte se list %1 z %2...</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/reportsdialog.cpp" line="150"/>
@@ -38019,7 +38019,7 @@ Vytvořte svůj vlastní text pomocí následujících proměnných:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="179"/>
         <source>Export to CSV</source>
-        <translation type="unfinished">Vyvést do formátu CSV</translation>
+        <translation>Vyvést do formátu CSV</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="179"/>
@@ -38041,12 +38041,12 @@ Vytvořte svůj vlastní text pomocí následujících proměnných:
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="188"/>
         <source>PDF files (*.pdf)</source>
-        <translation type="unfinished">Soubory PDF (*.pdf)</translation>
+        <translation>Soubory PDF (*.pdf)</translation>
     </message>
     <message>
         <location filename="../sources/ui/reportsdialog.cpp" line="200"/>
         <source>Export to PDF</source>
-        <translation type="unfinished">Vyvedení do PDF</translation>
+        <translation>Vyvedení do PDF</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/reportsdialog.cpp" line="203"/>
@@ -38092,17 +38092,17 @@ Vytvořte svůj vlastní text pomocí následujících proměnných:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Date</source>
-        <translation type="unfinished">Datum</translation>
+        <translation>Datum</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Author</source>
-        <translation type="unfinished">Autor</translation>
+        <translation>Autor</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -38112,7 +38112,7 @@ Vytvořte svůj vlastní text pomocí následujících proměnných:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Sheets</source>
-        <translation type="unfinished">Listy</translation>
+        <translation>Listy</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -38127,7 +38127,7 @@ Vytvořte svůj vlastní text pomocí následujících proměnných:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="70"/>
         <source>Remove</source>
-        <translation type="unfinished">Odstranit</translation>
+        <translation>Odstranit</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="74"/>
@@ -38203,12 +38203,12 @@ Vytvořte svůj vlastní text pomocí následujících proměnných:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="423"/>
         <source>Description:</source>
-        <translation type="unfinished">Popis:</translation>
+        <translation>Popis:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="424"/>
         <source>Date:</source>
-        <translation type="unfinished">Datum:</translation>
+        <translation>Datum:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="425"/>
@@ -39250,17 +39250,17 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="50"/>
         <source>Right</source>
-        <translation type="unfinished">Vpravo</translation>
+        <translation>Vpravo</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="51"/>
         <source>Down</source>
-        <translation type="unfinished">Dolů</translation>
+        <translation>Dolů</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="52"/>
         <source>Left</source>
-        <translation type="unfinished">Vlevo</translation>
+        <translation>Vlevo</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="53"/>
@@ -39588,7 +39588,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="214"/>
         <source>Import</source>
-        <translation type="unfinished">Zavést</translation>
+        <translation>Zavést</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="385"/>
@@ -39643,7 +39643,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="405"/>
         <source>Done</source>
-        <translation type="unfinished">Hotovo</translation>
+        <translation>Hotovo</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="417"/>
@@ -39718,7 +39718,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
         <source>Cancel</source>
-        <translation type="unfinished">Zrušit</translation>
+        <translation>Zrušit</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
@@ -39909,22 +39909,22 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1757"/>
         <source>Description</source>
-        <translation type="unfinished">Popis</translation>
+        <translation>Popis</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1758"/>
         <source>Color</source>
-        <translation type="unfinished">Barva</translation>
+        <translation>Barva</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1759"/>
         <source>Show</source>
-        <translation type="unfinished">Zobrazit</translation>
+        <translation>Zobrazit</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1760"/>
         <source>Print</source>
-        <translation type="unfinished">Tisk</translation>
+        <translation>Tisk</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1761"/>
@@ -39949,12 +39949,12 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1797"/>
         <source>Import...</source>
-        <translation type="unfinished">Zavést...</translation>
+        <translation>Zavést...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1798"/>
         <source>Export...</source>
-        <translation type="unfinished">Vyvést...</translation>
+        <translation>Vyvést...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1800"/>
@@ -40072,7 +40072,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="48"/>
         <source>Plant (=)</source>
-        <translation type="unfinished">Instalace (=)</translation>
+        <translation>Instalace (=)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="49"/>
@@ -40082,7 +40082,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="50"/>
         <source>Location (+)</source>
-        <translation type="unfinished">Umístění (+)</translation>
+        <translation>Umístění (+)</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="51"/>
@@ -40098,7 +40098,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="64"/>
         <source> pt</source>
-        <translation type="unfinished"> pt</translation>
+        <translation> pt</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="65"/>
@@ -40108,7 +40108,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="68"/>
         <source>Colour</source>
-        <translation type="unfinished">Barva</translation>
+        <translation>Barva</translation>
     </message>
     <message>
         <location filename="../sources/ui/structureboxpropertieswidget.cpp" line="87"/>
@@ -42198,19 +42198,19 @@ Ostatní pole se nepoužívají.</translation>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="787"/>
         <source>A wire cannot be connected to a nozzle: a nozzle takes a pipe.</source>
         <comment>connection refused between an electrical terminal and a nozzle</comment>
-        <translation type="unfinished"></translation>
+        <translation>Vodič nelze připojit k hrdlu: k hrdlu patří potrubí.</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="791"/>
         <source>A line joins two terminals of the same medium: these connect different media (%1, %2).</source>
         <comment>connection refused between terminals of different media</comment>
-        <translation type="unfinished"></translation>
+        <translation>Čára spojuje dvě svorky stejného média: tyto spojují různá média (%1, %2).</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="797"/>
         <source>This nozzle is already connected: a nozzle takes one pipe. To branch a pipe, use a tee symbol.</source>
         <comment>pipe refused by a nozzle already connected</comment>
-        <translation type="unfinished"></translation>
+        <translation>Toto hrdlo je již připojeno: k hrdlu patří jedno potrubí. K odbočení potrubí použijte symbol T-kusu.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="802"/>
@@ -42526,17 +42526,17 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="61"/>
         <source>Layout</source>
-        <translation type="unfinished">Rozvržení</translation>
+        <translation>Rozvržení</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="63"/>
         <source>include headers</source>
-        <translation type="unfinished">Zahrnout záhlaví</translation>
+        <translation>Zahrnout záhlaví</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="70"/>
         <source>Preview</source>
-        <translation type="unfinished">Náhled</translation>
+        <translation>Náhled</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="110"/>
@@ -42546,7 +42546,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="115"/>
         <source>Save As... </source>
-        <translation type="unfinished">Uložit jako... </translation>
+        <translation>Uložit jako... </translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="116"/>
@@ -42556,7 +42556,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="128"/>
         <source>Error</source>
-        <translation type="unfinished">Chyba</translation>
+        <translation>Chyba</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="129"/>
@@ -42571,47 +42571,47 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="6"/>
         <source>Text properties</source>
-        <translation type="unfinished">Vlastnosti textu</translation>
+        <translation>Vlastnosti textu</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="12"/>
         <source>Font</source>
-        <translation type="unfinished">Písmo</translation>
+        <translation>Písmo</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="32"/>
         <source>X :</source>
-        <translation type="unfinished">X:</translation>
+        <translation>X:</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="49"/>
         <source>Y :</source>
-        <translation type="unfinished">Y:</translation>
+        <translation>Y:</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="66"/>
         <source>Rotation :</source>
-        <translation type="unfinished">Otočení:</translation>
+        <translation>Otočení:</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="76"/>
         <source>°</source>
-        <translation type="unfinished">°</translation>
+        <translation>°</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="92"/>
         <source>Alignment</source>
-        <translation type="unfinished">Zarovnání</translation>
+        <translation>Zarovnání</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="99"/>
         <source>Color :</source>
-        <translation type="unfinished">Barva:</translation>
+        <translation>Barva:</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="116"/>
         <source>Frame the text</source>
-        <translation type="unfinished">Orámovat text</translation>
+        <translation>Orámovat text</translation>
     </message>
 </context>
 <context>
@@ -42619,12 +42619,12 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="147"/>
         <source>Folio</source>
-        <translation type="unfinished">List</translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="148"/>
         <source>Sheet number</source>
-        <translation type="unfinished">Číslo listu</translation>
+        <translation>Číslo listu</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="149"/>
@@ -42639,7 +42639,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="151"/>
         <source>Terminal number</source>
-        <translation type="unfinished">Číslo svorky</translation>
+        <translation>Číslo svorky</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="152"/>
@@ -42649,7 +42649,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="153"/>
         <source>Cable type</source>
-        <translation type="unfinished">Typ kabelu</translation>
+        <translation>Typ kabelu</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="154"/>
@@ -42669,7 +42669,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="157"/>
         <source>Wire</source>
-        <translation type="unfinished">Vodič</translation>
+        <translation>Vodič</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="158"/>
@@ -42684,37 +42684,37 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="160"/>
         <source>Position</source>
-        <translation type="unfinished">Poloha</translation>
+        <translation>Poloha</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="161"/>
         <source>Stage</source>
-        <translation type="unfinished">Stupeň</translation>
+        <translation>Stupeň</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="162"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="163"/>
         <source>Form</source>
-        <translation type="unfinished">Formulář</translation>
+        <translation>Tvar</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="164"/>
         <source>Color</source>
-        <translation type="unfinished">Barva</translation>
+        <translation>Barva</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="165"/>
         <source>Section (mm²)</source>
-        <translation type="unfinished">Průřez (mm²)</translation>
+        <translation>Průřez (mm²)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="166"/>
         <source>Width (mm)</source>
-        <translation type="unfinished">Šířka (mm)</translation>
+        <translation>Šířka (mm)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="172"/>
@@ -42727,12 +42727,12 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="40"/>
         <source>Edit columns...</source>
-        <translation type="unfinished">Upravit sloupce...</translation>
+        <translation>Upravit sloupce...</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="41"/>
         <source>Refresh</source>
-        <translation type="unfinished">Obnovit</translation>
+        <translation>Obnovit</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="78"/>
@@ -42804,47 +42804,47 @@ Ostatní pole se nepoužívají.</translation>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="14"/>
         <location filename="../sources/ui/terminalpropertieswidget.h" line="50"/>
         <source>Terminal</source>
-        <translation type="unfinished">Svorka</translation>
+        <translation>Svorka</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="20"/>
         <source>Type</source>
-        <translation type="unfinished">Typ</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="30"/>
         <source>Function</source>
-        <translation type="unfinished">Funkce</translation>
+        <translation>Funkce</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="40"/>
         <source>Form</source>
-        <translation type="unfinished">Formulář</translation>
+        <translation>Formulář</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="50"/>
         <source>Stage</source>
-        <translation type="unfinished">Stupeň</translation>
+        <translation>Stupeň</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="60"/>
         <source>Section (mm²)</source>
-        <translation type="unfinished">Průřez (mm²)</translation>
+        <translation>Průřez (mm²)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="74"/>
         <source>Width (mm)</source>
-        <translation type="unfinished">Šířka (mm)</translation>
+        <translation>Šířka (mm)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="88"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Výrobce</translation>
+        <translation>Výrobce</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="102"/>
         <source>Color</source>
-        <translation type="unfinished">Barva</translation>
+        <translation>Barva</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="116"/>
@@ -42856,12 +42856,12 @@ Ostatní pole se nepoužívají.</translation>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="143"/>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="410"/>
         <source>None (default)</source>
-        <translation type="unfinished">Žádný (výchozí)</translation>
+        <translation>Žádný (výchozí)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="135"/>
         <source>%1 mm²</source>
-        <translation type="unfinished">%1 mm²</translation>
+        <translation>%1 mm²</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="138"/>
@@ -42876,12 +42876,12 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="401"/>
         <source> mm²</source>
-        <translation type="unfinished"> mm²</translation>
+        <translation> mm²</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="402"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
 </context>
 <context>
@@ -42889,32 +42889,32 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="52"/>
         <source>Available columns</source>
-        <translation type="unfinished">Dostupné sloupce</translation>
+        <translation>Dostupné sloupce</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="64"/>
         <source>Add the selected column</source>
-        <translation type="unfinished">Přidat vybraný sloupec</translation>
+        <translation>Přidat vybraný sloupec</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="65"/>
         <source>Remove the selected column</source>
-        <translation type="unfinished">Odebrat vybraný sloupec</translation>
+        <translation>Odebrat vybraný sloupec</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="66"/>
         <source>Move the selected column up</source>
-        <translation type="unfinished">Posunout vybraný sloupec nahoru</translation>
+        <translation>Posunout vybraný sloupec nahoru</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="67"/>
         <source>Move the selected column down</source>
-        <translation type="unfinished">Posunout vybraný sloupec dolů</translation>
+        <translation>Posunout vybraný sloupec dolů</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="75"/>
         <source>Table columns</source>
-        <translation type="unfinished">Sloupce tabulky</translation>
+        <translation>Sloupce tabulky</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="88"/>
@@ -43181,7 +43181,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="203"/>
         <source>Terminal block</source>
-        <translation type="unfinished">Svorkovnice</translation>
+        <translation>Svorkovnice</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="208"/>
@@ -43385,7 +43385,7 @@ Ostatní pole se nepoužívají.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="831"/>
         <source>Select</source>
-        <translation type="unfinished">Výběrový režim</translation>
+        <translation>Výběrový režim</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="832"/>
@@ -43514,12 +43514,12 @@ Smazat můstky, které svorkovnice nyní obsahují, a znovu je sestavit z výkre
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1705"/>
         <source>Below</source>
-        <translation type="unfinished">Dole</translation>
+        <translation>Dole</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1706"/>
         <source>Above</source>
-        <translation type="unfinished">Nahoře</translation>
+        <translation>Nahoře</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1738"/>
@@ -43543,12 +43543,12 @@ Přesto jej sem umístit?</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1818"/>
         <source>Bridging terminals together</source>
-        <translation type="unfinished">Propojit svorky dohromady</translation>
+        <translation>Propojit svorky dohromady</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1933"/>
         <source>Unapplied edits</source>
-        <translation type="unfinished">Nepoužité úpravy</translation>
+        <translation>Nepoužité úpravy</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1934"/>
@@ -43584,7 +43584,7 @@ Přesto jej sem umístit?</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1977"/>
         <source>Color</source>
-        <translation type="unfinished">Barva</translation>
+        <translation>Barva</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1996"/>
@@ -44158,7 +44158,7 @@ Dvojklepnutím přejdete na prvek</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="582"/>
         <source>Form</source>
-        <translation type="unfinished">Formulář</translation>
+        <translation>Formulář</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="583"/>
@@ -44260,7 +44260,7 @@ Klávesová zkratka Ctrl+Enter vrátí buňku zpět, klávesa Escape text vymaž
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="73"/>
         <source> px</source>
         <comment>spinbox suffix of a width in pixels</comment>
-        <translation type="unfinished"> px</translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="74"/>
@@ -44278,7 +44278,7 @@ Klávesová zkratka Ctrl+Enter vrátí buňku zpět, klávesa Escape text vymaž
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="70"/>
         <source>Expand all</source>
-        <translation type="unfinished">Rozbalit vše</translation>
+        <translation>Rozbalit vše</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="71"/>
@@ -44288,7 +44288,7 @@ Klávesová zkratka Ctrl+Enter vrátí buňku zpět, klávesa Escape text vymaž
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="73"/>
         <source>Collapse all</source>
-        <translation type="unfinished">Sbalit vše</translation>
+        <translation>Sbalit vše</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstriptreedockwidget.cpp" line="74"/>
@@ -44534,7 +44534,7 @@ Klávesová zkratka Ctrl+Enter vrátí buňku zpět, klávesa Escape text vymaž
     <message>
         <location filename="../sources/utils/textsizebox.cpp" line="45"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
 </context>
 <context>
@@ -45713,7 +45713,7 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="156"/>
         <source>Diagram editors</source>
-        <translation type="unfinished">Editory výkresů</translation>
+        <translation>Editory výkresů</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="196"/>
@@ -45955,7 +45955,7 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
         <source>Draw nothing (project setting)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nic nekreslit (nastavení projektu)</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
@@ -46113,7 +46113,7 @@ Přiřazení názvu &quot;volta&quot; a hodnoty &quot;1745&quot; v záhlaví vý
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="191"/>
         <source>Draw nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Nic nekreslit</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="207"/>
@@ -46333,7 +46333,7 @@ Chcete jej nahradit?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="65"/>
         <source>Folio</source>
-        <translation type="unfinished">List</translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="66"/>
@@ -46428,7 +46428,7 @@ Chcete jej nahradit?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="94"/>
         <source>Location</source>
-        <translation type="unfinished">Umístění</translation>
+        <translation>Umístění</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="95"/>
@@ -46438,7 +46438,7 @@ Chcete jej nahradit?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="99"/>
         <source>Symbol</source>
-        <translation type="unfinished">Symbol</translation>
+        <translation>Symbol</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="100"/>
@@ -46473,7 +46473,7 @@ Chcete jej nahradit?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="114"/>
         <source>Wire</source>
-        <translation type="unfinished">Vodič</translation>
+        <translation>Vodič</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="115"/>
@@ -46528,7 +46528,7 @@ Chcete jej nahradit?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="130"/>
         <source>Cable</source>
-        <translation type="unfinished">Kabel</translation>
+        <translation>Kabel</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="131"/>
@@ -46737,12 +46737,12 @@ Chcete jej nahradit?</translation>
     <message>
         <location filename="../sources/richtext/richtexteditor.cpp" line="624"/>
         <source>Font family</source>
-        <translation type="unfinished">Rodina písma</translation>
+        <translation>Rodina písma</translation>
     </message>
     <message>
         <location filename="../sources/richtext/richtexteditor.cpp" line="631"/>
         <source>Font size</source>
-        <translation type="unfinished">Velikost písma</translation>
+        <translation>Velikost písma</translation>
     </message>
     <message>
         <location filename="../sources/richtext/richtexteditor.cpp" line="643"/>

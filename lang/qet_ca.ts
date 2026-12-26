@@ -472,7 +472,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="29"/>
         <source>Search:</source>
-        <translation type="unfinished">Cerca:</translation>
+        <translation>Cerca:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="36"/>
@@ -532,7 +532,7 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="118"/>
         <source>Position</source>
-        <translation type="unfinished">Posició</translation>
+        <translation>Posició</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.ui" line="138"/>
@@ -547,12 +547,12 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
         <source>Terminal plan</source>
-        <translation type="unfinished">Pla de borns</translation>
+        <translation>Pla de borns</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
         <source>Section</source>
-        <translation type="unfinished">Secció</translation>
+        <translation>Secció</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="78"/>
@@ -562,22 +562,22 @@
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="91"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Bloc de borns</translation>
+        <translation>Bloc de borns</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="92"/>
         <source>Plant</source>
-        <translation type="unfinished">Instal·lació</translation>
+        <translation>Instal·lació</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="93"/>
         <source>Location</source>
-        <translation type="unfinished">Localització</translation>
+        <translation>Localització</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="94"/>
         <source>Label</source>
-        <translation type="unfinished">Etiqueta</translation>
+        <translation>Etiqueta</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/addterminalstripitemdialog.cpp" line="241"/>
@@ -1284,12 +1284,12 @@ Nota: Aquestes opcions NO permeten ni bloquegen les numeracions automàtiques, n
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="64"/>
         <source>One line per article number and unit, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</source>
-        <translation type="unfinished"></translation>
+        <translation>Una línia per número d&apos;article i unitat, siguin quins siguin el fabricant i el número de comanda. Les peces sense número d&apos;article s&apos;agrupen per fabricant i número de comanda.</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="67"/>
         <source>Group by article number</source>
-        <translation type="unfinished"></translation>
+        <translation>Agrupa per número d&apos;article</translation>
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.ui" line="77"/>
@@ -2499,24 +2499,24 @@ Voleu tornar-los a numerar també?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Core</source>
-        <translation type="unfinished">Ànima</translation>
+        <translation>Ànima</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Color</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Color</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="388"/>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="401"/>
         <source>Wire</source>
-        <translation type="unfinished">Fil</translation>
+        <translation>Fil</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Spare</source>
-        <translation type="unfinished">Reserva</translation>
+        <translation>Reserva</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertiesdialog.cpp" line="123"/>
@@ -2684,7 +2684,7 @@ Voleu tornar-los a numerar també?</numerusform>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the order number of an element.</source>
-        <translation type="unfinished"></translation>
+        <translation>El número amb què es demana aquest cable. La llista de peces compta el cable amb aquest número, com el número de comanda d&apos;un element.</translation>
     </message>
     <message>
         <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
@@ -3028,7 +3028,7 @@ Voleu tornar-los a numerar també?</numerusform>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="528"/>
         <source>Cables</source>
-        <translation type="unfinished">Cables</translation>
+        <translation>Cables</translation>
     </message>
     <message>
         <location filename="../sources/cablelist/cabletypelist.cpp" line="726"/>
@@ -3212,7 +3212,7 @@ Voleu tornar-los a numerar també?</numerusform>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
         <source>Folio</source>
-        <translation type="unfinished">Full</translation>
+        <translation>Full</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="115"/>
@@ -3231,7 +3231,7 @@ Voleu tornar-los a numerar també?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="195"/>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="212"/>
         <source>No project is open.</source>
-        <translation type="unfinished">No hi ha cap projecte obert.</translation>
+        <translation>No hi ha cap projecte obert.</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="149"/>
@@ -3258,7 +3258,7 @@ Voleu tornar-los a numerar també?</numerusform>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="333"/>
         <source>%1: %2</source>
         <extracomment>%1 is the check, %2 why it found nothing to check</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="352"/>
@@ -3332,7 +3332,7 @@ Correcció: %2</translation>
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="395"/>
         <source>%1 (%2)</source>
         <extracomment>%1 is the check, %2 how many findings it has</extracomment>
-        <translation type="unfinished">%1 (%2)</translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/checkpaneldockwidget.cpp" line="416"/>
@@ -3430,7 +3430,7 @@ Correcció: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="60"/>
         <source>Designation:</source>
-        <translation type="unfinished">Designació:</translation>
+        <translation>Designació:</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="63"/>
@@ -3445,7 +3445,7 @@ Correcció: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="67"/>
         <source>Value</source>
-        <translation type="unfinished">Valor</translation>
+        <translation>Valor</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="112"/>
@@ -3468,7 +3468,7 @@ Correcció: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="201"/>
         <source>Delete</source>
-        <translation type="unfinished">Suprimeix</translation>
+        <translation>Suprimeix</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="214"/>
@@ -3522,7 +3522,7 @@ Correcció: %2</translation>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="301"/>
         <source>Default</source>
-        <translation type="unfinished">Per defecte</translation>
+        <translation>Per defecte</translation>
     </message>
     <message>
         <location filename="../sources/circuits/circuitdialogs.cpp" line="350"/>
@@ -3935,7 +3935,7 @@ Correcció: %2</translation>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="421"/>
         <source> mm</source>
         <comment>suffix of a width in millimetres</comment>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/conductorpropertieswidget.cpp" line="543"/>
@@ -4611,7 +4611,7 @@ Voleu continuar?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="125"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimina</translation>
+        <translation>Elimina</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="145"/>
@@ -4623,21 +4623,21 @@ Voleu continuar?</translation>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="275"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Line</source>
-        <translation type="unfinished">Línia</translation>
+        <translation>Línia</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="158"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="276"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Circle</source>
-        <translation type="unfinished">Cercle</translation>
+        <translation>Cercle</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="163"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="277"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.cpp" line="739"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Rectangle</translation>
+        <translation>Rectangle</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="171"/>
@@ -4655,12 +4655,12 @@ Voleu continuar?</translation>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="205"/>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="393"/>
         <source>Rotation :</source>
-        <translation type="unfinished">Rotació :</translation>
+        <translation>Rotació :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="222"/>
         <source>Length :</source>
-        <translation type="unfinished">Longitud :</translation>
+        <translation>Longitud :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="242"/>
@@ -4723,7 +4723,7 @@ Voleu continuar?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="410"/>
         <source>Size :</source>
-        <translation type="unfinished">Mida :</translation>
+        <translation>Mida :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="417"/>
@@ -4733,7 +4733,7 @@ Voleu continuar?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="436"/>
         <source>Alignment :</source>
-        <translation type="unfinished">Alineació :</translation>
+        <translation>Alineació :</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="443"/>
@@ -4743,17 +4743,17 @@ Voleu continuar?</translation>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="447"/>
         <source>Left</source>
-        <translation type="unfinished">Esquerra</translation>
+        <translation>Esquerra</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="452"/>
         <source>Center</source>
-        <translation type="unfinished">Centrat</translation>
+        <translation>Centrat</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="457"/>
         <source>Right</source>
-        <translation type="unfinished">Dreta</translation>
+        <translation>Dreta</translation>
     </message>
     <message>
         <location filename="../sources/ui/definitionmarkstyleeditor.ui" line="465"/>
@@ -6512,7 +6512,7 @@ Voleu triar quin cable apantalla?</translation>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="320"/>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
         <source>Cable</source>
-        <translation type="unfinished">Cable</translation>
+        <translation>Cable</translation>
     </message>
     <message>
         <location filename="../sources/diagramevent/diagrameventaddshield.cpp" line="329"/>
@@ -7099,17 +7099,17 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3839"/>
         <source>Schematic</source>
-        <translation type="unfinished">Esquemàtic</translation>
+        <translation>Esquemàtic</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3840"/>
         <source>Realistic (push-in)</source>
-        <translation type="unfinished">Realista (de molla, push-in)</translation>
+        <translation>Realista (de molla, push-in)</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3841"/>
         <source>Realistic (screw)</source>
-        <translation type="unfinished">Realista (de cargol)</translation>
+        <translation>Realista (de cargol)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/diagramview.cpp" line="3864"/>
@@ -7133,32 +7133,32 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/diagramview.cpp" line="3960"/>
         <source>Align left</source>
-        <translation type="unfinished">Alinea a l&apos;esquerra</translation>
+        <translation>Alinea a l&apos;esquerra</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3961"/>
         <source>Centre horizontally</source>
-        <translation type="unfinished">Centra horitzontalment</translation>
+        <translation>Centra horitzontalment</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3962"/>
         <source>Align right</source>
-        <translation type="unfinished">Alinea a la dreta</translation>
+        <translation>Alinea a la dreta</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3963"/>
         <source>Align top</source>
-        <translation type="unfinished">Alinea a dalt</translation>
+        <translation>Alinea a dalt</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3964"/>
         <source>Centre vertically</source>
-        <translation type="unfinished">Centra verticalment</translation>
+        <translation>Centra verticalment</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="3965"/>
         <source>Align bottom</source>
-        <translation type="unfinished">Alinea a baix</translation>
+        <translation>Alinea a baix</translation>
     </message>
     <message>
         <location filename="../sources/diagramview.cpp" line="4120"/>
@@ -8282,7 +8282,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/ui/dynamicelementtextmodel.cpp" line="2160"/>
         <source>%1 mm</source>
-        <translation type="unfinished">%1 mm</translation>
+        <translation>%1 mm</translation>
     </message>
 </context>
 <context>
@@ -8409,22 +8409,22 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Part</source>
-        <translation type="unfinished">Part</translation>
+        <translation>Peça</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Fabricant</translation>
+        <translation>Fabricant</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="136"/>
         <source>Type</source>
-        <translation type="unfinished">Tipus</translation>
+        <translation>Tipus</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="137"/>
         <source>Content</source>
-        <translation type="unfinished">Contingut</translation>
+        <translation>Contingut</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="139"/>
@@ -8444,7 +8444,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="144"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimina</translation>
+        <translation>Elimina</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="159"/>
@@ -8534,7 +8534,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="290"/>
         <source>Import</source>
-        <translation type="unfinished">Importar</translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
@@ -8545,7 +8545,7 @@ Hold Shift and drag to move this text on its own</source>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="326"/>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="489"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancel·la</translation>
+        <translation>Cancel·la</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="398"/>
@@ -8557,7 +8557,7 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="407"/>
         <source>EPLAN parts (*.edz)</source>
-        <translation type="unfinished">Components EPLAN (*.edz)</translation>
+        <translation>Components EPLAN (*.edz)</translation>
     </message>
     <message>
         <location filename="../sources/import/edz/edzimportdialog.cpp" line="417"/>
@@ -8997,7 +8997,7 @@ Vols crear-lo?</translation>
     <message>
         <location filename="../sources/elementdialog.cpp" line="122"/>
         <source>Search...</source>
-        <translation type="unfinished">Cerca...</translation>
+        <translation>Cerca...</translation>
     </message>
     <message>
         <location filename="../sources/elementdialog.cpp" line="128"/>
@@ -9524,7 +9524,7 @@ Voleu continuar?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="273"/>
         <source>Form</source>
-        <translation type="unfinished">Formulari</translation>
+        <translation>Formulari</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="286"/>
@@ -9579,32 +9579,32 @@ Voleu continuar?</translation>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1236"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1273"/>
         <source>Cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Imatge per a la disposició de l&apos;armari</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="429"/>
         <source>A picture of the device, drawn for it in a cabinet layout: an SVG, PNG or JPEG file, or another symbol of the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Una imatge de l&apos;aparell, dibuixada al seu lloc en una disposició de l&apos;armari: un fitxer SVG, PNG o JPEG, o un altre símbol de la col·lecció.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="476"/>
         <source>Convert to SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>Converteix a SVG</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="479"/>
         <source>Embed the chosen symbol as an SVG, so the picture does not depend on the collection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Incrusta el símbol triat com a SVG, perquè la imatge no depengui de la col·lecció.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="486"/>
         <source>Choose…</source>
-        <translation type="unfinished">Tria…</translation>
+        <translation>Tria…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="496"/>
         <source>Clear</source>
-        <translation type="unfinished">Neteja</translation>
+        <translation>Neteja</translation>
     </message>
     <message>
         <source>Potential separation</source>
@@ -9908,62 +9908,62 @@ Voleu continuar?</translation>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1082"/>
         <source>File…</source>
-        <translation type="unfinished"></translation>
+        <translation>Fitxer…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1083"/>
         <source>Symbol…</source>
-        <translation type="unfinished"></translation>
+        <translation>Símbol…</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1102"/>
         <source>Embedded %1 file</source>
-        <translation type="unfinished"></translation>
+        <translation>Fitxer %1 incrustat</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1109"/>
         <source>%1 (not found)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (no trobat)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1179"/>
         <source>File too large</source>
-        <translation type="unfinished"></translation>
+        <translation>Fitxer massa gran</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1180"/>
         <source>The picture is %1 KB, more than the 100 KB a symbol may embed. Use a simple drawing or icon rather than a photo.</source>
-        <translation type="unfinished"></translation>
+        <translation>La imatge fa %1 KB, més dels 100 KB que pot incrustar un símbol. Feu servir un dibuix senzill o una icona en lloc d&apos;una foto.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1193"/>
         <source>Choose a cabinet layout picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Trieu una imatge per a la disposició de l&apos;armari</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1194"/>
         <source>Pictures (*.svg *.png *.jpg *.jpeg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Imatges (*.svg *.png *.jpg *.jpeg)</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1201"/>
         <source>The file could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>No s&apos;ha pogut llegir el fitxer.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1213"/>
         <source>The file is not a picture that can be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>El fitxer no és una imatge que es pugui llegir.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1237"/>
         <source>A symbol embedded in a project can&apos;t be used: it would not be found when that project is not open.</source>
-        <translation type="unfinished"></translation>
+        <translation>No es pot fer servir un símbol incrustat en un projecte: no es trobaria quan aquest projecte no estigués obert.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1274"/>
         <source>The symbol could not be converted to SVG.</source>
-        <translation type="unfinished"></translation>
+        <translation>No s&apos;ha pogut convertir el símbol a SVG.</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1550"/>
@@ -10293,7 +10293,7 @@ Voleu continuar?</translation>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.cpp" line="879"/>
         <source>Type: %1</source>
-        <translation type="unfinished">Tipus : %1</translation>
+        <translation>Tipus : %1</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementpropertieswidget.h" line="53"/>
@@ -10650,29 +10650,29 @@ Voleu continuar?</translation>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="73"/>
         <source>Show</source>
-        <translation type="unfinished">Mostra</translation>
+        <translation>Mostra</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="73"/>
         <source>Name</source>
-        <translation type="unfinished">Nom</translation>
+        <translation>Nom</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="74"/>
         <source>Text properties</source>
-        <translation type="unfinished">Propietats del text</translation>
+        <translation>Propietats del text</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="74"/>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="260"/>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="293"/>
         <source>Reset</source>
-        <translation type="unfinished">Restablir</translation>
+        <translation>Restablir</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="145"/>
         <source>Terminals</source>
-        <translation type="unfinished">Borns</translation>
+        <translation>Borns</translation>
     </message>
     <message>
         <location filename="../sources/ui/elementterminalswidget.cpp" line="184"/>
@@ -11002,7 +11002,7 @@ En importar aquest fitxer, confirmeu que:
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1009"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Fitxers CSV (*.csv)</translation>
+        <translation>Fitxers CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
@@ -11012,7 +11012,7 @@ En importar aquest fitxer, confirmeu que:
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1014"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancel·la</translation>
+        <translation>Cancel·la</translation>
     </message>
     <message>
         <location filename="../sources/ElementsCollection/elementscollectionwidget.cpp" line="1035"/>
@@ -11423,7 +11423,7 @@ Escrit a %4</translation>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="89"/>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="99"/>
         <source>Company collection</source>
-        <translation type="unfinished">Col·lecció d&apos;empresa</translation>
+        <translation>Col·lecció d&apos;empresa</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="90"/>
@@ -11443,7 +11443,7 @@ Escrit a %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="109"/>
         <source>Manufacturer:</source>
-        <translation type="unfinished">Fabricant:</translation>
+        <translation>Fabricant:</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="110"/>
@@ -11525,7 +11525,7 @@ Escrit a %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="192"/>
         <source>Import</source>
-        <translation type="unfinished">Importar</translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="224"/>
@@ -11627,7 +11627,7 @@ Escrit a %4</translation>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="484"/>
         <source>type</source>
-        <translation type="unfinished">tipus</translation>
+        <translation>tipus</translation>
     </message>
     <message>
         <location filename="../sources/import/eplandxf/eplanimportdialog.cpp" line="485"/>
@@ -11836,7 +11836,7 @@ Escrit a %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimport.cpp" line="151"/>
         <source>Done</source>
-        <translation type="unfinished">Fet</translation>
+        <translation>Fet</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="85"/>
@@ -11892,7 +11892,7 @@ Escrit a %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="143"/>
         <source>Import</source>
-        <translation type="unfinished">Importar</translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="210"/>
@@ -11927,7 +11927,7 @@ Escrit a %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="248"/>
         <source>The file %1 does not exist.</source>
-        <translation type="unfinished">El fitxer %1 no existeix.</translation>
+        <translation>El fitxer %1 no existeix.</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="100"/>
@@ -11962,7 +11962,7 @@ Escrit a %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancel·la</translation>
+        <translation>Cancel·la</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="256"/>
@@ -12002,7 +12002,7 @@ Escrit a %4</translation>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="360"/>
         <source>%1 already exists. Replace it?</source>
-        <translation type="unfinished">%1 ja existeix. Voleu substituir-lo?</translation>
+        <translation>%1 ja existeix. Voleu substituir-lo?</translation>
     </message>
     <message>
         <location filename="../sources/import/eplanproject/eplanprojectimportdialog.cpp" line="365"/>
@@ -12562,7 +12562,7 @@ Si el número definit al camp Valor té menys dígits que el tipus escollit, ani
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="42"/>
         <source>Plant:</source>
-        <translation type="unfinished">Instal·lació :</translation>
+        <translation>Instal·lació :</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="43"/>
@@ -12572,7 +12572,7 @@ Si el número definit al camp Valor té menys dígits que el tipus escollit, ani
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="44"/>
         <source>Location:</source>
-        <translation type="unfinished">Localització :</translation>
+        <translation>Localització :</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="45"/>
@@ -12582,12 +12582,12 @@ Si el número definit al camp Valor té menys dígits que el tipus escollit, ani
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="46"/>
         <source>Folio group:</source>
-        <translation type="unfinished">Grup de fulls:</translation>
+        <translation>Grup de fulls:</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="47"/>
         <source>Folio sub-group:</source>
-        <translation type="unfinished">Subgrup de fulls:</translation>
+        <translation>Subgrup de fulls:</translation>
     </message>
     <message>
         <location filename="../sources/ui/foliogroupdialog.cpp" line="59"/>
@@ -12809,12 +12809,12 @@ Les entrades de text i nombres també
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Name</source>
-        <translation type="unfinished">Nom</translation>
+        <translation>Nom</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
         <source>Type</source>
-        <translation type="unfinished">Tipus</translation>
+        <translation>Tipus</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/formulavariablepicker.cpp" line="104"/>
@@ -12923,7 +12923,7 @@ Les entrades de text i nombres també
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="127"/>
         <source>Terminal block</source>
-        <translation type="unfinished">Bloc de Borns</translation>
+        <translation>Bloc de Borns</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminaleditor.ui" line="132"/>
@@ -13067,7 +13067,7 @@ Les entrades de text i nombres també
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminalmodel.cpp" line="242"/>
         <source>Form</source>
-        <translation type="unfinished">Formulari</translation>
+        <translation>Formulari</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/freeterminalmodel.cpp" line="243"/>
@@ -13375,12 +13375,12 @@ Les entrades de text i nombres també
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1024"/>
         <source>Check the project while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Comprova el projecte mentre es dibuixa</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1027"/>
         <source>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Poc després de cada modificació, la barra d&apos;estat indica què ha introduït: una etiqueta o un número de fil usats dues vegades, un fil en dos cables, massa fils en un born, tipus de potencial o ànimes de cable que no concorden. Les observacions que el projecte ja tenia no es repeteixen; el tauler Comprovació les mostra totes. En aquest cas, tots els fulls d&apos;un projecte es llegeixen en obrir-lo.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1084"/>
@@ -13656,32 +13656,32 @@ Les entrades de text i nombres també
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
         <source>Show where each wire of a joined terminal block is drawn in terminal strip plans</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra als plans de borns on es dibuixa cada fil d&apos;un born unit</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
         <source>With the wires drawn above the strip: a terminal block drawn by several joined symbols has wires on several folios, and each wire says which folio and position its symbol is at, after where it lands (K1:A1 (12-C4)).</source>
-        <translation type="unfinished"></translation>
+        <translation>Amb els fils dibuixats a sobre del bloc: un born dibuixat amb diversos símbols units té fils en diversos fulls, i cada fil indica el full i la posició del seu símbol, després del punt d&apos;arribada (K1:A1 (12-C4)).</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
         <source>Write the cross-references of a terminal or connector plan on one line</source>
-        <translation type="unfinished"></translation>
+        <translation>Escriu en una sola línia les referències creuades d&apos;un pla de borns o de connector</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
         <source>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcat: les referències creuades dels borns es redueixen, totes a la mateixa mida, fins que hi cap la més llarga. Sense marcar: una referència llarga es parteix en diverses línies, que el born talla. Només per a una disposició que les escriu en vertical, com la predeterminada.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="309"/>
         <source>Shrink the name in the header of a terminal or connector plan until it fits</source>
-        <translation type="unfinished"></translation>
+        <translation>Redueix el nom de la capçalera d&apos;un pla de borns o de connector fins que hi càpiga</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="312"/>
         <source>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcat: la instal·lació, la localització i el nom s&apos;escriuen més petits quan són massa llargs per a la capçalera. Sense marcar: una paraula massa llarga es talla.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="319"/>
@@ -13766,12 +13766,12 @@ Les entrades de text i nombres també
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="595"/>
         <source>Where symbols overlap, click the one whose lines are nearest</source>
-        <translation type="unfinished"></translation>
+        <translation>On els símbols se superposen, fes clic al que té les línies més properes</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="598"/>
         <source>Unticked, a click takes the topmost symbol, even in an empty corner of it. A click inside a symbol with no other near it always takes that symbol.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sense marcar, un clic agafa el símbol de sobre, fins i tot en un racó buit d&apos;aquest. Un clic dins d&apos;un símbol que no en té cap altre a prop agafa sempre aquest símbol.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="608"/>
@@ -13851,12 +13851,12 @@ Les entrades de text i nombres també
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
         <source>Cut and paste keeps the label and the links of an element</source>
-        <translation type="unfinished"></translation>
+        <translation>Retallar i enganxar conserva l&apos;etiqueta i els enllaços d&apos;un element</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="799"/>
         <source>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Una bobina, un contacte o una referència de full que es retalla i després s&apos;enganxa al mateix projecte conserva la seva etiqueta i continua enllaçat als mateixos elements. Aquest primer enganxament conserva l&apos;etiqueta sigui quina sigui l&apos;opció de dalt. Enganxar-lo una segona vegada en fa una còpia.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="808"/>
@@ -14152,7 +14152,7 @@ hint shown when no cable type file is configured yet</extracomment>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1516"/>
         <source>Cable</source>
-        <translation type="unfinished">Cable</translation>
+        <translation>Cable</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1528"/>
@@ -14587,7 +14587,7 @@ El fitxer de tipus de cable original no es modificarà.</numerusform>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="570"/>
         <source>Import</source>
-        <translation type="unfinished">Importar</translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="571"/>
@@ -15809,12 +15809,12 @@ Falten %1 línies per mostrar tota la informació</translation>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="92"/>
         <source>X :</source>
-        <translation type="unfinished">X :</translation>
+        <translation>X :</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="93"/>
         <source>Y :</source>
-        <translation type="unfinished">Y :</translation>
+        <translation>Y :</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="94"/>
@@ -15870,7 +15870,7 @@ Falten %1 línies per mostrar tota la informació</translation>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="201"/>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="222"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Afegeix una imatge</translation>
+        <translation>Afegeix una imatge</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="202"/>
@@ -15916,7 +15916,7 @@ Falten %1 línies per mostrar tota la informació</translation>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="394"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Redimensiona una imatge</translation>
+        <translation>Redimensiona una imatge</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="409"/>
@@ -15926,7 +15926,7 @@ Falten %1 línies per mostrar tota la informació</translation>
     <message>
         <location filename="../sources/editor/ui/imageeditor.cpp" line="426"/>
         <source>Replace an image</source>
-        <translation type="unfinished">Substitueix una imatge</translation>
+        <translation>Substitueix una imatge</translation>
     </message>
 </context>
 <context>
@@ -16160,12 +16160,12 @@ En importar aquest fitxer, confirmeu que:
     <message>
         <location filename="../sources/import/importconsent.cpp" line="86"/>
         <source>I have read and accept these terms and conditions.</source>
-        <translation type="unfinished">He llegit i accepto aquestes condicions.</translation>
+        <translation>He llegit i accepto aquestes condicions.</translation>
     </message>
     <message>
         <location filename="../sources/import/importconsent.cpp" line="91"/>
         <source>Import</source>
-        <translation type="unfinished">Importar</translation>
+        <translation>Importar</translation>
     </message>
 </context>
 <context>
@@ -16567,85 +16567,85 @@ Si us plau, feu servir l&apos;editor avançat per a això.</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="150"/>
         <source>Join to a terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Uneix a un born</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="153"/>
         <source>This symbol becomes one more drawing of the terminal block you choose: the block has the wires of all its symbols, and is one terminal in the lists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aquest símbol passa a ser un dibuix més del born triat: el born té els fils de tots els seus símbols i és un sol born a les llistes.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="162"/>
         <source>Filter</source>
-        <translation type="unfinished">Filtre</translation>
+        <translation>Filtre</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Bloc de borns</translation>
+        <translation>Bloc de borns</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
         <source>Terminal</source>
-        <translation type="unfinished">Born</translation>
+        <translation>Born</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Drawn at</source>
-        <translation type="unfinished"></translation>
+        <translation>Dibuixat a</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
         <source>Clamping points taken</source>
-        <translation type="unfinished"></translation>
+        <translation>Punts de fixació ocupats</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="171"/>
         <source>Stage</source>
-        <translation type="unfinished">Nivell</translation>
+        <translation>Nivell</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="177"/>
         <source>1, 2, ... in pin order</source>
-        <translation type="unfinished">1, 2, ... en l&apos;ordre dels pins</translation>
+        <translation>1, 2, ... en l&apos;ordre dels pins</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="178"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>A quins punts de fixació del born corresponen els punts de connexió d&apos;aquest símbol, en el seu ordre (de dalt a baix, després d&apos;esquerra a dreta): «3,4» o «3-4».</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="184"/>
         <source>Clamping points:</source>
-        <translation type="unfinished">Punts de fixació:</translation>
+        <translation>Punts de fixació:</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="192"/>
         <source>Give this symbol the label of the terminal block</source>
-        <translation type="unfinished"></translation>
+        <translation>Dona a aquest símbol l&apos;etiqueta del born</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="200"/>
         <source>Join</source>
-        <translation type="unfinished">Uneix</translation>
+        <translation>Uneix</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="549"/>
         <source>This block has fewer free clamping points than this symbol has connection points. Taken: %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Aquest born té menys punts de fixació lliures que punts de connexió té aquest símbol. Ocupats: %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="584"/>
         <source>Already taken in this block: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ja ocupats en aquest born: punts de fixació %1.</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="589"/>
         <source>Also named by a symbol of this block that has no wire yet: clamping points %1.</source>
         <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Indicats també per un símbol d&apos;aquest born que encara no té cap fil: punts de fixació %1.</translation>
     </message>
 </context>
 <context>
@@ -16750,12 +16750,12 @@ Si us plau, feu servir l&apos;editor avançat per a això.</translation>
     <message>
         <location filename="../sources/labellistexport.cpp" line="433"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Fitxers CSV (*.csv)</translation>
+        <translation>Fitxers CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="440"/>
         <source>Error</source>
-        <translation type="unfinished">Error</translation>
+        <translation>Error</translation>
     </message>
     <message>
         <location filename="../sources/labellistexport.cpp" line="440"/>
@@ -16784,7 +16784,7 @@ Si us plau, feu servir l&apos;editor avançat per a això.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="137"/>
         <source>Filter:</source>
-        <translation type="unfinished">Filtre:</translation>
+        <translation>Filtre:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="140"/>
@@ -16799,12 +16799,12 @@ Si us plau, feu servir l&apos;editor avançat per a això.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="150"/>
         <source>Description</source>
-        <translation type="unfinished">Descripció</translation>
+        <translation>Descripció</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="151"/>
         <source>Color</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Color</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="152"/>
@@ -16814,7 +16814,7 @@ Si us plau, feu servir l&apos;editor avançat per a això.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="153"/>
         <source>Print</source>
-        <translation type="unfinished">Imprimeix</translation>
+        <translation>Imprimeix</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="154"/>
@@ -16852,12 +16852,12 @@ Si us plau, feu servir l&apos;editor avançat per a això.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="193"/>
         <source>Import...</source>
-        <translation type="unfinished">Importa...</translation>
+        <translation>Importa...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="194"/>
         <source>Export...</source>
-        <translation type="unfinished">Exporta...</translation>
+        <translation>Exporta...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="196"/>
@@ -16873,12 +16873,12 @@ Si us plau, feu servir l&apos;editor avançat per a això.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Folio</source>
-        <translation type="unfinished">Full</translation>
+        <translation>Full</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
         <source>Type</source>
-        <translation type="unfinished">Tipus</translation>
+        <translation>Tipus</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="206"/>
@@ -16889,19 +16889,19 @@ Si us plau, feu servir l&apos;editor avançat per a això.</translation>
         <location filename="../sources/ui/layersdialog.cpp" line="225"/>
         <location filename="../sources/ui/layersdialog.cpp" line="495"/>
         <source>Select all</source>
-        <translation type="unfinished">Selecciona-ho tot</translation>
+        <translation>Selecciona-ho tot</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="226"/>
         <location filename="../sources/ui/layersdialog.cpp" line="493"/>
         <source>Show</source>
-        <translation type="unfinished">Mostra</translation>
+        <translation>Mostra</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="232"/>
         <location filename="../sources/ui/layersdialog.cpp" line="502"/>
         <source>Delete</source>
-        <translation type="unfinished">Suprimeix</translation>
+        <translation>Suprimeix</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="246"/>
@@ -16916,7 +16916,7 @@ Si us plau, feu servir l&apos;editor avançat per a això.</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="262"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimina</translation>
+        <translation>Elimina</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="264"/>
@@ -17023,27 +17023,27 @@ Voleu eliminar realment aquesta capa?
         <location filename="../sources/ui/layersdialog.cpp" line="893"/>
         <location filename="../sources/ui/layersdialog.cpp" line="895"/>
         <source>Structure box</source>
-        <translation type="unfinished">Caixa d&apos;estructura</translation>
+        <translation>Caixa d&apos;estructura</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="901"/>
         <source>Line</source>
-        <translation type="unfinished">Línia</translation>
+        <translation>Línia</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="903"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Rectangle</translation>
+        <translation>Rectangle</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="905"/>
         <source>Ellipse</source>
-        <translation type="unfinished">El·lipse</translation>
+        <translation>El·lipse</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="906"/>
         <source>Polygon</source>
-        <translation type="unfinished">Polígon</translation>
+        <translation>Polígon</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="907"/>
@@ -17053,7 +17053,7 @@ Voleu eliminar realment aquesta capa?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="908"/>
         <source>Shape</source>
-        <translation type="unfinished">Forma</translation>
+        <translation>Forma</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="917"/>
@@ -17063,7 +17063,7 @@ Voleu eliminar realment aquesta capa?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="922"/>
         <source>Picture</source>
-        <translation type="unfinished">Imatge</translation>
+        <translation>Imatge</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="931"/>
@@ -17073,28 +17073,28 @@ Voleu eliminar realment aquesta capa?
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="948"/>
         <source>Wire number</source>
-        <translation type="unfinished">Número de fil</translation>
+        <translation>Número de fil</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="953"/>
         <location filename="../sources/ui/layersdialog.cpp" line="968"/>
         <source>Cross-reference</source>
-        <translation type="unfinished">Referència creuada</translation>
+        <translation>Referència creuada</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="972"/>
         <source>Symbol</source>
-        <translation type="unfinished">Símbol</translation>
+        <translation>Símbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="980"/>
         <source>Text</source>
-        <translation type="unfinished">Text</translation>
+        <translation>Text</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="985"/>
         <source>Element</source>
-        <translation type="unfinished">Element</translation>
+        <translation>Element</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="998"/>
@@ -17156,7 +17156,7 @@ Com voleu continuar?</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1598"/>
         <source>Description:</source>
-        <translation type="unfinished">Descripció:</translation>
+        <translation>Descripció:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1600"/>
@@ -17501,7 +17501,7 @@ Primer porteu-los a un sol bloc de borns.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1010"/>
         <source>Waiting for the device with this ID.</source>
-        <translation type="unfinished"></translation>
+        <translation>S&apos;espera l&apos;aparell amb aquest ID.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1077"/>
@@ -17511,7 +17511,7 @@ Primer porteu-los a un sol bloc de borns.</translation>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1087"/>
         <source>No device has the ID %1 yet: this contact waits for it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cap aparell no té encara l&apos;ID %1: aquest contacte l&apos;espera.</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="1091"/>
@@ -17604,7 +17604,7 @@ Primer porteu-los a un sol bloc de borns.</translation>
     <message>
         <location filename="../sources/projectcheck/livecheck.cpp" line="182"/>
         <source>Check while drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Comprovació mentre es dibuixa</translation>
     </message>
 </context>
 <context>
@@ -17752,7 +17752,7 @@ Aquest paràmetre és a Configura QElectroTech &gt; General &gt; Projectes.</tra
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="49"/>
         <source>Value</source>
-        <translation type="unfinished">Valor</translation>
+        <translation>Valor</translation>
     </message>
     <message>
         <location filename="../sources/ui/macrolabelsdialog.cpp" line="50"/>
@@ -17805,17 +17805,17 @@ Aquest paràmetre és a Configura QElectroTech &gt; General &gt; Projectes.</tra
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Type</source>
-        <translation type="unfinished">Tipus</translation>
+        <translation>Tipus</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Description</source>
-        <translation type="unfinished">Descripció</translation>
+        <translation>Descripció</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="85"/>
         <source>Category</source>
-        <translation type="unfinished">Categoria</translation>
+        <translation>Categoria</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="104"/>
@@ -17825,7 +17825,7 @@ Aquest paràmetre és a Configura QElectroTech &gt; General &gt; Projectes.</tra
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="105"/>
         <source>Search:</source>
-        <translation type="unfinished">Cerca:</translation>
+        <translation>Cerca:</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="125"/>
@@ -17909,7 +17909,7 @@ Aquest paràmetre és a Configura QElectroTech &gt; General &gt; Projectes.</tra
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="238"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancel·la</translation>
+        <translation>Cancel·la</translation>
     </message>
     <message>
         <location filename="../sources/import/macropackage/macropackagedialog.cpp" line="252"/>
@@ -18403,7 +18403,7 @@ Voleu enllaçar igualment aquest contacte esclau?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="191"/>
         <source>Apply</source>
-        <translation type="unfinished">Aplica</translation>
+        <translation>Aplica</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="193"/>
@@ -18418,7 +18418,7 @@ Voleu enllaçar igualment aquest contacte esclau?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="227"/>
         <source>Select all</source>
-        <translation type="unfinished">Selecciona-ho tot</translation>
+        <translation>Selecciona-ho tot</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="228"/>
@@ -18435,7 +18435,7 @@ Voleu enllaçar igualment aquest contacte esclau?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="247"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="319"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Fabricant</translation>
+        <translation>Fabricant</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="248"/>
@@ -18466,13 +18466,13 @@ Voleu enllaçar igualment aquest contacte esclau?</translation>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="287"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="538"/>
         <source>All manufacturers</source>
-        <translation type="unfinished">Tots els fabricants</translation>
+        <translation>Tots els fabricants</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="293"/>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="540"/>
         <source>All categories</source>
-        <translation type="unfinished">Totes les categories</translation>
+        <translation>Totes les categories</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="297"/>
@@ -18482,7 +18482,7 @@ Voleu enllaçar igualment aquest contacte esclau?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="318"/>
         <source>Category</source>
-        <translation type="unfinished">Categoria</translation>
+        <translation>Categoria</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="320"/>
@@ -18492,7 +18492,7 @@ Voleu enllaçar igualment aquest contacte esclau?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="321"/>
         <source>Order number</source>
-        <translation type="unfinished">Número de comanda</translation>
+        <translation>Número de comanda</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="322"/>
@@ -18502,7 +18502,7 @@ Voleu enllaçar igualment aquest contacte esclau?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="323"/>
         <source>Description</source>
-        <translation type="unfinished">Descripció</translation>
+        <translation>Descripció</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="345"/>
@@ -18523,12 +18523,12 @@ Voleu enllaçar igualment aquest contacte esclau?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="388"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancel·la</translation>
+        <translation>Cancel·la</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="394"/>
         <source>Close</source>
-        <translation type="unfinished">Tanca</translation>
+        <translation>Tanca</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalogdialog.cpp" line="422"/>
@@ -18911,7 +18911,7 @@ Voleu enllaçar igualment aquest contacte esclau?</translation>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="705"/>
         <source>The color of each core, separated by a comma and in the order of the cores.</source>
-        <translation type="unfinished">El color de cada fil, separats per una coma i en l&apos;ordre dels fils.</translation>
+        <translation>El color de cada fil, separats per una coma i en l&apos;ordre dels fils.</translation>
     </message>
     <message>
         <location filename="../sources/materiallist/materialselectiondialog.cpp" line="733"/>
@@ -19734,27 +19734,27 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Folio</source>
-        <translation type="unfinished">Full</translation>
+        <translation>Full</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Position</source>
-        <translation type="unfinished">Posició</translation>
+        <translation>Posició</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Symbol</source>
-        <translation type="unfinished">Símbol</translation>
+        <translation>Símbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="60"/>
         <source>Wires</source>
-        <translation type="unfinished">Fils</translation>
+        <translation>Fils</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="71"/>
         <source>Refresh</source>
-        <translation type="unfinished">Actualitza</translation>
+        <translation>Actualitza</translation>
     </message>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="86"/>
@@ -19792,7 +19792,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="178"/>
         <source>These wires no longer exist. Refresh the results.</source>
-        <translation type="unfinished">Aquests fils ja no existeixen. Actualitzeu els resultats.</translation>
+        <translation>Aquests fils ja no existeixen. Actualitzeu els resultats.</translation>
     </message>
 </context>
 <context>
@@ -19843,7 +19843,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="652"/>
         <source>%1: %2</source>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3d.cpp" line="657"/>
@@ -19917,7 +19917,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
         <source>Refresh</source>
-        <translation type="unfinished">Actualitza</translation>
+        <translation>Actualitza</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1040"/>
@@ -19948,12 +19948,12 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1136"/>
@@ -20023,7 +20023,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1189"/>
         <source>Rotation</source>
-        <translation type="unfinished">Rotació</translation>
+        <translation>Rotació</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1205"/>
@@ -20043,7 +20043,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1243"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1257"/>
@@ -20096,7 +20096,7 @@ Ignorades: %3</translation>
         <location filename="../sources/panel/panel3dview.cpp" line="1376"/>
         <location filename="../sources/panel/panel3dview.cpp" line="1438"/>
         <source>Apply</source>
-        <translation type="unfinished">Aplica</translation>
+        <translation>Aplica</translation>
     </message>
     <message>
         <location filename="../sources/panel/panel3dview.cpp" line="1324"/>
@@ -20690,7 +20690,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="343"/>
         <source>Enclosure</source>
-        <translation type="unfinished">Armari</translation>
+        <translation>Armari</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="345"/>
@@ -20750,7 +20750,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>Device</source>
-        <translation type="unfinished">Aparell</translation>
+        <translation>Aparell</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelclimate.cpp" line="358"/>
@@ -21139,7 +21139,7 @@ Ignorades: %3</translation>
         <location filename="../sources/panel/panelmenu.cpp" line="401"/>
         <location filename="../sources/panel/panelmenu.cpp" line="496"/>
         <source>Designation</source>
-        <translation type="unfinished">Designació</translation>
+        <translation>Designació</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="325"/>
@@ -21151,7 +21151,7 @@ Ignorades: %3</translation>
         <location filename="../sources/panel/panelmenu.cpp" line="326"/>
         <location filename="../sources/panel/panelmenu.cpp" line="492"/>
         <source>Height</source>
-        <translation type="unfinished">Alçada</translation>
+        <translation>Alçada</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="327"/>
@@ -21172,7 +21172,7 @@ Ignorades: %3</translation>
         <location filename="../sources/panel/panelmenu.cpp" line="330"/>
         <location filename="../sources/panel/panelmenu.cpp" line="412"/>
         <source>Article</source>
-        <translation type="unfinished">Article</translation>
+        <translation>Article</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="337"/>
@@ -21225,12 +21225,12 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
         <source>horizontal</source>
-        <translation type="unfinished">horitzontal</translation>
+        <translation>horitzontal</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="383"/>
         <source>vertical</source>
-        <translation type="unfinished">vertical</translation>
+        <translation>vertical</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="389"/>
@@ -21261,12 +21261,12 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="402"/>
         <source>Orientation</source>
-        <translation type="unfinished">Orientació</translation>
+        <translation>Orientació</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="403"/>
         <source>Length</source>
-        <translation type="unfinished">Longitud</translation>
+        <translation>Longitud</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="405"/>
@@ -21339,7 +21339,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="481"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Rectangle</translation>
+        <translation>Rectangle</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="482"/>
@@ -21389,7 +21389,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="554"/>
         <source>Device</source>
-        <translation type="unfinished">Aparell</translation>
+        <translation>Aparell</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="554"/>
@@ -21439,12 +21439,12 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="621"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Bloc de borns</translation>
+        <translation>Bloc de borns</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="621"/>
         <source>Terminals</source>
-        <translation type="unfinished">Borns</translation>
+        <translation>Borns</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="621"/>
@@ -21538,7 +21538,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelmenu.cpp" line="803"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Fitxers CSV (*.csv)</translation>
+        <translation>Fitxers CSV (*.csv)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/panel/panelmenu.cpp" line="822"/>
@@ -21648,7 +21648,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="87"/>
         <source>Rectangle</source>
-        <translation type="unfinished">Rectangle</translation>
+        <translation>Rectangle</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="88"/>
@@ -21658,7 +21658,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="98"/>
         <source>Designation</source>
-        <translation type="unfinished">Designació</translation>
+        <translation>Designació</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="103"/>
@@ -21720,7 +21720,7 @@ Ignorades: %3</translation>
         <location filename="../sources/panel/panelshapewidget.cpp" line="114"/>
         <location filename="../sources/panel/panelshapewidget.cpp" line="191"/>
         <source>Height</source>
-        <translation type="unfinished">Alçada</translation>
+        <translation>Alçada</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="115"/>
@@ -21730,7 +21730,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="116"/>
         <source>Article</source>
-        <translation type="unfinished">Article</translation>
+        <translation>Article</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="143"/>
@@ -21760,7 +21760,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="185"/>
         <source>Length</source>
-        <translation type="unfinished">Longitud</translation>
+        <translation>Longitud</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelshapewidget.cpp" line="186"/>
@@ -21809,7 +21809,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="232"/>
         <source>File not found: %1</source>
-        <translation type="unfinished">Fitxer no trobat: %1</translation>
+        <translation>Fitxer no trobat: %1</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelstep.cpp" line="263"/>
@@ -21832,7 +21832,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Wire</source>
-        <translation type="unfinished">Fil</translation>
+        <translation>Fil</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelwiring.cpp" line="433"/>
@@ -22103,7 +22103,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.cpp" line="473"/>
         <source>Resize an image</source>
-        <translation type="unfinished">Redimensiona una imatge</translation>
+        <translation>Redimensiona una imatge</translation>
     </message>
 </context>
 <context>
@@ -22219,17 +22219,17 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Part number</source>
-        <translation type="unfinished">Referència</translation>
+        <translation>Referència</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Description</source>
-        <translation type="unfinished">Descripció</translation>
+        <translation>Descripció</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="149"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Fabricant</translation>
+        <translation>Fabricant</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
@@ -22244,7 +22244,7 @@ Ignorades: %3</translation>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="150"/>
         <source>Device type</source>
-        <translation type="unfinished">Tipus d&apos;aparell</translation>
+        <translation>Tipus d&apos;aparell</translation>
     </message>
     <message>
         <location filename="../sources/ui/parttypesdialog.cpp" line="158"/>
@@ -22583,7 +22583,7 @@ Voleu importar-les? Els elements rebran llavors els números següents, a partir
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="72"/>
         <source>Refresh</source>
-        <translation type="unfinished">Actualitza</translation>
+        <translation>Actualitza</translation>
     </message>
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="73"/>
@@ -22618,7 +22618,7 @@ Voleu importar-les? Els elements rebran llavors els números següents, a partir
     <message>
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="111"/>
         <source>(none)</source>
-        <translation type="unfinished">(cap)</translation>
+        <translation>(cap)</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/ui/plantslocationsdialog.cpp" line="128"/>
@@ -22741,22 +22741,22 @@ Voleu importar-les? Els elements rebran llavors els números següents, a partir
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Entry</source>
-        <translation type="unfinished">Entrada</translation>
+        <translation>Entrada</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Type</source>
-        <translation type="unfinished">Tipus</translation>
+        <translation>Tipus</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="52"/>
         <source>Address</source>
-        <translation type="unfinished">Adreça</translation>
+        <translation>Adreça</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="53"/>
         <source>Function</source>
-        <translation type="unfinished">Funció</translation>
+        <translation>Funció</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="59"/>
@@ -22766,7 +22766,7 @@ Voleu importar-les? Els elements rebran llavors els números següents, a partir
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="63"/>
         <source>Choose...</source>
-        <translation type="unfinished">Tria...</translation>
+        <translation>Tria...</translation>
     </message>
     <message>
         <location filename="../sources/ui/plcchanneldialog.cpp" line="69"/>
@@ -22888,42 +22888,42 @@ Voleu importar-les? Els elements rebran llavors els números següents, a partir
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="52"/>
         <source>Available information</source>
-        <translation type="unfinished">Informació disponible</translation>
+        <translation>Informació disponible</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="64"/>
         <source>Add selection</source>
-        <translation type="unfinished">Afegeix una selecció</translation>
+        <translation>Afegeix una selecció</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="65"/>
         <source>Delete selection</source>
-        <translation type="unfinished">Suprimeix la selecció</translation>
+        <translation>Suprimeix la selecció</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="66"/>
         <source>go up the selection</source>
-        <translation type="unfinished">Mou la selecció cap amunt</translation>
+        <translation>Mou la selecció cap amunt</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="67"/>
         <source>go down the selection</source>
-        <translation type="unfinished">Desplaça la selecció cap avall</translation>
+        <translation>Desplaça la selecció cap avall</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="75"/>
         <source>Information to display</source>
-        <translation type="unfinished">Informació per mostrar</translation>
+        <translation>Informació per mostrar</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="84"/>
         <source>Custom SQL Query</source>
-        <translation type="unfinished">Consulta SQL personalitzada</translation>
+        <translation>Consulta SQL personalitzada</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="246"/>
         <source>Position</source>
-        <translation type="unfinished">Posició</translation>
+        <translation>Posició</translation>
     </message>
     <message>
         <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="247"/>
@@ -23258,7 +23258,7 @@ Les variables següents són incompatibles:
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="91"/>
         <source>Conductor type</source>
-        <translation type="unfinished">Tipus de conductor</translation>
+        <translation>Tipus de conductor</translation>
     </message>
     <message>
         <location filename="../sources/ui/potentialtypeswidget.cpp" line="106"/>
@@ -23838,12 +23838,12 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="151"/>
         <source>Duplicate signals and components</source>
-        <translation type="unfinished">Senyals i components duplicats</translation>
+        <translation>Senyals i components duplicats</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="152"/>
         <source>Potential types</source>
-        <translation type="unfinished">Tipus de potencial</translation>
+        <translation>Tipus de potencial</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="153"/>
@@ -23863,7 +23863,7 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="156"/>
         <source>Device types</source>
-        <translation type="unfinished">Tipus d&apos;aparell</translation>
+        <translation>Tipus d&apos;aparell</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="157"/>
@@ -23943,7 +23943,7 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="172"/>
         <source>Clamping points of terminal blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Punts de fixació dels borns</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="173"/>
@@ -23978,12 +23978,12 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="179"/>
         <source>Potentials with several wire numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Potencials amb diversos números de fil</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="180"/>
         <source>PLC addresses used twice</source>
-        <translation type="unfinished"></translation>
+        <translation>Adreces de PLC usades dues vegades</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="202"/>
@@ -24093,7 +24093,7 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="282"/>
         <source>Terminal blocks drawn by several symbols, or whose symbol has Clamping points filled in: a clamping point wired in more than one place, one the form of the block does not have, and joined symbols with a different type, function or form. A symbol without Clamping points has its points from 1 on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Borns dibuixats amb diversos símbols, o el símbol dels quals té emplenat el camp Punts de fixació: un punt de fixació cablejat en més d&apos;un lloc, un punt que la forma del born no té, i símbols units amb tipus, funció o forma diferents. Un símbol sense Punts de fixació té els punts a partir de l&apos;1. Desactivat fins que s&apos;activa a les Propietats del projecte.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="289"/>
@@ -24128,39 +24128,39 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="329"/>
         <source>Wires joined on one potential that carry different numbers, such as 101 and 102: two signals joined by mistake, or a number not changed everywhere. Wires with no number are not listed. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fils units en un mateix potencial que porten números diferents, com 101 i 102: dos senyals units per error, o un número que no s&apos;ha canviat a tot arreu. Els fils sense número no s&apos;hi mostren. Desactivat fins que s&apos;activa a les Propietats del projecte.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="334"/>
         <source>One address, such as I0.0, given to several channels of the PLC cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless each is in its own plant and the option &quot;Duplicates: a wire number is unique within its plant (=)&quot; is on. Off until it is switched on in Project properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>Una adreça, com I0.0, assignada a diversos canals de les targetes de PLC. Una adreça sense cap xifra, com SPARE, s&apos;omet. També s&apos;hi mostren dos PLC que tenen cadascun un I0.0, tret que cadascun sigui a la seva pròpia instal·lació i l&apos;opció «Duplicats: un número de fil és únic dins de la seva instal·lació (=)» estigui activada. Desactivat fins que s&apos;activa a les Propietats del projecte.</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="449"/>
         <source>Duplicate signal: %1</source>
-        <translation type="unfinished">Senyal duplicat: %1</translation>
+        <translation>Senyal duplicat: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="450"/>
         <source>Duplicate component: %1</source>
-        <translation type="unfinished">Component duplicat: %1</translation>
+        <translation>Component duplicat: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="453"/>
         <source>Duplicate signal: %1 in %2</source>
         <extracomment>%2 is the plant, or the plant and location, such as &quot;=P1+UV1&quot;.</extracomment>
-        <translation type="unfinished">Senyal duplicat: %1 a %2</translation>
+        <translation>Senyal duplicat: %1 a %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="454"/>
         <source>Duplicate component: %1 in %2</source>
-        <translation type="unfinished">Component duplicat: %1 a %2</translation>
+        <translation>Component duplicat: %1 a %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="463"/>
         <source>%1 — different part numbers: %2</source>
         <extracomment>%1 is the finding above, %2 the part numbers, &quot;A9, B1&quot;.</extracomment>
-        <translation type="unfinished">%1 — referències diferents: %2</translation>
+        <translation>%1 — referències diferents: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="489"/>
@@ -24195,7 +24195,7 @@ Primer doneu-los una altra numeració.</numerusform>
 %1 is the junction, %2 the finding above
 ----------
 %1 is &quot;type&quot;, &quot;function&quot; or &quot;form&quot;; %2 lists them</extracomment>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="617"/>
@@ -24212,7 +24212,7 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="625"/>
         <source>Junction</source>
-        <translation type="unfinished">Unió</translation>
+        <translation>Unió</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="632"/>
@@ -24231,13 +24231,13 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="663"/>
         <source>%1: the project has no device type %2</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;; %2 its device type</extracomment>
-        <translation type="unfinished">%1: el projecte no té cap tipus d&apos;aparell %2</translation>
+        <translation>%1: el projecte no té cap tipus d&apos;aparell %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="673"/>
         <source>%1: %2 of %n pins drawn</source>
         <extracomment>%1 is the connector, such as &quot;=P1+CP1-X1&quot;</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1: %2 de %n pin dibuixat</numerusform>
             <numerusform>%1: %2 de %n pins dibuixats</numerusform>
         </translation>
@@ -24245,13 +24245,13 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="677"/>
         <source>Free pin: %1</source>
-        <translation type="unfinished">Pin lliure: %1</translation>
+        <translation>Pin lliure: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="681"/>
         <source>%1: %2 of %n parts drawn</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1: %2 de %n part dibuixada</numerusform>
             <numerusform>%1: %2 de %n parts dibuixades</numerusform>
         </translation>
@@ -24260,12 +24260,12 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="685"/>
         <source>Not drawn: %1</source>
         <extracomment>%1 describes the part, such as &quot;simple NO 13 14&quot;</extracomment>
-        <translation type="unfinished">No dibuixada: %1</translation>
+        <translation>No dibuixada: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="689"/>
         <source>%n contact(s) more than the device type has</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n contacte més dels que té el tipus d&apos;aparell</numerusform>
             <numerusform>%n contactes més dels que té el tipus d&apos;aparell</numerusform>
         </translation>
@@ -24273,28 +24273,28 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/projectcheck.cpp" line="697"/>
         <source>Pin %1 is drawn twice</source>
-        <translation type="unfinished">El pin %1 està dibuixat dues vegades</translation>
+        <translation>El pin %1 està dibuixat dues vegades</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="700"/>
         <source>%1 has no pin %2</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;, %2 a pin name, such as &quot;7&quot;</extracomment>
-        <translation type="unfinished">%1 no té el pin %2</translation>
+        <translation>%1 no té el pin %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="702"/>
         <source>%1: a terminal drawn without a pin name</source>
-        <translation type="unfinished">%1: un born dibuixat sense nom de pin</translation>
+        <translation>%1: un born dibuixat sense nom de pin</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="704"/>
         <source>Beyond the type: %1</source>
-        <translation type="unfinished">Fora del tipus: %1</translation>
+        <translation>Fora del tipus: %1</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="711"/>
         <source>%n contact(s) linked to no master</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n contacte no enllaçat a cap mestre</numerusform>
             <numerusform>%n contactes no enllaçats a cap mestre</numerusform>
         </translation>
@@ -24303,7 +24303,7 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="717"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="738"/>
@@ -24352,7 +24352,7 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="2075"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire</source>
-        <translation type="unfinished">Fil</translation>
+        <translation>Fil</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="996"/>
@@ -24420,7 +24420,7 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1274"/>
         <location filename="../sources/projectcheck.cpp" line="1301"/>
         <source>Shape</source>
-        <translation type="unfinished">Forma</translation>
+        <translation>Forma</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1296"/>
@@ -24504,13 +24504,13 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1711"/>
         <source>%1, channel %2</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1, canal %2</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1749"/>
         <source>PLC address %1 is used several times: %2</source>
         <extracomment>%1 is the address, such as &quot;I0.0&quot;, %2 the channels that have it, such as &quot;-A1, channel 1; -A2, channel 1&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;adreça de PLC %1 s&apos;usa diverses vegades: %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/projectcheck.cpp" line="1796"/>
@@ -24533,37 +24533,37 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="1879"/>
         <source>%1: clamping point %2 is wired in %n places</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers one of its clamping points</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1: el punt de fixació %2 està cablejat a %n lloc</numerusform>
+            <numerusform>%1: el punt de fixació %2 està cablejat a %n llocs</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1902"/>
         <source>%1: clamping point %2 is used, the block has %3 (%4)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers a clamping point; %3 is how many the block has; %4 is its form</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: s&apos;usa el punt de fixació %2, el born en té %3 (%4)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1913"/>
         <source>type</source>
-        <translation type="unfinished">tipus</translation>
+        <translation>tipus</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1914"/>
         <source>function</source>
-        <translation type="unfinished"></translation>
+        <translation>funció</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1915"/>
         <source>form</source>
-        <translation type="unfinished"></translation>
+        <translation>forma</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1927"/>
         <source>%1: its joined symbols differ (%2)</source>
         <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 says what differs, such as &quot;form: 2-conductor / 4-conductor&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: els seus símbols units són diferents (%2)</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="1975"/>
@@ -24610,7 +24610,7 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/projectcheck.cpp" line="2102"/>
         <source>One potential with several wire numbers: %1</source>
         <extracomment>%1 is the wire numbers, such as &quot;101, 102&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Un potencial amb diversos números de fil: %1</translation>
     </message>
     <message>
         <location filename="../sources/projectcheck.cpp" line="2151"/>
@@ -24809,28 +24809,28 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="57"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="76"/>
         <source>Device</source>
-        <translation type="unfinished">Aparell</translation>
+        <translation>Aparell</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="58"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="89"/>
         <source>Description</source>
-        <translation type="unfinished">Descripció</translation>
+        <translation>Descripció</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="59"/>
         <source>Designation</source>
-        <translation type="unfinished">Designació</translation>
+        <translation>Designació</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="60"/>
         <source>Article</source>
-        <translation type="unfinished">Article</translation>
+        <translation>Article</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="61"/>
         <source>Symbols</source>
-        <translation type="unfinished">Símbols</translation>
+        <translation>Símbols</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="62"/>
@@ -24838,13 +24838,13 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="77"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="96"/>
         <source>Sheet</source>
-        <translation type="unfinished">Full</translation>
+        <translation>Full</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="64"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="94"/>
         <source>Wire</source>
-        <translation type="unfinished">Fil</translation>
+        <translation>Fil</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="65"/>
@@ -24859,33 +24859,33 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="67"/>
         <source>Cable</source>
-        <translation type="unfinished">Cable</translation>
+        <translation>Cable</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="68"/>
         <source>Core</source>
-        <translation type="unfinished">Ànima</translation>
+        <translation>Ànima</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="71"/>
         <source>PLC</source>
-        <translation type="unfinished">PLC</translation>
+        <translation>PLC</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="72"/>
         <source>Address</source>
-        <translation type="unfinished">Adreça</translation>
+        <translation>Adreça</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="73"/>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="81"/>
         <source>Type</source>
-        <translation type="unfinished">Tipus</translation>
+        <translation>Tipus</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="74"/>
         <source>Function</source>
-        <translation type="unfinished">Funció</translation>
+        <translation>Funció</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="75"/>
@@ -24895,32 +24895,32 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="79"/>
         <source>Wire numbers</source>
-        <translation type="unfinished">Números de fil</translation>
+        <translation>Números de fil</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="80"/>
         <source>Names</source>
-        <translation type="unfinished">Noms</translation>
+        <translation>Noms</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="82"/>
         <source>Terminals</source>
-        <translation type="unfinished">Borns</translation>
+        <translation>Borns</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="83"/>
         <source>Wires</source>
-        <translation type="unfinished">Fils</translation>
+        <translation>Fils</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="84"/>
         <source>First sheet</source>
-        <translation type="unfinished">Primer full</translation>
+        <translation>Primer full</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="85"/>
         <source>Sheets</source>
-        <translation type="unfinished">Fulls</translation>
+        <translation>Fulls</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="87"/>
@@ -24930,12 +24930,12 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="88"/>
         <source>Date</source>
-        <translation type="unfinished">Data</translation>
+        <translation>Data</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="90"/>
         <source>Author</source>
-        <translation type="unfinished">Autor</translation>
+        <translation>Autor</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="91"/>
@@ -24945,7 +24945,7 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="93"/>
         <source>Terminal</source>
-        <translation type="unfinished">Born</translation>
+        <translation>Born</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/ViewItem/projectdbmodel.cpp" line="95"/>
@@ -25325,13 +25325,13 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
         <source>Keep the route of a wire when a symbol moves</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Conserva el recorregut d&apos;un fil quan es mou un símbol</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
         <source>Moving a symbol changes a wire shaped by hand, or imported with its route, only up to its first corner: the other corners stay where they are. Uncheck to share the change among all the lines of the wire, as before. A wire nobody shaped is routed anew either way.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Moure un símbol canvia un fil modelat a mà, o importat amb el seu recorregut, només fins a la primera cantonada: les altres cantonades es queden on són. Desmarqueu-ho per repartir el canvi entre totes les línies del fil, com abans. Un fil que ningú no ha modelat es torna a traçar en qualsevol cas.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
@@ -25439,7 +25439,7 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="587"/>
         <source>%1 mm</source>
         <comment>drawing module</comment>
-        <translation type="unfinished">%1 mm</translation>
+        <translation>%1 mm</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="589"/>
@@ -25505,13 +25505,13 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
         <source>Contacts wait for the device of their ID</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Els contactes esperen l&apos;aparell del seu ID</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
         <source>A contact may be given the ID of a device that is not drawn yet. It shows that ID, and is linked when one device gets it. A contact whose device is deleted waits for it again. Uncheck to link contacts to drawn devices only.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Un contacte pot rebre l&apos;ID d&apos;un aparell que encara no està dibuixat. Mostra aquest ID i s&apos;enllaça quan un aparell el rep. Un contacte l&apos;aparell del qual se suprimeix el torna a esperar. Desmarqueu-ho per enllaçar els contactes només amb aparells dibuixats.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="640"/>
@@ -25641,13 +25641,13 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="680"/>
         <source>Terminals show their number only</source>
         <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
+        <translation>Els borns mostren només el seu número</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
         <source>Every terminal draws its number only, as if its Show name box was unticked. A terminal whose Show name box was unticked, or ticked while this is on, keeps that choice. Available while the label and the terminal number are split.</source>
         <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Cada born dibuixa només el seu número, com si la casella «Mostrar el nom» estigués desmarcada. Un born la casella «Mostrar el nom» del qual s&apos;ha desmarcat, o marcat mentre aquesta opció és activa, conserva aquesta elecció. Disponible mentre l&apos;etiqueta i el número del born estan separats.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
@@ -26099,7 +26099,7 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="293"/>
         <source>Show</source>
-        <translation type="unfinished">Mostra</translation>
+        <translation>Mostra</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="309"/>
@@ -26133,7 +26133,7 @@ Primer doneu-los una altra numeració.</numerusform>
         <location filename="../sources/print/projectprintwindow.cpp" line="103"/>
         <location filename="../sources/print/projectprintwindow.cpp" line="1457"/>
         <source>Export to PDF</source>
-        <translation type="unfinished">Exporta a PDF</translation>
+        <translation>Exporta a PDF</translation>
     </message>
     <message>
         <location filename="../sources/print/projectprintwindow.cpp" line="1458"/>
@@ -26358,7 +26358,7 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="287"/>
         <source>Spare</source>
-        <translation type="unfinished">Reserva</translation>
+        <translation>Reserva</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="293"/>
@@ -26423,17 +26423,17 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Plant</source>
-        <translation type="unfinished">Instal·lació</translation>
+        <translation>Instal·lació</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Location</source>
-        <translation type="unfinished">Localització</translation>
+        <translation>Localització</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Designation</source>
-        <translation type="unfinished">Designació</translation>
+        <translation>Designació</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="435"/>
@@ -26448,7 +26448,7 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="437"/>
         <source>The project has no database.</source>
-        <translation type="unfinished">El projecte no té base de dades.</translation>
+        <translation>El projecte no té base de dades.</translation>
     </message>
 </context>
 <context>
@@ -26466,7 +26466,7 @@ Primer doneu-los una altra numeració.</numerusform>
     <message>
         <location filename="../sources/utils/projecttemplates.cpp" line="64"/>
         <source>Cannot write %1: %2</source>
-        <translation type="unfinished">No es pot escriure %1: %2</translation>
+        <translation>No es pot escriure %1: %2</translation>
     </message>
 </context>
 <context>
@@ -26861,7 +26861,7 @@ Voleu continuar?</translation>
     <message>
         <location filename="../sources/qetapp.cpp" line="1038"/>
         <source>QElectroTech</source>
-        <translation type="unfinished">QElectroTech</translation>
+        <translation>QElectroTech</translation>
     </message>
     <message>
         <location filename="../sources/qetapp.cpp" line="1039"/>
@@ -27419,15 +27419,15 @@ Opcions disponibles:
     <message numerus="yes">
         <location filename="../sources/qetdiagrameditor.cpp" line="650"/>
         <source>%n new finding(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n observació nova</numerusform>
+            <numerusform>%n observacions noves</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="703"/>
         <source>Do not report these again</source>
-        <translation type="unfinished"></translation>
+        <translation>No tornis a indicar-les</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="726"/>
@@ -27577,13 +27577,13 @@ Opcions disponibles:
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="964"/>
         <source>Join to a terminal block...</source>
-        <translation type="unfinished"></translation>
+        <translation>Uneix a un born...</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
         <source>Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip</source>
         <comment>status bar tip</comment>
-        <translation type="unfinished"></translation>
+        <translation>Fa del símbol de born seleccionat un dibuix més d&apos;un born d&apos;un bloc de borns</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
@@ -27909,7 +27909,7 @@ Manteniu premuda la tecla Ctrl mentre moveu per col·locar lliurement.</translat
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1431"/>
         <source>What the last edits brought in; a click lists it</source>
-        <translation type="unfinished"></translation>
+        <translation>Què han introduït les últimes modificacions; un clic en mostra la llista</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="1442"/>
@@ -28943,7 +28943,7 @@ Manteniu premuda la tecla Ctrl mentre moveu per col·locar lliurement.</translat
         <location filename="../sources/diagramtoolbarsettings.cpp" line="79"/>
         <source>Align</source>
         <comment>toolbar title</comment>
-        <translation type="unfinished">Alinea</translation>
+        <translation>Alinea</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="2771"/>
@@ -29056,7 +29056,7 @@ Manteniu premuda la tecla Ctrl mentre moveu per col·locar lliurement.</translat
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3336"/>
         <source>%1 (%2)</source>
-        <translation type="unfinished">%1 (%2)</translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message>
         <location filename="../sources/qetdiagrameditor.cpp" line="3339"/>
@@ -31409,7 +31409,7 @@ Retireu els ponts i/o elimineu els nivells dels borns afectats per tal de poder-
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1327"/>
         <source>Add a picture</source>
-        <translation type="unfinished">Afegeix una imatge</translation>
+        <translation>Afegeix una imatge</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/qetelementeditor.cpp" line="1354"/>
@@ -33730,7 +33730,7 @@ the translated name of this folder could not be read, so its folder name is disp
     <message>
         <location filename="../sources/qetinformation.cpp" line="453"/>
         <source>EAN</source>
-        <translation type="unfinished"></translation>
+        <translation>EAN</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="456"/>
@@ -33990,7 +33990,7 @@ the translated name of this folder could not be read, so its folder name is disp
     <message>
         <location filename="../sources/qetinformation.cpp" line="515"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Bloc de borns</translation>
+        <translation>Bloc de borns</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="516"/>
@@ -34005,7 +34005,7 @@ the translated name of this folder could not be read, so its folder name is disp
     <message>
         <location filename="../sources/qetinformation.cpp" line="518"/>
         <source>Other drawings of the terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Altres dibuixos del born</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="523"/>
@@ -34113,7 +34113,7 @@ the translated name of this folder could not be read, so its folder name is disp
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="145"/>
         <source>Terminal list</source>
-        <translation type="unfinished">Llista de borns</translation>
+        <translation>Llista de borns</translation>
     </message>
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="173"/>
@@ -34183,7 +34183,7 @@ the translated name of this folder could not be read, so its folder name is disp
     <message>
         <location filename="../sources/factory/qetgraphicstablefactory.cpp" line="736"/>
         <source>Sheet title</source>
-        <translation type="unfinished">Títol del full</translation>
+        <translation>Títol del full</translation>
     </message>
     <message>
         <location filename="../sources/machine_info.cpp" line="95"/>
@@ -34303,7 +34303,7 @@ the translated name of this folder could not be read, so its folder name is disp
         <location filename="../sources/properties/elementdata.cpp" line="1275"/>
         <source>Terminal block</source>
         <comment>terminal form</comment>
-        <translation type="unfinished">Bloc de Borns</translation>
+        <translation>Bloc de Borns</translation>
     </message>
     <message>
         <location filename="../sources/properties/elementdata.cpp" line="1277"/>
@@ -36336,7 +36336,7 @@ Com les vols col·locar?</translation>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="134"/>
         <source>%1 already exists. Replace it?</source>
-        <translation type="unfinished">%1 ja existeix. Voleu substituir-lo?</translation>
+        <translation>%1 ja existeix. Voleu substituir-lo?</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="140"/>
@@ -36349,7 +36349,7 @@ Com les vols col·locar?</translation>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="142"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancel·la</translation>
+        <translation>Cancel·la</translation>
     </message>
     <message>
         <location filename="../sources/import/fluidsim/fluidsimimport.cpp" line="191"/>
@@ -36383,17 +36383,17 @@ Com les vols col·locar?</translation>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="183"/>
         <source>Wire numbers</source>
-        <translation type="unfinished">Números de fil</translation>
+        <translation>Números de fil</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="184"/>
         <source>Symbol texts</source>
-        <translation type="unfinished">Textos de símbols</translation>
+        <translation>Textos de símbols</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="185"/>
         <source>Cross-references</source>
-        <translation type="unfinished">Referències creuades</translation>
+        <translation>Referències creuades</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="186"/>
@@ -36403,7 +36403,7 @@ Com les vols col·locar?</translation>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="187"/>
         <source>Pictures</source>
-        <translation type="unfinished">Imatges</translation>
+        <translation>Imatges</translation>
     </message>
     <message>
         <location filename="../sources/drawinglayers/drawinglayers.cpp" line="189"/>
@@ -36488,7 +36488,7 @@ Com les vols col·locar?</translation>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="104"/>
         <source>Default</source>
-        <translation type="unfinished">Per defecte</translation>
+        <translation>Per defecte</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="106"/>
@@ -36528,13 +36528,13 @@ Com les vols col·locar?</translation>
     <message>
         <location filename="../sources/editor/esevent/eseventaddimage.cpp" line="89"/>
         <source>image</source>
-        <translation type="unfinished">una imatge</translation>
+        <translation>una imatge</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partimage.h" line="65"/>
         <source>image</source>
         <comment>element part name</comment>
-        <translation type="unfinished">una imatge</translation>
+        <translation>una imatge</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1865"/>
@@ -36613,13 +36613,13 @@ Com les vols col·locar?</translation>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="37"/>
         <source>Keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>Conserva els recorreguts dels fils</translation>
     </message>
     <message>
         <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="38"/>
         <source>Do not keep the routes of wires</source>
         <comment>undo caption</comment>
-        <translation type="unfinished"></translation>
+        <translation>No conservis els recorreguts dels fils</translation>
     </message>
 </context>
 <context>
@@ -37891,17 +37891,17 @@ Creeu el vostre propi text utilitzant les variables següents:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Date</source>
-        <translation type="unfinished">Data</translation>
+        <translation>Data</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="63"/>
         <source>Description</source>
-        <translation type="unfinished">Descripció</translation>
+        <translation>Descripció</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Author</source>
-        <translation type="unfinished">Autor</translation>
+        <translation>Autor</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -37911,7 +37911,7 @@ Creeu el vostre propi text utilitzant les variables següents:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
         <source>Sheets</source>
-        <translation type="unfinished">Fulls</translation>
+        <translation>Fulls</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="64"/>
@@ -37926,7 +37926,7 @@ Creeu el vostre propi text utilitzant les variables següents:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="70"/>
         <source>Remove</source>
-        <translation type="unfinished">Elimina</translation>
+        <translation>Elimina</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="74"/>
@@ -38002,12 +38002,12 @@ Creeu el vostre propi text utilitzant les variables següents:
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="423"/>
         <source>Description:</source>
-        <translation type="unfinished">Descripció:</translation>
+        <translation>Descripció:</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="424"/>
         <source>Date:</source>
-        <translation type="unfinished">Data :</translation>
+        <translation>Data :</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/revisionsconfigpage.cpp" line="425"/>
@@ -39051,17 +39051,17 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="50"/>
         <source>Right</source>
-        <translation type="unfinished">Dreta</translation>
+        <translation>Dreta</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="51"/>
         <source>Down</source>
-        <translation type="unfinished">Avall</translation>
+        <translation>Avall</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="52"/>
         <source>Left</source>
-        <translation type="unfinished">Esquerra</translation>
+        <translation>Esquerra</translation>
     </message>
     <message>
         <location filename="../sources/ui/shieldpropertieswidget.cpp" line="53"/>
@@ -39388,7 +39388,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="214"/>
         <source>Import</source>
-        <translation type="unfinished">Importar</translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="385"/>
@@ -39443,7 +39443,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="405"/>
         <source>Done</source>
-        <translation type="unfinished">Fet</translation>
+        <translation>Fet</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="417"/>
@@ -39518,7 +39518,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancel·la</translation>
+        <translation>Cancel·la</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="504"/>
@@ -39563,7 +39563,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="651"/>
         <source>%1 already exists. Replace it?</source>
-        <translation type="unfinished">%1 ja existeix. Voleu substituir-lo?</translation>
+        <translation>%1 ja existeix. Voleu substituir-lo?</translation>
     </message>
     <message>
         <location filename="../sources/import/splan/splanimportdialog.cpp" line="658"/>
@@ -39693,7 +39693,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1745"/>
         <source>Filter:</source>
-        <translation type="unfinished">Filtre:</translation>
+        <translation>Filtre:</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1748"/>
@@ -39708,22 +39708,22 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1757"/>
         <source>Description</source>
-        <translation type="unfinished">Descripció</translation>
+        <translation>Descripció</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1758"/>
         <source>Color</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Color</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1759"/>
         <source>Show</source>
-        <translation type="unfinished">Mostra</translation>
+        <translation>Mostra</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1760"/>
         <source>Print</source>
-        <translation type="unfinished">Imprimeix</translation>
+        <translation>Imprimeix</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1761"/>
@@ -39748,12 +39748,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1797"/>
         <source>Import...</source>
-        <translation type="unfinished">Importa...</translation>
+        <translation>Importa...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1798"/>
         <source>Export...</source>
-        <translation type="unfinished">Exporta...</translation>
+        <translation>Exporta...</translation>
     </message>
     <message>
         <location filename="../sources/ui/layersdialog.cpp" line="1800"/>
@@ -41997,19 +41997,19 @@ The other fields are not used.</source>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="787"/>
         <source>A wire cannot be connected to a nozzle: a nozzle takes a pipe.</source>
         <comment>connection refused between an electrical terminal and a nozzle</comment>
-        <translation type="unfinished"></translation>
+        <translation>Un fil no es pot connectar a una tubuladura: una tubuladura rep una canonada.</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="791"/>
         <source>A line joins two terminals of the same medium: these connect different media (%1, %2).</source>
         <comment>connection refused between terminals of different media</comment>
-        <translation type="unfinished"></translation>
+        <translation>Una línia uneix dos borns del mateix medi: aquests connecten medis diferents (%1, %2).</translation>
     </message>
     <message>
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="797"/>
         <source>This nozzle is already connected: a nozzle takes one pipe. To branch a pipe, use a tee symbol.</source>
         <comment>pipe refused by a nozzle already connected</comment>
-        <translation type="unfinished"></translation>
+        <translation>Aquesta tubuladura ja està connectada: una tubuladura rep una sola canonada. Per derivar una canonada, feu servir un símbol de te.</translation>
     </message>
     <message numerus="yes">
         <location filename="../sources/qetgraphicsitem/terminal.cpp" line="802"/>
@@ -42328,12 +42328,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="61"/>
         <source>Layout</source>
-        <translation type="unfinished">Disposició</translation>
+        <translation>Disposició</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="63"/>
         <source>include headers</source>
-        <translation type="unfinished">Incloure les capçaleres</translation>
+        <translation>Incloure les capçaleres</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="70"/>
@@ -42348,17 +42348,17 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="115"/>
         <source>Save As... </source>
-        <translation type="unfinished">Desa com a... </translation>
+        <translation>Desa com a... </translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="116"/>
         <source>CSV files (*.csv)</source>
-        <translation type="unfinished">Fitxers CSV (*.csv)</translation>
+        <translation>Fitxers CSV (*.csv)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="128"/>
         <source>Error</source>
-        <translation type="unfinished">Error</translation>
+        <translation>Error</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalexportdialog.cpp" line="129"/>
@@ -42373,47 +42373,47 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="6"/>
         <source>Text properties</source>
-        <translation type="unfinished">Propietats del text</translation>
+        <translation>Propietats del text</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="12"/>
         <source>Font</source>
-        <translation type="unfinished">Font</translation>
+        <translation>Font</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="32"/>
         <source>X :</source>
-        <translation type="unfinished">X :</translation>
+        <translation>X :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="49"/>
         <source>Y :</source>
-        <translation type="unfinished">Y :</translation>
+        <translation>Y :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="66"/>
         <source>Rotation :</source>
-        <translation type="unfinished">Rotació :</translation>
+        <translation>Rotació :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="76"/>
         <source>°</source>
-        <translation type="unfinished">°</translation>
+        <translation>°</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="92"/>
         <source>Alignment</source>
-        <translation type="unfinished">Alineació</translation>
+        <translation>Alineació</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="99"/>
         <source>Color :</source>
-        <translation type="unfinished">Color :</translation>
+        <translation>Color :</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminallabeldialog.ui" line="116"/>
         <source>Frame the text</source>
-        <translation type="unfinished">Emmarca el text</translation>
+        <translation>Emmarca el text</translation>
     </message>
 </context>
 <context>
@@ -42421,12 +42421,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="147"/>
         <source>Folio</source>
-        <translation type="unfinished">Full</translation>
+        <translation>Full</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="148"/>
         <source>Sheet number</source>
-        <translation type="unfinished">Número de full</translation>
+        <translation>Número de full</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="149"/>
@@ -42436,12 +42436,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="150"/>
         <source>Terminal strip</source>
-        <translation type="unfinished">Bloc de borns</translation>
+        <translation>Bloc de borns</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="151"/>
         <source>Terminal number</source>
-        <translation type="unfinished">Número de born</translation>
+        <translation>Número de born</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="152"/>
@@ -42451,7 +42451,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="153"/>
         <source>Cable type</source>
-        <translation type="unfinished">Tipus de cable</translation>
+        <translation>Tipus de cable</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="154"/>
@@ -42471,7 +42471,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="157"/>
         <source>Wire</source>
-        <translation type="unfinished">Fil</translation>
+        <translation>Fil</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="158"/>
@@ -42486,37 +42486,37 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="160"/>
         <source>Position</source>
-        <translation type="unfinished">Posició</translation>
+        <translation>Posició</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="161"/>
         <source>Stage</source>
-        <translation type="unfinished">Nivell</translation>
+        <translation>Nivell</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="162"/>
         <source>Type</source>
-        <translation type="unfinished">Tipus</translation>
+        <translation>Tipus</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="163"/>
         <source>Form</source>
-        <translation type="unfinished">Formulari</translation>
+        <translation>Forma</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="164"/>
         <source>Color</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Color</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="165"/>
         <source>Section (mm²)</source>
-        <translation type="unfinished">Secció (mm²)</translation>
+        <translation>Secció (mm²)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="166"/>
         <source>Width (mm)</source>
-        <translation type="unfinished">Amplada (mm)</translation>
+        <translation>Amplada (mm)</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistrows.cpp" line="172"/>
@@ -42529,12 +42529,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="40"/>
         <source>Edit columns...</source>
-        <translation type="unfinished">Edita les columnes...</translation>
+        <translation>Edita les columnes...</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="41"/>
         <source>Refresh</source>
-        <translation type="unfinished">Actualitza</translation>
+        <translation>Actualitza</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminallistmodelpropertieswidget.cpp" line="78"/>
@@ -42606,47 +42606,47 @@ The other fields are not used.</source>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="14"/>
         <location filename="../sources/ui/terminalpropertieswidget.h" line="50"/>
         <source>Terminal</source>
-        <translation type="unfinished">Born</translation>
+        <translation>Born</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="20"/>
         <source>Type</source>
-        <translation type="unfinished">Tipus</translation>
+        <translation>Tipus</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="30"/>
         <source>Function</source>
-        <translation type="unfinished">Funció</translation>
+        <translation>Funció</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="40"/>
         <source>Form</source>
-        <translation type="unfinished">Formulari</translation>
+        <translation>Formulari</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="50"/>
         <source>Stage</source>
-        <translation type="unfinished">Nivell</translation>
+        <translation>Nivell</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="60"/>
         <source>Section (mm²)</source>
-        <translation type="unfinished">Secció (mm²)</translation>
+        <translation>Secció (mm²)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="74"/>
         <source>Width (mm)</source>
-        <translation type="unfinished">Amplada (mm)</translation>
+        <translation>Amplada (mm)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="88"/>
         <source>Manufacturer</source>
-        <translation type="unfinished">Fabricant</translation>
+        <translation>Fabricant</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="102"/>
         <source>Color</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Color</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.ui" line="116"/>
@@ -42658,12 +42658,12 @@ The other fields are not used.</source>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="143"/>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="410"/>
         <source>None (default)</source>
-        <translation type="unfinished">Cap (per defecte)</translation>
+        <translation>Cap (per defecte)</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="135"/>
         <source>%1 mm²</source>
-        <translation type="unfinished">%1 mm²</translation>
+        <translation>%1 mm²</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="138"/>
@@ -42678,12 +42678,12 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="401"/>
         <source> mm²</source>
-        <translation type="unfinished"> mm²</translation>
+        <translation> mm²</translation>
     </message>
     <message>
         <location filename="../sources/ui/terminalpropertieswidget.cpp" line="402"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
 </context>
 <context>
@@ -42691,32 +42691,32 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="52"/>
         <source>Available columns</source>
-        <translation type="unfinished">Columnes disponibles</translation>
+        <translation>Columnes disponibles</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="64"/>
         <source>Add the selected column</source>
-        <translation type="unfinished">Afegeix la columna seleccionada</translation>
+        <translation>Afegeix la columna seleccionada</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="65"/>
         <source>Remove the selected column</source>
-        <translation type="unfinished">Elimina la columna seleccionada</translation>
+        <translation>Elimina la columna seleccionada</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="66"/>
         <source>Move the selected column up</source>
-        <translation type="unfinished">Mou amunt la columna seleccionada</translation>
+        <translation>Mou amunt la columna seleccionada</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="67"/>
         <source>Move the selected column down</source>
-        <translation type="unfinished">Mou avall la columna seleccionada</translation>
+        <translation>Mou avall la columna seleccionada</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="75"/>
         <source>Table columns</source>
-        <translation type="unfinished">Columnes de la taula</translation>
+        <translation>Columnes de la taula</translation>
     </message>
     <message>
         <location filename="../sources/terminallist/terminalquerywidget.cpp" line="88"/>
@@ -42927,7 +42927,7 @@ The other fields are not used.</source>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="203"/>
         <source>Terminal block</source>
-        <translation type="unfinished">Bloc de Borns</translation>
+        <translation>Bloc de Borns</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.ui" line="208"/>
@@ -43323,7 +43323,7 @@ Voleu suprimir els ponts que contenen ara els blocs i reconstruir-los a partir d
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1706"/>
         <source>Above</source>
-        <translation type="unfinished">A dalt</translation>
+        <translation>A dalt</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1738"/>
@@ -43347,12 +43347,12 @@ Voleu definir-lo aquí igualment?</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1818"/>
         <source>Bridging terminals together</source>
-        <translation type="unfinished">Connectant borns junts</translation>
+        <translation>Connectant borns junts</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1933"/>
         <source>Unapplied edits</source>
-        <translation type="unfinished">Canvis no aplicats</translation>
+        <translation>Canvis no aplicats</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1934"/>
@@ -43388,7 +43388,7 @@ Voleu definir-lo aquí igualment?</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1977"/>
         <source>Color</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Color</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripeditor.cpp" line="1996"/>
@@ -43965,7 +43965,7 @@ Feu doble clic per anar a l&apos;element</translation>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="582"/>
         <source>Form</source>
-        <translation type="unfinished">Formulari</translation>
+        <translation>Formulari</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/terminalstripmodel.cpp" line="583"/>
@@ -44062,7 +44062,7 @@ Ctrl+Retorn valida la cel·la, Esc descarta el text.</translation>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="73"/>
         <source> px</source>
         <comment>spinbox suffix of a width in pixels</comment>
-        <translation type="unfinished"> px</translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../sources/TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp" line="74"/>
@@ -44334,7 +44334,7 @@ Ctrl+Retorn valida la cel·la, Esc descarta el text.</translation>
     <message>
         <location filename="../sources/utils/textsizebox.cpp" line="45"/>
         <source> mm</source>
-        <translation type="unfinished"> mm</translation>
+        <translation> mm</translation>
     </message>
 </context>
 <context>
@@ -45478,7 +45478,7 @@ associar el nom &quot;volta&quot; amb el valor &quot;1745&quot; substituirà %{v
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="79"/>
         <source>Numbering:</source>
-        <translation type="unfinished">Numeració:</translation>
+        <translation>Numeració:</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="82"/>
@@ -45498,7 +45498,7 @@ associar el nom &quot;volta&quot; amb el valor &quot;1745&quot; substituirà %{v
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="97"/>
         <source>New</source>
-        <translation type="unfinished">Nou</translation>
+        <translation>Nou</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="103"/>
@@ -45523,7 +45523,7 @@ associar el nom &quot;volta&quot; amb el valor &quot;1745&quot; substituirà %{v
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="196"/>
         <source>(none)</source>
-        <translation type="unfinished">(cap)</translation>
+        <translation>(cap)</translation>
     </message>
     <message>
         <location filename="../sources/ui/wirenumberpatterndialog.cpp" line="202"/>
@@ -45756,7 +45756,7 @@ associar el nom &quot;volta&quot; amb el valor &quot;1745&quot; substituirà %{v
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
         <source>Draw nothing (project setting)</source>
-        <translation type="unfinished"></translation>
+        <translation>No dibuixis res (paràmetre del projecte)</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
@@ -45914,7 +45914,7 @@ associar el nom &quot;volta&quot; amb el valor &quot;1745&quot; substituirà %{v
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="191"/>
         <source>Draw nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>No dibuixis res</translation>
     </message>
     <message>
         <location filename="../sources/ui/xrefpropertieswidget.ui" line="207"/>
@@ -46134,7 +46134,7 @@ Voleu substituir-lo?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="65"/>
         <source>Folio</source>
-        <translation type="unfinished">Full</translation>
+        <translation>Full</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="66"/>
@@ -46229,7 +46229,7 @@ Voleu substituir-lo?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="94"/>
         <source>Location</source>
-        <translation type="unfinished">Localització</translation>
+        <translation>Localització</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="95"/>
@@ -46239,7 +46239,7 @@ Voleu substituir-lo?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="99"/>
         <source>Symbol</source>
-        <translation type="unfinished">Símbol</translation>
+        <translation>Símbol</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="100"/>
@@ -46274,7 +46274,7 @@ Voleu substituir-lo?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="114"/>
         <source>Wire</source>
-        <translation type="unfinished">Fil</translation>
+        <translation>Fil</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="115"/>
@@ -46309,7 +46309,7 @@ Voleu substituir-lo?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="124"/>
         <source>Wire section</source>
-        <translation type="unfinished">Secció de fil</translation>
+        <translation>Secció de fil</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="125"/>
@@ -46329,7 +46329,7 @@ Voleu substituir-lo?</translation>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="130"/>
         <source>Cable</source>
-        <translation type="unfinished">Cable</translation>
+        <translation>Cable</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/formulavariables.cpp" line="131"/>
