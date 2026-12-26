@@ -427,6 +427,35 @@ void QETElementEditor::fromLocation(const ElementsLocation &location)
 	updateAction();
 }
 
+namespace {
+/**
+	@brief buildFoliosToFollow
+	Before the embedded element @p copy is replaced, build the folios not
+	opened yet where it is placed, if its placed elements are to follow
+	their moved terminals (Element::followMovedTerminals()). Built after,
+	they would have the new terminals but the texts as saved, and nothing
+	left to tell that they should follow.
+	@param now : the definition about to replace the one of @p copy
+*/
+void buildFoliosToFollow(QETProject *project, const ElementsLocation &copy,
+			 const QDomElement &now)
+{
+	if (!project || !Element::editFollowsMovedTerminals())
+		return;
+	const auto terminals = [](const QDomElement &definition) {
+		QList<QPair<double, double>> places;
+		for (const QDomElement &terminal :
+			 QET::findInDomElement(definition, QStringLiteral("description"), QStringLiteral("terminal")))
+			places << qMakePair(terminal.attribute(QStringLiteral("x")).toDouble(),
+					    terminal.attribute(QStringLiteral("y")).toDouble());
+		std::sort(places.begin(), places.end());
+		return places;
+	};
+	if (terminals(copy.xml()) != terminals(now))
+		project->buildFoliosHoldingElement(copy);
+}
+}
+
 /**
  * @brief QETElementEditor::toLocation
  * Save the edited element into @location
@@ -442,7 +471,10 @@ bool QETElementEditor::toLocation(const ElementsLocation &location)
 	if (!m_opened_from_file && location.isProject() && location == m_location)
 		m_article_source = location.xml();
 	const QDomElement previous = location.xml().cloneNode(true).toElement();
-	if (!location.setXml(definitionForSave())) {
+	const QDomDocument definition = definitionForSave();
+	if (location.isProject())
+		buildFoliosToFollow(location.project(), location, definition.documentElement());
+	if (!location.setXml(definition)) {
 		QET::QetMessageBox::critical(this,
 									 tr("Error", "message box title"),
 									 tr("Unable to save the element", "message box content"));
@@ -523,6 +555,7 @@ void QETElementEditor::redrawPlacedElements(const ElementsLocation &saved,
 			if (outdated.source.fileSystemPath() != saved_path)
 				continue;
 			const QDomElement embedded = outdated.embedded.xml().cloneNode(true).toElement();
+			buildFoliosToFollow(project, outdated.embedded, outdated.source.xml());
 			project->updateElement(outdated);
 			project->setModified(true);
 			redraw(project, outdated.embedded, embedded);

@@ -31,9 +31,11 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
+#include "qetresult.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "undocommand/resetsymboltextscommand.h"
 
+#include <QScopeGuard>
 #include <QSettings>
 #include <QTemporaryDir>
 
@@ -113,6 +115,29 @@ class tst_editcollectionsource : public QObject
 			for (DynamicElementTextItem *t : element->dynamicTextItems())
 				if (t->text() == content) return t;
 			return nullptr;
+		}
+
+			//A project file with symbol(20, 8, 4) on two folios and
+			//another symbol on a third
+		static bool writeThreeFolios(const QString &path)
+		{
+			QETProject project;
+			auto *collection = project.embeddedElementCollection();
+			for (const QString &name : {QStringLiteral("t"), QStringLiteral("other")})
+				if (!collection->addElementDefinition(QStringLiteral("import"), name,
+								      document(symbol(20, 8, 4)).documentElement()))
+					return false;
+			for (const QString &name : {QStringLiteral("t"), QStringLiteral("t"), QStringLiteral("other")}) {
+				int state = 0;
+				Element *element = ElementFactory::Instance()->createElement(
+					ElementsLocation(QStringLiteral("embed://import/%1.elmt").arg(name), &project), nullptr, &state);
+				if (state || !element)
+					return false;
+				project.addNewDiagram()->addItem(element);
+				element->setPos(200, 200);
+			}
+			project.setFilePath(path);
+			return project.write().isOk();
 		}
 
 		static QString frame(int w, int h, int hx, int hy)
@@ -265,6 +290,59 @@ class tst_editcollectionsource : public QObject
 			QCOMPARE(resized->pos(), QPointF(8, 9));
 			QCOMPARE(resized->font().pointSize(), 4);
 			delete element;
+		}
+
+			//The symbol is on a folio not opened yet too: its texts follow
+			//there as on the open one. Folios without it are not built,
+			//and none is when no terminal moved
+		void folioNotOpenedYet_data()
+		{
+			QTest::addColumn<bool>("in_collection");
+			QTest::newRow("saved into the project") << false;
+			QTest::newRow("saved into the collection") << true;
+		}
+
+		void folioNotOpenedYet()
+		{
+			QFETCH(bool, in_collection);
+			if (!QETProject::lazyFolios())
+				QSKIP("every folio is built at opening");
+			const QString path = m_collection.filePath(QStringLiteral("three.qet"));
+			QVERIFY(writeThreeFolios(path));
+			QETProject project(path);
+			QCOMPARE(project.state(), QETProject::Ok);
+			const QList<Diagram *> folios = project.folios();
+			QCOMPARE(folios.size(), 3);
+			project.buildFolioToShow(folios.at(0));
+			QVERIFY(folios.at(0)->isLoaded());
+			QCOMPARE(project.unloadedFolioCount(), 2);
+
+			const ElementsLocation copy(QStringLiteral("embed://import/t.elmt"), &project);
+			const ElementsLocation source(m_collection.filePath(QStringLiteral("t.elmt")));
+			const auto save = [&](const QString &xml) {
+				writeCollection(xml);
+				QETElementEditor editor;
+				editor.fromLocation(source);
+				return editor.toLocation(in_collection ? source : copy);
+			};
+			ElementsLocation::setFindsAndEditsCollectionSource(in_collection);
+			QETApp::registerProject(&project);
+			const auto unregister = qScopeGuard([&project]() {QETApp::unregisterProject(&project);});
+			Element::setEditFollowsMovedTerminals(true);
+			QVERIFY(save(symbol(20, 6, 4)));
+			QCOMPARE(project.unloadedFolioCount(), 2);
+			QVERIFY(save(symbol(20, 8, 4)));
+			QVERIFY(save(symbol(10, 4, 2)));
+			QVERIFY(!folios.at(2)->isLoaded());
+			project.buildFolioToShow(folios.at(1));
+			for (Diagram *folio : {folios.at(0), folios.at(1)}) {
+				QCOMPARE(folio->elements().size(), 1);
+				Element *element = folio->elements().first();
+				for (Terminal *terminal : element->terminals())
+					QCOMPARE(qAbs(terminal->dockConductor().y() - 200), 10.0);
+				QCOMPARE(text(element, "1")->pos(), QPointF(4, 0));
+				QCOMPARE(text(element, "1")->font().pointSize(), 2);
+			}
 		}
 
 			//Saved into the collection: the open project takes it over
