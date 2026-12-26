@@ -168,6 +168,7 @@ class ProjectView : public QWidget
 
 	private slots:
 		void tabChanged(int);
+		void carryPasteOn();
 		void tabDoubleClicked(int);
 		void setDisplayFallbackWidget(bool);
 		void adjustReadOnlyState();
@@ -193,7 +194,10 @@ class ProjectView : public QWidget
 #endif
 
 		QMap<int, DiagramView *> m_diagram_ids;
-		int m_previous_tab_index = -1;
+		QPointer<DiagramView> m_previous_view;	///< the folio shown before
+			/// The paste to take up on the folio shown, see carryPasteOn()
+		QString m_carried_paste;
+		bool m_carried_at_origin = false;
 		QList<DiagramView *> m_diagram_view_list;
 };
 

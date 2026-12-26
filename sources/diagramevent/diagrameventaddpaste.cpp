@@ -60,9 +60,12 @@
 	the OS cursor to the group's origin so baseline and screen match.
 	@param fragment : the diagram fragment to place, as Diagram::toXml()
 	writes it; the clipboard's when empty
+	@param moves_pointer : false leaves the OS cursor where it is, whatever
+	the placement
 */
 	DiagramEventAddPaste::DiagramEventAddPaste(Diagram *diagram, const QPointF &start_pos,
-						   PastePlacement placement, const QString &fragment) :
+						   PastePlacement placement, const QString &fragment,
+						   bool moves_pointer) :
 	DiagramEventInterface(diagram)
 {
 	m_placement = placement;
@@ -263,7 +266,7 @@
 			}
 			const QPoint view_pos = view->mapFromScene(m_group_origin);
 			const QPoint global_pos = view->viewport()->mapToGlobal(view_pos);
-			QCursor::setPos(global_pos);
+			if (moves_pointer) QCursor::setPos(global_pos);
 			if ((QCursor::pos() - global_pos).manhattanLength() <= 4) {
 				m_initial_cursor = m_group_origin;
 				m_baseline_captured = true;

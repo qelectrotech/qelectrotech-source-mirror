@@ -40,6 +40,7 @@ class tst_pastetabchange : public QObject
 	Q_OBJECT
 
 	QTemporaryDir m_dir;
+	int m_opened = 0;
 
 	static QString information(Element *e, const QString &key)
 	{ return e->elementInformations().value(key).toString(); }
@@ -59,6 +60,48 @@ class tst_pastetabchange : public QObject
 			}
 		}
 		return nullptr;
+	}
+
+		/// A project of its own for each case: one open already is not
+		/// opened again
+	ProjectView *open(const QString &format)
+	{
+		const QString path = m_dir.filePath(
+				QStringLiteral("case%1.%2").arg(++m_opened).arg(format));
+		QETDiagramEditor *editor = QetAppTest::editor();
+		if (!QFile::copy(m_dir.filePath("project." + format), path)
+			|| !editor->openAndAddProject(path, false))
+			return nullptr;
+		editor->show();
+		ProjectView *project_view = editor->currentProjectView();
+		return project_view && project_view->project()->filePath() == path
+				? project_view : nullptr;
+	}
+
+	static void close(ProjectView *project_view)
+	{
+		project_view->project()->undoStack()->setClean();
+		project_view->project()->setModified(false);
+		QetAppTest::editor()->closeProject(project_view->project());
+	}
+
+	static void cut(Element *element, DiagramView *view)
+	{
+		view->diagram()->clearSelection();
+		element->setSelected(true);
+		view->cut();
+		QCoreApplication::processEvents();
+	}
+
+		/// Ctrl+V, or the editor's action of another shortcut
+	static bool paste(const QKeySequence &keys = QKeySequence::Paste)
+	{
+		for (QAction *action : QetAppTest::editor()->findChildren<QAction *>())
+			if (action->shortcut() == keys) {
+				action->trigger();
+				return true;
+			}
+		return false;
 	}
 
 private slots:
@@ -104,24 +147,15 @@ private slots:
 		QFETCH(int, pastes);
 		CutPaste::setKeepsLinks(keeps_links);
 
-			//A file of its own: one open already is not opened again
-		const QString path = m_dir.filePath(QStringLiteral("row%1%2%3%4.%5")
-				.arg(format).arg(keeps_links).arg(changes_folio).arg(pastes).arg(format));
-		QVERIFY(QFile::copy(m_dir.filePath("project." + format), path));
-		QETDiagramEditor *editor = QetAppTest::editor();
-		QVERIFY(editor->openAndAddProject(path, false));
-		editor->show();
-		ProjectView *project_view = editor->currentProjectView();
+		ProjectView *project_view = open(format);
 		QVERIFY(project_view);
 		QETProject *project = project_view->project();
-		QCOMPARE(project->filePath(), path);
-
-		Element *cut = coil(project_view);
-		QVERIFY(cut);
+		Element *original = coil(project_view);
+		QVERIFY(original);
 		DiagramView *from = project_view->currentDiagram();
-		const QList<Element *> contacts = cut->linkedElements();
-		const QString formula = information(cut, QETInformation::ELMT_FORMULA);
-		const QString label = information(cut, QETInformation::ELMT_LABEL);
+		const QList<Element *> contacts = original->linkedElements();
+		const QString formula = information(original, QETInformation::ELMT_FORMULA);
+		const QString label = information(original, QETInformation::ELMT_LABEL);
 		DiagramView *to = from;
 		if (changes_folio)
 			for (DiagramView *view : project_view->diagram_views())
@@ -130,16 +164,9 @@ private slots:
 
 		const int unbuilt = project->unloadedFolioCount();
 		QVERIFY(unbuilt > 0);
-		from->diagram()->clearSelection();
-		cut->setSelected(true);
-		from->cut();
-		QCoreApplication::processEvents();
-		QAction *paste = nullptr;
-		for (QAction *action : editor->findChildren<QAction *>())
-			if (action->shortcut() == QKeySequence(QKeySequence::Paste)) paste = action;
-		QVERIFY(paste);
+		cut(original, from);
 		const QList<Element *> stayed = from->diagram()->elements();
-		for (int i = 0 ; i < pastes ; ++i) paste->trigger();
+		for (int i = 0 ; i < pastes ; ++i) QVERIFY(paste());
 		QVERIFY(from->diagram()->eventInterfaceIsRunning());
 		QCOMPARE(project->unloadedFolioCount(), unbuilt);
 
@@ -163,7 +190,7 @@ private slots:
 		Element *pasted = nullptr;
 		for (Element *e : to->diagram()->elements())
 			if (e->linkType() == Element::Master && !stayed.contains(e)
-				&& e->location() == cut->location()
+				&& e->location() == original->location()
 				&& e->linkedElements().size() == (keeps_links ? contacts.size() : 0)
 				&& information(e, QETInformation::ELMT_FORMULA) == (keeps_links ? formula : QString()))
 				pasted = e;
@@ -184,11 +211,123 @@ private slots:
 		QCOMPARE(pasted->linkedElements().size(), keeps_links ? contacts.size() : 0);
 		project->undoStack()->undo();
 		project->undoStack()->undo();
-		QCOMPARE(cut->linkedElements().size(), contacts.size());
-		QCOMPARE(information(cut, QETInformation::ELMT_LABEL), label);
+		QCOMPARE(original->linkedElements().size(), contacts.size());
+		QCOMPARE(information(original, QETInformation::ELMT_LABEL), label);
 
-		project->setModified(false);
-		editor->closeProject(project);
+		close(project_view);
+	}
+
+		/// Moving the tab of the folio pasted on changes no folio: the paste
+		/// stays there, and still goes on to the folio shown next
+	void aPasteStaysWhenItsTabIsMoved()
+	{
+		CutPaste::setKeepsLinks(true);
+		ProjectView *project_view = open("qet");
+		QVERIFY(project_view);
+		Element *original = coil(project_view);
+		QVERIFY(original);
+		DiagramView *from = project_view->currentDiagram();
+		DiagramView *to = project_view->diagram_views().last();
+		QVERIFY(from != to);
+		cut(original, from);
+		QVERIFY(paste());
+		const int position = project_view->project()->folioIndex(from->diagram());
+		project_view->setDiagramPosition(from->diagram(), position ? 0 : 1);
+		QCoreApplication::processEvents();
+		QCOMPARE(project_view->currentDiagram(), from);
+		for (DiagramView *view : project_view->diagram_views())
+			QCOMPARE(view->diagram()->eventInterfaceIsRunning(), view == from);
+
+		project_view->showDiagram(to);
+		QCoreApplication::processEvents();
+		QVERIFY(!from->diagram()->eventInterfaceIsRunning());
+		QVERIFY(to->diagram()->eventInterfaceIsRunning());
+		close(project_view);
+	}
+
+		/// The folio pasted on is removed, then put back
+	void aPasteGoesOnFromAFolioRemoved()
+	{
+		CutPaste::setKeepsLinks(true);
+		ProjectView *project_view = open("qet");
+		QVERIFY(project_view);
+		Element *original = coil(project_view);
+		QVERIFY(original);
+		DiagramView *from = project_view->currentDiagram();
+		Diagram *removed = from->diagram();
+		cut(original, from);
+		const int count = removed->elements().size();
+		QVERIFY(paste());
+		project_view->removeDiagram(from, true);
+		QCoreApplication::processEvents();
+		QCOMPARE(removed->elements().size(), count);
+		QVERIFY(project_view->currentDiagram()->diagram()->eventInterfaceIsRunning());
+
+		project_view->project()->undoStack()->undo();
+		QCoreApplication::processEvents();
+		int running = 0;
+		for (DiagramView *view : project_view->diagram_views())
+			running += view->diagram()->eventInterfaceIsRunning();
+		QCOMPARE(running, 1);
+		QVERIFY(project_view->currentDiagram()->diagram()->eventInterfaceIsRunning());
+		close(project_view);
+	}
+
+		/// Pasted at its original position, the pointer goes to the paste;
+		/// not on a tab change: the button is still down on the tab, which
+		/// would be dragged along
+	void thePointerStaysOnTheTabs()
+	{
+		ProjectView *project_view = open("qet");
+		QVERIFY(project_view);
+		Element *original = coil(project_view);
+		QVERIFY(original);
+		DiagramView *from = project_view->currentDiagram();
+		DiagramView *to = project_view->diagram_views().last();
+		cut(original, from);
+		QVERIFY(paste(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V)));
+
+		const QPoint on_the_tabs = project_view->mapToGlobal(QPoint(5, 5));
+		QCursor::setPos(on_the_tabs);
+		QCOMPARE(QCursor::pos(), on_the_tabs);
+		project_view->showDiagram(to);
+		QCoreApplication::processEvents();
+		QVERIFY(to->diagram()->eventInterfaceIsRunning());
+		QCOMPARE(QCursor::pos(), on_the_tabs);
+		close(project_view);
+	}
+
+		/// Undoing the cut shows its folio before it puts the coil back:
+		/// what is carried there is a copy, with no label of the coil
+	void theCutUndoneFromAnotherFolio()
+	{
+		CutPaste::setKeepsLinks(true);
+		ProjectView *project_view = open("qet");
+		QVERIFY(project_view);
+		Element *original = coil(project_view);
+		QVERIFY(original);
+		DiagramView *from = project_view->currentDiagram();
+		const QString label = information(original, QETInformation::ELMT_LABEL);
+		const QList<Element *> contacts = original->linkedElements();
+		cut(original, from);
+		QVERIFY(paste());
+		project_view->showDiagram(project_view->diagram_views().last());
+		QCoreApplication::processEvents();
+
+		project_view->project()->undoStack()->undo();
+		QCoreApplication::processEvents();
+		QCOMPARE(project_view->currentDiagram(), from);
+		QCOMPARE(information(original, QETInformation::ELMT_LABEL), label);
+		QCOMPARE(original->linkedElements().size(), contacts.size());
+		QVERIFY(from->diagram()->eventInterfaceIsRunning());
+		int carried = 0;
+		for (Element *e : from->diagram()->elements())
+			if (e != original && e->uuid() == original->uuid()) {
+				++carried;
+				QCOMPARE(information(e, QETInformation::ELMT_LABEL), QString());
+			}
+		QCOMPARE(carried, 1);
+		close(project_view);
 	}
 };
 

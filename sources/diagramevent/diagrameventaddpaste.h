@@ -84,7 +84,8 @@ class DiagramEventAddPaste : public DiagramEventInterface
 
 		DiagramEventAddPaste(Diagram *diagram, const QPointF &start_pos,
 				     PastePlacement placement = UnderCursor,
-				     const QString &fragment = QString());
+				     const QString &fragment = QString(),
+				     bool moves_pointer = true);
 		~DiagramEventAddPaste() override;
 
 		void mouseMoveEvent    (QGraphicsSceneMouseEvent *event) override;
