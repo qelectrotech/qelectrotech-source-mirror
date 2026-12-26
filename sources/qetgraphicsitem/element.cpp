@@ -3135,6 +3135,10 @@ void Element::setElementInformations(DiagramContext dc)
 	information must not start following it either. So does a symbol with
 	no folio to work the formula out from: actualLabel() would give the
 	formula as it is typed.
+
+	A worked out label which is empty is written as it is: a formula
+	which no longer gives anything, or a master whose label was emptied,
+	must not leave the old text behind.
 */
 DiagramContext Element::withActualLabel(DiagramContext informations) const
 {
@@ -3142,17 +3146,49 @@ DiagramContext Element::withActualLabel(DiagramContext informations) const
 		return informations;
 	}
 		//Only a label which can be worked out again is written: one
-		//made from a formula, or a slave's copy of its master's label.
-		//Any other one is the stored one already, so writing it back
-		//would change nothing.
+		//made from a formula, or a PLC slave's copy of its master's
+		//label. Any other one is the stored one already, so writing it
+		//back would change nothing.
 	const QString worked_out = actualLabel();
 	const QString stored = informations
 			.value(QStringLiteral("label")).toString();
-	if (worked_out.isEmpty() || worked_out == stored) {
+	if (worked_out == stored) {
 		return informations;
 	}
 	informations.addValue(QStringLiteral("label"), worked_out);
 	return informations;
+}
+
+/**
+	@brief Element::refreshStoredLabel
+	Work this symbol's label out again and keep it in the copy it stores
+	(the one the file, the lists and the plans read), when the two differ.
+	That copy follows a renumbered sheet only when something writes it
+	back: a folio renumbered under the symbol writes no information of
+	its own, so without this the stored label would stay the one the sheet
+	had then (@sa withActualLabel()).
+
+	Nothing is written for a frozen label, which keeps the text it was
+	frozen with, nor for a symbol with no folio to work the formula out
+	from.
+
+	@return whether the stored label was out of date and has been written
+*/
+bool Element::refreshStoredLabel()
+{
+	if (m_freeze_label || !diagram()) {
+		return false;
+	}
+	const QString worked_out = actualLabel();
+	if (worked_out == m_data.m_informations
+			.value(QStringLiteral("label")).toString()) {
+		return false;
+	}
+	m_data.m_informations.addValue(QStringLiteral("label"), worked_out);
+		//The store keeps its own copy of the information, which is where
+		//elementData() and elementInformations() read it from
+	storeInformation();
+	return true;
 }
 
 /**
@@ -4063,7 +4099,20 @@ void Element::setPrefix(QString prefix)
 */
 void Element::freezeLabel(bool freeze)
 {
+		//Freezing keeps the label the drawing shows now: work it out one
+		//more time before the stored copy stops following the sheet, or
+		//freezing after a renumbered sheet would bring the label the
+		//sheet had then back (@sa refreshStoredLabel())
+	if (freeze && !m_freeze_label) {
+		refreshStoredLabel();
+	}
 	m_freeze_label = freeze;
+		//Unfreezing lets the label follow the sheet again: what the copy
+		//keeps is the one it was frozen with, and has to catch up with
+		//the one shown now, which is what the store and the file read
+	if (!freeze) {
+		refreshStoredLabel();
+	}
 	scheduleTextsStore();
 }
 

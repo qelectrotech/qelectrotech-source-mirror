@@ -453,6 +453,14 @@ void projectDataBase::refresh()
 		//repopulating would insert exactly the rows that are already there.
 	if (!m_content_changed)
 	{
+			//A folio's number changed with no row of its own to write:
+			//what a formula makes of it does, in the labels and texts of
+			//the built folios and in the copies of their labels
+		if (m_folio_numbers_changed) {
+			populateDiagramTable();
+			populateDiagramInfoTable();
+		}
+		refreshNumberedFolioTexts();
 		flushDrawingItems();
 		flushLinks();
 		flushElementPositions();
@@ -480,6 +488,11 @@ void projectDataBase::refresh()
 	populateDrawingItemTables();
 	dropKeptRows();
 	flushConductorProperties();
+		//The rebuild made every row again from what the symbols show,
+		//but the copy each keeps of its own label only follows a
+		//renumbered sheet when something writes it back (@sa
+		//Element::refreshStoredLabel())
+	refreshNumberedFolioTexts();
 	m_content_changed = false;
 	m_rebuild_all = false;
 	m_changed_folios.clear();
@@ -514,8 +527,8 @@ const qint64 row_spacing = 64;
 	(placeFolioRows(), or putRowsInFolioOrder() when there is no room).
 	A folio not built changed only through the rows themselves
 	(editUnbuiltElementInformation()), which a rebuild keeps as they are.
-	A folio added, removed or moved changes what the others show
-	(refreshFolioTexts()).
+	A folio added, removed or moved, or one whose number changed,
+	changes what the others show (refreshFolioTexts()).
 
 	QET-SQL-FORMAT S3z1b (QETDB-S3-SCOPE.md 7.4): a full rebuild costs
 	about 4 ms a folio, 0.6 s an edit on a 136-folio project.
@@ -603,11 +616,12 @@ void projectDataBase::refreshChangedFolios()
 			m_rows_in_folio_order = false;
 		}
 	}
-	if (m_folio_places_changed) {
+	if (m_folio_places_changed || m_folio_numbers_changed) {
 		populateDiagramTable();
 		populateDiagramInfoTable();
 		refreshFolioTexts();
 		m_folio_places_changed = false;
+		m_folio_numbers_changed = false;
 	}
 	if (m_rows_in_folio_order) {
 		for (const FolioRows &rows : folio_rows) {
@@ -665,32 +679,46 @@ void projectDataBase::putRowsInFolioOrder()
 
 /**
 	@brief projectDataBase::refreshFolioTexts
-	A folio was added, removed or moved: a label or a wire text made from
-	a formula can show a folio's number (%id, %total), which changed for
-	folios not otherwise touched. Write again, in place, each label and
-	wire text of a built folio that differs from what it now shows.
+	A folio was added, removed or moved, or its number changed: a label
+	or a wire text made from a formula can show a folio's number (%F,
+	%f, %id, %total), which changed for folios not otherwise touched.
+	Write again, in place, each label and wire text of a built folio that
+	differs from what it now shows -- and each label a symbol stores,
+	which follows the sheet only when something writes it back (@sa
+	Element::refreshStoredLabel()).
+
+	Every symbol's label is looked at, not only those whose formula holds
+	a variable: a PLC slave keeps a copy of its master's label in a row of
+	its own, made without a formula, and the copy is what the lists and
+	the plans read.
 */
 void projectDataBase::refreshFolioTexts()
 {
 	QSqlQuery query(m_data_base);
 	QSqlQuery update(m_data_base);
-		//Only a label made from a formula with a variable can change
 	update.prepare(QStringLiteral("UPDATE element_info SET label = :text WHERE element_uuid = :uuid"));
-	if (query.exec(QStringLiteral("SELECT element_uuid, label FROM element_info WHERE formula LIKE '%\\%%' ESCAPE '\\'")))
+	if (query.exec(QStringLiteral("SELECT element_uuid, label FROM element_info")))
 		while (query.next())
 		{
 			const QUuid uuid(query.value(0).toString());
 				//The symbol holding the uuid gives the label
 			Element *holder = otherHolder(uuid, nullptr);
-			if (!holder || !holder->diagram() || m_changed_folios.contains(holder->diagram()->uuid())) {
+			if (!holder || !holder->diagram()) {
 				continue;
 			}
+				//A folio whose rows were just made again already holds
+				//this label; what the symbol stores of it is written
+				//either way, being the copy the file and the store of
+				//symbol information read
+			const bool row_is_fresh =
+					m_changed_folios.contains(holder->diagram()->uuid());
 			const QString label = holder->actualLabel();
-			if (query.value(1).toString() != label) {
+			if (!row_is_fresh && query.value(1).toString() != label) {
 				update.bindValue(QStringLiteral(":text"), label);
 				update.bindValue(QStringLiteral(":uuid"), query.value(0));
 				update.exec();
 			}
+			holder->refreshStoredLabel();
 		}
 
 	QHash<QString, QString> texts;
@@ -713,6 +741,25 @@ void projectDataBase::refreshFolioTexts()
 			update.exec();
 		}
 	}
+}
+
+/**
+	@brief projectDataBase::refreshNumberedFolioTexts
+	refreshFolioTexts() for a folio number which changed (@sa
+	folioNumbersChanged()), for the folios built so far. Used where the
+	rows were just made or read again, and so must not be left marked
+	changed by the write back it performs: what it writes is written in
+	place, in element_info and in the store of symbol information.
+*/
+void projectDataBase::refreshNumberedFolioTexts()
+{
+	if (!m_folio_numbers_changed) {
+		return;
+	}
+	m_folio_numbers_changed = false;
+	refreshFolioTexts();
+	m_content_changed = false;
+	m_changed_folios.clear();
 }
 
 /**
@@ -1079,6 +1126,7 @@ void projectDataBase::updateDB(const QDomDocument &document)
 		m_changed_folios.clear();
 		m_rows_in_folio_order = false;
 		m_folio_places_changed = false;
+		refreshNumberedFolioTexts();
 		emit dataBaseUpdated();
 		return;
 	}
@@ -1102,6 +1150,7 @@ void projectDataBase::updateDB(const QDomDocument &document)
 		m_changed_folios.clear();
 		m_rows_in_folio_order = false;
 		m_folio_places_changed = false;
+		refreshNumberedFolioTexts();
 		emit dataBaseUpdated();
 		return;
 	}
@@ -3944,6 +3993,22 @@ void projectDataBase::diagramOrderChanged()
 	m_content_changed = true;
 	m_rows_in_folio_order = false;
 	m_folio_places_changed = true;
+}
+
+/**
+	@brief projectDataBase::folioNumbersChanged
+	A folio's number changed without its place changing -- the folio's own
+	properties were edited, or the numbering under it moved. Nothing
+	changes in the rows themselves: what a formula makes of the number
+	(%F, %f, %id, %total) does, in the labels and wire texts of the
+	folios not otherwise touched and in the copy of its label each symbol
+	stores (@sa Element::refreshStoredLabel()), and the folio's own title
+	block rows (diagram, diagram_info). updateDB() writes them at the
+	next update, which the save of the project (copyTo()) always is.
+*/
+void projectDataBase::folioNumbersChanged()
+{
+	m_folio_numbers_changed = true;
 }
 
 /**
@@ -6998,6 +7063,11 @@ void projectDataBase::placeElement(Element *element)
 {
 	if (!m_placed_elements.contains(element->uuid(), element))
 		m_placed_elements.insert(element->uuid(), element);
+		//The label the drawing shows, not the one the file stored under
+		//a sheet numbering it had then: this is the copy the file and
+		//the lists read, and it follows the sheet only when something
+		//writes it back (@sa Element::refreshStoredLabel())
+	element->refreshStoredLabel();
 	storeElementInformation(element->uuid(), element->ownInformations());
 	storeElementKindInformation(element->uuid(), element->ownKindInformations());
 	storeElementPlacement(element->uuid(), element->ownPlacement());

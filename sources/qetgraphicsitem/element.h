@@ -233,6 +233,13 @@ class Element : public QetGraphicsItem
 		void freezeNewAddedElement();
 		QString actualLabel() const;
 			/**
+				Work the label out again and keep it in the copy this
+				symbol stores, when the two differ: that copy follows a
+				renumbered sheet only when something writes it back.
+				@return whether the stored label was out of date
+			*/
+		bool refreshStoredLabel();
+			/**
 				What the drawing shows of the label and of the terminal
 				number, the terminal labelling of the project being
 				read (@sa QETProject::terminalLabelSplit). The label itself

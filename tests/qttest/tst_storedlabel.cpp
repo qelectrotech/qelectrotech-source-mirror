@@ -27,6 +27,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/elementautonumschemecommand.h"
 #include "autoNum/numerotationcontext.h"
+#include "dataBase/projectdatabase.h"
 #include "factory/elementfactory.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
@@ -35,6 +36,7 @@
 #include "qetinformation.h"
 #include "qetmessagebox.h"
 #include "qetproject.h"
+#include "titleblockproperties.h"
 
 #include <QDomDocument>
 
@@ -84,6 +86,14 @@ class tst_storedlabel : public QObject
 	{
 		QApplication::processEvents();
 		QApplication::processEvents();
+	}
+
+	// The copy of the label the symbol itself keeps, before anything
+	// works it out again (@sa Element::ownInformations())
+	static QString ownLabel(const Element *element)
+	{
+		return element->ownInformations()
+				.value(QETInformation::ELMT_LABEL).toString();
 	}
 
 	static QString definitionXml()
@@ -233,6 +243,109 @@ private slots:
 
 		QCOMPARE(element->actualLabel(), QStringLiteral("2"));
 		QCOMPARE(storedLabel(element), QStringLiteral("1"));
+	}
+
+	// Freezing keeps the label the drawing shows now, so freezing after a
+	// renumbered sheet must keep the new one and not bring back the label
+	// the sheet had then
+	void freezingAfterARenumberKeepsTheNewLabel()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(folio);
+		Element *element = symbol(folio);
+		QVERIFY(element);
+		QVERIFY(numberFirstSheet(project, element));
+		QCOMPARE(ownLabel(element), QStringLiteral("-K1"));
+
+		QVERIFY(sheetBefore(project));
+		QCOMPARE(project.folioIndex(folio), 1);
+		QCOMPARE(element->actualLabel(), QStringLiteral("-K2"));
+
+		element->freezeLabel(true);
+		QCOMPARE(ownLabel(element), QStringLiteral("-K2"));
+		QCOMPARE(storedLabel(element), QStringLiteral("-K2"));
+		QCOMPARE(savedLabel(element), QStringLiteral("-K2"));
+
+			//The sheet may move again: a frozen label stays where it was
+		QVERIFY(sheetBefore(project));
+		QCOMPARE(element->actualLabel(), QStringLiteral("-K3"));
+		QCOMPARE(ownLabel(element), QStringLiteral("-K2"));
+		QCOMPARE(storedLabel(element), QStringLiteral("-K2"));
+	}
+
+	// Unfreezing lets the label follow the sheet again: what the copy
+	// keeps is the one it was frozen with, and has to catch up with the
+	// one shown now -- the store of symbol information and the file read
+	// that copy
+	void unfreezingCatchesUpWithTheSheet()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(folio);
+		Element *element = symbol(folio);
+		QVERIFY(element);
+		QVERIFY(numberFirstSheet(project, element));
+		QCOMPARE(ownLabel(element), QStringLiteral("-K1"));
+
+		element->freezeLabel(true);
+		QVERIFY(sheetBefore(project));
+		QCOMPARE(project.folioIndex(folio), 1);
+		QCOMPARE(element->actualLabel(), QStringLiteral("-K2"));
+		QCOMPARE(ownLabel(element), QStringLiteral("-K1"));
+
+		element->freezeLabel(false);
+		QCOMPARE(ownLabel(element), QStringLiteral("-K2"));
+		QCOMPARE(project.dataBase()->elementInformation(element->uuid())
+				 .value(QETInformation::ELMT_LABEL).toString(),
+				 QStringLiteral("-K2"));
+		QCOMPARE(storedLabel(element), QStringLiteral("-K2"));
+		QCOMPARE(savedLabel(element), QStringLiteral("-K2"));
+	}
+
+	// Nothing adds, removes or moves a sheet when its number is typed in
+	// by hand: only the number changes. What a formula makes of it must
+	// still follow, in the drawing and in the copy of the label each
+	// symbol stores -- the copy the file, the lists and the plans read
+	void theStoredCopyFollowsAFolioNumberEditedByHand()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QVERIFY(folio);
+		Element *element = symbol(folio);
+		QVERIFY(element);
+
+		DiagramContext information = element->elementInformations();
+		information.addValue(QETInformation::ELMT_FORMULA,
+							 QStringLiteral("%F"));
+		element->setElementInformations(information);
+		settle();
+		const QString first = folio->border_and_titleblock.finalfolio();
+		QVERIFY(!first.isEmpty());
+		QCOMPARE(element->actualLabel(), first);
+		QCOMPARE(ownLabel(element), first);
+
+			//The database is brought up to date first, as saving the
+			//project does: what follows is only a number changing
+		project.dataBase()->updateDB();
+
+		TitleBlockProperties properties =
+				folio->border_and_titleblock.exportTitleBlock();
+		properties.folio = QStringLiteral("42");
+		folio->border_and_titleblock.importTitleBlock(properties);
+		settle();
+		QCOMPARE(element->actualLabel(), QStringLiteral("42"));
+		QCOMPARE(ownLabel(element), first);
+
+			//The next update of the database, which saving the project
+			//always is, writes the copy back
+		project.dataBase()->updateDB();
+		QCOMPARE(ownLabel(element), QStringLiteral("42"));
+		QCOMPARE(project.dataBase()->elementInformation(element->uuid())
+				 .value(QETInformation::ELMT_LABEL).toString(),
+				 QStringLiteral("42"));
+		QCOMPARE(storedLabel(element), QStringLiteral("42"));
+		QCOMPARE(savedLabel(element), QStringLiteral("42"));
 	}
 };
 

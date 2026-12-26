@@ -14,6 +14,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/elementautonumschemecommand.h"
 #include "autoNum/numerotationcontext.h"
+#include "dataBase/projectdatabase.h"
 #include "factory/elementfactory.h"
 #include "properties/elementdata.h"
 #include "qetapptest.h"
@@ -23,6 +24,7 @@
 #include "qetinformation.h"
 #include "qetmessagebox.h"
 #include "qetproject.h"
+#include "titleblockproperties.h"
 #include "undocommand/linkelementcommand.h"
 #include "undocommand/removediagramcommand.h"
 
@@ -412,6 +414,68 @@ text_from="CompositeText" uuid="%8" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Re
 				 QStringLiteral("-K2"));
 	}
 
+	// A folio's number typed in by hand changes no row of its own: only
+	// the number changes, and what a formula makes of it has to follow,
+	// in the drawing and in what the database keeps. A PLC contact keeps
+	// a copy of its master's label with no formula of its own, and that
+	// copy has to be written again too: it is what the file and the lists
+	// read
+	void aContactsCopyFollowsAFolioNumberEditedByHand()
+	{
+		QETProject project;
+		Diagram* folio = project.addNewDiagram();
+		QVERIFY(folio);
+
+		Element* master  = symbol(folio, "plc_master");
+		Element* contact = symbol(folio, "plc_slave");
+		QVERIFY(master);
+		QVERIFY(contact);
+
+		auto* link = new LinkElementCommand(contact);
+		link->setLink(master);
+		link->setGroupIndex(0);
+		project.undoStack()->push(link);
+		settle();
+		QVERIFY(contact->linkedElements().contains(master));
+			//The contact's row holds the copy with no formula behind it
+		QVERIFY(contact->elementInformations()
+				.value(QETInformation::ELMT_FORMULA).toString().isEmpty());
+
+			//The master's label is made of the number the title block
+			//shows, so only that number can change it
+		DiagramContext information = master->elementInformations();
+		information.addValue(QETInformation::ELMT_FORMULA,
+							 QStringLiteral("%F"));
+		master->setElementInformations(information);
+		settle();
+		const QString first = folio->border_and_titleblock.finalfolio();
+		QVERIFY(!first.isEmpty());
+		QCOMPARE(master->actualLabel(), first);
+		QCOMPARE(ownLabel(contact), first);
+
+			//The database is brought up to date first, as saving the
+			//project does: what follows is only a number changing
+		project.dataBase()->updateDB();
+		QCOMPARE(ownLabel(contact), first);
+
+		TitleBlockProperties properties =
+			folio->border_and_titleblock.exportTitleBlock();
+		properties.folio = QStringLiteral("42");
+		folio->border_and_titleblock.importTitleBlock(properties);
+		settle();
+		QCOMPARE(master->actualLabel(), QStringLiteral("42"));
+		QCOMPARE(ownLabel(contact), first);
+
+			//The next update of the database, which saving the project
+			//always is, writes the copy back
+		project.dataBase()->updateDB();
+		QCOMPARE(ownLabel(contact), QStringLiteral("42"));
+		QCOMPARE(contact->elementInformations()
+					 .value(QETInformation::ELMT_LABEL).toString(),
+				 QStringLiteral("42"));
+		QCOMPARE(savedLabel(contact), QStringLiteral("42"));
+	}
+
 	// A frozen master keeps the label it stores: its contact keeps the
 	// copy of that one too, rather than follow a sheet numbering under a
 	// master which does not
@@ -458,6 +522,45 @@ text_from="CompositeText" uuid="%8" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Re
 		QCOMPARE(ownLabel(master), QStringLiteral("-K1"));
 		QCOMPARE(contact->actualLabel(), QStringLiteral("-K1"));
 		QCOMPARE(ownLabel(contact), QStringLiteral("-K1"));
+	}
+
+	// A PLC contact keeps a copy of its master's label, and that copy is
+	// what the file and the lists read: when the label it copies is
+	// empty, the copy is emptied with it rather than go on holding the
+	// text of a label which is not there any more
+	void aContactsCopyIsEmptiedWithTheLabelItCopies()
+	{
+		QETProject project;
+		Diagram* folio = project.addNewDiagram();
+		QVERIFY(folio);
+
+		Element* master  = symbol(folio, "plc_master");
+		Element* contact = symbol(folio, "plc_slave");
+		QVERIFY(master);
+		QVERIFY(contact);
+
+		auto* link = new LinkElementCommand(contact);
+		link->setLink(master);
+		link->setGroupIndex(0);
+		project.undoStack()->push(link);
+		settle();
+		QVERIFY(contact->linkedElements().contains(master));
+		QVERIFY2(master->ownInformations()
+					 .value(QETInformation::ELMT_LABEL).toString().isEmpty(),
+				 "the master has no label to copy yet");
+
+			//A copy left over from a label the master had then
+		DiagramContext information = contact->elementInformations();
+		information.addValue(QETInformation::ELMT_LABEL,
+							 QStringLiteral("-K1"));
+		contact->setElementInformations(information);
+		settle();
+		QCOMPARE(ownLabel(contact), QStringLiteral("-K1"));
+
+		QCOMPARE(contact->elementInformations()
+					 .value(QETInformation::ELMT_LABEL).toString(),
+				 QString());
+		QCOMPARE(savedLabel(contact), QString());
 	}
 
 	// A text which becomes an element info field afterwards must watch the
