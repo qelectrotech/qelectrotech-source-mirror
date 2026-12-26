@@ -3103,7 +3103,11 @@ void Element::setElementInformations(DiagramContext dc)
 				Element *slave = it.key();
 				if (!slave)
 					continue;
-				if (slave->elementInformations().value(QETInformation::ELMT_LABEL).toString() == new_label)
+				//The slave's own copy, not elementInformations(): that
+				//one works the label out again from the master and so
+				//always reads as the new one, which would make this
+				//comparison skip the write forever (@sa withActualLabel())
+				if (slave->ownInformations().value(QETInformation::ELMT_LABEL).toString() == new_label)
 					continue;
 				DiagramContext ctx = slave->elementInformations();
 				ctx.addValue(QETInformation::ELMT_LABEL, new_label);
@@ -4099,17 +4103,27 @@ QString Element::actualLabel() const
 	const QString own_label = m_data.m_informations
 			.value(QStringLiteral("label")).toString();
 
-		//A slave which keeps a copy of its master's label (a PLC slave,
-		//for its %{plc_*} information) has that copy written when the
-		//master's label is written -- not when only the sheet numbering
-		//under it changes. Read the master's label then, the way the
-		//drawing does (@sa DynamicElementTextItem::labelSource()). A
-		//contact keeps no copy of its own, so there is nothing to work
-		//out for it here.
-	if (linkType() == Slave && !own_label.isEmpty()) {
+		//A PLC slave keeps a copy of its master's label (for its
+		//%{plc_*} information) which is written when the master's label
+		//is written -- not when only the sheet numbering under it
+		//changes. Read the master's label then, the way the drawing does
+		//(@sa DynamicElementTextItem::labelSource()). No other slave
+		//takes its master's label here: a contact which keeps a label of
+		//its own would have it replaced by the coil's the next time the
+		//project is saved.
+	if (m_data.m_type == ElementData::Slave
+			&& m_data.m_slave_type == ElementData::PLCSlave
+			&& !own_label.isEmpty()) {
 		const QList<Element *> masters = linkedElements();
 		for (Element *master : masters) {
 			if (master && master->linkType() == Master) {
+					//A frozen master keeps the label it stores: the
+					//slave keeps its copy of that one rather than follow
+					//a sheet numbering under a master which does not
+				if (master->isFreezeLabel()) {
+					return master->ownInformations()
+							.value(QStringLiteral("label")).toString();
+				}
 				return master->actualLabel();
 			}
 		}
