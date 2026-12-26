@@ -21,6 +21,7 @@
 #include "../devicetype/devicetypeassign.h"
 #include "../devicetype/devicetypecheck.h"
 #include "../devicetype/devicetypeplacement.h"
+#include "../devicebyid.h"
 #include "../diagram.h"
 #include "../diagramevent/macrolabels.h"
 #include "../duplicatelabels.h"
@@ -200,6 +201,8 @@ namespace
 		for (Diagram *diagram : project->diagrams()) {
 			for (Element *element : diagram->elements()) {
 				if (element == symbol || (element->linkType() & (Element::AllReport | Element::Terminale))) continue;
+					//A contact waiting for the device is not the device
+				if (DeviceById::holdsKeptId(element)) continue;
 				const DiagramContext info = element->elementInformations();
 				if (withoutSign(info.value(QETInformation::ELMT_LABEL).toString()).compare(wanted, Qt::CaseInsensitive) != 0)
 					continue;
@@ -374,6 +377,7 @@ void PlaceLabelPartDialog::suggestionChosen(const QModelIndex &index)
 
 /**
 	The part typed is a line of the material list, when one has that number
+	or that EAN
 */
 void PlaceLabelPartDialog::partEdited(const QString &text)
 {
@@ -382,7 +386,8 @@ void PlaceLabelPartDialog::partEdited(const QString &text)
 	if (!wanted.isEmpty()) {
 		for (const MaterialRecord &record : std::as_const(m_data.records)) {
 			if (record.value(QStringLiteral("manufacturer_reference")).trimmed().compare(wanted, Qt::CaseInsensitive) == 0
-				|| record.value(QStringLiteral("machine_manufacturer_reference")).trimmed().compare(wanted, Qt::CaseInsensitive) == 0) {
+				|| record.value(QStringLiteral("machine_manufacturer_reference")).trimmed().compare(wanted, Qt::CaseInsensitive) == 0
+				|| MaterialList::ean(record.values) == wanted) {
 				m_record = record;
 				break;
 			}

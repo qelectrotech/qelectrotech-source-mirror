@@ -729,6 +729,8 @@ qet_add_app_test(tst_devicetypeeditor tst_devicetypeeditor.cpp)
 qet_add_app_test(tst_devicetypelink tst_devicetypelink.cpp)
 # Linking a contact by typing the ID of its device
 qet_add_app_test(tst_devicebyid tst_devicebyid.cpp)
+# Contacts waiting for the device of their ID
+qet_add_app_test(tst_waitingcontacts tst_waitingcontacts.cpp)
 # Asking which device type a master placed is
 qet_add_app_test(tst_devicetypechooser tst_devicetypechooser.cpp)
 # The label and the part asked when a symbol is placed
@@ -755,6 +757,10 @@ qet_add_app_test(tst_pastepreviewlabels tst_pastepreviewlabels.cpp)
 qet_add_app_test(tst_cutpastelinks tst_cutpastelinks.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
+# The picture of a device for a cabinet layout, on its symbol, and its
+# picker in the symbol editor.
+qet_add_app_test(tst_layoutreference tst_layoutreference.cpp)
+target_link_libraries(tst_layoutreference PRIVATE Qt::Svg)
 # Layers of the free drawing: kept, shown and hidden.
 qet_add_app_test(tst_drawinglayers tst_drawinglayers.cpp)
 # Saying once the device type of a part of the material list.
@@ -847,6 +853,7 @@ qet_add_app_test(tst_terminaljoin tst_terminaljoin.cpp)
 # The internal and the external side of a terminal, a project option off by
 # default: the Side column, the terminal list and both plans.
 qet_add_app_test(tst_terminalsides tst_terminalsides.cpp)
+qet_add_app_test(tst_jointerminaldialog tst_jointerminaldialog.cpp)
 # A copy of a conductor definition keeps the point its right-aligned texts
 # stand on, as a copy of a folio report does.
 qet_add_app_test(tst_conductordefcopy tst_conductordefcopy.cpp)
@@ -3093,6 +3100,9 @@ qet_add_app_test(tst_chainedreportkey tst_chainedreportkey.cpp)
 # left out of its master's contact mirror): links, undo, save and load.
 qet_add_app_test(tst_starandpairxref tst_starandpairxref.cpp)
 
+# A star folio report joins the wires of all its partners into one potential.
+qet_add_app_test(tst_starpotential tst_starpotential.cpp)
+
 # A core of a cable: section, colour and type are locked in the dialog and
 # show a small sign saying why, so an edit cannot write over the cable
 qet_add_app_test(tst_cablelockedfields tst_cablelockedfields.cpp)
@@ -3311,6 +3321,9 @@ qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
 # Roadmap item 8: a wire routed automatically saved with its path (<routed>),
 # drawn as saved while its ends are the same, routed again on a move or reset.
 qet_add_app_test(tst_routedwirepath tst_routedwirepath.cpp)
+# The project setting that keeps the corners of a shaped wire when a symbol
+# moves (WireRoute): drag, undo, cancel, reopen, switch on and off.
+qet_add_app_test(tst_wireroutes tst_wireroutes.cpp)
 
 # Distribute horizontally / vertically (#1069 stage 3) on a real folio.
 qet_add_app_test(tst_aligndistribute tst_aligndistribute.cpp)

@@ -34,6 +34,7 @@
 #include <qetgraphicsitem/elementtextitemgroup.h>
 #include <shownkinds.h>
 #include <qetgraphicsitem/terminal.h>
+#include "../devicebyid.h"
 #include "addelementtextcommand.h"
 #include "circuits/circuitcommands.h"
 #include <TerminalStrip/realterminal.h>
@@ -481,6 +482,9 @@ void DeleteQGraphicsItemCommand::undo()
 		for(Element *elmt : m_link_hash[e])
 				e->linkToElement(elmt);
 
+	for (auto it = m_left_waiting.cbegin() ; it != m_left_waiting.cend() ; ++it)
+		DeviceById::setKeptId(it.key(), it.value().first);
+
 	for(DynamicElementTextItem *deti : m_removed_contents.m_element_texts)
 	{
 		if(m_elmt_text_hash.contains(deti))
@@ -623,6 +627,19 @@ void DeleteQGraphicsItemCommand::redo()
 			m_link_hash.insert(e, e->linkedElements());
 	}
 
+		//The contacts of a deleted device wait for it, where they may
+		//(QETProject::contactsFollowId()): its ID is read while it is there
+	m_left_waiting.clear();
+	for (Element *e : m_removed_contents.m_elements)
+	{
+		if (e->linkType() != Element::Master
+			|| e->elementData().m_master_type == ElementData::PLC) continue;
+		for (Element *contact : m_link_hash.value(e))
+			if (DeviceById::canWait(contact) && !m_removed_contents.m_elements.contains(contact))
+				m_left_waiting.insert(contact, {DeviceById::keptId(contact),
+												DeviceById::idToWaitFor(contact, e)});
+	}
+
 	for(DynamicElementTextItem *deti : m_removed_contents.m_element_texts)
 	{
 		if(deti->parentGroup() && deti->parentGroup()->parentElement())
@@ -641,6 +658,9 @@ void DeleteQGraphicsItemCommand::redo()
 
 	for(QGraphicsItem *item : m_removed_contents.items())
 		m_diagram->removeItem(item);
+
+	for (auto it = m_left_waiting.cbegin() ; it != m_left_waiting.cend() ; ++it)
+		DeviceById::setKeptId(it.key(), it.value().second);
 
 		//A folio report carries a cable core over to the next sheet:
 		//taking one away (putting it back is undo, below) changes which

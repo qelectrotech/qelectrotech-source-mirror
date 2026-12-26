@@ -428,6 +428,7 @@ namespace autonum
 		str.replace("%{manufacturer_reference}",
 				dc.value("manufacturer_reference").toString());
 		str.replace("%{supplier}", dc.value("supplier").toString());
+		str.replace("%{ean}", dc.value("ean").toString());
 		str.replace("%{quantity}", dc.value("quantity").toString());
 		str.replace("%{unity}", dc.value("unity").toString());
 

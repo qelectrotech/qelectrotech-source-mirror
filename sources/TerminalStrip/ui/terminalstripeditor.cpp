@@ -2337,8 +2337,8 @@ void TerminalStripEditor::on_m_add_spare_pb_clicked()
 		for (const auto &key_ : {RealTerminal::sectionInfoKey(), RealTerminal::widthInfoKey(),
 								 RealTerminal::catalogEntryInfoKey(), RealTerminal::colorInfoKey(),
 								 QETInformation::ELMT_MANUFACTURER, QETInformation::ELMT_MANUFACTURER_REF,
-								 QETInformation::ELMT_DESIGNATION, QETInformation::ELMT_PLANT,
-								 QETInformation::ELMT_LOCATION})
+								 QETInformation::ELMT_DESIGNATION, QETInformation::ELMT_EAN,
+								 QETInformation::ELMT_PLANT, QETInformation::ELMT_LOCATION})
 		{
 			const auto value_ = reference_data_.m_informations.value(key_).toString();
 			if (!value_.isEmpty()) {

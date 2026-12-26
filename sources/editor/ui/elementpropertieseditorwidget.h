@@ -99,6 +99,14 @@ class ElementPropertiesEditorWidget : public QDialog
 		void updateTree();
 		void populateTree();
 		void populateJunctionRoles();
+		void setUpLayoutReference();
+		void updateLayoutReference();
+		static QPixmap layoutReferencePreview(const QByteArray &data, const QString &format);
+		bool layoutReferenceSizeAllowed(qint64 size);
+		void pickLayoutReferenceFile();
+		void pickLayoutReferenceElement();
+		void clearLayoutReference();
+		void convertLayoutReference(bool checked);
 		void setUpCustomInfo();
 		QTreeWidgetItem *addCustomInfoRow(const QString &key, const QString &value);
 		void addCustomInfo();
@@ -131,6 +139,8 @@ class ElementPropertiesEditorWidget : public QDialog
 	private:
 		Ui::ElementPropertiesEditorWidget *ui;
 		ElementData m_data;
+			//the layout picture being edited, kept in m_data on OK only
+		ElementData::ReferenceData m_layout_reference;
 			/// The symbol's connections, while the dialog is open
 		QList<Connection> m_connections;
 

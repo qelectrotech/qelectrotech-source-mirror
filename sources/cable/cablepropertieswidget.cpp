@@ -101,6 +101,8 @@ CablePropertiesWidget::CablePropertiesWidget(QWidget *parent) :
 		QETInformation::translatedInfoKey(QETInformation::ELMT_MACHINE_MANUFACTURER_REF));
 	m_supplier = addPlainField(grid, row++,
 		QETInformation::translatedInfoKey(QETInformation::ELMT_SUPPLIER));
+	m_ean = addPlainField(grid, row++,
+		QETInformation::translatedInfoKey(QETInformation::ELMT_EAN));
 		//Not drawn on the cable: its cores show it, like their colour
 	m_cross_section = addPlainField(grid, row++, tr("Cross-section"));
 	m_cross_section->setToolTip(
@@ -395,6 +397,7 @@ CableProperties CablePropertiesWidget::properties() const
 	properties.article_number = m_article_number->text().trimmed();
 	properties.machine_manufacturer_reference = m_machine_manufacturer_reference->text().trimmed();
 	properties.supplier = m_supplier->text().trimmed();
+	properties.ean = m_ean->text().trimmed();
 	properties.cross_section = m_cross_section->text().trimmed();
 	properties.comment = m_comment->text().trimmed();
 	properties.show_designation = m_show_designation->isChecked();
@@ -434,6 +437,7 @@ void CablePropertiesWidget::setProperties(const CableProperties &properties)
 	m_article_number->setText(properties.article_number);
 	m_machine_manufacturer_reference->setText(properties.machine_manufacturer_reference);
 	m_supplier->setText(properties.supplier);
+	m_ean->setText(properties.ean);
 	m_cross_section->setText(properties.cross_section);
 	m_comment->setText(properties.comment);
 	m_show_designation->setChecked(properties.show_designation);

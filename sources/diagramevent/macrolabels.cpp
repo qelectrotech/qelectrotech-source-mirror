@@ -19,6 +19,7 @@
 
 #include "../bordertitleblock.h"
 #include "../dataBase/projectdatabase.h"
+#include "../devicebyid.h"
 #include "../diagram.h"
 #include "../qetproject.h"
 
@@ -300,8 +301,11 @@ namespace MacroLabels
 		if (!folio || !folio->project()) return taken;
 		QETProject *project = folio->project();
 		project->dataBase()->updateDB();
-		QSqlQuery query = project->dataBase()->newQuery(QStringLiteral("SELECT label, plant, location FROM qet_devices"));
+		QSqlQuery query = project->dataBase()->newQuery(QStringLiteral("SELECT label, plant, location, device_uuid FROM qet_devices"));
+			//The ID a contact waits for is free: the device may be this one
+		const QSet<QUuid> waiting = DeviceById::waitingContacts(project);
 		while (query.next()) {
+			if (waiting.contains(QUuid(query.value(3).toString()))) continue;
 			QString label = query.value(0).toString().trimmed();
 			if (label.startsWith(QLatin1Char('-'))) {
 				label.remove(0, 1);

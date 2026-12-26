@@ -18,6 +18,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "duplicatelabels.h"
 
+#include "devicebyid.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripbridge.h"
@@ -229,9 +230,8 @@ namespace DuplicateLabels
 		}
 
 		// Floods one potential from wire, numbering its terminals id. With
-		// as_joined, strip bridges join only when the project says so, a
-		// star report joins every report it is linked to, and pipes and
-		// signals are no part of it.
+		// as_joined, strip bridges join only when the project says so, and
+		// pipes and signals are no part of it.
 		QSet<Conductor*> connectedConductors(
 			Conductor*			   wire,
 			const QSet<Diagram*>&  diagrams,
@@ -255,11 +255,6 @@ namespace DuplicateLabels
 				pending.append(relatedPotentialTerminal(terminal, true));
 				if (! as_joined)
 					pending.append(bridgedTerminals(terminal));
-				else if (terminal->parentElement()->linkType() & Element::AllReport)
-						// A star report has a partner on many folios, and
-						// relatedPotentialTerminal() gives the first
-					for (Element* partner : terminal->parentElement()->linkedElements())
-						pending.append(partner->terminals());
 				for (Conductor* part : terminal->conductors())
 				{
 					if (connected.contains(part)
@@ -428,6 +423,8 @@ namespace DuplicateLabels
 							info.value(QStringLiteral("exclude_from_bom"))
 								.toString()))
 						continue;
+						//The ID of the device it waits for, not one of its own
+					if (DeviceById::holdsKeptId(part)) continue;
 					const QString label = identifier(displayedLabel(part));
 					if (label.isEmpty()) continue;
 					if (part->linkType() & Element::Terminale)

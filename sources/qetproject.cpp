@@ -17,6 +17,8 @@
 */
 
 #include "qetproject.h"
+#include "devicebyid.h"
+#include "waitingcontacts.h"
 #include "qetunits.h"
 #include "qetgraphicsitem/dimensionitem.h"
 #include "ElementsCollection/terminaluuids.h"
@@ -313,6 +315,9 @@ QETProject::~QETProject()
 		//writes through m_backup_files, a member that would otherwise be destroyed
 		//under it (issue #492).
 	m_backup_future.waitForFinished();
+		//It reads the database after each step, and clearing the stack is one
+	delete m_waiting_contacts;
+	m_waiting_contacts = nullptr;
 
 		//We block database signal to avoid hundreds of unnecessary emitted signal
 		//due to deletion (diagram, item, etc...) and as much update made in the not yet deleted things.
@@ -474,6 +479,8 @@ void QETProject::init()
 	connect(this, &QETProject::XRefPropertiesChanged, this, &QETProject::markKeptFoliosStale);
 
 	m_undo_stack = new QUndoStack(this);
+		//First, so that what it links is part of what the step changed
+	m_waiting_contacts = new WaitingContacts(this);
 		//Folios not built are saved as read until something is edited
 		//(m_edited_since_open, toXml())
 	connect(m_undo_stack, &QUndoStack::indexChanged, this, [this]() {m_edited_since_open = true;});
@@ -496,6 +503,15 @@ void QETProject::init()
 	connect(m_undo_stack, &QUndoStack::indexChanged, this, &QETProject::tickEditedFolios);
 	connect(m_undo_stack, &QUndoStack::indexChanged,
 			this, &QETProject::undoStackIndexChanged);
+		//What contacts linked without a step of their own change is noted
+		//as a step is
+	connect(m_waiting_contacts, &WaitingContacts::linkedAfterStep, this, [this]() {
+		m_edited_since_open = true;
+		m_folios_shown.clear();
+		setModified(true);
+		m_data_base.commitWorkingCopy();
+		tickEditedFolios();
+	});
 	connect(&m_titleblocks_collection, &TitleBlockTemplatesCollection::changed, this, backup_needed);
 	connect(&m_titleblocks_collection, &TitleBlockTemplatesCollection::aboutToRemove, this, backup_needed);
 	connect(m_elements_collection, &XmlElementCollection::elementAdded, this, backup_needed);
@@ -2259,6 +2275,7 @@ QList<QETProject::SymbolNumbering> QETProject::symbolNumbering() const
 			symbol.scheme = QUuid(info.value(QETInformation::ELMT_FORMULA_ID).toString());
 			symbol.sequence = el->sequenceStruct();
 			symbol.numbered = el->takesSchemeNumber();
+			symbol.waits = DeviceById::holdsKeptId(el);
 			list << symbol;
 		}
 	}
@@ -2278,6 +2295,7 @@ QList<QETProject::SymbolNumbering> QETProject::symbolNumbering() const
 		//(never persisted -- a scheme rename between calls must see it).
 	QHash<QUuid, QString> title_cache;
 	QHash<QString, QUuid> id_cache;
+	const QSet<QUuid> waiting = DeviceById::waitingContacts(this);
 	for (const projectDataBase::FolioSymbol &row : m_data_base.symbolsOnFolios(unbuilt_in_order))
 	{
 		const DiagramContext info = m_data_base.elementInformation(row.uuid);
@@ -2290,6 +2308,7 @@ QList<QETProject::SymbolNumbering> QETProject::symbolNumbering() const
 		symbol.sequence = row.sequence;
 		const ElementData::Type kind = ElementData::typeFromString(row.kind);
 		symbol.numbered = ElementData::takesSchemeNumber(kind);
+		symbol.waits = waiting.contains(row.uuid);
 		list << symbol;
 	}
 	return list;
@@ -2727,6 +2746,36 @@ void QETProject::setKeepsWireShapes(bool keep)
 }
 
 /**
+	@brief QETProject::keepsWireRoutes
+	@return true if a wire someone shaped keeps its corners when one of its
+	symbols moves: only the part next to the symbol changes
+	(WireRoute::followEnds()). Off unless the project says otherwise: the
+	change is then shared among all the lines of the wire, as before.
+*/
+bool QETProject::keepsWireRoutes() const {
+	return m_keep_wire_routes;
+}
+
+/**
+	@brief QETProject::setKeepsWireRoutes
+	Set whether wires keep their corners when a symbol moves. Nothing is
+	drawn differently until one does.
+	@param keep
+*/
+void QETProject::setKeepsWireRoutes(bool keep)
+{
+	if (keep == m_keep_wire_routes) {
+		return;
+	}
+		//Each wire goes on from the way it is drawn now
+	for (Diagram *diagram : builtFolios())
+		for (Conductor *conductor : diagram->conductors())
+			conductor->takeRoute();
+	m_keep_wire_routes = keep;
+	storeSettings();
+}
+
+/**
 	@brief QETProject::designationDisplay
 	@return what the label field of a symbol shows: its label only, as
 	before the setting existed; or its IEC 81346 reference designation,
@@ -2784,6 +2833,34 @@ void QETProject::setFollowDeviceTypes(bool follow)
 	m_follow_device_types = follow;
 	storeSettings();
 	setModified(true);
+}
+
+/**
+	@brief QETProject::contactsFollowId
+	@return true if a contact may keep the ID of a device which is not
+	drawn yet: it shows that ID, and is linked when a device gets it
+	(@sa WaitingContacts). Off unless the project says otherwise, so a
+	project saved without it draws and links as it always did.
+*/
+bool QETProject::contactsFollowId() const
+{
+	return m_contacts_follow_id;
+}
+
+/**
+	@brief QETProject::setContactsFollowId
+	@param follow : whether contacts keep the ID of a device not drawn yet
+*/
+void QETProject::setContactsFollowId(bool follow)
+{
+	if (follow == m_contacts_follow_id) {
+		return;
+	}
+	m_contacts_follow_id = follow;
+	storeSettings();
+	setModified(true);
+	m_waiting_contacts->readDevices();
+	emit contactsFollowIdChanged();
 }
 
 /**
@@ -3242,8 +3319,10 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeContactDirectionXml(project_root);
 	writePlantLocationXml(project_root);
 	writeWireShapesXml(project_root);
+	writeWireRoutesXml(project_root);
 	writeDesignationDisplayXml(project_root);
 	writeDeviceTypeRulesXml(project_root);
+	writeContactIdsXml(project_root);
 	writeLanguagesXml(project_root);
 	writePotentialTypesXml(project_root);
 	writeRevisionsXml(project_root);
@@ -4551,8 +4630,10 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readContactDirectionXml(xml_project);
 	readPlantLocationXml(xml_project);
 	readWireShapesXml(xml_project);
+	readWireRoutesXml(xml_project);
 	readDesignationDisplayXml(xml_project);
 	readDeviceTypeRulesXml(xml_project);
+	readContactIdsXml(xml_project);
 	readLanguagesXml(xml_project);
 	readPotentialTypesXml(xml_project);
 	readRevisionsXml(xml_project);
@@ -4720,6 +4801,9 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 			<< ", database " << database_ms / 1000.0 << ")";
 
 	m_state = Ok;
+		//Not there yet while the constructor opens the file: it reads the
+		//devices itself
+	if (m_waiting_contacts) m_waiting_contacts->readDevices();
 }
 
 /**
@@ -5322,6 +5406,20 @@ void QETProject::readWireShapesXml(QDomDocument &xml_project)
 }
 
 /**
+	@brief QETProject::readWireRoutesXml
+	Read the <wire_routes> element of the project, if any. A project
+	without it was saved before the setting existed, or with it off.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readWireRoutesXml(QDomDocument &xml_project)
+{
+	const QDomElement routes = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("wire_routes"));
+	m_keep_wire_routes = !routes.isNull()
+			&& routes.attribute(QStringLiteral("kept")) == QLatin1String("true");
+}
+
+/**
 	@brief QETProject::readDesignationDisplayXml
 	Read the <designation_display> element of the project, if any. A
 	project without it was saved before the setting existed, or with the
@@ -5354,6 +5452,19 @@ void QETProject::readDeviceTypeRulesXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("devicetype_rules"));
 	m_follow_device_types = !rules.isNull()
 			&& rules.attribute(QStringLiteral("follow")) == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::readContactIdsXml
+	Read the <contact_ids> element of the project, if any: in a project
+	without it a contact keeps no ID (contactsFollowId()).
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readContactIdsXml(QDomDocument &xml_project)
+{
+	m_contacts_follow_id = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("contact_ids"))
+			.attribute(QStringLiteral("follow")) == QLatin1String("true");
 }
 
 /**
@@ -6253,6 +6364,23 @@ void QETProject::writeWireShapesXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::writeWireRoutesXml
+	Export whether wires keep their corners when a symbol moves, as a
+	<wire_routes> child of \a xml_element. Written only when on, so a
+	project with it off saves exactly as before.
+*/
+void QETProject::writeWireRoutesXml(QDomElement &xml_element)
+{
+	if (!m_keep_wire_routes) {
+		return;
+	}
+	QDomElement routes = xml_element.ownerDocument()
+			.createElement(QStringLiteral("wire_routes"));
+	routes.setAttribute(QStringLiteral("kept"), QStringLiteral("true"));
+	xml_element.appendChild(routes);
+}
+
+/**
 	@brief QETProject::writeDesignationDisplayXml
 	Export what the label field of a symbol shows, as a
 	<designation_display> child of \a xml_element. Written only when it is
@@ -6286,6 +6414,23 @@ void QETProject::writeDeviceTypeRulesXml(QDomElement &xml_element)
 			.createElement(QStringLiteral("devicetype_rules"));
 	rules.setAttribute(QStringLiteral("follow"), QStringLiteral("true"));
 	xml_element.appendChild(rules);
+}
+
+/**
+	@brief QETProject::writeContactIdsXml
+	Export whether contacts keep the ID of a device not drawn yet, as a
+	<contact_ids> child of \a xml_element. Written only when on, so a
+	project with it off saves exactly as before.
+*/
+void QETProject::writeContactIdsXml(QDomElement &xml_element)
+{
+	if (!m_contacts_follow_id) {
+		return;
+	}
+	QDomElement ids = xml_element.ownerDocument()
+			.createElement(QStringLiteral("contact_ids"));
+	ids.setAttribute(QStringLiteral("follow"), QStringLiteral("true"));
+	xml_element.appendChild(ids);
 }
 
 /**
@@ -6821,8 +6966,10 @@ void QETProject::storeSettings()
 	writeContactDirectionXml(root);
 	writePlantLocationXml(root);
 	writeWireShapesXml(root);
+	writeWireRoutesXml(root);
 	writeDesignationDisplayXml(root);
 	writeDeviceTypeRulesXml(root);
+	writeContactIdsXml(root);
 	writeLanguagesXml(root);
 	writePotentialTypesXml(root);
 	writeRevisionsXml(root);
@@ -6845,6 +6992,7 @@ void QETProject::storeSettings()
 	if (m_terminal_strip_vector.count())
 		m_project_properties_handler.terminalStripLayoutHandler().toXml(root);
 	m_data_base.storeProjectSettings(root);
+	emit settingsChanged();
 }
 
 /**

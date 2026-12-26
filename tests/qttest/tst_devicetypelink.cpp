@@ -14,6 +14,9 @@
 #include "ui/elementpropertieswidget.h"
 #include "ui/linksingleelementwidget.h"
 
+#include <undocommand/changeelementinformationcommand.h>
+#include <undocommand/linkelementcommand.h>
+
 #include <QDomDocument>
 #include <QAction>
 #include <QTemporaryDir>
@@ -120,6 +123,30 @@ class tst_devicetypelink : public QObject
 		QVERIFY(project.write().isOk());
 		QETProject back(path);
 		QVERIFY(back.followDeviceTypes());
+	}
+
+	void aWaitingContactTakesAPart()
+	{
+			//Linked by the step which labels the relay, it takes a part of
+			//the type in a step of its own, as when linked by hand
+		Relay relay;
+		relay.project.setFollowDeviceTypes(true);
+		relay.project.setContactsFollowId(true);
+		Element *waiting = place(relay.folio, relay.contact, QPointF(200, 100));
+		auto *wait = new LinkElementCommand(waiting);
+		wait->setWaitingId(QStringLiteral("K9"));
+		relay.project.undoStack()->push(wait);
+		const DiagramContext old = relay.coil->elementInformations();
+		DiagramContext info = old;
+		info.addValue(QStringLiteral("label"), QStringLiteral("K9"));
+		relay.project.undoStack()->push(new ChangeElementInformationCommand(relay.coil, old, info));
+		QCOMPARE(relay.coil->linkedElements().size(), 1);
+		QTRY_COMPARE(pins(relay.coil->linkedElements().first()), QStringList({"13", "14"}));
+		while (relay.project.undoStack()->canUndo()) relay.project.undoStack()->undo();
+		QVERIFY(relay.coil->linkedElements().isEmpty());
+		while (relay.project.undoStack()->canRedo()) relay.project.undoStack()->redo();
+		QCOMPARE(relay.coil->linkedElements().size(), 1);
+		QCOMPARE(pins(relay.coil->linkedElements().first()), QStringList({"13", "14"}));
 	}
 
 	void onlyAFreePartOfTheType()

@@ -73,6 +73,9 @@ bool ElementData::fromXml(const QDomElement &xml_element)
 		m_drawing_information = xml_draw_info.text();
 	}
 
+	m_layout_reference = referenceDataFromXml(
+				xml_element.firstChildElement(QStringLiteral("layoutReference")));
+
 	return true;
 }
 
@@ -327,6 +330,85 @@ QDomElement ElementData::kindInfoToXml(QDomDocument &document)
 	}
 
 	return returned_elmt;
+}
+
+/**
+	@brief isPlainXmlText
+	@return true if @p data can go into a CDATA section unchanged: UTF-8
+	text with no character XML forbids and no "]]>", which would end the
+	section early. An SVG saved in UTF-16 or gzip-compressed is not.
+*/
+static bool isPlainXmlText(const QByteArray &data)
+{
+	if (data.contains(QByteArrayLiteral("]]>")))
+		return false;
+	const QString text = QString::fromUtf8(data);
+	if (text.toUtf8() != data)
+		return false;
+	for (const QChar c : text) {
+		if (c.unicode() < 0x20 && c != u'\t' && c != u'\n' && c != u'\r')
+			return false;
+		if (c.unicode() == 0xFFFE || c.unicode() == 0xFFFF)
+			return false;
+	}
+	return true;
+}
+
+/**
+	@brief ElementData::referenceDataToXml
+	Writes @p ref as an element named @p tag_name. An SVG is written as a
+	CDATA section, readable in the .elmt; any other file, and an SVG that
+	isPlainXmlText() refuses, as base64 with encoding="base64".
+*/
+QDomElement ElementData::referenceDataToXml(QDomDocument &document,
+											const ReferenceData &ref,
+											const QString &tag_name)
+{
+	QDomElement element = document.createElement(tag_name);
+	if (ref.isEmpty())
+		return element;
+
+	element.setAttribute(QStringLiteral("source"), ref.source);
+	if (ref.source == QLatin1String("reference"))
+		element.setAttribute(QStringLiteral("reference"), ref.reference);
+
+	if (!ref.data.isEmpty()) {
+		element.setAttribute(QStringLiteral("format"), ref.format);
+		if (ref.format == QLatin1String("svg") && isPlainXmlText(ref.data)) {
+			element.appendChild(document.createCDATASection(QString::fromUtf8(ref.data)));
+		} else {
+			element.setAttribute(QStringLiteral("encoding"), QStringLiteral("base64"));
+			element.appendChild(document.createTextNode(QString::fromLatin1(ref.data.toBase64())));
+		}
+	}
+	return element;
+}
+
+/**
+	@brief ElementData::referenceDataFromXml
+	Reads what referenceDataToXml() wrote; a null element gives an empty
+	reference.
+*/
+ElementData::ReferenceData ElementData::referenceDataFromXml(const QDomElement &xml_element)
+{
+	ReferenceData ref;
+	if (xml_element.isNull())
+		return ref;
+
+	ref.source = xml_element.attribute(QStringLiteral("source"));
+	if (ref.source != QLatin1String("direct") && ref.source != QLatin1String("reference"))
+		return ReferenceData();
+	if (ref.source == QLatin1String("reference"))
+		ref.reference = xml_element.attribute(QStringLiteral("reference"));
+
+	if (xml_element.hasAttribute(QStringLiteral("format"))) {
+		ref.format = xml_element.attribute(QStringLiteral("format"));
+		const bool base64 = xml_element.attribute(QStringLiteral("encoding")) == QLatin1String("base64")
+							|| ref.format != QLatin1String("svg");
+		ref.data = base64 ? QByteArray::fromBase64(xml_element.text().toLatin1())
+						  : xml_element.text().toUtf8();
+	}
+	return ref;
 }
 
 /**
@@ -724,6 +806,9 @@ bool ElementData::operator==(const ElementData &data) const
 		return false;
 	}
 	if (data.m_custom_info_keys != m_custom_info_keys) {
+		return false;
+	}
+	if (data.m_layout_reference != m_layout_reference) {
 		return false;
 	}
 

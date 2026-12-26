@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../devicebyid.h"
 #include "../undocommand/pairrepresentation.h"
 #include "dynamicelementtextitem.h"
 #include "../drawinglayers/drawinglayers.h"
@@ -589,6 +590,17 @@ bool DynamicElementTextItem::drawsLabel() const
 }
 
 /**
+	@brief DynamicElementTextItem::showsWaitingLabel
+	@return whether this text draws the ID its contact waits for: no other
+	element gives it a label then (@sa elementInfoChanged())
+*/
+bool DynamicElementTextItem::showsWaitingLabel() const
+{
+	return drawsLabel() && parentElement() && !elementUseForInfo()
+			&& !DeviceById::waitingLabel(parentElement()).isEmpty();
+}
+
+/**
 	@brief DynamicElementTextItem::watchLabelSource
 	Watch the element this text draws the label from, so that a change of
 	that label redraws this text: for a PLC slave its master, whose copy of
@@ -751,6 +763,10 @@ void DynamicElementTextItem::setTextFrom(DynamicElementTextItem::TextFrom text_f
 		if(old_text_from == UserText)
 			connect(elementUseForInfo(), &Element::elementInfoChange, this, &DynamicElementTextItem::elementInfoChanged);
 	}
+	else if (showsWaitingLabel())
+	{
+		elementInfoChanged();
+	}
 		//The label this text draws may come from another element than this
 		//one -- a slave's master -- and must be followed there as well,
 		//whichever kind of text this became (@sa labelSource())
@@ -843,6 +859,9 @@ void DynamicElementTextItem::setInfoName(const QString &info_name)
 	else if(elementUseForInfo() && m_text_from == DynamicElementTextItem::ElementInfo) {
 		setPlainText(elementUseForInfo()->infoForDisplay(info_name));
 	}
+	else if (showsWaitingLabel()) {
+		elementInfoChanged();
+	}
 
 		//A field which becomes, or stops being, the field for the
 		//terminal number changes what the label of the symbol leaves
@@ -908,6 +927,10 @@ void DynamicElementTextItem::setCompositeText(const QString &text)
 		setupFormulaConnection();
 		updateLabel();
 		updateXref();
+	}
+	else if (showsWaitingLabel())
+	{
+		elementInfoChanged();
 	}
 	else if (m_text_from == DynamicElementTextItem::CompositeText)
 	{
@@ -1212,6 +1235,12 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 		if(m_parent_element.data()->linkType() == Element::Slave)
 		{
 			connect(m_parent_element.data(), &Element::linkedElementChanged, this, &DynamicElementTextItem::masterChanged);
+				//The ID a contact waits for is its own information
+			connect(m_parent_element.data(), &Element::elementInfoChange, this, [this]() {
+				if (drawsLabel() && DeviceById::canWait(parentElement())
+					&& parentElement()->allLinkedElements().isEmpty())
+					elementInfoChanged();
+			});
 			if(m_parent_element.data()->diagram())
 			{
 				connect(m_parent_element.data()->diagram()->project(), &QETProject::XRefPropertiesChanged, this, &DynamicElementTextItem::updateXref);
@@ -1227,8 +1256,12 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 					//label whose link is not there any more
 				connect(m_parent_element.data()->diagram()->project(), &QETProject::diagramRemoved, this, &DynamicElementTextItem::masterChanged);
 			}
+			if (m_parent_element.data()->diagram() && m_parent_element.data()->diagram()->project())
+				connect(m_parent_element.data()->diagram()->project(), &QETProject::contactsFollowIdChanged,
+						this, &DynamicElementTextItem::masterChanged);
 				//The parent is already linked, wa call master changed for init the connection
-			if(!m_parent_element.data()->linkedElements().isEmpty())
+			if(!m_parent_element.data()->linkedElements().isEmpty()
+			   || !DeviceById::waitingLabel(m_parent_element.data()).isEmpty())
 				masterChanged();
 		}
 		else if((m_parent_element.data()->linkType() & Element::AllReport) ||
@@ -1628,6 +1661,9 @@ void DynamicElementTextItem::elementInfoChanged()
 		if (label_element != element) {
 			dc.addValue(QETInformation::ELMT_LABEL, label_element->labelForDisplay());
 		}
+	} else if (drawsLabel()) {
+			//A contact waiting for its device shows the ID it waits for
+		dc.addValue(QETInformation::ELMT_LABEL, DeviceById::waitingLabel(parentElement()));
 	}
 	
 	QString final_text;
@@ -1644,6 +1680,8 @@ void DynamicElementTextItem::elementInfoChanged()
 
 			if (element) {
 				final_text = label_element->infoForDisplay(m_info_name, parentElement());
+			} else {
+				final_text = dc.value(m_info_name).toString();
 			}
 		}
 		else {
@@ -2052,6 +2090,8 @@ void DynamicElementTextItem::updateLabel()
 			if (element) {
 				dc.addValue(QETInformation::ELMT_LABEL,           label_element->labelForDisplay());
 				dc.addValue(QETInformation::ELMT_TERMINAL_NUMBER, element->terminalNumberForDisplay());
+			} else if (showsWaitingLabel()) {
+				dc.addValue(QETInformation::ELMT_LABEL, DeviceById::waitingLabel(parentElement()));
 			}
 			setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc, element));
 		}

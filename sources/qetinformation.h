@@ -83,6 +83,7 @@ namespace QETInformation
 	static QString ELMT_MANUFACTURER_REF             = "manufacturer_reference";
 	static QString ELMT_MACHINE_MANUFACTURER_REF     = "machine_manufacturer_reference";
 	static QString ELMT_SUPPLIER                     = "supplier";
+	static QString ELMT_EAN                          = "ean";
 	static QString ELMT_QUANTITY                     = "quantity";
 	static QString ELMT_MODEL                        = "model";
 	static QString ELMT_DEVICE_TYPE                  = "device_type";

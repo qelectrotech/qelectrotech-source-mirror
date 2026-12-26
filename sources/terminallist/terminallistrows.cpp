@@ -172,6 +172,8 @@ const QList<TerminalList::Column> &TerminalList::allColumns()
 		{QStringLiteral("model"),                        QETInformation::translatedInfoKey(QETInformation::ELMT_MODEL)},
 		{QStringLiteral("supplier"),                     QETInformation::translatedInfoKey(QETInformation::ELMT_SUPPLIER)},
 		{QStringLiteral("bridge"),                       tr("Bridge")},
+		{QStringLiteral("designation"),                  QETInformation::translatedInfoKey(QETInformation::ELMT_DESIGNATION)},
+		{QStringLiteral("ean"),                          QETInformation::translatedInfoKey(QETInformation::ELMT_EAN)},
 	};
 	return columns;
 }
@@ -187,14 +189,16 @@ const QStringList &TerminalList::defaultKeys()
 	static const QStringList keys = []() {
 		QStringList list;
 		for (const Column &column : allColumns()) {
-				//Added after the first lists were made (issue #2136):
-				//picked by hand, so a list made before it keeps its
-				//columns and an export its layout
-				//The two columns of a project whose terminals have an
-				//internal and an external side are picked the same way
+				//Added after the first lists were made (issues #2136 and
+				//#2145): picked by hand, so a list made before them keeps
+				//its columns and an export its layout. The two columns of a
+				//project whose terminals have an internal and an external
+				//side are picked the same way
 			if (column.key != QLatin1String("clamping_point")
-				&& column.key != QLatin1String("external_target")
-				&& column.key != QLatin1String("jumper_target")) {
+					&& column.key != QLatin1String("designation")
+					&& column.key != QLatin1String("ean")
+					&& column.key != QLatin1String("external_target")
+					&& column.key != QLatin1String("jumper_target")) {
 				list << column.key;
 			}
 		}
@@ -465,6 +469,10 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 					   informations.value(QETInformation::ELMT_MODEL).toString());
 			row.insert(QStringLiteral("supplier"),
 					   informations.value(QETInformation::ELMT_SUPPLIER).toString());
+			row.insert(QStringLiteral("designation"),
+					   informations.value(QETInformation::ELMT_DESIGNATION).toString());
+			row.insert(QStringLiteral("ean"),
+					   informations.value(QETInformation::ELMT_EAN).toString());
 
 				//The bridges this terminal lies under: those drawn on
 				//the sheets first, then the ones set by hand in a strip

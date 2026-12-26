@@ -420,6 +420,86 @@
          </column>
         </widget>
        </item>
+       <item>
+        <widget class="QGroupBox" name="m_layout_reference_gb">
+         <property name="title">
+          <string>Cabinet layout picture</string>
+         </property>
+         <property name="toolTip">
+          <string>A picture of the device, drawn for it in a cabinet layout: an SVG, PNG or JPEG file, or another symbol of the collection.</string>
+         </property>
+         <layout class="QHBoxLayout" name="m_layout_reference_layout">
+          <item>
+           <widget class="QLabel" name="m_layout_reference_preview_lbl">
+            <property name="minimumSize">
+             <size>
+              <width>48</width>
+              <height>48</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>48</width>
+              <height>48</height>
+             </size>
+            </property>
+            <property name="frameShape">
+             <enum>QFrame::Box</enum>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="m_layout_reference_status_lbl">
+            <property name="font">
+             <font>
+              <italic>true</italic>
+             </font>
+            </property>
+            <property name="text">
+             <string>None</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="m_layout_reference_spacer">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_layout_reference_convert_cb">
+            <property name="text">
+             <string>Convert to SVG</string>
+            </property>
+            <property name="toolTip">
+             <string>Embed the chosen symbol as an SVG, so the picture does not depend on the collection.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QToolButton" name="m_layout_reference_browse_pb">
+            <property name="text">
+             <string>Choose…</string>
+            </property>
+            <property name="popupMode">
+             <enum>QToolButton::InstantPopup</enum>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="m_layout_reference_clear_pb">
+            <property name="text">
+             <string>Clear</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
       </layout>
      </widget>
     </widget>

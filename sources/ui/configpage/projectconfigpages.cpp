@@ -32,6 +32,7 @@
 #include <qet.h>
 #include <qeticons.h>
 #include <qetproject.h>
+#include <undocommand/keepwireroutescommand.h>
 #include <undocommand/reportlinkkeycommand.h>
 #include <wiringrules.h>
 #include <ui/wiringruleswarning.h>
@@ -323,6 +324,12 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> keepsWireRoutes() != m_keep_wire_routes_cb -> isChecked()) {
+		m_project -> undoStack() -> push(new KeepWireRoutesCommand(
+				m_project, m_keep_wire_routes_cb -> isChecked()));
+		modified_project = true;
+	}
+
 	const auto designation_display = static_cast<QETProject::DesignationDisplay>(
 				m_designation_display_cb -> currentData().toInt());
 	if (m_project -> designationDisplay() != designation_display) {
@@ -332,6 +339,11 @@ void ProjectMainConfigPage::applyProjectConf()
 
 	if (m_project -> followDeviceTypes() != m_follow_device_types_cb -> isChecked()) {
 		m_project -> setFollowDeviceTypes(m_follow_device_types_cb -> isChecked());
+		modified_project = true;
+	}
+
+	if (m_project -> contactsFollowId() != m_contacts_follow_id_cb -> isChecked()) {
+		m_project -> setContactsFollowId(m_contacts_follow_id_cb -> isChecked());
 		modified_project = true;
 	}
 
@@ -514,6 +526,16 @@ void ProjectMainConfigPage::initWidgets()
 										   "before: each version then draws them its own way.",
 										   "tooltip"));
 
+		//Wires someone shaped, when one of their symbols moves
+	m_keep_wire_routes_cb = new QCheckBox(tr("Keep the route of a wire when a symbol moves",
+											 "checkbox label"));
+	m_keep_wire_routes_cb -> setObjectName(QStringLiteral("keepWireRoutes"));
+	m_keep_wire_routes_cb -> setToolTip(tr("Moving a symbol changes a wire shaped by hand, or imported with its "
+										   "route, only up to its first corner: the other corners stay where they "
+										   "are. Uncheck to share the change among all the lines of the wire, as "
+										   "before. A wire nobody shaped is routed anew either way.",
+										   "tooltip"));
+
 		//What the label field of an element shows
 	m_drawing_standard_label = new QLabel(tr("Drawing standard:", "label when configuring"));
 	m_drawing_standard_cb = new QComboBox();
@@ -610,6 +632,16 @@ void ProjectMainConfigPage::initWidgets()
 											  "it, and takes that part's terminals; a master symbol placed is asked "
 											  "its device type. Uncheck to place and link as before.",
 											  "tooltip"));
+
+		//Contacts keep the ID of a device not drawn yet
+	m_contacts_follow_id_cb = new QCheckBox(tr("Contacts wait for the device of their ID",
+											   "checkbox label"));
+	m_contacts_follow_id_cb -> setObjectName(QStringLiteral("contactsFollowId"));
+	m_contacts_follow_id_cb -> setToolTip(tr("A contact may be given the ID of a device that is not drawn yet. It "
+											 "shows that ID, and is linked when one device gets it. A contact "
+											 "whose device is deleted waits for it again. Uncheck to link "
+											 "contacts to drawn devices only.",
+											 "tooltip"));
 
 	m_bridges_join_cb = new QCheckBox(tr("Bridges join the circuit", "checkbox label"));
 	m_bridges_join_cb -> setToolTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.", "tooltip"));
@@ -868,6 +900,7 @@ void ProjectMainConfigPage::initLayout()
 	wire_hops_layout0 -> addStretch();
 	main_layout0 -> addLayout(wire_hops_layout0);
 	main_layout0 -> addWidget(m_keep_wire_shapes_cb);
+	main_layout0 -> addWidget(m_keep_wire_routes_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(upright_symbol_texts_cb_);
@@ -906,6 +939,7 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_follow_device_types_cb);
+	main_layout0 -> addWidget(m_contacts_follow_id_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_bridges_join_cb);
@@ -1077,9 +1111,11 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_contacts_iec_cb -> setChecked(m_project -> contactsIecWay());
 	m_plant_location_cb -> setChecked(m_project -> plantAndLocationInherited());
 	m_keep_wire_shapes_cb -> setChecked(m_project -> keepsWireShapes());
+	m_keep_wire_routes_cb -> setChecked(m_project -> keepsWireRoutes());
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
 	m_follow_device_types_cb -> setChecked(m_project -> followDeviceTypes());
+	m_contacts_follow_id_cb -> setChecked(m_project -> contactsFollowId());
 	chained_reports_cb_ -> setChecked(m_project -> chainedReports());
 	m_bridges_join_cb -> setChecked(m_project -> bridgesJoinPotential());
 	m_terminal_sides_cb -> setChecked(m_project -> terminalSides());
@@ -1213,6 +1249,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_contacts_iec_cb -> setDisabled(is_read_only);
 	m_plant_location_cb -> setDisabled(is_read_only);
 	m_keep_wire_shapes_cb -> setDisabled(is_read_only);
+	m_keep_wire_routes_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);
 	m_wire_texts_clear_cb -> setDisabled(is_read_only);
@@ -1220,6 +1257,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_scale_cb -> setDisabled(is_read_only);
 	updateModuleEnabled();
 	m_follow_device_types_cb -> setDisabled(is_read_only);
+	m_contacts_follow_id_cb -> setDisabled(is_read_only);
 	chained_reports_cb_ -> setDisabled(is_read_only);
 	m_bridges_join_cb -> setDisabled(is_read_only);
 	m_terminal_sides_cb -> setDisabled(is_read_only);

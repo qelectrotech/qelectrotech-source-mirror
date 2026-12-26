@@ -197,6 +197,7 @@
 			: snapGrid(start_pos);
 	m_current_pos = grid_origin;
 
+	QPointF placed_by;
 	if (m_placement == UnderCursor) {
 			//Land the pasted content under the cursor immediately, rather than
 			//leaving it at the copied source's own coordinates: fromXml() above
@@ -209,6 +210,7 @@
 			//left wherever it had originally been copied from, which could be
 			//anywhere on the folio -- exactly the "far from the cursor" bug.
 		const QPointF initial_delta = grid_origin - snapGrid(top_left);
+		placed_by = initial_delta;
 		for (auto *item : movable) {
 			item->setPos(item->pos() + initial_delta);
 		}
@@ -232,6 +234,7 @@
 		//positions, so re-route them before anything is drawn.
 	const QList<Conductor *> conductors = m_content.conductors(DiagramContent::AnyConductor);
 	for (auto *conductor : conductors) {
+		conductor->translateRoute(placed_by);
 		conductor->updatePath();
 	}
 
@@ -564,6 +567,7 @@ void DiagramEventAddPaste::moveTo(const QPointF &scene_pos)
 		//Update conductor paths so they follow the moved terminals.
 	const QList<Conductor *> conductors = m_content.conductors(DiagramContent::AnyConductor);
 	for (auto *conductor : conductors) {
+		conductor->translateRoute(step);
 		conductor->updatePath();
 	}
 }

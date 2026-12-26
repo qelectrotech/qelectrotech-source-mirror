@@ -17,6 +17,7 @@
 */
 #include "linkelementcommand.h"
 
+#include "../devicebyid.h"
 #include <bridge/bridgemanager.h>
 
 #include <cable/cablemanager.h>
@@ -205,6 +206,9 @@ bool LinkElementCommand::mergeWith(const QUndoCommand *other)
 				|| m_element->elementData().m_master_type == ElementData::PLC))
 			return false;
 	m_linked_after = undo->m_linked_after;
+	m_waiting_id = undo->m_waiting_id;
+	for (auto it = undo->m_labels_before.cbegin() ; it != undo->m_labels_before.cend() ; ++it)
+		if (!m_labels_before.contains(it.key())) m_labels_before.insert(it.key(), it.value());
 		//What redo() links gets the contact group it had last
 	m_group_index = undo->m_group_index;
 	m_group_indices.insert(undo->m_group_indices);
@@ -370,13 +374,68 @@ void LinkElementCommand::unlinkAll()
 	m_linked_after.clear();
 }
 
+void LinkElementCommand::setWaitingId(const QString &id)
+{
+	m_linked_after.clear();
+	m_waiting_id = DeviceById::toKeep(m_element, id);
+}
+
+void LinkElementCommand::leaveWaiting(Element *device, QUndoCommand *parent,
+									  const QList<Element *> &gone,
+									  const Diagram *gone_folio)
+{
+	if (device->linkType() != Element::Master
+		|| device->elementData().m_master_type == ElementData::PLC) return;
+	for (Element *contact : device->linkedElements()) {
+		if (!DeviceById::canWait(contact) || gone.contains(contact)
+			|| contact->diagram() == gone_folio) continue;
+		auto *command = new LinkElementCommand(contact, parent);
+		command->unlinkAll();
+		command->m_waiting_id = DeviceById::idToWaitFor(contact, device);
+		command->setQuiet(true);
+	}
+}
+
+/**
+	@brief LinkElementCommand::updateWaitingIds
+	A contact linked or let go by this command waits for no device any
+	more, but the ID it was given (setWaitingId()). Only in a project
+	where contacts may wait, or for a contact which waited while they might.
+*/
+void LinkElementCommand::updateWaitingIds()
+{
+	QList<Element *> contacts;
+	if (m_element->linkType() == Element::Slave) {
+		contacts << m_element;
+	} else if (m_element->linkType() == Element::Master) {
+		for (Element *elmt : std::as_const(m_linked_after))
+			if (!m_linked_before.contains(elmt)) contacts << elmt;
+		for (Element *elmt : std::as_const(m_linked_before))
+			if (!m_linked_after.contains(elmt)) contacts << elmt;
+			//Linked and let go by two steps which are one now
+		for (auto it = m_labels_before.cbegin() ;
+			 it != m_labels_before.cend() ; ++it)
+			if (!contacts.contains(it.key())) contacts << it.key();
+	}
+	for (Element *contact : std::as_const(contacts)) {
+			//Where none may wait any more, it forgets the ID it waited for
+			//before, but keeps a label of its own
+		const bool can_wait = DeviceById::canWait(contact);
+		if (!can_wait && !DeviceById::keptId(contact).waits) continue;
+		if (!m_labels_before.contains(contact))
+			m_labels_before.insert(contact, DeviceById::keptId(contact));
+		DeviceById::setKeptId(contact, can_wait && contact == m_element
+							  ? m_waiting_id : DeviceById::KeptId());
+	}
+}
+
 /**
 	@brief LinkElementCommand::undo
 	Undo this command
 */
 void LinkElementCommand::undo()
 {
-	if(m_element->diagram()) m_element->diagram()->showMe();
+	if(m_element->diagram() && !m_quiet) m_element->diagram()->showMe();
 	const auto groups = partnerGroups(m_element);
 
 	//Clear group index for slave elements when undoing
@@ -450,6 +509,8 @@ void LinkElementCommand::undo()
 		master->applyContactGroupLabels(slave, it.value());
 		fillPlcInformation(master, slave, it.value());
 	}
+	for (auto it = m_labels_before.cbegin() ; it != m_labels_before.cend() ; ++it)
+		DeviceById::setKeptId(it.key(), it.value());
 	announceMoves(m_element, groups);
 	refreshCableLabelsForReport(m_element);
 	QUndoCommand::undo();
@@ -461,9 +522,10 @@ void LinkElementCommand::undo()
 */
 void LinkElementCommand::redo()
 {
-	if(m_element->diagram()) m_element->diagram()->showMe();
+	if(m_element->diagram() && !m_quiet) m_element->diagram()->showMe();
 	const auto groups = partnerGroups(m_element);
 	makeLink(m_linked_after);
+	updateWaitingIds();
 		//Again after an undo: a channel linked without an entry does not
 		//keep the one undo() gave back
 	if (m_element->linkType() == Element::Slave)
@@ -486,13 +548,21 @@ void LinkElementCommand::redo()
 		//dialog asks what to do. See reportLinkNeedsPotentialChoice() for
 		//what "disagree" checks and the bug fixed there (bugtracker #974).
 	if (m_first_redo && (m_element->linkType() & Element::AllReport) \
-		&& m_element->conductors().size() \
-		&& m_linked_after.size() && m_linked_after.first()->conductors().size())
+		&& !m_linked_after.isEmpty())
 	{
-		if (reportLinkNeedsPotentialChoice(m_element, m_linked_after.first()))
+			//One report, or those of a star: asked once for all of them,
+			//the source having a wire or not. The reports it was linked to
+			//before are one potential with it already
+		QList<Element *> added = m_linked_after;
+		added.removeIf([this](Element *other) {
+			return m_linked_before.contains(other);});
+		if (std::any_of(added.cbegin(), added.cend(),
+						[this](Element *other) {
+							return reportLinkNeedsPotentialChoice(m_element, other);}))
 		{
-			PotentialSelectorDialog psd(m_element, this);
-			psd.exec();
+			PotentialSelectorDialog psd(m_element, this, nullptr, added);
+			if (psd.hasChoice())
+				psd.exec();
 		}
 		m_first_redo = false;
 	}
@@ -533,10 +603,19 @@ void LinkElementCommand::redo()
 bool LinkElementCommand::reportLinkNeedsPotentialChoice(Element *element_a, Element *element_b)
 {
 	if (!element_a || !element_b) return false;
-	if (element_a->conductors().isEmpty() || element_b->conductors().isEmpty()) return false;
-		//A pipe or a signal has no potential: each side keeps its properties
-	Conductor *wire_a = Conductor::firstWire(element_a->conductors());
-	Conductor *wire_b = Conductor::firstWire(element_b->conductors());
+		//A pipe or a signal has no potential: each side keeps its properties.
+		//A report with no wire has the potential of the star it is part of
+	const auto wireOf = [](Element *report) {
+		Conductor *wire = Conductor::firstWire(report->conductors());
+		for (Terminal *own : report->terminals()) {
+			if (own->medium() != TerminalData::Electrical) continue;
+			for (Terminal *other : relatedPotentialTerminal(own))
+				if (!wire) wire = Conductor::firstWire(other->conductors());
+		}
+		return wire;
+	};
+	Conductor *wire_a = wireOf(element_a);
+	Conductor *wire_b = wireOf(element_b);
 	if (!wire_a || !wire_b) return false;
 
 	QSet<Conductor *> c_list;

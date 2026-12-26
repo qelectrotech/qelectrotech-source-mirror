@@ -21,6 +21,7 @@
 #include "autoNum/elementautonumschemecommand.h"
 #include "copyfragment.h"
 #include "dataBase/projectdatabase.h"
+#include "devicebyid.h"
 #include "diagram.h"
 #include "diagramcontext.h"
 #include "itemgroups.h"
@@ -104,6 +105,7 @@ namespace
 		for (const QString &key : {QStringLiteral("formula"), QStringLiteral("label"),
 								   QStringLiteral("comment"), QStringLiteral("location")})
 			info.addValue(key, QString());
+		DeviceById::forgetWait(info);
 		for (const QString &key : {
 				QETInformation::ELMT_PLC_TYPE, QETInformation::ELMT_PLC_ADDRESS,
 				QETInformation::ELMT_PLC_FUNCTION, QETInformation::ELMT_PLC_COMMENT,

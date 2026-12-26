@@ -288,14 +288,18 @@ bool ConductorCreator::setUpPropertieToUse()
 	there is none to take when the conductors are to be pipes or signals,
 	by the terminal they start from (@see hubTerminal).
 	@param terminals_list the terminals to inspect
+	@param any_medium also look at the wires of a terminal that is not
+	electrical: media may be mixed, and a wire can end on a pipe's terminal
 	@return c_list QList<Conductor *>
 */
-QList<Conductor *> ConductorCreator::existingPotential(const QList<Terminal *> &terminals_list)
+QList<Conductor *> ConductorCreator::existingPotential(const QList<Terminal *> &terminals_list,
+		bool any_medium)
 {
 	QList<Conductor *> c_list;
 	QList<QSet<Conductor *>> potentials;
 	if (terminals_list.isEmpty()
-		|| hubTerminal(terminals_list)->medium() != TerminalData::Electrical) {
+		|| (!any_medium
+			&& hubTerminal(terminals_list)->medium() != TerminalData::Electrical)) {
 		return c_list;
 	}
 

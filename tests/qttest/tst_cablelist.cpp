@@ -989,7 +989,8 @@ class tst_cablelist : public QObject
 	{
 		const QStringList keys{QStringLiteral("article_number"),
 							   QStringLiteral("machine_manufacturer_reference"),
-							   QStringLiteral("supplier")};
+							   QStringLiteral("supplier"),
+							   QStringLiteral("ean")};
 		QETProject project;
 		project.addNewDiagram();
 		Cable *w1 = cable(project, QStringLiteral("W1"));
@@ -997,6 +998,7 @@ class tst_cablelist : public QObject
 		properties.article_number = QStringLiteral("100234");
 		properties.machine_manufacturer_reference = QStringLiteral("M-77");
 		properties.supplier = QStringLiteral("Shop B");
+		properties.ean = QStringLiteral("4006381333931");
 		QVERIFY(properties != w1->properties());
 		w1->setProperties(properties);
 		Cable *w2 = cable(project, QStringLiteral("W2"));
@@ -1017,6 +1019,7 @@ class tst_cablelist : public QObject
 		QCOMPARE(row.value(keys.at(0)), QStringLiteral("100234"));
 		QCOMPARE(row.value(keys.at(1)), QStringLiteral("M-77"));
 		QCOMPARE(row.value(keys.at(2)), QStringLiteral("Shop B"));
+		QCOMPARE(row.value(keys.at(3)), QStringLiteral("4006381333931"));
 		QCOMPARE(CableList::labelOf(keys.at(0)), QStringLiteral("Article number"));
 		QCOMPARE(CableList::labelOf(QStringLiteral("manufacturer_reference")),
 				 QStringLiteral("Order number"));
@@ -1024,15 +1027,16 @@ class tst_cablelist : public QObject
 		project.dataBase()->updateDB();
 		QString error;
 		QSqlQuery query = project.dataBase()->newQuery(QStringLiteral(
-			"SELECT designation, article_number, internal_number, supplier "
+			"SELECT designation, article_number, internal_number, supplier, ean "
 			"FROM qet_cables"), &error);
 		QVERIFY2(error.isEmpty(), qPrintable(error));
 		QStringList rows;
 		while (query.next())
 			rows << query.value(0).toString() + "|" + query.value(1).toString()
-					+ "|" + query.value(2).toString() + "|" + query.value(3).toString();
-		QCOMPARE(rows, QStringList({QStringLiteral("W1|100234|M-77|Shop B"),
-									QStringLiteral("W2|||")}));
+					+ "|" + query.value(2).toString() + "|" + query.value(3).toString()
+					+ "|" + query.value(4).toString();
+		QCOMPARE(rows, QStringList({QStringLiteral("W1|100234|M-77|Shop B|4006381333931"),
+									QStringLiteral("W2||||")}));
 	}
 
 		//What a cable type is bought as. The designation column is the
@@ -1045,6 +1049,8 @@ class tst_cablelist : public QObject
 		record.setValue(QStringLiteral("manufacturer"), QStringLiteral("Maker A"));
 		record.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("CAB-1"));
 		record.setValue(QStringLiteral("supplier"), QStringLiteral("Shop B"));
+			//As the online catalogue names it
+		record.setValue(QStringLiteral("GTIN"), QStringLiteral("4006381333931"));
 		CableProperties properties;
 		properties.machine_manufacturer_reference = QStringLiteral("of the old type");
 		CableTypeList::fillPart(record, true, &properties);
@@ -1052,6 +1058,7 @@ class tst_cablelist : public QObject
 		QCOMPARE(properties.manufacturer, QStringLiteral("Maker A"));
 		QCOMPARE(properties.manufacturer_reference, QStringLiteral("CAB-1"));
 		QCOMPARE(properties.supplier, QStringLiteral("Shop B"));
+		QCOMPARE(properties.ean, QStringLiteral("4006381333931"));
 		QVERIFY(properties.machine_manufacturer_reference.isEmpty());
 		CableTypeList::fillPart(record, false, &properties);
 		QVERIFY(properties.article_number.isEmpty());
