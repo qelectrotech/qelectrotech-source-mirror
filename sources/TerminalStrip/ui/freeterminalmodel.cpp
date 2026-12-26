@@ -408,12 +408,27 @@ void FreeTerminalModel::fillTerminalVector()
         ElementProvider provider_(m_project);
         auto free_terminal_vector = provider_.freeTerminalBlocks();
 
-        std::sort(free_terminal_vector.begin(), free_terminal_vector.end(),
-                  [](TerminalElement *a, TerminalElement *b)
+            //The label is worked out from its formula again on every read
+            //(@sa Element::withActualLabel()), so work it out once a
+            //terminal here rather than once every comparison of the sort
+        QVector<QPair<QString, TerminalElement *>> labelled;
+        labelled.reserve(free_terminal_vector.size());
+        for (TerminalElement *terminal : free_terminal_vector) {
+            labelled.append(qMakePair(terminal->elementData().m_informations
+                                          .value(QETInformation::ELMT_LABEL)
+                                          .toString(),
+                                      terminal));
+        }
+        std::sort(labelled.begin(), labelled.end(),
+                  [](const QPair<QString, TerminalElement *> &a,
+                     const QPair<QString, TerminalElement *> &b)
                   {
-                      return QETUtils::naturalLessThan(a->elementData().m_informations.value(QETInformation::ELMT_LABEL).toString(),
-                                                          b->elementData().m_informations.value(QETInformation::ELMT_LABEL).toString());
+                      return QETUtils::naturalLessThan(a.first, b.first);
                   });
+        free_terminal_vector.clear();
+        for (const auto &entry : labelled) {
+            free_terminal_vector.append(entry.second);
+        }
 
         for (const auto &terminal_ : free_terminal_vector) {
             m_terminal_vector.append(terminal_->realTerminal());
