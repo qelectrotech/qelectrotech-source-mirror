@@ -122,6 +122,7 @@ class ElementPictureFactory
 								 const QColor &color = QColor(),
 								 qreal iso_px_per_mm = 0);
 		QPixmap pixmap(const ElementsLocation &location);
+		QByteArray getSvg(const ElementsLocation &location);
 		ElementPictureFactory::primitives getPrimitives(const ElementsLocation &location);
 		void dropCache(const ElementsLocation &location);
 		QPicture pictureFromDefinition(const QDomElement &definition) const;
