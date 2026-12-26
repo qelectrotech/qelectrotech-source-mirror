@@ -4176,6 +4176,47 @@ QDomDocument QETProject::folioXml(Diagram *folio)
 }
 
 /**
+	@brief QETProject::buildFoliosHoldingElement
+	Build the folios not built yet (lazy folios) where the embedded
+	element @p location is placed: what a change to every placed one of
+	it needs, and no more
+*/
+void QETProject::buildFoliosHoldingElement(const ElementsLocation &location)
+{
+	const auto same = [this, &location](const QString &type) {
+		return ElementsLocation(type, this) == location;
+	};
+	const bool from_database = m_data_base.rowsFromDocument();
+	QList<Diagram *> to_build;
+	for (Diagram *d : std::as_const(m_diagrams_list))
+	{
+		if (d->isLoaded()) {
+			continue;
+		}
+		QSet<QString> types;
+		if (from_database) {
+			for (const projectDataBase::FolioSymbol &symbol : m_data_base.symbolsOnFolios({d->uuid()}))
+				types.insert(symbol.location);
+		} else {
+			for (const QDomElement &element_xml :
+				 QET::findInDomElement(d->deferredXml(),
+									   QStringLiteral("elements"),
+									   QStringLiteral("element")))
+				types.insert(element_xml.attribute(QStringLiteral("type")));
+		}
+		if (std::any_of(types.cbegin(), types.cend(), same))
+			to_build << d;
+	}
+	if (to_build.isEmpty()) {
+		return;
+	}
+	if (qEnvironmentVariableIntValue("QET_LAZY_FOLIOS_TRACE") == 1) {
+		qWarning().noquote() << "lazy folios:" << to_build.size() << "folios built for an edited element";
+	}
+	buildFolios(to_build);
+}
+
+/**
 	@brief QETProject::buildFoliosHoldingTables
 	Build the folios not built yet (lazy folios) that hold a drawn
 	table: what a list of the project's tables needs, and no more

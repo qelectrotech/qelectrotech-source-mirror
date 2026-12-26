@@ -176,6 +176,7 @@ class QETProject : public QObject
 														   bool free_only) const;
 		Element *buildSymbol(const QUuid &symbol);
 		void buildFoliosHoldingSymbols(const QSet<QUuid> &symbols);
+		void buildFoliosHoldingElement(const ElementsLocation &location);
 		void buildFoliosHoldingTables();
 		QSet<QUuid> symbolsOnUnbuiltFolios() const;
 		QDomDocument folioXml(Diagram *folio);
