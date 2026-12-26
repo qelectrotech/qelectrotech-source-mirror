@@ -93,6 +93,28 @@ class tst_editcollectionsource : public QObject
 			return element;
 		}
 
+			//A symbol with its terminals at -bottom and bottom, and two texts
+		static QString symbol(int bottom, int text_x, int size,
+				      const QString &bottom_uuid = QStringLiteral("{0e7c5a43-8d2e-4d0f-a6a1-3c3f6b0b7a02}"))
+		{
+			return QStringLiteral(
+				R"(<definition type="element" link_type="simple" width="20" height="50" hotspot_x="10" hotspot_y="25">)"
+				R"(<uuid uuid="{4b5c1b3e-2f7a-4b8e-9b55-0d8a5e2f1a10}"/><names><name lang="en">t</name></names><description>)"
+				R"(<line x1="0" y1="-%1" x2="0" y2="%1" style="line-style:normal;line-weight:normal;filling:none;color:black"/>)"
+				R"(<terminal x="0" y="-%1" orientation="n" uuid="{0e7c5a43-8d2e-4d0f-a6a1-3c3f6b0b7a01}"/>)"
+				R"(<terminal x="0" y="%1" orientation="s" uuid="%4"/>)"
+				R"(<dynamic_text x="%2" y="0" text_from="UserText" text_width="-1" font="Liberation Sans,%3,-1,5,50,0,0,0,0,0,Regular" uuid="{5ef9ecf5-8bdb-5177-b974-84399b5c28e4}"><text>1</text></dynamic_text>)"
+				R"(<dynamic_text x="%2" y="9" text_from="UserText" text_width="-1" font="Liberation Sans,%3,-1,5,50,0,0,0,0,0,Regular" uuid="{5ef9ecf5-8bdb-5177-b974-84399b5c28e5}"><text>2</text></dynamic_text>)"
+				R"(</description></definition>)").arg(bottom).arg(text_x).arg(size).arg(bottom_uuid);
+		}
+
+		static DynamicElementTextItem *text(Element *element, const QString &content)
+		{
+			for (DynamicElementTextItem *t : element->dynamicTextItems())
+				if (t->text() == content) return t;
+			return nullptr;
+		}
+
 		static QString frame(int w, int h, int hx, int hy)
 		{
 			return QStringLiteral(R"(width="%1" height="%2" hotspot_x="%3" hotspot_y="%4")")
@@ -152,17 +174,6 @@ class tst_editcollectionsource : public QObject
 			//text nobody touched on the folio; without it nothing moves
 		void savedWithMovedTerminals()
 		{
-			const auto symbol = [](int bottom, int text_x, int size, const QString &bottom_uuid) {
-				return QStringLiteral(
-					R"(<definition type="element" link_type="simple" width="20" height="50" hotspot_x="10" hotspot_y="25">)"
-					R"(<uuid uuid="{4b5c1b3e-2f7a-4b8e-9b55-0d8a5e2f1a10}"/><names><name lang="en">t</name></names><description>)"
-					R"(<line x1="0" y1="-%1" x2="0" y2="%1" style="line-style:normal;line-weight:normal;filling:none;color:black"/>)"
-					R"(<terminal x="0" y="-%1" orientation="n" uuid="{0e7c5a43-8d2e-4d0f-a6a1-3c3f6b0b7a01}"/>)"
-					R"(<terminal x="0" y="%1" orientation="s" uuid="%4"/>)"
-					R"(<dynamic_text x="%2" y="0" text_from="UserText" text_width="-1" font="Liberation Sans,%3,-1,5,50,0,0,0,0,0,Regular" uuid="{5ef9ecf5-8bdb-5177-b974-84399b5c28e4}"><text>1</text></dynamic_text>)"
-					R"(<dynamic_text x="%2" y="9" text_from="UserText" text_width="-1" font="Liberation Sans,%3,-1,5,50,0,0,0,0,0,Regular" uuid="{5ef9ecf5-8bdb-5177-b974-84399b5c28e5}"><text>2</text></dynamic_text>)"
-					R"(</description></definition>)").arg(bottom).arg(text_x).arg(size).arg(bottom_uuid);
-			};
 			const QString uuid = QStringLiteral("{0e7c5a43-8d2e-4d0f-a6a1-3c3f6b0b7a02}");
 			Element *element = place(symbol(20, 8, 4, uuid));
 			QVERIFY(element);
@@ -184,11 +195,6 @@ class tst_editcollectionsource : public QObject
 			auto *wire = new Conductor(bottom(element), top(other));
 			m_diagram->addItem(wire);
 			QCOMPARE(bottom(element)->dockConductor(), QPointF(200, 220));
-			const auto text = [](Element *e, const QString &content) {
-				for (DynamicElementTextItem *t : e->dynamicTextItems())
-					if (t->text() == content) return t;
-				return static_cast<DynamicElementTextItem *>(nullptr);
-			};
 			QVERIFY(text(element, "1") && text(element, "2"));
 			text(element, "2")->setPos(-30, 9);
 
@@ -225,6 +231,40 @@ class tst_editcollectionsource : public QObject
 			QCOMPARE(bottom(element)->dockConductor(), QPointF(200, 210));
 			delete element;
 			delete other;
+		}
+
+			//A text given another width, height or alignment on the folio
+			//was laid out there: it stays, wherever it stands
+		void textResizedOnTheFolioStays_data()
+		{
+			QTest::addColumn<QString>("change");
+			for (const char *change : {"width", "height", "alignment"})
+				QTest::newRow(change) << QString::fromLatin1(change);
+		}
+
+		void textResizedOnTheFolioStays()
+		{
+			QFETCH(QString, change);
+			Element *element = place(symbol(20, 8, 4));
+			QVERIFY(element);
+			DynamicElementTextItem *resized = text(element, "2");
+			QVERIFY(resized);
+			if (change == QLatin1String("width")) resized->setTextWidth(60);
+			else if (change == QLatin1String("height")) resized->setTextHeight(30);
+			else resized->setAlignment(Qt::AlignRight | Qt::AlignTop);
+			QCOMPARE(resized->pos(), QPointF(8, 9));
+			QDomDocument xml;
+			const QString width = resized->toXml(xml).attribute(QStringLiteral("text_width"));
+
+			Element::setEditFollowsMovedTerminals(true);
+			const QDomElement before = embedded().xml().cloneNode(true).toElement();
+			QVERIFY(embedded().setXml(document(symbol(10, 4, 2))));
+			QETElementEditor::redrawPlacedElements(embedded(), before);
+			QCOMPARE(text(element, "1")->pos(), QPointF(4, 0));
+			QCOMPARE(resized->toXml(xml).attribute(QStringLiteral("text_width")), width);
+			QCOMPARE(resized->pos(), QPointF(8, 9));
+			QCOMPARE(resized->font().pointSize(), 4);
+			delete element;
 		}
 
 			//Saved into the collection: the open project takes it over

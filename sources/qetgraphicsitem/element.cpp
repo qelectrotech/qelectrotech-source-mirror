@@ -4651,8 +4651,8 @@ bool Element::followMovedOrigin()
 	one has its own and none was added, removed or turned.
 
 	A placed symbol has its own copy of the texts of its symbol. Those still
-	laid out as in @p previous follow the definition too; the ones moved or
-	restyled on the folio stay as they are.
+	laid out as in @p previous follow the definition too; the ones moved,
+	resized or restyled on the folio stay as they are.
 
 	Not undoable, like the edition of the definition that calls it.
 	@param previous : the definition before it was edited, may be null: the
@@ -4720,6 +4720,19 @@ bool Element::followMovedTerminals(const QDomElement &previous)
 		QETUtils::fontFromString(f, text.attribute(QStringLiteral("font")));
 		return f;
 	};
+		//Given another width, height or alignment on the folio
+	const auto resized = [](const QDomElement &own, const QDomElement &text) {
+		const QString automatic = QStringLiteral("-1");
+		for (const QString &size : {QStringLiteral("text_width"), QStringLiteral("text_height")})
+			if (qAbs(own.attribute(size, automatic).toDouble()
+					 - text.attribute(size, automatic).toDouble()) >= 0.01)
+				return true;
+		const QString left = QStringLiteral("AlignLeft"), top = QStringLiteral("AlignTop");
+		return own.attribute(QStringLiteral("Halignment"), left)
+					!= text.attribute(QStringLiteral("Halignment"), left)
+				|| own.attribute(QStringLiteral("Valignment"), top)
+					!= text.attribute(QStringLiteral("Valignment"), top);
+	};
 	QList<DynamicElementTextItem *> texts = m_dynamic_text_list;
 	for (const QDomElement &old_text : parts(previous, QStringLiteral("dynamic_text"))) {
 		const QDomElement new_text = new_texts.value(uuid(old_text));
@@ -4735,6 +4748,7 @@ bool Element::followMovedTerminals(const QDomElement &previous)
 			if (!close(text->pos(), place(old_text))
 				|| text->font().family() != old_font.family()
 				|| !qFuzzyCompare(text->font().pointSizeF(), old_font.pointSizeF())
+				|| resized(own, old_text)
 				|| own.attribute(QStringLiteral("text_from")) != old_text.attribute(QStringLiteral("text_from"))
 				|| own.firstChildElement(QStringLiteral("info_name")).text()
 						!= old_text.firstChildElement(QStringLiteral("info_name")).text())
