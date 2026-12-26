@@ -1419,7 +1419,7 @@ void LinkSingleElementWidget::addUnbuiltRows()
 	QList<QUuid> uuids;
 	for (const auto &symbol : symbols)
 		uuids << symbol.uuid;
-	const QHash<QUuid, projectDataBase::LinkRow> rows = project->dataBase()->linkRows(uuids);
+	const QHash<QUuid, projectDataBase::LinkRow> rows = project->dataBase()->linkRows(uuids, reports);
 	QHash<QUuid, Diagram *> folios;
 	for (Diagram *folio : project->folios())
 		folios.insert(folio->uuid(), folio);

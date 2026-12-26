@@ -21,7 +21,6 @@
 #include "autoNum/elementautonumschemecommand.h"
 #include "devicebyid.h"
 #include "diagram.h"
-#include "elementprovider.h"
 #include "itemgroups.h"
 #include "qetproject.h"
 #include "qetgraphicsitem/conductortextitem.h"
@@ -156,24 +155,24 @@ QSet<Element *> PasteDiagramCommand::linkToFormerPartners(
 		const QHash<Element *, QList<std::pair<QUuid, int>>> &links)
 {
 	QSet<Element *> linked;
-	const ElementProvider provider(diagram->project());
 	for (Element *e : std::as_const(content.m_elements))
 	{
 		for (const auto &link : links.value(e))
 		{
-			const QList<Element *> found = provider.fromUuids({link.first});
-			if (found.isEmpty()
-				|| !LinkElementCommand::isLinkable(e, found.first())) {
+				//Builds the folio of this partner only (lazy folios)
+			Element *partner = diagram->project()->buildSymbol(link.first);
+			if (!partner || !LinkElementCommand::isLinkable(e, partner)) {
 				continue;
 			}
 				//Set from the side that has one partner only: a link
 				//command replaces the partners of the symbol it is for
-			Element *partner = found.first();
 			const bool many = e->linkType() == Element::Master
 					|| e->isReportStar();
 			auto *command = new LinkElementCommand(many ? partner : e, this);
 			command->setLink(many ? e : partner);
 			command->setGroupIndex(link.second);
+				//A contact may be on another folio: the one pasted on stays
+			command->setQuiet(true);
 			linked << e;
 		}
 	}

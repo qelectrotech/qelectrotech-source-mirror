@@ -22,6 +22,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/assignvariables.h"
 #include "diagram.h"
+#include "diagramevent/diagrameventaddpaste.h"
 #include "diagramview.h"
 #include "editor/ui/qetelementeditor.h"
 #include "exportdialog.h"
@@ -40,6 +41,8 @@
 #include "undocommand/movediagramcommand.h"
 #include "undocommand/removediagramcommand.h"
 #include "undocommand/removeunreconnectedwirescommand.h"
+
+#include <utility>
 
 /**
 	Constructeur
@@ -1443,10 +1446,64 @@ void ProjectView::tabChanged(int tab_id)
 	if (m_diagram_ids[tab_id] != nullptr)
 		m_diagram_ids[tab_id]->diagram()->diagramActivated();
 
-		//Clear the event interface of the previous diagram
-	if (DiagramView *dv = m_diagram_ids[m_previous_tab_index])
-		dv->diagram()->clearEventInterface();
-	m_previous_tab_index = tab_id;
+		//The same folio at another place among the tabs: its tool goes on.
+		//The tab itself is read, m_diagram_ids may not follow the move yet
+	auto *shown = qobject_cast<DiagramView *>(m_tab->widget(tab_id));
+	DiagramView *previous = m_previous_view;
+	m_previous_view = shown;
+	if (!previous || previous == shown) {
+		return;
+	}
+
+		//Clear the event interface of the previous diagram. A paste still
+		//waiting for its click goes on to the folio shown now
+	const auto *paste = qobject_cast<DiagramEventAddPaste *>(
+			previous->diagram()->eventInterface());
+	if (paste && paste->isRunning()
+		&& paste->placement() != DiagramEventAddPaste::InPlace) {
+		m_carried_paste = paste->fragment();
+		m_carried_at_origin =
+				paste->placement() == DiagramEventAddPaste::AtOrigin;
+		m_carried_lock_x = paste->xIsLocked();
+		m_carried_lock_y = paste->yIsLocked();
+	}
+	previous->diagram()->clearEventInterface();
+
+		//Later: an undo shows the folio before it does its work, and what
+		//is pasted depends on what it does (CutPaste::isMove())
+	if (!m_carried_paste.isEmpty()) {
+		QTimer::singleShot(0, this, &ProjectView::carryPasteOn);
+	}
+}
+
+/**
+	@brief ProjectView::carryPasteOn
+	Take up on the folio shown the paste that was still on the mouse when
+	the folio changed, see tabChanged()
+*/
+void ProjectView::carryPasteOn()
+{
+	const QString fragment = std::exchange(m_carried_paste, QString());
+	DiagramView *shown = currentDiagram();
+	if (fragment.isEmpty() || !shown || shown->diagram()->isReadOnly()
+		|| shown->diagram()->eventInterfaceIsRunning()) {
+		return;
+	}
+
+		//The pointer is on the tabs: from the middle of the folio, the
+		//items join it at its first move over the folio. It is left there:
+		//the button may still be down on the tab, which would follow it
+	auto *paste = new DiagramEventAddPaste(
+			shown->diagram(),
+			shown->mapToScene(shown->viewport()->rect().center()),
+			m_carried_at_origin ? DiagramEventAddPaste::AtOrigin
+								: DiagramEventAddPaste::UnderCursor,
+			fragment, false);
+	shown->diagram()->setEventInterface(paste);
+	if (paste->isRunning() && (m_carried_lock_x || m_carried_lock_y)) {
+		paste->setLocks(m_carried_lock_x, m_carried_lock_y);
+	}
+	shown->setFocus(Qt::OtherFocusReason);
 }
 
 /**

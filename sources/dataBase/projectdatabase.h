@@ -500,7 +500,8 @@ class projectDataBase : public QObject
 			QString label, comment, sub_kind, position;
 			QString wire_number, wire_function, wire_voltage, wire_colour, wire_section;
 		};
-		QHash<QUuid, LinkRow> linkRows(const QList<QUuid> &elements) const;
+		QHash<QUuid, LinkRow> linkRows(const QList<QUuid> &elements,
+									bool wires = true) const;
 			/// A wire placed on a folio: its text and the kinds of the
 			/// symbols at its ends (ElementData::typeToString()); its
 			/// medium, as the file writes it (empty for an electrical one)
