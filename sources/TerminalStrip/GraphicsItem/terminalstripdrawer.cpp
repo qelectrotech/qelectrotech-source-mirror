@@ -310,6 +310,7 @@ struct TargetBox
 	QVector<QString> lines; ///<One line per field, empty when there is no box
 	bool core_targets{false};
 	qreal bar_2_y{0};       ///<Cross bar the cable ends on
+	qreal end_zone{0};      ///<Where the settings alone would put that bar
 	qreal cable_x{0};       ///<Middle of the cable the box hangs on
 	qreal min_x{0};         ///<Cross bar the box spans
 	qreal max_x{0};
@@ -354,6 +355,48 @@ QFont boxFont(const QFont &font, const QVector<QString> &lines, qreal room)
 }
 
 /**
+ * @brief cableNamesEnd
+ * How deep the cables of @a cells reach at least when their names stand
+ * past the wires on the same side, which reach @a wires_depth. One depth
+ * for all of them, so that their ends stand in a row. 0 when the names
+ * do not stand there: nothing in a project which does not use the sides of
+ * its terminals. The same for every cell: worked out once for all of them.
+ */
+qreal cableNamesEnd(const QVector<CableCell> &cells, const QFont &font,
+					qreal wires_depth)
+{
+	if (wires_depth <= 0
+		|| std::none_of(cells.cbegin(), cells.cend(), [](const auto &cell) {
+				return cell.name_past_wires; })) {
+		return 0;
+	}
+	const QFontMetricsF metrics{font};
+	qreal name{0}, shield{0};
+	for (const auto &cell : cells) {
+		name = qMax(name, metrics.horizontalAdvance(cell.cable));
+			//The ellipse of a shield stands between the name and the end
+		if (cell.shield || cell.shielded) {
+			shield = 18;
+		}
+	}
+	return wires_depth + name + 4 + shield;
+}
+
+/**
+ * @brief longerCable
+ * How much longer than the settings say a cable is drawn to reach
+ * @a names_end (cableNamesEnd())
+ * @param edge : outward coordinate of the terminals the cable starts at
+ */
+qreal longerCable(qreal names_end, const TerminalStripLayoutPattern &pattern,
+				  qreal edge)
+{
+	return names_end <= 0 ? 0
+		: qMax<qreal>(0, names_end - (edge + pattern.m_cable_wire_length
+									  + qMax<qreal>(0, pattern.m_cable_length)));
+}
+
+/**
  * @brief targetBoxes
  * Where the boxes naming where the cables go stand, and how big they
  * are. Every box is measured first -- the lines of the target at the
@@ -370,6 +413,7 @@ QVector<TargetBox> targetBoxes(const QVector<CableCell> &cells,
 							   const QFont &font,
 							   qreal minimum_box_depth = 0)
 {
+	const qreal names_end{cableNamesEnd(cells, font, minimum_box_depth)};
 	QVector<TargetBox> boxes;
 	const qreal wire_length{pattern.m_cable_wire_length};
 	if (wire_length <= 0) {
@@ -418,7 +462,9 @@ QVector<TargetBox> targetBoxes(const QVector<CableCell> &cells,
 		const auto &first_wire{cells.at(wires.first())};
 		TargetBox box;
 		box.first = first;
-		box.bar_2_y = max_bottom + wire_length + cable_length;
+		box.end_zone = max_bottom + wire_length + cable_length;
+		box.bar_2_y = box.end_zone
+			+ longerCable(names_end, pattern, max_bottom);
 		box.min_x = first_wire.x;
 		box.max_x = cells.at(wires.last()).x;
 		box.cable_x = (box.min_x + box.max_x) / 2;
@@ -499,6 +545,8 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 				const TerminalStripLayoutPattern &pattern, bool above,
 				qreal minimum_box_depth)
 {
+	const qreal names_end{cableNamesEnd(cells, painter->font(),
+										minimum_box_depth)};
 	const qreal wire_length{pattern.m_cable_wire_length};
 	if (wire_length <= 0 || cells.isEmpty()) {
 		return;
@@ -624,7 +672,8 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 		const qreal max_x{wires.last().x};
 		const qreal cable_x{(min_x + max_x) / 2};
 		const qreal bar_1_y{max_bottom + wire_length};
-		const qreal bar_2_y{bar_1_y + cable_length};
+		const qreal longer{longerCable(names_end, pattern, max_bottom)};
+		const qreal bar_2_y{bar_1_y + cable_length + longer};
 
 			//Wires between the terminals and the cable
 		for (const auto &wire : std::as_const(wires))
@@ -721,9 +770,11 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 			painter->restore();
 		}
 
-			//Name of the cable, at the left of the cable, above the ellipse
+			//Name of the cable, at the left of the cable, above the ellipse,
+			//and past the writing of the wires when they share this edge
 		const qreal name_width{font_metrics.horizontalAdvance(cells.at(first).cable)};
-		const qreal name_top{bar_1_y};
+		const qreal name_top{cells.at(first).name_past_wires
+							 ? qMax(bar_1_y, minimum_box_depth) : bar_1_y};
 		const qreal name_bottom{ring ? ellipse_y - ellipse_ry : bar_2_y};
 		painter->save();
 		painter->translate(cable_x - 2, y((name_top + name_bottom) / 2)
@@ -886,12 +937,12 @@ void drawWires(QPainter *painter, const QVector<Helpers::WireCell> &cells,
 		//Every target stands at the same height above the highest of		//the terminals the wires end at
 	qreal top_edge{0};
 		//and the targets of the wires leaving at the bottom edge at the
-		//same depth under it (issue #2136)
+		//same depth under the lowest of them (issue #2136)
 	qreal bottom_edge{0};
 	bool any_below{false};
 	for (const Helpers::WireCell &cell : cells) {
 		if (cell.below) {
-			bottom_edge = any_below ? qMin(bottom_edge, cell.top) : cell.top;
+			bottom_edge = any_below ? qMax(bottom_edge, cell.top) : cell.top;
 			any_below = true;
 		} else {
 			top_edge = qMax(top_edge, cell.top);
@@ -1047,7 +1098,7 @@ qreal wiresBottom(const QVector<Helpers::WireCell> &cells,
 	bool any_below{false};
 	for (const Helpers::WireCell &cell : cells) {
 		if (cell.below) {
-			bottom_edge = any_below ? qMin(bottom_edge, cell.top) : cell.top;
+			bottom_edge = any_below ? qMax(bottom_edge, cell.top) : cell.top;
 			any_below = true;
 		}
 	}
@@ -1120,9 +1171,15 @@ QVector<CableCell> cableCells(const AbstractTerminalStripInterface &strip,
 			const auto terminal_rect{terminalRect(pattern, index_,
 												 real_terminal_vector[i])};
 			const auto size = cells.size();
-			Helpers::appendCableCells(cells, strip, real_terminal_vector[i],
+				//A terminal with wires at both edges shares each edge
+				//between its cables and its wires there
+			const auto &real_t = real_terminal_vector[i];
+			const int places = real_t && real_t->usesEdges()
+				? Helpers::splitByEdge(*real_t, real_t->wires()).places(above)
+				: -1;
+			Helpers::appendCableCells(cells, strip, real_t,
 				QRectF{x_offset, terminal_rect.top(), terminal_rect.width(),
-					   terminal_rect.height()}, above, -1, shields);
+					   terminal_rect.height()}, above, places, shields);
 			if (cells.size() == size) cells.append(CableCell{});
 			x_offset += terminal_rect.width();
 		}
@@ -1167,6 +1224,18 @@ QVector<Helpers::WireCell> wireCells(const AbstractTerminalStripInterface &strip
 					//carries two, spread over its width the way the
 					//levels of a terminal are spread over the body
 				const auto cables = Helpers::upperCableCount(strip, *real_t);
+				const auto split = Helpers::splitByEdge(*real_t, wires);
+				if (split.split)
+				{
+					Helpers::appendSplitWires(cells, split, wires,
+						QRectF{x_offset, terminal_rect.y(),
+							   terminal_rect.width(), terminal_rect.height()},
+						cables,
+						static_cast<int>(real_t->cableConnections().size()) - cables,
+						real_t->clampingPointCount());
+					x_offset += terminal_rect.width();
+					continue;
+				}
 				const auto xs = Helpers::wireXs(x_offset, terminal_rect.width(), cables,
 												wires, real_t->clampingPointCount());
 				for (auto w = 0 ; w < wires.size() ; ++w)
@@ -1711,12 +1780,83 @@ void Helpers::drawCables(QPainter *painter, const QVector<CableCell> &cells,
 									minimum_box_depth);
 }
 
+bool Helpers::cableIsAbove(const AbstractTerminalStripInterface &strip,
+						   const CableConnection &cable)
+{
+	return cable.edge == Edge::Automatic ? strip.cableAbove(cable.key())
+										 : cable.edge == Edge::Top;
+}
+
+Helpers::WireSplit Helpers::splitByEdge(
+	const AbstractRealTerminalInterface &terminal, const WireSplit::Wires &wires)
+{
+	WireSplit result;
+	if (!terminal.usesEdges()
+		|| std::none_of(wires.cbegin(), wires.cend(), [](const auto &wire) {
+				return wire.edge != Edge::Automatic; })) {
+		return result;
+	}
+	result.split = true;
+	for (const auto &wire : wires) {
+		(wire.edge == Edge::Bottom ? result.bottom : result.top) << wire;
+	}
+		//Drawn at their clamping points, the wires of one side stand in
+		//the order of the points used there
+	const bool by_point = wiresByClampingPoint(wires,
+											   terminal.clampingPointCount());
+	const auto places = [by_point](WireSplit::Wires side, int &count) {
+		if (!by_point) {
+			count = static_cast<int>(side.size());
+			return side;
+		}
+		QList<int> points;
+		for (const auto &wire : std::as_const(side)) {
+			if (!points.contains(wire.clamping_point)) {
+				points << wire.clamping_point;
+			}
+		}
+		std::sort(points.begin(), points.end());
+		for (auto &wire : side) {
+			wire.clamping_point = static_cast<int>(
+					points.indexOf(wire.clamping_point)) + 1;
+		}
+		count = static_cast<int>(points.size());
+		return side;
+	};
+	result.top_places = places(result.top, result.top_count);
+	result.bottom_places = places(result.bottom, result.bottom_count);
+	return result;
+}
+
+void Helpers::appendSplitWires(QVector<WireCell> &cells, const WireSplit &split,
+							   const WireSplit::Wires &wires, const QRectF &rect,
+							   int upper_cables, int lower_cables,
+							   int point_count)
+{
+	const auto append = [&](const WireSplit::Wires &side,
+							const QVector<qreal> &xs, bool below) {
+		for (qsizetype i = 0 ; i < side.size() ; ++i) {
+			WireCell cell;
+			cell.x = xs.at(i);
+			cell.top = below ? rect.bottom() : rect.top();
+			cell.below = below;
+			cell.target = wireTarget(side.at(i), wires, point_count);
+			cell.definition = side.at(i).definition;
+			cells.append(cell);
+		}
+	};
+	append(split.top, wireXs(rect.x(), rect.width(), upper_cables,
+							 split.top_places, split.top_count), false);
+	append(split.bottom, wireXs(rect.x(), rect.width(), lower_cables,
+								split.bottom_places, split.bottom_count), true);
+}
+
 int Helpers::upperCableCount(const AbstractTerminalStripInterface &strip,
 							 const AbstractRealTerminalInterface &terminal)
 {
 	int count = 0;
 	for (const auto &cable : terminal.cableConnections()) {
-		if (strip.cableAbove(cable.key())) ++count;
+		if (cableIsAbove(strip, cable)) ++count;
 	}
 	return count;
 }
@@ -1730,7 +1870,7 @@ void Helpers::appendCableCells(
 	if (!terminal) return;
 	auto cables = terminal->cableConnections();
 	cables.removeIf([&strip, above](const auto &cable) {
-		return strip.cableAbove(cable.key()) != above;
+		return cableIsAbove(strip, cable) != above;
 	});
 	if (cables.isEmpty()) return;
 		//The places of the wires on the same side, after the cables:
@@ -1762,6 +1902,7 @@ void Helpers::appendCableCells(
 		cell.terminal = terminal;
 		cell.cable_uuid = cable.uuid;
 		cell.cable_slot = cable.slot;
+		cell.name_past_wires = terminal->usesEdges();
 		cells.append(cell);
 	}
 }
@@ -1776,9 +1917,13 @@ QRectF Helpers::upperCableBounds(const QVector<CableCell> &cells,
 	const auto length = pattern.m_cable_wire_length
 		+ qMax<qreal>(0, pattern.m_cable_length)
 		+ qMax<qreal>(0, pattern.m_cable_end_length);
+	const auto names_end = ::TerminalStripDrawer::cableNamesEnd(
+		cells, pattern.font(), minimum_box_depth);
 	for (const auto &cell : cells) {
 		if (cell.cable.isEmpty()) continue;
-		const auto depth = qMax(length, metrics.horizontalAdvance(cell.cable));
+		const auto depth = qMax(length, metrics.horizontalAdvance(cell.cable))
+			+ ::TerminalStripDrawer::longerCable(
+				names_end, pattern, cell.bottom);
 		const auto margin = qMax<qreal>(12, metrics.height() + 4);
 		bounds = bounds.united(QRectF{cell.x - margin, -cell.bottom - depth - 8,
 									 2 * margin, depth + 8});
@@ -1893,7 +2038,17 @@ qreal Helpers::cableBoxesExtraDepth(const QVector<CableCell> &cells,
 			//How much deeper than the end zone the strip reserves this box
 			//stands -- the zone is the room of the box, a box set lower
 			//than the others needs room the strip must reserve too
-		extra = qMax(extra, box_.bottom() - (box_.bar_2_y + end_length));
+		extra = qMax(extra, box_.bottom() - (box_.end_zone + end_length));
+	}
+		//A cable with nothing to name at its end has no box, but can be
+		//drawn longer too
+	const qreal names_end{::TerminalStripDrawer::cableNamesEnd(
+		cells, pattern.font(), minimum_box_depth)};
+	for (const auto &cell : cells) {
+		if (!cell.cable.isEmpty()) {
+			extra = qMax(extra, ::TerminalStripDrawer::longerCable(
+				names_end, pattern, cell.bottom));
+		}
 	}
 	return qMax<qreal>(0, extra);
 }
@@ -1903,10 +2058,13 @@ QRectF Helpers::coreTargetBoxBounds(const QVector<CableCell> &cells,
 								   qreal minimum_box_depth)
 {
 	QRectF bounds;
-	if (!QetSettings::stripCableCoreTargetsShown()) return bounds;
+	const bool sides = std::any_of(cells.cbegin(), cells.cend(),
+			[](const auto &cell) { return cell.name_past_wires; });
+	if (!sides && !QetSettings::stripCableCoreTargetsShown()) return bounds;
 	for (const auto &box : ::TerminalStripDrawer::targetBoxes(
 			 cells, pattern, pattern.font(), minimum_box_depth)) {
-		if (box.core_targets) {
+			//A box is wider than its terminal when its text is
+		if (box.core_targets || sides) {
 			bounds = bounds.united(QRectF{box.cable_x - box.width / 2,
 										 box.top, box.width, box.height});
 		}
@@ -2134,11 +2292,11 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					? real->cableConnections() : QVector<CableConnection>();
 				const bool have_upper_cable = std::any_of(
 					cables.cbegin(), cables.cend(), [this](const auto &cable) {
-						return m_strip->cableAbove(cable.key());
+						return Helpers::cableIsAbove(*m_strip, cable);
 					});
 				const bool have_lower_cable = std::any_of(
 					cables.cbegin(), cables.cend(), [this](const auto &cable) {
-						return !m_strip->cableAbove(cable.key());
+						return !Helpers::cableIsAbove(*m_strip, cable);
 					});
                     //Draw terminal rect, filled with the color of the terminal (if any)
 				const auto colors_{terminalColors(real_terminal_vector[i])};
@@ -2219,10 +2377,22 @@ void TerminalStripDrawer::paint(QPainter *painter)
 					const bool own_stub{QetSettings::stripWiresShown()
 						&& real_terminal_vector[i]
 						&& real_terminal_vector[i]->hasWire()};
+						//Wires leaving at the bottom edge take the place
+						//of the connection there instead
+					bool upper_stub{own_stub}, lower_stub{false};
+					if (own_stub && real->usesEdges())
+					{
+						const auto split = Helpers::splitByEdge(*real, real->wires());
+						if (split.split) {
+							upper_stub = !split.top.isEmpty();
+							lower_stub = !split.bottom.isEmpty();
+						}
+					}
 						//The cable replace the connection under the terminal
 					drawConnections(painter, terminal_rect,
 									m_pattern->m_connection_length,
-										!own_stub && !have_upper_cable, !have_lower_cable);
+										!upper_stub && !have_upper_cable,
+									!lower_stub && !have_lower_cable);
 				}
                     //Draw a stronger line if the current terminal have level
                     //and the current level is the first
@@ -2438,7 +2608,8 @@ void TerminalStripDrawer::paint(QPainter *painter)
 		painter->setPen(cable_pen);
 		painter->setFont(m_pattern->font());
 		painter->setBrush(Qt::NoBrush);
-		Helpers::drawCables(painter, cable_cells, *m_pattern);
+		Helpers::drawCables(painter, cable_cells, *m_pattern, false,
+							Helpers::wiresBottom(wire_cells, *m_pattern));
 		Helpers::drawCables(painter, upper_cables, *m_pattern, true,
 							-Helpers::wiresTop(wire_cells, *m_pattern));
 			//The wires which end at the strip are drawn above it, in
@@ -2473,8 +2644,11 @@ QRectF TerminalStripDrawer::boundingRect() const
 		}
 
 			//The cables are drawn under the terminals
+		QVector<Helpers::WireCell> wire_cells;
+		qreal wires_bottom{0};
 		if (m_strip && m_pattern->m_cable_wire_length > 0)
 		{
+			wire_cells = wireCells(*m_strip, *m_pattern);
 			bool have_cable{false};
 			for (const auto &physical_t : m_strip->physicalTerminal())
 			{
@@ -2491,6 +2665,9 @@ QRectF TerminalStripDrawer::boundingRect() const
 				}
 			}
 
+				//The boxes of the cables stand past the wires which leave
+				//the strip at its bottom edge
+			wires_bottom = Helpers::wiresBottom(wire_cells, *m_pattern);
 			if (have_cable)
 			{
 					//4 is the diameter of the circle at the end of the wires.
@@ -2504,8 +2681,10 @@ QRectF TerminalStripDrawer::boundingRect() const
 										+ 4
 										+ Helpers::cableBoxesExtraDepth(
 											cableCells(*m_strip, *m_pattern),
-											*m_pattern));
+											*m_pattern, wires_bottom));
 			}
+			extra_bottom = std::max(extra_bottom,
+									wires_bottom - rect_.bottom());
 		}
 
 			//The wires are drawn above the terminals : the room they
@@ -2513,15 +2692,14 @@ QRectF TerminalStripDrawer::boundingRect() const
 		rect_.setBottom(rect_.bottom() + extra_bottom);
 		if (m_strip && m_pattern->m_cable_wire_length > 0)
 		{
-			const auto top = Helpers::wiresTop(wireCells(*m_strip, *m_pattern),
-											  *m_pattern);
+			const auto top = Helpers::wiresTop(wire_cells, *m_pattern);
 			rect_.setTop(qMin(rect_.top(), top));
 			rect_ = rect_.united(Helpers::upperCableBounds(
 				cableCells(*m_strip, *m_pattern, true), *m_pattern, -top));
 		}
-		if (m_strip && QetSettings::stripCableCoreTargetsShown()) {
+		if (m_strip) {
 			rect_ = rect_.united(Helpers::coreTargetBoxBounds(
-				cableCells(*m_strip, *m_pattern), *m_pattern));
+				cableCells(*m_strip, *m_pattern), *m_pattern, wires_bottom));
 		}
 
 			//The PE symbol beside a ring which goes to PE stands past

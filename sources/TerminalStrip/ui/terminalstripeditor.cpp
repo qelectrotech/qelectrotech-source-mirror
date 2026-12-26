@@ -1684,9 +1684,15 @@ void TerminalStripEditor::on_m_cable_sides_pb_clicked()
 	if (!m_current_strip || !m_project || m_project->isReadOnly()) return;
 	const auto strip = m_current_strip;
 	QMap<QString, QString> names;
+		//The cables with a core this choice is for: one whose connection
+		//points all have a side is drawn there
+	QSet<QString> free_cables;
 	for (const auto &terminal : strip->realTerminals()) {
 		for (const auto &cable : terminal->cableConnections()) {
 			names.insert(cable.key(), cable.name);
+			if (cable.edge == TerminalStripDrawer::Edge::Automatic) {
+				free_cables.insert(cable.key());
+			}
 		}
 	}
 
@@ -1705,6 +1711,7 @@ void TerminalStripEditor::on_m_cable_sides_pb_clicked()
 			side->addItem(tr("Below"), false);
 			side->addItem(tr("Above"), true);
 			side->setCurrentIndex(strip->cableAbove(it.key()) ? 1 : 0);
+			side->setEnabled(free_cables.contains(it.key()));
 			auto *label = new QLabel(it.value(), form_widget);
 			label->setTextFormat(Qt::PlainText);
 			label->setBuddy(side);
@@ -1714,7 +1721,15 @@ void TerminalStripEditor::on_m_cable_sides_pb_clicked()
 		scroll->setWidget(form_widget);
 		scroll->setWidgetResizable(true);
 		layout->addWidget(scroll);
-		dialog.resize(360, qMin(420, form_widget->sizeHint().height() + 85));
+		int height = form_widget->sizeHint().height() + 85;
+		if (free_cables.size() < names.size()) {
+			auto *help = new QLabel(tr("The cables in grey are drawn on the side "
+									   "their connection points have."), &dialog);
+			help->setWordWrap(true);
+			layout->addWidget(help);
+			height += help->heightForWidth(340) + layout->spacing();
+		}
+		dialog.resize(360, qMin(420, height));
 	}
 	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok |
 									   QDialogButtonBox::Cancel, &dialog);

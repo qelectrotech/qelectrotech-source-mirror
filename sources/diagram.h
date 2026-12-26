@@ -429,6 +429,7 @@ class Diagram : public QGraphicsScene
 			///wires which end at it. Does nothing while the setting for
 			///those wires is off.
 		void refreshTerminalStrips();
+		void refreshTerminalStripPlans();
 		QSet<Conductor *> selectedConductors() const;
 		DiagramContent content() const;
 		bool canRotateSelection() const;
