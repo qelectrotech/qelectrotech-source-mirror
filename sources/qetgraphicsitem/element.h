@@ -233,6 +233,13 @@ class Element : public QetGraphicsItem
 		void freezeNewAddedElement();
 		QString actualLabel() const;
 			/**
+				Work the label out again and keep it in the copy this
+				symbol stores, when the two differ: that copy follows a
+				renumbered sheet only when something writes it back.
+				@return whether the stored label was out of date
+			*/
+		bool refreshStoredLabel();
+			/**
 				What the drawing shows of the label and of the terminal
 				number, the terminal labelling of the project being
 				read (@sa QETProject::terminalLabelSplit). The label itself
@@ -619,6 +626,9 @@ class Element : public QetGraphicsItem
 							  const Element *drawn_on = nullptr) const;
 		void storeInformation();
 		projectDataBase *placedStore() const;
+			/// @p informations with the label worked out from its formula
+			/// again, the way the drawing shows it (@sa actualLabel())
+		DiagramContext withActualLabel(DiagramContext informations) const;
 		void appendTextsXml(QDomDocument &document, QDomElement &element) const;
 		void appendDataXml(QDomDocument &document, QDomElement &element) const;
 		void appendTerminalLabelsXml(QDomDocument &document, QDomElement &element) const;

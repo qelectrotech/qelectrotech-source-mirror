@@ -955,13 +955,17 @@ class tst_duplicatelabels : public QObject
 		QCOMPARE(groups.at(0).occurrences.at(0).label, QString("321"));
 		QCOMPARE(groups.at(1).occurrences.at(0).item.data(), coil);
 		QCOMPARE(groups.at(1).occurrences.at(0).label, QString("3-K1"));
-		// A frozen label keeps the text it was given on folio 1.
+		// Freezing keeps the label the sheet shows now: it is "3-K1" on
+		// folio 3, so freezing it must not bring back the "1-K1" of
+		// folio 1 -- and renaming the folio again must not move it.
 		coil->freezeLabel(true);
-		QCOMPARE(DuplicateLabels::displayedLabel(coil), QString("1-K1"));
+		QCOMPARE(DuplicateLabels::displayedLabel(coil), QString("3-K1"));
 		formula_wire->setFreezeLabel(true);
 		QCOMPARE(
 			DuplicateLabels::displayedLabel(formula_wire),
 			formula_wire->properties().text);
+		first->border_and_titleblock.setFolio("7");
+		QCOMPARE(DuplicateLabels::displayedLabel(coil), QString("3-K1"));
 	}
 
 	void removedSheetsDoNotJoinSignals()

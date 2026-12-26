@@ -113,9 +113,12 @@ namespace
 
 		/**
 		 * The name of the device @p element belongs to, as the folio
-		 * shows it: its own label, or for a contact linked to a coil,
-		 * which has no label of its own, the label of that coil -- the
-		 * very name its text shows on the folio (#2063).
+		 * shows it: its own label, or -- for a slave, whose label is a
+		 * copy of its master's -- that master's, read live through
+		 * actualLabel() (@sa Element::actualLabel()).
+		 * A contact which keeps no copy of its own shows the
+		 * label of the coil it is linked to: the very name its
+		 * text shows on the folio (#2063).
 		 *
 		 * A coil on a folio not built yet (lazy folios) is not linked to
 		 * the contact until its folio is built: its label is then read

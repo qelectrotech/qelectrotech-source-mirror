@@ -8002,6 +8002,13 @@ void QETProject::updateDiagramsFolioData()
 	for (int i = first ; i < total_folio ; ++ i) {
 		m_diagrams_list.at(i)->update();
 	}
+
+		//The numbers just worked out are the ones a formula makes a label
+		//of, and what each symbol stores of its own label was written
+		//under the ones before: the database writes them again at its
+		//next update, which saving the project always is
+		//(@sa projectDataBase::folioNumbersChanged())
+	m_data_base.folioNumbersChanged();
 }
 
 /**

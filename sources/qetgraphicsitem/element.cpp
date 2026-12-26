@@ -3103,7 +3103,11 @@ void Element::setElementInformations(DiagramContext dc)
 				Element *slave = it.key();
 				if (!slave)
 					continue;
-				if (slave->elementInformations().value(QETInformation::ELMT_LABEL).toString() == new_label)
+				//The slave's own copy, not elementInformations(): that
+				//one works the label out again from the master and so
+				//always reads as the new one, which would make this
+				//comparison skip the write forever (@sa withActualLabel())
+				if (slave->ownInformations().value(QETInformation::ELMT_LABEL).toString() == new_label)
 					continue;
 				DiagramContext ctx = slave->elementInformations();
 				ctx.addValue(QETInformation::ELMT_LABEL, new_label);
@@ -3111,6 +3115,80 @@ void Element::setElementInformations(DiagramContext dc)
 			}
 		}
 	}
+}
+
+/**
+	@brief Element::withActualLabel
+	@return @p informations with its label worked out from its formula
+	again, the way the drawing shows it (@sa actualLabel()).
+
+	The label of a symbol is kept twice: as the formula it is made from
+	(or, for a slave, as a copy of its master's label), and as the string
+	that gave. Only the worked out copy follows a renumbered sheet, so the
+	stored one is still the label of the sheet as it was numbered then --
+	and it is the stored one every reader which is not the drawing takes:
+	the file (toXml()) and the lists and plans which show a device's BMK.
+
+	A frozen label keeps the one it stores: freezing is what stops its
+	text fields from watching the sheet
+	(@sa DynamicElementTextItem::setupFormulaConnection()), so the
+	information must not start following it either. So does a symbol with
+	no folio to work the formula out from: actualLabel() would give the
+	formula as it is typed.
+
+	A worked out label which is empty is written as it is: a formula
+	which no longer gives anything, or a master whose label was emptied,
+	must not leave the old text behind.
+*/
+DiagramContext Element::withActualLabel(DiagramContext informations) const
+{
+	if (m_freeze_label || !diagram()) {
+		return informations;
+	}
+		//Only a label which can be worked out again is written: one
+		//made from a formula, or a PLC slave's copy of its master's
+		//label. Any other one is the stored one already, so writing it
+		//back would change nothing.
+	const QString worked_out = actualLabel();
+	const QString stored = informations
+			.value(QStringLiteral("label")).toString();
+	if (worked_out == stored) {
+		return informations;
+	}
+	informations.addValue(QStringLiteral("label"), worked_out);
+	return informations;
+}
+
+/**
+	@brief Element::refreshStoredLabel
+	Work this symbol's label out again and keep it in the copy it stores
+	(the one the file, the lists and the plans read), when the two differ.
+	That copy follows a renumbered sheet only when something writes it
+	back: a folio renumbered under the symbol writes no information of
+	its own, so without this the stored label would stay the one the sheet
+	had then (@sa withActualLabel()).
+
+	Nothing is written for a frozen label, which keeps the text it was
+	frozen with, nor for a symbol with no folio to work the formula out
+	from.
+
+	@return whether the stored label was out of date and has been written
+*/
+bool Element::refreshStoredLabel()
+{
+	if (m_freeze_label || !diagram()) {
+		return false;
+	}
+	const QString worked_out = actualLabel();
+	if (worked_out == m_data.m_informations
+			.value(QStringLiteral("label")).toString()) {
+		return false;
+	}
+	m_data.m_informations.addValue(QStringLiteral("label"), worked_out);
+		//The store keeps its own copy of the information, which is where
+		//elementData() and elementInformations() read it from
+	storeInformation();
+	return true;
 }
 
 /**
@@ -3122,7 +3200,8 @@ ElementData Element::elementData() const
 	ElementData data = m_data;
 	if (projectDataBase *store = placedStore())
 		data.m_informations = store->elementInformation(m_uuid);
-	data.m_informations = data.withCustomInfo(data.m_informations);
+	data.m_informations = withActualLabel(
+				data.withCustomInfo(data.m_informations));
 	return data;
 }
 
@@ -3130,13 +3209,17 @@ ElementData Element::elementData() const
 	@brief Element::elementInformations
 	@return this symbol's information: for a placed symbol the project's
 	store holds it, for one not placed
-	(a preview, the symbol editor) its own copy.
+	(a preview, the symbol editor) its own copy. The label in it is the
+	one the drawing shows, worked out from the formula again
+	(@sa withActualLabel()).
 */
 DiagramContext Element::elementInformations() const
 {
-	if (projectDataBase *store = placedStore())
-		return m_data.withCustomInfo(store->elementInformation(m_uuid));
-	return m_data.withCustomInfo(m_data.m_informations);
+	if (projectDataBase *store = placedStore()) {
+		const DiagramContext stored = store->elementInformation(m_uuid);
+		return withActualLabel(m_data.withCustomInfo(stored));
+	}
+	return withActualLabel(m_data.withCustomInfo(m_data.m_informations));
 }
 
 /**
@@ -4016,7 +4099,20 @@ void Element::setPrefix(QString prefix)
 */
 void Element::freezeLabel(bool freeze)
 {
+		//Freezing keeps the label the drawing shows now: work it out one
+		//more time before the stored copy stops following the sheet, or
+		//freezing after a renumbered sheet would bring the label the
+		//sheet had then back (@sa refreshStoredLabel())
+	if (freeze && !m_freeze_label) {
+		refreshStoredLabel();
+	}
 	m_freeze_label = freeze;
+		//Unfreezing lets the label follow the sheet again: what the copy
+		//keeps is the one it was frozen with, and has to catch up with
+		//the one shown now, which is what the store and the file read
+	if (!freeze) {
+		refreshStoredLabel();
+	}
 	scheduleTextsStore();
 }
 
@@ -4053,8 +4149,37 @@ QString Element::actualLabel() const
 {
 		//The symbol's own copy, not the store: this runs while the
 		//information is being changed, before the store has the change.
+	const QString own_label = m_data.m_informations
+			.value(QStringLiteral("label")).toString();
+
+		//A PLC slave keeps a copy of its master's label (for its
+		//%{plc_*} information) which is written when the master's label
+		//is written -- not when only the sheet numbering under it
+		//changes. Read the master's label then, the way the drawing does
+		//(@sa DynamicElementTextItem::labelSource()). No other slave
+		//takes its master's label here: a contact which keeps a label of
+		//its own would have it replaced by the coil's the next time the
+		//project is saved.
+	if (m_data.m_type == ElementData::Slave
+			&& m_data.m_slave_type == ElementData::PLCSlave
+			&& !own_label.isEmpty()) {
+		const QList<Element *> masters = linkedElements();
+		for (Element *master : masters) {
+			if (master && master->linkType() == Master) {
+					//A frozen master keeps the label it stores: the
+					//slave keeps its copy of that one rather than follow
+					//a sheet numbering under a master which does not
+				if (master->isFreezeLabel()) {
+					return master->ownInformations()
+							.value(QStringLiteral("label")).toString();
+				}
+				return master->actualLabel();
+			}
+		}
+	}
+
 	if (m_data.m_informations.value(QStringLiteral("formula")).toString().isEmpty()) {
-		return m_data.m_informations.value(QStringLiteral("label")).toString();
+		return own_label;
 	} else {
 	autonum::sequentialNumbers numbers = m_autoNum_seq;
 	return autonum::AssignVariables::formulaToLabel(
