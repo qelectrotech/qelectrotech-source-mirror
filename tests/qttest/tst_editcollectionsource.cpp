@@ -27,7 +27,9 @@
 #include "editor/ui/qetelementeditor.h"
 #include "factory/elementfactory.h"
 #include "qetapp.h"
+#include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "undocommand/resetsymboltextscommand.h"
@@ -110,6 +112,7 @@ class tst_editcollectionsource : public QObject
 		void cleanup()
 		{
 			ElementsLocation::setFindsAndEditsCollectionSource(false);
+			QSettings().remove(QStringLiteral("diagrameditor/edit_follows_moved_terminals"));
 		}
 
 			//The imported copy knows the collection element it came from;
@@ -142,6 +145,86 @@ class tst_editcollectionsource : public QObject
 			QCOMPARE(element->hotspot(), QPoint(15, 20));
 			QCOMPARE(element->pos(), QPointF(200, 200));
 			delete element;
+		}
+
+			//The symbol was scaled: its terminals moved. With the setting
+			//the placed one follows at once with its wire, and with the
+			//text nobody touched on the folio; without it nothing moves
+		void savedWithMovedTerminals()
+		{
+			const auto symbol = [](int bottom, int text_x, int size, const QString &bottom_uuid) {
+				return QStringLiteral(
+					R"(<definition type="element" link_type="simple" width="20" height="50" hotspot_x="10" hotspot_y="25">)"
+					R"(<uuid uuid="{4b5c1b3e-2f7a-4b8e-9b55-0d8a5e2f1a10}"/><names><name lang="en">t</name></names><description>)"
+					R"(<line x1="0" y1="-%1" x2="0" y2="%1" style="line-style:normal;line-weight:normal;filling:none;color:black"/>)"
+					R"(<terminal x="0" y="-%1" orientation="n" uuid="{0e7c5a43-8d2e-4d0f-a6a1-3c3f6b0b7a01}"/>)"
+					R"(<terminal x="0" y="%1" orientation="s" uuid="%4"/>)"
+					R"(<dynamic_text x="%2" y="0" text_from="UserText" text_width="-1" font="Liberation Sans,%3,-1,5,50,0,0,0,0,0,Regular" uuid="{5ef9ecf5-8bdb-5177-b974-84399b5c28e4}"><text>1</text></dynamic_text>)"
+					R"(<dynamic_text x="%2" y="9" text_from="UserText" text_width="-1" font="Liberation Sans,%3,-1,5,50,0,0,0,0,0,Regular" uuid="{5ef9ecf5-8bdb-5177-b974-84399b5c28e5}"><text>2</text></dynamic_text>)"
+					R"(</description></definition>)").arg(bottom).arg(text_x).arg(size).arg(bottom_uuid);
+			};
+			const QString uuid = QStringLiteral("{0e7c5a43-8d2e-4d0f-a6a1-3c3f6b0b7a02}");
+			Element *element = place(symbol(20, 8, 4, uuid));
+			QVERIFY(element);
+			int state = 0;
+			Element *other = ElementFactory::Instance()->createElement(embedded(), nullptr, &state);
+			QVERIFY(other);
+			m_diagram->addItem(other);
+			other->setPos(200, 300);
+			const auto bottom = [](Element *e) {
+				for (Terminal *t : e->terminals())
+					if (t->definitionOrientation() == Qet::South) return t;
+				return static_cast<Terminal *>(nullptr);
+			};
+			const auto top = [](Element *e) {
+				for (Terminal *t : e->terminals())
+					if (t->definitionOrientation() == Qet::North) return t;
+				return static_cast<Terminal *>(nullptr);
+			};
+			auto *wire = new Conductor(bottom(element), top(other));
+			m_diagram->addItem(wire);
+			QCOMPARE(bottom(element)->dockConductor(), QPointF(200, 220));
+			const auto text = [](Element *e, const QString &content) {
+				for (DynamicElementTextItem *t : e->dynamicTextItems())
+					if (t->text() == content) return t;
+				return static_cast<DynamicElementTextItem *>(nullptr);
+			};
+			QVERIFY(text(element, "1") && text(element, "2"));
+			text(element, "2")->setPos(-30, 9);
+
+			const QDomElement before = embedded().xml().cloneNode(true).toElement();
+			QVERIFY(embedded().setXml(document(symbol(10, 4, 2, uuid))));
+			QVERIFY(!Element::editFollowsMovedTerminals());
+			QETElementEditor::redrawPlacedElements(embedded(), before);
+			QCOMPARE(bottom(element)->dockConductor(), QPointF(200, 220));
+			QCOMPARE(top(other)->dockConductor(), QPointF(200, 280));
+			QCOMPARE(text(element, "1")->pos(), QPointF(8, 0));
+
+			Element::setEditFollowsMovedTerminals(true);
+			QETElementEditor::redrawPlacedElements(embedded(), before);
+			for (Element *e : {element, other}) {
+				QCOMPARE(top(e)->dockConductor(), e->pos() + QPointF(0, -10));
+				QCOMPARE(bottom(e)->dockConductor(), e->pos() + QPointF(0, 10));
+				QCOMPARE(e->reloadPicture(true), Element::ReloadPictureResult::Reloaded);
+			}
+			QCOMPARE(wire->terminal1, bottom(element));
+			QCOMPARE(wire->terminal2, top(other));
+			const QRectF drawn = wire->mapRectToScene(wire->path().boundingRect());
+			QCOMPARE(drawn.top(), 210.0);
+			QCOMPARE(drawn.bottom(), 290.0);
+			QCOMPARE(text(element, "1")->pos(), QPointF(4, 0));
+			QCOMPARE(text(element, "1")->font().pointSize(), 2);
+				//Moved on the folio: left alone
+			QCOMPARE(text(element, "2")->pos(), QPointF(-30, 9));
+			QCOMPARE(text(element, "2")->font().pointSize(), 4);
+
+				//Another terminal in its place: not a move, nothing changes
+			QVERIFY(embedded().setXml(document(symbol(20, 8, 4,
+				QStringLiteral("{0e7c5a43-8d2e-4d0f-a6a1-3c3f6b0b7a03}")))));
+			QETElementEditor::redrawPlacedElements(embedded(), before);
+			QCOMPARE(bottom(element)->dockConductor(), QPointF(200, 210));
+			delete element;
+			delete other;
 		}
 
 			//Saved into the collection: the open project takes it over

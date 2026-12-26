@@ -45,6 +45,7 @@
 #include <ui/elementpropertieswidget.h>
 #include <undocommand/changeelementinformationcommand.h>
 #include <undocommand/setautonumcontextcommand.h>
+#include <utils/qetutils.h>
 #include "crossrefitem.h"
 #include "terminalelement.h"
 #include "TerminalStrip/realterminal.h"
@@ -4638,6 +4639,121 @@ bool Element::followMovedOrigin()
 	return true;
 }
 
+/**
+	@brief Element::followMovedTerminals
+	The definition of this symbol was edited and its terminals moved, as when
+	the symbol was scaled: move the terminals of this placed symbol to where
+	the definition has them now, and redraw their conductors. That is what
+	closing and opening the project again gives. Then reloadPicture() takes
+	the drawing over.
+
+	The terminals are told apart by their uuid, so it works only when each
+	one has its own and none was added, removed or turned.
+
+	A placed symbol has its own copy of the texts of its symbol. Those still
+	laid out as in @p previous follow the definition too; the ones moved or
+	restyled on the folio stay as they are.
+
+	Not undoable, like the edition of the definition that calls it.
+	@param previous : the definition before it was edited, may be null: the
+	texts then stay as they are
+	@return false, and nothing changed, if the terminals cannot be paired
+*/
+bool Element::followMovedTerminals(const QDomElement &previous)
+{
+	const auto parts = [](const QDomElement &definition, const QString &tag) {
+		QList<QDomElement> list;
+		for (QDomElement description = definition.firstChildElement(QStringLiteral("description")) ;
+			 !description.isNull() ;
+			 description = description.nextSiblingElement(QStringLiteral("description")))
+			for (QDomElement part = description.firstChildElement(tag) ;
+				 !part.isNull() ; part = part.nextSiblingElement(tag))
+				list << part;
+		return list;
+	};
+	const auto uuid = [](const QDomElement &part) {
+		return QUuid(part.attribute(QStringLiteral("uuid")));
+	};
+	const auto place = [](const QDomElement &part) {
+		return QPointF(part.attribute(QStringLiteral("x")).toDouble(),
+					   part.attribute(QStringLiteral("y")).toDouble());
+	};
+	const auto close = [](const QPointF &a, const QPointF &b) {
+		return qAbs(a.x() - b.x()) < 0.01 && qAbs(a.y() - b.y()) < 0.01;
+	};
+
+	const QDomElement definition = m_location.xml();
+	QHash<QUuid, QDomElement> now;
+	const auto new_terminals = parts(definition, QStringLiteral("terminal"));
+	for (const QDomElement &terminal : new_terminals)
+		now.insert(uuid(terminal), terminal);
+	if (now.isEmpty() || now.contains(QUuid())
+		|| now.size() != new_terminals.size() || now.size() != m_terminals.size())
+		return false;
+	QSet<QUuid> live;
+	for (const Terminal *terminal : std::as_const(m_terminals)) {
+		const QDomElement moved = now.value(terminal->uuid());
+		if (moved.isNull() || terminal->definitionOrientation()
+				!= Qet::orientationFromString(moved.attribute(QStringLiteral("orientation"))))
+			return false;
+		live << terminal->uuid();
+	}
+	if (live.size() != m_terminals.size())
+		return false;
+
+	QSet<Conductor *> conductors;
+	for (Terminal *terminal : std::as_const(m_terminals)) {
+		terminal->shiftInSymbol(place(now.value(terminal->uuid()))
+								- mapFromScene(terminal->dockConductor()));
+		for (Conductor *conductor : terminal->conductors())
+			conductors << conductor;
+	}
+		//Only now that both ends of each are where they belong
+	for (Conductor *conductor : std::as_const(conductors))
+		conductor->updatePath();
+
+	QHash<QUuid, QDomElement> new_texts;
+	for (const QDomElement &text : parts(definition, QStringLiteral("dynamic_text")))
+		new_texts.insert(uuid(text), text);
+	const auto font = [](const QDomElement &text) {
+		QFont f;
+		QETUtils::fontFromString(f, text.attribute(QStringLiteral("font")));
+		return f;
+	};
+	QList<DynamicElementTextItem *> texts = m_dynamic_text_list;
+	for (const QDomElement &old_text : parts(previous, QStringLiteral("dynamic_text"))) {
+		const QDomElement new_text = new_texts.value(uuid(old_text));
+		if (new_text.isNull() || uuid(old_text).isNull()
+			|| !old_text.hasAttribute(QStringLiteral("font"))
+			|| !new_text.hasAttribute(QStringLiteral("font")))
+			continue;
+		const QFont old_font = font(old_text);
+		for (int i = 0 ; i < texts.size() ; ++i) {
+			DynamicElementTextItem *text = texts.at(i);
+			QDomDocument document;
+			const QDomElement own = text->toXml(document);
+			if (!close(text->pos(), place(old_text))
+				|| text->font().family() != old_font.family()
+				|| !qFuzzyCompare(text->font().pointSizeF(), old_font.pointSizeF())
+				|| own.attribute(QStringLiteral("text_from")) != old_text.attribute(QStringLiteral("text_from"))
+				|| own.firstChildElement(QStringLiteral("info_name")).text()
+						!= old_text.firstChildElement(QStringLiteral("info_name")).text())
+				continue;
+			QFont new_font = text->font();
+			new_font.setPointSizeF(font(new_text).pointSizeF());
+				//Font and width before position: they can move a text to
+				//keep its alignment
+			text->setFont(new_font);
+			text->setTextWidth(new_text.attribute(QStringLiteral("text_width"),
+												  QStringLiteral("-1")).toDouble());
+			text->setPos(place(new_text));
+			texts.removeAt(i);
+			break;
+		}
+	}
+	return true;
+}
+
 bool Element::updateFollowsMovedOrigin()
 {
 	return QSettings().value(QStringLiteral("diagrameditor/update_follows_moved_origin"), false).toBool();
@@ -4646,6 +4762,16 @@ bool Element::updateFollowsMovedOrigin()
 void Element::setUpdateFollowsMovedOrigin(bool follows)
 {
 	QSettings().setValue(QStringLiteral("diagrameditor/update_follows_moved_origin"), follows);
+}
+
+bool Element::editFollowsMovedTerminals()
+{
+	return QSettings().value(QStringLiteral("diagrameditor/edit_follows_moved_terminals"), false).toBool();
+}
+
+void Element::setEditFollowsMovedTerminals(bool follows)
+{
+	QSettings().setValue(QStringLiteral("diagrameditor/edit_follows_moved_terminals"), follows);
 }
 
 /**

@@ -65,7 +65,8 @@ class QETElementEditor : public QMainWindow
 		ElementScene *elementScene() const;
 		ElementView *elementView() const;
 		static QPointF pasteOffset();
-		static void redrawPlacedElements(const ElementsLocation &saved);
+		static void redrawPlacedElements(const ElementsLocation &saved,
+						 const QDomElement &previous = QDomElement());
 		static QString getOpenElementFileName(QWidget *parent = nullptr, const QString &dir = QString());
 		void updateTitle();
 		void fillPartsList();
