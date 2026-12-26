@@ -1272,27 +1272,37 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <translation>같은 부품을 묶어 수량 합산</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="62"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="64"/>
+        <source>One line per article number and unit, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/bomexportdialog.ui" line="67"/>
+        <source>Group by article number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/bomexportdialog.ui" line="77"/>
         <source>Adds the unit price and labour time of each part, their totals for the quantity used, and a last line with the totals for the project. Parts with no price or labour time count as nothing.</source>
         <translation>각 부품의 단가와 작업 시간, 사용 수량에 대한 합계, 그리고 프로젝트 합계를 담은 마지막 줄을 추가합니다. 가격이나 작업 시간이 없는 부품은 0으로 계산합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="65"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="80"/>
         <source>Add prices and labour time, with project totals</source>
         <translation>가격 및 작업 시간 추가(프로젝트 합계 포함)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="75"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="92"/>
         <source>Terminals with no label, designation, manufacturer or manufacturer reference</source>
         <translation>라벨, 품명, 제조사, 제조사 참조 번호가 없는 단자</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="78"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="95"/>
         <source>Leave out junctions</source>
         <translation>접속점 제외</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="106"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="123"/>
         <source>Preview</source>
         <translation>미리보기</translation>
     </message>
@@ -1313,7 +1323,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="94"/>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="238"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="245"/>
         <source>Error</source>
         <translation>오류</translation>
     </message>
@@ -1341,73 +1351,73 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <translation>품목 수량</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="186"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="188"/>
         <source>Total</source>
         <comment>last line of the parts list with prices</comment>
         <translation>합계</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="196"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="198"/>
         <source>No.</source>
         <translation>번호</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="197"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="199"/>
         <source>Quantity</source>
         <translation>수량</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="198"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="200"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="199"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="201"/>
         <source>Part number</source>
         <translation>품번</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="200"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="207"/>
         <source>References</source>
         <translation>참조</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="201"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="208"/>
         <source>Manufacturer</source>
         <translation>제조사</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="202"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="209"/>
         <source>Unit</source>
         <translation>단위</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="203"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="210"/>
         <source>Unit price</source>
         <translation>단가</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="204"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="211"/>
         <source>Total price</source>
         <translation>총 가격</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="205"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="212"/>
         <source>Labour time [h]</source>
         <translation>작업 시간 [h]</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="206"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="213"/>
         <source>Total labour [h]</source>
         <translation>총 작업 시간 [h]</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="232"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="239"/>
         <source>Request refused</source>
         <translation>요청 거부됨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="239"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="246"/>
         <source>Error in the request:
 %1</source>
         <translation>요청 오류:
@@ -1477,7 +1487,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
 <context>
     <name>BatchCommand</name>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepart.cpp" line="1965"/>
+        <location filename="../sources/cable/cablepart.cpp" line="1978"/>
         <source>Move %n cable(s)</source>
         <comment>Un geste déplace plusieurs lignes à la fois.</comment>
         <translation>
@@ -1602,13 +1612,13 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <name>BridgeCopy</name>
     <message>
         <location filename="../sources/copyfragment.cpp" line="99"/>
-        <location filename="../sources/diagramview.cpp" line="883"/>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="687"/>
+        <location filename="../sources/diagramview.cpp" line="903"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="716"/>
         <source>Paste a bridge</source>
         <translation>브리지 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1114"/>
+        <location filename="../sources/diagramview.cpp" line="1140"/>
         <source>Duplicate a bridge</source>
         <translation>브리지 복제</translation>
     </message>
@@ -1858,13 +1868,13 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <message>
         <location filename="../sources/copyfragment.cpp" line="89"/>
         <location filename="../sources/copyfragment.cpp" line="148"/>
-        <location filename="../sources/diagramview.cpp" line="868"/>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="674"/>
+        <location filename="../sources/diagramview.cpp" line="888"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="703"/>
         <source>Paste a cable</source>
         <translation>케이블 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1109"/>
+        <location filename="../sources/diagramview.cpp" line="1135"/>
         <source>Duplicate a cable</source>
         <translation>케이블 복제</translation>
     </message>
@@ -1891,8 +1901,8 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     <name>CableCreateDialog</name>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="195"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1051"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1346"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1071"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1367"/>
         <source>Cable</source>
         <translation>케이블</translation>
     </message>
@@ -1995,7 +2005,7 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
     </message>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="493"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="606"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="626"/>
         <source>Designation</source>
         <translation>품명</translation>
     </message>
@@ -2010,67 +2020,67 @@ Note: these options DO NOT allow or block auto numberings, only their update pol
         <translation>위치 (+)</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="607"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="627"/>
         <source>Type</source>
         <translation>유형</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="608"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="628"/>
         <source>Cores</source>
         <translation>심선</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="609"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="629"/>
         <source>Plant</source>
         <translation>설비</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="610"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="630"/>
         <source>Location</source>
         <translation>위치</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="622"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="642"/>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="684"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="704"/>
         <source>This type has fewer cores than this cable: %1 instead of %2. The cores beyond %1 leave the cable and their marks disappear from the drawing.</source>
         <translation>이 유형은 이 케이블보다 심선이 적습니다: %2 대신 %1. %1을 넘는 심선은 케이블에서 빠지고 도면에서 표시가 사라집니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="691"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="711"/>
         <source>Too many cores selected: the type offers only %1, %2 conductors are recognized</source>
         <translation>선택한 심선이 너무 많습니다: 유형은 %1개만 제공하며, 인식된 도선은 %2개입니다</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="698"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="718"/>
         <source>Only %1 free cores, %2 requested</source>
         <translation>빈 심선 %1개뿐, %2개 요청됨</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="727"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="747"/>
         <source>No cable type available: configure the cable type file in the preferences.</source>
         <translation>사용할 수 있는 케이블 유형이 없습니다: 환경 설정에서 케이블 유형 파일을 설정하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="742"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="762"/>
         <source>Choose a cable type.</source>
         <translation>케이블 유형을 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="743"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="763"/>
         <source>Choose an existing cable.</source>
         <translation>기존 케이블을 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="756"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="776"/>
         <source>%1 cores instead of %2: the extra cores stay unplaced.</source>
         <translation>%2 대신 심선 %1개: 남는 심선은 배치되지 않은 채로 남습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1045"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1065"/>
         <source>%n crossed conductor(s) already bound to another cable
 
 If you confirm, the other cable will lose these cores. Do you want to continue?</source>
@@ -2082,14 +2092,14 @@ If you confirm, the other cable will lose these cores. Do you want to continue?<
         </translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1181"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1257"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1202"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1278"/>
         <source>Cannot be written</source>
         <translation>쓸 수 없음</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1182"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1258"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1203"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1279"/>
         <source>Cannot write to the file:
 %1
 %2</source>
@@ -2098,7 +2108,7 @@ If you confirm, the other cable will lose these cores. Do you want to continue?<
 %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1339"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1360"/>
         <source>%n core(s) of this cable bound to a conductor. With the chosen type, they leave this cable and their mark disappears from the drawing. Continue?</source>
         <comment>ask before cores lose the mark they show on the drawing</comment>
         <translation>
@@ -2239,17 +2249,16 @@ If you confirm, the other cable will lose these cores. Do you want to continue?<
         <translation type="unfinished">제조사</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cablelistrows.cpp" line="196"/>
         <source>Part number</source>
-        <translation type="unfinished">품번</translation>
+        <translation type="obsolete">품번</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cablelistrows.cpp" line="197"/>
+        <location filename="../sources/cablelist/cablelistrows.cpp" line="198"/>
         <source>Comment</source>
         <translation>주석</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cablelistrows.cpp" line="198"/>
+        <location filename="../sources/cablelist/cablelistrows.cpp" line="199"/>
         <source>Cross-section</source>
         <translation>단면적</translation>
     </message>
@@ -2379,46 +2388,46 @@ Do you want to renumber them too?</source>
 <context>
     <name>CablePart</name>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2646"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2659"/>
         <source>Yes</source>
         <comment>Prendre le conducteur à l&apos;autre câble.</comment>
         <translation>예</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2649"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2662"/>
         <source>No</source>
         <comment>Laisser le conducteur à l&apos;autre câble, on ne change rien.</comment>
         <translation>아니요</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2652"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2665"/>
         <source>Cancel</source>
         <comment>Annuler le geste entier : rien n&apos;est écrit, la ligne et ses couleurs reviennent où elles étaient.</comment>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2688"/>
-        <location filename="../sources/cable/cablepart.cpp" line="2746"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2701"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2759"/>
         <source>This conductor is already described by another cable. Do you want to assign it to cable %1?</source>
         <comment>Un conducteur ne peut appartenir qu&apos;à un câble : on demande avant de le prendre à l&apos;autre.</comment>
         <translation>이 도선은 이미 다른 케이블에 기술되어 있습니다. 케이블 %1에 할당하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2690"/>
-        <location filename="../sources/cable/cablepart.cpp" line="2748"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2703"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2761"/>
         <source>This conductor is already described by cable %1. Do you want to assign it to cable %2?</source>
         <comment>Un conducteur ne peut appartenir qu&apos;à un câble : on demande avant de le prendre à l&apos;autre.</comment>
         <translation>이 도선은 이미 케이블 %1에 기술되어 있습니다. 케이블 %2에 할당하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2699"/>
-        <location filename="../sources/cable/cablepart.cpp" line="2741"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2712"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2754"/>
         <source>Conductor already assigned</source>
         <comment>Un conducteur ne peut appartenir qu&apos;à un câble.</comment>
         <translation>이미 할당된 도선</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepart.cpp" line="2742"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2755"/>
         <source>Conductors already assigned</source>
         <comment>Plusieurs conducteurs sont pris en une seule fois.</comment>
         <translation>
@@ -2426,7 +2435,7 @@ Do you want to renumber them too?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepart.cpp" line="2751"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2764"/>
         <source>%n conductors are already described by other cables. Do you want to assign them to cable %1?</source>
         <comment>On prend plusieurs conducteurs à la fois : on demande avant de les prendre aux autres câbles.</comment>
         <translation>
@@ -2434,7 +2443,7 @@ Do you want to renumber them too?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepart.cpp" line="2753"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2766"/>
         <source>%n conductors are already described by cable %1. Do you want to assign them to cable %2?</source>
         <comment>On prend plusieurs conducteurs à la fois : on demande avant de les prendre à l&apos;autre câble.</comment>
         <translation>
@@ -2445,59 +2454,59 @@ Do you want to renumber them too?</source>
 <context>
     <name>CablePropertiesDialog</name>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="66"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="68"/>
         <source>Cable</source>
         <translation>케이블</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="85"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="95"/>
         <source>Unplaced cores:</source>
         <translation>배치되지 않은 심선:</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="89"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="99"/>
         <source>Double-click a core to place it on the line: the line follows the mouse and a click leaves it where you aimed.</source>
         <translation>심선을 두 번 클릭하면 선 위에 배치합니다: 선이 마우스를 따라가고, 클릭하면 겨눈 곳에 놓입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="108"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Core</source>
         <translation type="unfinished">심선</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="108"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Color</source>
         <translation type="unfinished">색상</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="108"/>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="372"/>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="385"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="388"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="401"/>
         <source>Wire</source>
         <translation type="unfinished">전선</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="108"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Spare</source>
         <translation type="unfinished">예비</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="113"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="123"/>
         <source>Choose the wire of a core: the core that was on it takes this core&apos;s place. A free core can be marked as a spare: drawing a cable gives it to a wire only when no other core is left.</source>
         <translation>심선의 전선을 선택하세요. 그 전선에 있던 심선은 이 심선의 자리로 옮겨집니다. 비어 있는 심선은 예비로 표시할 수 있습니다. 케이블을 그릴 때 예비 심선은 다른 심선이 남아 있지 않을 때만 전선에 할당됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="128"/>
         <source>Cores:</source>
         <translation>심선:</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="159"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="175"/>
         <source>No cable.</source>
         <translation>케이블 없음.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="163"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="179"/>
         <source>%1 of %2 cores wired to a conductor</source>
         <comment>how many cores of this cable are wired</comment>
         <translation>
@@ -2505,33 +2514,33 @@ Do you want to renumber them too?</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="217"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="233"/>
         <source>Core %1</source>
         <translation>심선 %1</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="218"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="234"/>
         <source>Core %1 — %2</source>
         <translation>심선 %1 — %2</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="221"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="237"/>
         <source>%1 (spare)</source>
         <extracomment>a free core marked as a spare, %1 is &quot;Core 4 — GY&quot;</extracomment>
         <translation>%1 (예비)</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="282"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="298"/>
         <source>Place this core on the line</source>
         <translation>이 심선을 선 위에 배치</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="358"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="374"/>
         <source>Edit a cable</source>
         <translation>케이블 편집</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="484"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="500"/>
         <source>Not on a wire</source>
         <translation>전선에 없음</translation>
     </message>
@@ -2586,141 +2595,144 @@ Do you want to renumber them too?</source>
 <context>
     <name>CablePropertiesWidget</name>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="52"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="53"/>
         <source>Drawing</source>
         <comment>column header: the drawing shows this field</comment>
         <translation>도면</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="55"/>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="113"/>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="160"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="56"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="124"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="171"/>
         <source>Tick to write this field on the drawing.</source>
         <comment>tooltip of the tick before each field</comment>
         <translation>이 필드를 도면에 표시하려면 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="61"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="62"/>
         <source>Designation</source>
         <translation>품명</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="64"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="65"/>
         <source>Type</source>
         <translation>유형</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="74"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="75"/>
         <source>Choose the type of this cable from the list of cable types…</source>
         <translation>케이블 유형 목록에서 이 케이블의 유형 선택…</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="81"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="82"/>
         <source>Plant (=)</source>
         <translation>설비 (=)</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="83"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="84"/>
         <source>Location (+)</source>
         <translation>위치 (+)</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="85"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="86"/>
         <source>Length</source>
         <translation>길이</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="90"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="94"/>
         <source>Manufacturer</source>
         <translation type="unfinished">제조사</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="91"/>
         <source>Part number</source>
-        <translation type="unfinished">품번</translation>
+        <translation type="obsolete">품번</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="93"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the part number of an element.</source>
-        <translation>이 케이블의 주문 번호입니다. 부품 목록은 요소의 품번처럼 이 번호로 케이블을 집계합니다.</translation>
+        <translation type="vanished">이 케이블의 주문 번호입니다. 부품 목록은 요소의 품번처럼 이 번호로 케이블을 집계합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="96"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
+        <source>The number this cable is ordered by. The parts list counts the cable under it, like the order number of an element.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
         <source>Cross-section</source>
         <translation>단면적</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="109"/>
         <source>The cross-section of each core, for example 1.5 mm². The wires which are cores of this cable take it as theirs.</source>
         <translation>각 심선의 단면적(예: 1.5 mm²). 이 케이블의 심선인 전선은 이 값을 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="102"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="113"/>
         <source>Comment</source>
         <translation>주석</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="118"/>
         <source>Core colors</source>
         <translation>심선 색상</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="109"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="120"/>
         <source>The font of the colors of all the cores of this cable, written along the line.</source>
         <translation>선을 따라 표시되는 이 케이블 모든 심선 색상의 글꼴입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="124"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="135"/>
         <source>Text position</source>
         <translation>텍스트 위치</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="125"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="136"/>
         <source>Shifts all the cable text: plant, location and designation on one side, type and length on the other. The line, the slashes and the wiring stay in place. 10 px make one grid cell.</source>
         <translation>케이블 텍스트 전체를 이동합니다: 설비, 위치, 품명은 한쪽에, 유형과 길이는 다른 쪽에. 선, 사선, 배선은 제자리에 있습니다. 10 px가 격자 한 칸입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="132"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="143"/>
         <source>Core colors position</source>
         <translation>심선 색상 위치</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="133"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="144"/>
         <source>Shifts the core colors relative to their slashes. The slashes, the entries and the wiring stay in place. 10 px make one grid cell.</source>
         <translation>심선 색상을 사선에 대해 이동합니다. 사선, 항목, 배선은 제자리에 있습니다. 10 px가 격자 한 칸입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="276"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="287"/>
         <source>X :</source>
         <translation>X :</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="278"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="289"/>
         <source>Y :</source>
         <translation>Y :</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="332"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="343"/>
         <source>%1 pt</source>
         <translation>%1 pt</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="335"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="346"/>
         <source>Font, size and style of the core colors.</source>
         <translation>심선 색상의 글꼴, 크기, 스타일입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="336"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="347"/>
         <source>Font, size, style and alignment of this text.</source>
         <translation>이 텍스트의 글꼴, 크기, 스타일, 정렬입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="340"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="351"/>
         <source>Set for this cable.</source>
         <translation>이 케이블에 설정됨.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="341"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="352"/>
         <source>Value defined in the preferences.</source>
         <translation>환경 설정에 정의된 값.</translation>
     </message>
@@ -2887,67 +2899,67 @@ Do you want to renumber them too?</source>
 <context>
     <name>CableTypeEntryDialog</name>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1449"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1476"/>
         <source>New entry</source>
         <translation>새 항목</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1453"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1480"/>
         <source>Enter the cable type to add. Fields left empty stay empty in the file.</source>
         <translation>추가할 케이블 유형을 입력하세요. 비워 둔 필드는 파일에서도 비어 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1477"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1504"/>
         <source>How many cores this type has. The dash means the file does not specify.</source>
         <translation>이 유형의 심선 수입니다. 대시는 파일에 지정되지 않았음을 뜻합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1488"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1515"/>
         <source>The color of each core, separated by a comma and in the order of the cores.</source>
         <translation>각 심선의 색상을 쉼표로 구분하여 심선 순서대로 입력합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1514"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1541"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1515"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1542"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1579"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1606"/>
         <source>Add the colors of the cores, in the order of the cores</source>
         <translation>심선 순서대로 심선 색상 추가</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1596"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1623"/>
         <source>Remove the last color</source>
         <translation>마지막 색상 제거</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1601"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1628"/>
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1683"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1710"/>
         <source>Edit entry</source>
         <translation>항목 편집</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1686"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1713"/>
         <source>Edit the cable type selected in the list. Fields left empty stay empty in the file.</source>
         <translation>목록에서 선택한 케이블 유형을 편집합니다. 비워 둔 필드는 파일에서도 비어 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1718"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1745"/>
         <source>No details</source>
         <translation>세부 정보 없음</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1719"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1746"/>
         <source>Enter at least one detail to create an entry.</source>
         <translation>항목을 만들려면 세부 정보를 하나 이상 입력하세요.</translation>
     </message>
@@ -2955,67 +2967,67 @@ Do you want to renumber them too?</source>
 <context>
     <name>CableTypeList</name>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="357"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="358"/>
         <source>Designation</source>
         <translation>품명</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="372"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="427"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="359"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="395"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="450"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="360"/>
         <source>Number of cores</source>
         <translation>심선 수</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="375"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="429"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="361"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="398"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="452"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="362"/>
         <source>Core colors</source>
         <translation>심선 색상</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="363"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="364"/>
         <source>Cable section</source>
         <translation>케이블 단면적</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="365"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="366"/>
         <source>Sheath color</source>
         <translation>외피 색상</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="504"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="528"/>
         <source>Cables</source>
         <translation type="unfinished">케이블</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="702"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="999"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="726"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1023"/>
         <source>No receiver for the cable types file.</source>
         <translation>케이블 유형 파일을 받을 대상이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="829"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="853"/>
         <source>Cannot create the folder %1 for the cable types file.</source>
         <translation>케이블 유형 파일용 폴더 %1을(를) 만들 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="880"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="926"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="1062"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="1110"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="1192"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="904"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="950"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1091"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1139"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1221"/>
         <source>The file contains no header: missing columns.</source>
         <translation>파일에 머리글이 없습니다: 열이 누락되었습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="944"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="1138"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="968"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1167"/>
         <source>This entry no longer exists in the file: it may have been modified in the meantime.</source>
         <translation>이 항목이 더 이상 파일에 없습니다: 그동안 수정되었을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="971"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="995"/>
         <source>The file already exists and is not empty.</source>
         <translation>파일이 이미 있으며 비어 있지 않습니다.</translation>
     </message>
@@ -3023,12 +3035,12 @@ Do you want to renumber them too?</source>
 <context>
     <name>ChangeCableCoresCommand</name>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2250"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2263"/>
         <source>Place a cable core</source>
         <translation>케이블 심선 배치</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2295"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2308"/>
         <source>Remove a core from the line</source>
         <translation>선에서 심선 제거</translation>
     </message>
@@ -3038,7 +3050,7 @@ Do you want to renumber them too?</source>
         <translation>케이블 심선 이동</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="330"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="346"/>
         <source>Change the wires of cable cores</source>
         <translation>케이블 심선의 전선 변경</translation>
     </message>
@@ -3062,7 +3074,7 @@ Do you want to renumber them too?</source>
 <context>
     <name>ChangeCableTypeCommand</name>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1406"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1433"/>
         <location filename="../sources/cable/editcablecommand.cpp" line="285"/>
         <source>Change the cable type</source>
         <translation>케이블 유형 변경</translation>
@@ -3080,25 +3092,25 @@ Do you want to renumber them too?</source>
 <context>
     <name>CheckFixes</name>
     <message>
-        <location filename="../sources/projectcheck/checkfixes.cpp" line="99"/>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="102"/>
         <source>Link it to the report %1 on folio %2</source>
         <extracomment>%1 is the key of the reports (a label or a wire function), %2 a folio</extracomment>
         <translation>도면 %2의 참조 %1에 연결</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/checkfixes.cpp" line="129"/>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="143"/>
         <source>Link it to %1 on folio %2</source>
         <extracomment>%1 is the device&apos;s label, %2 a folio</extracomment>
         <translation>도면 %2의 %1에 연결</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/checkfixes.cpp" line="152"/>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="166"/>
         <source>Give it number %1 of %2</source>
         <extracomment>%1 is a number, %2 the name of an element numbering</extracomment>
         <translation>%2의 번호 %1 부여</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/checkfixes.cpp" line="155"/>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="169"/>
         <source>Give it the label %1</source>
         <extracomment>%1 is a label, such as &quot;-K3&quot;</extracomment>
         <translation>라벨 %1 부여</translation>
@@ -3307,53 +3319,53 @@ Fix: %2</source>
         <translation>발견된 항목이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="537"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="542"/>
         <source>List this finding again</source>
         <translation>이 검사 결과를 다시 목록에 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="543"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="548"/>
         <source>Accept this finding...</source>
         <translation>이 검사 결과 승인...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="544"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="549"/>
         <source>The finding is not listed any more in this project, until Options &gt; Show accepted findings.</source>
         <translation>옵션 &gt; 승인된 검사 결과 표시를 켜기 전까지 이 프로젝트에서 이 검사 결과는 더 이상 목록에 표시되지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="550"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="555"/>
         <source>Accept this finding</source>
         <translation>이 검사 결과 승인</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="551"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="556"/>
         <source>Why it is right as it is (kept in the project):</source>
         <translation>현재 상태가 올바른 이유 (프로젝트에 보관됨):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="559"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="564"/>
         <source>Fix: %1</source>
         <extracomment>%1 is what the correction does, such as &quot;Link it to -K1 on folio 3&quot;</extracomment>
         <translation>수정: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="569"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="574"/>
         <source>Switch this check off for this project</source>
         <translation>이 프로젝트에서 이 검사 끄기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="570"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="575"/>
         <source>Switch this check on for this project</source>
         <translation>이 프로젝트에서 이 검사 켜기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="635"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="592"/>
         <source>This is no longer in the project. Run the checks again.</source>
         <translation>이 항목은 더 이상 프로젝트에 없습니다. 검사를 다시 실행하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="686"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="700"/>
         <source>Done: %1. %2</source>
         <extracomment>%1 is what the correction did, %2 the summary of the new run</extracomment>
         <translation>완료: %1. %2</translation>
@@ -3583,7 +3595,7 @@ Fix: %2</source>
 <context>
     <name>Conductor</name>
     <message numerus="yes">
-        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="2091"/>
+        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="2226"/>
         <source>Move the texts of %n wire(s) to the IEC side</source>
         <comment>undo caption</comment>
         <translation>
@@ -3591,13 +3603,13 @@ Fix: %2</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="3061"/>
+        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="3210"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>도체 속성 수정</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="3091"/>
+        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="3240"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>다중 도체 속성 수정</translation>
@@ -3702,7 +3714,7 @@ Fix: %2</source>
         <translation>다른 색상…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="207"/>
+        <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="211"/>
         <source>Change the colour of %n conductors</source>
         <comment>undo caption</comment>
         <translation>
@@ -3710,7 +3722,7 @@ Fix: %2</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="241"/>
+        <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="245"/>
         <source>Choose a conductor color</source>
         <translation>도선 색상 선택</translation>
     </message>
@@ -3751,13 +3763,13 @@ Fix: %2</source>
         <translation>전역 덮어쓰기 차단</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="112"/>
+        <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="116"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>도선 속성 수정</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="149"/>
+        <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="153"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>여러 도선의 속성 수정</translation>
@@ -3789,13 +3801,13 @@ Fix: %2</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/conductormultiedit.h" line="243"/>
+        <location filename="../sources/conductormultiedit.h" line="246"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>도선 속성 편집</translation>
     </message>
     <message>
-        <location filename="../sources/conductormultiedit.h" line="245"/>
+        <location filename="../sources/conductormultiedit.h" line="248"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>여러 도선의 속성 편집</translation>
@@ -6300,19 +6312,19 @@ Continue?</source>
 <context>
     <name>DiagramEventAddElement</name>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="392"/>
+        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="393"/>
         <source>insert %1</source>
         <translation>%1 추가</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="570"/>
+        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="571"/>
         <source>%n symbol(s) along the drag</source>
         <translation>
             <numerusform>끌기 경로의 기호 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="628"/>
+        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="629"/>
         <source>insert %1 × %2</source>
         <translation>%1 × %2 삽입</translation>
     </message>
@@ -6333,25 +6345,25 @@ Continue?</source>
         <translation type="vanished">클릭하여 붙여넣은 내용을 배치, Esc 또는 오른쪽 클릭으로 취소</translation>
     </message>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="381"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="393"/>
         <source>Original position (X+Y locked)</source>
         <comment>status bar lock state</comment>
         <translation>원래 위치 (X+Y 고정)</translation>
     </message>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="383"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="395"/>
         <source>Original X locked (move along Y)</source>
         <comment>status bar lock state</comment>
         <translation>원래 X 고정 (Y 방향으로 이동)</translation>
     </message>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="385"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="397"/>
         <source>Original Y locked (move along X)</source>
         <comment>status bar lock state</comment>
         <translation>원래 Y 고정 (X 방향으로 이동)</translation>
     </message>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="388"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="400"/>
         <source>Click to place, Esc or right-click to cancel. [%1]: lock X, [%2]: lock Y, [%1]+[%2]: original position</source>
         <comment>status bar tip while positioning a paste</comment>
         <translation>클릭하여 배치, Esc 또는 오른쪽 클릭으로 취소. [%1]: X 고정, [%2]: Y 고정, [%1]+[%2]: 원래 위치</translation>
@@ -6934,194 +6946,194 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
 <context>
     <name>DiagramView</name>
     <message>
-        <location filename="../sources/diagramview.cpp" line="166"/>
+        <location filename="../sources/diagramview.cpp" line="167"/>
         <source>Paste Here</source>
         <comment>context menu action</comment>
         <translation>여기에 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="140"/>
+        <location filename="../sources/diagramview.cpp" line="141"/>
         <source>In this area you conceive your diagrams by adding elements and conductors between their terminals. You may also add independent texts.</source>
         <comment>&quot;What&apos;s this?&quot; tip</comment>
         <translation>이 영역에서 요소를 추가하고 단자 사이에 도선을 연결하여 회로도를 작성합니다. 또한 독립 텍스트를 추가할 수도 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="169"/>
+        <location filename="../sources/diagramview.cpp" line="170"/>
         <source>Multiple paste</source>
         <translation>여러 항목 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="176"/>
+        <location filename="../sources/diagramview.cpp" line="177"/>
         <source>Create a template</source>
         <comment>context menu action</comment>
         <translation>템플릿 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="180"/>
+        <location filename="../sources/diagramview.cpp" line="181"/>
         <source>Make a cabinet thumbnail</source>
         <comment>context menu action</comment>
         <translation>캐비닛 썸네일 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="184"/>
+        <location filename="../sources/diagramview.cpp" line="185"/>
         <source>Sheet reference</source>
         <translation>도면 시트 참조</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="531"/>
+        <location filename="../sources/diagramview.cpp" line="532"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="572"/>
+        <location filename="../sources/diagramview.cpp" line="573"/>
         <source>Add an image</source>
         <translation>이미지 추가</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/diagramview.cpp" line="573"/>
+        <location filename="../sources/diagramview.cpp" line="574"/>
         <source>Add %n image(s)</source>
         <translation>
             <numerusform>이미지 %n개 추가</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="580"/>
+        <location filename="../sources/diagramview.cpp" line="581"/>
         <source>Images not added</source>
         <translation>추가되지 않은 이미지</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="581"/>
+        <location filename="../sources/diagramview.cpp" line="582"/>
         <source>These files could not be added:</source>
         <translation>다음 파일을 추가할 수 없습니다:</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1410"/>
+        <location filename="../sources/diagramview.cpp" line="1436"/>
         <source>X: %1 Y: %2</source>
         <translation>X: %1 Y: %2</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1867"/>
+        <location filename="../sources/diagramview.cpp" line="1893"/>
         <source>Connect the selected terminals</source>
         <translation>선택한 단자 연결</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="2322"/>
+        <location filename="../sources/diagramview.cpp" line="2348"/>
         <source>Untitled</source>
         <comment>what to display for untitled diagrams</comment>
         <translation>제목 없음</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3647"/>
+        <location filename="../sources/diagramview.cpp" line="3674"/>
         <source>Assign to layer</source>
         <translation>레이어에 할당</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3695"/>
+        <location filename="../sources/diagramview.cpp" line="3722"/>
         <source>&lt;None&gt;</source>
         <translation>&lt;없음&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3797"/>
+        <location filename="../sources/diagramview.cpp" line="3824"/>
         <source>Drawing style</source>
         <translation>그리기 스타일</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3812"/>
+        <location filename="../sources/diagramview.cpp" line="3839"/>
         <source>Schematic</source>
         <translation type="unfinished">도식</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3813"/>
+        <location filename="../sources/diagramview.cpp" line="3840"/>
         <source>Realistic (push-in)</source>
         <translation type="unfinished">실물 (스프링, 푸시인)</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3814"/>
+        <location filename="../sources/diagramview.cpp" line="3841"/>
         <source>Realistic (screw)</source>
         <translation type="unfinished">실물 (나사식)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/diagramview.cpp" line="3837"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5012"/>
+        <location filename="../sources/diagramview.cpp" line="3864"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5044"/>
         <source>Change the drawing style of %n terminal plan(s)</source>
         <translation>
             <numerusform>단자 배치도 %n개의 그리기 스타일 변경</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3883"/>
+        <location filename="../sources/diagramview.cpp" line="3910"/>
         <source>Remove this core from the line</source>
         <translation>선에서 이 심선 제거</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3931"/>
+        <location filename="../sources/diagramview.cpp" line="3958"/>
         <source>Align to this item</source>
         <translation>이 항목에 맞춰 정렬</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3933"/>
+        <location filename="../sources/diagramview.cpp" line="3960"/>
         <source>Align left</source>
         <translation type="unfinished">왼쪽 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3934"/>
+        <location filename="../sources/diagramview.cpp" line="3961"/>
         <source>Centre horizontally</source>
         <translation type="unfinished">가로 가운데 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3935"/>
+        <location filename="../sources/diagramview.cpp" line="3962"/>
         <source>Align right</source>
         <translation type="unfinished">오른쪽 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3936"/>
+        <location filename="../sources/diagramview.cpp" line="3963"/>
         <source>Align top</source>
         <translation type="unfinished">위쪽 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3937"/>
+        <location filename="../sources/diagramview.cpp" line="3964"/>
         <source>Centre vertically</source>
         <translation type="unfinished">세로 가운데 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3938"/>
+        <location filename="../sources/diagramview.cpp" line="3965"/>
         <source>Align bottom</source>
         <translation type="unfinished">아래쪽 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4093"/>
+        <location filename="../sources/diagramview.cpp" line="4120"/>
         <source>Unlock layer &quot;%1&quot;</source>
         <translation>레이어 &quot;%1&quot; 잠금 해제</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4302"/>
+        <location filename="../sources/diagramview.cpp" line="4329"/>
         <source>Registered template</source>
         <translation>템플릿 저장됨</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4303"/>
+        <location filename="../sources/diagramview.cpp" line="4330"/>
         <source>The template has been successfully saved as :
 %1</source>
         <translation>템플릿이 다음 이름으로 저장되었습니다:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4306"/>
+        <location filename="../sources/diagramview.cpp" line="4333"/>
         <source>Error</source>
         <translation>오류</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4306"/>
+        <location filename="../sources/diagramview.cpp" line="4333"/>
         <source>The file could not be written.</source>
         <translation>파일을 쓸 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="255"/>
+        <location filename="../sources/diagramview.cpp" line="256"/>
         <source>Choose the new color for this conductor</source>
         <translation>이 도선의 새 색상 선택</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="278"/>
+        <location filename="../sources/diagramview.cpp" line="279"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>도선 속성 수정</translation>
@@ -7674,17 +7686,17 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
 <context>
     <name>DynamicElementTextItem</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="111"/>
+        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="112"/>
         <source>Text</source>
         <translation>텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="122"/>
+        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="123"/>
         <source>Edit an element text</source>
         <translation>요소 텍스트 편집</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="1531"/>
+        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="1612"/>
         <source>Resize an element text</source>
         <translation>요소 텍스트 크기 조정</translation>
     </message>
@@ -8248,12 +8260,12 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
 <context>
     <name>EditorDelegate</name>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="80"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="87"/>
         <source>e.g. 80.5</source>
         <translation>예: 80.5</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="81"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="88"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
         <translation>점을 구분 기호로 쓰는 소수 (예: 80.5)</translation>
     </message>
@@ -8563,7 +8575,7 @@ Shift를 누른 채 끌면 이 텍스트만 이동합니다</translation>
 <context>
     <name>Element</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="3802"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="3980"/>
         <source>Automatically number an element</source>
         <comment>undo caption</comment>
         <translation>요소에 자동으로 번호 매기기</translation>
@@ -9036,12 +9048,12 @@ The element&apos;s display name is edited separately in the element properties.<
         <translation>자재 목록에서 항목 선택</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfopartwidget.cpp" line="77"/>
+        <location filename="../sources/ui/elementinfopartwidget.cpp" line="78"/>
         <source>e.g. 80.5</source>
         <translation>예: 80.5</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfopartwidget.cpp" line="78"/>
+        <location filename="../sources/ui/elementinfopartwidget.cpp" line="79"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
         <translation>점을 구분 기호로 쓰는 소수 (예: 80.5)</translation>
     </message>
@@ -9064,17 +9076,17 @@ The element&apos;s display name is edited separately in the element properties.<
         <translation>정보</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="547"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="563"/>
         <source>Add a custom property</source>
         <translation>사용자 속성 추가</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="555"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="571"/>
         <source>Function separation</source>
         <translation>기능 분리</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="559"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="575"/>
         <source>Exclude from the bill of materials</source>
         <translation>부품 목록에서 제외</translation>
     </message>
@@ -9111,123 +9123,123 @@ Create it?</source>
         <translation>작도 보조(중단점)에는 라벨이 없습니다: 인쇄되지 않으며 모든 목록에서 제외됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="564"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="580"/>
         <source>Not part of the box around it</source>
         <translation>주변 상자에 속하지 않음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="567"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="583"/>
         <source>For a symbol drawn inside a structure box that it does not belong to (IEC 61082-1, 7.1.6.5). It takes no plant, location or prefix from the box, and its name is drawn with &quot;&gt;&quot; in front.</source>
         <translation>자신이 속하지 않는 구조 상자 안에 그려진 기호용입니다(IEC 61082-1, 7.1.6.5). 상자의 설비, 위치, 접두어를 받지 않으며 이름 앞에 &quot;&gt;&quot;가 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="782"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="798"/>
         <source>Information fields are disabled because not all selected elements support them.</source>
         <translation>선택한 요소 중 일부가 지원하지 않아 정보 필드를 사용할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1060"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1090"/>
         <source>Automatic numbering</source>
         <translation>자동 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1067"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1097"/>
         <source>…</source>
         <translation>…</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1068"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1098"/>
         <source>Open the project&apos;s element numberings</source>
         <translation>프로젝트의 요소 번호 매기기 열기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1100"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1130"/>
         <source>Freeze name</source>
         <translation>이름 고정</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1101"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1131"/>
         <source>A frozen name is not changed by automatic numbering, and its number is not given to another element.</source>
         <translation>고정된 이름은 자동 번호 매기기로 바뀌지 않으며, 그 번호는 다른 요소에 주어지지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1138"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1233"/>
         <source>Show name</source>
         <translation>이름 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1140"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1235"/>
         <source>Untick to not draw the name of this element on the sheet: its data is kept, and a terminal keeps its number.</source>
         <translation>선택을 해제하면 이 요소의 이름을 도면 시트에 그리지 않습니다: 데이터는 유지되고 단자는 번호를 유지합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1170"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1265"/>
         <source>Clamping points:</source>
         <translation>체결점:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1173"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1268"/>
         <source>1, 2, ... in pin order</source>
         <translation>1, 2, ... 핀 순서대로</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1174"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1269"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;. Empty: the first is 1, the next 2, and so on. For one terminal block drawn on several folios.</source>
         <translation>이 기호의 연결점이 단자대의 어느 체결점에 해당하는지 순서대로(위에서 아래로, 그다음 왼쪽에서 오른쪽으로) 지정합니다: “3,4” 또는 “3-4”. 비워 두면 첫 번째가 1, 다음이 2 순입니다. 여러 도면에 그린 하나의 단자대에 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1221"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1316"/>
         <source>Number</source>
         <translation>번호</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1225"/>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1289"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1320"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1384"/>
         <source>Only free numbers are offered: an element that must keep its real number can get it back if nobody else has it.</source>
         <translation>빈 번호만 제공됩니다: 실제 번호를 유지해야 하는 요소는 다른 요소가 그 번호를 쓰지 않으면 되찾을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1259"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1354"/>
         <source>%1  (current)</source>
         <translation>%1  (현재)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1261"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1356"/>
         <source>— (unknown number)</source>
         <translation>— (알 수 없는 번호)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1265"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1360"/>
         <source>%1  →  %2</source>
         <translation>%1  →  %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1287"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1382"/>
         <source>The name is frozen: unfreeze it to change its number.</source>
         <translation>이름이 고정되어 있습니다: 번호를 바꾸려면 고정을 해제하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1288"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1383"/>
         <source>The number can be chosen when the element keeps its numbering.</source>
         <translation>요소가 번호 매기기를 유지할 때 번호를 선택할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1353"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1448"/>
         <source>None (name entered by hand)</source>
         <translation>없음 (직접 입력한 이름)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1372"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1467"/>
         <source>Custom formula: %1</source>
         <translation>사용자 수식: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1412"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1507"/>
         <source>Frozen name</source>
         <translation>고정된 이름</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1413"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1508"/>
         <source>This element&apos;s name is frozen.
 Changing its numbering will replace or erase it.
 
@@ -9331,8 +9343,8 @@ Continue?</source>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="27"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="221"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="253"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1505"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1642"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1750"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1887"/>
         <source>Type</source>
         <translation>유형</translation>
     </message>
@@ -9430,8 +9442,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="260"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1505"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1642"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1750"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1887"/>
         <source>Function</source>
         <translation>기능</translation>
     </message>
@@ -9467,7 +9479,7 @@ Continue?</source>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="357"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="384"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="395"/>
         <source>Junction</source>
         <translation>접속점</translation>
     </message>
@@ -9502,440 +9514,536 @@ Continue?</source>
         <translation>값</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="378"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="440"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1332"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="426"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1200"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1212"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1236"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1273"/>
+        <source>Cabinet layout picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="429"/>
+        <source>A picture of the device, drawn for it in a cabinet layout: an SVG, PNG or JPEG file, or another symbol of the collection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="476"/>
+        <source>Convert to SVG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="479"/>
+        <source>Embed the chosen symbol as an SVG, so the picture does not depend on the collection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="486"/>
+        <source>Choose…</source>
+        <translation type="unfinished">선택…</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="496"/>
+        <source>Clear</source>
+        <translation type="unfinished">지우기</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="389"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="451"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1577"/>
         <source>Simple</source>
         <translation>단순</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="379"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="390"/>
         <source>Master</source>
         <translation>마스터</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="380"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="391"/>
         <source>Slave</source>
         <translation>슬레이브</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="381"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="392"/>
         <source>Next sheet reference</source>
         <translation>다음 시트 참조</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="382"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="393"/>
         <source>Previous sheet reference</source>
         <translation>이전 시트 참조</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="383"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="394"/>
         <source>Terminal block</source>
         <translation>단자대</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="385"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="396"/>
         <source>Thumbnail</source>
         <translation>미리보기</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="386"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="397"/>
         <source>Conductor definition</source>
         <translation>도선 정의</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="430"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="441"/>
         <source>None (optional, e.g. 70, 80, EDV)</source>
         <translation>없음 (선택 사항, 예: 70, 80, EDV)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="435"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1323"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="446"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1568"/>
         <source>Switch normally open</source>
         <translation>통상 개방</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="436"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1324"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="447"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1569"/>
         <source>Switch normally closed</source>
         <translation>통상 폐쇄</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="437"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1325"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="448"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1570"/>
         <source>switch</source>
         <translation>전환 접점</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="438"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="449"/>
         <source>Other</source>
         <translation>기타</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="439"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="450"/>
         <source>PLC slave</source>
         <translation>PLC 슬레이브</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="441"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1333"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="452"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1578"/>
         <source>Power switch</source>
         <translation>전력용</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="442"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1334"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="453"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1579"/>
         <source>Switch-on delayed</source>
         <translation>투입 지연</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="443"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1335"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="454"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1580"/>
         <source>Switch-off delayed</source>
         <translation>차단 지연</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="444"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1336"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="455"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1581"/>
         <source>Switch-on  and off delayed</source>
         <translation>투입/차단 지연</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="447"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="458"/>
         <source>coil</source>
         <translation>코일</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="448"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="459"/>
         <source>Organ of protection</source>
         <translation>보호기기</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="449"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="460"/>
         <source>Switch / button</source>
         <translation>스위치 / 버튼</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="450"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="461"/>
         <source>PLC module</source>
         <translation>PLC 모듈</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="454"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="465"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="476"/>
         <source>Generic</source>
         <translation>일반</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="455"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="466"/>
         <source>Fuse</source>
         <translation>퓨즈</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="456"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="467"/>
         <source>Sectionable</source>
         <translation>단로기</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="457"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="468"/>
         <source>Diode</source>
         <translation>다이오드</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="459"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="470"/>
         <source>Anti-parallel diodes</source>
         <translation>역병렬 다이오드</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="460"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="471"/>
         <source>Resistor</source>
         <translation>저항</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="461"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="472"/>
         <source>Varistor</source>
         <translation>배리스터</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="462"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="473"/>
         <source>Test socket</source>
         <translation>시험 소켓</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="463"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="474"/>
         <source>Diode (reversed)</source>
         <translation>다이오드 (역방향)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="466"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="477"/>
         <source>Phase</source>
         <translation>상(Phase)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="467"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="478"/>
         <source>Neutral</source>
         <translation>중성선(N)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="547"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="596"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="603"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="613"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="558"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="607"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="614"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="624"/>
         <source>Add a custom property</source>
         <translation>사용자 지정 속성 추가</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="548"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="559"/>
         <source>Remove the custom property</source>
         <translation>사용자 지정 속성 제거</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="581"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="592"/>
         <source>Custom property: every placed copy of this symbol has it</source>
         <translation>사용자 지정 속성: 이 기호를 배치한 모든 복사본이 가집니다</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="597"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="608"/>
         <source>Name of the property:</source>
         <translation>속성 이름:</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="604"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="615"/>
         <source>Use letters, numbers, &quot;-&quot; or &quot;_&quot; in the name.</source>
         <translation>이름에는 문자, 숫자, &quot;-&quot; 또는 &quot;_&quot;를 사용하십시오.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="614"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="625"/>
         <source>This symbol already has a property &quot;%1&quot;.</source>
         <translation>이 기호에는 이미 &quot;%1&quot; 속성이 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="725"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="775"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="837"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="736"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="786"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="848"/>
         <source>None (default)</source>
         <translation>없음 (기본값)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="728"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="739"/>
         <source>%1 mm²</source>
         <translation>%1 mm²</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="731"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="742"/>
         <source> mm²</source>
         <translation> mm²</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="744"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="755"/>
         <source>All manufacturers</source>
         <translation>모든 제조사</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="814"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="825"/>
         <source>%1 mm</source>
         <translation>%1 mm</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="941"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="952"/>
         <source>top</source>
         <translation>위</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="942"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="953"/>
         <source>right</source>
         <translation>오른쪽</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="943"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="954"/>
         <source>bottom</source>
         <translation>아래</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="944"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="955"/>
         <source>left</source>
         <translation>왼쪽</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="964"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="975"/>
         <source>Not assigned</source>
         <translation>할당되지 않음</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="966"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="977"/>
         <source>Source</source>
         <translation type="unfinished">소스</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="967"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="978"/>
         <source>Target 1</source>
         <translation>대상 1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="968"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="979"/>
         <source>Target 2</source>
         <translation>대상 2</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="969"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="980"/>
         <source>Target 3</source>
         <translation>대상 3</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1305"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1390"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1459"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1462"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2005"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1082"/>
+        <source>File…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1083"/>
+        <source>Symbol…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1102"/>
+        <source>Embedded %1 file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1109"/>
+        <source>%1 (not found)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1179"/>
+        <source>File too large</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1180"/>
+        <source>The picture is %1 KB, more than the 100 KB a symbol may embed. Use a simple drawing or icon rather than a photo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1193"/>
+        <source>Choose a cabinet layout picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1194"/>
+        <source>Pictures (*.svg *.png *.jpg *.jpeg)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1201"/>
+        <source>The file could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1213"/>
+        <source>The file is not a picture that can be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1237"/>
+        <source>A symbol embedded in a project can&apos;t be used: it would not be found when that project is not open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1274"/>
+        <source>The symbol could not be converted to SVG.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1550"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1635"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1704"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1707"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2250"/>
         <source>T%1</source>
         <translation>T%1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1326"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1571"/>
         <source>Other</source>
         <comment>fr: Autre</comment>
         <translation>기타</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1477"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1722"/>
         <source>PLC Configuration</source>
         <translation>PLC 구성</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1482"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1727"/>
         <source>+</source>
         <translation>+</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1483"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1728"/>
         <source>-</source>
         <translation>-</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1505"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1642"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1750"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1887"/>
         <source>Address</source>
         <translation>주소</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1506"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1643"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1751"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1888"/>
         <source>Annotation</source>
         <translation>주석</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1506"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1751"/>
         <source>Cross-reference</source>
         <translation>교차 참조</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1525"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2003"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1770"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2248"/>
         <source>Nb.</source>
         <translation>수</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1525"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1770"/>
         <source>T1</source>
         <translation>T1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1592"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1837"/>
         <source>Header font</source>
         <translation>머리글 글꼴</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1593"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1838"/>
         <source>Set the font for column headers</source>
         <translation>열 머리글 글꼴 설정</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1597"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1842"/>
         <source>Text font</source>
         <translation>텍스트 글꼴</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1598"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1843"/>
         <source>Set the text font in the cells</source>
         <translation>셀 텍스트 글꼴 설정</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1602"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1847"/>
         <source>Show headers on the sheet</source>
         <translation>시트에 머리글 표시</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1603"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1848"/>
         <source>Show or hide the column headings of the PLC table on the sheet</source>
         <translation>시트에서 PLC 표의 열 머리글 표시 또는 숨기기</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1615"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1860"/>
         <source>Jump to %1 after:</source>
         <translation>다음 후 %1(으)로 이동:</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1621"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="462"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1121"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1866"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1629"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1874"/>
         <source>Line H:</source>
         <translation>행 H:</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="760"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="847"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1634"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1663"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="771"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="858"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1879"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1908"/>
         <source> mm</source>
         <translation> mm</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1643"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1888"/>
         <source>Ref.</source>
         <translation>참조</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1650"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1895"/>
         <source>Custom column name (blank = default)</source>
         <translation>사용자 열 이름 (비우면 기본값)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1654"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1899"/>
         <source>Visible</source>
         <translation>표시</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1687"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1932"/>
         <source>Paste from the clipboard</source>
         <translation>클립보드에서 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1779"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2156"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2024"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2401"/>
         <source>Heading font size: %1 %2pt</source>
         <translation>머리글 글꼴 크기: %1 %2pt</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1781"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2172"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2026"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2417"/>
         <source>Font size: %1 %2pt</source>
         <translation>글꼴 크기: %1 %2pt</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2153"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2398"/>
         <source>Column header formatting</source>
         <translation>열 머리글 서식</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2169"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2414"/>
         <source>Cell text font</source>
         <translation>셀 텍스트 글꼴</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="458"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="469"/>
         <source>Ground</source>
         <translation>접지(PE)</translation>
     </message>
@@ -10423,23 +10531,23 @@ Continue?</source>
         <translation>이동</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="984"/>
+        <location filename="../sources/editor/elementscene.cpp" line="991"/>
         <source>Edit author information</source>
         <comment>window title</comment>
         <translation>작성자 정보 편집</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="989"/>
+        <location filename="../sources/editor/elementscene.cpp" line="996"/>
         <source>You can use this field to specify the authors of this element, its license, or any other information you may find useful.</source>
         <translation>이 입력란에 요소의 작성자, 라이선스 또는 기타 필요한 정보를 입력할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="1100"/>
+        <location filename="../sources/editor/elementscene.cpp" line="1107"/>
         <source>You may enter the element name in several languages.</source>
         <translation>요소 이름을 여러 언어로 지정할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="1098"/>
+        <location filename="../sources/editor/elementscene.cpp" line="1105"/>
         <source>Edit names</source>
         <comment>window title</comment>
         <translation>이름 편집</translation>
@@ -10956,122 +11064,121 @@ All the elements and contents file in this folder will be deleted.</source>
 <context>
     <name>ElementsPanelWidget</name>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="70"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="71"/>
         <source>Open the underlying directory</source>
         <translation>해당 폴더 열기</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="71"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="72"/>
         <source>Copy full path to clipboard</source>
         <translation>전체 경로 복사</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="72"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="73"/>
         <source>Activate this project</source>
         <translation>이 프로젝트로 전환</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="91"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="92"/>
         <source>Edit this template</source>
         <translation>이 템플릿 편집</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="92"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="93"/>
         <source>Delete this template</source>
         <translation>이 템플릿 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="73"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="74"/>
         <source>Close this project</source>
         <translation>이 프로젝트 닫기</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="74"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="75"/>
         <source>Project properties</source>
         <translation>프로젝트 속성</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="75"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="76"/>
         <source>Sheet properties</source>
         <translation>시트 속성</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="76"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="77"/>
         <source>Group properties...</source>
         <translation>그룹 속성...</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="77"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="78"/>
         <source>Set the plant, location, document kind... of every sheet of this group at once</source>
         <translation>이 그룹의 모든 시트에 설비, 위치, 문서 종류 등을 한 번에 설정</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="78"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="79"/>
         <source>Add a sheet</source>
         <translation>시트 추가</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="79"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="80"/>
         <source>Insert a sheet number above</source>
         <translation>위에 시트 번호 삽입</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="80"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="81"/>
         <source>Insert a sheet number below</source>
         <translation>아래에 시트 번호 삽입</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="81"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="82"/>
         <source>Copy and paste</source>
         <translation>복사 및 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="82"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="83"/>
         <source>Delete this sheet</source>
         <translation>이 시트 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="83"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="84"/>
         <source>Move this sheet up</source>
         <translation>이 시트 위로</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="84"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="85"/>
         <source>Move down this sheet</source>
         <translation>이 시트 아래로</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="85"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="86"/>
         <source>Move this sheet up × 10</source>
         <translation>이 시트 위로 × 10</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="86"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="87"/>
         <source>Move this sheet up × 100</source>
         <translation>이 시트 위로 × 100</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="87"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="88"/>
         <source>Move this sheet to the beginning</source>
         <translation>이 시트를 맨 앞으로</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="88"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="89"/>
         <source>Move down this sheet × 10</source>
         <translation>이 시트 아래로 × 10</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="89"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="90"/>
         <source>Move down this sheet × 100</source>
         <translation>이 시트 아래로 × 100</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="90"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="91"/>
         <source>New template</source>
         <translation>새 템플릿</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="95"/>
         <location filename="../sources/elementspanelwidget.cpp" line="96"/>
         <location filename="../sources/elementspanelwidget.cpp" line="97"/>
         <location filename="../sources/elementspanelwidget.cpp" line="98"/>
@@ -11079,11 +11186,12 @@ All the elements and contents file in this folder will be deleted.</source>
         <location filename="../sources/elementspanelwidget.cpp" line="100"/>
         <location filename="../sources/elementspanelwidget.cpp" line="101"/>
         <location filename="../sources/elementspanelwidget.cpp" line="102"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="103"/>
         <source>Elements panel</source>
         <translation>요소 패널</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="109"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="110"/>
         <source>Filter</source>
         <translation>필터</translation>
     </message>
@@ -12883,92 +12991,92 @@ that you create. Text and number inputs are
         <translation>시스템 색상 사용</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1154"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1184"/>
         <source>User Collection Path</source>
         <translation>사용자 컬렉션 경로</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1184"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1214"/>
         <source>User Title blocks Path</source>
         <translation>사용자 표제란 경로</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1124"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1154"/>
         <source>Path of the Common Collection</source>
         <translation>공용 컬렉션 경로</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1210"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1224"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1272"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1300"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1314"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1335"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1257"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1271"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1319"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1347"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1361"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1382"/>
         <source>By default</source>
         <translation>기본값</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1215"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1229"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1277"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1305"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1319"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1340"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1377"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1428"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1262"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1276"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1324"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1352"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1366"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1387"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1424"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1475"/>
         <source>Browse...</source>
         <translation>찾아보기...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1348"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1395"/>
         <source>(Reload the elements collections to apply the changes)</source>
         <translation>(변경 사항을 적용하려면 요소 컬렉션을 다시 불러오세요)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="685"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="725"/>
         <source>Projects</source>
         <translation>프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="469"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="499"/>
         <source>Use gestures touchpad</source>
         <translation>터치패드 제스처 사용</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="691"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="731"/>
         <source>Use sheet numbers instead of their position in the project</source>
         <translation>프로젝트 내 위치 대신 시트 번호 사용</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="917"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="971"/>
         <source>Number the title block columns from 0 (1 otherwise)</source>
         <extracomment>Choix de l&apos;increment de depart 1 ou 0</extracomment>
         <translation>표제란 열 번호를 0부터 시작(그 외에는 1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="708"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="748"/>
         <source>Disabled</source>
         <translation>비활성화</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="714"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="754"/>
         <source> min</source>
         <comment>minute</comment>
         <translation> 분</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1490"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1537"/>
         <source>Highlight freshly integrated elements in the panel</source>
         <translation>패널에서 새로 추가된 요소 강조 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1537"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1584"/>
         <source>Element may include information about its authors, license, or other useful information. Specify the default value of this textfield for new elements below:</source>
         <translation>각 요소에는 작성자, 라이선스 또는 기타 유용한 정보를 자유 입력란에 포함할 수 있습니다.
 여기에서 새로 만드는 요소에 대해 이 입력란의 기본값을 지정할 수 있습니다 :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1573"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1620"/>
         <source>Applied to the next launch of QElectroTech</source>
         <translation>다음 QElectroTech 실행 시 적용</translation>
     </message>
@@ -12978,42 +13086,42 @@ that you create. Text and number inputs are
         <translation>양식</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="698"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="738"/>
         <source>Automatic backup of projects (applied at the next launch of QElectroTech)</source>
         <translation>프로젝트 자동 백업(다음 QElectroTech 실행 시 적용)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1184"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1231"/>
         <source>Collections</source>
         <translation>컬렉션</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1190"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1237"/>
         <source>Access the collections</source>
         <translation>컬렉션 접근</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1257"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1304"/>
         <source>Common collection directory</source>
         <translation>공용 컬렉션 폴더</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1285"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1332"/>
         <source>User collection directory</source>
         <translation>사용자 컬렉션 폴더</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1327"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1374"/>
         <source>User title blocks directory</source>
         <translation>사용자 표제란 폴더</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1481"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1528"/>
         <source>Elements management</source>
         <translation>요소 관리</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1613"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1660"/>
         <source>Here you can define the default appearance of the different texts of QElectroTech</source>
         <translation>여기에서 QElectroTech의 다양한 텍스트에 대한 기본 모양을 설정할 수 있습니다</translation>
     </message>
@@ -13022,37 +13130,37 @@ that you create. Text and number inputs are
         <translation type="vanished">명칭, 유형, 설비, 위치, 길이:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2003"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2050"/>
         <source>Core colors (all of them):</source>
         <translation>심선 색 (전체):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2049"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2096"/>
         <source>Text alignment:</source>
         <translation>텍스트 정렬:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2098"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2145"/>
         <source>Grid + Keyboard</source>
         <translation>격자 + 키보드</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2104"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2151"/>
         <source>Grid and guides</source>
         <translation>격자 및 안내선</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2179"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2226"/>
         <source>Grid: 1 - 30</source>
         <translation>격자 : 1 - 30</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2246"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2293"/>
         <source>DiagramEditor xGrid</source>
         <translation>도면 편집기 x격자</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2213"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2260"/>
         <source>DiagramEditor yGrid</source>
         <translation>도면 편집기 y격자</translation>
     </message>
@@ -13062,37 +13170,37 @@ that you create. Text and number inputs are
         <translation>응용 프로그램 색상</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="497"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="527"/>
         <source>Selection rectangle selects:</source>
         <translation>선택 사각형이 선택하는 대상:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="508"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="538"/>
         <source>Everything it overlaps (as before)</source>
         <translation>겹치는 모든 것 (이전과 같음)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="513"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="543"/>
         <source>What lies wholly within it</source>
         <translation>완전히 안에 들어 있는 것</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="518"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="548"/>
         <source>By direction: wholly within to the right, overlapped to the left</source>
         <translation>방향에 따라: 오른쪽으로는 완전히 안에 있는 것, 왼쪽으로는 겹치는 것</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2641"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2688"/>
         <source>Symbol editor: draw like the folio, frame on the grid around the insertion point</source>
         <translation>기호 편집기: 도면처럼 그리고, 삽입점 주변 격자에 프레임 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1517"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1564"/>
         <source>Find and edit a placed element in the collection it was taken from</source>
         <translation>배치된 요소를 가져온 컬렉션에서 찾아 편집</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1520"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1567"/>
         <source>Saving it there updates the open projects that use it. Otherwise the project&apos;s own copy is edited.</source>
         <translation>그곳에 저장하면 이를 사용하는 열린 프로젝트가 업데이트됩니다. 그렇지 않으면 프로젝트 자체의 복사본이 편집됩니다.</translation>
     </message>
@@ -13102,28 +13210,28 @@ that you create. Text and number inputs are
         <translation>선택 프레임의 모서리 반지름 (0: 직각)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="375"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="405"/>
         <source>Zoom step:</source>
         <translation>확대/축소 단계:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="391"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="421"/>
         <source>How far the mouse wheel, Ctrl++ / Ctrl+- and the zoom buttons zoom at a time, in percent of the zoom shown, rounded to whole fives: with 10 %, 100 % goes to 110 %, 120 %, 130 % and 400 % to 440 %. Alt with the mouse wheel zooms four steps at a time.</source>
         <translation>마우스 휠, Ctrl++ / Ctrl+-, 확대/축소 버튼이 한 번에 확대/축소하는 정도로, 표시된 배율에 대한 백분율이며 5 단위로 반올림됩니다: 10 %일 때 100 %는 110 %, 120 %, 130 %가 되고 400 %는 440 %가 됩니다. Alt를 누른 채 마우스 휠을 돌리면 한 번에 4단계씩 확대/축소합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="394"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="424"/>
         <source>Factor 1.15 (as before)</source>
         <translation>계수 1.15 (이전과 같음)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="397"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="440"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="427"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="470"/>
         <source> %</source>
         <translation> %</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="541"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="571"/>
         <source>Show the properties of a selected conductor in the Selection properties panel</source>
         <translation>선택한 도선의 속성을 선택 항목 속성 패널에 표시</translation>
     </message>
@@ -13148,173 +13256,183 @@ that you create. Text and number inputs are
         <translation>단자대의 전선을 아래쪽 케이블처럼 단자대 위에 그리기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1010"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1074"/>
         <source>Used when the automatic assignment makes a terminal strip and by &quot;Automatic position&quot; in the terminal manager. Unchecked: the way the plan is drawn, folio by folio then left to right, which keeps N and PE where they are drawn. Checked: by label, X1:2 before X1:10. A strip already made keeps its order until it is sorted again.</source>
         <translation>자동 할당으로 단자대를 만들 때와 단자대 관리자의 &quot;자동 위치&quot;에서 사용됩니다. 선택 해제: 도면 순서(도면별, 그다음 왼쪽에서 오른쪽)로, N과 PE는 그려진 위치에 그대로 둡니다. 선택: 라벨 순서로, X1:2가 X1:10보다 앞입니다. 이미 만든 단자대는 다시 정렬할 때까지 순서를 유지합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1013"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1077"/>
         <source>Sort the terminal strips by label instead of the plan order</source>
         <translation>도면 순서 대신 라벨 순서로 단자대 정렬</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="930"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="984"/>
         <source>A new folio takes the group and sub-group of the folio before it</source>
         <translation>새 도면은 바로 앞 도면의 그룹과 하위 그룹을 이어받음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="780"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="834"/>
         <source>When enabled, report elements (cross-references) across folios with a matching name are automatically chained together. Newly created projects will have this enabled automatically.</source>
         <translation>사용하면 이름이 일치하는 여러 도면의 참조 요소(교차 참조)가 자동으로 연결됩니다. 새로 만든 프로젝트에서는 이 기능이 자동으로 사용됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="787"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="841"/>
         <source>Chain folio report elements by</source>
         <translation>도면 참조 요소 연결 기준</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="790"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="844"/>
         <source>What two folio report elements must share to be chained together: the label each of them carries, or the function of the wire its terminal holds. A report without a value of its own is never chained. Newly created projects will start with this choice.</source>
         <translation>두 도면 참조 요소가 서로 연결되려면 공유해야 하는 것: 각각이 가진 라벨, 또는 단자에 연결된 전선의 기능. 자체 값이 없는 참조는 연결되지 않습니다. 새로 만든 프로젝트는 이 선택으로 시작합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="850"/>
         <source>Their label</source>
         <translation>라벨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="803"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="857"/>
         <source>The function of their conductor</source>
         <translation>도선의 기능</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="933"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="987"/>
         <source>Only a group or sub-group typed on that folio is taken. Unchecked, a new folio has none and is in its plant and location.</source>
         <translation>해당 도면에 입력된 그룹 또는 하위 그룹만 이어받습니다. 선택하지 않으면 새 도면에는 그룹이 없으며 해당 설비와 위치에 속합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="950"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1004"/>
         <source>Ask for the device labels when placing a macro</source>
         <translation>매크로를 배치할 때 장치 기호 묻기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="953"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1007"/>
         <source>Proposes the next free labels, which Accept All takes. Unchecked, a macro keeps its saved labels.</source>
         <translation>다음 사용 가능한 기호를 제안하며, 모두 수락을 누르면 이를 사용합니다. 선택하지 않으면 매크로는 저장된 기호를 유지합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1020"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1024"/>
+        <source>Check the project while drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1027"/>
+        <source>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1084"/>
         <source>When unticked, no conductors-per-terminal rule applies, whatever the projects&apos; settings.</source>
         <translation>선택하지 않으면 프로젝트 설정과 관계없이 단자당 도선 수 규칙이 적용되지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1023"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1087"/>
         <source>Apply the projects&apos; conductors-per-terminal rules</source>
         <translation>프로젝트의 단자당 도선 수 규칙 적용</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1038"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1102"/>
         <source>Maximum conductors per terminal:</source>
         <translation>단자당 최대 도선 수:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1051"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1115"/>
         <source>For every project except those with their own settings. A new conductor that would take a terminal past this number is refused; conductors already drawn are not changed. 4 means two twin ferrules, one on each side of the screw.</source>
         <translation>자체 설정이 있는 프로젝트를 제외한 모든 프로젝트에 적용됩니다. 단자가 이 수를 넘게 되는 새 도선은 거부되며, 이미 그려진 도선은 바뀌지 않습니다. 4는 나사 양쪽에 하나씩, 트윈 페룰 두 개를 뜻합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1054"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1118"/>
         <source>No limit</source>
         <translation>제한 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1078"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1142"/>
         <source>A sheet reference is a virtual point: it takes only one conductor, the one that continues on the other sheet.</source>
         <translation>시트 참조는 가상 점입니다: 다른 시트로 이어지는 도선 하나만 받습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1081"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1145"/>
         <source>Only one conductor per sheet reference</source>
         <translation>시트 참조당 도선 하나만</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1788"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1835"/>
         <source>Designation:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation>명칭:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1808"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1851"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1894"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1937"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1980"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1855"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1898"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1941"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1984"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2027"/>
         <source>Font of this text written along the cable line; a cable which has its own keeps it.</source>
         <extracomment>tooltip of the font button of one text of a cable in the preferences</extracomment>
         <translation>케이블 선을 따라 쓰는 이 텍스트의 글꼴입니다. 자체 글꼴이 있는 케이블은 그것을 유지합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1818"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1861"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1904"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1947"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1990"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2036"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1865"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1908"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1951"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1994"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2037"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2083"/>
         <source>Set this text back to the default font of the cable texts</source>
         <extracomment>tooltip of the reset button beside a text of a cable in the preferences</extracomment>
         <translation>이 텍스트를 케이블 텍스트의 기본 글꼴로 되돌리기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1831"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1878"/>
         <source>Type:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation>유형:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1874"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1921"/>
         <source>Plant (=):</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation>설비 (=):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1917"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1964"/>
         <source>Location (+):</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation>위치 (+):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1960"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2007"/>
         <source>Length:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation type="unfinished">길이:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2110"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2157"/>
         <source>Show the default grid (applied the next time the programme is launched)</source>
         <translation>기본 격자 표시 (다음에 프로그램을 시작할 때 적용)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2129"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2176"/>
         <source>Zoomed out further, the dots of any grid step are left out; the zoom shown in the status bar tells where. In pixels as the system scales them, so the same value suits a HiDPI screen</source>
         <translation>더 축소하면 각 그리드 간격의 점이 생략됩니다. 어디서부터인지는 상태 표시줄의 확대/축소 값으로 알 수 있습니다. 시스템이 배율을 적용한 픽셀 단위이므로 같은 값이 HiDPI 화면에도 맞습니다</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1497"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1544"/>
         <source>By default, a double-click inserts the element on the sheet; editing remains accessible from the context menu.</source>
         <translation>기본적으로 두 번 클릭하면 요소가 시트에 삽입됩니다. 편집은 상황 메뉴에서 할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1500"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1547"/>
         <source>Double-clicking in the collection opens the element editor instead of inserting it</source>
         <translation>컬렉션에서 두 번 클릭하면 삽입하는 대신 요소 편집기를 엽니다</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1507"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1554"/>
         <source>Ticked: a single list, best match first. Unticked: the collection tree, filtered by the search.</source>
         <translation>선택: 가장 잘 일치하는 항목이 먼저 오는 단일 목록. 선택 해제: 검색으로 필터링된 컬렉션 트리.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1510"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1557"/>
         <source>Show search results as a sorted list</source>
         <translation>검색 결과를 정렬된 목록으로 표시</translation>
     </message>
@@ -13329,22 +13447,22 @@ that you create. Text and number inputs are
         <translation>선택 항목 근처에 명령 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="476"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="506"/>
         <source>Holding the right button and dragging in a direction launches a shortcut bar command. A simple right-click still opens the context menu, on button release.</source>
         <translation>오른쪽 버튼을 누른 채 한 방향으로 끌면 바로 가기 막대 명령이 실행됩니다. 단순히 오른쪽 클릭하면 버튼을 놓을 때 여전히 상황 메뉴가 열립니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="479"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="509"/>
         <source>Right-button mouse gestures</source>
         <translation>오른쪽 버튼 마우스 제스처</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="574"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="614"/>
         <source>A four-way arrow over what a drag moves; with the crosshair, the pointer jumps with it from grid point to grid point, and a handle within 12 pixels catches it and the click. Unticked: the system pointer, and handles are grabbed under the mouse only.</source>
         <translation>끌기로 움직이는 대상 위에 4방향 화살표를 표시합니다. 십자선을 사용하면 포인터가 그리드 점에서 그리드 점으로 함께 이동하고, 12픽셀 안의 핸들이 클릭과 함께 포인터를 잡습니다. 선택 해제: 시스템 포인터를 사용하며, 핸들은 마우스 바로 아래에 있을 때만 잡힙니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="577"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="617"/>
         <source>Four-way arrow and handle catching with the crosshair</source>
         <translation>4방향 화살표와 십자선 핸들 잡기</translation>
     </message>
@@ -13359,22 +13477,22 @@ that you create. Text and number inputs are
         <translation>세로 기호 텍스트를 아래에서 위로 읽기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="594"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="634"/>
         <source>Dragging a symbol&apos;s text moves the text alone, and Shift+drag moves the symbol, as before version 0.100. Unticked by default: dragging a text moves its symbol, Shift+drag moves the text.</source>
         <translation>기호의 텍스트를 드래그하면 텍스트만 이동하고 Shift+드래그하면 기호가 이동합니다(버전 0.100 이전과 같음). 기본값은 선택 해제: 텍스트를 드래그하면 해당 기호가 이동하고, Shift+드래그하면 텍스트가 이동합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="597"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="637"/>
         <source>Drag symbol texts without holding Shift</source>
         <translation>Shift를 누르지 않고 기호 텍스트 드래그</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="604"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="644"/>
         <source>While a symbol is placed or dragged, a shaded line runs from each of its terminals to the terminal in line with it. Ticked by default.</source>
         <translation>기호를 놓거나 끄는 동안 각 단자에서 일직선상의 단자까지 음영 선이 그려집니다. 기본값은 선택.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="607"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="647"/>
         <source>Help lines from the terminals of a dragged symbol</source>
         <translation>끄는 기호의 단자에서 보조선 표시</translation>
     </message>
@@ -13399,27 +13517,27 @@ that you create. Text and number inputs are
         <translation>좁은 도크: 텍스트 줄 바꿈 및 스크롤 (다음 프로그램 시작 시 적용)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="614"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="654"/>
         <source>A corner or T-junction placed where one already stands takes its place, and its wires go to the new one. Unticked by default: both stay.</source>
         <translation>이미 코너나 T 분기가 있는 곳에 새로 놓으면 기존 것을 대신하고, 전선은 새것으로 옮겨집니다. 기본값은 해제: 둘 다 남습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="617"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="657"/>
         <source>A new corner or T-junction replaces the one under it</source>
         <translation>새 코너나 T 분기가 그 아래의 것을 대체</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="329"/>
         <source>Printing and exporting ask first when symbols, texts, shapes, pictures or tables lie outside the sheet, as they are cut off or left out; saving says so in the status bar.</source>
         <translation>기호, 텍스트, 도형, 그림 또는 표가 도면 밖에 있으면 잘리거나 생략되므로 인쇄 및 내보내기 전에 먼저 확인합니다. 저장할 때는 상태 표시줄에 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="332"/>
         <source>Warn about items outside the sheet</source>
         <translation>도면 밖의 항목 경고</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2169"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2216"/>
         <source>Show default guides (applies from the next time the programme is launched)</source>
         <translation>기본 안내선 표시 (다음에 프로그램을 시작할 때부터 적용)</translation>
     </message>
@@ -13505,176 +13623,226 @@ that you create. Text and number inputs are
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
+        <source>Show where each wire of a joined terminal block is drawn in terminal strip plans</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
+        <source>With the wires drawn above the strip: a terminal block drawn by several joined symbols has wires on several folios, and each wire says which folio and position its symbol is at, after where it lands (K1:A1 (12-C4)).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
+        <source>Write the cross-references of a terminal or connector plan on one line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
+        <source>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="309"/>
+        <source>Shrink the name in the header of a terminal or connector plan until it fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="312"/>
+        <source>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="319"/>
         <source>Give cable cores to wires by color and role</source>
         <translation>색상과 역할에 따라 케이블 심선을 전선에 할당</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="322"/>
         <source>Checked: drawing a cable gives each wire the core of its own color, the green-yellow core to a PE wire and the blue core to an N wire (from the wire&apos;s color, potential type, function or text); the other wires take the other cores in the cable&apos;s order. Unchecked: the cores are given in the cable&apos;s order.</source>
         <translation>선택: 케이블을 그리면 각 전선에 같은 색의 심선, PE 전선에 녹색-노란색 심선, N 전선에 파란색 심선이 할당됩니다(전선의 색상, 전위 유형, 기능 또는 텍스트로 판단). 나머지 전선에는 남은 심선이 케이블 순서대로 할당됩니다. 선택 해제: 심선이 케이블 순서대로 할당됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="311"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="341"/>
         <source>Colour of new structure boxes</source>
         <translation>새 구조 상자의 색상</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="318"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="348"/>
         <source>A structure box is drawn in this colour, its name too, so that it is told apart from wires and drawn shapes. Each box can take another colour in its properties. Black by default.</source>
         <translation>구조 상자와 그 이름은 이 색상으로 그려져 전선이나 도형과 구분됩니다. 각 상자는 속성에서 다른 색상을 지정할 수 있습니다. 기본값은 검은색입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="334"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="364"/>
         <source>As soon as a structure box is drawn, its plant, location and prefix are asked for. Cancelled, the box stays empty. Unticked by default: they are entered afterwards in its properties.</source>
         <translation>구조 상자를 그리는 즉시 설비, 위치, 접두어를 묻습니다. 취소하면 상자는 비어 있게 됩니다. 기본적으로 선택 해제: 나중에 속성에서 입력합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="337"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="367"/>
         <source>Ask for the place of a structure box when it is drawn</source>
         <translation>구조 상자를 그릴 때 위치 묻기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="361"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="391"/>
         <source>Mouse and input</source>
         <translation>마우스 및 입력</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="367"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="397"/>
         <source>Zoom and navigation</source>
         <translation>확대/축소 및 탐색</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="418"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="448"/>
         <source>Zoom when following a cross reference:</source>
         <translation>교차 참조를 따라갈 때 확대/축소:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="434"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="464"/>
         <source>A jump along a cross reference or a folio report shows its target in the middle of the view, at this zoom at least; closer views stay as they are.</source>
         <translation>교차 참조나 도면 참조를 따라 이동하면 대상이 보기 가운데에 최소 이 배율로 표시됩니다. 더 가까운 보기는 그대로 유지됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="437"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="467"/>
         <source>Whole folio</source>
         <translation type="unfinished">도면 시트 전체</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="489"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="519"/>
         <source>Selection</source>
         <translation>선택</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="548"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="578"/>
         <source>Offer to scale a group of items and to convert symbols to pictures (Edit menu, Group)</source>
         <translation>항목 그룹의 크기 조정 및 기호를 그림으로 변환 제공 (편집 메뉴, 그룹)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="551"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="581"/>
         <source>Pictures, shapes, free texts and symbols without terminals grow or shrink with the factor; symbols with terminals keep their size and only move, back onto the grid. A symbol without terminals can also become a picture of itself.</source>
         <translation>그림, 도형, 자유 텍스트 및 단자가 없는 기호는 배율에 따라 커지거나 작아집니다. 단자가 있는 기호는 크기를 유지하고 이동만 하여 그리드에 다시 맞춰집니다. 단자가 없는 기호는 자신의 그림으로 바꿀 수도 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="558"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="588"/>
         <source>Frame selected symbols clearly, in the highlight colour</source>
         <translation>선택한 기호를 강조 색상으로 뚜렷하게 테두리 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="568"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="595"/>
+        <source>Where symbols overlap, click the one whose lines are nearest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="598"/>
+        <source>Unticked, a click takes the topmost symbol, even in an empty corner of it. A click inside a symbol with no other near it always takes that symbol.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="608"/>
         <source>Drawing and moving</source>
         <translation>그리기 및 이동</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="584"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="624"/>
         <source>The pointer and the crosshair jump from grid point to grid point only while something is placed or dragged; otherwise they follow the mouse, so small items are easy to grab. What is placed still lands on the grid.</source>
         <translation>무언가를 배치하거나 드래그하는 동안에만 포인터와 십자선이 그리드 점 사이를 이동합니다. 그 외에는 마우스를 따라가므로 작은 항목도 쉽게 잡을 수 있습니다. 배치한 항목은 여전히 그리드에 놓입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="587"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="627"/>
         <source>Pointer on the grid only while placing</source>
         <translation>배치하는 동안에만 포인터를 그리드에 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="624"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="664"/>
         <source>In a project with &quot;auto conductor&quot; but without automatic connections: dragging a corner, T-junction or folio report being placed puts one on every wire the drag crosses, each joined once by an ordinary wire.</source>
         <translation>&quot;자동 도선&quot;은 있지만 자동 연결이 없는 프로젝트에서: 배치 중인 모서리, T 분기 또는 도면 참조를 드래그하면 드래그가 지나는 모든 전선에 하나씩 놓이며, 각각 일반 전선으로 한 번씩 연결됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="627"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="667"/>
         <source>With &quot;auto conductor&quot;, a drag places a connection symbol on every wire it crosses</source>
         <translation>&quot;자동 도선&quot; 사용 시 드래그가 지나는 모든 전선에 연결 기호 배치</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="634"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="674"/>
         <source>Dragging with Ctrl held copies the selection</source>
         <translation>Ctrl을 누른 채 드래그하면 선택 항목 복사</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="641"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="681"/>
         <source>Duplicate: the copy follows the mouse until a click</source>
         <translation>복제: 클릭할 때까지 복사본이 마우스를 따라감</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="648"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="688"/>
         <source>Keep 2D cabinet footprints in sync with their schematic devices</source>
         <translation>2D 캐비닛 풋프린트를 회로도 장치와 동기화 유지</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="651"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="691"/>
         <source>Rename a linked device in either drawing. Changing its schematic article selects the matching 2D footprint in the project.</source>
         <translation>연결된 장치는 어느 도면에서든 이름을 바꿀 수 있습니다. 회로도 품목을 변경하면 프로젝트에서 일치하는 2D 풋프린트를 선택합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="658"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="698"/>
         <source>After placing a device&apos;s head, ask how to place the parts of its device type</source>
         <translation>장치의 헤드를 배치한 후 장치 유형의 부품 배치 방법 묻기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="661"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="701"/>
         <source>One by one, each following the mouse; all side by side to the right of the head; or not now, which leaves them free in the Device Navigator. Unticked by default: placing the head places nothing more.</source>
         <translation>하나씩 차례로 마우스를 따라 배치, 헤드 오른쪽에 모두 나란히 배치, 또는 지금은 배치하지 않고 장치 탐색기에 여유 부품으로 남김. 기본적으로 선택 해제: 헤드를 배치해도 다른 것은 배치하지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="727"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="767"/>
         <source>Automatically number pasted or duplicated elements that follow a numbering</source>
         <translation>번호 매기기를 따르는 붙여넣거나 복제한 요소에 자동으로 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="730"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="770"/>
         <source>A pasted element receives the next number of its numbering instead of the copied element&apos;s name, and the numbering advances.</source>
         <translation>붙여넣은 요소는 복사한 요소의 이름 대신 번호 매기기의 다음 번호를 받고, 번호 매기기가 진행됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="737"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="777"/>
         <source>A small hidden file beside the project says who has it open. Someone else opening it is told, and can open it read-only. Turn this off if your shared drive does not cope with it.</source>
         <translation>프로젝트 옆의 작은 숨김 파일이 누가 프로젝트를 열었는지 알려 줍니다. 다른 사람이 열면 알림을 받고 읽기 전용으로 열 수 있습니다. 공유 드라이브가 이를 처리하지 못하면 끄세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="740"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="780"/>
         <source>Tell others who has a project open (lock file beside the project)</source>
         <translation>누가 프로젝트를 열었는지 다른 사람에게 알리기 (프로젝트 옆의 잠금 파일)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="754"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
+        <source>Cut and paste keeps the label and the links of an element</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="799"/>
+        <source>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="808"/>
         <source>Allow running JavaScript scripts (Project &gt; Run a script, and --run)</source>
         <translation>JavaScript 스크립트 실행 허용 (프로젝트 &gt; 스크립트 실행, 및 --run)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="757"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="811"/>
         <source>A script runs with your permissions: it can read and modify the open project and write files. Disabled by default; only run scripts whose origin you know.</source>
         <translation>스크립트는 사용자 권한으로 실행됩니다: 열린 프로젝트를 읽고 수정하며 파일을 쓸 수 있습니다. 기본적으로 꺼져 있습니다. 출처를 아는 스크립트만 실행하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="764"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="818"/>
         <source>Allow an AI assistant to act on the open project (live mode)</source>
         <translation>AI 어시스턴트가 열린 프로젝트에서 작업하도록 허용 (실시간 모드)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="767"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="821"/>
         <source>An assistant connected through the MCP server can then run scripts on the open project, as you watch. A warning is shown at every start while this setting is on. Takes effect at the next start; unticking it closes the connection at once.</source>
         <translation>그러면 MCP 서버로 연결된 어시스턴트가 사용자가 지켜보는 동안 열린 프로젝트에서 스크립트를 실행할 수 있습니다. 이 설정이 켜져 있으면 시작할 때마다 경고가 표시됩니다. 다음 시작 시 적용되며, 선택을 해제하면 연결이 즉시 끊깁니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="777"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="831"/>
         <source>Enable chained folio reports for report elements</source>
         <translation>도면 시트 참조 요소에 연결 도면 시트 참조 사용</translation>
     </message>
@@ -13683,181 +13851,179 @@ that you create. Text and number inputs are
         <translation type="vanished">사용하면 여러 도면 시트에 걸쳐 라벨이 같은 도면 시트 참조 요소 (상호 참조)가 자동으로 연결됩니다. 새로 만드는 프로젝트에서는 자동으로 사용됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="816"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="870"/>
         <source>Previous versions kept when saving a project</source>
         <translation>프로젝트를 저장할 때 보관하는 이전 버전</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="819"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="826"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="873"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="880"/>
         <source>Before a project is saved, the file as it was is copied to a folder beside it, named after the project with &quot;-backups&quot;. Only the newest are kept.</source>
         <translation>프로젝트를 저장하기 전에 기존 파일을 프로젝트 이름에 “-backups”를 붙인 옆 폴더로 복사합니다. 가장 최근 것만 보관됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="829"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="883"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="839"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="893"/>
         <source>Reopen the projects of the last session at start</source>
         <translation>시작할 때 지난 세션의 프로젝트 다시 열기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="842"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="896"/>
         <source>The projects open when QElectroTech was last left are opened again, unless it is started with a file to open.</source>
         <translation>QElectroTech를 마지막으로 종료할 때 열려 있던 프로젝트를 다시 엽니다. 단, 열 파일을 지정해 시작한 경우는 제외합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="849"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="903"/>
         <source>Offer to restore automatic backups at start</source>
         <translation>시작할 때 자동 백업 복원 제안</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="852"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="906"/>
         <source>After a crash, the automatic backups (made every few minutes, see &quot;Automatic backup of projects&quot; above) are offered at the next start. Unticked, they are kept but not offered, the status bar says how many there are, and they are offered again once this is ticked. Not the same as the option below, which keeps a copy after every edit.</source>
         <translation>충돌 후 다음 시작 시 자동 백업 (몇 분마다 생성, 위의 &quot;프로젝트 자동 백업&quot; 참조)을 제안합니다. 선택 해제하면 백업은 유지되지만 제안되지 않고, 상태 표시줄에 개수가 표시되며, 다시 선택하면 다시 제안됩니다. 편집할 때마다 사본을 남기는 아래 옵션과는 다릅니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="859"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="913"/>
         <source>After a crash, offer projects as they were after their last edit (experimental)</source>
         <translation>충돌 후 마지막 편집 이후 상태의 프로젝트 제안 (실험적)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="862"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="916"/>
         <source>While a project is open, QElectroTech keeps a copy of it in its data folder, saved after every edit. If QElectroTech does not close normally, the next start offers that copy with the recovery files.</source>
         <translation>프로젝트가 열려 있는 동안 QElectroTech는 편집할 때마다 그 사본을 데이터 폴더에 저장합니다. QElectroTech가 정상적으로 종료되지 않으면 다음 시작 시 복구 파일과 함께 이 사본을 제안합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="871"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="925"/>
         <source>Offer saving a project as one database file, .qetdb (experimental)</source>
         <translation>프로젝트를 하나의 데이터베이스 파일 .qetdb로 저장하는 옵션 제공 (실험적)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="874"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="928"/>
         <source>Save As then offers .qetdb: the whole project in one SQLite file. The format may still change; keep a .qet or .qetz copy of projects that matter.</source>
         <translation>그러면 &quot;다른 이름으로 저장&quot;에서 .qetdb를 선택할 수 있습니다: 프로젝트 전체가 하나의 SQLite 파일에 들어갑니다. 형식은 아직 바뀔 수 있으니, 중요한 프로젝트는 .qet 또는 .qetz 사본을 보관하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="883"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="937"/>
         <source>File type Save As starts on for a new project</source>
         <translation>새 프로젝트에서 다른 이름으로 저장 시 기본 파일 형식</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="893"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="947"/>
         <source>The file type selected in Save As when a project that has no file yet is saved: .qetz unless you choose another here. You can still pick another one in the dialog. A project that was opened from a file starts on .qetz. .qetdb is used only while it is offered above.</source>
         <translation>아직 파일이 없는 프로젝트를 저장할 때 다른 이름으로 저장에서 선택되는 파일 형식: 여기에서 다른 형식을 고르지 않으면 .qetz입니다. 대화 상자에서 다른 형식을 고를 수도 있습니다. 파일에서 연 프로젝트는 .qetz로 시작합니다. .qetdb는 위에서 제공되는 동안에만 사용됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="924"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="978"/>
         <source>Folios and macros</source>
         <translation>도면 및 매크로</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="940"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="994"/>
         <source>List folios by group and sub-group in the Projects panel</source>
         <translation>프로젝트 패널에서 도면을 그룹 및 하위 그룹별로 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="943"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="997"/>
         <source>A folio with no group of its own is listed under its plant and location. A level is shown only where it splits the folios, so a project without groups stays a flat list.</source>
         <translation>자체 그룹이 없는 도면은 설비와 위치 아래에 표시됩니다. 도면이 나뉘는 수준만 표시되므로 그룹이 없는 프로젝트는 단순 목록으로 유지됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="960"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1014"/>
         <source>Ask the label and the part of a symbol when it is placed</source>
         <translation>기호를 배치할 때 라벨과 부품 묻기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="963"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1017"/>
         <source>One small dialog per symbol: its label (the next free one is proposed) and its part number, which brings the device type. Unchecked, a symbol is placed without asking.</source>
         <translation>기호마다 작은 대화 상자 하나: 라벨(다음 여유 라벨을 제안)과 장치 유형을 가져오는 품번. 선택하지 않으면 묻지 않고 기호를 배치합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="970"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1034"/>
         <source>Count the cell of a position from the drawn headers when the row or column header is hidden</source>
         <translation>행 또는 열 머리글이 숨겨져 있으면 그려진 머리글 기준으로 위치의 셀 계산</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="973"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1037"/>
         <source>Cross references and the cells in Navigate to an element then give the column and row drawn around the point. Unchecked, the cells are counted from the inside of the border, as before: with a hidden header, the last part of each column or row then counts as the next one.</source>
         <translation>그러면 교차 참조와 요소로 이동의 셀은 그 점 주위에 그려진 열과 행을 표시합니다. 선택하지 않으면 이전처럼 테두리 안쪽부터 셀을 계산합니다: 머리글이 숨겨져 있으면 각 열이나 행의 마지막 부분이 다음 셀로 계산됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="983"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1047"/>
         <source>Terminal strips and conductors</source>
         <translation>단자대 및 도선</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="991"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1055"/>
         <source>When a symbol put on a numbered wire splits it</source>
         <translation>번호가 매겨진 전선에 놓은 기호가 전선을 나눌 때</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1001"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1065"/>
         <source>Used with &quot;Automatic disconnection of conductor(s)&quot; while an automatic wire numbering is active, for a symbol that parts the potential, such as a fuse or a contact. A terminal block never changes the number.</source>
         <translation>자동 전선 번호 매기기가 활성화된 상태에서 &quot;도선 자동 분리&quot;와 함께 사용되며, 퓨즈나 접점처럼 전위를 나누는 기호에 적용됩니다. 단자대는 번호를 바꾸지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1095"/>
         <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
-        <translation>단자는 매체를 연결합니다. 전기이거나, 공정 기호의 경우 배관 또는 신호입니다. 선택하면 매체가 다른 두 단자는 연결되지 않습니다. 선택 해제하면 연결되며 QElectroTech은 이를 알리기만 합니다.</translation>
+        <translation type="vanished">단자는 매체를 연결합니다. 전기이거나, 공정 기호의 경우 배관 또는 신호입니다. 선택하면 매체가 다른 두 단자는 연결되지 않습니다. 선택 해제하면 연결되며 QElectroTech은 이를 알리기만 합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1098"/>
         <source>Refuse to join terminals of different media</source>
-        <translation>매체가 다른 단자의 연결 거부</translation>
+        <translation type="vanished">매체가 다른 단자의 연결 거부</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1110"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1157"/>
         <source>Layers</source>
         <translation>레이어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1116"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1163"/>
         <source>Automatically add standard layers to new projects</source>
         <translation>새 프로젝트에 표준 레이어 자동 추가</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1119"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1166"/>
         <source>When checked, newly created projects start with the defined standard layers already loaded.</source>
         <translation>선택하면 새로 만든 프로젝트가 정의된 표준 레이어를 불러온 상태로 시작합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1131"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1178"/>
         <source>Define standard layers...</source>
         <translation>표준 레이어 정의...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1134"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1181"/>
         <source>Define the standard layers used by &quot;Load standard layers&quot; and optionally added to new projects.</source>
         <translation>&quot;표준 레이어 불러오기&quot;에서 사용하고 선택적으로 새 프로젝트에 추가할 표준 레이어를 정의합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1153"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1200"/>
         <source>User name</source>
         <translation>사용자 이름</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1156"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1163"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1203"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1210"/>
         <source>Written as the author of a revision you start, and added to it when you edit a sheet while it is open. Empty, your login name is used.</source>
         <translation>시작한 개정의 작성자로 기록되며, 개정이 열려 있는 동안 시트를 편집하면 추가됩니다. 비어 있으면 로그인 이름을 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1202"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1249"/>
         <source>Company collection directory</source>
         <translation>회사 컬렉션 폴더</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1237"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1284"/>
         <source>Create or change the prefix of the user collection&apos;s folders (qet_labels.xml file)</source>
         <extracomment>tooltip of the button opening the prefix configuration dialog of the user collection</extracomment>
         <translation>사용자 컬렉션 폴더의 접두사 만들기 또는 변경 (qet_labels.xml 파일)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1240"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1250"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1287"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1297"/>
         <source>Configure prefixes…</source>
         <extracomment>button opening the dialog where the folder prefixes of the user collection are configured
 ----------
@@ -13865,35 +14031,35 @@ button opening the dialog where the folder prefixes of the company collection ar
         <translation>접두사 설정…</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1247"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1294"/>
         <source>Create or change the prefix of the company collection&apos;s folders (qet_labels.xml file)</source>
         <extracomment>tooltip of the button opening the prefix configuration dialog of the company collection</extracomment>
         <translation>회사 컬렉션 폴더의 접두어 만들기 또는 변경 (qet_labels.xml 파일)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1264"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1311"/>
         <source>Company title-block directory</source>
         <translation>회사 표제란 폴더</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1292"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1339"/>
         <source>User Macro Directory</source>
         <translation>사용자 매크로 폴더</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1355"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1402"/>
         <source>Materials list file</source>
         <translation>자재 목록 파일</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1364"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1411"/>
         <source>Materials list used to fill in a symbol&apos;s items</source>
         <extracomment>tooltip of the material file path field</extracomment>
         <translation>기호의 항목을 채우는 데 사용하는 자재 목록</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1370"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1421"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1417"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1468"/>
         <source>Not set</source>
         <extracomment>hint shown when no material file is configured yet
 ----------
@@ -13901,152 +14067,152 @@ hint shown when no cable type file is configured yet</extracomment>
         <translation>설정 안 됨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1384"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1431"/>
         <source>Create the list file with its headers</source>
         <extracomment>tooltip of the button creating the material file with its header line</extracomment>
         <translation>머리글이 있는 목록 파일 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1387"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1438"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1434"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1485"/>
         <source>Create...</source>
         <translation>만들기...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1394"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1441"/>
         <source>Open the material list manager</source>
         <extracomment>tooltip of the button opening the material list manager</extracomment>
         <translation>자재 목록 관리자 열기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1397"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1444"/>
         <source>Manage...</source>
         <translation>관리...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1406"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1453"/>
         <source>Cable type list file</source>
         <translation>케이블 유형 목록 파일</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1415"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1462"/>
         <source>Directory of the cable types used to define a cable (number of cores, colors, cross-section)</source>
         <extracomment>tooltip of the cable type file path field</extracomment>
         <translation>케이블 정의에 사용하는 케이블 유형 목록 (심선 수, 색상, 단면적)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1435"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1482"/>
         <source>Create the cable type list file with its header line</source>
         <extracomment>tooltip of the button creating the cable type file with its header line</extracomment>
         <translation>머리글 행이 있는 케이블 유형 목록 파일 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1449"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1496"/>
         <source>Read and save cable types directly inside the materials list file, instead of maintaining a separate cable type file.</source>
         <translation>별도의 케이블 유형 파일을 관리하는 대신 자재 목록 파일에서 직접 케이블 유형을 읽고 저장합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1452"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1499"/>
         <source>Use the materials list file for cable types</source>
         <translation>케이블 유형에 자재 목록 파일 사용</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1459"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="557"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1506"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="565"/>
         <source>Cable category:</source>
         <translation>케이블 분류:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1466"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1513"/>
         <source>Default category assigned to cable entries in the materials list (also used when importing existing cable types).</source>
         <translation>자재 목록의 케이블 항목에 지정되는 기본 분류입니다(기존 케이블 유형을 가져올 때도 사용됨).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1469"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1516"/>
         <source>Cable</source>
         <translation type="unfinished">케이블</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1527"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1574"/>
         <source>Updating the elements moves a symbol whose insertion point moved</source>
         <translation>요소를 업데이트할 때 삽입점이 이동된 기호 이동</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1530"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1577"/>
         <source>Project &gt; Update elements from the collections: when a symbol&apos;s drawing was moved as a whole, its insertion point set elsewhere, each placed symbol is moved back by the same offset, so its terminals, conductors and texts stay where they are. Unticked by default: such a symbol keeps its old drawing and is listed.</source>
         <translation>프로젝트 &gt; 컬렉션에서 요소 업데이트: 기호의 그림 전체가 이동되어 삽입점이 다른 곳에 설정된 경우, 배치된 각 기호를 같은 오프셋만큼 되돌려 단자, 도선, 텍스트가 제자리에 있도록 합니다. 기본적으로 선택 해제: 그런 기호는 이전 그림을 유지하며 목록에 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1564"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1611"/>
         <source>Languages</source>
         <translation>언어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1607"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1654"/>
         <source>texts</source>
         <translation>텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1627"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1674"/>
         <source>Elements texts</source>
         <translation>요소 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1640"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1706"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1752"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1687"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1753"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1799"/>
         <source>Font:</source>
         <translation>글꼴 :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1650"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1713"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1697"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1760"/>
         <source>°</source>
         <translation>°</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1660"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1707"/>
         <source>Length :</source>
         <translation>길이 :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1670"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1699"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1717"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1746"/>
         <source>Rotation :</source>
         <translation>회전 :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1693"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1740"/>
         <source>Independent texts</source>
         <translation>독립 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1746"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1793"/>
         <source>Other texts</source>
         <translation>기타 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1782"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1829"/>
         <source>Cable texts</source>
         <translation>케이블 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2648"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2695"/>
         <source>Off, the default: the position and size fields of the symbol editor are in pixels. On: they show and take millimetres, at 2 px per mm, or at the scale of the project the symbol belongs to when that project is drawn to scale. Symbols are still saved in pixels.</source>
         <translation>끔(기본값): 기호 편집기의 위치 및 크기 필드는 픽셀 단위입니다. 켬: 1 mm당 2 px 기준으로, 또는 기호가 속한 프로젝트가 축척으로 그려진 경우 그 축척으로 밀리미터를 표시하고 입력받습니다. 기호는 여전히 픽셀 단위로 저장됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2651"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2698"/>
         <source>Symbol editor: show sizes in millimetres</source>
         <translation>기호 편집기: 크기를 밀리미터로 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2671"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2718"/>
         <source>Off, the default: every dialog starts where it always did -- the pictures folder for a picture, the documents folder for a PDF, and for the others the folder it always opened in. On: it starts in the folder the last file was picked from; pictures and PDFs keep a folder of their own, and a folder that no longer exists sends the dialog back to the standard one. Saving and exporting are not affected.</source>
         <translation>끔(기본값): 모든 대화 상자가 늘 시작하던 위치에서 시작합니다 -- 그림은 그림 폴더, PDF는 문서 폴더, 그 외는 항상 열리던 폴더. 켬: 마지막으로 파일을 선택한 폴더에서 시작합니다. 그림과 PDF는 각자의 폴더를 유지하며, 더 이상 존재하지 않는 폴더면 표준 폴더로 돌아갑니다. 저장과 내보내기에는 영향을 주지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2674"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2721"/>
         <source>Remember the last folder a file was picked from</source>
         <translation>마지막으로 파일을 선택한 폴더 기억</translation>
     </message>
@@ -14063,7 +14229,7 @@ hint shown when no cable type file is configured yet</extracomment>
         <translation type="vanished">심선 색상 (전체):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2026"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2073"/>
         <source>Font of the core colors written along the line; a cable which has its own keeps it.</source>
         <translation>선을 따라 표시되는 심선 색상의 글꼴입니다. 자체 글꼴이 있는 케이블은 그것을 유지합니다.</translation>
     </message>
@@ -14072,53 +14238,53 @@ hint shown when no cable type file is configured yet</extracomment>
         <translation type="vanished">텍스트 정렬:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2059"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2106"/>
         <source>Where the texts of a cable stop relative to the start of its line; a cable which has its own keeps it.</source>
         <translation>케이블 텍스트가 선의 시작점을 기준으로 끝나는 위치입니다. 자체 설정이 있는 케이블은 그것을 유지합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2063"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2110"/>
         <source>Right aligned</source>
         <translation>오른쪽 정렬</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2068"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2115"/>
         <source>Centred</source>
         <translation>가운데</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2073"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2120"/>
         <source>Left aligned</source>
         <translation>왼쪽 정렬</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2220"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2267"/>
         <source>The Grid must be active to see the changes.</source>
         <translation>변경 사항을 보려면 격자가 활성화되어야 합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2266"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2313"/>
         <source>Grid for texts moved with the mouse</source>
         <translation>마우스로 이동하는 텍스트의 격자</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2269"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2316"/>
         <source>Fraction of the sheet grid. Hold Ctrl while moving to place freely.</source>
         <translation>시트 격자의 분수입니다. 자유롭게 배치하려면 이동하는 동안 Ctrl을 누르세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2289"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2336"/>
         <source>Keyboard movement: 1 - 30</source>
         <translation>키보드 이동 : 1 - 30</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2339"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2386"/>
         <source>DiagramEditor (key: left / right) xGrid</source>
         <comment>fr: DiagramEditor (touche :   gauche / droite)  xGrid</comment>
         <translation>도면 편집기(키: 왼쪽/오른쪽) x격자</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2346"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2393"/>
         <source>DiagramEditor (key: up / down) yGrid</source>
         <translation>도면 편집기(키: 위/아래) y격자</translation>
     </message>
@@ -14127,200 +14293,200 @@ hint shown when no cable type file is configured yet</extracomment>
         <translation type="vanished">ALT 키로 키보드 이동 : 1 - 9</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2382"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2429"/>
         <source>DiagramEditor (key: left / right) xGrid</source>
         <translation>도면 편집기(키: 왼쪽/오른쪽) x격자</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2411"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2458"/>
         <source>DiagramEditor (key: up / down) yGrid</source>
         <comment>fr: DiagramEditor (touche :  haut / bas)  yGrid</comment>
         <translation>도면 편집기(키: 위/아래) y격자</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2456"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2503"/>
         <source>View grid</source>
         <translation>격자 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2553"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2560"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2600"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2607"/>
         <source>max:</source>
         <translation>최대:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2658"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2705"/>
         <source>When saving a symbol: refuse two terminals with the same name, and report terminals without a name (IEC 61666).</source>
         <translation>기호 저장 시: 이름이 같은 단자 두 개를 거부하고, 이름 없는 단자를 보고합니다 (IEC 61666).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2661"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2708"/>
         <source>Check terminal names when saving</source>
         <translation>저장 시 단자 이름 확인</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2514"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2561"/>
         <source>Point-size in diagram-editor: 1 - 5</source>
         <translation>도면 편집기 격자 점 크기 : 1 - 5</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2353"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2400"/>
         <source>Move by the grid step instead (Display &gt; Grid step)</source>
         <translation>대신 격자 간격으로 이동 (보기 &gt; 격자 간격)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2376"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2423"/>
         <source>Keyboard movement with the Ctrl key: 1 - 9</source>
         <translation>Ctrl 키를 사용한 키보드 이동: 1 - 9</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2462"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2567"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2509"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2614"/>
         <source>min:</source>
         <translation>최소:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2574"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2621"/>
         <source>Point-size in element-editor: 1 - 5</source>
         <translation>요소 편집기 격자 점 크기 : 1 - 5</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2598"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2645"/>
         <source>Editor</source>
         <translation>편집기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2606"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2653"/>
         <source>Max. parts in Element Editor List</source>
         <translation>요소 편집기 목록의 최대 부품 수</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="747"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="789"/>
         <source>Do not store the labels of items in the copy paste</source>
         <translation>복사/붙여넣기 시 요소 라벨을 유지하지 않음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="462"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="492"/>
         <source>Allow unzoom beyond the sheet</source>
         <translation>시트 범위를 넘어 축소 허용</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="97"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="99"/>
         <source>Bold italic</source>
         <translation>굵은 기울임꼴</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="99"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="101"/>
         <source>Bold</source>
         <translation>굵게</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="101"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="103"/>
         <source>Italic</source>
         <translation>기울임꼴</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="103"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="105"/>
         <source>Normal</source>
         <translation>보통</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="124"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="126"/>
         <source>Rounding up for 0.5 and more</source>
         <translation>0.5 이상 올림</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="125"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="127"/>
         <source>Always top rounding</source>
         <translation>항상 올림</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="126"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="128"/>
         <source>Always rounded down</source>
         <translation>항상 내림</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="127"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="129"/>
         <source>Rounding up for 0.75 and more</source>
         <translation>0.75 이상 올림</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="128"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="130"/>
         <source>No rounding</source>
         <translation>반올림 안 함</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="179"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="181"/>
         <source>Disabled</source>
         <comment>fr: Désactivée</comment>
         <translation>비활성화</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="236"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="245"/>
         <source>Both sides keep the number</source>
         <translation>양쪽 모두 번호 유지</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="237"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="246"/>
         <source>Ask each time</source>
         <translation>매번 묻기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="238"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="247"/>
         <source>The top or left side keeps it</source>
         <translation>위쪽 또는 왼쪽이 번호 유지</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="240"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="249"/>
         <source>The bottom or right side keeps it</source>
         <translation>아래쪽 또는 오른쪽이 번호 유지</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="242"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="251"/>
         <source>Both sides get new numbers</source>
         <translation>양쪽 모두 새 번호 받기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="289"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="297"/>
         <source>Enabled by the QET_ENABLE_SCRIPTING environment variable; this setting has no effect while it is set.</source>
         <translation>QET_ENABLE_SCRIPTING 환경 변수로 활성화되었습니다. 이 변수가 설정되어 있는 동안 이 설정은 효과가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="318"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="326"/>
         <source>One database file (.qetdb)</source>
         <translation>단일 데이터베이스 파일 (.qetdb)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="319"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="327"/>
         <source>Zipped project (.qetz)</source>
         <translation>압축된 프로젝트 (.qetz)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="320"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="328"/>
         <source>Project (.qet)</source>
         <translation>프로젝트 (.qet)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="483"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="491"/>
         <source>Not set (default: %1)</source>
         <comment>hint shown in the material file field when no file is configured yet</comment>
         <translation>설정 안 됨 (기본값: %1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="494"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="502"/>
         <source>Not set (default: %1)</source>
         <comment>hint shown in the cable type file field when no file is configured yet</comment>
         <translation>설정 안 됨 (기본값: %1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="536"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="909"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="914"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="544"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="939"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="944"/>
         <source>Import cable types</source>
         <translation>케이블 유형 가져오기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="539"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="547"/>
         <source>An existing cable types file was found (%1, %n entry(s)).
 Do you want to import its entries into the materials list when saving?
 
@@ -14333,231 +14499,231 @@ The original cable types file will remain unchanged.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="562"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="570"/>
         <source>Import</source>
         <translation type="unfinished">가져오기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="563"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="571"/>
         <source>Skip</source>
         <translation>건너뛰기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="910"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="940"/>
         <source>Could not import the cable types file:
 %1</source>
         <translation>케이블 유형 파일을 가져올 수 없습니다:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="916"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="946"/>
         <source>Imported %1 cable type(s) into the materials list (%2 already present).</source>
         <translation>케이블 유형 %1개를 자재 목록으로 가져왔습니다(%2개는 이미 있음).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="919"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="949"/>
         <source>Imported %1 cable type(s) into the materials list.</source>
         <translation>케이블 유형 %1개를 자재 목록으로 가져왔습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="962"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="992"/>
         <source>General</source>
         <comment>configuration page title</comment>
         <translation>일반</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="980"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1010"/>
         <source>System</source>
         <translation>시스템</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="984"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1014"/>
         <source>Arabic</source>
         <translation>아랍어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="985"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1015"/>
         <source>Brazilian</source>
         <translation>브라질 포르투갈어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="986"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1016"/>
         <source>Catalan</source>
         <translation>카탈로니아어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="987"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1017"/>
         <source>Czech</source>
         <translation>체코어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="988"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1018"/>
         <source>German</source>
         <translation>독일어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="989"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1019"/>
         <source>Danish</source>
         <translation>덴마크어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="990"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1020"/>
         <source>Greek</source>
         <translation>그리스어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="991"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1021"/>
         <source>English</source>
         <translation>영어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="992"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1022"/>
         <source>Spanish</source>
         <translation>스페인어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="993"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1023"/>
         <source>French</source>
         <translation>프랑스어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="994"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1024"/>
         <source>Croatian</source>
         <translation>크로아티아어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="995"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1025"/>
         <source>Italian</source>
         <translation>이탈리아어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="996"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1026"/>
         <source>Japanese</source>
         <translation>일본어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="997"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1027"/>
         <source>Korean</source>
         <translation>한국어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="998"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1028"/>
         <source>Latvian</source>
         <translation>라트비아어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="999"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1029"/>
         <source>Polish</source>
         <translation>폴란드어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1000"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1030"/>
         <source>Portuguese</source>
         <translation>포르투갈어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1001"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1031"/>
         <source>Romanian</source>
         <translation>루마니아어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1002"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1032"/>
         <source>Russian</source>
         <translation>러시아어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1003"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1033"/>
         <source>Slovak</source>
         <translation>슬로바키아어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1004"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1034"/>
         <source>Slovenian</source>
         <translation>슬로베니아어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1005"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1035"/>
         <source>Dutch</source>
         <translation>네덜란드어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1006"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1036"/>
         <source>Norwegian</source>
         <translation>노르웨이어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1007"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1037"/>
         <source>Belgium-Flemish</source>
         <translation>벨기에-플라망어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1008"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1038"/>
         <source>Turkish</source>
         <translation>터키어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1009"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1039"/>
         <source>Hungarian</source>
         <translation>헝가리어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1010"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1040"/>
         <source>Mongolian</source>
         <translation>몽골어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1011"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1041"/>
         <source>Ukrainian</source>
         <translation>우크라이나어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1012"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1042"/>
         <source>Chinese</source>
         <translation>중국어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1013"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1043"/>
         <source>Chinese (Traditional)</source>
         <translation>중국어 (번체)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1014"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1044"/>
         <source>Swedish</source>
         <translation>스웨덴어</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1112"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1142"/>
         <source>Cable text font</source>
         <translation>케이블 텍스트 글꼴</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1112"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1142"/>
         <source>Core colors font</source>
         <translation>심선 색상 글꼴</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1139"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1169"/>
         <source>Company collection path</source>
         <translation>회사 컬렉션 경로</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1169"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1199"/>
         <source>Company title-blocks</source>
         <translation>회사 표제란 경로</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1199"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1229"/>
         <source>User macro path</source>
         <translation>사용자 매크로 경로</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1291"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1298"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1321"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1328"/>
         <source>Folder not found</source>
         <translation>폴더를 찾을 수 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1292"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1322"/>
         <source>The company collection folder:
 %1
 does not exist or cannot be reached.</source>
@@ -14566,7 +14732,7 @@ does not exist or cannot be reached.</source>
 이(가) 없거나 접근할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1300"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1330"/>
         <source>The company collection folder:
 %1
 does not exist and could not be created.</source>
@@ -14575,7 +14741,7 @@ does not exist and could not be created.</source>
 이(가) 없으며 만들 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1302"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1332"/>
         <source>The user collection folder:
 %1
 does not exist and could not be created.</source>
@@ -14584,12 +14750,12 @@ does not exist and could not be created.</source>
 이(가) 없으며 만들 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1322"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1352"/>
         <source>Prefix file cannot be written</source>
         <translation>접두어 파일에 쓸 수 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1323"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1353"/>
         <source>The prefixes of the company collection are kept in:
 %1
 This folder cannot be written, so the prefixes cannot be changed here. Ask whoever manages the company collection, or change the file with write access.</source>
@@ -14598,12 +14764,12 @@ This folder cannot be written, so the prefixes cannot be changed here. Ask whoev
 이 폴더에 쓸 수 없으므로 여기에서 접두어를 변경할 수 없습니다. 회사 컬렉션 관리자에게 문의하거나 쓰기 권한으로 파일을 변경하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1334"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1364"/>
         <source>No subfolder</source>
         <translation>하위 폴더 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1336"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1366"/>
         <source>The company collection:
 %1
 has no subfolder, so there is no prefix to configure.</source>
@@ -14612,7 +14778,7 @@ has no subfolder, so there is no prefix to configure.</source>
 에 하위 폴더가 없으므로 구성할 접두어가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1338"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1368"/>
         <source>The user collection:
 %1
 has no subfolder, so there is no prefix to configure.</source>
@@ -14621,34 +14787,34 @@ has no subfolder, so there is no prefix to configure.</source>
 에 하위 폴더가 없으므로 설정할 접두사가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1346"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1376"/>
         <source>Prefix file cannot be read</source>
         <translation>접두사 파일을 읽을 수 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1355"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1385"/>
         <source>Prefix file damaged</source>
         <translation>접두사 파일 손상됨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1356"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1386"/>
         <source>The file %1 is not a valid XML file:
 %2</source>
         <translation>파일 %1은(는) 올바른 XML 파일이 아닙니다:
 %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1360"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1390"/>
         <source>Fix the file</source>
         <translation>파일 수정</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1361"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1391"/>
         <source>Rebuild</source>
         <translation>다시 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1362"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1392"/>
         <source>Nothing has been changed yet.
 
 “Fix the file”: this window closes without changing anything. Open the file in a text editor at the place shown, fix it, then run this command again.
@@ -14661,38 +14827,38 @@ has no subfolder, so there is no prefix to configure.</source>
 “다시 만들기”: 폴더 트리를 다시 만들지만, 현재 접두사가 모두 사라집니다. 현재 파일은 바꾸기 전에 qet_labels.xml.bak으로 보관됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1371"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1401"/>
         <source>File: %1</source>
         <translation>파일: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1401"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1431"/>
         <source>Select the materials list file</source>
         <translation>자재 목록 파일 선택</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1403"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1427"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1512"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1536"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1433"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1457"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1542"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1566"/>
         <source>CSV files (*.csv)</source>
         <translation>CSV 파일 (*.csv)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1425"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1455"/>
         <source>Create the materials list file</source>
         <translation>자재 목록 파일 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1443"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1470"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1473"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1500"/>
         <source>Cannot create</source>
         <translation>만들 수 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1444"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1471"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1553"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1474"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1501"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1583"/>
         <source>Cannot create the file:
 %1
 %2</source>
@@ -14701,32 +14867,32 @@ has no subfolder, so there is no prefix to configure.</source>
 %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1510"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1540"/>
         <source>Select the cable types file</source>
         <translation>케이블 유형 파일 선택</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1534"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1564"/>
         <source>Create the cable types file</source>
         <translation>케이블 유형 파일 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1552"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1582"/>
         <source>Cannot be created</source>
         <translation>만들 수 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1583"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1613"/>
         <source>Values that are too high might cause the application to crash</source>
         <translation>값이 너무 크면 프로그램이 비정상 종료될 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1618"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1648"/>
         <source>Experimental feature</source>
         <translation>실험적 기능</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1619"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1649"/>
         <source>WARNING:
 Any setting other than “No rounding” may cause rendering errors in the project, depending on:
 
@@ -14741,7 +14907,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
 3 - 1, 2번과 설정이 다른 컴퓨터 및/또는 화면에서 프로젝트를 편집하는 경우.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2119"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2166"/>
         <source>Hide the grid when its dots are closer on screen than</source>
         <translation>화면에서 격자 점 간격이 다음보다 좁으면 격자 숨기기</translation>
     </message>
@@ -14750,7 +14916,7 @@ Any setting other than “No rounding” may cause rendering errors in the proje
         <translation type="vanished">더 축소하면 어떤 격자 간격이든 점을 생략합니다. 기준은 상태 표시줄의 확대 비율로 알 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2132"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2179"/>
         <source> px</source>
         <translation> px</translation>
     </message>
@@ -16285,6 +16451,92 @@ By importing this file, you confirm that:
     </message>
 </context>
 <context>
+    <name>JoinTerminalDialog</name>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="150"/>
+        <source>Join to a terminal block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="153"/>
+        <source>This symbol becomes one more drawing of the terminal block you choose: the block has the wires of all its symbols, and is one terminal in the lists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="162"/>
+        <source>Filter</source>
+        <translation type="unfinished">필터</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
+        <source>Terminal strip</source>
+        <translation type="unfinished">단자대</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
+        <source>Terminal</source>
+        <translation type="unfinished">단자</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
+        <source>Drawn at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
+        <source>Clamping points taken</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="171"/>
+        <source>Stage</source>
+        <translation type="unfinished">층</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="177"/>
+        <source>1, 2, ... in pin order</source>
+        <translation type="unfinished">1, 2, ... 핀 순서대로</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="178"/>
+        <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="184"/>
+        <source>Clamping points:</source>
+        <translation type="unfinished">체결점:</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="192"/>
+        <source>Give this symbol the label of the terminal block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="200"/>
+        <source>Join</source>
+        <translation type="unfinished">결합</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="549"/>
+        <source>This block has fewer free clamping points than this symbol has connection points. Taken: %1.</source>
+        <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="584"/>
+        <source>Already taken in this block: clamping points %1.</source>
+        <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="589"/>
+        <source>Also named by a symbol of this block that has no wire yet: clamping points %1.</source>
+        <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>JumpToElementDialog</name>
     <message>
         <location filename="../sources/ui/jumptoelementdialog.cpp" line="43"/>
@@ -16937,42 +17189,42 @@ How would you like to proceed?</source>
         <translation>가득 찬 마스터 요소 숨기기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="727"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="735"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="747"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="755"/>
         <source>Label</source>
         <translation>라벨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="728"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="736"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="748"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="756"/>
         <source>Annotation</source>
         <translation>주석</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="737"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="763"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="757"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="783"/>
         <source>Sheet no.</source>
         <translation>도면 시트 번호</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="729"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="752"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="749"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="772"/>
         <source>Sheet label</source>
         <translation>도면 시트 라벨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="731"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="739"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="754"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="765"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="751"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="759"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="774"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="785"/>
         <source>Sheet title</source>
         <translation>도면 시트 제목</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="730"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="738"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="753"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="764"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="750"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="758"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="773"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="784"/>
         <source>Position</source>
         <translation>위치</translation>
     </message>
@@ -16988,7 +17240,7 @@ How would you like to proceed?</source>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="129"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="449"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="459"/>
         <source>Show as pair cross-reference...</source>
         <translation>쌍 교차 참조로 표시...</translation>
     </message>
@@ -17009,14 +17261,14 @@ How would you like to proceed?</source>
         <translation>접점을 표시할 도면:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="318"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="344"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="836"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="323"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="349"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="857"/>
         <source>That link cannot be made</source>
         <translation>그 연결은 만들 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="319"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="324"/>
         <source>A bridge and a wire cannot be joined through these items: what one side carries and what the other carries are two different things.
 
 Connect a bridge to a bridge, or a wire to a wire.</source>
@@ -17025,7 +17277,7 @@ Connect a bridge to a bridge, or a wire to a wire.</source>
 브리지는 브리지에, 전선은 전선에 연결하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="345"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="350"/>
         <source>A bridge lies across one terminal strip: the bridges these items carry are of two of them, and a link would join them.
 
 Bring them into one terminal strip first.</source>
@@ -17034,114 +17286,124 @@ Bring them into one terminal strip first.</source>
 먼저 하나의 단자대로 모으세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="446"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="456"/>
         <source>Make it an ordinary contact (its real contact is gone)</source>
         <translation>일반 접점으로 만들기 (실제 접점이 없어짐)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="448"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="458"/>
         <source>Go to the real contact (this is its pair cross-reference)</source>
         <translation>실제 접점으로 이동 (이것은 그 쌍 교차 참조입니다)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="747"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="758"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="767"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="778"/>
         <source>N° wire</source>
         <translation>전선 번호</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="748"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="759"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="768"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="779"/>
         <source>Function</source>
         <translation>기능</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="749"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="760"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="769"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="780"/>
         <source>Voltage / Protocol</source>
         <translation>전압 / 프로토콜</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="750"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="761"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="770"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="781"/>
         <source>Conductor color</source>
         <translation>도체 색상</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="751"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="762"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="771"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="782"/>
         <source>Conductor section</source>
         <translation>도체 단면적</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="837"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="858"/>
         <source>This device has no free contact of this kind: every part of its device type is drawn.</source>
         <translation>이 장치에는 이 종류의 빈 접점이 없습니다: 장치 유형의 모든 부분이 이미 그려졌습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="887"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="908"/>
         <source> (already used)</source>
         <translation> (이미 사용됨)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="894"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="915"/>
         <source>Select a PLC I/O</source>
         <translation>PLC 입출력 선택</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="895"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="916"/>
         <source>Available I/O:</source>
         <translation>사용 가능한 입출력:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1045"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1010"/>
+        <source>Waiting for the device with this ID.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1077"/>
         <source>Will be unlinked.</source>
         <translation>연결이 해제됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1052"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1078"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1087"/>
+        <source>No device has the ID %1 yet: this contact waits for it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1091"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1117"/>
         <source>No device in this project has the ID %1.</source>
         <translation>이 프로젝트에 ID가 %1인 장치가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1060"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1099"/>
         <source>%1 (sheet %2, %3)</source>
         <extracomment>%1 is a device&apos;s ID, %2 the number of its sheet, %3 its place there</extracomment>
         <translation>%1 (시트 %2, %3)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1066"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1105"/>
         <source>Link the contact</source>
         <translation>접점 연결</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1067"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1106"/>
         <source>Several devices have the ID %1. Which one does this contact belong to?</source>
         <translation>ID가 %1인 장치가 여러 개 있습니다. 이 접점은 어느 장치에 속합니까?</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1070"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1109"/>
         <source>Not linked: several devices have the ID %1.</source>
         <translation>연결되지 않음: ID가 %1인 장치가 여러 개 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1089"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1128"/>
         <source>Not linked to %1.</source>
         <translation>%1에 연결되지 않음.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1102"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1141"/>
         <source>Will be linked to %1.</source>
         <translation>%1에 연결됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1117"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1182"/>
         <source>Maximum number of contacts reached</source>
         <translation>최대 접점 수에 도달했습니다</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1118"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1183"/>
         <source>%1 has all its contacts already (%2). Link this contact to it all the same?</source>
         <translation>%1에는 이미 모든 접점이 있습니다(%2). 그래도 이 접점을 연결하시겠습니까?</translation>
     </message>
@@ -17176,12 +17438,12 @@ Bring them into one terminal strip first.</source>
         <translation>레이아웃 저장</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="416"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="426"/>
         <source>Sheet reference</source>
         <translation>도면 시트 참조</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="418"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="428"/>
         <source>Cross-reference (slave)</source>
         <translation>교차 참조(종속)</translation>
     </message>
@@ -17194,34 +17456,42 @@ Bring them into one terminal strip first.</source>
 <context>
     <name>ListQueryWidget</name>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="83"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="84"/>
         <source>The table shows the wires on the terminals of %1, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
         <translation>이 표는 %1의 단자에 있는 전선을 한 행에 하나씩 보여 줍니다: 단자, 전선 번호, 전선이 가는 장치:단자, 해당 시트. 전선이 없는 단자는 나열되지 않습니다. 배선과 라벨을 따릅니다.</translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="143"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="144"/>
         <source>The table shows the project&apos;s devices, one row each: reference, description, designation, article, number of symbols and first sheet. It follows the labels and the information of the symbols.</source>
         <translation>표는 프로젝트의 장치를 한 행에 하나씩 보여 줍니다: 참조, 설명, 명칭, 품목, 기호 수, 첫 시트. 기호의 라벨과 정보를 따릅니다.</translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="147"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="148"/>
         <source>The table shows the project&apos;s wires, one row each: wire number, both ends as device:terminal, cable, core and sheet. It follows the wiring and the labels.</source>
         <translation>표는 프로젝트의 전선을 한 행에 하나씩 보여 줍니다: 전선 번호, 장치:단자 형식의 양 끝, 케이블, 심선, 시트. 배선과 라벨을 따릅니다.</translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="151"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="152"/>
         <source>The table shows the I/O of the project&apos;s PLCs, one row per entry: PLC, address, type, function, comment, the device wired to it and its sheet. It follows the PLC&apos;s I/O table.</source>
         <translation>표는 프로젝트 PLC의 I/O를 항목당 한 행으로 보여 줍니다: PLC, 주소, 유형, 기능, 주석, 연결된 장치와 그 시트. PLC의 I/O 표를 따릅니다.</translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="155"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="156"/>
         <source>The table shows the project&apos;s signals, one row each: the wire numbers and names of one potential, its type, the terminals it joins and the sheets it is on. It follows the wiring.</source>
         <translation>표는 프로젝트의 신호를 한 행에 하나씩 보여 줍니다: 한 전위의 전선 번호와 이름, 유형, 연결하는 단자, 해당 시트. 배선을 따릅니다.</translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="159"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="160"/>
         <source>The table shows the wires on the terminals of one device, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
         <translation>이 표는 한 장치의 단자에 있는 전선을 한 행에 하나씩 보여 줍니다: 단자, 전선 번호, 전선이 가는 장치:단자, 해당 시트. 전선이 없는 단자는 나열되지 않습니다. 배선과 라벨을 따릅니다.</translation>
+    </message>
+</context>
+<context>
+    <name>LiveCheck</name>
+    <message>
+        <location filename="../sources/projectcheck/livecheck.cpp" line="182"/>
+        <source>Check while drawing</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -17719,22 +17989,22 @@ qet MCP 서버로: qet_recording_read로 읽고, 같은 일을 일반적으로 �
         <translation>레이아웃 저장</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="315"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="325"/>
         <source>That link cannot be made</source>
         <translation type="unfinished">그 연결은 만들 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="316"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="326"/>
         <source>This device has no free contact of this kind: every part of its device type is drawn.</source>
         <translation>이 장치에는 이 종류의 빈 접점이 없습니다: 장치 유형의 모든 부분이 이미 그려졌습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="349"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="359"/>
         <source>Maximum number of slaves reached.</source>
         <translation>최대 슬레이브 수에 도달했습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="350"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="360"/>
         <source>The limit set for this master element has been reached (Limit: %1).
 
 Do you still want to link this slave contact?</source>
@@ -17743,42 +18013,42 @@ Do you still want to link this slave contact?</source>
 그래도 이 슬레이브 접점을 연결하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="572"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="582"/>
         <source>Type</source>
         <translation>유형</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="572"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="582"/>
         <source>Address</source>
         <translation>주소</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="572"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="582"/>
         <source>Function</source>
         <translation>기능</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="573"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="583"/>
         <source>Annotation</source>
         <translation>주석</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="573"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="583"/>
         <source>Cross-reference</source>
         <translation>교차 참조</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="573"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="583"/>
         <source>Terminals</source>
         <translation>단자</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="1118"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="1128"/>
         <source>Paste from the clipboard</source>
         <translation>클립보드에서 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.h" line="68"/>
+        <location filename="../sources/ui/masterpropertieswidget.h" line="69"/>
         <source>Cross-reference (master)</source>
         <translation>교차 참조(마스터)</translation>
     </message>
@@ -17849,36 +18119,36 @@ Do you still want to link this slave contact?</source>
 <context>
     <name>MaterialList</name>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="369"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="423"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="392"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="446"/>
         <source>Auxiliary block</source>
         <translation>보조 블록</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="674"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="711"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="697"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="734"/>
         <source>Nothing to receive the materials list.</source>
         <translation>자재 목록을 받을 대상이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="871"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="920"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="984"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="894"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="943"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="1007"/>
         <source>The file has no header: columns are missing.</source>
         <translation>파일에 머리글이 없습니다: 열이 누락되었습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="942"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="965"/>
         <source>The entry to edit no longer exists in the file.</source>
         <translation>편집할 항목이 파일에 더 이상 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="1020"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="1043"/>
         <source>The selected entry no longer exists in the file.</source>
         <translation>선택한 항목이 파일에 더 이상 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="1173"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="1196"/>
         <source>The file already exists and is not empty.</source>
         <translation>파일이 이미 있으며 비어 있지 않습니다.</translation>
     </message>
@@ -18774,70 +19044,70 @@ Skipped: %3</source>
 <context>
     <name>MultiElementInfoWidget</name>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="468"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="484"/>
         <source>Layer:</source>
         <translation>레이어:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="506"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="522"/>
         <source>Exclude from the bill of materials</source>
         <translation>부품 목록에서 제외</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="507"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="523"/>
         <source>Function separation</source>
         <translation>기능 분리</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="508"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="524"/>
         <source>Exclude from automatic numbering</source>
         <translation>자동 번호 매기기에서 제외</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="509"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="525"/>
         <source>Show name</source>
         <translation>이름 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="510"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="526"/>
         <source>Not part of the box around it</source>
         <translation>주변 상자에 속하지 않음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="520"/>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="567"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="536"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="583"/>
         <source>Restore the values the elements had</source>
         <translation>요소가 가지고 있던 값 복원</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="563"/>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="918"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="579"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="935"/>
         <source>Delete this text</source>
         <translation>이 텍스트 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="571"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="587"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
         <translation>점을 구분 기호로 쓰는 소수 (예: 80.5)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="727"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="744"/>
         <source>Default (none)</source>
         <translation>기본값 (없음)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="757"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="774"/>
         <source>Elements edited: %1</source>
         <translation>변경된 요소: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="760"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="777"/>
         <source>Other selected items, left unchanged: %1</source>
         <translation>변경하지 않은 기타 선택 항목: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="725"/>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="920"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="742"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="937"/>
         <source>Multiple values</source>
         <translation>여러 값</translation>
     </message>
@@ -21416,95 +21686,95 @@ Skipped: %3</source>
         <translation>케이블 덕트</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Order</source>
         <translation>순서</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Wire</source>
         <translation type="unfinished">전선</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>From</source>
         <translation>시작</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>To</source>
         <translation>끝</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Cross-section mm²</source>
         <translation>단면적 mm²</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="431"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="434"/>
         <source>Length mm</source>
         <translation>길이 mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="431"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="434"/>
         <source>Cut length mm</source>
         <translation>절단 길이 mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="431"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="434"/>
         <source>Way</source>
         <translation>경로</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="437"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="440"/>
         <source>duct</source>
         <translation>덕트</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="437"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="440"/>
         <source>no duct</source>
         <translation>덕트 없음</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="448"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="451"/>
         <source>%1: the duct has no room inside (width %2 mm, height %3 mm)</source>
         <translation>%1: 덕트 내부에 공간이 없습니다 (너비 %2 mm, 높이 %3 mm)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelwiring.cpp" line="451"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="454"/>
         <source>%1: filled to %2 % (%n wire(s), %3 of %4 mm², limit %5 %)</source>
         <translation>
             <numerusform>%1: %2 % 채워짐 (전선 %n개, %4 mm² 중 %3, 한계 %5 %)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelwiring.cpp" line="454"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="457"/>
         <source>%1: %n wire(s) without a known outer diameter, not counted in the duct fill</source>
         <translation>
             <numerusform>%1: 외경을 알 수 없는 전선 %n개, 덕트 충전율에 포함되지 않음</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelwiring.cpp" line="463"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="466"/>
         <source>%n wire(s), %1 m</source>
         <translation>
             <numerusform>전선 %n개, %1 m</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="468"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="471"/>
         <source>fullest duct %1 at %2 %</source>
         <translation>가장 많이 찬 덕트 %1, %2 %</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelwiring.cpp" line="469"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="472"/>
         <source>%n not joined by a duct</source>
         <translation>
             <numerusform>덕트로 연결되지 않은 것 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="470"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="473"/>
         <source>Wiring: %1</source>
         <translation>배선: %1</translation>
     </message>
@@ -21862,12 +22132,12 @@ Skipped: %3</source>
 <context>
     <name>PasteNumberingImport</name>
     <message>
-        <location filename="../sources/autoNum/ui/pastenumberingimport.cpp" line="84"/>
+        <location filename="../sources/autoNum/ui/pastenumberingimport.cpp" line="87"/>
         <source>Numbering missing from this project</source>
         <translation>이 프로젝트에 없는 번호 매기기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/autoNum/ui/pastenumberingimport.cpp" line="85"/>
+        <location filename="../sources/autoNum/ui/pastenumberingimport.cpp" line="88"/>
         <source>The pasted elements follow %n numberings that do not exist in this project: %1.
 
 Import them? The elements will then receive the next numbers, starting from 1. Otherwise they will be pasted without numbering.</source>
@@ -22004,42 +22274,42 @@ Import them? The elements will then receive the next numbers, starting from 1. O
 <context>
     <name>PlaceCopy</name>
     <message>
-        <location filename="../sources/placecopy.cpp" line="76"/>
+        <location filename="../sources/placecopy.cpp" line="77"/>
         <source>Give the copied plant its wire counters</source>
         <translation>복사한 설비에 전선 카운터 부여</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="271"/>
+        <location filename="../sources/placecopy.cpp" line="273"/>
         <source>The project is read-only.</source>
         <translation>프로젝트가 읽기 전용입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="273"/>
+        <location filename="../sources/placecopy.cpp" line="275"/>
         <source>A symbol with no plant has no plant to copy.</source>
         <translation>설비가 없는 기호에는 복사할 설비가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="276"/>
+        <location filename="../sources/placecopy.cpp" line="278"/>
         <source>The new name is empty.</source>
         <translation>새 이름이 비어 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="278"/>
+        <location filename="../sources/placecopy.cpp" line="280"/>
         <source>The new name starts or ends with a space.</source>
         <translation>새 이름이 공백으로 시작하거나 끝납니다.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="280"/>
+        <location filename="../sources/placecopy.cpp" line="282"/>
         <source>The new name is the old one.</source>
         <translation>새 이름이 이전 이름과 같습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="284"/>
+        <location filename="../sources/placecopy.cpp" line="286"/>
         <source>The plant &quot;%1&quot; already exists.</source>
         <translation>설비 &quot;%1&quot;이(가) 이미 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="341"/>
+        <location filename="../sources/placecopy.cpp" line="343"/>
         <source>Copy plant %1 to %2</source>
         <translation>설비 %1을(를) %2(으)로 복사</translation>
     </message>
@@ -22047,60 +22317,60 @@ Import them? The elements will then receive the next numbers, starting from 1. O
 <context>
     <name>PlaceLabelPartDialog</name>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="224"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="244"/>
         <source>Label and part</source>
         <translation>라벨 및 부품</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="232"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="252"/>
         <source>Label</source>
         <translation type="unfinished">라벨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="248"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="268"/>
         <source>Choose...</source>
         <translation>선택...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="254"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="274"/>
         <source>Part number</source>
         <translation type="unfinished">품번</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="386"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="408"/>
         <source>No materials list</source>
         <translation type="unfinished">자재 목록 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="387"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="409"/>
         <source>There is no materials list file at this location:
 %1</source>
         <translation>이 위치에 자재 목록 파일이 없습니다:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="409"/>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="415"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="431"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="437"/>
         <source>Device type: %1</source>
         <translation>장치 유형: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="413"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="435"/>
         <source>Place: %1</source>
         <translation>배치: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="417"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="439"/>
         <source>No free part of %1 for this symbol</source>
         <translation>이 기호에 사용할 %1의 빈 부품이 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="419"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="441"/>
         <source>Part: %1</source>
         <translation>부품: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="437"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="459"/>
         <source>Terminal %1 already exists. Use it again?</source>
         <extracomment>%1 is a terminal&apos;s label, such as &quot;X1:3&quot;</extracomment>
         <translation>단자 %1이(가) 이미 있습니다. 다시 사용하시겠습니까?</translation>
@@ -22499,17 +22769,17 @@ Import them? The elements will then receive the next numbers, starting from 1. O
         <translation type="unfinished">사용자 지정 SQL 쿼리</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="245"/>
+        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="246"/>
         <source>Position</source>
         <translation type="unfinished">위치</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="246"/>
+        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="247"/>
         <source>Sheet position</source>
         <translation>시트 위치</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="247"/>
+        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="248"/>
         <source>Type PLC in full</source>
         <translation>PLC 전체 유형</translation>
     </message>
@@ -22645,50 +22915,45 @@ Please select the properties to be applied to new potential.</source>
 새 전위에 적용할 속성을 선택하세요.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="318"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="340"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="344"/>
         <source>%n conductors make up the following potential :</source>
         <translation>
             <numerusform>다음 포텐셜은 도체 %n개로 구성됩니다:</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="210"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="148"/>
         <source>Please select an electrical potential from the list 
 to use for the new potential</source>
         <translation>새 전위에 사용할 전기 전위를 
 목록에서 선택하세요</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="219"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="327"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="348"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="157"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="349"/>
         <source>
 Number: %1</source>
         <translation>
 번호: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="221"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="329"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="350"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="159"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="351"/>
         <source>
 Function : %1</source>
         <translation>
 기능 : %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="223"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="331"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="352"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="161"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="353"/>
         <source>
 Voltage / Protocol : %1</source>
         <translation>
 전압 / 프로토콜 : %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="225"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="334"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="163"/>
         <location filename="../sources/ui/potentialselectordialog.cpp" line="355"/>
         <source>
 Conductor color : %1</source>
@@ -22696,32 +22961,31 @@ Conductor color : %1</source>
 도선 색상 : %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="227"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="337"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="358"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="165"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="357"/>
         <source>
 Conductor section : %1</source>
         <translation>
 도선 단면적 : %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="367"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="400"/>
         <source>Add to cable: %1</source>
         <translation>케이블에 추가: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="370"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="403"/>
         <source>Add to bus: %1</source>
         <translation>버스에 추가: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="439"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="427"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>여러 도체 속성 편집</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="492"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="480"/>
         <source>The new potential formula contains variables incompatible with sheet references.
 Please enter a compatible formula for this potential.
 The following variables are incompatible:
@@ -23071,188 +23335,188 @@ Its copy was kept as:
 <context>
     <name>ProjectAutoNumConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1232"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1279"/>
         <source>Auto Numbering</source>
         <translation>자동 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1300"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1347"/>
         <source>Management</source>
         <translation>관리</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1305"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1979"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1352"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2026"/>
         <source>Conductors</source>
         <translation>도체</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>No.</source>
         <translation>번호</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>Sheet</source>
         <translation>시트</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>Element</source>
         <translation>요소</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>Frozen</source>
         <translation>고정됨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1327"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1374"/>
         <source>Assign a free number…</source>
         <translation>빈 번호 지정…</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1328"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1632"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1375"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1679"/>
         <source>Give the selected element a number nobody has: it keeps its numbering, only its number changes.</source>
         <translation>선택한 요소에 아무도 쓰지 않는 번호를 줍니다: 번호 매기기는 유지되고 번호만 바뀝니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1336"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1981"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1383"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2028"/>
         <source>Elements</source>
         <translation>요소</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1341"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1983"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1388"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2030"/>
         <source>Sheets</source>
         <translation>폴리오</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1347"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1394"/>
         <source>Cables</source>
         <translation>케이블</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1351"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1398"/>
         <source>Sheet Auto Numbering</source>
         <translation>폴리오 자동 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1354"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1401"/>
         <source>Import from another project...</source>
         <translation>다른 프로젝트에서 가져오기...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1356"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1403"/>
         <source>Reuse the automatic numbering saved in another project</source>
         <translation>다른 프로젝트에 저장된 자동 번호 매기기 재사용</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1579"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1626"/>
         <source>frozen</source>
         <translation>고정됨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1587"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1634"/>
         <source>— free —</source>
         <translation>— 비어 있음 —</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1588"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1635"/>
         <source>no element has this number (deleted or renumbered)</source>
         <translation>이 번호를 가진 요소가 없음 (삭제되었거나 번호가 다시 매겨짐)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1605"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1652"/>
         <source>No element follows this numbering</source>
         <translation>이 번호 매기기를 따르는 요소가 없음</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1606"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1653"/>
         <source>%n elements follow this numbering, %1 with a frozen name</source>
         <translation>
             <numerusform>요소 %n개가 이 번호 매기기를 따르며, 그중 %1개는 이름이 고정됨</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1608"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1655"/>
         <source>; %n numbers without an element</source>
         <translation>
             <numerusform>; 요소 없는 번호 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1630"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1677"/>
         <source>This numbering has several numbers (or one number per sheet): one cannot be chosen by hand.</source>
         <translation>이 번호 매기기에는 번호가 여러 개 있습니다 (또는 시트마다 하나): 직접 선택할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1647"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1694"/>
         <source>Assign a free number</source>
         <translation>빈 번호 지정</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1653"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1700"/>
         <source>This element&apos;s name is frozen: unfreeze it first.</source>
         <translation>이 요소의 이름은 고정되어 있습니다: 먼저 고정을 해제하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1658"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1705"/>
         <source>No number is free.</source>
         <translation>빈 번호가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1663"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1710"/>
         <source>%1  →  %2</source>
         <translation>%1  →  %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1669"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1716"/>
         <source>Free number for element “%1” (%2):</source>
         <translation>요소 “%1”(%2)의 빈 번호:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1720"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2415"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1767"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2462"/>
         <source>Numbering name:</source>
         <translation>번호 매기기 이름:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1749"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1839"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1796"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1886"/>
         <source>Modify numbering</source>
         <translation>번호 매기기 수정</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1750"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1797"/>
         <source>%n elements follow this numbering and will change formula and name.</source>
         <translation>
             <numerusform>요소 %n개가 이 번호 매기기를 따르며, 수식과 이름이 바뀝니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1771"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1824"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2437"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2488"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1818"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1871"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2484"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2535"/>
         <source>New numbering</source>
         <translation>새 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1796"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2459"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1843"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2506"/>
         <source>Rename numbering</source>
         <translation>번호 매기기 이름 바꾸기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1840"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1887"/>
         <source>The “%1” numbering cannot be modified: %n elements with a frozen name follow it.
 Unfreeze them first (see the list), or just rename the numbering.</source>
         <translation>
@@ -23261,27 +23525,27 @@ Unfreeze them first (see the list), or just rename the numbering.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2154"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2201"/>
         <source>%n numberings followed by elements with a frozen name were not replaced.</source>
         <translation>
             <numerusform>이름이 고정된 요소가 따르는 번호 매기기 %n개는 바뀌지 않았습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2158"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2205"/>
         <source>%n elements changed formula.</source>
         <translation>
             <numerusform>요소 %n개의 수식이 바뀌었습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2175"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2517"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2222"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2564"/>
         <source>Delete numbering</source>
         <translation>번호 매기기 삭제</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2176"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2223"/>
         <source>%n elements follow the “%1” numbering, so it cannot be deleted.
 Give them another numbering or a fixed name first.</source>
         <translation>
@@ -23290,31 +23554,31 @@ Give them another numbering or a fixed name first.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2400"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2447"/>
         <source>No sheet names this numbering</source>
         <translation>이 번호 매기기를 지정한 시트가 없음</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2401"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2448"/>
         <source>%n sheets name this numbering</source>
         <translation>
             <numerusform>시트 %n개가 이 번호 매기기를 지정함</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2404"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2451"/>
         <source>No sheet follows this numbering</source>
         <translation>이 번호 매기기를 따르는 시트가 없음</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2405"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2452"/>
         <source>%n sheets follow this numbering</source>
         <translation>
             <numerusform>시트 %n개가 이 번호 매기기를 따름</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2518"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2565"/>
         <source>%n sheets follow the “%1” numbering, so it cannot be deleted.
 Give them another numbering first.</source>
         <translation>
@@ -23323,7 +23587,7 @@ Give them another numbering first.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1939"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1986"/>
         <source>Import numbering from a project</source>
         <translation>프로젝트에서 번호 매기기 가져오기</translation>
     </message>
@@ -23332,70 +23596,70 @@ Give them another numbering first.</source>
         <translation type="obsolete">QElectroTech 프로젝트 (*.qet)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1948"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1955"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1995"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2002"/>
         <source>Import not possible</source>
         <translation>가져올 수 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1949"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1996"/>
         <source>Unable to open %1</source>
         <translation>%1을(를) 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1956"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2003"/>
         <source>%1 is not a valid QElectroTech project.</source>
         <translation>%1은(는) 올바른 QElectroTech 프로젝트가 아닙니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1965"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2047"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2012"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2094"/>
         <source>No numbering</source>
         <translation>번호 매기기 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1966"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2048"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2013"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2095"/>
         <source>This project does not contain any automatic numbering.</source>
         <translation>이 프로젝트에는 자동 번호 매기기가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1987"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2034"/>
         <source>Numbering to import</source>
         <translation>가져올 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1990"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2037"/>
         <source>Numbering found in %1:</source>
         <translation>%1에서 찾은 번호 매기기:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2028"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2075"/>
         <source>%1: %2 (already exists)</source>
         <translation>%1: %2 (이미 있음)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2053"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2100"/>
         <source>Replace numbering with the same name</source>
         <translation>이름이 같은 번호 매기기 바꾸기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2067"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2114"/>
         <source>Import numberings</source>
         <translation>번호 매기기 가져오기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2148"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2195"/>
         <source>Import complete</source>
         <translation>가져오기 완료</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2149"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2196"/>
         <source>%1 numbering(s) imported, %2 kept unchanged.</source>
         <translation>번호 매기기 %1개 가져옴, %2개 그대로 유지.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2152"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2199"/>
         <source>%1 numbering(s) imported.</source>
         <translation>번호 매기기 %1개 가져옴.</translation>
     </message>
@@ -23403,370 +23667,403 @@ Give them another numbering first.</source>
 <context>
     <name>ProjectCheck</name>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="143"/>
+        <location filename="../sources/projectcheck.cpp" line="151"/>
         <source>Duplicate signals and components</source>
         <translation type="unfinished">중복된 신호와 부품</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="144"/>
+        <location filename="../sources/projectcheck.cpp" line="152"/>
         <source>Potential types</source>
         <translation type="unfinished">전위 유형</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="145"/>
+        <location filename="../sources/projectcheck.cpp" line="153"/>
         <source>Open wire ends</source>
         <translation>열린 전선 끝</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="146"/>
+        <location filename="../sources/projectcheck.cpp" line="154"/>
         <source>Symbols with no wire</source>
         <translation>전선이 없는 기호</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="147"/>
+        <location filename="../sources/projectcheck.cpp" line="155"/>
         <source>Branches between strip terminals</source>
         <translation>단자대 단자 사이의 분기</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="148"/>
+        <location filename="../sources/projectcheck.cpp" line="156"/>
         <source>Device types</source>
         <translation>장치 유형</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="149"/>
+        <location filename="../sources/projectcheck.cpp" line="157"/>
         <source>Wires per terminal</source>
         <translation>단자당 전선 수</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="150"/>
+        <location filename="../sources/projectcheck.cpp" line="158"/>
         <source>Terminal names</source>
         <translation>단자 이름</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="151"/>
+        <location filename="../sources/projectcheck.cpp" line="159"/>
         <source>Wires in two cables</source>
         <translation>두 케이블에 속한 전선</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="152"/>
+        <location filename="../sources/projectcheck.cpp" line="160"/>
         <source>Symbols with no part number</source>
         <translation>부품 번호가 없는 기호</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="153"/>
+        <location filename="../sources/projectcheck.cpp" line="161"/>
         <source>Unanswered prompts</source>
         <translation>응답하지 않은 입력 요청</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="154"/>
+        <location filename="../sources/projectcheck.cpp" line="162"/>
         <source>Wire clearances</source>
         <translation>전선 간격</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="155"/>
+        <location filename="../sources/projectcheck.cpp" line="163"/>
         <source>Texts on wires</source>
         <translation>전선 위의 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="156"/>
+        <location filename="../sources/projectcheck.cpp" line="164"/>
         <source>Line widths</source>
         <translation>선 굵기</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="157"/>
+        <location filename="../sources/projectcheck.cpp" line="165"/>
         <source>Designation side</source>
         <translation>명칭 위치</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="158"/>
+        <location filename="../sources/projectcheck.cpp" line="166"/>
         <source>Contact direction</source>
         <translation>접점 방향</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="159"/>
+        <location filename="../sources/projectcheck.cpp" line="167"/>
         <source>PLC channels</source>
         <translation>PLC 채널</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="160"/>
+        <location filename="../sources/projectcheck.cpp" line="168"/>
         <source>Contacts without their device</source>
         <translation>장치가 없는 접점</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="161"/>
+        <location filename="../sources/projectcheck.cpp" line="169"/>
         <source>Devices without a label</source>
         <translation>라벨이 없는 장치</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="162"/>
+        <location filename="../sources/projectcheck.cpp" line="170"/>
         <source>PLC channels without an address</source>
         <translation>주소가 없는 PLC 채널</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="163"/>
+        <location filename="../sources/projectcheck.cpp" line="171"/>
         <source>Terminals in no terminal strip</source>
         <translation>단자대에 속하지 않은 단자</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="164"/>
+        <location filename="../sources/projectcheck.cpp" line="172"/>
+        <source>Clamping points of terminal blocks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="173"/>
         <source>Cables without a target</source>
         <translation>대상이 없는 케이블</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="165"/>
+        <location filename="../sources/projectcheck.cpp" line="174"/>
         <source>Unconnected terminals</source>
         <translation>연결되지 않은 단자</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="166"/>
+        <location filename="../sources/projectcheck.cpp" line="175"/>
         <source>Interlocks and self-holding</source>
         <translation>인터록 및 자기 유지</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="167"/>
+        <location filename="../sources/projectcheck.cpp" line="176"/>
         <source>Wires too thin for their protection</source>
         <translation>보호 장치에 비해 너무 가는 전선</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="168"/>
+        <location filename="../sources/projectcheck.cpp" line="177"/>
         <source>Residual current devices</source>
         <translation>누전 차단기</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="169"/>
+        <location filename="../sources/projectcheck.cpp" line="178"/>
         <source>Cable core colors</source>
         <translation>케이블 심선 색상</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="191"/>
+        <location filename="../sources/projectcheck.cpp" line="179"/>
+        <source>Potentials with several wire numbers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="180"/>
+        <source>PLC addresses used twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="202"/>
         <source>Project &gt; Find duplicate signals and components... has the options of this check.</source>
         <translation>프로젝트 &gt; 중복 신호 및 부품 찾기...에 이 검사의 옵션이 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="193"/>
+        <location filename="../sources/projectcheck.cpp" line="204"/>
         <source>Wires of different potential types joined on one potential. Project &gt; Check potential types... lists them too.</source>
         <translation>한 전위에 연결된 서로 다른 전위 유형의 전선. 프로젝트 &gt; 전위 유형 검사...에서도 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="196"/>
+        <location filename="../sources/projectcheck.cpp" line="207"/>
         <source>Wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal. Project &gt; Check open wire ends... lists them too.</source>
         <translation>연결되지 않은 도면 참조로 가거나, 한쪽만 연결된 분기점으로 가거나, 기호 단자 하나에만 닿는 전선. 프로젝트 &gt; 열린 전선 끝 검사...에서도 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="200"/>
+        <location filename="../sources/projectcheck.cpp" line="211"/>
         <source>Symbols none of whose terminals has a wire. Folio reports are never listed; Options chooses what else is left out.</source>
         <translation>어느 단자에도 전선이 없는 기호. 도면 참조는 표시하지 않으며, 그 밖에 제외할 항목은 옵션에서 선택합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="203"/>
+        <location filename="../sources/projectcheck.cpp" line="214"/>
         <source>Junctions with three wires or more, and no chain set in their symbol, on a wire between two terminal strip terminals. A wire cannot be split between two terminals: make the branch on a terminal.</source>
         <translation>두 단자대 단자 사이의 전선 위에서 전선이 셋 이상이고 기호에 체인이 설정되지 않은 분기점. 전선은 두 단자 사이에서 나눌 수 없습니다: 분기는 단자에서 만드세요.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="207"/>
+        <location filename="../sources/projectcheck.cpp" line="218"/>
         <source>Devices not drawn the way their device type says. Project &gt; Check device types... can place the missing parts.</source>
         <translation>장치 유형에 정의된 대로 그려지지 않은 장치. 프로젝트 &gt; 장치 유형 검사...에서 빠진 부분을 배치할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="210"/>
+        <location filename="../sources/projectcheck.cpp" line="221"/>
         <source>Terminals with more wires than the limit set in Project properties &gt; Wiring.</source>
         <translation>프로젝트 속성 &gt; 배선에서 설정한 한도보다 전선이 많은 단자.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="213"/>
+        <location filename="../sources/projectcheck.cpp" line="224"/>
         <source>Symbols of the project with two terminals of one name, which a wiring list cannot tell apart.</source>
         <translation>이름이 같은 단자가 두 개 있어 배선 목록에서 구별할 수 없는 프로젝트의 기호.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="216"/>
+        <location filename="../sources/projectcheck.cpp" line="227"/>
         <source>Wires set as a core of more than one cable. A wire runs in one cable: the cable core list would show it twice.</source>
         <translation>둘 이상의 케이블 심선으로 설정된 전선. 전선은 하나의 케이블에만 지나가므로 케이블 심선 목록에 두 번 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="219"/>
+        <location filename="../sources/projectcheck.cpp" line="230"/>
         <source>Symbols the parts list holds that have no part number. Folio reports, junctions and symbols set to be left out of the bill of materials are not listed.</source>
         <translation>부품 목록에 포함되지만 부품 번호가 없는 기호. 도면 참조, 분기점, 부품 목록에서 제외하도록 설정한 기호는 표시하지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="223"/>
+        <location filename="../sources/projectcheck.cpp" line="234"/>
         <source>Labels and texts of symbols, wires and folios that still hold a question mark or a ?name: what a macro asks for when it is placed, left unanswered.</source>
         <translation>아직 물음표나 ?이름이 남아 있는 기호, 전선, 도면의 라벨과 텍스트: 매크로를 배치할 때 묻는 내용에 응답하지 않은 것입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="227"/>
+        <location filename="../sources/projectcheck.cpp" line="238"/>
         <source>Parallel wires of a folio closer than 1 M where they run side by side, or closer than 2 M (twice the height of the text if more) with a text between them (IEC 61082-1, 7.1.3.4). Off until the project is drawn to scale: switch it on in Project properties.</source>
         <translation>나란히 지나가는 구간에서 1 M보다 가깝거나, 사이에 텍스트가 있을 때 2 M(텍스트 높이의 두 배가 더 크면 그 값)보다 가까운 도면의 평행 전선 (IEC 61082-1, 7.1.3.4). 프로젝트를 축척에 맞게 그릴 때까지 꺼져 있습니다: 프로젝트 속성에서 켜세요.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="233"/>
+        <location filename="../sources/projectcheck.cpp" line="244"/>
         <source>Wire texts and free texts that cross a wire other than their own (IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: switch it on in Project properties.</source>
         <translation>자신의 것이 아닌 전선을 가로지르는 전선 텍스트와 자유 텍스트 (IEC 61082-1, 7.1.3.5). 프로젝트를 축척에 맞게 그릴 때까지 꺼져 있습니다: 프로젝트 속성에서 켜세요.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="237"/>
+        <location filename="../sources/projectcheck.cpp" line="248"/>
         <source>Wire and sheet shape widths that are not in the series of ISO 128-20 (0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0 mm), and folios where a thick width is not at least twice a thin one: two steps apart in that series, or 2:1 for a width off it. Only for a project drawn to scale; it changes nothing.</source>
         <translation>ISO 128-20 계열(0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0 mm)에 없는 전선 및 시트 도형 굵기와, 굵은 선이 가는 선의 두 배 이상이 아닌 도면: 계열에서 두 단계 차이, 계열 밖 굵기는 2:1. 축척에 맞게 그린 프로젝트에만 적용되며 아무것도 변경하지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="243"/>
+        <location filename="../sources/projectcheck.cpp" line="254"/>
         <source>Symbols whose designation stands to their right on a vertical line, or below them on a horizontal one: it goes to the left, or above (IEC 61082-1, 7.1.6.1). Off until switched on in Project properties.</source>
         <translation>수직선에서는 명칭이 오른쪽에, 수평선에서는 아래쪽에 있는 기호: 명칭은 왼쪽 또는 위쪽에 둡니다 (IEC 61082-1, 7.1.6.1). 프로젝트 속성에서 켤 때까지 꺼져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="248"/>
+        <location filename="../sources/projectcheck.cpp" line="259"/>
         <source>Contacts that operate from right to left on a vertical line, or from top to bottom on a horizontal one: they operate from left to right, or upwards (IEC 61082-1, 7.4.4.4). Off until switched on in Project properties.</source>
         <translation>수직선에서 오른쪽에서 왼쪽으로, 수평선에서 위에서 아래로 동작하는 접점: 접점은 왼쪽에서 오른쪽으로, 또는 위쪽으로 동작합니다 (IEC 61082-1, 7.4.4.4). 프로젝트 속성에서 켤 때까지 꺼져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="253"/>
+        <location filename="../sources/projectcheck.cpp" line="264"/>
         <source>Entries of a PLC card&apos;s I/O table with no channel symbol linked to them, and PLC channel symbols linked to no card (IEC 61082-1, 7.4.7). Off until switched on in Project properties.</source>
         <translation>채널 기호가 연결되지 않은 PLC 카드 I/O 표의 항목과, 어느 카드에도 연결되지 않은 PLC 채널 기호 (IEC 61082-1, 7.4.7). 프로젝트 속성에서 켤 때까지 꺼져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="258"/>
+        <location filename="../sources/projectcheck.cpp" line="269"/>
         <source>Contacts linked to no coil or main function: their cross-reference is missing. The contacts Device types already lists are left out, and PLC channels, which PLC channels lists.</source>
         <translation>코일이나 주 기능에 연결되지 않은 접점: 교차 참조가 없습니다. 장치 유형에서 이미 표시한 접점과 PLC 채널에서 표시하는 PLC 채널은 제외됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="262"/>
+        <location filename="../sources/projectcheck.cpp" line="273"/>
         <source>Main functions (coils, protective devices, PLC cards...) with no label: no contact can point to them, and no list can name them.</source>
         <translation>라벨이 없는 주 기능(코일, 보호 장치, PLC 카드...): 어떤 접점도 가리킬 수 없고 어떤 목록에도 이름이 나오지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="265"/>
+        <location filename="../sources/projectcheck.cpp" line="276"/>
         <source>PLC channels linked to a card but to none of its channels, and channels of a card that are used but have no address.</source>
         <translation>카드에는 연결되었지만 그 채널 어디에도 연결되지 않은 PLC 채널과, 사용 중이지만 주소가 없는 카드의 채널.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="268"/>
+        <location filename="../sources/projectcheck.cpp" line="279"/>
         <source>Strip terminals which are in no terminal strip: the terminal strip editor and its lists leave them out.</source>
         <translation>어느 단자대에도 속하지 않은 단자대 단자: 단자대 편집기와 그 목록에서 제외됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="271"/>
+        <location filename="../sources/projectcheck.cpp" line="282"/>
+        <source>Terminal blocks drawn by several symbols, or whose symbol has Clamping points filled in: a clamping point wired in more than one place, one the form of the block does not have, and joined symbols with a different type, function or form. A symbol without Clamping points has its points from 1 on. Off until it is switched on in Project properties.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="289"/>
         <source>Cables with no label, with no core on a wire, with a core on a wire that no longer exists, or with a core ending at a symbol with no label.</source>
         <translation>라벨이 없거나, 전선에 연결된 심선이 없거나, 더 이상 없는 전선에 심선이 연결되어 있거나, 라벨이 없는 기호에서 끝나는 심선이 있는 케이블.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="275"/>
+        <location filename="../sources/projectcheck.cpp" line="293"/>
         <source>Terminals left free on a symbol that has wires, and strip terminals wired on one side only. A spare contact is often free on purpose: off until it is switched on in Project properties.</source>
         <translation>전선이 있는 기호에서 비어 있는 단자와, 한쪽만 배선된 단자대 단자. 예비 접점은 일부러 비워 두는 경우가 많습니다: 프로젝트 속성에서 켤 때까지 꺼져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="279"/>
+        <location filename="../sources/projectcheck.cpp" line="297"/>
         <source>The control circuit read as a graph of its potentials. Contactors whose main contacts short-circuit the supply when both are closed (reversing, star-delta) must be interlocked by normally closed contacts of each other (IEC 60204-1, 9.3.4); a self-holding contact needs a contact that can switch it off; a circuit needs a stable state. The supply is found from the functions of the wires (L+, M, N...) or from the protective devices in front.</source>
         <translation>제어 회로를 전위 그래프로 읽습니다. 둘 다 닫히면 주 접점이 전원을 단락시키는 접촉기(정역, 스타-델타)는 서로의 b접점(NC)으로 인터록해야 합니다 (IEC 60204-1, 9.3.4). 자기 유지 접점에는 이를 끌 수 있는 접점이 필요하며, 회로에는 안정 상태가 필요합니다. 전원은 전선의 기능(L+, M, N...) 또는 앞단의 보호 장치에서 찾습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="287"/>
+        <location filename="../sources/projectcheck.cpp" line="305"/>
         <source>Wires behind a protective device whose rated current In is above the current-carrying capacity Iz of the wire (IEC 60364-4-43, 433.1). Iz is taken for PVC insulated copper, single cores in a duct (reference method B1), three loaded conductors, 40 °C: IEC 60364-5-52 table B.52.4 times 0.87 of table B.52.14. In is the current rating of the device, else read from its designation (C16, 10 A). Off until it is switched on in Project properties: another installation method gives another Iz.</source>
         <translation>보호 장치 뒤에 있는 전선 중 정격 전류 In이 전선의 허용 전류 Iz보다 큰 것 (IEC 60364-4-43, 433.1). Iz는 PVC 절연 동선, 덕트 내 단심선(기준 공사 방법 B1), 부하 도체 3개, 40 °C 기준입니다: IEC 60364-5-52 표 B.52.4에 표 B.52.14의 0.87을 곱한 값. In은 장치의 정격 전류이며, 없으면 명칭(C16, 10 A)에서 읽습니다. 프로젝트 속성에서 켤 때까지 꺼져 있습니다: 공사 방법이 다르면 Iz도 다릅니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="296"/>
+        <location filename="../sources/projectcheck.cpp" line="314"/>
         <source>Residual current devices in series that are not selective (the one in front must be of type S, with at least three times the rated residual current of the other), and socket-outlets with no RCD of at most 30 mA in front (IEC 60364-4-41, 411.3.3). Read from the names and texts of the symbols. Off until it is switched on in Project properties: a machine or an installation for skilled persons may need no such protection.</source>
         <translation>선택성이 없는 직렬 누전 차단기(앞단 차단기는 S형이고 정격 감도 전류가 다른 차단기의 세 배 이상이어야 함)와, 앞단에 30 mA 이하의 RCD가 없는 콘센트 (IEC 60364-4-41, 411.3.3). 기호의 이름과 텍스트에서 읽습니다. 프로젝트 속성에서 켤 때까지 꺼져 있습니다: 기계나 숙련자용 설비에는 이런 보호가 필요 없을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="304"/>
+        <location filename="../sources/projectcheck.cpp" line="322"/>
         <source>Cable cores on the wrong wire: a protective wire (PE, PEN) on a core that is not green-yellow, or a green-yellow core on a wire that is something else (IEC 60445). What a wire is comes from its potential type, its function or a text such as PE or N; a wire that says nothing is not checked. Off until it is switched on in Project properties.</source>
         <translation>잘못된 전선에 있는 케이블 심선: 녹색-노란색이 아닌 심선에 보호선(PE, PEN)이 있거나 다른 종류의 전선에 녹색-노란색 심선이 있는 경우(IEC 60445). 전선의 종류는 전위 유형, 기능 또는 PE나 N 같은 텍스트로 판단하며, 아무것도 나타내지 않는 전선은 검사하지 않습니다. 프로젝트 속성에서 켤 때까지 꺼져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="397"/>
+        <location filename="../sources/projectcheck.cpp" line="329"/>
+        <source>Wires joined on one potential that carry different numbers, such as 101 and 102: two signals joined by mistake, or a number not changed everywhere. Wires with no number are not listed. Off until it is switched on in Project properties.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="334"/>
+        <source>One address, such as I0.0, given to several channels of the PLC cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless each is in its own plant and the option &quot;Duplicates: a wire number is unique within its plant (=)&quot; is on. Off until it is switched on in Project properties.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="449"/>
         <source>Duplicate signal: %1</source>
         <translation type="unfinished">중복된 신호: %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="398"/>
+        <location filename="../sources/projectcheck.cpp" line="450"/>
         <source>Duplicate component: %1</source>
         <translation type="unfinished">중복된 부품: %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="401"/>
+        <location filename="../sources/projectcheck.cpp" line="453"/>
         <source>Duplicate signal: %1 in %2</source>
         <extracomment>%2 is the plant, or the plant and location, such as &quot;=P1+UV1&quot;.</extracomment>
         <translation type="unfinished">중복된 신호: %2의 %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="402"/>
+        <location filename="../sources/projectcheck.cpp" line="454"/>
         <source>Duplicate component: %1 in %2</source>
         <translation type="unfinished">중복된 부품: %2 안의 %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="405"/>
+        <location filename="../sources/projectcheck.cpp" line="463"/>
         <source>%1 — different part numbers: %2</source>
         <extracomment>%1 is the finding above, %2 the part numbers, &quot;A9, B1&quot;.</extracomment>
         <translation type="unfinished">%1 — 다른 부품 번호: %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="426"/>
+        <location filename="../sources/projectcheck.cpp" line="489"/>
         <source>Potential types are off for this project.</source>
         <translation>이 프로젝트에서는 전위 유형이 꺼져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="432"/>
+        <location filename="../sources/projectcheck.cpp" line="495"/>
         <source>One potential with wires of types %1</source>
         <extracomment>%1 is the potential types, such as &quot;L1 / N&quot;</extracomment>
         <translation>전선 유형이 %1인 하나의 전위</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="435"/>
+        <location filename="../sources/projectcheck.cpp" line="499"/>
         <source>%n wire(s)</source>
         <translation>
             <numerusform>전선 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="462"/>
-        <location filename="../sources/projectcheck.cpp" line="529"/>
-        <location filename="../sources/projectcheck.cpp" line="559"/>
-        <location filename="../sources/projectcheck.cpp" line="863"/>
+        <location filename="../sources/projectcheck.cpp" line="526"/>
+        <location filename="../sources/projectcheck.cpp" line="593"/>
+        <location filename="../sources/projectcheck.cpp" line="623"/>
+        <location filename="../sources/projectcheck.cpp" line="937"/>
+        <location filename="../sources/projectcheck.cpp" line="1919"/>
         <source>%1: %2</source>
         <extracomment>%1 is the problem, %2 the report, junction or symbol terminal
 ----------
 %1 is the symbol&apos;s label, %2 its name, such as &quot;QF1: Circuit breaker&quot;
 ----------
-%1 is the junction, %2 the finding above</extracomment>
+%1 is the junction, %2 the finding above
+----------
+%1 is &quot;type&quot;, &quot;function&quot; or &quot;form&quot;; %2 lists them</extracomment>
         <translation type="unfinished">%1: %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="553"/>
-        <location filename="../sources/projectcheck.cpp" line="566"/>
+        <location filename="../sources/projectcheck.cpp" line="617"/>
+        <location filename="../sources/projectcheck.cpp" line="630"/>
         <source>a terminal</source>
         <translation>단자</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="556"/>
+        <location filename="../sources/projectcheck.cpp" line="620"/>
         <source>Branch between %1</source>
         <extracomment>%1 lists the strip terminals, such as &quot;X1:1, X2:4&quot;</extracomment>
         <translation>%1 사이의 분기</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="561"/>
+        <location filename="../sources/projectcheck.cpp" line="625"/>
         <source>Junction</source>
         <translation>분기점</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="568"/>
+        <location filename="../sources/projectcheck.cpp" line="632"/>
         <source>%n other terminal(s) on the same wire</source>
         <translation>
             <numerusform>같은 전선 위의 다른 단자 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="588"/>
+        <location filename="../sources/projectcheck.cpp" line="652"/>
         <source>No device of the project has a device type.</source>
         <translation>프로젝트에 장치 유형이 있는 장치가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="599"/>
+        <location filename="../sources/projectcheck.cpp" line="663"/>
         <source>%1: the project has no device type %2</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;; %2 its device type</extracomment>
         <translation>%1: 프로젝트에 장치 유형 %2이(가) 없습니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="609"/>
+        <location filename="../sources/projectcheck.cpp" line="673"/>
         <source>%1: %2 of %n pins drawn</source>
         <extracomment>%1 is the connector, such as &quot;=P1+CP1-X1&quot;</extracomment>
         <translation>
@@ -23774,12 +24071,12 @@ Give them another numbering first.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="613"/>
+        <location filename="../sources/projectcheck.cpp" line="677"/>
         <source>Free pin: %1</source>
         <translation>빈 핀: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="617"/>
+        <location filename="../sources/projectcheck.cpp" line="681"/>
         <source>%1: %2 of %n parts drawn</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;</extracomment>
         <translation>
@@ -23787,277 +24084,325 @@ Give them another numbering first.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="621"/>
+        <location filename="../sources/projectcheck.cpp" line="685"/>
         <source>Not drawn: %1</source>
         <extracomment>%1 describes the part, such as &quot;simple NO 13 14&quot;</extracomment>
         <translation>그려지지 않음: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="625"/>
+        <location filename="../sources/projectcheck.cpp" line="689"/>
         <source>%n contact(s) more than the device type has</source>
         <translation>
             <numerusform>장치 유형보다 접점 %n개가 더 많음</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="633"/>
+        <location filename="../sources/projectcheck.cpp" line="697"/>
         <source>Pin %1 is drawn twice</source>
         <translation>핀 %1이(가) 두 번 그려졌습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="636"/>
+        <location filename="../sources/projectcheck.cpp" line="700"/>
         <source>%1 has no pin %2</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;, %2 a pin name, such as &quot;7&quot;</extracomment>
         <translation>%1에 핀 %2이(가) 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="638"/>
+        <location filename="../sources/projectcheck.cpp" line="702"/>
         <source>%1: a terminal drawn without a pin name</source>
         <translation>%1: 핀 이름 없이 그려진 단자</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="640"/>
+        <location filename="../sources/projectcheck.cpp" line="704"/>
         <source>Beyond the type: %1</source>
         <translation>유형 범위 밖: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="647"/>
+        <location filename="../sources/projectcheck.cpp" line="711"/>
         <source>%n contact(s) linked to no master</source>
         <translation>
             <numerusform>마스터에 연결되지 않은 접점 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="653"/>
+        <location filename="../sources/projectcheck.cpp" line="717"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
         <translation type="unfinished">%1 %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="673"/>
+        <location filename="../sources/projectcheck.cpp" line="738"/>
         <source>The wiring rules are switched off in Settings &gt; Configure QElectroTech.</source>
         <translation>배선 규칙이 설정 &gt; QElectroTech 구성에서 꺼져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="679"/>
+        <location filename="../sources/projectcheck.cpp" line="744"/>
         <source>No limit is set for the wires of a terminal.</source>
         <translation>단자의 전선 수 한도가 설정되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="711"/>
+        <location filename="../sources/projectcheck.cpp" line="779"/>
         <source>terminal %1</source>
         <extracomment>%1 numbers the terminals of a symbol, from 1</extracomment>
         <translation>단자 %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="715"/>
+        <location filename="../sources/projectcheck.cpp" line="783"/>
         <source>%1: %2 wires, the limit is %3</source>
         <extracomment>%1 is the symbol&apos;s label and terminal, such as &quot;-K1:A1&quot;; %2 and %3 count wires</extracomment>
         <translation>%1: 전선 %2개, 한도는 %3개</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="756"/>
+        <location filename="../sources/projectcheck.cpp" line="826"/>
         <source>%1: terminals of one name: %2</source>
         <extracomment>%1 is the symbol&apos;s name; %2 the names, such as &quot;L (2), N (2)&quot;</extracomment>
         <translation>%1: 이름이 같은 단자: %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="813"/>
+        <location filename="../sources/projectcheck.cpp" line="885"/>
         <source>A wire is a core of two cables: %1</source>
         <extracomment>%1 is the wire&apos;s number, %2 the cables, such as &quot;W1, W2&quot;</extracomment>
         <translation>한 전선이 두 케이블의 심선입니다: %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="814"/>
+        <location filename="../sources/projectcheck.cpp" line="886"/>
         <source>Wire %1 is a core of two cables: %2</source>
         <translation>전선 %1이(가) 두 케이블의 심선입니다: %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="816"/>
-        <location filename="../sources/projectcheck.cpp" line="931"/>
-        <location filename="../sources/projectcheck.cpp" line="949"/>
-        <location filename="../sources/projectcheck.cpp" line="1599"/>
-        <location filename="../sources/projectcheck.cpp" line="1698"/>
+        <location filename="../sources/projectcheck.cpp" line="889"/>
+        <location filename="../sources/projectcheck.cpp" line="1005"/>
+        <location filename="../sources/projectcheck.cpp" line="1023"/>
+        <location filename="../sources/projectcheck.cpp" line="1975"/>
+        <location filename="../sources/projectcheck.cpp" line="2075"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire</source>
         <translation type="unfinished">전선</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="922"/>
+        <location filename="../sources/projectcheck.cpp" line="996"/>
         <source>Unanswered: %1</source>
         <extracomment>%1 is the symbol&apos;s label, %2 the text that still asks, such as &quot;-K?&quot;</extracomment>
         <translation>응답 없음: %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="923"/>
+        <location filename="../sources/projectcheck.cpp" line="997"/>
         <source>%1: unanswered %2</source>
         <translation>%1: 응답 없음 %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="926"/>
+        <location filename="../sources/projectcheck.cpp" line="1000"/>
         <source>Wire: unanswered %1</source>
         <extracomment>%1 is the wire&apos;s text that still asks, such as &quot;?wire&quot;</extracomment>
         <translation>전선: 응답 없음 %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="929"/>
+        <location filename="../sources/projectcheck.cpp" line="1003"/>
         <source>Text: unanswered %1</source>
         <extracomment>%1 is the folio text that still asks</extracomment>
         <translation>텍스트: 응답 없음 %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="958"/>
+        <location filename="../sources/projectcheck.cpp" line="1032"/>
         <source>%1 more on folio %2 are not listed</source>
         <extracomment>%1 is the number of findings left out, %2 the folio (&quot;3 - Power&quot;)</extracomment>
         <translation>도면 %2에 표시되지 않은 항목이 %1개 더 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1003"/>
+        <location filename="../sources/projectcheck.cpp" line="1077"/>
         <source>%1 and %2 are %3 mm apart with a text between them, less than twice its height (%4 mm)</source>
         <translation>%1와(과) %2 사이가 %3 mm이며 그 사이에 텍스트가 있어 텍스트 높이의 두 배(%4 mm)보다 작습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1009"/>
+        <location filename="../sources/projectcheck.cpp" line="1083"/>
         <source>%1 and %2 are %3 mm apart with a text between them, less than 2 M (%4 mm)</source>
         <translation>%1와(과) %2 사이가 %3 mm이며 그 사이에 텍스트가 있어 2 M(%4 mm)보다 작습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1013"/>
+        <location filename="../sources/projectcheck.cpp" line="1087"/>
         <source>%1 and %2 are %3 mm apart, less than 1 M (%4 mm)</source>
         <extracomment>%1 and %2 are the wires&apos; numbers, %3 the distance in mm, such as &quot;1.5&quot;, %4 one module M in mm, such as &quot;2.5&quot;</extracomment>
         <translation>%1와(과) %2 사이가 %3 mm로 1 M(%4 mm)보다 작습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1042"/>
+        <location filename="../sources/projectcheck.cpp" line="1116"/>
         <source>Text &quot;%1&quot; crosses %2</source>
         <extracomment>%1 is the text, %2 the wire&apos;s number</extracomment>
         <translation>텍스트 &quot;%1&quot;이(가) %2을(를) 가로지릅니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1194"/>
+        <location filename="../sources/projectcheck.cpp" line="1268"/>
         <source>Wire width %1 mm is not an ISO 128-20 width</source>
         <translation>전선 굵기 %1 mm는 ISO 128-20 굵기가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1196"/>
+        <location filename="../sources/projectcheck.cpp" line="1270"/>
         <source>Shape width %1 mm is not an ISO 128-20 width</source>
         <extracomment>%1 is a width in mm, such as &quot;0.30&quot;</extracomment>
         <translation>도형 굵기 %1 mm는 ISO 128-20 굵기가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1200"/>
-        <location filename="../sources/projectcheck.cpp" line="1227"/>
+        <location filename="../sources/projectcheck.cpp" line="1274"/>
+        <location filename="../sources/projectcheck.cpp" line="1301"/>
         <source>Shape</source>
         <translation type="unfinished">도형</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1222"/>
+        <location filename="../sources/projectcheck.cpp" line="1296"/>
         <source>Line widths %1 mm and %2 mm: thick lines must be at least twice thin ones (ISO 128-20)</source>
         <extracomment>%1 and %2 are widths in mm, such as &quot;0.25&quot; and &quot;0.35&quot;</extracomment>
         <translation>선 굵기 %1 mm와 %2 mm: 굵은 선은 가는 선의 두 배 이상이어야 합니다 (ISO 128-20)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1262"/>
+        <location filename="../sources/projectcheck.cpp" line="1336"/>
         <source>%1: designation to the right of a symbol on a vertical line</source>
         <extracomment>%1 is the symbol&apos;s label</extracomment>
         <translation>%1: 수직선 위 기호의 오른쪽에 있는 명칭</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1264"/>
+        <location filename="../sources/projectcheck.cpp" line="1338"/>
         <source>%1: designation below a symbol on a horizontal line</source>
         <extracomment>%1 is the symbol&apos;s label</extracomment>
         <translation>%1: 수평선 위 기호의 아래쪽에 있는 명칭</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1305"/>
+        <location filename="../sources/projectcheck.cpp" line="1379"/>
         <source>%1, entry %2: no channel symbol</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the number of the entry</extracomment>
         <translation>%1, 항목 %2: 채널 기호 없음</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1309"/>
+        <location filename="../sources/projectcheck.cpp" line="1383"/>
         <source>%1, entry %2 (%3): no channel symbol</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the number of the entry, %3 its address and function</extracomment>
         <translation>%1, 항목 %2 (%3): 채널 기호 없음</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1333"/>
+        <location filename="../sources/projectcheck.cpp" line="1407"/>
         <source>%1: PLC channel symbol linked to no card</source>
         <extracomment>%1 is the symbol&apos;s label, or its name</extracomment>
         <translation>%1: 어느 카드에도 연결되지 않은 PLC 채널 기호</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1367"/>
+        <location filename="../sources/projectcheck.cpp" line="1441"/>
         <source>%1: contact operating from right to left on a vertical line</source>
         <extracomment>%1 is the contact&apos;s label, or its name</extracomment>
         <translation>%1: 수직선에서 오른쪽에서 왼쪽으로 동작하는 접점</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1370"/>
+        <location filename="../sources/projectcheck.cpp" line="1444"/>
         <source>%1: contact operating downwards on a horizontal line</source>
         <extracomment>%1 is the contact&apos;s label, or its name</extracomment>
         <translation>%1: 수평선에서 아래쪽으로 동작하는 접점</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1445"/>
+        <location filename="../sources/projectcheck.cpp" line="1519"/>
         <source>%1: contact linked to no coil or main function</source>
         <extracomment>%1 is the contact&apos;s label or name</extracomment>
         <translation>%1: 코일이나 주 기능에 연결되지 않은 접점</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1468"/>
+        <location filename="../sources/projectcheck.cpp" line="1542"/>
         <source>%1: device with no label</source>
         <extracomment>%1 is the symbol&apos;s name, such as &quot;Coil&quot;</extracomment>
         <translation>%1: 라벨이 없는 장치</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1500"/>
+        <location filename="../sources/projectcheck.cpp" line="1574"/>
         <source>%1: PLC channel linked to %2 but to none of its channels</source>
         <extracomment>%1 is the channel, %2 the PLC card</extracomment>
         <translation>%1: %2에 연결되었지만 그 채널 어디에도 연결되지 않은 PLC 채널</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1504"/>
+        <location filename="../sources/projectcheck.cpp" line="1578"/>
         <source>%1: PLC channel with no address (channel %2 of %3)</source>
         <extracomment>%1 is the channel, %2 its row in the card, %3 the card</extracomment>
         <translation>%1: 주소가 없는 PLC 채널 (%3의 채널 %2)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1528"/>
+        <location filename="../sources/projectcheck.cpp" line="1602"/>
         <source>%1: channel %2 is used but has no address</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
         <translation>%1: 채널 %2이(가) 사용 중이지만 주소가 없습니다</translation>
     </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1711"/>
+        <source>%1, channel %2</source>
+        <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1749"/>
+        <source>PLC address %1 is used several times: %2</source>
+        <extracomment>%1 is the address, such as &quot;I0.0&quot;, %2 the channels that have it, such as &quot;-A1, channel 1; -A2, channel 1&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="1565"/>
+        <location filename="../sources/projectcheck.cpp" line="1796"/>
         <source>%n terminal(s) with no label in no terminal strip</source>
         <translation>
             <numerusform>어느 단자대에도 속하지 않은 라벨 없는 단자 %n개</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="1567"/>
+        <location filename="../sources/projectcheck.cpp" line="1798"/>
         <source>%1: %n terminal(s) in no terminal strip</source>
         <extracomment>%1 is the strip&apos;s label, such as &quot;X1&quot;</extracomment>
         <translation>
             <numerusform>%1: 어느 단자대에도 속하지 않은 단자 %n개</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck.cpp" line="1879"/>
+        <source>%1: clamping point %2 is wired in %n places</source>
+        <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers one of its clamping points</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1599"/>
-        <location filename="../sources/projectcheck.cpp" line="1698"/>
+        <location filename="../sources/projectcheck.cpp" line="1902"/>
+        <source>%1: clamping point %2 is used, the block has %3 (%4)</source>
+        <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers a clamping point; %3 is how many the block has; %4 is its form</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1913"/>
+        <source>type</source>
+        <translation type="unfinished">유형</translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1914"/>
+        <source>function</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1915"/>
+        <source>form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1927"/>
+        <source>%1: its joined symbols differ (%2)</source>
+        <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 says what differs, such as &quot;form: 2-conductor / 4-conductor&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1975"/>
+        <location filename="../sources/projectcheck.cpp" line="2075"/>
+        <location filename="../sources/projectcheck.cpp" line="2105"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire %1</source>
         <translation>전선 %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1622"/>
+        <location filename="../sources/projectcheck.cpp" line="1998"/>
         <source>%1: cable with no label</source>
         <extracomment>%1 is the cable&apos;s type</extracomment>
         <translation>%1: 라벨 없는 케이블</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="1625"/>
+        <location filename="../sources/projectcheck.cpp" line="2001"/>
         <source>%1: none of its %n core(s) is on a wire</source>
         <extracomment>%1 is the cable</extracomment>
         <translation>
@@ -24065,30 +24410,36 @@ Give them another numbering first.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1650"/>
+        <location filename="../sources/projectcheck.cpp" line="2026"/>
         <source>%1: core(s) %2 on a wire that no longer exists</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
         <translation>%1: 심선 %2이(가) 더 이상 존재하지 않는 전선 위에 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1654"/>
+        <location filename="../sources/projectcheck.cpp" line="2030"/>
         <source>%1: core(s) %2 end at a symbol with no label</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
         <translation>%1: 심선 %2이(가) 라벨 없는 기호에서 끝납니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1692"/>
+        <location filename="../sources/projectcheck.cpp" line="2068"/>
         <source>%1, core %2: %3</source>
         <extracomment>%1 is the cable, %2 the core, such as &quot;4 (GY)&quot;, %3 what is wrong</extracomment>
         <translation>%1, 심선 %2: %3</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1738"/>
+        <location filename="../sources/projectcheck.cpp" line="2102"/>
+        <source>One potential with several wire numbers: %1</source>
+        <extracomment>%1 is the wire numbers, such as &quot;101, 102&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="2151"/>
         <source>%1: strip terminal wired on one side only, %2 free</source>
         <translation>%1: 한쪽만 배선된 단자대 단자, %2 비어 있음</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="1741"/>
+        <location filename="../sources/projectcheck.cpp" line="2154"/>
         <source>%1: %n terminal(s) not connected: %2</source>
         <extracomment>%1 is the symbol, %2 its free terminals, such as &quot;13, 14&quot;</extracomment>
         <translation>
@@ -24096,91 +24447,91 @@ Give them another numbering first.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="939"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
         <source>%1 on</source>
         <translation>%1 켜짐</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="939"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
         <source>%1 off</source>
         <translation>%1 꺼짐</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="943"/>
         <source>%1 actuated</source>
         <translation>%1 작동</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="942"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="944"/>
         <source>%1 not actuated</source>
         <translation>%1 비작동</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="944"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="946"/>
         <source>the supply alone</source>
         <translation>전원만</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1088"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1090"/>
         <source>The project has no coil with two terminals.</source>
         <translation>프로젝트에 단자가 두 개인 코일이 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1107"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1109"/>
         <source>The supply of the control circuit was not found (no wire with the function L+ and M, and no protective device in front): %n coil(s) not checked.</source>
         <translation>
             <numerusform>제어 회로의 전원을 찾을 수 없습니다(기능이 L+ 및 M인 전선이 없고 앞단에 보호 장치도 없음): 코일 %n개를 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1110"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1112"/>
         <source>No coil of the project has a contact.</source>
         <translation>프로젝트의 어떤 코일에도 접점이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1155"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1157"/>
         <source>%1 and %2 can pull in at the same time (with %3), but their main contacts then short-circuit the supply: each needs a normally closed contact of the other in its coil circuit (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 a state of the inputs, such as &quot;S2 actuated, S3 actuated&quot;</extracomment>
         <translation>%1과(와) %2이(가) (%3 상태에서) 동시에 여자될 수 있지만, 그러면 주 접점이 전원을 단락시킵니다: 각 코일 회로에 상대의 NC 접점이 필요합니다(IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1164"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1166"/>
         <source>%1 and %2 are interlocked in one direction only: the coil circuit of %3 has no normally closed contact of %4 (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 the one lacking the interlock, %4 the other</extracomment>
         <translation>%1과(와) %2은(는) 한 방향으로만 인터록되어 있습니다: %3의 코일 회로에 %4의 NC 접점이 없습니다(IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1171"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1173"/>
         <source>%1 and %2 are kept apart only by push-buttons or switches, not by normally closed contacts of each other: a welded contact lets both be on (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors</extracomment>
         <translation>%1과(와) %2은(는) 서로의 NC 접점이 아니라 푸시 버튼이나 스위치로만 분리되어 있습니다: 접점이 용착되면 둘 다 켜질 수 있습니다(IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1188"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1190"/>
         <source>%1 holds itself through its own normally open contact, and nothing in that path can switch it off</source>
         <extracomment>%1 is a contactor or relay</extracomment>
         <translation>%1은(는) 자신의 NO 접점으로 자기 유지되며, 그 경로에 이를 끌 수 있는 것이 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1282"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1284"/>
         <source>No stable state with %1: %2 switch on and off without end</source>
         <extracomment>%1 is a state of the inputs, %2 the coils</extracomment>
         <translation>%1 상태에서 안정 상태가 없습니다: %2이(가) 끝없이 켜졌다 꺼집니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1292"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1294"/>
         <source>Never supplied from the rails found, interlock not checked: %1.</source>
         <extracomment>%1 lists pairs of contactors, such as &quot;K1 / K2&quot;</extracomment>
         <translation>찾은 레일에서 전원이 공급되지 않아 인터록을 검사하지 않았습니다: %1.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1296"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1298"/>
         <source>Circuit too large to follow, not checked: %1.</source>
         <extracomment>%1 lists coils</extracomment>
         <translation>회로가 너무 커서 추적할 수 없어 검사하지 않았습니다: %1.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1437"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1439"/>
         <source>%1: protected with %2 A, but %n wire(s) behind it are too thin: %3 mm² carries %4 A (PVC, method B1, 40 °C)</source>
         <extracomment>%1 is the protective device, %2 its rated current in A, %3 a cross-section in mm², %4 a current in A</extracomment>
         <translation>
@@ -24188,74 +24539,74 @@ Give them another numbering first.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1446"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1448"/>
         <source>%n protective device(s) with no current rating, not checked.</source>
         <translation>
             <numerusform>정격 전류가 없는 보호 장치 %n개, 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1451"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1453"/>
         <source>%n protective device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
         <translation>
             <numerusform>전원 측을 찾을 수 없는 보호 장치 %n개(전원 기호도 열린 전원 전선도 없음), 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1455"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1457"/>
         <source>%n protective device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
         <translation>
             <numerusform>보호 장치 %n개를 검사하지 않았습니다: 전원 측을 찾을 수 없음(인입부에 전원 기호를 추가하세요)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1459"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1461"/>
         <source>%n wire(s) with no cross-section between 1.5 and 120 mm², not checked.</source>
         <translation>
             <numerusform>단면적이 1.5~120 mm² 범위에 없는 전선 %n개, 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1541"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1543"/>
         <source>%1 behind %2 is not selective: the one in front must be of type S, with an IΔn of at least 3 × %3 mA</source>
         <extracomment>%1 and %2 are RCDs, %3 a rated residual current in mA</extracomment>
         <translation>%2 뒤의 %1은(는) 선택적이지 않습니다: 앞쪽 것은 S형이어야 하며 IΔn이 최소 3 × %3 mA여야 합니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1581"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1583"/>
         <source>%1: socket-outlet with no RCD in front: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
         <translation>%1: 앞단에 누전 차단기가 없는 콘센트: 30 mA 이하의 누전 차단기가 필요합니다(IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1584"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1586"/>
         <source>%1: socket-outlet behind an RCD of more than 30 mA: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
         <translation>%1: 30 mA를 초과하는 누전 차단기 뒤의 콘센트: 30 mA 이하의 누전 차단기가 필요합니다(IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1591"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1593"/>
         <source>%n case(s) not decided: an RCD with no IΔn in its texts (such as 30 mA).</source>
         <translation>
             <numerusform>판정하지 못한 경우 %n개: 텍스트에 IΔn(예: 30 mA)이 없는 누전 차단기.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1596"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1598"/>
         <source>%n residual current device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
         <translation>
             <numerusform>전원 측을 찾을 수 없는 누전 차단기 %n개(전원 기호도 열린 전원 전선도 없음), 검사하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1600"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1602"/>
         <source>%n residual current device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
         <translation>
             <numerusform>누전 차단기 %n개를 검사하지 않았습니다: 전원 측을 찾을 수 없음(인입부에 전원 기호를 추가하세요)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1604"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1606"/>
         <source>%n socket-outlet(s) whose supply was not followed back to a protective device.</source>
         <translation>
             <numerusform>전원을 보호 장치까지 거슬러 추적하지 못한 콘센트 %n개.</numerusform>
@@ -24605,435 +24956,457 @@ Give them another numbering first.</source>
 <context>
     <name>ProjectMainConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="153"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="154"/>
         <source>General</source>
         <comment>configuration page title</comment>
         <translation>일반</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="401"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="417"/>
         <source>Project title :</source>
         <comment>label when configuring</comment>
         <translation>프로젝트 제목:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="403"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="419"/>
         <source>This title is made available to all child sheets as %projecttitle.</source>
         <comment>informative label</comment>
         <translation>이 제목은 이 프로젝트의 모든 폴리오에서 %projecttitle로 사용할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="405"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="421"/>
         <source>You may define below custom properties that will be made available to all sheets of the project (typically to use within title blocks).</source>
         <comment>informative label</comment>
         <translation>아래에서 사용자 정의 속성을 설정할 수 있으며, 이 프로젝트의 모든 폴리오에서 사용할 수 있습니다(일반적으로 타이틀 블록에 사용).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="416"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="432"/>
         <source>Document (ISO 7200)</source>
         <comment>group box title</comment>
         <translation>문서 (ISO 7200)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="417"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="433"/>
         <source>Shown by a title block that uses %{owner}, %{code}, %{type}, %{status} or %{approval}, on every folio that does not set its own value.</source>
         <comment>tooltip</comment>
         <translation>%{owner}, %{code}, %{type}, %{status} 또는 %{approval}을(를) 사용하는 표제란에, 자체 값을 설정하지 않은 모든 도면에 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="419"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="435"/>
         <source>Legal owner:</source>
         <comment>ISO 7200 field</comment>
         <translation>법적 소유자:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="420"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="436"/>
         <source>Document number:</source>
         <comment>ISO 7200 field</comment>
         <translation>문서 번호:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="421"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="437"/>
         <source>Document type:</source>
         <comment>ISO 7200 field</comment>
         <translation>문서 유형:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="422"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="438"/>
         <source>Document status:</source>
         <comment>ISO 7200 field</comment>
         <translation>문서 상태:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="423"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="439"/>
         <source>Approved by:</source>
         <comment>ISO 7200 field</comment>
         <translation>승인자:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="435"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="451"/>
         <source>Time spent on this project:</source>
         <comment>label when configuring</comment>
         <translation>이 프로젝트에 쓴 시간:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="437"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="453"/>
         <source>Track the time spent on this project (recorded locally in this file only)</source>
         <comment>checkbox label</comment>
         <translation>이 프로젝트에 쓴 시간 기록 (이 파일에만 로컬로 기록됨)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="438"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="454"/>
         <source>Reset</source>
         <comment>button label</comment>
         <translation>재설정</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="442"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="458"/>
         <source>Conductor crossings:</source>
         <comment>label when configuring</comment>
         <translation>도선 교차:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="444"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="460"/>
         <source>No hop</source>
         <comment>wire crossings</comment>
         <translation>점프 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="446"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="462"/>
         <source>Hop on horizontal conductors</source>
         <comment>wire crossings</comment>
         <translation>가로 도선에서 점프</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="448"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="464"/>
         <source>Hop on vertical conductors</source>
         <comment>wire crossings</comment>
         <translation>세로 도선에서 점프</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="450"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="466"/>
         <source>Draws a small arc where two conductors cross without being connected. Only the drawing changes: no element is added and no conductor is cut.</source>
         <comment>tooltip</comment>
         <translation>두 도선이 연결되지 않고 교차하는 곳에 작은 호를 그립니다. 그림만 바뀌며, 요소가 추가되거나 도선이 잘리지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="455"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="471"/>
         <source>Keep the texts of rotated elements horizontal</source>
         <comment>checkbox label</comment>
         <translation>회전한 요소의 텍스트를 수평으로 유지</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="457"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="473"/>
         <source>Texts drawn in an element and the names of its terminals stay readable when the element is rotated: their frame turns with the element, not the text. Uncheck to make them turn with the element, as before.</source>
         <comment>tooltip</comment>
         <translation>요소를 회전해도 요소 안의 텍스트와 단자 이름은 읽을 수 있게 유지됩니다: 텍스트가 아니라 텍스트 틀이 요소와 함께 돕니다. 이전처럼 요소와 함께 돌게 하려면 선택을 해제하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="463"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="479"/>
         <source>Put the designation of a placed symbol on its left, or above it (IEC 61082-1, 7.1.6.1)</source>
         <comment>checkbox label</comment>
         <translation>배치한 기호의 식별 기호를 왼쪽 또는 위쪽에 두기(IEC 61082-1, 7.1.6.1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="467"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="483"/>
         <source>A symbol placed on a vertical line gets its designation on its left, one on a horizontal line above it, when the symbol file puts it on the right or below. Symbols already placed do not move: Check lists them under Designation side. Uncheck to place symbols as before.</source>
         <comment>tooltip</comment>
         <translation>기호 파일이 식별 기호를 오른쪽이나 아래에 두는 경우, 수직선 위에 배치한 기호는 식별 기호를 왼쪽에, 수평선 위의 기호는 위쪽에 둡니다. 이미 배치한 기호는 움직이지 않습니다: 검사가 이를 식별 기호 위치 아래에 나열합니다. 이전처럼 배치하려면 선택을 해제하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="475"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="491"/>
         <source>Space turns a contact to operate left to right, or upwards (IEC 61082-1, 7.4.4.4)</source>
         <comment>checkbox label</comment>
         <translation>Space 키로 접점을 왼쪽에서 오른쪽 또는 위쪽 동작으로 전환(IEC 61082-1, 7.4.4.4)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="479"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="495"/>
         <source>Space switches a contact being placed, or a contact selected on its own, between operating from left to right on a vertical line and operating upwards on a horizontal one, instead of turning it a quarter clockwise. Check lists the contacts placed the other way under Contact direction. Uncheck to turn contacts as before.</source>
         <comment>tooltip</comment>
         <translation>Space 키는 배치 중인 접점이나 단독으로 선택한 접점을 시계 방향으로 1/4 회전하는 대신, 수직선 위에서 왼쪽에서 오른쪽으로 동작하는 방향과 수평선 위에서 위쪽으로 동작하는 방향 사이에서 전환합니다. 검사는 반대로 배치된 접점을 접점 방향 아래에 나열합니다. 이전처럼 접점을 회전하려면 선택을 해제하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="488"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="504"/>
         <source>Elements without their own plant or location show those of their structure box or folio</source>
         <comment>checkbox label</comment>
         <translation>자체 설비나 위치가 없는 요소는 구조 상자나 도면의 값을 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="491"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="507"/>
         <source>The variables %{plant} and %{location} of an element that has none of its own give the plant and location of the structure box around it, else of its folio, as %{structure_id_full} does. Uncheck to show only the element&apos;s own, as before.</source>
         <comment>tooltip</comment>
         <translation>자체 값이 없는 요소의 변수 %{plant}와 %{location}은(는) %{structure_id_full}처럼 요소를 둘러싼 구조 상자의 설비와 위치를, 없으면 도면의 값을 제공합니다. 이전처럼 요소 자체의 값만 표시하려면 선택을 해제하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="498"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="514"/>
         <source>Save the path of wires drawn automatically</source>
         <comment>checkbox label</comment>
         <translation>자동으로 그린 전선의 경로 저장</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="501"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="517"/>
         <source>A wire nobody reshaped is saved with the path it is drawn along, so that a later version of QElectroTech draws it the same way. Reset conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as before: each version then draws them its own way.</source>
         <comment>tooltip</comment>
         <translation>아무도 모양을 바꾸지 않은 전선은 그려진 경로와 함께 저장되어 이후 버전의 QElectroTech에서도 같은 방식으로 그려집니다. “도선 초기화”는 선택한 전선을 이 버전으로 다시 그립니다. 선택 해제하면 이런 전선은 이전처럼 양 끝만 저장되고, 버전마다 고유한 방식으로 그립니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="508"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
+        <source>Keep the route of a wire when a symbol moves</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
+        <source>Moving a symbol changes a wire shaped by hand, or imported with its route, only up to its first corner: the other corners stay where they are. Uncheck to share the change among all the lines of the wire, as before. A wire nobody shaped is routed anew either way.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
         <source>Drawing standard:</source>
         <comment>label when configuring</comment>
         <translation>도면 표준:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="511"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="537"/>
         <source>As before</source>
         <comment>drawing standard</comment>
         <translation>이전과 같이</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="512"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="538"/>
         <source>IEC</source>
         <comment>drawing standard</comment>
         <translation>IEC</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="514"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="540"/>
         <source>NFPA</source>
         <comment>drawing standard</comment>
         <translation>NFPA</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="516"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="542"/>
         <source>The standard this project is drawn to. With IEC the rows of the folios are lettered without I and O, which read like 1 and 0. As before keeps the project exactly as it always was.</source>
         <comment>drawing standard tooltip</comment>
         <translation>이 프로젝트가 따르는 도면 표준입니다. IEC를 선택하면 도면의 행에 1과 0처럼 보이는 I와 O를 제외한 문자를 붙입니다. 이전과 같이를 선택하면 프로젝트를 원래 그대로 유지합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="520"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="546"/>
         <source>Choosing IEC writes cross references and folio reports as /3.B2, and /.B2 on the same sheet, where they are still as QElectroTech gives them.</source>
         <comment>drawing standard tooltip</comment>
         <translation>IEC를 선택하면 QElectroTech가 아직 지금처럼 제공하는 교차 참조와 도면 참조를 /3.B2로, 같은 시트에서는 /.B2로 씁니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="550"/>
         <source>It also puts the text of new wires above a horizontal wire and to the left of a vertical one, where it is still below and to the right.</source>
         <comment>drawing standard tooltip</comment>
         <translation>또한 새 전선의 텍스트를, 아직 아래쪽과 오른쪽에 있는 경우 수평 전선의 위쪽과 수직 전선의 왼쪽에 둡니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="553"/>
         <source>Move the texts of the existing wires there too</source>
         <comment>checkbox label</comment>
         <translation>기존 전선의 텍스트도 그곳으로 이동</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="530"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="556"/>
         <source>With IEC chosen, OK puts the text of every wire of the project above a horizontal wire and to the left of a vertical one, where it is still below and to the right, in one step you can undo. Texts you moved by hand stay where they are.</source>
         <comment>wire texts tooltip</comment>
         <translation>IEC를 선택하면 확인을 눌렀을 때 프로젝트의 모든 전선 텍스트 중 아직 아래쪽과 오른쪽에 있는 것을 수평 전선의 위쪽과 수직 전선의 왼쪽으로 한 번에 옮기며, 실행 취소할 수 있습니다. 직접 옮긴 텍스트는 그대로 둡니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="560"/>
         <source>Keep wire texts off other wires</source>
         <comment>checkbox label</comment>
         <translation>전선 텍스트가 다른 전선과 겹치지 않게 하기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="537"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="563"/>
         <source>Where the text of a wire placed by QElectroTech would cross another wire, slide it along its own wire to the nearest free place (IEC 61082-1, 7.1.3.5). Texts you moved by hand stay where they are. Off keeps the text in the middle of the wire, as before.</source>
         <comment>wire texts tooltip</comment>
         <translation>QElectroTech가 배치한 전선 텍스트가 다른 전선과 교차하면, 자기 전선을 따라 가장 가까운 빈 곳으로 밉니다(IEC 61082-1, 7.1.3.5). 직접 옮긴 텍스트는 그대로 둡니다. 끄면 이전처럼 텍스트를 전선 가운데에 둡니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="542"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="568"/>
         <source>Drawing scale:</source>
         <comment>label when configuring</comment>
         <translation>도면 축척:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="545"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="571"/>
         <source>As before (pixels)</source>
         <comment>drawing scale</comment>
         <translation>이전과 같이 (픽셀)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="546"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="572"/>
         <source>Millimetres (10 px grid = M)</source>
         <comment>drawing scale</comment>
         <translation>밀리미터 (10 px 격자 = M)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="548"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="574"/>
         <source>What a pixel of the drawing means on paper. It applies to printing and PDF and DXF export to scale, paper sizes, the widths and text heights shown in mm, dimensions and the clearance checks. Drawings already made do not move. As before keeps the project exactly as it always was.</source>
         <comment>drawing scale tooltip</comment>
         <translation>도면의 1픽셀이 종이에서 의미하는 크기입니다. 인쇄, 축척에 맞춘 PDF 및 DXF 내보내기, 용지 크기, mm로 표시되는 너비와 텍스트 높이, 치수, 이격 거리 검사에 적용됩니다. 이미 그린 도면은 움직이지 않습니다. 이전과 같이를 선택하면 프로젝트를 원래 그대로 유지합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="554"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="580"/>
         <source>Module M:</source>
         <comment>label when configuring</comment>
         <translation>모듈 M:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="560"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="586"/>
         <source>%1 mm (recommended)</source>
         <comment>drawing module</comment>
         <translation>%1 mm (권장)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="561"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="587"/>
         <source>%1 mm</source>
         <comment>drawing module</comment>
         <translation type="unfinished">%1 mm</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="563"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="589"/>
         <source>The module M of IEC 61082-1 (5.7.3.2): the length on paper of the 10 px grid step, which symbols, line widths and clearances are measured in. 2.5 mm is recommended. Only used when the drawing scale is Millimetres. The drawing itself is not resized: only what its pixels mean on paper changes.</source>
         <comment>drawing module tooltip</comment>
         <translation>IEC 61082-1(5.7.3.2)의 모듈 M: 10 px 격자 간격의 종이상 길이로, 기호, 선 굵기, 이격 거리를 이 단위로 잽니다. 2.5 mm를 권장합니다. 도면 축척이 밀리미터일 때만 사용됩니다. 도면 자체의 크기는 바뀌지 않으며, 픽셀이 종이에서 의미하는 크기만 바뀝니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="569"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="595"/>
         <source>Symbol lines at ISO widths (0.25 / 0.5 / 1.0 mm)</source>
         <comment>checkbox label</comment>
         <translation>기호 선을 ISO 굵기로 (0.25 / 0.5 / 1.0 mm)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="571"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="597"/>
         <source>Draw the Normal, Strong and High line weights of the symbols 0.25, 0.5 and 1.0 mm (ISO 128-20), as Thin is 0.18 mm. Only when the drawing scale is Millimetres. Off keeps them 1, 2 and 5 px, as before.</source>
         <comment>symbol line widths tooltip</comment>
         <translation>가는 선을 0.18 mm로 하고, 기호의 보통, 굵게, 아주 굵게 선 굵기를 0.25, 0.5, 1.0 mm(ISO 128-20)로 그립니다. 도면 축척이 밀리미터일 때만 적용됩니다. 끄면 이전처럼 1, 2, 5 px로 유지합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="576"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="602"/>
         <source>Element labels show:</source>
         <comment>label when configuring</comment>
         <translation>요소 라벨 표시:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="579"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="605"/>
         <source>The label only (K1)</source>
         <comment>designation display</comment>
         <translation>라벨만 (K1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="581"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="607"/>
         <source>Short reference designation, IEC 81346 (=+-), without what the folio or structure box already gives</source>
         <comment>designation display</comment>
         <translation>짧은 참조 지정, IEC 81346 (=+-), 도면이나 구조 상자가 이미 제공하는 부분 제외</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="585"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="611"/>
         <source>Full reference designation, IEC 81346 (=A1+B2-K1)</source>
         <comment>designation display</comment>
         <translation>전체 참조 지정, IEC 81346 (=A1+B2-K1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="588"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="614"/>
         <source>What the label field of each element shows. The plant and location are the element&apos;s own, else those of its structure box or folio. Only the drawing changes: the label stays as typed, and a text written with %{label} still shows the label only.</source>
         <comment>tooltip</comment>
         <translation>각 요소의 라벨 필드에 표시되는 내용입니다. 설비와 위치는 요소 자체의 값이며, 없으면 구조 상자나 도면의 값입니다. 도면에 표시되는 것만 바뀝니다: 라벨은 입력한 그대로이며, %{label}로 쓴 텍스트는 여전히 라벨만 표시합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="596"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="622"/>
         <source>Follow device types when placing and linking</source>
         <comment>checkbox label</comment>
         <translation>배치 및 연결 시 장치 유형 따르기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="599"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="625"/>
         <source>A contact is linked only to a device whose type has a free part for it, and takes that part&apos;s terminals; a master symbol placed is asked its device type. Uncheck to place and link as before.</source>
         <comment>tooltip</comment>
         <translation>접점은 장치 유형에 그 접점을 위한 빈 부품이 있는 장치에만 연결되며, 그 부품의 단자를 가져옵니다. 마스터 기호를 배치하면 장치 유형을 묻습니다. 이전처럼 배치하고 연결하려면 선택을 해제하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="604"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
+        <source>Contacts wait for the device of their ID</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
+        <source>A contact may be given the ID of a device that is not drawn yet. It shows that ID, and is linked when one device gets it. A contact whose device is deleted waits for it again. Uncheck to link contacts to drawn devices only.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="640"/>
         <source>Bridges join the circuit</source>
         <comment>checkbox label</comment>
         <translation>브리지가 회로를 연결함</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="605"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="641"/>
         <source>Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.</source>
         <comment>tooltip</comment>
         <translation>브리지로 연결된 단자는 하나의 전위를 공유합니다: 전선 번호가 하나이고, 전위 전체 편집이 브리지를 넘어 적용됩니다. 끄기: 브리지는 문서용일 뿐입니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="607"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="643"/>
         <source>Enable chained folio reports for report elements</source>
         <comment>checkbox label</comment>
         <translation>도면 시트 참조 요소에 연결 도면 시트 참조 사용</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="608"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="644"/>
         <source>Automatically chains folio report elements that share a name in a forward/backward sequence.</source>
         <comment>tooltip</comment>
         <translation>이름이 같은 도면 참조 요소를 앞뒤 순서로 자동 연결합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="611"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="647"/>
         <source>Chain folio report elements by</source>
         <comment>group box title</comment>
         <translation>도면 참조 요소 연결 기준</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="612"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="648"/>
         <source>What two folio report elements must share to be chained together: the label each of them carries, or the function of the wire its terminal holds. A report without a value of its own is never chained. Changing this dissolves the chains of this project and makes them again from the new key.</source>
         <comment>tooltip</comment>
         <translation>두 도면 참조 요소가 서로 연결되려면 공유해야 하는 것: 각각이 가진 라벨, 또는 그 단자에 연결된 전선의 기능. 자체 값이 없는 참조는 연결되지 않습니다. 이를 바꾸면 이 프로젝트의 연결이 해제되고 새 기준으로 다시 만들어집니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="617"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="653"/>
         <source>Their label</source>
         <comment>radio button label</comment>
         <translation>라벨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="618"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="654"/>
         <source>The function of their conductor</source>
         <comment>radio button label</comment>
         <translation>도선의 기능</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="678"/>
         <source>Refuse to join terminals of different media</source>
         <comment>checkbox label</comment>
-        <translation>매체가 다른 단자의 연결 거부</translation>
+        <translation type="vanished">매체가 다른 단자의 연결 거부</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="679"/>
         <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
         <comment>tooltip</comment>
-        <translation>단자는 매체를 연결합니다. 전기이거나, 공정 기호의 경우 배관 또는 신호입니다. 선택하면 매체가 다른 두 단자는 연결되지 않습니다. 선택 해제하면 연결되며 QElectroTech은 이를 알리기만 합니다.</translation>
+        <translation type="vanished">단자는 매체를 연결합니다. 전기이거나, 공정 기호의 경우 배관 또는 신호입니다. 선택하면 매체가 다른 두 단자는 연결되지 않습니다. 선택 해제하면 연결되며 QElectroTech은 이를 알리기만 합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="779"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="820"/>
         <source>Unknown symbol layer:</source>
         <comment>label when configuring</comment>
         <translation>알 수 없는 기호 레이어:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="783"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="824"/>
         <source>Ask every time</source>
         <translation>매번 묻기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="786"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="827"/>
         <source>Create new layer automatically</source>
         <translation>새 레이어 자동 생성</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="789"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="830"/>
         <source>Assign to existing layer:</source>
         <translation>기존 레이어에 할당:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="792"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="833"/>
         <source>Place without a layer</source>
         <translation>레이어 없이 배치</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="795"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="836"/>
         <source>Controls what happens when a symbol with a default layer is placed and that layer does not exist in this project yet.</source>
         <translation>기본 레이어가 있는 기호를 배치할 때 그 레이어가 아직 이 프로젝트에 없으면 어떻게 할지 정합니다.</translation>
     </message>
@@ -25043,157 +25416,169 @@ Give them another numbering first.</source>
         <translation type="vanished">라벨이 같은 도면 시트 참조 요소를 앞/뒤 순서로 자동 연결합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="667"/>
         <source>Display of the terminal labelling</source>
         <comment>group box title</comment>
         <translation>단자 라벨 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="633"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="669"/>
         <source>Show the label and the terminal number in one field</source>
         <comment>radio button label</comment>
         <translation>라벨과 단자 번호를 한 필드에 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="670"/>
         <source>A terminal&apos;s label (X1:1) is drawn as a whole, the way it has always been.</source>
         <comment>tooltip</comment>
         <translation>단자 라벨 (X1:1)을 지금까지처럼 통째로 그립니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="637"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="673"/>
         <source>Split the label and the terminal number</source>
         <comment>radio button label</comment>
         <translation>라벨과 단자 번호 분리</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="639"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="675"/>
         <source>The label (X1) is drawn in one field and the terminal number (1) in another, which a terminal symbol may place where it wants -- and hide when it must. A symbol without such a field shows the two, one under the other.</source>
         <comment>tooltip</comment>
         <translation>라벨 (X1)은 한 필드에, 단자 번호 (1)는 다른 필드에 그립니다. 단자 기호는 이 필드를 원하는 곳에 두거나 필요하면 숨길 수 있습니다 -- 그런 필드가 없는 기호는 둘을 위아래로 표시합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="644"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="680"/>
+        <source>Terminals show their number only</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
+        <source>Every terminal draws its number only, as if its Show name box was unticked. A terminal whose Show name box was unticked, or ticked while this is on, keeps that choice. Available while the label and the terminal number are split.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
         <source>Only the drawing changes: what is written in the element, the numbering, the sorting and the exports keep the whole label.</source>
         <comment>informative label</comment>
         <translation>그리기만 바뀝니다: 요소에 기록된 내용, 번호 매기기, 정렬, 내보내기는 전체 라벨을 그대로 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="650"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="697"/>
         <source>Conductors per terminal</source>
         <comment>group box title</comment>
         <translation>단자당 도선</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="651"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="698"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="732"/>
         <source>Use the application settings</source>
         <comment>checkbox label</comment>
         <translation>응용 프로그램 설정 사용</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="652"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="699"/>
         <source>The settings in Configure QElectroTech &gt; General apply. Untick to give this project its own settings, saved in the project.</source>
         <comment>tooltip</comment>
         <translation>QElectroTech 설정 &gt; 일반의 설정이 적용됩니다. 이 프로젝트에 프로젝트에 저장되는 자체 설정을 주려면 선택을 해제하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="666"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="712"/>
         <source>Maximum conductors per terminal:</source>
         <comment>label when configuring</comment>
         <translation>단자당 최대 도선 수:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="669"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="715"/>
         <source>No limit</source>
         <comment>wires per terminal</comment>
         <translation>제한 없음</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="670"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="716"/>
         <source>A new conductor that would take a terminal past this number is refused. Conductors already drawn are not changed. 4 means two twin ferrules, one on each side of the screw.</source>
         <comment>tooltip</comment>
         <translation>단자가 이 수를 넘게 되는 새 도선은 거부됩니다. 이미 그려진 도선은 바뀌지 않습니다. 4는 나사 양쪽에 하나씩, 트윈 페룰 두 개를 뜻합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="674"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="720"/>
         <source>Only one conductor per sheet reference</source>
         <comment>checkbox label</comment>
         <translation>시트 참조당 도선 하나만</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="675"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="721"/>
         <source>A sheet reference is a virtual point: it takes only one conductor, the one that continues on the other sheet.</source>
         <comment>tooltip</comment>
         <translation>시트 참조는 가상 점입니다: 다른 시트로 이어지는 도선 하나만 받습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="724"/>
         <source>These rules are turned off for every project (Configure QElectroTech &gt; General).</source>
         <comment>informative label</comment>
         <translation>이 규칙은 모든 프로젝트에서 꺼져 있습니다 (QElectroTech 설정 &gt; 일반).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="690"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="731"/>
         <source>Checks</source>
         <comment>group box title</comment>
         <translation>검사</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="693"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="734"/>
         <source>The options last chosen in the Check panel and in Find duplicate signals and components apply, and may differ from one computer to another. Untick to give this project its own, saved in the project.</source>
         <comment>tooltip</comment>
         <translation>검사 패널과 중복 신호 및 구성 요소 찾기에서 마지막으로 선택한 옵션이 적용되며, 컴퓨터마다 다를 수 있습니다. 이 프로젝트에 자체 옵션을 주어 프로젝트에 저장하려면 선택을 해제하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="710"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="751"/>
         <source>Duplicates: case-sensitive comparison</source>
         <comment>checkbox label</comment>
         <translation>중복: 대소문자 구분 비교</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="712"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="753"/>
         <source>Duplicates: one designation is one device; report different part numbers</source>
         <comment>checkbox label</comment>
         <translation>중복: 식별 기호 하나는 장치 하나; 다른 부품 번호 보고</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="715"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="756"/>
         <source>Duplicates: a wire number is unique within its plant (=)</source>
         <comment>checkbox label</comment>
         <translation>중복: 전선 번호는 해당 설비(=) 안에서 고유함</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="717"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="758"/>
         <source>Symbols with no wire: leave out folios with no wire</source>
         <comment>checkbox label</comment>
         <translation>전선 없는 기호: 전선이 없는 도면 제외</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="719"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="760"/>
         <source>Symbols with no wire: leave out strip terminals</source>
         <comment>checkbox label</comment>
         <translation>전선 없는 기호: 단자대 단자 제외</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="721"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="762"/>
         <source>Symbols with no wire: leave out auxiliary contacts</source>
         <comment>checkbox label</comment>
         <translation>전선 없는 기호: 보조 접점 제외</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="723"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="764"/>
         <source>Checks the Check panel runs on this project:</source>
         <comment>label when configuring</comment>
         <translation>검사 패널이 이 프로젝트에서 실행하는 검사:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="763"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="804"/>
         <source>Cell numbering starts from:</source>
         <translation>셀 번호 매기기 시작 위치:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="773"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="814"/>
         <source>From which corner to start numbering the cells: Top - Left corner(default), Top - Right, Bottom - Left, Bottom - Right.</source>
         <comment>tooltip</comment>
         <translation>셀 번호 매기기를 시작할 모서리: 왼쪽 위(기본값), 오른쪽 위, 왼쪽 아래, 오른쪽 아래.</translation>
@@ -25203,25 +25588,25 @@ Give them another numbering first.</source>
         <translation type="vanished">원점 (좌표계의):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="765"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="806"/>
         <source>Top-Left</source>
         <comment>project origin</comment>
         <translation>왼쪽 위</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="767"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="808"/>
         <source>Top-Right</source>
         <comment>project origin</comment>
         <translation>오른쪽 위</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="769"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="810"/>
         <source>Bottom-Left</source>
         <comment>project origin</comment>
         <translation>왼쪽 아래</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="771"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="812"/>
         <source>Bottom-Right</source>
         <comment>project origin</comment>
         <translation>오른쪽 아래</translation>
@@ -25232,8 +25617,8 @@ Give them another numbering first.</source>
         <translation type="vanished">원점 (좌표계 원점)으로 사용할 모서리: 왼쪽 위 (기본값), 오른쪽 위, 왼쪽 아래, 오른쪽 아래.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1035"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1159"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1078"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1204"/>
         <source>%1 h %2 min</source>
         <comment>hours and minutes of time spent on a project</comment>
         <translation>%1시간 %2분</translation>
@@ -25606,30 +25991,30 @@ Give them another numbering first.</source>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="180"/>
-        <location filename="../sources/reports/projectreports.cpp" line="296"/>
+        <location filename="../sources/reports/projectreports.cpp" line="298"/>
         <source>Part number</source>
         <translation type="unfinished">품번</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="181"/>
-        <location filename="../sources/reports/projectreports.cpp" line="433"/>
+        <location filename="../sources/reports/projectreports.cpp" line="435"/>
         <source>Symbols</source>
         <translation type="unfinished">기호</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="182"/>
-        <location filename="../sources/reports/projectreports.cpp" line="199"/>
-        <location filename="../sources/reports/projectreports.cpp" line="247"/>
-        <location filename="../sources/reports/projectreports.cpp" line="262"/>
-        <location filename="../sources/reports/projectreports.cpp" line="279"/>
-        <location filename="../sources/reports/projectreports.cpp" line="301"/>
+        <location filename="../sources/reports/projectreports.cpp" line="201"/>
+        <location filename="../sources/reports/projectreports.cpp" line="249"/>
+        <location filename="../sources/reports/projectreports.cpp" line="264"/>
+        <location filename="../sources/reports/projectreports.cpp" line="281"/>
+        <location filename="../sources/reports/projectreports.cpp" line="303"/>
         <source>Sheet</source>
         <translation>시트</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="183"/>
-        <location filename="../sources/reports/projectreports.cpp" line="243"/>
-        <location filename="../sources/reports/projectreports.cpp" line="302"/>
+        <location filename="../sources/reports/projectreports.cpp" line="245"/>
+        <location filename="../sources/reports/projectreports.cpp" line="304"/>
         <source>Position</source>
         <translation type="unfinished">위치</translation>
     </message>
@@ -25639,236 +26024,236 @@ Give them another numbering first.</source>
         <translation>전선 목록</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="193"/>
-        <location filename="../sources/reports/projectreports.cpp" line="275"/>
+        <location filename="../sources/reports/projectreports.cpp" line="195"/>
+        <location filename="../sources/reports/projectreports.cpp" line="277"/>
         <source>Wire</source>
         <translation type="unfinished">전선</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="194"/>
-        <location filename="../sources/reports/projectreports.cpp" line="276"/>
+        <location filename="../sources/reports/projectreports.cpp" line="196"/>
+        <location filename="../sources/reports/projectreports.cpp" line="278"/>
         <source>Section</source>
         <translation>단면적</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="195"/>
+        <location filename="../sources/reports/projectreports.cpp" line="197"/>
         <source>Colour</source>
         <translation type="unfinished">색상</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="196"/>
-        <location filename="../sources/reports/projectreports.cpp" line="277"/>
+        <location filename="../sources/reports/projectreports.cpp" line="198"/>
+        <location filename="../sources/reports/projectreports.cpp" line="279"/>
         <source>From</source>
         <translation>시작</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="197"/>
-        <location filename="../sources/reports/projectreports.cpp" line="278"/>
+        <location filename="../sources/reports/projectreports.cpp" line="199"/>
+        <location filename="../sources/reports/projectreports.cpp" line="280"/>
         <source>To</source>
         <translation>끝</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="198"/>
-        <location filename="../sources/reports/projectreports.cpp" line="257"/>
-        <location filename="../sources/reports/projectreports.cpp" line="273"/>
+        <location filename="../sources/reports/projectreports.cpp" line="200"/>
+        <location filename="../sources/reports/projectreports.cpp" line="259"/>
+        <location filename="../sources/reports/projectreports.cpp" line="275"/>
         <source>Cable</source>
         <translation type="unfinished">케이블</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="207"/>
+        <location filename="../sources/reports/projectreports.cpp" line="209"/>
         <source>Potential list</source>
         <translation>전위 목록</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="227"/>
+        <location filename="../sources/reports/projectreports.cpp" line="229"/>
         <source>Wire numbers</source>
         <translation>전선 번호</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="228"/>
+        <location filename="../sources/reports/projectreports.cpp" line="230"/>
         <source>Names</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="229"/>
+        <location filename="../sources/reports/projectreports.cpp" line="231"/>
         <source>Pins</source>
         <translation>핀</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="230"/>
-        <location filename="../sources/reports/projectreports.cpp" line="246"/>
+        <location filename="../sources/reports/projectreports.cpp" line="232"/>
+        <location filename="../sources/reports/projectreports.cpp" line="248"/>
         <source>Connected</source>
         <translation>연결됨</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="231"/>
+        <location filename="../sources/reports/projectreports.cpp" line="233"/>
         <source>First sheet</source>
         <translation>첫 시트</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="232"/>
+        <location filename="../sources/reports/projectreports.cpp" line="234"/>
         <source>Sheets</source>
         <translation type="unfinished">폴리오</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="238"/>
+        <location filename="../sources/reports/projectreports.cpp" line="240"/>
         <source>Terminal list</source>
         <translation>단자 목록</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="242"/>
+        <location filename="../sources/reports/projectreports.cpp" line="244"/>
         <source>Strip</source>
         <translation>단자대</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="244"/>
+        <location filename="../sources/reports/projectreports.cpp" line="246"/>
         <source>Terminal</source>
         <translation type="unfinished">단자</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="245"/>
+        <location filename="../sources/reports/projectreports.cpp" line="247"/>
         <source>Wires</source>
         <translation>전선</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="253"/>
+        <location filename="../sources/reports/projectreports.cpp" line="255"/>
         <source>Cable list</source>
         <translation type="unfinished">케이블 목록</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="258"/>
-        <location filename="../sources/reports/projectreports.cpp" line="299"/>
+        <location filename="../sources/reports/projectreports.cpp" line="260"/>
+        <location filename="../sources/reports/projectreports.cpp" line="301"/>
         <source>Type</source>
         <translation>유형</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="259"/>
+        <location filename="../sources/reports/projectreports.cpp" line="261"/>
         <source>Cores</source>
         <translation type="unfinished">심선</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="260"/>
+        <location filename="../sources/reports/projectreports.cpp" line="262"/>
         <source>Wired</source>
         <translation>배선됨</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="261"/>
+        <location filename="../sources/reports/projectreports.cpp" line="263"/>
         <source>Length</source>
         <translation type="unfinished">길이</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="263"/>
+        <location filename="../sources/reports/projectreports.cpp" line="265"/>
         <source>Comment</source>
         <translation>설명</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="269"/>
+        <location filename="../sources/reports/projectreports.cpp" line="271"/>
         <source>Cable core list</source>
         <translation>케이블 심선 목록</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="274"/>
+        <location filename="../sources/reports/projectreports.cpp" line="276"/>
         <source>Core</source>
         <translation>심선</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="283"/>
+        <location filename="../sources/reports/projectreports.cpp" line="285"/>
         <source>spare</source>
         <comment>a cable core kept free on purpose</comment>
         <translation>예비</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="285"/>
+        <location filename="../sources/reports/projectreports.cpp" line="287"/>
         <source>Spare</source>
         <translation type="unfinished">예비</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="291"/>
+        <location filename="../sources/reports/projectreports.cpp" line="293"/>
         <source>PLC input and output list</source>
         <translation>PLC 입출력 목록</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="295"/>
+        <location filename="../sources/reports/projectreports.cpp" line="297"/>
         <source>PLC</source>
         <translation type="unfinished">PLC</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="297"/>
+        <location filename="../sources/reports/projectreports.cpp" line="299"/>
         <source>Entry</source>
         <translation>항목</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="298"/>
+        <location filename="../sources/reports/projectreports.cpp" line="300"/>
         <source>Address</source>
         <translation type="unfinished">주소</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="300"/>
+        <location filename="../sources/reports/projectreports.cpp" line="302"/>
         <source>Function</source>
         <translation type="unfinished">기능</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="321"/>
+        <location filename="../sources/reports/projectreports.cpp" line="323"/>
         <source>Panel space list</source>
         <translation>패널 공간 목록</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="365"/>
+        <location filename="../sources/reports/projectreports.cpp" line="367"/>
         <source>(no place)</source>
         <translation>(위치 없음)</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="365"/>
+        <location filename="../sources/reports/projectreports.cpp" line="367"/>
         <source>Place</source>
         <translation>위치</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="366"/>
+        <location filename="../sources/reports/projectreports.cpp" line="368"/>
         <source>Parts with a size</source>
         <translation>크기가 있는 부품</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="367"/>
+        <location filename="../sources/reports/projectreports.cpp" line="369"/>
         <source>Area [m²]</source>
         <translation>면적 [m²]</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="368"/>
+        <location filename="../sources/reports/projectreports.cpp" line="370"/>
         <source>Deepest [mm]</source>
         <translation>최대 깊이 [mm]</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="369"/>
+        <location filename="../sources/reports/projectreports.cpp" line="371"/>
         <source>Parts without a size</source>
         <translation>크기가 없는 부품</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="432"/>
+        <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Plant</source>
         <translation type="unfinished">설비</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="432"/>
+        <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Location</source>
         <translation type="unfinished">위치</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="432"/>
+        <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Designation</source>
         <translation type="unfinished">품명</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="433"/>
+        <location filename="../sources/reports/projectreports.cpp" line="435"/>
         <source>Folios</source>
         <translation>도면</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="433"/>
+        <location filename="../sources/reports/projectreports.cpp" line="435"/>
         <source>First folio</source>
         <translation>첫 도면</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="435"/>
+        <location filename="../sources/reports/projectreports.cpp" line="437"/>
         <source>The project has no database.</source>
         <translation>프로젝트에 데이터베이스가 없습니다.</translation>
     </message>
@@ -25894,53 +26279,53 @@ Give them another numbering first.</source>
 <context>
     <name>ProjectView</name>
     <message>
-        <location filename="../sources/projectview.cpp" line="979"/>
+        <location filename="../sources/projectview.cpp" line="982"/>
         <source>Delete unused elements in  the project</source>
         <translation>프로젝트에서 사용하지 않는 요소 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="980"/>
+        <location filename="../sources/projectview.cpp" line="983"/>
         <source>Delete empty categories</source>
         <translation>빈 카테고리 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="403"/>
-        <location filename="../sources/projectview.cpp" line="867"/>
+        <location filename="../sources/projectview.cpp" line="406"/>
+        <location filename="../sources/projectview.cpp" line="870"/>
         <source>untitled</source>
         <translation>제목 없음</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="358"/>
+        <location filename="../sources/projectview.cpp" line="361"/>
         <source>In the browser, QElectroTech can save only to the file you picked, under the name you gave it: %1. Save again and give the file a name that ends with %2.</source>
         <translation>브라우저에서 QElectroTech은 선택한 파일에, 지정한 이름으로만 저장할 수 있습니다: %1. 다시 저장하고 파일에 %2(으)로 끝나는 이름을 지정하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="376"/>
-        <location filename="../sources/projectview.cpp" line="875"/>
+        <location filename="../sources/projectview.cpp" line="379"/>
+        <location filename="../sources/projectview.cpp" line="878"/>
         <source>Project QElectroTech (*.qet)</source>
         <comment>filetypes allowed when saving a project file</comment>
         <translation>QElectroTech 프로젝트 (*.qet)</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="377"/>
+        <location filename="../sources/projectview.cpp" line="380"/>
         <source>Zipped project QElectroTech (*.qetz)</source>
         <comment>filetypes allowed when saving a project file</comment>
         <translation>압축된 QElectroTech 프로젝트 (*.qetz)</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="379"/>
+        <location filename="../sources/projectview.cpp" line="382"/>
         <source>Project QElectroTech, one database file (*.qetdb)</source>
         <comment>filetypes allowed when saving a project file</comment>
         <translation>QElectroTech 프로젝트, 단일 데이터베이스 파일 (*.qetdb)</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="455"/>
+        <location filename="../sources/projectview.cpp" line="458"/>
         <source>Save as .qetdb?</source>
         <comment>dialog title</comment>
         <translation>.qetdb로 저장하시겠습니까?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectview.cpp" line="456"/>
+        <location filename="../sources/projectview.cpp" line="459"/>
         <source>%n bridge(s) are drawn in this project. The .qetdb format does not store bridges yet -- they are kept in the normal .qet format only. Save it as .qetdb anyway?</source>
         <comment>also asked when the file name says .qetdb</comment>
         <translation>
@@ -25948,41 +26333,41 @@ Give them another numbering first.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="489"/>
+        <location filename="../sources/projectview.cpp" line="492"/>
         <source>Project in use</source>
         <comment>message box title</comment>
         <translation>사용 중인 프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="490"/>
+        <location filename="../sources/projectview.cpp" line="493"/>
         <source>%1 is open by %2 on %3. Choose another file name, or save again once it has been closed there.</source>
         <translation>%1은(는) %3에서 %2이(가) 열어 두었습니다. 다른 파일 이름을 고르거나, 그쪽에서 닫은 후 다시 저장하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="525"/>
+        <location filename="../sources/projectview.cpp" line="528"/>
         <source>Delete this sheet ?</source>
         <comment>message box title</comment>
         <translation>이 폴리오를 삭제할까요?</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="526"/>
+        <location filename="../sources/projectview.cpp" line="529"/>
         <source>Are you sure you want to delete this sheet from the project?</source>
         <comment>message box content</comment>
         <translation>이 시트를 프로젝트에서 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="800"/>
+        <location filename="../sources/projectview.cpp" line="803"/>
         <source>Export</source>
         <translation type="unfinished">내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="824"/>
+        <location filename="../sources/projectview.cpp" line="827"/>
         <source>Save over a newer project?</source>
         <comment>message box title</comment>
         <translation>더 새로운 프로젝트를 덮어쓰시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="825"/>
+        <location filename="../sources/projectview.cpp" line="828"/>
         <source>This project was saved by QElectroTech %1, which is newer than this one (%2).
 
 Saving it here may lose what that version added and this one does not know.
@@ -25996,98 +26381,98 @@ To keep the newer file as it is, cancel and use File &gt; Save as.</source>
 새 파일을 그대로 유지하려면 취소하고 파일 &gt; 다른 이름으로 저장을 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="873"/>
+        <location filename="../sources/projectview.cpp" line="876"/>
         <source>Save a copy for an older QElectroTech</source>
         <comment>dialog title</comment>
         <translation>이전 QElectroTech용 사본 저장</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="971"/>
+        <location filename="../sources/projectview.cpp" line="974"/>
         <source>Read-only project</source>
         <comment>message box title</comment>
         <translation>읽기 전용 프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="972"/>
+        <location filename="../sources/projectview.cpp" line="975"/>
         <source>This project is read-only. Thus it can not be cleaned.</source>
         <comment>message box content</comment>
         <translation>이 프로젝트는 읽기 전용이므로 정리할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="978"/>
+        <location filename="../sources/projectview.cpp" line="981"/>
         <source>delete unused templates in the project</source>
         <translation>프로젝트에서 사용하지 않는 타이틀 블록 템플릿 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="981"/>
+        <location filename="../sources/projectview.cpp" line="984"/>
         <source>Delete conductors that could not be reconnected</source>
         <translation>다시 연결할 수 없는 도선 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="995"/>
+        <location filename="../sources/projectview.cpp" line="998"/>
         <source>Clean project</source>
         <comment>window title</comment>
         <translation>프로젝트 정리</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1045"/>
+        <location filename="../sources/projectview.cpp" line="1048"/>
         <source>Add a sheet</source>
         <translation>폴리오 추가</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1048"/>
+        <location filename="../sources/projectview.cpp" line="1051"/>
         <source>Go back to the start of the project</source>
         <translation>프로젝트 시작으로 이동</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1051"/>
+        <location filename="../sources/projectview.cpp" line="1054"/>
         <source>Go to the end of the project</source>
         <translation>프로젝트 끝으로 이동</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1055"/>
+        <location filename="../sources/projectview.cpp" line="1058"/>
         <source>go one page left</source>
         <translation>한 페이지 왼쪽으로</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1059"/>
+        <location filename="../sources/projectview.cpp" line="1062"/>
         <source>go one page right</source>
         <translation>한 페이지 오른쪽으로</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1074"/>
+        <location filename="../sources/projectview.cpp" line="1077"/>
         <source>This project does not contain any sheet</source>
         <comment>label displayed when a project contains no diagram</comment>
         <translation>이 프로젝트에는 폴리오가 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="357"/>
-        <location filename="../sources/projectview.cpp" line="402"/>
+        <location filename="../sources/projectview.cpp" line="360"/>
+        <location filename="../sources/projectview.cpp" line="405"/>
         <source>Save as</source>
         <comment>dialog title</comment>
         <translation>다른 이름으로 저장</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="331"/>
+        <location filename="../sources/projectview.cpp" line="334"/>
         <source>The project was modified.
 Do you want to save changes?</source>
         <translation>프로젝트가 수정되었습니다.
 변경 내용을 저장하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="502"/>
+        <location filename="../sources/projectview.cpp" line="505"/>
         <source>no active project</source>
         <comment>error message</comment>
         <translation>표시된 프로젝트가 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="902"/>
+        <location filename="../sources/projectview.cpp" line="905"/>
         <source>File changed on disk</source>
         <comment>message box title</comment>
         <translation>디스크에서 파일이 변경됨</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="903"/>
+        <location filename="../sources/projectview.cpp" line="906"/>
         <source>Someone else changed %1 on disk at %2 since you opened it.
 
 Saving over it would lose their changes.</source>
@@ -26096,22 +26481,22 @@ Saving over it would lose their changes.</source>
 덮어쓰면 그 사람의 변경 내용이 사라집니다.</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="907"/>
+        <location filename="../sources/projectview.cpp" line="910"/>
         <source>Save as a copy</source>
         <translation>사본으로 저장</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="908"/>
+        <location filename="../sources/projectview.cpp" line="911"/>
         <source>Overwrite</source>
         <translation>덮어쓰기</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1192"/>
+        <location filename="../sources/projectview.cpp" line="1195"/>
         <source>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Opening the project ...&lt;/b&gt;&lt;br/&gt;Creating sheet tabs :&lt;/p&gt;</source>
         <translation>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;프로젝트를 여는 중...&lt;/b&gt;&lt;br/&gt;폴리오 탭 생성:&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1233"/>
+        <location filename="../sources/projectview.cpp" line="1236"/>
         <source>Project</source>
         <comment>window title for a project-less ProjectView</comment>
         <translation>프로젝트</translation>
@@ -26152,51 +26537,51 @@ Saving over it would lose their changes.</source>
         <translation>사용자 타이틀 블록</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2811"/>
-        <location filename="../sources/qetapp.cpp" line="2885"/>
+        <location filename="../sources/qetapp.cpp" line="2816"/>
+        <location filename="../sources/qetapp.cpp" line="2890"/>
         <source>Save settings as...</source>
         <comment>dialog title</comment>
         <translation>다른 이름으로 설정 저장...</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2887"/>
-        <location filename="../sources/qetapp.cpp" line="2929"/>
+        <location filename="../sources/qetapp.cpp" line="2892"/>
+        <location filename="../sources/qetapp.cpp" line="2934"/>
         <source>QElectroTech settings (*.conf)</source>
         <comment>file dialog filter</comment>
         <translation>QElectroTech 설정 (*.conf)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2902"/>
-        <location filename="../sources/qetapp.cpp" line="2943"/>
+        <location filename="../sources/qetapp.cpp" line="2907"/>
+        <location filename="../sources/qetapp.cpp" line="2948"/>
         <source>Error</source>
         <comment>message box title</comment>
         <translation>오류</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2903"/>
+        <location filename="../sources/qetapp.cpp" line="2908"/>
         <source>Cannot save the settings to “%1”.</source>
         <translation>설정을 “%1”에 저장할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2927"/>
+        <location filename="../sources/qetapp.cpp" line="2932"/>
         <source>Load settings...</source>
         <comment>dialog title</comment>
         <translation>설정 불러오기...</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2944"/>
+        <location filename="../sources/qetapp.cpp" line="2949"/>
         <source>“%1” is not a settings file saved by QElectroTech.</source>
         <translation>“%1”은(는) QElectroTech에서 저장한 설정 파일이 아닙니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2980"/>
-        <location filename="../sources/qetapp.cpp" line="2993"/>
+        <location filename="../sources/qetapp.cpp" line="2985"/>
+        <location filename="../sources/qetapp.cpp" line="2998"/>
         <source>Load settings</source>
         <comment>message box title</comment>
         <translation>설정 불러오기</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2952"/>
+        <location filename="../sources/qetapp.cpp" line="2957"/>
         <source>These settings will replace your current ones, except the window layout and the list of recent files.
 
 QElectroTech will then close. Start it again to use the new settings.
@@ -26224,37 +26609,37 @@ Do you want to continue?</source>
         <translation>공유</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2790"/>
+        <location filename="../sources/qetapp.cpp" line="2795"/>
         <source>Toolbars, keyboard shortcuts, mouse and trackpad gestures</source>
         <translation>도구 모음, 키보드 단축키, 마우스 및 트랙패드 제스처</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2792"/>
+        <location filename="../sources/qetapp.cpp" line="2797"/>
         <source>Defaults for new projects: folio, title block, wires, numbering</source>
         <translation>새 프로젝트 기본값: 시트, 표제란, 도선, 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2795"/>
+        <location filename="../sources/qetapp.cpp" line="2800"/>
         <source>All other settings: appearance, grid, language...</source>
         <translation>기타 모든 설정: 모양, 격자, 언어...</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2797"/>
+        <location filename="../sources/qetapp.cpp" line="2802"/>
         <source>Folders of the collections</source>
         <translation>컬렉션 폴더</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2814"/>
+        <location filename="../sources/qetapp.cpp" line="2819"/>
         <source>Settings to save:</source>
         <translation>저장할 설정:</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2824"/>
+        <location filename="../sources/qetapp.cpp" line="2829"/>
         <source>The folders of your collections are saved only when every part is ticked.</source>
         <translation>모든 부분을 선택한 경우에만 컬렉션 폴더가 저장됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2964"/>
+        <location filename="../sources/qetapp.cpp" line="2969"/>
         <source>These settings will replace your current ones for:
 %1
 All your other settings are kept.</source>
@@ -26263,149 +26648,149 @@ All your other settings are kept.</source>
 다른 설정은 모두 유지됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2970"/>
+        <location filename="../sources/qetapp.cpp" line="2975"/>
         <source>QElectroTech will then close. Start it again to use the new settings.</source>
         <translation>그런 다음 QElectroTech가 종료됩니다. 새 설정을 사용하려면 다시 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2972"/>
+        <location filename="../sources/qetapp.cpp" line="2977"/>
         <source>Projects already open keep their own defaults.</source>
         <translation>이미 열린 프로젝트는 자체 기본값을 유지합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2973"/>
+        <location filename="../sources/qetapp.cpp" line="2978"/>
         <source>Do you want to continue?</source>
         <translation>계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2994"/>
+        <location filename="../sources/qetapp.cpp" line="2999"/>
         <source>The settings are loaded. They are used for the next new project.</source>
         <translation>설정을 불러왔습니다. 다음 새 프로젝트에 사용됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3406"/>
+        <location filename="../sources/qetapp.cpp" line="3411"/>
         <source>&amp;Quit</source>
         <translation>종료(&amp;Q)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3408"/>
+        <location filename="../sources/qetapp.cpp" line="3413"/>
         <source>&amp;Hide</source>
         <translation>숨기기(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3410"/>
+        <location filename="../sources/qetapp.cpp" line="3415"/>
         <source>&amp;Show</source>
         <translation>표시(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3412"/>
+        <location filename="../sources/qetapp.cpp" line="3417"/>
         <source>&amp;Hide diagram editor</source>
         <translation>모든 도면 편집기 숨기기(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3415"/>
+        <location filename="../sources/qetapp.cpp" line="3420"/>
         <source>&amp;Show diagram editors</source>
         <translation>모든 도면 편집기 표시(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3418"/>
+        <location filename="../sources/qetapp.cpp" line="3423"/>
         <source>&amp;Hide element editor</source>
         <translation>모든 요소 편집기 숨기기(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3421"/>
+        <location filename="../sources/qetapp.cpp" line="3426"/>
         <source>&amp;Show element editor</source>
         <translation>모든 요소 편집기 표시(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3424"/>
+        <location filename="../sources/qetapp.cpp" line="3429"/>
         <source>&amp;Hide title block template editor</source>
         <comment>systray submenu entry</comment>
         <translation>모든 타이틀 블록 템플릿 편집기 숨기기(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3427"/>
+        <location filename="../sources/qetapp.cpp" line="3432"/>
         <source>&amp;Show title block template editors</source>
         <comment>systray submenu entry</comment>
         <translation>모든 타이틀 블록 템플릿 편집기 표시(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3430"/>
+        <location filename="../sources/qetapp.cpp" line="3435"/>
         <source>&amp;New diagram editor</source>
         <translation>새 도면 편집기(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3432"/>
+        <location filename="../sources/qetapp.cpp" line="3437"/>
         <source>&amp;New element editor</source>
         <translation>새 요소 편집기(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3434"/>
+        <location filename="../sources/qetapp.cpp" line="3439"/>
         <source>Closes QElectroTech</source>
         <translation>QElectroTech를 종료합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3435"/>
+        <location filename="../sources/qetapp.cpp" line="3440"/>
         <source>Reduces QElectroTech into the systray</source>
         <translation>QElectroTech를 시스템 트레이로 최소화</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3436"/>
+        <location filename="../sources/qetapp.cpp" line="3441"/>
         <source>Restore QElectroTech</source>
         <translation>QElectroTech 복원</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3559"/>
+        <location filename="../sources/qetapp.cpp" line="3564"/>
         <source>Diagram editors</source>
         <translation>도면 편집기</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3569"/>
+        <location filename="../sources/qetapp.cpp" line="3574"/>
         <source>Element editors</source>
         <translation>요소 편집기</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3580"/>
+        <location filename="../sources/qetapp.cpp" line="3585"/>
         <source>Title block template editors</source>
         <comment>systray menu entry</comment>
         <translation>타이틀 블록 템플릿 편집기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetapp.cpp" line="3628"/>
+        <location filename="../sources/qetapp.cpp" line="3633"/>
         <source>%n automatic backup(s) kept and not offered: Settings &gt; General, &quot;Offer to restore automatic backups at start&quot;</source>
         <translation>
             <numerusform>자동 백업 %n개를 보관 중이며 제안하지 않음: 설정 &gt; 일반, &quot;시작할 때 자동 백업 복원 제안&quot;</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3773"/>
+        <location filename="../sources/qetapp.cpp" line="3778"/>
         <source>Crash report</source>
         <translation>충돌 보고서</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3774"/>
+        <location filename="../sources/qetapp.cpp" line="3779"/>
         <source>QElectroTech did not close correctly the last time it was run.
 Here are the last messages logged before it closed — you can save them to include them in a bug report.</source>
         <translation>지난번 실행 때 QElectroTech가 정상적으로 종료되지 않았습니다.
 종료되기 전에 기록된 마지막 메시지입니다 — 저장하여 버그 보고서에 첨부할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3796"/>
+        <location filename="../sources/qetapp.cpp" line="3801"/>
         <source>Diagnostic report</source>
         <translation>진단 보고서</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3797"/>
+        <location filename="../sources/qetapp.cpp" line="3802"/>
         <source>This contains the latest log entries for this session. Please check the contents before attaching it to a public bug report.</source>
         <translation>이 세션의 최신 로그 항목이 들어 있습니다. 공개 버그 보고서에 첨부하기 전에 내용을 확인하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3877"/>
+        <location filename="../sources/qetapp.cpp" line="3882"/>
         <source>Usage: </source>
         <translation>사용법: </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3879"/>
+        <location filename="../sources/qetapp.cpp" line="3884"/>
         <source> [options] [file]...
 
 </source>
@@ -26414,7 +26799,7 @@ Here are the last messages logged before it closed — you can save them to incl
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3880"/>
+        <location filename="../sources/qetapp.cpp" line="3885"/>
         <source>QElectroTech, an application to design electric diagrams.
 
 Available options: 
@@ -26431,35 +26816,35 @@ Available options:
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3887"/>
+        <location filename="../sources/qetapp.cpp" line="3892"/>
         <source>  --common-elements-dir=DIR     Define the elements collection directory
 </source>
         <translation>  --common-elements-dir=DIR     요소 컬렉션 폴더 지정
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3890"/>
+        <location filename="../sources/qetapp.cpp" line="3895"/>
         <source>  --common-tbt-dir=DIR          Define the title block templates collection directory
 </source>
         <translation>  --common-tbt-dir=DIR          표제란 템플릿 컬렉션 폴더 지정
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3893"/>
+        <location filename="../sources/qetapp.cpp" line="3898"/>
         <source>  --config-dir=DIR              Define configuration directory
 </source>
         <translation>  --config-dir=DIR              설정 폴더 지정
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3896"/>
+        <location filename="../sources/qetapp.cpp" line="3901"/>
         <source>  --data-dir=DIR                Define data directory
 </source>
         <translation>  --data-dir=DIR                데이터 폴더 지정
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3898"/>
+        <location filename="../sources/qetapp.cpp" line="3903"/>
         <source>  --lang-dir=DIR                Define the language files directory
 </source>
         <translation>  --lang-dir=DIR                언어 파일 폴더 지정
@@ -26520,25 +26905,25 @@ Available options:
         <translation>QElectroTech 설정</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3157"/>
+        <location filename="../sources/qetapp.cpp" line="3162"/>
         <source>Loading...</source>
         <comment>splash screen caption</comment>
         <translation>로딩 중...</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3399"/>
+        <location filename="../sources/qetapp.cpp" line="3404"/>
         <source>Loading... Systray icon</source>
         <comment>splash screen caption</comment>
         <translation>로딩 중... 시스템 트레이 아이콘</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3403"/>
+        <location filename="../sources/qetapp.cpp" line="3408"/>
         <source>QElectroTech</source>
         <comment>systray menu title</comment>
         <translation>QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3465"/>
+        <location filename="../sources/qetapp.cpp" line="3470"/>
         <source>QElectroTech</source>
         <comment>systray icon tooltip</comment>
         <translation>QElectroTech</translation>
@@ -26547,1445 +26932,1474 @@ Available options:
 <context>
     <name>QETDiagramEditor</name>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="781"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="870"/>
         <source>Place symbol texts</source>
         <translation>심볼 텍스트 배치</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="782"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="871"/>
         <source>Place the label and the notes of the selected symbols as one block beside them</source>
         <comment>status bar tip</comment>
         <translation>선택한 심볼의 라벨과 메모를 하나의 블록으로 옆에 배치합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="791"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="880"/>
         <source>Above, left</source>
         <translation>위, 왼쪽</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="792"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="881"/>
         <source>Above</source>
         <translation>위</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="793"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="882"/>
         <source>Above, right</source>
         <translation>위, 오른쪽</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="794"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="883"/>
         <source>Left</source>
         <translation>왼쪽</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="795"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="884"/>
         <source>On the symbol</source>
         <translation>심볼 위</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="796"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="885"/>
         <source>Right</source>
         <translation>오른쪽</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="797"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="886"/>
         <source>Below, left</source>
         <translation>아래, 왼쪽</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="798"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="887"/>
         <source>Below</source>
         <translation>아래</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="799"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="888"/>
         <source>Below, right</source>
         <translation>아래, 오른쪽</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2662"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2773"/>
         <source>Displ&amp;ay</source>
         <translation>표시(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3014"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3126"/>
         <source>Show or hide the elements panel</source>
         <translation>요소 패널 표시/숨김</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2054"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2165"/>
         <source>Add a column</source>
         <translation>열 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1952"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2063"/>
         <source>&amp;Cascade</source>
         <translation>계단식 배열(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="682"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="767"/>
         <source>&amp;Paste</source>
         <translation>붙여넣기(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="681"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="766"/>
         <source>&amp;Copy</source>
         <translation>복사(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="680"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="765"/>
         <source>Cu&amp;t</source>
         <translation>잘라내기(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2315"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2426"/>
         <source>Select none</source>
         <translation>선택 해제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2656"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2767"/>
         <source>&amp;Edit</source>
         <translation>편집(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2055"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2166"/>
         <source>Remove a column</source>
         <translation>열 제거</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2004"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2115"/>
         <source>&amp;Save</source>
         <translation>저장(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2005"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2116"/>
         <source>Save as</source>
         <translation>다른 이름으로 저장</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="630"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="715"/>
         <source>&amp;Export</source>
         <translation>내보내기(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2665"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2776"/>
         <source>Wi&amp;ndows</source>
         <translation>창(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2008"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7028"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2119"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7145"/>
         <source>&amp;Close</source>
         <translation>닫기(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2655"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2766"/>
         <source>&amp;File</source>
         <translation>파일(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="641"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="726"/>
         <source>Print</source>
         <translation>인쇄</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2316"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2427"/>
         <source>Invert selection</source>
         <translation>선택 반전</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1958"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2069"/>
         <source>Select</source>
         <translation>선택 모드</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="535"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="538"/>
         <source>This panel lists the various changes applied to the current sheet. Clicking a change gets the sheet back to its state right after it was applied.</source>
         <comment>&quot;What&apos;s this&quot; tip</comment>
         <translation>이 패널은 현재 시트에서 수행된 다양한 변경 사항을 나열합니다. 변경 항목을 클릭하면 해당 변경이 적용된 직후의 상태로 되돌릴 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1098"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1196"/>
         <source>Display the grid</source>
         <translation>격자 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1100"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1198"/>
         <source>Display or hide the grid of sheet</source>
         <translation>시트의 격자를 표시하거나 숨깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1115"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1213"/>
         <source>Folio-wide crosshair</source>
         <translation>시트 전체 십자선</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1117"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1215"/>
         <source>Show two lines across the whole folio under the mouse, to see whether parts are in line</source>
         <translation>마우스 아래에 시트 전체를 가로지르는 두 선을 표시하여 부품이 정렬되었는지 확인합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1381"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1492"/>
         <source>Sheet properties</source>
         <translation>시트 속성</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1611"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1722"/>
         <source>Add a sheet</source>
         <translation>시트 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1620"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5884"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5907"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1731"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6023"/>
         <source>Delete this sheet</source>
         <translation>시트 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1971"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2082"/>
         <source>Move</source>
         <translation>보기 모드</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1947"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2058"/>
         <source>&amp;Tile</source>
         <translation>&amp;바둑판식 배열</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="430"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="433"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="631"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="642"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="653"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="664"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="671"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="676"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="686"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="687"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="688"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="689"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="691"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="698"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="705"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="764"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="765"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="436"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="716"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="727"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="738"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="749"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="756"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="761"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="771"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="772"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="773"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="774"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="776"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="783"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="831"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="855"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="860"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="790"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="853"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="854"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="872"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="879"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="883"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="887"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="891"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="902"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="946"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="957"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="978"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="982"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1006"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1023"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1033"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1043"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1067"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1095"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1099"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1116"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1129"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1157"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1211"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1225"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1238"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1252"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1382"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1394"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1407"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1426"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1437"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1449"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1461"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1477"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1499"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1510"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1545"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1557"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1569"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1580"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1591"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1602"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1607"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1612"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="920"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="944"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="961"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="966"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="977"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="981"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="985"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="989"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1044"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1055"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1076"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1080"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1104"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1121"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1141"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1165"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1193"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1197"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1214"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1227"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1255"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1309"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1323"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1336"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1350"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1493"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1505"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1518"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1537"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1548"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1560"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1572"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1588"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1610"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1621"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1626"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1637"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1645"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1654"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1662"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1673"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1722"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1778"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1790"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1801"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1813"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1825"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1838"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1846"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1852"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1860"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1656"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1668"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1680"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1691"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1702"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1713"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1718"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1723"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1732"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1737"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1748"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1756"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1765"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1773"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1784"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1833"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1889"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1906"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1911"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1923"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1931"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1937"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1948"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1953"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1959"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1972"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1990"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1995"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2010"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2011"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2012"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2013"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2014"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2015"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2016"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2031"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2072"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2093"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2094"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2095"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2096"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2098"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2099"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2100"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1901"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1912"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1924"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1936"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1957"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1963"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1971"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2017"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2022"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2034"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2042"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2048"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2059"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2064"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2070"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2083"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2101"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2102"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2103"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2120"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2133"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2167"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2190"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2106"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2121"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2122"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2123"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2124"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2125"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2126"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2127"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2142"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2183"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2204"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2219"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2251"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2252"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2264"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2284"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2297"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2303"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2308"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2321"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2322"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2323"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2326"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2327"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2328"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2355"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2356"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2357"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2358"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2359"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2360"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2485"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2497"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2508"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2205"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2206"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2207"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2209"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2210"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2211"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2212"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2213"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2214"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2231"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2244"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2278"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2301"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2315"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2330"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2362"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2363"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2375"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2395"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2408"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2414"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2419"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2432"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2433"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2437"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2438"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2439"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2466"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2467"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2468"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2469"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2470"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2471"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2596"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2608"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2619"/>
         <source>Diagram editors</source>
         <translation>도면 편집기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="652"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="737"/>
         <source>Export in pdf</source>
         <translation>PDF로 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="654"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="739"/>
         <source>Export one or more sheets of the current project</source>
         <comment>status bar tip</comment>
         <translation>현재 프로젝트의 시트를 하나 이상 내보냅니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1210"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1308"/>
         <source>View the guides</source>
         <translation>안내선 보기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1212"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1310"/>
         <source>Shows or hides the guides</source>
         <translation>안내선을 표시하거나 숨깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1636"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1747"/>
         <source>Export to CSV</source>
         <translation>CSV로 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1661"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1772"/>
         <source>Terminal block manager (DEV)</source>
         <translation>단자대 관리자(DEV)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1672"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1783"/>
         <source>Launch the terminal block creation plugin</source>
         <translation>단자대 생성 플러그인 실행</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1777"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1888"/>
         <source>Export the list of names of wires</source>
         <translation>도선(와이어) 이름 목록 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1800"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1911"/>
         <source>Export the wiring diagram</source>
         <translation>배선도 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1824"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1935"/>
         <source>Automatic numbering of terminals</source>
         <translation>단자 자동 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1922"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2033"/>
         <source>Export the internal project database</source>
         <translation>프로젝트 내부 데이터베이스 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2111"/>
         <source>&amp;New</source>
         <translation>&amp;새로 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2018"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2129"/>
         <source>Creates a new project</source>
         <comment>status bar tip</comment>
         <translation>새 프로젝트를 생성합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2023"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2134"/>
         <source>Opens an existing project</source>
         <comment>status bar tip</comment>
         <translation>기존 프로젝트를 엽니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2024"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2135"/>
         <source>Closes the current project</source>
         <comment>status bar tip</comment>
         <translation>현재 프로젝트를 닫습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2025"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2136"/>
         <source>Saves the current project and all its sheets</source>
         <comment>status bar tip</comment>
         <translation>현재 프로젝트와 모든 시트를 저장합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2026"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2137"/>
         <source>Saves the current project with a different file name</source>
         <comment>status bar tip</comment>
         <translation>현재 프로젝트를 다른 파일 이름으로 저장합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2056"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2167"/>
         <source>Add row</source>
         <comment>Add row</comment>
         <translation>행 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2057"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2168"/>
         <source>Remove a row</source>
         <comment>Remove row</comment>
         <translation>행 제거</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2059"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2170"/>
         <source>Add a column to the sheet</source>
         <comment>status bar tip</comment>
         <translation>시트에 열을 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2060"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2171"/>
         <source>Remove a column from the sheet</source>
         <comment>status bar tip</comment>
         <translation>시트에서 열을 제거합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2061"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2172"/>
         <source>Expands the sheet height</source>
         <comment>status bar tip</comment>
         <translation>시트 높이를 늘립니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2062"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2173"/>
         <source>Shrinks the sheet height</source>
         <comment>status bar tip</comment>
         <translation>시트 높이를 줄입니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2224"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2335"/>
         <source>Removes selected elements from the sheet</source>
         <comment>status bar tip</comment>
         <translation>선택한 요소를 시트에서 제거합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2330"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2441"/>
         <source>Selects all elements on the sheet</source>
         <comment>status bar tip</comment>
         <translation>시트의 모든 요소를 선택합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2331"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2442"/>
         <source>Deselect all elements on the sheet</source>
         <comment>status bar tip</comment>
         <translation>시트의 모든 선택을 해제합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2362"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2473"/>
         <source>Expand the sheet</source>
         <comment>status bar tip</comment>
         <translation>시트를 확대합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2363"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2474"/>
         <source>Shrinks the sheet</source>
         <comment>status bar tip</comment>
         <translation>시트를 축소합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2364"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2475"/>
         <source>Adjusts the zoom to display all the contents of sheet regardless of context</source>
         <translation>프레임과 무관하게 시트의 전체 내용을 표시하도록 확대/축소를 맞춥니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2365"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2476"/>
         <source>Adjusts the zoom on exactly the part of the sheet</source>
         <comment>status bar tip</comment>
         <translation>시트 프레임에 정확히 맞도록 확대/축소를 맞춥니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2397"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2508"/>
         <source>Add line</source>
         <comment>Draw line</comment>
         <translation>선 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2398"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2509"/>
         <source>Add a rectangle</source>
         <translation>사각형 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2399"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2510"/>
         <source>Add an ellipse</source>
         <translation>타원 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2401"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2512"/>
         <source>Add a polygon</source>
         <translation>폴리라인 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="632"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="717"/>
         <source>Exports the current sheet to another format</source>
         <comment>status bar tip</comment>
         <translation>현재 시트를 다른 형식으로 내보냅니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="643"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="728"/>
         <source>Prints one or more sheet of the current project</source>
         <comment>status bar tip</comment>
         <translation>현재 프로젝트의 시트를 하나 이상 인쇄합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2538"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2649"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="81"/>
         <source>Depth</source>
         <comment>toolbar title</comment>
         <translation>깊이</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4677"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4791"/>
         <source>Group</source>
         <translation>그룹</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="709"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="794"/>
         <source>Pastes elements from the clipboard into the sheet</source>
         <comment>status bar tip</comment>
         <translation>클립보드의 요소를 시트에 붙여넣습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1383"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1494"/>
         <source>Edits the properties of the sheet (size, title block information, conductor properties...)</source>
         <comment>status bar tip</comment>
         <translation>시트 속성(치수, 표제란 정보, 도선 속성 등)을 편집합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1973"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2084"/>
         <source>Allows to view the sheet without modifying it</source>
         <comment>status bar tip</comment>
         <translation>시트를 수정하지 않고 보기만 할 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2526"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2637"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="69"/>
         <source>Tools</source>
         <translation>도구</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2003"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2114"/>
         <source>&amp;Open</source>
         <translation>&amp;열기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3303"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3415"/>
         <source>Open a file</source>
         <translation>파일 열기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2351"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2462"/>
         <source>Reset zoom</source>
         <translation>확대/축소 초기화</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2079"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2190"/>
         <source>Rotate</source>
         <translation>회전</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="663"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="748"/>
         <source>&amp;Quit</source>
         <translation>&amp;종료</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2078"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4529"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2189"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4641"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2314"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2425"/>
         <source>Select All</source>
         <translation>모두 선택</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2350"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2461"/>
         <source>Fit in view</source>
         <translation>화면에 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2348"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2459"/>
         <source>Zoom Out</source>
         <translation>축소</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2347"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2458"/>
         <source>Zoom In</source>
         <translation>확대</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="669"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="754"/>
         <source>Undo</source>
         <translation>실행 취소</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="674"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="759"/>
         <source>Redo</source>
         <translation>다시 실행</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="956"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1054"/>
         <source>Reset conductors</source>
         <translation>도선 초기화</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3011"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3123"/>
         <source>Display or hide the main toolbar</source>
         <translation>주 도구 모음을 표시하거나 숨깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3012"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3124"/>
         <source>Display or hide the Display toolbar</source>
         <translation>표시 도구 모음을 표시하거나 숨깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3013"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3125"/>
         <source>Display or hide the Diagram toolbar</source>
         <translation>도면 도구 모음을 표시하거나 숨깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2529"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2640"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="71"/>
         <source>Display</source>
         <translation>표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2532"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2643"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="73"/>
         <source>Diagram</source>
         <translation>도면</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2392"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2503"/>
         <source>Add a textfield</source>
         <translation>텍스트 필드 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="533"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="536"/>
         <source>No modification</source>
         <translation>변경 사항 없음</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3015"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3127"/>
         <source>Display or hide the undo list</source>
         <translation>변경(실행 취소) 목록을 표시하거나 숨깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2086"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2197"/>
         <source>Edit the selected item</source>
         <translation>선택한 항목 편집</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2087"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2198"/>
         <source>Group selected texts</source>
         <translation>선택한 텍스트 그룹화</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2225"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2336"/>
         <source>Rotate selected elements and texts</source>
         <comment>status bar tip</comment>
         <translation>선택한 요소와 텍스트를 회전합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2227"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2338"/>
         <source>Rotate selected texts to a specific angle</source>
         <comment>status bar tip</comment>
         <translation>선택한 텍스트를 지정한 각도로 회전합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2496"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2607"/>
         <source>Search / Replace</source>
         <translation>찾기/바꾸기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2657"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2768"/>
         <source>&amp;Project</source>
         <translation>&amp;프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2720"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2831"/>
         <source>&amp;Latest files</source>
         <translation>&amp;최근 열었던 파일</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3150"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3174"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3262"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3286"/>
         <source>Project %1 registered in the directory: %2.</source>
         <translation>프로젝트 %1이(가) 다음 폴더에 저장되었습니다: %2.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3625"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3737"/>
         <source>The file you try to open does not seem readable and can not be opened. Please check the file permissions.</source>
         <translation>열려는 파일에 읽기 권한이 없어 열 수 없습니다. 파일 권한을 확인하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3639"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3751"/>
         <source>The project you try to open does not seem writable. It will be opened read-only.</source>
         <translation>열려는 프로젝트에 쓰기 권한이 없어 읽기 전용으로 열립니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1930"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2041"/>
         <source>using tabs</source>
         <translation>탭으로 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1936"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2047"/>
         <source>using windows</source>
         <translation>창으로 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3025"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3137"/>
         <source>Display projects</source>
         <translation>프로젝트 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1393"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1504"/>
         <source>Project properties</source>
         <translation>프로젝트 속성</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1625"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1736"/>
         <source>Clean project</source>
         <translation>프로젝트 정리</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3729"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5561"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5609"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3841"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5677"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5725"/>
         <source>Unable to open project</source>
         <comment>message box title</comment>
         <translation>프로젝트 열기 실패</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3731"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3843"/>
         <source>The file %1 does not appear to be a QElectroTech project file. Thus it cannot be opened.</source>
         <comment>message box content</comment>
         <translation>파일 %1은(는) QElectroTech 프로젝트 파일이 아닌 것으로 보입니다. 따라서 열 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="373"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6234"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6237"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="376"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6351"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6354"/>
         <source>QElectroTech</source>
         <comment>window title</comment>
         <translation>QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="410"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="413"/>
         <source>QElectroTech</source>
         <comment>status bar message</comment>
         <translation>QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="537"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="540"/>
         <source>Undo</source>
         <comment>dock title</comment>
         <translation>실행 취소</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="534"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="537"/>
         <source>Click an action to get back in the changes you made to your diagram</source>
         <comment>Status tip</comment>
         <translation>작업을 클릭하면 도면 편집 상태를 이전으로 되돌릴 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2081"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2192"/>
         <source>Choose texts orientation</source>
         <translation>텍스트 방향 설정</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2084"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2195"/>
         <source>Find in the panel</source>
         <translation>패널에서 찾기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2393"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2504"/>
         <source>Add a picture</source>
         <translation>이미지 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1653"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1764"/>
         <source>Add a summary</source>
         <translation>목차 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2349"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2460"/>
         <source>Zoom content</source>
         <translation>내용에 맞게 확대/축소</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="665"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="750"/>
         <source>Closes QElectroTech</source>
         <comment>status bar tip</comment>
         <translation>QElectroTech를 종료합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="672"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="757"/>
         <source>Undoes the previous action</source>
         <comment>status bar tip</comment>
         <translation>이전 작업을 취소합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="677"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="762"/>
         <source>Restores the undone action</source>
         <comment>status bar tip</comment>
         <translation>취소한 작업을 다시 실행합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="707"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="792"/>
         <source>Puts selected elements into the clipboard</source>
         <comment>status bar tip</comment>
         <translation>선택한 요소를 클립보드로 잘라냅니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="708"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="793"/>
         <source>Copies selected elements</source>
         <comment>status bar tip</comment>
         <translation>선택한 요소를 클립보드에 복사합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2332"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2443"/>
         <source>Inverts selection of elements</source>
         <comment>status bar tip</comment>
         <translation>선택을 반전합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2230"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2341"/>
         <source>Find the selected item in the panel</source>
         <comment>status bar tip</comment>
         <translation>패널에서 선택한 항목을 찾습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="958"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1056"/>
         <source>Reset the conductors path ignoring the user changes</source>
         <comment>status bar tip</comment>
         <translation>사용자 변경을 무시하고 도선 경로를 다시 계산합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1063"/>
         <source>Automatic creation conductor (s)</source>
         <comment>Tool tip of auto conductor</comment>
         <translation>도선 자동 생성</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="467"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="470"/>
         <source>Projects</source>
         <comment>dock title</comment>
         <translation>프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="502"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="505"/>
         <source>Collections</source>
         <translation>컬렉션</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="966"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1064"/>
         <source>Using the automatic creation of conductor (s) when possible</source>
         <comment>Status tip of auto conductor</comment>
         <translation>가능한 경우 도선 자동 생성을 사용합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2366"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2477"/>
         <source>Restores default zoom level</source>
         <comment>status bar tip</comment>
         <translation>기본 확대/축소로 복원합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1938"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2049"/>
         <source>Shows the various opened projects in windows</source>
         <comment>status bar tip</comment>
         <translation>열려 있는 프로젝트를 하위 창으로 표시합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="380"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="383"/>
         <source>What the mouse points at, or else what is selected</source>
         <translation>마우스가 가리키는 것, 없으면 선택한 것</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../sources/qetdiagrameditor.cpp" line="650"/>
+        <source>%n new finding(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="683"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="703"/>
+        <source>Do not report these again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="768"/>
         <source>Paste at the original position</source>
         <translation>원래 위치에 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="684"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5407"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="769"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5523"/>
         <source>Paste element information</source>
         <translation>요소 정보 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="693"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="778"/>
         <source>Lock X axis (paste mode)</source>
         <translation>X축 잠금 (붙여넣기 모드)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="694"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="779"/>
         <source>Locks the X coordinate while positioning a paste, so items move only along Y</source>
         <comment>status bar tip</comment>
         <translation>붙여넣기 위치를 정하는 동안 X 좌표를 잠가 항목이 Y 방향으로만 움직입니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="700"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="785"/>
         <source>Lock Y axis (paste mode)</source>
         <translation>Y축 잠금 (붙여넣기 모드)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="701"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="786"/>
         <source>Locks the Y coordinate while positioning a paste, so items move only along X</source>
         <comment>status bar tip</comment>
         <translation>붙여넣기 위치를 정하는 동안 Y 좌표를 잠가 항목이 X 방향으로만 움직입니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="710"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="795"/>
         <source>Places the clipboard&apos;s items at their original position and moves the cursor to that point</source>
         <comment>status bar tip</comment>
         <translation>클립보드 항목을 원래 위치에 놓고 커서를 그 지점으로 옮깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="711"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="796"/>
         <source>Copies the filled-in information of the element on the clipboard to the selected elements</source>
         <comment>status bar tip</comment>
         <translation>클립보드에 있는 요소의 입력된 정보를 선택한 요소에 복사합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="761"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="850"/>
         <source>Copy text format</source>
         <translation>텍스트 서식 복사</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="762"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="851"/>
         <source>Apply text format</source>
         <translation>텍스트 서식 적용</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="767"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="856"/>
         <source>Copy the text format of the selected element as a template</source>
         <comment>status bar tip</comment>
         <translation>선택한 요소의 텍스트 서식을 템플릿으로 복사</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="768"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="857"/>
         <source>Apply the copied text format to the selected elements</source>
         <comment>status bar tip</comment>
         <translation>복사한 텍스트 서식을 선택한 요소에 적용</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="829"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="918"/>
         <source>Reference destination...</source>
         <translation>참조 대상...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="830"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="919"/>
         <source>Make the selected free texts links to a folio: Ctrl-click opens it, and a PDF export keeps the link</source>
         <comment>status bar tip</comment>
         <translation>선택한 자유 텍스트를 도면 시트 링크로 만듭니다: Ctrl+클릭하면 열리고, PDF로 내보내도 링크가 유지됩니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="842"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="931"/>
         <source>Remove reference destination</source>
         <translation>참조 대상 제거</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="843"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="932"/>
         <source>Assign reference destination</source>
         <translation>참조 대상 지정</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="852"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7408"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="941"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7525"/>
         <source>Show as a dot</source>
         <translation>점으로 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="943"/>
         <source>Draws the selected T-junctions as their lines and a dot where they meet</source>
         <comment>status bar tip</comment>
         <translation>선택한 T 분기를 선과 만나는 지점의 점으로 그립니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="858"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="947"/>
         <source>Keep texts clear of wires...</source>
         <translation>텍스트를 전선에서 떼기...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="859"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="948"/>
         <source>Move the texts that sit on a wire off it, in one undo step</source>
         <comment>status bar tip</comment>
         <translation>전선 위에 있는 텍스트를 한 번의 실행 취소 단계로 전선에서 옮깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="870"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="959"/>
         <source>Replace the symbols...</source>
         <translation>기호 바꾸기...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="871"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="960"/>
         <source>Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires</source>
         <comment>status bar tip</comment>
         <translation>선택한 기호를 컬렉션의 기호로 바꾸며, 위치, 라벨, 전선은 유지합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="877"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="964"/>
+        <source>Join to a terminal block...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
+        <source>Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
         <source>Make circuit type...</source>
         <translation>회로 유형 만들기...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="878"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="976"/>
         <source>Makes a circuit type of the selection, to insert as instances</source>
         <comment>status bar tip</comment>
         <translation>선택 항목으로 인스턴스로 삽입할 수 있는 회로 유형을 만듭니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="881"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="979"/>
         <source>Insert circuit instance...</source>
         <translation>회로 인스턴스 삽입...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="882"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="980"/>
         <source>Puts an instance of a circuit type on the folio, with its designation and value set</source>
         <comment>status bar tip</comment>
         <translation>회로 유형의 인스턴스를 품명 및 값 세트와 함께 도면에 배치합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="885"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="983"/>
         <source>Circuit types...</source>
         <translation>회로 유형...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="886"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="984"/>
         <source>Edits the value sets and ports of the project&apos;s circuit types. Instances already placed keep the drawing and values they were inserted with</source>
         <comment>status bar tip</comment>
         <translation>프로젝트 회로 유형의 값 세트와 포트를 편집합니다. 이미 배치한 인스턴스는 삽입할 때의 그림과 값을 유지합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="889"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="987"/>
         <source>Detach from circuit instance</source>
         <translation>회로 인스턴스에서 분리</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="890"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="988"/>
         <source>The selected circuit instances become ordinary drawing</source>
         <comment>status bar tip</comment>
         <translation>선택한 회로 인스턴스가 일반 그림이 됩니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="901"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="999"/>
         <source>&amp;Duplicate</source>
         <translation>복제(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="903"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1001"/>
         <source>Copies the selection, offset by the configured spacing</source>
         <comment>status bar tip</comment>
         <translation>설정한 간격만큼 떨어뜨려 선택 항목을 복사합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="945"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1043"/>
         <source>Configure duplication...</source>
         <translation>복제 설정...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="947"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1045"/>
         <source>Choose the spacing and direction used by Duplicate</source>
         <comment>status bar tip</comment>
         <translation>복제에 사용할 간격과 방향 선택</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="981"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1079"/>
         <source>Automatic disconnection of conductor(s)</source>
         <comment>Tool tip of auto break conductor</comment>
         <translation>도선 자동 분리</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="983"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1081"/>
         <source>Automatically cut existing conductors when placing an element</source>
         <comment>Status tip of auto break conductor</comment>
         <translation>요소를 배치할 때 기존 도선을 자동으로 자르기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="999"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1097"/>
         <source>Automatic connections (chosen when the project is created)</source>
         <translation>자동 연결 (프로젝트 생성 시 선택)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1098"/>
         <source>Terminals in line connect to the next free terminal they face, and are disconnected again when moved out of line</source>
         <translation>일직선상의 단자는 마주 보는 다음 빈 단자에 연결되고, 일직선에서 벗어나면 다시 연결이 끊어집니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1004"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1102"/>
         <source>Connect aligned terminals on this folio</source>
         <translation>이 도면 시트에서 정렬된 단자 연결</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1005"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1103"/>
         <source>Connect every free terminal of the folio to the next free terminal it faces</source>
         <translation>도면 시트의 빈 단자를 모두 마주 보는 다음 빈 단자에 연결합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1012"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1110"/>
         <source>Connect aligned terminals</source>
         <translation>정렬된 단자 연결</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1020"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1118"/>
         <source>Show terminal strip labels at their first terminal</source>
         <translation>단자대 라벨을 첫 단자에 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1021"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1119"/>
         <source>The label of each terminal strip stands at its first terminal on every folio and moves with it</source>
         <translation>각 단자대의 라벨이 모든 시트에서 첫 단자에 표시되고 함께 이동합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1030"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1128"/>
         <source>Show terminal strip bridges between their terminals</source>
         <translation>단자대 브리지를 단자 사이에 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1031"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1129"/>
         <source>Two bridged terminals side by side in a row are joined by a line on every folio</source>
         <translation>한 줄에 나란히 있는 브리지된 두 단자를 모든 시트에서 선으로 연결합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1040"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1138"/>
         <source>Bridges join the circuit</source>
         <translation>브리지가 회로를 연결함</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1041"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1139"/>
         <source>Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge</source>
         <translation>브리지로 연결된 단자는 하나의 전위를 공유합니다: 전선 번호가 하나이고, 전위 전체 편집이 브리지를 넘어 적용됩니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1051"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1149"/>
         <source>Make bridges join the circuit</source>
         <translation>브리지가 회로를 연결하도록 설정</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1052"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1150"/>
         <source>Make bridges documentation only</source>
         <translation>브리지를 문서용으로만 설정</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1061"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1076"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1159"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1174"/>
         <source>Join terminals with the same label</source>
         <translation>라벨이 같은 단자 합치기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1062"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1160"/>
         <source>Terminal symbols with the same label in one terminal strip are one terminal drawn on several folios</source>
         <translation>한 단자대에서 라벨이 같은 단자 기호는 여러 도면에 그린 하나의 단자입니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1077"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1175"/>
         <source>Stop joining terminals with the same label</source>
         <translation>라벨이 같은 단자 합치기 중지</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1174"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1272"/>
         <source>Text grid</source>
         <translation>텍스트 격자</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1181"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1279"/>
         <source>Snap grid for texts moved with the mouse.
 Hold Ctrl while moving to place freely.</source>
         <translation>마우스로 이동하는 텍스트의 맞춤 격자입니다.
 자유롭게 배치하려면 이동하는 동안 Ctrl을 누르세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1187"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1285"/>
         <source>Disabled</source>
         <translation>비활성화</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1197"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1295"/>
         <source>Snap the middle of the text</source>
         <translation>텍스트 가운데를 격자에 맞추기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1198"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1296"/>
         <source>Puts the middle of a moved text on the grid instead of the top left corner of its frame, e.g. a terminal number centred on a grid line.</source>
         <translation>이동한 텍스트의 테두리 왼쪽 위 모서리 대신 가운데를 격자에 맞춥니다. 예: 격자선 중앙에 놓인 단자 번호.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1224"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1322"/>
         <source>Keep headers visible</source>
         <translation>머리글 계속 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1226"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1324"/>
         <source>Keeps the sheet&apos;s column numbers and row letters visible at the edge of the view</source>
         <translation>시트의 열 번호와 행 문자를 보기 가장자리에 계속 표시합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1237"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1335"/>
         <source>Show cell boundaries</source>
         <translation>셀 경계 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1239"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1337"/>
         <source>Draws the boundaries of the sheet&apos;s columns and rows on the diagram, on screen only</source>
         <translation>시트의 열과 행 경계를 도면에 그립니다 (화면에서만)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1250"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1348"/>
         <source>Mark the changes of the open revision</source>
         <translation>열린 개정의 변경 사항 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1253"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1351"/>
         <source>Frames the items edited since the open revision was started, on screen only</source>
         <translation>열린 개정이 시작된 이후 편집한 항목에 테두리를 표시합니다(화면에만)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1264"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1362"/>
         <source>Show</source>
         <translation>표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1266"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1364"/>
         <source>Element texts</source>
         <translation>요소 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1267"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1365"/>
         <source>Conductor texts</source>
         <translation>도선 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1268"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1366"/>
         <source>Text fields</source>
         <translation>텍스트 필드</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1269"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1367"/>
         <source>Shapes</source>
         <translation>도형</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1270"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1368"/>
         <source>Pictures</source>
         <translation>그림</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1271"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1369"/>
         <source>Tables</source>
         <translation>표</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1272"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1370"/>
         <source>Cross-references</source>
         <translation>교차 참조</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1273"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1371"/>
         <source>Drawing aids</source>
         <translation>그리기 보조</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1290"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1388"/>
         <source>See Display &gt; Show</source>
         <translation>표시 &gt; 표시 참조</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1294"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1392"/>
         <source>Selection filter</source>
         <translation>선택 필터</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1297"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1395"/>
         <source>Everything</source>
         <translation>모두</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1298"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1396"/>
         <source>Automatic: symbols with their texts</source>
         <translation>자동: 기호와 그 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1299"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2875"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1397"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2986"/>
         <source>Symbols</source>
         <translation>기호</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1300"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1398"/>
         <source>Conductors</source>
         <translation>도체</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1301"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1399"/>
         <source>Free texts</source>
         <translation>자유 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1302"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1400"/>
         <source>Symbol texts</source>
         <translation>기호 텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1313"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1318"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1411"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1416"/>
         <source>Layers</source>
         <translation>레이어</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1323"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1421"/>
         <source>Show or hide drawing layers, or open layer settings</source>
         <translation>그리기 레이어를 표시하거나 숨기거나 레이어 설정 열기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1331"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1431"/>
+        <source>What the last edits brought in; a click lists it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1442"/>
         <source>What a click, a selection rectangle and Select All pick</source>
         <translation>클릭, 선택 사각형, 모두 선택으로 선택되는 대상</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1358"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1469"/>
         <source>Zoom of the folio on screen; a click offers fixed ones</source>
         <translation>화면의 도면 시트 확대/축소. 클릭하면 고정 배율을 고를 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1364"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1475"/>
         <source>%1 %</source>
         <translation>%1 %</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1370"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1481"/>
         <source>Whole folio</source>
         <translation>도면 시트 전체</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1423"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1534"/>
         <source>Device types...</source>
         <translation>장치 유형...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1425"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1536"/>
         <source>Make and change the device types of the project and of your library</source>
         <comment>status bar tip</comment>
         <translation>프로젝트와 라이브러리의 장치 유형을 만들고 변경합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1545"/>
         <source>Layers...</source>
         <translation>레이어...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1436"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1547"/>
         <source>Shows and hides the layers of the free drawing, and their groups</source>
         <comment>status bar tip</comment>
         <translation>자유 그리기의 레이어와 그 그룹을 표시하거나 숨깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1446"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1557"/>
         <source>Reports...</source>
         <translation>보고서...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1448"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1559"/>
         <source>Shows the project&apos;s lists and exports them to CSV or PDF</source>
         <comment>status bar tip</comment>
         <translation>프로젝트의 목록을 표시하고 CSV 또는 PDF로 내보냅니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1458"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1569"/>
         <source>Plants and locations...</source>
         <translation>설비 및 위치...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1571"/>
         <source>Lists the project&apos;s plants and locations with their symbol and folio counts</source>
         <comment>status bar tip</comment>
         <translation>프로젝트의 설비와 위치를 기호 수 및 도면 수와 함께 나열합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1474"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1585"/>
         <source>Manage material list...</source>
         <translation>자재 목록 관리...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1476"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1587"/>
         <source>Opens the material list manager to view, edit, import or export parts</source>
         <translation>부품을 보고, 편집하고, 가져오거나 내보낼 수 있는 자재 목록 관리자를 엽니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1486"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1597"/>
         <source>Material list</source>
         <translation>자재 목록</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1487"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1598"/>
         <source>Cannot create the material list file:
 %1
 %2</source>
@@ -27994,1150 +28408,1150 @@ Hold Ctrl while moving to place freely.</source>
 %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1496"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1607"/>
         <source>Parts without a device type...</source>
         <translation>장치 유형이 없는 부품...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1498"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1609"/>
         <source>Lists the parts of your material list which do not say their device type</source>
         <translation>자재 목록에서 장치 유형이 지정되지 않은 부품을 나열합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1507"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1618"/>
         <source>Place a PLC channel...</source>
         <translation>PLC 채널 배치...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1509"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1620"/>
         <source>Places the channel symbol of a free entry of a PLC card on this folio, linked to the entry</source>
         <comment>status bar tip</comment>
         <translation>PLC 카드의 빈 항목에 대한 채널 기호를 이 도면에 배치하고 그 항목에 연결합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1516"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1627"/>
         <source>This folio is read-only: no channel can be placed on it.</source>
         <translation>이 도면은 읽기 전용입니다: 채널을 배치할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="1530"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1641"/>
         <source>%n PLC channel(s) placed; the other free entries of the card have no symbol for their type: place them from Project &gt; Place a PLC channel...</source>
         <translation>
             <numerusform>PLC 채널 %n개를 배치했습니다. 카드의 나머지 빈 항목은 해당 유형의 기호가 없습니다: 프로젝트 &gt; PLC 채널 배치...에서 배치하세요</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="1533"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1644"/>
         <source>%n PLC channel(s) placed.</source>
         <translation>
             <numerusform>PLC 채널 %n개를 배치했습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1537"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1648"/>
         <source>This channel cannot be placed.</source>
         <translation>이 채널은 배치할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1542"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1653"/>
         <source>Check device types...</source>
         <translation>장치 유형 검사...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1544"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1655"/>
         <source>Lists the parts of each device&apos;s type which are not drawn, and the symbols beyond it</source>
         <comment>status bar tip</comment>
         <translation>각 장치 유형의 부품 중 그려지지 않은 것과 유형을 넘는 기호를 나열합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1554"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1665"/>
         <source>Check project</source>
         <translation>프로젝트 검사</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1556"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1667"/>
         <source>Runs every check on the project and lists the findings in the Check panel</source>
         <comment>status bar tip</comment>
         <translation>프로젝트에서 모든 검사를 실행하고 결과를 검사 패널에 나열합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1566"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1677"/>
         <source>Check open wire ends...</source>
         <translation>열린 전선 끝 검사...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1568"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1679"/>
         <source>Lists the wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal</source>
         <comment>status bar tip</comment>
         <translation>연결되지 않은 도면 참조로 가는 전선, 한쪽만 있는 접속점으로 들어가는 전선, 기호 단자 하나에만 닿는 전선을 나열합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1578"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1689"/>
         <source>Check potential types...</source>
         <translation>전위 유형 검사...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1589"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1700"/>
         <source>Project languages...</source>
         <translation>프로젝트 언어...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1590"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1701"/>
         <source>Show the texts of the project in another language</source>
         <translation>프로젝트 텍스트를 다른 언어로 표시합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1601"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1712"/>
         <source>History of saves...</source>
         <translation>저장 기록...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1605"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1716"/>
         <source>Export for delivery...</source>
         <translation>납품용으로 내보내기...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1606"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1717"/>
         <source>Write a copy of the project without the history of its saves</source>
         <translation>저장 기록 없이 프로젝트 사본을 씁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1644"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1755"/>
         <source>Add a nomenclature</source>
         <translation>부품표(BOM) 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1681"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1792"/>
         <source>Add a revision table</source>
         <translation>개정 표 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1689"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1800"/>
         <source>Add a device list</source>
         <translation>장치 목록 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1697"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1808"/>
         <source>Add a wiring table</source>
         <translation>배선 표 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1705"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1816"/>
         <source>Add a PLC list</source>
         <translation>PLC 목록 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1711"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1822"/>
         <source>Add a signal list</source>
         <translation>신호 목록 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1720"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1831"/>
         <source>Add a pin table</source>
         <translation>핀 표 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1721"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1832"/>
         <source>Adds a table of the wires on the selected symbol&apos;s terminals and where each goes</source>
         <comment>status bar tip</comment>
         <translation>선택한 기호의 단자에 있는 전선과 각 전선의 행선지를 나타내는 표를 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1735"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1846"/>
         <source>Add a cable list</source>
         <translation>케이블 목록 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1743"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
         <source>Export the cable list to CSV format</source>
         <translation>케이블 목록을 CSV 형식으로 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1756"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1867"/>
         <source>Add a terminal list</source>
         <translation>단자 목록 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1766"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1877"/>
         <source>Export the terminal list to CSV format</source>
         <translation>단자 목록을 CSV 형식으로 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1789"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1900"/>
         <source>Export labels for printing...</source>
         <translation>인쇄용 라벨 내보내기...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1812"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1923"/>
         <source>Wiring list (database)</source>
         <translation>배선 목록 (데이터베이스)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1830"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1941"/>
         <source>Cable numbering</source>
         <translation>케이블 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1832"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1943"/>
         <source>Shows the cable numbering rule of the project and renumbers its cables with it</source>
         <translation>프로젝트의 케이블 번호 매기기 규칙을 보여 주고 그 규칙으로 케이블 번호를 다시 매깁니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1837"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6624"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1948"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6741"/>
         <source>Reload element drawings</source>
         <translation>요소 그림 다시 불러오기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1840"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1951"/>
         <source>Redraws each placed element from its current definition, without having to close and reopen the project (action cannot be undone)</source>
         <translation>프로젝트를 닫았다 다시 열지 않고, 배치된 각 요소를 현재 정의에 따라 다시 그립니다 (실행 취소할 수 없음)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1845"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6680"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1956"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6797"/>
         <source>Update elements from the collections</source>
         <translation>컬렉션에서 요소 업데이트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1848"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1959"/>
         <source>Replaces each element of the project that changed in its collection since it was placed, and redraws it (action cannot be undone)</source>
         <translation>배치 이후 컬렉션에서 변경된 프로젝트의 각 요소를 교체하고 다시 그립니다(이 작업은 실행 취소할 수 없음)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1851"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6648"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1962"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6765"/>
         <source>Lay out the symbol texts as in the symbol</source>
         <translation>기호 텍스트를 기호대로 배치</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1965"/>
         <source>Puts the texts of the selected symbols, or of every symbol of the project, where their symbol places them: a placed symbol keeps its own copy of the texts otherwise</source>
         <translation>선택한 기호 또는 프로젝트의 모든 기호의 텍스트를 해당 기호가 정한 위치에 놓습니다: 그렇지 않으면 배치된 기호는 텍스트의 자체 복사본을 유지합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1859"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1970"/>
         <source>Run a script...</source>
         <translation>스크립트 실행...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1862"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1973"/>
         <source>Runs a JavaScript script on the current project (see qet.* in the script for the available API)</source>
         <translation>현재 프로젝트에서 JavaScript 스크립트를 실행합니다 (사용 가능한 API는 스크립트의 qet.* 참조)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1876"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1987"/>
         <source>Record a macro</source>
         <translation>매크로 녹화</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1879"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1990"/>
         <source>Records what you do on the project, for an AI assistant to make a script of; click again to stop</source>
         <translation>AI 어시스턴트가 스크립트로 만들 수 있도록 프로젝트에서 하는 작업을 녹화합니다. 멈추려면 다시 클릭하세요</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1892"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2003"/>
         <source>Manage scripts…</source>
         <translation>스크립트 관리…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1893"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2004"/>
         <source>Write a script and make it a button with an icon</source>
         <translation>스크립트를 작성하고 아이콘이 있는 버튼으로 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1910"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2021"/>
         <source>Open the scripts folder</source>
         <translation>스크립트 폴더 열기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1913"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2024"/>
         <source>Every .js file in this folder that starts with a // ==QETScript== header becomes a button</source>
         <translation>이 폴더에서 // ==QETScript== 머리글로 시작하는 모든 .js 파일은 버튼이 됩니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1932"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2043"/>
         <source>Shows the various opened projects in tabs</source>
         <comment>status bar tip</comment>
         <translation>열려 있는 프로젝트를 탭으로 표시합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1960"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2071"/>
         <source>Allows to select elements</source>
         <comment>status bar tip</comment>
         <translation>요소를 선택할 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2001"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2112"/>
         <source>New project with automatic connections</source>
         <translation>자동 연결이 있는 새 프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2002"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2113"/>
         <source>New from template...</source>
         <translation>템플릿에서 새로 만들기...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2007"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2118"/>
         <source>Save a copy for an older QElectroTech</source>
         <translation>이전 QElectroTech용 사본 저장</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2019"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2130"/>
         <source>Creates a new project in which terminals in line connect by themselves; a project is of one kind or the other for good</source>
         <comment>status bar tip</comment>
         <translation>일직선상의 단자가 자동으로 연결되는 새 프로젝트를 만듭니다. 프로젝트 종류는 나중에 바꿀 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2021"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2132"/>
         <source>Creates a new project from a template: its folios, title block, numbering and properties</source>
         <comment>status bar tip</comment>
         <translation>템플릿에서 새 프로젝트를 만듭니다: 도면, 표제란, 번호 매기기, 속성</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2027"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2138"/>
         <source>Writes a copy of the current project as a .qet file, which versions of QElectroTech that cannot open a .qetz open</source>
         <comment>status bar tip</comment>
         <translation>현재 프로젝트의 사본을 .qet 파일로 저장합니다. .qetz를 열 수 없는 QElectroTech 버전에서도 열 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2080"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2191"/>
         <source>Rotate the group</source>
         <translation>그룹 회전</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2082"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2193"/>
         <source>Horizontal mirror</source>
         <translation>가로 대칭</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2083"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2194"/>
         <source>Vertical mirror</source>
         <translation>세로 대칭</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2085"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2196"/>
         <source>Relay contact display...</source>
         <translation>릴레이 접점 표시...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2088"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2886"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2199"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2998"/>
         <source>Group</source>
         <comment>fr: Grouper</comment>
         <translation>그룹</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2089"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2200"/>
         <source>Ungroup</source>
         <translation>그룹 해제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2090"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2201"/>
         <source>Scale the group...</source>
         <translation>그룹 크기 조정...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2091"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2202"/>
         <source>Convert to picture</source>
         <translation>그림으로 변환</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2113"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2224"/>
         <source>Insert the last element</source>
         <translation>마지막 요소 삽입</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2115"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2226"/>
         <source>Places the last inserted element again</source>
         <comment>status bar tip</comment>
         <translation>마지막으로 삽입한 요소를 다시 배치합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2136"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2247"/>
         <source>Use the symbol highlighted in the collection</source>
         <translation>컬렉션에서 강조 표시한 기호 사용</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2141"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2252"/>
         <source>Highlight a symbol in the collection first.</source>
         <translation>먼저 컬렉션에서 기호를 강조 표시하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2148"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2259"/>
         <source>Default symbol</source>
         <translation>기본 기호</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2161"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2272"/>
         <source>Search for a command…</source>
         <translation>명령 검색…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2163"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2274"/>
         <source>Type part of a command name and press Enter to launch it</source>
         <comment>status bar tip</comment>
         <translation>명령 이름의 일부를 입력하고 Enter를 눌러 실행하세요</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2183"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2294"/>
         <source>Insert an element…</source>
         <translation>요소 삽입…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2185"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2296"/>
         <source>Opens the element picker at the cursor position</source>
         <comment>status bar tip</comment>
         <translation>커서 위치에 요소 선택기를 엽니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2198"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2309"/>
         <source>Shortcut bar</source>
         <translation>바로 가기 막대</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2200"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2311"/>
         <source>Opens, at the cursor position, the commands useful for the selection, and the element picker</source>
         <comment>status bar tip</comment>
         <translation>커서 위치에 선택 항목에 유용한 명령과 요소 선택기를 엽니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2212"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2323"/>
         <source>Repeat the last command</source>
         <translation>마지막 명령 반복</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2214"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2325"/>
         <source>Relaunches the last drawing tool or element insertion (Enter on the sheet)</source>
         <comment>status bar tip</comment>
         <translation>마지막 그리기 도구나 요소 삽입을 다시 실행합니다 (시트에서 Enter)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2226"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2337"/>
         <source>Rotates the selection as a group around its centre, rather than each element in place</source>
         <comment>status bar tip</comment>
         <translation>각 요소를 제자리에서 돌리지 않고, 선택 항목을 그룹으로 중심을 기준으로 회전합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2228"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2339"/>
         <source>Flips the selected elements from left to right</source>
         <comment>status bar tip</comment>
         <translation>선택한 요소를 좌우로 뒤집습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2229"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2340"/>
         <source>Flips the selected elements from top to bottom</source>
         <comment>status bar tip</comment>
         <translation>선택한 요소를 상하로 뒤집습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2231"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2342"/>
         <source>Choose how the contacts of the selected relay are shown</source>
         <comment>status bar tip</comment>
         <translation>선택한 릴레이의 접점 표시 방식 선택</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2253"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2364"/>
         <source>Groups the selected elements, texts, shapes and images: they are selected, moved and copied together</source>
         <comment>status bar tip</comment>
         <translation>선택한 요소, 텍스트, 도형, 이미지를 그룹으로 묶습니다: 함께 선택, 이동, 복사됩니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2254"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2365"/>
         <source>Breaks up the selected groups</source>
         <comment>status bar tip</comment>
         <translation>선택한 그룹을 해제합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2255"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2366"/>
         <source>Scales the selected group: pictures, shapes, free texts and symbols without terminals grow or shrink, other symbols keep their size and only move</source>
         <comment>status bar tip</comment>
         <translation>선택한 그룹의 크기를 조정합니다: 그림, 도형, 자유 텍스트, 단자 없는 기호는 커지거나 작아지고, 다른 기호는 크기를 유지하며 이동만 합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2256"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2367"/>
         <source>Replaces the selected symbols without terminals, such as panel layouts, by pictures of themselves: they look the same in earlier versions, but are no longer parts in the lists</source>
         <comment>status bar tip</comment>
         <translation>패널 배치도처럼 단자가 없는 선택한 기호를 그 모습의 그림으로 바꿉니다: 이전 버전에서도 같은 모양으로 보이지만 더 이상 목록의 부품이 아닙니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2263"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2374"/>
         <source>Align to grid</source>
         <translation>격자에 맞추기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2265"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2376"/>
         <source>Puts the selected elements, images and texts back on the grid</source>
         <comment>status bar tip</comment>
         <translation>선택한 요소, 이미지, 텍스트를 다시 격자에 놓습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2274"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2385"/>
         <source>Align left</source>
         <translation>왼쪽 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2274"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2385"/>
         <source>Aligns the left edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>선택한 항목의 왼쪽 가장자리를 맞춥니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2275"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2386"/>
         <source>Centre horizontally</source>
         <translation>가로 가운데 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2275"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2386"/>
         <source>Aligns the selected items on one vertical line, by their origin point for elements</source>
         <comment>status bar tip</comment>
         <translation>선택한 항목을 하나의 세로선에 맞춥니다 (요소는 원점 기준)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2276"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2387"/>
         <source>Align right</source>
         <translation>오른쪽 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2276"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2387"/>
         <source>Aligns the right edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>선택한 항목의 오른쪽 가장자리를 맞춥니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2277"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2388"/>
         <source>Align top</source>
         <translation>위쪽 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2277"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2388"/>
         <source>Aligns the top edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>선택한 항목의 위쪽 가장자리를 맞춥니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2278"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2389"/>
         <source>Centre vertically</source>
         <translation>세로 가운데 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2278"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2389"/>
         <source>Aligns the selected items on one horizontal line, by their origin point for elements</source>
         <comment>status bar tip</comment>
         <translation>선택한 항목을 하나의 가로선에 맞춥니다 (요소는 원점 기준)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2279"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2390"/>
         <source>Align bottom</source>
         <translation>아래쪽 맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2279"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2390"/>
         <source>Aligns the bottom edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>선택한 항목의 아래쪽 가장자리를 맞춥니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2291"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2402"/>
         <source>Distribute horizontally</source>
         <translation>가로로 균등 배치</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2291"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2402"/>
         <source>Puts equal spaces between the selected items, the outer two staying where they are</source>
         <comment>status bar tip</comment>
         <translation>선택한 항목 사이의 간격을 같게 합니다. 바깥쪽 두 항목은 그대로 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2292"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2403"/>
         <source>Distribute vertically</source>
         <translation>세로로 균등 배치</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2292"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2403"/>
         <source>Puts equal spaces between the selected items from top to bottom, the outer two staying where they are</source>
         <comment>status bar tip</comment>
         <translation>선택한 항목 사이의 간격을 위에서 아래로 같게 합니다. 바깥쪽 두 항목은 그대로 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2302"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2413"/>
         <source>Straighten branches</source>
         <translation>분기 곧게 펴기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2304"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2415"/>
         <source>Lines up the selected symbols wired one below the other, such as fuse, contactor and motor, under the highest one</source>
         <comment>status bar tip</comment>
         <translation>퓨즈, 접촉기, 모터처럼 위아래로 배선된 선택 기호를 가장 위 기호 아래로 정렬합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2307"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2418"/>
         <source>Spread branches evenly…</source>
         <translation>분기 균등 분산…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2309"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2420"/>
         <source>Puts the same distance between the selected branches, over the whole sheet or along a line you draw</source>
         <comment>status bar tip</comment>
         <translation>선택한 분기 사이의 거리를 시트 전체 또는 직접 그린 선을 따라 같게 합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2317"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2428"/>
         <source>Select all conductors</source>
         <translation>모든 도선 선택</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2318"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2429"/>
         <source>Select all text fields</source>
         <translation>모든 텍스트 필드 선택</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2319"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2430"/>
         <source>Select the same symbols</source>
         <translation>같은 기호 선택</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2333"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2444"/>
         <source>Selects all conductors on the sheet, deselects the rest</source>
         <comment>status bar tip</comment>
         <translation>시트의 모든 도선을 선택하고 나머지는 선택 해제합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2334"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2445"/>
         <source>Selects all text fields on the sheet, deselects the rest</source>
         <comment>status bar tip</comment>
         <translation>시트의 모든 텍스트 필드를 선택하고 나머지는 선택 해제합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2335"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2446"/>
         <source>Selects every symbol on the sheet of the same kind as a selected one, deselects the rest</source>
         <comment>status bar tip</comment>
         <translation>선택한 기호와 같은 종류의 기호를 도면에서 모두 선택하고 나머지는 선택 해제합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2352"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2463"/>
         <source>Centre on the cursor</source>
         <translation>커서를 가운데로</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2367"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2478"/>
         <source>Centres the sheet on the point under the mouse cursor, without changing the zoom</source>
         <comment>status bar tip</comment>
         <translation>확대/축소를 바꾸지 않고 마우스 커서 아래 지점을 시트 가운데로 맞춥니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2395"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2506"/>
         <source>Add a PDF</source>
         <translation>PDF 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2400"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2511"/>
         <source>Add an arc</source>
         <translation>호 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2402"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2513"/>
         <source>Add a curve</source>
         <translation>곡선 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2403"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2514"/>
         <source>Add a fillet</source>
         <translation>필렛 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2404"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2515"/>
         <source>Add a terminal plan</source>
         <translation>단자 배치도 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2405"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2516"/>
         <source>Add a generic device…</source>
         <translation>일반 장치 추가…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2408"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2519"/>
         <source>Draw a cable</source>
         <translation>케이블 그리기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2409"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2520"/>
         <source>Add linear dimension</source>
         <translation>선형 치수 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2410"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2521"/>
         <source>Add chain dimension</source>
         <translation>연속 치수 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2413"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2524"/>
         <source>Draw a bridge</source>
         <translation>브리지 그리기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2416"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2527"/>
         <source>Draw a shield</source>
         <translation>실드 그리기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2418"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2529"/>
         <source>Adds a text field to the current sheet</source>
         <translation>현재 시트에 텍스트 필드를 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2419"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2530"/>
         <source>Add an image to the current sheet</source>
         <translation>현재 시트에 이미지를 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2421"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2532"/>
         <source>Adds a PDF page to the current sheet</source>
         <translation>현재 시트에 PDF 페이지를 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2423"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2534"/>
         <source>Add a line to the current sheet</source>
         <translation>현재 시트에 선을 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2424"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2535"/>
         <source>Adds a rectangle on the current sheet</source>
         <translation>현재 시트에 사각형을 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2425"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2536"/>
         <source>Add an ellipse to the current sheet</source>
         <translation>현재 시트에 타원을 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2426"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2537"/>
         <source>Adds an arc on the current sheet</source>
         <translation>현재 시트에 호를 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2427"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2538"/>
         <source>Adds a polyline to the current sheet</source>
         <translation>현재 시트에 폴리라인을 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2428"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2539"/>
         <source>Adds a Bézier curve to the current sheet</source>
         <translation>현재 시트에 베지어 곡선을 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2429"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2540"/>
         <source>Rounds the corner between two lines of the current sheet</source>
         <translation>현재 시트의 두 선 사이 모서리를 둥글게 합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2430"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2541"/>
         <source>Adds a terminal plan to the current sheet</source>
         <translation>현재 시트에 단자대 배치도를 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2431"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2542"/>
         <source>Makes a box symbol with terminals on any side and places it on the current sheet</source>
         <translation>아무 면에나 단자가 있는 상자 기호를 만들어 현재 시트에 배치합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2432"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2543"/>
         <source>Draws the main line of a cable: every conductor crossed becomes one of its cores</source>
         <translation>케이블의 주선을 그립니다: 교차하는 모든 도선이 케이블의 심선이 됩니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2433"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2544"/>
         <source>Adds a linear dimension to the current sheet</source>
         <translation>현재 도면 시트에 선형 치수를 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2545"/>
         <source>Adds a chain dimension to the current sheet</source>
         <translation>현재 도면 시트에 연속 치수를 추가합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2435"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2546"/>
         <source>Draws a bridge over terminals: every terminal crossed becomes one of its connections</source>
         <translation>단자 위에 브리지를 그립니다: 지나간 단자마다 브리지의 연결이 됩니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2436"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2547"/>
         <source>Draws the shield of a cable: a ring around the cable, wired from a connection point</source>
         <translation>케이블의 실드를 그립니다: 케이블을 둘러싸고 연결점에서 배선되는 고리</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2439"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2550"/>
         <source>Add a structure box</source>
         <translation>구조 상자 추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2440"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2551"/>
         <source>Adds a structure box (plant, location, prefix) to the current sheet: the symbols inside it take its plant and location</source>
         <translation>현재 시트에 구조 상자(설비, 위치, 접두사)를 추가합니다: 그 안의 기호는 해당 설비와 위치를 가져옵니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2507"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2618"/>
         <source>Navigate to an element</source>
         <translation>요소로 이동</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2509"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2620"/>
         <source>Quickly search for and select an element in the sheet</source>
         <comment>status bar tip</comment>
         <translation>시트에서 요소를 빠르게 검색하여 선택합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2541"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2652"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="77"/>
         <source>Connections</source>
         <comment>toolbar title</comment>
         <translation>연결</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2544"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2655"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="79"/>
         <source>Align</source>
         <comment>toolbar title</comment>
         <translation type="unfinished">맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2660"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2771"/>
         <source>Numbering</source>
         <translation>번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2661"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2772"/>
         <source>Lists</source>
         <translation>목록</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2676"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2787"/>
         <source>Part import</source>
         <translation>부품 가져오기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2680"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2791"/>
         <source>Import part…</source>
         <translation>부품 가져오기…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2682"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2793"/>
         <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)</source>
         <translation>제조사 데이터로 요소를 만듭니다: EPLAN Data Portal의 DXF 패키지, DXF, EPLAN 형식 부품(.edz), DWG 또는 Asset Administration Shell(.aasx)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2692"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2803"/>
         <source>From a manufacturer macro package (ZIP)…</source>
         <translation>제조사 매크로 패키지(ZIP)에서…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2729"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2840"/>
         <source>Import sPlan schematic (.spl8)…</source>
         <translation>sPlan 회로도 가져오기 (.spl8)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2731"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2842"/>
         <source>Reads an sPlan 8 schematic and draws it anew as a QElectroTech project</source>
         <translation>sPlan 8 회로도를 읽어 QElectroTech 프로젝트로 새로 그립니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2753"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2864"/>
         <source>Import WSCAD project…</source>
         <translation>WSCAD 프로젝트 가져오기…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2755"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2866"/>
         <source>Reads a WSCAD project (schematic pages, symbols, wires, cross references) as an editable QElectroTech project</source>
         <translation>WSCAD 프로젝트(회로도 페이지, 기호, 전선, 교차 참조)를 편집 가능한 QElectroTech 프로젝트로 읽어 들입니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2800"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2911"/>
         <source>Import FluidSIM circuit (.circ)…</source>
         <translation>FluidSIM 회로 가져오기 (.circ)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2802"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2913"/>
         <source>Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project</source>
         <translation>FluidSIM 회로를 부품, 전선, 링크, 값, GRAFCET과 함께 읽어 QElectroTech 프로젝트로 엽니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2826"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2937"/>
         <source>Paste special</source>
         <translation>선택하여 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2844"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2955"/>
         <source>Tape measure</source>
         <translation>줄자</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2861"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2972"/>
         <source>Rotate and mirror</source>
         <translation>회전 및 대칭</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2867"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2978"/>
         <source>Texts</source>
         <translation type="unfinished">텍스트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2880"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2992"/>
         <source>Circuit types</source>
         <translation>회로 유형</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3017"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3129"/>
         <source>Show or hide the device navigator</source>
         <translation>장치 탐색기 표시 또는 숨기기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3020"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3132"/>
         <source>Show or hide the Check panel</source>
         <translation>검사 패널 표시 또는 숨기기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3216"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3226"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3247"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3255"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3328"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3338"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3359"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3367"/>
         <source>New from template</source>
         <translation>템플릿에서 새로 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3217"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3329"/>
         <source>There is no project template yet. A template is a project saved as a .qet file in the folder %1</source>
         <translation>아직 프로젝트 템플릿이 없습니다. 템플릿은 %1 폴더에 .qet 파일로 저장된 프로젝트입니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3224"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3336"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3227"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3339"/>
         <source>Start the new project from:</source>
         <translation>새 프로젝트를 시작할 템플릿:</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3248"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3360"/>
         <source>Cannot make a copy of the template.</source>
         <translation>템플릿의 사본을 만들 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3256"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3368"/>
         <source>Cannot open the template %1.</source>
         <translation>템플릿 %1을(를) 열 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3305"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3417"/>
         <source>XML Files (*.xml);;All files (*)</source>
         <translation>XML 파일 (*.xml);;모든 파일 (*)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3361"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3473"/>
         <source>%1 is being opened by another session of QElectroTech.</source>
         <translation>%1을(를) QElectroTech의 다른 세션에서 열고 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3364"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3476"/>
         <source>%1 is open by %2 on %3 since %4</source>
         <translation>%1은(는) %4부터 %3에서 %2이(가) 열어 두었습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3370"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3482"/>
         <source> (active just now).</source>
         <translation> (방금 활동).</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3371"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3483"/>
         <source> (active %n minute(s) ago).</source>
         <translation>
             <numerusform> (%n분 전 활동).</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3377"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3489"/>
         <source>Project in use</source>
         <comment>message box title</comment>
         <translation>사용 중인 프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3378"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3490"/>
         <source>Open it read-only to look at it without changing it. Open it anyway only if you know that session is not using it any more: both of you could then save over each other.</source>
         <translation>바꾸지 않고 보기만 하려면 읽기 전용으로 여세요. 그 세션이 더 이상 사용하지 않는다는 것을 알 때만 그래도 여세요: 그렇지 않으면 서로의 변경 내용을 덮어쓸 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3381"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3493"/>
         <source>Open read-only</source>
         <translation>읽기 전용으로 열기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3382"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3494"/>
         <source>Open anyway</source>
         <translation>그래도 열기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3408"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3436"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3447"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3556"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3520"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3548"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3559"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3668"/>
         <source>Cannot open %1</source>
         <translation>%1을(를) 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3410"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3522"/>
         <source>The file %1 cannot be read as a QElectroTech project.</source>
         <translation>파일 %1을(를) QElectroTech 프로젝트로 읽을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3411"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3523"/>
         <source>The project file is damaged:
 %1</source>
         <translation>프로젝트 파일이 손상되었습니다:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3416"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3528"/>
         <source>Open the version saved %1</source>
         <translation>%1에 저장된 버전 열기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3421"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3533"/>
         <source>Recover what can be read</source>
         <translation>읽을 수 있는 부분 복구</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3423"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3535"/>
         <source>Either opens as a new project, &quot;%1&quot;; %2 is left as it is.</source>
         <translation>어느 쪽이든 새 프로젝트 “%1”(으)로 열립니다. %2은(는) 그대로 유지됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3437"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3549"/>
         <source>Nothing can be recovered from it:
 %1</source>
         <translation>복구할 수 있는 것이 없습니다:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3451"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3563"/>
         <source>Project recovered</source>
         <translation>프로젝트 복구됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3452"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3564"/>
         <source>What could be read of %1 is open as a new project. Some parts could not be read and were left out: see the details.</source>
         <translation>%1에서 읽을 수 있었던 부분을 새 프로젝트로 열었습니다. 읽을 수 없었던 일부는 제외되었습니다: 자세한 내용을 확인하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3477"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3589"/>
         <source>%1 was changed</source>
         <translation>%1이(가) 변경되었습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3479"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3591"/>
         <source>Another program changed %1 since QElectroTech saved it.</source>
         <translation>QElectroTech가 저장한 뒤 다른 프로그램이 %1을(를) 변경했습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3480"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3592"/>
         <source>The content of %1 is not what QElectroTech saved: another program changed it, or it is damaged.</source>
         <translation>%1의 내용이 QElectroTech가 저장한 것과 다릅니다: 다른 프로그램이 변경했거나 손상되었습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3485"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3597"/>
         <source>Go back to the saved state</source>
         <translation>저장된 상태로 되돌리기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3486"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3598"/>
         <source>Open it with its changes</source>
         <translation>변경 내용과 함께 열기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3488"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3600"/>
         <source>Going back rebuilds the project as QElectroTech saved it, from the repair data the file keeps. The file is written only when you save.</source>
         <translation>되돌리면 파일이 보관한 복구 데이터로 QElectroTech가 저장한 대로 프로젝트를 다시 만듭니다. 파일은 저장할 때만 기록됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3490"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3602"/>
         <source>The file is written only when you save.</source>
         <translation>파일은 저장할 때만 기록됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3513"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3625"/>
         <source>%1 is open with the changes another program made to it.</source>
         <translation>%1은(는) 다른 프로그램이 변경한 내용과 함께 열려 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3518"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3630"/>
         <source>The changes another program made to %1 were undone: it is open as QElectroTech saved it.</source>
         <translation>다른 프로그램이 %1에 한 변경을 취소했습니다: QElectroTech가 저장한 대로 열려 있습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3520"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3632"/>
         <source>%1 was damaged: QElectroTech repaired %n page(s) of it from the repair data the file keeps.</source>
         <translation>
             <numerusform>%1이(가) 손상되었습니다: QElectroTech가 파일의 복구 데이터로 %n페이지를 복구했습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3523"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3635"/>
         <source>%1 was damaged: QElectroTech repaired its header.</source>
         <translation>%1이(가) 손상되었습니다: QElectroTech가 헤더를 복구했습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3525"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3637"/>
         <source>The repair data %1 keeps was damaged; the project itself was not.</source>
         <translation>%1이(가) 보관한 복구 데이터가 손상되었습니다. 프로젝트 자체는 손상되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3526"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3638"/>
         <source>Project repaired</source>
         <translation>프로젝트 복구됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3527"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3639"/>
         <source>Save the project to keep it so.</source>
         <translation>이 상태를 유지하려면 프로젝트를 저장하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3538"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3650"/>
         <source>%1 (recovered)</source>
         <translation>%1 (복구됨)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3541"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3653"/>
         <source>%1 (recovered %2)</source>
         <translation>%1 (복구됨 %2)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3706"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3818"/>
         <source>Cannot go back to the saved state</source>
         <translation>저장된 상태로 되돌릴 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3707"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3819"/>
         <source>The other program rewrote too much of %1 for its repair data to rebuild the state QElectroTech saved.</source>
         <translation>다른 프로그램이 %1을(를) 너무 많이 다시 써서, 복구 데이터로 QElectroTech가 저장한 상태를 다시 만들 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3748"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3860"/>
         <source>%1 on %2 has taken over %3. Save your changes with Save As to keep them.</source>
         <translation>%2의 %1이(가) %3을(를) 넘겨받았습니다. 변경 내용을 유지하려면 다른 이름으로 저장하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3768"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3880"/>
         <source>This project was saved by a later version of QElectroTech. It is opened read-only, so that saving it cannot lose what this version does not know. Use Save As to keep a copy in this version&apos;s format.</source>
         <translation>이 프로젝트는 QElectroTech의 이후 버전으로 저장되었습니다. 이 버전이 모르는 내용이 저장으로 사라지지 않도록 읽기 전용으로 열립니다. 이 버전 형식의 사본을 남기려면 다른 이름으로 저장을 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3827"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3939"/>
         <source>Elements not loaded</source>
         <comment>message box title</comment>
         <translation>불러오지 못한 요소</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3828"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3940"/>
         <source>%n elements could not be loaded: their definition is missing from the project and from the collections.
 
 They are not shown, but they are kept in the file as they are, with their conductors, and come back once their definition is available again.</source>
@@ -29149,7 +29563,7 @@ They are not shown, but they are kept in the file as they are, with their conduc
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3845"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3957"/>
         <source>%n conductors could not be joined to their terminals and were not loaded. The element&apos;s definition is missing, or was replaced by another one with different terminals.
 
 They are not shown, but they are kept in the file as they are, and join their terminals again once the definition has them where they were.</source>
@@ -29161,19 +29575,19 @@ They are not shown, but they are kept in the file as they are, and join their te
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4189"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4301"/>
         <source>Automatic numbering</source>
         <comment>window title</comment>
         <translation>자동 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4190"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4302"/>
         <source>No automatic cable numbering is defined.</source>
         <comment>shown when a project has no cable numbering rule</comment>
         <translation>자동 케이블 번호 매기기가 정의되어 있지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4194"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4306"/>
         <source>Do you want to define one now?
 
 You can also number the cables automatically later: the rule is set at any time in the project properties, on the &quot;Auto Numbering&quot; page.</source>
@@ -29183,60 +29597,60 @@ You can also number the cables automatically later: the rule is set at any time 
 나중에 케이블에 자동으로 번호를 매길 수도 있습니다: 규칙은 프로젝트 속성의 &quot;자동 번호 매기기&quot; 페이지에서 언제든지 설정할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4200"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4312"/>
         <source>Yes</source>
         <comment>yes</comment>
         <translation>예</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4201"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4313"/>
         <source>No</source>
         <comment>no</comment>
         <translation>아니요</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4202"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4314"/>
         <source>Cancel</source>
         <comment>cancel</comment>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4416"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4528"/>
         <source>Delete them?</source>
         <translation>삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4418"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4530"/>
         <source>Delete only the selected terminals</source>
         <translation>선택한 단자만 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4420"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4532"/>
         <source>Delete the whole multi-level terminals</source>
         <translation>다단 단자 전체 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4437"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4549"/>
         <source>Delete the selection anyway?</source>
         <translation>그래도 선택 항목을 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4480"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4592"/>
         <source>Delete the terminals</source>
         <translation>단자 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4587"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4701"/>
         <source>Change relay contact display</source>
         <translation>릴레이 접점 표시 변경</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4632"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4746"/>
         <source>Scale the group</source>
         <translation>그룹 크기 조정</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4633"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4747"/>
         <source>Size in percent of the current one:
 pictures, shapes, free texts and symbols without terminals take it,
 symbols with terminals keep their size and only move.</source>
@@ -29245,481 +29659,482 @@ symbols with terminals keep their size and only move.</source>
 단자가 있는 기호는 크기를 유지하며 이동만 합니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4726"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4840"/>
         <source>%n items spaced evenly (the space did not divide evenly on the grid: some gaps are one step wider)</source>
         <translation>
             <numerusform>항목 %n개를 균등한 간격으로 배치했습니다(격자에서 정확히 나누어지지 않아 일부 간격이 한 칸 더 넓음)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4727"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4841"/>
         <source>%n items spaced evenly</source>
         <translation>
             <numerusform>항목 %n개를 균등한 간격으로 배치했습니다</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4736"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4850"/>
         <source>Select at least three unlocked elements, images, texts, shapes or groups</source>
         <translation>잠기지 않은 요소, 이미지, 텍스트, 도형 또는 그룹을 세 개 이상 선택하세요</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4738"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4852"/>
         <source>The selection is already evenly spaced, or the outer two are too close together</source>
         <translation>선택 항목이 이미 균등한 간격이거나 바깥쪽 두 항목이 너무 가깝습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4777"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4891"/>
         <source>Select at least two branches, such as two fuses with what is wired below them</source>
         <translation>분기를 두 개 이상 선택하세요. 예: 퓨즈 두 개와 그 아래에 배선된 항목</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4785"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4899"/>
         <source>The wires of the selection that run down the sheet are already straight</source>
         <translation>선택 항목에서 시트 아래로 내려가는 전선은 이미 곧습니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4788"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4902"/>
         <source>(%n left as they are: moving them would bend other wires or cover something)</source>
         <translation>
             <numerusform>(%n개는 그대로 둠: 옮기면 다른 전선이 구부러지거나 무언가를 가림)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4790"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4904"/>
         <source>(%n locked left in place)</source>
         <translation>
             <numerusform>(잠긴 항목 %n개는 그대로 둠)</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5168"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5284"/>
         <source>Edit the information of the elements</source>
         <comment>edit several elements</comment>
         <translation>요소 정보 편집</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5199"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5315"/>
         <source>Edit the cable</source>
         <comment>edit cable</comment>
         <translation>케이블 편집</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6287"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6404"/>
         <source>No symbol is chosen for this button. Highlight one in the collection, then choose &quot;Use the symbol highlighted in the collection&quot; from the arrow beside the button.</source>
         <translation>이 버튼에 선택된 기호가 없습니다. 컬렉션에서 기호를 강조 표시한 다음, 버튼 옆 화살표에서 &quot;컬렉션에서 강조 표시한 기호 사용&quot;을 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6325"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6442"/>
         <source>%1: place &quot;%2&quot;. The arrow beside it chooses the symbol.</source>
         <translation>%1: &quot;%2&quot; 배치. 옆의 화살표로 기호를 선택합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6326"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6443"/>
         <source>%1: no symbol chosen yet. The arrow beside it chooses one.</source>
         <translation>%1: 아직 선택한 기호가 없습니다. 옆의 화살표로 선택합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6652"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6769"/>
         <source>Every symbol text already lies where its symbol places it.</source>
         <translation>모든 기호 텍스트가 이미 기호가 정한 위치에 있습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6656"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6773"/>
         <source>%n texts of the project&apos;s symbols lie elsewhere than their symbol places them. Lay them out as in the symbol?</source>
         <translation>
             <numerusform>프로젝트 기호의 텍스트 %n개가 기호가 정한 위치가 아닌 곳에 있습니다. 기호대로 배치하시겠습니까?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6686"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6803"/>
         <source>Every element of the project matches the collection it was taken from.</source>
         <translation>프로젝트의 모든 요소가 가져온 컬렉션과 일치합니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6695"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6812"/>
         <source>%n elements of the project differ from the collection they were taken from. Replace them with the version of the collection?</source>
         <translation>
             <numerusform>프로젝트의 요소 %n개가 가져온 컬렉션과 다릅니다. 컬렉션의 버전으로 교체하시겠습니까?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6700"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6817"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved or moved all together with the insertion point: such an element is moved back so its terminals stay where they are. This action cannot be undone.</source>
         <translation>배치된 요소는 다시 그려지며, 단자가 움직이지 않았거나 삽입점과 함께 모두 움직인 경우 도선을 유지합니다: 그런 요소는 단자가 제자리에 있도록 다시 이동됩니다. 이 작업은 실행 취소할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6705"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6822"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved. This action cannot be undone.</source>
         <translation>배치된 요소는 다시 그려지며, 단자가 이동하지 않은 한 도체를 유지합니다. 이 작업은 실행 취소할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6718"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6835"/>
         <source>%n elements updated.</source>
         <translation>
             <numerusform>요소 %n개를 업데이트했습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6793"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6910"/>
         <source>%n of them moved with their insertion point: their terminals and conductors stayed where they were.</source>
         <translation>
             <numerusform>그중 %n개는 삽입점과 함께 움직였습니다: 단자와 도선은 제자리에 있습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6812"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6929"/>
         <source>%n elements not redrawn: their terminals have changed (a terminal was added, removed or moved).</source>
         <translation>
             <numerusform>요소 %n개를 다시 그리지 못했습니다: 단자가 변경되었습니다(단자가 추가, 제거 또는 이동됨).</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7076"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7193"/>
         <source>Remembered after a restart</source>
         <translation>다시 시작해도 기억됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7212"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7329"/>
         <source>Select: %1</source>
         <translation>선택: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7290"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7407"/>
         <source>Layer settings...</source>
         <translation>레이어 설정...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7359"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7476"/>
         <source>Dimension format copied</source>
         <translation>치수 서식을 복사했습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7369"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7486"/>
         <source>Text format of &quot;%1&quot; copied</source>
         <translation>“%1”의 텍스트 서식 복사됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7378"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7495"/>
         <source>Cable format copied</source>
         <translation>케이블 서식 복사됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7386"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7503"/>
         <source>Shape format copied</source>
         <translation>도형 서식 복사됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7394"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7511"/>
         <source>Text format copied</source>
         <translation>텍스트 서식 복사됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7408"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7525"/>
         <source>Show the T-junction symbol</source>
         <translation>T 분기 기호 표시</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7450"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7456"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7609"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7615"/>
         <source>Replace the symbols</source>
         <translation>기호 바꾸기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7457"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7616"/>
         <source>%n wire(s) found no terminal on the new symbol and were removed. Undo brings them back.</source>
         <translation>
             <numerusform>전선 %n개가 새 기호에서 단자를 찾지 못해 제거되었습니다. 실행 취소하면 되돌아옵니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7499"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7658"/>
         <source>Dimension format applied to %n dimension(s)</source>
         <translation>
             <numerusform>치수 %n개에 치수 서식을 적용했습니다</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7515"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7674"/>
         <source>Text format applied to %n element(s)</source>
         <translation>
             <numerusform>요소 %n개에 텍스트 서식 적용됨</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7532"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7691"/>
         <source>Shape format applied to %n shape(s)</source>
         <translation>
             <numerusform>도형 %n개에 도형 서식을 적용했습니다</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7551"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7710"/>
         <source>Text format applied to %n text(s)</source>
         <translation>
             <numerusform>텍스트 %n개에 텍스트 서식을 적용했습니다</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7570"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7729"/>
         <source>Cable format applied to %n cable(s)</source>
         <translation>
             <numerusform>케이블 %n개에 케이블 서식을 적용했습니다</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7589"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7675"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7683"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7695"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7772"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7794"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7748"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7834"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7842"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7931"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7953"/>
         <source>History of saves</source>
         <translation>저장 기록</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7591"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7750"/>
         <source>Keep a history of saves in this file</source>
         <translation>이 파일에 저장 기록 남기기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7595"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7754"/>
         <source>all</source>
         <translation>전체</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7596"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7755"/>
         <source>The oldest saves are dropped from the history at each save beyond this number</source>
         <translation>저장할 때마다 이 수를 넘는 가장 오래된 저장이 기록에서 삭제됩니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7597"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7756"/>
         <source>Saves to keep:</source>
         <translation>남길 저장 수:</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7603"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
         <source>No.</source>
         <translation>번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7603"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
         <source>Saved</source>
         <translation>저장 시각</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7603"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
         <source>By</source>
         <translation>저장한 사람</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7603"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
         <source>Changes</source>
         <translation>변경</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7612"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7771"/>
         <source>Open as it was</source>
         <translation>당시 상태로 열기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7613"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7772"/>
         <source>Open the project as it was after the selected save, read-only</source>
         <translation>선택한 저장 이후 상태로 프로젝트를 읽기 전용으로 엽니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7614"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7773"/>
         <source>Compare</source>
         <translation>비교</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7615"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7774"/>
         <source>What the selected save changed, or what changed between two selected saves</source>
         <translation>선택한 저장이 바꾼 내용, 또는 선택한 두 저장 사이에 바뀐 내용</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7654"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7813"/>
         <source>A history is kept only in a project saved as .qetdb (File &gt; Save as).</source>
         <translation>기록은 .qetdb로 저장한 프로젝트에만 남습니다 (파일 &gt; 다른 이름으로 저장).</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7655"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7814"/>
         <source>This file keeps no history. Switched on, each save records who saved, when and what changed.</source>
         <translation>이 파일은 기록을 남기지 않습니다. 켜면 저장할 때마다 누가, 언제, 무엇을 바꿨는지 기록합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7657"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7816"/>
         <source>Each save records who saved, when and what changed. Copies of the file carry this history: use File &gt; Export for delivery to send a project without it.</source>
         <translation>저장할 때마다 누가, 언제, 무엇을 바꿨는지 기록합니다. 파일 사본에도 이 기록이 들어 있습니다: 기록 없이 프로젝트를 보내려면 파일 &gt; 납품용으로 내보내기를 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7667"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7826"/>
         <source>History started</source>
         <translation>기록 시작됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7676"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7835"/>
         <source>Delete the history this file keeps? It cannot be undone.</source>
         <translation>이 파일이 보관한 기록을 삭제할까요? 되돌릴 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7684"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7696"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7843"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7855"/>
         <source>The history could not be changed: %1</source>
         <translation>기록을 변경할 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7717"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7723"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7731"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7737"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7743"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7876"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7882"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7890"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7896"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7902"/>
         <source>Export for delivery</source>
         <translation>납품용으로 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7718"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7877"/>
         <source>Only a project saved as .qetdb keeps a history to leave out (File &gt; Save as).</source>
         <translation>제외할 기록이 있는 것은 .qetdb로 저장한 프로젝트뿐입니다 (파일 &gt; 다른 이름으로 저장).</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7724"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7883"/>
         <source>The copy is made from the saved file. Save the project first?</source>
         <translation>사본은 저장된 파일로 만들어집니다. 먼저 프로젝트를 저장할까요?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7732"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7891"/>
         <source>%1 - delivery.qetdb</source>
         <translation>%1 - 납품.qetdb</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7733"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7892"/>
         <source>QElectroTech project (*.qetdb)</source>
         <translation>QElectroTech 프로젝트 (*.qetdb)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7738"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7897"/>
         <source>Choose another file than the project&apos;s own.</source>
         <translation>프로젝트 자체가 아닌 다른 파일을 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7744"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7903"/>
         <source>The copy could not be written: %1</source>
         <translation>사본을 쓸 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7747"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7906"/>
         <source>Copy without history written to %1</source>
         <translation>기록 없는 사본을 %1에 썼습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7761"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7920"/>
         <source>%1 - save %2.qetdb</source>
         <translation>%1 - 저장 %2.qetdb</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7773"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7932"/>
         <source>Save %1 could not be written again: %2</source>
         <translation>저장 %1을(를) 다시 쓸 수 없습니다: %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7795"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7954"/>
         <source>The saves could not be compared: %1</source>
         <translation>저장을 비교할 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7818"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7977"/>
         <source>Changes from save %1 to save %2</source>
         <translation>저장 %1에서 저장 %2까지의 변경</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7823"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
         <source>Kind</source>
         <translation>종류</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7823"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7834"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7993"/>
         <source>Folio</source>
         <translation>도면 시트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7823"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7823"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
         <source>Change</source>
         <translation>변경</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7832"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7991"/>
         <source>Symbol</source>
         <translation>기호</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7833"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7992"/>
         <source>Wire</source>
         <translation>전선</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7835"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7994"/>
         <source>Drawn item</source>
         <translation>그린 항목</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7836"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7995"/>
         <source>added</source>
         <translation>추가됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7837"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7996"/>
         <source>removed</source>
         <translation>제거됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7838"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7997"/>
         <source>changed</source>
         <translation>변경됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7851"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8010"/>
         <source>Not in the project now</source>
         <translation>지금은 프로젝트에 없음</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7914"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="673"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8073"/>
         <source>%n more</source>
         <translation>
             <numerusform>%n개 더</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7917"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8076"/>
         <source>Untitled sheet</source>
         <comment>Fallback label when a diagram has no title</comment>
         <translation>제목 없는 도면</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7921"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8080"/>
         <source>%1 - %2: %3</source>
         <translation>%1 - %2: %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7944"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8103"/>
         <source>... and %n more folio(s)</source>
         <translation>
             <numerusform>... 외 도면 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7947"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8106"/>
         <source>Outside the sheet</source>
         <translation>도면 밖</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7948"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8107"/>
         <source>These items lie outside the sheet and are cut off or left out:
 
 %1
@@ -29732,120 +30147,120 @@ Go on anyway?</source>
 그래도 계속하시겠습니까?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7969"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8128"/>
         <source>Project saved; %n folio(s) with items outside the sheet, named when printing or exporting</source>
         <translation>
             <numerusform>프로젝트를 저장했습니다. 도면 밖 항목이 있는 도면 %n개는 인쇄하거나 내보낼 때 표시됩니다</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8002"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8010"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8161"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8169"/>
         <source>Circuit %1</source>
         <translation>회로 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8006"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8013"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8020"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8165"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8172"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8179"/>
         <source>Make circuit type</source>
         <translation>회로 유형 만들기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8007"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8166"/>
         <source>Name of the circuit type (texts written ${name} become its variables, ${designation} the instance&apos;s designation):</source>
         <translation>회로 유형 이름(${name}(으)로 쓴 텍스트는 변수가 되고 ${designation}은(는) 인스턴스의 품명이 됨):</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8014"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8173"/>
         <source>The project already has a circuit type named %1.</source>
         <translation>프로젝트에 이미 %1(이)라는 회로 유형이 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8021"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8180"/>
         <source>Select at least one symbol to make a circuit type of.</source>
         <translation>회로 유형을 만들려면 기호를 하나 이상 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8028"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8187"/>
         <source>make circuit type %1</source>
         <translation>회로 유형 %1 만들기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="8030"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8189"/>
         <source>Circuit type %1 made: %n variable(s), %2 port(s).</source>
         <translation>
             <numerusform>회로 유형 %1을(를) 만들었습니다: 변수 %n개, 포트 %2개.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8048"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8060"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8207"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8219"/>
         <source>Insert circuit instance</source>
         <translation>회로 인스턴스 삽입</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8049"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8208"/>
         <source>The project has no circuit type yet: select part of a folio and use Make circuit type.</source>
         <translation>프로젝트에 아직 회로 유형이 없습니다. 도면의 일부를 선택하고 “회로 유형 만들기”를 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8061"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8220"/>
         <source>The drawing of this circuit type could not be placed. A symbol it uses may be missing from the project&apos;s collection.</source>
         <translation>이 회로 유형의 그림을 배치할 수 없습니다. 사용하는 기호가 프로젝트 컬렉션에 없을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8082"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8241"/>
         <source>edit circuit types</source>
         <translation>회로 유형 편집</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="8112"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8271"/>
         <source>detach %n circuit instance(s)</source>
         <translation>
             <numerusform>회로 인스턴스 %n개 분리</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2535"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2646"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="75"/>
         <source>Add</source>
         <translation>추가</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2582"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2693"/>
         <source>Scripts</source>
         <comment>toolbar title</comment>
         <translation>스크립트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2840"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2951"/>
         <source>&amp;Add</source>
         <translation>추가(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2965"/>
         <source>Selection</source>
         <translation>선택</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2893"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3005"/>
         <source>Align</source>
         <translation>맞춤</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2909"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3021"/>
         <source>Rows and columns</source>
         <translation>행과 열</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2912"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3024"/>
         <source>Depth</source>
         <translation>깊이</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2969"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6941"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3081"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7058"/>
         <source>Scripts</source>
         <translation>스크립트</translation>
     </message>
@@ -29854,26 +30269,26 @@ Go on anyway?</source>
         <translation type="vanished">QElectroTech 프로젝트 (*.qet);;XML 파일 (*.xml);;모든 파일 (*)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3608"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3624"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3720"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3736"/>
         <source>Unable to open file</source>
         <comment>message box title</comment>
         <translation>파일을 열 수 없음</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3610"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3722"/>
         <source>It appears the %1 file which you are trying to open does not exist or does not exist anymore.</source>
         <translation>열려는 파일 %1이(가) 존재하지 않거나 더 이상 존재하지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3638"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3767"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3750"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3879"/>
         <source>Opening the file read-only</source>
         <comment>message box title</comment>
         <translation>읽기 전용으로 프로젝트 열기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3789"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3901"/>
         <source>%n font descriptions written in a foreign or corrupted format have been restored. They will be rewritten in a stable format the next time the project is saved.</source>
         <comment>message box content</comment>
         <translation>
@@ -29881,7 +30296,7 @@ Go on anyway?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3797"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3909"/>
         <source>%n font descriptions could not be read; the default font will be used for these texts.</source>
         <comment>message box content</comment>
         <translation>
@@ -29889,201 +30304,201 @@ Go on anyway?</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3804"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3916"/>
         <source>Project fonts</source>
         <comment>message box title</comment>
         <translation>프로젝트 글꼴</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3817"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3821"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3929"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3933"/>
         <source>Sheet %1: %2</source>
         <translation>시트 %1: %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3844"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3956"/>
         <source>Conductors not loaded</source>
         <comment>message box title</comment>
         <translation>불러오지 못한 도선</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4412"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4433"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4524"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4545"/>
         <source>Unable to delete the terminal</source>
         <translation>단자를 삭제할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4413"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4525"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4546"/>
         <source>The deletion cannot be performed because the selection contains one or more terminals that are bridged and/or belong to a multi-level terminal.
 Unbridge and/or remove the levels from the affected terminals so that they can be deleted</source>
         <translation>선택 항목에 브리지로 연결되었거나 다단 단자에 속한 단자가 하나 이상 있어 삭제할 수 없습니다.
 삭제하려면 해당 단자의 브리지를 해제하거나 단을 제거하세요</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4724"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4838"/>
         <source>%n items put back on the grid</source>
         <translation>
             <numerusform>항목 %n개를 다시 격자에 놓았습니다</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4728"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4842"/>
         <source>%n items aligned</source>
         <translation>
             <numerusform>항목 %n개를 맞췄습니다</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4734"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4848"/>
         <source>The selection is already on the grid</source>
         <translation>선택 항목이 이미 격자에 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4740"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4854"/>
         <source>Select at least two unlocked elements, images, texts, shapes or groups</source>
         <translation>잠기지 않은 요소, 이미지, 텍스트, 도형 또는 그룹을 두 개 이상 선택하세요</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4742"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4856"/>
         <source>The selection is already aligned, to the nearest grid step</source>
         <translation>선택 항목이 이미 가장 가까운 격자 간격으로 맞춰져 있습니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4746"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4860"/>
         <source>(%n locked objects left in place)</source>
         <translation>
             <numerusform>(잠긴 객체 %n개는 제자리에 둠)</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5178"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5294"/>
         <source>Edit the element</source>
         <comment>edit element</comment>
         <translation>요소 편집</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5185"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5301"/>
         <source>Edit the text field</source>
         <comment>edit text field</comment>
         <translation>텍스트 필드 편집</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5192"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5308"/>
         <source>Edit the image</source>
         <comment>edit image</comment>
         <translation>이미지 편집</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5206"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5322"/>
         <source>Edit conductor</source>
         <comment>edit conductor</comment>
         <translation>도선 편집</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5214"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5330"/>
         <source>Edit the selected object</source>
         <comment>edit selected item</comment>
         <translation>선택한 개체 편집</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5562"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5610"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5678"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5726"/>
         <source>An error occurred while opening file %1.</source>
         <comment>message box content</comment>
         <translation>파일 %1을(를) 여는 동안 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5657"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5773"/>
         <source>Activates the project « %1 »</source>
         <translation>프로젝트 « %1 »을(를) 활성화합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5885"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6001"/>
         <source>Are you sure you want to delete this sheet?</source>
         <translation>이 시트를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5890"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6006"/>
         <source>Delete the sheets</source>
         <translation>시트 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5891"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6007"/>
         <source>Are you sure you want to delete the selected %1 sheets ?</source>
         <translation>선택한 시트 %1개를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5908"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6024"/>
         <source>Delete %1 sheets</source>
         <translation>시트 %1개 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5946"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5964"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5982"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6000"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6018"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6036"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6054"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6062"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6080"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6098"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6116"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6134"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6152"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6170"/>
         <source>Move the sheets</source>
         <translation>시트 이동</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6168"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6284"/>
         <source>Error</source>
         <comment>message box title</comment>
         <translation>오류</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6357"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6474"/>
         <source>Repeat: insert &quot;%1&quot;</source>
         <translation>반복: &quot;%1&quot; 삽입</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6358"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6475"/>
         <source>Repeat: %1</source>
         <translation>반복: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6782"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6899"/>
         <source>sheet %1</source>
         <translation>시트 %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6790"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6907"/>
         <source>%n elements redrawn.</source>
         <translation>
             <numerusform>요소 %n개를 다시 그렸습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6800"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6917"/>
         <source>%n elements for which no definition could be found or which were illegible: their current design has been retained.</source>
         <translation>
             <numerusform>정의를 찾을 수 없거나 읽을 수 없는 요소 %n개: 현재 그림을 유지했습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6815"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6932"/>
         <source>%n elements not redrawn: their size, grip point or terminals have changed (a terminal was added, removed or moved).</source>
         <translation>
             <numerusform>요소 %n개를 다시 그리지 않았습니다: 크기, 잡는 점 또는 단자가 바뀌었습니다 (단자가 추가, 제거 또는 이동됨).</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6819"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6936"/>
         <source>To update them, they must be deleted then reinserted. Warning: this operation removes the conductors already connected to these elements, which will need to be redrawn.</source>
         <translation>업데이트하려면 삭제한 후 다시 삽입해야 합니다. 경고: 이 작업은 이 요소들에 이미 연결된 도선을 제거하므로, 도선을 다시 그려야 합니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6848"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6852"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6965"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6969"/>
         <source>Run a script</source>
         <translation>스크립트 실행</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6878"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6995"/>
         <source>Scripts are disabled.
 
 A script runs with your permissions: it can read and modify the open project and write files. Only run scripts whose origin you know.
@@ -30096,50 +30511,50 @@ Enable scripts? This setting can be changed in Configure QElectroTech &gt; Gener
 스크립트를 켜시겠습니까? 이 설정은 QElectroTech 설정 &gt; 일반 &gt; 프로젝트에서 바꿀 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6971"/>
         <source>JavaScript scripts (*.js);;All files (*)</source>
         <translation>JavaScript 스크립트 (*.js);;모든 파일 (*)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2781"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2892"/>
         <source>Import EPLAN project (.zw1, .epdz)…</source>
         <translation>EPLAN 프로젝트 가져오기 (.zw1, .epdz)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2783"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2894"/>
         <source>Reads an EPLAN project archive or export archive and opens it as a QElectroTech project</source>
         <translation>EPLAN 프로젝트 아카이브 또는 내보내기 아카이브를 읽어 QElectroTech 프로젝트로 엽니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6955"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7072"/>
         <source>Ignored: %1</source>
         <translation>무시됨: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6990"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7051"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7107"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7168"/>
         <source>Stop</source>
         <translation>중지</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6991"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7108"/>
         <source>Stop recording the macro</source>
         <translation>매크로 녹화 중지</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7001"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7118"/>
         <source>● Recording: %n steps</source>
         <translation>
             <numerusform>● 녹화 중: %n단계</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7016"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7133"/>
         <source>Macro recorded</source>
         <translation>매크로 녹화됨</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7017"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7134"/>
         <source>“%1”: %n steps.
 
 To make a script of it, ask your AI assistant: the button below copies the request, just paste it into its window.</source>
@@ -30150,100 +30565,100 @@ To make a script of it, ask your AI assistant: the button below copies the reque
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7026"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7143"/>
         <source>&amp;Copy the request for the assistant</source>
         <translation>어시스턴트용 요청 복사(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7027"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7144"/>
         <source>&amp;Open the folder</source>
         <translation>폴더 열기(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7033"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7150"/>
         <source>Request copied: paste it into the assistant&apos;s window</source>
         <translation>요청이 복사되었습니다: 어시스턴트 창에 붙여넣으세요</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7052"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7169"/>
         <source>Close the assistant&apos;s connection for the rest of the session</source>
         <translation>남은 세션 동안 어시스턴트 연결 끊기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7061"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7178"/>
         <source>Live mode: assistant connected</source>
         <translation>실시간 모드: 어시스턴트 연결됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7062"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7179"/>
         <source>Live mode: waiting for an assistant</source>
         <translation>실시간 모드: 어시스턴트 대기 중</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7070"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7114"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7187"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7231"/>
         <source>Assistant</source>
         <translation>어시스턴트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7074"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7191"/>
         <source>Ask before running a script the assistant wrote</source>
         <translation>어시스턴트가 작성한 스크립트를 실행하기 전에 묻기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7248"/>
         <source>Live mode: %1 %2 at %3</source>
         <translation>실시간 모드: %1 %2, %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7173"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7290"/>
         <source>%n kinds of items hidden</source>
         <translation>
             <numerusform>항목 종류 %n개 숨김</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7309"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7314"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7426"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7431"/>
         <source>Texts %1</source>
         <translation>텍스트 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2060"/>
         <source>Arranges windows in a tile pattern</source>
         <comment>status bar tip</comment>
         <translation>창을 바둑판식으로 배열합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1954"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2065"/>
         <source>Arranges windows in a cascade pattern</source>
         <comment>status bar tip</comment>
         <translation>창을 계단식으로 배열합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1989"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2100"/>
         <source>Next project</source>
         <translation>다음 프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1994"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2105"/>
         <source>Previous project</source>
         <translation>이전 프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1991"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2102"/>
         <source>Activates the next project</source>
         <comment>status bar tip</comment>
         <translation>다음 프로젝트를 활성화합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1996"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2107"/>
         <source>Activates the previous project</source>
         <comment>status bar tip</comment>
         <translation>이전 프로젝트를 활성화합니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6139"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6255"/>
         <source>Zoom %1 %</source>
         <translation>확대 %1 %</translation>
     </message>
@@ -30252,52 +30667,52 @@ To make a script of it, ask your AI assistant: the button below copies the reque
         <translation type="vanished">화면에 표시된 시트의 확대 비율</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1128"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1226"/>
         <source>Snap to the grid</source>
         <translation>격자에 맞추기</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1229"/>
         <source>Snap the pointer and what is moved or placed to the grid; off, they go to the nearest point</source>
         <translation>포인터와 이동하거나 놓는 것을 격자에 맞춥니다. 끄면 가장 가까운 점에</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1141"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1239"/>
         <source>Grid step</source>
         <translation>격자 간격</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1147"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1245"/>
         <source>The step of the grid that symbols, conductors and the pointer snap to</source>
         <translation>기호, 도체, 포인터가 맞춰지는 격자 간격</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1150"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1248"/>
         <source>Fine (5)</source>
         <translation>촘촘 (5)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1151"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1249"/>
         <source>Medium (10)</source>
         <translation>보통 (10)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1152"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1250"/>
         <source>Coarse (20)</source>
         <translation>넓게 (20)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7190"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7307"/>
         <source>Grid %1</source>
         <translation>격자 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7191"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7308"/>
         <source>Grid %1 × %2</source>
         <translation>격자 %1 × %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1401"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1512"/>
         <source>Find duplicate signals and components...</source>
         <translation>중복된 신호와 부품 찾기...</translation>
     </message>
@@ -31465,54 +31880,54 @@ please wait while importing...</source>
 <context>
     <name>QETProject</name>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4415"/>
+        <location filename="../sources/qetproject.cpp" line="4541"/>
         <source>Warning</source>
         <comment>message box title</comment>
         <translation>경고</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1486"/>
+        <location filename="../sources/qetproject.cpp" line="1503"/>
         <source>Project « %1 : %2»</source>
         <comment>displayed title for a ProjectView - %1 is the project title, -%2 is the project path</comment>
         <translation>프로젝트 « %1 : %2»</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1493"/>
+        <location filename="../sources/qetproject.cpp" line="1510"/>
         <source>Project %1</source>
         <comment>displayed title for a title-less project - %1 is the file name</comment>
         <translation>프로젝트 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1500"/>
+        <location filename="../sources/qetproject.cpp" line="1517"/>
         <source>Untitled project</source>
         <comment>displayed title for a project-less, file-less project</comment>
         <translation>제목 없는 프로젝트</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1508"/>
+        <location filename="../sources/qetproject.cpp" line="1525"/>
         <source>%1 [revision %2 closed]</source>
         <comment>displayed title for a project whose last revision is closed - %1 is a displayable title, %2 the revision</comment>
         <translation>%1 [개정 %2 닫힘]</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1515"/>
+        <location filename="../sources/qetproject.cpp" line="1532"/>
         <source>%1 [read-only]</source>
         <comment>displayed title for a read-only project - %1 is a displayable title</comment>
         <translation>%1 [읽기 전용]</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1525"/>
+        <location filename="../sources/qetproject.cpp" line="1542"/>
         <source>%1 [modified]</source>
         <comment>displayed title for a modified project - %1 is a displayable title</comment>
         <translation>%1 [수정됨]</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1889"/>
+        <location filename="../sources/qetproject.cpp" line="1906"/>
         <source>Renumber elements</source>
         <translation>요소 번호 다시 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1890"/>
+        <location filename="../sources/qetproject.cpp" line="1907"/>
         <source>Renumber elements (%1)</source>
         <translation>요소 번호 다시 매기기 (%1)</translation>
     </message>
@@ -31521,27 +31936,27 @@ please wait while importing...</source>
         <translation type="vanished">QElectroTech 프로젝트 (*.qet *.qetz)</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3628"/>
+        <location filename="../sources/qetproject.cpp" line="3754"/>
         <source>%1 was opened read-only because someone else has it open. Use Save As to keep your changes in another file.</source>
         <translation>다른 사람이 열어 두어 %1이(가) 읽기 전용으로 열렸습니다. 변경 내용을 다른 파일에 보관하려면 다른 이름으로 저장을 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3633"/>
+        <location filename="../sources/qetproject.cpp" line="3759"/>
         <source>Cannot save %1: %2</source>
         <translation>%1을(를) 저장할 수 없습니다: %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3660"/>
+        <location filename="../sources/qetproject.cpp" line="3786"/>
         <source>someone else changed the file on disk at %1 since it was opened, and saving would overwrite that. Save to another name, or set QET_OVERWRITE_CHANGED=1 to overwrite it.</source>
         <translation>연 이후 %1에 다른 사람이 디스크의 파일을 변경했으며, 저장하면 그 변경을 덮어씁니다. 다른 이름으로 저장하거나, 덮어쓰려면 QET_OVERWRITE_CHANGED=1을 설정하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3906"/>
+        <location filename="../sources/qetproject.cpp" line="4032"/>
         <source>Modified contact system</source>
         <translation>접점 시스템 변경됨</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3907"/>
+        <location filename="../sources/qetproject.cpp" line="4033"/>
         <source>The new element defines slave contact groups.
 Existing slave elements will not be automatically assigned. You will need to link the slaves manually and assign the contact groups.
 
@@ -31552,13 +31967,13 @@ Do you wish to continue?</source>
 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3996"/>
+        <location filename="../sources/qetproject.cpp" line="4122"/>
         <source>An error occurred during the template integration.</source>
         <comment>error message</comment>
         <translation>템플릿 통합 중 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4417"/>
+        <location filename="../sources/qetproject.cpp" line="4543"/>
         <source>This document appears to have been saved with version %1
  which is later than your version ! 
 You are currently using QElectroTech in version %2</source>
@@ -31566,7 +31981,7 @@ You are currently using QElectroTech in version %2</source>
 현재 QElectroTech 버전 %2을(를) 사용하고 있습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4421"/>
+        <location filename="../sources/qetproject.cpp" line="4547"/>
         <source>.
  It is then possible that the opening of all or part of this document fails.
 What do you wish to do ?</source>
@@ -31575,49 +31990,49 @@ What do you wish to do ?</source>
 어떻게 하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4443"/>
+        <location filename="../sources/qetproject.cpp" line="4569"/>
         <source>The project you are trying to open is partially compatible with your version %1 of QElectroTech.
 </source>
         <translation>열려고 하는 프로젝트는 QElectroTech %1 버전과 부분적으로만 호환됩니다.
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4442"/>
+        <location filename="../sources/qetproject.cpp" line="4568"/>
         <source>Warning </source>
         <comment>message box title</comment>
         <translation>경고 </translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3399"/>
+        <location filename="../sources/qetproject.cpp" line="3525"/>
         <source>QElectroTech project (*.qet *.qetz *.qetdb)</source>
         <translation>QElectroTech 프로젝트 (*.qet *.qetz *.qetdb)</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3427"/>
-        <location filename="../sources/qetproject.cpp" line="3449"/>
+        <location filename="../sources/qetproject.cpp" line="3553"/>
+        <location filename="../sources/qetproject.cpp" line="3575"/>
         <source>a history is kept only in a project saved as .qetdb</source>
         <translation>기록은 .qetdb로 저장한 프로젝트에만 남습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3431"/>
-        <location filename="../sources/qetproject.cpp" line="3453"/>
+        <location filename="../sources/qetproject.cpp" line="3557"/>
+        <location filename="../sources/qetproject.cpp" line="3579"/>
         <source>the file was changed on disk since it was opened or saved</source>
         <translation>열거나 저장한 뒤 디스크의 파일이 변경되었습니다</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4446"/>
+        <location filename="../sources/qetproject.cpp" line="4572"/>
         <source>In order to make it fully compatible please open this same project with version 0.8, or 0.80 of QElectroTech and save the project and open it again with this version.
 What do you wish to do ?</source>
         <translation>완전히 호환되도록 하려면 이 프로젝트를 QElectroTech 0.8 또는 0.80 버전으로 열어 저장한 다음, 이 버전으로 다시 여세요.
 어떻게 하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4962"/>
+        <location filename="../sources/qetproject.cpp" line="5093"/>
         <source>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Opening the project ...&lt;/b&gt;&lt;br/&gt;Creation of sheets&lt;/p&gt;</source>
         <translation>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;프로젝트 여는 중...&lt;/b&gt;&lt;br/&gt;폴리오 생성 중&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="5087"/>
+        <location filename="../sources/qetproject.cpp" line="5218"/>
         <source>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Opening the project ...&lt;/b&gt;&lt;br/&gt;Setting up cross references&lt;/p&gt;</source>
         <translation>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;프로젝트 여는 중...&lt;/b&gt;&lt;br/&gt;교차 참조 설정 중&lt;/p&gt;</translation>
     </message>
@@ -32008,8 +32423,8 @@ What do you wish to do ?</source>
         <translation>GNU/GPL 라이선스가 포함된 텍스트 파일은 존재하지만 열 수 없습니다 - 어차피 이미 외우고 계시죠?</translation>
     </message>
     <message>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="430"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="1222"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="489"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="1388"/>
         <source>Warning: the element has been saved with a more recent version of QElectroTech.</source>
         <translation>경고: 이 요소는 더 최신 버전의 QElectroTech에서 저장되었습니다.</translation>
     </message>
@@ -32029,44 +32444,44 @@ What do you wish to do ?</source>
         <translation>그래픽 요소</translation>
     </message>
     <message>
-        <location filename="../sources/undocommand/deleteqgraphicsitemcommand.cpp" line="204"/>
+        <location filename="../sources/undocommand/deleteqgraphicsitemcommand.cpp" line="205"/>
         <source>delete %1</source>
         <comment>undo caption - %1 is a sentence listing the removed content</comment>
         <translation>%1 삭제</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="64"/>
+        <location filename="../sources/diagramcommands.cpp" line="66"/>
         <source>paste %1</source>
         <comment>undo caption - %1 is a sentence listing the content to paste</comment>
         <translation>%1 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="394"/>
+        <location filename="../sources/diagramcommands.cpp" line="458"/>
         <source>cut %1</source>
         <comment>undo caption - %1 is a sentence listing the content to cut</comment>
         <translation>%1 잘라내기</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="507"/>
+        <location filename="../sources/diagramcommands.cpp" line="595"/>
         <location filename="../sources/undocommand/movegraphicsitemcommand.cpp" line="56"/>
         <source>move %1</source>
         <comment>undo caption - %1 is a sentence listing the moved content</comment>
         <translation>%1 이동</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="529"/>
+        <location filename="../sources/diagramcommands.cpp" line="617"/>
         <source>modify text</source>
         <comment>undo caption</comment>
         <translation>텍스트 수정</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="581"/>
+        <location filename="../sources/diagramcommands.cpp" line="669"/>
         <source>modify a conductor</source>
         <comment>undo caption</comment>
         <translation>도체 수정</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="655"/>
+        <location filename="../sources/diagramcommands.cpp" line="743"/>
         <source>Reset %1</source>
         <comment>undo caption - %1 is a sentence listing the reset content</comment>
         <translation>%1 초기화</translation>
@@ -32078,7 +32493,7 @@ What do you wish to do ?</source>
         <translation>도면 표제란 수정</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="709"/>
+        <location filename="../sources/diagramcommands.cpp" line="797"/>
         <source>change the sheet size</source>
         <comment>undo caption</comment>
         <translation>폴리오 크기 수정</translation>
@@ -32562,18 +32977,18 @@ What do you wish to do ?</source>
         <translation>값 색</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="414"/>
+        <location filename="../sources/qetinformation.cpp" line="417"/>
         <source>Author</source>
         <translation>작성자</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="416"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1277"/>
+        <location filename="../sources/qetinformation.cpp" line="419"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1324"/>
         <source>Title</source>
         <translation>제목</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="415"/>
+        <location filename="../sources/qetinformation.cpp" line="418"/>
         <source>Date</source>
         <translation>날짜</translation>
     </message>
@@ -32646,7 +33061,7 @@ What do you wish to do ?</source>
         <translation>단자</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="465"/>
+        <location filename="../sources/qetinformation.cpp" line="469"/>
         <location filename="../sources/formulabuilder.cpp" line="102"/>
         <location filename="../sources/formulabuilder.cpp" line="103"/>
         <location filename="../sources/formulabuilder.cpp" line="104"/>
@@ -32661,7 +33076,7 @@ What do you wish to do ?</source>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="474"/>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="329"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="337"/>
         <location filename="../sources/undocommand/changeelementinformationcommand.cpp" line="42"/>
         <source>Edit information of the element : %1</source>
         <translation>요소 정보 수정 : %1</translation>
@@ -32677,26 +33092,26 @@ What do you wish to do ?</source>
         <translation>요소 정보 변경</translation>
     </message>
     <message>
-        <location filename="../sources/undocommand/linkelementcommand.cpp" line="87"/>
+        <location filename="../sources/undocommand/linkelementcommand.cpp" line="187"/>
         <source>Edit the cross reference</source>
         <comment>edite the cross reference</comment>
         <translation>상호 참조 편집</translation>
     </message>
     <message>
-        <location filename="../sources/conductorautonumerotation.cpp" line="283"/>
+        <location filename="../sources/conductorautonumerotation.cpp" line="284"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>도체 속성 수정</translation>
     </message>
     <message>
-        <location filename="../sources/conductorautonumerotation.cpp" line="292"/>
+        <location filename="../sources/conductorautonumerotation.cpp" line="293"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>여러 도체 속성 수정</translation>
     </message>
     <message>
-        <location filename="../sources/conductorautonumerotation.cpp" line="354"/>
-        <location filename="../sources/conductorautonumerotation.cpp" line="491"/>
+        <location filename="../sources/conductorautonumerotation.cpp" line="355"/>
+        <location filename="../sources/conductorautonumerotation.cpp" line="500"/>
         <source>Automatically number a conductor</source>
         <comment>undo caption</comment>
         <translation>도선에 자동으로 번호 매기기</translation>
@@ -32726,12 +33141,12 @@ What do you wish to do ?</source>
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="426"/>
+        <location filename="../sources/qetinformation.cpp" line="429"/>
         <source>Sheet position</source>
         <translation>폴리오 위치</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="425"/>
+        <location filename="../sources/qetinformation.cpp" line="428"/>
         <source>Sheet number</source>
         <translation>폴리오 번호</translation>
     </message>
@@ -32783,17 +33198,17 @@ the translated name of this folder could not be read, so its folder name is disp
         <translation>이 그룹은 이동할 수 없습니다: 그룹 요소 중 하나의 위치가 잠겨 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/elementsmover.cpp" line="364"/>
+        <location filename="../sources/elementsmover.cpp" line="365"/>
         <source>A terminal may not be dropped on a bridge which cannot take one more.</source>
         <translation>더 받을 수 없는 브리지에는 단자를 놓을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/elementsmover.cpp" line="589"/>
+        <location filename="../sources/elementsmover.cpp" line="590"/>
         <source>Update automatic connections</source>
         <translation>자동 연결 업데이트</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/elementsmover.cpp" line="613"/>
+        <location filename="../sources/elementsmover.cpp" line="614"/>
         <source>Add %n conductors</source>
         <comment>add a numbers of conductor one or more</comment>
         <translation>
@@ -32956,83 +33371,83 @@ Do you want to replace it ?</source>
         <translation>독립 텍스트 찾기/바꾸기</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="417"/>
+        <location filename="../sources/qetinformation.cpp" line="420"/>
         <source>File</source>
         <translation>파일</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="418"/>
+        <location filename="../sources/qetinformation.cpp" line="421"/>
         <source>Plant (=)</source>
         <translation>설비 (=)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="419"/>
-        <location filename="../sources/qetinformation.cpp" line="457"/>
+        <location filename="../sources/qetinformation.cpp" line="422"/>
+        <location filename="../sources/qetinformation.cpp" line="461"/>
         <source>Location (+)</source>
         <translation>위치 (+)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="422"/>
+        <location filename="../sources/qetinformation.cpp" line="425"/>
         <source>Revision index</source>
         <translation>개정 인덱스</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="423"/>
+        <location filename="../sources/qetinformation.cpp" line="426"/>
         <source>Position</source>
         <translation>위치</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="424"/>
+        <location filename="../sources/qetinformation.cpp" line="427"/>
         <source>Version of QElectroTech</source>
         <translation>QElectroTech 버전</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="427"/>
+        <location filename="../sources/qetinformation.cpp" line="430"/>
         <source>Number of sheets</source>
         <translation>폴리오 수</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="428"/>
+        <location filename="../sources/qetinformation.cpp" line="431"/>
         <source>Number of the previous sheet</source>
         <translation>이전 폴리오 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="429"/>
+        <location filename="../sources/qetinformation.cpp" line="432"/>
         <source>Number of the following sheet</source>
         <translation>다음 폴리오 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="430"/>
+        <location filename="../sources/qetinformation.cpp" line="433"/>
         <source>Project title</source>
         <translation>프로젝트 제목</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="431"/>
+        <location filename="../sources/qetinformation.cpp" line="434"/>
         <source>Project file path</source>
         <translation>프로젝트 파일 경로</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="432"/>
+        <location filename="../sources/qetinformation.cpp" line="435"/>
         <source>File name</source>
         <translation>파일 이름</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="433"/>
+        <location filename="../sources/qetinformation.cpp" line="436"/>
         <source>Date of saving of the file in local date format</source>
         <translation>파일 저장 날짜 (로컬 형식)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="435"/>
+        <location filename="../sources/qetinformation.cpp" line="438"/>
         <source>Date of saving of the file in the format YYYY-MM-DD</source>
         <translation>파일 저장 날짜 (YYYY-MM-DD)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="439"/>
+        <location filename="../sources/qetinformation.cpp" line="442"/>
         <source>Label formula</source>
         <translation>라벨 수식</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="440"/>
+        <location filename="../sources/qetinformation.cpp" line="443"/>
         <source>Label</source>
         <translation>라벨</translation>
     </message>
@@ -33048,486 +33463,496 @@ Do you want to replace it ?</source>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="209"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1660"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1872"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4644"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1719"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1901"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4844"/>
         <source>Type</source>
         <translation>유형</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="210"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1661"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1873"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4645"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1720"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1902"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4845"/>
         <source>Address</source>
         <translation>주소</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="442"/>
+        <location filename="../sources/qetinformation.cpp" line="445"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="212"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1663"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1875"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4647"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1722"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1904"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4847"/>
         <source>Annotation</source>
         <translation>주석</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="508"/>
+        <location filename="../sources/qetinformation.cpp" line="512"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="213"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1664"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1876"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4648"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1723"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1905"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4848"/>
         <source>Cross-reference</source>
         <translation>교차 참조</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="443"/>
-        <location filename="../sources/qetinformation.cpp" line="460"/>
+        <location filename="../sources/qetinformation.cpp" line="446"/>
+        <location filename="../sources/qetinformation.cpp" line="464"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="211"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1662"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1874"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4646"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1721"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1903"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4846"/>
         <source>Function</source>
         <translation>기능</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="407"/>
+        <location filename="../sources/qetinformation.cpp" line="410"/>
         <source>Remote endpoint</source>
         <translation>원격 끝점</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="409"/>
+        <location filename="../sources/qetinformation.cpp" line="412"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Device type</source>
         <translation>장치 유형</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="420"/>
+        <location filename="../sources/qetinformation.cpp" line="423"/>
         <source>Folio group</source>
         <translation>도면 그룹</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="421"/>
+        <location filename="../sources/qetinformation.cpp" line="424"/>
         <source>Folio sub-group</source>
         <translation>도면 하위 그룹</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="441"/>
+        <location filename="../sources/qetinformation.cpp" line="444"/>
         <source>Terminal number</source>
         <translation>단자 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="452"/>
+        <location filename="../sources/qetinformation.cpp" line="453"/>
+        <source>EAN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetinformation.cpp" line="456"/>
         <source>Width [mm]</source>
         <translation>너비 [mm]</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="453"/>
+        <location filename="../sources/qetinformation.cpp" line="457"/>
         <source>Height [mm]</source>
         <translation>높이 [mm]</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="454"/>
+        <location filename="../sources/qetinformation.cpp" line="458"/>
         <source>Depth [mm]</source>
         <translation>깊이 [mm]</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="455"/>
+        <location filename="../sources/qetinformation.cpp" line="459"/>
         <source>Unit price</source>
         <translation>단가</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="456"/>
+        <location filename="../sources/qetinformation.cpp" line="460"/>
         <source>Labour time [h]</source>
         <translation>작업 시간 [h]</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="458"/>
+        <location filename="../sources/qetinformation.cpp" line="462"/>
         <source>Higher-level function (==)</source>
         <translation>상위 기능 (==)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="459"/>
+        <location filename="../sources/qetinformation.cpp" line="463"/>
         <source>Higher-level location (++)</source>
         <translation>상위 위치 (++)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="464"/>
+        <location filename="../sources/qetinformation.cpp" line="468"/>
         <source>Conductor type</source>
         <translation>도체 유형</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="467"/>
+        <location filename="../sources/qetinformation.cpp" line="471"/>
         <source>Auxiliary block 1</source>
         <translation>보조 블록 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="468"/>
+        <location filename="../sources/qetinformation.cpp" line="472"/>
         <source>Auxiliary 1 text description</source>
         <translation>보조 설명 텍스트 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="469"/>
+        <location filename="../sources/qetinformation.cpp" line="473"/>
         <source>Auxiliary 1 article number</source>
         <translation>보조 품목 번호 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="470"/>
+        <location filename="../sources/qetinformation.cpp" line="474"/>
         <source>Manufacturer of auxiliary 1</source>
         <translation>보조 제조사 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="471"/>
+        <location filename="../sources/qetinformation.cpp" line="475"/>
         <source>Order number auxiliary 1</source>
         <translation>보조 주문 번호 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="472"/>
+        <location filename="../sources/qetinformation.cpp" line="476"/>
         <source>Internal number of auxiliary 1</source>
         <translation>보조 내부 번호 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="473"/>
+        <location filename="../sources/qetinformation.cpp" line="477"/>
         <source>supplier of auxiliary 1</source>
         <translation>보조 공급업체 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="474"/>
+        <location filename="../sources/qetinformation.cpp" line="478"/>
         <source>Quantity of auxiliary 1</source>
         <translation>보조 수량 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="475"/>
+        <location filename="../sources/qetinformation.cpp" line="479"/>
         <source>Unity of auxiliary 1</source>
         <translation>보조 단위 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="476"/>
+        <location filename="../sources/qetinformation.cpp" line="480"/>
         <source>Auxiliary block 2</source>
         <translation>보조 블록 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="477"/>
+        <location filename="../sources/qetinformation.cpp" line="481"/>
         <source>Auxiliary 2 text description</source>
         <translation>보조 설명 텍스트 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="478"/>
+        <location filename="../sources/qetinformation.cpp" line="482"/>
         <source>Auxiliary 2 article number</source>
         <translation>보조 품목 번호 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="479"/>
+        <location filename="../sources/qetinformation.cpp" line="483"/>
         <source>Manufacturer of auxiliary 2</source>
         <translation>보조 제조사 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="480"/>
+        <location filename="../sources/qetinformation.cpp" line="484"/>
         <source>Order number auxiliary 2</source>
         <translation>보조 주문 번호 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="481"/>
+        <location filename="../sources/qetinformation.cpp" line="485"/>
         <source>Internal number of auxiliary 2</source>
         <translation>보조 내부 번호 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="482"/>
+        <location filename="../sources/qetinformation.cpp" line="486"/>
         <source>supplier of auxiliary 2</source>
         <translation>보조 공급업체 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="483"/>
+        <location filename="../sources/qetinformation.cpp" line="487"/>
         <source>Quantity of auxiliary 2</source>
         <translation>보조 수량 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="484"/>
+        <location filename="../sources/qetinformation.cpp" line="488"/>
         <source>Unity of auxiliary 2</source>
         <translation>보조 단위 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="485"/>
+        <location filename="../sources/qetinformation.cpp" line="489"/>
         <source>Auxiliary block 3</source>
         <translation>보조 블록 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="486"/>
+        <location filename="../sources/qetinformation.cpp" line="490"/>
         <source>Auxiliary 3 text description</source>
         <translation>보조 설명 텍스트 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="487"/>
+        <location filename="../sources/qetinformation.cpp" line="491"/>
         <source>Auxiliary 3 article number</source>
         <translation>보조 품목 번호 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="488"/>
+        <location filename="../sources/qetinformation.cpp" line="492"/>
         <source>Manufacturer of auxiliary 3</source>
         <translation>보조 제조사 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="489"/>
+        <location filename="../sources/qetinformation.cpp" line="493"/>
         <source>Order number auxiliary 3</source>
         <translation>보조 주문 번호 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="490"/>
+        <location filename="../sources/qetinformation.cpp" line="494"/>
         <source>Internal number of auxiliary 3</source>
         <translation>보조 3 내부 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="491"/>
+        <location filename="../sources/qetinformation.cpp" line="495"/>
         <source>supplier of auxiliary 3</source>
         <translation>보조 3 공급업체</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="492"/>
+        <location filename="../sources/qetinformation.cpp" line="496"/>
         <source>Quantity of auxiliary 3</source>
         <translation>보조 3 수량</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="493"/>
+        <location filename="../sources/qetinformation.cpp" line="497"/>
         <source>Unity of auxiliary 3</source>
         <translation>보조 3 단위</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="494"/>
+        <location filename="../sources/qetinformation.cpp" line="498"/>
         <source>Auxiliary block 4</source>
         <translation>보조 블록 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="495"/>
+        <location filename="../sources/qetinformation.cpp" line="499"/>
         <source>Auxiliary 4 text description</source>
         <translation>보조 4 텍스트 설명</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="496"/>
+        <location filename="../sources/qetinformation.cpp" line="500"/>
         <source>Auxiliary 4 article number</source>
         <translation>보조 4 품목 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="497"/>
+        <location filename="../sources/qetinformation.cpp" line="501"/>
         <source>Manufacturer of auxiliary 4</source>
         <translation>보조 4 제조사</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="498"/>
+        <location filename="../sources/qetinformation.cpp" line="502"/>
         <source>Order number auxiliary 4</source>
         <translation>보조 4 주문 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="499"/>
+        <location filename="../sources/qetinformation.cpp" line="503"/>
         <source>Internal number of auxiliary 4</source>
         <translation>보조 4 내부 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="500"/>
+        <location filename="../sources/qetinformation.cpp" line="504"/>
         <source>supplier of auxiliary 4</source>
         <translation>보조 4 공급업체</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="501"/>
+        <location filename="../sources/qetinformation.cpp" line="505"/>
         <source>Quantity of auxiliary 4</source>
         <translation>보조 4 수량</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="502"/>
+        <location filename="../sources/qetinformation.cpp" line="506"/>
         <source>Unity of auxiliary 4</source>
         <translation>보조 4 단위</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="503"/>
+        <location filename="../sources/qetinformation.cpp" line="507"/>
         <source>Type PLC</source>
         <translation>PLC 유형</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="504"/>
+        <location filename="../sources/qetinformation.cpp" line="508"/>
         <source>PLC address</source>
         <translation>PLC 주소</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="505"/>
+        <location filename="../sources/qetinformation.cpp" line="509"/>
         <source>PLC function</source>
         <translation>PLC 기능</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="506"/>
+        <location filename="../sources/qetinformation.cpp" line="510"/>
         <source>PLC comment</source>
         <translation>PLC 설명</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="507"/>
+        <location filename="../sources/qetinformation.cpp" line="511"/>
         <source>PLC cross-reference</source>
         <translation>PLC 교차 참조</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="509"/>
+        <location filename="../sources/qetinformation.cpp" line="513"/>
         <source>Exclude from the bill of materials</source>
         <translation>부품 목록에서 제외</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="510"/>
+        <location filename="../sources/qetinformation.cpp" line="514"/>
         <source>Wire number</source>
         <translation>전선 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="511"/>
+        <location filename="../sources/qetinformation.cpp" line="515"/>
         <source>Terminal strip</source>
         <translation>단자대</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="512"/>
+        <location filename="../sources/qetinformation.cpp" line="516"/>
         <source>Terminal strip installation</source>
         <translation>단자대 설비</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="513"/>
+        <location filename="../sources/qetinformation.cpp" line="517"/>
         <source>Terminal strip location</source>
         <translation>단자대 위치</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="518"/>
+        <source>Other drawings of the terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetinformation.cpp" line="523"/>
         <source>%1, connection point %2</source>
         <translation>%1, 연결점 %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="444"/>
+        <location filename="../sources/qetinformation.cpp" line="447"/>
         <source>Textual description</source>
         <translation>텍스트 설명</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="408"/>
+        <location filename="../sources/qetinformation.cpp" line="411"/>
         <source>Model</source>
         <translation>모델</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="410"/>
+        <location filename="../sources/qetinformation.cpp" line="413"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Category</source>
         <translation>범주</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="411"/>
+        <location filename="../sources/qetinformation.cpp" line="414"/>
         <source>Rated voltage</source>
         <translation>정격 전압</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="412"/>
+        <location filename="../sources/qetinformation.cpp" line="415"/>
         <source>Rated current</source>
         <translation>정격 전류</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="413"/>
+        <location filename="../sources/qetinformation.cpp" line="416"/>
         <source>Notes</source>
         <translation>비고</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="445"/>
+        <location filename="../sources/qetinformation.cpp" line="448"/>
         <source>Article number</source>
         <translation>품목 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="446"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="144"/>
+        <location filename="../sources/qetinformation.cpp" line="449"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="151"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Manufacturer</source>
         <translation>제조사</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="447"/>
+        <location filename="../sources/qetinformation.cpp" line="450"/>
         <source>Order number</source>
         <translation>주문 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="448"/>
+        <location filename="../sources/qetinformation.cpp" line="451"/>
         <source>Internal number</source>
         <translation>내부 번호</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="449"/>
+        <location filename="../sources/qetinformation.cpp" line="452"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="68"/>
         <source>Supplier</source>
         <translation>공급업체</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="450"/>
+        <location filename="../sources/qetinformation.cpp" line="454"/>
         <source>Quantity</source>
         <translation>수량</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="451"/>
+        <location filename="../sources/qetinformation.cpp" line="455"/>
         <source>Unity</source>
         <translation>단위</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="461"/>
+        <location filename="../sources/qetinformation.cpp" line="465"/>
         <source>Voltage / Protocol</source>
         <translation>전압 / 프로토콜</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="462"/>
+        <location filename="../sources/qetinformation.cpp" line="466"/>
         <source>Wire color</source>
         <translation>전선 색상</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="463"/>
+        <location filename="../sources/qetinformation.cpp" line="467"/>
         <source>Wire section</source>
         <translation>전선 단면적</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="466"/>
+        <location filename="../sources/qetinformation.cpp" line="470"/>
         <source>Text Formula</source>
         <translation>텍스트 수식</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="434"/>
+        <location filename="../sources/qetinformation.cpp" line="437"/>
         <source>Date of saving of the file in the format DD-MM-YYYY</source>
         <translation>파일 저장 날짜 (형식: dd-MM-yyyy)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="436"/>
+        <location filename="../sources/qetinformation.cpp" line="439"/>
         <source>File saving time</source>
         <translation>파일 저장 시간</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="437"/>
+        <location filename="../sources/qetinformation.cpp" line="440"/>
         <source>Name of the saved file</source>
         <translation>저장된 파일 이름</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="438"/>
+        <location filename="../sources/qetinformation.cpp" line="441"/>
         <source>Saved file path</source>
         <translation>저장된 파일 경로</translation>
     </message>
     <message>
-        <location filename="../sources/utils/conductorcreator.cpp" line="54"/>
-        <location filename="../sources/utils/conductorcreator.cpp" line="149"/>
+        <location filename="../sources/utils/conductorcreator.cpp" line="82"/>
+        <location filename="../sources/utils/conductorcreator.cpp" line="180"/>
         <source>Creation of conductors</source>
         <translation>도체 생성</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4505"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4617"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6506"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6623"/>
         <source>To install the plugin qet_tb_generator&lt;br&gt;Visit :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;Requires python 3.5 or above.&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on Windows&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. Install, if required, python 3.5 or above&lt;br&gt; Visit :&lt;br&gt;&lt;a href=&apos;https://www.python.org/downloads/&apos;&gt;python.org&lt;/a&gt;&lt;br&gt;2. pip install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on Windows&lt;/B&gt;&lt;/U&gt;&lt;br&gt;python -m pip install --upgrade qet_tb_generator&lt;br&gt;&gt;&gt;user could launch in a terminal this script in this directory&lt;br&gt; C:\users\XXXX\AppData\Local\Programs\Python\Python36-32\Scripts   &lt;br&gt;</source>
         <translation>qet_tb_generator 플러그인을 설치하려면&lt;br&gt;방문 :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;Python 3.5 이상이 필요합니다.&lt;br&gt;&lt;B&gt;&lt;U&gt; Windows에서 최초 설치&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. 필요 시 Python 3.5 이상을 설치합니다&lt;br&gt; 방문 :&lt;br&gt;&lt;a href=&apos;https://www.python.org/downloads/&apos;&gt;python.org&lt;/a&gt;&lt;br&gt;2. pip install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; Windows에서 업데이트&lt;/B&gt;&lt;/U&gt;&lt;br&gt;python -m pip install --upgrade qet_tb_generator&lt;br&gt;&gt;&gt;사용자는 터미널에서 이 디렉터리에 있는 이 스크립트를 실행할 수 있습니다&lt;br&gt; C:\users\XXXX\AppData\Local\Programs\Python\Python36-32\Scripts   &lt;br&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6526"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6643"/>
         <source>To install the plugin qet_tb_generator&lt;br&gt;Visit  :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. Install, if required, python 3.11 bundle only, &lt;a href=&apos;https://www.python.org/ftp/python/3.11.2/python-3.11.2-macos11.pkg&apos;&gt;python-3.11.2-macos11.pkg&lt;/a&gt;&lt;br&gt;2 Run Profile.command script&lt;br&gt;because program use hardcoded PATH for localise qet-tb-generator plugin &lt;br&gt; Visit :&lt;br&gt;&lt;a href=&apos;https://qelectrotech.org/forum/viewtopic.php?pid=5674#p5674&apos;&gt;howto&lt;/a&gt;&lt;br&gt;2. pip3 install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt; pip3 install --upgrade qet_tb_generator&lt;br&gt;</source>
         <translation>qet_tb_generator 플러그인을 설치하려면&lt;br&gt;방문  :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; macOS에서 최초 설치&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. 필요 시 Python 3.11 번들만 설치합니다, &lt;a href=&apos;https://www.python.org/ftp/python/3.11.2/python-3.11.2-macos11.pkg&apos;&gt;python-3.11.2-macos11.pkg&lt;/a&gt;&lt;br&gt;2 Profile.command 스크립트를 실행합니다&lt;br&gt;프로그램이 qet-tb-generator 플러그인을 찾기 위해 하드코딩된 PATH를 사용하기 때문입니다 &lt;br&gt; 방문 :&lt;br&gt;&lt;a href=&apos;https://qelectrotech.org/forum/viewtopic.php?pid=5674#p5674&apos;&gt;설치 방법&lt;/a&gt;&lt;br&gt;2. pip3 install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; macOS에서 업데이트&lt;/B&gt;&lt;/U&gt;&lt;br&gt; pip3 install --upgrade qet_tb_generator&lt;br&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6545"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6662"/>
         <source>To install the plugin qet_tb_generator&lt;br&gt;Visit :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;br&gt;Requires python 3.5 or above.&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on Linux&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. check you have pip3 installed: pip3 --version&lt;br&gt;If not install with: sudo apt-get install python3-pip&lt;br&gt;2. Install the program: sudo pip3 install qet_tb_generator&lt;br&gt;3. Run the program: qet_tb_generator&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on Linux&lt;/B&gt;&lt;/U&gt;&lt;br&gt;sudo pip3 install --upgrade qet_tb_generator&lt;br&gt;</source>
         <translation>qet_tb_generator 플러그인을 설치하려면&lt;br&gt;방문 :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;br&gt;Python 3.5 이상이 필요합니다.&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; Linux에서 최초 설치&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. pip3가 설치되어 있는지 확인합니다: pip3 --version&lt;br&gt;설치되어 있지 않다면 다음 명령으로 설치하세요: sudo apt-get install python3-pip&lt;br&gt;2. 프로그램 설치: sudo pip3 install qet_tb_generator&lt;br&gt;3. 프로그램 실행: qet_tb_generator&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; Linux에서 업데이트&lt;/B&gt;&lt;/U&gt;&lt;br&gt;sudo pip3 install --upgrade qet_tb_generator&lt;br&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6565"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6682"/>
         <source>Error launching qet_tb_generator plugin</source>
         <translation>qet_tb_generator 플러그인 실행 오류</translation>
     </message>
@@ -33677,174 +34102,174 @@ Do you want to replace it ?</source>
         <translation>단자대 %1 정렬</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1098"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1118"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1183"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1203"/>
         <source>Generic</source>
         <comment>generic terminal element type</comment>
         <translation>일반</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1100"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1185"/>
         <source>Fuse</source>
         <comment>fuse terminal element type</comment>
         <translation>퓨즈</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1102"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1187"/>
         <source>Sectionable</source>
         <comment>sectional terminal element type</comment>
         <translation>단로형</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1104"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1189"/>
         <source>Diode</source>
         <comment>diode terminal element type</comment>
         <translation>다이오드</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1106"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1191"/>
         <source>Ground</source>
         <comment>ground terminal element type</comment>
         <translation>접지</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1108"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1193"/>
         <source>Anti-parallel diodes</source>
         <comment>anti-parallel diodes terminal element type</comment>
         <translation>역병렬 다이오드</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1110"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1195"/>
         <source>Resistor</source>
         <comment>resistor terminal element type</comment>
         <translation>저항</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1112"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1197"/>
         <source>Varistor</source>
         <comment>varistor terminal element type</comment>
         <translation>배리스터</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1114"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1199"/>
         <source>Test socket</source>
         <comment>test socket terminal element type</comment>
         <translation>시험 소켓</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1116"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1201"/>
         <source>Diode (reversed)</source>
         <comment>reversed diode terminal element type</comment>
         <translation>다이오드 (역방향)</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1176"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1196"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1261"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1281"/>
         <source>Not specified</source>
         <comment>no terminal form chosen</comment>
         <translation>지정 안 함</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1178"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1263"/>
         <source>2-conductor feed-through terminal</source>
         <comment>terminal form</comment>
         <translation>2선 관통 단자</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1180"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1265"/>
         <source>3-conductor feed-through terminal</source>
         <comment>terminal form</comment>
         <translation>3선 관통 단자</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1182"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1267"/>
         <source>4-conductor feed-through terminal</source>
         <comment>terminal form</comment>
         <translation>4선 관통 단자</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1184"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1269"/>
         <source>Multi-level terminal</source>
         <comment>terminal form</comment>
         <translation>다단 단자</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1186"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1271"/>
         <source>Sectionable terminal</source>
         <comment>terminal form</comment>
         <translation>단로 단자</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1188"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1273"/>
         <source>Fuse terminal</source>
         <comment>terminal form</comment>
         <translation>퓨즈 단자</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1190"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1275"/>
         <source>Terminal block</source>
         <comment>terminal form</comment>
         <translation type="unfinished">단자대</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1192"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1277"/>
         <source>Sensor/actuator terminal</source>
         <comment>terminal form</comment>
         <translation>센서/액추에이터 단자</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1194"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1279"/>
         <source>Pluggable terminal</source>
         <comment>terminal form</comment>
         <translation>플러그인 단자</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1231"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1235"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1316"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1320"/>
         <source>Generic</source>
         <comment>generic terminal element function</comment>
         <translation>일반</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1232"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1317"/>
         <source>Phase</source>
         <comment>phase terminal element function</comment>
         <translation>상</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1233"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1318"/>
         <source>Neutral</source>
         <comment>neutral terminal element function</comment>
         <translation>중성선</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1525"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1537"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1610"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1622"/>
         <source>Digital input</source>
         <translation>디지털 입력</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1527"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1612"/>
         <source>Digital output</source>
         <translation>디지털 출력</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1529"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1614"/>
         <source>Analogue input</source>
         <translation>아날로그 입력</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1531"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1616"/>
         <source>Analogue output</source>
         <translation>아날로그 출력</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1533"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1618"/>
         <source>Universal input</source>
         <translation>범용 입력</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1535"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1620"/>
         <source>Universal output</source>
         <translation>범용 출력</translation>
     </message>
@@ -33899,15 +34324,15 @@ Do you want to replace it ?</source>
         <translation>커넥터 배치</translation>
     </message>
     <message>
-        <location filename="../sources/conductorproperties.cpp" line="1337"/>
-        <location filename="../sources/qetapp.cpp" line="3504"/>
+        <location filename="../sources/conductorproperties.cpp" line="1400"/>
+        <location filename="../sources/qetapp.cpp" line="3509"/>
         <location filename="../sources/ElementsCollection/elementslocation.cpp" line="406"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="983"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1042"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="420"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="546"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="581"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="610"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="426"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="429"/>
         <location filename="../sources/titleblock/templatelocation.cpp" line="114"/>
         <source>this is an error in the code</source>
         <translation>코드 오류입니다</translation>
@@ -33993,7 +34418,7 @@ Please download it by following the link and unzip it in the installation folder
 링크를 따라 내려받아 설치 폴더에 압축을 푸세요</translation>
     </message>
     <message>
-        <location filename="../sources/ui/terminalnumberingdialog.cpp" line="233"/>
+        <location filename="../sources/ui/terminalnumberingdialog.cpp" line="259"/>
         <source>Automatic terminal numbering</source>
         <translation>단자 자동 번호 매기기</translation>
     </message>
@@ -34016,7 +34441,7 @@ Please download it by following the link and unzip it in the installation folder
         <translation>시트 이동</translation>
     </message>
     <message>
-        <location filename="../sources/undocommand/removediagramcommand.cpp" line="36"/>
+        <location filename="../sources/undocommand/removediagramcommand.cpp" line="64"/>
         <source>Delete a sheet</source>
         <comment>undo command text</comment>
         <translation>시트 삭제</translation>
@@ -34089,7 +34514,7 @@ Please download it by following the link and unzip it in the installation folder
     <message>
         <location filename="../sources/elementtextsmover.cpp" line="174"/>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="956"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5269"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5301"/>
         <source>Move %1</source>
         <translation>%1 이동</translation>
     </message>
@@ -34229,21 +34654,21 @@ Please download it by following the link and unzip it in the installation folder
         <translation>예비 단자 %1 수정</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="151"/>
+        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="152"/>
         <source>Align %n objects to the grid</source>
         <translation>
             <numerusform>객체 %n개를 격자에 맞추기</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="201"/>
+        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="202"/>
         <source>Distribute %n items</source>
         <translation>
             <numerusform>항목 %n개 균등 배치</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="296"/>
+        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="297"/>
         <source>Align %n items</source>
         <translation>
             <numerusform>항목 %n개 맞추기</numerusform>
@@ -34255,99 +34680,99 @@ Please download it by following the link and unzip it in the installation folder
         <translation>%1 추가</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1407"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1481"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1426"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1500"/>
         <source>Edit the conductor properties</source>
         <translation>도선 속성 편집</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1880"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1904"/>
         <source>Route a group of conductors</source>
         <translation>도선 그룹 배선</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2495"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2519"/>
         <source>Edit a text</source>
         <translation>텍스트 편집</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2518"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2542"/>
         <source>Change the color of a text</source>
         <translation>텍스트 색상 변경</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2536"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2560"/>
         <source>Rotate a text</source>
         <translation>텍스트 회전</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3012"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3044"/>
         <source>Edit line of a form</source>
         <translation>도형 선 편집</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3024"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3056"/>
         <source>Edit filling a form</source>
         <translation>도형 채우기 편집</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3032"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3064"/>
         <source>Rotate a shape</source>
         <translation>도형 회전</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3239"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3357"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3271"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3389"/>
         <source>Change the shape of %1</source>
         <translation>%1의 모양 변경</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3385"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3417"/>
         <source>Close/Open %1</source>
         <translation>%1 닫기/열기</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="4813"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="4845"/>
         <source>Change terminal plan layout</source>
         <translation>단자 배치도 레이아웃 변경</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5168"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5200"/>
         <source>Change table query</source>
         <translation>표 쿼리 변경</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5679"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5711"/>
         <source>Resize an image</source>
         <translation>이미지 크기 조정</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5705"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5737"/>
         <source>Rotate an image</source>
         <translation>이미지 회전</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6081"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6113"/>
         <source>Edit element text</source>
         <translation>요소 텍스트 편집</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6227"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6259"/>
         <source>Automatically number an element</source>
         <translation>요소에 자동으로 번호 매기기</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6269"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6301"/>
         <source>Renumber elements (%1)</source>
         <translation>요소 번호 다시 매기기 (%1)</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="7215"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="7250"/>
         <source>Search and replace</source>
         <translation>찾기 및 바꾸기</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="7513"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="7550"/>
         <location filename="../sources/scripting/qetscripting.cpp" line="156"/>
         <location filename="../sources/scripting/qetscripting.cpp" line="241"/>
         <source>Script</source>
@@ -34401,7 +34826,7 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
         <translation>요소 이름 고정 해제</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1277"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1324"/>
         <source>Sheet</source>
         <translation>시트</translation>
     </message>
@@ -35324,51 +35749,51 @@ To enable it: Configure QElectroTech &gt; General &gt; Projects, or set the QET_
         <translation>장치 유형 %1 지정</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="136"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="145"/>
         <source>%1: keep this drawing</source>
         <comment>a part of a device type</comment>
         <translation>%1: 이 그림 유지</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="139"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="148"/>
         <source>This drawing has %n terminal(s), which do not fit this part.</source>
         <translation>
             <numerusform>이 그림에는 단자가 %n개 있어 이 부품에 맞지 않습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="144"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="153"/>
         <source>%1: use the type&apos;s drawing</source>
         <comment>a part of a device type</comment>
         <translation>%1: 유형의 그림 사용</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="169"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="178"/>
         <source>This folio cannot be changed.</source>
         <translation>이 도면은 변경할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="177"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="186"/>
         <source>The device type gives no usable drawing for this part.</source>
         <translation>장치 유형이 이 부품에 사용할 수 있는 그림을 제공하지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="184"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="193"/>
         <source>The drawing of this part could not be read.</source>
         <translation>이 부품의 그림을 읽을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="190"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="199"/>
         <source>This drawing has other terminals than the symbol, and the symbol is wired: disconnect its wires first.</source>
         <translation>이 그림은 기호와 단자가 다르고 기호가 배선되어 있습니다: 먼저 전선을 분리하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="197"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="206"/>
         <source>A terminal of this symbol belongs to a bridge or a strip, so it cannot be replaced.</source>
         <translation>이 기호의 단자가 브리지나 단자대에 속해 있어 바꿀 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="241"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="250"/>
         <source>Give a symbol the terminals of its part</source>
         <translation>기호에 해당 부품의 단자 부여</translation>
     </message>
@@ -35473,46 +35898,46 @@ How do you want to place them?</source>
         <translation>장치 유형 %1 편집</translation>
     </message>
     <message>
-        <location filename="../sources/replacesymbols.cpp" line="162"/>
+        <location filename="../sources/replacesymbols.cpp" line="166"/>
         <source>A terminal to replace is bridged or belongs to a multi-level terminal.</source>
         <translation>바꿀 단자가 브리지로 연결되어 있거나 다단 단자에 속해 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/replacesymbols.cpp" line="170"/>
+        <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>The symbol could not be added to the project.</source>
         <translation>기호를 프로젝트에 추가할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/replacesymbols.cpp" line="174"/>
+        <location filename="../sources/replacesymbols.cpp" line="178"/>
         <source>Replace %n symbol(s)</source>
         <translation>
             <numerusform>기호 %n개 바꾸기</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/replacesymbols.cpp" line="190"/>
+        <location filename="../sources/replacesymbols.cpp" line="197"/>
         <source>The symbol could not be loaded.</source>
         <translation>기호를 불러올 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="488"/>
+        <location filename="../sources/reports/projectreports.cpp" line="490"/>
         <source>The project has no database.</source>
         <translation>프로젝트에 데이터베이스가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="563"/>
+        <location filename="../sources/reports/projectreports.cpp" line="565"/>
         <source>Cannot write the file.</source>
         <translation>파일에 쓸 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="661"/>
+        <location filename="../sources/reports/projectreports.cpp" line="663"/>
         <source>Page %1 of %2</source>
         <comment>project report</comment>
         <translation>%2 중 %1페이지</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="590"/>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="691"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="610"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="712"/>
         <source>Set the label and the part</source>
         <translation>라벨과 부품 설정</translation>
     </message>
@@ -35841,6 +36266,7 @@ How do you want to place them?</source>
         <translation type="unfinished">시트 %1/%2 읽는 중...</translation>
     </message>
     <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="439"/>
         <location filename="../sources/TerminalStrip/UndoCommand/jointerminalscommand.cpp" line="31"/>
         <source>Join as one terminal block</source>
         <translation>하나의 단자대로 합치기</translation>
@@ -35856,14 +36282,14 @@ How do you want to place them?</source>
         <translation>요소 위치 잠금 또는 잠금 해제</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="531"/>
+        <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="538"/>
         <source>Straighten %n branches</source>
         <translation>
             <numerusform>분기 %n개 곧게 펴기</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="626"/>
+        <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="633"/>
         <source>Spread %n branches evenly</source>
         <translation>
             <numerusform>분기 %n개 균등 분산</numerusform>
@@ -35873,6 +36299,18 @@ How do you want to place them?</source>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="96"/>
         <source>Cannot create cache directory: %1</source>
         <translation>캐시 디렉터리를 만들 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="37"/>
+        <source>Keep the routes of wires</source>
+        <comment>undo caption</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="38"/>
+        <source>Do not keep the routes of wires</source>
+        <comment>undo caption</comment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -36433,12 +36871,12 @@ nothing has been changed.</source>
 <context>
     <name>RenumberConductorsCommand</name>
     <message>
-        <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="127"/>
+        <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="130"/>
         <source>frozen</source>
         <translation>고정됨</translation>
     </message>
     <message>
-        <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="131"/>
+        <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="134"/>
         <source>reaches a folio not chosen</source>
         <translation>선택하지 않은 도면에 도달함</translation>
     </message>
@@ -37637,45 +38075,45 @@ qet.addText(f, &quot;Text&quot;, 40, 40);
         <translation>단자대 요소</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="466"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="469"/>
         <source>Select the elements of this sheet</source>
         <translation>이 폴리오의 요소 선택</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="467"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="470"/>
         <source>Select the conductors of this sheet</source>
         <translation>이 폴리오의 도체(배선) 선택</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="468"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="471"/>
         <source>Select the texts of this sheet</source>
         <translation>이 폴리오의 텍스트 선택</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1141"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1142"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1151"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1152"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1172"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1180"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1199"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1209"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1263"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1144"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1145"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1154"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1155"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1175"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1183"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1202"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1212"/>
         <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1266"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1273"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1269"/>
         <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1276"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1303"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1304"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1312"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1313"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1356"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1357"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1365"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1366"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1388"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1389"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1397"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1398"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1279"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1306"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1307"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1315"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1316"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1359"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1360"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1368"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1369"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1391"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1392"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1400"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1401"/>
         <source> [edited]</source>
         <translation> [편집됨]</translation>
     </message>
@@ -37685,7 +38123,7 @@ qet.addText(f, &quot;Text&quot;, 40, 40);
         <translation>도체(배선)</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="364"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="367"/>
         <source>Unknown</source>
         <translation>알 수 없음</translation>
     </message>
@@ -41215,8 +41653,26 @@ The other fields are not used.</source>
         <comment>medium of a terminal, in a sentence</comment>
         <translation>신호</translation>
     </message>
+    <message>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="787"/>
+        <source>A wire cannot be connected to a nozzle: a nozzle takes a pipe.</source>
+        <comment>connection refused between an electrical terminal and a nozzle</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="791"/>
+        <source>A line joins two terminals of the same medium: these connect different media (%1, %2).</source>
+        <comment>connection refused between terminals of different media</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="797"/>
+        <source>This nozzle is already connected: a nozzle takes one pipe. To branch a pipe, use a tee symbol.</source>
+        <comment>pipe refused by a nozzle already connected</comment>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
-        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="780"/>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="802"/>
         <source>This terminal already has %n conductors, the project&apos;s limit. Add a terminal to connect one more conductor.</source>
         <comment>wire refused by the wires-per-terminal limit</comment>
         <translation>
@@ -41224,16 +41680,14 @@ The other fields are not used.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="786"/>
         <source>These terminals connect different media (%1, %2): the project&apos;s wiring rules do not join them.</source>
         <comment>connection refused between terminals of different media</comment>
-        <translation>이 단자들은 서로 다른 매체를 연결합니다(%1, %2): 프로젝트의 배선 규칙에 따라 연결되지 않습니다.</translation>
+        <translation type="vanished">이 단자들은 서로 다른 매체를 연결합니다(%1, %2): 프로젝트의 배선 규칙에 따라 연결되지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="798"/>
         <source>These terminals connect different media (%1, %2).</source>
         <comment>connection between terminals of different media</comment>
-        <translation>이 단자들은 서로 다른 매체를 연결합니다(%1, %2).</translation>
+        <translation type="vanished">이 단자들은 서로 다른 매체를 연결합니다(%1, %2).</translation>
     </message>
 </context>
 <context>
@@ -44562,22 +45016,22 @@ The following variables can be used:
 <context>
     <name>WireNumberPattern</name>
     <message>
-        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="423"/>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="426"/>
         <source>Unknown field %1</source>
         <translation>알 수 없는 필드 %1</translation>
     </message>
     <message>
-        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="432"/>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="435"/>
         <source>%1 is too wide: %2 digits at most</source>
         <translation>%1이(가) 너무 깁니다: 최대 %2자리</translation>
     </message>
     <message>
-        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="440"/>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="443"/>
         <source>The pattern needs the counter {n}</source>
         <translation>패턴에 카운터 {n}이(가) 필요합니다</translation>
     </message>
     <message>
-        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="725"/>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="731"/>
         <source>Number wires by pattern</source>
         <translation>패턴으로 전선 번호 매기기</translation>
     </message>
@@ -44798,107 +45252,107 @@ The following variables can be used:
 <context>
     <name>WiringListExport</name>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="350"/>
-        <location filename="../sources/wiringlistexport.cpp" line="373"/>
-        <location filename="../sources/wiringlistexport.cpp" line="381"/>
+        <location filename="../sources/wiringlistexport.cpp" line="360"/>
+        <location filename="../sources/wiringlistexport.cpp" line="383"/>
+        <location filename="../sources/wiringlistexport.cpp" line="391"/>
         <source>Error</source>
         <translation>오류</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="350"/>
+        <location filename="../sources/wiringlistexport.cpp" line="360"/>
         <source>Unable to read the project&apos;s in-memory structure.</source>
         <translation>프로젝트의 메모리 내 구조를 읽을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="356"/>
+        <location filename="../sources/wiringlistexport.cpp" line="366"/>
         <source>Export the wiring diagram</source>
         <translation>배선도 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="358"/>
+        <location filename="../sources/wiringlistexport.cpp" line="368"/>
         <source>CSV files (*.csv)</source>
         <translation>CSV 파일 (*.csv)</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="374"/>
-        <location filename="../sources/wiringlistexport.cpp" line="381"/>
+        <location filename="../sources/wiringlistexport.cpp" line="384"/>
+        <location filename="../sources/wiringlistexport.cpp" line="391"/>
         <source>Unable to open the file for writing.</source>
         <translation>쓰기 위해 파일을 열 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/wiringlistexport.cpp" line="393"/>
+        <location filename="../sources/wiringlistexport.cpp" line="403"/>
         <source>Note: %n junction(s) have rows that still end at a junction: no source connection set, or no way on to follow.</source>
         <translation>
             <numerusform>참고: 접속점 %n개에 아직 접속점에서 끝나는 행이 있습니다: 출발 연결이 설정되지 않았거나 따라갈 경로가 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="577"/>
+        <location filename="../sources/wiringlistexport.cpp" line="587"/>
         <source>Page</source>
         <comment>Wiring list CSV header</comment>
         <translation>페이지</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="578"/>
+        <location filename="../sources/wiringlistexport.cpp" line="588"/>
         <source>Component 1</source>
         <comment>Wiring list CSV header</comment>
         <translation>부품 1</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="579"/>
+        <location filename="../sources/wiringlistexport.cpp" line="589"/>
         <source>Terminal 1</source>
         <comment>Wiring list CSV header</comment>
         <translation>단자 1</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="580"/>
+        <location filename="../sources/wiringlistexport.cpp" line="590"/>
         <source>Component 2</source>
         <comment>Wiring list CSV header</comment>
         <translation>부품 2</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="581"/>
+        <location filename="../sources/wiringlistexport.cpp" line="591"/>
         <source>Terminal 2</source>
         <comment>Wiring list CSV header</comment>
         <translation>단자 2</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="582"/>
+        <location filename="../sources/wiringlistexport.cpp" line="592"/>
         <source>Voltage / Protocol</source>
         <comment>Wiring list CSV header</comment>
         <translation>전압 / 프로토콜</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="583"/>
+        <location filename="../sources/wiringlistexport.cpp" line="593"/>
         <source>Wire color</source>
         <comment>Wiring list CSV header</comment>
         <translation>전선 색상</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="584"/>
+        <location filename="../sources/wiringlistexport.cpp" line="594"/>
         <source>Wire section</source>
         <comment>Wiring list CSV header</comment>
         <translation>전선 단면적</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="585"/>
+        <location filename="../sources/wiringlistexport.cpp" line="595"/>
         <source>Function</source>
         <comment>Wiring list CSV header</comment>
         <translation>기능</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="586"/>
+        <location filename="../sources/wiringlistexport.cpp" line="596"/>
         <source>Cable</source>
         <comment>Wiring list CSV header</comment>
         <translation>케이블</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="398"/>
+        <location filename="../sources/wiringlistexport.cpp" line="408"/>
         <source>Export successful</source>
         <translation>내보내기 성공</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="389"/>
+        <location filename="../sources/wiringlistexport.cpp" line="399"/>
         <source>The wiring diagram has been successfully exported !</source>
         <translation>배선도를 성공적으로 내보냈습니다!</translation>
     </message>
@@ -44919,82 +45373,87 @@ The following variables can be used:
 <context>
     <name>XRefDisplayDialog</name>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="42"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="45"/>
         <source>Relay contact display</source>
         <translation>릴레이 접점 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="46"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="49"/>
         <source>The contact display keeps its electrical links. For a manual position, Shift-drag the display on the folio, or enter the offset of its top left corner from the symbol.</source>
         <translation>접점 표시는 전기적 연결을 유지합니다. 수동으로 배치하려면 도면 시트에서 Shift를 누른 채 표시를 끌거나, 기호에 대한 왼쪽 위 모서리의 오프셋을 입력하세요.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="53"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="56"/>
         <source>Cross</source>
         <translation>십자</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="54"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="57"/>
         <source>Contact symbols</source>
         <translation>접점 기호</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="56"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
+        <source>Draw nothing (project setting)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
         <source>Appearance</source>
         <translation>모양</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="64"/>
         <source>Under device label</source>
         <translation>장치 라벨 아래</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="60"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="65"/>
         <source>Below symbol</source>
         <translation>기호 아래</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="66"/>
         <source>Folio footer</source>
         <translation>도면 시트 바닥글</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="62"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="67"/>
         <source>Manual position</source>
         <translation>수동 위치</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="64"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="69"/>
         <source>Position</source>
         <translation>위치</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="74"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="79"/>
         <source>Line thickness</source>
         <translation>선 두께</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="75"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="80"/>
         <source>Gap below symbol</source>
         <translation>기호 아래 간격</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="78"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="83"/>
         <source>Manual offset X</source>
         <translation>수동 오프셋 X</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="79"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="84"/>
         <source>Manual offset Y</source>
         <translation>수동 오프셋 Y</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="81"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="86"/>
         <source>Show defined contacts even when not linked</source>
         <translation>연결되지 않아도 정의된 접점 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="86"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="91"/>
         <source>Use the project setting</source>
         <translation>프로젝트 설정 사용</translation>
     </message>
@@ -45092,42 +45551,47 @@ The following variables can be used:
         <translation>십자형으로 보기</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="200"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="191"/>
+        <source>Draw nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="207"/>
         <source>Label cross reference</source>
         <translation>교차 참조 라벨</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="220"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="227"/>
         <source>Master</source>
         <translation>마스터</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="230"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="237"/>
         <source>%f-%l%c</source>
         <translation>%f-%l%c</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="237"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="244"/>
         <source>Choose the font and size of the cable cross-reference text</source>
         <translation>케이블 교차 참조 텍스트의 글꼴과 크기 선택</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="240"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="247"/>
         <source>Font…</source>
         <translation>글꼴…</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="263"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="270"/>
         <source>Slave</source>
         <translation>슬레이브</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="273"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="280"/>
         <source>(%f-%l%c)</source>
         <translation>(%f-%l%c)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="282"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="289"/>
         <source>Create your own text using the following variables:
 %f: the sheet number
 %F: the sheet label
@@ -45146,27 +45610,27 @@ The following variables can be used:
 %T: 시트 제목</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="301"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="308"/>
         <source>Option display cross</source>
         <translation>십자형 표시 옵션</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="307"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="314"/>
         <source>Show the power contacts in the cross</source>
         <translation>십자형에 전력 접점 표시</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="316"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="323"/>
         <source>Prefix of power contacts :</source>
         <translation>전력 접점 접두어 :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="323"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="330"/>
         <source>Prefix delayed contacts :</source>
         <translation>지연 접점 접두어 :</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="336"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="343"/>
         <source>Prefix changeover contacts :</source>
         <translation>전환 접점 접두어 :</translation>
     </message>
@@ -45242,23 +45706,23 @@ The following variables can be used:
         <translation>텍스트 필드</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="317"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="323"/>
         <source>Text:</source>
         <translation>텍스트:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="325"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="331"/>
         <source>Font and size: those of the cable texts</source>
         <translation>글꼴과 크기: 케이블 텍스트와 동일</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="331"/>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="395"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="337"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="401"/>
         <source>Font and size: %1, %2 pt</source>
         <translation>글꼴과 크기: %1, %2 pt</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="390"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="396"/>
         <source>Font of the cross-reference text</source>
         <translation>교차 참조 텍스트 글꼴</translation>
     </message>
@@ -45604,27 +46068,27 @@ Do you want to replace it?</source>
 <context>
     <name>projectDataBase</name>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="3023"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="3081"/>
         <source>The query is empty.</source>
         <translation>쿼리가 비어 있습니다.</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="3030"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="3088"/>
         <source>Only a single SELECT query is allowed (the &apos;;&apos; character may only appear at the very end).</source>
         <translation>SELECT 쿼리 하나만 허용됩니다 (&apos;;&apos; 문자는 맨 끝에만 올 수 있습니다).</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="3045"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="3103"/>
         <source>Only read-only queries (SELECT or WITH ... SELECT) are allowed.</source>
         <translation>읽기 전용 쿼리(SELECT 또는 WITH ... SELECT)만 허용됩니다.</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="10152"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="10369"/>
         <source>Export the internal project database</source>
         <translation>프로젝트 내부 데이터베이스 내보내기</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="10159"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="10376"/>
         <source>untitled</source>
         <translation>이름 없음</translation>
     </message>

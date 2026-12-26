@@ -1280,27 +1280,37 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
         <translation>Zoskupiť zhodné diely a sčítať ich množstvá</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="62"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="64"/>
+        <source>One line per article number and unit, whatever the manufacturer and order number. Parts without an article number are grouped by manufacturer and order number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/bomexportdialog.ui" line="67"/>
+        <source>Group by article number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/bomexportdialog.ui" line="77"/>
         <source>Adds the unit price and labour time of each part, their totals for the quantity used, and a last line with the totals for the project. Parts with no price or labour time count as nothing.</source>
         <translation>Pridáva jednotkovú cenu a čas potrebný na prácu pri každom diele, ich súčty pre použité množstvo a na záver riadok s celkovými súčtami za projekt. Diely, ktoré nemajú uvedenú cenu ani čas potrebný na prácu, sa do výpočtu nezapočítavajú.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="65"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="80"/>
         <source>Add prices and labour time, with project totals</source>
         <translation>Pridať ceny a čas potrebný na prácu, vrátane celkových súm za projekt</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="75"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="92"/>
         <source>Terminals with no label, designation, manufacturer or manufacturer reference</source>
         <translation>Svorky bez štítku, označenia, výrobcu alebo odkazu na výrobcu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="78"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="95"/>
         <source>Leave out junctions</source>
         <translation>Vynechať spoje</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.ui" line="106"/>
+        <location filename="../sources/ui/bomexportdialog.ui" line="123"/>
         <source>Preview</source>
         <translation>Náhľad</translation>
     </message>
@@ -1321,7 +1331,7 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
     </message>
     <message>
         <location filename="../sources/ui/bomexportdialog.cpp" line="94"/>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="238"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="245"/>
         <source>Error</source>
         <translation>Chyba</translation>
     </message>
@@ -1349,73 +1359,73 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
         <translation>Označenie množstva</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="186"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="188"/>
         <source>Total</source>
         <comment>last line of the parts list with prices</comment>
         <translation>Celkovo</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="196"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="198"/>
         <source>No.</source>
         <translation>č.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="197"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="199"/>
         <source>Quantity</source>
         <translation>Množstvo</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="198"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="200"/>
         <source>Name</source>
         <translation>Názov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="199"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="201"/>
         <source>Part number</source>
         <translation>Číslo dielu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="200"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="207"/>
         <source>References</source>
         <translation>Referencie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="201"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="208"/>
         <source>Manufacturer</source>
         <translation>Výrobca</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="202"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="209"/>
         <source>Unit</source>
         <translation>Jednotka</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="203"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="210"/>
         <source>Unit price</source>
         <translation>Jednotková cena</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="204"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="211"/>
         <source>Total price</source>
         <translation>Celková cena</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="205"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="212"/>
         <source>Labour time [h]</source>
         <translation>Pracovný čas [h]</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="206"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="213"/>
         <source>Total labour [h]</source>
         <translation>Celkový pracovný čas [h]</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="232"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="239"/>
         <source>Request refused</source>
         <translation>Žiadosť zamietnutá</translation>
     </message>
     <message>
-        <location filename="../sources/ui/bomexportdialog.cpp" line="239"/>
+        <location filename="../sources/ui/bomexportdialog.cpp" line="246"/>
         <source>Error in the request:
 %1</source>
         <translation>Chyba v požiadavke:
@@ -1485,7 +1495,7 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
 <context>
     <name>BatchCommand</name>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepart.cpp" line="1965"/>
+        <location filename="../sources/cable/cablepart.cpp" line="1978"/>
         <source>Move %n cable(s)</source>
         <comment>Un geste déplace plusieurs lignes à la fois.</comment>
         <translation>
@@ -1612,13 +1622,13 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
     <name>BridgeCopy</name>
     <message>
         <location filename="../sources/copyfragment.cpp" line="99"/>
-        <location filename="../sources/diagramview.cpp" line="883"/>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="687"/>
+        <location filename="../sources/diagramview.cpp" line="903"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="716"/>
         <source>Paste a bridge</source>
         <translation>Vložiť prepojku</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1114"/>
+        <location filename="../sources/diagramview.cpp" line="1140"/>
         <source>Duplicate a bridge</source>
         <translation>Duplikovať prepojku</translation>
     </message>
@@ -1879,13 +1889,13 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
     <message>
         <location filename="../sources/copyfragment.cpp" line="89"/>
         <location filename="../sources/copyfragment.cpp" line="148"/>
-        <location filename="../sources/diagramview.cpp" line="868"/>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="674"/>
+        <location filename="../sources/diagramview.cpp" line="888"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="703"/>
         <source>Paste a cable</source>
         <translation>Vložiť kábel</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1109"/>
+        <location filename="../sources/diagramview.cpp" line="1135"/>
         <source>Duplicate a cable</source>
         <translation>Duplikovať kábel</translation>
     </message>
@@ -1912,8 +1922,8 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
     <name>CableCreateDialog</name>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="195"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1051"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1346"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1071"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1367"/>
         <source>Cable</source>
         <translation>Kábel</translation>
     </message>
@@ -2020,7 +2030,7 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
     </message>
     <message>
         <location filename="../sources/cable/cablecreatedialog.cpp" line="493"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="606"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="626"/>
         <source>Designation</source>
         <translation>Označenie</translation>
     </message>
@@ -2035,67 +2045,67 @@ Poznámka: tieto možnosti nepovoľujú ani neblokujú samotné automatické č�
         <translation>Umiestnenie (+)</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="607"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="627"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="608"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="628"/>
         <source>Cores</source>
         <translation>Žily</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="609"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="629"/>
         <source>Plant</source>
         <translation>Inštalácia</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="610"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="630"/>
         <source>Location</source>
         <translation>Umiestnenie</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="622"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="642"/>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="684"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="704"/>
         <source>This type has fewer cores than this cable: %1 instead of %2. The cores beyond %1 leave the cable and their marks disappear from the drawing.</source>
         <translation>Tento typ má menej žíl než tento kábel: %1 namiesto %2. Žily nad rámec počtu %1 z kábla vystupujú a ich označenia z výkresu miznú.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="691"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="711"/>
         <source>Too many cores selected: the type offers only %1, %2 conductors are recognized</source>
         <translation>Vybraných je príliš veľa žíl: typ ponúka len %1, rozpoznaných vodičov je %2</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="698"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="718"/>
         <source>Only %1 free cores, %2 requested</source>
         <translation>Len %1 voľných žíl, požadovaných %2</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="727"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="747"/>
         <source>No cable type available: configure the cable type file in the preferences.</source>
         <translation>Nie je k dispozícii žiadny typ kábla: nakonfigurujte súbor typov káblov v nastaveniach.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="742"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="762"/>
         <source>Choose a cable type.</source>
         <translation>Vyberte typ kábla.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="743"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="763"/>
         <source>Choose an existing cable.</source>
         <translation>Vyberte existujúci kábel.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="756"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="776"/>
         <source>%1 cores instead of %2: the extra cores stay unplaced.</source>
         <translation>%1 žíl namiesto %2: zvyšné žily zostanú neumiestnené.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1045"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1065"/>
         <source>%n crossed conductor(s) already bound to another cable
 
 If you confirm, the other cable will lose these cores. Do you want to continue?</source>
@@ -2113,14 +2123,14 @@ Ak potvrdíte, druhý kábel o tieto žily príde. Chcete pokračovať?</numerus
         </translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1181"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1257"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1202"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1278"/>
         <source>Cannot be written</source>
         <translation>Nedá sa zapísať</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1182"/>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1258"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1203"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1279"/>
         <source>Cannot write to the file:
 %1
 %2</source>
@@ -2129,7 +2139,7 @@ Ak potvrdíte, druhý kábel o tieto žily príde. Chcete pokračovať?</numerus
 %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1339"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1360"/>
         <source>%n core(s) of this cable bound to a conductor. With the chosen type, they leave this cable and their mark disappears from the drawing. Continue?</source>
         <comment>ask before cores lose the mark they show on the drawing</comment>
         <translation>
@@ -2272,17 +2282,16 @@ Ak potvrdíte, druhý kábel o tieto žily príde. Chcete pokračovať?</numerus
         <translation>Výrobca</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cablelistrows.cpp" line="196"/>
         <source>Part number</source>
-        <translation>Číslo dielu</translation>
+        <translation type="vanished">Číslo dielu</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cablelistrows.cpp" line="197"/>
+        <location filename="../sources/cablelist/cablelistrows.cpp" line="198"/>
         <source>Comment</source>
         <translation>Poznámka</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cablelistrows.cpp" line="198"/>
+        <location filename="../sources/cablelist/cablelistrows.cpp" line="199"/>
         <source>Cross-section</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2418,46 +2427,46 @@ Chcete ich tiež prečíslovať?</numerusform>
 <context>
     <name>CablePart</name>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2646"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2659"/>
         <source>Yes</source>
         <comment>Prendre le conducteur à l&apos;autre câble.</comment>
         <translation>Áno</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2649"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2662"/>
         <source>No</source>
         <comment>Laisser le conducteur à l&apos;autre câble, on ne change rien.</comment>
         <translation>Nie</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2652"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2665"/>
         <source>Cancel</source>
         <comment>Annuler le geste entier : rien n&apos;est écrit, la ligne et ses couleurs reviennent où elles étaient.</comment>
         <translation>Zrušiť</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2688"/>
-        <location filename="../sources/cable/cablepart.cpp" line="2746"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2701"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2759"/>
         <source>This conductor is already described by another cable. Do you want to assign it to cable %1?</source>
         <comment>Un conducteur ne peut appartenir qu&apos;à un câble : on demande avant de le prendre à l&apos;autre.</comment>
         <translation>Tento vodič je už priradený k inému káblu. Chcete ho priradiť ku káblu %1?</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2690"/>
-        <location filename="../sources/cable/cablepart.cpp" line="2748"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2703"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2761"/>
         <source>This conductor is already described by cable %1. Do you want to assign it to cable %2?</source>
         <comment>Un conducteur ne peut appartenir qu&apos;à un câble : on demande avant de le prendre à l&apos;autre.</comment>
         <translation>Tento vodič je už opísaný káblom %1. Chcete ho priradiť ku káblu %2?</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2699"/>
-        <location filename="../sources/cable/cablepart.cpp" line="2741"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2712"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2754"/>
         <source>Conductor already assigned</source>
         <comment>Un conducteur ne peut appartenir qu&apos;à un câble.</comment>
         <translation>Vodič je už priradený</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepart.cpp" line="2742"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2755"/>
         <source>Conductors already assigned</source>
         <comment>Plusieurs conducteurs sont pris en une seule fois.</comment>
         <translation>
@@ -2467,7 +2476,7 @@ Chcete ich tiež prečíslovať?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepart.cpp" line="2751"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2764"/>
         <source>%n conductors are already described by other cables. Do you want to assign them to cable %1?</source>
         <comment>On prend plusieurs conducteurs à la fois : on demande avant de les prendre aux autres câbles.</comment>
         <translation>
@@ -2477,7 +2486,7 @@ Chcete ich tiež prečíslovať?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepart.cpp" line="2753"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2766"/>
         <source>%n conductors are already described by cable %1. Do you want to assign them to cable %2?</source>
         <comment>On prend plusieurs conducteurs à la fois : on demande avant de les prendre à l&apos;autre câble.</comment>
         <translation>
@@ -2490,59 +2499,59 @@ Chcete ich tiež prečíslovať?</numerusform>
 <context>
     <name>CablePropertiesDialog</name>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="66"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="68"/>
         <source>Cable</source>
         <translation>Kábel</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="85"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="95"/>
         <source>Unplaced cores:</source>
         <translation>Neumiestnené žily:</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="89"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="99"/>
         <source>Double-click a core to place it on the line: the line follows the mouse and a click leaves it where you aimed.</source>
         <translation>Dvojitým kliknutím umiestnite žilu na čiaru: čiara nasleduje kurzor myši a kliknutím ju umiestnite na zvolené miesto.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="108"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Core</source>
         <translation type="unfinished">Žila</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="108"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Color</source>
         <translation type="unfinished">Farba</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="108"/>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="372"/>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="385"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="388"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="401"/>
         <source>Wire</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="108"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
         <source>Spare</source>
         <translation type="unfinished">Rezerva</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="113"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="123"/>
         <source>Choose the wire of a core: the core that was on it takes this core&apos;s place. A free core can be marked as a spare: drawing a cable gives it to a wire only when no other core is left.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="118"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="128"/>
         <source>Cores:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="159"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="175"/>
         <source>No cable.</source>
         <translation>Žiadny kábel.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="163"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="179"/>
         <source>%1 of %2 cores wired to a conductor</source>
         <comment>how many cores of this cable are wired</comment>
         <translation>
@@ -2552,33 +2561,33 @@ Chcete ich tiež prečíslovať?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="217"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="233"/>
         <source>Core %1</source>
         <translation>Žila %1</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="218"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="234"/>
         <source>Core %1 — %2</source>
         <translation>Žila %1 — %2</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="221"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="237"/>
         <source>%1 (spare)</source>
         <extracomment>a free core marked as a spare, %1 is &quot;Core 4 — GY&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="282"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="298"/>
         <source>Place this core on the line</source>
         <translation>Umiestniť túto žilu na čiaru</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="358"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="374"/>
         <source>Edit a cable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="484"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="500"/>
         <source>Not on a wire</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2635,141 +2644,144 @@ Chcete ich tiež prečíslovať?</numerusform>
 <context>
     <name>CablePropertiesWidget</name>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="52"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="53"/>
         <source>Drawing</source>
         <comment>column header: the drawing shows this field</comment>
         <translation>Výkres</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="55"/>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="113"/>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="160"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="56"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="124"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="171"/>
         <source>Tick to write this field on the drawing.</source>
         <comment>tooltip of the tick before each field</comment>
         <translation>Zaškrtnite, ak chcete toto pole zapísať do výkresu.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="61"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="62"/>
         <source>Designation</source>
         <translation>Označenie</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="64"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="65"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="74"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="75"/>
         <source>Choose the type of this cable from the list of cable types…</source>
         <translation>Vyberte typ tohto kábla zo zoznamu typov káblov…</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="81"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="82"/>
         <source>Plant (=)</source>
         <translation>Inštalácia (=)</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="83"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="84"/>
         <source>Location (+)</source>
         <translation>Umiestnenie (+)</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="85"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="86"/>
         <source>Length</source>
         <translation>Dĺžka</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="90"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="94"/>
         <source>Manufacturer</source>
         <translation>Výrobca</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="91"/>
         <source>Part number</source>
-        <translation>Číslo dielu</translation>
+        <translation type="vanished">Číslo dielu</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="93"/>
         <source>The number this cable is ordered by. The parts list counts the cable under it, like the part number of an element.</source>
-        <translation>Číslo, pod ktorým sa tento kábel objednáva. V zozname dielov je kábel vedený pod týmto číslom, podobne ako číslo dielu pri akomkoľvek inom prvku.</translation>
+        <translation type="vanished">Číslo, pod ktorým sa tento kábel objednáva. V zozname dielov je kábel vedený pod týmto číslom, podobne ako číslo dielu pri akomkoľvek inom prvku.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="96"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
+        <source>The number this cable is ordered by. The parts list counts the cable under it, like the order number of an element.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
         <source>Cross-section</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="98"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="109"/>
         <source>The cross-section of each core, for example 1.5 mm². The wires which are cores of this cable take it as theirs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="102"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="113"/>
         <source>Comment</source>
         <translation>Poznámka</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="107"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="118"/>
         <source>Core colors</source>
         <translation>Farby žíl</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="109"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="120"/>
         <source>The font of the colors of all the cores of this cable, written along the line.</source>
         <translation>Písmo farieb všetkých žíl tohto kábla, vypísaných pozdĺž čiary.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="124"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="135"/>
         <source>Text position</source>
         <translation>Poloha textu</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="125"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="136"/>
         <source>Shifts all the cable text: plant, location and designation on one side, type and length on the other. The line, the slashes and the wiring stay in place. 10 px make one grid cell.</source>
         <translation>Posúva všetky texty kábla: inštaláciu, umiestnenie a označenie na jednu stranu, typ a dĺžku na druhú. Čiara, lomky a zapojenie zostávajú na mieste. 10 px tvorí jednu bunku mriežky.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="132"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="143"/>
         <source>Core colors position</source>
         <translation>Poloha farieb žíl</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="133"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="144"/>
         <source>Shifts the core colors relative to their slashes. The slashes, the entries and the wiring stay in place. 10 px make one grid cell.</source>
         <translation>Posúva označenie farieb žíl vzhľadom na ich lomky. Lomky, prívody a zapojenie zostávajú na mieste. 10 px tvorí jednu bunku mriežky.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="276"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="287"/>
         <source>X :</source>
         <translation>X:</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="278"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="289"/>
         <source>Y :</source>
         <translation>Y:</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="332"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="343"/>
         <source>%1 pt</source>
         <translation>%1 b.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="335"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="346"/>
         <source>Font, size and style of the core colors.</source>
         <translation>Typ písma, veľkosť a štýl farieb žíl.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="336"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="347"/>
         <source>Font, size, style and alignment of this text.</source>
         <translation>Typ písma, veľkosť, štýl a zarovnanie tohto textu.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="340"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="351"/>
         <source>Set for this cable.</source>
         <translation>Nastavené pre tento kábel.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertieswidget.cpp" line="341"/>
+        <location filename="../sources/cable/cablepropertieswidget.cpp" line="352"/>
         <source>Value defined in the preferences.</source>
         <translation>Hodnota definovaná v predvoľbách.</translation>
     </message>
@@ -2936,67 +2948,67 @@ Chcete ich tiež prečíslovať?</numerusform>
 <context>
     <name>CableTypeEntryDialog</name>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1449"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1476"/>
         <source>New entry</source>
         <translation>Nový záznam</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1453"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1480"/>
         <source>Enter the cable type to add. Fields left empty stay empty in the file.</source>
         <translation>Zadajte typ kábla, ktorý chcete pridať. Polia, ktoré zostanú prázdne, zostanú prázdne aj v súbore.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1477"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1504"/>
         <source>How many cores this type has. The dash means the file does not specify.</source>
         <translation>Koľko žíl má tento typ. Pomlčka znamená, že v súbore to nie je uvedené.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1488"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1515"/>
         <source>The color of each core, separated by a comma and in the order of the cores.</source>
         <translation>Farba každej žily, oddelená čiarkou v poradí jednotlivých žíl.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1514"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1541"/>
         <source>Save</source>
         <translation>Uložiť</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1515"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1542"/>
         <source>Cancel</source>
         <translation>Zrušiť</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1579"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1606"/>
         <source>Add the colors of the cores, in the order of the cores</source>
         <translation>Pridať farby žíl v poradí žíl</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1596"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1623"/>
         <source>Remove the last color</source>
         <translation>Odstrániť poslednú farbu</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1601"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1628"/>
         <source>Clear</source>
         <translation>Vymazať</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1683"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1710"/>
         <source>Edit entry</source>
         <translation>Upraviť záznam</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1686"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1713"/>
         <source>Edit the cable type selected in the list. Fields left empty stay empty in the file.</source>
         <translation>Upravte typ kábla vybraný v zozname. Polia ponechané prázdne zostanú v súbore prázdne.</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1718"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1745"/>
         <source>No details</source>
         <translation>Žiadne podrobnosti</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1719"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1746"/>
         <source>Enter at least one detail to create an entry.</source>
         <translation>Zadajte aspoň jeden údaj, aby ste vytvorili záznam.</translation>
     </message>
@@ -3004,67 +3016,67 @@ Chcete ich tiež prečíslovať?</numerusform>
 <context>
     <name>CableTypeList</name>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="357"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="358"/>
         <source>Designation</source>
         <translation>Označenie</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="372"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="427"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="359"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="395"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="450"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="360"/>
         <source>Number of cores</source>
         <translation>Počet žíl</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="375"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="429"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="361"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="398"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="452"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="362"/>
         <source>Core colors</source>
         <translation>Farebné značenie žíl</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="363"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="364"/>
         <source>Cable section</source>
         <translation>Prierez kábla</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="365"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="366"/>
         <source>Sheath color</source>
         <translation>Farba plášťa</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="504"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="528"/>
         <source>Cables</source>
         <translation type="unfinished">Káble</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="702"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="999"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="726"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1023"/>
         <source>No receiver for the cable types file.</source>
         <translation>Chýba cieľ pre súbor typov káblov.</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="829"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="853"/>
         <source>Cannot create the folder %1 for the cable types file.</source>
         <translation>Nie je možné vytvoriť priečinok %1 pre súbor typov káblov.</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="880"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="926"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="1062"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="1110"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="1192"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="904"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="950"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1091"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1139"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1221"/>
         <source>The file contains no header: missing columns.</source>
         <translation>Súbor neobsahuje hlavičku: chýbajú stĺpce.</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="944"/>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="1138"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="968"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="1167"/>
         <source>This entry no longer exists in the file: it may have been modified in the meantime.</source>
         <translation>Tento záznam v súbore už neexistuje: medzitým mohol byť upravený.</translation>
     </message>
     <message>
-        <location filename="../sources/cablelist/cabletypelist.cpp" line="971"/>
+        <location filename="../sources/cablelist/cabletypelist.cpp" line="995"/>
         <source>The file already exists and is not empty.</source>
         <translation>Súbor už existuje a nie je prázdny.</translation>
     </message>
@@ -3072,12 +3084,12 @@ Chcete ich tiež prečíslovať?</numerusform>
 <context>
     <name>ChangeCableCoresCommand</name>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2250"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2263"/>
         <source>Place a cable core</source>
         <translation>Umiestniť žilu kábla</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepart.cpp" line="2295"/>
+        <location filename="../sources/cable/cablepart.cpp" line="2308"/>
         <source>Remove a core from the line</source>
         <translation>Odstrániť žilu z kábla</translation>
     </message>
@@ -3087,7 +3099,7 @@ Chcete ich tiež prečíslovať?</numerusform>
         <translation>Presunúť žilu kábla</translation>
     </message>
     <message>
-        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="330"/>
+        <location filename="../sources/cable/cablepropertiesdialog.cpp" line="346"/>
         <source>Change the wires of cable cores</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3111,7 +3123,7 @@ Chcete ich tiež prečíslovať?</numerusform>
 <context>
     <name>ChangeCableTypeCommand</name>
     <message>
-        <location filename="../sources/cable/cablecreatedialog.cpp" line="1406"/>
+        <location filename="../sources/cable/cablecreatedialog.cpp" line="1433"/>
         <location filename="../sources/cable/editcablecommand.cpp" line="285"/>
         <source>Change the cable type</source>
         <translation>Zmeniť typ kábla</translation>
@@ -3129,25 +3141,25 @@ Chcete ich tiež prečíslovať?</numerusform>
 <context>
     <name>CheckFixes</name>
     <message>
-        <location filename="../sources/projectcheck/checkfixes.cpp" line="99"/>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="102"/>
         <source>Link it to the report %1 on folio %2</source>
         <extracomment>%1 is the key of the reports (a label or a wire function), %2 a folio</extracomment>
         <translation>Prepojiť s odkazom %1 na liste %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/checkfixes.cpp" line="129"/>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="143"/>
         <source>Link it to %1 on folio %2</source>
         <extracomment>%1 is the device&apos;s label, %2 a folio</extracomment>
         <translation>Prepojiť s %1 na liste %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/checkfixes.cpp" line="152"/>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="166"/>
         <source>Give it number %1 of %2</source>
         <extracomment>%1 is a number, %2 the name of an element numbering</extracomment>
         <translation>Prideliť číslo %1 z %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/checkfixes.cpp" line="155"/>
+        <location filename="../sources/projectcheck/checkfixes.cpp" line="169"/>
         <source>Give it the label %1</source>
         <extracomment>%1 is a label, such as &quot;-K3&quot;</extracomment>
         <translation>Prideliť štítok %1</translation>
@@ -3364,53 +3376,53 @@ Oprava: %2</translation>
         <translation>Nič sa nenašlo.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="537"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="542"/>
         <source>List this finding again</source>
         <translation>Znova zobraziť toto zistenie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="543"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="548"/>
         <source>Accept this finding...</source>
         <translation>Akceptovať toto zistenie...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="544"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="549"/>
         <source>The finding is not listed any more in this project, until Options &gt; Show accepted findings.</source>
         <translation>Zistenie sa už v tomto projekte nezobrazuje, kým nezapnete Možnosti &gt; Zobraziť akceptované zistenia.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="550"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="555"/>
         <source>Accept this finding</source>
         <translation>Akceptovať toto zistenie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="551"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="556"/>
         <source>Why it is right as it is (kept in the project):</source>
         <translation>Prečo je to v poriadku tak, ako to je (uloží sa do projektu):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="559"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="564"/>
         <source>Fix: %1</source>
         <extracomment>%1 is what the correction does, such as &quot;Link it to -K1 on folio 3&quot;</extracomment>
         <translation>Oprava: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="569"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="574"/>
         <source>Switch this check off for this project</source>
         <translation>Vypnúť túto kontrolu pre tento projekt</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="570"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="575"/>
         <source>Switch this check on for this project</source>
         <translation>Zapnúť túto kontrolu pre tento projekt</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="635"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="592"/>
         <source>This is no longer in the project. Run the checks again.</source>
         <translation>Toto sa už v projekte nenachádza. Spustite kontroly znova.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="686"/>
+        <location filename="../sources/ui/checkpaneldockwidget.cpp" line="700"/>
         <source>Done: %1. %2</source>
         <extracomment>%1 is what the correction did, %2 the summary of the new run</extracomment>
         <translation>Hotovo: %1. %2</translation>
@@ -3642,7 +3654,7 @@ Oprava: %2</translation>
 <context>
     <name>Conductor</name>
     <message numerus="yes">
-        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="2091"/>
+        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="2226"/>
         <source>Move the texts of %n wire(s) to the IEC side</source>
         <comment>undo caption</comment>
         <translation>
@@ -3652,13 +3664,13 @@ Oprava: %2</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="3061"/>
+        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="3210"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="3091"/>
+        <location filename="../sources/qetgraphicsitem/conductor.cpp" line="3240"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti viacerých vodičov</translation>
@@ -3763,7 +3775,7 @@ Oprava: %2</translation>
         <translation>Iná farba…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="207"/>
+        <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="211"/>
         <source>Change the colour of %n conductors</source>
         <comment>undo caption</comment>
         <translation>
@@ -3773,7 +3785,7 @@ Oprava: %2</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="241"/>
+        <location filename="../sources/ui/conductorcolortoolbutton.cpp" line="245"/>
         <source>Choose a conductor color</source>
         <translation>Vyberte farbu vodiča</translation>
     </message>
@@ -3814,13 +3826,13 @@ Oprava: %2</translation>
         <translation>Blokovať globálne prepísanie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="112"/>
+        <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="116"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="149"/>
+        <location filename="../sources/ui/conductorpropertiesdialog.cpp" line="153"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti viacerých vodičov</translation>
@@ -3844,13 +3856,13 @@ Oprava: %2</translation>
         <translation>Úprava vykonaná na celom potenciáli ponechá tento vodič bez zmeny. Ostatné vodiče potenciálu sa upravia ako obvykle a žiadny ďalší vodič nie je blokovaný.</translation>
     </message>
     <message>
-        <location filename="../sources/conductormultiedit.h" line="243"/>
+        <location filename="../sources/conductormultiedit.h" line="246"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/conductormultiedit.h" line="245"/>
+        <location filename="../sources/conductormultiedit.h" line="248"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti viacerých vodičov</translation>
@@ -6385,12 +6397,12 @@ Pokračovať?</translation>
 <context>
     <name>DiagramEventAddElement</name>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="392"/>
+        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="393"/>
         <source>insert %1</source>
         <translation>vložiť %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="570"/>
+        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="571"/>
         <source>%n symbol(s) along the drag</source>
         <translation>
             <numerusform>%n symbol pozdĺž ťahania</numerusform>
@@ -6399,7 +6411,7 @@ Pokračovať?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="628"/>
+        <location filename="../sources/diagramevent/diagrameventaddelement.cpp" line="629"/>
         <source>insert %1 × %2</source>
         <translation>vložiť %1 × %2</translation>
     </message>
@@ -6415,25 +6427,25 @@ Pokračovať?</translation>
 <context>
     <name>DiagramEventAddPaste</name>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="381"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="393"/>
         <source>Original position (X+Y locked)</source>
         <comment>status bar lock state</comment>
         <translation>Pôvodná poloha (X+Y zamknuté)</translation>
     </message>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="383"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="395"/>
         <source>Original X locked (move along Y)</source>
         <comment>status bar lock state</comment>
         <translation>Pôvodná hodnota X uzamknutá (pohyb pozdĺž osi Y)</translation>
     </message>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="385"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="397"/>
         <source>Original Y locked (move along X)</source>
         <comment>status bar lock state</comment>
         <translation>Pôvodná os Y uzamknutá (pohyb pozdĺž osi X)</translation>
     </message>
     <message>
-        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="388"/>
+        <location filename="../sources/diagramevent/diagrameventaddpaste.cpp" line="400"/>
         <source>Click to place, Esc or right-click to cancel. [%1]: lock X, [%2]: lock Y, [%1]+[%2]: original position</source>
         <comment>status bar tip while positioning a paste</comment>
         <translation>Kliknutím umiestnite, klávesom Esc alebo pravým tlačidlom myši zrušíte. [%1]: uzamknúť X, [%2]: uzamknúť Y, [%1]+[%2]: pôvodná poloha</translation>
@@ -7018,51 +7030,51 @@ Hold Shift and drag to move this text on its own</source>
 <context>
     <name>DiagramView</name>
     <message>
-        <location filename="../sources/diagramview.cpp" line="166"/>
+        <location filename="../sources/diagramview.cpp" line="167"/>
         <source>Paste Here</source>
         <comment>context menu action</comment>
         <translation>Vložiť tu</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="140"/>
+        <location filename="../sources/diagramview.cpp" line="141"/>
         <source>In this area you conceive your diagrams by adding elements and conductors between their terminals. You may also add independent texts.</source>
         <comment>&quot;What&apos;s this?&quot; tip</comment>
         <translation>V tejto oblasti vytvárate svoje schémy pridávaním prvkov a vodičov medzi ich svorky. Môžete tiež pridávať samostatné texty.</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="169"/>
+        <location filename="../sources/diagramview.cpp" line="170"/>
         <source>Multiple paste</source>
         <translation>Viacnásobné vloženie</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="176"/>
+        <location filename="../sources/diagramview.cpp" line="177"/>
         <source>Create a template</source>
         <comment>context menu action</comment>
         <translation>Vytvoriť šablónu</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="180"/>
+        <location filename="../sources/diagramview.cpp" line="181"/>
         <source>Make a cabinet thumbnail</source>
         <comment>context menu action</comment>
         <translation>Vytvoriť miniatúru</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="184"/>
+        <location filename="../sources/diagramview.cpp" line="185"/>
         <source>Sheet reference</source>
         <translation>Odkaz na list</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="531"/>
+        <location filename="../sources/diagramview.cpp" line="532"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="572"/>
+        <location filename="../sources/diagramview.cpp" line="573"/>
         <source>Add an image</source>
         <translation>Pridať obrázok</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/diagramview.cpp" line="573"/>
+        <location filename="../sources/diagramview.cpp" line="574"/>
         <source>Add %n image(s)</source>
         <translation>
             <numerusform>Pridať %n obrázok</numerusform>
@@ -7071,64 +7083,64 @@ Hold Shift and drag to move this text on its own</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="580"/>
+        <location filename="../sources/diagramview.cpp" line="581"/>
         <source>Images not added</source>
         <translation>Obrázky neboli pridané</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="581"/>
+        <location filename="../sources/diagramview.cpp" line="582"/>
         <source>These files could not be added:</source>
         <translation>Tieto súbory nebolo možné pridať:</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1410"/>
+        <location filename="../sources/diagramview.cpp" line="1436"/>
         <source>X: %1 Y: %2</source>
         <translation>X: %1 Y: %2</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="1867"/>
+        <location filename="../sources/diagramview.cpp" line="1893"/>
         <source>Connect the selected terminals</source>
         <translation>Spojiť vybrané svorky</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="2322"/>
+        <location filename="../sources/diagramview.cpp" line="2348"/>
         <source>Untitled</source>
         <comment>what to display for untitled diagrams</comment>
         <translation>Bez názvu</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3647"/>
+        <location filename="../sources/diagramview.cpp" line="3674"/>
         <source>Assign to layer</source>
         <translation>Priradiť k vrstve</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3695"/>
+        <location filename="../sources/diagramview.cpp" line="3722"/>
         <source>&lt;None&gt;</source>
         <translation>&lt;None&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3797"/>
+        <location filename="../sources/diagramview.cpp" line="3824"/>
         <source>Drawing style</source>
         <translation>Štýl vykreslenia</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3812"/>
+        <location filename="../sources/diagramview.cpp" line="3839"/>
         <source>Schematic</source>
         <translation>Schematický</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3813"/>
+        <location filename="../sources/diagramview.cpp" line="3840"/>
         <source>Realistic (push-in)</source>
         <translation>Realistický (bezskrutkový push-in)</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3814"/>
+        <location filename="../sources/diagramview.cpp" line="3841"/>
         <source>Realistic (screw)</source>
         <translation>Realistický (skrutkový)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/diagramview.cpp" line="3837"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5012"/>
+        <location filename="../sources/diagramview.cpp" line="3864"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5044"/>
         <source>Change the drawing style of %n terminal plan(s)</source>
         <translation>
             <numerusform>Zmeniť štýl vykreslenia %n plánu svorkovnice</numerusform>
@@ -7137,79 +7149,79 @@ Hold Shift and drag to move this text on its own</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3883"/>
+        <location filename="../sources/diagramview.cpp" line="3910"/>
         <source>Remove this core from the line</source>
         <translation>Odstrániť túto žilu z čiary</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3931"/>
+        <location filename="../sources/diagramview.cpp" line="3958"/>
         <source>Align to this item</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3933"/>
+        <location filename="../sources/diagramview.cpp" line="3960"/>
         <source>Align left</source>
         <translation type="unfinished">Zarovnať doľava</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3934"/>
+        <location filename="../sources/diagramview.cpp" line="3961"/>
         <source>Centre horizontally</source>
         <translation type="unfinished">Vycentrovať vodorovne</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3935"/>
+        <location filename="../sources/diagramview.cpp" line="3962"/>
         <source>Align right</source>
         <translation type="unfinished">Zarovnať doprava</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3936"/>
+        <location filename="../sources/diagramview.cpp" line="3963"/>
         <source>Align top</source>
         <translation type="unfinished">Zarovnať nahor</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3937"/>
+        <location filename="../sources/diagramview.cpp" line="3964"/>
         <source>Centre vertically</source>
         <translation type="unfinished">Vycentrovať zvislo</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="3938"/>
+        <location filename="../sources/diagramview.cpp" line="3965"/>
         <source>Align bottom</source>
         <translation type="unfinished">Zarovnať na spodok</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4093"/>
+        <location filename="../sources/diagramview.cpp" line="4120"/>
         <source>Unlock layer &quot;%1&quot;</source>
         <translation>Odomknúť vrstvu &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4302"/>
+        <location filename="../sources/diagramview.cpp" line="4329"/>
         <source>Registered template</source>
         <translation>Registrovaná šablóna</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4303"/>
+        <location filename="../sources/diagramview.cpp" line="4330"/>
         <source>The template has been successfully saved as :
 %1</source>
         <translation>Šablóna bola úspešne uložená ako:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4306"/>
+        <location filename="../sources/diagramview.cpp" line="4333"/>
         <source>Error</source>
         <translation>Chyba</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="4306"/>
+        <location filename="../sources/diagramview.cpp" line="4333"/>
         <source>The file could not be written.</source>
         <translation>Súbor sa nepodarilo uložiť</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="255"/>
+        <location filename="../sources/diagramview.cpp" line="256"/>
         <source>Choose the new color for this conductor</source>
         <translation>Vybrať novú farbu pre tento vodič</translation>
     </message>
     <message>
-        <location filename="../sources/diagramview.cpp" line="278"/>
+        <location filename="../sources/diagramview.cpp" line="279"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti vodiča</translation>
@@ -7767,17 +7779,17 @@ Hold Shift and drag to move this text on its own</source>
 <context>
     <name>DynamicElementTextItem</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="111"/>
+        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="112"/>
         <source>Text</source>
         <translation>Text</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="122"/>
+        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="123"/>
         <source>Edit an element text</source>
         <translation>Upraviť text prvku</translation>
     </message>
     <message>
-        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="1531"/>
+        <location filename="../sources/qetgraphicsitem/dynamicelementtextitem.cpp" line="1612"/>
         <source>Resize an element text</source>
         <translation>Zmeniť veľkosť textu</translation>
     </message>
@@ -8341,12 +8353,12 @@ Hold Shift and drag to move this text on its own</source>
 <context>
     <name>EditorDelegate</name>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="80"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="87"/>
         <source>e.g. 80.5</source>
         <translation>napr. 80.5</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="81"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="88"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
         <translation>Desatinné číslo s bodkou ako oddeľovačom (napr. 80.5)</translation>
     </message>
@@ -8662,7 +8674,7 @@ Hold Shift and drag to move this text on its own</source>
 <context>
     <name>Element</name>
     <message>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="3802"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="3980"/>
         <source>Automatically number an element</source>
         <comment>undo caption</comment>
         <translation>Automaticky očíslovať prvok</translation>
@@ -9141,12 +9153,12 @@ Zobrazovaný názov prvku sa upravuje samostatne vo vlastnostiach prvku.</transl
         <translation>Vyberte položku zo zoznamu materiálov.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfopartwidget.cpp" line="77"/>
+        <location filename="../sources/ui/elementinfopartwidget.cpp" line="78"/>
         <source>e.g. 80.5</source>
         <translation>napr. 80.5</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfopartwidget.cpp" line="78"/>
+        <location filename="../sources/ui/elementinfopartwidget.cpp" line="79"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
         <translation>Desatinné číslo s bodkou ako oddeľovačom (napr. 80.5)</translation>
     </message>
@@ -9169,17 +9181,17 @@ Zobrazovaný názov prvku sa upravuje samostatne vo vlastnostiach prvku.</transl
         <translation>Informácie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="547"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="563"/>
         <source>Add a custom property</source>
         <translation>Pridať vlastnú vlastnosť</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="555"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="571"/>
         <source>Function separation</source>
         <translation>Rozdelenie podľa funkcie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="559"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="575"/>
         <source>Exclude from the bill of materials</source>
         <translation>Vylúčiť z kusovníka</translation>
     </message>
@@ -9189,123 +9201,123 @@ Zobrazovaný názov prvku sa upravuje samostatne vo vlastnostiach prvku.</transl
         <translation>Pomôcka na kreslenie (bod prerušenia) nemá označenie: netlačí sa a vynecháva sa zo všetkých zoznamov.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="564"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="580"/>
         <source>Not part of the box around it</source>
         <translation>Nie je súčasťou okolitého rámčeka</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="567"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="583"/>
         <source>For a symbol drawn inside a structure box that it does not belong to (IEC 61082-1, 7.1.6.5). It takes no plant, location or prefix from the box, and its name is drawn with &quot;&gt;&quot; in front.</source>
         <translation>Pre symbol nakreslený vo vnútri štruktúrneho rámčeka, do ktorého nepatrí (IEC 61082-1, 7.1.6.5). Nepreberá z rámčeka zariadenie, umiestnenie ani predponu a jeho názov sa vykresľuje so znakom &quot;&gt;&quot; na začiatku.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="782"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="798"/>
         <source>Information fields are disabled because not all selected elements support them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1060"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1090"/>
         <source>Automatic numbering</source>
         <translation>Automatické číslovanie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1067"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1097"/>
         <source>…</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1068"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1098"/>
         <source>Open the project&apos;s element numberings</source>
         <translation>Otvoriť číslovanie prvkov projektu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1100"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1130"/>
         <source>Freeze name</source>
         <translation>Zmraziť názov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1101"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1131"/>
         <source>A frozen name is not changed by automatic numbering, and its number is not given to another element.</source>
         <translation>Zmrazený názov sa automatickým číslovaním nemení a jeho číslo sa nepriraďuje inému prvku.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1138"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1233"/>
         <source>Show name</source>
         <translation>Zobraziť názov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1140"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1235"/>
         <source>Untick to not draw the name of this element on the sheet: its data is kept, and a terminal keeps its number.</source>
         <translation>Zrušte zaškrtnutie, ak nechcete, aby sa názov tohto prvku vykresľoval na výkrese: jeho údaje zostanú zachované a svorka si ponechá svoje číslo.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1170"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1265"/>
         <source>Clamping points:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1173"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1268"/>
         <source>1, 2, ... in pin order</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1174"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1269"/>
         <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;. Empty: the first is 1, the next 2, and so on. For one terminal block drawn on several folios.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1221"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1316"/>
         <source>Number</source>
         <translation>Číslo</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1225"/>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1289"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1320"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1384"/>
         <source>Only free numbers are offered: an element that must keep its real number can get it back if nobody else has it.</source>
         <translation>Ponúkajú sa len voľné čísla: prvok, ktorý si musí ponechať svoje pôvodné číslo, ho môže získať späť, ak ho nemá nikto iný.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1259"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1354"/>
         <source>%1  (current)</source>
         <translation>%1 (aktuálne)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1261"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1356"/>
         <source>— (unknown number)</source>
         <translation>— (neznáme číslo)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1265"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1360"/>
         <source>%1  →  %2</source>
         <translation>%1  →  %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1287"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1382"/>
         <source>The name is frozen: unfreeze it to change its number.</source>
         <translation>Názov je uzamknutý: ak chcete zmeniť jeho číslo, odomknite ho.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1288"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1383"/>
         <source>The number can be chosen when the element keeps its numbering.</source>
         <translation>Číslo možno zvoliť vtedy, keď si prvok zachováva svoje číslovanie.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1353"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1448"/>
         <source>None (name entered by hand)</source>
         <translation>Žiadne (názov zadaný ručne)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1372"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1467"/>
         <source>Custom formula: %1</source>
         <translation>Vlastný vzorec: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1412"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1507"/>
         <source>Frozen name</source>
         <translation>Uzamknutý názov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="1413"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="1508"/>
         <source>This element&apos;s name is frozen.
 Changing its numbering will replace or erase it.
 
@@ -9409,8 +9421,8 @@ Pokračovať?</translation>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="27"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="221"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="253"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1505"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1642"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1750"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1887"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
@@ -9508,8 +9520,8 @@ Pokračovať?</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="260"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1505"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1642"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1750"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1887"/>
         <source>Function</source>
         <translation>Funkcia</translation>
     </message>
@@ -9545,7 +9557,7 @@ Pokračovať?</translation>
     </message>
     <message>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="357"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="384"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="395"/>
         <source>Junction</source>
         <translation>Spojenie</translation>
     </message>
@@ -9580,440 +9592,536 @@ Pokračovať?</translation>
         <translation>Hodnoty</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="378"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="440"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1332"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="426"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1200"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1212"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1236"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1273"/>
+        <source>Cabinet layout picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="429"/>
+        <source>A picture of the device, drawn for it in a cabinet layout: an SVG, PNG or JPEG file, or another symbol of the collection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="476"/>
+        <source>Convert to SVG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="479"/>
+        <source>Embed the chosen symbol as an SVG, so the picture does not depend on the collection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="486"/>
+        <source>Choose…</source>
+        <translation type="unfinished">Vybrať…</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="496"/>
+        <source>Clear</source>
+        <translation type="unfinished">Vymazať</translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="389"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="451"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1577"/>
         <source>Simple</source>
         <translation>Jednoduchý</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="379"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="390"/>
         <source>Master</source>
         <translation>Nadriadený</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="380"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="391"/>
         <source>Slave</source>
         <translation>Podriadený</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="381"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="392"/>
         <source>Next sheet reference</source>
         <translation>Odkaz na nasledujúci list</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="382"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="393"/>
         <source>Previous sheet reference</source>
         <translation>Odkaz na predchádzajúci list</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="383"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="394"/>
         <source>Terminal block</source>
         <translation>Svorkovnica</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="385"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="396"/>
         <source>Thumbnail</source>
         <translation>Stručný popis</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="386"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="397"/>
         <source>Conductor definition</source>
         <translation>Definícia vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="430"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="441"/>
         <source>None (optional, e.g. 70, 80, EDV)</source>
         <translation>Žiadna (voliteľné, napr. 70, 80, EDV)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="435"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1323"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="446"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1568"/>
         <source>Switch normally open</source>
         <translation>Prepínač normálne otvorený</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="436"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1324"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="447"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1569"/>
         <source>Switch normally closed</source>
         <translation>Prepínač normálne zatvorený</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="437"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1325"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="448"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1570"/>
         <source>switch</source>
         <translation>Prepínač</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="438"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="449"/>
         <source>Other</source>
         <translation>Iné</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="439"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="450"/>
         <source>PLC slave</source>
         <translation>Podriadená jednotka PLC</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="441"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1333"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="452"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1578"/>
         <source>Power switch</source>
         <translation>Výkonový</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="442"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1334"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="453"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1579"/>
         <source>Switch-on delayed</source>
         <translation>Oneskorenie pri zapnutí</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="443"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1335"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="454"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1580"/>
         <source>Switch-off delayed</source>
         <translation>Oneskorenie pri vypnutí</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="444"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1336"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="455"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1581"/>
         <source>Switch-on  and off delayed</source>
         <translation>Oneskorenie pri zapnutí a pri vypnutí</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="447"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="458"/>
         <source>coil</source>
         <translation>Cievka</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="448"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="459"/>
         <source>Organ of protection</source>
         <translation>Ochrana</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="449"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="460"/>
         <source>Switch / button</source>
         <translation>Prepínač/Tlačidlo</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="450"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="461"/>
         <source>PLC module</source>
         <translation>PLC modul</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="454"/>
         <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="465"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="476"/>
         <source>Generic</source>
         <translation>Všeobecná</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="455"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="466"/>
         <source>Fuse</source>
         <translation>Poistka</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="456"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="467"/>
         <source>Sectionable</source>
         <translation>Rozpojiteľná</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="457"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="468"/>
         <source>Diode</source>
         <translation>Dióda</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="459"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="470"/>
         <source>Anti-parallel diodes</source>
         <translation>Antiparalelné diódy</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="460"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="471"/>
         <source>Resistor</source>
         <translation>Rezistor</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="461"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="472"/>
         <source>Varistor</source>
         <translation>Varistor</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="462"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="473"/>
         <source>Test socket</source>
         <translation>Skúšobná zdierka</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="463"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="474"/>
         <source>Diode (reversed)</source>
         <translation>Dióda (opačne zapojená)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="466"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="477"/>
         <source>Phase</source>
         <translation>Fáza</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="467"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="478"/>
         <source>Neutral</source>
         <translation>Nulová</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="547"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="596"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="603"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="613"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="558"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="607"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="614"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="624"/>
         <source>Add a custom property</source>
         <translation>Pridať vlastnú vlastnosť</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="548"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="559"/>
         <source>Remove the custom property</source>
         <translation>Odstrániť vlastnú vlastnosť</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="581"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="592"/>
         <source>Custom property: every placed copy of this symbol has it</source>
         <translation>Vlastná vlastnosť: každá umiestnená kópia tohto symbolu ju má</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="597"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="608"/>
         <source>Name of the property:</source>
         <translation>Názov vlastnosti:</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="604"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="615"/>
         <source>Use letters, numbers, &quot;-&quot; or &quot;_&quot; in the name.</source>
         <translation>V názve použiť písmená, číslice, „-“ alebo „_“.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="614"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="625"/>
         <source>This symbol already has a property &quot;%1&quot;.</source>
         <translation>Tento symbol už má vlastnosť „%1“.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="725"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="775"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="837"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="736"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="786"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="848"/>
         <source>None (default)</source>
         <translation>Žiadny (predvolené)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="728"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="739"/>
         <source>%1 mm²</source>
         <translation>%1 mm²</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="731"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="742"/>
         <source> mm²</source>
         <translation> mm²</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="744"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="755"/>
         <source>All manufacturers</source>
         <translation>Všetci výrobcovia</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="814"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="825"/>
         <source>%1 mm</source>
         <translation>%1 mm</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="941"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="952"/>
         <source>top</source>
         <translation>hore</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="942"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="953"/>
         <source>right</source>
         <translation>vpravo</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="943"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="954"/>
         <source>bottom</source>
         <translation>dole</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="944"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="955"/>
         <source>left</source>
         <translation>vľavo</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="964"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="975"/>
         <source>Not assigned</source>
         <translation>Nepridelené</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="966"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="977"/>
         <source>Source</source>
         <translation>Zdroj</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="967"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="978"/>
         <source>Target 1</source>
         <translation>Cieľ 1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="968"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="979"/>
         <source>Target 2</source>
         <translation>Cieľ 2</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="969"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="980"/>
         <source>Target 3</source>
         <translation>Cieľ 3</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1305"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1390"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1459"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1462"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2005"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1082"/>
+        <source>File…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1083"/>
+        <source>Symbol…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1102"/>
+        <source>Embedded %1 file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1109"/>
+        <source>%1 (not found)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1179"/>
+        <source>File too large</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1180"/>
+        <source>The picture is %1 KB, more than the 100 KB a symbol may embed. Use a simple drawing or icon rather than a photo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1193"/>
+        <source>Choose a cabinet layout picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1194"/>
+        <source>Pictures (*.svg *.png *.jpg *.jpeg)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1201"/>
+        <source>The file could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1213"/>
+        <source>The file is not a picture that can be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1237"/>
+        <source>A symbol embedded in a project can&apos;t be used: it would not be found when that project is not open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1274"/>
+        <source>The symbol could not be converted to SVG.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1550"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1635"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1704"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1707"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2250"/>
         <source>T%1</source>
         <translation>T%1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1326"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1571"/>
         <source>Other</source>
         <comment>fr: Autre</comment>
         <translation>Iné</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1477"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1722"/>
         <source>PLC Configuration</source>
         <translation>Konfigurácia PLC</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1482"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1727"/>
         <source>+</source>
         <translation>+</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1483"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1728"/>
         <source>-</source>
         <translation>-</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1505"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1642"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1750"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1887"/>
         <source>Address</source>
         <translation>Adresa</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1506"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1643"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1751"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1888"/>
         <source>Annotation</source>
         <translation>Popis</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1506"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1751"/>
         <source>Cross-reference</source>
         <translation>Krížový odkaz</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1525"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2003"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1770"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2248"/>
         <source>Nb.</source>
         <translation>Pozn.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1525"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1770"/>
         <source>T1</source>
         <translation>T1</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1592"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1837"/>
         <source>Header font</source>
         <translation>Písmo hlavičky</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1593"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1838"/>
         <source>Set the font for column headers</source>
         <translation>Nastavte písmo pre hlavičky stĺpcov</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1597"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1842"/>
         <source>Text font</source>
         <translation>Font písma</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1598"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1843"/>
         <source>Set the text font in the cells</source>
         <translation>Nastavte písmo textu v bunkách</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1602"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1847"/>
         <source>Show headers on the sheet</source>
         <translation>Zobraziť hlavičky na liste</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1603"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1848"/>
         <source>Show or hide the column headings of the PLC table on the sheet</source>
         <translation>Zobraziť alebo skryť záhlavia stĺpcov tabuľky PLC na liste</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1615"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1860"/>
         <source>Jump to %1 after:</source>
         <translation>Prejsť na %1 po:</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1621"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.ui" line="462"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1121"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1866"/>
         <source>None</source>
         <translation>Žiadne</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1629"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1874"/>
         <source>Line H:</source>
         <translation>Linka H:</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="760"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="847"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1634"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1663"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="771"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="858"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1879"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1908"/>
         <source> mm</source>
         <translation> mm</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1643"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1888"/>
         <source>Ref.</source>
         <translation>Ref.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1650"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1895"/>
         <source>Custom column name (blank = default)</source>
         <translation>Vlastný názov stĺpca (prázdne = predvolené)</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1654"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1899"/>
         <source>Visible</source>
         <translation>Viditeľné</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1687"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1932"/>
         <source>Paste from the clipboard</source>
         <translation>Vložiť zo schránky</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1779"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2156"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2024"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2401"/>
         <source>Heading font size: %1 %2pt</source>
         <translation>Veľkosť písma nadpisu: %1 %2 pt</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="1781"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2172"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2026"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2417"/>
         <source>Font size: %1 %2pt</source>
         <translation>Veľkosť písma: %1 %2 pt</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2153"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2398"/>
         <source>Column header formatting</source>
         <translation>Formátovanie záhlavia stĺpca</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2169"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="2414"/>
         <source>Cell text font</source>
         <translation>Písmo textu bunky</translation>
     </message>
     <message>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="458"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="469"/>
         <source>Ground</source>
         <translation>Zem</translation>
     </message>
@@ -10504,23 +10612,23 @@ Pokračovať?</translation>
         <translation>Presunutie</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="984"/>
+        <location filename="../sources/editor/elementscene.cpp" line="991"/>
         <source>Edit author information</source>
         <comment>window title</comment>
         <translation>Upraviť údaje o autorovi</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="989"/>
+        <location filename="../sources/editor/elementscene.cpp" line="996"/>
         <source>You can use this field to specify the authors of this element, its license, or any other information you may find useful.</source>
         <translation>Toto pole môžete použiť na uvedenie autorov tohto prvku, jeho licencie alebo akýchkoľvek ďalších informácií, ktoré považujete za užitočné.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="1100"/>
+        <location filename="../sources/editor/elementscene.cpp" line="1107"/>
         <source>You may enter the element name in several languages.</source>
         <translation>Názov prvku môžete zadať vo viacerých jazykoch.</translation>
     </message>
     <message>
-        <location filename="../sources/editor/elementscene.cpp" line="1098"/>
+        <location filename="../sources/editor/elementscene.cpp" line="1105"/>
         <source>Edit names</source>
         <comment>window title</comment>
         <translation>Upraviť názvy</translation>
@@ -11026,122 +11134,121 @@ Zapísané do %4</translation>
 <context>
     <name>ElementsPanelWidget</name>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="70"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="71"/>
         <source>Open the underlying directory</source>
         <translation>Otvoriť základný adresár</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="71"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="72"/>
         <source>Copy full path to clipboard</source>
         <translation>Kopírovať cestu</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="72"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="73"/>
         <source>Activate this project</source>
         <translation>Zapnúť tento projekt</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="91"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="92"/>
         <source>Edit this template</source>
         <translation>Upraviť túto šablónu</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="92"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="93"/>
         <source>Delete this template</source>
         <translation>Odstrániť túto šablónu</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="73"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="74"/>
         <source>Close this project</source>
         <translation>Zatvoriť tento projekt</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="74"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="75"/>
         <source>Project properties</source>
         <translation>Vlastnosti projektu</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="75"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="76"/>
         <source>Sheet properties</source>
         <translation>Vlastnosti listu</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="76"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="77"/>
         <source>Group properties...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="77"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="78"/>
         <source>Set the plant, location, document kind... of every sheet of this group at once</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="78"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="79"/>
         <source>Add a sheet</source>
         <translation>Pridať list</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="79"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="80"/>
         <source>Insert a sheet number above</source>
         <translation>Vložiť list pred tento list</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="80"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="81"/>
         <source>Insert a sheet number below</source>
         <translation>Vložiť list za tento list</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="81"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="82"/>
         <source>Copy and paste</source>
         <translation>Skopírovať a prilepiť</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="82"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="83"/>
         <source>Delete this sheet</source>
         <translation>Zmazať list</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="83"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="84"/>
         <source>Move this sheet up</source>
         <translation>Posunúť list hore</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="84"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="85"/>
         <source>Move down this sheet</source>
         <translation>Posunúť list dole</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="85"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="86"/>
         <source>Move this sheet up × 10</source>
         <translation>Posunúť list hore × 10</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="86"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="87"/>
         <source>Move this sheet up × 100</source>
         <translation>Posunúť list hore × 100</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="87"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="88"/>
         <source>Move this sheet to the beginning</source>
         <translation>Posunúť list na začiatok</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="88"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="89"/>
         <source>Move down this sheet × 10</source>
         <translation>Posunúť list dole × 10</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="89"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="90"/>
         <source>Move down this sheet × 100</source>
         <translation>Posunúť list dole × 100</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="90"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="91"/>
         <source>New template</source>
         <translation>Nová šablóna</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="95"/>
         <location filename="../sources/elementspanelwidget.cpp" line="96"/>
         <location filename="../sources/elementspanelwidget.cpp" line="97"/>
         <location filename="../sources/elementspanelwidget.cpp" line="98"/>
@@ -11149,11 +11256,12 @@ Zapísané do %4</translation>
         <location filename="../sources/elementspanelwidget.cpp" line="100"/>
         <location filename="../sources/elementspanelwidget.cpp" line="101"/>
         <location filename="../sources/elementspanelwidget.cpp" line="102"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="103"/>
         <source>Elements panel</source>
         <translation>Panel prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/elementspanelwidget.cpp" line="109"/>
+        <location filename="../sources/elementspanelwidget.cpp" line="110"/>
         <source>Filter</source>
         <translation>Filtrovať</translation>
     </message>
@@ -12942,91 +13050,91 @@ aj textové a číselné vstupy.</translation>
         <translation>Používať systémové farby</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1154"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1184"/>
         <source>User Collection Path</source>
         <translation>Cesta k vlastnej zbierke</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1184"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1214"/>
         <source>User Title blocks Path</source>
         <translation>Cesta k vlastným záhlaviam výkresov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1124"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1154"/>
         <source>Path of the Common Collection</source>
         <translation>Cesta k spoločnej zbierke</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1210"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1224"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1272"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1300"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1314"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1335"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1257"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1271"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1319"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1347"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1361"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1382"/>
         <source>By default</source>
         <translation>Predvolené nastavenie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1215"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1229"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1277"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1305"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1319"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1340"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1377"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1428"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1262"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1276"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1324"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1352"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1366"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1387"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1424"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1475"/>
         <source>Browse...</source>
         <translation>Prechádzať...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1348"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1395"/>
         <source>(Reload the elements collections to apply the changes)</source>
         <translation>Aby sa zmeny použili je potrebné zbierky prvkov nahrať opäť</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="685"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="725"/>
         <source>Projects</source>
         <translation>Projekty</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="469"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="499"/>
         <source>Use gestures touchpad</source>
         <translation>Používať posunky pre dotykovú plochu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="691"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="731"/>
         <source>Use sheet numbers instead of their position in the project</source>
         <translation>Použiť čísla listov namiesto ich polohy v projekte</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="917"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="971"/>
         <source>Number the title block columns from 0 (1 otherwise)</source>
         <extracomment>Choix de l&apos;increment de depart 1 ou 0</extracomment>
         <translation>Číslovať stĺpce záhlavia výkresu od 0 (inak 1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="708"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="748"/>
         <source>Disabled</source>
         <translation>Zakázané</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="714"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="754"/>
         <source> min</source>
         <comment>minute</comment>
         <translation> min</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1490"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1537"/>
         <source>Highlight freshly integrated elements in the panel</source>
         <translation>Zvýrazniť čerstvo integrované prvky na paneli</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1537"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1584"/>
         <source>Element may include information about its authors, license, or other useful information. Specify the default value of this textfield for new elements below:</source>
         <translation>Prvok môže obsahovať informácie o svojich autoroch, licencii alebo iné užitočné informácie. Nižšie zadajte predvolenú hodnotu tohto textového poľa pre nové prvky:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1573"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1620"/>
         <source>Applied to the next launch of QElectroTech</source>
         <translation>Aplikované pri ďalšom spustení QElectroTech</translation>
     </message>
@@ -13036,77 +13144,77 @@ aj textové a číselné vstupy.</translation>
         <translation>Formulár</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="698"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="738"/>
         <source>Automatic backup of projects (applied at the next launch of QElectroTech)</source>
         <translation>Automatické zálohovanie projektov (aplikované pri ďalšom spustení QElectroTech)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1184"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1231"/>
         <source>Collections</source>
         <translation>Zbierky</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1190"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1237"/>
         <source>Access the collections</source>
         <translation>Prístup k zbierkam</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1257"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1304"/>
         <source>Common collection directory</source>
         <translation>Adresár so spoločnou zbierkou</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1285"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1332"/>
         <source>User collection directory</source>
         <translation>Adresár s vlastnou zbierkou</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1327"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1374"/>
         <source>User title blocks directory</source>
         <translation>Adresár s vlastnými záhlaviami výkresov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1481"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1528"/>
         <source>Elements management</source>
         <translation>Správa prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1613"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1660"/>
         <source>Here you can define the default appearance of the different texts of QElectroTech</source>
         <translation>Tu môžete definovať predvolený vzhľad rôznych textov v QElectroTechu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2003"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2050"/>
         <source>Core colors (all of them):</source>
         <translation>Farby žíl (všetky):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2049"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2096"/>
         <source>Text alignment:</source>
         <translation>Zarovnanie textu:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2098"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2145"/>
         <source>Grid + Keyboard</source>
         <translation>Mriežka a klávesnica</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2104"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2151"/>
         <source>Grid and guides</source>
         <translation>Mriežka a vodiace čiary</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2179"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2226"/>
         <source>Grid: 1 - 30</source>
         <translation>Mriežka: 1 - 30</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2246"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2293"/>
         <source>DiagramEditor xGrid</source>
         <translation>Súradnice x mriežky editora výkresu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2213"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2260"/>
         <source>DiagramEditor yGrid</source>
         <translation>Súradnice y mriežky editora výkresu</translation>
     </message>
@@ -13116,37 +13224,37 @@ aj textové a číselné vstupy.</translation>
         <translation>Farba aplikácie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="497"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="527"/>
         <source>Selection rectangle selects:</source>
         <translation>Výberový obdĺžnik vyberá:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="508"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="538"/>
         <source>Everything it overlaps (as before)</source>
         <translation>Všetko, čo prekrýva (ako predtým)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="513"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="543"/>
         <source>What lies wholly within it</source>
         <translation>Čo v ňom leží úplne</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="518"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="548"/>
         <source>By direction: wholly within to the right, overlapped to the left</source>
         <translation>Podľa smeru: úplne vpravo, s presahom doľava</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2641"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2688"/>
         <source>Symbol editor: draw like the folio, frame on the grid around the insertion point</source>
         <translation>Editor symbolov: kreslenie v štýle výkresového listu, rám na mriežke okolo bodu vloženia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1517"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1564"/>
         <source>Find and edit a placed element in the collection it was taken from</source>
         <translation>Nájsť a upraviť umiestnený prvok v zbierke, z ktorej bol prevzatý</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1520"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1567"/>
         <source>Saving it there updates the open projects that use it. Otherwise the project&apos;s own copy is edited.</source>
         <translation>Uloženie na danom mieste aktualizuje otvorené projekty, ktoré ho využívajú. V opačnom prípade sa upravuje vlastná kópia projektu.</translation>
     </message>
@@ -13156,28 +13264,28 @@ aj textové a číselné vstupy.</translation>
         <translation>Polomer rohov výberového rámčeka (0: štvorec)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="375"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="405"/>
         <source>Zoom step:</source>
         <translation>Krok priblíženia:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="391"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="421"/>
         <source>How far the mouse wheel, Ctrl++ / Ctrl+- and the zoom buttons zoom at a time, in percent of the zoom shown, rounded to whole fives: with 10 %, 100 % goes to 110 %, 120 %, 130 % and 400 % to 440 %. Alt with the mouse wheel zooms four steps at a time.</source>
         <translation>Určuje, o koľko sa pri jednom kroku zmení priblíženie (pomocou kolieska myši, klávesových skratiek Ctrl++ / Ctrl+- alebo tlačidiel priblíženia). Hodnota sa uvádza v percentách aktuálneho priblíženia a zaokrúhľuje sa na násobky piatich: pri nastavení 10 % sa hodnota 100 % zmení na 110 %, 120 %, 130 % atď., pričom 400 % sa zmení na 440 %. Použitie kolieska myši v kombinácii s klávesom Alt spôsobí zmenu o štyri kroky naraz.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="394"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="424"/>
         <source>Factor 1.15 (as before)</source>
         <translation>Koeficient 1,15 (ako predtým)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="397"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="440"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="427"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="470"/>
         <source> %</source>
         <translation> %</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="541"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="571"/>
         <source>Show the properties of a selected conductor in the Selection properties panel</source>
         <translation>Zobraziť vlastnosti vybraného vodiča na paneli vlastnosti výberu</translation>
     </message>
@@ -13202,173 +13310,173 @@ aj textové a číselné vstupy.</translation>
         <translation>Nakresliť vodiče svorkovnice nad ňou, podobne ako sú jej káble pod ňou</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1010"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1074"/>
         <source>Used when the automatic assignment makes a terminal strip and by &quot;Automatic position&quot; in the terminal manager. Unchecked: the way the plan is drawn, folio by folio then left to right, which keeps N and PE where they are drawn. Checked: by label, X1:2 before X1:10. A strip already made keeps its order until it is sorted again.</source>
         <translation>Používa sa pri automatickom vytváraní svorkovnice a pri voľbe „Automatická pozícia“ v správcovi svorkovníc. Nezaškrtnuté: poradie zodpovedá spôsobu kreslenia schémy – strana po strane a následne zľava doprava – vďaka čomu zostávajú svorky N a PE na svojich nakreslených pozíciách. Zaškrtnuté: poradie je určené označením (napr. X1:2 pred X1:10). Raz vytvorená svorkovnica si zachováva svoje poradie, kým nedôjde k jej opätovnému zoradeniu.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1013"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1077"/>
         <source>Sort the terminal strips by label instead of the plan order</source>
         <translation>Zoradiť svorkovnice podľa označenia namiesto poradia v pláne</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="930"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="984"/>
         <source>A new folio takes the group and sub-group of the folio before it</source>
         <translation>Nový list preberá skupinu a podskupinu predchádzajúceho listu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="780"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="834"/>
         <source>When enabled, report elements (cross-references) across folios with a matching name are automatically chained together. Newly created projects will have this enabled automatically.</source>
         <translation>Ak je táto funkcia povolená, prvky výkazu (krížové odkazy) s rovnakým názvom sa naprieč jednotlivými listami automaticky prepoja do reťazca. Pri novo vytvorených projektoch bude táto možnosť povolená automaticky.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="787"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="841"/>
         <source>Chain folio report elements by</source>
         <translation>Reťazenie prvkov zostavy listu podľa</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="790"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="844"/>
         <source>What two folio report elements must share to be chained together: the label each of them carries, or the function of the wire its terminal holds. A report without a value of its own is never chained. Newly created projects will start with this choice.</source>
         <translation>Aby bolo možné dva prvky listu prepojiť do reťazca, musia mať spoločný jeden z nasledujúcich atribútov: označenie, ktoré nesú, alebo funkciu vodiča pripojeného k ich svorke. Prvok výkazu, ktorý nemá vlastnú hodnotu, sa do reťazca nikdy nezapája. Pri novovytvorených projektoch je táto voľba predvolená.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="850"/>
         <source>Their label</source>
         <translation>Ich štítkov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="803"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="857"/>
         <source>The function of their conductor</source>
         <translation>Funkcia ich vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="933"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="987"/>
         <source>Only a group or sub-group typed on that folio is taken. Unchecked, a new folio has none and is in its plant and location.</source>
         <translation>Zohľadňuje sa iba skupina alebo podskupina uvedená na danom liste. Ak nie je vyplnená, nový list neobsahuje žiadnu a nachádza sa vo svojej inštalácii a na svojom umiestnení.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="950"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1004"/>
         <source>Ask for the device labels when placing a macro</source>
         <translation>Pri vkladaní makra požiadať o štítky prístrojov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="953"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1007"/>
         <source>Proposes the next free labels, which Accept All takes. Unchecked, a macro keeps its saved labels.</source>
         <translation>Navrhuje nasledujúce voľné označenia, ktoré funkcia „Prijať všetko“ prevezme. Ak táto možnosť nie je zaškrtnutá, makro si ponechá svoje uložené označenia.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1020"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1084"/>
         <source>When unticked, no conductors-per-terminal rule applies, whatever the projects&apos; settings.</source>
         <translation>Ak toto políčko nie je začiarknuté, pravidlo týkajúce sa počtu vodičov na svorku sa neuplatňuje bez ohľadu na nastavenia projektu.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1023"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1087"/>
         <source>Apply the projects&apos; conductors-per-terminal rules</source>
         <translation>Aplikovať pravidlá projektu týkajúce sa počtu vodičov na svorku</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1038"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1102"/>
         <source>Maximum conductors per terminal:</source>
         <translation>Maximálny počet vodičov na svorku:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1051"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1115"/>
         <source>For every project except those with their own settings. A new conductor that would take a terminal past this number is refused; conductors already drawn are not changed. 4 means two twin ferrules, one on each side of the screw.</source>
         <translation>Platí pre všetky projekty okrem tých, ktoré majú vlastné nastavenia. Nový vodič, ktorý by pri pripojení na svorku prekročil tento limit, sa neprijme; už zapojené vodiče sa nemenia. Hodnota 4 znamená dve dvojité dutinky, jednu na každej strane skrutky.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1054"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1118"/>
         <source>No limit</source>
         <translation>Bez limitu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1078"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1142"/>
         <source>A sheet reference is a virtual point: it takes only one conductor, the one that continues on the other sheet.</source>
         <translation>Odkaz na list je virtuálny bod: zahŕňa len jeden vodič – ten, ktorý pokračuje na druhom liste.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1081"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1145"/>
         <source>Only one conductor per sheet reference</source>
         <translation>Len jeden vodič na odkaz na liste</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1788"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1835"/>
         <source>Designation:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation>Označenie:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1808"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1851"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1894"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1937"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1980"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1855"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1898"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1941"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1984"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2027"/>
         <source>Font of this text written along the cable line; a cable which has its own keeps it.</source>
         <extracomment>tooltip of the font button of one text of a cable in the preferences</extracomment>
         <translation>Písmo tohto textu vypísaného pozdĺž čiary kábla. Kábel, ktorý má vlastné nastavenie, si ho ponechá.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1818"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1861"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1904"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1947"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1990"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2036"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1865"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1908"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1951"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1994"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2037"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2083"/>
         <source>Set this text back to the default font of the cable texts</source>
         <extracomment>tooltip of the reset button beside a text of a cable in the preferences</extracomment>
         <translation>Nastavte tento text späť na predvolené písmo textov káblov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1831"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1878"/>
         <source>Type:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation>Typ:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1874"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1921"/>
         <source>Plant (=):</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation>Inštalácia (=):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1917"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1964"/>
         <source>Location (+):</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation>Umiestnenie (+):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1960"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2007"/>
         <source>Length:</source>
         <extracomment>one of the five texts of a cable, one row each in the preferences; the same names the cable properties dialog uses</extracomment>
         <translation>Dĺžka:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2110"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2157"/>
         <source>Show the default grid (applied the next time the programme is launched)</source>
         <translation>Zobraziť predvolenú mriežku (použije sa pri ďalšom spustení programu)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2129"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2176"/>
         <source>Zoomed out further, the dots of any grid step are left out; the zoom shown in the status bar tells where. In pixels as the system scales them, so the same value suits a HiDPI screen</source>
         <translation>Pri väčšom oddialení sa body mriežky nezobrazujú; informáciu o tom, kde k tomu dochádza, nájdete na stavovom riadku. Hodnoty sú uvedené v pixeloch tak, ako ich systém škáluje, takže rovnaké údaje platia aj pre obrazovky s vysokou hustotou pixelov (HiDPI)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1497"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1544"/>
         <source>By default, a double-click inserts the element on the sheet; editing remains accessible from the context menu.</source>
         <translation>Štandardne sa prvok do výkresu vloží dvojitým kliknutím; úprava zostáva dostupná v kontextovej ponuke.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1500"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1547"/>
         <source>Double-clicking in the collection opens the element editor instead of inserting it</source>
         <translation>Dvojité kliknutie v zbierke otvorí editor prvku namiesto jeho vloženia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1507"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1554"/>
         <source>Ticked: a single list, best match first. Unticked: the collection tree, filtered by the search.</source>
         <translation>Zaškrtnuté: jednoduchý zoznam, najprv najlepšia zhoda. Nezaškrtnuté: strom zbierky filtrovaný podľa vyhľadávania.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1510"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1557"/>
         <source>Show search results as a sorted list</source>
         <translation>Zobraziť výsledky vyhľadávania ako zoradený zoznam</translation>
     </message>
@@ -13383,22 +13491,22 @@ aj textové a číselné vstupy.</translation>
         <translation>Zobraziť príkazy v blízkosti výberu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="476"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="506"/>
         <source>Holding the right button and dragging in a direction launches a shortcut bar command. A simple right-click still opens the context menu, on button release.</source>
         <translation>Podržanie pravého tlačidla a potiahnutie určitým smerom aktivuje príkaz z panela skratiek. Bežné kliknutie pravým tlačidlom (po jeho uvoľnení) naďalej otvára kontextovú ponuku.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="479"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="509"/>
         <source>Right-button mouse gestures</source>
         <translation>Gestá myšou s pravým tlačidlom</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="574"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="614"/>
         <source>A four-way arrow over what a drag moves; with the crosshair, the pointer jumps with it from grid point to grid point, and a handle within 12 pixels catches it and the click. Unticked: the system pointer, and handles are grabbed under the mouse only.</source>
         <translation>Šípka smerujúca na štyri strany označuje, čo sa pri ťahaní presúva; v režime krížika kurzor pri pohybe preskakuje z jedného bodu mriežky na druhý, pričom úchyt umiestnený v okruhu 12 pixelov tento pohyb (a kliknutie) zachytí. Ak táto možnosť nie je zaškrtnutá, systémový kurzor a úchyty reagujú iba vtedy, keď sa nad nimi nachádza ukazovateľ myši.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="577"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="617"/>
         <source>Four-way arrow and handle catching with the crosshair</source>
         <translation>Štvorsmerná šípka a uchopenie za rukoväť pomocou zameriavacieho kríža</translation>
     </message>
@@ -13413,22 +13521,22 @@ aj textové a číselné vstupy.</translation>
         <translation>Texty symbolov v zvislej polohe sa čítajú zdola nahor</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="594"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="634"/>
         <source>Dragging a symbol&apos;s text moves the text alone, and Shift+drag moves the symbol, as before version 0.100. Unticked by default: dragging a text moves its symbol, Shift+drag moves the text.</source>
         <translation>Ťahanie textu symbolu presunie iba samotný text, zatiaľ čo ťahanie s podržaním klávesu Shift presunie symbol – tak, ako to bolo pred verziou 0.100. V predvolenom nastavení je táto možnosť vypnutá: ťahanie textu presunie jeho symbol, ťahanie s klávesom Shift presunie text.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="597"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="637"/>
         <source>Drag symbol texts without holding Shift</source>
         <translation>Presúvať texty symbolov bez držania klávesu Shift</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="604"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="644"/>
         <source>While a symbol is placed or dragged, a shaded line runs from each of its terminals to the terminal in line with it. Ticked by default.</source>
         <translation>Počas umiestňovania alebo presúvania symbolu vedie tieňovaná čiara od svorky k svorke, ktorá je s ním v jednej línii. V predvolenom nastavení je táto možnosť zaškrtnutá.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="607"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="647"/>
         <source>Help lines from the terminals of a dragged symbol</source>
         <translation>Pomocné čiary vychádzajúce z koncových bodov presúvaného symbolu</translation>
     </message>
@@ -13453,27 +13561,27 @@ aj textové a číselné vstupy.</translation>
         <translation>Úzke dokovacie panely: zalamovanie textu a posúvanie (prejaví sa pri ďalšom spustení programu)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="614"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="654"/>
         <source>A corner or T-junction placed where one already stands takes its place, and its wires go to the new one. Unticked by default: both stay.</source>
         <translation>Roh alebo T-spojenie umiestnené tam, kde už stojí jedno, zaberie jej miesto a jej vodiče idú do novej. Predvolene nezaškrtnuté: obe zostanú.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="617"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="657"/>
         <source>A new corner or T-junction replaces the one under it</source>
         <translation>Nový roh alebo T-spoj nahrádza ten, ktorý sa nachádza pod ním</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="329"/>
         <source>Printing and exporting ask first when symbols, texts, shapes, pictures or tables lie outside the sheet, as they are cut off or left out; saving says so in the status bar.</source>
         <translation>Pri tlači a exportovaní sa zobrazí otázka v prípade, že sa symboly, texty, tvary, obrázky alebo tabuľky nachádzajú mimo plochy strany – v takom prípade by boli orezané alebo vynechané; pri ukladaní sa táto informácia zobrazuje v stavovom riadku.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="332"/>
         <source>Warn about items outside the sheet</source>
         <translation>Upozorniť na položky mimo listu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2169"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2216"/>
         <source>Show default guides (applies from the next time the programme is launched)</source>
         <translation>Zobraziť predvolené vodiace čiary (platí od nasledujúceho spustenia programu)</translation>
     </message>
@@ -13559,355 +13667,405 @@ aj textové a číselné vstupy.</translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="289"/>
-        <source>Give cable cores to wires by color and role</source>
+        <source>Show where each wire of a joined terminal block is drawn in terminal strip plans</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="292"/>
+        <source>With the wires drawn above the strip: a terminal block drawn by several joined symbols has wires on several folios, and each wire says which folio and position its symbol is at, after where it lands (K1:A1 (12-C4)).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="299"/>
+        <source>Write the cross-references of a terminal or connector plan on one line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="302"/>
+        <source>Checked: the cross-references on the terminals are shrunk, all to the same size, until the longest fits. Unchecked: a long one is broken over several lines, which the terminal cuts off. Only for a layout which writes them upright, as the default one does.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="309"/>
+        <source>Shrink the name in the header of a terminal or connector plan until it fits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="312"/>
+        <source>Checked: the installation, the location and the name are written smaller when they are too long for the header. Unchecked: a word which is too long is cut off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="319"/>
+        <source>Give cable cores to wires by color and role</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="322"/>
         <source>Checked: drawing a cable gives each wire the core of its own color, the green-yellow core to a PE wire and the blue core to an N wire (from the wire&apos;s color, potential type, function or text); the other wires take the other cores in the cable&apos;s order. Unchecked: the cores are given in the cable&apos;s order.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="311"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="341"/>
         <source>Colour of new structure boxes</source>
         <translation>Farba nových štruktúrnych rámčekov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="318"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="348"/>
         <source>A structure box is drawn in this colour, its name too, so that it is told apart from wires and drawn shapes. Each box can take another colour in its properties. Black by default.</source>
         <translation>Štruktúrny rámček aj jeho názov sa vykresľujú touto farbou, aby sa odlíšili od vodičov a nakreslených tvarov. Vo vlastnostiach každého rámčeka možno nastaviť inú farbu. Predvolená je čierna.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="334"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="364"/>
         <source>As soon as a structure box is drawn, its plant, location and prefix are asked for. Cancelled, the box stays empty. Unticked by default: they are entered afterwards in its properties.</source>
         <translation>Ihneď po nakreslení štruktúrneho rámčeka sa vyžaduje zadanie inštalácie, umiestnenia a prefixu. Ak operáciu zrušíte, box zostane prázdny. V predvolenom nastavení nie sú tieto údaje vyplnené; zadávajú sa dodatočne vo vlastnostiach daného prvku.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="337"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="367"/>
         <source>Ask for the place of a structure box when it is drawn</source>
         <translation>Vyžiadať umiestnenie štruktúrneho rámčeka v okamihu jeho vykresľovania</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="361"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="391"/>
         <source>Mouse and input</source>
         <translation>Myš a vstup</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="367"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="397"/>
         <source>Zoom and navigation</source>
         <translation>Priblíženie a navigácia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="418"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="448"/>
         <source>Zoom when following a cross reference:</source>
         <translation>Priblíženie pri sledovaní krížového odkazu:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="434"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="464"/>
         <source>A jump along a cross reference or a folio report shows its target in the middle of the view, at this zoom at least; closer views stay as they are.</source>
         <translation>Pri prechode cez krížový odkaz alebo odkaz na list sa cieľ zobrazí v strede zobrazenia aspoň pri tomto priblížení; bližšie pohľady zostanú nezmenené.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="437"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="467"/>
         <source>Whole folio</source>
         <translation>Celý list</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="489"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="519"/>
         <source>Selection</source>
         <translation>Výber</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="548"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="578"/>
         <source>Offer to scale a group of items and to convert symbols to pictures (Edit menu, Group)</source>
         <translation>Ponúkať zmenu mierky skupiny položiek a prevod symbolov na obrázky (ponuka Upraviť, Skupina)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="551"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="581"/>
         <source>Pictures, shapes, free texts and symbols without terminals grow or shrink with the factor; symbols with terminals keep their size and only move, back onto the grid. A symbol without terminals can also become a picture of itself.</source>
         <translation>Obrázky, tvary, voľné texty a symboly bez svoriek sa zväčšia alebo zmenšia podľa faktora; symboly so svorkami si zachovajú veľkosť a iba sa presunú späť na mriežku. Symbol bez svoriek možno tiež zmeniť na vlastný obrázok.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="558"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="588"/>
         <source>Frame selected symbols clearly, in the highlight colour</source>
         <translation>Zreteľne orámovať vybrané symboly farbou zvýraznenia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="568"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="595"/>
+        <source>Where symbols overlap, click the one whose lines are nearest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="598"/>
+        <source>Unticked, a click takes the topmost symbol, even in an empty corner of it. A click inside a symbol with no other near it always takes that symbol.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="608"/>
         <source>Drawing and moving</source>
         <translation>Kreslenie a posuv</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="584"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="624"/>
         <source>The pointer and the crosshair jump from grid point to grid point only while something is placed or dragged; otherwise they follow the mouse, so small items are easy to grab. What is placed still lands on the grid.</source>
         <translation>Ukazovateľ a zameriavací kríž preskakujú z jedného bodu mriežky na druhý iba vtedy, keď sa niečo umiestňuje alebo presúva; inak sledujú pohyb myši, vďaka čomu možno ľahko uchopiť aj drobné prvky. Umiestňované objekty sa však napriek tomu zarovnávajú na mriežku.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="587"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="627"/>
         <source>Pointer on the grid only while placing</source>
         <translation>Ukazovateľ na mriežke iba pri umiestňovaní</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="624"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="664"/>
         <source>In a project with &quot;auto conductor&quot; but without automatic connections: dragging a corner, T-junction or folio report being placed puts one on every wire the drag crosses, each joined once by an ordinary wire.</source>
         <translation>V projekte s funkciou „auto conductor“ (automatický vodič), avšak bez automatických spojení, platí: pri presúvaní rohu, T-spoja alebo vkladaní výkazu sa na každom vodiči, ktorý tento prvok pri presune pretne, vytvorí spojenie – každý z týchto vodičov sa raz prepojí pomocou bežného vodiča.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="627"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="667"/>
         <source>With &quot;auto conductor&quot;, a drag places a connection symbol on every wire it crosses</source>
         <translation>Pri použití funkcie „auto conductor“ umiestni ťahanie myšou symbol spojenia na každý vodič, ktorý pretne</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="634"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="674"/>
         <source>Dragging with Ctrl held copies the selection</source>
         <translation>Ťahanie so súčasne stlačeným klávesom Ctrl skopíruje výber</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="641"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="681"/>
         <source>Duplicate: the copy follows the mouse until a click</source>
         <translation>Pri duplikovaní, kópia nasleduje kurzor myši až do kliknutia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="648"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="688"/>
         <source>Keep 2D cabinet footprints in sync with their schematic devices</source>
         <translation>Udržiavať 2D pôdorysy v rozvádzači synchronizované so schematickými prístrojmi</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="651"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="691"/>
         <source>Rename a linked device in either drawing. Changing its schematic article selects the matching 2D footprint in the project.</source>
         <translation>Premenujte prepojený prístroj v ktoromkoľvek výkrese. Zmena jeho artiklu v schéme vyberie zodpovedajúci 2D pôdorys v projekte.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="658"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="698"/>
         <source>After placing a device&apos;s head, ask how to place the parts of its device type</source>
         <translation>Po umiestnení hlavičky prístroja sa opýtať, ako umiestniť časti daného typu prístroja</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="661"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="701"/>
         <source>One by one, each following the mouse; all side by side to the right of the head; or not now, which leaves them free in the Device Navigator. Unticked by default: placing the head places nothing more.</source>
         <translation>Jeden po druhom, pričom každý nasleduje kurzor myši; všetky vedľa seba napravo od hlavičky; alebo možnosť „nie teraz“, vďaka ktorej zostanú voľne k dispozícii v navigátore prístrojov (Device Navigator). Predvolene nezaškrtnuté: umiestnenie hlavičky neznamená automatické umiestnenie ničoho ďalšieho.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="727"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="767"/>
         <source>Automatically number pasted or duplicated elements that follow a numbering</source>
         <translation>Automaticky číslovať vložené alebo duplikované prvky, ktoré nasledujú v poradí</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="730"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="770"/>
         <source>A pasted element receives the next number of its numbering instead of the copied element&apos;s name, and the numbering advances.</source>
         <translation>Vložený prvok preberá nasledujúce číslo zo svojho číslovania namiesto názvu skopírovaného prvku a číslovanie sa posúva ďalej.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="737"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="777"/>
         <source>A small hidden file beside the project says who has it open. Someone else opening it is told, and can open it read-only. Turn this off if your shared drive does not cope with it.</source>
         <translation>Malý skrytý súbor vedľa projektu ukazuje, kto ho má otvorený. Ďalší človek, ktorý ho otvorí, dostane upozornenie a môže ho otvoriť len na čítanie. Vypnite to, ak to váš zdieľaný disk nezvláda.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="740"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="780"/>
         <source>Tell others who has a project open (lock file beside the project)</source>
         <translation>Oznamovať ostatným, kto má projekt otvorený (súbor zámku vedľa projektu)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="754"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="796"/>
+        <source>Cut and paste keeps the label and the links of an element</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="799"/>
+        <source>A coil, a contact or a folio report that is cut, then pasted in the same project, keeps its label and stays linked to the same elements. This first paste keeps the label whatever the option above says. Pasting it a second time makes a copy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="808"/>
         <source>Allow running JavaScript scripts (Project &gt; Run a script, and --run)</source>
         <translation>Povoliť spúšťanie skriptov JavaScript (Project &gt; Run a script a --run)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="757"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="811"/>
         <source>A script runs with your permissions: it can read and modify the open project and write files. Disabled by default; only run scripts whose origin you know.</source>
         <translation>Skript sa spúšťa s vašimi oprávneniami: môže čítať a upravovať otvorený projekt a zapisovať súbory. Štandardne je zakázaný; spúšťajte len skripty, ktorých pôvod poznáte.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="764"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="818"/>
         <source>Allow an AI assistant to act on the open project (live mode)</source>
         <translation>Umožniť asistentovi s umelou inteligenciou pracovať na otvorenom projekte (režim naživo)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="767"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="821"/>
         <source>An assistant connected through the MCP server can then run scripts on the open project, as you watch. A warning is shown at every start while this setting is on. Takes effect at the next start; unticking it closes the connection at once.</source>
         <translation>Asistent pripojený cez server MCP potom môže v otvorenom projekte spúšťať skripty, zatiaľ čo vy to sledujete. Pri každom spustení sa zobrazí upozornenie, pokiaľ je toto nastavenie aktívne. Zmena sa prejaví pri nasledujúcom spustení; zrušenie zaškrtnutia okamžite ukončí pripojenie.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="777"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="831"/>
         <source>Enable chained folio reports for report elements</source>
         <translation>Povoliť reťazené zostavy pre prvky zostavy</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="816"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="870"/>
         <source>Previous versions kept when saving a project</source>
         <translation>Predchádzajúce verzie uchovávané pri ukladaní projektu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="819"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="826"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="873"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="880"/>
         <source>Before a project is saved, the file as it was is copied to a folder beside it, named after the project with &quot;-backups&quot;. Only the newest are kept.</source>
         <translation>Pred uložením projektu sa súbor v pôvodnom stave skopíruje do priečinka vedľa neho, pomenovaného podľa projektu s príponou „-backups“. Uchovávajú sa len najnovšie.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="829"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="883"/>
         <source>None</source>
         <translation>Žiadne</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="839"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="893"/>
         <source>Reopen the projects of the last session at start</source>
         <translation>Pri spustení znova otvoriť projekty z poslednej relácie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="842"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="896"/>
         <source>The projects open when QElectroTech was last left are opened again, unless it is started with a file to open.</source>
         <translation>Projekty, ktoré boli otvorené pri poslednom ukončení programu QElectroTech, sa znova otvoria – pokiaľ však program nebol spustený s požiadavkou na otvorenie konkrétneho súboru.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="849"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="903"/>
         <source>Offer to restore automatic backups at start</source>
         <translation>Ponúknuť obnovenie automatických záloh pri spustení</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="852"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="906"/>
         <source>After a crash, the automatic backups (made every few minutes, see &quot;Automatic backup of projects&quot; above) are offered at the next start. Unticked, they are kept but not offered, the status bar says how many there are, and they are offered again once this is ticked. Not the same as the option below, which keeps a copy after every edit.</source>
         <translation>Po páde programu sa pri jeho ďalšom spustení ponúknu automatické zálohy (vytvárané každých pár minút; pozri časť „Automatické zálohovanie projektov“ vyššie). Ak túto možnosť nezaškrtnete, zálohy sa síce zachovajú, ale nebudú sa ponúkať; v stavovom riadku sa zobrazí informácia o ich počte a po zaškrtnutí tejto voľby sa opäť ponúknu. Nejde o to isté ako v prípade nižšie uvedenej možnosti, ktorá vytvára kópiu po každej úprave.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="859"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="913"/>
         <source>After a crash, offer projects as they were after their last edit (experimental)</source>
         <translation>Po páde aplikácie ponúknuť projekty v stave, v akom boli po poslednej úprave (experimentálne)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="862"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="916"/>
         <source>While a project is open, QElectroTech keeps a copy of it in its data folder, saved after every edit. If QElectroTech does not close normally, the next start offers that copy with the recovery files.</source>
         <translation>Kým je projekt otvorený, QElectroTech uchováva jeho kópiu vo svojom dátovom priečinku, pričom táto kópia sa aktualizuje po každej úprave. Ak sa program QElectroTech neukončí štandardným spôsobom, pri nasledujúcom spustení sa táto kópia ponúkne v rámci súborov na obnovenie.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="871"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="925"/>
         <source>Offer saving a project as one database file, .qetdb (experimental)</source>
         <translation>Ponúknuť uloženie projektu ako jedného databázového súboru, .qetdb (experimentálne)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="874"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="928"/>
         <source>Save As then offers .qetdb: the whole project in one SQLite file. The format may still change; keep a .qet or .qetz copy of projects that matter.</source>
         <translation>Možnosť „Uložiť ako“ následne ponúka formát .qetdb: celý projekt v jednom súbore SQLite. Tento formát sa ešte môže zmeniť; preto si pre dôležité projekty ponechajte kópiu vo formáte .qet alebo .qetz.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="883"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="937"/>
         <source>File type Save As starts on for a new project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="893"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="947"/>
         <source>The file type selected in Save As when a project that has no file yet is saved: .qetz unless you choose another here. You can still pick another one in the dialog. A project that was opened from a file starts on .qetz. .qetdb is used only while it is offered above.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="924"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="978"/>
         <source>Folios and macros</source>
         <translation>Listy a makrá</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="940"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="994"/>
         <source>List folios by group and sub-group in the Projects panel</source>
         <translation>Zoznam listov podľa skupiny a podskupiny v paneli Projekty</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="943"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="997"/>
         <source>A folio with no group of its own is listed under its plant and location. A level is shown only where it splits the folios, so a project without groups stays a flat list.</source>
         <translation>List, ktorý nepatrí do žiadnej skupiny, je uvedený pod príslušnou inštaláciou a umiestnením. Úroveň sa zobrazuje iba tam, kde rozdeľuje listy, takže projekt bez skupín zostane plochým zoznamom.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="960"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1014"/>
         <source>Ask the label and the part of a symbol when it is placed</source>
         <translation>Pri umiestnení sa opýtať na označenie a časť symbolu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="963"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1017"/>
         <source>One small dialog per symbol: its label (the next free one is proposed) and its part number, which brings the device type. Unchecked, a symbol is placed without asking.</source>
         <translation>Pre každý symbol sa zobrazí jedno malé dialógové okno: obsahuje jeho označenie (navrhne sa nasledujúce voľné) a číslo dielu, ktoré určuje typ zariadenia. Ak táto možnosť nie je zaškrtnutá, symbol sa umiestni bez ďalšieho dopytovania.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="970"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1024"/>
+        <source>Check the project while drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1027"/>
+        <source>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1034"/>
         <source>Count the cell of a position from the drawn headers when the row or column header is hidden</source>
         <translation>Počítať bunku pozície podľa vykreslených hlavičiek, keď je hlavička riadku alebo stĺpca skrytá</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="973"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1037"/>
         <source>Cross references and the cells in Navigate to an element then give the column and row drawn around the point. Unchecked, the cells are counted from the inside of the border, as before: with a hidden header, the last part of each column or row then counts as the next one.</source>
         <translation>Krížové odkazy a bunky v funkcii Prejsť na prvok potom uvádzajú stĺpec a riadok vykreslený okolo bodu. Ak nie je začiarknuté, bunky sa počítajú od vnútornej strany okraja ako predtým: pri skrytej hlavičke sa potom posledná časť každého stĺpca alebo riadku počíta ako nasledujúca.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="983"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1047"/>
         <source>Terminal strips and conductors</source>
         <translation>Svorkovnice a vodiče</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="991"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1055"/>
         <source>When a symbol put on a numbered wire splits it</source>
         <translation>Keď symbol vložený na očíslovaný vodič tento vodič rozdelí</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1001"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1065"/>
         <source>Used with &quot;Automatic disconnection of conductor(s)&quot; while an automatic wire numbering is active, for a symbol that parts the potential, such as a fuse or a contact. A terminal block never changes the number.</source>
         <translation>Používa sa spolu s voľbou „Automatické odpojenie vodiča(ov)“ pri aktívnom automatickom číslovaní vodičov pre symbol, ktorý rozdeľuje potenciál, napríklad poistku alebo kontakt. Radová svorka číslo nikdy nemení.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1095"/>
-        <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1098"/>
-        <source>Refuse to join terminals of different media</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1110"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1157"/>
         <source>Layers</source>
         <translation>Vrstvy</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1116"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1163"/>
         <source>Automatically add standard layers to new projects</source>
         <translation>Automaticky pridať štandardné vrstvy do nových projektov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1119"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1166"/>
         <source>When checked, newly created projects start with the defined standard layers already loaded.</source>
         <translation>Ak je zaškrtnuté, novovytvorené projekty začnú s už načítanými definovanými štandardnými vrstvami.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1131"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1178"/>
         <source>Define standard layers...</source>
         <translation>Definovať štandardné vrstvy...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1134"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1181"/>
         <source>Define the standard layers used by &quot;Load standard layers&quot; and optionally added to new projects.</source>
         <translation>Definovať štandardné vrstvy používané funkciou „Načítať štandardné vrstvy“ a voliteľne pridávané do nových projektov.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1153"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1200"/>
         <source>User name</source>
         <translation>Meno používateľa</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1156"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1163"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1203"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1210"/>
         <source>Written as the author of a revision you start, and added to it when you edit a sheet while it is open. Empty, your login name is used.</source>
         <translation>Zapíše sa ako autor revízie, ktorú spustíte, a pridá sa k nej, keď upravíte list, kým je otvorená. Ak je pole prázdne, použije sa prihlasovacie meno.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1202"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1249"/>
         <source>Company collection directory</source>
         <translation>Adresár s podnikovou zbierkou</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1237"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1284"/>
         <source>Create or change the prefix of the user collection&apos;s folders (qet_labels.xml file)</source>
         <extracomment>tooltip of the button opening the prefix configuration dialog of the user collection</extracomment>
         <translation>Vytvorte alebo zmeňte predponu priečinkov používateľskej kolekcie (súbor qet_labels.xml)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1240"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1250"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1287"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1297"/>
         <source>Configure prefixes…</source>
         <extracomment>button opening the dialog where the folder prefixes of the user collection are configured
 ----------
@@ -13915,35 +14073,35 @@ button opening the dialog where the folder prefixes of the company collection ar
         <translation>Konfigurovať predpony…</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1247"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1294"/>
         <source>Create or change the prefix of the company collection&apos;s folders (qet_labels.xml file)</source>
         <extracomment>tooltip of the button opening the prefix configuration dialog of the company collection</extracomment>
         <translation>Vytvorte alebo zmeňte predponu priečinkov v zbierke spoločnosti (súbor qet_labels.xml)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1264"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1311"/>
         <source>Company title-block directory</source>
         <translation>Adresár s podnikovými záhlaviami výkresov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1292"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1339"/>
         <source>User Macro Directory</source>
         <translation>Adresár používateľských makier</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1355"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1402"/>
         <source>Materials list file</source>
         <translation>Súbor so zoznamom materiálov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1364"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1411"/>
         <source>Materials list used to fill in a symbol&apos;s items</source>
         <extracomment>tooltip of the material file path field</extracomment>
         <translation>Zoznam materiálov použitý na vyplnenie položiek symbolu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1370"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1421"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1417"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1468"/>
         <source>Not set</source>
         <extracomment>hint shown when no material file is configured yet
 ----------
@@ -13951,406 +14109,406 @@ hint shown when no cable type file is configured yet</extracomment>
         <translation>Nenastavené</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1384"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1431"/>
         <source>Create the list file with its headers</source>
         <extracomment>tooltip of the button creating the material file with its header line</extracomment>
         <translation>Vytvorte súbor zoznamu vrátane hlavičiek</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1387"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1438"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1434"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1485"/>
         <source>Create...</source>
         <translation>Vytvoriť...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1394"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1441"/>
         <source>Open the material list manager</source>
         <extracomment>tooltip of the button opening the material list manager</extracomment>
         <translation>Otvoriť správcu zoznamu materiálu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1397"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1444"/>
         <source>Manage...</source>
         <translation>Spravovať...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1406"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1453"/>
         <source>Cable type list file</source>
         <translation>Súbor so zoznamom typov káblov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1415"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1462"/>
         <source>Directory of the cable types used to define a cable (number of cores, colors, cross-section)</source>
         <extracomment>tooltip of the cable type file path field</extracomment>
         <translation>Zoznam typov káblov používaných na definovanie kábla (počet žíl, farby, prierez)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1435"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1482"/>
         <source>Create the cable type list file with its header line</source>
         <extracomment>tooltip of the button creating the cable type file with its header line</extracomment>
         <translation>Vytvorte súbor so zoznamom typov káblov vrátane riadku so záhlavím.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1449"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1496"/>
         <source>Read and save cable types directly inside the materials list file, instead of maintaining a separate cable type file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1452"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1499"/>
         <source>Use the materials list file for cable types</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1459"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="557"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1506"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="565"/>
         <source>Cable category:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1466"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1513"/>
         <source>Default category assigned to cable entries in the materials list (also used when importing existing cable types).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1469"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1516"/>
         <source>Cable</source>
         <translation type="unfinished">Kábel</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1527"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1574"/>
         <source>Updating the elements moves a symbol whose insertion point moved</source>
         <translation>Aktualizácia prvkov presunie symbol, ktorého bod vloženia sa posunul.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1530"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1577"/>
         <source>Project &gt; Update elements from the collections: when a symbol&apos;s drawing was moved as a whole, its insertion point set elsewhere, each placed symbol is moved back by the same offset, so its terminals, conductors and texts stay where they are. Unticked by default: such a symbol keeps its old drawing and is listed.</source>
         <translation>Projekt &gt; Aktualizovať prvky zo zbierok: ak bola kresba symbolu ako celok presunutá a jeho bod vloženia bol nastavený inam, každý umiestnený symbol sa posunie späť o rovnaký posun, takže jeho vývody, vodiče a texty zostanú na svojom pôvodnom mieste. V predvolenom nastavení nezaškrtnuté: takýto symbol si ponechá svoju pôvodnú kresbu a je uvedený v zozname.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1564"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1611"/>
         <source>Languages</source>
         <translation>Jazyky</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1607"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1654"/>
         <source>texts</source>
         <translation>Texty</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1627"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1674"/>
         <source>Elements texts</source>
         <translation>Texty prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1640"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1706"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1752"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1687"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1753"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1799"/>
         <source>Font:</source>
         <translation>Písmo:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1650"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1713"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1697"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1760"/>
         <source>°</source>
         <translation>°</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1660"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1707"/>
         <source>Length :</source>
         <translation>Dĺžka:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1670"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1699"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1717"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1746"/>
         <source>Rotation :</source>
         <translation>Otočenie:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1693"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1740"/>
         <source>Independent texts</source>
         <translation>Nezávislé texty</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1746"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1793"/>
         <source>Other texts</source>
         <translation>Iné texty</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1782"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="1829"/>
         <source>Cable texts</source>
         <translation>Texty káblov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2648"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2695"/>
         <source>Off, the default: the position and size fields of the symbol editor are in pixels. On: they show and take millimetres, at 2 px per mm, or at the scale of the project the symbol belongs to when that project is drawn to scale. Symbols are still saved in pixels.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2651"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2698"/>
         <source>Symbol editor: show sizes in millimetres</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2671"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2718"/>
         <source>Off, the default: every dialog starts where it always did -- the pictures folder for a picture, the documents folder for a PDF, and for the others the folder it always opened in. On: it starts in the folder the last file was picked from; pictures and PDFs keep a folder of their own, and a folder that no longer exists sends the dialog back to the standard one. Saving and exporting are not affected.</source>
         <translation>Vypnuté (predvolené nastavenie): každé dialógové okno sa otvára tam, kde sa otváralo vždy – v prípade obrázkov v priečinku Obrázky, v prípade súborov PDF v priečinku Dokumenty a v ostatných prípadoch v priečinku, ktorý sa používal doteraz. Zapnuté: dialógové okno sa otvorí v priečinku, z ktorého bol naposledy vybraný súbor; obrázky a súbory PDF si zachovávajú vlastné priečinky. Ak daný priečinok už neexistuje, dialógové okno sa vráti k predvolenému umiestneniu. Ukladanie a exportovanie zostávajú nezmenené.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2674"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2721"/>
         <source>Remember the last folder a file was picked from</source>
         <translation>Zapamätať si posledný priečinok, z ktorého bol súbor vybratý</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2026"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2073"/>
         <source>Font of the core colors written along the line; a cable which has its own keeps it.</source>
         <translation>Písmo farieb žíl vypísaných pozdĺž čiary kábla. Kábel, ktorý má vlastné nastavenie, si ho ponechá.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2059"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2106"/>
         <source>Where the texts of a cable stop relative to the start of its line; a cable which has its own keeps it.</source>
         <translation>Kde sa texty kábla končia vzhľadom na začiatok jeho riadku; kábel, ktorý má vlastné texty, si ich ponecháva.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2063"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2110"/>
         <source>Right aligned</source>
         <translation>Zarovnané vpravo</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2068"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2115"/>
         <source>Centred</source>
         <translation>Na stred</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2073"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2120"/>
         <source>Left aligned</source>
         <translation>Zarovnané vľavo</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2220"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2267"/>
         <source>The Grid must be active to see the changes.</source>
         <translation>Aby boli zmeny viditeľné, mriežka musí byť zapnutá</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2266"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2313"/>
         <source>Grid for texts moved with the mouse</source>
         <translation>Mriežka pre texty posúvané myšou</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2269"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2316"/>
         <source>Fraction of the sheet grid. Hold Ctrl while moving to place freely.</source>
         <translation>Časť mriežky listu. Pri presúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2289"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2336"/>
         <source>Keyboard movement: 1 - 30</source>
         <translation>Posunutie predmetu v mriežke pomocou klávesnice: 1 - 30</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2339"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2386"/>
         <source>DiagramEditor (key: left / right) xGrid</source>
         <comment>fr: DiagramEditor (touche :   gauche / droite)  xGrid</comment>
         <translation>Posun v mriežke editora výkresu, súradnica x: klávesa šípky vľavo/vpravo</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2346"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2393"/>
         <source>DiagramEditor (key: up / down) yGrid</source>
         <translation>Posun v mriežke editora výkresu, súradnica y: klávesa šípky hore/dole</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2382"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2429"/>
         <source>DiagramEditor (key: left / right) xGrid</source>
         <translation>Posun v mriežke editora výkresu, súradnica x: klávesa šípky vľavo/vpravo</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2411"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2458"/>
         <source>DiagramEditor (key: up / down) yGrid</source>
         <comment>fr: DiagramEditor (touche :  haut / bas)  yGrid</comment>
         <translation>Posun v mriežke editora výkresu, súradnica y: klávesa šípky hore/dole</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2456"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2503"/>
         <source>View grid</source>
         <translation>Zobraziť mriežku</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2553"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2560"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2600"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2607"/>
         <source>max:</source>
         <translation>max:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2658"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2705"/>
         <source>When saving a symbol: refuse two terminals with the same name, and report terminals without a name (IEC 61666).</source>
         <translation>Pri ukladaní symbolu: odmietnuť dva vývody s rovnakým názvom a nahlásiť vývody bez názvu (IEC 61666).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2661"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2708"/>
         <source>Check terminal names when saving</source>
         <translation>Pri ukladaní skontrolovať názvy svoriek</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2514"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2561"/>
         <source>Point-size in diagram-editor: 1 - 5</source>
         <translation>Veľkosť bodu v editore schém: 1–5</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2353"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2400"/>
         <source>Move by the grid step instead (Display &gt; Grid step)</source>
         <translation>Namiesto toho posúvať podľa kroku mriežky (Zobrazenie &gt; Krok mriežky)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2376"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2423"/>
         <source>Keyboard movement with the Ctrl key: 1 - 9</source>
         <translation>Posun klávesnicou s klávesom Ctrl: 1 - 9</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2462"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2567"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2509"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2614"/>
         <source>min:</source>
         <translation>min:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2574"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2621"/>
         <source>Point-size in element-editor: 1 - 5</source>
         <translation>Veľkosť bodu v editore prvkov: 1–5</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2598"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2645"/>
         <source>Editor</source>
         <translation>Editor</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2606"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2653"/>
         <source>Max. parts in Element Editor List</source>
         <translation>Max. počet dielov v zozname editora prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="747"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="789"/>
         <source>Do not store the labels of items in the copy paste</source>
         <translation>Neukladať označenia štítkov do schránky (pri kopírovaní a vkladaní)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="462"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="492"/>
         <source>Allow unzoom beyond the sheet</source>
         <translation>Povoliť oddialenie za hranice listu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="97"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="99"/>
         <source>Bold italic</source>
         <translation>Tučné kurzíva</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="99"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="101"/>
         <source>Bold</source>
         <translation>Tučné</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="101"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="103"/>
         <source>Italic</source>
         <translation>Kurzíva</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="103"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="105"/>
         <source>Normal</source>
         <translation>Normálne</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="124"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="126"/>
         <source>Rounding up for 0.5 and more</source>
         <translation>Zaokrúhlenie hore pre 0,5 a viac</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="125"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="127"/>
         <source>Always top rounding</source>
         <translation>Vždy zaokrúhliť hore</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="126"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="128"/>
         <source>Always rounded down</source>
         <translation>Vždy zaokrúhliť dole</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="127"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="129"/>
         <source>Rounding up for 0.75 and more</source>
         <translation>Zaokrúhlenie hore pre 0,75 a viac</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="128"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="130"/>
         <source>No rounding</source>
         <translation>Bez zaokrúhlenia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="179"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="181"/>
         <source>Disabled</source>
         <comment>fr: Désactivée</comment>
         <translation>Zakázané</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="236"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="245"/>
         <source>Both sides keep the number</source>
         <translation>Obe strany si ponechajú číslo</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="237"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="246"/>
         <source>Ask each time</source>
         <translation>Vždy sa opýtať</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="238"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="247"/>
         <source>The top or left side keeps it</source>
         <translation>Horná alebo ľavá strana si ho ponechá</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="240"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="249"/>
         <source>The bottom or right side keeps it</source>
         <translation>Dolná alebo pravá strana si ho ponechá</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="242"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="251"/>
         <source>Both sides get new numbers</source>
         <translation>Obe strany dostanú nové čísla</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="289"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="297"/>
         <source>Enabled by the QET_ENABLE_SCRIPTING environment variable; this setting has no effect while it is set.</source>
         <translation>Aktivuje sa pomocou premennej prostredia QET_ENABLE_SCRIPTING; toto nastavenie nemá žiadny účinok, kým je nastavené.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="318"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="326"/>
         <source>One database file (.qetdb)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="319"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="327"/>
         <source>Zipped project (.qetz)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="320"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="328"/>
         <source>Project (.qet)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="483"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="491"/>
         <source>Not set (default: %1)</source>
         <comment>hint shown in the material file field when no file is configured yet</comment>
         <translation>Nenastavené (predvolené: %1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="494"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="502"/>
         <source>Not set (default: %1)</source>
         <comment>hint shown in the cable type file field when no file is configured yet</comment>
         <translation>Nenastavené (predvolené: %1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="536"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="909"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="914"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="544"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="939"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="944"/>
         <source>Import cable types</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="539"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="547"/>
         <source>An existing cable types file was found (%1, %n entry(s)).
 Do you want to import its entries into the materials list when saving?
 
@@ -14362,230 +14520,230 @@ The original cable types file will remain unchanged.</source>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="562"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="570"/>
         <source>Import</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="563"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="571"/>
         <source>Skip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="910"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="940"/>
         <source>Could not import the cable types file:
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="916"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="946"/>
         <source>Imported %1 cable type(s) into the materials list (%2 already present).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="919"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="949"/>
         <source>Imported %1 cable type(s) into the materials list.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="962"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="992"/>
         <source>General</source>
         <comment>configuration page title</comment>
         <translation>Všeobecné</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="980"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1010"/>
         <source>System</source>
         <translation>Systém</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="984"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1014"/>
         <source>Arabic</source>
         <translation>Arabčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="985"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1015"/>
         <source>Brazilian</source>
         <translation>Brazílčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="986"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1016"/>
         <source>Catalan</source>
         <translation>Katalánčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="987"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1017"/>
         <source>Czech</source>
         <translation>Čeština</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="988"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1018"/>
         <source>German</source>
         <translation>Nemčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="989"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1019"/>
         <source>Danish</source>
         <translation>Dánčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="990"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1020"/>
         <source>Greek</source>
         <translation>Gréčtina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="991"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1021"/>
         <source>English</source>
         <translation>Angličtina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="992"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1022"/>
         <source>Spanish</source>
         <translation>Španielčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="993"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1023"/>
         <source>French</source>
         <translation>Francúzčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="994"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1024"/>
         <source>Croatian</source>
         <translation>Chorvátčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="995"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1025"/>
         <source>Italian</source>
         <translation>Taliančina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="996"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1026"/>
         <source>Japanese</source>
         <translation>Japončina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="997"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1027"/>
         <source>Korean</source>
         <translation>Kórejčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="998"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1028"/>
         <source>Latvian</source>
         <translation>Lotyščina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="999"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1029"/>
         <source>Polish</source>
         <translation>Poľština</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1000"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1030"/>
         <source>Portuguese</source>
         <translation>Portugalčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1001"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1031"/>
         <source>Romanian</source>
         <translation>Rumunčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1002"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1032"/>
         <source>Russian</source>
         <translation>Ruština</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1003"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1033"/>
         <source>Slovak</source>
         <translation>Slovenčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1004"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1034"/>
         <source>Slovenian</source>
         <translation>Slovinčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1005"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1035"/>
         <source>Dutch</source>
         <translation>Holandčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1006"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1036"/>
         <source>Norwegian</source>
         <translation>Nórčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1007"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1037"/>
         <source>Belgium-Flemish</source>
         <translation>Belgická flámčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1008"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1038"/>
         <source>Turkish</source>
         <translation>Turečtina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1009"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1039"/>
         <source>Hungarian</source>
         <translation>Maďarčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1010"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1040"/>
         <source>Mongolian</source>
         <translation>Mongolčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1011"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1041"/>
         <source>Ukrainian</source>
         <translation>Ukrajinčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1012"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1042"/>
         <source>Chinese</source>
         <translation>Čínština</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1013"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1043"/>
         <source>Chinese (Traditional)</source>
         <translation>Čínština (tradičná)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1014"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1044"/>
         <source>Swedish</source>
         <translation>Švédčina</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1112"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1142"/>
         <source>Cable text font</source>
         <translation>Písmo textu kábla</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1112"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1142"/>
         <source>Core colors font</source>
         <translation>Písmo farieb žíl</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1139"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1169"/>
         <source>Company collection path</source>
         <translation>Cesta k podnikovej zbierke</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1169"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1199"/>
         <source>Company title-blocks</source>
         <translation>Cesta k podnikovým záhlaviam výkresov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1199"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1229"/>
         <source>User macro path</source>
         <translation>Cesta k používateľským makrám</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1291"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1298"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1321"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1328"/>
         <source>Folder not found</source>
         <translation>Priečinok sa nenašiel</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1292"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1322"/>
         <source>The company collection folder:
 %1
 does not exist or cannot be reached.</source>
@@ -14594,7 +14752,7 @@ does not exist or cannot be reached.</source>
 neexistuje alebo nie je dostupný.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1300"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1330"/>
         <source>The company collection folder:
 %1
 does not exist and could not be created.</source>
@@ -14603,7 +14761,7 @@ does not exist and could not be created.</source>
 neexistuje a nepodarilo sa ho vytvoriť.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1302"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1332"/>
         <source>The user collection folder:
 %1
 does not exist and could not be created.</source>
@@ -14612,12 +14770,12 @@ does not exist and could not be created.</source>
 neexistuje a nepodarilo sa ho vytvoriť.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1322"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1352"/>
         <source>Prefix file cannot be written</source>
         <translation>Súbor prefixu nie je možné zapísať</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1323"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1353"/>
         <source>The prefixes of the company collection are kept in:
 %1
 This folder cannot be written, so the prefixes cannot be changed here. Ask whoever manages the company collection, or change the file with write access.</source>
@@ -14626,12 +14784,12 @@ This folder cannot be written, so the prefixes cannot be changed here. Ask whoev
 Do tohto priečinka nie je možné zapisovať, preto v ňom nemožno meniť predpony. Obráťte sa na osobu, ktorá spravuje zbierku spoločnosti, alebo upravte súbor s využitím prístupu na zápis.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1334"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1364"/>
         <source>No subfolder</source>
         <translation>Žiadny podpriečinok</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1336"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1366"/>
         <source>The company collection:
 %1
 has no subfolder, so there is no prefix to configure.</source>
@@ -14640,7 +14798,7 @@ has no subfolder, so there is no prefix to configure.</source>
 nemá žiadny podpriečinok, takže nie je potrebné konfigurovať žiadnu predponu.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1338"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1368"/>
         <source>The user collection:
 %1
 has no subfolder, so there is no prefix to configure.</source>
@@ -14649,34 +14807,34 @@ has no subfolder, so there is no prefix to configure.</source>
 nemá žiadny podpriečinok, takže nie je potrebné konfigurovať žiadnu predponu.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1346"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1376"/>
         <source>Prefix file cannot be read</source>
         <translation>Súbor predpony sa nedá prečítať</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1355"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1385"/>
         <source>Prefix file damaged</source>
         <translation>Súbor predpony je poškodený</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1356"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1386"/>
         <source>The file %1 is not a valid XML file:
 %2</source>
         <translation>Súbor %1 nie je platný súbor XML:
 %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1360"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1390"/>
         <source>Fix the file</source>
         <translation>Opravte súbor</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1361"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1391"/>
         <source>Rebuild</source>
         <translation>Prestavba</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1362"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1392"/>
         <source>Nothing has been changed yet.
 
 “Fix the file”: this window closes without changing anything. Open the file in a text editor at the place shown, fix it, then run this command again.
@@ -14689,38 +14847,38 @@ nemá žiadny podpriečinok, takže nie je potrebné konfigurovať žiadnu predp
 „Znovu zostaviť“: strom priečinkov sa vytvorí nanovo, ale všetky aktuálne predpony sa stratia. Pôvodný súbor sa pred nahradením uchová pod názvom qet_labels.xml.bak.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1371"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1401"/>
         <source>File: %1</source>
         <translation>Súbor: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1401"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1431"/>
         <source>Select the materials list file</source>
         <translation>Vyberte súbor so zoznamom materiálov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1403"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1427"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1512"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1536"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1433"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1457"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1542"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1566"/>
         <source>CSV files (*.csv)</source>
         <translation>Súbory csv (*.csv)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1425"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1455"/>
         <source>Create the materials list file</source>
         <translation>Vytvorte súbor so zoznamom materiálov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1443"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1470"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1473"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1500"/>
         <source>Cannot create</source>
         <translation>Nie je možné vytvoriť</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1444"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1471"/>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1553"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1474"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1501"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1583"/>
         <source>Cannot create the file:
 %1
 %2</source>
@@ -14729,32 +14887,32 @@ nemá žiadny podpriečinok, takže nie je potrebné konfigurovať žiadnu predp
 %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1510"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1540"/>
         <source>Select the cable types file</source>
         <translation>Vyberte súbor typov káblov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1534"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1564"/>
         <source>Create the cable types file</source>
         <translation>Vytvorte súbor typov káblov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1552"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1582"/>
         <source>Cannot be created</source>
         <translation>Nedá sa vytvoriť</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1583"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1613"/>
         <source>Values that are too high might cause the application to crash</source>
         <translation>Príliš vysoké hodnoty môžu spôsobiť pád aplikácie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1618"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1648"/>
         <source>Experimental feature</source>
         <translation>Experimentálna funkcia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1619"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.cpp" line="1649"/>
         <source>WARNING:
 Any setting other than “No rounding” may cause rendering errors in the project, depending on:
 
@@ -14769,12 +14927,12 @@ Akékoľvek nastavenie okrem „Bez zaokrúhľovania“ (No rounding) môže sp�
 3 – úpravy projektu na inom počítači a/alebo obrazovke, ktoré nemajú rovnaké nastavenia ako v bodoch 1 a 2.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2119"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2166"/>
         <source>Hide the grid when its dots are closer on screen than</source>
         <translation>Skryť mriežku, keď sú jej body na obrazovke bližšie ako</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2132"/>
+        <location filename="../sources/ui/configpage/generalconfigurationpage.ui" line="2179"/>
         <source> px</source>
         <translation> px</translation>
     </message>
@@ -16333,6 +16491,92 @@ Na úpravu použite pokročilý editor.</translation>
     </message>
 </context>
 <context>
+    <name>JoinTerminalDialog</name>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="150"/>
+        <source>Join to a terminal block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="153"/>
+        <source>This symbol becomes one more drawing of the terminal block you choose: the block has the wires of all its symbols, and is one terminal in the lists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="162"/>
+        <source>Filter</source>
+        <translation type="unfinished">Filtrovať</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
+        <source>Terminal strip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="169"/>
+        <source>Terminal</source>
+        <translation type="unfinished">Svorka</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
+        <source>Drawn at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="170"/>
+        <source>Clamping points taken</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="171"/>
+        <source>Stage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="177"/>
+        <source>1, 2, ... in pin order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="178"/>
+        <source>Which clamping points of the terminal block the connection points of this symbol are, in their order (top to bottom, then left to right): &quot;3,4&quot; or &quot;3-4&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="184"/>
+        <source>Clamping points:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="192"/>
+        <source>Give this symbol the label of the terminal block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="200"/>
+        <source>Join</source>
+        <translation type="unfinished">Spojiť</translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="549"/>
+        <source>This block has fewer free clamping points than this symbol has connection points. Taken: %1.</source>
+        <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="584"/>
+        <source>Already taken in this block: clamping points %1.</source>
+        <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="589"/>
+        <source>Also named by a symbol of this block that has no wire yet: clamping points %1.</source>
+        <extracomment>%1 is a list of numbers such as &quot;1,2&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>JumpToElementDialog</name>
     <message>
         <location filename="../sources/ui/jumptoelementdialog.cpp" line="43"/>
@@ -16987,42 +17231,42 @@ Ako chcete postupovať?</translation>
         <translation>Skryť úplné hlavné prvky</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="727"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="735"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="747"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="755"/>
         <source>Label</source>
         <translation>Štítok</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="728"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="736"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="748"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="756"/>
         <source>Annotation</source>
         <translation>Popis</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="737"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="763"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="757"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="783"/>
         <source>Sheet no.</source>
         <translation>Číslo listu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="729"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="752"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="749"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="772"/>
         <source>Sheet label</source>
         <translation>Štítok listu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="731"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="739"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="754"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="765"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="751"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="759"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="774"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="785"/>
         <source>Sheet title</source>
         <translation>Názov listu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="730"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="738"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="753"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="764"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="750"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="758"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="773"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="784"/>
         <source>Position</source>
         <translation>Poloha</translation>
     </message>
@@ -17038,7 +17282,7 @@ Ako chcete postupovať?</translation>
     </message>
     <message>
         <location filename="../sources/ui/linksingleelementwidget.cpp" line="129"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="449"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="459"/>
         <source>Show as pair cross-reference...</source>
         <translation>Zobraziť ako párový krížový odkaz...</translation>
     </message>
@@ -17059,14 +17303,14 @@ Ako chcete postupovať?</translation>
         <translation>Výkres, na ktorom sa má kontakt zobraziť:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="318"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="344"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="836"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="323"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="349"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="857"/>
         <source>That link cannot be made</source>
         <translation>Toto prepojenie nemožno vytvoriť.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="319"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="324"/>
         <source>A bridge and a wire cannot be joined through these items: what one side carries and what the other carries are two different things.
 
 Connect a bridge to a bridge, or a wire to a wire.</source>
@@ -17075,7 +17319,7 @@ Connect a bridge to a bridge, or a wire to a wire.</source>
 Spojte prepojku s prepojkou alebo vodič s vodičom.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="345"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="350"/>
         <source>A bridge lies across one terminal strip: the bridges these items carry are of two of them, and a link would join them.
 
 Bring them into one terminal strip first.</source>
@@ -17084,114 +17328,124 @@ Bring them into one terminal strip first.</source>
 Najprv ich presuňte do jednej svorkovnice.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="446"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="456"/>
         <source>Make it an ordinary contact (its real contact is gone)</source>
         <translation>Zmeniť na bežný kontakt (jeho skutočný kontakt zanikol)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="448"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="458"/>
         <source>Go to the real contact (this is its pair cross-reference)</source>
         <translation>Prejsť na skutočný kontakt (toto je jeho párový krížový odkaz)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="747"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="758"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="767"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="778"/>
         <source>N° wire</source>
         <translation>Číslo vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="748"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="759"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="768"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="779"/>
         <source>Function</source>
         <translation>Funkcia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="749"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="760"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="769"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="780"/>
         <source>Voltage / Protocol</source>
         <translation>Napätie/Protokol</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="750"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="761"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="770"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="781"/>
         <source>Conductor color</source>
         <translation>Farba vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="751"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="762"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="771"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="782"/>
         <source>Conductor section</source>
         <translation>Prierez vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="837"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="858"/>
         <source>This device has no free contact of this kind: every part of its device type is drawn.</source>
         <translation>Tento prístroj nemá žiadny voľný kontakt tohto druhu: každá časť jeho typovej konštrukcie je zakreslená.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="887"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="908"/>
         <source> (already used)</source>
         <translation>(už použité)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="894"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="915"/>
         <source>Select a PLC I/O</source>
         <translation>Vyberte V/V jednotku PLC</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="895"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="916"/>
         <source>Available I/O:</source>
         <translation>Dostupné I/O:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1045"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1010"/>
+        <source>Waiting for the device with this ID.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1077"/>
         <source>Will be unlinked.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1052"/>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1078"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1087"/>
+        <source>No device has the ID %1 yet: this contact waits for it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1091"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1117"/>
         <source>No device in this project has the ID %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1060"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1099"/>
         <source>%1 (sheet %2, %3)</source>
         <extracomment>%1 is a device&apos;s ID, %2 the number of its sheet, %3 its place there</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1066"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1105"/>
         <source>Link the contact</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1067"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1106"/>
         <source>Several devices have the ID %1. Which one does this contact belong to?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1070"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1109"/>
         <source>Not linked: several devices have the ID %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1089"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1128"/>
         <source>Not linked to %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1102"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1141"/>
         <source>Will be linked to %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1117"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1182"/>
         <source>Maximum number of contacts reached</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1118"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="1183"/>
         <source>%1 has all its contacts already (%2). Link this contact to it all the same?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -17226,12 +17480,12 @@ Najprv ich presuňte do jednej svorkovnice.</translation>
         <translation>Uložiť rozloženie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="416"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="426"/>
         <source>Sheet reference</source>
         <translation>Odkaz na list</translation>
     </message>
     <message>
-        <location filename="../sources/ui/linksingleelementwidget.cpp" line="418"/>
+        <location filename="../sources/ui/linksingleelementwidget.cpp" line="428"/>
         <source>Cross-reference (slave)</source>
         <translation>Krížový odkaz (podriadený)</translation>
     </message>
@@ -17244,33 +17498,41 @@ Najprv ich presuňte do jednej svorkovnice.</translation>
 <context>
     <name>ListQueryWidget</name>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="83"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="84"/>
         <source>The table shows the wires on the terminals of %1, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="143"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="144"/>
         <source>The table shows the project&apos;s devices, one row each: reference, description, designation, article, number of symbols and first sheet. It follows the labels and the information of the symbols.</source>
         <translation>Tabuľka zobrazuje prístroje v projekte, každý na jednom riadku: referencia, popis, označenie, položka, počet symbolov a prvý list. Riadi sa štítkami a informáciami symbolov.</translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="147"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="148"/>
         <source>The table shows the project&apos;s wires, one row each: wire number, both ends as device:terminal, cable, core and sheet. It follows the wiring and the labels.</source>
         <translation>Tabuľka zobrazuje vodiče v projekte, každý na jednom riadku: číslo vodiča, oba konce v tvare prístroj:svorka, kábel, žila a list. Riadi sa zapojením a štítkami.</translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="151"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="152"/>
         <source>The table shows the I/O of the project&apos;s PLCs, one row per entry: PLC, address, type, function, comment, the device wired to it and its sheet. It follows the PLC&apos;s I/O table.</source>
         <translation>Tabuľka zobrazuje vstupy a výstupy PLC v projekte, jeden riadok na položku: PLC, adresa, typ, funkcia, poznámka, pripojený prístroj a príslušný list. Riadi sa tabuľkou V/V daného PLC.</translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="155"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="156"/>
         <source>The table shows the project&apos;s signals, one row each: the wire numbers and names of one potential, its type, the terminals it joins and the sheets it is on. It follows the wiring.</source>
         <translation>Tabuľka zobrazuje signály v projekte, každý na jednom riadku: čísla a názvy vodičov jedného potenciálu, jeho typ, svorky, ktoré spája, a listy, na ktorých sa nachádza. Riadi sa zapojením.</translation>
     </message>
     <message>
-        <location filename="../sources/factory/ui/listquerywidget.h" line="159"/>
+        <location filename="../sources/factory/ui/listquerywidget.h" line="160"/>
         <source>The table shows the wires on the terminals of one device, one row each: terminal, wire number, the device:terminal the wire goes to, and its sheet. A terminal with no wire is not listed. It follows the wiring and the labels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LiveCheck</name>
+    <message>
+        <location filename="../sources/projectcheck/livecheck.cpp" line="182"/>
+        <source>Check while drawing</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -17773,22 +18035,22 @@ Pomocou servera qet MCP: načítajte ho pomocou príkazu qet_recording_read, nap
         <translation>Uložiť rozloženie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="315"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="325"/>
         <source>That link cannot be made</source>
         <translation>Toto prepojenie nemožno vytvoriť.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="316"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="326"/>
         <source>This device has no free contact of this kind: every part of its device type is drawn.</source>
         <translation>Tento prístroj nemá žiadny voľný kontakt tohto druhu: každá časť jeho typovej konštrukcie je zakreslená.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="349"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="359"/>
         <source>Maximum number of slaves reached.</source>
         <translation>Dosiahnutý maximálny počet podriadených prvkov.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="350"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="360"/>
         <source>The limit set for this master element has been reached (Limit: %1).
 
 Do you still want to link this slave contact?</source>
@@ -17797,42 +18059,42 @@ Do you still want to link this slave contact?</source>
 Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="572"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="582"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="572"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="582"/>
         <source>Address</source>
         <translation>Adresa</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="572"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="582"/>
         <source>Function</source>
         <translation>Funkcia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="573"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="583"/>
         <source>Annotation</source>
         <translation>Popis</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="573"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="583"/>
         <source>Cross-reference</source>
         <translation>Krížový odkaz</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="573"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="583"/>
         <source>Terminals</source>
         <translation>Svorky</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.cpp" line="1118"/>
+        <location filename="../sources/ui/masterpropertieswidget.cpp" line="1128"/>
         <source>Paste from the clipboard</source>
         <translation>Vložiť zo schránky</translation>
     </message>
     <message>
-        <location filename="../sources/ui/masterpropertieswidget.h" line="68"/>
+        <location filename="../sources/ui/masterpropertieswidget.h" line="69"/>
         <source>Cross-reference (master)</source>
         <translation>Krížový odkaz (nadriadený)</translation>
     </message>
@@ -17903,36 +18165,36 @@ Chcete napriek tomu prepojiť tento podriadený kontakt?</translation>
 <context>
     <name>MaterialList</name>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="369"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="423"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="392"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="446"/>
         <source>Auxiliary block</source>
         <translation>Pomocný blok</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="674"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="711"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="697"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="734"/>
         <source>Nothing to receive the materials list.</source>
         <translation>Zoznam materiálov nebol prijatý.</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="871"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="920"/>
-        <location filename="../sources/materiallist/materiallist.cpp" line="984"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="894"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="943"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="1007"/>
         <source>The file has no header: columns are missing.</source>
         <translation>Súbor nemá hlavičku: chýbajú stĺpce.</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="942"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="965"/>
         <source>The entry to edit no longer exists in the file.</source>
         <translation>Záznam určený na úpravu v súbore už neexistuje.</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="1020"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="1043"/>
         <source>The selected entry no longer exists in the file.</source>
         <translation>Vybraný záznam v súbore už neexistuje.</translation>
     </message>
     <message>
-        <location filename="../sources/materiallist/materiallist.cpp" line="1173"/>
+        <location filename="../sources/materiallist/materiallist.cpp" line="1196"/>
         <source>The file already exists and is not empty.</source>
         <translation>Súbor už existuje a nie je prázdny.</translation>
     </message>
@@ -18835,70 +19097,70 @@ Preskočené: %3</translation>
 <context>
     <name>MultiElementInfoWidget</name>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="468"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="484"/>
         <source>Layer:</source>
         <translation>Vrstva:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="506"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="522"/>
         <source>Exclude from the bill of materials</source>
         <translation>Vylúčiť z kusovníka</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="507"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="523"/>
         <source>Function separation</source>
         <translation>Rozdelenie podľa funkcie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="508"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="524"/>
         <source>Exclude from automatic numbering</source>
         <translation>Vylúčiť z automatického číslovania</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="509"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="525"/>
         <source>Show name</source>
         <translation>Zobraziť názov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="510"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="526"/>
         <source>Not part of the box around it</source>
         <translation>Nie je súčasťou okolitého rámčeka</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="520"/>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="567"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="536"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="583"/>
         <source>Restore the values the elements had</source>
         <translation>Obnoviť pôvodné hodnoty prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="563"/>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="918"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="579"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="935"/>
         <source>Delete this text</source>
         <translation>Zmazať tento text</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="571"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="587"/>
         <source>Decimal number with a dot as separator (e.g. 80.5)</source>
         <translation>Desatinné číslo s bodkou ako oddeľovačom (napr. 80.5)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="727"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="744"/>
         <source>Default (none)</source>
         <translation>Predvolená (žiadna)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="757"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="774"/>
         <source>Elements edited: %1</source>
         <translation>Upravené prvky: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="760"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="777"/>
         <source>Other selected items, left unchanged: %1</source>
         <translation>Ďalšie vybrané položky, ponechané bez zmeny: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="725"/>
-        <location filename="../sources/ui/multielementinfowidget.cpp" line="920"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="742"/>
+        <location filename="../sources/ui/multielementinfowidget.cpp" line="937"/>
         <source>Multiple values</source>
         <translation>Viacero hodnôt</translation>
     </message>
@@ -21507,62 +21769,62 @@ Preskočené: %3</translation>
         <translation>Káblový žľab</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Order</source>
         <translation>Poradie</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Wire</source>
         <translation>Vodič</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>From</source>
         <translation>Od</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>To</source>
         <translation>Do</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="430"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="433"/>
         <source>Cross-section mm²</source>
         <translation>Prierez mm²</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="431"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="434"/>
         <source>Length mm</source>
         <translation>Dĺžka mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="431"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="434"/>
         <source>Cut length mm</source>
         <translation>Dĺžka rezu mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="431"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="434"/>
         <source>Way</source>
         <translation>Trasa</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="437"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="440"/>
         <source>duct</source>
         <translation>žľab</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="437"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="440"/>
         <source>no duct</source>
         <translation>bez žľabu</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="448"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="451"/>
         <source>%1: the duct has no room inside (width %2 mm, height %3 mm)</source>
         <translation>%1: v žľabe nie je miesto (šírka %2 mm, výška %3 mm)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelwiring.cpp" line="451"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="454"/>
         <source>%1: filled to %2 % (%n wire(s), %3 of %4 mm², limit %5 %)</source>
         <translation>
             <numerusform>%1: zaplnený na %2 % (%n vodič, %3 z %4 mm², limit %5 %)</numerusform>
@@ -21571,7 +21833,7 @@ Preskočené: %3</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelwiring.cpp" line="454"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="457"/>
         <source>%1: %n wire(s) without a known outer diameter, not counted in the duct fill</source>
         <translation>
             <numerusform>%1: %n vodič bez známeho vonkajšieho priemeru, nezapočítaný do zaplnenia žľabu</numerusform>
@@ -21580,7 +21842,7 @@ Preskočené: %3</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelwiring.cpp" line="463"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="466"/>
         <source>%n wire(s), %1 m</source>
         <translation>
             <numerusform>%n vodič, %1 m</numerusform>
@@ -21589,12 +21851,12 @@ Preskočené: %3</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="468"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="471"/>
         <source>fullest duct %1 at %2 %</source>
         <translation>najplnejší žľab %1 na %2 %</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelwiring.cpp" line="469"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="472"/>
         <source>%n not joined by a duct</source>
         <translation>
             <numerusform>%n nespojený žľabom</numerusform>
@@ -21603,7 +21865,7 @@ Preskočené: %3</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelwiring.cpp" line="470"/>
+        <location filename="../sources/panel/panelwiring.cpp" line="473"/>
         <source>Wiring: %1</source>
         <translation>Zapojenie: %1</translation>
     </message>
@@ -21965,12 +22227,12 @@ Preskočené: %3</translation>
 <context>
     <name>PasteNumberingImport</name>
     <message>
-        <location filename="../sources/autoNum/ui/pastenumberingimport.cpp" line="84"/>
+        <location filename="../sources/autoNum/ui/pastenumberingimport.cpp" line="87"/>
         <source>Numbering missing from this project</source>
         <translation>V tomto projekte chýba číslovanie</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/autoNum/ui/pastenumberingimport.cpp" line="85"/>
+        <location filename="../sources/autoNum/ui/pastenumberingimport.cpp" line="88"/>
         <source>The pasted elements follow %n numberings that do not exist in this project: %1.
 
 Import them? The elements will then receive the next numbers, starting from 1. Otherwise they will be pasted without numbering.</source>
@@ -22115,42 +22377,42 @@ Importovať ich? Prvky následne získajú ďalšie čísla, počnúc číslom 1
 <context>
     <name>PlaceCopy</name>
     <message>
-        <location filename="../sources/placecopy.cpp" line="76"/>
+        <location filename="../sources/placecopy.cpp" line="77"/>
         <source>Give the copied plant its wire counters</source>
         <translation>Priradiť skopírovanej inštalácii jej počítadlá vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="271"/>
+        <location filename="../sources/placecopy.cpp" line="273"/>
         <source>The project is read-only.</source>
         <translation>Projekt je iba na čítanie.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="273"/>
+        <location filename="../sources/placecopy.cpp" line="275"/>
         <source>A symbol with no plant has no plant to copy.</source>
         <translation>Symbol bez priradenej inštalácie nemá žiadnu inštaláciu na kopírovanie.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="276"/>
+        <location filename="../sources/placecopy.cpp" line="278"/>
         <source>The new name is empty.</source>
         <translation>Nový názov je prázdny.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="278"/>
+        <location filename="../sources/placecopy.cpp" line="280"/>
         <source>The new name starts or ends with a space.</source>
         <translation>Nový názov začína alebo končí medzerou.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="280"/>
+        <location filename="../sources/placecopy.cpp" line="282"/>
         <source>The new name is the old one.</source>
         <translation>Nový názov je zhodný s pôvodným.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="284"/>
+        <location filename="../sources/placecopy.cpp" line="286"/>
         <source>The plant &quot;%1&quot; already exists.</source>
         <translation>Inštalácia „%1“ už existuje.</translation>
     </message>
     <message>
-        <location filename="../sources/placecopy.cpp" line="341"/>
+        <location filename="../sources/placecopy.cpp" line="343"/>
         <source>Copy plant %1 to %2</source>
         <translation>Kopírovať inštaláciu %1 do %2</translation>
     </message>
@@ -22158,60 +22420,60 @@ Importovať ich? Prvky následne získajú ďalšie čísla, počnúc číslom 1
 <context>
     <name>PlaceLabelPartDialog</name>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="224"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="244"/>
         <source>Label and part</source>
         <translation>Štítok a diel</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="232"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="252"/>
         <source>Label</source>
         <translation>Štítok</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="248"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="268"/>
         <source>Choose...</source>
         <translation>Vybrať...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="254"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="274"/>
         <source>Part number</source>
         <translation>Číslo dielu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="386"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="408"/>
         <source>No materials list</source>
         <translation>Bez zoznamu materiálov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="387"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="409"/>
         <source>There is no materials list file at this location:
 %1</source>
         <translation>Na tomto mieste sa nenachádza žiadny súbor so zoznamom materiálov:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="409"/>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="415"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="431"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="437"/>
         <source>Device type: %1</source>
         <translation>Typ prístroja: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="413"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="435"/>
         <source>Place: %1</source>
         <translation>Miesto: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="417"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="439"/>
         <source>No free part of %1 for this symbol</source>
         <translation>Pre tento symbol nie je voľná časť %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="419"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="441"/>
         <source>Part: %1</source>
         <translation>Časť: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="437"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="459"/>
         <source>Terminal %1 already exists. Use it again?</source>
         <extracomment>%1 is a terminal&apos;s label, such as &quot;X1:3&quot;</extracomment>
         <translation>Svorka %1 už existuje. Použiť ju znova?</translation>
@@ -22616,17 +22878,17 @@ Importovať ich? Prvky následne získajú ďalšie čísla, počnúc číslom 1
         <translation>Vlastný dotaz SQL</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="245"/>
+        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="246"/>
         <source>Position</source>
         <translation>Poloha</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="246"/>
+        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="247"/>
         <source>Sheet position</source>
         <translation>Poloha listu</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="247"/>
+        <location filename="../sources/dataBase/ui/plcquerywidget.cpp" line="248"/>
         <source>Type PLC in full</source>
         <translation>Úplný typ PLC</translation>
     </message>
@@ -22764,26 +23026,23 @@ Please select the properties to be applied to new potential.</source>
 Vyberte vlastnosti, ktoré sa majú uplatniť na nový potenciál.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="221"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="329"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="350"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="159"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="351"/>
         <source>
 Function : %1</source>
         <translation>
 Funkcia: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="223"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="331"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="352"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="161"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="353"/>
         <source>
 Voltage / Protocol : %1</source>
         <translation>
 Napätie/Protokol: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="318"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="340"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="344"/>
         <source>%n conductors make up the following potential :</source>
         <translation>
             <numerusform>%n vodič vytvára nasledujúce Napätie:</numerusform>
@@ -22792,24 +23051,22 @@ Napätie/Protokol: %1</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="219"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="327"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="348"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="157"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="349"/>
         <source>
 Number: %1</source>
         <translation>
 Číslo: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="210"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="148"/>
         <source>Please select an electrical potential from the list 
 to use for the new potential</source>
         <translation>Vyberte, prosím, v zozname elektrický potenciál,
 aby sa použil pre nový potenciál</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="225"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="334"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="163"/>
         <location filename="../sources/ui/potentialselectordialog.cpp" line="355"/>
         <source>
 Conductor color : %1</source>
@@ -22817,32 +23074,31 @@ Conductor color : %1</source>
 Farba vodiča: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="227"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="337"/>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="358"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="165"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="357"/>
         <source>
 Conductor section : %1</source>
         <translation>
 Prierez vodiča: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="367"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="400"/>
         <source>Add to cable: %1</source>
         <translation>Pridať k káblu: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="370"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="403"/>
         <source>Add to bus: %1</source>
         <translation>Pridať k zbernici: %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="439"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="427"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti viacerých vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/potentialselectordialog.cpp" line="492"/>
+        <location filename="../sources/ui/potentialselectordialog.cpp" line="480"/>
         <source>The new potential formula contains variables incompatible with sheet references.
 Please enter a compatible formula for this potential.
 The following variables are incompatible:
@@ -23196,111 +23452,111 @@ Jeho kópia bola uchovaná ako:
 <context>
     <name>ProjectAutoNumConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1232"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1279"/>
         <source>Auto Numbering</source>
         <translation>Automatické číslovanie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1300"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1347"/>
         <source>Management</source>
         <translation>Správa</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1305"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1979"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1352"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2026"/>
         <source>Conductors</source>
         <translation>Vodiče</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>No.</source>
         <translation>č.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>Name</source>
         <translation>Názov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>Sheet</source>
         <translation>List</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>Element</source>
         <translation>Prvok</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1320"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1367"/>
         <source>Frozen</source>
         <translation>Zmrazené</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1327"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1374"/>
         <source>Assign a free number…</source>
         <translation>Priradiť voľné číslo…</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1328"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1632"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1375"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1679"/>
         <source>Give the selected element a number nobody has: it keeps its numbering, only its number changes.</source>
         <translation>Priradiť vybranému prvku číslo, ktoré nikto iný nemá: prvok si zachová svoje číslovanie, zmení sa len samotné číslo.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1336"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1981"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1383"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2028"/>
         <source>Elements</source>
         <translation>Prvky</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1341"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1983"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1388"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2030"/>
         <source>Sheets</source>
         <translation>Listy</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1347"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1394"/>
         <source>Cables</source>
         <translation>Káble</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1351"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1398"/>
         <source>Sheet Auto Numbering</source>
         <translation>Automatické číslovanie listov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1354"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1401"/>
         <source>Import from another project...</source>
         <translation>Importovať z iného projektu...</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1356"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1403"/>
         <source>Reuse the automatic numbering saved in another project</source>
         <translation>Opätovne použiť automatické číslovanie uložené v inom projekte.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1579"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1626"/>
         <source>frozen</source>
         <translation>zmrazené</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1587"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1634"/>
         <source>— free —</source>
         <translation>— voľné —</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1588"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1635"/>
         <source>no element has this number (deleted or renumbered)</source>
         <translation>žiadny prvok nemá toto číslo (odstránené alebo prečíslované)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1605"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1652"/>
         <source>No element follows this numbering</source>
         <translation>Po tomto číslovaní nenasleduje žiadny prvok</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1606"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1653"/>
         <source>%n elements follow this numbering, %1 with a frozen name</source>
         <translation>
             <numerusform>%n prvok sa riadi týmto číslovaním, %1 so zmrazeným názvom</numerusform>
@@ -23309,7 +23565,7 @@ Jeho kópia bola uchovaná ako:
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1608"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1655"/>
         <source>; %n numbers without an element</source>
         <translation>
             <numerusform>; %n číslo bez prvku</numerusform>
@@ -23318,49 +23574,49 @@ Jeho kópia bola uchovaná ako:
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1630"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1677"/>
         <source>This numbering has several numbers (or one number per sheet): one cannot be chosen by hand.</source>
         <translation>Toto číslovanie zahŕňa viacero čísel (alebo jedno číslo na list); nemožno ich vybrať ručne.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1647"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1694"/>
         <source>Assign a free number</source>
         <translation>Priradiť voľné číslo</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1653"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1700"/>
         <source>This element&apos;s name is frozen: unfreeze it first.</source>
         <translation>Názov tohto prvku je uzamknutý: najprv ho odomknite.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1658"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1705"/>
         <source>No number is free.</source>
         <translation>Žiadne číslo nie je voľné.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1663"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1710"/>
         <source>%1  →  %2</source>
         <translation>%1  →  %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1669"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1716"/>
         <source>Free number for element “%1” (%2):</source>
         <translation>Voľné číslo pre prvok „%1“ (%2):</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1720"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2415"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1767"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2462"/>
         <source>Numbering name:</source>
         <translation>Názov číslovania:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1749"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1839"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1796"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1886"/>
         <source>Modify numbering</source>
         <translation>Upraviť číslovanie</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1750"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1797"/>
         <source>%n elements follow this numbering and will change formula and name.</source>
         <translation>
             <numerusform>%n prvok sa riadi týmto číslovaním a zmení svoj vzorec a názov.</numerusform>
@@ -23369,21 +23625,21 @@ Jeho kópia bola uchovaná ako:
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1771"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1824"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2437"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2488"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1818"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1871"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2484"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2535"/>
         <source>New numbering</source>
         <translation>Nové číslovanie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1796"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2459"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1843"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2506"/>
         <source>Rename numbering</source>
         <translation>Premenovať číslovanie</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1840"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1887"/>
         <source>The “%1” numbering cannot be modified: %n elements with a frozen name follow it.
 Unfreeze them first (see the list), or just rename the numbering.</source>
         <translation>
@@ -23396,7 +23652,7 @@ Najprv ich odomknite (pozri zoznam) alebo jednoducho premenujte číslovanie.</n
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2154"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2201"/>
         <source>%n numberings followed by elements with a frozen name were not replaced.</source>
         <translation>
             <numerusform>%n číslovanie, po ktorom nasledovali prvky s pevným názvom, nebolo nahradené.</numerusform>
@@ -23405,7 +23661,7 @@ Najprv ich odomknite (pozri zoznam) alebo jednoducho premenujte číslovanie.</n
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2158"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2205"/>
         <source>%n elements changed formula.</source>
         <translation>
             <numerusform>%n prvok zmenil vzorec.</numerusform>
@@ -23414,13 +23670,13 @@ Najprv ich odomknite (pozri zoznam) alebo jednoducho premenujte číslovanie.</n
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2175"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2517"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2222"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2564"/>
         <source>Delete numbering</source>
         <translation>Zmazať číslovanie</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2176"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2223"/>
         <source>%n elements follow the “%1” numbering, so it cannot be deleted.
 Give them another numbering or a fixed name first.</source>
         <translation>
@@ -23433,12 +23689,12 @@ Najprv im priraďte iné číslovanie alebo pevný názov.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2400"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2447"/>
         <source>No sheet names this numbering</source>
         <translation>Žiadny list nepoužíva toto číslovanie</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2401"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2448"/>
         <source>%n sheets name this numbering</source>
         <translation>
             <numerusform>%n list používa toto číslovanie</numerusform>
@@ -23447,12 +23703,12 @@ Najprv im priraďte iné číslovanie alebo pevný názov.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2404"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2451"/>
         <source>No sheet follows this numbering</source>
         <translation>Po tomto číslovaní nenasleduje žiadny list</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2405"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2452"/>
         <source>%n sheets follow this numbering</source>
         <translation>
             <numerusform>Podľa tohto číslovania nasleduje %n list.</numerusform>
@@ -23461,7 +23717,7 @@ Najprv im priraďte iné číslovanie alebo pevný názov.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2518"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2565"/>
         <source>%n sheets follow the “%1” numbering, so it cannot be deleted.
 Give them another numbering first.</source>
         <translation>
@@ -23474,75 +23730,75 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1939"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1986"/>
         <source>Import numbering from a project</source>
         <translation>Importovať číslovanie z projektu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1948"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1955"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1995"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2002"/>
         <source>Import not possible</source>
         <translation>Import nie je možný</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1949"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1996"/>
         <source>Unable to open %1</source>
         <translation>Nie je možné otvoriť %1</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1956"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2003"/>
         <source>%1 is not a valid QElectroTech project.</source>
         <translation>%1 nie je platný projekt QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1965"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2047"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2012"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2094"/>
         <source>No numbering</source>
         <translation>Bez číslovania</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1966"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2048"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2013"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2095"/>
         <source>This project does not contain any automatic numbering.</source>
         <translation>Tento projekt neobsahuje žiadne automatické číslovanie.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1987"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2034"/>
         <source>Numbering to import</source>
         <translation>Číslovanie na import</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1990"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2037"/>
         <source>Numbering found in %1:</source>
         <translation>Číslovanie nájdené v %1:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2028"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2075"/>
         <source>%1: %2 (already exists)</source>
         <translation>%1: %2 (už existuje)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2053"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2100"/>
         <source>Replace numbering with the same name</source>
         <translation>Nahradiť číslovanie rovnakým názvom</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2067"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2114"/>
         <source>Import numberings</source>
         <translation>Importovať číslovania</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2148"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2195"/>
         <source>Import complete</source>
         <translation>Import dokončený</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2149"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2196"/>
         <source>%1 numbering(s) imported, %2 kept unchanged.</source>
         <translation>Importované číslovanie: %1; ponechané bez zmeny: %2.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2152"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="2199"/>
         <source>%1 numbering(s) imported.</source>
         <translation>Importované číslovanie: %1.</translation>
     </message>
@@ -23550,315 +23806,345 @@ Najprv im priraďte iné číslovanie.</numerusform>
 <context>
     <name>ProjectCheck</name>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="143"/>
+        <location filename="../sources/projectcheck.cpp" line="151"/>
         <source>Duplicate signals and components</source>
         <translation>Duplicitné signály a komponenty</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="144"/>
+        <location filename="../sources/projectcheck.cpp" line="152"/>
         <source>Potential types</source>
         <translation>Typy potenciálov</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="145"/>
+        <location filename="../sources/projectcheck.cpp" line="153"/>
         <source>Open wire ends</source>
         <translation>Voľné konce vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="146"/>
+        <location filename="../sources/projectcheck.cpp" line="154"/>
         <source>Symbols with no wire</source>
         <translation>Symboly bez vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="147"/>
+        <location filename="../sources/projectcheck.cpp" line="155"/>
         <source>Branches between strip terminals</source>
         <translation>Odbočky medzi svorkami svorkovnice</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="148"/>
+        <location filename="../sources/projectcheck.cpp" line="156"/>
         <source>Device types</source>
         <translation>Typy prístrojov</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="149"/>
+        <location filename="../sources/projectcheck.cpp" line="157"/>
         <source>Wires per terminal</source>
         <translation>Počet vodičov na svorku</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="150"/>
+        <location filename="../sources/projectcheck.cpp" line="158"/>
         <source>Terminal names</source>
         <translation>Názvy svoriek</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="151"/>
+        <location filename="../sources/projectcheck.cpp" line="159"/>
         <source>Wires in two cables</source>
         <translation>Vodiče vo viacerých kábloch</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="152"/>
+        <location filename="../sources/projectcheck.cpp" line="160"/>
         <source>Symbols with no part number</source>
         <translation>Symboly bez čísla dielu</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="153"/>
+        <location filename="../sources/projectcheck.cpp" line="161"/>
         <source>Unanswered prompts</source>
         <translation>Nevyplnené výzvy</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="154"/>
+        <location filename="../sources/projectcheck.cpp" line="162"/>
         <source>Wire clearances</source>
         <translation>Vzdušné vzdialenosti vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="155"/>
+        <location filename="../sources/projectcheck.cpp" line="163"/>
         <source>Texts on wires</source>
         <translation>Texty na vodičoch</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="156"/>
+        <location filename="../sources/projectcheck.cpp" line="164"/>
         <source>Line widths</source>
         <translation>Hrúbky čiar</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="157"/>
+        <location filename="../sources/projectcheck.cpp" line="165"/>
         <source>Designation side</source>
         <translation>Strana označenia</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="158"/>
+        <location filename="../sources/projectcheck.cpp" line="166"/>
         <source>Contact direction</source>
         <translation>Smer spínania kontaktu</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="159"/>
+        <location filename="../sources/projectcheck.cpp" line="167"/>
         <source>PLC channels</source>
         <translation>Kanály PLC</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="160"/>
+        <location filename="../sources/projectcheck.cpp" line="168"/>
         <source>Contacts without their device</source>
         <translation>Kontakty bez svojho prístroja</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="161"/>
+        <location filename="../sources/projectcheck.cpp" line="169"/>
         <source>Devices without a label</source>
         <translation>Prístroje bez štítku</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="162"/>
+        <location filename="../sources/projectcheck.cpp" line="170"/>
         <source>PLC channels without an address</source>
         <translation>Kanály PLC bez adresy</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="163"/>
+        <location filename="../sources/projectcheck.cpp" line="171"/>
         <source>Terminals in no terminal strip</source>
         <translation>Svorky mimo svorkovnice</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="164"/>
+        <location filename="../sources/projectcheck.cpp" line="172"/>
+        <source>Clamping points of terminal blocks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="173"/>
         <source>Cables without a target</source>
         <translation>Káble bez cieľa</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="165"/>
+        <location filename="../sources/projectcheck.cpp" line="174"/>
         <source>Unconnected terminals</source>
         <translation>Nezapojené svorky</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="166"/>
+        <location filename="../sources/projectcheck.cpp" line="175"/>
         <source>Interlocks and self-holding</source>
         <translation>Blokovanie a prídržné obvody</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="167"/>
+        <location filename="../sources/projectcheck.cpp" line="176"/>
         <source>Wires too thin for their protection</source>
         <translation>Vodiče príliš tenké pre svoje istenie</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="168"/>
+        <location filename="../sources/projectcheck.cpp" line="177"/>
         <source>Residual current devices</source>
         <translation>Prúdové chrániče</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="169"/>
+        <location filename="../sources/projectcheck.cpp" line="178"/>
         <source>Cable core colors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="191"/>
+        <location filename="../sources/projectcheck.cpp" line="179"/>
+        <source>Potentials with several wire numbers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="180"/>
+        <source>PLC addresses used twice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="202"/>
         <source>Project &gt; Find duplicate signals and components... has the options of this check.</source>
         <translation>Možnosti tejto kontroly nájdete v ponuke &quot;Projekt &gt; Nájsť duplicitné signály a komponenty...&quot;</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="193"/>
+        <location filename="../sources/projectcheck.cpp" line="204"/>
         <source>Wires of different potential types joined on one potential. Project &gt; Check potential types... lists them too.</source>
         <translation>Vodiče rôznych typov potenciálov spojené do jedného potenciálu. Zobrazuje ich tiež ponuka &quot;Projekt &gt; Skontrolovať typy potenciálov...&quot;.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="196"/>
+        <location filename="../sources/projectcheck.cpp" line="207"/>
         <source>Wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal. Project &gt; Check open wire ends... lists them too.</source>
         <translation>Vodiče, ktoré vedú k neprepojenému odkazu na list, do spoja len z jednej strany alebo končia na jedinej svorke symbolu. Zobrazuje ich aj ponuka &quot;Projekt &gt; Kontrola voľných koncov vodičov...&quot;</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="200"/>
+        <location filename="../sources/projectcheck.cpp" line="211"/>
         <source>Symbols none of whose terminals has a wire. Folio reports are never listed; Options chooses what else is left out.</source>
         <translation>Symboly, ktorých žiadna svorka nie je pripojená k vodiču. Odkazy na listy sa nikdy neuvádzajú; v časti Možnosti vyberiete, čo ďalšie sa má vynechať.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="203"/>
+        <location filename="../sources/projectcheck.cpp" line="214"/>
         <source>Junctions with three wires or more, and no chain set in their symbol, on a wire between two terminal strip terminals. A wire cannot be split between two terminals: make the branch on a terminal.</source>
         <translation>Spoje s troma alebo viacerými vodičmi bez nastaveného reťazenia v symbole, umiestnené na vodiči medzi dvoma svorkami svorkovnice. Vodič nemožno rozvetviť medzi dvoma svorkami: vytvorte odbočku priamo na svorke.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="207"/>
+        <location filename="../sources/projectcheck.cpp" line="218"/>
         <source>Devices not drawn the way their device type says. Project &gt; Check device types... can place the missing parts.</source>
         <translation>Prístroje, ktoré nie sú nakreslené podľa svojho typu prístroja. Chýbajúce časti možno umiestniť cez &quot;Projekt &gt; Kontrola typov prístrojov...&quot;.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="210"/>
+        <location filename="../sources/projectcheck.cpp" line="221"/>
         <source>Terminals with more wires than the limit set in Project properties &gt; Wiring.</source>
         <translation>Svorky s väčším počtom vodičov, než je limit nastavený vo Vlastnostiach projektu &gt; Zapojenie.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="213"/>
+        <location filename="../sources/projectcheck.cpp" line="224"/>
         <source>Symbols of the project with two terminals of one name, which a wiring list cannot tell apart.</source>
         <translation>Symboly projektu s dvoma svorkami rovnakého názvu, ktoré zoznam zapojení nedokáže rozlíšiť.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="216"/>
+        <location filename="../sources/projectcheck.cpp" line="227"/>
         <source>Wires set as a core of more than one cable. A wire runs in one cable: the cable core list would show it twice.</source>
         <translation>Vodiče priradené ako žila do viacerých káblov. Jeden vodič vedie len v jednom kábli: v zozname žíl káblov by sa inak zobrazil dvakrát.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="219"/>
+        <location filename="../sources/projectcheck.cpp" line="230"/>
         <source>Symbols the parts list holds that have no part number. Folio reports, junctions and symbols set to be left out of the bill of materials are not listed.</source>
         <translation>Symboly zo zoznamu dielov, ktoré nemajú číslo dielu. Odkazy na listy, spoje a symboly vylúčené z kusovníka sa neuvádzajú.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="223"/>
+        <location filename="../sources/projectcheck.cpp" line="234"/>
         <source>Labels and texts of symbols, wires and folios that still hold a question mark or a ?name: what a macro asks for when it is placed, left unanswered.</source>
         <translation>Štítky a texty symbolov, vodičov a listov, ktoré stále obsahujú otáznik alebo ?názov: nevyplnené výzvy zadané pri vkladaní makra.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="227"/>
+        <location filename="../sources/projectcheck.cpp" line="238"/>
         <source>Parallel wires of a folio closer than 1 M where they run side by side, or closer than 2 M (twice the height of the text if more) with a text between them (IEC 61082-1, 7.1.3.4). Off until the project is drawn to scale: switch it on in Project properties.</source>
         <translation>Rovnobežné vodiče na liste bližšie ako 1 M, ak vedú vedľa seba, alebo bližšie ako 2 M (dvojnásobok výšky textu, ak je väčšia) s textom medzi nimi (IEC 61082-1, 7.1.3.4). Vypnuté, kým sa projekt nekreslí v mierke: zapnite vo Vlastnostiach projektu.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="233"/>
+        <location filename="../sources/projectcheck.cpp" line="244"/>
         <source>Wire texts and free texts that cross a wire other than their own (IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: switch it on in Project properties.</source>
         <translation>Texty vodičov a voľné texty, ktoré pretínajú iný vodič než svoj vlastný (IEC 61082-1, 7.1.3.5). Vypnuté, kým projekt nie je kreslený v mierke: zapnite to vo vlastnostiach projektu.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="237"/>
+        <location filename="../sources/projectcheck.cpp" line="248"/>
         <source>Wire and sheet shape widths that are not in the series of ISO 128-20 (0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0 mm), and folios where a thick width is not at least twice a thin one: two steps apart in that series, or 2:1 for a width off it. Only for a project drawn to scale; it changes nothing.</source>
         <translation>Hrúbky vodičov a tvarov na liste, ktoré nie sú v rade ISO 128-20 (0,13; 0,18; 0,25; 0,35; 0,5; 0,7; 1,0; 1,4; 2,0 mm), a listy, kde hrubá čiara nie je aspoň dvojnásobkom tenkej: dva kroky od seba v danom rade alebo 2:1 pre hrúbku mimo radu. Len pre projekt kreslený v mierke; nič nemení.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="243"/>
+        <location filename="../sources/projectcheck.cpp" line="254"/>
         <source>Symbols whose designation stands to their right on a vertical line, or below them on a horizontal one: it goes to the left, or above (IEC 61082-1, 7.1.6.1). Off until switched on in Project properties.</source>
         <translation>Symboly, ktorých označenie je napravo od nich na zvislej čiare alebo pod nimi na vodorovnej čiare: patrí naľavo alebo nad ne (IEC 61082-1, 7.1.6.1). Vypnuté, kým sa nezapne vo Vlastnostiach projektu.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="248"/>
+        <location filename="../sources/projectcheck.cpp" line="259"/>
         <source>Contacts that operate from right to left on a vertical line, or from top to bottom on a horizontal one: they operate from left to right, or upwards (IEC 61082-1, 7.4.4.4). Off until switched on in Project properties.</source>
         <translation>Kontakty, ktoré spínajú sprava doľava na zvislej čiare alebo zhora nadol na vodorovnej čiare: majú spínať zľava doprava alebo nahor (IEC 61082-1, 7.4.4.4). Vypnuté, kým sa nezapne vo Vlastnostiach projektu.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="253"/>
+        <location filename="../sources/projectcheck.cpp" line="264"/>
         <source>Entries of a PLC card&apos;s I/O table with no channel symbol linked to them, and PLC channel symbols linked to no card (IEC 61082-1, 7.4.7). Off until switched on in Project properties.</source>
         <translation>Položky I/O tabuľky PLC karty bez pripojeného symbolu kanála a symboly kanálov PLC nepripojené k žiadnej karte (IEC 61082-1, 7.4.7). Vypnuté, kým sa nezapne vo Vlastnostiach projektu.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="258"/>
+        <location filename="../sources/projectcheck.cpp" line="269"/>
         <source>Contacts linked to no coil or main function: their cross-reference is missing. The contacts Device types already lists are left out, and PLC channels, which PLC channels lists.</source>
         <translation>Kontakty neprepojené so žiadnou cievkou ani hlavnou funkciou: chýba im krížový odkaz. Kontakty už uvedené v časti Typy prístrojov a kanály PLC uvedené v časti Kanály PLC sú vynechané.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="262"/>
+        <location filename="../sources/projectcheck.cpp" line="273"/>
         <source>Main functions (coils, protective devices, PLC cards...) with no label: no contact can point to them, and no list can name them.</source>
         <translation>Hlavné funkcie (cievky, ochranné prístroje, karty PLC...) bez štítku: žiadny kontakt na ne nemôže odkazovať a žiadny zoznam ich nemôže pomenovať.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="265"/>
+        <location filename="../sources/projectcheck.cpp" line="276"/>
         <source>PLC channels linked to a card but to none of its channels, and channels of a card that are used but have no address.</source>
         <translation>Kanály PLC prepojené s kartou, ale nie so žiadnym jej kanálom, a kanály karty, ktoré sú použité, ale nemajú adresu.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="268"/>
+        <location filename="../sources/projectcheck.cpp" line="279"/>
         <source>Strip terminals which are in no terminal strip: the terminal strip editor and its lists leave them out.</source>
         <translation>Svorky svorkovnice, ktoré nepatria do žiadnej svorkovnice: editor svorkovníc a jeho zoznamy ich vynechávajú.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="271"/>
+        <location filename="../sources/projectcheck.cpp" line="282"/>
+        <source>Terminal blocks drawn by several symbols, or whose symbol has Clamping points filled in: a clamping point wired in more than one place, one the form of the block does not have, and joined symbols with a different type, function or form. A symbol without Clamping points has its points from 1 on. Off until it is switched on in Project properties.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="289"/>
         <source>Cables with no label, with no core on a wire, with a core on a wire that no longer exists, or with a core ending at a symbol with no label.</source>
         <translation>Káble bez štítku, bez žily na vodiči, so žilou na vodiči, ktorý už neexistuje, alebo so žilou končiacou na symbole bez štítku.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="275"/>
+        <location filename="../sources/projectcheck.cpp" line="293"/>
         <source>Terminals left free on a symbol that has wires, and strip terminals wired on one side only. A spare contact is often free on purpose: off until it is switched on in Project properties.</source>
         <translation>Voľné svorky na symbole, ktorý má vodiče, a svorky svorkovnice zapojené len z jednej strany. Rezervný kontakt býva voľný zámerne: vypnuté, kým sa nezapne vo Vlastnostiach projektu.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="279"/>
+        <location filename="../sources/projectcheck.cpp" line="297"/>
         <source>The control circuit read as a graph of its potentials. Contactors whose main contacts short-circuit the supply when both are closed (reversing, star-delta) must be interlocked by normally closed contacts of each other (IEC 60204-1, 9.3.4); a self-holding contact needs a contact that can switch it off; a circuit needs a stable state. The supply is found from the functions of the wires (L+, M, N...) or from the protective devices in front.</source>
         <translation>Ovládací obvod vyhodnotený ako graf svojich potenciálov. Stýkače, ktorých hlavné kontakty pri súčasnom zopnutí skratujú napájanie (reverzácia, hviezda-trojuholník), musia byť vzájomne blokované rozpínacími kontaktmi (IEC 60204-1, 9.3.4); prídržný kontakt potrebuje kontakt, ktorý ho dokáže vypnúť; obvod potrebuje ustálený stav. Napájanie sa určuje z funkcií vodičov (L+, M, N...) alebo z predradených ochranných prístrojov.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="287"/>
+        <location filename="../sources/projectcheck.cpp" line="305"/>
         <source>Wires behind a protective device whose rated current In is above the current-carrying capacity Iz of the wire (IEC 60364-4-43, 433.1). Iz is taken for PVC insulated copper, single cores in a duct (reference method B1), three loaded conductors, 40 °C: IEC 60364-5-52 table B.52.4 times 0.87 of table B.52.14. In is the current rating of the device, else read from its designation (C16, 10 A). Off until it is switched on in Project properties: another installation method gives another Iz.</source>
         <translation>Vodiče za ochranným prístrojom, ktorého menovitý prúd In je vyšší ako dovolená prúdová zaťažiteľnosť Iz vodiča (IEC 60364-4-43, 433.1). Iz sa berie pre medené jednožilové vodiče s izoláciou PVC v inštalačnej lište (referenčný spôsob uloženia B1), tri zaťažené vodiče, 40 °C: IEC 60364-5-52 tabuľka B.52.4 krát 0,87 z tabuľky B.52.14. In je menovitý prúd prístroja, inak sa načíta z jeho označenia (C16, 10 A). Vypnuté, kým sa nezapne vo Vlastnostiach projektu: iný spôsob uloženia dáva iné Iz.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="296"/>
+        <location filename="../sources/projectcheck.cpp" line="314"/>
         <source>Residual current devices in series that are not selective (the one in front must be of type S, with at least three times the rated residual current of the other), and socket-outlets with no RCD of at most 30 mA in front (IEC 60364-4-41, 411.3.3). Read from the names and texts of the symbols. Off until it is switched on in Project properties: a machine or an installation for skilled persons may need no such protection.</source>
         <translation>Prúdové chrániče zapojené za sebou, ktoré nie sú selektívne (predradený musí byť typu S s menovitým rozdielovým prúdom aspoň trikrát vyšším ako následný), a zásuvky bez predradeného prúdového chrániča s hodnotou najviac 30 mA (IEC 60364-4-41, 411.3.3). Načítava sa z názvov a textov symbolov. Vypnuté, kým sa nezapne vo Vlastnostiach projektu: stroj alebo inštalácia pre poučené osoby takúto ochranu nemusia vyžadovať.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="304"/>
+        <location filename="../sources/projectcheck.cpp" line="322"/>
         <source>Cable cores on the wrong wire: a protective wire (PE, PEN) on a core that is not green-yellow, or a green-yellow core on a wire that is something else (IEC 60445). What a wire is comes from its potential type, its function or a text such as PE or N; a wire that says nothing is not checked. Off until it is switched on in Project properties.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="397"/>
+        <location filename="../sources/projectcheck.cpp" line="329"/>
+        <source>Wires joined on one potential that carry different numbers, such as 101 and 102: two signals joined by mistake, or a number not changed everywhere. Wires with no number are not listed. Off until it is switched on in Project properties.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="334"/>
+        <source>One address, such as I0.0, given to several channels of the PLC cards. An address with no digit, such as SPARE, is left out. Two PLCs that each have an I0.0 are listed too, unless each is in its own plant and the option &quot;Duplicates: a wire number is unique within its plant (=)&quot; is on. Off until it is switched on in Project properties.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="449"/>
         <source>Duplicate signal: %1</source>
         <translation>Duplicitný signál: %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="398"/>
+        <location filename="../sources/projectcheck.cpp" line="450"/>
         <source>Duplicate component: %1</source>
         <translation>Duplicitný komponent: %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="401"/>
+        <location filename="../sources/projectcheck.cpp" line="453"/>
         <source>Duplicate signal: %1 in %2</source>
         <extracomment>%2 is the plant, or the plant and location, such as &quot;=P1+UV1&quot;.</extracomment>
         <translation>Duplicitný signál: %1 v %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="402"/>
+        <location filename="../sources/projectcheck.cpp" line="454"/>
         <source>Duplicate component: %1 in %2</source>
         <translation>Duplicitný komponent: %1 v %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="405"/>
+        <location filename="../sources/projectcheck.cpp" line="463"/>
         <source>%1 — different part numbers: %2</source>
         <extracomment>%1 is the finding above, %2 the part numbers, &quot;A9, B1&quot;.</extracomment>
         <translation>%1 — rôzne čísla dielov: %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="426"/>
+        <location filename="../sources/projectcheck.cpp" line="489"/>
         <source>Potential types are off for this project.</source>
         <translation>Typy potenciálov sú pre tento projekt vypnuté.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="432"/>
+        <location filename="../sources/projectcheck.cpp" line="495"/>
         <source>One potential with wires of types %1</source>
         <extracomment>%1 is the potential types, such as &quot;L1 / N&quot;</extracomment>
         <translation>Jeden potenciál s vodičmi typov %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="435"/>
+        <location filename="../sources/projectcheck.cpp" line="499"/>
         <source>%n wire(s)</source>
         <translation>
             <numerusform>%n vodič</numerusform>
@@ -23867,37 +24153,40 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="462"/>
-        <location filename="../sources/projectcheck.cpp" line="529"/>
-        <location filename="../sources/projectcheck.cpp" line="559"/>
-        <location filename="../sources/projectcheck.cpp" line="863"/>
+        <location filename="../sources/projectcheck.cpp" line="526"/>
+        <location filename="../sources/projectcheck.cpp" line="593"/>
+        <location filename="../sources/projectcheck.cpp" line="623"/>
+        <location filename="../sources/projectcheck.cpp" line="937"/>
+        <location filename="../sources/projectcheck.cpp" line="1919"/>
         <source>%1: %2</source>
         <extracomment>%1 is the problem, %2 the report, junction or symbol terminal
 ----------
 %1 is the symbol&apos;s label, %2 its name, such as &quot;QF1: Circuit breaker&quot;
 ----------
-%1 is the junction, %2 the finding above</extracomment>
+%1 is the junction, %2 the finding above
+----------
+%1 is &quot;type&quot;, &quot;function&quot; or &quot;form&quot;; %2 lists them</extracomment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="553"/>
-        <location filename="../sources/projectcheck.cpp" line="566"/>
+        <location filename="../sources/projectcheck.cpp" line="617"/>
+        <location filename="../sources/projectcheck.cpp" line="630"/>
         <source>a terminal</source>
         <translation>svorka</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="556"/>
+        <location filename="../sources/projectcheck.cpp" line="620"/>
         <source>Branch between %1</source>
         <extracomment>%1 lists the strip terminals, such as &quot;X1:1, X2:4&quot;</extracomment>
         <translation>Odbočka medzi %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="561"/>
+        <location filename="../sources/projectcheck.cpp" line="625"/>
         <source>Junction</source>
         <translation>Spojenie</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="568"/>
+        <location filename="../sources/projectcheck.cpp" line="632"/>
         <source>%n other terminal(s) on the same wire</source>
         <translation>
             <numerusform>%n ďalšia svorka na tom istom vodiči</numerusform>
@@ -23906,18 +24195,18 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="588"/>
+        <location filename="../sources/projectcheck.cpp" line="652"/>
         <source>No device of the project has a device type.</source>
         <translation>Žiadny prístroj v projekte nemá priradený typ prístroja.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="599"/>
+        <location filename="../sources/projectcheck.cpp" line="663"/>
         <source>%1: the project has no device type %2</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;; %2 its device type</extracomment>
         <translation>%1: projekt nemá typ prístroja %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="609"/>
+        <location filename="../sources/projectcheck.cpp" line="673"/>
         <source>%1: %2 of %n pins drawn</source>
         <extracomment>%1 is the connector, such as &quot;=P1+CP1-X1&quot;</extracomment>
         <translation>
@@ -23927,12 +24216,12 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="613"/>
+        <location filename="../sources/projectcheck.cpp" line="677"/>
         <source>Free pin: %1</source>
         <translation>Voľný vývod: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="617"/>
+        <location filename="../sources/projectcheck.cpp" line="681"/>
         <source>%1: %2 of %n parts drawn</source>
         <extracomment>%1 is the device, such as &quot;=P1+CP1-K12&quot;</extracomment>
         <translation>
@@ -23942,13 +24231,13 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="621"/>
+        <location filename="../sources/projectcheck.cpp" line="685"/>
         <source>Not drawn: %1</source>
         <extracomment>%1 describes the part, such as &quot;simple NO 13 14&quot;</extracomment>
         <translation>Nenakreslené: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="625"/>
+        <location filename="../sources/projectcheck.cpp" line="689"/>
         <source>%n contact(s) more than the device type has</source>
         <translation>
             <numerusform>%n kontakt viac ako má tento typ prístroja</numerusform>
@@ -23957,28 +24246,28 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="633"/>
+        <location filename="../sources/projectcheck.cpp" line="697"/>
         <source>Pin %1 is drawn twice</source>
         <translation>Vývod %1 je nakreslený dvakrát</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="636"/>
+        <location filename="../sources/projectcheck.cpp" line="700"/>
         <source>%1 has no pin %2</source>
         <extracomment>%1 is a connector, such as &quot;X1&quot;, %2 a pin name, such as &quot;7&quot;</extracomment>
         <translation>%1 nemá vývod %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="638"/>
+        <location filename="../sources/projectcheck.cpp" line="702"/>
         <source>%1: a terminal drawn without a pin name</source>
         <translation>%1: svorka vykreslená bez názvu vývodu</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="640"/>
+        <location filename="../sources/projectcheck.cpp" line="704"/>
         <source>Beyond the type: %1</source>
         <translation>Za typom: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="647"/>
+        <location filename="../sources/projectcheck.cpp" line="711"/>
         <source>%n contact(s) linked to no master</source>
         <translation>
             <numerusform>%n kontakt bez prepojenia na nadradený prístroj</numerusform>
@@ -23987,82 +24276,94 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="653"/>
+        <location filename="../sources/projectcheck.cpp" line="717"/>
         <source>%1 %2</source>
         <extracomment>%1 is the symbol&apos;s name, %2 its label</extracomment>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="673"/>
+        <location filename="../sources/projectcheck.cpp" line="738"/>
         <source>The wiring rules are switched off in Settings &gt; Configure QElectroTech.</source>
         <translation>Pravidlá zapojenia sú vypnuté v ponuke Nastavenia &gt; Nastavenie QElectroTechu.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="679"/>
+        <location filename="../sources/projectcheck.cpp" line="744"/>
         <source>No limit is set for the wires of a terminal.</source>
         <translation>Pre počet vodičov na svorke nie je nastavený žiadny limit.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="711"/>
+        <location filename="../sources/projectcheck.cpp" line="779"/>
         <source>terminal %1</source>
         <extracomment>%1 numbers the terminals of a symbol, from 1</extracomment>
         <translation>svorka %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="715"/>
+        <location filename="../sources/projectcheck.cpp" line="783"/>
         <source>%1: %2 wires, the limit is %3</source>
         <extracomment>%1 is the symbol&apos;s label and terminal, such as &quot;-K1:A1&quot;; %2 and %3 count wires</extracomment>
         <translation>%1: %2 vodičov, limit je %3</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="756"/>
+        <location filename="../sources/projectcheck.cpp" line="826"/>
         <source>%1: terminals of one name: %2</source>
         <extracomment>%1 is the symbol&apos;s name; %2 the names, such as &quot;L (2), N (2)&quot;</extracomment>
         <translation>%1: svorky s rovnakým názvom: %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="813"/>
+        <location filename="../sources/projectcheck.cpp" line="885"/>
         <source>A wire is a core of two cables: %1</source>
         <extracomment>%1 is the wire&apos;s number, %2 the cables, such as &quot;W1, W2&quot;</extracomment>
         <translation>Vodič je žilou dvoch káblov: %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="814"/>
+        <location filename="../sources/projectcheck.cpp" line="886"/>
         <source>Wire %1 is a core of two cables: %2</source>
         <translation>Vodič %1 je žilou dvoch káblov: %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1445"/>
+        <location filename="../sources/projectcheck.cpp" line="1519"/>
         <source>%1: contact linked to no coil or main function</source>
         <extracomment>%1 is the contact&apos;s label or name</extracomment>
         <translation>%1: kontakt nie je prepojený so žiadnou cievkou ani hlavnou funkciou</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1468"/>
+        <location filename="../sources/projectcheck.cpp" line="1542"/>
         <source>%1: device with no label</source>
         <extracomment>%1 is the symbol&apos;s name, such as &quot;Coil&quot;</extracomment>
         <translation>%1: prístroj bez štítku</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1500"/>
+        <location filename="../sources/projectcheck.cpp" line="1574"/>
         <source>%1: PLC channel linked to %2 but to none of its channels</source>
         <extracomment>%1 is the channel, %2 the PLC card</extracomment>
         <translation>%1: kanál PLC prepojený s %2, ale nie so žiadnym jeho kanálom</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1504"/>
+        <location filename="../sources/projectcheck.cpp" line="1578"/>
         <source>%1: PLC channel with no address (channel %2 of %3)</source>
         <extracomment>%1 is the channel, %2 its row in the card, %3 the card</extracomment>
         <translation>%1: kanál PLC bez adresy (kanál %2 z %3)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1528"/>
+        <location filename="../sources/projectcheck.cpp" line="1602"/>
         <source>%1: channel %2 is used but has no address</source>
         <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
         <translation>%1: kanál %2 je použitý, ale nemá adresu</translation>
     </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1711"/>
+        <source>%1, channel %2</source>
+        <extracomment>%1 is the PLC card, %2 the channel&apos;s row in it</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1749"/>
+        <source>PLC address %1 is used several times: %2</source>
+        <extracomment>%1 is the address, such as &quot;I0.0&quot;, %2 the channels that have it, such as &quot;-A1, channel 1; -A2, channel 1&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="1565"/>
+        <location filename="../sources/projectcheck.cpp" line="1796"/>
         <source>%n terminal(s) with no label in no terminal strip</source>
         <translation>
             <numerusform>%n svorka bez štítku mimo svorkovnice</numerusform>
@@ -24071,7 +24372,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="1567"/>
+        <location filename="../sources/projectcheck.cpp" line="1798"/>
         <source>%1: %n terminal(s) in no terminal strip</source>
         <extracomment>%1 is the strip&apos;s label, such as &quot;X1&quot;</extracomment>
         <translation>
@@ -24080,14 +24381,51 @@ Najprv im priraďte iné číslovanie.</numerusform>
             <numerusform>%1: %n svoriek mimo svorkovnice</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../sources/projectcheck.cpp" line="1879"/>
+        <source>%1: clamping point %2 is wired in %n places</source>
+        <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers one of its clamping points</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1622"/>
+        <location filename="../sources/projectcheck.cpp" line="1902"/>
+        <source>%1: clamping point %2 is used, the block has %3 (%4)</source>
+        <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 numbers a clamping point; %3 is how many the block has; %4 is its form</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1913"/>
+        <source>type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1914"/>
+        <source>function</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1915"/>
+        <source>form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1927"/>
+        <source>%1: its joined symbols differ (%2)</source>
+        <extracomment>%1 is the terminal block, such as &quot;X2:3&quot;; %2 says what differs, such as &quot;form: 2-conductor / 4-conductor&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="1998"/>
         <source>%1: cable with no label</source>
         <extracomment>%1 is the cable&apos;s type</extracomment>
         <translation>%1: kábel bez štítku</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="1625"/>
+        <location filename="../sources/projectcheck.cpp" line="2001"/>
         <source>%1: none of its %n core(s) is on a wire</source>
         <extracomment>%1 is the cable</extracomment>
         <translation>
@@ -24097,30 +24435,36 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1650"/>
+        <location filename="../sources/projectcheck.cpp" line="2026"/>
         <source>%1: core(s) %2 on a wire that no longer exists</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
         <translation>%1: žila(y) %2 na vodiči, ktorý už neexistuje</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1654"/>
+        <location filename="../sources/projectcheck.cpp" line="2030"/>
         <source>%1: core(s) %2 end at a symbol with no label</source>
         <extracomment>%1 is the cable, %2 its cores, such as &quot;1 (BK), 2 (BU)&quot;</extracomment>
         <translation>%1: žila(y) %2 končia na symbole bez štítku</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1692"/>
+        <location filename="../sources/projectcheck.cpp" line="2068"/>
         <source>%1, core %2: %3</source>
         <extracomment>%1 is the cable, %2 the core, such as &quot;4 (GY)&quot;, %3 what is wrong</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1738"/>
+        <location filename="../sources/projectcheck.cpp" line="2102"/>
+        <source>One potential with several wire numbers: %1</source>
+        <extracomment>%1 is the wire numbers, such as &quot;101, 102&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/projectcheck.cpp" line="2151"/>
         <source>%1: strip terminal wired on one side only, %2 free</source>
         <translation>%1: svorka svorkovnice zapojená len z jednej strany, %2 voľná</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck.cpp" line="1741"/>
+        <location filename="../sources/projectcheck.cpp" line="2154"/>
         <source>%1: %n terminal(s) not connected: %2</source>
         <extracomment>%1 is the symbol, %2 its free terminals, such as &quot;13, 14&quot;</extracomment>
         <translation>
@@ -24130,54 +24474,55 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="816"/>
-        <location filename="../sources/projectcheck.cpp" line="931"/>
-        <location filename="../sources/projectcheck.cpp" line="949"/>
-        <location filename="../sources/projectcheck.cpp" line="1599"/>
-        <location filename="../sources/projectcheck.cpp" line="1698"/>
+        <location filename="../sources/projectcheck.cpp" line="889"/>
+        <location filename="../sources/projectcheck.cpp" line="1005"/>
+        <location filename="../sources/projectcheck.cpp" line="1023"/>
+        <location filename="../sources/projectcheck.cpp" line="1975"/>
+        <location filename="../sources/projectcheck.cpp" line="2075"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire</source>
         <translation>Prepoj</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1599"/>
-        <location filename="../sources/projectcheck.cpp" line="1698"/>
+        <location filename="../sources/projectcheck.cpp" line="1975"/>
+        <location filename="../sources/projectcheck.cpp" line="2075"/>
+        <location filename="../sources/projectcheck.cpp" line="2105"/>
         <location filename="../sources/projectcheck/circuitcheck.cpp" line="121"/>
         <source>Wire %1</source>
         <translation>Vodič %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="939"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
         <source>%1 on</source>
         <translation>%1 zapnuté</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="939"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
         <source>%1 off</source>
         <translation>%1 vypnuté</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="941"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="943"/>
         <source>%1 actuated</source>
         <translation>%1 ovládané</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="942"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="944"/>
         <source>%1 not actuated</source>
         <translation>%1 neovládané</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="944"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="946"/>
         <source>the supply alone</source>
         <translation>samotné napájanie</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1088"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1090"/>
         <source>The project has no coil with two terminals.</source>
         <translation>Projekt neobsahuje žiadnu cievku s dvoma svorkami.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1107"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1109"/>
         <source>The supply of the control circuit was not found (no wire with the function L+ and M, and no protective device in front): %n coil(s) not checked.</source>
         <translation>
             <numerusform>Napájanie ovládacieho obvodu sa nenašlo (žiadny vodič s funkciou L+ a M ani predradený ochranný prístroj): %n cievka neskontrolovaná.</numerusform>
@@ -24186,54 +24531,54 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1110"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1112"/>
         <source>No coil of the project has a contact.</source>
         <translation>Žiadna cievka v projekte nemá kontakt.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1155"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1157"/>
         <source>%1 and %2 can pull in at the same time (with %3), but their main contacts then short-circuit the supply: each needs a normally closed contact of the other in its coil circuit (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 a state of the inputs, such as &quot;S2 actuated, S3 actuated&quot;</extracomment>
         <translation>%1 a %2 môžu zopnúť súčasne (s %3), ale ich hlavné kontakty potom skratujú napájanie: každý potrebuje v obvode svojej cievky rozpínací kontakt toho druhého (IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1164"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1166"/>
         <source>%1 and %2 are interlocked in one direction only: the coil circuit of %3 has no normally closed contact of %4 (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors, %3 the one lacking the interlock, %4 the other</extracomment>
         <translation>%1 a %2 sú blokované len v jednom smere: obvod cievky %3 nemá rozpínací kontakt %4 (IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1171"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1173"/>
         <source>%1 and %2 are kept apart only by push-buttons or switches, not by normally closed contacts of each other: a welded contact lets both be on (IEC 60204-1, 9.3.4)</source>
         <extracomment>%1 and %2 are contactors</extracomment>
         <translation>%1 a %2 sú oddelené len tlačidlami alebo prepínačmi, nie vzájomnými rozpínacími kontaktmi: spečený kontakt umožní zopnutie oboch (IEC 60204-1, 9.3.4)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1188"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1190"/>
         <source>%1 holds itself through its own normally open contact, and nothing in that path can switch it off</source>
         <extracomment>%1 is a contactor or relay</extracomment>
         <translation>%1 sa drží zopnuté cez vlastný spínací kontakt a nič v tejto vetve ho nedokáže vypnúť</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1282"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1284"/>
         <source>No stable state with %1: %2 switch on and off without end</source>
         <extracomment>%1 is a state of the inputs, %2 the coils</extracomment>
         <translation>Žiadny ustálený stav s %1: %2 sa neustále zapína a vypína</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1292"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1294"/>
         <source>Never supplied from the rails found, interlock not checked: %1.</source>
         <extracomment>%1 lists pairs of contactors, such as &quot;K1 / K2&quot;</extracomment>
         <translation>Nikdy nie je napájané z nájdených prípojníc, blokovanie neskontrolované: %1.</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1296"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1298"/>
         <source>Circuit too large to follow, not checked: %1.</source>
         <extracomment>%1 lists coils</extracomment>
         <translation>Obvod je príliš rozsiahly na sledovanie, neskontrolované: %1.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1437"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1439"/>
         <source>%1: protected with %2 A, but %n wire(s) behind it are too thin: %3 mm² carries %4 A (PVC, method B1, 40 °C)</source>
         <extracomment>%1 is the protective device, %2 its rated current in A, %3 a cross-section in mm², %4 a current in A</extracomment>
         <translation>
@@ -24243,7 +24588,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1446"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1448"/>
         <source>%n protective device(s) with no current rating, not checked.</source>
         <translation>
             <numerusform>%n ochranný prístroj bez menovitého prúdu, neskontrolované.</numerusform>
@@ -24252,7 +24597,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1451"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1453"/>
         <source>%n protective device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
         <translation>
             <numerusform>%n ochranný prístroj, ktorého napájacia strana sa nenašla (žiadny symbol zdroja ani voľný napájací vodič), neskontrolované.</numerusform>
@@ -24261,7 +24606,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1455"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1457"/>
         <source>%n protective device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
         <translation>
             <numerusform>%n ochranný prístroj neskontrolovaný: napájacia strana sa nenašla (pridajte symbol zdroja na prívod)</numerusform>
@@ -24270,7 +24615,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1459"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1461"/>
         <source>%n wire(s) with no cross-section between 1.5 and 120 mm², not checked.</source>
         <translation>
             <numerusform>%n vodič bez prierezu medzi 1,5 a 120 mm², neskontrolované.</numerusform>
@@ -24279,25 +24624,25 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1541"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1543"/>
         <source>%1 behind %2 is not selective: the one in front must be of type S, with an IΔn of at least 3 × %3 mA</source>
         <extracomment>%1 and %2 are RCDs, %3 a rated residual current in mA</extracomment>
         <translation>%1 za %2 nie je selektívny: predradený musí byť typu S s IΔn aspoň 3 × %3 mA</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1581"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1583"/>
         <source>%1: socket-outlet with no RCD in front: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
         <translation>%1: zásuvka bez predradeného prúdového chrániča: vyžaduje chránič najviac 30 mA (IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1584"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1586"/>
         <source>%1: socket-outlet behind an RCD of more than 30 mA: it needs one of at most 30 mA (IEC 60364-4-41, 411.3.3)</source>
         <extracomment>%1 is the socket-outlet</extracomment>
         <translation>%1: zásuvka za prúdovým chráničom nad 30 mA: vyžaduje chránič najviac 30 mA (IEC 60364-4-41, 411.3.3)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1591"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1593"/>
         <source>%n case(s) not decided: an RCD with no IΔn in its texts (such as 30 mA).</source>
         <translation>
             <numerusform>%n prípad nerozhodnutý: prúdový chránič bez IΔn v textoch (napríklad 30 mA).</numerusform>
@@ -24306,7 +24651,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1596"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1598"/>
         <source>%n residual current device(s) whose supply side was not found (no source symbol and no open supply wire), not checked.</source>
         <translation>
             <numerusform>%n prúdový chránič, ktorého napájacia strana sa nenašla (žiadny symbol zdroja ani voľný napájací vodič), neskontrolované.</numerusform>
@@ -24315,7 +24660,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1600"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1602"/>
         <source>%n residual current device(s) not checked: supply side not found (add a source symbol at the infeed)</source>
         <translation>
             <numerusform>%n prúdový chránič neskontrolovaný: napájacia strana sa nenašla (pridajte symbol zdroja na prívod)</numerusform>
@@ -24324,7 +24669,7 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1604"/>
+        <location filename="../sources/projectcheck/circuitcheck.cpp" line="1606"/>
         <source>%n socket-outlet(s) whose supply was not followed back to a protective device.</source>
         <translation>
             <numerusform>%n zásuvka, ktorej napájanie sa nepodarilo vysledovať späť k ochrannému prístroju.</numerusform>
@@ -24333,117 +24678,117 @@ Najprv im priraďte iné číslovanie.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="922"/>
+        <location filename="../sources/projectcheck.cpp" line="996"/>
         <source>Unanswered: %1</source>
         <extracomment>%1 is the symbol&apos;s label, %2 the text that still asks, such as &quot;-K?&quot;</extracomment>
         <translation>Nevyplnené: %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="923"/>
+        <location filename="../sources/projectcheck.cpp" line="997"/>
         <source>%1: unanswered %2</source>
         <translation>%1: nevyplnené %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="926"/>
+        <location filename="../sources/projectcheck.cpp" line="1000"/>
         <source>Wire: unanswered %1</source>
         <extracomment>%1 is the wire&apos;s text that still asks, such as &quot;?wire&quot;</extracomment>
         <translation>Vodič: nevyplnené %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="929"/>
+        <location filename="../sources/projectcheck.cpp" line="1003"/>
         <source>Text: unanswered %1</source>
         <extracomment>%1 is the folio text that still asks</extracomment>
         <translation>Text: nevyplnené %1</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="958"/>
+        <location filename="../sources/projectcheck.cpp" line="1032"/>
         <source>%1 more on folio %2 are not listed</source>
         <extracomment>%1 is the number of findings left out, %2 the folio (&quot;3 - Power&quot;)</extracomment>
         <translation>Ďalších %1 na liste %2 nie je uvedených</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1003"/>
+        <location filename="../sources/projectcheck.cpp" line="1077"/>
         <source>%1 and %2 are %3 mm apart with a text between them, less than twice its height (%4 mm)</source>
         <translation>%1 a %2 sú od seba vzdialené %3 mm s textom medzi nimi, čo je menej ako dvojnásobok jeho výšky (%4 mm)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1009"/>
+        <location filename="../sources/projectcheck.cpp" line="1083"/>
         <source>%1 and %2 are %3 mm apart with a text between them, less than 2 M (%4 mm)</source>
         <translation>%1 a %2 sú od seba vzdialené %3 mm s textom medzi nimi, čo je menej ako 2 M (%4 mm)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1013"/>
+        <location filename="../sources/projectcheck.cpp" line="1087"/>
         <source>%1 and %2 are %3 mm apart, less than 1 M (%4 mm)</source>
         <extracomment>%1 and %2 are the wires&apos; numbers, %3 the distance in mm, such as &quot;1.5&quot;, %4 one module M in mm, such as &quot;2.5&quot;</extracomment>
         <translation>%1 a %2 sú od seba vzdialené %3 mm, čo je menej ako 1 M (%4 mm)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1042"/>
+        <location filename="../sources/projectcheck.cpp" line="1116"/>
         <source>Text &quot;%1&quot; crosses %2</source>
         <extracomment>%1 is the text, %2 the wire&apos;s number</extracomment>
         <translation>Text &quot;%1&quot; pretína %2</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1194"/>
+        <location filename="../sources/projectcheck.cpp" line="1268"/>
         <source>Wire width %1 mm is not an ISO 128-20 width</source>
         <translation>Hrúbka vodiča %1 mm nie je hrúbkou podľa normy ISO 128-20</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1196"/>
+        <location filename="../sources/projectcheck.cpp" line="1270"/>
         <source>Shape width %1 mm is not an ISO 128-20 width</source>
         <extracomment>%1 is a width in mm, such as &quot;0.30&quot;</extracomment>
         <translation>Hrúbka tvaru %1 mm nie je hrúbkou podľa normy ISO 128-20</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1200"/>
-        <location filename="../sources/projectcheck.cpp" line="1227"/>
+        <location filename="../sources/projectcheck.cpp" line="1274"/>
+        <location filename="../sources/projectcheck.cpp" line="1301"/>
         <source>Shape</source>
         <translation>Tvar</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1222"/>
+        <location filename="../sources/projectcheck.cpp" line="1296"/>
         <source>Line widths %1 mm and %2 mm: thick lines must be at least twice thin ones (ISO 128-20)</source>
         <extracomment>%1 and %2 are widths in mm, such as &quot;0.25&quot; and &quot;0.35&quot;</extracomment>
         <translation>Hrúbky čiar %1 mm a %2 mm: hrubé čiary musia byť aspoň dvojnásobkom tenkých (ISO 128-20)</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1262"/>
+        <location filename="../sources/projectcheck.cpp" line="1336"/>
         <source>%1: designation to the right of a symbol on a vertical line</source>
         <extracomment>%1 is the symbol&apos;s label</extracomment>
         <translation>%1: označenie napravo od symbolu na zvislej čiare</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1264"/>
+        <location filename="../sources/projectcheck.cpp" line="1338"/>
         <source>%1: designation below a symbol on a horizontal line</source>
         <extracomment>%1 is the symbol&apos;s label</extracomment>
         <translation>%1: označenie pod symbolom na vodorovnej čiare</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1305"/>
+        <location filename="../sources/projectcheck.cpp" line="1379"/>
         <source>%1, entry %2: no channel symbol</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the number of the entry</extracomment>
         <translation>%1, položka %2: chýba symbol kanála</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1309"/>
+        <location filename="../sources/projectcheck.cpp" line="1383"/>
         <source>%1, entry %2 (%3): no channel symbol</source>
         <extracomment>%1 is the card&apos;s label, or its name; %2 the number of the entry, %3 its address and function</extracomment>
         <translation>%1, položka %2 (%3): chýba symbol kanála</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1333"/>
+        <location filename="../sources/projectcheck.cpp" line="1407"/>
         <source>%1: PLC channel symbol linked to no card</source>
         <extracomment>%1 is the symbol&apos;s label, or its name</extracomment>
         <translation>%1: symbol kanála PLC nie je prepojený so žiadnou kartou</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1367"/>
+        <location filename="../sources/projectcheck.cpp" line="1441"/>
         <source>%1: contact operating from right to left on a vertical line</source>
         <extracomment>%1 is the contact&apos;s label, or its name</extracomment>
         <translation>%1: kontakt spínajúci sprava doľava na zvislej čiare</translation>
     </message>
     <message>
-        <location filename="../sources/projectcheck.cpp" line="1370"/>
+        <location filename="../sources/projectcheck.cpp" line="1444"/>
         <source>%1: contact operating downwards on a horizontal line</source>
         <extracomment>%1 is the contact&apos;s label, or its name</extracomment>
         <translation>%1: kontakt spínajúci nadol na vodorovnej čiare</translation>
@@ -24796,621 +25141,645 @@ Najprv im priraďte iné číslovanie.</numerusform>
 <context>
     <name>ProjectMainConfigPage</name>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="153"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="154"/>
         <source>General</source>
         <comment>configuration page title</comment>
         <translation>Všeobecné</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="401"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="417"/>
         <source>Project title :</source>
         <comment>label when configuring</comment>
         <translation>Názov projektu:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="403"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="419"/>
         <source>This title is made available to all child sheets as %projecttitle.</source>
         <comment>informative label</comment>
         <translation>Tento názov bude dostupný pre všetky listy projektu ako %projecttitle.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="405"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="421"/>
         <source>You may define below custom properties that will be made available to all sheets of the project (typically to use within title blocks).</source>
         <comment>informative label</comment>
         <translation>Dole môžete definovať vlastné parametre, ktoré budú dostupné pre všetky listy projektu (typicky pre použitie v záhlaviach výkresov).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="416"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="432"/>
         <source>Document (ISO 7200)</source>
         <comment>group box title</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="417"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="433"/>
         <source>Shown by a title block that uses %{owner}, %{code}, %{type}, %{status} or %{approval}, on every folio that does not set its own value.</source>
         <comment>tooltip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="419"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="435"/>
         <source>Legal owner:</source>
         <comment>ISO 7200 field</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="420"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="436"/>
         <source>Document number:</source>
         <comment>ISO 7200 field</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="421"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="437"/>
         <source>Document type:</source>
         <comment>ISO 7200 field</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="422"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="438"/>
         <source>Document status:</source>
         <comment>ISO 7200 field</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="423"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="439"/>
         <source>Approved by:</source>
         <comment>ISO 7200 field</comment>
         <translation type="unfinished">Schválil:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="435"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="451"/>
         <source>Time spent on this project:</source>
         <comment>label when configuring</comment>
         <translation>Čas strávený na tomto projekte:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="437"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="453"/>
         <source>Track the time spent on this project (recorded locally in this file only)</source>
         <comment>checkbox label</comment>
         <translation>Sledujte čas strávený na tomto projekte (zaznamenáva sa lokálne, iba v tomto súbore)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="438"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="454"/>
         <source>Reset</source>
         <comment>button label</comment>
         <translation>Reset</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="442"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="458"/>
         <source>Conductor crossings:</source>
         <comment>label when configuring</comment>
         <translation>Prechody vodičov:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="444"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="460"/>
         <source>No hop</source>
         <comment>wire crossings</comment>
         <translation>Bez preskočenia</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="446"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="462"/>
         <source>Hop on horizontal conductors</source>
         <comment>wire crossings</comment>
         <translation>Preskočiť na horizontálne vodiče</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="448"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="464"/>
         <source>Hop on vertical conductors</source>
         <comment>wire crossings</comment>
         <translation>Preskočiť na zvislé vodiče</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="450"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="466"/>
         <source>Draws a small arc where two conductors cross without being connected. Only the drawing changes: no element is added and no conductor is cut.</source>
         <comment>tooltip</comment>
         <translation>Nakreslí malý oblúk v mieste, kde sa krížia dva vodiče bez vzájomného prepojenia. Mení sa len spôsob vykreslenia: nepridáva sa žiadny prvok ani sa neprerušuje vodič.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="455"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="471"/>
         <source>Keep the texts of rotated elements horizontal</source>
         <comment>checkbox label</comment>
         <translation>Zachovať vodorovnú orientáciu textu pri otočených prvkoch.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="457"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="473"/>
         <source>Texts drawn in an element and the names of its terminals stay readable when the element is rotated: their frame turns with the element, not the text. Uncheck to make them turn with the element, as before.</source>
         <comment>tooltip</comment>
         <translation>Texty vykreslené v prvku a názvy jeho svoriek zostávajú čitateľné aj po otočení prvku: otáča sa ich rám, nie samotný text. Zrušením zaškrtnutia nastavíte, aby sa otáčali spolu s prvkom, tak ako predtým.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="463"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="479"/>
         <source>Put the designation of a placed symbol on its left, or above it (IEC 61082-1, 7.1.6.1)</source>
         <comment>checkbox label</comment>
         <translation>Umiestniť označenie vloženého symbolu naľavo alebo nad neho (IEC 61082-1, 7.1.6.1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="467"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="483"/>
         <source>A symbol placed on a vertical line gets its designation on its left, one on a horizontal line above it, when the symbol file puts it on the right or below. Symbols already placed do not move: Check lists them under Designation side. Uncheck to place symbols as before.</source>
         <comment>tooltip</comment>
         <translation>Symbol umiestnený na zvislej čiare dostane označenie naľavo a na vodorovnej čiare nad seba, aj keď ho súbor symbolu umiestňuje napravo alebo pod. Už umiestnené symboly sa nepohnú: Kontrola ich vypíše v časti Strana označenia. Zrušte zaškrtnutie pre vkladanie symbolov ako predtým.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="475"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="491"/>
         <source>Space turns a contact to operate left to right, or upwards (IEC 61082-1, 7.4.4.4)</source>
         <comment>checkbox label</comment>
         <translation>Medzerník otočí kontakt tak, aby spínal zľava doprava alebo nahor (IEC 61082-1, 7.4.4.4)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="479"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="495"/>
         <source>Space switches a contact being placed, or a contact selected on its own, between operating from left to right on a vertical line and operating upwards on a horizontal one, instead of turning it a quarter clockwise. Check lists the contacts placed the other way under Contact direction. Uncheck to turn contacts as before.</source>
         <comment>tooltip</comment>
         <translation>Medzerník prepína práve vkladaný alebo samostatne vybraný kontakt medzi spínaním zľava doprava na zvislej čiare a spínaním nahor na vodorovnej čiare namiesto otočenia o štvrť otáčky v smere hodinových ručičiek. Kontrola vypíše opačne umiestnené kontakty v časti Smer spínania kontaktu. Zrušte zaškrtnutie pre otáčanie kontaktov ako predtým.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="488"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="504"/>
         <source>Elements without their own plant or location show those of their structure box or folio</source>
         <comment>checkbox label</comment>
         <translation>Prvky, ktoré nemajú vlastnú inštaláciu alebo umiestnenie, preberajú údaje zo štruktúrneho rámčeka alebo strany</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="491"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="507"/>
         <source>The variables %{plant} and %{location} of an element that has none of its own give the plant and location of the structure box around it, else of its folio, as %{structure_id_full} does. Uncheck to show only the element&apos;s own, as before.</source>
         <comment>tooltip</comment>
         <translation>Premenné %{plant} a %{location} prvku, ktorý sám žiadne takéto údaje nemá, preberajú hodnoty inštalácie a umiestnenia z obklopujúceho štruktúrneho rámčeka, prípadne z jeho listu – rovnako ako premenná %{structure_id_full}. Zrušením zaškrtnutia zobrazíte, tak ako predtým, iba údaje prislúchajúce priamo danému prvku.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="498"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="514"/>
         <source>Save the path of wires drawn automatically</source>
         <comment>checkbox label</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="501"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="517"/>
         <source>A wire nobody reshaped is saved with the path it is drawn along, so that a later version of QElectroTech draws it the same way. Reset conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as before: each version then draws them its own way.</source>
         <comment>tooltip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="508"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
+        <source>Keep the route of a wire when a symbol moves</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
+        <source>Moving a symbol changes a wire shaped by hand, or imported with its route, only up to its first corner: the other corners stay where they are. Uncheck to share the change among all the lines of the wire, as before. A wire nobody shaped is routed anew either way.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
         <source>Drawing standard:</source>
         <comment>label when configuring</comment>
         <translation>Štandard kreslenia:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="511"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="537"/>
         <source>As before</source>
         <comment>drawing standard</comment>
         <translation>Ako predtým</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="512"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="538"/>
         <source>IEC</source>
         <comment>drawing standard</comment>
         <translation>IEC</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="514"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="540"/>
         <source>NFPA</source>
         <comment>drawing standard</comment>
         <translation>NFPA</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="516"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="542"/>
         <source>The standard this project is drawn to. With IEC the rows of the folios are lettered without I and O, which read like 1 and 0. As before keeps the project exactly as it always was.</source>
         <comment>drawing standard tooltip</comment>
         <translation>Norma, podľa ktorej je projekt kreslený. Pri IEC sa riadky listov označujú písmenami bez I a O, ktoré sa mýlia s 1 a 0. Voľba „Ako predtým“ ponechá projekt presne tak, ako bol doteraz.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="520"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="546"/>
         <source>Choosing IEC writes cross references and folio reports as /3.B2, and /.B2 on the same sheet, where they are still as QElectroTech gives them.</source>
         <comment>drawing standard tooltip</comment>
         <translation>Výber IEC zapisuje krížové odkazy a prehľady listov ako /3.B2 a na tom istom liste ako /.B2, zatiaľ čo inak zostávajú tak, ako ich tvorí QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="524"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="550"/>
         <source>It also puts the text of new wires above a horizontal wire and to the left of a vertical one, where it is still below and to the right.</source>
         <comment>drawing standard tooltip</comment>
         <translation>Text nových vodičov tiež umiestni nad vodorovný vodič a naľavo od zvislého, zatiaľ čo inak zostáva pod a napravo.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="527"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="553"/>
         <source>Move the texts of the existing wires there too</source>
         <comment>checkbox label</comment>
         <translation>Presunúť tam aj texty existujúcich vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="530"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="556"/>
         <source>With IEC chosen, OK puts the text of every wire of the project above a horizontal wire and to the left of a vertical one, where it is still below and to the right, in one step you can undo. Texts you moved by hand stay where they are.</source>
         <comment>wire texts tooltip</comment>
         <translation>Pri zvolenej norme IEC tlačidlo OK v jednom kroku, ktorý možno vrátiť späť, presunie text každého vodiča v projekte nad vodorovný vodič a naľavo od zvislého (inak zostáva pod a napravo). Ručne presunuté texty zostanú na svojom mieste.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="534"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="560"/>
         <source>Keep wire texts off other wires</source>
         <comment>checkbox label</comment>
         <translation>Udržiavať texty vodičov mimo iných vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="537"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="563"/>
         <source>Where the text of a wire placed by QElectroTech would cross another wire, slide it along its own wire to the nearest free place (IEC 61082-1, 7.1.3.5). Texts you moved by hand stay where they are. Off keeps the text in the middle of the wire, as before.</source>
         <comment>wire texts tooltip</comment>
         <translation>Ak by text vodiča umiestnený programom QElectroTech krížil iný vodič, posunie ho po vlastnom vodiči na najbližšie voľné miesto (IEC 61082-1, 7.1.3.5). Ručne presunuté texty zostanú na mieste. Vypnuté ponechá text v strede vodiča ako predtým.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="542"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="568"/>
         <source>Drawing scale:</source>
         <comment>label when configuring</comment>
         <translation>Mierka kreslenia:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="545"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="571"/>
         <source>As before (pixels)</source>
         <comment>drawing scale</comment>
         <translation>Ako doteraz (pixely)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="546"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="572"/>
         <source>Millimetres (10 px grid = M)</source>
         <comment>drawing scale</comment>
         <translation>Milimetre (mriežka 10 px = M)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="548"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="574"/>
         <source>What a pixel of the drawing means on paper. It applies to printing and PDF and DXF export to scale, paper sizes, the widths and text heights shown in mm, dimensions and the clearance checks. Drawings already made do not move. As before keeps the project exactly as it always was.</source>
         <comment>drawing scale tooltip</comment>
         <translation>Čo znamená jeden pixel výkresu na papieri. Vzťahuje sa na tlač a export do PDF a DXF v mierke, veľkosti papiera, hrúbky a výšky textov zobrazené v mm, kóty a kontroly vzdialeností. Už vytvorené výkresy sa neposunú. Možnosť Ako doteraz zachová projekt presne taký, aký bol.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="554"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="580"/>
         <source>Module M:</source>
         <comment>label when configuring</comment>
         <translation>Modul M:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="560"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="586"/>
         <source>%1 mm (recommended)</source>
         <comment>drawing module</comment>
         <translation>%1 mm (odporúčané)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="561"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="587"/>
         <source>%1 mm</source>
         <comment>drawing module</comment>
         <translation>%1 mm</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="563"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="589"/>
         <source>The module M of IEC 61082-1 (5.7.3.2): the length on paper of the 10 px grid step, which symbols, line widths and clearances are measured in. 2.5 mm is recommended. Only used when the drawing scale is Millimetres. The drawing itself is not resized: only what its pixels mean on paper changes.</source>
         <comment>drawing module tooltip</comment>
         <translation>Modul M podľa IEC 61082-1 (5.7.3.2): dĺžka kroku mriežky 10 px na papieri, v ktorej sa merajú symboly, hrúbky čiar a vzdialenosti. Odporúča sa 2,5 mm. Používa sa iba vtedy, keď je mierka kreslenia nastavená na Milimetre. Samotný výkres nemení veľkosť: mení sa iba význam jeho pixelov na papieri.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="569"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="595"/>
         <source>Symbol lines at ISO widths (0.25 / 0.5 / 1.0 mm)</source>
         <comment>checkbox label</comment>
         <translation>Čiary symbolov v hrúbkach ISO (0,25 / 0,5 / 1,0 mm)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="571"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="597"/>
         <source>Draw the Normal, Strong and High line weights of the symbols 0.25, 0.5 and 1.0 mm (ISO 128-20), as Thin is 0.18 mm. Only when the drawing scale is Millimetres. Off keeps them 1, 2 and 5 px, as before.</source>
         <comment>symbol line widths tooltip</comment>
         <translation>Vykresliť normálne, hrubé a veľmi hrubé čiary symbolov v rozmeroch 0,25; 0,5 a 1,0 mm (ISO 128-20), pričom tenká má 0,18 mm. Platí len pri mierke kreslenia v milimetroch. Vypnuté ponechá 1, 2 a 5 px ako predtým.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="576"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="602"/>
         <source>Element labels show:</source>
         <comment>label when configuring</comment>
         <translation>Štítky prvkov zobrazujú:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="579"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="605"/>
         <source>The label only (K1)</source>
         <comment>designation display</comment>
         <translation>Len štítok (K1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="581"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="607"/>
         <source>Short reference designation, IEC 81346 (=+-), without what the folio or structure box already gives</source>
         <comment>designation display</comment>
         <translation>Skrátené referenčné označenie, IEC 81346 (=+-), bez údajov, ktoré už vyplývajú z listu alebo štruktúrneho rámčeka</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="585"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="611"/>
         <source>Full reference designation, IEC 81346 (=A1+B2-K1)</source>
         <comment>designation display</comment>
         <translation>Úplné referenčné označenie, IEC 81346 (=A1+B2-K1)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="588"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="614"/>
         <source>What the label field of each element shows. The plant and location are the element&apos;s own, else those of its structure box or folio. Only the drawing changes: the label stays as typed, and a text written with %{label} still shows the label only.</source>
         <comment>tooltip</comment>
         <translation>To, čo zobrazuje pole štítku každého prvku. Zohľadňuje sa inštalácia a umiestnenie priradené priamo prvku; v opačnom prípade sa preberajú údaje z jeho štruktúrneho rámčeka alebo strany výkresu. Mení sa iba zobrazenie vo výkrese: štítok zostáva v pôvodne zadanom znení a text napísaný pomocou %{label} naďalej zobrazuje iba samotný štítok.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="596"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="622"/>
         <source>Follow device types when placing and linking</source>
         <comment>checkbox label</comment>
         <translation>Pri umiestňovaní a prepájaní sa riaďte typmi prístrojov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="599"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="625"/>
         <source>A contact is linked only to a device whose type has a free part for it, and takes that part&apos;s terminals; a master symbol placed is asked its device type. Uncheck to place and link as before.</source>
         <comment>tooltip</comment>
         <translation>Kontakt sa priraďuje iba k prístroju, ktorého typ preň disponuje voľnou časťou, pričom preberá svorky tejto časti; pri umiestňovaní hlavného symbolu sa zobrazí výzva na zadanie typu prístroja. Zrušením zaškrtnutia obnovíte pôvodný spôsob umiestňovania a priraďovania.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="604"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
+        <source>Contacts wait for the device of their ID</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
+        <source>A contact may be given the ID of a device that is not drawn yet. It shows that ID, and is linked when one device gets it. A contact whose device is deleted waits for it again. Uncheck to link contacts to drawn devices only.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="640"/>
         <source>Bridges join the circuit</source>
         <comment>checkbox label</comment>
         <translation>Prepojky spájajú obvod</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="605"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="641"/>
         <source>Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.</source>
         <comment>tooltip</comment>
         <translation>Svorky spojené prepojkou zdieľajú jeden potenciál: jedno číslo vodiča a úpravy celého potenciálu prechádzajú cez prepojku. Vypnuté: prepojka slúži len na dokumentáciu.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="607"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="643"/>
         <source>Enable chained folio reports for report elements</source>
         <comment>checkbox label</comment>
         <translation>Povoliť reťazené zostavy pre prvky zostavy</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="608"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="644"/>
         <source>Automatically chains folio report elements that share a name in a forward/backward sequence.</source>
         <comment>tooltip</comment>
         <translation>Automaticky prepája prvky zostavy listu, ktoré majú rovnaký názov, v poradí dopredu/dozadu.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="611"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="647"/>
         <source>Chain folio report elements by</source>
         <comment>group box title</comment>
         <translation>Prepojiť prvky zostavy v liste podľa</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="612"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="648"/>
         <source>What two folio report elements must share to be chained together: the label each of them carries, or the function of the wire its terminal holds. A report without a value of its own is never chained. Changing this dissolves the chains of this project and makes them again from the new key.</source>
         <comment>tooltip</comment>
         <translation>Čo musia dva prvky zostavy listu zdieľať, aby sa dali prepojiť: označenie, ktoré každý z nich nesie, alebo funkciu vodiča, ktorý má na svojej svorke. Zostava bez vlastnej hodnoty sa nikdy neprepojí. Zmenou tohto sa rozpustia reťaze tohto projektu a vytvoria sa znova z nového kľúča.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="617"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="653"/>
         <source>Their label</source>
         <comment>radio button label</comment>
         <translation>Ich štítkov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="618"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="654"/>
         <source>The function of their conductor</source>
         <comment>radio button label</comment>
         <translation>Funkcie ich vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="678"/>
-        <source>Refuse to join terminals of different media</source>
-        <comment>checkbox label</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="679"/>
-        <source>A terminal connects a medium: electrical, or for a process symbol a pipe or a signal. Ticked, two terminals of different media are not joined; unticked, they are, and QElectroTech only says so.</source>
-        <comment>tooltip</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="779"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="820"/>
         <source>Unknown symbol layer:</source>
         <comment>label when configuring</comment>
         <translation>Neznáma vrstva symbolu:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="783"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="824"/>
         <source>Ask every time</source>
         <translation>Vždy sa opýtať</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="786"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="827"/>
         <source>Create new layer automatically</source>
         <translation>Automaticky vytvoriť novú vrstvu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="789"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="830"/>
         <source>Assign to existing layer:</source>
         <translation>Priradiť k existujúcej vrstve:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="792"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="833"/>
         <source>Place without a layer</source>
         <translation>Umiestniť bez vrstvy</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="795"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="836"/>
         <source>Controls what happens when a symbol with a default layer is placed and that layer does not exist in this project yet.</source>
         <translation>Určuje, čo sa stane pri umiestnení symbolu s predvolenou vrstvou, ktorá v tomto projekte zatiaľ neexistuje.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="631"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="667"/>
         <source>Display of the terminal labelling</source>
         <comment>group box title</comment>
         <translation>Zobrazenie označenia svoriek</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="633"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="669"/>
         <source>Show the label and the terminal number in one field</source>
         <comment>radio button label</comment>
         <translation>Zobraziť označenie a číslo svorky v jednom poli</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="634"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="670"/>
         <source>A terminal&apos;s label (X1:1) is drawn as a whole, the way it has always been.</source>
         <comment>tooltip</comment>
         <translation>Označenie svorky (X1:1) sa vykresľuje ako celok, tak ako to bolo vždy.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="637"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="673"/>
         <source>Split the label and the terminal number</source>
         <comment>radio button label</comment>
         <translation>Oddeliť označenie a číslo svorky</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="639"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="675"/>
         <source>The label (X1) is drawn in one field and the terminal number (1) in another, which a terminal symbol may place where it wants -- and hide when it must. A symbol without such a field shows the two, one under the other.</source>
         <comment>tooltip</comment>
         <translation>Označenie (X1) je vykreslené v jednom poli a číslo svorky (1) v inom, pričom symbol svorky ich môže umiestniť podľa potreby – a v prípade nutnosti aj skryť. Symbol, ktorý takéto pole nemá, zobrazuje oba údaje jeden pod druhým.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="644"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="680"/>
+        <source>Terminals show their number only</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
+        <source>Every terminal draws its number only, as if its Show name box was unticked. A terminal whose Show name box was unticked, or ticked while this is on, keeps that choice. Available while the label and the terminal number are split.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
         <source>Only the drawing changes: what is written in the element, the numbering, the sorting and the exports keep the whole label.</source>
         <comment>informative label</comment>
         <translation>Mení sa iba kresba: to, čo je v prvku napísané, číslovanie, triedenie a exporty zostávajú súčasťou celého označenia.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="650"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="697"/>
         <source>Conductors per terminal</source>
         <comment>group box title</comment>
         <translation>Vodiče na svorku</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="651"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="691"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="698"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="732"/>
         <source>Use the application settings</source>
         <comment>checkbox label</comment>
         <translation>Použiť nastavenia aplikácie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="652"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="699"/>
         <source>The settings in Configure QElectroTech &gt; General apply. Untick to give this project its own settings, saved in the project.</source>
         <comment>tooltip</comment>
         <translation>Platia nastavenia z časti Konfigurovať QElectroTech &gt; Všeobecné. Zrušením zaškrtnutia pridelíte tomuto projektu vlastné nastavenia, ktoré sa uložia priamo v projekte.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="666"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="712"/>
         <source>Maximum conductors per terminal:</source>
         <comment>label when configuring</comment>
         <translation>Maximálny počet vodičov na svorku:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="669"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="715"/>
         <source>No limit</source>
         <comment>wires per terminal</comment>
         <translation>Bez limitu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="670"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="716"/>
         <source>A new conductor that would take a terminal past this number is refused. Conductors already drawn are not changed. 4 means two twin ferrules, one on each side of the screw.</source>
         <comment>tooltip</comment>
         <translation>Nový vodič, ktorý by spôsobil prekročenie tohto počtu pripojení na svorku, sa neprijíma. Už zapojené vodiče sa nemenia. Hodnota 4 znamená dve dvojité dutinky, jednu na každej strane skrutky.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="674"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="720"/>
         <source>Only one conductor per sheet reference</source>
         <comment>checkbox label</comment>
         <translation>Len jeden vodič na odkaz na liste</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="675"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="721"/>
         <source>A sheet reference is a virtual point: it takes only one conductor, the one that continues on the other sheet.</source>
         <comment>tooltip</comment>
         <translation>Odkaz na list je virtuálny bod: zahŕňa len jeden vodič – ten, ktorý pokračuje na druhom liste.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="683"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="724"/>
         <source>These rules are turned off for every project (Configure QElectroTech &gt; General).</source>
         <comment>informative label</comment>
         <translation>Tieto pravidlá sú vypnuté pre každý projekt (Konfigurovať QElectroTech &gt; Všeobecné).</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="690"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="731"/>
         <source>Checks</source>
         <comment>group box title</comment>
         <translation>Kontroly</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="693"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="734"/>
         <source>The options last chosen in the Check panel and in Find duplicate signals and components apply, and may differ from one computer to another. Untick to give this project its own, saved in the project.</source>
         <comment>tooltip</comment>
         <translation>Platia možnosti naposledy vybrané v paneli Skontrolovať a v časti Nájsť duplicitné signály a komponenty, ktoré sa môžu v jednotlivých počítačoch líšiť. Zrušením začiarknutia priradíte tomuto projektu vlastný, uložený v projekte.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="710"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="751"/>
         <source>Duplicates: case-sensitive comparison</source>
         <comment>checkbox label</comment>
         <translation>Duplikáty: porovnávanie s rozlišovaním malých a veľkých písmen</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="712"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="753"/>
         <source>Duplicates: one designation is one device; report different part numbers</source>
         <comment>checkbox label</comment>
         <translation>Duplikáty: jedno označenie je jeden prístroj; hlásiť rôzne čísla dielov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="715"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="756"/>
         <source>Duplicates: a wire number is unique within its plant (=)</source>
         <comment>checkbox label</comment>
         <translation>Duplicity: číslo vodiča je v rámci jednej inštalácie (=) jedinečné</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="717"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="758"/>
         <source>Symbols with no wire: leave out folios with no wire</source>
         <comment>checkbox label</comment>
         <translation>Symboly bez vodiča: vynechajú sa listy bez vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="719"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="760"/>
         <source>Symbols with no wire: leave out strip terminals</source>
         <comment>checkbox label</comment>
         <translation>Symboly bez vodiča: vynechať svorky svorkovníc</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="721"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="762"/>
         <source>Symbols with no wire: leave out auxiliary contacts</source>
         <comment>checkbox label</comment>
         <translation>Symboly bez vodiča: vynechajú sa pomocné kontakty</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="723"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="764"/>
         <source>Checks the Check panel runs on this project:</source>
         <comment>label when configuring</comment>
         <translation>Kontroly, ktoré sa vykonávajú v tomto projekte:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="763"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="804"/>
         <source>Cell numbering starts from:</source>
         <translation>Číslovanie buniek začína od:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="773"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="814"/>
         <source>From which corner to start numbering the cells: Top - Left corner(default), Top - Right, Bottom - Left, Bottom - Right.</source>
         <comment>tooltip</comment>
         <translation>Od ktorého rohu začať číslovanie buniek: ľavý horný roh (predvolené), pravý horný, ľavý dolný, pravý dolný.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="765"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="806"/>
         <source>Top-Left</source>
         <comment>project origin</comment>
         <translation>Vľavo hore</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="767"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="808"/>
         <source>Top-Right</source>
         <comment>project origin</comment>
         <translation>Vpravo hore</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="769"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="810"/>
         <source>Bottom-Left</source>
         <comment>project origin</comment>
         <translation>Vľavo dole</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="771"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="812"/>
         <source>Bottom-Right</source>
         <comment>project origin</comment>
         <translation>Vpravo dole</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1035"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1159"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1078"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1204"/>
         <source>%1 h %2 min</source>
         <comment>hours and minutes of time spent on a project</comment>
         <translation>%1 h %2 min</translation>
@@ -25781,30 +26150,30 @@ Najprv im priraďte iné číslovanie.</numerusform>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="180"/>
-        <location filename="../sources/reports/projectreports.cpp" line="296"/>
+        <location filename="../sources/reports/projectreports.cpp" line="298"/>
         <source>Part number</source>
         <translation>Číslo dielu</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="181"/>
-        <location filename="../sources/reports/projectreports.cpp" line="433"/>
+        <location filename="../sources/reports/projectreports.cpp" line="435"/>
         <source>Symbols</source>
         <translation>Symboly</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="182"/>
-        <location filename="../sources/reports/projectreports.cpp" line="199"/>
-        <location filename="../sources/reports/projectreports.cpp" line="247"/>
-        <location filename="../sources/reports/projectreports.cpp" line="262"/>
-        <location filename="../sources/reports/projectreports.cpp" line="279"/>
-        <location filename="../sources/reports/projectreports.cpp" line="301"/>
+        <location filename="../sources/reports/projectreports.cpp" line="201"/>
+        <location filename="../sources/reports/projectreports.cpp" line="249"/>
+        <location filename="../sources/reports/projectreports.cpp" line="264"/>
+        <location filename="../sources/reports/projectreports.cpp" line="281"/>
+        <location filename="../sources/reports/projectreports.cpp" line="303"/>
         <source>Sheet</source>
         <translation>List</translation>
     </message>
     <message>
         <location filename="../sources/reports/projectreports.cpp" line="183"/>
-        <location filename="../sources/reports/projectreports.cpp" line="243"/>
-        <location filename="../sources/reports/projectreports.cpp" line="302"/>
+        <location filename="../sources/reports/projectreports.cpp" line="245"/>
+        <location filename="../sources/reports/projectreports.cpp" line="304"/>
         <source>Position</source>
         <translation>Poloha</translation>
     </message>
@@ -25814,236 +26183,236 @@ Najprv im priraďte iné číslovanie.</numerusform>
         <translation>Zoznam vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="193"/>
-        <location filename="../sources/reports/projectreports.cpp" line="275"/>
+        <location filename="../sources/reports/projectreports.cpp" line="195"/>
+        <location filename="../sources/reports/projectreports.cpp" line="277"/>
         <source>Wire</source>
         <translation>Prepoj</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="194"/>
-        <location filename="../sources/reports/projectreports.cpp" line="276"/>
+        <location filename="../sources/reports/projectreports.cpp" line="196"/>
+        <location filename="../sources/reports/projectreports.cpp" line="278"/>
         <source>Section</source>
         <translation>Prierez</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="195"/>
+        <location filename="../sources/reports/projectreports.cpp" line="197"/>
         <source>Colour</source>
         <translation>Farba</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="196"/>
-        <location filename="../sources/reports/projectreports.cpp" line="277"/>
+        <location filename="../sources/reports/projectreports.cpp" line="198"/>
+        <location filename="../sources/reports/projectreports.cpp" line="279"/>
         <source>From</source>
         <translation>Od</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="197"/>
-        <location filename="../sources/reports/projectreports.cpp" line="278"/>
+        <location filename="../sources/reports/projectreports.cpp" line="199"/>
+        <location filename="../sources/reports/projectreports.cpp" line="280"/>
         <source>To</source>
         <translation>Do</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="198"/>
-        <location filename="../sources/reports/projectreports.cpp" line="257"/>
-        <location filename="../sources/reports/projectreports.cpp" line="273"/>
+        <location filename="../sources/reports/projectreports.cpp" line="200"/>
+        <location filename="../sources/reports/projectreports.cpp" line="259"/>
+        <location filename="../sources/reports/projectreports.cpp" line="275"/>
         <source>Cable</source>
         <translation>Kábel</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="207"/>
+        <location filename="../sources/reports/projectreports.cpp" line="209"/>
         <source>Potential list</source>
         <translation>Zoznam potenciálov</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="227"/>
+        <location filename="../sources/reports/projectreports.cpp" line="229"/>
         <source>Wire numbers</source>
         <translation>Číslo vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="228"/>
+        <location filename="../sources/reports/projectreports.cpp" line="230"/>
         <source>Names</source>
         <translation>Mená</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="229"/>
+        <location filename="../sources/reports/projectreports.cpp" line="231"/>
         <source>Pins</source>
         <translation>Piny</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="230"/>
-        <location filename="../sources/reports/projectreports.cpp" line="246"/>
+        <location filename="../sources/reports/projectreports.cpp" line="232"/>
+        <location filename="../sources/reports/projectreports.cpp" line="248"/>
         <source>Connected</source>
         <translation>Pripojené</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="231"/>
+        <location filename="../sources/reports/projectreports.cpp" line="233"/>
         <source>First sheet</source>
         <translation>Prvý list</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="232"/>
+        <location filename="../sources/reports/projectreports.cpp" line="234"/>
         <source>Sheets</source>
         <translation>Listy</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="238"/>
+        <location filename="../sources/reports/projectreports.cpp" line="240"/>
         <source>Terminal list</source>
         <translation>Zoznam svoriek</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="242"/>
+        <location filename="../sources/reports/projectreports.cpp" line="244"/>
         <source>Strip</source>
         <translation>Svorkovnica</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="244"/>
+        <location filename="../sources/reports/projectreports.cpp" line="246"/>
         <source>Terminal</source>
         <translation>Svorka</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="245"/>
+        <location filename="../sources/reports/projectreports.cpp" line="247"/>
         <source>Wires</source>
         <translation>Prepoje</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="253"/>
+        <location filename="../sources/reports/projectreports.cpp" line="255"/>
         <source>Cable list</source>
         <translation>Zoznam káblov</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="258"/>
-        <location filename="../sources/reports/projectreports.cpp" line="299"/>
+        <location filename="../sources/reports/projectreports.cpp" line="260"/>
+        <location filename="../sources/reports/projectreports.cpp" line="301"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="259"/>
+        <location filename="../sources/reports/projectreports.cpp" line="261"/>
         <source>Cores</source>
         <translation>Žily</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="260"/>
+        <location filename="../sources/reports/projectreports.cpp" line="262"/>
         <source>Wired</source>
         <translation>Spojené</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="261"/>
+        <location filename="../sources/reports/projectreports.cpp" line="263"/>
         <source>Length</source>
         <translation>Dĺžka</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="263"/>
+        <location filename="../sources/reports/projectreports.cpp" line="265"/>
         <source>Comment</source>
         <translation>Poznámka</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="269"/>
+        <location filename="../sources/reports/projectreports.cpp" line="271"/>
         <source>Cable core list</source>
         <translation>Zoznam žíl kábla</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="274"/>
+        <location filename="../sources/reports/projectreports.cpp" line="276"/>
         <source>Core</source>
         <translation>Žila</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="283"/>
+        <location filename="../sources/reports/projectreports.cpp" line="285"/>
         <source>spare</source>
         <comment>a cable core kept free on purpose</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="285"/>
+        <location filename="../sources/reports/projectreports.cpp" line="287"/>
         <source>Spare</source>
         <translation type="unfinished">Rezerva</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="291"/>
+        <location filename="../sources/reports/projectreports.cpp" line="293"/>
         <source>PLC input and output list</source>
         <translation>Zoznam vstupov a výstupov PLC</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="295"/>
+        <location filename="../sources/reports/projectreports.cpp" line="297"/>
         <source>PLC</source>
         <translation>PLC</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="297"/>
+        <location filename="../sources/reports/projectreports.cpp" line="299"/>
         <source>Entry</source>
         <translation>Vstup</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="298"/>
+        <location filename="../sources/reports/projectreports.cpp" line="300"/>
         <source>Address</source>
         <translation>Adresa</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="300"/>
+        <location filename="../sources/reports/projectreports.cpp" line="302"/>
         <source>Function</source>
         <translation>Funkcia</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="321"/>
+        <location filename="../sources/reports/projectreports.cpp" line="323"/>
         <source>Panel space list</source>
         <translation>Zoznam plochy v rozvádzači</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="365"/>
+        <location filename="../sources/reports/projectreports.cpp" line="367"/>
         <source>(no place)</source>
         <translation>(bez miesta)</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="365"/>
+        <location filename="../sources/reports/projectreports.cpp" line="367"/>
         <source>Place</source>
         <translation>Miesto</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="366"/>
+        <location filename="../sources/reports/projectreports.cpp" line="368"/>
         <source>Parts with a size</source>
         <translation>Diely s rozmerom</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="367"/>
+        <location filename="../sources/reports/projectreports.cpp" line="369"/>
         <source>Area [m²]</source>
         <translation>Plocha [m²]</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="368"/>
+        <location filename="../sources/reports/projectreports.cpp" line="370"/>
         <source>Deepest [mm]</source>
         <translation>Najväčšia hĺbka [mm]</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="369"/>
+        <location filename="../sources/reports/projectreports.cpp" line="371"/>
         <source>Parts without a size</source>
         <translation>Diely bez rozmerov</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="432"/>
+        <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Plant</source>
         <translation>Inštalácia</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="432"/>
+        <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Location</source>
         <translation>Umiestnenie</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="432"/>
+        <location filename="../sources/reports/projectreports.cpp" line="434"/>
         <source>Designation</source>
         <translation>Označenie</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="433"/>
+        <location filename="../sources/reports/projectreports.cpp" line="435"/>
         <source>Folios</source>
         <translation>Listy</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="433"/>
+        <location filename="../sources/reports/projectreports.cpp" line="435"/>
         <source>First folio</source>
         <translation>Prvý list</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="435"/>
+        <location filename="../sources/reports/projectreports.cpp" line="437"/>
         <source>The project has no database.</source>
         <translation>Projekt nemá databázu.</translation>
     </message>
@@ -26069,160 +26438,160 @@ Najprv im priraďte iné číslovanie.</numerusform>
 <context>
     <name>ProjectView</name>
     <message>
-        <location filename="../sources/projectview.cpp" line="979"/>
+        <location filename="../sources/projectview.cpp" line="982"/>
         <source>Delete unused elements in  the project</source>
         <translation>Zmazať v projekte nepoužívané prvky</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="980"/>
+        <location filename="../sources/projectview.cpp" line="983"/>
         <source>Delete empty categories</source>
         <translation>Zmazať prázdne skupiny</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="331"/>
+        <location filename="../sources/projectview.cpp" line="334"/>
         <source>The project was modified.
 Do you want to save changes?</source>
         <translation>Projekt bol zmenený.
 Chcete uložiť zmeny?</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="403"/>
-        <location filename="../sources/projectview.cpp" line="867"/>
+        <location filename="../sources/projectview.cpp" line="406"/>
+        <location filename="../sources/projectview.cpp" line="870"/>
         <source>untitled</source>
         <translation>Bez názvu</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="376"/>
-        <location filename="../sources/projectview.cpp" line="875"/>
+        <location filename="../sources/projectview.cpp" line="379"/>
+        <location filename="../sources/projectview.cpp" line="878"/>
         <source>Project QElectroTech (*.qet)</source>
         <comment>filetypes allowed when saving a project file</comment>
         <translation>Projekt QElectroTech (*.qet)</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="358"/>
+        <location filename="../sources/projectview.cpp" line="361"/>
         <source>In the browser, QElectroTech can save only to the file you picked, under the name you gave it: %1. Save again and give the file a name that ends with %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="377"/>
+        <location filename="../sources/projectview.cpp" line="380"/>
         <source>Zipped project QElectroTech (*.qetz)</source>
         <comment>filetypes allowed when saving a project file</comment>
         <translation>Zabalený projekt QElectroTech (*.qetz)</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="489"/>
+        <location filename="../sources/projectview.cpp" line="492"/>
         <source>Project in use</source>
         <comment>message box title</comment>
         <translation>Projekt sa používa</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="490"/>
+        <location filename="../sources/projectview.cpp" line="493"/>
         <source>%1 is open by %2 on %3. Choose another file name, or save again once it has been closed there.</source>
         <translation>%1 má otvorený %2 na %3. Zvoľte iný názov súboru alebo uložte znova, keď ho tam zatvoria.</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="525"/>
+        <location filename="../sources/projectview.cpp" line="528"/>
         <source>Delete this sheet ?</source>
         <comment>message box title</comment>
         <translation>Zmazať list?</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="526"/>
+        <location filename="../sources/projectview.cpp" line="529"/>
         <source>Are you sure you want to delete this sheet from the project?</source>
         <comment>message box content</comment>
         <translation>Naozaj chcete odstrániť tento list z projektu?</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="800"/>
+        <location filename="../sources/projectview.cpp" line="803"/>
         <source>Export</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="873"/>
+        <location filename="../sources/projectview.cpp" line="876"/>
         <source>Save a copy for an older QElectroTech</source>
         <comment>dialog title</comment>
         <translation>Uložiť kópiu pre staršiu verziu QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="971"/>
+        <location filename="../sources/projectview.cpp" line="974"/>
         <source>Read-only project</source>
         <comment>message box title</comment>
         <translation>Projekt iba pre čítanie</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="972"/>
+        <location filename="../sources/projectview.cpp" line="975"/>
         <source>This project is read-only. Thus it can not be cleaned.</source>
         <comment>message box content</comment>
         <translation>Tento projekt je určený len na čítanie. Preto ho nemožno vyčistiť.</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="978"/>
+        <location filename="../sources/projectview.cpp" line="981"/>
         <source>delete unused templates in the project</source>
         <translation>Zmazať v projekte nepoužívané šablóny</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="981"/>
+        <location filename="../sources/projectview.cpp" line="984"/>
         <source>Delete conductors that could not be reconnected</source>
         <translation>Odstrániť vodiče, ktoré nebolo možné znova pripojiť</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="995"/>
+        <location filename="../sources/projectview.cpp" line="998"/>
         <source>Clean project</source>
         <comment>window title</comment>
         <translation>Vyčistiť projekt</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1045"/>
+        <location filename="../sources/projectview.cpp" line="1048"/>
         <source>Add a sheet</source>
         <translation>Pridať list</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1048"/>
+        <location filename="../sources/projectview.cpp" line="1051"/>
         <source>Go back to the start of the project</source>
         <translation>Ísť späť na začiatok projektu</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1051"/>
+        <location filename="../sources/projectview.cpp" line="1054"/>
         <source>Go to the end of the project</source>
         <translation>Ísť na koniec projektu</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1055"/>
+        <location filename="../sources/projectview.cpp" line="1058"/>
         <source>go one page left</source>
         <translation>Prejsť o jednu stranu doľava</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1059"/>
+        <location filename="../sources/projectview.cpp" line="1062"/>
         <source>go one page right</source>
         <translation>Prejsť o jednu stranu doprava</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1074"/>
+        <location filename="../sources/projectview.cpp" line="1077"/>
         <source>This project does not contain any sheet</source>
         <comment>label displayed when a project contains no diagram</comment>
         <translation>Tento projekt neobsahuje žiaden list</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="357"/>
-        <location filename="../sources/projectview.cpp" line="402"/>
+        <location filename="../sources/projectview.cpp" line="360"/>
+        <location filename="../sources/projectview.cpp" line="405"/>
         <source>Save as</source>
         <comment>dialog title</comment>
         <translation>Uložiť ako</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="379"/>
+        <location filename="../sources/projectview.cpp" line="382"/>
         <source>Project QElectroTech, one database file (*.qetdb)</source>
         <comment>filetypes allowed when saving a project file</comment>
         <translation>Projekt QElectroTech, jeden súbor databázy (*.qetdb)</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="455"/>
+        <location filename="../sources/projectview.cpp" line="458"/>
         <source>Save as .qetdb?</source>
         <comment>dialog title</comment>
         <translation>Uložiť ako .qetdb?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/projectview.cpp" line="456"/>
+        <location filename="../sources/projectview.cpp" line="459"/>
         <source>%n bridge(s) are drawn in this project. The .qetdb format does not store bridges yet -- they are kept in the normal .qet format only. Save it as .qetdb anyway?</source>
         <comment>also asked when the file name says .qetdb</comment>
         <translation>
@@ -26232,19 +26601,19 @@ Chcete uložiť zmeny?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="502"/>
+        <location filename="../sources/projectview.cpp" line="505"/>
         <source>no active project</source>
         <comment>error message</comment>
         <translation>Žiadny aktívny projekt</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="824"/>
+        <location filename="../sources/projectview.cpp" line="827"/>
         <source>Save over a newer project?</source>
         <comment>message box title</comment>
         <translation>Uložiť ako novší projekt?</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="825"/>
+        <location filename="../sources/projectview.cpp" line="828"/>
         <source>This project was saved by QElectroTech %1, which is newer than this one (%2).
 
 Saving it here may lose what that version added and this one does not know.
@@ -26258,13 +26627,13 @@ Ak ho uložíte tu, môžete prísť o prvky pridané v novšej verzii, ktoré t
 Ak chcete zachovať novší súbor v jeho pôvodnej podobe, zrušte túto akciu a použite možnosť Súbor &gt; Uložiť ako.</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="902"/>
+        <location filename="../sources/projectview.cpp" line="905"/>
         <source>File changed on disk</source>
         <comment>message box title</comment>
         <translation>Súbor sa na disku zmenil</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="903"/>
+        <location filename="../sources/projectview.cpp" line="906"/>
         <source>Someone else changed %1 on disk at %2 since you opened it.
 
 Saving over it would lose their changes.</source>
@@ -26273,22 +26642,22 @@ Saving over it would lose their changes.</source>
 Uloženie cez neho by stratilo jeho zmeny.</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="907"/>
+        <location filename="../sources/projectview.cpp" line="910"/>
         <source>Save as a copy</source>
         <translation>Uložiť ako kópiu</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="908"/>
+        <location filename="../sources/projectview.cpp" line="911"/>
         <source>Overwrite</source>
         <translation>Prepísať</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1192"/>
+        <location filename="../sources/projectview.cpp" line="1195"/>
         <source>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Opening the project ...&lt;/b&gt;&lt;br/&gt;Creating sheet tabs :&lt;/p&gt;</source>
         <translation>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Otvára sa projekt ...&lt;/b&gt;&lt;br/&gt;Vytvárajú sa karty listov:&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/projectview.cpp" line="1233"/>
+        <location filename="../sources/projectview.cpp" line="1236"/>
         <source>Project</source>
         <comment>window title for a project-less ProjectView</comment>
         <translation>Projekt</translation>
@@ -26329,51 +26698,51 @@ Uloženie cez neho by stratilo jeho zmeny.</translation>
         <translation>Vlastné výkresy záhlavia</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2811"/>
-        <location filename="../sources/qetapp.cpp" line="2885"/>
+        <location filename="../sources/qetapp.cpp" line="2816"/>
+        <location filename="../sources/qetapp.cpp" line="2890"/>
         <source>Save settings as...</source>
         <comment>dialog title</comment>
         <translation>Uložiť nastavenia ako...</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2887"/>
-        <location filename="../sources/qetapp.cpp" line="2929"/>
+        <location filename="../sources/qetapp.cpp" line="2892"/>
+        <location filename="../sources/qetapp.cpp" line="2934"/>
         <source>QElectroTech settings (*.conf)</source>
         <comment>file dialog filter</comment>
         <translation>Nastavenia QElectroTech (*.conf)</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2902"/>
-        <location filename="../sources/qetapp.cpp" line="2943"/>
+        <location filename="../sources/qetapp.cpp" line="2907"/>
+        <location filename="../sources/qetapp.cpp" line="2948"/>
         <source>Error</source>
         <comment>message box title</comment>
         <translation>Chyba</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2903"/>
+        <location filename="../sources/qetapp.cpp" line="2908"/>
         <source>Cannot save the settings to “%1”.</source>
         <translation>Nastavenia nie je možné uložiť do „%1“.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2927"/>
+        <location filename="../sources/qetapp.cpp" line="2932"/>
         <source>Load settings...</source>
         <comment>dialog title</comment>
         <translation>Načítať nastavenia...</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2944"/>
+        <location filename="../sources/qetapp.cpp" line="2949"/>
         <source>“%1” is not a settings file saved by QElectroTech.</source>
         <translation>„%1“ nie je súbor nastavení uložený programom QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2980"/>
-        <location filename="../sources/qetapp.cpp" line="2993"/>
+        <location filename="../sources/qetapp.cpp" line="2985"/>
+        <location filename="../sources/qetapp.cpp" line="2998"/>
         <source>Load settings</source>
         <comment>message box title</comment>
         <translation>Načítať nastavenia</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2952"/>
+        <location filename="../sources/qetapp.cpp" line="2957"/>
         <source>These settings will replace your current ones, except the window layout and the list of recent files.
 
 QElectroTech will then close. Start it again to use the new settings.
@@ -26386,37 +26755,37 @@ Aplikácia QElectroTech sa následne zatvorí. Ak chcete používať nové nasta
 Chcete pokračovať?</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2790"/>
+        <location filename="../sources/qetapp.cpp" line="2795"/>
         <source>Toolbars, keyboard shortcuts, mouse and trackpad gestures</source>
         <translation>Panely nástrojov, klávesové skratky, gestá myši a trackpadu</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2792"/>
+        <location filename="../sources/qetapp.cpp" line="2797"/>
         <source>Defaults for new projects: folio, title block, wires, numbering</source>
         <translation>Predvolené nastavenia pre nové projekty: list, popisové pole, vodiče, číslovanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2795"/>
+        <location filename="../sources/qetapp.cpp" line="2800"/>
         <source>All other settings: appearance, grid, language...</source>
         <translation>Všetky ostatné nastavenia: vzhľad, mriežka, jazyk...</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2797"/>
+        <location filename="../sources/qetapp.cpp" line="2802"/>
         <source>Folders of the collections</source>
         <translation>Priečinky zbierok</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2814"/>
+        <location filename="../sources/qetapp.cpp" line="2819"/>
         <source>Settings to save:</source>
         <translation>Nastavenia na uloženie:</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2824"/>
+        <location filename="../sources/qetapp.cpp" line="2829"/>
         <source>The folders of your collections are saved only when every part is ticked.</source>
         <translation>Priečinky vašich zbierok sa uložia až vtedy, keď je zaškrtnutá každá časť.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2964"/>
+        <location filename="../sources/qetapp.cpp" line="2969"/>
         <source>These settings will replace your current ones for:
 %1
 All your other settings are kept.</source>
@@ -26425,110 +26794,110 @@ All your other settings are kept.</source>
 Všetky ostatné nastavenia zostanú zachované.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2970"/>
+        <location filename="../sources/qetapp.cpp" line="2975"/>
         <source>QElectroTech will then close. Start it again to use the new settings.</source>
         <translation>QElectroTech sa následne zatvorí. Spustite ho znova, aby sa prejavili nové nastavenia.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2972"/>
+        <location filename="../sources/qetapp.cpp" line="2977"/>
         <source>Projects already open keep their own defaults.</source>
         <translation>Už otvorené projekty si zachovávajú svoje vlastné predvolené nastavenia.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2994"/>
+        <location filename="../sources/qetapp.cpp" line="2999"/>
         <source>The settings are loaded. They are used for the next new project.</source>
         <translation>Nastavenia sú načítané. Použijú sa pre ďalší nový projekt.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3406"/>
+        <location filename="../sources/qetapp.cpp" line="3411"/>
         <source>&amp;Quit</source>
         <translation>&amp;Ukončiť</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3408"/>
+        <location filename="../sources/qetapp.cpp" line="3413"/>
         <source>&amp;Hide</source>
         <translation>&amp;Schovať</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3410"/>
+        <location filename="../sources/qetapp.cpp" line="3415"/>
         <source>&amp;Show</source>
         <translation>&amp;Ukázať</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3412"/>
+        <location filename="../sources/qetapp.cpp" line="3417"/>
         <source>&amp;Hide diagram editor</source>
         <translation>&amp;Schovať všetky editory výkresov</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3415"/>
+        <location filename="../sources/qetapp.cpp" line="3420"/>
         <source>&amp;Show diagram editors</source>
         <translation>&amp;Ukázať všetky editory výkresov</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3418"/>
+        <location filename="../sources/qetapp.cpp" line="3423"/>
         <source>&amp;Hide element editor</source>
         <translation>&amp;Schovať všetky editory prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3421"/>
+        <location filename="../sources/qetapp.cpp" line="3426"/>
         <source>&amp;Show element editor</source>
         <translation>&amp;Ukázať všetky editory prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3424"/>
+        <location filename="../sources/qetapp.cpp" line="3429"/>
         <source>&amp;Hide title block template editor</source>
         <comment>systray submenu entry</comment>
         <translation>&amp;Schovať editor šablóny záhlavia výkresu</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3427"/>
+        <location filename="../sources/qetapp.cpp" line="3432"/>
         <source>&amp;Show title block template editors</source>
         <comment>systray submenu entry</comment>
         <translation>&amp;Ukázať editor šablóny záhlavia výkresu</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3430"/>
+        <location filename="../sources/qetapp.cpp" line="3435"/>
         <source>&amp;New diagram editor</source>
         <translation>&amp;Nový editor výkresu</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3432"/>
+        <location filename="../sources/qetapp.cpp" line="3437"/>
         <source>&amp;New element editor</source>
         <translation>&amp;Nový editor prvku</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3434"/>
+        <location filename="../sources/qetapp.cpp" line="3439"/>
         <source>Closes QElectroTech</source>
         <translation>Ukončiť QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3435"/>
+        <location filename="../sources/qetapp.cpp" line="3440"/>
         <source>Reduces QElectroTech into the systray</source>
         <translation>Zmenší QElectroTech do systémovej oblasti panelu</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3436"/>
+        <location filename="../sources/qetapp.cpp" line="3441"/>
         <source>Restore QElectroTech</source>
         <translation>Ukázať QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3559"/>
+        <location filename="../sources/qetapp.cpp" line="3564"/>
         <source>Diagram editors</source>
         <translation>Editory výkresov</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3569"/>
+        <location filename="../sources/qetapp.cpp" line="3574"/>
         <source>Element editors</source>
         <translation>Editory prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3580"/>
+        <location filename="../sources/qetapp.cpp" line="3585"/>
         <source>Title block template editors</source>
         <comment>systray menu entry</comment>
         <translation>Editory šablón záhlavia výkresu</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetapp.cpp" line="3628"/>
+        <location filename="../sources/qetapp.cpp" line="3633"/>
         <source>%n automatic backup(s) kept and not offered: Settings &gt; General, &quot;Offer to restore automatic backups at start&quot;</source>
         <translation>
             <numerusform>%n automatická záloha bola ponechaná, ale nebola ponúknutá: Nastavenia &gt; Všeobecné, „Ponúknuť obnovenie automatických záloh pri spustení“</numerusform>
@@ -26537,34 +26906,34 @@ Všetky ostatné nastavenia zostanú zachované.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3773"/>
+        <location filename="../sources/qetapp.cpp" line="3778"/>
         <source>Crash report</source>
         <translation>Hlásenie o páde</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3774"/>
+        <location filename="../sources/qetapp.cpp" line="3779"/>
         <source>QElectroTech did not close correctly the last time it was run.
 Here are the last messages logged before it closed — you can save them to include them in a bug report.</source>
         <translation>Program QElectroTech sa pri poslednom spustení neukončil správne.
 Tu sú posledné záznamy vytvorené pred jeho ukončením – môžete si ich uložiť a priložiť k hláseniu o chybe.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3796"/>
+        <location filename="../sources/qetapp.cpp" line="3801"/>
         <source>Diagnostic report</source>
         <translation>Diagnostická správa</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3797"/>
+        <location filename="../sources/qetapp.cpp" line="3802"/>
         <source>This contains the latest log entries for this session. Please check the contents before attaching it to a public bug report.</source>
         <translation>Obsahuje to najnovšie záznamy z tejto relácie. Pred priložením k verejnému hláseniu chyby skontrolujte obsah.</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3877"/>
+        <location filename="../sources/qetapp.cpp" line="3882"/>
         <source>Usage: </source>
         <translation>Použitie: </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3880"/>
+        <location filename="../sources/qetapp.cpp" line="3885"/>
         <source>QElectroTech, an application to design electric diagrams.
 
 Available options: 
@@ -26581,7 +26950,7 @@ Dostupné možnosti:
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3879"/>
+        <location filename="../sources/qetapp.cpp" line="3884"/>
         <source> [options] [file]...
 
 </source>
@@ -26590,34 +26959,34 @@ Dostupné možnosti:
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3887"/>
+        <location filename="../sources/qetapp.cpp" line="3892"/>
         <source>  --common-elements-dir=DIR     Define the elements collection directory
 </source>
         <translation>  --common-elements-dir=DIR     Definovať adresár pre zbierku s prvkami
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3890"/>
+        <location filename="../sources/qetapp.cpp" line="3895"/>
         <source>  --common-tbt-dir=DIR          Define the title block templates collection directory
 </source>
         <translation>  --common-tbt-dir=DIR          Definovať adresár pre zbierku so šablónami výkresov záhlavia
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3893"/>
+        <location filename="../sources/qetapp.cpp" line="3898"/>
         <source>  --config-dir=DIR              Define configuration directory
 </source>
         <translation>  --config-dir=DIR              Definovať adresár s nastavením
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3896"/>
+        <location filename="../sources/qetapp.cpp" line="3901"/>
         <source>  --data-dir=DIR                Define data directory
 </source>
         <translation>  --data-dir=DIR                Definovať adresár s dátami</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3898"/>
+        <location filename="../sources/qetapp.cpp" line="3903"/>
         <source>  --lang-dir=DIR                Define the language files directory
 </source>
         <translation>  --lang-dir=DIR                Definovať adresár s jazykovými súbormi
@@ -26693,30 +27062,30 @@ Dostupné možnosti:
         <translation>Nastavenie QElectroTechu</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="2973"/>
+        <location filename="../sources/qetapp.cpp" line="2978"/>
         <source>Do you want to continue?</source>
         <translation>Chcete pokračovať?</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3157"/>
+        <location filename="../sources/qetapp.cpp" line="3162"/>
         <source>Loading...</source>
         <comment>splash screen caption</comment>
         <translation>Nahráva sa...</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3399"/>
+        <location filename="../sources/qetapp.cpp" line="3404"/>
         <source>Loading... Systray icon</source>
         <comment>splash screen caption</comment>
         <translation>Nahráva sa... Ikona v systémovej oblasti panelu</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3403"/>
+        <location filename="../sources/qetapp.cpp" line="3408"/>
         <source>QElectroTech</source>
         <comment>systray menu title</comment>
         <translation>QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetapp.cpp" line="3465"/>
+        <location filename="../sources/qetapp.cpp" line="3470"/>
         <source>QElectroTech</source>
         <comment>systray icon tooltip</comment>
         <translation>QElectroTech</translation>
@@ -26725,1445 +27094,1476 @@ Dostupné možnosti:
 <context>
     <name>QETDiagramEditor</name>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="781"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="870"/>
         <source>Place symbol texts</source>
         <translation>Umiestniť texty symbolu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="782"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="871"/>
         <source>Place the label and the notes of the selected symbols as one block beside them</source>
         <comment>status bar tip</comment>
         <translation>Umiestniť označenie a poznámky vybraných symbolov ako jeden blok vedľa nich</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="791"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="880"/>
         <source>Above, left</source>
         <translation>Hore vľavo</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="792"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="881"/>
         <source>Above</source>
         <translation>Hore</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="793"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="882"/>
         <source>Above, right</source>
         <translation>Hore vpravo</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="794"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="883"/>
         <source>Left</source>
         <translation>Vľavo</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="795"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="884"/>
         <source>On the symbol</source>
         <translation>Na symbole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="796"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="885"/>
         <source>Right</source>
         <translation>Vpravo</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="797"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="886"/>
         <source>Below, left</source>
         <translation>Dole vľavo</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="798"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="887"/>
         <source>Below</source>
         <translation>Dole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="799"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="888"/>
         <source>Below, right</source>
         <translation>Dole vpravo</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2662"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2773"/>
         <source>Displ&amp;ay</source>
         <translation>Zobr&amp;azenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3014"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3126"/>
         <source>Show or hide the elements panel</source>
         <translation>Zobraziť/Nezobraziť panel s prvkami</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2054"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2165"/>
         <source>Add a column</source>
         <translation>Pridať stĺpec</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1952"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2063"/>
         <source>&amp;Cascade</source>
         <translation>&amp;Prekrývať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="682"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="767"/>
         <source>&amp;Paste</source>
         <translation>&amp;Vložiť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="681"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="766"/>
         <source>&amp;Copy</source>
         <translation>&amp;Kopírovať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="680"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="765"/>
         <source>Cu&amp;t</source>
         <translation>&amp;Vystrihnúť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2315"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2426"/>
         <source>Select none</source>
         <translation>Zrušiť výber</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2656"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2767"/>
         <source>&amp;Edit</source>
         <translation>Úp&amp;ravy</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2055"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2166"/>
         <source>Remove a column</source>
         <translation>Odstrániť stĺpec</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2004"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2115"/>
         <source>&amp;Save</source>
         <translation>&amp;Uložiť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2005"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2116"/>
         <source>Save as</source>
         <translation>Uložiť ako</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="630"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="715"/>
         <source>&amp;Export</source>
         <translation>&amp;Exportovať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2665"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2776"/>
         <source>Wi&amp;ndows</source>
         <translation>Ok&amp;ná</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2008"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7028"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2119"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7145"/>
         <source>&amp;Close</source>
         <translation>&amp;Zatvoriť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2655"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2766"/>
         <source>&amp;File</source>
         <translation>&amp;Súbor</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="641"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="726"/>
         <source>Print</source>
         <translation>Tlač</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2316"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2427"/>
         <source>Invert selection</source>
         <translation>Obrátiť výber</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1958"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2069"/>
         <source>Select</source>
         <translation>Výberový režim</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="535"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="538"/>
         <source>This panel lists the various changes applied to the current sheet. Clicking a change gets the sheet back to its state right after it was applied.</source>
         <comment>&quot;What&apos;s this&quot; tip</comment>
         <translation>Tento panel zobrazuje zoznam rôznych zmien vykonaných na aktuálnom liste. Kliknutím na zmenu sa list vráti do stavu, v akom bol bezprostredne po jej vykonaní.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1098"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1196"/>
         <source>Display the grid</source>
         <translation>Zobraziť mriežku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1100"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1198"/>
         <source>Display or hide the grid of sheet</source>
         <translation>Zobraziť/Schovať mriežku listov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1115"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1213"/>
         <source>Folio-wide crosshair</source>
         <translation>Zameriavací kríž cez celý list</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1117"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1215"/>
         <source>Show two lines across the whole folio under the mouse, to see whether parts are in line</source>
         <translation>Zobrazí pod myšou dve čiary cez celý list, aby bolo vidieť, či sú prvky zarovnané</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1381"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1492"/>
         <source>Sheet properties</source>
         <translation>Vlastnosti listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1611"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1722"/>
         <source>Add a sheet</source>
         <translation>Pridať list</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1620"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5884"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5907"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1731"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6023"/>
         <source>Delete this sheet</source>
         <translation>Zmazať list</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1971"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2082"/>
         <source>Move</source>
         <translation>Presun</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1947"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2058"/>
         <source>&amp;Tile</source>
         <translation>Ukladať &amp;vedľa seba</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="430"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="433"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="631"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="642"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="653"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="664"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="671"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="676"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="686"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="687"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="688"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="689"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="691"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="698"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="705"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="764"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="765"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="436"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="716"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="727"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="738"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="749"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="756"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="761"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="771"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="772"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="773"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="774"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="776"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="783"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="831"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="855"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="860"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="790"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="853"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="854"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="872"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="879"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="883"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="887"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="891"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="902"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="946"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="957"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="978"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="982"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1006"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1023"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1033"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1043"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1067"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1095"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1099"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1116"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1129"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1157"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1211"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1225"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1238"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1252"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1382"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1394"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1407"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1426"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1437"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1449"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1461"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1477"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1499"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1510"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1545"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1557"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1569"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1580"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1591"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1602"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1607"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1612"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="920"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="944"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="961"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="966"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="977"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="981"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="985"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="989"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1044"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1055"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1076"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1080"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1104"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1121"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1141"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1165"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1193"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1197"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1214"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1227"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1255"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1309"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1323"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1336"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1350"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1493"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1505"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1518"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1537"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1548"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1560"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1572"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1588"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1610"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1621"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1626"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1637"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1645"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1654"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1662"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1673"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1722"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1778"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1790"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1801"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1813"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1825"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1838"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1846"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1852"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1860"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1656"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1668"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1680"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1691"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1702"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1713"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1718"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1723"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1732"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1737"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1748"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1756"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1765"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1773"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1784"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1833"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="1889"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1906"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1911"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1923"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1931"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1937"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1948"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1953"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1959"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1972"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1990"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1995"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2010"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2011"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2012"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2013"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2014"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2015"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2016"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2031"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2072"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2093"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2094"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2095"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2096"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2098"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2099"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2100"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1901"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1912"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1924"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1936"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1957"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1963"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1971"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2017"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2022"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2034"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2042"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2048"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2059"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2064"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2070"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2083"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2101"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2102"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2103"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2120"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2133"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2167"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2190"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2106"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2121"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2122"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2123"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2124"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2125"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2126"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2127"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2142"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2183"/>
         <location filename="../sources/qetdiagrameditor.cpp" line="2204"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2219"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2251"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2252"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2264"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2284"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2297"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2303"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2308"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2321"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2322"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2323"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2326"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2327"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2328"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2355"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2356"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2357"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2358"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2359"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2360"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2485"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2497"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2508"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2205"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2206"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2207"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2209"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2210"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2211"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2212"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2213"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2214"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2231"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2244"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2278"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2301"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2315"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2330"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2362"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2363"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2375"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2395"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2408"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2414"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2419"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2432"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2433"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2437"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2438"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2439"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2466"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2467"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2468"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2469"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2470"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2471"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2596"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2608"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2619"/>
         <source>Diagram editors</source>
         <translation>Editory schém</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="652"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="737"/>
         <source>Export in pdf</source>
         <translation>Exportovať do PDF</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="654"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="739"/>
         <source>Export one or more sheets of the current project</source>
         <comment>status bar tip</comment>
         <translation>Exportuje jeden alebo niekoľko listov z aktuálneho projektu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1210"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1308"/>
         <source>View the guides</source>
         <translation>Zobraziť sprievodcov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1212"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1310"/>
         <source>Shows or hides the guides</source>
         <translation>Zobrazí alebo skryje vodiace čiary.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1636"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1747"/>
         <source>Export to CSV</source>
         <translation>Exportovať do formátu CSV</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1661"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1772"/>
         <source>Terminal block manager (DEV)</source>
         <translation>Správca svorkovníc (DEV)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1672"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1783"/>
         <source>Launch the terminal block creation plugin</source>
         <translation>Spustiť prídavný modul na vytváranie svorkovníc</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1777"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1888"/>
         <source>Export the list of names of wires</source>
         <translation>Exportovať zoznam názvov vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1800"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1911"/>
         <source>Export the wiring diagram</source>
         <translation>Exportovať schému zapojenia</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1824"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1935"/>
         <source>Automatic numbering of terminals</source>
         <translation>Automatické číslovanie svoriek</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1922"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2033"/>
         <source>Export the internal project database</source>
         <translation>Exportovať vnútornú projektovú databázu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2111"/>
         <source>&amp;New</source>
         <translation>&amp;Nový</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2018"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2129"/>
         <source>Creates a new project</source>
         <comment>status bar tip</comment>
         <translation>Vytvorí nový projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2023"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2134"/>
         <source>Opens an existing project</source>
         <comment>status bar tip</comment>
         <translation>Otvorí existujúci projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2024"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2135"/>
         <source>Closes the current project</source>
         <comment>status bar tip</comment>
         <translation>Zatvorí aktuálny projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2025"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2136"/>
         <source>Saves the current project and all its sheets</source>
         <comment>status bar tip</comment>
         <translation>Uloží aktuálny projekt a všetky jeho listy</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2026"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2137"/>
         <source>Saves the current project with a different file name</source>
         <comment>status bar tip</comment>
         <translation>Uloží aktuálny projekt pod iným súborovým názvom</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2056"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2167"/>
         <source>Add row</source>
         <comment>Add row</comment>
         <translation>Pridať riadok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2057"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2168"/>
         <source>Remove a row</source>
         <comment>Remove row</comment>
         <translation>Odstrániť riadok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2059"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2170"/>
         <source>Add a column to the sheet</source>
         <comment>status bar tip</comment>
         <translation>Pridá do listu stĺpec</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2060"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2171"/>
         <source>Remove a column from the sheet</source>
         <comment>status bar tip</comment>
         <translation>Odstráni z listu stĺpec</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2061"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2172"/>
         <source>Expands the sheet height</source>
         <comment>status bar tip</comment>
         <translation>Zväčší výšku listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2062"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2173"/>
         <source>Shrinks the sheet height</source>
         <comment>status bar tip</comment>
         <translation>Zmenší výšku listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2224"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2335"/>
         <source>Removes selected elements from the sheet</source>
         <comment>status bar tip</comment>
         <translation>Odstráni vybrané prvky z listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2330"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2441"/>
         <source>Selects all elements on the sheet</source>
         <comment>status bar tip</comment>
         <translation>Vyberie všetky prvky na liste</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2331"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2442"/>
         <source>Deselect all elements on the sheet</source>
         <comment>status bar tip</comment>
         <translation>Zruší výber všetkých prvkov na liste</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2362"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2473"/>
         <source>Expand the sheet</source>
         <comment>status bar tip</comment>
         <translation>Zväčší list</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2363"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2474"/>
         <source>Shrinks the sheet</source>
         <comment>status bar tip</comment>
         <translation>Zmenší list</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2364"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2475"/>
         <source>Adjusts the zoom to display all the contents of sheet regardless of context</source>
         <translation>Prispôsobí zväčšenie tak, aby sa zobrazil celý list vrátane orámovania</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2365"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2476"/>
         <source>Adjusts the zoom on exactly the part of the sheet</source>
         <comment>status bar tip</comment>
         <translation>Prispôsobí zväčšenie tak, aby sa zobrazil celý obsah listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2397"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2508"/>
         <source>Add line</source>
         <comment>Draw line</comment>
         <translation>Pridať čiaru</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2398"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2509"/>
         <source>Add a rectangle</source>
         <translation>Pridať obdĺžnik</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2399"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2510"/>
         <source>Add an ellipse</source>
         <translation>Pridať elipsu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2401"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2512"/>
         <source>Add a polygon</source>
         <translation>Pridať mnohouholník</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="632"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="717"/>
         <source>Exports the current sheet to another format</source>
         <comment>status bar tip</comment>
         <translation>Exportuje aktuálny list do iného formátu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="643"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="728"/>
         <source>Prints one or more sheet of the current project</source>
         <comment>status bar tip</comment>
         <translation>Vytlačí jeden alebo viac listov z aktuálneho projektu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2538"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2649"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="81"/>
         <source>Depth</source>
         <comment>toolbar title</comment>
         <translation>Hĺbka</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4677"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4791"/>
         <source>Group</source>
         <translation>Skupina</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="709"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="794"/>
         <source>Pastes elements from the clipboard into the sheet</source>
         <comment>status bar tip</comment>
         <translation>Vloží prvky zo schránky do listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1383"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1494"/>
         <source>Edits the properties of the sheet (size, title block information, conductor properties...)</source>
         <comment>status bar tip</comment>
         <translation>Upraví vlastnosti listu (rozmery, údaje záhlavia výkresu, vlastnosti vodičov...)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1973"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2084"/>
         <source>Allows to view the sheet without modifying it</source>
         <comment>status bar tip</comment>
         <translation>Umožňuje zobraziť list bez jeho úpravy.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2526"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2637"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="69"/>
         <source>Tools</source>
         <translation>Nástroje</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2003"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2114"/>
         <source>&amp;Open</source>
         <translation>&amp;Otvoriť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3303"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3415"/>
         <source>Open a file</source>
         <translation>Otvoriť súbor</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2351"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2462"/>
         <source>Reset zoom</source>
         <translation>Obnoviť predvolené zväčšenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2079"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2190"/>
         <source>Rotate</source>
         <translation>Otočiť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="663"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="748"/>
         <source>&amp;Quit</source>
         <translation>&amp;Ukončiť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2078"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4529"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2189"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4641"/>
         <source>Delete</source>
         <translation>Zmazať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2314"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2425"/>
         <source>Select All</source>
         <translation>Vybrať všetko</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2350"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2461"/>
         <source>Fit in view</source>
         <translation>Prispôsobiť priblíženie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2348"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2459"/>
         <source>Zoom Out</source>
         <translation>Oddialiť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2347"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2458"/>
         <source>Zoom In</source>
         <translation>Priblížiť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="669"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="754"/>
         <source>Undo</source>
         <translation>Späť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="674"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="759"/>
         <source>Redo</source>
         <translation>Znovu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="956"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1054"/>
         <source>Reset conductors</source>
         <translation>Obnoviť predvolené vodiče</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3011"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3123"/>
         <source>Display or hide the main toolbar</source>
         <translation>Zobraziť/Schovať hlavný pruh s nástrojmi</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3012"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3124"/>
         <source>Display or hide the Display toolbar</source>
         <translation>Zobraziť/Schovať pruh s nástrojmi pre zobrazenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3013"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3125"/>
         <source>Display or hide the Diagram toolbar</source>
         <translation>Zobraziť/Schovať pruh s nástrojmi pre výkres</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2529"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2640"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="71"/>
         <source>Display</source>
         <translation>Zobrazenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2532"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2643"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="73"/>
         <source>Diagram</source>
         <translation>Výkres</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2392"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2503"/>
         <source>Add a textfield</source>
         <translation>Pridať textové pole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="533"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="536"/>
         <source>No modification</source>
         <translation>Žiadna úprava</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3015"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3127"/>
         <source>Display or hide the undo list</source>
         <translation>Zobraziť/Schovať zoznam krokov späť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2086"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2197"/>
         <source>Edit the selected item</source>
         <translation>Upraviť vybranú položku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2087"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2198"/>
         <source>Group selected texts</source>
         <translation>Zoskupiť vybrané texty</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2225"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2336"/>
         <source>Rotate selected elements and texts</source>
         <comment>status bar tip</comment>
         <translation>Otáča vybrané prvky a texty</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2227"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2338"/>
         <source>Rotate selected texts to a specific angle</source>
         <comment>status bar tip</comment>
         <translation>Otáča vybrané texty v presnom uhle</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2496"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2607"/>
         <source>Search / Replace</source>
         <translation>Hľadať/Nahradiť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2657"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2768"/>
         <source>&amp;Project</source>
         <translation>&amp;Projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2720"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2831"/>
         <source>&amp;Latest files</source>
         <translation>&amp;Nedávno otvorené</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3150"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3174"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3262"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3286"/>
         <source>Project %1 registered in the directory: %2.</source>
         <translation>Projekt %1 uložený v adresári: %2.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3625"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3737"/>
         <source>The file you try to open does not seem readable and can not be opened. Please check the file permissions.</source>
         <translation>Zdá sa, že súbor, ktorý sa pokúšate otvoriť, nie je čitateľný a nedá sa otvoriť. Skontrolujte, prosím, oprávnenia súboru.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3639"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3751"/>
         <source>The project you try to open does not seem writable. It will be opened read-only.</source>
         <translation>Zdá sa, že projekt, ktorý sa pokúšate otvoriť, nie je možné zapisovať. Otvorí sa v režime len na čítanie.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1930"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2041"/>
         <source>using tabs</source>
         <translation>Používať karty</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1936"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2047"/>
         <source>using windows</source>
         <translation>Používať okná</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3025"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3137"/>
         <source>Display projects</source>
         <translation>Zobrazenie projektov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1393"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1504"/>
         <source>Project properties</source>
         <translation>Vlastnosti projektu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1625"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1736"/>
         <source>Clean project</source>
         <translation>Vyčistiť projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3729"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5561"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5609"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3841"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5677"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5725"/>
         <source>Unable to open project</source>
         <comment>message box title</comment>
         <translation>Projekt sa nedá otvoriť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3731"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3843"/>
         <source>The file %1 does not appear to be a QElectroTech project file. Thus it cannot be opened.</source>
         <comment>message box content</comment>
         <translation>Zdá se, že súbor %1 nie je súborom projektu QElectroTech. Nemôže byť teda otvorený.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="373"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6234"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6237"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="376"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6351"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6354"/>
         <source>QElectroTech</source>
         <comment>window title</comment>
         <translation>QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="410"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="413"/>
         <source>QElectroTech</source>
         <comment>status bar message</comment>
         <translation>QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="537"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="540"/>
         <source>Undo</source>
         <comment>dock title</comment>
         <translation>Späť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="534"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="537"/>
         <source>Click an action to get back in the changes you made to your diagram</source>
         <comment>Status tip</comment>
         <translation>Kliknutím na akciu sa vrátite k zmenám, ktoré ste vykonali vo svojom výkrese.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2081"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2192"/>
         <source>Choose texts orientation</source>
         <translation>Natočiť texty</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2084"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2195"/>
         <source>Find in the panel</source>
         <translation>Nájsť v paneli</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2393"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2504"/>
         <source>Add a picture</source>
         <translation>Pridať obrázok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1653"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1764"/>
         <source>Add a summary</source>
         <translation>Pridať súhrn</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2349"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2460"/>
         <source>Zoom content</source>
         <translation>Priblížiť obsah</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="665"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="750"/>
         <source>Closes QElectroTech</source>
         <comment>status bar tip</comment>
         <translation>Zatvorí aplikáciu QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="672"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="757"/>
         <source>Undoes the previous action</source>
         <comment>status bar tip</comment>
         <translation>Vráti predchádzajúci krok späť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="677"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="762"/>
         <source>Restores the undone action</source>
         <comment>status bar tip</comment>
         <translation>Znovu zavedie krok vrátený späť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="707"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="792"/>
         <source>Puts selected elements into the clipboard</source>
         <comment>status bar tip</comment>
         <translation>Prenesie vybrané prvky do schránky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="708"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="793"/>
         <source>Copies selected elements</source>
         <comment>status bar tip</comment>
         <translation>Skopíruje vybrané prvky do schránky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2332"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2443"/>
         <source>Inverts selection of elements</source>
         <comment>status bar tip</comment>
         <translation>Invertuje výber prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2230"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2341"/>
         <source>Find the selected item in the panel</source>
         <comment>status bar tip</comment>
         <translation>Nájde prvok vybraný v paneli</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="958"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1056"/>
         <source>Reset the conductors path ignoring the user changes</source>
         <comment>status bar tip</comment>
         <translation>Obnoví trasu vodiča a ignoruje zmeny vykonané používateľom</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1063"/>
         <source>Automatic creation conductor (s)</source>
         <comment>Tool tip of auto conductor</comment>
         <translation>Automatické vytvorenie vodiča(ov)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="467"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="470"/>
         <source>Projects</source>
         <comment>dock title</comment>
         <translation>Projekty</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="502"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="505"/>
         <source>Collections</source>
         <translation>Zbierky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="966"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1064"/>
         <source>Using the automatic creation of conductor (s) when possible</source>
         <comment>Status tip of auto conductor</comment>
         <translation>Využívanie automatického vytvárania vodičov, keď je to možné</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2366"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2477"/>
         <source>Restores default zoom level</source>
         <comment>status bar tip</comment>
         <translation>Obnoví predvolenú úroveň priblíženia</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1938"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2049"/>
         <source>Shows the various opened projects in windows</source>
         <comment>status bar tip</comment>
         <translation>Ukáže rôzne otvorené projekty v podoknách</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="380"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="383"/>
         <source>What the mouse points at, or else what is selected</source>
         <translation>To, na čo ukazuje myš, alebo to, čo je vybrané</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../sources/qetdiagrameditor.cpp" line="650"/>
+        <source>%n new finding(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="683"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="703"/>
+        <source>Do not report these again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="768"/>
         <source>Paste at the original position</source>
         <translation>Vložiť na pôvodnú pozíciu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="684"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5407"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="769"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5523"/>
         <source>Paste element information</source>
         <translation>Vložiť informácie o prvku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="693"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="778"/>
         <source>Lock X axis (paste mode)</source>
         <translation>Uzamknúť os X (režim vkladania)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="694"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="779"/>
         <source>Locks the X coordinate while positioning a paste, so items move only along Y</source>
         <comment>status bar tip</comment>
         <translation>Pri umiestňovaní vkladanej položky uzamkne súradnicu X, takže sa položky pohybujú iba pozdĺž osi Y.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="700"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="785"/>
         <source>Lock Y axis (paste mode)</source>
         <translation>Uzamknúť os Y (režim vkladania)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="701"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="786"/>
         <source>Locks the Y coordinate while positioning a paste, so items move only along X</source>
         <comment>status bar tip</comment>
         <translation>Pri umiestňovaní vkladanej položky uzamkne súradnicu Y, takže sa prvky pohybujú iba pozdĺž osi X.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="710"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="795"/>
         <source>Places the clipboard&apos;s items at their original position and moves the cursor to that point</source>
         <comment>status bar tip</comment>
         <translation>Umiestni položky zo schránky na ich pôvodné miesto a presunie naň kurzor</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="711"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="796"/>
         <source>Copies the filled-in information of the element on the clipboard to the selected elements</source>
         <comment>status bar tip</comment>
         <translation>Skopíruje vyplnené informácie prvku z schránky do vybraných prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="761"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="850"/>
         <source>Copy text format</source>
         <translation>Kopírovať formát textu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="762"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="851"/>
         <source>Apply text format</source>
         <translation>Použiť formát textu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="767"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="856"/>
         <source>Copy the text format of the selected element as a template</source>
         <comment>status bar tip</comment>
         <translation>Skopírovať formát textu vybraného prvku ako šablónu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="768"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="857"/>
         <source>Apply the copied text format to the selected elements</source>
         <comment>status bar tip</comment>
         <translation>Použiť skopírovaný formát textu na vybrané prvky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="829"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="918"/>
         <source>Reference destination...</source>
         <translation>Cieľ odkazu...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="830"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="919"/>
         <source>Make the selected free texts links to a folio: Ctrl-click opens it, and a PDF export keeps the link</source>
         <comment>status bar tip</comment>
         <translation>Zmeňte vybrané voľné texty na odkazy na list: kliknutie s podržaným klávesom Ctrl ich otvorí a pri exporte do PDF zostane odkaz zachovaný</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="842"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="931"/>
         <source>Remove reference destination</source>
         <translation>Odstrániť cieľ odkazu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="843"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="932"/>
         <source>Assign reference destination</source>
         <translation>Priradiť cieľ odkazu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="852"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7408"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="941"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7525"/>
         <source>Show as a dot</source>
         <translation>Zobraziť ako bodku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="943"/>
         <source>Draws the selected T-junctions as their lines and a dot where they meet</source>
         <comment>status bar tip</comment>
         <translation>Vykreslí vybrané T-spojenia ako čiary a bod v mieste ich stretnutia</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="858"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="947"/>
         <source>Keep texts clear of wires...</source>
         <translation>Udržovať texty mimo dosahu vodičov...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="859"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="948"/>
         <source>Move the texts that sit on a wire off it, in one undo step</source>
         <comment>status bar tip</comment>
         <translation>Presunúť texty umiestnené na spojnici mimo nej, a to v rámci jedného kroku späť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="870"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="959"/>
         <source>Replace the symbols...</source>
         <translation>Nahradiť symboly...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="871"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="960"/>
         <source>Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires</source>
         <comment>status bar tip</comment>
         <translation>Nahradí vybrané symboly symbolom zo zbierky, pričom zachová ich umiestnenie, označenie a vodiče.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="877"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="964"/>
+        <source>Join to a terminal block...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="965"/>
+        <source>Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="975"/>
         <source>Make circuit type...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="878"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="976"/>
         <source>Makes a circuit type of the selection, to insert as instances</source>
         <comment>status bar tip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="881"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="979"/>
         <source>Insert circuit instance...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="882"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="980"/>
         <source>Puts an instance of a circuit type on the folio, with its designation and value set</source>
         <comment>status bar tip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="885"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="983"/>
         <source>Circuit types...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="886"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="984"/>
         <source>Edits the value sets and ports of the project&apos;s circuit types. Instances already placed keep the drawing and values they were inserted with</source>
         <comment>status bar tip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="889"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="987"/>
         <source>Detach from circuit instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="890"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="988"/>
         <source>The selected circuit instances become ordinary drawing</source>
         <comment>status bar tip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="901"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="999"/>
         <source>&amp;Duplicate</source>
         <translation>&amp;Duplikovať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="903"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1001"/>
         <source>Copies the selection, offset by the configured spacing</source>
         <comment>status bar tip</comment>
         <translation>Skopíruje výber posunutý o nastavený rozostup</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="945"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1043"/>
         <source>Configure duplication...</source>
         <translation>Konfigurovať duplikáciu...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="947"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1045"/>
         <source>Choose the spacing and direction used by Duplicate</source>
         <comment>status bar tip</comment>
         <translation>Vyberte rozostup a smer, ktoré použije funkcia Duplikovať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="981"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1079"/>
         <source>Automatic disconnection of conductor(s)</source>
         <comment>Tool tip of auto break conductor</comment>
         <translation>Automatické odpojenie vodiča(ov)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="983"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1081"/>
         <source>Automatically cut existing conductors when placing an element</source>
         <comment>Status tip of auto break conductor</comment>
         <translation>Automaticky odrezať existujúce vodiče pri umiestňovaní prvku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="999"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1097"/>
         <source>Automatic connections (chosen when the project is created)</source>
         <translation>Automatické pripojenia (zvolené pri vytváraní projektu)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1000"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1098"/>
         <source>Terminals in line connect to the next free terminal they face, and are disconnected again when moved out of line</source>
         <translation>Svorky v rade sa pripájajú k ďalšej voľnej svorke, ktorá je oproti nim, a pri vysunutí z radu sa opäť odpoja.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1004"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1102"/>
         <source>Connect aligned terminals on this folio</source>
         <translation>Prepojiť zarovnané svorky na tomto liste</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1005"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1103"/>
         <source>Connect every free terminal of the folio to the next free terminal it faces</source>
         <translation>Pripojiť každú voľnú svorku k nasledujúcej voľnej svorke, ktorá sa nachádza oproti nej</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1012"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1110"/>
         <source>Connect aligned terminals</source>
         <translation>Prepojiť zarovnané svorky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1020"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1118"/>
         <source>Show terminal strip labels at their first terminal</source>
         <translation>Zobraziť označenie svorkovníc pri prvej svorke</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1021"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1119"/>
         <source>The label of each terminal strip stands at its first terminal on every folio and moves with it</source>
         <translation>Označenie každej svorkovnice stojí pri jej prvej svorke na každom liste a pohybuje sa s ňou</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1030"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1128"/>
         <source>Show terminal strip bridges between their terminals</source>
         <translation>Zobraziť prepojky svorkovníc medzi svorkami</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1031"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1129"/>
         <source>Two bridged terminals side by side in a row are joined by a line on every folio</source>
         <translation>Dve prepojené svorky vedľa seba v rade spojí na každom liste čiara</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1040"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1138"/>
         <source>Bridges join the circuit</source>
         <translation>Prepojky spájajú obvod</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1041"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1139"/>
         <source>Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge</source>
         <translation>Svorky spojené prepojkou zdieľajú jeden potenciál: jedno číslo vodiča a úpravy celého potenciálu prechádzajú cez prepojku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1051"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1149"/>
         <source>Make bridges join the circuit</source>
         <translation>Nastaviť prepojky ako súčasť obvodu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1052"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1150"/>
         <source>Make bridges documentation only</source>
         <translation>Nastaviť prepojky len ako dokumentáciu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1061"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1076"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1159"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1174"/>
         <source>Join terminals with the same label</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1062"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1160"/>
         <source>Terminal symbols with the same label in one terminal strip are one terminal drawn on several folios</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1077"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1175"/>
         <source>Stop joining terminals with the same label</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1174"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1272"/>
         <source>Text grid</source>
         <translation>Textová mriežka</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1181"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1279"/>
         <source>Snap grid for texts moved with the mouse.
 Hold Ctrl while moving to place freely.</source>
         <translation>Prichytávanie textov posúvaných myšou k mriežke.
 Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1187"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1285"/>
         <source>Disabled</source>
         <translation>Zakázané</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1197"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1295"/>
         <source>Snap the middle of the text</source>
         <translation>Zachytiť stred textu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1198"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1296"/>
         <source>Puts the middle of a moved text on the grid instead of the top left corner of its frame, e.g. a terminal number centred on a grid line.</source>
         <translation>Umiestňuje stred presúvaného textu na mriežku namiesto ľavého horného rohu jeho rámčeka – napríklad číslo svorky vycentrované na čiare mriežky.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1224"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1322"/>
         <source>Keep headers visible</source>
         <translation>Ponechať hlavičky viditeľné</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1226"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1324"/>
         <source>Keeps the sheet&apos;s column numbers and row letters visible at the edge of the view</source>
         <translation>Udržiava čísla stĺpcov a písmená riadkov listu viditeľné na okraji zobrazenia</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1237"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1335"/>
         <source>Show cell boundaries</source>
         <translation>Zobraziť hranice buniek</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1239"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1337"/>
         <source>Draws the boundaries of the sheet&apos;s columns and rows on the diagram, on screen only</source>
         <translation>Vykreslí hranice stĺpcov a riadkov listu v diagrame, avšak len na obrazovke</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1250"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1348"/>
         <source>Mark the changes of the open revision</source>
         <translation>Označiť zmeny otvorenej revízie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1253"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1351"/>
         <source>Frames the items edited since the open revision was started, on screen only</source>
         <translation>Orámuje položky upravené od začatia otvorenej revízie, len na obrazovke</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1264"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1362"/>
         <source>Show</source>
         <translation>Zobrazenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1266"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1364"/>
         <source>Element texts</source>
         <translation>Texty prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1267"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1365"/>
         <source>Conductor texts</source>
         <translation>Texty vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1268"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1366"/>
         <source>Text fields</source>
         <translation>Textové polia</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1269"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1367"/>
         <source>Shapes</source>
         <translation>Tvary</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1270"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1368"/>
         <source>Pictures</source>
         <translation>Obrázky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1271"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1369"/>
         <source>Tables</source>
         <translation>Tabuľky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1272"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1370"/>
         <source>Cross-references</source>
         <translation>Krížové odkazy</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1273"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1371"/>
         <source>Drawing aids</source>
         <translation>Pomôcky na kreslenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1290"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1388"/>
         <source>See Display &gt; Show</source>
         <translation>Pozri Zobrazenie &gt; Zobraziť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1294"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1392"/>
         <source>Selection filter</source>
         <translation>Filter výberu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1297"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1395"/>
         <source>Everything</source>
         <translation>Všetko</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1298"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1396"/>
         <source>Automatic: symbols with their texts</source>
         <translation>Automaticky: symboly s príslušnými textami</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1299"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2875"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1397"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2986"/>
         <source>Symbols</source>
         <translation>Symboly</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1300"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1398"/>
         <source>Conductors</source>
         <translation>Vodiče</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1301"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1399"/>
         <source>Free texts</source>
         <translation>Voľné texty</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1302"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1400"/>
         <source>Symbol texts</source>
         <translation>Texty symbolov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1313"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1318"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1411"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1416"/>
         <source>Layers</source>
         <translation>Vrstvy</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1323"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1421"/>
         <source>Show or hide drawing layers, or open layer settings</source>
         <translation>Zobraziť alebo skryť vrstvy kreslenia, alebo otvoriť nastavenia vrstiev</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1331"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1431"/>
+        <source>What the last edits brought in; a click lists it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1442"/>
         <source>What a click, a selection rectangle and Select All pick</source>
         <translation>Aké kliknutie, výberový obdĺžnik a výber možnosti Vybrať všetko</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1358"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1469"/>
         <source>Zoom of the folio on screen; a click offers fixed ones</source>
         <translation>Zväčšenie listu na obrazovke; kliknutie sprístupní pevné náhľady</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1364"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1475"/>
         <source>%1 %</source>
         <translation>%1 %</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1370"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1481"/>
         <source>Whole folio</source>
         <translation>Celý list</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1423"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1534"/>
         <source>Device types...</source>
         <translation>Typy prístrojov...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1425"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1536"/>
         <source>Make and change the device types of the project and of your library</source>
         <comment>status bar tip</comment>
         <translation>Vytvoriť a zmeniť typy prístrojov v projekte a vo svojej knižnici</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1545"/>
         <source>Layers...</source>
         <translation>Vrstvy...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1436"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1547"/>
         <source>Shows and hides the layers of the free drawing, and their groups</source>
         <comment>status bar tip</comment>
         <translation>Zobrazuje a skrýva vrstvy voľného kreslenia a ich skupiny</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1446"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1557"/>
         <source>Reports...</source>
         <translation>Reporty...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1448"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1559"/>
         <source>Shows the project&apos;s lists and exports them to CSV or PDF</source>
         <comment>status bar tip</comment>
         <translation>Zobrazuje zoznamy projektu a exportuje ich do formátu CSV alebo PDF</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1458"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1569"/>
         <source>Plants and locations...</source>
         <translation>Inštalácie a umiestnenia...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1460"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1571"/>
         <source>Lists the project&apos;s plants and locations with their symbol and folio counts</source>
         <comment>status bar tip</comment>
         <translation>Zoznam inštalácií a umiestnení projektu spolu s ich symbolmi a počtami listov.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1474"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1585"/>
         <source>Manage material list...</source>
         <translation>Spravovať zoznam materiálu...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1476"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1587"/>
         <source>Opens the material list manager to view, edit, import or export parts</source>
         <translation>Otvorí správcu zoznamu materiálu na zobrazenie, úpravu, import alebo export dielov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1486"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1597"/>
         <source>Material list</source>
         <translation>Zoznam materiálu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1487"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1598"/>
         <source>Cannot create the material list file:
 %1
 %2</source>
@@ -28172,33 +28572,33 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
 %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1496"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1607"/>
         <source>Parts without a device type...</source>
         <translation>Diely bez typu prístroja...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1498"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1609"/>
         <source>Lists the parts of your material list which do not say their device type</source>
         <translation>Zoznam položiek kusovníka, pri ktorých nie je uvedený typ prístroja</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1507"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1618"/>
         <source>Place a PLC channel...</source>
         <translation>Umiestniť kanál PLC...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1509"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1620"/>
         <source>Places the channel symbol of a free entry of a PLC card on this folio, linked to the entry</source>
         <comment>status bar tip</comment>
         <translation>Umiestni symbol kanála voľnej položky PLC karty na tento list a prepojí ho s položkou</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1516"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1627"/>
         <source>This folio is read-only: no channel can be placed on it.</source>
         <translation>Tento list je len na čítanie: nemožno naň umiestniť žiadny kanál.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="1530"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1641"/>
         <source>%n PLC channel(s) placed; the other free entries of the card have no symbol for their type: place them from Project &gt; Place a PLC channel...</source>
         <translation>
             <numerusform>Umiestnený %n kanál PLC; ostatné voľné položky karty nemajú symbol pre svoj typ: umiestnite ich cez Projekt &gt; Umiestniť kanál PLC...</numerusform>
@@ -28207,7 +28607,7 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="1533"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1644"/>
         <source>%n PLC channel(s) placed.</source>
         <translation>
             <numerusform>Umiestnený %n kanál PLC.</numerusform>
@@ -28216,960 +28616,960 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1537"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1648"/>
         <source>This channel cannot be placed.</source>
         <translation>Tento kanál nemožno umiestniť.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1542"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1653"/>
         <source>Check device types...</source>
         <translation>Kontrola typov prístrojov...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1544"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1655"/>
         <source>Lists the parts of each device&apos;s type which are not drawn, and the symbols beyond it</source>
         <comment>status bar tip</comment>
         <translation>Uvádza časti daného typu prístroja, ktoré sa nevykresľujú, a symboly nachádzajúce sa za nimi</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1554"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1665"/>
         <source>Check project</source>
         <translation>Skontrolovať projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1556"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1667"/>
         <source>Runs every check on the project and lists the findings in the Check panel</source>
         <comment>status bar tip</comment>
         <translation>Spustí kontrolu projektu a zobrazí zoznam zistení v paneli Kontrola</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1566"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1677"/>
         <source>Check open wire ends...</source>
         <translation>Kontrola voľných koncov vodičov...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1568"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1679"/>
         <source>Lists the wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal</source>
         <comment>status bar tip</comment>
         <translation>Zoznam vodičov, ktoré vedú k neprepojenému výkazu, do spojovacieho bodu len na jednej strane, alebo končia na jednom vývode symbolu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1578"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1689"/>
         <source>Check potential types...</source>
         <translation>Skontrolovať typy potenciálov...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1589"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1700"/>
         <source>Project languages...</source>
         <translation>Jazyky projektu...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1590"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1701"/>
         <source>Show the texts of the project in another language</source>
         <translation>Zobraziť texty projektu v inom jazyku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1601"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1712"/>
         <source>History of saves...</source>
         <translation>História uložení...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1605"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1716"/>
         <source>Export for delivery...</source>
         <translation>Export na doručenie...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1606"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1717"/>
         <source>Write a copy of the project without the history of its saves</source>
         <translation>Vytvoriť kópiu projektu bez histórie jeho uložení</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1644"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1755"/>
         <source>Add a nomenclature</source>
         <translation>Pridať kusovník</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1681"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1792"/>
         <source>Add a revision table</source>
         <translation>Pridať tabuľku revízií</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1689"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1800"/>
         <source>Add a device list</source>
         <translation>Pridať zoznam prístrojov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1697"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1808"/>
         <source>Add a wiring table</source>
         <translation>Pridať tabuľku prepojení</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1705"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1816"/>
         <source>Add a PLC list</source>
         <translation>Pridať zoznam PLC</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1711"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1822"/>
         <source>Add a signal list</source>
         <translation>Pridať zoznam signálov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1720"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1831"/>
         <source>Add a pin table</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1721"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1832"/>
         <source>Adds a table of the wires on the selected symbol&apos;s terminals and where each goes</source>
         <comment>status bar tip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1735"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1846"/>
         <source>Add a cable list</source>
         <translation>Pridať zoznam káblov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1743"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
         <source>Export the cable list to CSV format</source>
         <translation>Exportovať zoznam káblov do formátu CSV</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1756"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1867"/>
         <source>Add a terminal list</source>
         <translation>Pridať zoznam svoriek</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1766"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1877"/>
         <source>Export the terminal list to CSV format</source>
         <translation>Exportovať zoznam svoriek do formátu CSV</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1789"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1900"/>
         <source>Export labels for printing...</source>
         <translation>Export štítkov na tlač...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1812"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1923"/>
         <source>Wiring list (database)</source>
         <translation>Zoznam zapojení (databáza)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1830"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1941"/>
         <source>Cable numbering</source>
         <translation>Číslovanie káblov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1832"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1943"/>
         <source>Shows the cable numbering rule of the project and renumbers its cables with it</source>
         <translation>Zobrazuje pravidlo číslovania káblov v projekte a podľa neho prečísluje káble.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1837"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6624"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1948"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6741"/>
         <source>Reload element drawings</source>
         <translation>Znova načítať výkresy prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1840"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1951"/>
         <source>Redraws each placed element from its current definition, without having to close and reopen the project (action cannot be undone)</source>
         <translation>Prekreslí každý umiestnený prvok na základe jeho aktuálnej definície bez nutnosti zatvoriť a znova otvoriť projekt (túto akciu nemožno vrátiť späť).</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1845"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6680"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1956"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6797"/>
         <source>Update elements from the collections</source>
         <translation>Aktualizovať prvky zo zbierok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1848"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1959"/>
         <source>Replaces each element of the project that changed in its collection since it was placed, and redraws it (action cannot be undone)</source>
         <translation>Nahradí každý prvok projektu, ktorý sa v príslušnej kolekcii zmenil od momentu svojho umiestnenia, a znova ho vykreslí (túto akciu nie je možné vrátiť späť).</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1851"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6648"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1962"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6765"/>
         <source>Lay out the symbol texts as in the symbol</source>
         <translation>Rozmiestniť texty symbolov tak, ako sú v symbole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1965"/>
         <source>Puts the texts of the selected symbols, or of every symbol of the project, where their symbol places them: a placed symbol keeps its own copy of the texts otherwise</source>
         <translation>Umiestňuje texty vybraných symbolov – alebo všetkých symbolov v projekte – na miesta určené samotnými symbolmi; v opačnom prípade si umiestnený symbol zachováva vlastnú kópiu textov.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1859"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1970"/>
         <source>Run a script...</source>
         <translation>Spustiť skript...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1862"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1973"/>
         <source>Runs a JavaScript script on the current project (see qet.* in the script for the available API)</source>
         <translation>Spustí skript v jazyku JavaScript v rámci aktuálneho projektu (dostupné API nájdete v skripte pod qet.*).</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1876"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1987"/>
         <source>Record a macro</source>
         <translation>Nahrať makro</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1879"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1990"/>
         <source>Records what you do on the project, for an AI assistant to make a script of; click again to stop</source>
         <translation>Zaznamenáva vašu činnosť na projekte, aby z nej AI asistent mohol vytvoriť scenár; opätovným kliknutím nahrávanie zastavíte.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1892"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2003"/>
         <source>Manage scripts…</source>
         <translation>Spravovať skripty…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1893"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2004"/>
         <source>Write a script and make it a button with an icon</source>
         <translation>Napíšte skript a vytvorte z neho tlačidlo s ikonou.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1910"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2021"/>
         <source>Open the scripts folder</source>
         <translation>Otvoriť priečinok so skriptmi</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1913"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2024"/>
         <source>Every .js file in this folder that starts with a // ==QETScript== header becomes a button</source>
         <translation>Každý súbor .js v tomto priečinku, ktorý začína hlavičkou // ==QETScript==, sa zmení na tlačidlo.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1932"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2043"/>
         <source>Shows the various opened projects in tabs</source>
         <comment>status bar tip</comment>
         <translation>Ukáže rôzne otvorené projekty v kartách</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1960"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2071"/>
         <source>Allows to select elements</source>
         <comment>status bar tip</comment>
         <translation>Dovolí výber prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2001"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2112"/>
         <source>New project with automatic connections</source>
         <translation>Nový projekt s automatickými prepojeniami</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2002"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2113"/>
         <source>New from template...</source>
         <translation>Nový zo šablóny...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2007"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2118"/>
         <source>Save a copy for an older QElectroTech</source>
         <translation>Uložiť kópiu pre staršiu verziu QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2019"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2130"/>
         <source>Creates a new project in which terminals in line connect by themselves; a project is of one kind or the other for good</source>
         <comment>status bar tip</comment>
         <translation>Vytvorí nový projekt, v ktorom sa radové svorky spájajú samy; projekt je už natrvalo určený pre jeden alebo druhý typ</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2021"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2132"/>
         <source>Creates a new project from a template: its folios, title block, numbering and properties</source>
         <comment>status bar tip</comment>
         <translation>Vytvoriť nový projekt zo šablóny: vrátane jeho listov, popisového poľa, číslovania a vlastností</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2027"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2138"/>
         <source>Writes a copy of the current project as a .qet file, which versions of QElectroTech that cannot open a .qetz open</source>
         <comment>status bar tip</comment>
         <translation>Uloží kópiu aktuálneho projektu ako súbor .qet – formát, ktorý dokážu otvoriť aj tie verzie programu QElectroTech, ktoré nedokážu otvoriť súbory .qetz.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2080"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2191"/>
         <source>Rotate the group</source>
         <translation>Otočiť skupinu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2082"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2193"/>
         <source>Horizontal mirror</source>
         <translation>Horizontálne zrkadlenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2083"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2194"/>
         <source>Vertical mirror</source>
         <translation>Vertikálne zrkadlenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2085"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2196"/>
         <source>Relay contact display...</source>
         <translation>Zobrazenie stavu kontaktov relé...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2088"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2886"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2199"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2998"/>
         <source>Group</source>
         <comment>fr: Grouper</comment>
         <translation>Skupina</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2089"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2200"/>
         <source>Ungroup</source>
         <translation>Zrušiť zoskupenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2090"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2201"/>
         <source>Scale the group...</source>
         <translation>Zmeniť mierku skupiny...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2091"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2202"/>
         <source>Convert to picture</source>
         <translation>Previesť na obrázok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2113"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2224"/>
         <source>Insert the last element</source>
         <translation>Vložiť posledný prvok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2115"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2226"/>
         <source>Places the last inserted element again</source>
         <comment>status bar tip</comment>
         <translation>Znovu umiestni naposledy vložený prvok.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2136"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2247"/>
         <source>Use the symbol highlighted in the collection</source>
         <translation>Použiť symbol zvýraznený v zbierke</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2141"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2252"/>
         <source>Highlight a symbol in the collection first.</source>
         <translation>Najprv v zbierke zvýraznite symbol.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2148"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2259"/>
         <source>Default symbol</source>
         <translation>Predvolený symbol</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2161"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2272"/>
         <source>Search for a command…</source>
         <translation>Vyhľadať príkaz…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2163"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2274"/>
         <source>Type part of a command name and press Enter to launch it</source>
         <comment>status bar tip</comment>
         <translation>Zadajte časť názvu príkazu a stlačením klávesu Enter ho spustite.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2183"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2294"/>
         <source>Insert an element…</source>
         <translation>Vložiť prvok…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2185"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2296"/>
         <source>Opens the element picker at the cursor position</source>
         <comment>status bar tip</comment>
         <translation>Otvorí výber prvku na pozícii kurzora.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2198"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2309"/>
         <source>Shortcut bar</source>
         <translation>Panel skratiek</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2200"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2311"/>
         <source>Opens, at the cursor position, the commands useful for the selection, and the element picker</source>
         <comment>status bar tip</comment>
         <translation>Na pozícii kurzora otvorí príkazy užitočné pre výber a nástroj na výber prvkov.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2212"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2323"/>
         <source>Repeat the last command</source>
         <translation>Zopakovať posledný príkaz</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2214"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2325"/>
         <source>Relaunches the last drawing tool or element insertion (Enter on the sheet)</source>
         <comment>status bar tip</comment>
         <translation>Znovu spustí posledný nástroj na kreslenie alebo vkladanie prvku (kláves Enter na výkrese)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2226"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2337"/>
         <source>Rotates the selection as a group around its centre, rather than each element in place</source>
         <comment>status bar tip</comment>
         <translation>Otočí výber ako celok okolo jeho stredu namiesto otáčania každého prvku na mieste.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2228"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2339"/>
         <source>Flips the selected elements from left to right</source>
         <comment>status bar tip</comment>
         <translation>Preklopí vybrané prvky zľava doprava.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2229"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2340"/>
         <source>Flips the selected elements from top to bottom</source>
         <comment>status bar tip</comment>
         <translation>Preklopí vybrané prvky zhora nadol.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2231"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2342"/>
         <source>Choose how the contacts of the selected relay are shown</source>
         <comment>status bar tip</comment>
         <translation>Zvoľte spôsob zobrazenia kontaktov vybraného relé</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2253"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2364"/>
         <source>Groups the selected elements, texts, shapes and images: they are selected, moved and copied together</source>
         <comment>status bar tip</comment>
         <translation>Zoskupuje vybrané prvky, texty, tvary a obrázky: možno ich spoločne vyberať, presúvať a kopírovať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2254"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2365"/>
         <source>Breaks up the selected groups</source>
         <comment>status bar tip</comment>
         <translation>Rozdelí vybrané skupiny</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2255"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2366"/>
         <source>Scales the selected group: pictures, shapes, free texts and symbols without terminals grow or shrink, other symbols keep their size and only move</source>
         <comment>status bar tip</comment>
         <translation>Zmení mierku vybranej skupiny: obrázky, tvary, voľné texty a symboly bez svoriek sa zväčšia alebo zmenšia, ostatné symboly si zachovajú veľkosť a iba sa presunú</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2256"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2367"/>
         <source>Replaces the selected symbols without terminals, such as panel layouts, by pictures of themselves: they look the same in earlier versions, but are no longer parts in the lists</source>
         <comment>status bar tip</comment>
         <translation>Nahradí vybrané symboly bez svoriek, napríklad rozmiestnenia v rozvádzači, ich vlastnými obrázkami: v starších verziách vyzerajú rovnako, ale v zoznamoch už nie sú vedené ako diely</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2263"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2374"/>
         <source>Align to grid</source>
         <translation>Zarovnať na mriežku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2265"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2376"/>
         <source>Puts the selected elements, images and texts back on the grid</source>
         <comment>status bar tip</comment>
         <translation>Vráti vybrané prvky, obrázky a texty späť na mriežku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2274"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2385"/>
         <source>Align left</source>
         <translation>Zarovnať doľava</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2274"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2385"/>
         <source>Aligns the left edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>Zarovná ľavé okraje vybraných položiek</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2275"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2386"/>
         <source>Centre horizontally</source>
         <translation>Vycentrovať vodorovne</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2275"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2386"/>
         <source>Aligns the selected items on one vertical line, by their origin point for elements</source>
         <comment>status bar tip</comment>
         <translation>Zarovná vybrané položky do jednej zvislej línie podľa ich počiatkového bodu (v prípade prvkov)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2276"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2387"/>
         <source>Align right</source>
         <translation>Zarovnať doprava</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2276"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2387"/>
         <source>Aligns the right edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>Zarovná pravé okraje vybraných položiek</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2277"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2388"/>
         <source>Align top</source>
         <translation>Zarovnať nahor</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2277"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2388"/>
         <source>Aligns the top edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>Zarovná horné okraje vybraných položiek</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2278"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2389"/>
         <source>Centre vertically</source>
         <translation>Vycentrovať zvislo</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2278"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2389"/>
         <source>Aligns the selected items on one horizontal line, by their origin point for elements</source>
         <comment>status bar tip</comment>
         <translation>Zarovná vybrané položky do jednej vodorovnej línie podľa ich počiatkového bodu (v prípade prvkov)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2279"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2390"/>
         <source>Align bottom</source>
         <translation>Zarovnať na spodok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2279"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2390"/>
         <source>Aligns the bottom edges of the selected items</source>
         <comment>status bar tip</comment>
         <translation>Zarovná spodné okraje vybraných položiek</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2291"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2402"/>
         <source>Distribute horizontally</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2291"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2402"/>
         <source>Puts equal spaces between the selected items, the outer two staying where they are</source>
         <comment>status bar tip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2292"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2403"/>
         <source>Distribute vertically</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2292"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2403"/>
         <source>Puts equal spaces between the selected items from top to bottom, the outer two staying where they are</source>
         <comment>status bar tip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2302"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2413"/>
         <source>Straighten branches</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2304"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2415"/>
         <source>Lines up the selected symbols wired one below the other, such as fuse, contactor and motor, under the highest one</source>
         <comment>status bar tip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2307"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2418"/>
         <source>Spread branches evenly…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2309"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2420"/>
         <source>Puts the same distance between the selected branches, over the whole sheet or along a line you draw</source>
         <comment>status bar tip</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2317"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2428"/>
         <source>Select all conductors</source>
         <translation>Vybrať všetky vodiče</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2318"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2429"/>
         <source>Select all text fields</source>
         <translation>Vybrať všetky textové polia</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2319"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2430"/>
         <source>Select the same symbols</source>
         <translation>Vybrať rovnaké symboly</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2333"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2444"/>
         <source>Selects all conductors on the sheet, deselects the rest</source>
         <comment>status bar tip</comment>
         <translation>Vyberie všetky vodiče na liste, ostatné zruší z výberu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2334"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2445"/>
         <source>Selects all text fields on the sheet, deselects the rest</source>
         <comment>status bar tip</comment>
         <translation>Vyberie všetky textové polia na liste, ostatné zruší z výberu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2335"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2446"/>
         <source>Selects every symbol on the sheet of the same kind as a selected one, deselects the rest</source>
         <comment>status bar tip</comment>
         <translation>Vyberie na liste všetky symboly rovnakého typu, ako je vybraný symbol, a zruší výber ostatných</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2352"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2463"/>
         <source>Centre on the cursor</source>
         <translation>Vycentrovať na kurzor</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2367"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2478"/>
         <source>Centres the sheet on the point under the mouse cursor, without changing the zoom</source>
         <comment>status bar tip</comment>
         <translation>Vycentruje list na bod pod kurzorom myši, bez zmeny priblíženia.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2395"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2506"/>
         <source>Add a PDF</source>
         <translation>Pridať PDF</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2400"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2511"/>
         <source>Add an arc</source>
         <translation>Pridať oblúk</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2402"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2513"/>
         <source>Add a curve</source>
         <translation>Pridať krivku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2403"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2514"/>
         <source>Add a fillet</source>
         <translation>Pridať zaoblenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2404"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2515"/>
         <source>Add a terminal plan</source>
         <translation>Pridať plán svoriek</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2405"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2516"/>
         <source>Add a generic device…</source>
         <translation>Pridať všeobecný prístroj…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2408"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2519"/>
         <source>Draw a cable</source>
         <translation>Nakresliť kábel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2409"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2520"/>
         <source>Add linear dimension</source>
         <translation>Pridať lineárne kótovanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2410"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2521"/>
         <source>Add chain dimension</source>
         <translation>Pridať reťazové kótovanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2413"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2524"/>
         <source>Draw a bridge</source>
         <translation>Vytvoriť prepojku</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2416"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2527"/>
         <source>Draw a shield</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2418"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2529"/>
         <source>Adds a text field to the current sheet</source>
         <translation>Pridať textové pole do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2419"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2530"/>
         <source>Add an image to the current sheet</source>
         <translation>Pridať obrázok do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2421"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2532"/>
         <source>Adds a PDF page to the current sheet</source>
         <translation>Pridá stranu PDF do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2423"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2534"/>
         <source>Add a line to the current sheet</source>
         <translation>Pridať čiaru do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2424"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2535"/>
         <source>Adds a rectangle on the current sheet</source>
         <translation>Pridať obdĺžnik do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2425"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2536"/>
         <source>Add an ellipse to the current sheet</source>
         <translation>Pridať elipsu do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2426"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2537"/>
         <source>Adds an arc on the current sheet</source>
         <translation>Pridá oblúk na aktuálny list</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2427"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2538"/>
         <source>Adds a polyline to the current sheet</source>
         <translation>Pridať lomenou čiaru do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2428"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2539"/>
         <source>Adds a Bézier curve to the current sheet</source>
         <translation>Pridá bézierovu krivku do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2429"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2540"/>
         <source>Rounds the corner between two lines of the current sheet</source>
         <translation>Zaobľuje roh medzi dvoma čiarami aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2430"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2541"/>
         <source>Adds a terminal plan to the current sheet</source>
         <translation>Pridať plán svoriek do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2431"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2542"/>
         <source>Makes a box symbol with terminals on any side and places it on the current sheet</source>
         <translation>Vytvorí symbol v tvare obdĺžnika so svorkami na ľubovoľnej strane a umiestni ho do aktuálnej schémy.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2432"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2543"/>
         <source>Draws the main line of a cable: every conductor crossed becomes one of its cores</source>
         <translation>Vytýči hlavnú trasu kábla: každý vodič, ktorý pretne, sa stane jednou z jeho žíl.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2433"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2544"/>
         <source>Adds a linear dimension to the current sheet</source>
         <translation>Pridá lineárne kótovanie do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2545"/>
         <source>Adds a chain dimension to the current sheet</source>
         <translation>Pridá reťazové kótovanie do aktuálneho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2435"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2546"/>
         <source>Draws a bridge over terminals: every terminal crossed becomes one of its connections</source>
         <translation>Vytvára prepojku ponad svorky: každá prekročená svorka sa stáva jedným z jeho spojení</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2436"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2547"/>
         <source>Draws the shield of a cable: a ring around the cable, wired from a connection point</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2439"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2550"/>
         <source>Add a structure box</source>
         <translation>Pridať štruktúrny rámček</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2440"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2551"/>
         <source>Adds a structure box (plant, location, prefix) to the current sheet: the symbols inside it take its plant and location</source>
         <translation>Pridá do aktuálneho výkresu rámček štruktúry (inštalácia, umiestnenie, prefix); symboly v ňom preberajú jeho inštaláciu a umiestnenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2507"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2618"/>
         <source>Navigate to an element</source>
         <translation>Prejsť na prvok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2509"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2620"/>
         <source>Quickly search for and select an element in the sheet</source>
         <comment>status bar tip</comment>
         <translation>Rýchlo vyhľadať a vybrať prvok v liste</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2535"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2646"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="75"/>
         <source>Add</source>
         <translation>Pridanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2541"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2652"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="77"/>
         <source>Connections</source>
         <comment>toolbar title</comment>
         <translation>Spojenia</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2544"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2655"/>
         <location filename="../sources/diagramtoolbarsettings.cpp" line="79"/>
         <source>Align</source>
         <comment>toolbar title</comment>
         <translation type="unfinished">Zarovnať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2582"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2693"/>
         <source>Scripts</source>
         <comment>toolbar title</comment>
         <translation>Skripty</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2660"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2771"/>
         <source>Numbering</source>
         <translation>Číslovanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2661"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2772"/>
         <source>Lists</source>
         <translation>Zoznamy</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2676"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2787"/>
         <source>Part import</source>
         <translation>Import dielu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2680"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2791"/>
         <source>Import part…</source>
         <translation>Importovať diel…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2682"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2793"/>
         <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)</source>
         <translation>Vytvorí prvky z údajov výrobcu: balík DXF z EPLAN Data Portal, DXF, diel vo formáte EPLAN (.edz), DWG alebo Asset Administration Shell (.aasx)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2692"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2803"/>
         <source>From a manufacturer macro package (ZIP)…</source>
         <translation>Z balíka makier výrobcu (ZIP)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2729"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2840"/>
         <source>Import sPlan schematic (.spl8)…</source>
         <translation>Importovať schému sPlan (.spl8)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2731"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2842"/>
         <source>Reads an sPlan 8 schematic and draws it anew as a QElectroTech project</source>
         <translation>Načíta schému sPlan 8 a nanovo ju vykreslí ako projekt QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2753"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2864"/>
         <source>Import WSCAD project…</source>
         <translation>Importovať projekt WSCAD…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2755"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2866"/>
         <source>Reads a WSCAD project (schematic pages, symbols, wires, cross references) as an editable QElectroTech project</source>
         <translation>Načíta projekt WSCAD (strany schémy, symboly, vodiče, krížové odkazy) ako upraviteľný projekt QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2800"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2911"/>
         <source>Import FluidSIM circuit (.circ)…</source>
         <translation>Importovať obvod FluidSIM (.circ)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2802"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2913"/>
         <source>Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project</source>
         <translation>Načítať schémy z programu FluidSIM vrátane ich súčastí, vodičov, prepojení, hodnôt a diagramov GRAFCET a otvorí ich ako projekt v aplikácii QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2826"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2937"/>
         <source>Paste special</source>
         <translation>Vložiť inak</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2840"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2951"/>
         <source>&amp;Add</source>
         <translation>&amp;Pridať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2844"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2955"/>
         <source>Tape measure</source>
         <translation>Kótovanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2965"/>
         <source>Selection</source>
         <translation>Výber</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2861"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2972"/>
         <source>Rotate and mirror</source>
         <translation>Otočiť a zrkadliť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2867"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2978"/>
         <source>Texts</source>
         <translation>Texty</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2880"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2992"/>
         <source>Circuit types</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2893"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3005"/>
         <source>Align</source>
         <translation>Zarovnať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2909"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3021"/>
         <source>Rows and columns</source>
         <translation>Riadky a stĺpce</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2912"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3024"/>
         <source>Depth</source>
         <translation>Hĺbka</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2969"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6941"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3081"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7058"/>
         <source>Scripts</source>
         <translation>Skripty</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3017"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3129"/>
         <source>Show or hide the device navigator</source>
         <translation>Zobraziť alebo skryť navigátor prístrojov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3020"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3132"/>
         <source>Show or hide the Check panel</source>
         <translation>Zobraziť alebo skryť panel Kontrola</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3216"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3226"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3247"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3255"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3328"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3338"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3359"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3367"/>
         <source>New from template</source>
         <translation>Nový zo šablóny</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3217"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3329"/>
         <source>There is no project template yet. A template is a project saved as a .qet file in the folder %1</source>
         <translation>Zatiaľ neexistuje žiadna šablóna projektu. Šablóna je projekt uložený ako súbor .qet v priečinku %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3224"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3336"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3227"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3339"/>
         <source>Start the new project from:</source>
         <translation>Začať nový projekt z:</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3248"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3360"/>
         <source>Cannot make a copy of the template.</source>
         <translation>Nie je možné vytvoriť kópiu šablóny.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3256"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3368"/>
         <source>Cannot open the template %1.</source>
         <translation>Šablónu %1 nie je možné otvoriť.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3361"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3473"/>
         <source>%1 is being opened by another session of QElectroTech.</source>
         <translation>%1 sa práve otvára v inej relácii QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3364"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3476"/>
         <source>%1 is open by %2 on %3 since %4</source>
         <translation>%1 má otvorený %2 na %3 od %4</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3370"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3482"/>
         <source> (active just now).</source>
         <translation> (aktívny práve teraz).</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3371"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3483"/>
         <source> (active %n minute(s) ago).</source>
         <translation>
             <numerusform> (aktívny pred %n minútou).</numerusform>
@@ -29178,125 +29578,125 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3377"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3489"/>
         <source>Project in use</source>
         <comment>message box title</comment>
         <translation>Projekt sa používa</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3378"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3490"/>
         <source>Open it read-only to look at it without changing it. Open it anyway only if you know that session is not using it any more: both of you could then save over each other.</source>
         <translation>Otvorte ho len na čítanie, aby ste si ho pozreli bez zmien. Otvorte ho aj tak len vtedy, ak viete, že ho tá relácia už nepoužíva: inak by ste si mohli navzájom prepísať uložené zmeny.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3381"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3493"/>
         <source>Open read-only</source>
         <translation>Otvoriť len na čítanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3382"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3494"/>
         <source>Open anyway</source>
         <translation>Aj tak otvoriť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3408"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3436"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3447"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3556"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3520"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3548"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3559"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3668"/>
         <source>Cannot open %1</source>
         <translation>Nedá sa otvoriť %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3410"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3522"/>
         <source>The file %1 cannot be read as a QElectroTech project.</source>
         <translation>Súbor %1 sa nedá prečítať ako projekt QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3411"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3523"/>
         <source>The project file is damaged:
 %1</source>
         <translation>Súbor projektu je poškodený:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3416"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3528"/>
         <source>Open the version saved %1</source>
         <translation>Otvoriť verziu uloženú %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3421"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3533"/>
         <source>Recover what can be read</source>
         <translation>Obnoviť, čo sa dá prečítať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3423"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3535"/>
         <source>Either opens as a new project, &quot;%1&quot;; %2 is left as it is.</source>
         <translation>V oboch prípadoch sa otvorí ako nový projekt „%1“; %2 zostane bez zmeny.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3437"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3549"/>
         <source>Nothing can be recovered from it:
 %1</source>
         <translation>Nedá sa z neho nič obnoviť:
 %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3451"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3563"/>
         <source>Project recovered</source>
         <translation>Projekt obnovený</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3452"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3564"/>
         <source>What could be read of %1 is open as a new project. Some parts could not be read and were left out: see the details.</source>
         <translation>To, čo sa dalo prečítať z %1, je otvorené ako nový projekt. Niektoré časti sa nedali prečítať a boli vynechané: pozrite podrobnosti.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3477"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3589"/>
         <source>%1 was changed</source>
         <translation>%1 bolo zmenené</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3479"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3591"/>
         <source>Another program changed %1 since QElectroTech saved it.</source>
         <translation>Iný program zmenil %1 odvtedy, čo ho QElectroTech uložil.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3480"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3592"/>
         <source>The content of %1 is not what QElectroTech saved: another program changed it, or it is damaged.</source>
         <translation>Obsah súboru %1 nie je totožný s tým, čo uložil program QElectroTech: buď ho zmenil iný program, alebo je poškodený.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3485"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3597"/>
         <source>Go back to the saved state</source>
         <translation>Vráťte sa do uloženého stavu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3486"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3598"/>
         <source>Open it with its changes</source>
         <translation>Otvorte to aj so zmenami</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3488"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3600"/>
         <source>Going back rebuilds the project as QElectroTech saved it, from the repair data the file keeps. The file is written only when you save.</source>
         <translation>Návrat späť obnoví projekt v takej podobe, v akej ho QElectroTech uložil, a to na základe údajov na opravu, ktoré sú v súbore uchované. Súbor sa zapisuje iba vtedy, keď ho uložíte.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3490"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3602"/>
         <source>The file is written only when you save.</source>
         <translation>Súbor sa zapíše až vtedy, keď ho uložíte.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3513"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3625"/>
         <source>%1 is open with the changes another program made to it.</source>
         <translation>Súbor %1 je otvorený so zmenami, ktoré v ňom vykonal iný program.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3518"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3630"/>
         <source>The changes another program made to %1 were undone: it is open as QElectroTech saved it.</source>
         <translation>Zmeny, ktoré v súbore %1 vykonal iný program, boli vrátené späť: súbor je otvorený v takej podobe, v akej ho uložil program QElectroTech.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3520"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3632"/>
         <source>%1 was damaged: QElectroTech repaired %n page(s) of it from the repair data the file keeps.</source>
         <translation>
             <numerusform>Súbor %1 bol poškodený: QElectroTech z neho opravil %n stranu pomocou opravných údajov, ktoré sú v súbore uložené.</numerusform>
@@ -29305,76 +29705,76 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3523"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3635"/>
         <source>%1 was damaged: QElectroTech repaired its header.</source>
         <translation>Súbor %1 bol poškodený: QElectroTech opravil jeho hlavičku.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3525"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3637"/>
         <source>The repair data %1 keeps was damaged; the project itself was not.</source>
         <translation>Údaje na opravu, ktoré %1 uchováva, boli poškodené; samotný projekt poškodený nebol.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3526"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3638"/>
         <source>Project repaired</source>
         <translation>Projekt opravený</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3527"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3639"/>
         <source>Save the project to keep it so.</source>
         <translation>Uložte projekt, aby zostal v tomto stave.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3538"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3650"/>
         <source>%1 (recovered)</source>
         <translation>%1 (obnovený)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3541"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3653"/>
         <source>%1 (recovered %2)</source>
         <translation>%1 (obnovený %2)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3608"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3624"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3720"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3736"/>
         <source>Unable to open file</source>
         <comment>message box title</comment>
         <translation>Súbor sa nedá otvoriť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3610"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3722"/>
         <source>It appears the %1 file which you are trying to open does not exist or does not exist anymore.</source>
         <translation>Zdá se, že súbor %1, ktorý sa pokúšate otvoriť, už neexistuje.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3638"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3767"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3750"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3879"/>
         <source>Opening the file read-only</source>
         <comment>message box title</comment>
         <translation>Otvorenie súboru iba pre čítanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3706"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3818"/>
         <source>Cannot go back to the saved state</source>
         <translation>Nie je možné vrátiť sa do uloženého stavu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3707"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3819"/>
         <source>The other program rewrote too much of %1 for its repair data to rebuild the state QElectroTech saved.</source>
         <translation>Druhý program prepísal príliš veľkú časť súboru %1 na to, aby bolo možné z jeho opravných dát obnoviť stav, ktorý uložil program QElectroTech.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3748"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3860"/>
         <source>%1 on %2 has taken over %3. Save your changes with Save As to keep them.</source>
         <translation>%1 na %2 prevzal %3. Uložte svoje zmeny cez „Uložiť ako“, aby ste o ne neprišli.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3768"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3880"/>
         <source>This project was saved by a later version of QElectroTech. It is opened read-only, so that saving it cannot lose what this version does not know. Use Save As to keep a copy in this version&apos;s format.</source>
         <translation>Tento projekt bol uložený novšou verziou programu QElectroTech. Otvára sa v režime „iba na čítanie“, aby pri ukladaní nedošlo k strate údajov, ktoré táto verzia nepozná. Použite funkciu „Uložiť ako“, ak si chcete ponechať kópiu vo formáte tejto verzie.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3789"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3901"/>
         <source>%n font descriptions written in a foreign or corrupted format have been restored. They will be rewritten in a stable format the next time the project is saved.</source>
         <comment>message box content</comment>
         <translation>
@@ -29384,7 +29784,7 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3797"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3909"/>
         <source>%n font descriptions could not be read; the default font will be used for these texts.</source>
         <comment>message box content</comment>
         <translation>
@@ -29394,25 +29794,25 @@ Pri posúvaní podržte kláves Ctrl pre voľné umiestnenie.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3804"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3916"/>
         <source>Project fonts</source>
         <comment>message box title</comment>
         <translation>Písma projektu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3817"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3821"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3929"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3933"/>
         <source>Sheet %1: %2</source>
         <translation>List %1: %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3827"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3939"/>
         <source>Elements not loaded</source>
         <comment>message box title</comment>
         <translation>Prvky sa nenačítali</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3828"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3940"/>
         <source>%n elements could not be loaded: their definition is missing from the project and from the collections.
 
 They are not shown, but they are kept in the file as they are, with their conductors, and come back once their definition is available again.</source>
@@ -29430,43 +29830,43 @@ Nezobrazujú sa, ale v súbore zostávajú tak, ako sú, aj so svojimi vodičmi,
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3844"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3956"/>
         <source>Conductors not loaded</source>
         <comment>message box title</comment>
         <translation>Vodiče sa nenačítali</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4416"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4528"/>
         <source>Delete them?</source>
         <translation>Odstrániť ich?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4418"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4530"/>
         <source>Delete only the selected terminals</source>
         <translation>Odstrániť len vybrané svorky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4420"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4532"/>
         <source>Delete the whole multi-level terminals</source>
         <translation>Odstrániť celé viacúrovňové svorky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4437"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4549"/>
         <source>Delete the selection anyway?</source>
         <translation>Napriek tomu odstrániť výber?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4480"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4592"/>
         <source>Delete the terminals</source>
         <translation>Odstrániť svorky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4632"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4746"/>
         <source>Scale the group</source>
         <translation>Zmeniť mierku skupiny</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4633"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4747"/>
         <source>Size in percent of the current one:
 pictures, shapes, free texts and symbols without terminals take it,
 symbols with terminals keep their size and only move.</source>
@@ -29475,7 +29875,7 @@ obrázky, tvary, voľné texty a symboly bez svoriek ju prevezmú,
 symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4726"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4840"/>
         <source>%n items spaced evenly (the space did not divide evenly on the grid: some gaps are one step wider)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -29484,7 +29884,7 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4727"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4841"/>
         <source>%n items spaced evenly</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -29493,27 +29893,27 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4736"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4850"/>
         <source>Select at least three unlocked elements, images, texts, shapes or groups</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4738"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4852"/>
         <source>The selection is already evenly spaced, or the outer two are too close together</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4777"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4891"/>
         <source>Select at least two branches, such as two fuses with what is wired below them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4785"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4899"/>
         <source>The wires of the selection that run down the sheet are already straight</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4788"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4902"/>
         <source>(%n left as they are: moving them would bend other wires or cover something)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -29522,7 +29922,7 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4790"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4904"/>
         <source>(%n locked left in place)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -29531,12 +29931,12 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6652"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6769"/>
         <source>Every symbol text already lies where its symbol places it.</source>
         <translation>Každý text symbolu už leží tam, kde ho jeho symbol umiestňuje.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6656"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6773"/>
         <source>%n texts of the project&apos;s symbols lie elsewhere than their symbol places them. Lay them out as in the symbol?</source>
         <translation>
             <numerusform>Texty %n symbolu projektu sa nachádzajú inde, než kam ich umiestňuje samotný symbol. Rozmiestniť ich tak, ako sú v symbole?</numerusform>
@@ -29545,12 +29945,12 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6686"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6803"/>
         <source>Every element of the project matches the collection it was taken from.</source>
         <translation>Každý prvok projektu zodpovedá zbierke, z ktorej bol prevzatý.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6695"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6812"/>
         <source>%n elements of the project differ from the collection they were taken from. Replace them with the version of the collection?</source>
         <translation>
             <numerusform>%n prvok projektu sa líši od zbierky, z ktorej bol prevzatý. Nahradiť ho verziou zo zbierky?</numerusform>
@@ -29559,17 +29959,17 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6700"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6817"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved or moved all together with the insertion point: such an element is moved back so its terminals stay where they are. This action cannot be undone.</source>
         <translation>Umiestnené prvky sa prekresľujú a zachovávajú si svoje vodiče, pokiaľ sa ich svorky neposunuli – alebo ak sa posunuli spoločne s bodom vloženia: v takom prípade sa prvok posunie späť tak, aby jeho svorky zostali na pôvodnom mieste. Túto akciu nie je možné vrátiť späť.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6705"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6822"/>
         <source>Placed elements are redrawn and keep their conductors, as long as their terminals have not moved. This action cannot be undone.</source>
         <translation>Umiestnené prvky sa prekreslia a zachovajú si svoje vodiče, pokiaľ sa ich vývody neposunuli. Túto akciu nie je možné vrátiť späť.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6718"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6835"/>
         <source>%n elements updated.</source>
         <translation>
             <numerusform>Aktualizovaný bol %n prvok.</numerusform>
@@ -29578,7 +29978,7 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6793"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6910"/>
         <source>%n of them moved with their insertion point: their terminals and conductors stayed where they were.</source>
         <translation>
             <numerusform>%n z nich sa posunul spolu so svojím bodom pripojenia; ich svorky a vodiče zostali na svojom mieste.</numerusform>
@@ -29587,7 +29987,7 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6812"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6929"/>
         <source>%n elements not redrawn: their terminals have changed (a terminal was added, removed or moved).</source>
         <translation>
             <numerusform>%n prvok nebol prekreslený. Jeho svorky sa zmenili (svorka bola pridaná, odstránená alebo presunutá).</numerusform>
@@ -29596,43 +29996,43 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7212"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7329"/>
         <source>Select: %1</source>
         <translation>Vybrať: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7290"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7407"/>
         <source>Layer settings...</source>
         <translation>Nastavenia vrstiev...</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7378"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7495"/>
         <source>Cable format copied</source>
         <translation>Formát kábla bol skopírovaný</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7386"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7503"/>
         <source>Shape format copied</source>
         <translation>Formát tvaru bol skopírovaný</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7394"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7511"/>
         <source>Text format copied</source>
         <translation>Formát textu bol skopírovaný</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7408"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7525"/>
         <source>Show the T-junction symbol</source>
         <translation>Zobraziť symbol spoja v tvare T</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7450"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7456"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7609"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7615"/>
         <source>Replace the symbols</source>
         <translation>Nahradiť symboly</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7457"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7616"/>
         <source>%n wire(s) found no terminal on the new symbol and were removed. Undo brings them back.</source>
         <translation>
             <numerusform>%n vodič nenašiel na novom symbole žiadny vývod a bol odstránený. Pomocou funkcie „Späť“ ich možno vrátiť.</numerusform>
@@ -29641,7 +30041,7 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7532"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7691"/>
         <source>Shape format applied to %n shape(s)</source>
         <translation>
             <numerusform>Formát tvaru bol použitý na %n tvar</numerusform>
@@ -29650,7 +30050,7 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7551"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7710"/>
         <source>Text format applied to %n text(s)</source>
         <translation>
             <numerusform>Formát textu bol použitý na %n text</numerusform>
@@ -29659,7 +30059,7 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7570"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7729"/>
         <source>Cable format applied to %n cable(s)</source>
         <translation>
             <numerusform>Formát kábla bol použitý na %n kábel</numerusform>
@@ -29668,228 +30068,229 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7589"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7675"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7683"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7695"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7772"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7794"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7748"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7834"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7842"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7931"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7953"/>
         <source>History of saves</source>
         <translation>História uložení</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7591"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7750"/>
         <source>Keep a history of saves in this file</source>
         <translation>Uchovávať históriu uložení v tomto súbore</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7595"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7754"/>
         <source>all</source>
         <translation>Všetky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7596"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7755"/>
         <source>The oldest saves are dropped from the history at each save beyond this number</source>
         <translation>Pri každom ďalšom uložení nad tento počet sa z histórie odstránia najstaršie uložené verzie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7597"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7756"/>
         <source>Saves to keep:</source>
         <translation>Uložené položky na ponechanie:</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7603"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
         <source>No.</source>
         <translation>č.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7603"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
         <source>Saved</source>
         <translation>Uložené</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7603"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
         <source>By</source>
         <translation>Od</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7603"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7762"/>
         <source>Changes</source>
         <translation>Zmeny</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7612"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7771"/>
         <source>Open as it was</source>
         <translation>Otvoriť v pôvodnom stave</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7613"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7772"/>
         <source>Open the project as it was after the selected save, read-only</source>
         <translation>Otvoriť projekt v stave, v akom bol po zvolenom uložení – len na čítanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7614"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7773"/>
         <source>Compare</source>
         <translation>Porovnať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7615"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7774"/>
         <source>What the selected save changed, or what changed between two selected saves</source>
         <translation>Čo zmenila vybraná uložená pozícia, alebo čo sa zmenilo medzi dvoma vybranými uloženými pozíciami</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7654"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7813"/>
         <source>A history is kept only in a project saved as .qetdb (File &gt; Save as).</source>
         <translation>História sa uchováva iba v projekte uloženom vo formáte .qetdb (Súbor &gt; Uložiť ako).</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7655"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7814"/>
         <source>This file keeps no history. Switched on, each save records who saved, when and what changed.</source>
         <translation>Tento súbor neuchováva žiadnu históriu. Po zapnutí funkcie každý záznam ukladá informáciu o tom, kto zmenu vykonal, kedy k nej došlo a čo sa zmenilo.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7657"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7816"/>
         <source>Each save records who saved, when and what changed. Copies of the file carry this history: use File &gt; Export for delivery to send a project without it.</source>
         <translation>Každé uloženie zaznamenáva, kto ukladal, kedy tak urobil a čo sa zmenilo. Kópie súboru túto históriu obsahujú; ak chcete odoslať projekt bez nej, použite možnosť Súbor &gt; Exportovať na odoslanie.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7667"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7826"/>
         <source>History started</source>
         <translation>História sa začala</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7676"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7835"/>
         <source>Delete the history this file keeps? It cannot be undone.</source>
         <translation>Vymazať históriu, ktorú tento súbor uchováva? Túto akciu nebude možné vrátiť späť.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7684"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7696"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7843"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7855"/>
         <source>The history could not be changed: %1</source>
         <translation>Históriu nebolo možné zmeniť: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7717"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7723"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7731"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7737"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7743"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7876"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7882"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7890"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7896"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7902"/>
         <source>Export for delivery</source>
         <translation>Export na doručenie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7718"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7877"/>
         <source>Only a project saved as .qetdb keeps a history to leave out (File &gt; Save as).</source>
         <translation>Iba projekt uložený vo formáte .qetdb uchováva históriu (Súbor &gt; Uložiť ako).</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7724"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7883"/>
         <source>The copy is made from the saved file. Save the project first?</source>
         <translation>Kópia sa vytvára z uloženého súboru. Chcete projekt najprv uložiť?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7732"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7891"/>
         <source>%1 - delivery.qetdb</source>
         <translation>%1 – delivery.qetdb</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7733"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7892"/>
         <source>QElectroTech project (*.qetdb)</source>
         <translation>Projekt QElectroTech (*.qetdb)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7738"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7897"/>
         <source>Choose another file than the project&apos;s own.</source>
         <translation>Vyberte iný súbor, než je ten, ktorý patrí k projektu.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7744"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7903"/>
         <source>The copy could not be written: %1</source>
         <translation>Kópiu nebolo možné zapísať: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7747"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7906"/>
         <source>Copy without history written to %1</source>
         <translation>Kópia bez histórie zapísaná do %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7761"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7920"/>
         <source>%1 - save %2.qetdb</source>
         <translation>%1 – uložiť %2.qetdb</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7773"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7932"/>
         <source>Save %1 could not be written again: %2</source>
         <translation>Záznam %1 sa nepodarilo znova zapísať: %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7795"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7954"/>
         <source>The saves could not be compared: %1</source>
         <translation>Uložené pozície nebolo možné porovnať: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7818"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7977"/>
         <source>Changes from save %1 to save %2</source>
         <translation>Zmeny od uloženia %1 po uloženie %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7823"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
         <source>Kind</source>
         <translation>Druh</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7823"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7834"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7993"/>
         <source>Folio</source>
         <translation>List</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7823"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
         <source>Name</source>
         <translation>Názov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7823"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7982"/>
         <source>Change</source>
         <translation>Zmena</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7832"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7991"/>
         <source>Symbol</source>
         <translation>Symbol</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7833"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7992"/>
         <source>Wire</source>
         <translation>Prepoj</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7835"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7994"/>
         <source>Drawn item</source>
         <translation>Nakreslený prvok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7836"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7995"/>
         <source>added</source>
         <translation>pridané</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7837"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7996"/>
         <source>removed</source>
         <translation>odstránené</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7838"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7997"/>
         <source>changed</source>
         <translation>zmenené</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7851"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8010"/>
         <source>Not in the project now</source>
         <translation>Momentálne nie je v projekte</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7914"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="673"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8073"/>
         <source>%n more</source>
         <translation>
             <numerusform>o %n viac</numerusform>
@@ -29898,18 +30299,18 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7917"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8076"/>
         <source>Untitled sheet</source>
         <comment>Fallback label when a diagram has no title</comment>
         <translation>List bez názvu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7921"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8080"/>
         <source>%1 - %2: %3</source>
         <translation>%1 - %2: %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7944"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8103"/>
         <source>... and %n more folio(s)</source>
         <translation>
             <numerusform>... a ďalší %n list</numerusform>
@@ -29918,12 +30319,12 @@ symboly so svorkami si zachovajú veľkosť a iba sa presunú.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7947"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8106"/>
         <source>Outside the sheet</source>
         <translation>Mimo listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7948"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8107"/>
         <source>These items lie outside the sheet and are cut off or left out:
 
 %1
@@ -29936,7 +30337,7 @@ Go on anyway?</source>
 Napriek tomu pokračovať?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7969"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8128"/>
         <source>Project saved; %n folio(s) with items outside the sheet, named when printing or exporting</source>
         <translation>
             <numerusform>Projekt uložený; %n list s prvkami mimo plochy listu – názvy budú priradené pri tlači alebo exporte</numerusform>
@@ -29945,40 +30346,40 @@ Napriek tomu pokračovať?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8002"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8010"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8161"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8169"/>
         <source>Circuit %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8006"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8013"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8020"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8165"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8172"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8179"/>
         <source>Make circuit type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8007"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8166"/>
         <source>Name of the circuit type (texts written ${name} become its variables, ${designation} the instance&apos;s designation):</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8014"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8173"/>
         <source>The project already has a circuit type named %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8021"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8180"/>
         <source>Select at least one symbol to make a circuit type of.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8028"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8187"/>
         <source>make circuit type %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="8030"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8189"/>
         <source>Circuit type %1 made: %n variable(s), %2 port(s).</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -29987,28 +30388,28 @@ Napriek tomu pokračovať?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8048"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8060"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8207"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8219"/>
         <source>Insert circuit instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8049"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8208"/>
         <source>The project has no circuit type yet: select part of a folio and use Make circuit type.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8061"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8220"/>
         <source>The drawing of this circuit type could not be placed. A symbol it uses may be missing from the project&apos;s collection.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="8082"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8241"/>
         <source>edit circuit types</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="8112"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="8271"/>
         <source>detach %n circuit instance(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -30017,29 +30418,29 @@ Napriek tomu pokračovať?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4189"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4301"/>
         <source>Automatic numbering</source>
         <comment>window title</comment>
         <translation>Automatické číslovanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2781"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2892"/>
         <source>Import EPLAN project (.zw1, .epdz)…</source>
         <translation>Importovať projekt EPLAN (.zw1, .epdz)…</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="2783"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2894"/>
         <source>Reads an EPLAN project archive or export archive and opens it as a QElectroTech project</source>
         <translation>Načíta archív projektu alebo exportný archív EPLAN a otvorí ho ako projekt QElectroTech</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4190"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4302"/>
         <source>No automatic cable numbering is defined.</source>
         <comment>shown when a project has no cable numbering rule</comment>
         <translation>Nie je definované žiadne automatické číslovanie káblov.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4194"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4306"/>
         <source>Do you want to define one now?
 
 You can also number the cables automatically later: the rule is set at any time in the project properties, on the &quot;Auto Numbering&quot; page.</source>
@@ -30049,44 +30450,44 @@ You can also number the cables automatically later: the rule is set at any time 
 Káble môžete neskôr očíslovať aj automaticky: pravidlo možno kedykoľvek nastaviť vo vlastnostiach projektu, na stránke &quot;Automatické číslovanie&quot;.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4200"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4312"/>
         <source>Yes</source>
         <comment>yes</comment>
         <translation>Áno</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4201"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4313"/>
         <source>No</source>
         <comment>no</comment>
         <translation>Nie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4202"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4314"/>
         <source>Cancel</source>
         <comment>cancel</comment>
         <translation>Zrušiť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4412"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4433"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4524"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4545"/>
         <source>Unable to delete the terminal</source>
         <translation>Svorku sa nepodarilo odstrániť</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4413"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4434"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4525"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4546"/>
         <source>The deletion cannot be performed because the selection contains one or more terminals that are bridged and/or belong to a multi-level terminal.
 Unbridge and/or remove the levels from the affected terminals so that they can be deleted</source>
         <translation>Odstránenie nemožno vykonať, pretože výber obsahuje jednu alebo viac svoriek, ktoré sú premostené a/alebo patria k viacúrovňovej svorke.
 Zrušte prepojenie a/alebo odstráňte úrovne z dotknutých svoriek, aby ich bolo možné odstrániť.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4587"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4701"/>
         <source>Change relay contact display</source>
         <translation>Zmeniť zobrazenie kontaktu relé</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4724"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4838"/>
         <source>%n items put back on the grid</source>
         <translation>
             <numerusform>%n položka vrátená do mriežky</numerusform>
@@ -30095,7 +30496,7 @@ Zrušte prepojenie a/alebo odstráňte úrovne z dotknutých svoriek, aby ich bo
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4728"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4842"/>
         <source>%n items aligned</source>
         <translation>
             <numerusform>%n zarovnaná položka</numerusform>
@@ -30104,22 +30505,22 @@ Zrušte prepojenie a/alebo odstráňte úrovne z dotknutých svoriek, aby ich bo
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4734"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4848"/>
         <source>The selection is already on the grid</source>
         <translation>Výber je už na mriežke.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4740"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4854"/>
         <source>Select at least two unlocked elements, images, texts, shapes or groups</source>
         <translation>Vyberte aspoň dva odomknuté prvky – obrázky, texty, tvary alebo skupiny</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4742"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4856"/>
         <source>The selection is already aligned, to the nearest grid step</source>
         <translation>Výber je už zarovnaný na najbližší krok mriežky</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="4746"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4860"/>
         <source>(%n locked objects left in place)</source>
         <translation>
             <numerusform>(%n uzamknutý objekt ponechaný na mieste)</numerusform>
@@ -30128,129 +30529,129 @@ Zrušte prepojenie a/alebo odstráňte úrovne z dotknutých svoriek, aby ich bo
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5168"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5284"/>
         <source>Edit the information of the elements</source>
         <comment>edit several elements</comment>
         <translation>Upraviť informácie prvkov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5178"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5294"/>
         <source>Edit the element</source>
         <comment>edit element</comment>
         <translation>Upraviť prvok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5185"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5301"/>
         <source>Edit the text field</source>
         <comment>edit text field</comment>
         <translation>Upraviť textové pole</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5192"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5308"/>
         <source>Edit the image</source>
         <comment>edit image</comment>
         <translation>Upraviť obrázok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5199"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5315"/>
         <source>Edit the cable</source>
         <comment>edit cable</comment>
         <translation>Upraviť kábel</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5206"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5322"/>
         <source>Edit conductor</source>
         <comment>edit conductor</comment>
         <translation>Upraviť vodič</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5214"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5330"/>
         <source>Edit the selected object</source>
         <comment>edit selected item</comment>
         <translation>Upraviť vybraný prvok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5562"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5610"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5678"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5726"/>
         <source>An error occurred while opening file %1.</source>
         <comment>message box content</comment>
         <translation>Pri otváraní súboru %1 došlo k chybe.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5657"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="5773"/>
         <source>Activates the project « %1 »</source>
         <translation>Spustí projekt « %1 »</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5885"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6001"/>
         <source>Are you sure you want to delete this sheet?</source>
         <translation>Naozaj chcete odstrániť tento list?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5890"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6006"/>
         <source>Delete the sheets</source>
         <translation>Odstrániť listy</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5891"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6007"/>
         <source>Are you sure you want to delete the selected %1 sheets ?</source>
         <translation>Naozaj chcete odstrániť vybrané listy (%1)?</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5908"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6024"/>
         <source>Delete %1 sheets</source>
         <translation>Odstrániť %1 listov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5946"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5964"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="5982"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6000"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6018"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6036"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6054"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6062"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6080"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6098"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6116"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6134"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6152"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6170"/>
         <source>Move the sheets</source>
         <translation>Presunúť listy</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6168"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6284"/>
         <source>Error</source>
         <comment>message box title</comment>
         <translation>Chyba</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6287"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6404"/>
         <source>No symbol is chosen for this button. Highlight one in the collection, then choose &quot;Use the symbol highlighted in the collection&quot; from the arrow beside the button.</source>
         <translation>Pre toto tlačidlo nie je zvolený žiadny symbol. Vyberte jeden zo zbierky a následne v ponuke pod šípkou vedľa tlačidla zvoľte možnosť „Použiť symbol vybraný v zbierke“.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6325"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6442"/>
         <source>%1: place &quot;%2&quot;. The arrow beside it chooses the symbol.</source>
         <translation>%1: umiestnite „%2“. Šípka vedľa neho slúži na výber symbolu.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6326"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6443"/>
         <source>%1: no symbol chosen yet. The arrow beside it chooses one.</source>
         <translation>%1: zatiaľ nebol vybraný žiadny symbol. Šípka vedľa neho slúži na jeho výber.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6357"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6474"/>
         <source>Repeat: insert &quot;%1&quot;</source>
         <translation>Zopakovať: vložiť &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6358"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6475"/>
         <source>Repeat: %1</source>
         <translation>Zopakovať: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6782"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6899"/>
         <source>sheet %1</source>
         <translation>list: %1
 </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6790"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6907"/>
         <source>%n elements redrawn.</source>
         <translation>
             <numerusform>%n prvok prekreslený.</numerusform>
@@ -30259,7 +30660,7 @@ Zrušte prepojenie a/alebo odstráňte úrovne z dotknutých svoriek, aby ich bo
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6800"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6917"/>
         <source>%n elements for which no definition could be found or which were illegible: their current design has been retained.</source>
         <translation>
             <numerusform>%n prvok, pre ktorý sa nepodarilo nájsť definíciu alebo ktorý bol nečitateľný: jeho súčasný vzhľad bol zachovaný.</numerusform>
@@ -30268,7 +30669,7 @@ Zrušte prepojenie a/alebo odstráňte úrovne z dotknutých svoriek, aby ich bo
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="6815"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6932"/>
         <source>%n elements not redrawn: their size, grip point or terminals have changed (a terminal was added, removed or moved).</source>
         <translation>
             <numerusform>%n prvok nebol prekreslený: zmenila sa jeho veľkosť, úchopový bod alebo svorky (svorka bola pridaná, odstránená alebo presunutá).</numerusform>
@@ -30277,18 +30678,18 @@ Zrušte prepojenie a/alebo odstráňte úrovne z dotknutých svoriek, aby ich bo
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6819"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6936"/>
         <source>To update them, they must be deleted then reinserted. Warning: this operation removes the conductors already connected to these elements, which will need to be redrawn.</source>
         <translation>Na ich aktualizáciu je potrebné ich odstrániť a následne znova vložiť. Upozornenie: táto operácia odstráni vodiče, ktoré sú už k týmto prvkom pripojené; tieto bude potrebné nakresliť nanovo.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6848"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6852"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6965"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6969"/>
         <source>Run a script</source>
         <translation>Spustiť skript</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6878"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6995"/>
         <source>Scripts are disabled.
 
 A script runs with your permissions: it can read and modify the open project and write files. Only run scripts whose origin you know.
@@ -30301,22 +30702,22 @@ Skript sa spúšťa s vašimi oprávneniami: môže čítať a upravovať otvore
 Povoliť skripty? Toto nastavenie možno zmeniť v časti Konfigurácia QElectroTech &gt; Všeobecné &gt; Projekty.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7076"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7193"/>
         <source>Remembered after a restart</source>
         <translation>Zapamätané po reštarte</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7359"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7476"/>
         <source>Dimension format copied</source>
         <translation>Formát rozmeru skopírovaný</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7369"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7486"/>
         <source>Text format of &quot;%1&quot; copied</source>
         <translation>Formát textu „%1“ skopírovaný</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7499"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7658"/>
         <source>Dimension format applied to %n dimension(s)</source>
         <translation>
             <numerusform>Formát dimenzie použitý na %n dimenziu</numerusform>
@@ -30325,7 +30726,7 @@ Povoliť skripty? Toto nastavenie možno zmeniť v časti Konfigurácia QElectro
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7515"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7674"/>
         <source>Text format applied to %n element(s)</source>
         <translation>
             <numerusform>Formát textu použitý na %n prvok</numerusform>
@@ -30334,17 +30735,17 @@ Povoliť skripty? Toto nastavenie možno zmeniť v časti Konfigurácia QElectro
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6854"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6971"/>
         <source>JavaScript scripts (*.js);;All files (*)</source>
         <translation>Skripty JavaScript (*.js);;Všetky súbory (*)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="3305"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3417"/>
         <source>XML Files (*.xml);;All files (*)</source>
         <translation>Súbory XML (*.xml);;Všetky súbory (*)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="3845"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="3957"/>
         <source>%n conductors could not be joined to their terminals and were not loaded. The element&apos;s definition is missing, or was replaced by another one with different terminals.
 
 They are not shown, but they are kept in the file as they are, and join their terminals again once the definition has them where they were.</source>
@@ -30362,23 +30763,23 @@ Nezobrazujú sa, ale v súbore zostávajú tak, ako sú, a znova sa pripoja k sv
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6955"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7072"/>
         <source>Ignored: %1</source>
         <translation>Ignorované: %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6990"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7051"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7107"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7168"/>
         <source>Stop</source>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6991"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7108"/>
         <source>Stop recording the macro</source>
         <translation>Zastaviť nahrávanie makra</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7001"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7118"/>
         <source>● Recording: %n steps</source>
         <translation>
             <numerusform>● Nahrávanie: %n krok</numerusform>
@@ -30387,12 +30788,12 @@ Nezobrazujú sa, ale v súbore zostávajú tak, ako sú, a znova sa pripoja k sv
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7016"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7133"/>
         <source>Macro recorded</source>
         <translation>Makro zaznamenané</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7017"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7134"/>
         <source>“%1”: %n steps.
 
 To make a script of it, ask your AI assistant: the button below copies the request, just paste it into its window.</source>
@@ -30409,53 +30810,53 @@ Ak z toho chcete vytvoriť skript, požiadajte o to svojho AI asistenta – tla�
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7026"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7143"/>
         <source>&amp;Copy the request for the assistant</source>
         <translation>&amp;Kopírovať požiadavku pre asistenta</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7027"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7144"/>
         <source>&amp;Open the folder</source>
         <translation>&amp;Otvoriť priečinok</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7033"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7150"/>
         <source>Request copied: paste it into the assistant&apos;s window</source>
         <translation>Požiadavka skopírovaná: vložte ju do okna asistenta</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7052"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7169"/>
         <source>Close the assistant&apos;s connection for the rest of the session</source>
         <translation>Ukončite spojenie s asistentom na zvyšok relácie</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7061"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7178"/>
         <source>Live mode: assistant connected</source>
         <translation>Režim naživo: asistent pripojený</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7062"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7179"/>
         <source>Live mode: waiting for an assistant</source>
         <translation>Režim naživo: čaká sa na asistenta</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7070"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7114"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7187"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7231"/>
         <source>Assistant</source>
         <translation>Asistent</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7074"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7191"/>
         <source>Ask before running a script the assistant wrote</source>
         <translation>Pred spustením skriptu, ktorý napísal asistent, požiadajte o potvrdenie.</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7248"/>
         <source>Live mode: %1 %2 at %3</source>
         <translation>Režim naživo: %1 %2 o %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/qetdiagrameditor.cpp" line="7173"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7290"/>
         <source>%n kinds of items hidden</source>
         <translation>
             <numerusform>%n druh položiek skrytých</numerusform>
@@ -30464,97 +30865,97 @@ Ak z toho chcete vytvoriť skript, požiadajte o to svojho AI asistenta – tla�
         </translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7309"/>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7314"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7426"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7431"/>
         <source>Texts %1</source>
         <translation>Texty %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1949"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2060"/>
         <source>Arranges windows in a tile pattern</source>
         <comment>status bar tip</comment>
         <translation>Usporiada okná vedľa seba</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1954"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2065"/>
         <source>Arranges windows in a cascade pattern</source>
         <comment>status bar tip</comment>
         <translation>Usporiada okná kaskádovito</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1989"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2100"/>
         <source>Next project</source>
         <translation>Ďalší projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1994"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2105"/>
         <source>Previous project</source>
         <translation>Predchádzajúci projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1991"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2102"/>
         <source>Activates the next project</source>
         <comment>status bar tip</comment>
         <translation>Spustí ďalší projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1996"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="2107"/>
         <source>Activates the previous project</source>
         <comment>status bar tip</comment>
         <translation>Spustí predchádzajúci projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6139"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6255"/>
         <source>Zoom %1 %</source>
         <translation>Zväčšenie %1 %</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1128"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1226"/>
         <source>Snap to the grid</source>
         <translation>Prichytávať k mriežke</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1131"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1229"/>
         <source>Snap the pointer and what is moved or placed to the grid; off, they go to the nearest point</source>
         <translation>Prichytí ukazovateľ a to, čo sa presúva alebo vkladá, k mriežke; vypnuté: k najbližšiemu bodu</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1141"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1239"/>
         <source>Grid step</source>
         <translation>Krok mriežky</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1147"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1245"/>
         <source>The step of the grid that symbols, conductors and the pointer snap to</source>
         <translation>Krok mriežky, ku ktorému sa prichytávajú značky, vodiče a ukazovateľ</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1150"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1248"/>
         <source>Fine (5)</source>
         <translation>Jemný (5)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1151"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1249"/>
         <source>Medium (10)</source>
         <translation>Stredný (10)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1152"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1250"/>
         <source>Coarse (20)</source>
         <translation>Hrubý (20)</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7190"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7307"/>
         <source>Grid %1</source>
         <translation>Mriežka %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="7191"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="7308"/>
         <source>Grid %1 × %2</source>
         <translation>Mriežka %1 × %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="1401"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="1512"/>
         <source>Find duplicate signals and components...</source>
         <translation>Nájsť duplicitné signály a komponenty...</translation>
     </message>
@@ -31729,79 +32130,79 @@ podmienky nie sú platné.</translation>
 <context>
     <name>QETProject</name>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4415"/>
+        <location filename="../sources/qetproject.cpp" line="4541"/>
         <source>Warning</source>
         <comment>message box title</comment>
         <translation>Varovanie</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1486"/>
+        <location filename="../sources/qetproject.cpp" line="1503"/>
         <source>Project « %1 : %2»</source>
         <comment>displayed title for a ProjectView - %1 is the project title, -%2 is the project path</comment>
         <translation>Projekt « %1 : %2»</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1493"/>
+        <location filename="../sources/qetproject.cpp" line="1510"/>
         <source>Project %1</source>
         <comment>displayed title for a title-less project - %1 is the file name</comment>
         <translation>Projekt %1</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1500"/>
+        <location filename="../sources/qetproject.cpp" line="1517"/>
         <source>Untitled project</source>
         <comment>displayed title for a project-less, file-less project</comment>
         <translation>Nepomenovaný projekt</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1508"/>
+        <location filename="../sources/qetproject.cpp" line="1525"/>
         <source>%1 [revision %2 closed]</source>
         <comment>displayed title for a project whose last revision is closed - %1 is a displayable title, %2 the revision</comment>
         <translation>%1 [revízia %2 uzavretá]</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1515"/>
+        <location filename="../sources/qetproject.cpp" line="1532"/>
         <source>%1 [read-only]</source>
         <comment>displayed title for a read-only project - %1 is a displayable title</comment>
         <translation>%1 [iba pre čítanie]</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1525"/>
+        <location filename="../sources/qetproject.cpp" line="1542"/>
         <source>%1 [modified]</source>
         <comment>displayed title for a modified project - %1 is a displayable title</comment>
         <translation>%1 [zmenené]</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1889"/>
+        <location filename="../sources/qetproject.cpp" line="1906"/>
         <source>Renumber elements</source>
         <translation>Prečíslovať prvky</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="1890"/>
+        <location filename="../sources/qetproject.cpp" line="1907"/>
         <source>Renumber elements (%1)</source>
         <translation>Prečíslovať prvky (%1)</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3628"/>
+        <location filename="../sources/qetproject.cpp" line="3754"/>
         <source>%1 was opened read-only because someone else has it open. Use Save As to keep your changes in another file.</source>
         <translation>%1 bol otvorený len na čítanie, pretože ho má otvorený niekto iný. Použite „Uložiť ako“, ak chcete svoje zmeny uložiť do iného súboru.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3633"/>
+        <location filename="../sources/qetproject.cpp" line="3759"/>
         <source>Cannot save %1: %2</source>
         <translation>Nie je možné uložiť %1: %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3660"/>
+        <location filename="../sources/qetproject.cpp" line="3786"/>
         <source>someone else changed the file on disk at %1 since it was opened, and saving would overwrite that. Save to another name, or set QET_OVERWRITE_CHANGED=1 to overwrite it.</source>
         <translation>odkedy bol súbor otvorený, niekto iný ho zmenil na disku o %1 a uloženie by tieto zmeny prepísalo. Uložte pod iným názvom alebo nastavte QET_OVERWRITE_CHANGED=1, ak ho chcete prepísať.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3906"/>
+        <location filename="../sources/qetproject.cpp" line="4032"/>
         <source>Modified contact system</source>
         <translation>Upravený kontaktný systém</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3907"/>
+        <location filename="../sources/qetproject.cpp" line="4033"/>
         <source>The new element defines slave contact groups.
 Existing slave elements will not be automatically assigned. You will need to link the slaves manually and assign the contact groups.
 
@@ -31812,13 +32213,13 @@ Existujúce podriadené prvky nebudú priradené automaticky. Budete ich musieť
 Chcete pokračovať?</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3996"/>
+        <location filename="../sources/qetproject.cpp" line="4122"/>
         <source>An error occurred during the template integration.</source>
         <comment>error message</comment>
         <translation>Počas integrácie šablóny došlo k chybe.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4417"/>
+        <location filename="../sources/qetproject.cpp" line="4543"/>
         <source>This document appears to have been saved with version %1
  which is later than your version ! 
 You are currently using QElectroTech in version %2</source>
@@ -31827,7 +32228,7 @@ ktorá je novšia než vaša verzia!
 Momentálne používate QElectroTech vo verzii %2.</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4421"/>
+        <location filename="../sources/qetproject.cpp" line="4547"/>
         <source>.
  It is then possible that the opening of all or part of this document fails.
 What do you wish to do ?</source>
@@ -31836,49 +32237,49 @@ V takom prípade sa otvorenie celého tohto dokumentu alebo jeho časti nemusí 
 Čo si želáte urobiť?</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4443"/>
+        <location filename="../sources/qetproject.cpp" line="4569"/>
         <source>The project you are trying to open is partially compatible with your version %1 of QElectroTech.
 </source>
         <translation>Projekt, ktorý sa pokúšate otvoriť, je čiastočne kompatibilný s vašou verziou %1 programu QElectroTech.
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4446"/>
+        <location filename="../sources/qetproject.cpp" line="4572"/>
         <source>In order to make it fully compatible please open this same project with version 0.8, or 0.80 of QElectroTech and save the project and open it again with this version.
 What do you wish to do ?</source>
         <translation>Aby bola zabezpečená plná kompatibilita, otvorte tento projekt vo verzii 0.8 alebo 0.80 programu QElectroTech, uložte ho a následne znova otvorte v tejto verzii.
 Čo si želáte urobiť?</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4442"/>
+        <location filename="../sources/qetproject.cpp" line="4568"/>
         <source>Warning </source>
         <comment>message box title</comment>
         <translation>Varovanie </translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3399"/>
+        <location filename="../sources/qetproject.cpp" line="3525"/>
         <source>QElectroTech project (*.qet *.qetz *.qetdb)</source>
         <translation>Projekt QElectroTech (*.qet *.qetz *.qetdb)</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3427"/>
-        <location filename="../sources/qetproject.cpp" line="3449"/>
+        <location filename="../sources/qetproject.cpp" line="3553"/>
+        <location filename="../sources/qetproject.cpp" line="3575"/>
         <source>a history is kept only in a project saved as .qetdb</source>
         <translation>história sa uchováva iba v projekte uloženom vo formáte .qetdb</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="3431"/>
-        <location filename="../sources/qetproject.cpp" line="3453"/>
+        <location filename="../sources/qetproject.cpp" line="3557"/>
+        <location filename="../sources/qetproject.cpp" line="3579"/>
         <source>the file was changed on disk since it was opened or saved</source>
         <translation>súbor bol na disku zmenený od okamihu, keď bol otvorený alebo uložený</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="4962"/>
+        <location filename="../sources/qetproject.cpp" line="5093"/>
         <source>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Opening the project ...&lt;/b&gt;&lt;br/&gt;Creation of sheets&lt;/p&gt;</source>
         <translation>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Otvára sa projekt ...&lt;/b&gt;&lt;br/&gt;Vytvárajú sa listy&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetproject.cpp" line="5087"/>
+        <location filename="../sources/qetproject.cpp" line="5218"/>
         <source>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Opening the project ...&lt;/b&gt;&lt;br/&gt;Setting up cross references&lt;/p&gt;</source>
         <translation>&lt;p align=&quot;center&quot;&gt;&lt;b&gt;Otvára sa projekt ...&lt;/b&gt;&lt;br/&gt;Nastavujú sa krížové odkazy&lt;/p&gt;</translation>
     </message>
@@ -32268,8 +32669,8 @@ What do you wish to do ?</source>
         <translation>Textový súbor s licenciou GNU/GPL existuje, ale nepodarilo sa ho otvoriť – no veď ju určite poznáte naspamäť, či nie?</translation>
     </message>
     <message>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="430"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="1222"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="489"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="1388"/>
         <source>Warning: the element has been saved with a more recent version of QElectroTech.</source>
         <translation>Varovanie: prvok bol uložený v novšej verzii QElectroTechu.</translation>
     </message>
@@ -32289,44 +32690,44 @@ What do you wish to do ?</source>
         <translation>Grafický prvok</translation>
     </message>
     <message>
-        <location filename="../sources/undocommand/deleteqgraphicsitemcommand.cpp" line="204"/>
+        <location filename="../sources/undocommand/deleteqgraphicsitemcommand.cpp" line="205"/>
         <source>delete %1</source>
         <comment>undo caption - %1 is a sentence listing the removed content</comment>
         <translation>Zmazať %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="64"/>
+        <location filename="../sources/diagramcommands.cpp" line="66"/>
         <source>paste %1</source>
         <comment>undo caption - %1 is a sentence listing the content to paste</comment>
         <translation>Vložiť %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="394"/>
+        <location filename="../sources/diagramcommands.cpp" line="458"/>
         <source>cut %1</source>
         <comment>undo caption - %1 is a sentence listing the content to cut</comment>
         <translation>Vystrihnúť %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="507"/>
+        <location filename="../sources/diagramcommands.cpp" line="595"/>
         <location filename="../sources/undocommand/movegraphicsitemcommand.cpp" line="56"/>
         <source>move %1</source>
         <comment>undo caption - %1 is a sentence listing the moved content</comment>
         <translation>Presunúť %1</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="529"/>
+        <location filename="../sources/diagramcommands.cpp" line="617"/>
         <source>modify text</source>
         <comment>undo caption</comment>
         <translation>Upraviť text</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="581"/>
+        <location filename="../sources/diagramcommands.cpp" line="669"/>
         <source>modify a conductor</source>
         <comment>undo caption</comment>
         <translation>Upraviť vodič</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="655"/>
+        <location filename="../sources/diagramcommands.cpp" line="743"/>
         <source>Reset %1</source>
         <comment>undo caption - %1 is a sentence listing the reset content</comment>
         <translation>Obnoviť predvolené %1</translation>
@@ -32338,7 +32739,7 @@ What do you wish to do ?</source>
         <translation>Upraviť záhlavia výkresu</translation>
     </message>
     <message>
-        <location filename="../sources/diagramcommands.cpp" line="709"/>
+        <location filename="../sources/diagramcommands.cpp" line="797"/>
         <source>change the sheet size</source>
         <comment>undo caption</comment>
         <translation>Upraviť rozmery listu</translation>
@@ -32842,18 +33243,18 @@ What do you wish to do ?</source>
         <translation>farba hodnoty</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="414"/>
+        <location filename="../sources/qetinformation.cpp" line="417"/>
         <source>Author</source>
         <translation>Autor</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="416"/>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1277"/>
+        <location filename="../sources/qetinformation.cpp" line="419"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1324"/>
         <source>Title</source>
         <translation>Názov</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="415"/>
+        <location filename="../sources/qetinformation.cpp" line="418"/>
         <source>Date</source>
         <translation>Dátum</translation>
     </message>
@@ -32926,7 +33327,7 @@ What do you wish to do ?</source>
         <translation>Svorka</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="465"/>
+        <location filename="../sources/qetinformation.cpp" line="469"/>
         <location filename="../sources/formulabuilder.cpp" line="102"/>
         <location filename="../sources/formulabuilder.cpp" line="103"/>
         <location filename="../sources/formulabuilder.cpp" line="104"/>
@@ -32941,7 +33342,7 @@ What do you wish to do ?</source>
     </message>
     <message>
         <location filename="../sources/ui/elementarticleswidget.cpp" line="474"/>
-        <location filename="../sources/ui/elementinfowidget.cpp" line="329"/>
+        <location filename="../sources/ui/elementinfowidget.cpp" line="337"/>
         <location filename="../sources/undocommand/changeelementinformationcommand.cpp" line="42"/>
         <source>Edit information of the element : %1</source>
         <translation>Upraviť údaje o prvku: %1</translation>
@@ -32957,26 +33358,26 @@ What do you wish to do ?</source>
         <translation>Zmeniť informácie o prvku</translation>
     </message>
     <message>
-        <location filename="../sources/undocommand/linkelementcommand.cpp" line="87"/>
+        <location filename="../sources/undocommand/linkelementcommand.cpp" line="187"/>
         <source>Edit the cross reference</source>
         <comment>edite the cross reference</comment>
         <translation>Upraviť krížový odkaz</translation>
     </message>
     <message>
-        <location filename="../sources/conductorautonumerotation.cpp" line="283"/>
+        <location filename="../sources/conductorautonumerotation.cpp" line="284"/>
         <source>Edit conductor properties</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/conductorautonumerotation.cpp" line="292"/>
+        <location filename="../sources/conductorautonumerotation.cpp" line="293"/>
         <source>Edit the properties of several conductors</source>
         <comment>undo caption</comment>
         <translation>Upraviť vlastnosti viacerých vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/conductorautonumerotation.cpp" line="354"/>
-        <location filename="../sources/conductorautonumerotation.cpp" line="491"/>
+        <location filename="../sources/conductorautonumerotation.cpp" line="355"/>
+        <location filename="../sources/conductorautonumerotation.cpp" line="500"/>
         <source>Automatically number a conductor</source>
         <comment>undo caption</comment>
         <translation>Automatické číslovanie vodičov</translation>
@@ -33006,12 +33407,12 @@ What do you wish to do ?</source>
 </translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="426"/>
+        <location filename="../sources/qetinformation.cpp" line="429"/>
         <source>Sheet position</source>
         <translation>Poloha listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="425"/>
+        <location filename="../sources/qetinformation.cpp" line="428"/>
         <source>Sheet number</source>
         <translation>Číslo listu</translation>
     </message>
@@ -33063,17 +33464,17 @@ preložený názov tohto priečinka sa nepodarilo načítať, preto sa namiesto 
         <translation>Túto skupinu nemožno presunúť: pozícia jedného z jej prvkov je uzamknutá.</translation>
     </message>
     <message>
-        <location filename="../sources/elementsmover.cpp" line="364"/>
+        <location filename="../sources/elementsmover.cpp" line="365"/>
         <source>A terminal may not be dropped on a bridge which cannot take one more.</source>
         <translation>Svorku nemožno pustiť na prepojku, ktorá už nemôže prijať ďalšiu.</translation>
     </message>
     <message>
-        <location filename="../sources/elementsmover.cpp" line="589"/>
+        <location filename="../sources/elementsmover.cpp" line="590"/>
         <source>Update automatic connections</source>
         <translation>Aktualizovať automatické pripojenia</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/elementsmover.cpp" line="613"/>
+        <location filename="../sources/elementsmover.cpp" line="614"/>
         <source>Add %n conductors</source>
         <comment>add a numbers of conductor one or more</comment>
         <translation>
@@ -33240,83 +33641,83 @@ Chcete ho nahradiť?</translation>
         <translation>Hľadať/Nahradiť nezávislé texty</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="417"/>
+        <location filename="../sources/qetinformation.cpp" line="420"/>
         <source>File</source>
         <translation>Súbor</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="418"/>
+        <location filename="../sources/qetinformation.cpp" line="421"/>
         <source>Plant (=)</source>
         <translation>Inštalácia (=)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="419"/>
-        <location filename="../sources/qetinformation.cpp" line="457"/>
+        <location filename="../sources/qetinformation.cpp" line="422"/>
+        <location filename="../sources/qetinformation.cpp" line="461"/>
         <source>Location (+)</source>
         <translation>Umiestnenie (+)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="422"/>
+        <location filename="../sources/qetinformation.cpp" line="425"/>
         <source>Revision index</source>
         <translation>Číslo zmeny</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="423"/>
+        <location filename="../sources/qetinformation.cpp" line="426"/>
         <source>Position</source>
         <translation>Poloha</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="424"/>
+        <location filename="../sources/qetinformation.cpp" line="427"/>
         <source>Version of QElectroTech</source>
         <translation>Verzia QElectroTechu</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="427"/>
+        <location filename="../sources/qetinformation.cpp" line="430"/>
         <source>Number of sheets</source>
         <translation>Číslo listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="428"/>
+        <location filename="../sources/qetinformation.cpp" line="431"/>
         <source>Number of the previous sheet</source>
         <translation>Číslo predošlého listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="429"/>
+        <location filename="../sources/qetinformation.cpp" line="432"/>
         <source>Number of the following sheet</source>
         <translation>Číslo nasledujúceho listu</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="430"/>
+        <location filename="../sources/qetinformation.cpp" line="433"/>
         <source>Project title</source>
         <translation>Názov projektu</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="431"/>
+        <location filename="../sources/qetinformation.cpp" line="434"/>
         <source>Project file path</source>
         <translation>Cesta k súboru s projektom</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="432"/>
+        <location filename="../sources/qetinformation.cpp" line="435"/>
         <source>File name</source>
         <translation>Názov súboru</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="433"/>
+        <location filename="../sources/qetinformation.cpp" line="436"/>
         <source>Date of saving of the file in local date format</source>
         <translation>Dátum uloženia súboru v miestnom formáte</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="435"/>
+        <location filename="../sources/qetinformation.cpp" line="438"/>
         <source>Date of saving of the file in the format YYYY-MM-DD</source>
         <translation>Dátum uloženia súboru vo formáte rrrr-MM-dd</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="439"/>
+        <location filename="../sources/qetinformation.cpp" line="442"/>
         <source>Label formula</source>
         <translation>Vzorec štítku</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="440"/>
+        <location filename="../sources/qetinformation.cpp" line="443"/>
         <source>Label</source>
         <translation>Štítok</translation>
     </message>
@@ -33332,486 +33733,496 @@ Chcete ho nahradiť?</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="209"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1660"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1872"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4644"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1719"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1901"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4844"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="210"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1661"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1873"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4645"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1720"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1902"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4845"/>
         <source>Address</source>
         <translation>Adresa</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="442"/>
+        <location filename="../sources/qetinformation.cpp" line="445"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="212"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1663"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1875"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4647"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1722"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1904"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4847"/>
         <source>Annotation</source>
         <translation>Popis</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="508"/>
+        <location filename="../sources/qetinformation.cpp" line="512"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="213"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1664"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1876"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4648"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1723"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1905"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4848"/>
         <source>Cross-reference</source>
         <translation>Krížový odkaz</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="443"/>
-        <location filename="../sources/qetinformation.cpp" line="460"/>
+        <location filename="../sources/qetinformation.cpp" line="446"/>
+        <location filename="../sources/qetinformation.cpp" line="464"/>
         <location filename="../sources/editor/graphicspart/partplctable.cpp" line="211"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="1662"/>
-        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1874"/>
-        <location filename="../sources/qetgraphicsitem/element.cpp" line="4646"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1721"/>
+        <location filename="../sources/qetgraphicsitem/crossrefitem.cpp" line="1903"/>
+        <location filename="../sources/qetgraphicsitem/element.cpp" line="4846"/>
         <source>Function</source>
         <translation>Funkcia</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="407"/>
+        <location filename="../sources/qetinformation.cpp" line="410"/>
         <source>Remote endpoint</source>
         <translation>Vzdialený koncový bod</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="409"/>
+        <location filename="../sources/qetinformation.cpp" line="412"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Device type</source>
         <translation>Typ prístroja</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="420"/>
+        <location filename="../sources/qetinformation.cpp" line="423"/>
         <source>Folio group</source>
         <translation>Skupina listov</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="421"/>
+        <location filename="../sources/qetinformation.cpp" line="424"/>
         <source>Folio sub-group</source>
         <translation>Podskupina listov</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="441"/>
+        <location filename="../sources/qetinformation.cpp" line="444"/>
         <source>Terminal number</source>
         <translation>Číslo svorky</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="452"/>
+        <location filename="../sources/qetinformation.cpp" line="453"/>
+        <source>EAN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetinformation.cpp" line="456"/>
         <source>Width [mm]</source>
         <translation>Šírka [mm]</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="453"/>
+        <location filename="../sources/qetinformation.cpp" line="457"/>
         <source>Height [mm]</source>
         <translation>Výška [mm]</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="454"/>
+        <location filename="../sources/qetinformation.cpp" line="458"/>
         <source>Depth [mm]</source>
         <translation>Hĺbka [mm]</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="455"/>
+        <location filename="../sources/qetinformation.cpp" line="459"/>
         <source>Unit price</source>
         <translation>Jednotková cena</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="456"/>
+        <location filename="../sources/qetinformation.cpp" line="460"/>
         <source>Labour time [h]</source>
         <translation>Pracovný čas [h]</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="458"/>
+        <location filename="../sources/qetinformation.cpp" line="462"/>
         <source>Higher-level function (==)</source>
         <translation>Inštalácia vyššej úrovne (==)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="459"/>
+        <location filename="../sources/qetinformation.cpp" line="463"/>
         <source>Higher-level location (++)</source>
         <translation>Umiestnenie vyššej úrovne (++)</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="464"/>
+        <location filename="../sources/qetinformation.cpp" line="468"/>
         <source>Conductor type</source>
         <translation>Typ vodiča:</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="467"/>
+        <location filename="../sources/qetinformation.cpp" line="471"/>
         <source>Auxiliary block 1</source>
         <translation>Pomocný blok 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="468"/>
+        <location filename="../sources/qetinformation.cpp" line="472"/>
         <source>Auxiliary 1 text description</source>
         <translation>Textový popis pomocného bloku 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="469"/>
+        <location filename="../sources/qetinformation.cpp" line="473"/>
         <source>Auxiliary 1 article number</source>
         <translation>Číslo pomocného bloku 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="470"/>
+        <location filename="../sources/qetinformation.cpp" line="474"/>
         <source>Manufacturer of auxiliary 1</source>
         <translation>Výrobca pomocného bloku 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="471"/>
+        <location filename="../sources/qetinformation.cpp" line="475"/>
         <source>Order number auxiliary 1</source>
         <translation>Objednávacie číslo pomocného bloku 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="472"/>
+        <location filename="../sources/qetinformation.cpp" line="476"/>
         <source>Internal number of auxiliary 1</source>
         <translation>Vnútorné číslo pomocného bloku 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="473"/>
+        <location filename="../sources/qetinformation.cpp" line="477"/>
         <source>supplier of auxiliary 1</source>
         <translation>Dodávateľ pomocného bloku 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="474"/>
+        <location filename="../sources/qetinformation.cpp" line="478"/>
         <source>Quantity of auxiliary 1</source>
         <translation>Množstvo pomocného bloku 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="475"/>
+        <location filename="../sources/qetinformation.cpp" line="479"/>
         <source>Unity of auxiliary 1</source>
         <translation>Jednotka pomocného bloku 1</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="476"/>
+        <location filename="../sources/qetinformation.cpp" line="480"/>
         <source>Auxiliary block 2</source>
         <translation>Pomocný blok 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="477"/>
+        <location filename="../sources/qetinformation.cpp" line="481"/>
         <source>Auxiliary 2 text description</source>
         <translation>Textový popis pomocného bloku 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="478"/>
+        <location filename="../sources/qetinformation.cpp" line="482"/>
         <source>Auxiliary 2 article number</source>
         <translation>Číslo pomocného bloku 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="479"/>
+        <location filename="../sources/qetinformation.cpp" line="483"/>
         <source>Manufacturer of auxiliary 2</source>
         <translation>Výrobca pomocného bloku 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="480"/>
+        <location filename="../sources/qetinformation.cpp" line="484"/>
         <source>Order number auxiliary 2</source>
         <translation>Objednávacie číslo pomocného bloku 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="481"/>
+        <location filename="../sources/qetinformation.cpp" line="485"/>
         <source>Internal number of auxiliary 2</source>
         <translation>Vnútorné číslo pomocného bloku 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="482"/>
+        <location filename="../sources/qetinformation.cpp" line="486"/>
         <source>supplier of auxiliary 2</source>
         <translation>Dodávateľ pomocného bloku 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="483"/>
+        <location filename="../sources/qetinformation.cpp" line="487"/>
         <source>Quantity of auxiliary 2</source>
         <translation>Množstvo pomocného bloku 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="484"/>
+        <location filename="../sources/qetinformation.cpp" line="488"/>
         <source>Unity of auxiliary 2</source>
         <translation>Jednotka pomocného bloku 2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="485"/>
+        <location filename="../sources/qetinformation.cpp" line="489"/>
         <source>Auxiliary block 3</source>
         <translation>Pomocný blok 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="486"/>
+        <location filename="../sources/qetinformation.cpp" line="490"/>
         <source>Auxiliary 3 text description</source>
         <translation>Textový popis pomocného bloku 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="487"/>
+        <location filename="../sources/qetinformation.cpp" line="491"/>
         <source>Auxiliary 3 article number</source>
         <translation>Číslo pomocného bloku 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="488"/>
+        <location filename="../sources/qetinformation.cpp" line="492"/>
         <source>Manufacturer of auxiliary 3</source>
         <translation>Výrobca pomocného bloku 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="489"/>
+        <location filename="../sources/qetinformation.cpp" line="493"/>
         <source>Order number auxiliary 3</source>
         <translation>Objednávacie číslo pomocného bloku 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="490"/>
+        <location filename="../sources/qetinformation.cpp" line="494"/>
         <source>Internal number of auxiliary 3</source>
         <translation>Vnútorné číslo pomocného bloku 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="491"/>
+        <location filename="../sources/qetinformation.cpp" line="495"/>
         <source>supplier of auxiliary 3</source>
         <translation>Dodávateľ pomocného bloku 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="492"/>
+        <location filename="../sources/qetinformation.cpp" line="496"/>
         <source>Quantity of auxiliary 3</source>
         <translation>Množstvo pomocného bloku 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="493"/>
+        <location filename="../sources/qetinformation.cpp" line="497"/>
         <source>Unity of auxiliary 3</source>
         <translation>Jednotka pomocného bloku 3</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="494"/>
+        <location filename="../sources/qetinformation.cpp" line="498"/>
         <source>Auxiliary block 4</source>
         <translation>Pomocný blok 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="495"/>
+        <location filename="../sources/qetinformation.cpp" line="499"/>
         <source>Auxiliary 4 text description</source>
         <translation>Textový popis pomocného bloku 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="496"/>
+        <location filename="../sources/qetinformation.cpp" line="500"/>
         <source>Auxiliary 4 article number</source>
         <translation>Číslo pomocného bloku 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="497"/>
+        <location filename="../sources/qetinformation.cpp" line="501"/>
         <source>Manufacturer of auxiliary 4</source>
         <translation>Výrobca pomocného bloku 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="498"/>
+        <location filename="../sources/qetinformation.cpp" line="502"/>
         <source>Order number auxiliary 4</source>
         <translation>Objednávacie číslo pomocného bloku 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="499"/>
+        <location filename="../sources/qetinformation.cpp" line="503"/>
         <source>Internal number of auxiliary 4</source>
         <translation>Vnútorné číslo pomocného bloku 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="500"/>
+        <location filename="../sources/qetinformation.cpp" line="504"/>
         <source>supplier of auxiliary 4</source>
         <translation>Dodávateľ pomocného bloku 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="501"/>
+        <location filename="../sources/qetinformation.cpp" line="505"/>
         <source>Quantity of auxiliary 4</source>
         <translation>Množstvo pomocného bloku 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="502"/>
+        <location filename="../sources/qetinformation.cpp" line="506"/>
         <source>Unity of auxiliary 4</source>
         <translation>Jednotka pomocného bloku 4</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="503"/>
+        <location filename="../sources/qetinformation.cpp" line="507"/>
         <source>Type PLC</source>
         <translation>Typ PLC</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="504"/>
+        <location filename="../sources/qetinformation.cpp" line="508"/>
         <source>PLC address</source>
         <translation>Adresa PLC</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="505"/>
+        <location filename="../sources/qetinformation.cpp" line="509"/>
         <source>PLC function</source>
         <translation>Funkcia PLC</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="506"/>
+        <location filename="../sources/qetinformation.cpp" line="510"/>
         <source>PLC comment</source>
         <translation>Komentár PLC</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="507"/>
+        <location filename="../sources/qetinformation.cpp" line="511"/>
         <source>PLC cross-reference</source>
         <translation>Krížový odkaz PLC</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="509"/>
+        <location filename="../sources/qetinformation.cpp" line="513"/>
         <source>Exclude from the bill of materials</source>
         <translation>Vylúčiť z kusovníka</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="510"/>
+        <location filename="../sources/qetinformation.cpp" line="514"/>
         <source>Wire number</source>
         <translation>Číslo vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="511"/>
+        <location filename="../sources/qetinformation.cpp" line="515"/>
         <source>Terminal strip</source>
         <translation>Svorkovnica</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="512"/>
+        <location filename="../sources/qetinformation.cpp" line="516"/>
         <source>Terminal strip installation</source>
         <translation>Inštalácia svorkovnice</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="513"/>
+        <location filename="../sources/qetinformation.cpp" line="517"/>
         <source>Terminal strip location</source>
         <translation>Umiestnenie svorkovnice</translation>
     </message>
     <message>
         <location filename="../sources/qetinformation.cpp" line="518"/>
+        <source>Other drawings of the terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetinformation.cpp" line="523"/>
         <source>%1, connection point %2</source>
         <translation>%1, bod pripojenia %2</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="444"/>
+        <location filename="../sources/qetinformation.cpp" line="447"/>
         <source>Textual description</source>
         <translation>Textový popis</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="408"/>
+        <location filename="../sources/qetinformation.cpp" line="411"/>
         <source>Model</source>
         <translation>Model</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="410"/>
+        <location filename="../sources/qetinformation.cpp" line="413"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Category</source>
         <translation>Kategória</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="411"/>
+        <location filename="../sources/qetinformation.cpp" line="414"/>
         <source>Rated voltage</source>
         <translation>Menovité napätie</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="412"/>
+        <location filename="../sources/qetinformation.cpp" line="415"/>
         <source>Rated current</source>
         <translation>Menovitý prúd</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="413"/>
+        <location filename="../sources/qetinformation.cpp" line="416"/>
         <source>Notes</source>
         <translation>Poznámky</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="445"/>
+        <location filename="../sources/qetinformation.cpp" line="448"/>
         <source>Article number</source>
         <translation>Číslo položky</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="446"/>
-        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="144"/>
+        <location filename="../sources/qetinformation.cpp" line="449"/>
+        <location filename="../sources/editor/ui/elementpropertieseditorwidget.cpp" line="151"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="67"/>
         <source>Manufacturer</source>
         <translation>Výrobca</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="447"/>
+        <location filename="../sources/qetinformation.cpp" line="450"/>
         <source>Order number</source>
         <translation>Číslo objednávky</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="448"/>
+        <location filename="../sources/qetinformation.cpp" line="451"/>
         <source>Internal number</source>
         <translation>Vnútorné číslo</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="449"/>
+        <location filename="../sources/qetinformation.cpp" line="452"/>
         <location filename="../sources/materiallist/findpartdialog.cpp" line="68"/>
         <source>Supplier</source>
         <translation>Dodávateľ</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="450"/>
+        <location filename="../sources/qetinformation.cpp" line="454"/>
         <source>Quantity</source>
         <translation>Množstvo</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="451"/>
+        <location filename="../sources/qetinformation.cpp" line="455"/>
         <source>Unity</source>
         <translation>Jednotka</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="461"/>
+        <location filename="../sources/qetinformation.cpp" line="465"/>
         <source>Voltage / Protocol</source>
         <translation>Napätie/Protokol</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="462"/>
+        <location filename="../sources/qetinformation.cpp" line="466"/>
         <source>Wire color</source>
         <translation>Farba vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="463"/>
+        <location filename="../sources/qetinformation.cpp" line="467"/>
         <source>Wire section</source>
         <translation>Prierez vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="466"/>
+        <location filename="../sources/qetinformation.cpp" line="470"/>
         <source>Text Formula</source>
         <translation>Vzorec textu</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="434"/>
+        <location filename="../sources/qetinformation.cpp" line="437"/>
         <source>Date of saving of the file in the format DD-MM-YYYY</source>
         <translation>Dátum uloženia súboru vo formáte DD-MM-RRRR</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="436"/>
+        <location filename="../sources/qetinformation.cpp" line="439"/>
         <source>File saving time</source>
         <translation>Čas uloženia súboru</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="437"/>
+        <location filename="../sources/qetinformation.cpp" line="440"/>
         <source>Name of the saved file</source>
         <translation>Názov uloženého súboru</translation>
     </message>
     <message>
-        <location filename="../sources/qetinformation.cpp" line="438"/>
+        <location filename="../sources/qetinformation.cpp" line="441"/>
         <source>Saved file path</source>
         <translation>Cesta k uloženému súboru</translation>
     </message>
     <message>
-        <location filename="../sources/utils/conductorcreator.cpp" line="54"/>
-        <location filename="../sources/utils/conductorcreator.cpp" line="149"/>
+        <location filename="../sources/utils/conductorcreator.cpp" line="82"/>
+        <location filename="../sources/utils/conductorcreator.cpp" line="180"/>
         <source>Creation of conductors</source>
         <translation>Vytvorenie vodičov</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="4505"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="4617"/>
         <source>Delete</source>
         <translation>Vymazať</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6506"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6623"/>
         <source>To install the plugin qet_tb_generator&lt;br&gt;Visit :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;Requires python 3.5 or above.&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on Windows&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. Install, if required, python 3.5 or above&lt;br&gt; Visit :&lt;br&gt;&lt;a href=&apos;https://www.python.org/downloads/&apos;&gt;python.org&lt;/a&gt;&lt;br&gt;2. pip install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on Windows&lt;/B&gt;&lt;/U&gt;&lt;br&gt;python -m pip install --upgrade qet_tb_generator&lt;br&gt;&gt;&gt;user could launch in a terminal this script in this directory&lt;br&gt; C:\users\XXXX\AppData\Local\Programs\Python\Python36-32\Scripts   &lt;br&gt;</source>
         <translation>Pre inštaláciu doplnku qet_tb_generator&lt;br&gt;Navštívte:&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;Vyžaduje Python 3.5 alebo novší.&lt;br&gt;&lt;B&gt;&lt;U&gt; Prvotná inštalácia v systéme Windows&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. V prípade potreby nainštalujte Python 3.5 alebo novší&lt;br&gt; Navštívte:&lt;br&gt;&lt;a href=&apos;https://www.python.org/downloads/&apos;&gt;python.org&lt;/a&gt;&lt;br&gt;2. pip install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; Aktualizácia v systéme Windows&lt;/B&gt;&lt;/U&gt;&lt;br&gt;python -m pip install --upgrade qet_tb_generator&lt;br&gt;&gt;&gt;používateľ môže v termináli spustiť tento skript, ktorý sa nachádza v nasledujúcom adresári:&lt;br&gt; C:\users\XXXX\AppData\Local\Programs\Python\Python36-32\Scripts   &lt;br&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6526"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6643"/>
         <source>To install the plugin qet_tb_generator&lt;br&gt;Visit  :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. Install, if required, python 3.11 bundle only, &lt;a href=&apos;https://www.python.org/ftp/python/3.11.2/python-3.11.2-macos11.pkg&apos;&gt;python-3.11.2-macos11.pkg&lt;/a&gt;&lt;br&gt;2 Run Profile.command script&lt;br&gt;because program use hardcoded PATH for localise qet-tb-generator plugin &lt;br&gt; Visit :&lt;br&gt;&lt;a href=&apos;https://qelectrotech.org/forum/viewtopic.php?pid=5674#p5674&apos;&gt;howto&lt;/a&gt;&lt;br&gt;2. pip3 install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt; pip3 install --upgrade qet_tb_generator&lt;br&gt;</source>
         <translation>Pre inštaláciu doplnku qet_tb_generator&lt;br&gt;Navštívte:&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt;Prvotná inštalácia v systéme macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. V prípade potreby nainštalujte balík Python 3.11: &lt;a href=&apos;https://www.python.org/ftp/python/3.11.2/python-3.11.2-macos11.pkg&apos;&gt;python-3.11.2-macos11.pkg&lt;/a&gt;&lt;br&gt;2. Spustite skript Profile.command,&lt;br&gt;pretože program používa pevne nastavenú cestu (PATH) na lokalizáciu doplnku qet_tb_generator.&lt;br&gt;Pozrite si:&lt;br&gt;&lt;a href=&apos;https://qelectrotech.org/forum/viewtopic.php?pid=5674#p5674&apos;&gt;návod&lt;/a&gt;&lt;br&gt;2. pip3 install qet_tb_generator&lt;br&gt;&lt;B&gt;&lt;U&gt;Aktualizácia v systéme macOSX&lt;/B&gt;&lt;/U&gt;&lt;br&gt;pip3 install --upgrade qet_tb_generator&lt;br&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6545"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6662"/>
         <source>To install the plugin qet_tb_generator&lt;br&gt;Visit :&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;br&gt;Requires python 3.5 or above.&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; First install on Linux&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. check you have pip3 installed: pip3 --version&lt;br&gt;If not install with: sudo apt-get install python3-pip&lt;br&gt;2. Install the program: sudo pip3 install qet_tb_generator&lt;br&gt;3. Run the program: qet_tb_generator&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; Update on Linux&lt;/B&gt;&lt;/U&gt;&lt;br&gt;sudo pip3 install --upgrade qet_tb_generator&lt;br&gt;</source>
         <translation>Pre inštaláciu doplnku qet_tb_generator&lt;br&gt;Navštívte:&lt;br&gt;&lt;a href=&apos;https://pypi.python.org/pypi/qet-tb-generator&apos;&gt;qet-tb-generator&lt;/a&gt;&lt;br&gt;&lt;br&gt;Vyžaduje Python 3.5 alebo novší.&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; Prvotná inštalácia v systéme Linux&lt;/B&gt;&lt;/U&gt;&lt;br&gt;1. Skontrolujte, či máte nainštalovaný nástroj pip3: pip3 --version&lt;br&gt;Ak nie, nainštalujte ho príkazom: sudo apt-get install python3-pip&lt;br&gt;2. Nainštalujte program: sudo pip3 install qet_tb_generator&lt;br&gt;3. Spustite program: qet_tb_generator&lt;br&gt;&lt;br&gt;&lt;B&gt;&lt;U&gt; Aktualizácia v systéme Linux&lt;/B&gt;&lt;/U&gt;&lt;br&gt;sudo pip3 install --upgrade qet_tb_generator&lt;br&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/qetdiagrameditor.cpp" line="6565"/>
+        <location filename="../sources/qetdiagrameditor.cpp" line="6682"/>
         <source>Error launching qet_tb_generator plugin</source>
         <translation>Chyba pri spustení prídavného modulu qet_tb_generator</translation>
     </message>
@@ -33961,174 +34372,174 @@ Chcete ho nahradiť?</translation>
         <translation>Triediť svorkovnicu %1</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1098"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1118"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1183"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1203"/>
         <source>Generic</source>
         <comment>generic terminal element type</comment>
         <translation>Všeobecná</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1100"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1185"/>
         <source>Fuse</source>
         <comment>fuse terminal element type</comment>
         <translation>Poistka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1102"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1187"/>
         <source>Sectionable</source>
         <comment>sectional terminal element type</comment>
         <translation>Rozpojiteľná</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1104"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1189"/>
         <source>Diode</source>
         <comment>diode terminal element type</comment>
         <translation>Dióda</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1106"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1191"/>
         <source>Ground</source>
         <comment>ground terminal element type</comment>
         <translation>Zem</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1108"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1193"/>
         <source>Anti-parallel diodes</source>
         <comment>anti-parallel diodes terminal element type</comment>
         <translation>Antiparalelné diódy</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1110"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1195"/>
         <source>Resistor</source>
         <comment>resistor terminal element type</comment>
         <translation>Rezistor</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1112"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1197"/>
         <source>Varistor</source>
         <comment>varistor terminal element type</comment>
         <translation>Varistor</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1114"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1199"/>
         <source>Test socket</source>
         <comment>test socket terminal element type</comment>
         <translation>Skúšobná zdierka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1116"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1201"/>
         <source>Diode (reversed)</source>
         <comment>reversed diode terminal element type</comment>
         <translation>Dióda (opačne zapojená)</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1176"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1196"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1261"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1281"/>
         <source>Not specified</source>
         <comment>no terminal form chosen</comment>
         <translation>Nešpecifikované</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1178"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1263"/>
         <source>2-conductor feed-through terminal</source>
         <comment>terminal form</comment>
         <translation>2-vodičová priechodná svorka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1180"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1265"/>
         <source>3-conductor feed-through terminal</source>
         <comment>terminal form</comment>
         <translation>3-vodičová priechodná svorka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1182"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1267"/>
         <source>4-conductor feed-through terminal</source>
         <comment>terminal form</comment>
         <translation>4-vodičová priechodná svorka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1184"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1269"/>
         <source>Multi-level terminal</source>
         <comment>terminal form</comment>
         <translation>Viacúrovňová svorka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1186"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1271"/>
         <source>Sectionable terminal</source>
         <comment>terminal form</comment>
         <translation>Rozpojiteľná svorka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1188"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1273"/>
         <source>Fuse terminal</source>
         <comment>terminal form</comment>
         <translation>Poistková svorka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1190"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1275"/>
         <source>Terminal block</source>
         <comment>terminal form</comment>
         <translation>Radová svorka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1192"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1277"/>
         <source>Sensor/actuator terminal</source>
         <comment>terminal form</comment>
         <translation>Svorka pre senzory/akčné členy</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1194"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1279"/>
         <source>Pluggable terminal</source>
         <comment>terminal form</comment>
         <translation>Zásuvná svorka</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1231"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1235"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1316"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1320"/>
         <source>Generic</source>
         <comment>generic terminal element function</comment>
         <translation>Všeobecná</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1232"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1317"/>
         <source>Phase</source>
         <comment>phase terminal element function</comment>
         <translation>Fáza</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1233"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1318"/>
         <source>Neutral</source>
         <comment>neutral terminal element function</comment>
         <translation>Nulová</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1525"/>
-        <location filename="../sources/properties/elementdata.cpp" line="1537"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1610"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1622"/>
         <source>Digital input</source>
         <translation>Digitálny vstup</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1527"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1612"/>
         <source>Digital output</source>
         <translation>Digitálny výstup</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1529"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1614"/>
         <source>Analogue input</source>
         <translation>Analógový vstup</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1531"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1616"/>
         <source>Analogue output</source>
         <translation>Analógový výstup</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1533"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1618"/>
         <source>Universal input</source>
         <translation>Univerzálny vstup</translation>
     </message>
     <message>
-        <location filename="../sources/properties/elementdata.cpp" line="1535"/>
+        <location filename="../sources/properties/elementdata.cpp" line="1620"/>
         <source>Universal output</source>
         <translation>Univerzálny výstup</translation>
     </message>
@@ -34183,15 +34594,15 @@ Chcete ho nahradiť?</translation>
         <translation>Rozloženie konektorov</translation>
     </message>
     <message>
-        <location filename="../sources/conductorproperties.cpp" line="1337"/>
-        <location filename="../sources/qetapp.cpp" line="3504"/>
+        <location filename="../sources/conductorproperties.cpp" line="1400"/>
+        <location filename="../sources/qetapp.cpp" line="3509"/>
         <location filename="../sources/ElementsCollection/elementslocation.cpp" line="406"/>
-        <location filename="../sources/factory/elementpicturefactory.cpp" line="983"/>
+        <location filename="../sources/factory/elementpicturefactory.cpp" line="1042"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="420"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="546"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="581"/>
         <location filename="../sources/SearchAndReplace/searchandreplaceworker.cpp" line="610"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="426"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="429"/>
         <location filename="../sources/titleblock/templatelocation.cpp" line="114"/>
         <source>this is an error in the code</source>
         <translation>Toto je chyba v kóde</translation>
@@ -34277,7 +34688,7 @@ Please download it by following the link and unzip it in the installation folder
 Stiahnite si ho pomocou uvedeného odkazu a rozbaľte ho do inštalačného priečinka.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/terminalnumberingdialog.cpp" line="233"/>
+        <location filename="../sources/ui/terminalnumberingdialog.cpp" line="259"/>
         <source>Automatic terminal numbering</source>
         <translation>Automatické číslovanie svoriek</translation>
     </message>
@@ -34300,7 +34711,7 @@ Stiahnite si ho pomocou uvedeného odkazu a rozbaľte ho do inštalačného prie
         <translation>Presunúť list</translation>
     </message>
     <message>
-        <location filename="../sources/undocommand/removediagramcommand.cpp" line="36"/>
+        <location filename="../sources/undocommand/removediagramcommand.cpp" line="64"/>
         <source>Delete a sheet</source>
         <comment>undo command text</comment>
         <translation>Zmazať list</translation>
@@ -34377,7 +34788,7 @@ Stiahnite si ho pomocou uvedeného odkazu a rozbaľte ho do inštalačného prie
     <message>
         <location filename="../sources/elementtextsmover.cpp" line="174"/>
         <location filename="../sources/scripting/qetscriptapi.cpp" line="956"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5269"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5301"/>
         <source>Move %1</source>
         <translation>Presunúť %1</translation>
     </message>
@@ -34537,7 +34948,7 @@ Stiahnite si ho pomocou uvedeného odkazu a rozbaľte ho do inštalačného prie
         <translation>Upraviť rezervnú svorku %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="151"/>
+        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="152"/>
         <source>Align %n objects to the grid</source>
         <translation>
             <numerusform>Zarovnať %n objekt na mriežku</numerusform>
@@ -34546,7 +34957,7 @@ Stiahnite si ho pomocou uvedeného odkazu a rozbaľte ho do inštalačného prie
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="201"/>
+        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="202"/>
         <source>Distribute %n items</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -34555,7 +34966,7 @@ Stiahnite si ho pomocou uvedeného odkazu a rozbaľte ho do inštalačného prie
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="296"/>
+        <location filename="../sources/undocommand/alignselectioncommand.cpp" line="297"/>
         <source>Align %n items</source>
         <translation>
             <numerusform>Zarovnať %n položku</numerusform>
@@ -34569,99 +34980,99 @@ Stiahnite si ho pomocou uvedeného odkazu a rozbaľte ho do inštalačného prie
         <translation>vložiť %1</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1407"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1481"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1426"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1500"/>
         <source>Edit the conductor properties</source>
         <translation>Upraviť vlastnosti vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1880"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1904"/>
         <source>Route a group of conductors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2495"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2519"/>
         <source>Edit a text</source>
         <translation>Upraviť text</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2518"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2542"/>
         <source>Change the color of a text</source>
         <translation>Upraviť farbu textu</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2536"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2560"/>
         <source>Rotate a text</source>
         <translation>Otočiť text</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3012"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3044"/>
         <source>Edit line of a form</source>
         <translation>Upraviť čiaru tvaru</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3024"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3056"/>
         <source>Edit filling a form</source>
         <translation>Upraviť výplň tvaru</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3032"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3064"/>
         <source>Rotate a shape</source>
         <translation>Otočiť tvar</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3239"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3357"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3271"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3389"/>
         <source>Change the shape of %1</source>
         <translation>Zmeniť tvar %1</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3385"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3417"/>
         <source>Close/Open %1</source>
         <translation>Zavrieť/Otvoriť %1</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="4813"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="4845"/>
         <source>Change terminal plan layout</source>
         <translation>Zmeniť rozloženie plánu svoriek</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5168"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5200"/>
         <source>Change table query</source>
         <translation>Zmeniť dopyt tabuľky</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5679"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5711"/>
         <source>Resize an image</source>
         <translation>Zmeniť veľkosť obrázka</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5705"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5737"/>
         <source>Rotate an image</source>
         <translation>Otočiť obrázok</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6081"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6113"/>
         <source>Edit element text</source>
         <translation>Upraviť text prvku</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6227"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6259"/>
         <source>Automatically number an element</source>
         <translation>Automaticky očíslovať prvok</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6269"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6301"/>
         <source>Renumber elements (%1)</source>
         <translation>Prečíslovať prvky (%1)</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="7215"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="7250"/>
         <source>Search and replace</source>
         <translation>Vyhľadať a nahradiť</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="7513"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="7550"/>
         <location filename="../sources/scripting/qetscripting.cpp" line="156"/>
         <location filename="../sources/scripting/qetscripting.cpp" line="241"/>
         <source>Script</source>
@@ -34719,7 +35130,7 @@ Ak ju chcete povoliť: prejdite na Konfigurácia QElectroTech &gt; Všeobecné &
         <translation>Zrušiť uzamknutie názvu prvku</translation>
     </message>
     <message>
-        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1277"/>
+        <location filename="../sources/ui/configpage/projectconfigpages.cpp" line="1324"/>
         <source>Sheet</source>
         <translation>List</translation>
     </message>
@@ -35649,13 +36060,13 @@ Ak ju chcete povoliť: prejdite na Konfigurácia QElectroTech &gt; Všeobecné &
         <translation>Zadať typ prístroja %1</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="136"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="145"/>
         <source>%1: keep this drawing</source>
         <comment>a part of a device type</comment>
         <translation>%1: ponechať si túto kresbu</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="139"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="148"/>
         <source>This drawing has %n terminal(s), which do not fit this part.</source>
         <translation>
             <numerusform>Tento výkres obsahuje %n svorku, ktorá k tomuto dielu nepasuje.</numerusform>
@@ -35664,38 +36075,38 @@ Ak ju chcete povoliť: prejdite na Konfigurácia QElectroTech &gt; Všeobecné &
         </translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="144"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="153"/>
         <source>%1: use the type&apos;s drawing</source>
         <comment>a part of a device type</comment>
         <translation>%1: použiť vykreslenie typu</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="169"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="178"/>
         <source>This folio cannot be changed.</source>
         <translation>Tento list nemožno zmeniť.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="177"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="186"/>
         <source>The device type gives no usable drawing for this part.</source>
         <translation>Typ prístroja neposkytuje žiadny použiteľný výkres pre tento diel.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="184"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="193"/>
         <source>The drawing of this part could not be read.</source>
         <translation>Výkres tohto dielu sa nedal prečítať.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="190"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="199"/>
         <source>This drawing has other terminals than the symbol, and the symbol is wired: disconnect its wires first.</source>
         <translation>Tento výkres obsahuje iné svorky než symbol, pričom symbol je zapojený – najprv odpojte jeho vodiče.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="197"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="206"/>
         <source>A terminal of this symbol belongs to a bridge or a strip, so it cannot be replaced.</source>
         <translation>Svorka s týmto symbolom patrí k prepojke alebo lište, preto ju nemožno vymeniť.</translation>
     </message>
     <message>
-        <location filename="../sources/devicetype/devicetypeassign.cpp" line="241"/>
+        <location filename="../sources/devicetype/devicetypeassign.cpp" line="250"/>
         <source>Give a symbol the terminals of its part</source>
         <translation>Priraďte symbolu vývody jeho súčiastky</translation>
     </message>
@@ -35800,17 +36211,17 @@ Ako ich chcete umiestniť?</translation>
         <translation>Upraviť typ prístroja %1</translation>
     </message>
     <message>
-        <location filename="../sources/replacesymbols.cpp" line="162"/>
+        <location filename="../sources/replacesymbols.cpp" line="166"/>
         <source>A terminal to replace is bridged or belongs to a multi-level terminal.</source>
         <translation>Svorka, ktorá sa má vymeniť, je prepojená alebo patrí k viacúrovňovej svorke.</translation>
     </message>
     <message>
-        <location filename="../sources/replacesymbols.cpp" line="170"/>
+        <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>The symbol could not be added to the project.</source>
         <translation>Symbol sa nepodarilo pridať do projektu.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/replacesymbols.cpp" line="174"/>
+        <location filename="../sources/replacesymbols.cpp" line="178"/>
         <source>Replace %n symbol(s)</source>
         <translation>
             <numerusform>Nahradiť %n symbol</numerusform>
@@ -35819,29 +36230,29 @@ Ako ich chcete umiestniť?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/replacesymbols.cpp" line="190"/>
+        <location filename="../sources/replacesymbols.cpp" line="197"/>
         <source>The symbol could not be loaded.</source>
         <translation>Symbol sa nepodarilo načítať.</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="488"/>
+        <location filename="../sources/reports/projectreports.cpp" line="490"/>
         <source>The project has no database.</source>
         <translation>Projekt nemá databázu.</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="563"/>
+        <location filename="../sources/reports/projectreports.cpp" line="565"/>
         <source>Cannot write the file.</source>
         <translation>Súbor sa nedá uložiť.</translation>
     </message>
     <message>
-        <location filename="../sources/reports/projectreports.cpp" line="661"/>
+        <location filename="../sources/reports/projectreports.cpp" line="663"/>
         <source>Page %1 of %2</source>
         <comment>project report</comment>
         <translation>Strana %1 z %2</translation>
     </message>
     <message>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="590"/>
-        <location filename="../sources/ui/placelabelpartdialog.cpp" line="691"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="610"/>
+        <location filename="../sources/ui/placelabelpartdialog.cpp" line="712"/>
         <source>Set the label and the part</source>
         <translation>Nastavte označenie a diel</translation>
     </message>
@@ -36172,6 +36583,7 @@ Ako ich chcete umiestniť?</translation>
         <translation type="unfinished">Čítanie listu %1 z %2...</translation>
     </message>
     <message>
+        <location filename="../sources/TerminalStrip/ui/jointerminaldialog.cpp" line="439"/>
         <location filename="../sources/TerminalStrip/UndoCommand/jointerminalscommand.cpp" line="31"/>
         <source>Join as one terminal block</source>
         <translation type="unfinished"></translation>
@@ -36187,7 +36599,7 @@ Ako ich chcete umiestniť?</translation>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="531"/>
+        <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="538"/>
         <source>Straighten %n branches</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -36196,7 +36608,7 @@ Ako ich chcete umiestniť?</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="626"/>
+        <location filename="../sources/undocommand/branchlayoutcommand.cpp" line="633"/>
         <source>Spread %n branches evenly</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -36207,6 +36619,18 @@ Ako ich chcete umiestniť?</translation>
     <message>
         <location filename="../sources/materiallist/materialonlinecatalog.cpp" line="96"/>
         <source>Cannot create cache directory: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="37"/>
+        <source>Keep the routes of wires</source>
+        <comment>undo caption</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/undocommand/keepwireroutescommand.cpp" line="38"/>
+        <source>Do not keep the routes of wires</source>
+        <comment>undo caption</comment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -36770,12 +37194,12 @@ nič sa nezmenilo.</translation>
 <context>
     <name>RenumberConductorsCommand</name>
     <message>
-        <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="127"/>
+        <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="130"/>
         <source>frozen</source>
         <translation>zmrazené</translation>
     </message>
     <message>
-        <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="131"/>
+        <location filename="../sources/autoNum/renumberconductorscommand.cpp" line="134"/>
         <source>reaches a folio not chosen</source>
         <translation>dostane sa k nezvolenému listu</translation>
     </message>
@@ -37987,45 +38411,45 @@ qet.addText(f, &quot;Text&quot;, 40, 40);</translation>
         <translation>Prvky svorkovnice</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="466"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="469"/>
         <source>Select the elements of this sheet</source>
         <translation>Vyberte prvky v tomto liste</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="467"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="470"/>
         <source>Select the conductors of this sheet</source>
         <translation>Vyberte vodiče v tomto liste</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="468"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="471"/>
         <source>Select the texts of this sheet</source>
         <translation>Vyberte texty v tomto liste</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1141"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1142"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1151"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1152"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1172"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1180"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1199"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1209"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1263"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1144"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1145"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1154"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1155"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1175"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1183"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1202"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1212"/>
         <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1266"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1273"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1269"/>
         <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1276"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1303"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1304"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1312"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1313"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1356"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1357"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1365"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1366"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1388"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1389"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1397"/>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1398"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1279"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1306"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1307"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1315"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1316"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1359"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1360"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1368"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1369"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1391"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1392"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1400"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="1401"/>
         <source> [edited]</source>
         <translation> [upravené]</translation>
     </message>
@@ -38035,7 +38459,7 @@ qet.addText(f, &quot;Text&quot;, 40, 40);</translation>
         <translation>Vodiče</translation>
     </message>
     <message>
-        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="364"/>
+        <location filename="../sources/SearchAndReplace/ui/searchandreplacewidget.cpp" line="367"/>
         <source>Unknown</source>
         <translation>Neznámy</translation>
     </message>
@@ -41638,8 +42062,26 @@ Ostatné polia sa nepoužívajú.</translation>
         <comment>medium of a terminal, in a sentence</comment>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="787"/>
+        <source>A wire cannot be connected to a nozzle: a nozzle takes a pipe.</source>
+        <comment>connection refused between an electrical terminal and a nozzle</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="791"/>
+        <source>A line joins two terminals of the same medium: these connect different media (%1, %2).</source>
+        <comment>connection refused between terminals of different media</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="797"/>
+        <source>This nozzle is already connected: a nozzle takes one pipe. To branch a pipe, use a tee symbol.</source>
+        <comment>pipe refused by a nozzle already connected</comment>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
-        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="780"/>
+        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="802"/>
         <source>This terminal already has %n conductors, the project&apos;s limit. Add a terminal to connect one more conductor.</source>
         <comment>wire refused by the wires-per-terminal limit</comment>
         <translation>
@@ -41647,18 +42089,6 @@ Ostatné polia sa nepoužívajú.</translation>
             <numerusform>Táto svorka už obsahuje %n vodiče, čo je limit projektu. Pridajte svorku na pripojenie ďalšieho vodiča.</numerusform>
             <numerusform>Táto svorka už obsahuje %n vodičov, čo je limit projektu. Pridajte svorku na pripojenie ďalšieho vodiča.</numerusform>
         </translation>
-    </message>
-    <message>
-        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="786"/>
-        <source>These terminals connect different media (%1, %2): the project&apos;s wiring rules do not join them.</source>
-        <comment>connection refused between terminals of different media</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../sources/qetgraphicsitem/terminal.cpp" line="798"/>
-        <source>These terminals connect different media (%1, %2).</source>
-        <comment>connection between terminals of different media</comment>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -44956,22 +45386,22 @@ Možno použiť nasledujúce premenné:
 <context>
     <name>WireNumberPattern</name>
     <message>
-        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="423"/>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="426"/>
         <source>Unknown field %1</source>
         <translation>Neznáme pole %1</translation>
     </message>
     <message>
-        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="432"/>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="435"/>
         <source>%1 is too wide: %2 digits at most</source>
         <translation>%1 je príliš široké: najviac %2 číslic</translation>
     </message>
     <message>
-        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="440"/>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="443"/>
         <source>The pattern needs the counter {n}</source>
         <translation>Vzor vyžaduje počítadlo {n}</translation>
     </message>
     <message>
-        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="725"/>
+        <location filename="../sources/autoNum/wirenumberpattern.cpp" line="731"/>
         <source>Number wires by pattern</source>
         <translation>Číslovať vodiče podľa vzoru</translation>
     </message>
@@ -45198,35 +45628,35 @@ Možno použiť nasledujúce premenné:
 <context>
     <name>WiringListExport</name>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="350"/>
-        <location filename="../sources/wiringlistexport.cpp" line="373"/>
-        <location filename="../sources/wiringlistexport.cpp" line="381"/>
+        <location filename="../sources/wiringlistexport.cpp" line="360"/>
+        <location filename="../sources/wiringlistexport.cpp" line="383"/>
+        <location filename="../sources/wiringlistexport.cpp" line="391"/>
         <source>Error</source>
         <translation>Chyba</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="350"/>
+        <location filename="../sources/wiringlistexport.cpp" line="360"/>
         <source>Unable to read the project&apos;s in-memory structure.</source>
         <translation>Nepodarilo sa prečítať štruktúru projektu v pamäti.</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="356"/>
+        <location filename="../sources/wiringlistexport.cpp" line="366"/>
         <source>Export the wiring diagram</source>
         <translation>Exportovať schému zapojenia</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="358"/>
+        <location filename="../sources/wiringlistexport.cpp" line="368"/>
         <source>CSV files (*.csv)</source>
         <translation>Súbory CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="374"/>
-        <location filename="../sources/wiringlistexport.cpp" line="381"/>
+        <location filename="../sources/wiringlistexport.cpp" line="384"/>
+        <location filename="../sources/wiringlistexport.cpp" line="391"/>
         <source>Unable to open the file for writing.</source>
         <translation>Súbor sa nepodarilo otvoriť na zápis.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/wiringlistexport.cpp" line="393"/>
+        <location filename="../sources/wiringlistexport.cpp" line="403"/>
         <source>Note: %n junction(s) have rows that still end at a junction: no source connection set, or no way on to follow.</source>
         <translation>
             <numerusform>Poznámka: %n spojenie má riadky, ktoré stále končia na spoji: nie je nastavené zdrojové pripojenie alebo nie je možné ďalej pokračovať.</numerusform>
@@ -45235,72 +45665,72 @@ Možno použiť nasledujúce premenné:
         </translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="577"/>
+        <location filename="../sources/wiringlistexport.cpp" line="587"/>
         <source>Page</source>
         <comment>Wiring list CSV header</comment>
         <translation>Strana</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="578"/>
+        <location filename="../sources/wiringlistexport.cpp" line="588"/>
         <source>Component 1</source>
         <comment>Wiring list CSV header</comment>
         <translation>Komponent 1</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="579"/>
+        <location filename="../sources/wiringlistexport.cpp" line="589"/>
         <source>Terminal 1</source>
         <comment>Wiring list CSV header</comment>
         <translation>Svorka 1</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="580"/>
+        <location filename="../sources/wiringlistexport.cpp" line="590"/>
         <source>Component 2</source>
         <comment>Wiring list CSV header</comment>
         <translation>Komponent 2</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="581"/>
+        <location filename="../sources/wiringlistexport.cpp" line="591"/>
         <source>Terminal 2</source>
         <comment>Wiring list CSV header</comment>
         <translation>Svorka 2</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="582"/>
+        <location filename="../sources/wiringlistexport.cpp" line="592"/>
         <source>Voltage / Protocol</source>
         <comment>Wiring list CSV header</comment>
         <translation>Napätie/Protokol</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="583"/>
+        <location filename="../sources/wiringlistexport.cpp" line="593"/>
         <source>Wire color</source>
         <comment>Wiring list CSV header</comment>
         <translation>Farba vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="584"/>
+        <location filename="../sources/wiringlistexport.cpp" line="594"/>
         <source>Wire section</source>
         <comment>Wiring list CSV header</comment>
         <translation>Prierez vodiča</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="585"/>
+        <location filename="../sources/wiringlistexport.cpp" line="595"/>
         <source>Function</source>
         <comment>Wiring list CSV header</comment>
         <translation>Funkcia</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="586"/>
+        <location filename="../sources/wiringlistexport.cpp" line="596"/>
         <source>Cable</source>
         <comment>Wiring list CSV header</comment>
         <translation>Kábel</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="398"/>
+        <location filename="../sources/wiringlistexport.cpp" line="408"/>
         <source>Export successful</source>
         <translation>Export bol úspešný</translation>
     </message>
     <message>
-        <location filename="../sources/wiringlistexport.cpp" line="389"/>
+        <location filename="../sources/wiringlistexport.cpp" line="399"/>
         <source>The wiring diagram has been successfully exported !</source>
         <translation>Schéma zapojenia bola úspešne exportovaná!</translation>
     </message>
@@ -45321,82 +45751,87 @@ Možno použiť nasledujúce premenné:
 <context>
     <name>XRefDisplayDialog</name>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="42"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="45"/>
         <source>Relay contact display</source>
         <translation>Zobrazenie stavu kontaktov relé</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="46"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="49"/>
         <source>The contact display keeps its electrical links. For a manual position, Shift-drag the display on the folio, or enter the offset of its top left corner from the symbol.</source>
         <translation>Zobrazenie kontaktu si zachováva svoje elektrické prepojenia. Ak ho chcete umiestniť manuálne, presuňte ho na výkrese pomocou myši so stlačeným klávesom Shift, prípadne zadajte posun jeho ľavého horného rohu vzhľadom na symbol.</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="53"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="56"/>
         <source>Cross</source>
         <translation>Kríž</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="54"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="57"/>
         <source>Contact symbols</source>
         <translation>Kontaktné symboly</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="56"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
+        <source>Draw nothing (project setting)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
         <source>Appearance</source>
         <translation>Vzhľad</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="59"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="64"/>
         <source>Under device label</source>
         <translation>Pod štítkom prístroja</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="60"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="65"/>
         <source>Below symbol</source>
         <translation>Symbol nižšie</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="61"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="66"/>
         <source>Folio footer</source>
         <translation>Päta listu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="62"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="67"/>
         <source>Manual position</source>
         <translation>Manuálna poloha</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="64"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="69"/>
         <source>Position</source>
         <translation>Poloha</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="74"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="79"/>
         <source>Line thickness</source>
         <translation>Hrúbka čiary</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="75"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="80"/>
         <source>Gap below symbol</source>
         <translation>Medzera pod symbolom</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="78"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="83"/>
         <source>Manual offset X</source>
         <translation>Manuálny posun X</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="79"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="84"/>
         <source>Manual offset Y</source>
         <translation>Manuálny posun Y</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="81"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="86"/>
         <source>Show defined contacts even when not linked</source>
         <translation>Zobraziť definované kontakty, aj keď nie sú prepojené</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="86"/>
+        <location filename="../sources/ui/xrefdisplaydialog.cpp" line="91"/>
         <source>Use the project setting</source>
         <translation>Použiť nastavenie projektu</translation>
     </message>
@@ -45494,42 +45929,47 @@ Možno použiť nasledujúce premenné:
         <translation>Zobraziť kríž</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="200"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="191"/>
+        <source>Draw nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="207"/>
         <source>Label cross reference</source>
         <translation>Štítok krížových odkazov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="220"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="227"/>
         <source>Master</source>
         <translation>Nadriadený</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="230"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="237"/>
         <source>%f-%l%c</source>
         <translation>%f-%l%c</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="237"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="244"/>
         <source>Choose the font and size of the cable cross-reference text</source>
         <translation>Vyberte písmo a veľkosť textu krížových odkazov káblov</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="240"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="247"/>
         <source>Font…</source>
         <translation>Písmo…</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="263"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="270"/>
         <source>Slave</source>
         <translation>Podriadený</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="273"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="280"/>
         <source>(%f-%l%c)</source>
         <translation>(%f-%l%c)</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="282"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="289"/>
         <source>Create your own text using the following variables:
 %f: the sheet number
 %F: the sheet label
@@ -45548,27 +45988,27 @@ Možno použiť nasledujúce premenné:
 %T: názov listu</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="301"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="308"/>
         <source>Option display cross</source>
         <translation>Voľba pre zobrazenie kríža</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="307"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="314"/>
         <source>Show the power contacts in the cross</source>
         <translation>Zobraziť výkonové kontakty v kríži</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="316"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="323"/>
         <source>Prefix of power contacts :</source>
         <translation>Predpona výkonových kontaktov:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="323"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="330"/>
         <source>Prefix delayed contacts :</source>
         <translation>Predpona oneskorených kontaktov:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.ui" line="336"/>
+        <location filename="../sources/ui/xrefpropertieswidget.ui" line="343"/>
         <source>Prefix changeover contacts :</source>
         <translation>Predpona prepínacích kontaktov:</translation>
     </message>
@@ -45644,23 +46084,23 @@ Možno použiť nasledujúce premenné:
         <translation>Textové pole</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="317"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="323"/>
         <source>Text:</source>
         <translation>Text:</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="325"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="331"/>
         <source>Font and size: those of the cable texts</source>
         <translation>Typ a veľkosť písma: zhodné s textami v kábloch</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="331"/>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="395"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="337"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="401"/>
         <source>Font and size: %1, %2 pt</source>
         <translation>Písmo a veľkosť: %1, %2 pt</translation>
     </message>
     <message>
-        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="390"/>
+        <location filename="../sources/ui/xrefpropertieswidget.cpp" line="396"/>
         <source>Font of the cross-reference text</source>
         <translation>Písmo textu krížového odkazu</translation>
     </message>
@@ -46005,27 +46445,27 @@ Do you want to replace it?</source>
 <context>
     <name>projectDataBase</name>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="3023"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="3081"/>
         <source>The query is empty.</source>
         <translation>Dopyt je prázdny.</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="3030"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="3088"/>
         <source>Only a single SELECT query is allowed (the &apos;;&apos; character may only appear at the very end).</source>
         <translation>Je povolený iba jeden dotaz SELECT (znak „;“ sa môže objaviť len na samom konci).</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="3045"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="3103"/>
         <source>Only read-only queries (SELECT or WITH ... SELECT) are allowed.</source>
         <translation>Povolené sú iba dopyty určené len na čítanie (SELECT alebo WITH ... SELECT).</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="10152"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="10369"/>
         <source>Export the internal project database</source>
         <translation>Exportovať vnútornú projektovú databázu</translation>
     </message>
     <message>
-        <location filename="../sources/dataBase/projectdatabase.cpp" line="10159"/>
+        <location filename="../sources/dataBase/projectdatabase.cpp" line="10376"/>
         <source>untitled</source>
         <translation>Bez názvu</translation>
     </message>
