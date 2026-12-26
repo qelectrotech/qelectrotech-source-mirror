@@ -594,6 +594,28 @@ class tst_routedwirepath : public QObject
 		QCOMPARE(d.read->pathPoints(), d.saved);
 	}
 
+		/// Shaped for its symbols standing another way only: the saved path
+		/// is drawn where they are now, and is again after undoing a reset
+	void undoingAResetOfAWireShapedElsewhereDrawsTheSavedPath()
+	{
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		const Detoured d = detoured(project, diagram);
+		QVERIFY(d.read);
+		QVERIFY(d.saved != d.plain);
+		moveBy(d.second, QPointF(-400, 0));
+		QVERIFY(d.read->moveSegment(1, 0, -30));
+		moveBy(d.second, QPointF(400, 0));
+		QCOMPARE(d.read->pathPoints(), d.saved);
+
+		diagram->undoStack().push(new ResetConductorCommand(
+			{{d.read, d.read->profiles()}}, {{d.read, d.read->savedRoute()}}));
+		QCOMPARE(d.read->pathPoints(), d.plain);
+		diagram->undoStack().undo();
+		QCOMPARE(d.read->pathPoints(), d.saved);
+	}
+
 	void anEndBackGiveOrTakeRoundingDrawsTheSavedPath()
 	{
 		QETProject project;

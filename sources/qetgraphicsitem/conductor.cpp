@@ -15,7 +15,6 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include <algorithm>
 #include <qetgraphicsitem/conductor.h>
 #include <palettegraphicsview.h>
 #include <shownkinds.h>
@@ -71,6 +70,16 @@ namespace {
 	const Diagram *s_hop_candidates_diagram = nullptr;
 	quint64 s_hop_candidates_generation = 0;
 	QVector<HopCandidate> s_hop_candidates;
+
+		/// Whether someone shaped the wire, for its symbols standing as
+		/// they do now or another way: undoing their move brings it back
+	bool hasShape(const ConductorProfilesGroup &profiles)
+	{
+		return std::any_of(profiles.cbegin(), profiles.cend(),
+						   [](const ConductorProfile &profile) {
+			return !profile.isNull();
+		});
+	}
 }
 
 #define PR(x) qDebug() << #x " = " << x;
@@ -337,8 +346,7 @@ void Conductor::restoreProfiles(const ConductorProfilesGroup &profiles)
 */
 void Conductor::applyKeptRoute()
 {
-	modified_path = std::any_of(conductor_profiles.cbegin(), conductor_profiles.cend(),
-								[](const ConductorProfile &profile) {return !profile.isNull();});
+	modified_path = hasShape(conductor_profiles);
 	if (const ConductorProfile *route = keptRoute())
 		followRoute(*route);
 	else
@@ -1913,8 +1921,8 @@ Conductor::SavedRoute Conductor::savedRoute() const
 /**
 	@brief Conductor::restoreSavedRoute
 	Remember @p route as this wire's saved path again (undoing Reset
-	conductors), and draw it if the wire is not reshaped and its ends are
-	where the path was saved.
+	conductors), and draw it if the wire has no shape for the way its ends
+	stand now and they are where the path was saved.
 */
 void Conductor::restoreSavedRoute(const SavedRoute &route)
 {
@@ -1923,8 +1931,12 @@ void Conductor::restoreSavedRoute(const SavedRoute &route)
 	m_routed_end2 = route.end2;
 	m_routed_o1 = route.o1;
 	m_routed_o2 = route.o2;
-	if (!modified_path && useRoutedPath(terminal1 -> dockConductor(), terminal1 -> orientation(),
-										terminal2 -> dockConductor(), terminal2 -> orientation()))
+		//As updatePath() routes it: a shape for its symbols standing another
+		//way does not count, except in a project whose wires keep their route
+	const bool automatic = !modified_path
+			|| (!keepsRoute() && conductor_profiles[currentPathType()].isNull());
+	if (automatic && useRoutedPath(terminal1 -> dockConductor(), terminal1 -> orientation(),
+								   terminal2 -> dockConductor(), terminal2 -> orientation()))
 		storePath();
 }
 
@@ -2710,11 +2722,7 @@ void Conductor::setProfile(const ConductorProfile &cp, Qt::Corner path_type) {
 	if (currentPathType() == path_type) {
 		if (conductor_profiles[path_type].isNull()) {
 			generateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
-				//Shaped all the same when it has a shape for its symbols
-				//standing another way: undoing their move brings it back
-			modified_path = std::any_of(
-						conductor_profiles.cbegin(), conductor_profiles.cend(),
-						[](const ConductorProfile &profile) {return !profile.isNull();});
+			modified_path = hasShape(conductor_profiles);
 			storePath();
 		} else {
 			updateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
@@ -3830,7 +3838,7 @@ void Conductor::setProfiles(const ConductorProfilesGroup &cpg) {
 	}
 	if (conductor_profiles[currentPathType()].isNull()) {
 		generateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
-		modified_path = false;
+		modified_path = hasShape(conductor_profiles);
 		storePath();
 	} else {
 		updateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
