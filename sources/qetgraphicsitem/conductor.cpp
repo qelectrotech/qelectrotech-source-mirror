@@ -1921,8 +1921,8 @@ Conductor::SavedRoute Conductor::savedRoute() const
 /**
 	@brief Conductor::restoreSavedRoute
 	Remember @p route as this wire's saved path again (undoing Reset
-	conductors), and draw it if the wire is not reshaped and its ends are
-	where the path was saved.
+	conductors), and draw it if the wire has no shape for the way its ends
+	stand now and they are where the path was saved.
 */
 void Conductor::restoreSavedRoute(const SavedRoute &route)
 {
@@ -1931,8 +1931,12 @@ void Conductor::restoreSavedRoute(const SavedRoute &route)
 	m_routed_end2 = route.end2;
 	m_routed_o1 = route.o1;
 	m_routed_o2 = route.o2;
-	if (!modified_path && useRoutedPath(terminal1 -> dockConductor(), terminal1 -> orientation(),
-										terminal2 -> dockConductor(), terminal2 -> orientation()))
+		//As updatePath() routes it: a shape for its symbols standing another
+		//way does not count, except in a project whose wires keep their route
+	const bool automatic = !modified_path
+			|| (!keepsRoute() && conductor_profiles[currentPathType()].isNull());
+	if (automatic && useRoutedPath(terminal1 -> dockConductor(), terminal1 -> orientation(),
+								   terminal2 -> dockConductor(), terminal2 -> orientation()))
 		storePath();
 }
 
