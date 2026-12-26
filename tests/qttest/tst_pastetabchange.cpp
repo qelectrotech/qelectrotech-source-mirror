@@ -132,9 +132,12 @@ private slots:
 		QTest::addColumn<bool>("changes_folio");
 		QTest::addColumn<int>("pastes");
 		for (const char *format : {"qet", "qetz", "qetdb"}) {
-			QTest::addRow("%s, a copy", format) << format << false << true << 1;
-			QTest::addRow("%s, a move", format) << format << true << true << 1;
-			QTest::addRow("%s, a move on its folio", format) << format << true << false << 1;
+			QTest::addRow("%s, a copy", format)
+					<< format << false << true << 1;
+			QTest::addRow("%s, a move", format)
+					<< format << true << true << 1;
+			QTest::addRow("%s, a move on its folio", format)
+					<< format << true << false << 1;
 		}
 		QTest::addRow("Ctrl+V twice") << "qet" << true << true << 2;
 	}
@@ -188,11 +191,14 @@ private slots:
 		QCOMPARE(project_view->currentDiagram(), to);
 
 		Element *pasted = nullptr;
+		const QString kept_formula = keeps_links ? formula : QString();
+		const int kept_links = keeps_links ? contacts.size() : 0;
 		for (Element *e : to->diagram()->elements())
 			if (e->linkType() == Element::Master && !stayed.contains(e)
 				&& e->location() == original->location()
-				&& e->linkedElements().size() == (keeps_links ? contacts.size() : 0)
-				&& information(e, QETInformation::ELMT_FORMULA) == (keeps_links ? formula : QString()))
+				&& e->linkedElements().size() == kept_links
+				&& information(e, QETInformation::ELMT_FORMULA)
+						== kept_formula)
 				pasted = e;
 		QVERIFY(pasted);
 		if (keeps_links) {
@@ -208,7 +214,7 @@ private slots:
 		QCOMPARE(to->diagram()->elements().size(), count - 1);
 		project->undoStack()->redo();
 		QCOMPARE(project_view->currentDiagram(), to);
-		QCOMPARE(pasted->linkedElements().size(), keeps_links ? contacts.size() : 0);
+		QCOMPARE(pasted->linkedElements().size(), kept_links);
 		project->undoStack()->undo();
 		project->undoStack()->undo();
 		QCOMPARE(original->linkedElements().size(), contacts.size());
@@ -261,7 +267,8 @@ private slots:
 		project_view->removeDiagram(from, true);
 		QCoreApplication::processEvents();
 		QCOMPARE(removed->elements().size(), count);
-		QVERIFY(project_view->currentDiagram()->diagram()->eventInterfaceIsRunning());
+		QVERIFY(project_view->currentDiagram()->diagram()
+						->eventInterfaceIsRunning());
 
 		project_view->project()->undoStack()->undo();
 		QCoreApplication::processEvents();
@@ -269,7 +276,37 @@ private slots:
 		for (DiagramView *view : project_view->diagram_views())
 			running += view->diagram()->eventInterfaceIsRunning();
 		QCOMPARE(running, 1);
-		QVERIFY(project_view->currentDiagram()->diagram()->eventInterfaceIsRunning());
+		QVERIFY(project_view->currentDiagram()->diagram()
+						->eventInterfaceIsRunning());
+		close(project_view);
+	}
+
+		/// A paste kept in its column goes on in it
+	void aLockedAxisStaysLocked()
+	{
+		CutPaste::setKeepsLinks(true);
+		ProjectView *project_view = open("qet");
+		QVERIFY(project_view);
+		Element *original = coil(project_view);
+		QVERIFY(original);
+		DiagramView *from = project_view->currentDiagram();
+		DiagramView *to = project_view->diagram_views().last();
+		cut(original, from);
+		QVERIFY(paste());
+		QTest::keyClick(from->viewport(), Qt::Key_X);
+		project_view->showDiagram(to);
+		QCoreApplication::processEvents();
+		QVERIFY(to->diagram()->eventInterfaceIsRunning());
+
+		for (const QPoint &pos : {QPoint(60, 60), QPoint(160, 120)}) {
+			QTest::mouseMove(to->viewport(), pos);
+			QCoreApplication::processEvents();
+			Element *carried = nullptr;
+			for (Element *e : to->diagram()->elements())
+				if (e->uuid() == original->uuid()) carried = e;
+			QVERIFY(carried);
+			QCOMPARE(carried->pos().x(), original->pos().x());
+		}
 		close(project_view);
 	}
 

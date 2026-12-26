@@ -429,6 +429,24 @@ void DiagramEventAddPaste::updateEffectivePosition()
 	updateHelpLines();
 }
 
+/**
+	@brief DiagramEventAddPaste::setLocks
+	Keep the paste in the column (@p x) or in the row (@p y) it was copied
+	from. Without a baseline yet the group stands at its original position,
+	and the first mouse move takes the lock into account.
+*/
+void DiagramEventAddPaste::setLocks(bool x, bool y)
+{
+	m_lock_x = x;
+	m_lock_y = y;
+	if (m_baseline_captured) {
+		updateEffectivePosition();
+	} else {
+		updateHelpLines();
+	}
+	showHint();
+}
+
 void DiagramEventAddPaste::updateHelpLines()
 {
 	if (!m_diagram) return;
@@ -580,6 +598,8 @@ void DiagramEventAddPaste::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
 	if (!m_running) return;
 	m_current_pos = event->scenePos();
+		//Taken before a locked axis changes the position
+	if (!m_baseline_captured) moveTo(m_current_pos);
 	updateEffectivePosition();
 	event->setAccepted(true);
 }
@@ -616,17 +636,13 @@ void DiagramEventAddPaste::keyPressEvent(QKeyEvent *event)
 	if (!m_running) return;
 
 	if (matchesShortcut(event, QStringLiteral("diagrameditor.paste_lock_x"))) {
-		m_lock_x = !m_lock_x;
-		updateEffectivePosition();
-		showHint();
+		setLocks(!m_lock_x, m_lock_y);
 		event->setAccepted(true);
 		return;
 	}
 
 	if (matchesShortcut(event, QStringLiteral("diagrameditor.paste_lock_y"))) {
-		m_lock_y = !m_lock_y;
-		updateEffectivePosition();
-		showHint();
+		setLocks(m_lock_x, !m_lock_y);
 		event->setAccepted(true);
 		return;
 	}

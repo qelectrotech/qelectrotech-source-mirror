@@ -111,6 +111,9 @@ class DiagramEventAddPaste : public DiagramEventInterface
 			///A copy dragged off its original (InPlace) stays on its folio
 		QString fragment() const {return m_fragment;}
 		PastePlacement placement() const {return m_placement;}
+		bool xIsLocked() const {return m_lock_x;}
+		bool yIsLocked() const {return m_lock_y;}
+		void setLocks(bool x, bool y);
 
 	private:
 		void moveTo(const QPointF &scene_pos);

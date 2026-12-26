@@ -198,6 +198,8 @@ class ProjectView : public QWidget
 			/// The paste to take up on the folio shown, see carryPasteOn()
 		QString m_carried_paste;
 		bool m_carried_at_origin = false;
+		bool m_carried_lock_x = false;
+		bool m_carried_lock_y = false;
 		QList<DiagramView *> m_diagram_view_list;
 };
 

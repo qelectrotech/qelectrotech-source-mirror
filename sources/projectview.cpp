@@ -1464,6 +1464,8 @@ void ProjectView::tabChanged(int tab_id)
 		m_carried_paste = paste->fragment();
 		m_carried_at_origin =
 				paste->placement() == DiagramEventAddPaste::AtOrigin;
+		m_carried_lock_x = paste->xIsLocked();
+		m_carried_lock_y = paste->yIsLocked();
 	}
 	previous->diagram()->clearEventInterface();
 
@@ -1491,12 +1493,16 @@ void ProjectView::carryPasteOn()
 		//The pointer is on the tabs: from the middle of the folio, the
 		//items join it at its first move over the folio. It is left there:
 		//the button may still be down on the tab, which would follow it
-	shown->diagram()->setEventInterface(new DiagramEventAddPaste(
+	auto *paste = new DiagramEventAddPaste(
 			shown->diagram(),
 			shown->mapToScene(shown->viewport()->rect().center()),
 			m_carried_at_origin ? DiagramEventAddPaste::AtOrigin
 								: DiagramEventAddPaste::UnderCursor,
-			fragment, false));
+			fragment, false);
+	shown->diagram()->setEventInterface(paste);
+	if (paste->isRunning() && (m_carried_lock_x || m_carried_lock_y)) {
+		paste->setLocks(m_carried_lock_x, m_carried_lock_y);
+	}
 	shown->setFocus(Qt::OtherFocusReason);
 }
 
