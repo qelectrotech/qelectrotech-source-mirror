@@ -1917,8 +1917,10 @@ QPair<Terminal *, Terminal *> junctionChainNeighbours(Terminal *at)
 	@brief Terminal::shiftInSymbol
 	Move the terminal by @p offset in the coordinates of its symbol, as its
 	definition moved it: the symbol's insertion point moved (see
-	Element::followMovedOrigin()). The attached conductors are not told:
-	the symbol moves back by the same offset right after.
+	Element::followMovedOrigin()) or the terminal itself did (see
+	Element::followMovedTerminals()). The attached conductors are not told:
+	in the first case the symbol moves back by the same offset right after,
+	in the second they are redrawn once all the terminals moved.
 */
 void Terminal::shiftInSymbol(const QPointF &offset)
 {

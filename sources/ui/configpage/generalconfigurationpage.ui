@@ -1579,6 +1579,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_edit_follows_moved_terminals_cb">
+            <property name="text">
+             <string>Saving an edited element moves the terminals of the placed ones</string>
+            </property>
+            <property name="toolTip">
+             <string>When terminals were moved in the element editor, for example by scaling the element, the placed elements are redrawn at once and their conductors follow. Unticked by default: such an element keeps its old drawing until the project is opened again. An element with a terminal added, removed or turned keeps it in any case.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QLabel" name="label_4">
             <property name="text">
              <string>Element may include information about its authors, license, or other useful information. Specify the default value of this textfield for new elements below:</string>

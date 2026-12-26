@@ -441,6 +441,7 @@ bool QETElementEditor::toLocation(const ElementsLocation &location)
 
 	if (!m_opened_from_file && location.isProject() && location == m_location)
 		m_article_source = location.xml();
+	const QDomElement previous = location.xml().cloneNode(true).toElement();
 	if (!location.setXml(definitionForSave())) {
 		QET::QetMessageBox::critical(this,
 									 tr("Error", "message box title"),
@@ -469,7 +470,7 @@ bool QETElementEditor::toLocation(const ElementsLocation &location)
 	m_article_source = location.xml();
 	if (location.isProject())
 		location.project()->setModified(true);
-	redrawPlacedElements(location);
+	redrawPlacedElements(location, previous);
 	return(true);
 }
 
@@ -481,22 +482,34 @@ bool QETElementEditor::toLocation(const ElementsLocation &location)
 	every open project that took the element from there gets the new
 	version (as "Update elements from the collections" does for it alone)
 	and its placed elements are redrawn. A new size or hotspot is taken
-	over; an element whose terminals moved keeps its old drawing.
+	over. An element whose terminals changed keeps its old drawing, unless
+	they only moved and Element::editFollowsMovedTerminals() is on: then
+	they move on the folio too, with their conductors
+	(Element::followMovedTerminals()).
 	@param saved : the location just written
+	@param previous : what was there before, for the texts of the placed
+	elements to follow; may be null
 */
-void QETElementEditor::redrawPlacedElements(const ElementsLocation &saved)
+void QETElementEditor::redrawPlacedElements(const ElementsLocation &saved,
+					    const QDomElement &previous)
 {
-	const auto redraw = [](QETProject *project, const ElementsLocation &copy) {
+	const bool follow = Element::editFollowsMovedTerminals();
+	const auto redraw = [follow](QETProject *project, const ElementsLocation &copy,
+				     const QDomElement &previous) {
 		ElementPictureFactory::instance()->dropCache(copy);
 		for (Diagram *diagram : project->builtFolios())
 			for (Element *element : diagram->elements())
-				if (element->location() == copy)
+				if (element->location() == copy
+					&& element->reloadPicture(true)
+						== Element::ReloadPictureResult::GeometryChanged
+					&& follow
+					&& element->followMovedTerminals(previous))
 					element->reloadPicture(true);
 	};
 
 	if (saved.isProject()) {
 		if (QETProject *project = saved.project())
-			redraw(project, saved);
+			redraw(project, saved, previous);
 		return;
 	}
 	if (!saved.isFileSystem() || !ElementsLocation::findsAndEditsCollectionSource())
@@ -509,9 +522,10 @@ void QETElementEditor::redrawPlacedElements(const ElementsLocation &saved)
 		for (const QETProject::OutdatedElement &outdated : project->outdatedElements()) {
 			if (outdated.source.fileSystemPath() != saved_path)
 				continue;
+			const QDomElement embedded = outdated.embedded.xml().cloneNode(true).toElement();
 			project->updateElement(outdated);
 			project->setModified(true);
-			redraw(project, outdated.embedded);
+			redraw(project, outdated.embedded, embedded);
 		}
 	}
 }

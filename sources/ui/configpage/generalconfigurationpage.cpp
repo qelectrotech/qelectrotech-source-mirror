@@ -212,6 +212,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_editor_sizes_mm_cb->setChecked(LengthSpinBox::sizesInMm());
 	ui->m_edit_collection_source_cb->setChecked(ElementsLocation::findsAndEditsCollectionSource());
 	ui->m_update_follows_moved_origin_cb->setChecked(Element::updateFollowsMovedOrigin());
+	ui->m_edit_follows_moved_terminals_cb->setChecked(Element::editFollowsMovedTerminals());
 	ui->m_selection_frame_radius_sb->setValue(QGIUtility::selectionFrameRadius());
 	ui->m_strong_selection_cb->setChecked(QGIUtility::strongSelection());
 	ui->m_pick_nearest_symbol_cb->setChecked(QGIUtility::pickNearestSymbol());
@@ -684,6 +685,7 @@ void GeneralConfigurationPage::applyConf()
 	LengthSpinBox::setSizesInMm(ui->m_editor_sizes_mm_cb->isChecked());
 	ElementsLocation::setFindsAndEditsCollectionSource(ui->m_edit_collection_source_cb->isChecked());
 	Element::setUpdateFollowsMovedOrigin(ui->m_update_follows_moved_origin_cb->isChecked());
+	Element::setEditFollowsMovedTerminals(ui->m_edit_follows_moved_terminals_cb->isChecked());
 	QGIUtility::setSelectionFrameRadius(ui->m_selection_frame_radius_sb->value());
 	QGIUtility::setStrongSelection(ui->m_strong_selection_cb->isChecked());
 	QGIUtility::setPickNearestSymbol(ui->m_pick_nearest_symbol_cb->isChecked());

@@ -274,11 +274,17 @@ class Element : public QetGraphicsItem
 		bool canUseFootprintDrawing(const ElementsLocation &location) const;
 		bool setFootprintDrawing(const ElementsLocation &location);
 		bool followMovedOrigin();
+		bool followMovedTerminals(const QDomElement &previous);
 			/// Whether updating the elements from the collections moves a
 			/// placed symbol whose insertion point moved, so that its
 			/// terminals stay where they are: off unless set
 		static bool updateFollowsMovedOrigin();
 		static void setUpdateFollowsMovedOrigin(bool follows);
+			/// Whether saving a symbol in the element editor moves the
+			/// terminals of the placed ones to where it has them now:
+			/// off unless set
+		static bool editFollowsMovedTerminals();
+		static void setEditFollowsMovedTerminals(bool follows);
 		virtual void setHighlighted(bool);
 		void showAsJumpTarget();
 		bool isShownAsJumpTarget() const { return m_jump_highlight > 0; }
