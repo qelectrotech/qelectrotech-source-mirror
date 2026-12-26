@@ -755,6 +755,10 @@ qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
 qet_add_app_test(tst_pastepreviewlabels tst_pastepreviewlabels.cpp)
 # Cut and paste keeps the label and the links (discussion #1174).
 qet_add_app_test(tst_cutpastelinks tst_cutpastelinks.cpp)
+# A paste still on the mouse goes on to the folio shown (after #2260).
+qet_add_app_test(tst_pastetabchange tst_pastetabchange.cpp)
+target_compile_definitions(tst_pastetabchange PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
 # The picture of a device for a cabinet layout, on its symbol, and its
