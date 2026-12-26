@@ -18,6 +18,7 @@
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "diagram.h"
+#include "diagramcommands.h"
 #include "elementsmover.h"
 #include "factory/elementfactory.h"
 #include "qetapptest.h"
@@ -117,6 +118,46 @@ private slots:
 			const int before = stack->index();
 			drag(diagram, {first}, {600, 0});
 			QVERIFY(wire->moveSegment(1, 0, -30));
+			QVERIFY(stack->index() > before + 1);
+			while (stack->index() > before) stack->undo();
+			QCOMPARE(drawn(wire), route);
+
+			project.setFilePath(file);
+			QVERIFY(project.write().isOk());
+		}
+		QETProject project(file);
+		project.loadFolios();
+		const auto wires = project.diagrams().first()->conductors();
+		QCOMPARE(wires.size(), 1);
+		QCOMPARE(drawn(wires.first()), route);
+	}
+
+		/// Reset where it has no shape, it has the one of the other side again
+	void theShapeIsSavedAfterUndoingAReset()
+	{
+		QTemporaryDir dir;
+		const QString file = dir.filePath(QStringLiteral("wire.qet"));
+		Points route;
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			Element *first = place(project, diagram, {100, 300});
+			Element *second = place(project, diagram, {400, 300});
+			QVERIFY(first && second);
+			auto *wire = new Conductor(top(first), top(second));
+			diagram->addItem(wire);
+			const QPointF a = top(first)->dockConductor();
+			const QPointF b = top(second)->dockConductor();
+			route = {a, {a.x(), 100}, {250, 100},
+					 {250, 180}, {b.x(), 180}, b};
+			QVERIFY(wire->setPathPoints(route));
+
+			QUndoStack *stack = project.undoStack();
+			const int before = stack->index();
+			drag(diagram, {first}, {600, 0});
+			QHash<Conductor *, ConductorProfilesGroup> shapes;
+			shapes.insert(wire, wire->profiles());
+			stack->push(new ResetConductorCommand(shapes));
 			QVERIFY(stack->index() > before + 1);
 			while (stack->index() > before) stack->undo();
 			QCOMPARE(drawn(wire), route);
