@@ -62,6 +62,8 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 namespace
 {
 	constexpr int kBlockRole = Qt::UserRole;
@@ -1560,6 +1562,27 @@ void ElementArticlesWidget::refreshMaterialCache() const
 	m_material_cache_path = path;
 	m_material_cache_mtime = fi.lastModified();
 	m_material_cache_size = fi.size();
+
+		//Built once for each version of the file: a catalogue may hold more
+		//than 100 000 parts, and this is used at every selection change.
+	const auto collect = [this](const QString &column, QStringList *values, QSet<QString> *folded) {
+		values->clear();
+		folded->clear();
+		for (const MaterialRecord &rec : std::as_const(m_material_cache.records)) {
+			const QString value = rec.value(column).trimmed();
+			if (value.isEmpty()) {
+				continue;
+			}
+			const QString key = value.toCaseFolded();
+			if (!folded->contains(key)) {
+				folded->insert(key);
+				values->append(value);
+			}
+		}
+		values->sort(Qt::CaseInsensitive);
+	};
+	collect(QStringLiteral("designation"), &m_material_designations, &m_material_designations_folded);
+	collect(QStringLiteral("category"), &m_material_categories, &m_material_categories_folded);
 }
 
 /**
@@ -1616,38 +1639,42 @@ void ElementArticlesWidget::mergeMaterialListSuggestions()
 		return;
 	}
 
-	QStringList material_designations;
-	QStringList material_categories;
-	for (const MaterialRecord &rec : std::as_const(m_material_cache.records)) {
-		const QString desig = rec.value(QStringLiteral("designation")).trimmed();
-		if (!desig.isEmpty() && !material_designations.contains(desig, Qt::CaseInsensitive)) {
-			material_designations.append(desig);
-		}
-		const QString cat = rec.value(QStringLiteral("category")).trimmed();
-		if (!cat.isEmpty() && !material_categories.contains(cat, Qt::CaseInsensitive)) {
-			material_categories.append(cat);
-		}
-	}
-
-	auto mergeInto = [](ElementInfoPartWidget *part, const QStringList &extra) {
-		if (!part || extra.isEmpty()) {
+		//The list of the file is already sorted and free of duplicates: only
+		//the few values it does not hold are sorted and merged into it.
+	auto mergeInto = [](ElementInfoPartWidget *part, const QStringList &from_file,
+						const QSet<QString> &from_file_folded) {
+		if (!part || from_file.isEmpty()) {
 			return;
 		}
-		QStringList merged = part->suggestions();
-		for (const QString &val : extra) {
-			if (!merged.contains(val, Qt::CaseInsensitive)) {
-				merged.append(val);
+		QStringList others;
+		QSet<QString> others_folded;
+		const QStringList current = part->suggestions();
+		for (const QString &val : current) {
+			const QString key = val.toCaseFolded();
+			if (!from_file_folded.contains(key) && !others_folded.contains(key)) {
+				others_folded.insert(key);
+				others.append(val);
 			}
 		}
-		merged.sort(Qt::CaseInsensitive);
+
+		QStringList merged = from_file;
+		if (!others.isEmpty()) {
+			others.sort(Qt::CaseInsensitive);
+			const qsizetype middle = merged.size();
+			merged.append(others);
+			std::inplace_merge(merged.begin(), merged.begin() + middle, merged.end(),
+							   [](const QString &a, const QString &b) {
+				return a.compare(b, Qt::CaseInsensitive) < 0;
+			});
+		}
 		part->setSuggestions(merged);
 	};
 
 	for (int block = 0; block < kBlockCount; ++block) {
 		mergeInto(partForKey(MaterialList::elementInfoKey(QStringLiteral("designation"), block)),
-				  material_designations);
+				  m_material_designations, m_material_designations_folded);
 		mergeInto(partForKey(MaterialList::elementInfoKey(QStringLiteral("category"), block)),
-				  material_categories);
+				  m_material_categories, m_material_categories_folded);
 	}
 }
 

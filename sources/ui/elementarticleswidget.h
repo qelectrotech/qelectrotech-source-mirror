@@ -132,6 +132,12 @@ class ElementArticlesWidget : public AbstractElementPropertiesEditorWidget
 		mutable QDateTime m_material_cache_mtime;
 		mutable qint64 m_material_cache_size = -1;
 		mutable MaterialListData m_material_cache;
+			///The article numbers and categories of m_material_cache, sorted
+			///and without duplicates, and the same case folded for lookups
+		mutable QStringList m_material_designations;
+		mutable QSet<QString> m_material_designations_folded;
+		mutable QStringList m_material_categories;
+		mutable QSet<QString> m_material_categories_folded;
 		QMap<QString, QString> m_loaded_values;
 		QMap<QString, QString> m_pending_extra_info;
 		bool m_ui_built = false;
