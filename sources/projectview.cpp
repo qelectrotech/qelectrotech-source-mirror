@@ -429,6 +429,15 @@ QString ProjectView::askUserForFilePath(bool assign) {
 	// with the GTK dialog, and still means a .qetz.
 	bool zipped = selected_filter == qetz_filter;
 	bool database = selected_filter == qetdb_filter;
+		//The browser does not tell which file type was picked: there the
+		//extension of the name given decides, a .qet stays a .qet
+	if (BrowserFile::isBrowserPath(chosen)
+		&& (chosen.endsWith(".qet", Qt::CaseInsensitive)
+			|| chosen.endsWith(".qetz", Qt::CaseInsensitive)
+			|| chosen.endsWith(".qetdb", Qt::CaseInsensitive))) {
+		zipped = false;
+		database = false;
+	}
 	for (;;) {
 		if (filepath.endsWith(".qetz", Qt::CaseInsensitive)) {
 			filepath.chop(5);
