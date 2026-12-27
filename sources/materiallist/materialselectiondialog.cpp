@@ -551,6 +551,8 @@ void MaterialSelectionDialog::rebuildTree()
 		: 0;
 
 	ui->m_tree_widget->clear();
+		//Sorted once when it is filled, rather than at each line added
+	ui->m_tree_widget->setSortingEnabled(false);
 
 	const QStringList tokens = ui->m_search_edit->text()
 			.simplified()
@@ -605,6 +607,7 @@ void MaterialSelectionDialog::rebuildTree()
 			item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 			item->setData(0, SourceRowRole, row);
 		}
+		ui->m_tree_widget->setSortingEnabled(true);
 	}
 	else
 	{
@@ -635,6 +638,8 @@ void MaterialSelectionDialog::rebuildTree()
 				child->setData(0, SourceRowRole, row);
 			}
 		}
+
+		ui->m_tree_widget->setSortingEnabled(true);
 
 		if (!tokens.isEmpty() || !filter_val.isEmpty() || group_names.size() <= 3) {
 			ui->m_tree_widget->expandAll();
