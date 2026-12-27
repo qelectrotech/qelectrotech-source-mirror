@@ -68,8 +68,10 @@ SQLITE_OBJECT=$SQLITE_DIR/qet_sqlite3.o
 if [ ! -f "$SQLITE_OBJECT" ]; then
 	mkdir -p "$SQLITE_DIR/include"
 	qtbase_sqlite=https://raw.githubusercontent.com/qt/qtbase/v$QT_VERSION/src/3rdparty/sqlite
-	curl -fsSL -o "$SQLITE_DIR/sqlite3.c" "$qtbase_sqlite/sqlite3.c"
-	curl -fsSL -o "$SQLITE_DIR/sqlite3_original.h" "$qtbase_sqlite/sqlite3.h"
+		# GitHub answers 503 at times: try again for a while
+	fetch=(curl -fsSL --retry 6 --retry-all-errors)
+	"${fetch[@]}" -o "$SQLITE_DIR/sqlite3.c" "$qtbase_sqlite/sqlite3.c"
+	"${fetch[@]}" -o "$SQLITE_DIR/sqlite3_original.h" "$qtbase_sqlite/sqlite3.h"
 	sqlite_flags=(-O2 -pthread -DNDEBUG
 		-DSQLITE_ENABLE_COLUMN_METADATA
 		-DSQLITE_ENABLE_FTS3 -DSQLITE_ENABLE_FTS3_PARENTHESIS
