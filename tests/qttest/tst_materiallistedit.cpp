@@ -73,6 +73,7 @@ class tst_materiallistedit : public QObject
 		void testEnglishHeaderInAnotherLanguage();
 		void testDoubledColumnsAreMerged();
 		void testDoubledColumnsInConflictAreKept();
+		void testFilterValuesOrderAndSearch();
 };
 
 void tst_materiallistedit::testUpdateRecordPreservesRowsAndExtra()
@@ -806,6 +807,62 @@ void tst_materiallistedit::testDoubledColumnsInConflictAreKept()
 	QCOMPARE(data.records.at(0).value(QStringLiteral("designation")), QStringLiteral("A"));
 	QCOMPARE(data.records.at(0).value(QStringLiteral("designation_2")), QStringLiteral("B"));
 	QCOMPARE(data.records.at(1).value(QStringLiteral("designation_2")), QStringLiteral("C"));
+}
+
+void tst_materiallistedit::testFilterValuesOrderAndSearch()
+{
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString path = dir.filePath(QStringLiteral("voltages.csv"));
+	{
+		QFile f(path);
+		QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+		f.write("designation;description;voltage_rating\n"
+				"A-1;Contactor;500 V\n"
+				"A-2;Contactor;5V\n"
+				"A-3;Contactor;48V AC\n"
+				"A-4;Relay;48 VAC\n"
+				"A-5;Relay;500V\n"
+				"A-6;Relay;0,6 kV\n"
+				"A-7;Relay;\n"
+				"A-8;Relay;PoE\n");
+	}
+
+	MaterialSelectionDialog dialog(path);
+	auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	auto *group = dialog.findChild<QComboBox *>(QStringLiteral("m_group_combo"));
+	auto *field = dialog.findChild<QComboBox *>(QStringLiteral("m_filter_field_combo"));
+	auto *value = dialog.findChild<QComboBox *>(QStringLiteral("m_filter_value_combo"));
+	auto *search = dialog.findChild<QLineEdit *>(QStringLiteral("m_search_edit"));
+	QVERIFY(tree && group && field && value && search);
+	group->setCurrentIndex(0);
+	field->setCurrentIndex(field->findData(QStringLiteral("voltage_rating")));
+
+	const auto offered = [value]() {
+		QStringList texts;	// without "All"
+		for (int i = 1; i < value->count(); ++i) texts << value->itemData(i).toString();
+		return texts;
+	};
+		//By number, and "500 V" with "500V"
+	QCOMPARE(offered(), QStringList({QStringLiteral("5V"), QStringLiteral("48V AC"),
+									 QStringLiteral("500 V"), QStringLiteral("0,6 kV"),
+									 QStringLiteral("PoE"), QStringLiteral("__empty__")}));
+	value->setCurrentIndex(3);
+	QCOMPARE(tree->topLevelItemCount(), 2);
+
+		//Only what the search leaves, the value in use kept
+	search->setText(QStringLiteral("contactor"));
+	QCOMPARE(offered(), QStringList({QStringLiteral("5V"), QStringLiteral("48V AC"),
+									 QStringLiteral("500 V")}));
+	QCOMPARE(value->currentIndex(), 3);
+	QCOMPARE(tree->topLevelItemCount(), 1);
+	search->setText(QStringLiteral("PoE"));
+	QCOMPARE(offered(), QStringList({QStringLiteral("500 V"), QStringLiteral("PoE")}));
+	QCOMPARE(value->currentIndex(), 1);
+	QCOMPARE(tree->topLevelItemCount(), 0);
+	search->clear();
+	QCOMPARE(value->currentIndex(), 3);
+	QCOMPARE(tree->topLevelItemCount(), 2);
 }
 
 QET_APP_TEST_MAIN(tst_materiallistedit)

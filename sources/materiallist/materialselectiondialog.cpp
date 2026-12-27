@@ -31,6 +31,7 @@
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QClipboard>
+#include <QCollator>
 #include <QComboBox>
 #include <QCompleter>
 #include <QDialogButtonBox>
@@ -322,6 +323,70 @@ QString articleNumberLabel(const MaterialRecord &record)
 	return num;
 }
 
+/**
+	@return @p value as the filter compares it: without the case, nor the
+	spaces except between two digits. "500 V" and "500V" are one value.
+*/
+QString filterKey(const QString &value)
+{
+	const QString text = value.simplified();
+	QString key;
+	key.reserve(text.size());
+	for (int i = 0; i < text.size(); ++i)
+	{
+			//simplified() leaves no space at the ends
+		if (text.at(i) == QLatin1Char(' ')
+			&& !(text.at(i - 1).isDigit() && text.at(i + 1).isDigit())) {
+			continue;
+		}
+		key.append(text.at(i));
+	}
+	return key.toCaseFolded();
+}
+
+/// A value the filter offers
+struct FilterValue
+{
+	QString key;
+	QString text;
+	bool has_number = false;
+	double number = 0;	///< the number the text starts with, in V, A or W
+};
+
+FilterValue filterValue(const QString &key, const QString &text)
+{
+	FilterValue value{key, text};
+	int end = 0;
+	bool decimal = false;
+	while (end < text.size())
+	{
+		const QChar c = text.at(end);
+		if (c >= QLatin1Char('0') && c <= QLatin1Char('9')) {
+			++end;
+		} else if (!decimal && end > 0
+				   && (c == QLatin1Char(',') || c == QLatin1Char('.'))) {
+			decimal = true;
+			++end;
+		} else {
+			break;
+		}
+	}
+	if (end > 0) {
+		value.number = text.left(end).replace(QLatin1Char(','), QLatin1Char('.')).toDouble(&value.has_number);
+			//500 mA comes before 1 A, 1 kV after 690 V
+		const QString unit = text.mid(end).trimmed();
+		if (unit.size() > 1 && QStringLiteral("VAW").contains(unit.at(1)))
+		{
+			if (unit.at(0) == QLatin1Char('m')) {
+				value.number /= 1000;
+			} else if (unit.at(0) == QLatin1Char('k')) {
+				value.number *= 1000;
+			}
+		}
+	}
+	return value;
+}
+
 } // namespace
 
 /**
@@ -380,8 +445,11 @@ MaterialSelectionDialog::MaterialSelectionDialog(const QString &path,
 
 	ui->m_filter_field_combo->addItem(tr("Off"), QString());
 
-	connect(ui->m_search_edit, &QLineEdit::textChanged,
-			this, &MaterialSelectionDialog::filterUpdated);
+	connect(ui->m_search_edit, &QLineEdit::textChanged, this, [this]() {
+			//The filter only offers what the search leaves
+		populateFilterValues(ui->m_filter_value_combo->currentData().toString());
+		filterUpdated();
+	});
 	connect(ui->m_group_combo, &QComboBox::currentIndexChanged,
 			this, &MaterialSelectionDialog::filterUpdated);
 	connect(ui->m_filter_field_combo, &QComboBox::currentIndexChanged,
@@ -509,35 +577,60 @@ void MaterialSelectionDialog::populateFilterValues(const QString &keep_value)
 	ui->m_filter_value_combo->setEnabled(m_edit_mode == EditMode::View);
 	ui->m_filter_value_combo->addItem(tr("All"), QString());
 
-	QStringList values;
-	QSet<QString> known;	// the values, case folded: a catalogue may have one per article
+	const QStringList tokens = ui->m_search_edit->text()
+			.simplified()
+			.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+	const QStringList cols = effectiveColumns();
+	const QString empty_value = QStringLiteral("__empty__");
+	const QString keep_key = keep_value == empty_value ? QString() : filterKey(keep_value);
+
+	QList<FilterValue> values;
+	QSet<QString> known;	// the keys: a catalogue may have one value per article
 	bool has_empty = false;
 	for (const MaterialRecord &record : std::as_const(m_data.records))
 	{
 		const QString val = record.value(field).trimmed();
-		if (val.isEmpty()) {
+		const QString key = filterKey(val);
+		if (key.isEmpty() ? has_empty : known.contains(key)) {
+			continue;
+		}
+			//The value in use stays, even if the search leaves nothing of it
+		const bool kept = key.isEmpty() ? keep_value == empty_value : key == keep_key;
+		if (!kept && !recordMatchesTokens(record, cols, tokens)) {
+			continue;
+		}
+		if (key.isEmpty()) {
 			has_empty = true;
 		} else {
-			const QString key = val.toCaseFolded();
-			if (!known.contains(key)) {
-				known.insert(key);
-				values.append(val);
-			}
+			known.insert(key);
+			values.append(filterValue(key, val));
 		}
 	}
-	std::sort(values.begin(), values.end(), [](const QString &a, const QString &b) {
-		return QString::compare(a, b, Qt::CaseInsensitive) < 0;
+
+		//By number first (5 V, 48 V, 500 V), then the texts
+	QCollator collator;
+	collator.setNumericMode(true);
+	collator.setCaseSensitivity(Qt::CaseInsensitive);
+	std::sort(values.begin(), values.end(), [&collator](const FilterValue &a, const FilterValue &b) {
+		if (a.has_number != b.has_number) return a.has_number;
+		if (a.has_number && a.number != b.number) return a.number < b.number;
+		return collator.compare(a.key, b.key) < 0;
 	});
 
-	for (const QString &val : std::as_const(values)) {
-		ui->m_filter_value_combo->addItem(val, val);
+	int idx = 0;
+	for (const FilterValue &value : std::as_const(values)) {
+		ui->m_filter_value_combo->addItem(value.text, value.text);
+		if (value.key == keep_key) {
+			idx = ui->m_filter_value_combo->count() - 1;
+		}
 	}
 	if (has_empty) {
-		ui->m_filter_value_combo->addItem(tr("(Empty)"), QStringLiteral("__empty__"));
+		ui->m_filter_value_combo->addItem(tr("(Empty)"), empty_value);
+		if (keep_value == empty_value) {
+			idx = ui->m_filter_value_combo->count() - 1;
+		}
 	}
-
-	const int idx = ui->m_filter_value_combo->findData(keep_value);
-	ui->m_filter_value_combo->setCurrentIndex(idx >= 0 ? idx : 0);
+	ui->m_filter_value_combo->setCurrentIndex(idx);
 }
 
 void MaterialSelectionDialog::rebuildTree()
@@ -565,6 +658,7 @@ void MaterialSelectionDialog::rebuildTree()
 	const QString group_field = ui->m_group_combo->currentData().toString();
 	const QString filter_field = ui->m_filter_field_combo->currentData().toString();
 	const QString filter_val = ui->m_filter_value_combo->currentData().toString();
+	const QString filter_key = filterKey(filter_val);
 	const QStringList cols = effectiveColumns();
 
 	ui->m_tree_widget->setRootIsDecorated(!group_field.isEmpty());
@@ -583,7 +677,7 @@ void MaterialSelectionDialog::rebuildTree()
 			if (filter_val == QStringLiteral("__empty__")) {
 				if (!val.isEmpty()) continue;
 			} else {
-				if (QString::compare(val, filter_val, Qt::CaseInsensitive) != 0) continue;
+				if (filterKey(val) != filter_key) continue;
 			}
 		}
 
