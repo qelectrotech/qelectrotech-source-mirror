@@ -11,6 +11,7 @@
 #include <QComboBox>
 #include <QFile>
 #include <QLabel>
+#include <QPrintPreviewWidget>
 #include <QPrinter>
 #include <QRegularExpression>
 #include <QTemporaryDir>
@@ -282,6 +283,30 @@ private slots:
 		QVERIFY(!result.isEmpty());
 		for (const Page &page : result)
 			QVERIFY(page.links.isEmpty());
+	}
+
+	// The preview of a PDF to scale has one page per folio too, where it cut
+	// a folio larger than the paper into tiles (bug tracker 355).
+	void previewHasOnePagePerFolioToScale()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		project.addNewDiagram();
+		project.setScale(QETProject::Scale::Mm);
+		project.setModuleMm(5.0); // 520 x 330 mm, larger than A4
+		QSettings().setValue("print/default/fitinpage", false);
+		QSettings().setValue("print/default/toscale", true);
+
+		auto printer = new QPrinter();
+		printer->setPageSize(QPageSize(QPageSize::A4));
+		printer->setPageOrientation(QPageLayout::Landscape);
+		printer->setOutputFormat(QPrinter::PdfFormat);
+		printer->setOutputFileName(m_dir.filePath(QStringLiteral("preview.pdf")));
+		ProjectPrintWindow window(&project, printer);
+		auto *preview = window.findChild<QPrintPreviewWidget *>();
+		QVERIFY(preview);
+		preview->updatePreview();
+		QCOMPARE(preview->pageCount(), 2);
 	}
 
 	// To scale, a PDF has one page per folio, whatever the paper chosen: as

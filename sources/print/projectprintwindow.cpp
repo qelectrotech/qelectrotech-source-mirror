@@ -611,6 +611,17 @@ void ProjectPrintWindow::requestPaint()
 }
 
 /**
+ * @brief ProjectPrintWindow::pdfToScale
+ * @return true for a PDF to scale, in the preview as in the file: a folio
+ * is one page, never tiles.
+ */
+bool ProjectPrintWindow::pdfToScale() const
+{
+	return m_printer->outputFormat() == QPrinter::PdfFormat
+		&& printToScale();
+}
+
+/**
  * @brief ProjectPrintWindow::pagePerFolio
  * @return true while a PDF file is written to scale: each page is then the
  * size of its folio, drawn 1:1, instead of tiles of the paper chosen. A
@@ -618,9 +629,7 @@ void ProjectPrintWindow::requestPaint()
  */
 bool ProjectPrintWindow::pagePerFolio() const
 {
-	return m_printing
-		&& m_printer->outputFormat() == QPrinter::PdfFormat
-		&& printToScale();
+	return m_printing && pdfToScale();
 }
 
 /**
@@ -670,6 +679,42 @@ QRectF ProjectPrintWindow::folioRectOnPage(Diagram *diagram) const
 			      folio * QetPrint::pixelsPerUnit(resolution, px_per_mm));
 	return QetPrint::folioRectOnPage(folio, pageLayoutOf(diagram),
 					 resolution, px_per_mm);
+}
+
+/**
+ * @brief ProjectPrintWindow::previewPdfPage
+ * Draw in the preview the page @diagram gets in a PDF written to scale.
+ * The preview widget has one paper size for all its pages, the paper
+ * chosen: the page of the folio is shown whole on it, reduced or enlarged,
+ * white on grey, with its own proportions and orientation.
+ * @param diagram
+ * @param painter : painter of the preview
+ */
+void ProjectPrintWindow::previewPdfPage(Diagram *diagram, QPainter *painter)
+{
+	const QRectF source = QRectF(diagramRect(diagram, exportProperties()));
+	const QRectF sheet(0, 0, painter->device()->width(),
+			   painter->device()->height());
+	const QPageLayout layout = pageLayoutForFolio(diagram);
+	const int resolution = m_printer->resolution();
+	const qreal px_per_mm = printToScalePxPerMm();
+	const QSizeF page = QSizeF(layout.fullRectPixels(resolution).size());
+	if (page.isEmpty() || sheet.isEmpty())
+		return;
+
+	const QRectF shown = QetPrint::pageOnSheet(page, sheet);
+	const qreal scale = shown.width() / page.width();
+	const QRectF folio = centreOnSheet()
+		? QetPrint::folioRectOnPage(source.size(), layout, resolution, px_per_mm)
+		: QRectF(QPointF(), source.size()
+				 * QetPrint::pixelsPerUnit(resolution, px_per_mm));
+
+	painter->fillRect(sheet, Qt::lightGray);
+	painter->fillRect(shown, Qt::white);
+	QetPrint::render(diagram, painter,
+			 QRectF(shown.topLeft() + folio.topLeft() * scale,
+				folio.size() * scale),
+			 source);
 }
 
 /**
@@ -733,6 +778,8 @@ void ProjectPrintWindow::printDiagram(Diagram *diagram, bool fit_page, QPainter 
 				 QRectF(0, 0, painter->device()->width(),
 					painter->device()->height()),
 				 diagram_rect);
+	} else if (pdfToScale() && !m_printing) {
+		previewPdfPage(diagram, painter);
 	} else {
 			//Print on one or several pages, tiled in folio coordinates
 			//like the page count: device pixels grow with the printer's
@@ -961,7 +1008,7 @@ QRect ProjectPrintWindow::diagramRect(Diagram *diagram, const ExportProperties &
 int ProjectPrintWindow::horizontalPagesCount(
 		Diagram *diagram, const ExportProperties &option, bool full_page) const
 {
-	if (pagePerFolio())
+	if (pdfToScale())
 		return 1;
 	const QSizeF printable_area = QetPrint::pageSizeInDrawingUnits(
 					      m_printer->pageLayout(), full_page,
@@ -985,7 +1032,7 @@ int ProjectPrintWindow::horizontalPagesCount(
 int ProjectPrintWindow::verticalPagesCount(
 		Diagram *diagram, const ExportProperties &option, bool full_page) const
 {
-	if (pagePerFolio())
+	if (pdfToScale())
 		return 1;
 	const QSizeF printable_area = QetPrint::pageSizeInDrawingUnits(
 					      m_printer->pageLayout(), full_page,
