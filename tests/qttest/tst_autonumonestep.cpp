@@ -17,8 +17,12 @@
 */
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/numerotationcontext.h"
+#include "autoNum/elementautonumschemecommand.h"
 #include "conductorautonumerotation.h"
+#include "dataBase/projectdatabase.h"
 #include "diagram.h"
+#include "diagramcommands.h"
+#include "diagramcontent.h"
 #include "factory/elementfactory.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
@@ -26,6 +30,7 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "undocommand/addgraphicsobjectcommand.h"
+#include "undocommand/deleteqgraphicsitemcommand.h"
 
 #include <QtTest>
 
@@ -216,6 +221,130 @@ private slots:
 		QCOMPARE(symbolCounter(), QStringLiteral("4"));
 		m_diagram->undoStack().undo();
 		QCOMPARE(symbolCounter(), QStringLiteral("1"));
+	}
+
+		//A symbol numbered per folio, placed in one undo step
+	Element *placeNumbered(int x)
+	{
+		auto *step = new QUndoCommand();
+		Element *element = place(QStringLiteral("four"), QPointF(x, 700));
+		new AddGraphicsObjectCommand(element, m_diagram, element->pos(), step);
+		element->setUpFormula(true, step);
+		m_diagram->undoStack().push(step);
+		return element;
+	}
+
+	void removeSymbols(const QList<Element *> &elements)
+	{
+		DiagramContent content;
+		content.m_elements = elements;
+		m_diagram->undoStack().push(
+			new DeleteQGraphicsItemCommand(m_diagram, content));
+	}
+
+		//A rule counting per folio, under the name @p name
+	void folioRule(const QString &name)
+	{
+		NumerotationContext rule;
+		rule.addValue(QStringLiteral("string"), name);
+		rule.addValue(QStringLiteral("unitfolio"), 1, 1, 1);
+		m_diagram->undoStack().push(
+			ElementAutoNumSchemeCommand::create(m_project, name, rule));
+	}
+
+		//What the folio has handed out of @p name: the value it numbers
+		//from and the one saved with the project, which must agree
+	QStringList folioCounter(const QString &name)
+	{
+		const QStringList saved = m_project->dataBase()->folioCounterValues(
+			m_diagram->uuid(), QStringLiteral("element"),
+			QStringLiteral("unitfolio"), name);
+		const QStringList used = m_diagram->m_elmt_unitfolio_max.value(name);
+		return used == saved ? used : QStringList(QStringLiteral("used and saved differ"));
+	}
+
+private slots:
+		//Undoing a placement gives its number back to the folio
+	void folioCounterFollowsUndo()
+	{
+		const QString name = QStringLiteral("U");
+		folioRule(name);
+		QCOMPARE(placeNumbered(100)->actualLabel(), QStringLiteral("U1"));
+		QCOMPARE(placeNumbered(200)->actualLabel(), QStringLiteral("U2"));
+		m_diagram->undoStack().undo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("1")));
+		m_diagram->undoStack().redo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
+		m_diagram->undoStack().undo();
+		m_diagram->undoStack().undo();
+		QCOMPARE(folioCounter(name), QStringList());
+		QCOMPARE(placeNumbered(300)->actualLabel(), QStringLiteral("U1"));
+	}
+
+		//Undoing a paste gives the numbers of the copies back to the folio
+	void folioCounterFollowsPaste()
+	{
+		const QString name = QStringLiteral("P");
+		folioRule(name);
+		Element *source = placeNumbered(1200);
+		QCOMPARE(source->actualLabel(), QStringLiteral("P1"));
+
+		Element *copy = place(QStringLiteral("four"), QPointF(1300, 700));
+		copy->setElementInformations(source->elementInformations());
+		DiagramContent content;
+		content.m_elements << copy;
+		m_diagram->undoStack().push(new PasteDiagramCommand(m_diagram, content));
+		QCOMPARE(copy->actualLabel(), QStringLiteral("P2"));
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
+		m_diagram->undoStack().undo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("1")));
+		m_diagram->undoStack().redo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
+	}
+
+		//Renumbering moves the folio's counter when it is done, not when
+		//it is prepared, and undoing it puts the counter back
+	void folioCounterFollowsRenumber()
+	{
+		const QString name = QStringLiteral("R");
+		folioRule(name);
+		placeNumbered(400);
+		Element *second = placeNumbered(500);
+		placeNumbered(600);
+		removeSymbols({second});
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("3")));
+
+		QVector<Element *> frozen;
+		auto *command = ElementAutoNumSchemeCommand::renumber(
+			m_project, name, &frozen, QStringLiteral("Renumber"));
+		QVERIFY(command);
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("3")));
+		command->redo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
+		command->undo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("3")));
+		delete command;
+	}
+
+		//A new definition of a rule numbers its symbols again: undoing it
+		//puts the folio's counter back, under the old name
+	void folioCounterFollowsEdit()
+	{
+		const QString name = QStringLiteral("E");
+		folioRule(name);
+		placeNumbered(700);
+		placeNumbered(800);
+		NumerotationContext rule;
+		rule.addValue(QStringLiteral("string"), QStringLiteral("E"));
+		rule.addValue(QStringLiteral("tenfolio"), 1, 1, 1);
+		m_diagram->undoStack().push(ElementAutoNumSchemeCommand::edit(
+			m_project, name, QStringLiteral("E new"), rule));
+		QCOMPARE(m_diagram->m_elmt_tenfolio_max.value(QStringLiteral("E new")),
+			 QStringList(QStringLiteral("02")));
+		m_diagram->undoStack().undo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
+		QVERIFY(!m_diagram->m_elmt_tenfolio_max.contains(name));
+		QVERIFY(!m_diagram->m_elmt_tenfolio_max.contains(QStringLiteral("E new")));
 	}
 };
 

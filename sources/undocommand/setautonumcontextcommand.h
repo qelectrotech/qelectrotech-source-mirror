@@ -18,10 +18,12 @@
 #ifndef SETAUTONUMCONTEXTCOMMAND_H
 #define SETAUTONUMCONTEXTCOMMAND_H
 
+#include <autoNum/assignvariables.h>
 #include <autoNum/numerotationcontext.h>
 
 #include <QUndoCommand>
 #include <functional>
+#include <optional>
 
 /**
 	@brief The SetAutoNumContextCommand class
@@ -44,6 +46,9 @@ class SetAutoNumContextCommand : public QUndoCommand
 				const NumerotationContext &new_context,
 				QUndoCommand *parent = nullptr);
 
+			/// The counter the folio keeps of its own moves with this command too
+		void setFolioCounters(const autonum::FolioCounterChange &change);
+
 		void undo() override;
 		void redo() override;
 
@@ -52,6 +57,7 @@ class SetAutoNumContextCommand : public QUndoCommand
 		QString m_key;
 		NumerotationContext m_old_context;
 		NumerotationContext m_new_context;
+		std::optional<autonum::FolioCounterChange> m_folio_counters;
 };
 
 #endif // SETAUTONUMCONTEXTCOMMAND_H

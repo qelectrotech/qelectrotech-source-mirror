@@ -41,12 +41,23 @@ SetAutoNumContextCommand::SetAutoNumContextCommand(
 	m_new_context(new_context)
 {}
 
+void SetAutoNumContextCommand::setFolioCounters(const autonum::FolioCounterChange &change)
+{
+	m_folio_counters = change;
+}
+
 void SetAutoNumContextCommand::redo()
 {
 	m_setter(m_key, m_new_context);
+	if (m_folio_counters) {
+		autonum::restoreFolioCounters(m_folio_counters->after);
+	}
 }
 
 void SetAutoNumContextCommand::undo()
 {
 	m_setter(m_key, m_old_context);
+	if (m_folio_counters) {
+		autonum::restoreFolioCounters(m_folio_counters->before);
+	}
 }

@@ -106,6 +106,7 @@ class ElementAutoNumSchemeCommand : public QUndoCommand
 				QVector<Element *> elements,
 				const QString &formula,
 				NumerotationContext *final_context,
+				QVector<autonum::FolioCounterChange> *folio_counters,
 				bool from_start = true,
 				const QUuid &scheme_id = QUuid(),
 				const QSet<QString> &reserved = QSet<QString>());
@@ -245,6 +246,8 @@ class ElementAutoNumSchemeCommand : public QUndoCommand
 		QString m_current_before;
 		QString m_current_after;
 		QVector<RenumberElementsCommand::ElementChange> m_changes;
+			/// The folios' own counters, under the title of m_before
+		QVector<autonum::FolioCounterChange> m_folio_counters;
 };
 
 #endif // ELEMENTAUTONUMSCHEMECOMMAND_H

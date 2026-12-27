@@ -21,6 +21,7 @@
 #include <diagramposition.h>
 #include "numerotationcontext.h"
 
+#include <QPointer>
 #include <QPointF>
 #include <QString>
 #include <QStringList>
@@ -196,6 +197,27 @@ namespace autonum
 	*/
 	void storeFolioSequential(Diagram *diagram, const QString &key,
 				  const sequentialNumbers &seq);
+
+	/**
+		What one folio has handed out of the element numbering @c key, at
+		each level; an empty level has handed out nothing. Undo commands
+		keep one from before and one from after what they do.
+	*/
+	struct FolioCounterState
+	{
+		QPointer<Diagram> diagram;
+		QString key;
+		QStringList unit;
+		QStringList ten;
+		QStringList hundred;
+	};
+	struct FolioCounterChange
+	{
+		FolioCounterState before;
+		FolioCounterState after;
+	};
+	FolioCounterState folioCounterState(Diagram *diagram, const QString &key);
+	void restoreFolioCounters(const FolioCounterState &state);
 	QString numerotationContextToFormula(const NumerotationContext &nc);
 	/**
 		Put back every part of a numbering rule whose counter belongs to

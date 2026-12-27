@@ -907,6 +907,40 @@ namespace autonum
 	}
 
 	/**
+		@brief folioCounterState
+		@return where @p diagram has got to in the element numbering @p key
+	*/
+	FolioCounterState folioCounterState(Diagram *diagram, const QString &key)
+	{
+		FolioCounterState state;
+		state.diagram = diagram;
+		state.key = key;
+		if (diagram) {
+			state.unit = diagram->m_elmt_unitfolio_max.value(key);
+			state.ten = diagram->m_elmt_tenfolio_max.value(key);
+			state.hundred = diagram->m_elmt_hundredfolio_max.value(key);
+		}
+		return state;
+	}
+
+	/**
+		@brief restoreFolioCounters
+		Put the folio of @p state back to where it was when
+		folioCounterState() read it, a level which had handed out nothing
+		included
+	*/
+	void restoreFolioCounters(const FolioCounterState &state)
+	{
+		if (!state.diagram) {
+			return;
+		}
+		const QString owner = QStringLiteral("element");
+		state.diagram->setFolioSeqValues(owner, QStringLiteral("unitfolio"), state.key, state.unit);
+		state.diagram->setFolioSeqValues(owner, QStringLiteral("tenfolio"), state.key, state.ten);
+		state.diagram->setFolioSeqValues(owner, QStringLiteral("hundredfolio"), state.key, state.hundred);
+	}
+
+	/**
 		@brief setSequential
 		Fill seqStruct
 		@param label : label of sequential to fill
