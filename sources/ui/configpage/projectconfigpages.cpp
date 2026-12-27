@@ -323,6 +323,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> wiresTurnAtTerminals() != m_wires_turn_at_terminals_cb -> isChecked()) {
+		m_project -> setWiresTurnAtTerminals(m_wires_turn_at_terminals_cb -> isChecked());
+		modified_project = true;
+	}
+
 	const auto designation_display = static_cast<QETProject::DesignationDisplay>(
 				m_designation_display_cb -> currentData().toInt());
 	if (m_project -> designationDisplay() != designation_display) {
@@ -503,6 +508,18 @@ void ProjectMainConfigPage::initWidgets()
 										   "conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as "
 										   "before: each version then draws them its own way.",
 										   "tooltip"));
+
+		//Wires routed automatically without the step out of a terminal
+	m_wires_turn_at_terminals_cb = new QCheckBox(tr("Disable wires automatically extending from terminals",
+													"checkbox label"));
+	m_wires_turn_at_terminals_cb -> setObjectName(QStringLiteral("wiresTurnAtTerminals"));
+	m_wires_turn_at_terminals_cb -> setToolTip(tr("A wire drawn automatically can turn at the terminal itself, "
+												  "instead of first running one grid step straight out of it. "
+												  "Two terminals side by side are then joined by a straight line. "
+												  "A wire that would cross its own symbol still goes round it. "
+												  "Changing this setting redraws the wires of the project, except "
+												  "those you reshaped.",
+												  "tooltip"));
 
 		//What the label field of an element shows
 	m_drawing_standard_label = new QLabel(tr("Drawing standard:", "label when configuring"));
@@ -839,6 +856,7 @@ void ProjectMainConfigPage::initLayout()
 	wire_hops_layout0 -> addStretch();
 	main_layout0 -> addLayout(wire_hops_layout0);
 	main_layout0 -> addWidget(m_keep_wire_shapes_cb);
+	main_layout0 -> addWidget(m_wires_turn_at_terminals_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(upright_symbol_texts_cb_);
@@ -1044,6 +1062,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_contacts_iec_cb -> setChecked(m_project -> contactsIecWay());
 	m_plant_location_cb -> setChecked(m_project -> plantAndLocationInherited());
 	m_keep_wire_shapes_cb -> setChecked(m_project -> keepsWireShapes());
+	m_wires_turn_at_terminals_cb -> setChecked(m_project -> wiresTurnAtTerminals());
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
 	m_follow_device_types_cb -> setChecked(m_project -> followDeviceTypes());
@@ -1177,6 +1196,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_contacts_iec_cb -> setDisabled(is_read_only);
 	m_plant_location_cb -> setDisabled(is_read_only);
 	m_keep_wire_shapes_cb -> setDisabled(is_read_only);
+	m_wires_turn_at_terminals_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);
 	m_wire_texts_clear_cb -> setDisabled(is_read_only);

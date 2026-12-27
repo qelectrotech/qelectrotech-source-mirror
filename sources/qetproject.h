@@ -372,6 +372,8 @@ class QETProject : public QObject
 		void setPlantAndLocationInherited(bool inherited);
 		bool keepsWireShapes() const;
 		void setKeepsWireShapes(bool keep);
+		bool wiresTurnAtTerminals() const;
+		void setWiresTurnAtTerminals(bool turn);
 			/// What the label field of a symbol shows: its label only, or
 			/// its IEC 81346 reference designation, short or full
 		enum class DesignationDisplay {Label, Short, Full};
@@ -739,6 +741,7 @@ class QETProject : public QObject
 		void readContactDirectionXml(QDomDocument &xml_project);
 		void readPlantLocationXml(QDomDocument &xml_project);
 		void readWireShapesXml(QDomDocument &xml_project);
+		void readWireEndsXml(QDomDocument &xml_project);
 		void readDesignationDisplayXml(QDomDocument &xml_project);
 		void readDeviceTypeRulesXml(QDomDocument &xml_project);
 		void readLanguagesXml(QDomDocument &xml_project);
@@ -769,6 +772,7 @@ class QETProject : public QObject
 		void writeContactDirectionXml(QDomElement &);
 		void writePlantLocationXml(QDomElement &);
 		void writeWireShapesXml(QDomElement &);
+		void writeWireEndsXml(QDomElement &);
 		void writeDesignationDisplayXml(QDomElement &);
 		void writeDeviceTypeRulesXml(QDomElement &);
 		void writeLanguagesXml(QDomElement &);
@@ -924,6 +928,9 @@ class QETProject : public QObject
 			/// Wires routed automatically are saved with their path, see
 			/// keepsWireShapes()
 		bool m_keep_wire_shapes = false;
+			/// Wires routed automatically may turn right at a terminal, see
+			/// wiresTurnAtTerminals()
+		bool m_wires_turn_at_terminals = false;
 			/// What the label field of a symbol shows (the label only for
 			/// a project saved without it), see designationDisplay()
 		DesignationDisplay m_designation_display = DesignationDisplay::Label;
