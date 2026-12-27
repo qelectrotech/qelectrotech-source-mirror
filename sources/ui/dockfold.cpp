@@ -80,7 +80,12 @@ DockFold::DockFold(QMainWindow *window, Qt::DockWidgetArea area) :
 	m_button->setIconSize(QSize(6, 10));
 	m_button->setFocusPolicy(Qt::NoFocus);
 	m_button->setCursor(Qt::PointingHandCursor);
+#ifdef Q_OS_WASM
+		//Wide enough for a finger
+	m_button->setFixedSize(20, 96);
+#else
 	m_button->setFixedSize(10, 56);
+#endif
 	m_button->hide();
 	connect(m_button, &QToolButton::clicked, this, &DockFold::toggle);
 
@@ -101,7 +106,13 @@ DockFold::DockFold(QMainWindow *window, Qt::DockWidgetArea area) :
 
 bool DockFold::enabled()
 {
-	return QSettings().value(QStringLiteral("diagrameditor/dock_fold_buttons"), false).toBool();
+		//In the browser, maybe on a tablet, room is short: on by default
+#ifdef Q_OS_WASM
+	const bool by_default = true;
+#else
+	const bool by_default = false;
+#endif
+	return QSettings().value(QStringLiteral("diagrameditor/dock_fold_buttons"), by_default).toBool();
 }
 
 void DockFold::setEnabled(bool on)

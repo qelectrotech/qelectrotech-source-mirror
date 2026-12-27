@@ -180,6 +180,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QDesktopServices>
+#include <QScreen>
 #include <QTimer>
 #include <QGuiApplication>
 #include <QPushButton>
@@ -439,6 +440,24 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 		display_menu->addAction(fold_left->action());
 		display_menu->addAction(fold_right->action());
 	}
+#ifdef Q_OS_WASM
+		//A tablet or a phone: the panels of the right side one behind the
+		//other instead of one above the other, and both sides folded, so
+		//the drawing has the page. Not over a layout the user has saved.
+	if (screen()->availableGeometry().width() < 1300
+		&& !QSettings().contains(QStringLiteral("diagrameditor/state")))
+	{
+		tabifyDockWidget(m_qdw_elmt_collection, m_selection_properties_editor);
+		tabifyDockWidget(m_selection_properties_editor, m_autonumbering_dock);
+		m_qdw_elmt_collection->raise();
+			//Once the docks have their place
+		QTimer::singleShot(200, this, [fold_left, fold_right]() {
+			for (DockFold *fold : {fold_left, fold_right})
+				if (!fold->isFolded())
+					fold->toggle();
+		});
+	}
+#endif
 
 		//If valid file path is given as arguments
 	uint opened_projects = 0;
