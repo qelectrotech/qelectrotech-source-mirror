@@ -510,14 +510,19 @@ void MaterialSelectionDialog::populateFilterValues(const QString &keep_value)
 	ui->m_filter_value_combo->addItem(tr("All"), QString());
 
 	QStringList values;
+	QSet<QString> known;	// the values, case folded: a catalogue may have one per article
 	bool has_empty = false;
 	for (const MaterialRecord &record : std::as_const(m_data.records))
 	{
 		const QString val = record.value(field).trimmed();
 		if (val.isEmpty()) {
 			has_empty = true;
-		} else if (!values.contains(val, Qt::CaseInsensitive)) {
-			values.append(val);
+		} else {
+			const QString key = val.toCaseFolded();
+			if (!known.contains(key)) {
+				known.insert(key);
+				values.append(val);
+			}
 		}
 	}
 	std::sort(values.begin(), values.end(), [](const QString &a, const QString &b) {
@@ -966,11 +971,12 @@ QList<int> MaterialSelectionDialog::selectedSourceRows() const
 			continue;
 		}
 		const int row = row_var.toInt();
-		if (row >= 0 && row < m_data.records.size() && !rows.contains(row)) {
+		if (row >= 0 && row < m_data.records.size()) {
 			rows.append(row);
 		}
 	}
 	std::sort(rows.begin(), rows.end());
+	rows.erase(std::unique(rows.begin(), rows.end()), rows.end());
 	return rows;
 }
 
