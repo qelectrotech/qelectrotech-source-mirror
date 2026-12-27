@@ -445,6 +445,11 @@ QMap<QString, QString> MaterialList::headerAliasMap()
 		}
 	}
 
+	map.insert(QStringLiteral("gtin"), QETInformation::ELMT_EAN);
+	map.insert(QStringLiteral("ean"), QETInformation::ELMT_EAN);
+	map.insert(QStringLiteral("gtin/ean"), QETInformation::ELMT_EAN);
+	map.insert(QStringLiteral("gtin / ean"), QETInformation::ELMT_EAN);
+
 	map.insert(QStringLiteral("auxiliary"), QStringLiteral("auxiliary"));
 	const QString auxiliary_label = QCoreApplication::translate("MaterialList", "Auxiliary block").toLower();
 	map.insert(auxiliary_label, QStringLiteral("auxiliary"));

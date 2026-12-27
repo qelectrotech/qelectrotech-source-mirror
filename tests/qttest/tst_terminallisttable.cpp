@@ -203,7 +203,7 @@ private slots:
 		x1->setElementInformations(info);
 		const QStringList keys{QETInformation::ELMT_DESIGNATION, QETInformation::ELMT_EAN};
 		QCOMPARE(TerminalList::toCsv(&project, keys, true, false).trimmed(),
-				 QByteArray("\xEF\xBB\xBF\"Article number\";\"EAN\"\n"
+				 QByteArray("\xEF\xBB\xBF\"Article number\";\"GTIN / EAN\"\n"
 							"\"100234\";\"4006381333931\""));
 		for (const QString &key : keys)
 			QVERIFY(!TerminalList::defaultKeys().contains(key));

@@ -450,7 +450,7 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == ELMT_MANUFACTURER_REF)            return QObject::tr("Order number");
 	else if (info == ELMT_MACHINE_MANUFACTURER_REF)    return QObject::tr("Internal number");
 	else if (info == ELMT_SUPPLIER)                    return QObject::tr("Supplier");
-	else if (info == ELMT_EAN)                         return QObject::tr("EAN");
+	else if (info == ELMT_EAN)                         return QObject::tr("GTIN / EAN");
 	else if (info == ELMT_QUANTITY)                    return QObject::tr("Quantity");
 	else if (info == ELMT_UNITY)                       return QObject::tr("Unity");
 	else if (info == ELMT_WIDTH)					   return QObject::tr("Width [mm]");

@@ -16,12 +16,14 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "materiallist/materiallist.h"
+#include "materiallist/materialonlinecatalog.h"
 #include "materiallist/materialselectiondialog.h"
 #include "qetapptest.h"
 
 #include <QApplication>
 #include <QClipboard>
 #include <QComboBox>
+#include <QCryptographicHash>
 #include <QDialogButtonBox>
 #include <QImage>
 #include <QLineEdit>
@@ -74,6 +76,7 @@ class tst_materiallistedit : public QObject
 		void testDoubledColumnsAreMerged();
 		void testDoubledColumnsInConflictAreKept();
 		void testFilterValuesOrderAndSearch();
+		void testGtinAndEanUnified();
 };
 
 void tst_materiallistedit::testUpdateRecordPreservesRowsAndExtra()
@@ -863,6 +866,157 @@ void tst_materiallistedit::testFilterValuesOrderAndSearch()
 	search->clear();
 	QCOMPARE(value->currentIndex(), 3);
 	QCOMPARE(tree->topLevelItemCount(), 2);
+}
+
+void tst_materiallistedit::testGtinAndEanUnified()
+{
+	// 1. A CSV with a GTIN header maps directly to the single canonical "ean" column.
+	{
+		const QByteArray csv =
+			"Article number;Manufacturer;GTIN\n"
+			"designation;manufacturer;GTIN\n"
+			"ART-1;Siemens;4001869123456\n";
+		MaterialListData data;
+		QVERIFY(MaterialList::loadFromBytes(csv, &data));
+		QCOMPARE(data.columns, QStringList({
+			QStringLiteral("designation"),
+			QStringLiteral("manufacturer"),
+			QStringLiteral("ean")
+		}));
+		QCOMPARE(data.records.size(), 1);
+		QCOMPARE(data.records.first().value(QStringLiteral("ean")),
+				 QStringLiteral("4001869123456"));
+		QCOMPARE(MaterialList::translatedColumn(QStringLiteral("ean")),
+				 QStringLiteral("GTIN / EAN"));
+	}
+
+	// 2. A legacy CSV holding both "ean" and "GTIN" columns side by side is
+	//    consolidated into one column without losing values from either.
+	{
+		const QByteArray csv =
+			"Article number;EAN;GTIN\n"
+			"designation;ean;GTIN\n"
+			"ART-A;4006381333931;\n"
+			"ART-B;;4011209555555\n"
+			"ART-C;4011209666666;4011209666666\n";
+		MaterialListData data;
+		QVERIFY(MaterialList::loadFromBytes(csv, &data));
+		QCOMPARE(data.columns, QStringList({
+			QStringLiteral("designation"),
+			QStringLiteral("ean")
+		}));
+		QCOMPARE(data.records.size(), 3);
+		QCOMPARE(data.records.at(0).value(QStringLiteral("ean")),
+				 QStringLiteral("4006381333931"));
+		QCOMPARE(data.records.at(1).value(QStringLiteral("ean")),
+				 QStringLiteral("4011209555555"));
+		QCOMPARE(data.records.at(2).value(QStringLiteral("ean")),
+				 QStringLiteral("4011209666666"));
+	}
+
+	// 2b. Same consolidation when GTIN appears before ean (the order produced
+	//     after an online import followed by a local article).
+	{
+		const QByteArray csv =
+			"Article number;GTIN;EAN\n"
+			"designation;GTIN;ean\n"
+			"ART-ONLINE;4045454123456;\n"
+			"ART-LOCAL;;4000000000001\n"
+			"ART-BOTH;4011209666666;4011209666666\n";
+		MaterialListData data;
+		QVERIFY(MaterialList::loadFromBytes(csv, &data));
+		QCOMPARE(data.columns, QStringList({
+			QStringLiteral("designation"),
+			QStringLiteral("ean")
+		}));
+		QCOMPARE(data.records.size(), 3);
+		QCOMPARE(data.records.at(0).value(QStringLiteral("ean")),
+				 QStringLiteral("4045454123456"));
+		QCOMPARE(data.records.at(1).value(QStringLiteral("ean")),
+				 QStringLiteral("4000000000001"));
+		QCOMPARE(data.records.at(2).value(QStringLiteral("ean")),
+				 QStringLiteral("4011209666666"));
+	}
+
+	// 3. Merging an online catalog CSV (GTIN column) into a local CSV (ean column)
+	//    keeps a single unified column.
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString local_path = dir.filePath(QStringLiteral("local.csv"));
+		{
+			QFile f(local_path);
+			QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+			f.write("Article number;Manufacturer;EAN\n"
+					"designation;manufacturer;ean\n"
+					"LOCAL-1;ABB;4000000000001\n");
+		}
+		const QByteArray remote_csv =
+			"Article number;Manufacturer;GTIN\n"
+			"designation;manufacturer;GTIN\n"
+			"ONLINE-1;WAGO;4045454123456\n";
+		QString err;
+		QVERIFY2(MaterialOnlineCatalog::upsertFromCsvBytes(
+					 local_path, remote_csv, {}, nullptr, nullptr, &err),
+				 qPrintable(err));
+		MaterialListData merged;
+		QVERIFY(MaterialList::load(local_path, &merged));
+		QCOMPARE(merged.columns.count(QStringLiteral("ean")), 1);
+		QVERIFY(!merged.columns.contains(QStringLiteral("GTIN")));
+		QVERIFY(!merged.columns.contains(QStringLiteral("gtin")));
+		QCOMPARE(merged.records.size(), 2);
+		QCOMPARE(merged.records.at(1).value(QStringLiteral("ean")),
+				 QStringLiteral("4045454123456"));
+	}
+
+	// 4. Fingerprints saved before this PR (hashed with key "GTIN" before sorting)
+	//    still match records now stored under "ean", so online updates are applied
+	//    rather than skipped as locally modified.
+	{
+		const QByteArray legacy_payload =
+			"GTIN\x1e" "4045454123456\x1f"
+			"description\x1e" "Terminal block\x1f"
+			"designation\x1e" "2002-1201\x1f"
+			"manufacturer\x1e" "WAGO\x1f";
+		const QString legacy_fp = QString::fromLatin1(
+			QCryptographicHash::hash(legacy_payload, QCryptographicHash::Sha256).toHex());
+
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString local_path = dir.filePath(QStringLiteral("catalog.csv"));
+		{
+			QFile f(local_path);
+			QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+			f.write("Article number;Textual description;Manufacturer;GTIN\n"
+					"designation;description;manufacturer;GTIN\n"
+					"2002-1201;Terminal block;WAGO;4045454123456\n");
+		}
+
+		MaterialListData loaded;
+		QVERIFY(MaterialList::load(local_path, &loaded));
+		QCOMPARE(loaded.records.size(), 1);
+		QCOMPARE(MaterialOnlineCatalog::recordFingerprint(loaded.records.first()), legacy_fp);
+
+		const QByteArray updated_remote =
+			"Article number;Textual description;Manufacturer;GTIN\n"
+			"designation;description;manufacturer;GTIN\n"
+			"2002-1201;Terminal block 2.5mm2;WAGO;4045454123456\n";
+		QMap<QString, QString> known_fps;
+		known_fps.insert(MaterialOnlineCatalog::recordPrimaryKey(loaded.records.first()), legacy_fp);
+		MaterialOnlineCatalog::UpsertResult result;
+		QString err;
+		QVERIFY2(MaterialOnlineCatalog::upsertFromCsvBytes(
+					 local_path, updated_remote, known_fps, nullptr, &result, &err),
+				 qPrintable(err));
+		QCOMPARE(result.updated, 1);
+		QCOMPARE(result.skipped_local_modified, 0);
+
+		MaterialListData after;
+		QVERIFY(MaterialList::load(local_path, &after));
+		QCOMPARE(after.records.size(), 1);
+		QCOMPARE(after.records.first().value(QStringLiteral("description")),
+				 QStringLiteral("Terminal block 2.5mm2"));
+	}
 }
 
 QET_APP_TEST_MAIN(tst_materiallistedit)

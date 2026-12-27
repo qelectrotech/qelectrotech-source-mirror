@@ -319,7 +319,7 @@ void MaterialOnlineCatalogDialog::buildUi()
 		tr("Manufacturer"),
 		tr("Article number"),
 		tr("Order number"),
-		tr("GTIN"),
+		tr("GTIN / EAN"),
 		tr("Description")
 	});
 	m_article_table->setSelectionBehavior(QAbstractItemView::SelectRows);
