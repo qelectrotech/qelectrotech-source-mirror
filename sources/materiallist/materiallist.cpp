@@ -20,6 +20,7 @@
 #include <qetinformation.h>
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -29,6 +30,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -361,9 +363,9 @@ QHash<QString, QString> MaterialList::elementInfoFor(const MaterialRecord &recor
 	QHash<QString, QString> infos;
 	for (const QString &column : columnsForBlock(block)) {
 		const bool is_ean = column == QETInformation::ELMT_EAN;
-		if (!record.values.contains(column)
-				&& !(is_ean && (record.values.contains(QStringLiteral("GTIN"))
-								|| record.values.contains(QStringLiteral("gtin"))))) {
+		if (!record.hasColumn(column)
+				&& !(is_ean && (record.hasColumn(QStringLiteral("GTIN"))
+								|| record.hasColumn(QStringLiteral("gtin"))))) {
 			continue;
 		}
 		const QString value = is_ean ? ean(record.values) : record.value(column);
@@ -679,9 +681,35 @@ QByteArray MaterialList::serializeCsv(const QList<QStringList> &header_lines, co
 	return out;
 }
 
+namespace {
+
+	/**
+		The last large file read by MaterialList::load(). Several windows read
+		the same catalogue, each time they open: it is parsed again only when
+		its path, date or size changes. The copies share their data.
+	*/
+	struct LoadedFile
+	{
+		QString path;
+		QDateTime mtime;
+		qint64 size = -1;
+		MaterialListData data;
+	};
+
+	LoadedFile &loadedFile()
+	{
+		static LoadedFile loaded;
+		return loaded;
+	}
+
+		//A smaller file is read fast enough not to be kept in memory
+	constexpr qint64 KeptFileSize = 1024 * 1024;
+
+} // namespace
+
 /**
 	@brief MaterialList::load
-	Read a material file.
+	Read a material file. A large one is kept in memory, see LoadedFile.
 	@param path
 	@param data receives the columns and the records
 	@param error receives a message when the file can't be read
@@ -710,10 +738,34 @@ bool MaterialList::load(const QString &path, MaterialListData *data, QString *er
 		}
 		return false;
 	}
+
+		//Asked before reading: if the file is changed meanwhile, the date
+		//kept is the old one and the file is read again next time
+	const QFileInfo info(path);
+	const QDateTime mtime = info.lastModified();
+	const qint64 size = info.size();
+	LoadedFile &loaded = loadedFile();
+	if (size >= KeptFileSize && loaded.path == path
+			&& loaded.mtime == mtime && loaded.size == size) {
+		*data = loaded.data;
+		return true;
+	}
+
 	const QByteArray raw = file.readAll();
 	file.close();
 
-	return loadFromBytes(raw, data, error);
+	if (!loadFromBytes(raw, data, error)) {
+		return false;
+	}
+	if (size >= KeptFileSize) {
+		loaded.path = path;
+		loaded.mtime = mtime;
+		loaded.size = size;
+		loaded.data = *data;
+	} else if (loaded.path == path) {
+		loaded = LoadedFile();
+	}
+	return true;
 }
 
 /**
@@ -782,17 +834,29 @@ bool MaterialList::loadFromBytes(const QByteArray &raw, MaterialListData *data, 
 		data->columns.append(column);
 	}
 
+		//The cells are stored in the order of the map, each one at its end:
+		//no search for the place of each of them
+	QList<int> sorted_columns;
+	sorted_columns.reserve(data->columns.size());
+	for (int i = 0; i < data->columns.size(); ++i) {
+		sorted_columns.append(i);
+	}
+	std::sort(sorted_columns.begin(), sorted_columns.end(), [data](int a, int b) {
+		return data->columns.at(a) < data->columns.at(b);
+	});
+
 	for (const QStringList &row : std::as_const(rows))
 	{
 		MaterialRecord record;
+		record.file_columns = data->columns;
 		bool empty = true;
-		for (int i = 0; i < data->columns.size(); ++i)
+		for (int i : std::as_const(sorted_columns))
 		{
-			const QString value = i < row.size() ? row.at(i) : QString();
-			if (!value.isEmpty()) {
-				empty = false;
+			if (i >= row.size() || row.at(i).isEmpty()) {
+				continue;
 			}
-			record.setValue(data->columns.at(i), value);
+			empty = false;
+			record.values.insert(record.values.cend(), data->columns.at(i), row.at(i));
 		}
 			//Cells written past the header are not thrown away : they are
 			//written back the way they were read, and they are content too,
@@ -846,6 +910,10 @@ bool MaterialList::writeFile(const QString &path, const MaterialListData &data, 
 	header_lines.append(translatedHeader(data.columns));
 	header_lines.append(data.columns);
 	const QByteArray content = serializeCsv(header_lines, rows, data.separator);
+
+	if (loadedFile().path == path) {
+		loadedFile() = LoadedFile();
+	}
 
 	QSaveFile file(path);
 	if (!file.open(QIODevice::WriteOnly) || file.write(content) != content.size())
@@ -1152,6 +1220,10 @@ bool MaterialList::importFromFile(const QString &target_path,
 			if (policy == ImportConflictPolicy::UpdateExisting)
 			{
 				MaterialRecord merged = target.records.at(match_idx);
+					//An empty cell of the source empties the one it updates
+				for (const QString &column : rec.file_columns) {
+					merged.values.remove(column);
+				}
 				for (auto it = rec.values.constBegin(); it != rec.values.constEnd(); ++it) {
 					merged.values.insert(it.key(), it.value());
 				}

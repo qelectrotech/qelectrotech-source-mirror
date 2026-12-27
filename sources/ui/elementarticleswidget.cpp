@@ -65,7 +65,6 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
-#include <iterator>
 
 namespace
 {
@@ -82,28 +81,13 @@ namespace
 		QString path;
 		QDateTime mtime;
 		qint64 size = -1;
-			///The empty cells are left out of the records, see recordAt()
+			///Shared with what MaterialList::load() keeps
 		MaterialListData data;
 			///Sorted, without duplicates, and the same case folded for lookups
 		QStringList designations;
 		QSet<QString> designations_folded;
 		QStringList categories;
 		QSet<QString> categories_folded;
-
-		/**
-			@return the record at @p row the way the file holds it: an empty
-			cell has a meaning, it clears the field it feeds.
-		*/
-		MaterialRecord recordAt(int row) const
-		{
-			MaterialRecord record = data.records.at(row);
-			for (const QString &column : data.columns) {
-				if (!record.values.contains(column)) {
-					record.setValue(column, QString());
-				}
-			}
-			return record;
-		}
 
 		void collect(const QString &column, QStringList *values, QSet<QString> *folded) const
 		{
@@ -155,12 +139,6 @@ namespace
 			return cache;
 		}
 
-			//Most cells of a catalogue are empty: not worth their memory
-		for (MaterialRecord &rec : cache.data.records) {
-			for (auto it = rec.values.begin(); it != rec.values.end();) {
-				it = it.value().isEmpty() ? rec.values.erase(it) : std::next(it);
-			}
-		}
 		cache.collect(QStringLiteral("designation"), &cache.designations, &cache.designations_folded);
 		cache.collect(QStringLiteral("category"), &cache.categories, &cache.categories_folded);
 		return cache;
@@ -1629,11 +1607,10 @@ bool ElementArticlesWidget::findMaterialByArticleNumber(const QString &article_n
 		return false;
 	}
 	const MaterialCache &cache = materialCache();
-	for (int row = 0; row < cache.data.records.size(); ++row) {
-		if (cache.data.records.at(row).value(QStringLiteral("designation")).trimmed()
-				.compare(target, Qt::CaseInsensitive) == 0) {
+	for (const MaterialRecord &rec : cache.data.records) {
+		if (rec.value(QStringLiteral("designation")).trimmed().compare(target, Qt::CaseInsensitive) == 0) {
 			if (out) {
-				*out = cache.recordAt(row);
+				*out = rec;
 			}
 			return true;
 		}
