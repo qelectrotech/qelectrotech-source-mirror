@@ -1995,9 +1995,11 @@ QList<QPointF> Conductor::scenePoints() const
 QList<QPointF> Conductor::automaticScenePoints()
 {
 	const QList<QPointF> own = segmentsToPoints();
+	const bool routed = m_routed_path;
 	generateConductorPath(terminal1->dockConductor(), terminal1->orientation(),
 						  terminal2->dockConductor(), terminal2->orientation());
 	const QList<QPointF> result = scenePoints();
+	m_routed_path = routed;
 	if (own.size() > 1) {
 		pointsToSegments(own);
 		segmentsToPath();

@@ -57,8 +57,9 @@ bool coversAnother(const QList<WireLanes::Wire> &wires, int wire)
 
 /// Lanes for those of @a conductors that are in @a movable; with
 /// @a overlapping only, of those only the ones on top of another wire
-WireLanes::Result lanes(Diagram *diagram, const QList<Conductor *> &conductors,
-						const QSet<Conductor *> &movable, bool overlapping)
+SeparateWires::Outcome lanes(Diagram *diagram, const QList<Conductor *> &conductors,
+							 const QSet<Conductor *> &movable, bool overlapping,
+							 QHash<int, QList<QPointF>> &moved)
 {
 	QHash<Conductor *, int> potentials;
 	QList<WireLanes::Wire> wires;
@@ -75,6 +76,15 @@ WireLanes::Result lanes(Diagram *diagram, const QList<Conductor *> &conductors,
 		wire.movable = movable.contains(conductor);
 		wires << wire;
 	}
+		//Not chosen one by one: a wire clear of the others stays as it is
+	if (overlapping) {
+		QList<int> clear;
+		for (int i = 0; i < wires.size(); ++i)
+			if (wires.at(i).movable && !coversAnother(wires, i))
+				clear << i;
+		for (int i : std::as_const(clear))
+			wires[i].movable = false;
+	}
 
 		//A path pressed flat on its own terminal has no piece left that
 		//could go to another lane: start from the one the wire finds
@@ -84,32 +94,59 @@ WireLanes::Result lanes(Diagram *diagram, const QList<Conductor *> &conductors,
 		Conductor *conductor = conductors.at(i);
 		if (wires.at(i).movable && points.size() > 1 && coversAnother(wires, i)
 			&& (!leaves(conductor->terminal1, points.at(1))
-				|| !leaves(conductor->terminal2, points.at(points.size() - 2))))
-			anew.insert(i, conductor->automaticScenePoints());
+				|| !leaves(conductor->terminal2, points.at(points.size() - 2)))) {
+			const QList<QPointF> path = conductor->automaticScenePoints();
+			if (WireLanes::corners(path) != points)
+				anew.insert(i, path);
+		}
 	}
-	for (auto it = anew.cbegin(); it != anew.cend(); ++it)
-		wires[it.key()].points = it.value();
-		//Not chosen one by one: a wire clear of the others stays as it is
-	if (overlapping)
-		for (int i = 0; i < wires.size(); ++i)
-			if (wires.at(i).movable && !coversAnother(wires, i))
-				wires[i].movable = false;
 
 	QList<QRectF> symbols;
 	for (QGraphicsItem *item : diagram->items())
 		if (auto *element = qgraphicsitem_cast<Element *>(item))
 			symbols << element->mapRectToScene(element->boundingRect());
-
-		//On the grid symbols and wires snap to, see Diagram::snapToGrid()
 	const QSettings settings;
-	WireLanes::Result result = WireLanes::separate(
-				wires, symbols, diagram->border_and_titleblock.insideBorderRect(), 10,
-				FolioGrid::step(settings.value(FolioGrid::x_key), Diagram::xGrid),
-				FolioGrid::step(settings.value(FolioGrid::y_key), Diagram::yGrid));
-	for (auto it = anew.cbegin(); it != anew.cend(); ++it)
-		if (!result.moved.contains(it.key()))
-			result.moved.insert(it.key(), it.value());
-	return result;
+	const qreal grid_x = FolioGrid::step(settings.value(FolioGrid::x_key), Diagram::xGrid);
+	const qreal grid_y = FolioGrid::step(settings.value(FolioGrid::y_key), Diagram::yGrid);
+
+	QList<WireLanes::Wire> after;
+	forever {
+		QList<WireLanes::Wire> start = wires;
+		for (auto it = anew.cbegin(); it != anew.cend(); ++it)
+			start[it.key()].points = WireLanes::corners(it.value());
+			//On the grid symbols and wires snap to, see Diagram::snapToGrid()
+		moved = WireLanes::separate(start, symbols, diagram->border_and_titleblock.insideBorderRect(),
+									10, grid_x, grid_y).moved;
+		for (auto it = anew.cbegin(); it != anew.cend(); ++it)
+			if (!moved.contains(it.key()))
+				moved.insert(it.key(), it.value());
+			//What the wire does not take is not to count as moved
+		moved.removeIf([&conductors](const std::pair<const int &, QList<QPointF> &> &wire) {
+			return !conductors.at(wire.first)->canSetPathPoints(wire.second);
+		});
+		after = wires;
+		for (auto it = moved.cbegin(); it != moved.cend(); ++it)
+			after[it.key()].points = WireLanes::corners(it.value());
+
+			//A new path that does not get clear of the others either is not
+			//worth the change: once more, with the path the wire has
+		const qsizetype before = anew.size();
+		for (int i : anew.keys())
+			if (!moved.contains(i) || coversAnother(after, i))
+				anew.remove(i);
+		if (anew.size() == before)
+			break;
+	}
+
+		//Each wire counts once: still on another one, or moved
+	SeparateWires::Outcome outcome;
+	for (int i = 0; i < after.size(); ++i) {
+		if (after.at(i).movable && coversAnother(after, i))
+			++outcome.left;
+		else if (moved.contains(i))
+			++outcome.moved;
+	}
+	return outcome;
 }
 
 } // namespace
@@ -121,30 +158,40 @@ SeparateWires::Outcome SeparateWires::run(Diagram *diagram)
 		return outcome;
 
 	const QList<Conductor *> conductors = diagram->conductors();
+	const QList<QGraphicsItem *> selection = diagram->selectedItems();
 	QSet<Conductor *> movable = diagram->selectedConductors();
 	const bool chosen = !movable.isEmpty();
 	if (!chosen) {
 		QSet<Element *> elements;
-		for (QGraphicsItem *item : diagram->selectedItems())
+		for (QGraphicsItem *item : selection)
 			if (auto *element = qgraphicsitem_cast<Element *>(item))
 				elements << element;
 		for (Conductor *conductor : conductors)
-			if (elements.isEmpty() || elements.contains(conductor->terminal1->parentElement())
+			if (selection.isEmpty() || elements.contains(conductor->terminal1->parentElement())
 				|| elements.contains(conductor->terminal2->parentElement()))
 				movable << conductor;
 	}
+		//Pipes and signal lines have no potential: wires keep clear of
+		//them, and they stay where they are
+	movable.removeIf([](const Conductor *conductor) {
+		return conductor->medium() != TerminalData::Electrical;
+	});
+	if (movable.isEmpty()) {
+		outcome.no_wires = !selection.isEmpty();
+		return outcome;
+	}
 
-	const WireLanes::Result result = lanes(diagram, conductors, movable, !chosen);
-	outcome.left = result.left;
-	if (result.moved.isEmpty())
+	QHash<int, QList<QPointF>> moved;
+	outcome = lanes(diagram, conductors, movable, !chosen, moved);
+	if (moved.isEmpty())
 		return outcome;
 
 	QUndoStack &stack = diagram->undoStack();
-	stack.beginMacro(QObject::tr("Separate %n wires", "undo caption", result.moved.size()));
+	stack.beginMacro(QObject::tr("Separate %n wires", "undo caption", moved.size()));
 		//In the order of the folio, not of the hash
 	for (int i = 0; i < conductors.size(); ++i)
-		if (result.moved.contains(i) && conductors.at(i)->setPathPoints(result.moved.value(i)))
-			++outcome.moved;
+		if (moved.contains(i))
+			conductors.at(i)->setPathPoints(moved.value(i));
 	stack.endMacro();
 	return outcome;
 }

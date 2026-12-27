@@ -17,7 +17,7 @@
 */
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
-	The Align toolbar: hidden until switched on, and then a button with an
+	The Align toolbar: shown from the start, with a button with an
 	icon for every command of Edit > Align, in the order of that menu.
 */
 #include "qetapptest.h"
@@ -55,7 +55,7 @@ class TstAlignToolbar : public QObject
 				QVERIFY2(!action->icon().isNull(), qPrintable(id));
 				QVERIFY2(toolbar->actions().contains(action), qPrintable(id));
 			}
-			QCOMPARE(commands, 9);
+			QCOMPARE(commands, 10);
 		}
 };
 

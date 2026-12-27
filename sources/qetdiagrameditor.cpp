@@ -4910,7 +4910,9 @@ void QETDiagramEditor::separateWires(Diagram *diagram)
 {
 	const SeparateWires::Outcome outcome = SeparateWires::run(diagram);
 	QString message;
-	if (outcome.moved)
+	if (outcome.no_wires)
+		message = tr("The selection has no wires: select wires or the symbols they end at, or nothing for the whole sheet");
+	else if (outcome.moved)
 		message = tr("%n wires moved to a lane of their own", "", outcome.moved);
 	else if (!outcome.left)
 		message = tr("No wires of different potentials run on top of each other");

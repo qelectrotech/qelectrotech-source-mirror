@@ -20,12 +20,15 @@
 #include "conductorsegment.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetmessagebox.h"
 #include "qetproject.h"
 #include "undocommand/separatewirescommand.h"
 #include "wirelanes.h"
 
+#include <QDomDocument>
+#include <QTemporaryDir>
 #include <QUndoStack>
 
 /**
@@ -242,7 +245,157 @@ private slots:
 			QCOMPARE(lane(wires.at(pole)), lane(wires.at(pole + 3)));
 	}
 
-		//It works on the whole sheet, so it needs no selection
+		//A wire that does not take the new path is left, not moved, and
+		//there is no empty undo step
+	void nothingAppliedNoUndoStep()
+	{
+		QETProject project(fixture());
+		Diagram *folio = project.diagrams().value(0);
+		const QList<Conductor *> wires = wire(folio, 0, 2);
+			//Drawn beside their terminals: no path from there is valid
+		for (Conductor *c : wires) {
+			c->setPos(c->pos() + QPointF(0, 3));
+			c->setSelected(true);
+		}
+		const int steps = folio->undoStack().count();
+		const SeparateWires::Outcome outcome = SeparateWires::run(folio);
+		QCOMPARE(outcome.moved, 0);
+		QCOMPARE(outcome.left, 3);
+		QCOMPARE(folio->undoStack().count(), steps);
+	}
+
+		//Pressed flat on another wire, and the way out of its terminal is
+		//taken too: a new path does not help, so it keeps the one it has,
+		//and is left, not left and moved
+	void eachWireCountsOnce()
+	{
+		QETProject project(fixture());
+		Diagram *folio = project.diagrams().value(0);
+		const QList<Conductor *> wires = wire(folio, 0, 2);
+		Conductor *held = wires.at(0);
+		const QPointF a = held->terminal1->dockConductor();
+		for (Conductor *c : {held, wires.at(2)}) {
+			const QPointF from = c->terminal1->dockConductor(), to = c->terminal2->dockConductor();
+			QVERIFY(c->setPathPoints({from, from, QPointF(to.x(), from.y()), to}));
+		}
+		const QPointF from = wires.at(1)->terminal1->dockConductor(), to = wires.at(1)->terminal2->dockConductor();
+		QVERIFY(wires.at(1)->setPathPoints({from, from + QPointF(0, -5), QPointF(a.x(), from.y() - 5),
+											QPointF(a.x(), from.y() - 60), QPointF(to.x(), from.y() - 60), to}));
+		folio->clearSelection();
+		held->setSelected(true);
+		const QList<QPointF> before = held->scenePoints();
+		const int steps = folio->undoStack().count();
+		const SeparateWires::Outcome outcome = SeparateWires::run(folio);
+		QCOMPARE(outcome.left, 1);
+		QCOMPARE(outcome.moved, 0);
+		QCOMPARE(held->scenePoints(), before);
+		QCOMPARE(folio->undoStack().count(), steps);
+	}
+
+		//Only a picture or a text selected: not the whole sheet
+	void aSelectionWithoutWires()
+	{
+		QETProject project(fixture());
+		Diagram *folio = project.diagrams().value(0);
+		const QList<Conductor *> wires = wire(folio, 0, 2);
+		auto *text = new IndependentTextItem(QStringLiteral("note"));
+		folio->addItem(text);
+		text->setSelected(true);
+		QCOMPARE(folio->selectedItems().size(), 1);
+		const int steps = folio->undoStack().count();
+		const SeparateWires::Outcome outcome = SeparateWires::run(folio);
+		QVERIFY(outcome.no_wires);
+		QCOMPARE(outcome.moved + outcome.left, 0);
+		QCOMPARE(lanes(wires).size(), 1);
+		QCOMPARE(folio->undoStack().count(), steps);
+
+		folio->clearSelection();
+		QVERIFY(!SeparateWires::run(folio).no_wires);
+		QCOMPARE(lanes(wires).size(), 3);
+	}
+
+		//Asking for the automatic path does not change the wire
+	void askingForThePathChangesNothing()
+	{
+		QETProject project(fixture());
+		project.setKeepsWireShapes(true);
+		Diagram *folio = project.diagrams().value(0);
+		Conductor *c = wire(folio, 0, 2).first();
+		QVERIFY(!c->hasRoutedPath());
+		c->restoreSavedRoute({c->scenePoints(), c->terminal1->dockConductor(), c->terminal2->dockConductor(),
+							  c->terminal1->orientation(), c->terminal2->orientation()});
+		QVERIFY(c->hasRoutedPath());
+			//From now on it would route the wire anew
+		project.setKeepsWireShapes(false);
+		QVERIFY(c->hasRoutedPath());
+		const QPainterPath path = c->path();
+		c->automaticScenePoints();
+		QVERIFY(c->hasRoutedPath());
+		QCOMPARE(c->path(), path);
+	}
+
+		//Undo is exact too in a project that keeps the route of its wires
+	void undoWithKeptRoutes()
+	{
+		QETProject project(fixture());
+		project.setKeepsWireRoutes(true);
+		Diagram *folio = project.diagrams().value(0);
+		wire(folio, 0, 2);
+		QList<QList<QPointF>> before, after;
+		for (Conductor *c : folio->conductors())
+			before << WireLanes::corners(c->scenePoints());
+		QVERIFY(SeparateWires::run(folio).moved >= 2);
+		for (Conductor *c : folio->conductors())
+			after << WireLanes::corners(c->scenePoints());
+		QVERIFY(before != after);
+		const auto now = [folio] {
+			QList<QList<QPointF>> points;
+			for (Conductor *c : folio->conductors())
+				points << WireLanes::corners(c->scenePoints());
+			return points;
+		};
+		folio->undoStack().undo();
+		QCOMPARE(now(), before);
+		folio->undoStack().redo();
+		QCOMPARE(now(), after);
+	}
+
+		//Every other wire made a pipe: they stay, the wires on them move
+	void pipesStay()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("pipes.qet"));
+		{
+			QETProject project(fixture());
+			wire(project.diagrams().value(0), 0, 2);
+			QDomDocument document = project.toXml();
+			const QDomNodeList conductors = document.elementsByTagName(QStringLiteral("conductor"));
+			for (int i = 0; i < conductors.size(); i += 2)
+				conductors.at(i).toElement().setAttribute(QStringLiteral("medium"), QStringLiteral("pipe"));
+			QFile file(path);
+			QVERIFY(file.open(QIODevice::WriteOnly));
+			file.write(document.toByteArray());
+		}
+		QETProject project(path);
+		project.buildFolios(project.diagrams());
+		Diagram *folio = project.diagrams().value(0);
+		QHash<Conductor *, QList<QPointF>> pipes;
+		for (Conductor *c : folio->conductors())
+			if (c->medium() == TerminalData::Pipe)
+				pipes.insert(c, c->scenePoints());
+		QVERIFY(!pipes.isEmpty());
+
+		for (auto it = pipes.cbegin(); it != pipes.cend(); ++it)
+			it.key()->setSelected(true);
+		QVERIFY(SeparateWires::run(folio).no_wires);
+		folio->clearSelection();
+		QVERIFY(SeparateWires::run(folio).moved > 0);
+		for (auto it = pipes.cbegin(); it != pipes.cend(); ++it)
+			QCOMPARE(it.key()->scenePoints(), it.value());
+	}
+
+		//It works on the whole sheet, so it needs no selection; its
+		//neighbours in the menu and on the toolbar do
 	void enabledWithoutSelection()
 	{
 		QAction *action = QetAppTest::action("separate_wires");
@@ -250,8 +403,12 @@ private slots:
 		QetAppTest::diagram()->clearSelection();
 		QTest::qWait(300);
 		QVERIFY(action->isEnabled());
-		QVERIFY(!QetAppTest::action("align_left")->isEnabled());
-		QVERIFY(!QetAppTest::action("snap_selection_to_grid")->isEnabled());
+		for (const char *id : {"snap_selection_to_grid", "align_left", "align_hcenter", "align_right",
+							   "align_top", "align_vcenter", "align_bottom", "distribute_horizontally",
+							   "distribute_vertically", "straighten_branches", "spread_branches"}) {
+			QVERIFY2(QetAppTest::action(id), id);
+			QVERIFY2(!QetAppTest::action(id)->isEnabled(), id);
+		}
 	}
 };
 

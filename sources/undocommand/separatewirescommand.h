@@ -27,14 +27,18 @@ class Diagram;
 /**
 	Take the wires of a folio apart that run on top of each other, see
 	WireLanes. With wires selected only those move, with only symbols
-	selected the wires at them, with nothing selected every wire.
+	selected the wires at them, with nothing selected every wire. Pipes
+	and signal lines never move.
 */
 namespace SeparateWires
 {
 	struct Outcome {
+			/// Moved, and clear of the others now
 		int moved = 0;
 			/// Still on top of another wire: no room, or held by the terminals
 		int left = 0;
+			/// Something is selected, but no wire and no symbol with one
+		bool no_wires = false;
 	};
 
 		/// One undo step, or none if nothing moves
