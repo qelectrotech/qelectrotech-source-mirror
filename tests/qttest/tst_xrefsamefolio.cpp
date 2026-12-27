@@ -177,6 +177,8 @@ private slots:
 		XRefProperties coil_xref = xrefs.value(QStringLiteral("coil"));
 		coil_xref.setDisplayHas(XRefProperties::Contacts);
 		coil_xref.setShowTerminalName(true);
+			//Under the coil: it has no label text to hang the item on
+		coil_xref.setSnapTo(XRefProperties::Bottom);
 		xrefs.insert(QStringLiteral("coil"), coil_xref);
 		project.setDefaultXRefProperties(xrefs);
 		const QString coil_location = define(project, QStringLiteral("coil"), QStringLiteral("master"));
