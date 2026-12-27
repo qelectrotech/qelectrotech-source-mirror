@@ -31,6 +31,7 @@
 #include "qetproject.h"
 #include "undocommand/addgraphicsobjectcommand.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
+#include "undocommand/removediagramcommand.h"
 
 #include <QtTest>
 
@@ -48,7 +49,7 @@ class tst_autonumonestep : public QObject
 	QETProject *m_project = nullptr;
 	Diagram *m_diagram = nullptr;
 
-	Element *place(const QString &name, const QPointF &pos)
+	Element *place(const QString &name, const QPointF &pos, Diagram *folio = nullptr)
 	{
 		int state = 0;
 		Element *element = ElementFactory::Instance()->createElement(
@@ -57,7 +58,7 @@ class tst_autonumonestep : public QObject
 			nullptr, &state);
 		if (state || !element)
 			return nullptr;
-		m_diagram->addItem(element);
+		(folio ? folio : m_diagram)->addItem(element);
 		element->setPos(pos);
 		return element;
 	}
@@ -345,6 +346,57 @@ private slots:
 		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
 		QVERIFY(!m_diagram->m_elmt_tenfolio_max.contains(name));
 		QVERIFY(!m_diagram->m_elmt_tenfolio_max.contains(QStringLiteral("E new")));
+	}
+
+		//Deleting a rule forgets its folio counters, undoing gives them back
+	void folioCounterGoesWithTheRule()
+	{
+		const QString name = QStringLiteral("D");
+		folioRule(name);
+		Element *first = placeNumbered(900);
+		Element *second = placeNumbered(1000);
+		QCOMPARE(second->actualLabel(), QStringLiteral("D2"));
+		removeSymbols({first, second});
+
+		auto *remove = ElementAutoNumSchemeCommand::remove(m_project, name);
+		QVERIFY(remove);
+		m_diagram->undoStack().push(remove);
+		QCOMPARE(folioCounter(name), QStringList());
+		m_diagram->undoStack().undo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
+		m_diagram->undoStack().redo();
+
+		folioRule(name);
+		QCOMPARE(placeNumbered(1100)->actualLabel(), QStringLiteral("D1"));
+	}
+
+		//A folio deleted before the rule comes back with its counter
+	void folioCounterOfADeletedFolio()
+	{
+		const QString name = QStringLiteral("F");
+		folioRule(name);
+		Diagram *folio = m_project->addNewDiagram();
+		QVERIFY(folio);
+		auto *step = new QUndoCommand();
+		Element *element = place(QStringLiteral("four"), QPointF(100, 100), folio);
+		new AddGraphicsObjectCommand(element, folio, element->pos(), step);
+		element->setUpFormula(true, step);
+		m_project->undoStack()->push(step);
+		const auto saved = [&]() {
+			return m_project->dataBase()->folioCounterValues(
+				folio->uuid(), QStringLiteral("element"),
+				QStringLiteral("unitfolio"), name);
+		};
+		QCOMPARE(saved(), QStringList(QStringLiteral("1")));
+
+		m_project->undoStack()->push(new RemoveDiagramCommand(m_project, folio));
+		auto *remove = ElementAutoNumSchemeCommand::remove(m_project, name);
+		QVERIFY(remove);
+		m_project->undoStack()->push(remove);
+		m_project->undoStack()->undo();
+		m_project->undoStack()->undo();
+		QCOMPARE(saved(), QStringList(QStringLiteral("1")));
+		QCOMPARE(folio->m_elmt_unitfolio_max.value(name), saved());
 	}
 };
 

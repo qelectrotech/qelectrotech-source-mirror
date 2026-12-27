@@ -1398,8 +1398,19 @@ void ElementAutoNumSchemeCommand::redo()
 {
 	if (!m_project) return;
 
-	for (const auto &change : std::as_const(m_folio_counters)) {
-		autonum::restoreFolioCounters(change.after);
+	if (m_before && !m_after) {
+			//Removing the scheme forgets the folios' counters: undoing
+			//gives them back
+		m_folio_counters.clear();
+		const auto folios = m_project->folios();
+		for (Diagram *folio : folios) {
+			m_folio_counters << autonum::FolioCounterChange{
+						autonum::folioCounterState(folio, m_before->title), {}};
+		}
+	} else {
+		for (const auto &change : std::as_const(m_folio_counters)) {
+			autonum::restoreFolioCounters(change.after);
+		}
 	}
 
 	if (m_before && m_after) {
