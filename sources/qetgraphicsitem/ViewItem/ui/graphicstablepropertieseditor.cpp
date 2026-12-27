@@ -163,6 +163,10 @@ QUndoCommand *GraphicsTablePropertiesEditor::associatedUndo() const
 			return undo;
 		}
 
+		if (!m_table_item->model()) {
+			return nullptr;
+		}
+
 		QMargins edited_header_margins(
 					ui->m_header_left_margin->value(),
 					ui->m_header_top_margin->value(),
@@ -356,6 +360,10 @@ void GraphicsTablePropertiesEditor::updateUi()
 
 	updateInfoLabel();
 
+	if (!m_table_item->model()) {
+		return;
+	}
+
 	auto margin = QETUtils::marginsFromString(
 				m_table_item->model()->headerData(
 					0,
@@ -373,11 +381,6 @@ void GraphicsTablePropertiesEditor::updateUi()
 	ui->m_table_left_margin  ->setValue(margin.left());
 	ui->m_table_right_margin ->setValue(margin.right());
 	ui->m_table_bottom_margin->setValue(margin.bottom());
-
-
-	if (!m_table_item->model()) {
-		return;
-	}
 
 	if (auto button = m_header_button_group->button(
 				m_table_item->model()->headerData(
@@ -402,6 +405,12 @@ void GraphicsTablePropertiesEditor::updatePosWidget()
 
 void GraphicsTablePropertiesEditor::updateInfoLabel()
 {
+		//A copy made by an older version can be without a list
+	if (!m_table_item->model()) {
+		ui->m_info_label->hide();
+		return;
+	}
+
 	auto table_ = m_table_item;
 	while (table_->previousTable()) { table_ = table_->previousTable();}
 

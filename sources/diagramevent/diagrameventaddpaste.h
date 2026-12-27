@@ -26,6 +26,7 @@
 #include <QHash>
 #include <QPointer>
 #include <QSet>
+#include <QUuid>
 
 #include <optional>
 
@@ -83,7 +84,8 @@ class DiagramEventAddPaste : public DiagramEventInterface
 
 		DiagramEventAddPaste(Diagram *diagram, const QPointF &start_pos,
 				     PastePlacement placement = UnderCursor,
-				     const QString &fragment = QString());
+				     const QString &fragment = QString(),
+				     bool moves_pointer = true);
 		~DiagramEventAddPaste() override;
 
 		void mouseMoveEvent    (QGraphicsSceneMouseEvent *event) override;
@@ -105,6 +107,13 @@ class DiagramEventAddPaste : public DiagramEventInterface
 			///configured spacing; off by default
 		static bool duplicateFollowsMouse();
 		static void setDuplicateFollowsMouse(bool follows);
+			///What is carried and how, to carry it on to another folio.
+			///A copy dragged off its original (InPlace) stays on its folio
+		QString fragment() const {return m_fragment;}
+		PastePlacement placement() const {return m_placement;}
+		bool xIsLocked() const {return m_lock_x;}
+		bool yIsLocked() const {return m_lock_y;}
+		void setLocks(bool x, bool y);
 
 	private:
 		void moveTo(const QPointF &scene_pos);
@@ -118,6 +127,12 @@ class DiagramEventAddPaste : public DiagramEventInterface
 		void removeItems();
 
 	DiagramContent m_content;
+		///What is carried, as Diagram::toXml() writes it
+	QString m_fragment;
+		///The paste moves what was cut, see CutPaste::isMove()
+	bool m_move = false;
+		///The cut it moves, to see on dropping that it still waits
+	QUuid m_cut;
 		///The cable lines the same fragment carried, if any. They are
 		///not part of a DiagramContent -- the cable owns them -- so
 		///they travel beside it: moved with the rest of the paste,

@@ -32,12 +32,23 @@ class TerminalStrip;
 
 namespace TerminalStripDrawer
 {
+		/// The edge of the strip a wire or a cable core leaves at, when
+		/// the side of its connection point says so
+		/// (RealTerminal::Side): internal at the top, external at the
+		/// bottom. Automatic: where the plan always drew it.
+	enum class Edge { Automatic, Top, Bottom };
+
 	struct CableConnection
 	{
 		QUuid uuid;
 		QString name;
 		QString wire;
 		int slot{-1};
+			///True for the stub a shield of that cable comes down by,
+			///false for the terminal's own wires: a terminal can be the
+			///shield of a cable and have wires of its own at once
+		bool shield{false};
+		Edge edge{Edge::Automatic};
 
 		QString key() const
 		{
@@ -148,6 +159,10 @@ namespace TerminalStripDrawer
 					//The clamping point of the terminal block the wire
 					//lands on, from 1; 0 when unknown (issue #2136)
 				int clamping_point{0};
+				Edge edge{Edge::Automatic};
+					//Where the symbol the wire is drawn on is ("12-C4"),
+					//for a terminal drawn by several joined symbols
+				QString place;
 			};
 			virtual QVector<Wire> wires() const { return QVector<Wire>(); }
 			//How many clamping points the terminal block has, 0 when unknown
@@ -156,6 +171,10 @@ namespace TerminalStripDrawer
 			//there is to say about it: the stub is drawn for every one of
 			//them, like the cables get one.
 			virtual bool hasWire() const { return false; }
+			//Whether the edge of the wires is to be asked at all: only in
+			//a project which gives its terminals an internal and an
+			//external side
+			virtual bool usesEdges() const { return false; }
 			//Color and width (mm) of the terminal, only used to draw the terminal.
 			//An invalid color means "no override" : the default color of the type is used.
 			//A width <= 0 means "unknown" : the default width of the layout is used.
@@ -186,6 +205,17 @@ namespace TerminalStripDrawer
 			virtual QVector<QSharedPointer<AbstractRealTerminalInterface>> realTerminals() const = 0;
 	};
 
+		///The cables of a project which have a shield drawn: @a ring
+		///the ones a strip draws a ring around, @a pe the ones whose
+		///shield lands on no terminal at all and goes to the earth
+		///instead -- a shield landing on a terminal of another strip is
+		///drawn as that terminal's shield, not as PE
+	struct ShieldedCables
+	{
+		QVector<QUuid> ring;
+		QVector<QUuid> pe;
+	};
+
 	class AbstractTerminalStripInterface
 	{
 		public:
@@ -195,6 +225,10 @@ namespace TerminalStripDrawer
 			virtual QString location() const = 0;
 			virtual QString name() const = 0;
 			virtual bool cableAbove(const QString &) const { return false; }
+			//Which cables of the project have a shield drawn, and of
+			//those which go to the earth because their shield lands on
+			//no terminal at all
+		virtual ShieldedCables shieldsOf() const { return {}; }
 			virtual QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const = 0;
 	};
 
@@ -223,6 +257,7 @@ namespace TerminalStripDrawer
 			QString location() const override;
 			QString name() const override;
 			bool cableAbove(const QString &key) const override;
+			ShieldedCables shieldsOf() const override;
 			QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const override;
 
 		private:

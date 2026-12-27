@@ -26,6 +26,9 @@
 #     lrelease, e.g. ~/Qt/6.12.1/gcc_64
 #   - cmake, ninja, curl.
 #
+# QET_WASM_LIGHT=ON leaves the manufacturers' parts out of the collection,
+# for tablets with little memory (see CMakeLists.txt).
+#
 # Multithread, not single-thread: QtConcurrent, used across QElectroTech,
 # needs threads. The page must then be served with the COOP/COEP headers
 # (see serve.py beside this script); a plain "python3 -m http.server" will
@@ -65,8 +68,10 @@ SQLITE_OBJECT=$SQLITE_DIR/qet_sqlite3.o
 if [ ! -f "$SQLITE_OBJECT" ]; then
 	mkdir -p "$SQLITE_DIR/include"
 	qtbase_sqlite=https://raw.githubusercontent.com/qt/qtbase/v$QT_VERSION/src/3rdparty/sqlite
-	curl -fsSL -o "$SQLITE_DIR/sqlite3.c" "$qtbase_sqlite/sqlite3.c"
-	curl -fsSL -o "$SQLITE_DIR/sqlite3_original.h" "$qtbase_sqlite/sqlite3.h"
+		# GitHub answers 503 at times: try again for a while
+	fetch=(curl -fsSL --retry 6 --retry-all-errors)
+	"${fetch[@]}" -o "$SQLITE_DIR/sqlite3.c" "$qtbase_sqlite/sqlite3.c"
+	"${fetch[@]}" -o "$SQLITE_DIR/sqlite3_original.h" "$qtbase_sqlite/sqlite3.h"
 	sqlite_flags=(-O2 -pthread -DNDEBUG
 		-DSQLITE_ENABLE_COLUMN_METADATA
 		-DSQLITE_ENABLE_FTS3 -DSQLITE_ENABLE_FTS3_PARENTHESIS
@@ -112,6 +117,7 @@ fi
 	-DBUILD_WITH_KF=OFF \
 	-DPACKAGE_TESTS=OFF \
 	-DQET_EXPORT_PROJECT_DB=ON \
+	-DQET_WASM_LIGHT="${QET_WASM_LIGHT:-OFF}" \
 	-DCMAKE_DISABLE_FIND_PACKAGE_Backtrace=ON \
 	-DCMAKE_DISABLE_FIND_PACKAGE_OpenCASCADE=ON \
 	-DSQLite3_INCLUDE_DIR="$SQLITE_DIR/include" \
@@ -124,10 +130,24 @@ cmake --build "$BUILD_DIR" --target qelectrotech --parallel "$JOBS" -- -k 0
 DIST=$BUILD_DIR/dist
 rm -rf "$DIST"
 mkdir -p "$DIST"
-for f in qelectrotech.html qelectrotech.js qelectrotech.wasm \
-	qelectrotech.data qelectrotech.worker.js qtloader.js qtlogo.svg; do
+for f in qelectrotech.js qelectrotech.wasm \
+	qelectrotech.data qelectrotech.worker.js qtloader.js; do
 	[ -f "$BUILD_DIR/$f" ] && cp "$BUILD_DIR/$f" "$DIST/"
 done
+
+# The start page is ours, with a progress bar, not the one Qt makes. That
+# one gives the name of the function which starts the program.
+ENTRY=$(sed -n 's/.*entryFunction: *window\.\([A-Za-z0-9_]*\).*/\1/p' \
+	"$BUILD_DIR/qelectrotech.html" | head -n 1)
+[ -n "$ENTRY" ] || {
+	echo "no entryFunction found in Qt's qelectrotech.html" >&2
+	exit 1
+}
+sed -e "s/@ENTRY@/$ENTRY/" \
+	-e "s/@WASM_SIZE@/$(wc -c < "$DIST/qelectrotech.wasm" | tr -d ' ')/" \
+	-e "s/@DATA_SIZE@/$(wc -c < "$DIST/qelectrotech.data" | tr -d ' ')/" \
+	"$SRC_DIR/build-aux/wasm/qelectrotech.html" > "$DIST/qelectrotech.html"
+cp "$SRC_DIR/ico/app/hicolor/128x128/apps/qelectrotech.png" "$DIST/"
 cp "$SRC_DIR/build-aux/wasm/serve.py" "$DIST/"
 ls -la "$DIST"
 echo "Done. To try it: python3 $DIST/serve.py, then open http://localhost:8000/qelectrotech.html"

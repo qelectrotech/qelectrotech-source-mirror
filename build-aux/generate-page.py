@@ -69,7 +69,7 @@ if appimage_url:
 
 # Same for the macOS DMG. It is not signed with a Developer ID (no
 # certificate in the CI): macOS blocks it at first launch, so the page
-# says how to allow it.
+# says how to allow it, and where the signed Apple Silicon build is.
 macos_block = ""
 if dmg_url:
     macos_block = f"""
@@ -81,6 +81,7 @@ if dmg_url:
 <span class="btn-text">macOS disk image<small>{dmg_name} &mdash; universal (arm64 + x86_64), macOS 14 or newer</small></span>
 </a>
 </div>
+<p class="note"><strong>Apple Silicon:</strong> a signed and notarized development build, which macOS opens without a warning, is on <a href="https://qelectrotech.org/download.php#macos">qelectrotech.org</a>.</p>
 <p class="note">This nightly DMG is not signed with an Apple Developer ID: macOS blocks it at first launch.
 After copying QElectroTech to Applications, allow it in System Settings &gt; Privacy &amp; Security &gt; &quot;Open Anyway&quot;, or run:
 <code>xattr -dr com.apple.quarantine /Applications/qelectrotech.app</code></p>

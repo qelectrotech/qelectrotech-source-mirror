@@ -48,7 +48,10 @@ MultiPasteDialog::MultiPasteDialog(Diagram *diagram, QWidget *parent) :
 		br = br.united(item->mapToScene(item->boundingRect()).boundingRect());
 	m_origin = br.topLeft();
 
-	m_document = m_diagram->toXml(false);
+	m_document = m_diagram->selectionFragment();
+	if (m_diagram->project()) {
+		m_project_was_modified = m_diagram->project()->projectOptionsWereModified();
+	}
 	updatePreview();
 }
 
@@ -56,6 +59,12 @@ MultiPasteDialog::~MultiPasteDialog()
 {
 	if(m_accept == false)
 	{
+			//The lines the preview built were never written for, so
+			//they go without a step of their own
+		for (CopyFragment::Lines &line : m_preview_lines)
+			CopyFragment::discard(m_diagram, line);
+		m_preview_lines.clear();
+
 		for(QGraphicsItem *item : m_pasted_content.items())
 		{
 			if(item->scene() && item->scene() == m_diagram)
@@ -63,6 +72,14 @@ MultiPasteDialog::~MultiPasteDialog()
 				m_diagram->removeItem(item);
 				delete item;
 			}
+		}
+
+			//Nothing of the preview is left, so the project goes on being
+			//what it was when this dialog opened: building the cable lines
+			//of the copies marks it as modified, and cancelling is not a
+			//change the user made
+		if (m_diagram->project()) {
+			m_diagram->project()->setModified(m_project_was_modified);
 		}
 	}
 
@@ -72,6 +89,10 @@ MultiPasteDialog::~MultiPasteDialog()
 void MultiPasteDialog::updatePreview()
 {
 		//First of all we remove all precedent items added from the previous preview.
+	for (CopyFragment::Lines &line : m_preview_lines)
+		CopyFragment::discard(m_diagram, line);
+	m_preview_lines.clear();
+
 	for(QGraphicsItem *item : m_pasted_content.items())
 	{
 		if(item->scene() && item->scene() == m_diagram)
@@ -89,7 +110,11 @@ void MultiPasteDialog::updatePreview()
 	for(int i=0 ; i<ui->m_copy_count->value() ; i++)
 	{
 		DiagramContent dc;
-		m_diagram->fromXml(m_document, pos, false, &dc);
+			//The cable and bridge lines of the fragment come with each
+			//copy and are shown in the preview like the rest; they are
+			//put down only if the dialog is accepted
+		m_preview_lines << CopyFragment::read(
+					m_diagram, m_document.documentElement(), pos, dc);
 
 		m_pasted_content += dc;
 		m_pasted_content_list << dc;
@@ -102,7 +127,16 @@ void MultiPasteDialog::updatePreview()
 
 void MultiPasteDialog::on_m_button_box_accepted()
 {
-	if(m_pasted_content.count())
+		//A copy which brought neither items nor lines has nothing to put
+		//down: no macro, no undo entry, and nothing to leave behind
+	bool has_lines = false;
+	for (const CopyFragment::Lines &line : std::as_const(m_preview_lines)) {
+		if (!line.cables.isEmpty() || !line.bridges.isEmpty()) {
+			has_lines = true;
+			break;
+		}
+	}
+	if(m_pasted_content.count() || has_lines)
 	{
 		m_diagram->undoStack().beginMacro(tr("Multi-paste"));
 
@@ -121,9 +155,26 @@ void MultiPasteDialog::on_m_button_box_accepted()
 
 		m_diagram->clearSelection();
 			//The copies are numbered by this dialog, copy by copy, below
-		auto *paste = new PasteDiagramCommand(m_diagram, m_pasted_content);
-		paste->setAutoNumbering(false);
-		m_diagram->undoStack().push(paste);
+		if (m_pasted_content.count())
+		{
+			auto *paste = new PasteDiagramCommand(m_diagram, m_pasted_content);
+			paste->setAutoNumbering(false);
+			m_diagram->undoStack().push(paste);
+		}
+
+			//The cable and bridge lines of each copy go down with it, one
+			//step each inside this macro, and are settled once the paste
+			//has given the wires identities of their own
+		for (int i = 0 ; i < m_preview_lines.size() ; ++i)
+		{
+			const QList<QUndoCommand *> line_commands = CopyFragment::putDown(
+						m_diagram, m_preview_lines[i], m_pasted_content_list.at(i));
+			for (QUndoCommand *command : line_commands)
+				m_diagram->undoStack().push(command);
+		}
+		for (const CopyFragment::Lines &line : std::as_const(m_preview_lines))
+			CopyFragment::settle(line);
+		m_preview_lines.clear();
 
 		for(int copy = 0 ; copy < m_pasted_content_list.size() ; ++copy)
 		{

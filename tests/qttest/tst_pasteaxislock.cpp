@@ -53,6 +53,7 @@ class tst_pasteaxislock : public QObject
 	void testCustomShortcut();
 	void testMenuPasteFocusAndKeyRouting();
 	void testInPlaceAxisLock();
+	void testLockBeforeTheFirstMouseMove();
 	void testConflictingShortcutOverride();
 };
 
@@ -331,6 +332,53 @@ void tst_pasteaxislock::testMenuPasteFocusAndKeyRouting()
 	QTest::keyClick(focused, Qt::Key_Escape);
 	QCoreApplication::processEvents();
 	QVERIFY(!diagram->eventInterfaceIsRunning());
+}
+
+/// The pointer was not moved to a paste at its original position: the paste
+/// follows the mouse from where it first moves, also if an axis was locked
+/// before that.
+void tst_pasteaxislock::testLockBeforeTheFirstMouseMove()
+{
+	Diagram *diagram = QetAppTest::diagram();
+	QVERIFY(diagram);
+	auto *rect = new QetShapeItem(QPointF(0, 0), QPointF(40, 40),
+								  QetShapeItem::Rectangle);
+	rect->setPos(100, 100);
+	diagram->addItem(rect);
+	diagram->clearSelection();
+	rect->setSelected(true);
+	const QString fragment = diagram->toXml(false, true).toString(4);
+
+	QCursor::setPos(0, 0);
+	auto *paste = new DiagramEventAddPaste(
+			diagram, QPointF(), DiagramEventAddPaste::AtOrigin, fragment, false);
+	diagram->setEventInterface(paste);
+	QGraphicsItem *pasted = nullptr;
+	for (QGraphicsItem *item : diagram->selectedItems())
+		if (item != rect) pasted = item;
+	QVERIFY(pasted);
+
+	const auto press_x = [paste] {
+		QKeyEvent key(QEvent::KeyPress, Qt::Key_X, Qt::NoModifier);
+		paste->keyPressEvent(&key);
+	};
+	const auto move = [paste](const QPointF &pos) {
+		QGraphicsSceneMouseEvent event(QEvent::GraphicsSceneMouseMove);
+		event.setScenePos(pos);
+		paste->mouseMoveEvent(&event);
+	};
+	press_x();
+	QCOMPARE(placed(pasted), QPointF(100, 100));
+	move(QPointF(340, 360));
+	QCOMPARE(placed(pasted), QPointF(100, 100));
+	move(QPointF(380, 400));
+	QCOMPARE(placed(pasted), QPointF(100, 140));
+	press_x();
+	QCOMPARE(placed(pasted), QPointF(140, 140));
+
+	diagram->clearEventInterface();
+	diagram->removeItem(rect);
+	delete rect;
 }
 
 void tst_pasteaxislock::testInPlaceAxisLock()

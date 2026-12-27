@@ -493,7 +493,10 @@ ConductorProperties SearchAndReplaceWorker::applyChange(
 	new_properties.m_function = applyChange(new_properties.m_function, change.m_function);
 	new_properties.m_tension_protocol = applyChange(new_properties.m_tension_protocol, change.m_tension_protocol);
 	new_properties.m_wire_color = applyChange(new_properties.m_wire_color, change.m_wire_color);
-	new_properties.m_wire_section = applyChange(new_properties.m_wire_section, change.m_wire_section);
+		//A core shows the section its cable gives: it is changed on the
+		//cable, and the next pass over the cables would write it back
+	if (!new_properties.m_section_from_cable)
+		new_properties.m_wire_section = applyChange(new_properties.m_wire_section, change.m_wire_section);
 	if(change.m_vertical_alignment == Qt::AlignLeft ||
 	   change.m_vertical_alignment == Qt::AlignRight) {new_properties.m_vertical_alignment = change.m_vertical_alignment;}
 	if(change.m_horizontal_alignment == Qt::AlignTop ||
@@ -616,7 +619,8 @@ ConductorProperties SearchAndReplaceWorker::replaceAdvanced(
 		else if (what == "function")         {properties.m_function.replace(rx, replace);}
 		else if (what == "tension/protocol") {properties.m_tension_protocol.replace(rx, replace);}
 		else if (what == "conductor_color") {properties.m_wire_color.replace(rx, replace);}
-		else if (what == "conductor_section") {properties.m_wire_section.replace(rx, replace);}
+		else if (what == "conductor_section" && !properties.m_section_from_cable)
+			{properties.m_wire_section.replace(rx, replace);}
 	}
 
 	return properties;

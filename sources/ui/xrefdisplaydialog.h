@@ -40,12 +40,15 @@ class XRefDisplayDialog : public QDialog
 	public:
 		XRefDisplayDialog(const ElementData::XRefDisplay &display,
 						  const QPointF &suggested_manual,
-						  QWidget *parent = nullptr);
+						  QWidget *parent = nullptr,
+						  bool draws_nothing = false);
 
 		ElementData::XRefDisplay display() const;
 
 	private:
 		void updateEnabled();
+
+		bool followsProject() const;
 
 		QComboBox *m_appearance;
 		QComboBox *m_position;

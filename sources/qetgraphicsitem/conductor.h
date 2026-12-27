@@ -99,6 +99,9 @@ class Conductor : public QGraphicsObject
 		void newUuid();	//create new uuid for this conductor
 		void setUuid(const QUuid &uuid);	//saved from now on
 		void updatePath(const QRectF & = QRectF());
+		void translateRoute(const QPointF &movement);
+		void takeRoute();
+		void restoreProfiles(const ConductorProfilesGroup &profiles);
 
 		//This method do nothing, it's only made to be used with Q_PROPERTY
 		//It's used to anim the path when is change
@@ -153,8 +156,15 @@ class Conductor : public QGraphicsObject
 		void setPropertyToPotential(
 				const ConductorProperties &property,
 				bool only_text = false);
-		void setProperties(const ConductorProperties &property);
+		void setProperties(const ConductorProperties &properties);
 		ConductorProperties properties() const;
+			/// The medium this conductor carries: electrical, a pipe or a
+			/// signal (ConductorProperties::m_medium). Set once, by the
+			/// terminal it starts from or by the file
+		TerminalData::Medium medium() const {return m_properties.m_medium;}
+			/// The first wire of @p conductors, the only ones with a
+			/// potential; nullptr when there are only pipes and signals
+		static Conductor *firstWire(const QList<Conductor *> &conductors);
 			/// This wire's own copy of its properties, whatever the store holds
 		ConductorProperties ownProperties() const {return m_properties;}
 			/// Where this wire sits and how its text was placed, from its own
@@ -196,7 +206,8 @@ class Conductor : public QGraphicsObject
 			/// terminal onto the neighbouring half conductor.
 		void setCableReference(const QString &label,
 							   const QUuid &cable_uuid,
-							   int slot);
+							   int slot,
+							   const QString &section = QString());
 
 		void setProfile(const ConductorProfile &, Qt::Corner);
 		ConductorProfile profile(Qt::Corner) const;
@@ -318,6 +329,8 @@ class Conductor : public QGraphicsObject
 		QPointF before_mov_text_pos_;
 			/// Whether the conductor was manually modified by users
 		bool modified_path;
+			/// Profiles were given before it was on a folio (setProfiles())
+		bool m_profiles_waiting = false;
 			/// Whether the current path is the saved one (hasRoutedPath())
 		bool m_routed_path = false;
 			/// The path saved in the file's <routed> block, in scene
@@ -365,6 +378,10 @@ class Conductor : public QGraphicsObject
 	private:
 		void segmentsToPath();
 		void saveProfile(bool = true);
+		bool keepsRoute() const;
+		const ConductorProfile *keptRoute() const;
+		void applyKeptRoute();
+		void followRoute(const ConductorProfile &route);
 		void generateConductorPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation);
 		void updateConductorPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation);
 		uint segmentsCount(QET::ConductorSegmentType = QET::Both) const;

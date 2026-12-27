@@ -110,6 +110,10 @@ QList<OpenWireEnds::Finding> OpenWireEnds::check(const QSqlDatabase &db)
 		}
 	}
 
+		//The potentials of the wires. A pipe or a signal is in none: it is
+		//no wire, and its ends are none of a wire
+	const projectDataBase::PotentialGroups groups = projectDataBase::potentialGroupsOf(db);
+
 	struct WireRow { QString uuid, folio; TerminalKey end1, end2; };
 	QList<WireRow> wires;
 	{
@@ -120,6 +124,8 @@ QList<OpenWireEnds::Finding> OpenWireEnds::check(const QSqlDatabase &db)
 			WireRow wire{query.value(0).toString(), query.value(1).toString(),
 						 {query.value(2).toString(), query.value(3).toString()},
 						 {query.value(4).toString(), query.value(5).toString()}};
+			if (!groups.group_of.contains(QUuid(wire.uuid)))
+				continue;
 			for (const TerminalKey &end : {wire.end1, wire.end2}) {
 				const auto row = elements.find(end.first);
 				if (row != elements.end())
@@ -155,10 +161,9 @@ QList<OpenWireEnds::Finding> OpenWireEnds::check(const QSqlDatabase &db)
 		}
 	}
 
-		//The potentials, and on each the symbol terminals it reaches: a
+		//On each potential, the symbol terminals it reaches: a
 		//terminal of anything but a report or a junction, which only pass
 		//the potential on
-	const projectDataBase::PotentialGroups groups = projectDataBase::potentialGroupsOf(db);
 	struct Potential {
 		QSet<TerminalKey> ends;
 		QList<QUuid> wires;

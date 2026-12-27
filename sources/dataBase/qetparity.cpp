@@ -207,6 +207,14 @@ QByteArray QetParity::encode(const QByteArray &data, int page_size, int k, int m
 		return reinterpret_cast<const quint8 *>(
 				(data.size() % page_size && i == n - 1) ? last.constData() : data.constData() + qsizetype(i) * page_size);
 	};
+#ifdef Q_OS_WASM
+		//One group after another in a browser: its main thread must not
+		//wait for threads
+	for (int g = 0 ; g < groups ; ++g)
+		for (int i = g, li = 0 ; i < n ; i += groups, ++li)
+			for (int j = 0 ; j < m ; ++j)
+				mulAdd(par + (qsizetype(g) * m + j) * page_size, page(i), coefficient(j, li, m), page_size);
+#else
 		//Each group writes only its own parity pages: the groups in parallel
 	QList<int> each(groups);
 	std::iota(each.begin(), each.end(), 0);
@@ -215,6 +223,7 @@ QByteArray QetParity::encode(const QByteArray &data, int page_size, int k, int m
 			for (int j = 0 ; j < m ; ++j)
 				mulAdd(par + (qsizetype(g) * m + j) * page_size, page(i), coefficient(j, li, m), page_size);
 	});
+#endif
 	return parity;
 }
 

@@ -17,6 +17,7 @@
 */
 #include "linkelementcommand.h"
 
+#include "../devicebyid.h"
 #include <bridge/bridgemanager.h>
 
 #include <cable/cablemanager.h>
@@ -60,6 +61,109 @@ static void refreshCableLabelsForReport(Element *element)
 }
 
 /**
+	@brief fillPlcInformation
+	Give @p slave the information of the entry it stands for on a PLC card
+	@param master nothing is done when it is no PLC card
+	@param slave
+	@param group_idx the entry; nothing is done when the card has none such
+*/
+static void fillPlcInformation(Element *master, Element *slave, int group_idx)
+{
+	if (master->elementData().m_master_type != ElementData::PLC)
+		return;
+	const auto &plc_data = master->elementData().plcMasterData();
+	if (group_idx < 0 || group_idx >= plc_data.ios.size())
+		return;
+
+	const auto &io = plc_data.ios.at(group_idx);
+	DiagramContext ctx = slave->elementInformations();
+	ctx.addValue(QETInformation::ELMT_PLC_TYPE,
+				 ElementData::translatedPlcIOType(io.type));
+	ctx.addValue(QETInformation::ELMT_PLC_ADDRESS, io.address);
+	ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
+	ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
+	ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
+				 master->plcCrossRefText(slave->diagram()));
+	ctx.addValue(QETInformation::ELMT_LABEL, master->actualLabel());
+	ctx.addValue(QETInformation::ELMT_PLC_TC,
+				 QString::number(io.terminalCount));
+	const QStringList eff_terms = io.effectiveTerminals();
+	for (int t = 0; t < 4; ++t)
+	{
+		if (t < io.terminalCount)
+			ctx.addValue(plcTerminalKeys[t], eff_terms.value(t));
+		else
+			ctx.remove(plcTerminalKeys[t]);
+	}
+	slave->setElementInformations(ctx);
+}
+
+/**
+	@brief clearPlcInformation
+	Take from @p slave what fillPlcInformation() gave it
+	@param slave
+*/
+static void clearPlcInformation(Element *slave)
+{
+	DiagramContext ctx = slave->elementInformations();
+	for (const QString &key : {QETInformation::ELMT_PLC_TYPE,
+							   QETInformation::ELMT_PLC_ADDRESS,
+							   QETInformation::ELMT_PLC_FUNCTION,
+							   QETInformation::ELMT_PLC_COMMENT,
+							   QETInformation::ELMT_PLC_CROSSREF,
+							   QETInformation::ELMT_PLC_TC,
+							   QETInformation::ELMT_LABEL,
+							   QETInformation::ELMT_XREF})
+		ctx.remove(key);
+	for (const QString &key : plcTerminalKeys)
+		ctx.remove(key);
+	slave->setElementInformations(ctx);
+}
+
+/**
+	@brief partnerGroups
+	@param element
+	@return the partners of @p element, when it is a master or a slave, and
+	the contact group, or entry of a PLC card, it has with each, -1 for none
+*/
+static QMap<Element *, int> partnerGroups(Element *element)
+{
+	QMap<Element *, int> groups;
+	const auto partners = element->allLinkedElements();
+	for (Element *partner : partners)
+	{
+		if (element->linkType() == Element::Slave
+			&& partner->linkType() == Element::Master)
+			groups.insert(partner, partner->groupIndexForElement(element));
+		else if (element->linkType() == Element::Master
+				 && partner->linkType() == Element::Slave)
+			groups.insert(partner, element->groupIndexForElement(partner));
+	}
+	return groups;
+}
+
+/**
+	@brief announceMoves
+	A partner which stays linked but goes to another contact group tells
+	nobody by itself: say it, or the project saves the group it had.
+	@param element
+	@param before the partnerGroups() of @p element before the change
+*/
+static void announceMoves(Element *element, const QMap<Element *, int> &before)
+{
+	const auto now = partnerGroups(element);
+	bool moved = false;
+	for (auto it = now.cbegin() ; it != now.cend() ; ++it)
+	{
+		if (before.value(it.key(), it.value()) == it.value()) continue;
+		moved = true;
+		emit it.key()->linkedElementChanged();
+	}
+	if (moved)
+		emit element->linkedElementChanged();
+}
+
+/**
 	@brief LinkElementCommand::LinkElementCommand
 	Constructor
 	@param element_ : element where we work the link / unlink
@@ -79,6 +183,7 @@ LinkElementCommand::LinkElementCommand(Element *element_, QUndoCommand *parent):
 		//list the element shows.
 	m_linked_before = m_element->allLinkedElements();
 	m_linked_after = m_element->linkedElements();
+	m_groups_before = partnerGroups(m_element);
 	setText(QObject::tr("Edit the cross reference", "edite the cross reference"));
 }
 
@@ -92,8 +197,39 @@ bool LinkElementCommand::mergeWith(const QUndoCommand *other)
 	if (id() != other->id() || other->childCount()) return false;
 	LinkElementCommand const *undo = static_cast<const LinkElementCommand *> (other);
 	if (m_element != undo->m_element) return false;
+		//From one entry of a PLC card to another is a step of its own: it
+		//is undone to the entry before, not to no link at all
+	for (auto it = undo->m_groups_before.cbegin() ;
+		 it != undo->m_groups_before.cend() ; ++it)
+		if (it.value() >= 0
+			&& (it.key()->elementData().m_master_type == ElementData::PLC
+				|| m_element->elementData().m_master_type == ElementData::PLC))
+			return false;
 	m_linked_after = undo->m_linked_after;
+	m_waiting_id = undo->m_waiting_id;
+	for (auto it = undo->m_labels_before.cbegin() ; it != undo->m_labels_before.cend() ; ++it)
+		if (!m_labels_before.contains(it.key())) m_labels_before.insert(it.key(), it.value());
+		//What redo() links gets the contact group it had last
+	m_group_index = undo->m_group_index;
+	m_group_indices.insert(undo->m_group_indices);
+	m_groups_after = undo->m_groups_after;
 	return true;
+}
+
+/**
+	@brief LinkElementCommand::reportsShareMedium
+	@param report_a
+	@param report_b
+	@return false if the terminals of these two folio reports connect
+	different media: a wire does not go on as a pipe on another folio. True
+	for a report without a terminal, which says nothing of its medium.
+*/
+bool LinkElementCommand::reportsShareMedium(const Element *report_a, const Element *report_b)
+{
+	const QList<Terminal *> terminals_a = report_a->terminals();
+	const QList<Terminal *> terminals_b = report_b->terminals();
+	return terminals_a.isEmpty() || terminals_b.isEmpty()
+			|| terminals_a.first()->sameMediumAs(terminals_b.first());
 }
 
 /**
@@ -107,6 +243,7 @@ bool LinkElementCommand::mergeWith(const QUndoCommand *other)
 	2- For element type slave and report (no matter if element is 'A' or 'B'), the element must be free (not connected to an element)
 	3- we can override the section 2 by set already_linked to true. In this case, if slave or report is already
 	linked to the other element ('A' or 'B') return true, but if linked to another element (not 'A' or 'B') return false
+4- Two reports must connect the same medium (reportsShareMedium()), unless already linked together, with already_linked true
 */
 bool LinkElementCommand::isLinkable(Element *element_a, Element *element_b, bool already_linked)
 {
@@ -117,6 +254,12 @@ bool LinkElementCommand::isLinkable(Element *element_a, Element *element_b, bool
 		if (other->isFree()) return true;
 		return already_linked && star->linkedElements().contains(other);
 	};
+
+	if ((element_a->linkType() & Element::AllReport) && (element_b->linkType() & Element::AllReport)
+			&& !reportsShareMedium(element_a, element_b)
+			&& !(already_linked && element_a->linkedElements().contains(element_b))) {
+		return false;
+	}
 
 	switch(element_a->linkType())
 	{
@@ -254,13 +397,69 @@ void LinkElementCommand::unlinkAll()
 	m_linked_after.clear();
 }
 
+void LinkElementCommand::setWaitingId(const QString &id)
+{
+	m_linked_after.clear();
+	m_waiting_id = DeviceById::toKeep(m_element, id);
+}
+
+void LinkElementCommand::leaveWaiting(Element *device, QUndoCommand *parent,
+									  const QList<Element *> &gone,
+									  const Diagram *gone_folio)
+{
+	if (device->linkType() != Element::Master
+		|| device->elementData().m_master_type == ElementData::PLC) return;
+	for (Element *contact : device->linkedElements()) {
+		if (!DeviceById::canWait(contact) || gone.contains(contact)
+			|| contact->diagram() == gone_folio) continue;
+		auto *command = new LinkElementCommand(contact, parent);
+		command->unlinkAll();
+		command->m_waiting_id = DeviceById::idToWaitFor(contact, device);
+		command->setQuiet(true);
+	}
+}
+
+/**
+	@brief LinkElementCommand::updateWaitingIds
+	A contact linked or let go by this command waits for no device any
+	more, but the ID it was given (setWaitingId()). Only in a project
+	where contacts may wait, or for a contact which waited while they might.
+*/
+void LinkElementCommand::updateWaitingIds()
+{
+	QList<Element *> contacts;
+	if (m_element->linkType() == Element::Slave) {
+		contacts << m_element;
+	} else if (m_element->linkType() == Element::Master) {
+		for (Element *elmt : std::as_const(m_linked_after))
+			if (!m_linked_before.contains(elmt)) contacts << elmt;
+		for (Element *elmt : std::as_const(m_linked_before))
+			if (!m_linked_after.contains(elmt)) contacts << elmt;
+			//Linked and let go by two steps which are one now
+		for (auto it = m_labels_before.cbegin() ;
+			 it != m_labels_before.cend() ; ++it)
+			if (!contacts.contains(it.key())) contacts << it.key();
+	}
+	for (Element *contact : std::as_const(contacts)) {
+			//Where none may wait any more, it forgets the ID it waited for
+			//before, but keeps a label of its own
+		const bool can_wait = DeviceById::canWait(contact);
+		if (!can_wait && !DeviceById::keptId(contact).waits) continue;
+		if (!m_labels_before.contains(contact))
+			m_labels_before.insert(contact, DeviceById::keptId(contact));
+		DeviceById::setKeptId(contact, can_wait && contact == m_element
+							  ? m_waiting_id : DeviceById::KeptId());
+	}
+}
+
 /**
 	@brief LinkElementCommand::undo
 	Undo this command
 */
 void LinkElementCommand::undo()
 {
-	if(m_element->diagram()) m_element->diagram()->showMe();
+	if(m_element->diagram() && !m_quiet) m_element->diagram()->showMe();
+	const auto groups = partnerGroups(m_element);
 
 	//Clear group index for slave elements when undoing
 	if (m_element->linkType() == Element::Slave)
@@ -279,16 +478,11 @@ void LinkElementCommand::undo()
 				t->setMasterLabelIndex(0);
 			}
 
-			// Clear PLC variables on slave when unlinking from PLC master
-			DiagramContext ctx = m_element->elementInformations();
-			ctx.remove(QETInformation::ELMT_PLC_TYPE);
-			ctx.remove(QETInformation::ELMT_PLC_ADDRESS);
-			ctx.remove(QETInformation::ELMT_PLC_FUNCTION);
-			ctx.remove(QETInformation::ELMT_PLC_COMMENT);
-			ctx.remove(QETInformation::ELMT_PLC_CROSSREF);
-			ctx.remove(QETInformation::ELMT_LABEL);
-			ctx.remove(QETInformation::ELMT_XREF);
-			m_element->setElementInformations(ctx);
+			// Clear PLC variables on slave when unlinking from PLC master;
+			// the label of any other contact is its own
+			for (auto it = groups.cbegin() ; it != groups.cend() ; ++it)
+				if (it.key()->elementData().m_master_type == ElementData::PLC)
+					clearPlcInformation(m_element);
 
 			foreach(Element *elmt, m_element->linkedElements())
 			{
@@ -317,24 +511,30 @@ void LinkElementCommand::undo()
 
 				// Clear PLC variables on slave when unlinking from PLC master
 				if (m_element->elementData().m_master_type == ElementData::PLC)
-				{
-					DiagramContext ctx = slave->elementInformations();
-					ctx.remove(QETInformation::ELMT_PLC_TYPE);
-					ctx.remove(QETInformation::ELMT_PLC_ADDRESS);
-					ctx.remove(QETInformation::ELMT_PLC_FUNCTION);
-					ctx.remove(QETInformation::ELMT_PLC_COMMENT);
-					ctx.remove(QETInformation::ELMT_PLC_CROSSREF);
-					ctx.remove(QETInformation::ELMT_LABEL);
-					ctx.remove(QETInformation::ELMT_XREF);
-					slave->setElementInformations(ctx);
-				}
+					clearPlcInformation(slave);
 
 				m_element->setGroupIndexForElement(slave, -1);
 			}
 		}
 	}
 
-	makeLink(m_linked_before);
+	makeLink(m_linked_before, false);
+		//Back with the partners it had: in the contact group, or on the
+		//entry of the PLC card, it had there, with the names of that one
+	for (auto it = m_groups_before.cbegin() ; it != m_groups_before.cend() ; ++it)
+	{
+		const bool is_slave = m_element->linkType() == Element::Slave;
+		Element *master = is_slave ? it.key() : m_element;
+		Element *slave = is_slave ? m_element : it.key();
+		master->setGroupIndexForElement(slave, it.value());
+		for (Terminal *terminal : slave->terminals())
+			terminal->setUseMasterLabel(false);
+		master->applyContactGroupLabels(slave, it.value());
+		fillPlcInformation(master, slave, it.value());
+	}
+	for (auto it = m_labels_before.cbegin() ; it != m_labels_before.cend() ; ++it)
+		DeviceById::setKeptId(it.key(), it.value());
+	announceMoves(m_element, groups);
 	refreshCableLabelsForReport(m_element);
 	QUndoCommand::undo();
 }
@@ -345,21 +545,47 @@ void LinkElementCommand::undo()
 */
 void LinkElementCommand::redo()
 {
-	if(m_element->diagram()) m_element->diagram()->showMe();
+	if(m_element->diagram() && !m_quiet) m_element->diagram()->showMe();
+	const auto groups = partnerGroups(m_element);
 	makeLink(m_linked_after);
+	updateWaitingIds();
+		//Again after an undo: a channel linked without an entry does not
+		//keep the one undo() gave back
+	if (m_element->linkType() == Element::Slave)
+		for (auto it = m_groups_after.cbegin() ;
+			 it != m_groups_after.cend() ; ++it)
+			if (it.value() < 0
+				&& it.key()->elementData().m_master_type == ElementData::PLC
+				&& it.key()->groupIndexForElement(m_element) >= 0)
+			{
+				it.key()->setGroupIndexForElement(m_element, -1);
+				for (Terminal *terminal : m_element->terminals())
+					terminal->setUseMasterLabel(false);
+				clearPlcInformation(m_element);
+			}
+	m_groups_after = partnerGroups(m_element);
+	announceMoves(m_element, groups);
 
 		//If the action is to link two reports together, and the conductors
 		//of the new potential disagree on a property that matters, a
 		//dialog asks what to do. See reportLinkNeedsPotentialChoice() for
 		//what "disagree" checks and the bug fixed there (bugtracker #974).
 	if (m_first_redo && (m_element->linkType() & Element::AllReport) \
-		&& m_element->conductors().size() \
-		&& m_linked_after.size() && m_linked_after.first()->conductors().size())
+		&& !m_linked_after.isEmpty())
 	{
-		if (reportLinkNeedsPotentialChoice(m_element, m_linked_after.first()))
+			//One report, or those of a star: asked once for all of them,
+			//the source having a wire or not. The reports it was linked to
+			//before are one potential with it already
+		QList<Element *> added = m_linked_after;
+		added.removeIf([this](Element *other) {
+			return m_linked_before.contains(other);});
+		if (std::any_of(added.cbegin(), added.cend(),
+						[this](Element *other) {
+							return reportLinkNeedsPotentialChoice(m_element, other);}))
 		{
-			PotentialSelectorDialog psd(m_element, this);
-			psd.exec();
+			PotentialSelectorDialog psd(m_element, this, nullptr, added);
+			if (psd.hasChoice())
+				psd.exec();
 		}
 		m_first_redo = false;
 	}
@@ -400,14 +626,26 @@ void LinkElementCommand::redo()
 bool LinkElementCommand::reportLinkNeedsPotentialChoice(Element *element_a, Element *element_b)
 {
 	if (!element_a || !element_b) return false;
-	if (element_a->conductors().isEmpty() || element_b->conductors().isEmpty()) return false;
+		//A pipe or a signal has no potential: each side keeps its properties.
+		//A report with no wire has the potential of the star it is part of
+	const auto wireOf = [](Element *report) {
+		Conductor *wire = Conductor::firstWire(report->conductors());
+		for (Terminal *own : report->terminals()) {
+			if (own->medium() != TerminalData::Electrical) continue;
+			for (Terminal *other : relatedPotentialTerminal(own))
+				if (!wire) wire = Conductor::firstWire(other->conductors());
+		}
+		return wire;
+	};
+	Conductor *wire_a = wireOf(element_a);
+	Conductor *wire_b = wireOf(element_b);
+	if (!wire_a || !wire_b) return false;
 
 	QSet<Conductor *> c_list;
-	for (Element *e : {element_a, element_b})
+	for (Conductor *wire : {wire_a, wire_b})
 	{
-		if (e->conductors().isEmpty()) continue;
-		c_list << e->conductors().first();
-		c_list += e->conductors().first()->relatedPotentialConductors();
+		c_list << wire;
+		c_list += wire->relatedPotentialConductors();
 	}
 	if (c_list.size() < 2) return false;
 
@@ -464,8 +702,11 @@ void LinkElementCommand::setUpNewLink(
 	Make the link between m_element and element_list;
 	This method unlinks elements if needed.
 	@param element_list
+	@param with_groups true to give the slaves the contact groups set for
+	this command, false when undo() gives them those they had before
 */
-void LinkElementCommand::makeLink(const QList<Element *> &element_list)
+void LinkElementCommand::makeLink(const QList<Element *> &element_list,
+								  bool with_groups)
 {
 	//List is empty, that means m_element must be free, so we unlink all elements
 	if (element_list.isEmpty())
@@ -488,7 +729,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 		m_element->linkToElement(elmt);
 
 	//Set group index for slave-master links
-	if (m_element->linkType() == Element::Slave)
+	if (with_groups && m_element->linkType() == Element::Slave)
 	{
 		int group_idx = m_group_index;
 
@@ -506,43 +747,14 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 
 					// Set master labels on slave terminals
 					elmt->applyContactGroupLabels(m_element, group_idx);
-
-					if (elmt->elementData().m_master_type == ElementData::PLC)
-					{
-						const auto &plc_data = elmt->elementData().plcMasterData();
-						if (group_idx < plc_data.ios.size())
-						{
-							// Populate PLC variables on the slave
-							const auto &io = plc_data.ios.at(group_idx);
-							DiagramContext ctx = m_element->elementInformations();
-							ctx.addValue(QETInformation::ELMT_PLC_TYPE,
-								ElementData::translatedPlcIOType(io.type));
-							ctx.addValue(QETInformation::ELMT_PLC_ADDRESS, io.address);
-							ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
-							ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
-							ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-								elmt->plcCrossRefText(m_element->diagram()));
-							ctx.addValue(QETInformation::ELMT_LABEL,
-								elmt->actualLabel());
-							ctx.addValue(QETInformation::ELMT_PLC_TC,
-								QString::number(io.terminalCount));
-							const QStringList eff_terms = io.effectiveTerminals();
-							for (int t = 0; t < io.terminalCount && t < 4; ++t)
-							{
-								QString val = (t < eff_terms.size())
-									? eff_terms.at(t) : QString();
-								ctx.addValue(plcTerminalKeys[t], val);
-							}
-							m_element->setElementInformations(ctx);
-						}
-					}
+					fillPlcInformation(elmt, m_element, group_idx);
 
 					break;
 				}
 			}
 		}
 	}
-	else if (m_element->linkType() == Element::Master)
+	else if (with_groups && m_element->linkType() == Element::Master)
 	{
 		//For master linking to slaves, set group indices for each slave
 		for (auto it = m_group_indices.constBegin(); it != m_group_indices.constEnd(); ++it)
@@ -556,35 +768,7 @@ void LinkElementCommand::makeLink(const QList<Element *> &element_list)
 				// Set master labels on slave terminals
 				m_element->applyContactGroupLabels(slave, group_idx);
 
-				// Populate PLC variables on the slave if master is PLC type
-				if (m_element->elementData().m_master_type == ElementData::PLC)
-				{
-					const auto &plc_data = m_element->elementData().plcMasterData();
-					if (group_idx < plc_data.ios.size())
-					{
-						const auto &io = plc_data.ios.at(group_idx);
-						DiagramContext ctx = slave->elementInformations();
-						ctx.addValue(QETInformation::ELMT_PLC_TYPE,
-							ElementData::translatedPlcIOType(io.type));
-						ctx.addValue(QETInformation::ELMT_PLC_ADDRESS, io.address);
-						ctx.addValue(QETInformation::ELMT_PLC_FUNCTION, io.functionText);
-						ctx.addValue(QETInformation::ELMT_PLC_COMMENT, io.comment);
-						ctx.addValue(QETInformation::ELMT_PLC_CROSSREF,
-							m_element->plcCrossRefText(slave->diagram()));
-						ctx.addValue(QETInformation::ELMT_LABEL,
-							m_element->actualLabel());
-						ctx.addValue(QETInformation::ELMT_PLC_TC,
-							QString::number(io.terminalCount));
-						const QStringList eff_terms = io.effectiveTerminals();
-						for (int t = 0; t < io.terminalCount && t < 4; ++t)
-						{
-							QString val = (t < eff_terms.size())
-								? eff_terms.at(t) : QString();
-							ctx.addValue(plcTerminalKeys[t], val);
-						}
-						slave->setElementInformations(ctx);
-					}
-				}
+				fillPlcInformation(m_element, slave, group_idx);
 			}
 		}
 	}

@@ -329,12 +329,17 @@ namespace {
 					continue;
 				Terminal *taker = nullptr;
 				for (Terminal *t : element->terminals())
-					if (QLineF(t->dockConductor(), at_old->dockConductor()).length() < 0.5)
+					if (QLineF(t->dockConductor(), at_old->dockConductor()).length() < 0.5
+					    && (t->sameMediumAs(other) || !at_old->sameMediumAs(other)))
 						taker = t;
 				if (!taker)
 					continue;
 				auto *moved = new Conductor(taker, other);
-				moved->setProperties(c->properties());
+					//The section a cable gives its core stays with the
+					//core: the cable lists the old wire, not this one
+				ConductorProperties properties = c->properties();
+				properties.dropCableSection();
+				moved->setProperties(properties);
 				new AddGraphicsObjectCommand(moved, diagram, QPointF(), parent);
 			}
 		}

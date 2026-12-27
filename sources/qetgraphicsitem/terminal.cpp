@@ -729,9 +729,9 @@ void Terminal::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
 	// s'il s'agit d'une borne, on lui applique l'effet hover approprie
 	if (!canBeLinkedTo(other_terminal) || wiredAutomatically(other_terminal)) {
 		other_terminal -> m_hovered_color = forbiddenColor;
-	} else if (other_terminal -> conductorsCount() || !sameMediumAs(other_terminal)) {
+	} else if (other_terminal -> conductorsCount()) {
 			//orange: allowed, but worth a look (the terminal is already
-			//wired, or it connects another medium)
+			//wired)
 		other_terminal -> m_hovered_color = warningColor;
 	} else {
 		other_terminal -> m_hovered_color = allowedColor;
@@ -767,6 +767,10 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 	if (wiredAutomatically(other_terminal))
 		return;
 
+		//A click on a nozzle which has its pipe asks for no other
+	if (other_terminal == this && medium() == TerminalData::Pipe)
+		return;
+
 	//We stop her if we can't link this terminal with other terminal
 	if (!canBeLinkedTo(other_terminal))
 	{
@@ -775,29 +779,32 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 		const Terminal *full = !hasRoomForWire() ? this
 							 : !other_terminal->hasRoomForWire() ? other_terminal
 							 : nullptr;
-		if (full) {
+		const bool wire_to_nozzle = !sameMediumAs(other_terminal)
+				&& medium() != TerminalData::Signal
+				&& other_terminal->medium() != TerminalData::Signal;
+		if (wire_to_nozzle) {
+			QToolTip::showText(e->screenPos(),
+							   tr("A wire cannot be connected to a nozzle: a nozzle takes a pipe.",
+								  "connection refused between an electrical terminal and a nozzle"));
+		} else if (!sameMediumAs(other_terminal)) {
+			QToolTip::showText(e->screenPos(),
+							   tr("A line joins two terminals of the same medium: "
+								  "these connect different media (%1, %2).",
+								  "connection refused between terminals of different media")
+							   .arg(mediumName(medium()), mediumName(other_terminal->medium())));
+		} else if (full && full->medium() == TerminalData::Pipe) {
+			QToolTip::showText(e->screenPos(),
+							   tr("This nozzle is already connected: a nozzle takes one pipe. "
+								  "To branch a pipe, use a tee symbol.",
+								  "pipe refused by a nozzle already connected"));
+		} else if (full) {
 			QToolTip::showText(e->screenPos(),
 							   tr("This terminal already has %n conductors, the project's "
 								  "limit. Add a terminal to connect one more conductor.",
 								  "wire refused by the wires-per-terminal limit",
 								  full->wireLimit()));
-		} else if (refusesMediumOf(other_terminal)) {
-			QToolTip::showText(e->screenPos(),
-							   tr("These terminals connect different media (%1, %2): the "
-								  "project's wiring rules do not join them.",
-								  "connection refused between terminals of different media")
-							   .arg(mediumName(medium()), mediumName(other_terminal->medium())));
 		}
 		return;
-	}
-
-		//Different media, and the project does not refuse it: joined, but
-		//say so, since it is seldom meant
-	if (!sameMediumAs(other_terminal)) {
-		QToolTip::showText(e->screenPos(),
-						   tr("These terminals connect different media (%1, %2).",
-							  "connection between terminals of different media")
-						   .arg(mediumName(medium()), mediumName(other_terminal->medium())));
 	}
 
 	//Create conductor
@@ -833,7 +840,10 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 		Conductor *other = conductors_list.values().first();
 		new_conductor->replaceSequenceNum(other->sequenceNum());
 			//A new conductor is never born blocking
-		new_conductor->setProperties(others_properties.withoutBlock());
+		ConductorProperties inherited = others_properties.withoutBlock();
+			//Nor the section a cable gives its core: the new wire is no core
+		inherited.dropCableSection();
+		new_conductor->setProperties(inherited);
 	}
 	else
 	{
@@ -851,7 +861,9 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 	if (use_properties)
 	{
 		Conductor *other = conductors_list.values().first();
-		new_conductor->setProperties(other->properties().withoutBlock());
+		ConductorProperties inherited = other->properties().withoutBlock();
+		inherited.dropCableSection();
+		new_conductor->setProperties(inherited);
 	}
 }
 
@@ -889,8 +901,9 @@ bool Terminal::isLinkedTo(Terminal *other_terminal) {
 	Reasons for not linable:
 	 - \p other_terminal is this terminal
 	 - this terminal is already connected to \p other_terminal
-	 - either terminal already has as many wires as the project allows
-	 - the terminals connect different media and the project refuses it
+	 - either terminal already has as many wires as the project allows,
+	   or is a nozzle with its pipe
+	 - they connect different media
 	@param other_terminal
 	@return true if this terminal can be linked to other_terminal,
 	otherwise false
@@ -909,7 +922,7 @@ bool Terminal::canBeLinkedTo(Terminal *other_terminal)
 	if (!hasRoomForWire() || !other_terminal->hasRoomForWire())
 		return false;
 
-	if (refusesMediumOf(other_terminal))
+	if (!sameMediumAs(other_terminal))
 		return false;
 
 	return true;
@@ -919,7 +932,8 @@ bool Terminal::canBeLinkedTo(Terminal *other_terminal)
 	@brief Terminal::sameMediumAs
 	@param other
 	@return true if this terminal and @p other connect the same medium
-	(TerminalData::Medium): two electrical terminals, two nozzles...
+	(TerminalData::Medium): two electrical terminals, two nozzles... A new
+	line joins no others; one of an older file stays as it is.
 */
 bool Terminal::sameMediumAs(const Terminal *other) const
 {
@@ -927,33 +941,17 @@ bool Terminal::sameMediumAs(const Terminal *other) const
 }
 
 /**
-	@brief Terminal::refusesMediumOf
-	@param other
-	@return true if this terminal may not be joined to @p other because they
-	connect different media and the project's wiring rules refuse it. Off by
-	default: two terminals of different media are then joined, and the user
-	is only told while drawing.
-*/
-bool Terminal::refusesMediumOf(const Terminal *other) const
-{
-	if (!other || sameMediumAs(other)) {
-		return false;
-	}
-	const Diagram *parent_diagram = diagram();
-	if (!parent_diagram || !parent_diagram->project()) {
-		return false;
-	}
-	return WiringRules::refusesMixedMedia(parent_diagram->project()->wiringRules(),
-										  WiringRules::masterEnabled());
-}
-
-/**
 	@brief Terminal::wireLimit
 	@return the most wires this terminal may take under its project's
-	wiring rules (discussion #1158), 0 for no limit.
+	wiring rules (discussion #1158), 0 for no limit. A nozzle (a terminal
+	of the pipe medium) takes one pipe, whatever the rules: it is a single
+	flange, and a pipe branches at a tee symbol, not at a nozzle.
 */
 int Terminal::wireLimit() const
 {
+	if (d->m_medium == TerminalData::Pipe) {
+		return 1;
+	}
 	const Diagram *parent_diagram = diagram();
 	if (!parent_diagram || !parent_diagram->project()) {
 		return 0;
@@ -1370,12 +1368,21 @@ namespace {
 			const auto real = block->realTerminal();
 			TerminalStrip *strip = block->parentTerminalStrip();
 			if (real && strip) {
-				for (const auto &bridge : strip->bridgesOf(real)) {
+					//A symbol joined to a level is in the bridges of the
+					//level, and the symbols joined to a bridged level are
+					//bridged with it (issue #2136)
+				for (const auto &bridge : strip->bridgesOf(real->blockHead())) {
 					for (const auto &other : bridge->realTerminals()) {
-						Element *other_element = other ? other->element() : nullptr;
-						if (other_element && other_element != element
-							&& (all_diagram || other_element->diagram() == diagram_of))
-							blocks << other_element;
+						if (!other) continue;
+						QList<Element *> drawings {other->element()};
+						for (const auto &joined : other->joinedDrawings())
+							if (joined) drawings << joined->element();
+						for (Element *other_element : std::as_const(drawings)) {
+							if (other_element && other_element != element
+								&& !blocks.contains(other_element)
+								&& (all_diagram || other_element->diagram() == diagram_of))
+								blocks << other_element;
+						}
 					}
 				}
 			}
@@ -1447,11 +1454,60 @@ namespace {
 	}
 }
 
+namespace {
+	/**
+		The reports @p report is linked to, their folios built.
+		A partner on a folio not built yet (lazy folios) is built, so that
+		a potential is followed as far as when every folio is; not while
+		folios are being read or built, which would build whole report
+		chains
+	*/
+	QList<Element *> linkedReports(Element *report)
+	{
+		QETProject *project = report->diagram() ? report->diagram()->project() : nullptr;
+		const bool may_build = project
+				&& project->state() != QETProject::ProjectParsingRunning;
+		const QSet<QUuid> waiting = project && project->unloadedFolioCount()
+				? project->dataBase()->waitingPartners(report->uuid(), project->symbolsOnUnbuiltFolios())
+				: QSet<QUuid>();
+		if (!waiting.isEmpty() && may_build) {
+			project->buildFoliosHoldingSymbols(waiting);
+		}
+			//A partner built alone (stage D5b) has no wires
+			//yet: its folio is built
+		QList<Diagram *> no_wires;
+		for (Element *partner : report->linkedElements()) {
+			Diagram *folio = partner->diagram();
+			if (folio && !folio->isLoaded() && !no_wires.contains(folio))
+				no_wires << folio;
+		}
+		if (!no_wires.isEmpty() && may_build) {
+			project->buildFolios(no_wires);
+		}
+		return report->linkedElements();
+	}
+}
+
+/**
+	@brief linkedReportTerminals
+	@return the terminals of the first report the folio report of
+	@p terminal is linked to: where a wire ending there goes on, for a
+	text that names one place. The other reports of a star are on the
+	same potential, see relatedPotentialTerminal(), but a wire going to
+	one of them does not go to the others.
+*/
+QList<Terminal *> linkedReportTerminals(const Terminal *terminal)
+{
+	const QList<Element *> partners = linkedReports(terminal->parentElement());
+	return partners.isEmpty() ? QList<Terminal *>() : partners.first()->terminals();
+}
+
 /**
 	@brief Conductor::relatedPotentialTerminal
 	Return terminal at the same potential from the same
 	parent element of terminal.
-	For folio report, return the terminal of linked other report.
+	For folio report, return the terminal of linked other report, and of
+	every other report the star among them is linked to.
 	For Terminal element, return the other terminal of terminal element.
 	For junction, the same: its terminals share one potential, so a wire
 	passes through it with its voltage, colour and section.
@@ -1487,32 +1543,17 @@ QList<Terminal *> relatedPotentialTerminal (
 		if (stop_at_report_links) {
 			return {};
 		}
-			//The report's partner on a folio not built yet (lazy folios)
-			//is built, so that a potential is followed as far as when every
-			//folio is; not while folios are being read or built, which
-			//would build whole report chains
-		Element *report = terminal->parentElement();
-		QETProject *project = report->diagram() ? report->diagram()->project() : nullptr;
-		const QSet<QUuid> waiting = project && project->unloadedFolioCount()
-				? project->dataBase()->waitingPartners(report->uuid(), project->symbolsOnUnbuiltFolios())
-				: QSet<QUuid>();
-		if (!waiting.isEmpty() && project
-				&& project->state() != QETProject::ProjectParsingRunning) {
-			project->buildFoliosHoldingSymbols(waiting);
-		}
-		QList <Element *> elmt_list = terminal -> parentElement() -> linkedElements();
-			//A partner built alone (stage D5b) has no wires
-			//yet: its folio is built
-		if (!elmt_list.isEmpty() && project && elmt_list.first()->diagram()
-				&& !elmt_list.first()->diagram()->isLoaded()
-				&& project->state() != QETProject::ProjectParsingRunning) {
-			project->buildFolios({elmt_list.first()->diagram()});
-			elmt_list = terminal->parentElement()->linkedElements();
-		}
-		if (!elmt_list.isEmpty())
-		{
-			return (elmt_list.first()->terminals());
-		}
+			//A star has a report on each of many folios, and a report of
+			//its is one of them: all their wires are one potential
+		QList<Element *> reports {terminal->parentElement()};
+		QList<Terminal *> joined;
+		for (int i = 0 ; i < reports.size() ; ++i)
+			for (Element *partner : linkedReports(reports.at(i)))
+				if (!reports.contains(partner)) {
+					reports << partner;
+					joined << partner->terminals();
+				}
+		return joined;
 	}
 	// If terminal parent element is a Terminal element, or a junction:
 	// both pass a potential through their own terminals, which is the whole
@@ -1597,7 +1638,9 @@ static QList<Terminal *> walkPastJunctions(Terminal *end, QSet<QUuid> passed)
 	QList<Terminal *> reached;
 	for (const Conductor *conductor : next->conductors())
 	{
-		if (!conductor || !conductor->terminal1 || !conductor->terminal2) {
+			//A wire does not go on through a signal line
+		if (!conductor || !conductor->terminal1 || !conductor->terminal2
+				|| conductor->medium() != TerminalData::Electrical) {
 			continue;
 		}
 		Terminal *far = conductor->terminal1 == next
@@ -1874,8 +1917,10 @@ QPair<Terminal *, Terminal *> junctionChainNeighbours(Terminal *at)
 	@brief Terminal::shiftInSymbol
 	Move the terminal by @p offset in the coordinates of its symbol, as its
 	definition moved it: the symbol's insertion point moved (see
-	Element::followMovedOrigin()). The attached conductors are not told:
-	the symbol moves back by the same offset right after.
+	Element::followMovedOrigin()) or the terminal itself did (see
+	Element::followMovedTerminals()). The attached conductors are not told:
+	in the first case the symbol moves back by the same offset right after,
+	in the second they are redrawn once all the terminals moved.
 */
 void Terminal::shiftInSymbol(const QPointF &offset)
 {

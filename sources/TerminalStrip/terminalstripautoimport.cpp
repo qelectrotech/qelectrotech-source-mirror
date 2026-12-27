@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "terminalstripautoimport.h"
+#include <TerminalStrip/UndoCommand/jointerminalscommand.h>
 
 #include <elementprovider.h>
 #include <qetgraphicsitem/terminalelement.h>
@@ -341,6 +342,7 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 
 		//Second phase : the changes, as one undoable step
 	int added_ = 0, moved_ = 0, created_strips_ = 0;
+	QVector<TerminalStrip *> touched_strips_;
 	auto undo_ = project->undoStack();
 	undo_->beginMacro(move_placed
 		? QCoreApplication::translate("TerminalStripAutoImport",
@@ -363,8 +365,15 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		}
 
 		if (!group_.free_terminals.isEmpty()) {
-			undo_->push(new AddTerminalToStripCommand(group_.free_terminals, strip_));
+				//Joined by label below, once sorted
+			auto add_ = new AddTerminalToStripCommand(
+						group_.free_terminals, strip_);
+			add_->setJoinByLabel(false);
+			undo_->push(add_);
 			added_ += group_.free_terminals.size();
+			if (!touched_strips_.contains(strip_)) {
+				touched_strips_.append(strip_);
+			}
 		}
 			//A terminal whose label prefix or plant and location no
 			//longer match its strip moves to the right one, but only
@@ -376,15 +385,31 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 				if (entry_.second == strip_) {
 					continue;
 				}
-				undo_->push(new MoveTerminalCommand(
-					entry_.first->physicalTerminal(), entry_.second, strip_));
+				auto move_ = new MoveTerminalCommand(
+					entry_.first->physicalTerminal(), entry_.second, strip_);
+				move_->setJoinByLabel(false);
+				undo_->push(move_);
 				++moved_;
+				if (!touched_strips_.contains(strip_)) {
+					touched_strips_.append(strip_);
+				}
 			}
 		}
 			//A strip just created is sorted, a strip already known
 			//keeps the order its user gave it
 		if (created_) {
 			undo_->push(new SortTerminalStripCommand(strip_));
+		}
+	}
+
+		//Terminals with the same label are one terminal drawn on several
+		//folios, when the project says so (issue #2136)
+		//The strips that took terminals only: the others stay as their
+		//user left them. Before the stages are grouped: a level of a
+		//bigger block is no further drawing of another
+	if (project->terminalsJoinByLabel()) {
+		for (TerminalStrip *strip_ : std::as_const(touched_strips_)) {
+			JoinTerminalsCommand::pushSameLabelJoins(strip_, undo_);
 		}
 	}
 

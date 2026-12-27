@@ -33,10 +33,13 @@
 	@param suggested_manual the offset from the symbol where "Manual position" starts, when the master
 	has no position of its own yet
 	@param parent
+	@param draws_nothing the master follows a project setting which draws
+	nothing: that is offered too, and chosen at first
 */
 XRefDisplayDialog::XRefDisplayDialog(const ElementData::XRefDisplay &display,
 									 const QPointF &suggested_manual,
-									 QWidget *parent) :
+									 QWidget *parent,
+									 bool draws_nothing) :
 	QDialog(parent)
 {
 	setWindowTitle(tr("Relay contact display"));
@@ -52,7 +55,9 @@ XRefDisplayDialog::XRefDisplayDialog(const ElementData::XRefDisplay &display,
 	m_appearance = new QComboBox;
 	m_appearance->addItem(tr("Cross"), false);
 	m_appearance->addItem(tr("Contact symbols"), true);
-	m_appearance->setCurrentIndex(display.contacts ? 1 : 0);
+	if (draws_nothing)
+		m_appearance->addItem(tr("Draw nothing (project setting)"));
+	m_appearance->setCurrentIndex(draws_nothing ? 2 : display.contacts ? 1 : 0);
 	form->addRow(tr("Appearance"), m_appearance);
 
 	m_position = new QComboBox;
@@ -92,6 +97,8 @@ XRefDisplayDialog::XRefDisplayDialog(const ElementData::XRefDisplay &display,
 	connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
 	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 	connect(m_position, &QComboBox::currentIndexChanged, this, &XRefDisplayDialog::updateEnabled);
+	connect(m_appearance, &QComboBox::currentIndexChanged,
+			this, &XRefDisplayDialog::updateEnabled);
 	updateEnabled();
 }
 
@@ -103,7 +110,7 @@ XRefDisplayDialog::XRefDisplayDialog(const ElementData::XRefDisplay &display,
 ElementData::XRefDisplay XRefDisplayDialog::display() const
 {
 	ElementData::XRefDisplay display;
-	if (m_restore)
+	if (m_restore || followsProject())
 		return display;
 
 	display.enabled = true;
@@ -117,12 +124,26 @@ ElementData::XRefDisplay XRefDisplayDialog::display() const
 }
 
 /**
+	@brief XRefDisplayDialog::followsProject
+	@return whether the master goes on drawing nothing, as its project says
+*/
+bool XRefDisplayDialog::followsProject() const
+{
+	return !m_appearance->currentData().isValid();
+}
+
+/**
 	@brief XRefDisplayDialog::updateEnabled
-	The gap and the coordinates only matter for their own position.
+	The gap and the coordinates only matter for their own position, and
+	none of it where nothing is drawn.
 */
 void XRefDisplayDialog::updateEnabled()
 {
-	const int position = m_position->currentData().toInt();
+	const bool drawn = !followsProject();
+	m_position->setEnabled(drawn);
+	m_width->setEnabled(drawn);
+	m_show_unlinked->setEnabled(drawn);
+	const int position = drawn ? m_position->currentData().toInt() : -1;
 	m_gap->setEnabled(position == ElementData::XRefDisplay::BelowSymbol);
 	m_x->setEnabled(position == ElementData::XRefDisplay::Manual);
 	m_y->setEnabled(position == ElementData::XRefDisplay::Manual);

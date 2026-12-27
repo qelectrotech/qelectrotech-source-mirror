@@ -21,6 +21,8 @@
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/terminal.h"
 
+#include <atomic>
+
 /// Constructeur
 ConductorProfile::ConductorProfile()
 {
@@ -41,6 +43,10 @@ ConductorProfile::ConductorProfile(Conductor *conductor) {
 ConductorProfile::ConductorProfile(const ConductorProfile &c) {
 	beginOrientation = c.beginOrientation;
 	endOrientation   = c.endOrientation;
+	route            = c.route;
+	begin            = c.begin;
+	end              = c.end;
+	number           = c.number;
 	foreach(ConductorSegmentProfile *csp, c.segments) {
 		segments << new ConductorSegmentProfile(*csp);
 	}
@@ -59,6 +65,10 @@ ConductorProfile &ConductorProfile::operator=(const ConductorProfile &c) {
 	// copie les informations de l'autre profil de conducteur
 	beginOrientation = c.beginOrientation;
 	endOrientation   = c.endOrientation;
+	route            = c.route;
+	begin            = c.begin;
+	end              = c.end;
+	number           = c.number;
 	foreach(ConductorSegmentProfile *csp, c.segments) {
 		segments << new ConductorSegmentProfile(*csp);
 	}
@@ -150,6 +160,24 @@ void ConductorProfile::fromConductor(Conductor *conductor) {
 	}
 	beginOrientation = conductor -> terminal1 -> orientation();
 	endOrientation   = conductor -> terminal2 -> orientation();
+	begin = conductor -> terminal1 -> dockConductor();
+	end   = conductor -> terminal2 -> dockConductor();
+	route.clear();
+	for (const QPointF &point : conductor -> pathPoints())
+		route << conductor -> mapToScene(point);
+	static std::atomic<quint64> taken {0};
+	number = ++taken;
+}
+
+/**
+	@brief ConductorProfile::translate
+	The conductor and both its symbols moved together by @p movement
+*/
+void ConductorProfile::translate(const QPointF &movement)
+{
+	for (QPointF &point : route) point += movement;
+	begin  += movement;
+	end    += movement;
 }
 
 /**

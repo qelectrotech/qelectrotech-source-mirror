@@ -562,6 +562,9 @@ class tst_cablecoreroles : public QObject
 		QCOMPARE(cable->core(3).conductor, pe);
 
 		CablePropertiesDialog dialog(cable, folio);
+			// OK stays in reach on a screen 768 px high
+		QVERIFY2(dialog.minimumSizeHint().height() < 600,
+				 qPrintable(QString::number(dialog.minimumSizeHint().height())));
 		auto *table = dialog.findChild<QTableWidget *>();
 		QVERIFY(table);
 		QCOMPARE(table->rowCount(), 5);

@@ -21,6 +21,7 @@
 #include <qetproject.h>
 #include <qetgraphicsitem/terminalelement.h>
 #include "terminalstrip.h"
+#include "realterminal.h"
 #include <qetgraphicsitem/terminal.h>
 
 #include <QHash>
@@ -86,7 +87,11 @@ bool before(const TerminalElement *a, const TerminalElement *b)
 	/// coordinates, or a null line when it has none
 QLineF bridgeLine(TerminalElement *a, TerminalStrip *strip, const QList<TerminalElement *> &row)
 {
-	const auto bridge = strip->isBridged(a->realTerminal());
+		//A symbol joined to a terminal is in the bridges of that terminal
+		//(issue #2136)
+	const auto level = a->realTerminal() ? a->realTerminal()->blockHead()
+										 : a->realTerminal();
+	const auto bridge = strip->isBridged(level);
 	if (!bridge)
 		return QLineF();
 
@@ -106,7 +111,10 @@ QLineF bridgeLine(TerminalElement *a, TerminalStrip *strip, const QList<Terminal
 			next_x = p.x();
 		}
 	}
-	if (!next || strip->isBridged(next->realTerminal()) != bridge)
+	const auto next_level = next && next->realTerminal()
+			? next->realTerminal()->blockHead() : QSharedPointer<RealTerminal>();
+	if (!next_level || next_level == level
+		|| strip->isBridged(next_level) != bridge)
 		return QLineF();
 
 		//From the last connection point of a to the first of the next

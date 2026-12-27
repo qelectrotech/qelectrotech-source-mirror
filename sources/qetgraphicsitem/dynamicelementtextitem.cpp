@@ -15,6 +15,7 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "../devicebyid.h"
 #include "../undocommand/pairrepresentation.h"
 #include "dynamicelementtextitem.h"
 #include "../drawinglayers/drawinglayers.h"
@@ -138,7 +139,16 @@ DynamicElementTextItem::DynamicElementTextItem(Element *parent_element) :
 		document()->setDefaultTextOption(option);
 		fitAutoTextWidth();
 	});
-	connect(document(), &QTextDocument::contentsChanged, this, &DynamicElementTextItem::fitAutoTextWidth);
+	connect(document(), &QTextDocument::contentsChanged, this, [this]()
+	{
+		fitAutoTextWidth();
+			//Typing changes the document itself, not by setPlainText():
+			//keep the alignment point in place at every key (#2275)
+		if (m_typed_in) {
+			finishAlignment();
+			prepareAlignment();
+		}
+	});
 		//The new font can make the lines wider or narrower than the width
 		//fitted for the old one: fit again, keeping the text's anchor
 	connect(this, &DiagramTextItem::fontChanged, this, [this]()
@@ -270,8 +280,7 @@ DynamicElementTextItem::~DynamicElementTextItem()
 */
 QMetaEnum DynamicElementTextItem::textFromMetaEnum()
 {
-	DynamicElementTextItem deti;
-	return deti.metaObject()->enumerator(deti.metaObject()->indexOfEnumerator("TextFrom"));
+	return staticMetaObject.enumerator(staticMetaObject.indexOfEnumerator("TextFrom"));
 }
 
 DynamicElementTextItem::DynamicElementTextItem()
@@ -581,6 +590,17 @@ bool DynamicElementTextItem::drawsLabel() const
 }
 
 /**
+	@brief DynamicElementTextItem::showsWaitingLabel
+	@return whether this text draws the ID its contact waits for: no other
+	element gives it a label then (@sa elementInfoChanged())
+*/
+bool DynamicElementTextItem::showsWaitingLabel() const
+{
+	return drawsLabel() && parentElement() && !elementUseForInfo()
+			&& !DeviceById::waitingLabel(parentElement()).isEmpty();
+}
+
+/**
 	@brief DynamicElementTextItem::watchLabelSource
 	Watch the element this text draws the label from, so that a change of
 	that label redraws this text: for a PLC slave its master, whose copy of
@@ -648,10 +668,15 @@ void DynamicElementTextItem::refreshLabelConnection()
 */
 void DynamicElementTextItem::refreshLabelShown()
 {
+		//A hidden name still leaves its field the terminal number to draw
+		//while the labelling is split and the symbol has no field of its
+		//own for it (@sa Element::labelForDisplay): the number must not
+		//leave the sheet with the name
 	const bool shown = !(m_text_from == ElementInfo
 						 && m_info_name == QETInformation::ELMT_LABEL)
 			|| !m_parent_element
-			|| m_parent_element.data()->labelShown();
+			|| m_parent_element.data()->labelShown()
+			|| !m_parent_element.data()->labelForDisplay().isEmpty();
 
 	if (!shown && isSelected()) {
 		setSelected(false);
@@ -737,6 +762,10 @@ void DynamicElementTextItem::setTextFrom(DynamicElementTextItem::TextFrom text_f
 		
 		if(old_text_from == UserText)
 			connect(elementUseForInfo(), &Element::elementInfoChange, this, &DynamicElementTextItem::elementInfoChanged);
+	}
+	else if (showsWaitingLabel())
+	{
+		elementInfoChanged();
 	}
 		//The label this text draws may come from another element than this
 		//one -- a slave's master -- and must be followed there as well,
@@ -830,6 +859,9 @@ void DynamicElementTextItem::setInfoName(const QString &info_name)
 	else if(elementUseForInfo() && m_text_from == DynamicElementTextItem::ElementInfo) {
 		setPlainText(elementUseForInfo()->infoForDisplay(info_name));
 	}
+	else if (showsWaitingLabel()) {
+		elementInfoChanged();
+	}
 
 		//A field which becomes, or stops being, the field for the
 		//terminal number changes what the label of the symbol leaves
@@ -896,11 +928,20 @@ void DynamicElementTextItem::setCompositeText(const QString &text)
 		updateLabel();
 		updateXref();
 	}
+	else if (showsWaitingLabel())
+	{
+		elementInfoChanged();
+	}
 	else if (m_text_from == DynamicElementTextItem::CompositeText)
 	{
 		DiagramContext dc;
 		if(elementUseForInfo())
+		{
 			dc = elementUseForInfo()->elementInformations();
+				//What is shown but not stored too (the terminal strip, the
+				//wires), as when the text is refreshed
+			elementUseForInfo()->addDisplayValues(dc);
+		}
 		setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc, elementUseForInfo()));
 	}
 
@@ -1042,6 +1083,40 @@ void DynamicElementTextItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 }
 
 /**
+	@brief DynamicElementTextItem::sceneEvent
+	A key or a drop goes on from the text as it is now: a handle, or an
+	undo in the toolbar, may have changed its width since the last one
+	@param event
+*/
+bool DynamicElementTextItem::sceneEvent(QEvent *event)
+{
+	if (m_typed_in) prepareAlignment();
+	return DiagramTextItem::sceneEvent(event);
+}
+
+/**
+	@brief DynamicElementTextItem::focusInEvent
+	The text gets the cursor: it is typed in from here on
+	@param event
+*/
+void DynamicElementTextItem::focusInEvent(QFocusEvent *event)
+{
+	DiagramTextItem::focusInEvent(event);
+	prepareAlignment();
+	m_typed_in = true;
+}
+
+/**
+	@brief DynamicElementTextItem::focusOutEvent
+	@param event
+*/
+void DynamicElementTextItem::focusOutEvent(QFocusEvent *event)
+{
+	m_typed_in = false;
+	DiagramTextItem::focusOutEvent(event);
+}
+
+/**
 	@brief DynamicElementTextItem::mouseDoubleClickEvent
 	Reimplemented functions, for add extra feature when this text is owned by a slave.
 	In this case if the parent slave element is linked to a master, and this text display the label of the master
@@ -1160,6 +1235,12 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 		if(m_parent_element.data()->linkType() == Element::Slave)
 		{
 			connect(m_parent_element.data(), &Element::linkedElementChanged, this, &DynamicElementTextItem::masterChanged);
+				//The ID a contact waits for is its own information
+			connect(m_parent_element.data(), &Element::elementInfoChange, this, [this]() {
+				if (drawsLabel() && DeviceById::canWait(parentElement())
+					&& parentElement()->allLinkedElements().isEmpty())
+					elementInfoChanged();
+			});
 			if(m_parent_element.data()->diagram())
 			{
 				connect(m_parent_element.data()->diagram()->project(), &QETProject::XRefPropertiesChanged, this, &DynamicElementTextItem::updateXref);
@@ -1175,8 +1256,12 @@ QVariant DynamicElementTextItem::itemChange(QGraphicsItem::GraphicsItemChange ch
 					//label whose link is not there any more
 				connect(m_parent_element.data()->diagram()->project(), &QETProject::diagramRemoved, this, &DynamicElementTextItem::masterChanged);
 			}
+			if (m_parent_element.data()->diagram() && m_parent_element.data()->diagram()->project())
+				connect(m_parent_element.data()->diagram()->project(), &QETProject::contactsFollowIdChanged,
+						this, &DynamicElementTextItem::masterChanged);
 				//The parent is already linked, wa call master changed for init the connection
-			if(!m_parent_element.data()->linkedElements().isEmpty())
+			if(!m_parent_element.data()->linkedElements().isEmpty()
+			   || !DeviceById::waitingLabel(m_parent_element.data()).isEmpty())
 				masterChanged();
 		}
 		else if((m_parent_element.data()->linkType() & Element::AllReport) ||
@@ -1576,6 +1661,9 @@ void DynamicElementTextItem::elementInfoChanged()
 		if (label_element != element) {
 			dc.addValue(QETInformation::ELMT_LABEL, label_element->labelForDisplay());
 		}
+	} else if (drawsLabel()) {
+			//A contact waiting for its device shows the ID it waits for
+		dc.addValue(QETInformation::ELMT_LABEL, DeviceById::waitingLabel(parentElement()));
 	}
 	
 	QString final_text;
@@ -1592,6 +1680,8 @@ void DynamicElementTextItem::elementInfoChanged()
 
 			if (element) {
 				final_text = label_element->infoForDisplay(m_info_name, parentElement());
+			} else {
+				final_text = dc.value(m_info_name).toString();
 			}
 		}
 		else {
@@ -2000,6 +2090,8 @@ void DynamicElementTextItem::updateLabel()
 			if (element) {
 				dc.addValue(QETInformation::ELMT_LABEL,           label_element->labelForDisplay());
 				dc.addValue(QETInformation::ELMT_TERMINAL_NUMBER, element->terminalNumberForDisplay());
+			} else if (showsWaitingLabel()) {
+				dc.addValue(QETInformation::ELMT_LABEL, DeviceById::waitingLabel(parentElement()));
 			}
 			setPlainText(autonum::AssignVariables::replaceVariable(m_composite_text, dc, element));
 		}
@@ -2099,14 +2191,18 @@ void DynamicElementTextItem::setPotentialConductor()
 
 		QList<Conductor *> c_list = element_terminals.first()->conductors();
 
-		if(!c_list.isEmpty() && c_list.contains(m_watched_conductor.data()))
+			//The first wire, else the first pipe or signal line: one watched
+			//already stays, unless it is no wire and there is one now
+		Conductor *wire = Conductor::firstWire(c_list);
+		if(!c_list.isEmpty() && c_list.contains(m_watched_conductor.data())
+				&& (!wire || m_watched_conductor->medium() == TerminalData::Electrical))
 			return;
 		else if(!c_list.isEmpty())
 		{
 			if(!m_watched_conductor.isNull())
 				disconnect(m_watched_conductor.data(), &Conductor::propertiesChange, this, &DynamicElementTextItem::conductorPropertiesChanged);
 			
-			m_watched_conductor = c_list.first();
+			m_watched_conductor = wire ? wire : c_list.first();
 			connect(m_watched_conductor.data(), &Conductor::propertiesChange, this, &DynamicElementTextItem::conductorPropertiesChanged);
 		}
 		else if(m_watched_conductor.isNull() && m_other_report
@@ -2115,7 +2211,9 @@ void DynamicElementTextItem::setPotentialConductor()
 		{
 			if (!m_other_report.data()->terminals().first()->conductors().isEmpty())
 			{
-				m_watched_conductor = m_other_report.data()->terminals().first()->conductors().first();
+				const QList<Conductor *> lines = m_other_report.data()->terminals().first()->conductors();
+				Conductor *other_wire = Conductor::firstWire(lines);
+				m_watched_conductor = other_wire ? other_wire : lines.first();
 				connect(m_watched_conductor.data(), &Conductor::propertiesChange, this, &DynamicElementTextItem::conductorPropertiesChanged);
 			}
 		}
@@ -2522,7 +2620,10 @@ void DynamicElementTextItem::updateXref()
 		{
 			XRefProperties xrp = CrossRefItem::propertiesFor(m_parent_element.data());
 			
-			if(m_text_from == DynamicElementTextItem::ElementInfo &&
+				//A PLC card has the cross-references in its own table, which
+				//MasterElement lays out
+			if(m_parent_element.data()->elementData().m_master_type != ElementData::PLC &&
+			   m_text_from == DynamicElementTextItem::ElementInfo &&
 			   m_info_name == "label" &&
 			   xrp.snapTo() == XRefProperties::Label &&
 			   (!m_parent_element.data()->linkedElements().isEmpty()
@@ -2804,11 +2905,41 @@ QPainterPath DynamicElementTextItem::shape() const
 	return path;
 }
 
+/**
+	@brief DynamicElementTextItem::showsNothing
+	@return true for an empty text: there is nothing of it to click. Not
+	while it is typed in, where a click sets the cursor, nor with a
+	frame, which is drawn around nothing too
+*/
+bool DynamicElementTextItem::showsNothing() const
+{
+	return !m_frame && toPlainText().trimmed().isEmpty() && !isEditing();
+}
+
 bool DynamicElementTextItem::contains(const QPointF &point) const
 {
 	if (m_text_height > 0 && !boundingRect().contains(point))
 		return false;
-	return DiagramTextItem::contains(point);
+	return DiagramTextItem::contains(point)
+			&& !(m_parent_element && showsNothing()
+				 && m_parent_element->leftToNearerSymbol(
+					 mapToItem(m_parent_element, point)));
+}
+
+/**
+	@brief DynamicElementTextItem::collidesWithPath
+	A text showing nothing, as the label of a symbol without one, leaves
+	the mouse to a symbol drawn nearer, as its own symbol does
+	(@see Element::leftToNearerSymbol)
+*/
+bool DynamicElementTextItem::collidesWithPath(const QPainterPath &path,
+											  Qt::ItemSelectionMode mode) const
+{
+	return DiagramTextItem::collidesWithPath(path, mode)
+			&& !(mode == Qt::IntersectsItemShape
+				 && m_parent_element && showsNothing()
+				 && m_parent_element->leftToNearerSymbol(
+					 mapToItem(m_parent_element, path)));
 }
 
 /**

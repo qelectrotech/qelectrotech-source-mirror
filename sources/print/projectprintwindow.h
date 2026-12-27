@@ -126,7 +126,9 @@ class ProjectPrintWindow : public QMainWindow
 		QList<Diagram *> selectedDiagram() const;
 		void exportToPDF();
 		void setOrientationForDiagram(Diagram *diagram);
+		bool pdfToScale() const;
 		bool pagePerFolio() const;
+		void previewPdfPage(Diagram *diagram, QPainter *painter);
 		QPageLayout pageLayoutForFolio(Diagram *diagram) const;
 		void setPageForFolio(Diagram *diagram);
 

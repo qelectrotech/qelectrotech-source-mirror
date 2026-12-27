@@ -224,6 +224,9 @@ namespace ConductorMultiEdit
 					!= shown.m_block_global_overwrite)
 				properties.m_block_global_overwrite =
 					edited.m_block_global_overwrite;
+				//A pipe or a signal line takes no field of wires
+			if (old_properties.m_medium != TerminalData::Electrical)
+				properties = properties.withElectricalFieldsOf(old_properties);
 			if (properties == old_properties)
 				continue;
 

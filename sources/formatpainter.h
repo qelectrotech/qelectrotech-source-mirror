@@ -113,6 +113,7 @@ class CableFormatPattern
 		bool show_installation = true;
 		bool show_location = true;
 		bool show_length = true;
+		bool show_core_names = true;
 		QHash<QString, CableTextFormat> texts;
 		QPointF text_offset;
 		QPointF core_offset;

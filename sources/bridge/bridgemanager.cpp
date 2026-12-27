@@ -105,8 +105,14 @@ namespace {
 			if (!physical) {
 				continue;
 			}
-			const auto real_terminals = physical->realTerminals();
-			for (const QSharedPointer<RealTerminal> &real_t : real_terminals) {
+			auto real_terminals = physical->realTerminals();
+				//The symbols joined to a level are the same terminal,
+				//drawn on another folio (issue #2136)
+			for (const auto &joined : physical->joinedDrawings()) {
+				real_terminals.append(joined.drawing);
+			}
+			for (const QSharedPointer<RealTerminal> &real_t
+					: std::as_const(real_terminals)) {
 				if (real_t && real_t->element()) {
 					into.insert(real_t->element()->uuid());
 				}
@@ -319,7 +325,13 @@ int BridgeManager::freeColumn(QETProject *project, const QList<BridgeTerminal> &
 	// Strip-only bars also occupy a groove, even at terminals they skip.
 	for (auto *strip : project->terminalStrip()) {
 		int first = strip->physicalTerminalCount(), last = -1;
-		for (const auto &t : strip->realTerminals()) {
+		auto strip_terminals = strip->realTerminals();
+		for (const auto &physical : strip->physicalTerminal()) {
+			for (const auto &joined : physical->joinedDrawings()) {
+				strip_terminals.append(joined.drawing);
+			}
+		}
+		for (const auto &t : std::as_const(strip_terminals)) {
 			if (!needed.contains(t->elementUuid())) continue;
 			const int pos = t->physicalTerminal()->pos();
 			first = qMin(first, pos);
@@ -992,7 +1004,8 @@ void BridgeManager::followDocks(QETProject *project, Element *moved)
 	@return the wire behind a bridge landing on that symbol, or nullptr
 	when no bridge is plugged into it. The values a text of the symbol
 	shows come from that wire: the bridge carries its voltage, and the
-	wire is where it comes from.
+	wire is where it comes from. A conductor of another medium than
+	electrical is no wire.
 */
 Conductor *BridgeManager::wireOfBridgeAt(QETProject *project, Element *element)
 {
@@ -1024,7 +1037,7 @@ Conductor *BridgeManager::wireOfBridgeAt(QETProject *project, Element *element)
 			}
 			for (Terminal *pin : landed->terminals()) {
 				for (Conductor *wire : pin->conductors()) {
-					if (wire) {
+					if (wire && wire->medium() == TerminalData::Electrical) {
 						return wire;
 					}
 				}
@@ -1586,8 +1599,13 @@ QList<TerminalStrip::DrawingBridge> BridgeManager::bridgesForStrip(QETProject *p
 			auto *terminal_element = element ? dynamic_cast<TerminalElement *>(element) : nullptr;
 			const QSharedPointer<RealTerminal> real_t =
 					terminal_element ? terminal_element->realTerminal() : QSharedPointer<RealTerminal>();
-			if (real_t && real_t->parentStrip() == strip) {
-				landed << real_t;
+				//A symbol joined to a level puts the bridge on the
+				//level's own terminal (issue #2136)
+			const auto level_ = real_t ? real_t->blockHead()
+					: QSharedPointer<RealTerminal>();
+			if (level_ && level_->parentStrip() == strip
+					&& !landed.contains(level_)) {
+				landed << level_;
 			}
 		}
 		if (landed.isEmpty()) {
@@ -1654,6 +1672,8 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 		for (Terminal *pin : block->terminals()) {
 			for (Conductor *wire : pin->conductors()) {
 				if (!wire || potential_of.contains(wire)) continue;
+					//Only wires have a potential, and a number to join
+				if (wire->medium() != TerminalData::Electrical) continue;
 				QList<Conductor *> potential {wire};
 				const auto others = wire->relatedPotentialConductors(
 							true, nullptr, false, stop_at_report_links);

@@ -36,7 +36,7 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 |---|---|
 | `qet_project_info` | title, format version, folios with their uuids, element and conductor counts |
 | `qet_elements` | placed elements: uuid, type, position, label, information bag |
-| `qet_conductors` | conductors and their documentation fields; filter by attribute |
+| `qet_conductors` | conductors, their medium (empty for a wire, `pipe`, `signal`) and their documentation fields; filter by attribute |
 | `qet_items` | free texts, shapes, pictures, tables and symbol text fields, each with its uuid |
 | `qet_diff` | **what an edit actually changed** — element moves, adds, removes, relabels; conductor changes; and folio fields, texts, shapes, images, symbol text fields and terminal strips |
 | `qet_scan` | sweep a directory of projects, counting nodes carrying an attribute |
@@ -881,7 +881,9 @@ assigned wire in that list causes the operation to fail before any edit.
 | Property | Value |
 | --- | --- |
 | `designation`, `type`, `manufacturer`, `manufacturer_reference`, `comment`, `installation`, `location`, `length` | Text. Editing `type` changes the description and keeps the existing cores. |
-| `show_designation`, `show_type`, `show_installation`, `show_location`, `show_length` | `"true"` or `"false"` |
+| `article_number`, `machine_manufacturer_reference`, `supplier`, `ean` | Text: the article number, internal number, supplier and EAN. `article_number` is what an element keeps as `designation`; `manufacturer_reference` is the order number of both. |
+| `cross_section` | Text, for example `1.5 mm²`. The wires which are cores of the cable take it as their section. |
+| `show_designation`, `show_type`, `show_installation`, `show_location`, `show_length`, `show_core_names` | `"true"` or `"false"` |
 | `text_offset_x`, `text_offset_y`, `core_offset_x`, `core_offset_y` | Finite scene coordinates |
 | `font.NAME` | A QET font description, or an empty string to follow preferences. Use `designation`, `type`, `installation`, `location`, `length` or `cores` for `NAME`. |
 | `alignment.NAME` | `left`, `center`, `right` or `default` for each of the five label fields |

@@ -41,6 +41,9 @@ class GroupTerminalsCommand : public QUndoCommand
 	private:
 		QPointer<TerminalStrip> m_terminal_strip;
 		QSharedPointer<PhysicalTerminal> m_receiver;
+			///A terminal of the receiver: the redo of the command that put
+			///it in the strip may have given it another block
+		QSharedPointer<RealTerminal> m_in_receiver;
 		QVector<QSharedPointer<RealTerminal>> m_to_group;
 };
 

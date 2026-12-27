@@ -469,6 +469,7 @@ namespace {
 			void add(QDockWidget *dock, GridReflow *reflow, QWidget *owner)
 			{
 				m_reflows.append({dock, reflow, owner});
+				m_docks.removeAll(nullptr);
 				if (!m_docks.contains(dock)) {
 					m_docks << dock;
 					dock->installEventFilter(this);
@@ -500,12 +501,14 @@ namespace {
 				}
 			}
 			struct Entry {
-				QDockWidget *dock;
+				QPointer<QDockWidget> dock;
 				QPointer<GridReflow> reflow;
 				QPointer<QWidget> owner;
 			};
 			QList<Entry> m_reflows;
-			QList<QDockWidget *> m_docks;
+				/// Null once a dock is deleted: another one made at its
+				/// address is not taken for it
+			QList<QPointer<QDockWidget>> m_docks;
 	};
 
 	ReflowWatch *reflowWatch()

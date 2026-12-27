@@ -29,6 +29,8 @@
 #include <TerminalStrip/realterminal.h>
 #include <editor/graphicspart/partterminal.h>
 #include "ui_elementpropertieseditorwidget.h"
+#include "elementdialog.h"
+#include "factory/elementpicturefactory.h"
 
 #include <qet.h>
 #include <QItemDelegate>
@@ -63,6 +65,11 @@
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QTreeWidgetItem>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QPainter>
+#include <QSvgRenderer>
+#include <QToolButton>
 
 QWidget* EditorDelegate::createEditor(QWidget *parent,
 		      const QStyleOptionViewItem &option,
@@ -234,6 +241,8 @@ ElementPropertiesEditorWidget::ElementPropertiesEditorWidget(ElementData data, Q
 {
 	ui->setupUi(this);
 	QET::trackDialogGeometry(this);
+	m_layout_reference = m_data.m_layout_reference;
+	setUpLayoutReference();
 	setUpInterface();
 	upDateInterface();
 }
@@ -272,7 +281,9 @@ void ElementPropertiesEditorWidget::upDateInterface()
 	ui->m_base_type_cb->setCurrentIndex(
 				ui->m_base_type_cb->findData(
 					m_data.m_type));
-	
+
+	updateLayoutReference();
+
 	if (m_data.m_type == ElementData::Slave)
 	{
 		// If PLC Slave, select "Esclave PLC" in state combo (not in type combo)
@@ -1042,11 +1053,245 @@ void ElementPropertiesEditorWidget::junctionRoleChanged(int row)
 }
 
 /**
+	@brief onWhite
+	@return @p pixmap drawn on white, so a black drawing with a transparent
+	background stays readable on a dark palette
+*/
+static QPixmap onWhite(const QPixmap &pixmap)
+{
+	if (pixmap.isNull())
+		return pixmap;
+	QPixmap result(pixmap.size());
+	result.setDevicePixelRatio(pixmap.devicePixelRatio());
+	result.fill(Qt::white);
+	QPainter painter(&result);
+	painter.drawPixmap(0, 0, pixmap);
+	return result;
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::setUpLayoutReference
+	The picture of the device for a cabinet layout: "Choose…" offers a
+	file or a symbol of the collection. The buttons are connected to
+	clicked(), not toggled(), so showing the stored state never changes it.
+	Based on the work of IBSYSLevi in pull request #1400.
+*/
+void ElementPropertiesEditorWidget::setUpLayoutReference()
+{
+	auto *menu = new QMenu(this);
+	menu->addAction(tr("File…"), this, &ElementPropertiesEditorWidget::pickLayoutReferenceFile);
+	menu->addAction(tr("Symbol…"), this, &ElementPropertiesEditorWidget::pickLayoutReferenceElement);
+	ui->m_layout_reference_browse_pb->setMenu(menu);
+	connect(ui->m_layout_reference_clear_pb, &QPushButton::clicked,
+			this, &ElementPropertiesEditorWidget::clearLayoutReference);
+	connect(ui->m_layout_reference_convert_cb, &QCheckBox::clicked,
+			this, &ElementPropertiesEditorWidget::convertLayoutReference);
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::updateLayoutReference
+	Shows the picture being edited, without changing it
+*/
+void ElementPropertiesEditorWidget::updateLayoutReference()
+{
+	const ElementData::ReferenceData &ref = m_layout_reference;
+	const QSignalBlocker blocker(ui->m_layout_reference_convert_cb);
+	ui->m_layout_reference_clear_pb->setEnabled(!ref.isEmpty());
+
+	if (ref.source == QLatin1String("direct")) {
+		ui->m_layout_reference_status_lbl->setText(tr("Embedded %1 file").arg(ref.format.toUpper()));
+		ui->m_layout_reference_convert_cb->setVisible(false);
+		ui->m_layout_reference_preview_lbl->setPixmap(layoutReferencePreview(ref.data, ref.format));
+	} else if (ref.source == QLatin1String("reference")) {
+		const ElementsLocation location(ref.reference);
+		ui->m_layout_reference_status_lbl->setText(
+					location.exist() ? location.name()
+									 : tr("%1 (not found)").arg(ref.reference));
+		ui->m_layout_reference_convert_cb->setVisible(true);
+		ui->m_layout_reference_convert_cb->setChecked(!ref.data.isEmpty());
+		if (!ref.data.isEmpty())
+			ui->m_layout_reference_preview_lbl->setPixmap(layoutReferencePreview(ref.data, ref.format));
+		else if (location.exist())
+			ui->m_layout_reference_preview_lbl->setPixmap(onWhite(
+						ElementPictureFactory::instance()->pixmap(location).scaled(
+							48, 48, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
+		else
+			ui->m_layout_reference_preview_lbl->setPixmap(QPixmap());
+	} else {
+		ui->m_layout_reference_status_lbl->setText(tr("None"));
+		ui->m_layout_reference_convert_cb->setVisible(false);
+		ui->m_layout_reference_preview_lbl->setPixmap(QPixmap());
+	}
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::layoutReferencePreview
+	@return @p data, an SVG, PNG or JPEG file, drawn into 48 x 48 px
+*/
+QPixmap ElementPropertiesEditorWidget::layoutReferencePreview(const QByteArray &data,
+															  const QString &format)
+{
+	const QSize target_size(48, 48);
+	if (data.isEmpty())
+		return QPixmap();
+
+	if (format == QLatin1String("svg"))
+	{
+		QSvgRenderer renderer(data);
+		if (!renderer.isValid())
+			return QPixmap();
+		QPixmap pixmap(target_size);
+			//on white, like the sheet the picture is drawn for: black
+			//ink stays readable on a dark palette
+		pixmap.fill(Qt::white);
+		QPainter painter(&pixmap);
+		QSizeF svg_size = renderer.viewBoxF().size();
+		if (svg_size.isEmpty())
+			svg_size = renderer.defaultSize();
+		if (svg_size.isEmpty()) {
+			renderer.render(&painter, pixmap.rect());
+		} else {
+			svg_size.scale(target_size, Qt::KeepAspectRatio);
+			renderer.render(&painter, QRectF((target_size.width()  - svg_size.width())  / 2.0,
+											 (target_size.height() - svg_size.height()) / 2.0,
+											 svg_size.width(), svg_size.height()));
+		}
+		return pixmap;
+	}
+
+	QPixmap pixmap;
+	if (!pixmap.loadFromData(data))
+		return QPixmap();
+	return onWhite(pixmap.scaled(target_size, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::layoutReferenceSizeAllowed
+	@return true if a picture of @p size bytes may be embedded; warns and
+	returns false over 100 KB, so .elmt files stay small
+*/
+bool ElementPropertiesEditorWidget::layoutReferenceSizeAllowed(qint64 size)
+{
+	constexpr qint64 max_size = 100 * 1024;
+	if (size <= max_size)
+		return true;
+
+	QMessageBox::warning(this, tr("File too large"),
+						 tr("The picture is %1 KB, more than the 100 KB a symbol may embed. "
+							"Use a simple drawing or icon rather than a photo.")
+						 .arg(size / 1024));
+	return false;
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::pickLayoutReferenceFile
+	Embeds an SVG, PNG or JPEG file as the layout picture
+*/
+void ElementPropertiesEditorWidget::pickLayoutReferenceFile()
+{
+	const QString path = QFileDialog::getOpenFileName(
+				this, tr("Choose a cabinet layout picture"), QString(),
+				tr("Pictures (*.svg *.png *.jpg *.jpeg)"));
+	if (path.isEmpty())
+		return;
+
+	QFile file(path);
+	if (!file.open(QIODevice::ReadOnly)) {
+		QMessageBox::warning(this, tr("Cabinet layout picture"),
+							 tr("The file could not be read."));
+		return;
+	}
+	if (!layoutReferenceSizeAllowed(file.size()))
+		return;
+
+	QString format = QFileInfo(path).suffix().toLower();
+	if (format == QLatin1String("jpeg"))
+		format = QStringLiteral("jpg");
+	const QByteArray data = file.readAll();
+	if (layoutReferencePreview(data, format).isNull()) {
+		QMessageBox::warning(this, tr("Cabinet layout picture"),
+							 tr("The file is not a picture that can be read."));
+		return;
+	}
+
+	m_layout_reference = ElementData::ReferenceData();
+	m_layout_reference.source = QStringLiteral("direct");
+	m_layout_reference.data = data;
+	m_layout_reference.format = format;
+	updateLayoutReference();
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::pickLayoutReferenceElement
+	Uses a symbol of the collection as the layout picture. A symbol
+	embedded in a project is refused: it would be gone with the project.
+*/
+void ElementPropertiesEditorWidget::pickLayoutReferenceElement()
+{
+	const ElementsLocation location = ElementDialog::getOpenElementLocation(this);
+	if (!location.exist())
+		return;
+
+	if (location.isProject()) {
+		QMessageBox::warning(this, tr("Cabinet layout picture"),
+							 tr("A symbol embedded in a project can't be used: it would "
+								"not be found when that project is not open."));
+		return;
+	}
+
+	m_layout_reference = ElementData::ReferenceData();
+	m_layout_reference.source = QStringLiteral("reference");
+	m_layout_reference.reference = location.toString();
+	updateLayoutReference();
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::clearLayoutReference
+*/
+void ElementPropertiesEditorWidget::clearLayoutReference()
+{
+	m_layout_reference = ElementData::ReferenceData();
+	updateLayoutReference();
+}
+
+/**
+	@brief ElementPropertiesEditorWidget::convertLayoutReference
+	Checked: embeds the chosen symbol as an SVG. If the symbol can't be
+	drawn, nothing changes. Unchecked: drops the embedded SVG and keeps
+	the reference.
+*/
+void ElementPropertiesEditorWidget::convertLayoutReference(bool checked)
+{
+	ElementData::ReferenceData &ref = m_layout_reference;
+	if (ref.source != QLatin1String("reference"))
+		return;
+
+	if (checked) {
+		const QByteArray svg = ElementPictureFactory::instance()->getSvg(
+								   ElementsLocation(ref.reference));
+		if (svg.isEmpty()) {
+			QMessageBox::warning(this, tr("Cabinet layout picture"),
+								 tr("The symbol could not be converted to SVG."));
+		} else if (layoutReferenceSizeAllowed(svg.size())) {
+			ref.data = svg;
+			ref.format = QStringLiteral("svg");
+		}
+	} else {
+		ref.data.clear();
+		ref.format.clear();
+	}
+	updateLayoutReference();
+}
+
+/**
 	@brief ElementPropertiesEditorWidget::on_m_buttonBox_accepted
 	Action on button accepted : the new information is set
 */
 void ElementPropertiesEditorWidget::on_m_buttonBox_accepted()
 {
+		//The layout picture is edited apart and only kept on OK: Cancel
+		//leaves the symbol's picture as it was
+	m_data.m_layout_reference = m_layout_reference;
 	m_data.m_type = ui->m_base_type_cb->currentData().value<ElementData::Type>();
 	const QString typed_layer = ui->m_default_layer_cb->currentText().trimmed();
 	const int matched_idx = ui->m_default_layer_cb->findText(typed_layer);

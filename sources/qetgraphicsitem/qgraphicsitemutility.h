@@ -34,6 +34,10 @@ namespace QGIUtility
 		/// for the hover. Off by default; kept in the settings.
 	bool strongSelection();
 	void setStrongSelection(bool strong);
+		/// Settings > Mouse and input: where symbols overlap, the mouse
+		/// takes the one whose drawing is nearest, not the topmost
+	bool pickNearestSymbol();
+	void setPickNearestSymbol(bool nearest);
 		/// Corner radius of the frame around a selected or highlighted
 		/// symbol: 10, as always, by default; 0 draws it square
 	int selectionFrameRadius();

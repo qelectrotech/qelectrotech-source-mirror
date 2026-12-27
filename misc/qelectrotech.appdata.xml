@@ -2,7 +2,7 @@
 <!-- Copyright 2006-2026 The QElectroTech Team -->
 <component type="desktop-application">
  <id>org.qelectrotech.QElectroTech</id>
- <launchable type="desktop-id">org.qelectrotech.QElectroTech.desktop</launchable>
+ <launchable type="desktop-id">org.qelectrotech.qelectrotech.desktop</launchable>
  <metadata_license>MIT</metadata_license>
  <project_license>GPL-2.0-or-later</project_license>
  <name>QElectroTech</name>

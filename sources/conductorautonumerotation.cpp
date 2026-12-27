@@ -26,6 +26,7 @@
 #include "qetdiagrameditor.h"
 #include "ui/potentialselectordialog.h"
 #include "undocommand/setautonumcontextcommand.h"
+#include "utils/conductorcreator.h"
 
 /**
 	@brief ConductorAutoNumerotation::ConductorAutoNumerotation
@@ -58,6 +59,8 @@ ConductorAutoNumerotation::ConductorAutoNumerotation(
 void ConductorAutoNumerotation::numerate()
 {
 	if (!m_conductor) return;
+		//A wire number is for a wire: a pipe or a signal gets none
+	if (m_conductor->medium() != TerminalData::Electrical) return;
 	if (conductor_list.size() >= 1 ) numeratePotential();
 	else if (m_conductor -> properties().type == ConductorProperties::Multi)
 		numerateNewConductor();
@@ -176,6 +179,8 @@ void ConductorAutoNumerotation::numerateAnew(
 		const QList<Conductor *> &leaving)
 {
 	if (!m_conductor || !m_parent_undo || !isActive(m_diagram)) return;
+		//A wire number is for a wire, as in numerate()
+	if (m_conductor->medium() != TerminalData::Electrical) return;
 
 	const QList<Conductor *> others = conductor_list;
 	ConductorProperties number;
@@ -373,7 +378,10 @@ void ConductorAutoNumerotation::numeratePotential()
 			//m_conductor is a wire being created: it takes the
 			//properties of the potential, never the block one of
 			//them may carry
-		m_conductor->setProperties(cp.withoutBlock());
+		ConductorProperties inherited = cp.withoutBlock();
+			//Nor the section a cable gives its core: the new wire is no core
+		inherited.dropCableSection();
+		m_conductor->setProperties(inherited);
 		m_conductor->replaceSequenceNum(conductor_list.first()->sequenceNum());
 		return;
 	}
@@ -407,7 +415,15 @@ void ConductorAutoNumerotation::numeratePotential()
 					m_conductor,
 					m_parent_undo,
 					m_conductor->diagramEditor());
-		psd.exec();
+		if (psd.hasChoice()) {
+			psd.exec();
+		}
+			//On one potential only, whose wires do not all say the same (a
+			//star numbered folio by folio): the number of the nearest one
+		else if (const Conductor *nearest = psd.nearestWire()) {
+			m_conductor->setProperties(ConductorCreator::inheritedProperties(nearest));
+			m_conductor->replaceSequenceNum(nearest->sequenceNum());
+		}
 	}
 }
 

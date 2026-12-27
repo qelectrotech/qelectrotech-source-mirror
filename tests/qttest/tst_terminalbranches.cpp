@@ -509,6 +509,60 @@ class tst_terminalbranches : public QObject
 			QVERIFY(!finding.places.at(3).canShow());
 		}
 
+		/// Two strip terminals joined through a junction where a signal line
+		/// ends too: two wires, no branch
+		void aSignalLineIsNoBranch()
+		{
+			for (const bool signal : {true, false}) {
+				QETProject project;
+				Diagram *diagram = project.addNewDiagram();
+				const QList<QUuid> connections{QUuid::createUuid(), QUuid::createUuid(), QUuid::createUuid()};
+				Element *x1 = place(project, diagram, QStringLiteral("clamp"),
+									oneConnection(QStringLiteral("terminal"), QUuid::createUuid()),
+									QStringLiteral("X1"), QPointF(100, 200));
+				Element *x2 = place(project, diagram, QStringLiteral("clamp"), QString(),
+									QStringLiteral("X2"), QPointF(700, 200));
+				QString device = oneConnection(QStringLiteral("simple"), QUuid::createUuid());
+				if (signal)
+					device.replace(QStringLiteral("<terminal "), QStringLiteral("<terminal medium=\"signal\" "));
+				Element *sensor = place(project, diagram, QStringLiteral("sensor"), device,
+										QStringLiteral("LT1"), QPointF(400, 500));
+				Element *j1 = place(project, diagram, QStringLiteral("junction"),
+									junction(false, connections), QStringLiteral("J1"), QPointF(400, 200));
+				QVERIFY(x1 && x2 && sensor && j1);
+				diagram->addItem(new Conductor(at(x1, 0), connection(j1, connections.at(0))));
+				diagram->addItem(new Conductor(connection(j1, connections.at(1)), at(x2, 0)));
+				auto *line = new Conductor(at(sensor, 0), connection(j1, connections.at(2)));
+				diagram->addItem(line);
+				QCOMPARE(line->medium() == TerminalData::Signal, signal);
+				QCOMPARE(project.dataBase()->terminalBranches().size(), signal ? 0 : 1);
+			}
+		}
+
+		/// A junction with a source and targets, a signal line on the target
+		/// before the wire: the wire goes on to X2, not to the sensor
+		void aSignalLineIsNotFollowedPastAJunction()
+		{
+			QETProject project;
+			Diagram *diagram = project.addNewDiagram();
+			const QList<QUuid> connections{QUuid::createUuid(), QUuid::createUuid(), QUuid::createUuid()};
+			Element *x2 = place(project, diagram, QStringLiteral("clamp"),
+								oneConnection(QStringLiteral("terminal"), QUuid::createUuid()),
+								QStringLiteral("X2"), QPointF(700, 200));
+			QString device = oneConnection(QStringLiteral("simple"), QUuid::createUuid());
+			device.replace(QStringLiteral("<terminal "), QStringLiteral("<terminal medium=\"signal\" "));
+			Element *sensor = place(project, diagram, QStringLiteral("sensor"), device,
+									QStringLiteral("LT1"), QPointF(400, 500));
+			Element *j1 = place(project, diagram, QStringLiteral("junction"),
+								junction(true, connections), QStringLiteral("J1"), QPointF(400, 200));
+			QVERIFY(x2 && sensor && j1);
+			auto *line = new Conductor(at(sensor, 0), connection(j1, connections.at(1)));
+			diagram->addItem(line);
+			QCOMPARE(line->medium(), TerminalData::Signal);
+			diagram->addItem(new Conductor(connection(j1, connections.at(1)), at(x2, 0)));
+			QCOMPARE(endsPastJunctions(connection(j1, connections.at(0))), QList<Terminal *>{at(x2, 0)});
+		}
+
 		/// Every example project: the check runs on its database, builds
 		/// nothing, and the Check panel lists one finding per branch
 		void exampleProjects_data()

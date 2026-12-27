@@ -21,6 +21,7 @@
 #include "cable/editcablecommand.h"
 #include "cablelist/cabletypelist.h"
 #include "diagram.h"
+#include "materiallist/materiallist.h"
 #include "qetapptest.h"
 #include "qetproject.h"
 
@@ -30,6 +31,7 @@
 #include <QHeaderView>
 #include <QLineEdit>
 #include <QMenu>
+#include <QScopeGuard>
 #include <QScreen>
 #include <QTableView>
 #include <QTemporaryDir>
@@ -74,6 +76,22 @@ class tst_cabletypepick : public QObject
 			if (found.isEmpty()) continue;
 			table->setCurrentIndex(found.first());
 			return true;
+		}
+		return false;
+	}
+
+		///Make the line with this article, or any other cell, current
+	static bool pickArticle(CableCreateDialog &dialog, const QString &article)
+	{
+		QTableView *table = typeTable(dialog);
+		if (!table) return false;
+		for (int row = 0; row < table->model()->rowCount(); ++row) {
+			for (int column = 0; column < table->model()->columnCount(); ++column) {
+				const QModelIndex index = table->model()->index(row, column);
+				if (index.data().toString() != article) continue;
+				table->setCurrentIndex(index);
+				return true;
+			}
 		}
 		return false;
 	}
@@ -258,6 +276,231 @@ class tst_cabletypepick : public QObject
 		QCOMPARE(cable->type(), QStringLiteral("NYM-J 3G2,5"));
 		QCOMPARE(cable->manufacturer(), QStringLiteral("Maker B"));
 		QCOMPARE(cable->manufacturerReference(), QStringLiteral("TYPED-BY-HAND"));
+	}
+
+		//Lines of the material file with one name, and one with only an
+		//article number: the cable is bought as the line which was picked
+	void changingToAnotherLineOfTheMaterialFile()
+	{
+		const QString usual = MaterialList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {
+			CableTypeList::setUsesMaterialList(false);
+			MaterialList::setConfiguredPath(usual);
+		});
+		QFile file(m_dir.filePath(QStringLiteral("materials.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("designation;description;cores;manufacturer_reference;"
+				   "machine_manufacturer_reference;supplier;section\n"
+				   "A1;FLEX 110;5;R1;M1;Shop;1.5\n"
+				   "A2;FLEX 110;3;R2;M2;Shop;2.5\n"
+				   "A3;ROUND;5;;;;\n");
+		file.close();
+		MaterialList::setConfiguredPath(file.fileName());
+		CableTypeList::setUsesMaterialList(true);
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *cable = project.newCable();
+		CableProperties properties = cable->properties();
+		properties.designation = QStringLiteral("W1");
+		properties.article_number = QStringLiteral("A2");
+		properties.manufacturer_reference = QStringLiteral("R2");
+		properties.supplier = QStringLiteral("typed in");
+		cable->setProperties(properties);
+		cable->setType(QStringLiteral("FLEX 110"));
+		cable->setCoreCount(3);
+		const auto bought = [cable]() {
+			const CableProperties p = cable->properties();
+			return QStringList({cable->type(), QString::number(cable->coreCount()),
+								p.article_number, p.manufacturer_reference,
+								p.machine_manufacturer_reference, p.supplier}).join('|');
+		};
+		{
+				//The line it has, not the first one of that name: nothing
+				//is replaced
+			CableCreateDialog dialog(folio, cable);
+			dialog.accept();
+			QCOMPARE(bought(), QStringLiteral("FLEX 110|3|A2|R2||typed in"));
+		}
+		{
+			CableCreateDialog dialog(folio, cable);
+				//By its internal number, which has a column too
+			QVERIFY(pickArticle(dialog, QStringLiteral("M1")));
+			dialog.accept();
+			QCOMPARE(bought(), QStringLiteral("FLEX 110|5|A1|R1|M1|Shop"));
+		}
+		{
+			CableCreateDialog dialog(folio, cable);
+			QVERIFY(pickArticle(dialog, QStringLiteral("A3")));
+			dialog.accept();
+			QCOMPARE(bought(), QStringLiteral("ROUND|5|A3|||"));
+		}
+		folio->undoStack().undo();
+		QCOMPARE(bought(), QStringLiteral("FLEX 110|5|A1|R1|M1|Shop"));
+	}
+
+		//Two lines which only the EAN tells apart: the window opens on the
+		//one the cable has, and the other one, found by its EAN, brings it
+	void changingToALineWithAnotherEan_data()
+	{
+		QTest::addColumn<QByteArray>("column");
+		QTest::newRow("ean") << QByteArray("ean");
+		QTest::newRow("online catalogue") << QByteArray("GTIN");
+	}
+
+	void changingToALineWithAnotherEan()
+	{
+		QFETCH(QByteArray, column);
+		const QString usual = MaterialList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {
+			CableTypeList::setUsesMaterialList(false);
+			MaterialList::setConfiguredPath(usual);
+		});
+		QFile file(m_dir.filePath(QStringLiteral("eans.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("designation;description;cores;" + column + "\n"
+				   ";FLEX 110;3;4006381333931\n"
+				   ";FLEX 110;3;4000000000006\n");
+		file.close();
+		MaterialList::setConfiguredPath(file.fileName());
+		CableTypeList::setUsesMaterialList(true);
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *cable = project.newCable();
+		CableProperties properties = cable->properties();
+		properties.designation = QStringLiteral("W1");
+		properties.supplier = QStringLiteral("typed in");
+		properties.ean = QStringLiteral("4000000000006");
+		cable->setProperties(properties);
+		cable->setType(QStringLiteral("FLEX 110"));
+		cable->setCoreCount(3);
+		{
+			CableCreateDialog dialog(folio, cable);
+			dialog.accept();
+			QCOMPARE(cable->properties().ean, QStringLiteral("4000000000006"));
+			QCOMPARE(cable->properties().supplier, QStringLiteral("typed in"));
+		}
+		{
+			CableCreateDialog dialog(folio, cable);
+			QVERIFY(pickArticle(dialog, QStringLiteral("4006381333931")));
+			dialog.accept();
+			QCOMPARE(cable->properties().ean, QStringLiteral("4006381333931"));
+			QCOMPARE(cable->properties().supplier, QString());
+		}
+		folio->undoStack().undo();
+		QCOMPARE(cable->properties().ean, QStringLiteral("4000000000006"));
+		QCOMPARE(cable->properties().supplier, QStringLiteral("typed in"));
+	}
+
+		//Two lines of one name and as many cores: the window opens on the
+		//one the cable has, though its article number was typed in, and the
+		//other one brings its numbers and its colours
+	void changingToTheSameTypeOfAnotherMaker()
+	{
+		const QString usual = CableTypeList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {
+			CableTypeList::setConfiguredPath(usual);
+		});
+		QFile file(m_dir.filePath(QStringLiteral("makers.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("designation;cores;core_colors;manufacturer;manufacturer_reference\n"
+				   "FLEX 3G1;3;BN,BU,GNYE;Maker A;R1\n"
+				   "FLEX 3G1;3;BK,GY,GNYE;Maker B;R2\n");
+		file.close();
+		CableTypeList::setConfiguredPath(file.fileName());
+
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Cable *cable = project.newCable();
+		CableProperties properties = cable->properties();
+		properties.designation = QStringLiteral("W1");
+		properties.article_number = QStringLiteral("typed in");
+		properties.manufacturer = QStringLiteral("Maker B");
+		properties.manufacturer_reference = QStringLiteral("R2");
+		cable->setProperties(properties);
+		cable->setType(QStringLiteral("FLEX 3G1"));
+		cable->setCoreCount(3);
+		cable->setCoreColors({QStringLiteral("BK"), QStringLiteral("GY"),
+							  QStringLiteral("GNYE")});
+		{
+			CableCreateDialog dialog(folio, cable);
+			dialog.accept();
+			QCOMPARE(cable->properties().article_number, QStringLiteral("typed in"));
+			QCOMPARE(cable->manufacturerReference(), QStringLiteral("R2"));
+			QCOMPARE(cable->colorOfCore(0), QStringLiteral("BK"));
+		}
+		CableCreateDialog dialog(folio, cable);
+		QVERIFY(pickArticle(dialog, QStringLiteral("R1")));
+		dialog.accept();
+		QCOMPARE(cable->manufacturer(), QStringLiteral("Maker A"));
+		QCOMPARE(cable->manufacturerReference(), QStringLiteral("R1"));
+		QCOMPARE(cable->colorOfCore(0), QStringLiteral("BN"));
+		QVERIFY(cable->properties().article_number.isEmpty());
+	}
+
+		//The cross-section is that of the new type, none when the file
+		//gives none
+	void aCrossSectionFollowsTheType_data()
+	{
+		QTest::addColumn<QString>("had");
+		QTest::addColumn<QString>("type");
+		QTest::addColumn<QString>("has");
+		QTest::newRow("the new type's") << QStringLiteral("0.5") << QStringLiteral("NYM-J 3G2,5") << QStringLiteral("2.5");
+		QTest::newRow("not given") << QStringLiteral("0.5") << QStringLiteral("OLFLEX 4G1") << QString();
+		QTest::newRow("had none") << QString() << QStringLiteral("NYM-J 3G2,5") << QStringLiteral("2.5");
+	}
+
+	void aCrossSectionFollowsTheType()
+	{
+		QFETCH(QString, had);
+		QFETCH(QString, type);
+		QFETCH(QString, has);
+		const QString usual = CableTypeList::configuredPath();
+		const auto put_back = qScopeGuard([&usual]() {CableTypeList::setConfiguredPath(usual);});
+		QFile file(m_dir.filePath(QStringLiteral("sections.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("Designation;Number of cores;Core colors;Cable section\n"
+				   "designation;cores;core_colors;section\n"
+				   "NYM-J 3G2,5;3;;2.5\n"
+				   "OLFLEX 4G1;4;;\n");
+		file.close();
+		CableTypeList::setConfiguredPath(file.fileName());
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		auto *cable = new Cable(&project);
+		cable->setDesignation(QStringLiteral("W1"));
+		cable->setType(QStringLiteral("typed in"));
+		cable->setCoreCount(3);
+		cable->setCrossSection(had);
+		project.addCable(cable);
+		CableCreateDialog dialog(folio, cable);
+		QVERIFY(pick(dialog, type));
+		dialog.accept();
+		QCOMPARE(cable->type(), type);
+		QCOMPARE(cable->crossSection(), has);
+
+			//One undo puts the type and the cross-section back together
+		folio->undoStack().undo();
+		QCOMPARE(cable->type(), QStringLiteral("typed in"));
+		QCOMPARE(cable->crossSection(), had);
+
+			//The same type again keeps what was typed
+		cable->setType(type);
+		cable->setCrossSection(QStringLiteral("typed"));
+		CableCreateDialog again(folio, cable);
+		QVERIFY(pick(again, type));
+		again.accept();
+		QCOMPARE(cable->crossSection(), QStringLiteral("typed"));
+
+			//A new cable of the type starts with it
+		CablePartData part;
+		part.uuid = QUuid::createUuid();
+		CableCreateDialog created(folio, QList<CableCrossing>(), part);
+		QVERIFY(pick(created, type));
+		created.accept();
+		QVERIFY(created.cable());
+		QCOMPARE(created.cable()->crossSection(), has);
 	}
 
 	void theSameTypeAgainKeepsWhatWasTyped()

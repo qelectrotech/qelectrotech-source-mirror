@@ -39,6 +39,8 @@
 #include <QTimer>
 
 #include "../devicetype/devicetypelink.h"
+#include <QCompleter>
+#include <QKeyEvent>
 #include <QInputDialog>
 #include <QMessageBox>
 
@@ -168,6 +170,8 @@ LinkSingleElementWidget::LinkSingleElementWidget(Element *elmt,
 		rep->setSelected(true);
 	});
 
+	setUpIdField();
+
 	connect(m_star_cb, &QCheckBox::toggled, this, [this](bool star) {
 		auto *report = dynamic_cast<ReportElement *>(m_element.data());
 		if (!report || !report->diagram()) return;
@@ -220,6 +224,8 @@ LinkSingleElementWidget::LinkSingleElementWidget(Element *elmt,
 */
 LinkSingleElementWidget::~LinkSingleElementWidget()
 {
+		//Losing the focus on the way out is not an answer
+	ui->m_id_field->disconnect(this);
 	if(m_showed_element)
 		m_showed_element->setHighlighted(false);
 	
@@ -257,12 +263,15 @@ void LinkSingleElementWidget::setElement(Element *element)
 			   &Element::linkedElementChanged,
 			   this,
 			   &LinkSingleElementWidget::updateUi);
+		disconnect(m_element.data(), &Element::elementInfoChange,
+				   this, &LinkSingleElementWidget::waitingIdChanged);
 		m_element->setHighlighted(false);
 	}
 	
 	if(m_showed_element)
 		m_showed_element->setHighlighted(false);
 	
+	m_wait = false;
 	m_unlink = false;
 	m_showed_element = nullptr;
 	m_element_to_link = nullptr;
@@ -286,6 +295,8 @@ void LinkSingleElementWidget::setElement(Element *element)
 		Qt::UniqueConnection);
 	connect(m_element.data(), &Element::linkedElementChanged,
 		this, &LinkSingleElementWidget::updateUi, Qt::QueuedConnection);
+	connect(m_element.data(), &Element::elementInfoChange,
+		this, &LinkSingleElementWidget::waitingIdChanged);
 
 	updateUi();
 }
@@ -347,10 +358,20 @@ void LinkSingleElementWidget::apply()
 		return;
 	}
 
+		//A contact going to another master is a step of its own: merged
+		//with the step which linked it (LinkElementCommand::mergeWith()),
+		//undoing it would not bring it back to the master it had
+	const bool move = m_wait || (m_element_to_link && m_element
+			&& m_element->linkType() == Element::Slave && !m_element->isFree());
 	QUndoCommand *undo = associatedUndo();
-	if (undo)
-		m_element->diagram()->undoStack().push(undo);
+	if (undo) {
+		QUndoStack &stack = m_element->diagram()->undoStack();
+		if (move) stack.beginMacro(undo->text());
+		stack.push(undo);
+		if (move) stack.endMacro();
+	}
 	
+	m_wait = false;
 	m_unlink = false;
 	m_element_to_link = nullptr;
 	m_pending_qtwi = nullptr;
@@ -366,12 +387,20 @@ QUndoCommand *LinkSingleElementWidget::associatedUndo() const
 {
 	LinkElementCommand *undo = new LinkElementCommand(m_element);
 
+	if (m_wait) {
+		undo->setWaitingId(m_waiting_id);
+		return undo;
+	}
 	if (m_element_to_link || m_unlink)
 	{
 		if (m_element_to_link) {
 				//A star keeps the reports it has and takes this one too
 			if (m_element->isReportStar())
 				undo->setLink(m_element->linkedElements() << m_element_to_link);
+				//A contact linked already goes to another master in one
+				//step: setLink() takes a free one only
+			else if (m_element->linkType() == Element::Slave && !m_element->isFree())
+				undo->setLinkedAfter({m_element_to_link});
 			else
 				undo->setLink(m_element_to_link);
 			if (m_pending_group_index >= 0) {
@@ -439,6 +468,7 @@ void LinkSingleElementWidget::updateUi()
 			ui->m_search_field->show();
 	}
 	
+	updateIdField();
 	buildTree();
 }
 
@@ -523,7 +553,10 @@ void LinkSingleElementWidget::buildTree()
 			
 			if (!elmt->conductors().isEmpty())
 			{
-				ConductorProperties cp = elmt->conductors().first()->properties();
+					//Its first wire, else its first pipe or signal line
+				const QList<Conductor *> lines = elmt->conductors();
+				const Conductor *wire = Conductor::firstWire(lines);
+				ConductorProperties cp = (wire ? wire : lines.first())->properties();
 				str_list << cp.text;
 				if (!str_list.last().isEmpty())
 					search_list << str_list.last();
@@ -628,6 +661,13 @@ QVector <QPointer<Element>> LinkSingleElementWidget::availableElements()
 				     m_element->elementData().m_slave_type == ElementData::PLCSlave);
 	for (int i = elmt_vector.size() - 1; i >= 0; --i) {
 		Element *elmt = elmt_vector.at(i);
+
+			//A wire does not go on as a pipe on another folio
+		if ((m_filter & ElementData::AllReport)
+				&& !LinkElementCommand::reportsShareMedium(m_element, elmt)) {
+			elmt_vector.removeAt(i);
+			continue;
+		}
 
 		if (elmt->linkType() == Element::Master) {
 			const bool master_is_plc = (elmt->elementData().m_master_type == ElementData::PLC);
@@ -778,7 +818,32 @@ void LinkSingleElementWidget::linkTriggered()
 	if(!m_qtwi_at_context_menu)
 		return;
 
+	m_wait = false;
 	m_element_to_link = elementOf(m_qtwi_at_context_menu);
+	if (!prepareLink())
+		return;
+
+	if(m_live_edit)
+	{
+		apply();
+		updateUi();
+	}
+	else
+	{
+		setPendingRow(m_qtwi_at_context_menu);
+		updateIdField();
+	}
+}
+
+/**
+	@brief LinkSingleElementWidget::prepareLink
+	Ask what linking to m_element_to_link needs to know, its contact group
+	or PLC point, and refuse a device whose device type has no free part
+	for this contact.
+	@return whether the link is to be made; m_element_to_link is null if not
+*/
+bool LinkSingleElementWidget::prepareLink()
+{
 	m_pending_group_index = -1;
 
 		//A device with a device type, in a project following the types:
@@ -793,7 +858,7 @@ void LinkSingleElementWidget::linkTriggered()
 								 tr("This device has no free contact of this kind: every "
 									"part of its device type is drawn."));
 			m_element_to_link = nullptr;
-			return;
+			return false;
 		}
 		QPointer<Element> slave = m_element;
 		connect(m_element, &Element::linkedElementChanged, m_element, [slave]() {
@@ -855,7 +920,7 @@ void LinkSingleElementWidget::linkTriggered()
 					m_pending_group_index = selected;
 				} else {
 					m_element_to_link = nullptr;
-					return;
+					return false;
 				}
 			}
 		}
@@ -880,42 +945,277 @@ void LinkSingleElementWidget::linkTriggered()
 					m_pending_group_index = dlg.selectedIndex();
 				} else {
 					m_element_to_link = nullptr;
-					return;
+					return false;
 				}
 			}
 		}
 	}
 
-	if(m_live_edit)
-	{
+	return true;
+}
+
+/**
+	@brief LinkSingleElementWidget::setPendingRow
+	Without live edit, show the row of the element which will be linked
+	when the user presses the apply button on green
+	@param row : the row, nullptr when the list has none for it
+*/
+void LinkSingleElementWidget::setPendingRow(QTreeWidgetItem *row)
+{
+	if (m_pending_qtwi)
+		for (int i=0 ; i<6 ; i++)
+			m_pending_qtwi->setBackground(i, QBrush(Qt::white, Qt::NoBrush));
+	if (row)
+		for (int i=0 ; i<6 ; i++)
+			row->setBackground(i, QBrush(Qt::green, Qt::SolidPattern));
+	m_pending_qtwi = row;
+}
+
+/**
+	@brief LinkSingleElementWidget::setUpIdField
+	The field where the ID of its device is typed to link a contact. It
+	takes Enter for itself, which would else close the properties window.
+*/
+void LinkSingleElementWidget::setUpIdField()
+{
+	ui->m_id_message->hide();
+	ui->m_id_field->installEventFilter(this);
+	connect(ui->m_id_field, &QLineEdit::textEdited, this, [this]() { idEdited(); });
+	connect(ui->m_id_field, &QLineEdit::editingFinished, this, [this]() { idEntered(); });
+}
+
+/**
+	@brief LinkSingleElementWidget::updateIdField
+	Show the ID of the device this contact is linked to, or will be; the
+	field is for contacts only, PLC channels and drawings of another
+	contact have none
+*/
+void LinkSingleElementWidget::updateIdField()
+{
+	const bool contact = m_element->linkType() == Element::Slave
+			&& m_element->elementData().m_slave_type != ElementData::PLCSlave
+			&& !m_element->isPairRepresentation();
+	ui->m_id_label->setVisible(contact);
+	ui->m_id_field->setVisible(contact);
+	ui->m_id_message->hide();
+	m_id_edited = false;
+	if (!contact) return;
+	Element *master = m_element_to_link;
+	if (!master && !m_unlink && !m_element->isFree())
+		master = m_element->linkedElements().value(0);
+	if (master) ui->m_id_field->setText(DeviceById::idOf(master));
+	else if (m_wait) ui->m_id_field->setText(m_waiting_id);
+	else ui->m_id_field->setText(m_unlink ? QString() : DeviceById::waitingId(m_element));
+	if (!master && !m_wait && !ui->m_id_field->text().isEmpty()) {
+		ui->m_id_message->setText(tr("Waiting for the device with this ID."));
+		ui->m_id_message->show();
+	}
+}
+
+/**
+	@brief LinkSingleElementWidget::idEdited
+	The ID is being typed: what was chosen before is taken back. The IDs
+	it suggests are read now, not each time a contact is selected.
+*/
+void LinkSingleElementWidget::idEdited()
+{
+	if (!m_id_edited) {
+		QStringList ids;
+		m_devices = DeviceById::devicesFor(m_element);
+		for (const DeviceById::Device &device : std::as_const(m_devices))
+			if (!ids.contains(device.id)) ids << device.id;
+		delete ui->m_id_field->completer();
+		auto *completer = new QCompleter(ids, ui->m_id_field);
+		completer->setCaseSensitivity(Qt::CaseInsensitive);
+		completer->setFilterMode(Qt::MatchContains);
+			//An ID picked from the list is entered. Once the field has it
+		connect(completer, qOverload<const QString &>(&QCompleter::activated),
+				this, [this]() { idEntered(); }, Qt::QueuedConnection);
+		ui->m_id_field->setCompleter(completer);
+	}
+	m_id_edited = true;
+	m_wait = false;
+	m_unlink = false;
+	m_element_to_link = nullptr;
+	m_pending_group_index = -1;
+	setPendingRow(nullptr);
+	ui->m_id_message->hide();
+}
+
+/**
+	@brief LinkSingleElementWidget::idEntered
+	Link the contact to the device whose ID was typed, at once with live
+	edit, else with the properties window. Several devices with that ID:
+	the user says which. An empty ID unlinks it.
+*/
+void LinkSingleElementWidget::idEntered()
+{
+	if (!m_id_edited || m_id_entering || !m_element || !m_element->diagram()) return;
+	m_id_edited = false;
+	m_id_entering = true;
+	const auto say = [this](const QString &message) {
+		ui->m_id_message->setText(message);
+		ui->m_id_message->show();
+		m_id_entering = false;
+	};
+
+	const QString typed = ui->m_id_field->text().trimmed();
+	Element *linked = m_element->isFree() ? nullptr : m_element->linkedElements().value(0);
+	const bool can_wait = DeviceById::canWait(m_element);
+	if (typed.isEmpty()) {
+		m_unlink = linked;
+		if (!linked && !DeviceById::waitingId(m_element).isEmpty()) {
+			waitFor(QString());
+			m_id_entering = false;
+		} else if (!linked) {
+			m_id_entering = false;
+		} else if (m_live_edit) {
+			m_id_entering = false;
+			apply();
+			updateUi();
+		} else {
+			say(tr("Will be unlinked."));
+		}
+		return;
+	}
+
+	const QList<DeviceById::Device> found = DeviceById::find(m_devices, typed);
+	if (found.isEmpty() && can_wait) {
+			//The label a linked one has is from before: it waits for none
+		if (linked || !(DeviceById::toKeep(m_element, typed) == DeviceById::keptId(m_element)))
+			waitFor(typed);
+		say(tr("No device has the ID %1 yet: this contact waits for it.").arg(typed));
+		return;
+	}
+	if (found.isEmpty()) {
+		say(tr("No device in this project has the ID %1.").arg(typed));
+		return;
+	}
+	int chosen = 0;
+	if (found.size() > 1) {
+		QStringList rows;
+		for (const DeviceById::Device &device : found)
+				//: %1 is a device's ID, %2 the number of its sheet, %3 its place there
+			rows << tr("%1 (sheet %2, %3)").arg(device.id).arg(device.folio).arg(device.position);
+			//Two of one ID at one place of two folios still differ by folio;
+			//two on one spot do not: numbered, so that each row is its own
+		for (int i = 1 ; i < rows.size() ; ++i)
+			if (rows.indexOf(rows.at(i)) < i) rows[i] += QStringLiteral(" [%1]").arg(i + 1);
+		bool ok = false;
+		const QString row = QInputDialog::getItem(this, tr("Link the contact"),
+				tr("Several devices have the ID %1. Which one does this contact belong to?").arg(typed),
+				rows, 0, false, &ok);
+		if (!ok) {
+			say(tr("Not linked: several devices have the ID %1.").arg(typed));
+			return;
+		}
+		chosen = int(rows.indexOf(row));
+	}
+
+	Element *master = m_element->diagram()->project()->buildSymbol(found.at(chosen).uuid);
+	if (!master) {
+		say(tr("No device in this project has the ID %1.").arg(typed));
+		return;
+	}
+	if (master == linked) {
+		m_id_entering = false;
+		updateIdField();
+		return;
+	}
+	m_element_to_link = master;
+	if (!acceptsFullMaster(master) || !prepareLink()) {
+		m_element_to_link = nullptr;
+		say(tr("Not linked to %1.").arg(found.at(chosen).id));
+		return;
+	}
+	m_id_entering = false;
+	if (m_live_edit) {
 		apply();
 		updateUi();
+		return;
 	}
-	else
-	{
-		//In no live edit mode, we set the background of the qtwi green,
-		// to inform the user
-		// which element will be linked when he press the apply button
-		if (m_pending_qtwi)
-		{
-			for(int i=0 ; i<6 ; i++)
-			{
-				m_pending_qtwi->setBackground(i,
-							      QBrush(
-								      Qt::white,
-								      Qt::NoBrush));
-			}
-		}
+	QTreeWidgetItem *row = m_qtwi_elmt_hash.key(master);
+	if (!row) row = m_qtwi_uuid_hash.key(master->uuid());
+	setPendingRow(row);
+	updateIdField();
+	say(tr("Will be linked to %1.").arg(found.at(chosen).id));
+}
 
-		for (int i=0 ; i<6 ; i++)
-		{
-			m_qtwi_at_context_menu->setBackground(i,
-							      QBrush(Qt::green,
-								     Qt::SolidPattern));
+/**
+	@brief LinkSingleElementWidget::waitFor
+	Let the contact wait for the device of the ID @p id, for none when it
+	is empty: at once with live edit, else with the properties window
+*/
+void LinkSingleElementWidget::waitFor(const QString &id)
+{
+	m_wait = true;
+	m_waiting_id = id;
+	if (!m_live_edit) return;
+	apply();
+	updateUi();
+}
+
+/**
+	@brief LinkSingleElementWidget::waitingIdChanged
+	The ID the contact waits for may be another one now, by undo for
+	instance. An ID being typed or chosen here stays
+*/
+void LinkSingleElementWidget::waitingIdChanged()
+{
+	if (!m_element || !m_element->isFree() || !DeviceById::canWait(m_element)) return;
+	if (m_id_edited || m_id_entering || m_wait || m_element_to_link || m_unlink) return;
+	if (ui->m_id_field->text() != DeviceById::waitingId(m_element)) updateIdField();
+}
+
+/**
+	@brief LinkSingleElementWidget::acceptsFullMaster
+	@return whether to link to @p master: asked when it has its number of
+	contacts already, which the list shows and a typed ID does not. The
+	number is a hint, as in MasterPropertiesWidget::on_link_button_clicked();
+	a device type is not (prepareLink()), and contact groups show theirs.
+*/
+bool LinkSingleElementWidget::acceptsFullMaster(Element *master)
+{
+	const auto *device = qobject_cast<MasterElement *>(master);
+	if (!device || !device->isFull() || DeviceTypeLink::limits(master)
+		|| !master->elementData().m_slave_contact_groups.isEmpty()) return true;
+	return QMessageBox::warning(this, tr("Maximum number of contacts reached"),
+			tr("%1 has all its contacts already (%2). Link this contact to it all the same?")
+				.arg(DeviceById::idOf(master)).arg(device->linkedElements().size()),
+			QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes) == QMessageBox::Yes;
+}
+
+/**
+	@brief LinkSingleElementWidget::eventFilter
+	Enter in the ID field looks the ID up, and goes no further: it would
+	press the OK button of the properties window.
+	Undo and redo with nothing typed to take back are those of the project:
+	a line edit keeps these keys even then
+*/
+bool LinkSingleElementWidget::eventFilter(QObject *watched, QEvent *event)
+{
+	if (watched == ui->m_id_field && event->type() == QEvent::KeyPress) {
+		const int key = static_cast<QKeyEvent *>(event)->key();
+			//Enter on the ID it waits for looks it up again: several devices
+			//may have it by now
+		if ((key == Qt::Key_Return || key == Qt::Key_Enter) && !m_id_edited
+			&& !ui->m_id_field->text().isEmpty()
+			&& ui->m_id_field->text() == DeviceById::waitingId(m_element))
+			idEdited();
+		if ((key == Qt::Key_Return || key == Qt::Key_Enter) && m_id_edited) {
+			idEntered();
+			return true;
 		}
-		m_pending_qtwi = m_qtwi_at_context_menu;
 	}
-
+	if (watched == ui->m_id_field && event->type() == QEvent::ShortcutOverride) {
+		auto *key_event = static_cast<QKeyEvent *>(event);
+		if ((key_event->matches(QKeySequence::Undo) && !ui->m_id_field->isUndoAvailable())
+			|| (key_event->matches(QKeySequence::Redo) && !ui->m_id_field->isRedoAvailable())) {
+			event->ignore();
+			return true;
+		}
+	}
+	return AbstractElementPropertiesEditorWidget::eventFilter(watched, event);
 }
 
 /**
@@ -956,6 +1256,7 @@ void LinkSingleElementWidget::headerCustomContextMenuRequested(
 
 void LinkSingleElementWidget::on_m_unlink_pb_clicked()
 {
+	m_wait = false;
 	m_unlink = true;
 	
 	if(m_live_edit)
@@ -1118,7 +1419,7 @@ void LinkSingleElementWidget::addUnbuiltRows()
 	QList<QUuid> uuids;
 	for (const auto &symbol : symbols)
 		uuids << symbol.uuid;
-	const QHash<QUuid, projectDataBase::LinkRow> rows = project->dataBase()->linkRows(uuids);
+	const QHash<QUuid, projectDataBase::LinkRow> rows = project->dataBase()->linkRows(uuids, reports);
 	QHash<QUuid, Diagram *> folios;
 	for (Diagram *folio : project->folios())
 		folios.insert(folio->uuid(), folio);

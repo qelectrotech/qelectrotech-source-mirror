@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <defs id="defs-shield">
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Text {
+        color:#dcdcdc;
+      }
+      </style>
+  </defs>
+  <path class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-width:1.25" d="M 2 5 H 14"/>
+  <ellipse class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-width:1.25" cx="8" cy="5" rx="5.5" ry="3" stroke-dasharray="3 1.5 1 1.5"/>
+  <path class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-width:1.25" d="M 8 8 V 10.5"/>
+  <circle class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-width:1.25" cx="8" cy="12.5" r="1.5"/>
+</svg>

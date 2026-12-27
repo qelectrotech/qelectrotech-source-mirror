@@ -212,6 +212,33 @@ class tst_openwireends : public QObject
 			QCOMPARE(found.first().position, QStringLiteral("D2"));
 		}
 
+		/// The same of a pipe: it has no potential, so no open wire end
+		void aPipeIsNoWireEnd()
+		{
+			QSqlDatabase db = newDatabase();
+			exec(db, QStringLiteral("CREATE TABLE conductor_properties (conductor_uuid TEXT, name TEXT, value TEXT)"));
+			symbol(db, QStringLiteral("P1"), QStringLiteral("simple"), 2);
+			symbol(db, QStringLiteral("R1"), QStringLiteral("next_report"), 1);
+			symbol(db, QStringLiteral("R2"), QStringLiteral("previous_report"), 1);
+			wire(db, QStringLiteral("L1"), QStringLiteral("P1"), 2, QStringLiteral("R1"), 1);
+			link(db, QStringLiteral("R1"), QStringLiteral("R2"));
+			QCOMPARE(OpenWireEnds::check(db).size(), 1);
+			exec(db, QStringLiteral("INSERT INTO conductor_properties VALUES ('%1', 'medium', 'pipe')")
+				 .arg(id(QStringLiteral("L1"))));
+			QVERIFY(OpenWireEnds::check(db).isEmpty());
+
+				//nor a pipe on a report linked to nothing, or on a junction
+			symbol(db, QStringLiteral("R3"), QStringLiteral("next_report"), 1);
+			symbol(db, QStringLiteral("J1"), QStringLiteral("junction"), 1);
+			wire(db, QStringLiteral("L2"), QStringLiteral("P1"), 1, QStringLiteral("R3"), 1);
+			wire(db, QStringLiteral("L3"), QStringLiteral("P1"), 1, QStringLiteral("J1"), 1);
+			QCOMPARE(OpenWireEnds::check(db).size(), 2);
+			for (const char *line : {"L2", "L3"})
+				exec(db, QStringLiteral("INSERT INTO conductor_properties VALUES ('%1', 'medium', 'pipe')")
+					 .arg(id(QString::fromLatin1(line))));
+			QVERIFY(OpenWireEnds::check(db).isEmpty());
+		}
+
 		/// A wire between two linked reports reaches no symbol at all
 		void potentialWithNoEnd()
 		{

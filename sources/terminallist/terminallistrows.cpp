@@ -156,6 +156,8 @@ const QList<TerminalList::Column> &TerminalList::allColumns()
 		{QStringLiteral("installation_target"),          tr("Plant (target)")},
 		{QStringLiteral("wire"),                         tr("Wire")},
 		{QStringLiteral("wire_target"),                  tr("Internal target")},
+		{QStringLiteral("external_target"),              tr("External target")},
+		{QStringLiteral("jumper_target"),                tr("Jumper")},
 		{QStringLiteral("clamping_point"),               tr("Clamping point")},
 		{QStringLiteral("position"),                     tr("Position")},
 		{QStringLiteral("stage"),                        tr("Stage")},
@@ -170,6 +172,8 @@ const QList<TerminalList::Column> &TerminalList::allColumns()
 		{QStringLiteral("model"),                        QETInformation::translatedInfoKey(QETInformation::ELMT_MODEL)},
 		{QStringLiteral("supplier"),                     QETInformation::translatedInfoKey(QETInformation::ELMT_SUPPLIER)},
 		{QStringLiteral("bridge"),                       tr("Bridge")},
+		{QStringLiteral("designation"),                  QETInformation::translatedInfoKey(QETInformation::ELMT_DESIGNATION)},
+		{QStringLiteral("ean"),                          QETInformation::translatedInfoKey(QETInformation::ELMT_EAN)},
 	};
 	return columns;
 }
@@ -185,10 +189,16 @@ const QStringList &TerminalList::defaultKeys()
 	static const QStringList keys = []() {
 		QStringList list;
 		for (const Column &column : allColumns()) {
-				//Added after the first lists were made (issue #2136):
-				//picked by hand, so a list made before it keeps its
-				//columns and an export its layout
-			if (column.key != QLatin1String("clamping_point")) {
+				//Added after the first lists were made (issues #2136 and
+				//#2145): picked by hand, so a list made before them keeps
+				//its columns and an export its layout. The two columns of a
+				//project whose terminals have an internal and an external
+				//side are picked the same way
+			if (column.key != QLatin1String("clamping_point")
+					&& column.key != QLatin1String("designation")
+					&& column.key != QLatin1String("ean")
+					&& column.key != QLatin1String("external_target")
+					&& column.key != QLatin1String("jumper_target")) {
 				list << column.key;
 			}
 		}
@@ -323,14 +333,26 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				//with the core behind a colon ("15W1:br"), and the
 				//type of each of them: the wired ones by their uuid,
 				//a typed one by the project cable its name matches
+				//One row per symbol: its own cables, not those of the
+				//symbols joined to it (issue #2136)
+			const auto own_cables = real->ownCableConnections();
 			QStringList cables, types;
-			for (const TerminalStripDrawer::CableConnection &connection : real->cableConnections())
+			QList<QPair<QUuid, int>> named;
+			for (const TerminalStripDrawer::CableConnection &connection
+					: own_cables)
 			{
 				QString cable_label = connection.name;
 				if (!connection.wire.isEmpty()) {
 					cable_label += QLatin1Char(':') + connection.wire;
 				}
-				if (!cable_label.isEmpty()) {
+					//A core on two sides of the terminal is one core
+				const QPair<QUuid, int> core{connection.uuid, connection.slot};
+				const bool repeated = !connection.shield && !core.first.isNull()
+						&& named.contains(core);
+				if (!connection.shield) {
+					named << core;
+				}
+				if (!cable_label.isEmpty() && !repeated) {
 					cables << cable_label;
 				}
 
@@ -350,7 +372,18 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				//plant. The fields come apart here because they cannot
 				//be told apart in the lines of cableTarget(), which
 				//leaves the empty ones out
-			const QStringList target_fields = real->cableTargetFields();
+			QUuid own_cable;
+			for (const auto &connection : own_cables) {
+				if (!connection.uuid.isNull()) {
+					own_cable = connection.uuid;
+					break;
+				}
+			}
+			const bool block_cables_only = own_cables.isEmpty()
+					&& !real->isJoinedDrawing()
+							&& !real->joinedDrawings().isEmpty();
+			const QStringList target_fields = block_cables_only
+					? QStringList() : real->cableTargetFields(own_cable);
 			row.insert(QStringLiteral("bmk_target"), target_fields.value(2));
 			row.insert(QStringLiteral("location_target"), target_fields.value(1));
 			row.insert(QStringLiteral("installation_target"), target_fields.value(0));
@@ -362,8 +395,11 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				//a wire of its own here: where a cable goes is what
 				//the three columns above say, and a cable says what
 				//its cores are made of itself
+				//One row per symbol: its own wires only, not those of
+				//the symbols joined to it, which have rows of their own
+				//(issue #2136)
 			QStringList wire_parts, wire_ends, wire_points;
-			for (const auto &entry : real->clampedWires())
+			for (const auto &entry : real->ownClampedWires())
 			{
 				for (const QString &part : entry.definition) {
 					wire_parts << part;
@@ -380,6 +416,16 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 				}
 			}
 			row.insert(QStringLiteral("wire"), joined(wire_parts));
+				//With the sides of the terminals in use, the targets go by
+				//side, whether a wire or a cable core leads there
+			if (project->terminalSides()) {
+				const auto by_side = real->ownSideTargets();
+				wire_ends = by_side.internal;
+				row.insert(QStringLiteral("external_target"),
+						   joined(by_side.external));
+				row.insert(QStringLiteral("jumper_target"),
+						   joined(by_side.jumper));
+			}
 			row.insert(QStringLiteral("wire_target"), joined(wire_ends));
 			row.insert(QStringLiteral("clamping_point"), joined(wire_points));
 
@@ -423,6 +469,10 @@ QVector<QMap<QString, QString>> TerminalList::rows(QETProject *project,
 					   informations.value(QETInformation::ELMT_MODEL).toString());
 			row.insert(QStringLiteral("supplier"),
 					   informations.value(QETInformation::ELMT_SUPPLIER).toString());
+			row.insert(QStringLiteral("designation"),
+					   informations.value(QETInformation::ELMT_DESIGNATION).toString());
+			row.insert(QStringLiteral("ean"),
+					   informations.value(QETInformation::ELMT_EAN).toString());
 
 				//The bridges this terminal lies under: those drawn on
 				//the sheets first, then the ones set by hand in a strip

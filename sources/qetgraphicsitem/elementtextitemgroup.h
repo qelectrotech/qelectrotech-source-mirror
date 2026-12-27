@@ -88,6 +88,10 @@ class ElementTextItemGroup : public QObject, public  QGraphicsItemGroup
 			   const QStyleOptionGraphicsItem *option,
 			   QWidget *widget) override;
 		QRectF boundingRect() const override;
+		bool contains(const QPointF &point) const override;
+		bool collidesWithPath(const QPainterPath &path,
+							  Qt::ItemSelectionMode mode = Qt::IntersectsItemShape) const override;
+		bool showsNothing() const;
 		void setRotation(qreal angle);
 		void setPos(const QPointF &pos);
 		void setPos(qreal x, qreal y);

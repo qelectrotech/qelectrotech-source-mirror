@@ -39,13 +39,14 @@ class ConductorCreator
 		ConductorCreator(Diagram *d, QList<Terminal *> terminals_list);
 		static void create(Diagram *d, const QPolygonF &polygon);
 		static bool needsPotentialChoice(const QList<Terminal *> &terminals_list);
+		static QList<Conductor *> existingPotential(const QList<Terminal *> &terminals_list,
+				bool any_medium = false);
+		static ConductorProperties inheritedProperties(const Conductor *conductor);
 
 	private:
-		static QList<Conductor *> existingPotential(const QList<Terminal *> &terminals_list);
-		static ConductorProperties inheritedProperties(const Conductor *conductor);
 		static QList<ConductorProperties> distinctProperties(const QList<Conductor *> &potentials);
 		bool setUpPropertieToUse();
-		Terminal *hubTerminal();
+		static Terminal *hubTerminal(const QList<Terminal *> &terminals_list);
 		QList<QPair<Terminal *, Terminal *>> terminalPairs(bool chain);
 		
 		

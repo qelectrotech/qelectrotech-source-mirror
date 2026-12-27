@@ -18,7 +18,9 @@
 #ifndef DELETEQGRAPHICSITEMCOMMAND_H
 #define DELETEQGRAPHICSITEMCOMMAND_H
 
+#include "../devicebyid.h"
 #include <diagramcontent.h>
+#include <TerminalStrip/physicalterminal.h>
 
 #include <QHash>
 #include <QUndoCommand>
@@ -64,6 +66,9 @@ class DeleteQGraphicsItemCommand : public QUndoCommand
 				///is its position in this list
 			QVector<QSharedPointer<RealTerminal>> levels;
 			QSharedPointer<RealTerminal> leaving;
+				///The further drawings joined to the levels of the block
+				///(issue #2136)
+			QVector<PhysicalTerminal::JoinedDrawing> joined;
 				///Set by the redo: the block left the strip with its
 				///last level
 			bool left_strip{false};
@@ -84,6 +89,9 @@ class DeleteQGraphicsItemCommand : public QUndoCommand
 		DiagramContent m_removed_contents;
 		Diagram *m_diagram;
 		QHash <Element *, QList<Element *> > m_link_hash; /// keep linked element for each removed element linked to other element.
+			/// The contacts a deleted device leaves waiting for it: the own
+			/// label they had, and the ID they wait for
+		QHash <Element *, QPair<DeviceById::KeptId, DeviceById::KeptId>> m_left_waiting;
 		QHash <DynamicElementTextItem *, Element *> m_elmt_text_hash; /// Keep the parent element of each deleted dynamic element text item
 		QHash <DynamicElementTextItem *, ElementTextItemGroup *> m_grp_texts_hash; ///Keep the parent group of each deleted element text item
 		QList <std::pair<Terminal *, Terminal *>> m_connected_terminals;

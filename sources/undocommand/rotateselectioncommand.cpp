@@ -25,6 +25,8 @@
 #include <qetgraphicsitem/diagramimageitem.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/qetshapeitem.h>
+#include "itemgroups.h"
 #include <qetgraphicsitem/elementtextitemgroup.h>
 #include <qetproject.h>
 #include <projectcheck/contactdirection.h>
@@ -130,6 +132,27 @@ m_diagram(diagram)
 					if(ElementTextItemGroup *grp = dynamic_cast<ElementTextItemGroup *>(item))
 						if(grp->parentElement() && !grp->parentElement()->isSelected())
 							m_undo << new QPropertyUndoCommand(grp, "rotation", QVariant(item->rotation()), QVariant(item->rotation()+angle), this);
+				}
+					break;
+				case QetShapeItem::Type:
+				{
+						//Only a shape in a group turns: the ring of a
+						//shield turns with its connection point because
+						//the two are grouped, and in a group that pivot
+						//orbits the shared one the way a picture's
+						//centre does. Without this the ring stayed put
+						//while its connection point circled it, which
+						//read as the connection point jumping about on
+						//its own. A shape standing on its own keeps
+						//standing where it is, as it always did
+					auto *shape = static_cast<QetShapeItem *>(item);
+					if (ItemGroups::groupOf(shape).isNull())
+						break;
+					m_undo << new QPropertyUndoCommand(item->toGraphicsObject(), "rotation",
+							QVariant(shape->rotation()), QVariant(shape->rotation() + angle), this);
+					if (rotate_as_group)
+						addGroupPositionUndo(item, pivot, angle,
+							shape->mapToScene(shape->pivot()) - shape->pos());
 				}
 					break;
 				case DiagramImageItem::Type:

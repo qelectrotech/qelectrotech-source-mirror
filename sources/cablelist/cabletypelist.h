@@ -26,6 +26,8 @@
 #include <QString>
 #include <QStringList>
 
+struct CableProperties;
+
 /**
 	@brief One line of the cable type file.
 
@@ -117,6 +119,8 @@ class CableTypeList
 		static QStringList coreColors(const CableTypeRecord &record);
 		static QString manufacturer(const CableTypeRecord &record);
 		static QString manufacturerReference(const CableTypeRecord &record);
+		static void fillPart(const CableTypeRecord &record, bool unified,
+							 CableProperties *properties);
 		static bool isCableRecord(const CableTypeRecord &record);
 
 		//File io

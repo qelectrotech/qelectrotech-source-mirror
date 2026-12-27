@@ -260,6 +260,12 @@ class BorderTitleBlock : public QObject
 		*/
 		void titleBlockFolioChanged(const QString &);
 		/**
+			@brief finalFolioChanged
+			Signal emitted after the number the folio shows, finalfolio(),
+			has changed
+		*/
+		void finalFolioChanged();
+		/**
 			@brief needFolioData
 			Signal emitted when the title block
 			requires its data to be updated

@@ -16,12 +16,15 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include <TerminalStrip/UndoCommand/jointerminalscommand.h>
+#include <TerminalStrip/terminalstrip.h>
 #include "plc/plcchannelplacement.h"
 #include "ui/plcchanneldialog.h"
 #include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
 #include "container/qetzip.h"
+#include "utils/browserfile.h"
 #include "utils/previousversions.h"
 #include "utils/projecttemplates.h"
 #include "shownkinds.h"
@@ -64,6 +67,7 @@
 #include "QWidgetAnimation/qwidgetanimation.h"
 #include "autoNum/ui/autonumberingdockwidget.h"
 #include "ui/devicenavigatordockwidget.h"
+#include "projectcheck/livecheck.h"
 #include "ui/checkpaneldockwidget.h"
 #include "ui/wirenumberpatterndialog.h"
 #include "ui/toolmenu.h"
@@ -83,6 +87,8 @@
 #include "diagramevent/diagrameventaddpath.h"
 #include "diagramevent/diagrameventaddcable.h"
 #include "diagramevent/diagrameventaddbridge.h"
+#include "diagramevent/diagrameventaddshield.h"
+#include "diagramevent/diagrameventspreadbranches.h"
 #include "diagramevent/diagrameventfillet.h"
 #include "diagramevent/diagrameventaddstructurebox.h"
 #include "diagramevent/diagrameventaddtext.h"
@@ -145,12 +151,14 @@
 #include "undocommand/addelementtextcommand.h"
 #include "undocommand/changeelementinformationcommand.h"
 #include "qetinformation.h"
+#include "utils/mainwindowstate.h"
 #include "utils/qetsettings.h"
 #include "utils/qetutils.h"
 #include "undocommand/groupitemscommand.h"
 #include "undocommand/scalegroupcommand.h"
 #include "undocommand/symboltopicturecommand.h"
 #include "undocommand/alignselectioncommand.h"
+#include "undocommand/branchlayoutcommand.h"
 #include "undocommand/separatewirescommand.h"
 #include "undocommand/mirrorselectioncommand.h"
 #include "undocommand/resetsymboltextscommand.h"
@@ -163,6 +171,8 @@
 #include "formatpainter.h"
 #include "ui/diagrameditorhandlersizewidget.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
+#include "TerminalStrip/ui/jointerminaldialog.h"
+#include "qetgraphicsitem/terminalelement.h"
 #include "wiringlistexport.h"
 #include "ui/wiringlistdialog.h"
 #include "ui/terminalnumberingdialog.h"
@@ -172,6 +182,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QDesktopServices>
+#include <QScreen>
 #include <QTimer>
 #include <QGuiApplication>
 #include <QPushButton>
@@ -431,6 +442,24 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 		display_menu->addAction(fold_left->action());
 		display_menu->addAction(fold_right->action());
 	}
+#ifdef Q_OS_WASM
+		//A tablet or a phone: the panels of the right side one behind the
+		//other instead of one above the other, and both sides folded, so
+		//the drawing has the page. Not over a layout the user has saved.
+	if (screen()->availableGeometry().width() < 1300
+		&& !QSettings().contains(QStringLiteral("diagrameditor/state")))
+	{
+		tabifyDockWidget(m_qdw_elmt_collection, m_selection_properties_editor);
+		tabifyDockWidget(m_selection_properties_editor, m_autonumbering_dock);
+		m_qdw_elmt_collection->raise();
+			//Once the docks have their place
+		QTimer::singleShot(200, this, [fold_left, fold_right]() {
+			for (DockFold *fold : {fold_left, fold_right})
+				if (!fold->isFolded())
+					fold->toggle();
+		});
+	}
+#endif
 
 		//If valid file path is given as arguments
 	uint opened_projects = 0;
@@ -616,6 +645,88 @@ void QETDiagramEditor::setUpCheckPanelDock()
 }
 
 /**
+	@brief QETDiagramEditor::updateLiveCheck
+	Check while drawing (LiveCheck): start or stop it for the current
+	project as the setting says, and show in the status bar how many
+	findings the last edits brought in.
+*/
+void QETDiagramEditor::updateLiveCheck()
+{
+	QETProject *project = currentProject();
+	const bool on = QetSettings::checkWhileDrawing();
+	auto *check = project
+			? project->findChild<LiveCheck *>(QString(), Qt::FindDirectChildrenOnly)
+			: nullptr;
+	if (on && project && !check) {
+		check = new LiveCheck(project);
+	}
+	if (check) {
+		connect(check, &LiveCheck::newsChanged, this,
+				&QETDiagramEditor::updateLiveCheck, Qt::UniqueConnection);
+		check->setActive(on);
+	}
+	if (!m_live_check_button) return;
+	const int count = check ? int(check->news().size()) : 0;
+	m_live_check_button->setVisible(count > 0);
+	m_live_check_button->setText(tr("%n new finding(s)", nullptr, count));
+}
+
+/**
+	@brief QETDiagramEditor::fillLiveCheckMenu
+	The findings of the last edits, each shown on its folio at a click;
+	one with several places (two symbols of one label) lists them
+*/
+void QETDiagramEditor::fillLiveCheckMenu()
+{
+	QMenu *menu = m_live_check_button->menu();
+		//clear() keeps the menus inside it
+	qDeleteAll(menu->findChildren<QMenu *>(QString(), Qt::FindDirectChildrenOnly));
+	menu->clear();
+	QPointer<QETProject> project = currentProject();
+	auto *check = project
+			? project->findChild<LiveCheck *>(QString(), Qt::FindDirectChildrenOnly)
+			: nullptr;
+	if (!check) return;
+	constexpr int listed = 15;
+	const auto news = check->news();
+	const auto more = [](QMenu *in, int count) {
+		if (count > listed)
+			in->addAction(tr("%n more", nullptr, count - listed))->setEnabled(false);
+	};
+	const auto add = [this, project](QMenu *in, QString text,
+									 const ProjectCheck::Place &place) {
+		text.replace(QLatin1Char('&'), QLatin1String("&&"));
+		connect(in->addAction(text), &QAction::triggered, this, [this, project, place]() {
+			if (project) CheckPanelDockWidget::showPlace(project, place, this);
+		});
+	};
+	for (int i = 0 ; i < qMin(listed, int(news.size())) ; ++i) {
+		const auto &finding = news.at(i).finding;
+		QList<ProjectCheck::Place> places;
+		for (const auto &place : finding.places)
+			if (place.canShow()) places << place;
+		if (places.size() < 2) {
+			add(menu, finding.text, places.value(0));
+			continue;
+		}
+		QString title = finding.text;
+		QMenu *sub = menu->addMenu(title.replace(QLatin1Char('&'), QLatin1String("&&")));
+		for (const auto &place : places.mid(0, listed)) {
+			QStringList parts {place.text, place.folio, place.cell};
+			parts.removeAll(QString());
+			add(sub, parts.join(QStringLiteral(", ")), place);
+		}
+		more(sub, int(places.size()));
+	}
+	more(menu, int(news.size()));
+	menu->addSeparator();
+	QPointer<LiveCheck> asked = check;
+	connect(menu->addAction(tr("Do not report these again")), &QAction::triggered,
+			this, [asked]() {if (asked) asked->dismiss();});
+	menu->addAction(m_check_project);
+}
+
+/**
 	@brief QETDiagramEditor::setUpActions
 	Set up all Qaction
 */
@@ -739,6 +850,10 @@ void QETDiagramEditor::setUpActions()
 				: dv->viewport()->rect().center();
 		const QPointF start_pos = dv->mapToScene(view_pos);
 
+			//A paste still on the mouse is taken away first: its symbols have
+			//the uuids of those cut, and the new paste would take them for
+			//symbols still in place and make a copy (CutPaste::isMove())
+		dv->diagram()->clearEventInterface();
 		dv->diagram()->setEventInterface(
 					new DiagramEventAddPaste(dv->diagram(), start_pos, placement));
 		dv->setFocus(Qt::OtherFocusReason);
@@ -867,6 +982,15 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_replace_symbols, "diagrameditor.replace_symbols", tr("Diagram editors"), QKeySequence());
 	connect(m_replace_symbols, &QAction::triggered, this, &QETDiagramEditor::replaceSelectedSymbols);
 
+	m_join_terminal = new QAction(QET::Icons::TerminalStrip, tr("Join to a terminal block..."), this);
+	m_join_terminal->setStatusTip(tr("Makes the selected terminal symbol one more drawing of a terminal block of a terminal strip", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_join_terminal, "diagrameditor.join_terminal", tr("Diagram editors"), QKeySequence());
+	connect(m_join_terminal, &QAction::triggered, this, &QETDiagramEditor::joinSelectedTerminal);
+		//The terminal strips say whether there is a block to join, and they
+		//change with the selection left as it is: an undo, their editor
+	connect(&undo_group, &QUndoGroup::indexChanged,
+			this, &QETDiagramEditor::updateJoinTerminalAction, Qt::QueuedConnection);
+
 		//Circuit types and instances: a circuit drawn once and used many
 		//times (IEC 61082-1 11.2, discussion #2207)
 	m_make_circuit_type = new QAction(QET::Icons::Element, tr("Make circuit type..."), this);
@@ -910,7 +1034,7 @@ void QETDiagramEditor::setUpActions()
 					: dv->viewport()->rect().center();
 			dv->diagram()->setEventInterface(new DiagramEventAddPaste(
 				dv->diagram(), dv->mapToScene(view_pos), DiagramEventAddPaste::UnderCursor,
-				dv->diagram()->selectionFragment()));
+				dv->diagram()->selectionFragment().toString()));
 			return;
 		}
 
@@ -1046,6 +1170,41 @@ void QETDiagramEditor::setUpActions()
 			undo->setText(on ? tr("Make bridges join the circuit")
 							 : tr("Make bridges documentation only"));
 			project->undoStack()->push(undo);
+		}
+	});
+
+		//Terminals with the same label as one terminal block drawn on
+		//several folios (issue #2136): off by default, joins by hand
+	m_terminals_join_by_label =
+			new QAction(QET::Icons::TerminalStrip,
+			tr("Join terminals with the same label"), this);
+	m_terminals_join_by_label->setStatusTip(tr(
+			"Terminal symbols with the same label in one terminal strip are "
+			"one terminal drawn on several folios"));
+	m_terminals_join_by_label->setCheckable(true);
+	ShortcutManager::instance().registerAction(m_terminals_join_by_label,
+			"diagrameditor.terminals_join_by_label", tr("Diagram editors"),
+			QKeySequence());
+	connect(m_terminals_join_by_label, &QAction::triggered, [this](bool on) {
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->terminalsJoinByLabel() == on) return;
+				//Ticking it joins what it finds, in the same undo step;
+				//unticking it joins and unjoins nothing
+			QUndoStack *stack = project->undoStack();
+			stack->beginMacro(on ? tr("Join terminals with the same label")
+								 : tr(
+										"Stop joining terminals with the same "
+										"label"));
+			stack->push(
+					new QPropertyUndoCommand(project, "terminalsJoinByLabel",
+					!on, on));
+			if (on) {
+				for (TerminalStrip *strip : project->terminalStrip()) {
+					JoinTerminalsCommand::pushSameLabelJoins(strip, stack);
+				}
+			}
+			stack->endMacro();
 		}
 	});
 
@@ -1282,6 +1441,19 @@ void QETDiagramEditor::setUpActions()
 	m_layers_status_button->setAutoRaise(true);
 	m_layers_status_button->setToolTip(tr("Show or hide drawing layers, or open layer settings"));
 	statusBar()->addPermanentWidget(m_layers_status_button);
+		//Check while drawing: hidden as long as the edits bring in nothing
+	m_live_check_button = new QToolButton(this);
+	m_live_check_button->setObjectName(QStringLiteral("live_check_button"));
+	m_live_check_button->setIcon(style()->standardIcon(QStyle::SP_MessageBoxWarning));
+	m_live_check_button->setMenu(new QMenu(m_live_check_button));
+	m_live_check_button->setPopupMode(QToolButton::InstantPopup);
+	m_live_check_button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+	m_live_check_button->setAutoRaise(true);
+	m_live_check_button->setToolTip(tr("What the last edits brought in; a click lists it"));
+	connect(m_live_check_button->menu(), &QMenu::aboutToShow,
+			this, &QETDiagramEditor::fillLiveCheckMenu);
+	statusBar()->addPermanentWidget(m_live_check_button);
+	m_live_check_button->hide();
 
 	m_selection_filter_button = new QToolButton(this);
 	m_selection_filter_button->setMenu(m_selection_filter_menu);
@@ -2259,6 +2431,16 @@ void QETDiagramEditor::setUpActions()
 		action->setData(QString::fromLatin1(a.id));
 	}
 
+	QAction *straighten = m_align_actions_group.addAction(QET::Icons::BranchesStraighten, tr("Straighten branches"));
+	ShortcutManager::instance().registerAction(straighten, "diagrameditor.straighten_branches", tr("Diagram editors"), QKeySequence());
+	straighten->setStatusTip(tr("Lines up the selected symbols wired one below the other, such as fuse, contactor and motor, under the highest one", "status bar tip"));
+	straighten->setData("straighten_branches");
+
+	QAction *spread = m_align_actions_group.addAction(QET::Icons::BranchesSpread, tr("Spread branches evenly…"));
+	ShortcutManager::instance().registerAction(spread, "diagrameditor.spread_branches", tr("Diagram editors"), QKeySequence());
+	spread->setStatusTip(tr("Puts the same distance between the selected branches, over the whole sheet or along a line you draw", "status bar tip"));
+	spread->setData("spread_branches");
+
 	QAction *separate = m_align_actions_group.addAction(QET::Icons::WiresSeparate, tr("Separate overlapping wires"));
 	ShortcutManager::instance().registerAction(separate, "diagrameditor.separate_wires", tr("Diagram editors"), QKeySequence());
 	separate->setStatusTip(tr("Gives wires of different potentials that run on top of each other a lane of their own: the selected ones, or with nothing selected those of the whole sheet", "status bar tip"));
@@ -2366,6 +2548,9 @@ void QETDiagramEditor::setUpActions()
 		//A bridge across terminals: what it crosses becomes the terminals
 		//the bridge lands on.
 	m_add_bridge	   = m_add_item_actions_group.addAction(QET::Icons::Bridge,     tr("Draw a bridge"));
+		//A shield around a cable: the ring, and the connection point
+		//it is wired from
+	m_add_shield	   = m_add_item_actions_group.addAction(QET::Icons::Shield, tr("Draw a shield"));
 
 	add_text     ->setStatusTip(tr("Adds a text field to the current sheet"));
 	add_image    ->setStatusTip(tr("Add an image to the current sheet"));
@@ -2385,6 +2570,7 @@ void QETDiagramEditor::setUpActions()
 	m_add_dimension_linear->setStatusTip(tr("Adds a linear dimension to the current sheet"));
 	m_add_dimension_chain ->setStatusTip(tr("Adds a chain dimension to the current sheet"));
 	m_add_bridge    ->setStatusTip(tr("Draws a bridge over terminals: every terminal crossed becomes one of its connections"));
+	m_add_shield    ->setStatusTip(tr("Draws the shield of a cable: a ring around the cable, wired from a connection point"));
 		//A frame with its own =plant +location: the symbols drawn inside it
 		//take them (see StructureBoxItem)
 	QAction *add_structure_box = m_add_item_actions_group.addAction(QET::Icons::PartRectangle, tr("Add a structure box"));
@@ -2408,6 +2594,7 @@ void QETDiagramEditor::setUpActions()
 	m_add_dimension_linear->setData(QStringLiteral("dimension_linear"));
 	m_add_dimension_chain ->setData(QStringLiteral("dimension_chain"));
 	m_add_bridge    ->setData(QStringLiteral("bridge"));
+	m_add_shield    ->setData(QStringLiteral("shield"));
 	add_structure_box->setData(QStringLiteral("structure_box"));
 
 	add_text->setCheckable(true);
@@ -2419,6 +2606,7 @@ void QETDiagramEditor::setUpActions()
 	add_path->setCheckable(true);
 	m_add_cable->setCheckable(true);
 	m_add_bridge->setCheckable(true);
+	m_add_shield->setCheckable(true);
 	add_fillet->setCheckable(true);
 	m_add_dimension_linear->setCheckable(true);
 	m_add_dimension_chain->setCheckable(true);
@@ -2490,6 +2678,9 @@ void QETDiagramEditor::setUpToolBar()
 	m_connections_tool_bar = new QToolBar(tr("Connections", "toolbar title"), this);
 	m_connections_tool_bar->setObjectName("connections");
 
+	m_align_tool_bar = new QToolBar(tr("Align", "toolbar title"), this);
+	m_align_tool_bar->setObjectName("align");
+
 		//The toolbar buttons that are widgets, not commands. Each is held by
 		//an action of this window, so it survives being taken off a toolbar.
 	auto add_widget = [this](const QString &id, QWidget *widget) {
@@ -2515,6 +2706,11 @@ void QETDiagramEditor::setUpToolBar()
 		//New: hidden until switched on in the toolbars' context menu, so
 		//the window looks as before for everyone
 	m_connections_tool_bar->hide();
+		//Shown from the start, on a row of its own: the first row is full,
+		//and its buttons would be hidden behind the extension arrow. The
+		//toolbars' context menu hides it.
+	addToolBarBreak(Qt::TopToolBarArea);
+	addToolBar(Qt::TopToolBarArea, m_align_tool_bar);
 	addToolBar(Qt::TopToolBarArea, m_depth_tool_bar);
 
 	DiagramToolbarSettings::markWindow(this);
@@ -2576,7 +2772,8 @@ void QETDiagramEditor::rebuildToolBars()
 		return ShortcutManager::instance().action(id, this);
 	};
 	const QList<QToolBar *> built_in {main_tool_bar, view_tool_bar, diagram_tool_bar,
-					   m_add_item_tool_bar, m_connections_tool_bar, m_depth_tool_bar};
+					   m_add_item_tool_bar, m_connections_tool_bar,
+					   m_align_tool_bar, m_depth_tool_bar};
 	for (QToolBar *toolbar : built_in + m_custom_tool_bars) {
 		DiagramToolbarSettings::fill(toolbar, DiagramToolbarSettings::ids(toolbar->objectName()), resolve);
 			//A click places the symbol, the arrow beside it chooses it
@@ -2814,6 +3011,7 @@ void QETDiagramEditor::setUpMenu()
 	texts_menu -> addAction(m_apply_text_format);
 	QMenu *symbols_menu = menu_edition -> addMenu(QET::Icons::Element, tr("Symbols"));
 	symbols_menu -> addAction(m_replace_symbols);
+	symbols_menu -> addAction(m_join_terminal);
 	symbols_menu -> addAction(m_show_as_dot);
 	symbols_menu -> addAction(m_find_element);
 	symbols_menu -> addAction(m_contact_display);
@@ -2831,18 +3029,15 @@ void QETDiagramEditor::setUpMenu()
 	group_menu -> addSeparator();
 	group_menu -> addAction(m_group_selected_texts);
 	m_align_menu = menu_edition -> addMenu(tr("Align"));
-		//Snap to grid, then the horizontal three, the vertical three, the
-		//two that distribute and the one for wires, in the order
-		//setUpActions() adds them
-	m_align_menu -> addAction(m_align_actions_group.actions().first());
-	m_align_menu -> addSeparator();
-	m_align_menu -> addActions(m_align_actions_group.actions().mid(1, 3));
-	m_align_menu -> addSeparator();
-	m_align_menu -> addActions(m_align_actions_group.actions().mid(4, 3));
-	m_align_menu -> addSeparator();
-	m_align_menu -> addActions(m_align_actions_group.actions().mid(7, 2));
-	m_align_menu -> addSeparator();
-	m_align_menu -> addActions(m_align_actions_group.actions().mid(9));
+		//In the order setUpActions() adds them, a separator before each block
+	const QStringList blocks {
+		QStringLiteral("align_left"), QStringLiteral("align_top"),
+		QStringLiteral("distribute_horizontally"), QStringLiteral("separate_wires")};
+	for (QAction *action : m_align_actions_group.actions()) {
+		if (blocks.contains(action->data().toString()))
+			m_align_menu -> addSeparator();
+		m_align_menu -> addAction(action);
+	}
 	menu_edition -> addSeparator();
 	menu_edition -> addAction(m_conductor_reset);
 	menu_edition -> addSeparator();
@@ -2875,6 +3070,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_terminal_strip_labels);
 	menu_project -> addAction(m_terminal_strip_bridges);
 	menu_project -> addAction(m_bridges_join_potential);
+	menu_project -> addAction(m_terminals_join_by_label);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_project_add_diagram);
 	menu_project -> addAction(m_remove_diagram_from_project);
@@ -3801,8 +3997,11 @@ bool QETDiagramEditor::openAndAddProject(
 
 		//Not when nobody is there to answer: an assistant opening a
 		//project in live mode would wait on a window it cannot see
+		//Nor in the browser: QElectroTech may only write the file picked,
+		//not another one beside it, and the file picked stays where it is
 	BackupDialog backup_dialog(this);
-	if (interactive && backup_dialog.exec() == QDialog::Accepted)
+	if (interactive && !BrowserFile::isBrowserPath(filepath)
+		&& backup_dialog.exec() == QDialog::Accepted)
 	{
 		QString backup_path = filepath_info.absolutePath() + QDir::separator() +
 			QDateTime::currentDateTime().toString("yyyy-MM-dd-hh-mm") + "_" +
@@ -4250,6 +4449,10 @@ void QETDiagramEditor::addItemGroupTriggered(QAction *action)
 	{
 		diagram_event = new DiagramEventAddBridge(d);
 	}
+	else if (value == QLatin1String("shield"))
+	{
+		diagram_event = new DiagramEventAddShield(d);
+	}
 	else if (value == "fillet")
 		diagram_event = new DiagramEventFillet (d);
 	else if (value == "image")
@@ -4392,7 +4595,14 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 						if (!physical_ || physical_->realTerminalCount() < 2) {
 							continue;
 						}
-						for (const auto &level_ : physical_->realTerminals()) {
+							//Every drawing of every level, the ones joined to
+							//it on other folios too (issue #2136)
+						auto drawings_ = physical_->realTerminals();
+						for (const auto &joined_
+								: physical_->joinedDrawings()) {
+							drawings_.append(joined_.drawing);
+						}
+						for (const auto &level_ : std::as_const(drawings_)) {
 							Element *symbol_ = level_ ? level_->element() : nullptr;
 							if (!symbol_ || dc.m_elements.contains(symbol_)) {
 								continue;
@@ -4497,17 +4707,19 @@ void QETDiagramEditor::selectionGroupTriggered(QAction *action)
 		if (Element *master = selectedContactMaster(diagram))
 		{
 			ElementData::XRefDisplay start = master->elementData().m_xref_display;
+			bool draws_nothing = false;
 			if (!start.enabled)
 			{
 					//Start from what the project's setting shows now
 				const XRefProperties xrp = CrossRefItem::propertiesFor(master);
 				start.contacts = xrp.displayHas() == XRefProperties::Contacts;
+				draws_nothing = xrp.displayHas() == XRefProperties::Nothing;
 				start.position = xrp.snapTo() == XRefProperties::Label
 						? ElementData::XRefDisplay::UnderLabel : ElementData::XRefDisplay::Footer;
 				start.showUnlinked = xrp.showAllConfiguredSlaves();
 			}
 			const QRectF body = master->mapRectToScene(master->drawingRect());
-			XRefDisplayDialog dialog(start, QPointF(body.left(), body.bottom() + 10) - master->scenePos(), this);
+			XRefDisplayDialog dialog(start, QPointF(body.left(), body.bottom() + 10) - master->scenePos(), this, draws_nothing);
 			if (dialog.exec() == QDialog::Accepted)
 			{
 				ElementData data = master->elementData();
@@ -4634,6 +4846,10 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		{QStringLiteral("distribute_vertically"),   AlignSelectionCommand::DistributeVertically}
 	};
 	const QString id = action->data().toString();
+	if (id == QLatin1String("straighten_branches") || id == QLatin1String("spread_branches")) {
+		arrangeBranches(dv->diagram(), id == QLatin1String("spread_branches"));
+		return;
+	}
 	if (id == QLatin1String("separate_wires")) {
 		separateWires(dv->diagram());
 		return;
@@ -4693,15 +4909,58 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 void QETDiagramEditor::separateWires(Diagram *diagram)
 {
 	const SeparateWires::Outcome outcome = SeparateWires::run(diagram);
-	QString message = outcome.moved
-			? tr("%n wires moved to a lane of their own", "", outcome.moved)
-			: outcome.left ? QString()
-						   : tr("No wires of different potentials run on top of each other");
+	QString message;
+	if (outcome.moved)
+		message = tr("%n wires moved to a lane of their own", "", outcome.moved);
+	else if (!outcome.left)
+		message = tr("No wires of different potentials run on top of each other");
 	if (outcome.left) {
 		if (!message.isEmpty())
 			message += QLatin1Char(' ');
 		message += tr("%n wires still run on top of another one: move a symbol or the wire by hand", "", outcome.left);
 	}
+		//Queued for the same reason as in alignGroupTriggered()
+	QTimer::singleShot(0, this, [this, message]() {
+		statusBar()->showMessage(message, 5000);
+	});
+}
+
+/**
+	@brief QETDiagramEditor::arrangeBranches
+	Straighten the selected branches of @a diagram, or start the tool that
+	spreads them evenly, and say in the status bar what there was to do.
+	@param diagram
+	@param spread : spread them instead of straightening
+*/
+void QETDiagramEditor::arrangeBranches(Diagram *diagram, bool spread)
+{
+	if (diagram->isReadOnly())
+		return;
+	const SelectionBranches branches(diagram);
+
+	QString message;
+	int left = 0;
+	if (spread)
+	{
+		if (branches.count() >= 2) {
+			diagram->setEventInterface(new DiagramEventSpreadBranches(diagram, branches));
+			return;
+		}
+		message = tr("Select at least two branches, such as two fuses with what is wired below them");
+	}
+	else if (QUndoCommand *command = branches.straighten(&left))
+	{
+		message = command->text();
+		diagram->undoStack().push(command);
+	}
+	else if (!left)
+		message = tr("The wires of the selection that run down the sheet are already straight");
+	if (left)
+		message += (message.isEmpty() ? QString() : QStringLiteral(" "))
+				+ tr("(%n left as they are: moving them would bend other wires or cover something)", "", left);
+	if (branches.lockedCount())
+		message += QLatin1Char(' ') + tr("(%n locked left in place)", "", branches.lockedCount());
+
 		//Queued for the same reason as in alignGroupTriggered()
 	QTimer::singleShot(0, this, [this, message]() {
 		statusBar()->showMessage(message, 5000);
@@ -4913,6 +5172,7 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_select_same_symbols
 			    << m_show_as_dot
 			    << m_replace_symbols
+			    << m_join_terminal
 			    << m_make_circuit_type
 			    << m_insert_circuit_instance
 			    << m_edit_circuit_types
@@ -4964,6 +5224,7 @@ void QETDiagramEditor::slot_updateComplexActions()
 	                                        || (selected_cables >= 1 && CableFormatPattern::hasPattern())));
 	m_place_texts->setEnabled(!ro && selected_elements_count >= 1);
 	m_replace_symbols->setEnabled(!ro && selected_elements_count >= 1);
+	updateJoinTerminalAction();
 	m_make_circuit_type->setEnabled(!ro && selected_elements_count >= 1);
 	m_insert_circuit_instance->setEnabled(!ro);
 	m_edit_circuit_types->setEnabled(!ro);
@@ -5140,17 +5401,18 @@ void QETDiagramEditor::slot_updateComplexActions()
 
 		//Align actions: symbols, pictures, free texts and shapes take part,
 		//counted the way the command counts them, a group as one.
-		//Snapping needs one of them, lining them up needs two.
+		//Snapping needs one of them, lining them up two, spacing them and
+		//what works on branches three. Separating wires needs none: with
+		//nothing selected it works on the whole sheet.
 	const int alignable = AlignSelectionCommand::unitCount(dc);
 	m_align_actions_group.setEnabled(!ro);
-	const QList<QAction *> align_actions = m_align_actions_group.actions();
-	align_actions.first()->setEnabled(!ro && alignable);
-	for (QAction *action : align_actions.mid(1, 6))
-		action->setEnabled(!ro && alignable >= 2);
-	for (QAction *action : align_actions.mid(7, 2))
-		action->setEnabled(!ro && alignable >= 3);
-		//It works on wires, and on the whole sheet with nothing selected
-	align_actions.last()->setEnabled(!ro);
+	for (QAction *action : m_align_actions_group.actions()) {
+		const QString id = action->data().toString();
+		const int needed = id == QLatin1String("separate_wires") ? 0
+				: id == QLatin1String("snap_selection_to_grid") ? 1
+				: id.startsWith(QLatin1String("align_")) ? 2 : 3;
+		action->setEnabled(!ro && alignable >= needed);
+	}
 }
 
 /**
@@ -5195,6 +5457,9 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_bridges -> setChecked (pv -> project() -> terminalStripBridgesShown());
 		m_bridges_join_potential -> setEnabled (true);
 		m_bridges_join_potential -> setChecked (pv -> project() -> bridgesJoinPotential());
+		m_terminals_join_by_label -> setEnabled (true);
+		m_terminals_join_by_label -> setChecked (
+				pv -> project() -> terminalsJoinByLabel());
 	}
 	else
 	{
@@ -5202,6 +5467,7 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_labels -> setDisabled(true);
 		m_terminal_strip_bridges -> setDisabled(true);
 		m_bridges_join_potential -> setDisabled(true);
+		m_terminals_join_by_label -> setDisabled(true);
 		m_auto_break_conductor -> setDisabled(true);
 		m_live_auto_connect -> setChecked(false);
 		m_connect_aligned -> setDisabled(true);
@@ -5655,7 +5921,7 @@ void QETDiagramEditor::readSettingsState()
 	// etat de la fenetre (barres d'outils, docks...)
 	QVariant state = settings.value("diagrameditor/state");
 	if (state.isValid()) {
-		if (!restoreState(state.toByteArray())) {
+		if (!MainWindowState::restore(this, state.toByteArray())) {
 			settings.remove("diagrameditor/state");
 		}
 	}
@@ -6100,6 +6366,7 @@ void QETDiagramEditor::subWindowActivated(QMdiSubWindow *subWindows)
 	if (m_check_panel_dock && m_check_panel_dock->isVisible()) {
 		m_check_panel_dock->setProject(currentProject());
 	}
+	updateLiveCheck();
 }
 
 /**
@@ -7325,6 +7592,48 @@ void QETDiagramEditor::showSelectedAsDot(bool dot)
 		dv->diagram()->undoStack().push(command);
 	else
 		delete command;
+}
+
+/**
+	@brief QETDiagramEditor::updateJoinTerminalAction
+	Offer to join the selected symbol when it is one terminal and there is
+	a terminal block it may be joined to
+*/
+void QETDiagramEditor::updateJoinTerminalAction()
+{
+	DiagramView *dv = currentDiagramView();
+	Diagram *diagram = dv ? dv->diagram() : nullptr;
+	bool can_join = false;
+	if (diagram && !diagram->isReadOnly()) {
+		const QList<Element *> elements = DiagramContent(diagram).m_elements;
+		can_join = elements.size() == 1
+			&& JoinTerminalDialog::canJoin(qobject_cast<TerminalElement *>(elements.first()));
+	}
+	m_join_terminal->setEnabled(can_join);
+}
+
+/**
+	@brief QETDiagramEditor::joinSelectedTerminal
+	Ask which terminal block the selected terminal symbol is one more
+	drawing of, and join it, in one undo step (JoinTerminalDialog).
+*/
+void QETDiagramEditor::joinSelectedTerminal()
+{
+	DiagramView *dv = currentDiagramView();
+	if (!dv || !dv->diagram() || dv->diagram()->isReadOnly())
+		return;
+	Diagram *diagram = dv->diagram();
+	const QList<Element *> elements = DiagramContent(diagram).m_elements;
+	auto *symbol = elements.size() == 1
+			? qobject_cast<TerminalElement *>(elements.first()) : nullptr;
+	if (!symbol || !JoinTerminalDialog::canJoin(symbol))
+		return;
+	JoinTerminalDialog dialog(symbol, this);
+	if (dialog.exec() != QDialog::Accepted)
+		return;
+	if (QUndoCommand *undo = dialog.command())
+		diagram->undoStack().push(undo);
+	slot_updateComplexActions();
 }
 
 /**

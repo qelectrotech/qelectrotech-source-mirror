@@ -112,7 +112,7 @@ class PanelWiring
 			/// panelwiring.cpp), mm; 0 for a cross-section not in the table
 		static double outerDiameter(double section_mm2);
 			/// the cross-section written on a conductor ("1,5", "2.5 mm²",
-			/// "3x1,5" -> the part after the x); 0 when none
+			/// "3x1,5" or "3G1,5" -> the part after the x or G); 0 when none
 		static double sectionOf(const QString &text);
 			/// the device that carries the part of @p e: the master of a
 			/// linked contact, else @p e itself

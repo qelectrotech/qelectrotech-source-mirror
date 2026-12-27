@@ -37,11 +37,13 @@
 #include "conductorendlabels.h"
 #include "element.h"
 #include "dynamicelementtextitem.h"
+#include "../wireroute.h"
 #include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 #include <utils/qetutils.h>
 #include <wirehops.h>
 #include <QSettings>
 #include <QtMath>
+#include <algorithm>
 
 #include <QApplication>
 #include <QMultiHash>
@@ -68,6 +70,16 @@ namespace {
 	const Diagram *s_hop_candidates_diagram = nullptr;
 	quint64 s_hop_candidates_generation = 0;
 	QVector<HopCandidate> s_hop_candidates;
+
+		/// Whether someone shaped the wire, for its symbols standing as
+		/// they do now or another way: undoing their move brings it back
+	bool hasShape(const ConductorProfilesGroup &profiles)
+	{
+		return std::any_of(profiles.cbegin(), profiles.cend(),
+						   [](const ConductorProfile &profile) {
+			return !profile.isNull();
+		});
+	}
 }
 
 #define PR(x) qDebug() << #x " = " << x;
@@ -166,19 +178,28 @@ Conductor::Conductor(Terminal *p1, Terminal* p2) :
 	m_text_item = new ConductorTextItem(m_properties.text, this);
 	connect(m_text_item, &ConductorTextItem::textEdited, this, &Conductor::displayedTextChanged);
 
+		//The medium of its terminals: a conductor between two nozzles is a
+		//pipe. Between two media, the medium of the terminal it starts from
+		//(the one it was drawn from). Kept by setProperties() below.
+	m_properties.m_medium = p1->medium();
+
 		//Set the default conductor properties. The color, specifically, is
 		//overridden by the last one applied via the F2 color editor this
 		//session (#879), the same way LastUsedStyle already does for shapes.
 	Diagram *dia = p1->diagram() ? p1->diagram() : p2->diagram();
 	if (dia)
 	{
-		ConductorProperties properties = dia->defaultConductorProperties;
-		if (LastUsedStyle::hasConductorColor())
-			properties.color = LastUsedStyle::conductorColor();
-			//A colour code from the toolbar also gives the colour text
-			//and, for green-yellow, the stripes
-		if (const auto *code = ConductorColorCodes::find(LastUsedStyle::conductorColorCode()))
-			ConductorColorCodes::apply(*code, properties);
+		ConductorProperties properties = ConductorProperties::defaultsFor(
+					medium(), dia->defaultConductorProperties);
+			//The colour chosen for the next wires is not for a pipe
+		if (medium() == TerminalData::Electrical) {
+			if (LastUsedStyle::hasConductorColor())
+				properties.color = LastUsedStyle::conductorColor();
+				//A colour code from the toolbar also gives the colour text
+				//and, for green-yellow, the stripes
+			if (const auto *code = ConductorColorCodes::find(LastUsedStyle::conductorColorCode()))
+				ConductorColorCodes::apply(*code, properties);
+		}
 		setProperties(properties);
 	}
 }
@@ -219,12 +240,126 @@ void Conductor::updatePath(const QRectF &rect) {
 	QPointF p1, p2;
 	p1 = terminal1 -> dockConductor();
 	p2 = terminal2 -> dockConductor();
-	if (segmentsCount() && !conductor_profiles[currentPathType()].isNull())
+	if (keepsRoute()) {
+		if (const ConductorProfile *route = segmentsCount() ? keptRoute() : nullptr)
+			followRoute(*route);
+		else
+			generateConductorPath(p1, terminal1 -> orientation(), p2, terminal2 -> orientation());
+	} else if (segmentsCount() && !conductor_profiles[currentPathType()].isNull())
 		updateConductorPath(p1, terminal1 -> orientation(), p2, terminal2 -> orientation());
 	else
 		generateConductorPath(p1, terminal1 -> orientation(), p2, terminal2 -> orientation());
 	calculateTextItemPosition();
 	QGraphicsObject::update(rect);
+}
+
+/**
+	@brief Conductor::keepsRoute
+	@return true in a project whose wires keep their route when a symbol
+	moves (QETProject::keepsWireRoutes())
+*/
+bool Conductor::keepsRoute() const
+{
+	const QETProject *project = diagram() ? diagram()->project() : nullptr;
+	return project && project->keepsWireRoutes();
+}
+
+/**
+	@brief Conductor::keptRoute
+	@return the shape this wire follows when it keeps its route: the last
+	one given to it. Null for a wire routed automatically at present.
+*/
+const ConductorProfile *Conductor::keptRoute() const
+{
+	const ConductorProfile *last = nullptr;
+	if (!modified_path) return last;
+	for (auto it = conductor_profiles.cbegin() ; it != conductor_profiles.cend() ; ++it)
+		if (!it->isNull() && (!last || it->number > last->number)) last = &it.value();
+	return last;
+}
+
+/**
+	@brief Conductor::followRoute
+	Draw this wire along @p route, changed next to the ends that moved since
+	(WireRoute::followEnds()), or route it anew if that cannot be done
+*/
+void Conductor::followRoute(const ConductorProfile &route)
+{
+	const QPointF p1 = terminal1 -> dockConductor();
+	const QPointF p2 = terminal2 -> dockConductor();
+	QList<QPointF> points = WireRoute::followEnds(
+				route.route, route.beginOrientation, route.endOrientation,
+				p1 - route.begin, p2 - route.end);
+		//A symbol turned or mirrored since: not straight through it
+	QList<QPointF> back = points;
+	std::reverse(back.begin(), back.end());
+	const bool through = !points.isEmpty() &&
+			((terminal1 -> orientation() != route.beginOrientation
+			 && WireRoute::leavesBackwards(points, terminal1 -> orientation()))
+			|| (terminal2 -> orientation() != route.endOrientation
+				&& WireRoute::leavesBackwards(back, terminal2 -> orientation())));
+	if (points.isEmpty() || through) {
+		generateConductorPath(p1, terminal1 -> orientation(), p2, terminal2 -> orientation());
+		return;
+	}
+	points = WireRoute::withEndLines(points);
+	for (QPointF &point : points) point = mapFromScene(point);
+	pointsToSegments(points);
+	segmentsToPath();
+}
+
+/**
+	@brief Conductor::translateRoute
+	Both symbols of this wire were moved together by @p movement: the shape
+	it was given goes along as a whole
+*/
+void Conductor::translateRoute(const QPointF &movement)
+{
+	for (ConductorProfile &profile : conductor_profiles) profile.translate(movement);
+}
+
+/**
+	@brief Conductor::takeRoute
+	From now on a wire someone shaped follows its symbols from the shape it
+	has at present: the project's way of following them changed. One routed
+	automatically at present forgets the shapes it had before.
+*/
+void Conductor::takeRoute()
+{
+	if (modified_path) {
+		saveProfile(false);
+	} else {
+		for (ConductorProfile &profile : conductor_profiles) profile.setNull();
+	}
+}
+
+/**
+	@brief Conductor::restoreProfiles
+	Give this wire back the shapes it had before takeRoute(). It is drawn
+	as it is: what they are for comes with the next move.
+*/
+void Conductor::restoreProfiles(const ConductorProfilesGroup &profiles)
+{
+	conductor_profiles = profiles;
+}
+
+/**
+	@brief Conductor::applyKeptRoute
+	Draw this wire by the shapes it has now, all of them known: along the
+	one it keeps, or routed anew when none is left
+*/
+void Conductor::applyKeptRoute()
+{
+	modified_path = hasShape(conductor_profiles);
+	if (const ConductorProfile *route = keptRoute())
+		followRoute(*route);
+	else
+		generateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(),
+							  terminal2 -> dockConductor(), terminal2 -> orientation());
+	storePath();
+	if (properties().type == ConductorProperties::Multi) {
+		calculateTextItemPosition();
+	}
 }
 
 /**
@@ -1009,6 +1144,10 @@ QVariant Conductor::itemChange(GraphicsItemChange change, const QVariant &value)
 	}
 	else if (change == QGraphicsItem::ItemSceneHasChanged)
 	{
+		if (m_profiles_waiting && diagram()) {
+			m_profiles_waiting = false;
+			if (keepsRoute()) applyKeptRoute();
+		}
 		conductorGeometryChanged();
 		calculateTextItemPosition();
 
@@ -1118,9 +1257,14 @@ void Conductor::handlerMousePressEvent(QetGraphicsHandlerItem *qghi, QGraphicsSc
 		//we get the segment corresponding to the handler
 	if (m_vector_index > -1)
 	{
+			//The first and the last segment have none, unless there are
+			//only those (handlerPoints())
+		const QList<ConductorSegment *> list = segmentsList();
+		const int index = m_vector_index + (list.size() >= 3 ? 1 : 0);
+		if (index >= list.size()) return;
 		qghi->setColor(Qt::cyan);
 		m_moving_segment = true;
-		m_moved_segment = segmentsList().at(m_vector_index+1);
+		m_moved_segment = list.at(index);
 		before_mov_text_pos_ = m_text_item -> pos();
 
 		for(QetGraphicsHandlerItem *handler : m_handler_vector)
@@ -1450,7 +1594,17 @@ bool Conductor::fromXml(QDomElement &dom_element)
 	if (diagram() && diagram()->project())
 		if (const auto edited = diagram()->project()->dataBase()->takeUnbuiltWireEdit(m_uuid))
 			pr = *edited;
+		//The medium the file says, not the one of the terminals: opening a
+		//file changes nothing, a wire saved between two nozzles stays a wire.
+		//Stored here, since setProperties() leaves at once when nothing else
+		//differs from the defaults of the folio
+	m_properties.m_medium = pr.m_medium;
+		//As are the fields of a wire a file gives to a pipe: it keeps them,
+		//though it takes none
+	if (pr.m_medium != TerminalData::Electrical)
+		m_properties = m_properties.withElectricalFieldsOf(pr);
 	setProperties(pr);
+	storeProperties();
 	storeLayout();
 	storePath();
 	storeSequence();
@@ -1775,8 +1929,8 @@ Conductor::SavedRoute Conductor::savedRoute() const
 /**
 	@brief Conductor::restoreSavedRoute
 	Remember @p route as this wire's saved path again (undoing Reset
-	conductors), and draw it if the wire is not reshaped and its ends are
-	where the path was saved.
+	conductors), and draw it if the wire has no shape for the way its ends
+	stand now and they are where the path was saved.
 */
 void Conductor::restoreSavedRoute(const SavedRoute &route)
 {
@@ -1785,9 +1939,16 @@ void Conductor::restoreSavedRoute(const SavedRoute &route)
 	m_routed_end2 = route.end2;
 	m_routed_o1 = route.o1;
 	m_routed_o2 = route.o2;
-	if (!modified_path && useRoutedPath(terminal1 -> dockConductor(), terminal1 -> orientation(),
-										terminal2 -> dockConductor(), terminal2 -> orientation()))
+		//As updatePath() routes it: a shape for its symbols standing another
+		//way does not count, except in a project whose wires keep their route
+	const bool automatic = !modified_path
+			|| (!keepsRoute() && conductor_profiles[currentPathType()].isNull());
+	if (automatic && useRoutedPath(terminal1 -> dockConductor(), terminal1 -> orientation(),
+								   terminal2 -> dockConductor(), terminal2 -> orientation())) {
 		storePath();
+			//Its texts were placed by the path drawn until now
+		calculateTextItemPosition();
+	}
 }
 
 /**
@@ -2594,11 +2755,15 @@ int Conductor::getSign(const qreal &value) {
 */
 void Conductor::setProfile(const ConductorProfile &cp, Qt::Corner path_type) {
 	conductor_profiles[path_type] = cp;
+	if (keepsRoute()) {
+		applyKeptRoute();
+		return;
+	}
 	// si le type de trajet correspond a l'actuel
 	if (currentPathType() == path_type) {
 		if (conductor_profiles[path_type].isNull()) {
 			generateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
-			modified_path = false;
+			modified_path = hasShape(conductor_profiles);
 			storePath();
 		} else {
 			updateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
@@ -2719,7 +2884,8 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 			other_properties.m_potential_type = m_properties.m_potential_type;
 			other_properties.m_tension_protocol = m_properties.m_tension_protocol;
 			other_properties.m_wire_color = m_properties.m_wire_color;
-			other_properties.m_wire_section = m_properties.m_wire_section;
+			if (!m_properties.m_section_from_cable)
+				other_properties.m_wire_section = m_properties.m_wire_section;
 			other_conductor->setProperties(other_properties);
 		}
 		else
@@ -2731,6 +2897,8 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 			ConductorProperties spread = property;
 			spread.m_block_global_overwrite =
 				other_conductor->properties().m_block_global_overwrite;
+				//Nor what the cable of this wire says of its core
+			spread.keepCableOf(other_conductor->properties());
 			other_conductor->setProperties(spread);
 		}
 	}
@@ -2738,11 +2906,19 @@ void Conductor::setPropertyToPotential(const ConductorProperties &property,
 
 /**
 	@brief Conductor::setProperties
-	Set property as current property of conductor
-	@param property : properties
+	Set the properties of this conductor. Its medium is kept: the defaults
+	of the folio, the properties of a potential or of another wire never
+	turn a wire into a pipe or back.
+	@param properties : properties
 */
-void Conductor::setProperties(const ConductorProperties &property)
+void Conductor::setProperties(const ConductorProperties &properties)
 {
+	ConductorProperties property = properties;
+	property.m_medium = m_properties.m_medium;
+		//A conductor of another medium takes none of the wire fields
+		//(cable, definition mark, single-line symbols, wire color...)
+	if (property.m_medium != TerminalData::Electrical)
+		property = property.withElectricalFieldsOf(m_properties);
 	if (m_properties == property) return;
 
 		//The run this conductor was part of, which may part now
@@ -2965,29 +3141,76 @@ void Conductor::uuidChanged(const QUuid &old_uuid)
 	detach the conductor from its cable
 	@param cable_uuid the cable this conductor is a core of
 	@param slot which core of that cable it shows, -1 when none
+	@param section the cross-section the cable gives its cores, empty when
+	it gives none
 */
 void Conductor::setCableReference(const QString &label,
 								  const QUuid &cable_uuid,
-								  int slot)
+								  int slot,
+								  const QString &section)
 {
-	if (m_properties.m_cable == label
+		//A cable is made of wires: a pipe or a signal is no core
+	if (m_properties.m_medium != TerminalData::Electrical) return;
+	const bool has_section = !cable_uuid.isNull() && !section.isEmpty();
+	const bool other_cable = m_properties.m_cable_uuid != cable_uuid;
+	const bool same_core = m_properties.m_cable == label
 		&& m_properties.m_cable_uuid == cable_uuid
-		&& m_properties.m_cable_slot == slot) {
+		&& m_properties.m_cable_slot == slot;
+	if (same_core && m_properties.m_section_from_cable == has_section
+		&& (!has_section || m_properties.m_wire_section == section)) {
 		return;
 	}
 
+	const QString section_before = m_properties.m_wire_section;
+	const QString text_before = m_properties.text;
+		//The section the wire holds of its own, under the cable's or not
+	QString own = m_properties.m_section_from_cable
+			? m_properties.m_section_under_cable : m_properties.m_wire_section;
 	m_properties.m_cable = label;
 	m_properties.m_cable_uuid = cable_uuid;
 	m_properties.m_cable_slot = slot;
 		//Becoming a core: what the three fields showed until now was
 		//the wire's own value -- the cable says what its cores are from
-		//now on, so the fields show nothing rather than a wrong value
-	if (!cable_uuid.isNull()) {
+		//now on, so the fields show nothing rather than a wrong value.
+		//A core only given a new label keeps a section it holds under
+		//its cable's
+	if (!same_core && !cable_uuid.isNull()) {
 		m_properties.m_wire_color.clear();
-		m_properties.m_wire_section.clear();
 		m_properties.m_conductor_type.clear();
+		if (other_cable || !m_properties.m_section_from_cable)
+			own.clear();
+	}
+		//The cable's section is shown over the wire's own, which comes
+		//back when the cable's goes: undoing the cable's section gives
+		//back what the core showed, and so does a reopened project
+	if (has_section) {
+		m_properties.m_wire_section = section;
+		m_properties.m_section_from_cable = true;
+		m_properties.m_section_under_cable = own;
+	} else {
+		m_properties.m_wire_section = own;
+		m_properties.m_section_from_cable = false;
+		m_properties.m_section_under_cable.clear();
 	}
 	storeProperties();
+		//A wire number written with %ws (section) or %wb (cable) shows
+		//what the cable now says, as setProperties() would compute it:
+		//the formula reads the stored properties, written just above.
+		//A frozen number stays as it is (@see refreshText)
+	if (!m_freeze_label && !m_properties.m_formula.isEmpty() && diagram()
+			&& (m_properties.m_wire_section != section_before || !same_core)) {
+		autonum::sequentialNumbers numbers = m_autoNum_seq;
+		m_properties.text = autonum::AssignVariables::formulaToLabel(
+					m_properties.m_formula, numbers, diagram(), nullptr, this);
+	}
+	if (m_properties.text != text_before) {
+		m_text_item->setPlainText(m_properties.text);
+		calculateTextItemPosition();
+		storeProperties();
+	}
+	if (m_properties.m_wire_section != section_before) {
+		updateDefinitionMark();
+	}
 		//Becoming a core of a cable, or ceasing to be one, changes what
 		//the terminal strip above this wire draws of it
 	if (diagram()) diagram()->refreshTerminalStrips();
@@ -3063,6 +3286,16 @@ void Conductor::displayedTextChanged()
 }
 
 
+Conductor *Conductor::firstWire(const QList<Conductor *> &conductors)
+{
+	for (Conductor *c : conductors) {
+		if (c->medium() == TerminalData::Electrical) {
+			return c;
+		}
+	}
+	return nullptr;
+}
+
 /**
 	@brief Conductor::relatedPotentialConductors
 	Return all conductors at the same potential of this conductor,
@@ -3077,6 +3310,9 @@ void Conductor::displayedTextChanged()
 	@param stop_at_report_links : if true, a folio report does not join
 	its two wires: a name written over the potential stays on the folio
 	it was written on (QETProject::chainsByWireFunction)
+	A potential is electrical: a conductor of another medium (a pipe, a
+	signal) has none, and the search never goes through one, even when it
+	shares a terminal with an electrical wire.
 	@sa functionSeparatedConductors
 	@return  a QSet of conductor at the same potential.
 */
@@ -3085,6 +3321,10 @@ QSet<Conductor *> Conductor::relatedPotentialConductors(const bool all_diagram,
 							const bool ignore_function_separation,
 							const bool stop_at_report_links)
 {
+	if (medium() != TerminalData::Electrical) {
+		return {};
+	}
+
 	bool declar_t_list = false;
 	if (t_list == nullptr)
 	{
@@ -3118,6 +3358,9 @@ QSet<Conductor *> Conductor::relatedPotentialConductors(const bool all_diagram,
 			}
 
 			other_conductors_list_t.removeAll(this);
+			other_conductors_list_t.removeIf([](const Conductor *c) {
+				return c->medium() != TerminalData::Electrical;
+			});
 				//Get the conductors at the same potential for each conductors of other_conductors_list_t
 			for (Conductor *c : other_conductors_list_t) {
 				other_conductors += c->relatedPotentialConductors(all_diagram, t_list,
@@ -3359,6 +3602,9 @@ qreal Conductor::drawnWidth() const
 */
 bool Conductor::potentialTypeFormat(PotentialType *type) const
 {
+		//A pipe or a signal line has no potential, so no potential type
+	if (m_properties.m_medium != TerminalData::Electrical)
+		return false;
 	const Diagram *parent_diagram = diagram();
 	QETProject *project = parent_diagram ? parent_diagram->project() : nullptr;
 	if (!project || !project->potentialTypes().isEnabled())
@@ -3634,9 +3880,15 @@ ConductorProfilesGroup Conductor::profiles() const
 */
 void Conductor::setProfiles(const ConductorProfilesGroup &cpg) {
 	conductor_profiles = cpg;
+		//Not on a folio yet, it does not know whether it keeps them
+	m_profiles_waiting = !diagram();
+	if (keepsRoute()) {
+		applyKeptRoute();
+		return;
+	}
 	if (conductor_profiles[currentPathType()].isNull()) {
 		generateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());
-		modified_path = false;
+		modified_path = hasShape(conductor_profiles);
 		storePath();
 	} else {
 		updateConductorPath(terminal1 -> dockConductor(), terminal1 -> orientation(), terminal2 -> dockConductor(), terminal2 -> orientation());

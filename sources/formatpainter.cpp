@@ -150,6 +150,7 @@ CableFormatPattern CableFormatPattern::fromCable(const Cable *cable)
 	p.show_installation = props.show_installation;
 	p.show_location = props.show_location;
 	p.show_length = props.show_length;
+	p.show_core_names = props.show_core_names;
 	p.texts = props.texts;
 	p.text_offset = props.text_offset;
 	p.core_offset = props.core_offset;
@@ -197,6 +198,7 @@ ApplyCableFormatCommand::ApplyCableFormatCommand(const QList<Cable *> &cables,
 		ch.newProps.show_installation = pattern.show_installation;
 		ch.newProps.show_location = pattern.show_location;
 		ch.newProps.show_length = pattern.show_length;
+		ch.newProps.show_core_names = pattern.show_core_names;
 		ch.newProps.texts = pattern.texts;
 		ch.newProps.text_offset = pattern.text_offset;
 		ch.newProps.core_offset = pattern.core_offset;

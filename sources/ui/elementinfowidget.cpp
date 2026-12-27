@@ -16,6 +16,9 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "elementinfowidget.h"
+#include <TerminalStrip/realterminal.h>
+#include <QRegularExpressionValidator>
+#include <QLineEdit>
 #include <qet.h>
 #include "dockfit.h"
 #include <QCheckBox>
@@ -148,6 +151,7 @@ void ElementInfoWidget::setElement(Element *element)
 	}
 
 	connect(m_element.data(), &Element::elementInfoChange, this, &ElementInfoWidget::elementInfoChange);
+	watchTerminalLabelling();
 }
 
 void ElementInfoWidget::setElements(const QList<Element *> &elements)
@@ -170,6 +174,7 @@ void ElementInfoWidget::setElements(const QList<Element *> &elements)
 	}
 	m_element = m_elements.isEmpty() ? nullptr : m_elements.first().data();
 	updateUi();
+	watchTerminalLabelling();
 }
 
 void ElementInfoWidget::applyMultiChanges(QHash<Element *, DiagramContext> &contexts,
@@ -247,7 +252,13 @@ void ElementInfoWidget::applyMultiChanges(QHash<Element *, DiagramContext> &cont
 	applyBoolFlag(m_potential_isolating_cb, QStringLiteral("potential_isolating"), false, false);
 	applyBoolFlag(m_exclude_from_bom_cb, QStringLiteral("exclude_from_bom"), false, false);
 	applyBoolFlag(m_outside_box_cb, QETInformation::ELMT_OUTSIDE_BOX, true, false);
-	applyBoolFlag(m_label_shown_cb, QStringLiteral("label_shown"), false, true);
+		//While the project hides the names, a ticked box is a choice which
+		//must be kept (@sa QETProject::terminalNameHidden)
+	const Diagram *d = alive.first()->diagram();
+	const bool name_hidden_by_project = d && d->project()
+			&& d->project()->terminalNameHidden();
+	applyBoolFlag(m_label_shown_cb, QStringLiteral("label_shown"), false,
+				  !name_hidden_by_project);
 
 	if (freeze_changes && m_freeze_cb && !m_freeze_cb->isHidden() && m_freeze_cb->isEnabled()) {
 		const Qt::CheckState st = m_freeze_cb->checkState();
@@ -430,6 +441,10 @@ void ElementInfoWidget::enableLiveEdit()
 	if (m_label_shown_cb) {
 		connect(m_label_shown_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
 	}
+	if (m_clamping_points_le) {
+		connect(m_clamping_points_le, &QLineEdit::editingFinished, this,
+				&ElementInfoWidget::apply);
+	}
 	if (m_number_cb) {
 		connect(m_number_cb, QOverload<int>::of(&QComboBox::activated), this, &ElementInfoWidget::apply);
 	}
@@ -453,6 +468,10 @@ void ElementInfoWidget::disableLiveEdit()
 	}
 	if (m_label_shown_cb) {
 		disconnect(m_label_shown_cb, &QCheckBox::clicked, this, &ElementInfoWidget::apply);
+	}
+	if (m_clamping_points_le) {
+		disconnect(m_clamping_points_le, &QLineEdit::editingFinished, this,
+				&ElementInfoWidget::apply);
 	}
 	if (m_number_cb) {
 		disconnect(m_number_cb, QOverload<int>::of(&QComboBox::activated), this, &ElementInfoWidget::apply);
@@ -523,6 +542,14 @@ void ElementInfoWidget::buildInterface()
 				m_multi_edited_keys.insert(str);
 			}
 		});
+			//The ID of a device links the contacts which wait for it: what
+			//takes the ID back takes back those links
+		if (str == QETInformation::ELMT_LABEL || str == QETInformation::ELMT_PLANT
+			|| str == QETInformation::ELMT_LOCATION)
+			eipw->setUndoneByProject([this]() {
+				return m_live_edit && m_element && m_element->diagram()
+						&& m_element->diagram()->project()->contactsFollowId();
+			});
 		ui->scroll_vlayout->addWidget(eipw);
 		m_eipw_list << eipw;
 	}
@@ -531,6 +558,7 @@ void ElementInfoWidget::buildInterface()
 	setupNumberRow();
 	setupFreezeRow();
 	setupLabelShownRow();
+	setupClampingPointsRow();
 
 	m_add_custom_property_btn = new QPushButton(tr("Add a custom property"), this);
 	connect(m_add_custom_property_btn, &QPushButton::clicked, this, [this]() { addCustomProperty(); });
@@ -726,6 +754,12 @@ void ElementInfoWidget::updateUi()
 		//We disable live edit to avoid wrong undo when we fill the line edit with new text
 	if (m_live_edit) disableLiveEdit();
 
+		//The clamping points are a symbol's own: there is no value to
+		//give several symbols at once (issue #2136)
+	if (m_clamping_points_le) {
+		m_clamping_points_le->parentWidget()->setVisible(!isMultiEdit());
+	}
+
 	if (isMultiEdit())
 	{
 		m_multi_updating = true;
@@ -843,7 +877,8 @@ void ElementInfoWidget::updateUi()
 		initCheckBox(m_freeze_cb, true, true, [](Element *el) {
 			return el->isFreezeLabel();
 		});
-		initCheckBox(m_label_shown_cb, true, true, [](Element *el) {
+			//A terminal only may have its name hidden (Element::labelShown)
+		initCheckBox(m_label_shown_cb, any_terminal, all_terminal, [](Element *el) {
 			return el->labelShown();
 		});
 
@@ -864,6 +899,12 @@ void ElementInfoWidget::updateUi()
 	}
 	if (m_label_shown_cb) {
 		m_label_shown_cb->setChecked(m_element->labelShown());
+		m_label_shown_filled = m_label_shown_cb->isChecked();
+	}
+	if (m_clamping_points_le) {
+		m_clamping_points_le->setText(
+				element_info.value(
+				RealTerminal::clampingPointsInfoKey()).toString());
 	}
 	refreshNumberRow();
 	updateSuggestions();
@@ -974,11 +1015,36 @@ DiagramContext ElementInfoWidget::currentInfo() const
 	// The name is drawn unless the element says otherwise: only a name
 	// which is not drawn needs an information, so that elements which
 	// draw it keep their files exactly as they are.
-	if (m_label_shown_cb) {
+	// A box which says what it said when it was filled is no choice: the
+	// project may have changed what it stands for since.
+	if (m_label_shown_cb
+		&& m_label_shown_cb->isChecked() != m_label_shown_filled) {
+		const Diagram *d = m_element->diagram();
+		const bool name_hidden_by_project = d && d->project()
+				&& d->project()->terminalNameHidden();
 		if (m_label_shown_cb->isChecked()) {
-			info_.remove(QStringLiteral("label_shown"));
+				//While the project hides the names, a ticked box is a
+				//choice which must be kept
+			if (name_hidden_by_project) {
+				info_.addValue(QStringLiteral("label_shown"), QStringLiteral("true"));
+			} else {
+				info_.remove(QStringLiteral("label_shown"));
+			}
 		} else {
 			info_.addValue(QStringLiteral("label_shown"), QStringLiteral("false"));
+		}
+	}
+
+		//Only a terminal that names its clamping points carries the
+		//information: the others keep their files as they are
+	if (m_clamping_points_le) {
+		const QString points_ = m_clamping_points_le->text().trimmed();
+		if (points_.isEmpty()) {
+			info_.remove(RealTerminal::clampingPointsInfoKey());
+		} else if (RealTerminal::parseClampingPoints(points_).isEmpty()) {
+				//Not understood ("4-3"): what the symbol had stays
+		} else {
+			info_.addValue(RealTerminal::clampingPointsInfoKey(), points_);
 		}
 	}
 
@@ -1085,6 +1151,71 @@ void ElementInfoWidget::updateFreezeRow()
 }
 
 /**
+	@brief ElementInfoWidget::watchTerminalLabelling
+	Follow the terminal labelling of the project of the edited elements
+*/
+void ElementInfoWidget::watchTerminalLabelling()
+{
+	disconnect(m_labelling_connection);
+	const Diagram *d = m_element ? m_element->diagram() : nullptr;
+	if (d && d->project()) {
+		m_labelling_connection = connect(
+					d->project(), &QETProject::terminalLabellingChanged,
+					this, &ElementInfoWidget::terminalLabellingChanged);
+	}
+}
+
+/**
+	@brief ElementInfoWidget::labelShownState
+	@return what the "Show name" box must say of the edited elements
+*/
+Qt::CheckState ElementInfoWidget::labelShownState() const
+{
+	if (!isMultiEdit()) {
+		return m_element && m_element->labelShown() ? Qt::Checked
+													: Qt::Unchecked;
+	}
+	int shown = 0;
+	int all = 0;
+	for (const auto &element : m_elements) {
+		if (element) {
+			++all;
+			if (element->labelShown()) ++shown;
+		}
+	}
+	return shown == 0 ? Qt::Unchecked
+					  : shown == all ? Qt::Checked : Qt::PartiallyChecked;
+}
+
+/**
+	@brief ElementInfoWidget::terminalLabellingChanged
+	The project draws the names of its terminals another way: the "Show
+	name" box says what is drawn now. A choice not applied yet stays.
+*/
+void ElementInfoWidget::terminalLabellingChanged()
+{
+	if (!m_label_shown_cb || !m_element) {
+		return;
+	}
+	const Qt::CheckState state = labelShownState();
+	if (isMultiEdit()) {
+		const bool chosen = m_label_shown_cb->checkState()
+				!= m_multi_initial_checks.value(m_label_shown_cb);
+		m_multi_initial_checks.insert(m_label_shown_cb, state);
+		if (!chosen) {
+			m_label_shown_cb->setTristate(state == Qt::PartiallyChecked);
+			m_label_shown_cb->setCheckState(state);
+		}
+		return;
+	}
+	const bool chosen = m_label_shown_cb->isChecked() != m_label_shown_filled;
+	m_label_shown_filled = state == Qt::Checked;
+	if (!chosen) {
+		m_label_shown_cb->setChecked(m_label_shown_filled);
+	}
+}
+
+/**
 	@brief ElementInfoWidget::setupLabelShownRow
 	Add under the freeze box a check box which decides whether the name
 	of this element is drawn on the sheet: the choice belongs to the
@@ -1113,6 +1244,58 @@ void ElementInfoWidget::setupLabelShownRow()
 		ui->scroll_vlayout->insertWidget(row + 1, m_label_shown_cb);
 	} else {
 		ui->scroll_vlayout->addWidget(m_label_shown_cb);
+	}
+}
+
+/**
+	@brief ElementInfoWidget::setupClampingPointsRow
+	Add, for a terminal, the field naming the clamping points of its
+	terminal block that its connection points are (issue #2136): two
+	symbols drawing one block on two folios share its clamping points out.
+*/
+void ElementInfoWidget::setupClampingPointsRow()
+{
+	if (!m_element
+			|| m_element->elementData().m_type != ElementData::Terminal) {
+		return;
+	}
+	auto *row_ = new QWidget(this);
+	auto *layout_ = new QHBoxLayout(row_);
+	layout_->setContentsMargins(0, 0, 0, 0);
+	auto *label_ = new QLabel(tr("Clamping points:"), row_);
+	m_clamping_points_le = new QLineEdit(row_);
+	m_clamping_points_le->setObjectName(QStringLiteral("m_clamping_points_le"));
+	m_clamping_points_le->setPlaceholderText(tr("1, 2, ... in pin order"));
+	m_clamping_points_le->setToolTip(tr(
+			"Which clamping points of the terminal block the connection points "
+			"of this symbol are, in their order (top to bottom, then left to "
+			"right): \"3,4\" or \"3-4\". Empty: the first is 1, the next 2, "
+			"and so on. For one terminal block drawn on several folios."));
+	m_clamping_points_le->setValidator(new QRegularExpressionValidator(
+			QRegularExpression(QStringLiteral(
+					"^\\s*(\\d+(\\s*-\\s*\\d+)?"
+					"(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*)?\\s*$")),
+			m_clamping_points_le));
+		//Text the field lets through but that names no clamping point
+		//("4-3", "0") is not kept: the field shows what the symbol has
+	connect(m_clamping_points_le, &QLineEdit::editingFinished, this, [this]() {
+		const QString text_ = m_clamping_points_le->text().trimmed();
+		if (m_element && !text_.isEmpty()
+				&& RealTerminal::parseClampingPoints(text_).isEmpty()) {
+			m_clamping_points_le->setText(m_element->elementInformations()
+					.value(RealTerminal::clampingPointsInfoKey()).toString());
+		}
+	});
+	label_->setBuddy(m_clamping_points_le);
+	layout_->addWidget(label_);
+	layout_->addWidget(m_clamping_points_le, 1);
+
+	int row = m_label_shown_cb ? ui->scroll_vlayout->indexOf(m_label_shown_cb)
+			: -1;
+	if (row >= 0) {
+		ui->scroll_vlayout->insertWidget(row + 1, row_);
+	} else {
+		ui->scroll_vlayout->addWidget(row_);
 	}
 }
 
@@ -1420,6 +1603,15 @@ void ElementInfoWidget::elementInfoChange()
 		current_info.remove((QETInformation::ELMT_LABEL ));
 	}
 
-	if(current_info != elmt_info)
+		//currentInfo() leaves a box nobody clicked out: an undo or a
+		//redo may have changed what it must say
+	const bool box_is_right = !m_label_shown_cb
+			|| m_label_shown_cb->isChecked() == m_element->labelShown();
+
+	if (current_info != elmt_info || !box_is_right) {
 		updateUi();
+	} else if (m_label_shown_cb) {
+			//The choice is stored: from now on the box is as filled
+		m_label_shown_filled = m_label_shown_cb->isChecked();
+	}
 }

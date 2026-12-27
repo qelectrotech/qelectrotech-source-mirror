@@ -22,6 +22,7 @@
 #include "diagrameventinterface.h"
 
 class QGraphicsEllipseItem;
+class QUndoCommand;
 
 /**
 	@brief The DiagramEventAddShape class
@@ -47,8 +48,6 @@ class DiagramEventAddShape : public DiagramEventInterface
 		void updateHelpCross (const QPointF &p);
 		void applyPosition (const QPointF &pos, Qt::KeyboardModifiers mods);
 		void updateCreationHint () const;
-		QString beforeClickHint () const;
-		QString afterClickHint () const;
 		void showCenterMarker (const QPointF &scenePos);
 		void hideCenterMarker ();
 		void reapplyLastPosition (QKeyEvent *event);
@@ -58,9 +57,30 @@ class DiagramEventAddShape : public DiagramEventInterface
 		//subclass (e.g. StructureBoxItem) while reusing all the mouse
 		//handling below unchanged.
 		virtual QetShapeItem *createShapeItem(QPointF p1, QPointF p2, QetShapeItem::ShapeType shape_type);
-			//Called once the shape is drawn, right before it is added
-			//with its undo command: what is set here is part of that step.
-		virtual void shapeDrawn(QetShapeItem *shape) {Q_UNUSED(shape)}
+			/**
+				Called once the shape is drawn, right before it is added.
+				@return the undo step to push, holding the add of the
+				shape: the plain add of it, which is what a shape gets by
+				default, or a step a subclass has built for what else it
+				made with this shape -- a symbol, a wire -- so that one
+				undo takes all of it away. Null refuses the shape: it
+				comes off the folio again and nothing is added, for a
+				subclass which decides against it once it knows what the
+				shape surrounds.
+			*/
+		virtual QUndoCommand *shapeDrawn(QetShapeItem *shape);
+			/**
+				@return the hint shown before the first click: what this
+				tool wants the user to do first. Overridden by a tool
+				whose first click means something else than the shape's
+				own corner.
+			*/
+		virtual QString beforeClickHint() const;
+			/**
+				@return the hint shown after the first click: what this
+				tool wants the user to do to finish.
+			*/
+		virtual QString afterClickHint() const;
 
 		QetShapeItem::ShapeType  m_shape_type;
 		bool                     m_half_arc = false;   // Ellipse only: draw a half arc whose chord is the first click's height (the Arc tool)

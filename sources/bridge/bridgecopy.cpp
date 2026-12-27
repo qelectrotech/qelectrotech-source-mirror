@@ -32,12 +32,82 @@ namespace {
 	const QString block_name = QStringLiteral("bridge_copies");
 	const QString unit_tag = QStringLiteral("bridge");
 	const QString line_tag = QStringLiteral("line");
+
+	/**
+		@brief collectLines
+		Groups @p items by the bridge each line belongs to, so that the
+		lines of one bridge travel as one unit
+		@param items the lines to group
+		@param units the bridges met, each once, in the order met
+		@param lines the lines of each of them, aligned with @p units
+	*/
+	void collectLines(const QList<QGraphicsItem *> &items,
+					  QList<Bridge *> &units,
+					  QList<QList<BridgePart *>> &lines)
+	{
+		for (QGraphicsItem *item : items)
+		{
+			auto *part = qgraphicsitem_cast<BridgePart *>(item);
+			if (!part || !part->bridge()) {
+				continue;
+			}
+			int at = units.indexOf(part->bridge());
+			if (at < 0) {
+				units << part->bridge();
+				lines << QList<BridgePart *>();
+				at = units.size() - 1;
+			}
+			lines[at] << part;
+		}
+	}
+
+	/**
+		@brief writeUnits
+		Writes @p units and their @p lines into @p document
+	*/
+	void writeUnits(const QList<Bridge *> &units,
+					const QList<QList<BridgePart *>> &lines,
+					QDomDocument &document)
+	{
+		if (units.isEmpty() || document.documentElement().isNull()) {
+			return;
+		}
+
+		QDomElement block = document.createElement(block_name);
+		document.documentElement().appendChild(block);
+		for (int i = 0 ; i < units.size() ; ++i)
+		{
+			Bridge *bridge = units.at(i);
+			QDomElement unit = document.createElement(unit_tag);
+			unit.setAttribute(QStringLiteral("color"), bridge->color().name());
+			unit.setAttribute(QStringLiteral("line_width"),
+							  QString::number(bridge->lineWidth()));
+			unit.setAttribute(QStringLiteral("max"),
+							  QString::number(bridge->maxConnections()));
+			unit.setAttribute(QStringLiteral("name"), bridge->name());
+			unit.setAttribute(QStringLiteral("tension"), bridge->tensionText());
+			block.appendChild(unit);
+			for (BridgePart *part : lines.at(i))
+			{
+				const QLineF line = part->line();
+				QDomElement line_elmt = document.createElement(line_tag);
+				line_elmt.setAttribute(QStringLiteral("x1"), QString::number(line.x1()));
+				line_elmt.setAttribute(QStringLiteral("y1"), QString::number(line.y1()));
+				line_elmt.setAttribute(QStringLiteral("x2"), QString::number(line.x2()));
+				line_elmt.setAttribute(QStringLiteral("y2"), QString::number(line.y2()));
+				unit.appendChild(line_elmt);
+			}
+		}
+	}
 }
 
 /**
 	@brief BridgeCopy::write
-	@param diagram
-	@param document
+	Puts the bridge lines selected on @a diagram into @a document, so a
+	copy carries them the way it carries the elements and the texts of
+	the same selection.
+	@param diagram the folio being copied
+	@param document the fragment the clipboard is about to hold
 */
 void BridgeCopy::write(Diagram *diagram, QDomDocument &document)
 {
@@ -45,51 +115,38 @@ void BridgeCopy::write(Diagram *diagram, QDomDocument &document)
 		return;
 	}
 
-		//The lines of one bridge travel as one unit: what is pasted is
-		//a bridge of its own holding all of them
 	QList<Bridge *> units;
 	QList<QList<BridgePart *>> lines;
-	for (QGraphicsItem *item : diagram->selectedItems())
-	{
-		auto *part = qgraphicsitem_cast<BridgePart *>(item);
-		if (!part || !part->bridge()) {
-			continue;
-		}
-		int at = units.indexOf(part->bridge());
-		if (at < 0) {
-			units << part->bridge();
-			lines << QList<BridgePart *>();
-			at = units.size() - 1;
-		}
-		lines[at] << part;
-	}
-	if (units.isEmpty()) {
+		//The lines of one bridge travel as one unit: what is pasted is
+		//a bridge of its own holding all of them
+	collectLines(diagram->selectedItems(), units, lines);
+
+	writeUnits(units, lines, document);
+}
+
+/**
+	@brief BridgeCopy::writeFolio
+	Puts every bridge line @a diagram holds into @a document, for a copy
+	of the whole folio rather than of a selection.
+
+	Same as write(), and for the same reason: a folio duplicated from
+	the project tree has nothing selected on it, so write() would find
+	nothing there and the copy would come out without the bridge it was
+	drawn with.
+	@param diagram the folio being copied
+	@param document the fragment the copy is made of
+*/
+void BridgeCopy::writeFolio(Diagram *diagram, QDomDocument &document)
+{
+	if (!diagram || document.documentElement().isNull()) {
 		return;
 	}
 
-	QDomElement block = document.createElement(block_name);
-	document.documentElement().appendChild(block);
-	for (int i = 0 ; i < units.size() ; ++i)
-	{
-		Bridge *bridge = units.at(i);
-		QDomElement unit = document.createElement(unit_tag);
-		unit.setAttribute(QStringLiteral("color"), bridge->color().name());
-		unit.setAttribute(QStringLiteral("line_width"), QString::number(bridge->lineWidth()));
-		unit.setAttribute(QStringLiteral("max"), QString::number(bridge->maxConnections()));
-		unit.setAttribute(QStringLiteral("name"), bridge->name());
-		unit.setAttribute(QStringLiteral("tension"), bridge->tensionText());
-		block.appendChild(unit);
-		for (BridgePart *part : lines.at(i))
-		{
-			const QLineF line = part->line();
-			QDomElement line_elmt = document.createElement(line_tag);
-			line_elmt.setAttribute(QStringLiteral("x1"), QString::number(line.x1()));
-			line_elmt.setAttribute(QStringLiteral("y1"), QString::number(line.y1()));
-			line_elmt.setAttribute(QStringLiteral("x2"), QString::number(line.x2()));
-			line_elmt.setAttribute(QStringLiteral("y2"), QString::number(line.y2()));
-			unit.appendChild(line_elmt);
-		}
-	}
+	QList<Bridge *> units;
+	QList<QList<BridgePart *>> lines;
+	collectLines(diagram->items(), units, lines);
+
+	writeUnits(units, lines, document);
 }
 
 /**

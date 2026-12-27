@@ -528,7 +528,7 @@ QSet<QString> ElementAutoNumSchemeCommand::labelsHeldBesides(const QETProject *p
 	}
 		//Folios not built yet answer from what building them would give
 	for (const auto &symbol : project->symbolNumbering()) {
-		if (symbol.element != element) {
+		if (symbol.element != element && !symbol.waits) {
 			labels << symbol.label;
 		}
 	}
@@ -682,7 +682,7 @@ QList<int> ElementAutoNumSchemeCommand::freeNumbers(const QETProject *project,
 	QSet<QString> labels;
 		//Folios not built yet answer from what building them would give
 	for (const auto &symbol : project->symbolNumbering()) {
-		if (symbol.element != element) {
+		if (symbol.element != element && !symbol.waits) {
 			labels << symbol.label;
 		}
 	}

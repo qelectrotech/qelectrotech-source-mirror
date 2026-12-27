@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<!--
+Copyright 2006-2026 The QElectroTech Team
+This file is part of QElectroTech.
+
+QElectroTech is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 2 of the License, or
+(at your option) any later version.
+
+QElectroTech is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
+
+The page the WebAssembly build starts from, instead of the one Qt makes:
+it shows how much of the program is downloaded, then that it is starting.
+build_qet_wasm.sh writes the size of the two big files into it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, user-scalable=0">
+<title>QElectroTech</title>
+<link rel="icon" href="qelectrotech.png">
+<style>
+	html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+	#screen { width: 100%; height: 100%; }
+	#loading {
+		position: fixed; inset: 0; z-index: 10;
+		display: flex; flex-direction: column;
+		align-items: center; justify-content: center; gap: 16px;
+		background: #f4f5f7; color: #22262b;
+		font: 16px/1.4 system-ui, sans-serif; text-align: center;
+	}
+	#loading[hidden] { display: none; }
+	#loading h1 { margin: 0; font-size: 24px; font-weight: 600; }
+	#bar {
+		width: min(360px, 80vw); height: 10px; border-radius: 5px;
+		background: #d5d9df; overflow: hidden;
+	}
+	#fill {
+		width: 100%; height: 100%; border-radius: 5px; background: #1f6fb5;
+		transform: translateX(-100%);
+	}
+	/* While QElectroTech starts, the page itself is busy: only an animation
+	   of "transform" goes on moving, the browser draws it on its own. */
+	#bar.busy #fill { width: 35%; animation: busy 1.4s linear infinite; }
+	@keyframes busy {
+		from { transform: translateX(-100%); }
+		to   { transform: translateX(286%); }
+	}
+	#status { margin: 0; padding: 0 16px; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+	#loading.stopped #bar { display: none; }
+	@media (prefers-color-scheme: dark) {
+		#loading { background: #22262b; color: #e8eaed; }
+		#bar { background: #434a53; }
+		#fill { background: #5aa7e8; }
+	}
+</style>
+</head>
+<body>
+<div id="screen"></div>
+<div id="loading">
+	<img src="qelectrotech.png" width="128" height="128" alt="">
+	<h1>QElectroTech</h1>
+	<div id="bar" role="progressbar" aria-label="QElectroTech" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+	<p id="status" aria-live="off"></p>
+	<noscript>QElectroTech needs JavaScript.</noscript>
+</div>
+
+<script>
+	const loading = document.getElementById('loading');
+	const bar = document.getElementById('bar');
+	const fill = document.getElementById('fill');
+	const statusText = document.getElementById('status');
+
+	const french = (navigator.language || '').toLowerCase().startsWith('fr');
+	const texts = french ? {
+		download: 'Téléchargement :', unit: 'Mo', start: 'Démarrage de QElectroTech…',
+		exit: 'QElectroTech est fermé.', error: 'QElectroTech ne peut pas démarrer :',
+		stopped: 'QElectroTech s\'est arrêté :'
+	} : {
+		download: 'Downloading:', unit: 'MB', start: 'Starting QElectroTech…',
+		exit: 'QElectroTech is closed.', error: 'QElectroTech cannot start:',
+		stopped: 'QElectroTech has stopped:'
+	};
+	if (french) document.documentElement.lang = 'fr';
+
+		//The size of each file once unpacked, written here by the build
+		//script: a server which compresses them announces another one
+	const files = {
+		'qelectrotech.wasm': {size: Number('@WASM_SIZE@'), done: 0},
+		'qelectrotech.data': {size: Number('@DATA_SIZE@'), done: 0}
+	};
+	let started = false;
+
+	function showDownload() {
+		if (started) return;
+		let done = 0, size = 0;
+		for (const file of Object.values(files)) {
+			done += Math.min(file.done, file.size);
+			size += file.size;
+		}
+		const percent = Math.floor(100 * done / size);
+		if (percent >= 100) {
+			showStart();
+			return;
+		}
+		fill.style.transform = `translateX(${percent - 100}%)`;
+		bar.setAttribute('aria-valuenow', percent);
+		const mb = bytes => (bytes / 1e6).toFixed(0);
+		statusText.textContent = `${texts.download} ${percent} % (${mb(done)} / ${mb(size)} ${texts.unit})`;
+	}
+
+	function showStart() {
+		if (started) return;
+		started = true;
+		fill.style.transform = '';
+		bar.classList.add('busy');
+		bar.removeAttribute('aria-valuenow');
+		statusText.textContent = texts.start;
+	}
+
+	function showStopped(text) {
+		started = true;
+		loading.classList.add('stopped');
+		loading.hidden = false;
+		statusText.textContent = text;
+	}
+
+		//Emscripten downloads both files with fetch(). The answer goes to it
+		//as it came; what is counted is a copy, read beside it.
+	const plainFetch = window.fetch.bind(window);
+	window.fetch = async (resource, options) => {
+		const response = await plainFetch(resource, options);
+		const url = new URL(resource.url ?? resource, location.href);
+		const file = files[url.pathname.split('/').pop()];
+		if (file && response.ok && response.body) count(file, response.clone());
+		return response;
+	};
+
+	async function count(file, response) {
+		try {
+			const reader = response.body.getReader();
+			for (;;) {
+				const {done, value} = await reader.read();
+				if (done) break;
+				file.done += value.length;
+				showDownload();
+			}
+			file.done = file.size;
+			showDownload();
+		} catch (e) {
+				//Only the bar stops: Emscripten reports a failed download
+		}
+	}
+
+		//Until the browser has drawn the page; a hidden tab draws nothing,
+		//so not for ever
+	function drawn() {
+		return new Promise(resolve => {
+			requestAnimationFrame(() => requestAnimationFrame(resolve));
+			setTimeout(resolve, 200);
+		});
+	}
+
+	async function start() {
+		showDownload();
+		try {
+			await qtLoad({qt: {
+				containerElements: [document.getElementById('screen')],
+				entryFunction: async config => {
+					const instance = await window.@ENTRY@(config);
+						//main() comes next and keeps the page busy
+					showStart();
+					await drawn();
+					return instance;
+				},
+				onExit: exit => showStopped(exit.crashed
+					? `${texts.stopped} ${exit.text ?? ''}` : texts.exit)
+			}});
+				//main() has opened its windows and waits for the user
+			await drawn();
+			if (!loading.classList.contains('stopped')) loading.hidden = true;
+		} catch (e) {
+			console.error(e);
+			showStopped(`${texts.error} ${e?.message ?? e}`);
+		}
+	}
+	window.addEventListener('load', start);
+</script>
+<script src="qelectrotech.js"></script>
+<script src="qtloader.js"></script>
+</body>
+</html>

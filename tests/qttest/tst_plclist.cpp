@@ -26,6 +26,7 @@
 #include "qetapptest.h"
 #include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "qetgraphicsitem/element.h"
+#include "qetinformation.h"
 #include "qetproject.h"
 #include "titleblockproperties.h"
 #include "undocommand/linkelementcommand.h"
@@ -178,6 +179,7 @@ private slots:
 		info.addValue(QStringLiteral("label"), QStringLiteral("A201"));
 		info.addValue(QStringLiteral("manufacturer"), QStringLiteral("Deos"));
 		info.addValue(QStringLiteral("designation"), QStringLiteral("DS-390036"));
+		info.addValue(QStringLiteral("ean"), QStringLiteral("4006381333931"));
 		card->setElementInformations(info);
 		QVERIFY(setCard(other, QStringLiteral("A202"), 2));
 
@@ -200,6 +202,21 @@ private slots:
 			QStringLiteral("A201|FACTORY|CP1|Deos|DS-390036|3|AI|1|SILO LEVEL"),
 			QStringLiteral("A202|FACTORY|CP1|||1|DI|I:2/0|FUNCTION 1"),
 			QStringLiteral("A202|FACTORY|CP1|||2|DI|I:2/1|FUNCTION 2")}));
+
+			//The EAN of the card, which the dialog offers too
+		const QStringList eans = rows(project, QStringLiteral(
+			"SELECT ean FROM qet_plc_list "
+			"ORDER BY structure_id, plc_uuid, entry"), &error);
+		QVERIFY2(error.isEmpty(), qPrintable(error));
+		QCOMPARE(eans.value(0), QStringLiteral("4006381333931"));
+		QCOMPARE(eans.value(4), QString());
+		PlcQueryWidget dialog;
+		QStringList offered;
+		for (auto *offers : dialog.findChildren<QListWidget *>())
+			for (int row = 0 ; row < offers->count() ; ++row)
+				offered << offers->item(row)->text();
+		QVERIFY(offered.contains(QETInformation::translatedInfoKey(
+									 QStringLiteral("ean"))));
 
 			//Only the drawn channel has a place; the ones no symbol is
 			//drawn for keep the empty columns

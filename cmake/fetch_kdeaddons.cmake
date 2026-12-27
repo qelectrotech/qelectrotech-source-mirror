@@ -73,21 +73,24 @@ if(BUILD_WITH_KF)
       set(BUILD_QCH OFF)
       set(BUILD_SHARED_LIBS OFF)
 
+      # From KDE's own mirrors on GitHub: invent.kde.org at times refuses
+      # GitHub's build machines (error 403), which fails every CI run. The
+      # commits pinned above are the same on both.
       FetchContent_Declare(
         ecm
-        GIT_REPOSITORY https://invent.kde.org/frameworks/extra-cmake-modules.git
+        GIT_REPOSITORY https://github.com/KDE/extra-cmake-modules.git
         GIT_TAG        ${KF_ECM_GIT_COMMIT})
       FetchContent_MakeAvailable(ecm)
 
       FetchContent_Declare(
         kcoreaddons
-        GIT_REPOSITORY https://invent.kde.org/frameworks/kcoreaddons.git
+        GIT_REPOSITORY https://github.com/KDE/kcoreaddons.git
         GIT_TAG        ${KF_KCOREADDONS_GIT_COMMIT})
       FetchContent_MakeAvailable(kcoreaddons)
 
       FetchContent_Declare(
         kwidgetsaddons
-        GIT_REPOSITORY https://invent.kde.org/frameworks/kwidgetsaddons.git
+        GIT_REPOSITORY https://github.com/KDE/kwidgetsaddons.git
         GIT_TAG        ${KF_KWIDGETSADDONS_GIT_COMMIT})
       FetchContent_MakeAvailable(kwidgetsaddons)
     endfunction()

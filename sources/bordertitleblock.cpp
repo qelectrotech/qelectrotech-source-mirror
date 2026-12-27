@@ -1456,6 +1456,7 @@ void BorderTitleBlock::setFolioData(
 
 	// regenerate the content of the folio field
 	// regenere le contenu du champ folio
+	const QString previous_folio = btb_final_folio_;
 	btb_final_folio_ = folio();
 
 	if (btb_final_folio_.contains("%autonum")){
@@ -1468,6 +1469,9 @@ void BorderTitleBlock::setFolioData(
 	storeFolioNumber();
 
 	updateDiagramContextForTitleBlock(project_properties);
+	if (btb_final_folio_ != previous_folio) {
+		emit finalFolioChanged();
+	}
 }
 
 /**

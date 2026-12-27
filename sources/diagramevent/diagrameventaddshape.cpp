@@ -277,8 +277,15 @@ void DiagramEventAddShape::mousePressEvent(QGraphicsSceneMouseEvent *event)
 			if (m_shape_item->shapeType() == QetShapeItem::Rectangle || m_shape_item->shapeType() == QetShapeItem::Ellipse) {
 				m_shape_item->setRect(m_shape_item->rect().normalized());
 			}
-			shapeDrawn(m_shape_item);
-			m_diagram->undoStack().push (new AddGraphicsObjectCommand(m_shape_item, m_diagram));
+				//The step to push holds the add of the shape, or is null
+				//when the subclass refused the shape after all: then it
+				//comes off the folio again and nothing is added
+			if (QUndoCommand *step = shapeDrawn(m_shape_item)) {
+				m_diagram->undoStack().push(step);
+			} else {
+				m_diagram->removeItem(m_shape_item);
+				delete m_shape_item;
+			}
 			m_shape_item = nullptr; //< set to nullptr for create new shape at next left clic
 			hideCenterMarker();
 			updateCreationHint();
@@ -546,6 +553,19 @@ QString DiagramEventAddShape::afterClickHint() const
 QetShapeItem *DiagramEventAddShape::createShapeItem(QPointF p1, QPointF p2, QetShapeItem::ShapeType shape_type)
 {
 	return new QetShapeItem(p1, p2, shape_type);
+}
+
+/**
+	@brief DiagramEventAddShape::shapeDrawn
+	@return the undo step holding the add of @a shape: the plain add of
+	it, which is all a shape made on its own needs. A subclass which
+	makes something else with the shape -- a shield with its connection
+	point -- builds a step of its own to hold all of it, or returns null
+	to refuse the shape.
+*/
+QUndoCommand *DiagramEventAddShape::shapeDrawn(QetShapeItem *shape)
+{
+	return new AddGraphicsObjectCommand(shape, m_diagram);
 }
 
 /**

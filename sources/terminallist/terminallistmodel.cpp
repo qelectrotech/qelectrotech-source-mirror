@@ -495,6 +495,8 @@ void TerminalListModel::connectProject()
 			this, &TerminalListModel::scheduleRefresh);
 	connect(m_project, &QETProject::projectDiagramsOrderChanged,
 			this, &TerminalListModel::scheduleRefresh);
+	connect(m_project, &QETProject::terminalSidesChanged,
+			this, &TerminalListModel::scheduleRefresh);
 }
 
 /**

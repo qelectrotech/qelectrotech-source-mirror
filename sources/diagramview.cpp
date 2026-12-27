@@ -26,6 +26,7 @@
 #include "ui/multielementinfowidget.h"
 #include "autoNum/ui/pastenumberingimport.h"
 #include "cellruler.h"
+#include "cutpaste.h"
 #include "lastusedstyle.h"
 #include "utils/colordialogdoubleclick.h"
 #include "qetproject.h"
@@ -33,6 +34,7 @@
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 
+#include <QScopedValueRollback>
 #include <QActionGroup>
 #include <algorithm>
 #include "diagramcommands.h"
@@ -89,9 +91,11 @@
 #include "qetversion.h"
 #include <QApplication>
 #include <QDropEvent>
+#include <QMdiSubWindow>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPointer>
+#include <QScrollBar>
 #include <QSet>
 #include <QUuid>
 #include <algorithm>
@@ -151,7 +155,8 @@ DiagramView::DiagramView(Diagram *diagram, QWidget *parent) :
 	m_diagram -> project() -> undoStack() -> setClean();
 	setWindowIcon(QET::Icons::QETLogo);
 	setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
-	setResizeAnchor(QGraphicsView::AnchorUnderMouse);
+		//A resize leaves the scroll bars to resizeEvent()
+	setResizeAnchor(QGraphicsView::NoAnchor);
 	setAlignment(Qt::AlignLeft | Qt::AlignTop);
 	setSelectionMode();
 	adjustSceneRect();
@@ -734,8 +739,8 @@ void DiagramView::zoomToRect(const QRectF &rect)
 {
 	fitInView(rect, Qt::KeepAspectRatio);
 		//Zooming in makes the scroll bars appear, which resizes the viewport
-		//from a queued call; that resize is anchored under the mouse and
-		//would scroll away from rect, so center again once it has run.
+		//from a queued call; that resize keeps the top left corner, not the
+		//center, so center again once it has run.
 	QMetaObject::invokeMethod(this, [this, rect]() {
 		centerOn(rect.center());
 	}, Qt::QueuedConnection);
@@ -764,7 +769,8 @@ void DiagramView::centerOnCursor()
 */
 void DiagramView::cut()
 {
-	copy();
+	const QUuid mark = CutPaste::keepsLinks() ? QUuid::createUuid() : QUuid();
+	copySelection(mark);
 	DiagramContent cut_content(m_diagram);
 		//A cable line is not held by DiagramContent: it leaves with a
 		//command of its own, which takes the cable itself away too when
@@ -784,13 +790,17 @@ void DiagramView::cut()
 	m_diagram -> clearSelection();
 
 	if (cable_cut.isEmpty() && bridge_cut.isEmpty()) {
-		m_diagram -> undoStack().push(new CutDiagramCommand(m_diagram, cut_content));
+		auto *cut_command = new CutDiagramCommand(m_diagram, cut_content);
+		cut_command->setMark(mark);
+		m_diagram -> undoStack().push(cut_command);
 		return;
 	}
 
 	QUndoCommand *command = nullptr;
 	if (cut_content.count()) {
-		command = new CutDiagramCommand(m_diagram, cut_content);
+		auto *cut_command = new CutDiagramCommand(m_diagram, cut_content);
+		cut_command->setMark(mark);
+		command = cut_command;
 	}
 	if (!cable_cut.isEmpty()) {
 		command = batchWith(command, new RemoveCableCommand(m_diagram, cable_cut));
@@ -807,13 +817,24 @@ void DiagramView::cut()
 */
 void DiagramView::copy()
 {
+	copySelection(QUuid());
+}
+
+/**
+	@brief DiagramView::copySelection
+	Put the selection on the clipboard
+	@param cut : the mark of the cut it is for (CutPaste), null for a copy
+*/
+void DiagramView::copySelection(const QUuid &cut)
+{
 	QClipboard *clipboard = QApplication::clipboard();
-	QDomDocument document = m_diagram -> toXml(false, true);
-		//A drawn cable line is not one of the folio's items -- the cable
-		//owns it -- so it travels in a block of its own, beside the XML
-		//of the folio rather than in it.
-	CableCopy::write(m_diagram, document);
-	BridgeCopy::write(m_diagram, document);
+		//The cable and bridge lines are not the folio's items, so
+		//toXml() writes none of them: the fragment carries them in
+		//blocks of their own, beside the XML of the folio
+	QDomDocument document = m_diagram->selectionFragment();
+	if (!cut.isNull()) {
+		CutPaste::mark(document, cut, m_diagram->project());
+	}
 	QString content_clipboard = document.toString(4);
 	if (clipboard -> supportsSelection()) clipboard -> setText(content_clipboard, QClipboard::Selection);
 	clipboard -> setText(content_clipboard);
@@ -834,6 +855,7 @@ void DiagramView::paste(const QPointF &pos, QClipboard::Mode clipboard_mode) {
 	QDomDocument document_xml;
 	if (!document_xml.setContent(text_clipboard)) return;
 
+	const bool move = CutPaste::isMove(m_diagram->project(), document_xml);
 	DiagramContent content_pasted;
 		//A cable line is not part of a DiagramContent: it comes back
 		//through its own list, carrying the colour labels it was copied
@@ -861,7 +883,8 @@ void DiagramView::paste(const QPointF &pos, QClipboard::Mode clipboard_mode) {
 		for (const CableCopy::Wired &line : std::as_const(wired)) {
 			if (!line.part) continue;
 			auto *added = new AddCableCommand(line.part->cable(), line.part.data(),
-											  m_diagram, true, line.taken);
+											  m_diagram, CableCopy::ownsCable(line),
+											  line.taken);
 			added->setText(QCoreApplication::translate("CableCopy", "Paste a cable"));
 			cable_commands << added;
 		}
@@ -890,7 +913,7 @@ void DiagramView::paste(const QPointF &pos, QClipboard::Mode clipboard_mode) {
 	}
 PasteNumberingImport::push(this, m_diagram, content_pasted,
 								   PasteNumberingImport::copiedBy(document_xml),
-								   cable_commands + bridge_commands);
+								   cable_commands + bridge_commands, move);
 			//The stack has just renewed the identity of a pasted
 			//conductor: the cores are pointed at the wires again and
 			//the cable fields written out once more, so the entries
@@ -1036,9 +1059,7 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 
 	// Mirrors copy(), but does not touch the system clipboard: Ctrl+D
 	// should not clobber whatever the user last copied with Ctrl+C.
-	QDomDocument document = m_diagram->toXml(false, true);
-	CableCopy::write(m_diagram, document);
-	BridgeCopy::write(m_diagram, document);
+	QDomDocument document = m_diagram->selectionFragment();
 
 	DiagramContent pasted;
 	QList<CablePart *> cable_pasted;
@@ -1070,6 +1091,12 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 	for (QGraphicsItem *item : pasted.items(movable)) {
 		follow(item);
 		item->setPos(item->pos() + offset);
+	}
+	if (m_diagram->project()->keepsWireRoutes()) {
+		for (Conductor *conductor : pasted.conductors(DiagramContent::AnyConductor)) {
+			conductor->translateRoute(offset);
+			conductor->updatePath();
+		}
 	}
 		//The new line is stamped beside the original like everything
 		//else -- and only after that, because where each colour label
@@ -1103,7 +1130,8 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 	for (const CableCopy::Wired &line : std::as_const(wired)) {
 		if (!line.part) continue;
 		auto *added = new AddCableCommand(line.part->cable(), line.part.data(),
-										  m_diagram, true, line.taken);
+										  m_diagram, CableCopy::ownsCable(line),
+										  line.taken);
 		added->setText(QCoreApplication::translate("CableCopy", "Duplicate a cable"));
 		command = batchWith(command, added);
 	}
@@ -3208,10 +3236,22 @@ void DiagramView::updateCellRulers()
 	if (margins != viewportMargins()) {
 		const QPointF origin = mapToScene(viewport()->rect().center());
 		const QPoint before = viewport()->mapToGlobal(mapFromScene(origin));
+		const QPointF corner = wantedOrigin();
+		const QPoint place = viewport()->pos();
 		setViewportMargins(margins);
-		const QPoint moved = viewport()->mapToGlobal(mapFromScene(origin)) - before;
-		horizontalScrollBar()->setValue(horizontalScrollBar()->value() + moved.x());
-		verticalScrollBar()->setValue(verticalScrollBar()->value() + moved.y());
+		if (!isVisible()) {
+				//The resize only comes when the folio is shown, by then maybe
+				//in a sub-window: done now, and noted not to be done twice
+			const QPoint moved = viewport()->pos() - place;
+			keepStill(corner, moved);
+			if (m_place) {
+				*m_place += moved;
+			}
+		} else {
+			const QPoint moved = viewport()->mapToGlobal(mapFromScene(origin)) - before;
+			horizontalScrollBar()->setValue(horizontalScrollBar()->value() + moved.x());
+			verticalScrollBar()->setValue(verticalScrollBar()->value() + moved.y());
+		}
 	}
 	placeCellRulers();
 	m_top_ruler->update();
@@ -3254,6 +3294,141 @@ bool DiagramView::viewportEvent(QEvent *event)
 		m_pointer = Pointer::System;
 	}
 	return PaletteGraphicsView::viewportEvent(event);
+}
+
+/**
+	@brief DiagramView::moveSinceLastResize
+	Note where the viewport stands in the window.
+	@return how far it moved there since the last call: a dock on the left,
+	a toolbar above or a ruler took or left room. Nothing for a folio in a
+	sub-window, which is moved by hand.
+*/
+QPoint DiagramView::moveSinceLastResize()
+{
+	const QWidget *sub = this;
+	while (sub && !qobject_cast<const QMdiSubWindow *>(sub)) {
+		sub = sub->parentWidget();
+	}
+		//In tabs, the sub-window fills the area, or more in a small window.
+		//Not isMaximized(): false while the sub-window is resized.
+	if (!isVisible() || (sub && sub->parentWidget()
+				 && !sub->geometry().contains(sub->parentWidget()->rect()))) {
+		m_place.reset();
+		return QPoint();
+	}
+
+	const QPoint place = viewport()->mapTo(window(), QPoint(0, 0));
+	const QPoint moved = m_place ? place - *m_place : QPoint();
+	m_place = place;
+	return moved;
+}
+
+/**
+	@brief DiagramView::resizeEvent
+	The drawing stays still on screen when a dock beside the view is
+	widened, narrowed or folded, as if the dock lay over it, as far as the
+	scroll bars allow. What they did not allow is caught up at the next
+	resize, so that folding and unfolding a dock changes nothing, unless
+	the folio was scrolled or zoomed in between.
+	@param event
+*/
+void DiagramView::resizeEvent(QResizeEvent *event)
+{
+	const QPointF origin = wantedOrigin();
+	const QPoint moved = moveSinceLastResize();
+	const QScopedValueRollback<bool> keeping(m_keeping_still, true);
+	PaletteGraphicsView::resizeEvent(event);
+	keepStill(origin, moved);
+}
+
+/**
+	@brief DiagramView::wantedOrigin
+	@return the point of the folio to keep at the top left corner: the one
+	the last resize or move wanted, unless scrolled or zoomed since
+*/
+QPointF DiagramView::wantedOrigin() const
+{
+	return m_resized_origin && viewportTransform() == m_resized_transform
+			? *m_resized_origin : mapToScene(QPoint(0, 0));
+}
+
+/**
+	@brief DiagramView::keepStill
+	Scroll so that the drawing stays where it was on screen.
+	@param origin the point of the folio which was at the top left corner
+	@param moved how far the viewport moved in the window
+*/
+void DiagramView::keepStill(const QPointF &origin, const QPoint &moved)
+{
+	const QScopedValueRollback<bool> keeping(m_keeping_still, true);
+		//Measured, as the scroll bars may already have moved
+	const QPoint shift = mapFromScene(origin) + moved;
+	m_resized_origin = mapToScene(shift);
+	horizontalScrollBar()->setValue(horizontalScrollBar()->value()
+					+ (isRightToLeft() ? -shift.x() : shift.x()));
+	verticalScrollBar()->setValue(verticalScrollBar()->value() + shift.y());
+	m_resized_transform = viewportTransform();
+}
+
+/**
+	@brief DiagramView::showEvent
+	What is around the folio may have moved while another one was shown:
+	caught up now, so that the drawing is where it was on screen.
+*/
+void DiagramView::showEvent(QShowEvent *event)
+{
+	PaletteGraphicsView::showEvent(event);
+	keepStillAfterMove();
+}
+
+/**
+	@brief DiagramView::scrollContentsBy
+	Scrolled by the user or by a command: the next resize has nothing left
+	to catch up, even if the folio is scrolled back to the same place.
+*/
+void DiagramView::scrollContentsBy(int dx, int dy)
+{
+	if (!m_keeping_still) {
+		m_resized_origin.reset();
+	}
+	PaletteGraphicsView::scrollContentsBy(dx, dy);
+}
+
+/**
+	@brief DiagramView::eventFilter
+	The view can move in the window without a resize, as when a toolbar
+	goes from the top to the bottom: what moves is then a widget around
+	it. Looked at once the layout is done, as a resize may follow.
+*/
+bool DiagramView::eventFilter(QObject *watched, QEvent *event)
+{
+	if (event->type() == QEvent::Move && !m_move_noted && watched->isWidgetType()) {
+		const auto *widget = static_cast<const QWidget *>(watched);
+		if (!widget->isWindow() && widget->isAncestorOf(this)) {
+			m_move_noted = true;
+			QMetaObject::invokeMethod(this, &DiagramView::keepStillAfterMove,
+						  Qt::QueuedConnection);
+		}
+	}
+	return PaletteGraphicsView::eventFilter(watched, event);
+}
+
+/**
+	@brief DiagramView::keepStillAfterMove
+	Nothing to do if a resize came with the move and saw to it. A folio
+	not shown waits for showEvent().
+*/
+void DiagramView::keepStillAfterMove()
+{
+	m_move_noted = false;
+	if (!isVisible()) {
+		return;
+	}
+	const QPointF origin = wantedOrigin();
+	const QPoint moved = moveSinceLastResize();
+	if (!moved.isNull()) {
+		keepStill(origin, moved);
+	}
 }
 
 /**
@@ -3476,6 +3651,7 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_select_same_symbols;
 			list << qde->m_show_as_dot;
 			list << qde->m_replace_symbols;
+			list << qde->m_join_terminal;
 			list << qde->m_make_circuit_type;
 			list << qde->m_detach_circuit_instance;
 			list << qde->m_add_pin_table;
@@ -4081,7 +4257,11 @@ void DiagramView::createTemplateFromSelection()
 
 	qDebug() << "Will save template to:" << template_location.path();
 
-	QDomDocument content_xml = m_diagram->toXml(false, true);
+		//The template is a copy of the selection, written the way copy()
+		//writes one -- cable lines and bridge lines in blocks of their
+		//own, or the template would come out without them and be placed
+		//without them too
+	QDomDocument content_xml = m_diagram->selectionFragment();
 
 	QDomDocument macro_doc;
 	QDomElement root = macro_doc.createElement("qet_macro");

@@ -103,7 +103,9 @@ class QetGraphicsTableItem : public QetGraphicsItem
 		int minimumRowHeight() const;
 
 		QDomElement toXml(QDomDocument &dom_document) const;
-		void fromXml(const QDomElement &dom_element);
+		QDomElement modelToXml(QDomDocument &dom_document) const;
+		void fromXml(const QDomElement &dom_element, bool copy = false);
+		static void chainCopies(const QList<QetGraphicsTableItem *> &copies);
 		static QString xmlTagName() {return QString("graphics_table");}
 		virtual bool toDXF (const QString &filepath);
 
@@ -172,7 +174,11 @@ class QetGraphicsTableItem : public QetGraphicsItem
 		QString m_name;
 		QUuid
 		m_uuid = QUuid::createUuid(),
-		m_pending_previous_table_uuid;
+		m_pending_previous_table_uuid,
+			//The table this one was copied from, and the one before that
+			//(chainCopies())
+		m_copied_uuid,
+		m_copied_previous_uuid;
 };
 
 #endif // QetGraphicsTableItem_H

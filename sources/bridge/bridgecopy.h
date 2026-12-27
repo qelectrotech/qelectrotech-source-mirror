@@ -47,6 +47,12 @@ namespace BridgeCopy
 		///Put the bridge lines selected on @a diagram into @a document
 	void write(Diagram *diagram, QDomDocument &document);
 
+		///Put every bridge line @a diagram holds into @a document: a copy
+		///of the whole folio takes its lines with it whatever is selected
+		///on it, which for a folio duplicated from the project tree is
+		///nothing at all
+	void writeFolio(Diagram *diagram, QDomDocument &document);
+
 		/**
 			Build new bridges of their own for the lines @a root holds,
 			their lines on @a diagram at the very coordinates they were

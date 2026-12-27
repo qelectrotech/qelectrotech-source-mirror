@@ -70,7 +70,7 @@ namespace CircuitCheck
 		/// description, designation, comment or label ("C16", "10 A")
 	double ratedCurrentOf(Element *element);
 		/// The cross-section in mm² written in @p text ("1,5", "2.5 mm²",
-		/// "3x1,5"), 0 when none
+		/// "3x1,5", "3G1,5"), 0 when none
 	double sectionOf(QString text);
 		/// Iz in A of a PVC insulated copper wire of @p mm2, reference
 		/// method B1, three loaded conductors, at 40 °C; 0 below 1.5 mm²

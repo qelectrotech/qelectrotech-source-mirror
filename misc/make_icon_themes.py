@@ -180,6 +180,8 @@ SVGS = [
     "qet/scalable/align-vertical-bottom.svg",
     "qet/scalable/align-vertical-center.svg",
     "qet/scalable/align-vertical-top.svg",
+    "qet/scalable/branches-spread.svg",
+    "qet/scalable/branches-straighten.svg",
     "qet/scalable/wires-separate.svg",
     "qet/scalable/bridge.svg",
     "qet/scalable/diagram.svg",
@@ -189,7 +191,9 @@ SVGS = [
     "qet/scalable/folio-properties.svg",
     "qet/scalable/generic-device.svg",
     "qet/scalable/label.svg",
+    "qet/scalable/online-catalog.svg",
     "qet/scalable/pdf-import.svg",
+    "qet/scalable/shield.svg",
     "qet/scalable/snap-to-grid.svg",
 ]
 

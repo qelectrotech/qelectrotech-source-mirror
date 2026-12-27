@@ -19,6 +19,7 @@
 #ifndef LISTQUERYWIDGET_H
 #define LISTQUERYWIDGET_H
 
+#include "../../dataBase/projectdatabase.h"
 #include <factory/ui/tablevariables.h>
 #include <qetgraphicsitem/ViewItem/projectdbmodel.h>
 
@@ -120,9 +121,9 @@ class ListQueryWidget : public QWidget, public TitleVariablesSource
 				"FROM terminal t "
 				"LEFT JOIN ends e ON e.terminal_uuid = t.uuid AND e.element_uuid = t.element_uuid "
 				"LEFT JOIN qet_wires w ON w.wire_uuid = e.wire_uuid "
-				"WHERE t.element_uuid = '%1' "
+				"WHERE t.element_uuid = '%1' AND %2 "
 				"ORDER BY t.terminal_index, t.name, w.folio_number, w.wire_number")
-				.arg(device.toString());
+				.arg(device.toString(), projectDataBase::electricalWireSql(QStringLiteral("w.medium")));
 		}
 
 		static QString modelIdentifier(Kind kind)
@@ -225,7 +226,10 @@ class ListQueryWidget : public QWidget, public TitleVariablesSource
 						"COALESCE(w.folio_number, '') AS folio_number "
 						"FROM qet_wires w LEFT JOIN core k ON k.wire_uuid = w.wire_uuid "
 						"WHERE w.from_device_uuid IS NOT NULL AND w.to_device_uuid IS NOT NULL "
-						"ORDER BY w.folio_number, "
+							//No pipe and no signal line: they are no wires
+						"AND ")
+						+ projectDataBase::electricalWireSql(QStringLiteral("w.medium"))
+						+ QStringLiteral(" ORDER BY w.folio_number, "
 						"CASE WHEN w.wire_number GLOB '[0-9]*' THEN 0 ELSE 1 END, "
 						"CAST(w.wire_number AS INTEGER), w.wire_number");
 				case Plc:

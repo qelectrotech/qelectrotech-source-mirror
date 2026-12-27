@@ -64,6 +64,7 @@ class MaterialSelectionDialog : public QDialog
 		void on_m_duplicate_entry_btn_clicked();
 		void on_m_remove_entry_btn_clicked();
 		void on_m_import_btn_clicked();
+		void on_m_online_catalog_btn_clicked();
 		void on_m_export_btn_clicked();
 		void on_m_settings_btn_clicked();
 		void on_m_save_entry_btn_clicked();

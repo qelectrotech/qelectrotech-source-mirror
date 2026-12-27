@@ -216,6 +216,16 @@ void MultiElementInfoWidget::setElements(const QList<Element *> &elements, int o
 	}
 	m_other_items = other_items;
 
+		//The project draws the names of its terminals another way: the
+		//"Show name" box says what is drawn
+	disconnect(m_labelling_connection);
+	const Diagram *d = elements.isEmpty() ? nullptr : elements.first()->diagram();
+	if (d && d->project()) {
+		m_labelling_connection = connect(
+					d->project(), &QETProject::terminalLabellingChanged,
+					this, &MultiElementInfoWidget::elementInfoChanged);
+	}
+
 	updateUi();
 }
 
@@ -329,6 +339,12 @@ QUndoCommand *MultiElementInfoWidget::associatedUndo() const
 					new_info.remove(flag->key);
 				}
 			} else if (flag->key == OUTSIDE_BOX && !flag->check->isChecked()) {
+				new_info.remove(flag->key);
+			} else if (flag->key == LABEL_SHOWN && flag->check->isChecked()
+					   && !(element->diagram() && element->diagram()->project()
+							&& element->diagram()->project()->terminalNameHidden())) {
+					//Shown is what a terminal without a choice is, unless
+					//the project hides the names
 				new_info.remove(flag->key);
 			} else {
 				new_info.addValue(flag->key, flagText(flag->check->isChecked()));
@@ -662,7 +678,8 @@ void MultiElementInfoWidget::fillRows()
 			const QVariant value = m_snapshot.value(element).value(flag->key);
 			const bool is_on = value.isValid()
 					? QET::infoFlagIsTrue(value.toString())
-					: flagDefaultIsOn(flag->key);
+					: (flag->key == LABEL_SHOWN ? element->labelShown()
+												: flagDefaultIsOn(flag->key));
 			if (is_on) {
 				++on;
 			}

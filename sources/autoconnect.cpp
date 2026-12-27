@@ -264,9 +264,13 @@ void makeWire(State &s, Terminal *a, Terminal *b, QUndoCommand *parent)
 	}
 	if (same) {
 			//A new conductor is never born blocking
-		conductor->setProperties(props.withoutBlock());
+		ConductorProperties inherited = props.withoutBlock();
+			//Nor the section a cable gives its core: the new wire is no core
+		inherited.dropCableSection();
+		conductor->setProperties(inherited);
 	} else {
-		conductor->setProperties(diagram->defaultConductorProperties);
+		conductor->setProperties(ConductorProperties::defaultsFor(
+				conductor->medium(), diagram->defaultConductorProperties));
 			//An empty side of a function separated terminal element takes
 			//what the separation lets through from its other side (@see
 			//Conductor::applySeparatedNodePropertiesIfEmpty)

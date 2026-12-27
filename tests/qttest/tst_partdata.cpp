@@ -17,6 +17,7 @@
 */
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "bomexport.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
@@ -93,26 +94,27 @@ class tst_partdata : public QObject
 		info.addValue(QStringLiteral("depth"), QStringLiteral("73"));
 		info.addValue(QStringLiteral("unit_price"), QStringLiteral("38.90"));
 		info.addValue(QStringLiteral("labour_time"), QStringLiteral("0.25"));
+		info.addValue(QStringLiteral("ean"), QStringLiteral("4006381333931"));
 		k1->setElementInformations(info);
 		info = k2->elementInformations();
 		info.addValue(QStringLiteral("label"), QStringLiteral("-K2"));
 		k2->setElementInformations(info);
 	}
 
-		//"label|width|height|depth|unit_price|labour_time" of each row of
+		//"label|width|height|depth|unit_price|labour_time|ean" of each row of
 		//the parts list of @p project
 	static QStringList partsList(QETProject &project)
 	{
 		project.dataBase()->updateDB();
 		QString error;
 		QSqlQuery query = project.dataBase()->newQuery(QStringLiteral(
-			"SELECT label, width, height, depth, unit_price, labour_time "
+			"SELECT label, width, height, depth, unit_price, labour_time, ean "
 			"FROM element_nomenclature_view ORDER BY label"), &error);
 		if (!error.isEmpty()) return {error};
 		QStringList rows;
 		while (query.next()) {
 			QStringList row;
-			for (int i = 0 ; i < 6 ; ++i) row << query.value(i).toString();
+			for (int i = 0 ; i < 7 ; ++i) row << query.value(i).toString();
 			rows << row.join(QLatin1Char('|'));
 		}
 		return rows;
@@ -120,11 +122,28 @@ class tst_partdata : public QObject
 
 	static QStringList expected()
 	{
-		return {QStringLiteral("-K1|45|57.5|73|38.90|0.25"),
-				QStringLiteral("-K2|||||")};
+		return {QStringLiteral("-K1|45|57.5|73|38.90|0.25|4006381333931"),
+				QStringLiteral("-K2||||||")};
 	}
 
 private slots:
+		//A terminal known by its EAN only is a part, not a junction
+	void anEanIsNoJunction()
+	{
+		QETProject project;
+		QString error;
+		QSqlQuery query = project.dataBase()->newQuery(
+			QStringLiteral("SELECT ean FROM (SELECT 'terminal' AS element_type, "
+						   "'' AS label, '' AS designation, '' AS manufacturer, "
+						   "'' AS manufacturer_reference, '4006381333931' AS ean "
+						   "UNION ALL SELECT 'terminal', '', '', '', '', NULL) WHERE ")
+				+ BomExport::junctionFilter(), &error);
+		QCOMPARE(error, QString());
+		QVERIFY(query.next());
+		QCOMPARE(query.value(0).toString(), QStringLiteral("4006381333931"));
+		QVERIFY(!query.next());
+	}
+
 	void initTestCase()
 	{
 		QVERIFY(m_dir.isValid());
@@ -189,6 +208,7 @@ private slots:
 		const QByteArray xml = saved.readAll();
 		QVERIFY(!xml.contains("unit_price"));
 		QVERIFY(!xml.contains("labour_time"));
+		QVERIFY(!xml.contains("\"ean\""));
 	}
 
 		//The material file carries them like the dimensions: they belong
@@ -203,6 +223,27 @@ private slots:
 			QVERIFY(QETInformation::isNumericInfoKey(column));
 			QVERIFY(!QETInformation::translatedInfoKey(column).isEmpty());
 		}
+	}
+
+		//The EAN is filled from the EAN column of the material file, else
+		//from the GTIN column of the online catalogue; an article without
+		//one takes the old one away, a file which knows neither does not
+	void anArticleBringsItsEan()
+	{
+		const QString key = QStringLiteral("ean");
+		QVERIFY(MaterialList::columnsForBlock(0).contains(key));
+		QVERIFY(MaterialList::isArticleBound(key));
+		MaterialRecord record;
+		record.setValue(QStringLiteral("designation"), QStringLiteral("A1"));
+		QVERIFY(!MaterialList::elementInfoFor(record, 0).contains(key));
+		record.setValue(QStringLiteral("GTIN"), QString());
+		QVERIFY(MaterialList::elementInfoFor(record, 0).contains(key));
+		QCOMPARE(MaterialList::elementInfoFor(record, 0).value(key), QString());
+		record.setValue(QStringLiteral("GTIN"), QStringLiteral("4006381333931"));
+		QCOMPARE(MaterialList::elementInfoFor(record, 0).value(key), QStringLiteral("4006381333931"));
+		record.setValue(key, QStringLiteral("5901234123457"));
+		QCOMPARE(MaterialList::elementInfoFor(record, 0).value(key), QStringLiteral("5901234123457"));
+		QVERIFY(!MaterialList::elementInfoFor(record, 1).contains(key));
 	}
 
 		//A size takes two decimals; a price or a time takes four, for a

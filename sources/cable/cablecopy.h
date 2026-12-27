@@ -57,13 +57,26 @@ namespace CableCopy
 		///Put the cable lines selected on @a diagram into @a document
 	void write(Diagram *diagram, QDomDocument &document);
 
+		///Put every cable line @a diagram holds into @a document: a copy
+		///of the whole folio takes its lines with it whatever is selected
+		///on it, which for a folio duplicated from the project tree is
+		///nothing at all
+	void writeFolio(Diagram *diagram, QDomDocument &document);
+
 		///Build new cables of their own for the lines @a root holds,
 		///at the coordinates the fragment carries, with the colour
 		///labels of the copied section carried over as they were.
+		///Sections of one cable in @a root become one cable in the copy,
+		///the way the lines of one bridge already do (BridgeCopy::read).
+		///A caller which reads several fragments as one copy -- a plant
+		///copied folio by folio -- passes the same @a shared map every
+		///time, so a cable running over two of those folios stays one
+		///cable in the copy rather than one per folio.
 		///Nothing is asked and no wire is taken yet: that needs the
 		///place the lines have really been put at, which only the
 		///caller knows
-	QList<CablePart *> read(Diagram *diagram, const QDomElement &root);
+	QList<CablePart *> read(Diagram *diagram, const QDomElement &root,
+							QHash<QUuid, Cable *> *shared = nullptr);
 
 		///One core of a line, and the wire it was given
 	struct Bound
@@ -106,6 +119,15 @@ namespace CableCopy
 	QList<Wired> wire(Diagram *diagram,
 					  const QList<CablePart *> &parts,
 					  const QList<Conductor *> &fresh);
+
+		///Whether the command for @a line may take its cable into the
+		///project and move the numbering rule on: true for the first
+		///section of each cable only, so a cable drawn in several
+		///sections spends one number rather than one per section
+		///(AddCableCommand, own_cable). Read from the cable rather than
+		///from the batch, because the sections of one cable can arrive
+		///in more than one batch -- a plant copied folio by folio.
+	bool ownsCable(const Wired &line);
 
 		///Point the cores @a wired lists at the wires they were given,
 		///again: putting the copy on the undo stack may have renewed

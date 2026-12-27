@@ -64,12 +64,13 @@ void SmartDeviceTest::defaultQueryAndCsv()
 			"manufacturer_reference TEXT, model TEXT, description TEXT, "
 			"category TEXT, quantity TEXT, voltage_rating TEXT, "
 			"current_rating TEXT, folio TEXT, notes TEXT, "
-			"element_type TEXT, diagram_position INTEGER, position INTEGER)")));
+			"element_type TEXT, diagram_position INTEGER, position INTEGER, "
+			"ean TEXT)")));
 
 		QSqlQuery insert(db);
 		insert.prepare(QStringLiteral(
 			"INSERT INTO element_nomenclature_view VALUES "
-			"(?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+			"(?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)"));
 		auto add = [&insert](const QString &tag, const QString &type, int page,
 						 int position, const QString &manufacturer) {
 			insert.bindValue(0, tag);

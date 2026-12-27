@@ -17,7 +17,10 @@
 */
 #include "elementspanelwidget.h"
 #include "autoNum/elementautonumschemecommand.h"
+#include "copyfragment.h"
+#include "devicebyid.h"
 #include "diagram.h"
+#include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "qetgraphicsitem/conductor.h"
 #include "editor/ui/qetelementeditor.h"
 #include "elementscategoryeditor.h"
@@ -31,7 +34,9 @@
 #include <QMessageBox>
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
+#include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
+#include "qetgraphicsitem/dimensionitem.h"
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "itemgroups.h"
@@ -687,6 +692,7 @@ void ElementsPanelWidget::duplicateDiagram()
 	QETProject *project = diagrams_to_duplicate.first()->project();
 	if (!project || project->isReadOnly()) return;
 
+	QList<QetGraphicsTableItem *> copied_tables;
 	for (Diagram *source_diagram : diagrams_to_duplicate) {
 
 		Diagram *new_diagram = project->addNewDiagram();
@@ -706,11 +712,16 @@ void ElementsPanelWidget::duplicateDiagram()
 		// internally calls correctTextPos/restoreText for Slave,
 		// Report and ConductorDefinition elements — producing correct
 		// text positions in the XML. No manual correctTextPos/restoreText
-		// needed.
-		QDomDocument doc = source_diagram->toXml(true, true);
+		// needed. The fragment carries the cable and bridge lines of the
+		// folio as well, which Diagram::toXml() never writes — they are
+		// not its items — and CopyFragment::read() builds them below.
+		QDomDocument doc = source_diagram->folioFragment();
 		QDomElement diagram_elmt = doc.documentElement();
 
-		new_diagram->fromXml(diagram_elmt, QPointF(0, 0), false, nullptr);
+		DiagramContent folio_content;
+		CopyFragment::Lines lines =
+				CopyFragment::read(new_diagram, diagram_elmt, QPointF(), folio_content);
+		copied_tables << folio_content.m_tables.toList();
 
 		QSettings settings;
 		bool erase_labels = settings.value(
@@ -788,6 +799,7 @@ void ElementsPanelWidget::duplicateDiagram()
 					dc.addValue("label", "");
 					dc.addValue("comment", "");
 					dc.addValue("location", "");
+					DeviceById::forgetWait(dc);
 					changed = true;
 
 					for (const QString &key : {
@@ -863,6 +875,12 @@ void ElementsPanelWidget::duplicateDiagram()
 			else if (auto shape = dynamic_cast<QetShapeItem *>(item)) {
 				shape->newUuid();
 			}
+			else if (auto dimension = dynamic_cast<DimensionItem *>(item)) {
+				dimension->newUuid();
+			}
+			else if (auto plan = dynamic_cast<TerminalStripItem *>(item)) {
+				plan->newUuid();
+			}
 			else if (Conductor *cond = dynamic_cast<Conductor *>(item)) {
 				// Same reasoning for conductors: conductor.uuid is the PRIMARY
 				// KEY of the conductor table, and its insert is a plain INSERT,
@@ -917,7 +935,16 @@ void ElementsPanelWidget::duplicateDiagram()
 			}
 			new_diagram->setItemGroup(item, renewed_groups.value(source_group));
 		}
+
+			// The cable and bridge lines the folio came with go down now
+			// that the copies have identities of their own. This
+			// duplication has no step of its own -- it is not undoable --
+			// so their commands are run once and thrown away, the way its
+			// numbering already is.
+		CopyFragment::commit(new_diagram, lines, folio_content);
 	}
+		// A list which runs over several of the folios runs over their copies
+	QetGraphicsTableItem::chainCopies(copied_tables);
 
 	elements_panel->reload();
 }

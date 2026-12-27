@@ -97,6 +97,9 @@ class QETDiagramEditor : public QETMainWindow
 		bool drawGrid() const;
 		void openBackupFiles (QList<KAutoSaveFile *> backup_files);
 		void openWorkingCopies(const QList<WorkingCopyRecovery::LeftWorkingCopy> &copies);
+			/// Start or stop checking while drawing, as the settings say,
+			/// and show what it found
+		void updateLiveCheck();
 
 	  protected:
 		bool event(QEvent *) override;
@@ -123,6 +126,7 @@ class QETDiagramEditor : public QETMainWindow
 		void setUpAutonumberingWidget();
 		void setUpDeviceNavigatorDock();
 		void setUpCheckPanelDock();
+		void fillLiveCheckMenu();
 		void setUpActions       ();
 		void setUpToolBar       ();
 		void setUpMenu          ();
@@ -170,6 +174,7 @@ class QETDiagramEditor : public QETMainWindow
 		void addItemGroupTriggered   (QAction *action);
 		void selectionGroupTriggered (QAction *action);
 		void alignGroupTriggered     (QAction *action);
+		void arrangeBranches         (Diagram *diagram, bool spread);
 		void separateWires           (Diagram *diagram);
 		void rowColumnGroupTriggered (QAction *action);
 		void slot_updateActions();
@@ -247,6 +252,8 @@ class QETDiagramEditor : public QETMainWindow
 		void applyTextFormat();
 		void placeSymbolTexts(Qt::Alignment where);
 		void replaceSelectedSymbols();
+		void joinSelectedTerminal();
+		void updateJoinTerminalAction();
 			/// Circuit types and instances (IEC 61082-1 11.2, #2207)
 		void makeCircuitType();
 		void insertCircuitInstance();
@@ -276,6 +283,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_text_clearance = nullptr,	///< Move texts off the wires they sit on
 		*m_show_as_dot = nullptr,	///< Draw the selected T-junctions as a dot
 		*m_replace_symbols = nullptr,	///< Replace the selected symbols by one from a collection
+		*m_join_terminal = nullptr,	///< Join the selected terminal symbol to a terminal block
 		*m_make_circuit_type = nullptr,	///< A circuit type made of the selection
 		*m_insert_circuit_instance = nullptr,	///< An instance of a circuit type put on the folio
 		*m_edit_circuit_types = nullptr,	///< The project's circuit types: value sets, ports
@@ -340,6 +348,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_terminal_strip_labels = nullptr,	///< Show each strip's label at its first terminal
 		*m_terminal_strip_bridges = nullptr,	///< Draw the strips' bridges between their terminals
 		*m_bridges_join_potential = nullptr,	///< Bridged terminals are one potential (#2048)
+		*m_terminals_join_by_label = nullptr,	///< Same-label terminals are one block (#2136)
 		*m_crosshair,			///< Show the folio-wide crosshair
 		*m_live_auto_connect,		///< Keep automatic wires up to date (AutoConnect)
 		*m_connect_aligned,		///< Connect the aligned free terminals of the folio
@@ -347,6 +356,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_add_dimension_linear = nullptr,  ///< Add linear dimension
 		*m_add_dimension_chain = nullptr,   ///< Add chain dimension
 		*m_add_bridge = nullptr,	///< Draw a bridge over terminals
+		*m_add_shield = nullptr,	///< Draw the shield of a cable
 		*m_draw_grid,			///< Switch the background grid display or not
 		*m_draw_guides = nullptr,	///< Switch the custom guides display or not
 		*m_cell_rulers = nullptr,	///< Keep the folio column/row headers in sight or not
@@ -423,6 +433,7 @@ class QETDiagramEditor : public QETMainWindow
 		QToolButton *m_grid_step_button = nullptr;
 		QMenu *m_layers_status_menu = nullptr;		///< Status bar: quick layer visibility toggles and settings
 		QToolButton *m_layers_status_button = nullptr;	///< Status bar: Layers button beside the selection filter
+		QToolButton *m_live_check_button = nullptr;	///< Status bar: what the last edits brought in (LiveCheck), hidden when nothing
 		QMenu *m_selection_filter_menu = nullptr;	///< What a click, a selection rectangle and Select All pick
 		QToolButton *m_selection_filter_button = nullptr;	///< Status bar: the selection filter, with the same menu
 		QToolButton *m_grid_status_button = nullptr;	///< Status bar: the grid step, with the same menu
@@ -476,6 +487,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_add_item_tool_bar = nullptr,
 		*m_depth_tool_bar    = nullptr,
 		*m_connections_tool_bar = nullptr,	///< Symbols on the wires (ConnectionSymbols)
+		*m_align_tool_bar    = nullptr,	///< The commands of the Align menu
 		*m_scripts_tool_bar  = nullptr;	///< One button per stored script
 			/// Toolbars the user added (DiagramToolbarSettings)
 		QList<QToolBar *> m_custom_tool_bars;

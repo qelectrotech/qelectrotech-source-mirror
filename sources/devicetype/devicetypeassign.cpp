@@ -20,6 +20,7 @@
 
 #include "devicetypeplacement.h"
 #include "../ElementsCollection/elementslocation.h"
+#include "../TerminalStrip/realterminal.h"
 #include "../diagram.h"
 #include "../conductorprofile.h"
 #include "../diagramcontent.h"
@@ -89,6 +90,15 @@ namespace DeviceTypeAssign
 					map->insert(old_ones.at(i), new_ones.at(i));
 				else if (!old_ones.at(i)->conductors().isEmpty())
 					return false;
+			}
+				//No line goes to a terminal of another medium
+			for (Terminal *terminal : old_ones) {
+				for (const Conductor *line : terminal->conductors()) {
+					if (!map->value(line->terminal1, line->terminal1)->sameMediumAs(
+								map->value(line->terminal2, line->terminal2))
+							&& line->terminal1->sameMediumAs(line->terminal2))
+						return false;
+				}
 			}
 			return true;
 		}
@@ -209,6 +219,14 @@ namespace DeviceTypeAssign
 			if (info.value(given.first).toString().trimmed().isEmpty())
 				info.addValue(given.first, given.second);
 		}
+			//The sides of a strip are kept by the points of the old drawing
+		QHash<QUuid, RealTerminal::Side> sides;
+		for (auto it = terminals.cbegin() ; it != terminals.cend() ; ++it)
+			sides.insert(it.value()->stableUuid(), RealTerminal::givenSide(it.key()));
+		const QString sides_text = RealTerminal::sidesText(sides);
+		info.remove(RealTerminal::sidesInfoKey());
+		if (!sides_text.isEmpty())
+			info.addValue(RealTerminal::sidesInfoKey(), sides_text);
 		fresh->setElementInformations(info);
 
 		const auto copied_texts = fresh->dynamicTextItems();
@@ -249,7 +267,11 @@ namespace DeviceTypeAssign
 		new AddGraphicsObjectCommand(fresh, diagram, symbol->pos(), undo);
 		for (const Wire &wire : std::as_const(wires)) {
 			auto *conductor = new Conductor(wire.one, wire.two);
-			conductor->setProperties(wire.properties);
+				//The section a cable gives its core stays with the
+				//core: the cable lists the old wire, not this one
+			ConductorProperties properties = wire.properties;
+			properties.dropCableSection();
+			conductor->setProperties(properties);
 			conductor->setProfiles(wire.profiles);
 			new AddGraphicsObjectCommand(conductor, diagram, QPointF(), undo);
 		}

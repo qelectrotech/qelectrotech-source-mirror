@@ -162,6 +162,40 @@ private slots:
 			|| potential.size() > 1);
 	}
 
+		// A core of a cable shows the section its cable gives. Editing
+		// it with "apply to all" gives the others of the potential
+		// neither that section nor the cable, and takes none of theirs
+	void aCoreKeepsItsCableToItselfWithApplyAll()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		Conductor *core = wire(project, true);
+		QVERIFY(core);
+		Conductor *other = *core->relatedPotentialConductors().constBegin();
+		ConductorProperties own = other->properties();
+		own.m_wire_section = QStringLiteral("4");
+		own.m_cable_uuid = QUuid();
+		own.m_section_from_cable = false;
+		other->setProperties(own);
+		const QUuid cable = QUuid::createUuid();
+		core->setCableReference(QStringLiteral("W1"), cable, 0,
+					QStringLiteral("1.5 mm²"));
+
+		QVERIFY(runDialog(core, [](QDialog *dialog) {
+			auto *field = dialog->findChild<QLineEdit *>(
+				QStringLiteral("m_function_le"));
+			if (!field) return;
+			field->setText(QStringLiteral("CORE-TEST"));
+			dialog->accept();
+		}));
+
+		QCOMPARE(other->properties().m_function, QStringLiteral("CORE-TEST"));
+		QCOMPARE(other->properties().m_wire_section, QStringLiteral("4"));
+		QVERIFY(!other->properties().m_section_from_cable);
+		QVERIFY(other->properties().m_cable_uuid.isNull());
+		QCOMPARE(core->properties().m_wire_section, QStringLiteral("1.5 mm²"));
+		QCOMPARE(core->properties().m_cable_uuid, cable);
+	}
+
 		// The Selection properties panel applies an edit of its own the
 		// same way: the block of the edited wire survives it
 	void theSelectionPanelKeepsTheBlock()
