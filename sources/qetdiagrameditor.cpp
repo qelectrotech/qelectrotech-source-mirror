@@ -24,6 +24,7 @@
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
 #include "container/qetzip.h"
+#include "utils/browserfile.h"
 #include "utils/previousversions.h"
 #include "utils/projecttemplates.h"
 #include "shownkinds.h"
@@ -3990,8 +3991,11 @@ bool QETDiagramEditor::openAndAddProject(
 
 		//Not when nobody is there to answer: an assistant opening a
 		//project in live mode would wait on a window it cannot see
+		//Nor in the browser: QElectroTech may only write the file picked,
+		//not another one beside it, and the file picked stays where it is
 	BackupDialog backup_dialog(this);
-	if (interactive && backup_dialog.exec() == QDialog::Accepted)
+	if (interactive && !BrowserFile::isBrowserPath(filepath)
+		&& backup_dialog.exec() == QDialog::Accepted)
 	{
 		QString backup_path = filepath_info.absolutePath() + QDir::separator() +
 			QDateTime::currentDateTime().toString("yyyy-MM-dd-hh-mm") + "_" +
