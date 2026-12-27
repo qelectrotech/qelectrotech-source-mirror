@@ -2071,9 +2071,9 @@ void TerminalStripDrawer::paint(QPainter *painter)
 			const QFontMetricsF xref_metrics_{painter->font()};
 			for (const auto &physical_t : m_strip->physicalTerminal()) {
 				const auto real_terminals_{physical_t->realTerminals()};
-				auto index_{4 - real_terminals_.size()};
+				int index_{0};
 				for (const auto &real_t : real_terminals_) {
-					const auto level_{index_++};
+					const auto level_{levelSlot(*m_strip, real_terminals_.size(), index_++)};
 					if (!real_t || real_t->xref().isEmpty()) {
 						continue;
 					}
@@ -2244,7 +2244,8 @@ void TerminalStripDrawer::paint(QPainter *painter)
 										!own_stub && !have_upper_cable, !have_lower_cable);
 				}
                     //Draw a stronger line if the current terminal have level
-                    //and the current level is the first
+                    //and the current level is the first, on the height of the
+                    //foot of the block, which may be drawn at the other end
                 if (real_t_count > 1 && i == 0)
                 {
                     painter->save();
@@ -2252,11 +2253,12 @@ void TerminalStripDrawer::paint(QPainter *painter)
                     pen_.setWidth(4);
                     pen_.setCapStyle(Qt::FlatCap);
                     painter->setPen(pen_);
-                    const auto p1 { terminal_rect.topLeft() };
-                        //We can't use terminal_rect.bottomLeft for p2 because
+                    const auto &foot_rect { m_pattern->m_terminal_rect.at(qBound(qsizetype(0), offset_, qsizetype(3))) };
+                    const QPointF p1 { terminal_rect.x(), foot_rect.y() };
+                        //We can't use foot_rect.bottomLeft for p2 because
                         //the returned value deviate from the true value
                         //(see Qt documentation about QRect)
-                    const QPointF p2 { p1.x(), p1.y() + terminal_rect.height() };
+                    const QPointF p2 { p1.x(), p1.y() + foot_rect.height() };
                     painter->drawLine(p1, p2);
                     painter->restore();
                 }

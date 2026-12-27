@@ -26,6 +26,12 @@
 #include "dataBase/projectdatabase.h"
 #include "project/projectpropertieshandler.h"
 #include "properties/elementdata.h"
+#include "ElementsCollection/elementslocation.h"
+#include "ElementsCollection/xmlelementcollection.h"
+#include "diagram.h"
+#include "factory/elementfactory.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
 #include "qetresult.h"
 
@@ -40,10 +46,13 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSignalSpy>
+#include <QStyleOptionGraphicsItem>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
+
+#include <algorithm>
 
 #include "ui/alignmenttextdialog.h"
 
@@ -96,6 +105,41 @@ class tst_terminalstripbreak : public QObject
 									  {spares_.at(2)},
 									  {spares_.at(3)}});
 		return strip_;
+	}
+
+		//A terminal symbol on @p folio, at @p x
+	static TerminalElement *terminalSymbol(Diagram *folio, const QString &label, qreal x)
+	{
+		auto *collection_ = folio->project()->embeddedElementCollection();
+		if (!collection_->exist(QStringLiteral("import/terminal.elmt"))) {
+			QDomDocument definition_;
+			if (!definition_.setContent(QString(
+					R"(<definition type="element" link_type="terminal" uuid="%1" width="20" height="40" hotspot_x="10" hotspot_y="20">
+<names><name lang="en">Test terminal</name></names>
+<kindInformations><kindInformation name="type">generic</kindInformation><kindInformation name="function">generic</kindInformation></kindInformations>
+<description><line x1="0" y1="-10" x2="0" y2="10"/>
+<terminal x="0" y="-20" orientation="n" uuid="%2"/><terminal x="0" y="20" orientation="s" uuid="%3"/>
+</description></definition>)")
+					.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString(),
+						 QUuid::createUuid().toString()))
+				|| !collection_->addElementDefinition(QStringLiteral("import"), QStringLiteral("terminal"),
+													  definition_.documentElement())) {
+				return nullptr;
+			}
+		}
+		int state_{0};
+		Element *element_ = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://import/terminal.elmt"), folio->project()),
+			nullptr, &state_);
+		if (state_ || !element_) {
+			return nullptr;
+		}
+		folio->addItem(element_);
+		element_->setPos(x, 150);
+		auto info_ = element_->elementInformations();
+		info_.addValue(QStringLiteral("label"), label);
+		element_->setElementInformations(info_);
+		return qobject_cast<TerminalElement *>(element_);
 	}
 
 		//Whether two drawings of the same strip came out differently
@@ -459,6 +503,62 @@ class tst_terminalstripbreak : public QObject
 					 "the levels are drawn in the other order when the project asks for it");
 			QVERIFY2(tallestInkColumnX(highest_first_) > tallestInkColumnX(foot_first_),
 					 "the foot of the block keeps its height and stands at the other end");
+		}
+	}
+
+		//An xref leads to the terminal it is written on, whichever end
+		//the levels are drawn from: read from the left to the right, the
+		//targets come in the other order when the levels are reversed
+	void anXrefLeadsToItsOwnLevelWhenTheOrderIsReversed()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *foot_ = terminalSymbol(folio_, QStringLiteral("X1:1"), 100);
+		auto *upper_ = terminalSymbol(folio_, QStringLiteral("X1:2"), 400);
+		QVERIFY(foot_ && upper_);
+		auto *strip_ = project.newTerminalStrip(QString(), QString(), QStringLiteral("X1"));
+		strip_->addAndGroupTerminals({{foot_->realTerminal(), upper_->realTerminal()}});
+		QCOMPARE(strip_->physicalTerminalCount(), 1);
+
+		auto *item_ = new TerminalStripItem(strip_);
+		folio_->addItem(item_);
+		auto &handler_ = project.projectPropertiesHandler().terminalStripLayoutHandler();
+
+			//Where the targets stand, sorted by the place of their xref
+		const auto targets_ = [item_]() {
+			QImage image_{600, 400, QImage::Format_ARGB32};
+			image_.fill(Qt::white);
+			QPainter painter_{&image_};
+			QStyleOptionGraphicsItem option_;
+			item_->paint(&painter_, &option_, nullptr);
+			auto refs_ = item_->pdfRefs();
+			std::sort(refs_.begin(), refs_.end(), [](const auto &a, const auto &b) {
+				return a.here.center().x() < b.here.center().x();
+			});
+			QList<QRectF> there_;
+			for (const auto &ref_ : std::as_const(refs_)) {
+				there_ << ref_.there;
+			}
+			return there_;
+		};
+		const QRectF foot_rect_{foot_->mapRectToScene(foot_->boundingRect())};
+		const QRectF upper_rect_{upper_->mapRectToScene(upper_->boundingRect())};
+
+		for (const auto style_ : {TerminalStripLayoutPattern::DrawStyle::Schematic,
+								  TerminalStripLayoutPattern::DrawStyle::RealisticPushIn})
+		{
+			item_->setDrawStyle(style_);
+			handler_.setReverseLevels(false);
+			const auto foot_first_ = targets_();
+			QCOMPARE(foot_first_.size(), 2);
+			QVERIFY(foot_first_.contains(foot_rect_));
+			QVERIFY(foot_first_.contains(upper_rect_));
+
+			handler_.setReverseLevels(true);
+			const auto highest_first_ = targets_();
+			QCOMPARE(highest_first_.size(), 2);
+			QCOMPARE(highest_first_.at(0), foot_first_.at(1));
+			QCOMPARE(highest_first_.at(1), foot_first_.at(0));
 		}
 	}
 
