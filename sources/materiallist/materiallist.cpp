@@ -428,7 +428,8 @@ QStringList MaterialList::translatedHeader(const QStringList &columns)
 	Beside the key itself, a header may use the translated name of the
 	information ("Artikelbeschreibung" for description), so a file written
 	by hand in the user's language is understood as well as the canonical
-	one.
+	one. The English names are understood whatever the language: they are
+	the ones of the online catalogue.
 */
 QMap<QString, QString> MaterialList::headerAliasMap()
 {
@@ -452,6 +453,36 @@ QMap<QString, QString> MaterialList::headerAliasMap()
 	map.insert(QCoreApplication::translate("CableTypeList", "Number of cores").toLower(), QStringLiteral("cores"));
 	map.insert(QStringLiteral("core_colors"), QStringLiteral("core_colors"));
 	map.insert(QCoreApplication::translate("CableTypeList", "Core colors").toLower(), QStringLiteral("core_colors"));
+
+		//Written as they are in QETInformation::translatedInfoKey(), except
+		//the names which are the key itself (Manufacturer, Quantity...)
+	static const QMap<QString, QString> english_names = {
+		{QStringLiteral("textual description"), QStringLiteral("description")},
+		{QStringLiteral("article number"),      QStringLiteral("designation")},
+		{QStringLiteral("order number"),        QStringLiteral("manufacturer_reference")},
+		{QStringLiteral("internal number"),     QStringLiteral("machine_manufacturer_reference")},
+		{QStringLiteral("annotation"),          QStringLiteral("comment")},
+		{QStringLiteral("device type"),         QStringLiteral("device_type")},
+		{QStringLiteral("rated voltage"),       QStringLiteral("voltage_rating")},
+		{QStringLiteral("rated current"),       QStringLiteral("current_rating")},
+		{QStringLiteral("plant (=)"),           QStringLiteral("plant")},
+		{QStringLiteral("location (+)"),        QStringLiteral("location")},
+		{QStringLiteral("width [mm]"),          QStringLiteral("width")},
+		{QStringLiteral("height [mm]"),         QStringLiteral("height")},
+		{QStringLiteral("depth [mm]"),          QStringLiteral("depth")},
+		{QStringLiteral("unit price"),          QStringLiteral("unit_price")},
+		{QStringLiteral("labour time [h]"),     QStringLiteral("labour_time")},
+		{QStringLiteral("auxiliary block"),     QStringLiteral("auxiliary")},
+		{QStringLiteral("number of cores"),     QStringLiteral("cores")},
+		{QStringLiteral("core colors"),         QStringLiteral("core_colors")}
+	};
+	for (auto it = english_names.cbegin(); it != english_names.cend(); ++it)
+	{
+			//A name of the current language comes first
+		if (!map.contains(it.key())) {
+			map.insert(it.key(), it.value());
+		}
+	}
 
 	return map;
 }
@@ -705,6 +736,59 @@ namespace {
 		//A smaller file is read fast enough not to be kept in memory
 	constexpr qint64 KeptFileSize = 1024 * 1024;
 
+	/**
+		@return the canonical column a header cell means, or an empty string.
+		"description_2" means description: it is the name given to a second
+		description column by canonicalColumn(), and written to the file.
+	*/
+	QString columnMeantBy(const QString &header_cell, const QMap<QString, QString> &alias_map)
+	{
+		const QString name = header_cell.trimmed();
+		const QString column = alias_map.value(name.toLower());
+		if (!column.isEmpty()) {
+			return column;
+		}
+		static const QRegularExpression second_re(QStringLiteral("^(.+)_[0-9]+$"));
+		const QRegularExpressionMatch match = second_re.match(name);
+		if (match.hasMatch() && alias_map.value(match.captured(1)) == match.captured(1)) {
+			return match.captured(1);
+		}
+		return QString();
+	}
+
+	/**
+		Move the cells of the column @p doubled into the column @p kept, which
+		means the same, and remove it. Nothing is changed when one line holds
+		two different values: none of them may be lost.
+		@return true when the column was removed
+	*/
+	bool mergeColumn(QList<QStringList> *rows, int doubled, int kept)
+	{
+		for (const QStringList &row : std::as_const(*rows))
+		{
+			if (doubled >= row.size()) {
+				continue;
+			}
+			const QString value = row.at(doubled).trimmed();
+			const QString kept_value = row.at(kept).trimmed();
+			if (!value.isEmpty() && !kept_value.isEmpty() && value != kept_value) {
+				return false;
+			}
+		}
+
+		for (QStringList &row : *rows)
+		{
+			if (doubled >= row.size()) {
+				continue;
+			}
+			if (row.at(kept).trimmed().isEmpty()) {
+				row[kept] = row.at(doubled);
+			}
+			row.removeAt(doubled);
+		}
+		return true;
+	}
+
 } // namespace
 
 /**
@@ -821,6 +905,7 @@ bool MaterialList::loadFromBytes(const QByteArray &raw, MaterialListData *data, 
 	}
 
 	QStringList used;
+	QMap<int, int> doubled_columns;	// a column -> the one before it with the same meaning
 	for (int i = 0; i < header.size(); ++i)
 	{
 			//An empty machine cell means the column is named by the label
@@ -829,9 +914,25 @@ bool MaterialList::loadFromBytes(const QByteArray &raw, MaterialListData *data, 
 		if (i < machine_line.size() && !machine_line.at(i).isEmpty()) {
 			cell = machine_line.at(i);
 		}
+		const QString meant = columnMeantBy(cell, alias_map);
+		if (!meant.isEmpty() && used.contains(meant)) {
+			doubled_columns.insert(i, int(used.indexOf(meant)));
+		}
 		const QString column = canonicalColumn(cell, used, alias_map);
 		used.append(column);
 		data->columns.append(column);
+	}
+
+		//A file may hold the same column twice, once under its English name
+		//and once under its key, when the first one was not understood in the
+		//language of the user. From the last one to the first: the columns
+		//still to merge keep their place.
+	const QList<int> doubled = doubled_columns.keys();
+	for (auto it = doubled.crbegin(); it != doubled.crend(); ++it)
+	{
+		if (mergeColumn(&rows, *it, doubled_columns.value(*it))) {
+			data->columns.removeAt(*it);
+		}
 	}
 
 		//The cells are stored in the order of the map, each one at its end:

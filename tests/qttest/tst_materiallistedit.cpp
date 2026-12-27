@@ -34,7 +34,26 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QToolButton>
+#include <QTranslator>
 #include <QTreeWidget>
+
+namespace {
+
+	/// An interface language in which no name of an information is the English one
+class OtherLanguage : public QTranslator
+{
+	public:
+		bool isEmpty() const override {return false;}
+		QString translate(const char *context, const char *source_text,
+						  const char *, int) const override
+		{
+			return qstrcmp(context, "QObject") == 0
+				? QStringLiteral("zz ") + QString::fromUtf8(source_text)
+				: QString();
+		}
+};
+
+} // namespace
 
 class tst_materiallistedit : public QObject
 {
@@ -51,6 +70,9 @@ class tst_materiallistedit : public QObject
 		void testSelectByArticleNumber();
 		void testCategoryComboOffersExistingAndSavesNew();
 		void testManageMode();
+		void testEnglishHeaderInAnotherLanguage();
+		void testDoubledColumnsAreMerged();
+		void testDoubledColumnsInConflictAreKept();
 };
 
 void tst_materiallistedit::testUpdateRecordPreservesRowsAndExtra()
@@ -714,6 +736,76 @@ void tst_materiallistedit::testManageMode()
 	QVERIFY(tree->currentItem());
 	emit tree->itemDoubleClicked(tree->currentItem(), 0);
 	QVERIFY(!edit_bar->isHidden());
+}
+
+void tst_materiallistedit::testEnglishHeaderInAnotherLanguage()
+{
+	OtherLanguage language;
+	QVERIFY(QCoreApplication::installTranslator(&language));
+	MaterialListData data;
+	const bool read = MaterialList::loadFromBytes(
+		"Textual description;Article number;Manufacturer;Rated voltage\n"
+		"Contactor;3RT2015;Siemens;400V\n", &data);
+	QCoreApplication::removeTranslator(&language);
+
+	QVERIFY(read);
+	QCOMPARE(data.columns, QStringList({
+		QStringLiteral("description"), QStringLiteral("designation"),
+		QStringLiteral("manufacturer"), QStringLiteral("voltage_rating")}));
+	QCOMPARE(data.records.size(), 1);
+	QCOMPARE(data.records.first().value(QStringLiteral("designation")), QStringLiteral("3RT2015"));
+}
+
+void tst_materiallistedit::testDoubledColumnsAreMerged()
+{
+		//The first article was there before the online catalogue was
+		//imported, the second one comes from it. The last cell of the first
+		//one stands past the header.
+	MaterialListData data;
+	QVERIFY(MaterialList::loadFromBytes(
+		"Article number;manufacturer;Rated voltage;designation;voltage_rating;description_2;description\n"
+		"Article number;manufacturer;Rated voltage;designation;voltage_rating;description_2;description\n"
+		"LOCAL-1;ABB;24V;;;;Relay;past\n"
+		";Siemens;;3RT2015;400V;;Contactor\n", &data));
+	QCOMPARE(data.columns, QStringList({
+		QStringLiteral("designation"), QStringLiteral("manufacturer"),
+		QStringLiteral("voltage_rating"), QStringLiteral("description_2"),
+		QStringLiteral("description")}));
+	QCOMPARE(data.records.size(), 2);
+
+	const MaterialRecord local = data.records.at(0);
+	QCOMPARE(local.value(QStringLiteral("designation")), QStringLiteral("LOCAL-1"));
+	QCOMPARE(local.value(QStringLiteral("voltage_rating")), QStringLiteral("24V"));
+	QCOMPARE(local.value(QStringLiteral("description")), QStringLiteral("Relay"));
+	QCOMPARE(local.extra, QStringList{QStringLiteral("past")});
+
+	const MaterialRecord online = data.records.at(1);
+	QCOMPARE(online.value(QStringLiteral("designation")), QStringLiteral("3RT2015"));
+	QCOMPARE(online.value(QStringLiteral("voltage_rating")), QStringLiteral("400V"));
+	QCOMPARE(online.value(QStringLiteral("description")), QStringLiteral("Contactor"));
+
+		//The names a former version wrote
+	QVERIFY(MaterialList::loadFromBytes(
+		"designation;manufacturer;designation_2\n"
+		";Siemens;3RT2015\n", &data));
+	QCOMPARE(data.columns, QStringList({
+		QStringLiteral("designation"), QStringLiteral("manufacturer")}));
+	QCOMPARE(data.records.first().value(QStringLiteral("designation")), QStringLiteral("3RT2015"));
+}
+
+void tst_materiallistedit::testDoubledColumnsInConflictAreKept()
+{
+	MaterialListData data;
+	QVERIFY(MaterialList::loadFromBytes(
+		"Article number;manufacturer;designation\n"
+		"A;ABB;B\n"
+		";Siemens;C\n", &data));
+	QCOMPARE(data.columns, QStringList({
+		QStringLiteral("designation"), QStringLiteral("manufacturer"),
+		QStringLiteral("designation_2")}));
+	QCOMPARE(data.records.at(0).value(QStringLiteral("designation")), QStringLiteral("A"));
+	QCOMPARE(data.records.at(0).value(QStringLiteral("designation_2")), QStringLiteral("B"));
+	QCOMPARE(data.records.at(1).value(QStringLiteral("designation_2")), QStringLiteral("C"));
 }
 
 QET_APP_TEST_MAIN(tst_materiallistedit)
