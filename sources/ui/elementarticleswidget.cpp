@@ -39,6 +39,7 @@
 
 #include <QApplication>
 #include <QCursor>
+#include <QDateTime>
 #include <QDialog>
 #include <QFileInfo>
 #include <QHash>
@@ -54,6 +55,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSet>
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QSplitter>
@@ -63,11 +65,106 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <iterator>
 
 namespace
 {
 	constexpr int kBlockRole = Qt::UserRole;
 	constexpr int kSubtitleRole = Qt::UserRole + 1;
+
+	/**
+		@brief The configured materials list, as the Parts tab uses it.
+		Shared by every ElementArticlesWidget: the widget is created again at
+		each selection change, and a catalogue may hold more than 100 000 parts.
+	*/
+	struct MaterialCache
+	{
+		QString path;
+		QDateTime mtime;
+		qint64 size = -1;
+			///The empty cells are left out of the records, see recordAt()
+		MaterialListData data;
+			///Sorted, without duplicates, and the same case folded for lookups
+		QStringList designations;
+		QSet<QString> designations_folded;
+		QStringList categories;
+		QSet<QString> categories_folded;
+
+		/**
+			@return the record at @p row the way the file holds it: an empty
+			cell has a meaning, it clears the field it feeds.
+		*/
+		MaterialRecord recordAt(int row) const
+		{
+			MaterialRecord record = data.records.at(row);
+			for (const QString &column : data.columns) {
+				if (!record.values.contains(column)) {
+					record.setValue(column, QString());
+				}
+			}
+			return record;
+		}
+
+		void collect(const QString &column, QStringList *values, QSet<QString> *folded) const
+		{
+			for (const MaterialRecord &rec : data.records) {
+				const QString value = rec.value(column).trimmed();
+				if (value.isEmpty()) {
+					continue;
+				}
+				const QString key = value.toCaseFolded();
+				if (!folded->contains(key)) {
+					folded->insert(key);
+					values->append(value);
+				}
+			}
+			values->sort(Qt::CaseInsensitive);
+		}
+	};
+
+	/**
+		@return the materials list, read again only when its path, timestamp
+		or size changed.
+	*/
+	const MaterialCache &materialCache()
+	{
+		static MaterialCache cache;
+
+		QString path = MaterialList::configuredPath();
+		if (path.isEmpty()) {
+			path = MaterialList::defaultPath();
+		}
+		const QFileInfo fi(path);
+		if (path.isEmpty() || !fi.exists() || !fi.isFile()) {
+			cache = MaterialCache();
+			return cache;
+		}
+
+		const QDateTime mtime = fi.lastModified();
+		const qint64 size = fi.size();
+		if (path == cache.path && mtime == cache.mtime && size == cache.size) {
+			return cache;
+		}
+
+		cache = MaterialCache();
+		cache.path = path;
+		cache.mtime = mtime;
+		cache.size = size;
+		if (!MaterialList::load(path, &cache.data)) {
+			cache.data = MaterialListData();
+			return cache;
+		}
+
+			//Most cells of a catalogue are empty: not worth their memory
+		for (MaterialRecord &rec : cache.data.records) {
+			for (auto it = rec.values.begin(); it != rec.values.end();) {
+				it = it.value().isEmpty() ? rec.values.erase(it) : std::next(it);
+			}
+		}
+		cache.collect(QStringLiteral("designation"), &cache.designations, &cache.designations_folded);
+		cache.collect(QStringLiteral("category"), &cache.categories, &cache.categories_folded);
+		return cache;
+	}
 
 	/**
 		@brief Draws each article list row with a bold title on line 1
@@ -1521,71 +1618,6 @@ void ElementArticlesWidget::materialFromFile(int block)
 }
 
 /**
-	@brief ElementArticlesWidget::refreshMaterialCache
-	Reload the configured materials list only when its path, timestamp, or size changed.
-*/
-void ElementArticlesWidget::refreshMaterialCache() const
-{
-	QString path = MaterialList::configuredPath();
-	if (path.isEmpty()) {
-		path = MaterialList::defaultPath();
-	}
-	if (path.isEmpty()) {
-		m_material_cache_path.clear();
-		m_material_cache_mtime = QDateTime();
-		m_material_cache_size = -1;
-		m_material_cache = MaterialListData();
-		return;
-	}
-
-	const QFileInfo fi(path);
-	if (!fi.exists() || !fi.isFile()) {
-		m_material_cache_path = path;
-		m_material_cache_mtime = QDateTime();
-		m_material_cache_size = -1;
-		m_material_cache = MaterialListData();
-		return;
-	}
-
-	if (path == m_material_cache_path
-			&& fi.lastModified() == m_material_cache_mtime
-			&& fi.size() == m_material_cache_size) {
-		return;
-	}
-
-	MaterialListData data;
-	if (MaterialList::load(path, &data)) {
-		m_material_cache = data;
-	} else {
-		m_material_cache = MaterialListData();
-	}
-	m_material_cache_path = path;
-	m_material_cache_mtime = fi.lastModified();
-	m_material_cache_size = fi.size();
-
-		//Built once for each version of the file: a catalogue may hold more
-		//than 100 000 parts, and this is used at every selection change.
-	const auto collect = [this](const QString &column, QStringList *values, QSet<QString> *folded) {
-		values->clear();
-		folded->clear();
-		for (const MaterialRecord &rec : std::as_const(m_material_cache.records)) {
-			const QString value = rec.value(column).trimmed();
-			if (value.isEmpty()) {
-				continue;
-			}
-			const QString key = value.toCaseFolded();
-			if (!folded->contains(key)) {
-				folded->insert(key);
-				values->append(value);
-			}
-		}
-		values->sort(Qt::CaseInsensitive);
-	};
-	collect(QStringLiteral("designation"), &m_material_designations, &m_material_designations_folded);
-	collect(QStringLiteral("category"), &m_material_categories, &m_material_categories_folded);
-}
-
-/**
 	@brief ElementArticlesWidget::findMaterialByArticleNumber
 	Look up an exact (case-insensitive) article number in the materials list.
 */
@@ -1596,11 +1628,12 @@ bool ElementArticlesWidget::findMaterialByArticleNumber(const QString &article_n
 	if (target.isEmpty()) {
 		return false;
 	}
-	refreshMaterialCache();
-	for (const MaterialRecord &rec : std::as_const(m_material_cache.records)) {
-		if (rec.value(QStringLiteral("designation")).trimmed().compare(target, Qt::CaseInsensitive) == 0) {
+	const MaterialCache &cache = materialCache();
+	for (int row = 0; row < cache.data.records.size(); ++row) {
+		if (cache.data.records.at(row).value(QStringLiteral("designation")).trimmed()
+				.compare(target, Qt::CaseInsensitive) == 0) {
 			if (out) {
-				*out = rec;
+				*out = cache.recordAt(row);
 			}
 			return true;
 		}
@@ -1634,8 +1667,8 @@ void ElementArticlesWidget::autoFillFromArticleNumber(int block,
 */
 void ElementArticlesWidget::mergeMaterialListSuggestions()
 {
-	refreshMaterialCache();
-	if (m_material_cache.records.isEmpty()) {
+	const MaterialCache &cache = materialCache();
+	if (cache.data.records.isEmpty()) {
 		return;
 	}
 
@@ -1672,9 +1705,9 @@ void ElementArticlesWidget::mergeMaterialListSuggestions()
 
 	for (int block = 0; block < kBlockCount; ++block) {
 		mergeInto(partForKey(MaterialList::elementInfoKey(QStringLiteral("designation"), block)),
-				  m_material_designations, m_material_designations_folded);
+				  cache.designations, cache.designations_folded);
 		mergeInto(partForKey(MaterialList::elementInfoKey(QStringLiteral("category"), block)),
-				  m_material_categories, m_material_categories_folded);
+				  cache.categories, cache.categories_folded);
 	}
 }
 

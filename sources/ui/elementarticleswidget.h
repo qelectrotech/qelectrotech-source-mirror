@@ -22,7 +22,6 @@
 #include <diagramcontext.h>
 #include <materiallist/materiallist.h>
 
-#include <QDateTime>
 #include <QHash>
 #include <QList>
 #include <QMap>
@@ -98,7 +97,6 @@ class ElementArticlesWidget : public AbstractElementPropertiesEditorWidget
 		void materialFromFile(int block);
 		void applyMaterialRecord(const MaterialRecord &record, int block);
 		void autoFillFromArticleNumber(int block, const QString &article_number);
-		void refreshMaterialCache() const;
 		bool findMaterialByArticleNumber(const QString &article_number,
 										 MaterialRecord *out) const;
 		void mergeMaterialListSuggestions();
@@ -128,16 +126,6 @@ class ElementArticlesWidget : public AbstractElementPropertiesEditorWidget
 		std::array<bool, kBlockCount> m_explicitly_added{};
 		std::array<bool, kBlockCount> m_designation_edited{};
 		bool m_applying_material = false;
-		mutable QString m_material_cache_path;
-		mutable QDateTime m_material_cache_mtime;
-		mutable qint64 m_material_cache_size = -1;
-		mutable MaterialListData m_material_cache;
-			///The article numbers and categories of m_material_cache, sorted
-			///and without duplicates, and the same case folded for lookups
-		mutable QStringList m_material_designations;
-		mutable QSet<QString> m_material_designations_folded;
-		mutable QStringList m_material_categories;
-		mutable QSet<QString> m_material_categories_folded;
 		QMap<QString, QString> m_loaded_values;
 		QMap<QString, QString> m_pending_extra_info;
 		bool m_ui_built = false;
