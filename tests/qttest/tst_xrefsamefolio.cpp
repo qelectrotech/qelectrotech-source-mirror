@@ -167,6 +167,53 @@ private slots:
 		QCOMPARE(xref->elementPositionText(there), QStringLiteral("/2.") + cell_there);
 	}
 
+		// Issue #2312: the names 4.11, 4.12 and 4.14 of a changeover contact
+		// were cut at the width of "14"; the item now makes room for them
+	void longTerminalNamesOfAChangeoverContact()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		QHash<QString, XRefProperties> xrefs = project.defaultXRefProperties();
+		XRefProperties coil_xref = xrefs.value(QStringLiteral("coil"));
+		coil_xref.setDisplayHas(XRefProperties::Contacts);
+		coil_xref.setShowTerminalName(true);
+		xrefs.insert(QStringLiteral("coil"), coil_xref);
+		project.setDefaultXRefProperties(xrefs);
+		const QString coil_location = define(project, QStringLiteral("coil"), QStringLiteral("master"));
+
+		auto leftRoomWith = [&](const QString &prefix, qreal y) -> qreal {
+			const QString name = QStringLiteral("changeover") + prefix;
+			QDomDocument document;
+			document.setContent(QStringLiteral(
+				"<definition type=\"element\" link_type=\"slave\" width=\"20\" height=\"20\" hotspot_x=\"10\" hotspot_y=\"10\">"
+				"<uuid uuid=\"%1\"/><names><name lang=\"en\">changeover</name></names>"
+				"<kindInformations><kindInformation name=\"type\">simple</kindInformation>"
+				"<kindInformation name=\"state\">SW</kindInformation></kindInformations>"
+				"<description><line x1=\"0\" y1=\"-10\" x2=\"0\" y2=\"10\"/>"
+				"<terminal name=\"%2\" x=\"-5\" y=\"-10\" orientation=\"n\"/>"
+				"<terminal name=\"%3\" x=\"5\" y=\"-10\" orientation=\"n\"/>"
+				"<terminal name=\"%4\" x=\"0\" y=\"10\" orientation=\"s\"/>"
+				"</description></definition>")
+					.arg(QUuid::createUuid().toString(), prefix + QStringLiteral("12"),
+						 prefix + QStringLiteral("14"), prefix + QStringLiteral("11")));
+			project.embeddedElementCollection()->addElementDefinition(
+						QStringLiteral("import"), name, document.documentElement());
+			Element *coil = place(folio, coil_location, QPointF(100, y));
+			Element *contact = place(folio, QStringLiteral("embed://import/") + name + QStringLiteral(".elmt"),
+									 QPointF(300, y));
+			if (!coil || !contact) return -1;
+			coil->linkToElement(contact);
+			CrossRefItem *xref = crossRefOf(coil);
+				//The left edge: the position text is on the right
+			return xref ? -xref->boundingRect().left() : -1;
+		};
+		const qreal short_names = leftRoomWith(QString(), 100);
+		const qreal long_names = leftRoomWith(QStringLiteral("1234."), 300);
+		QVERIFY(short_names >= 0);
+		QVERIFY2(long_names > short_names + 5,
+				 qPrintable(QStringLiteral("%1 then %2").arg(short_names).arg(long_names)));
+	}
+
 		// "Draw nothing" for coils: the item is there and takes no room, the
 		// links stay, and a coil with a display of its own still shows it
 	void aKindOfDeviceCanDrawNothing()

@@ -33,6 +33,7 @@
 #include <undocommand/changeelementdatacommand.h>
 
 #include <algorithm>
+#include <cmath>
 
 //define the height of the header.
 static int header = 5;
@@ -1470,16 +1471,25 @@ QRectF CrossRefItem::drawContact(QPainter &painter, int flags, Element *elmt, in
 		// terminal_names[2] = Common (right)
 		if (!terminal_names.isEmpty() && m_properties.showTerminalName()) {
 			painter.setFont(QETApp::diagramTextsFont(4));
+			//The rects are made for a name such as "14": they grow to
+			//the left for a longer one ("4.14", issue #2312), away from
+			//the symbol for NO and NC, over its blade for the common.
+			//The item grows with them.
+			auto drawName = [&](QRectF rect, int alignment, const QString &name) {
+				const qreal width = std::ceil(painter.boundingRect(
+						QRectF(0, 0, 500, 20), Qt::AlignLeft, name).width());
+				if (width > rect.width())
+					rect.setLeft(rect.right() - width);
+				drawText(painter, rect, alignment|Qt::AlignTop, name);
+				bounding_rect = bounding_rect.united(rect);
+			};
 			// Storage order set above: [0]=NC, [1]=NO, [2]=Common
 			if (terminal_names.size() >= 2)
-				drawText(painter, QRectF(0, offset, 8, 8),
-						Qt::AlignLeft|Qt::AlignTop, terminal_names[1]);   // NO  top-left
+				drawName(QRectF(0, offset, 8, 8), Qt::AlignLeft, terminal_names[1]);     // NO  top-left
 			if (terminal_names.size() >= 3)
-				drawText(painter, QRectF(16, offset+4, 8, 6),
-						Qt::AlignRight|Qt::AlignTop, terminal_names[2]); // Common right
+				drawName(QRectF(16, offset+4, 8, 6), Qt::AlignRight, terminal_names[2]); // Common right
 			if (terminal_names.size() >= 1)
-				drawText(painter, QRectF(0, offset+9, 8, 6),
-						Qt::AlignLeft|Qt::AlignTop, terminal_names[0]); // NC  bottom-left
+				drawName(QRectF(0, offset+9, 8, 6), Qt::AlignLeft, terminal_names[0]);   // NC  bottom-left
 			painter.setFont(QETApp::diagramTextsFont(5));
 		}
 
