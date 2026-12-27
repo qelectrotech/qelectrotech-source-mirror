@@ -26,6 +26,9 @@
 #     lrelease, e.g. ~/Qt/6.12.1/gcc_64
 #   - cmake, ninja, curl.
 #
+# QET_WASM_LIGHT=ON leaves the manufacturers' parts out of the collection,
+# for tablets with little memory (see CMakeLists.txt).
+#
 # Multithread, not single-thread: QtConcurrent, used across QElectroTech,
 # needs threads. The page must then be served with the COOP/COEP headers
 # (see serve.py beside this script); a plain "python3 -m http.server" will
@@ -112,6 +115,7 @@ fi
 	-DBUILD_WITH_KF=OFF \
 	-DPACKAGE_TESTS=OFF \
 	-DQET_EXPORT_PROJECT_DB=ON \
+	-DQET_WASM_LIGHT="${QET_WASM_LIGHT:-OFF}" \
 	-DCMAKE_DISABLE_FIND_PACKAGE_Backtrace=ON \
 	-DCMAKE_DISABLE_FIND_PACKAGE_OpenCASCADE=ON \
 	-DSQLite3_INCLUDE_DIR="$SQLITE_DIR/include" \

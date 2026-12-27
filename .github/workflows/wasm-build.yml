@@ -15,6 +15,11 @@ name: WebAssembly build
 # takes about twenty minutes, too long to spend on every push to master.
 on:
   workflow_dispatch:
+    inputs:
+      light:
+        description: "Light: without the manufacturers' parts (tablets)"
+        type: boolean
+        default: false
 
 env:
   QT_VERSION: 6.12.1
@@ -78,10 +83,11 @@ jobs:
           QT_WASM_DIR="$RUNNER_TEMP/Qt/$QT_VERSION/wasm_multithread" \
           QT_HOST_DIR="$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64" \
           BUILD_DIR="$GITHUB_WORKSPACE/build-wasm" \
+          QET_WASM_LIGHT="${{ inputs.light && 'ON' || 'OFF' }}" \
             bash build-aux/wasm/build_qet_wasm.sh
 
       - uses: actions/upload-artifact@v7
         with:
-          name: qelectrotech-wasm-${{ github.sha }}
+          name: qelectrotech-wasm-${{ inputs.light && 'light-' || '' }}${{ github.sha }}
           path: build-wasm/dist
           retention-days: 14
