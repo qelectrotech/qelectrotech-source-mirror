@@ -5449,8 +5449,13 @@ SERVER_INSTRUCTIONS = (
     "first read of a big one takes a while. Folio indexes count from 0.\n"
     "Start with qet_about: where QElectroTech keeps things, what is "
     "switched on, the stored scripts, and house_style -- this "
-    "installation's own drawing conventions if the user set any. Follow "
-    "house_style when placing or wiring anything.\n"
+    "installation's own drawing conventions if the user set any.\n"
+    "Before the first add_element, read how to draw: house_style if one is "
+    "set, else qet_drawing_guide, and follow it when placing or wiring "
+    "anything. What the project's existing sheets do comes before the guide. "
+    "For a new drawing with no house style the default is IEC symbols in "
+    "vertical current paths, and wire colours of the installation's region "
+    "if known, else IEC 60445.\n"
     "Two ways of working. HEADLESS (qet_* and qet_script_*): read, check "
     "and edit .qet files and store script buttons; nothing the user has "
     "open is touched. To make a button: qet_script_api for the calls, "
@@ -5499,6 +5504,54 @@ def standard_symbols(info: dict | None = None):
                       for r in roles if isinstance(r, dict) and r.get("path")]}
 
 
+# The default drawing standard, in a file of its own so that it can be
+# reviewed like documentation. Every "## " heading is a section.
+DRAWING_GUIDE_FILE = Path(__file__).resolve().parent / "drawing-guide.md"
+
+
+def _drawing_guide() -> tuple:
+    """The guide's text, without the licence comment above its title, and
+    its sections by name, in the file's order."""
+    text = DRAWING_GUIDE_FILE.read_text(encoding="utf-8")
+    text = text[text.index("# "):].strip() + "\n"
+    sections = {}
+    for part in re.split(r"^(?=## )", text, flags=re.MULTILINE)[1:]:
+        sections[part.split("\n", 1)[0][3:].strip()] = part.strip() + "\n"
+    return text, sections
+
+
+def tool_drawing_guide(section: str | None = None) -> dict:
+    """The default drawing standard, whole or one section of it."""
+    try:
+        text, sections = _drawing_guide()
+    except (OSError, ValueError) as exc:
+        return {"ok": False,
+                "hint": f"{DRAWING_GUIDE_FILE} could not be read ({exc}). It "
+                        "belongs next to qet_mcp.py: copy it from the same version."}
+    names = list(sections)
+    if section is None:
+        return {"ok": True, "guide": text, "sections": names}
+    wanted = section.strip().casefold() if isinstance(section, str) else None
+    for name in names:
+        if name.casefold() == wanted:
+            return {"ok": True, "section": name, "guide": sections[name],
+                    "sections": names}
+    return {"ok": False, "hint": f"no section {section!r}; use one of \"sections\", "
+                                 "or leave section out for the whole guide",
+            "sections": names}
+
+
+def _drawing_standard(house_style) -> str:
+    """qet_about's pointer to the conventions to read before drawing."""
+    if isinstance(house_style, str) and house_style.strip():
+        return ("Follow house_style. For what it leaves open, keep to the "
+                "project's existing sheets, then to qet_drawing_guide, the "
+                "default standard.")
+    return ("No house style is known: read qet_drawing_guide before the first "
+            "add_element and follow it, except where the project's existing "
+            "sheets do otherwise: keep their conventions.")
+
+
 def tool_about() -> dict:
     """What this server and the QElectroTech it works with look like now."""
     info = assistant_info()
@@ -5515,6 +5568,7 @@ def tool_about() -> dict:
     }
     if info is None:
         out["found"] = False
+        out["drawing_standard"] = _drawing_standard(None)
         out["note"] = ("QElectroTech writes this file when an editor window opens; "
                        "start it once (a version with script buttons) to fill it in. "
                        "Until then folders are this server's own guess.")
@@ -5537,6 +5591,7 @@ def tool_about() -> dict:
         # them without being told by the user each time. No GUI field yet
         # -- QetSettings::setHouseStyle() is there for one if it is wanted.
         "house_style": info.get("house_style"),
+        "drawing_standard": _drawing_standard(info.get("house_style")),
         # One symbol per device role, the user's own choice: use these
         # paths with add_element / qet.addElement before searching.
         "standard_symbols": standard_symbols(info),
@@ -7434,10 +7489,32 @@ TOOLS = [
                        "installation's own drawing conventions, in the user's words, "
                        "if they set any (qet.setHouseStyle()); null if not. Read "
                        "house_style and follow it, the same as any explicit "
-                       "instruction, before placing or wiring anything. "
+                       "instruction, before placing or wiring anything; if it "
+                       "is null, read qet_drawing_guide instead, before the "
+                       "first add_element. "
                        "Reads one file; changes nothing.",
         "inputSchema": {"type": "object", "properties": {}},
         "handler": lambda a: tool_about(),
+    },
+    {
+        "name": "qet_drawing_guide",
+        "description": "How to draw a schematic a drawing office would accept: the "
+                       "default standard (IEC 60617 / IEC 61082-1 / ISO 7200) as a "
+                       "checklist plus numbers. Read it before the first add_element "
+                       "when qet_about shows no house_style; a house style, then "
+                       "the project's existing sheets, always win over it. Sections: Checklist, Numbers, Sheet, Rails, "
+                       "Symbols, Tags, Wires (colour tables per region), Field "
+                       "wiring, Notes page, Title block, Finish. Reads one file; "
+                       "does not launch QElectroTech.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "section": {"type": "string",
+                            "description": "one section by name, e.g. \"Wires\"; leave "
+                                           "it out for the whole guide"},
+            },
+        },
+        "handler": lambda a: tool_drawing_guide(a.get("section")),
     },
     {
         "name": "qet_recording_list",

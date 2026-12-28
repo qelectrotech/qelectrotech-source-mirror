@@ -183,7 +183,7 @@ class ToolRegistry(unittest.TestCase):
         "qet_script_install", "qet_script_list", "qet_script_read",
         "qet_script_remove", "qet_live_status", "qet_live_run_script",
         "qet_live_run_stored", "qet_live_command", "qet_live_show_folio",
-        "qet_live_undo_last", "qet_live_screenshot", "qet_about",
+        "qet_live_undo_last", "qet_live_screenshot", "qet_about", "qet_drawing_guide",
         "qet_recording_list", "qet_recording_read", "qet_recording_check",
         "qet_recording_remove", "qet_layout_check", "qet_live_new_project",
         "qet_live_open_project", "qet_live_switch_project", "qet_live_save_project",
@@ -5032,6 +5032,203 @@ class AssistantInfoFile(unittest.TestCase):
                              Path("/x/QElectroTech/QElectroTech/qet-assistant.json"))
 
 
+def guide_numbers() -> dict:
+    """The "Numbers" table of the drawing guide: what -> value as a number."""
+    rows = re.findall(r"^\| (.+?) \| (.+?) \|$",
+                      m.tool_drawing_guide("Numbers")["guide"], re.MULTILINE)
+    return {what: float(re.search(r"\d+(?:\.\d+)?", value).group())
+            for what, value in rows if re.search(r"\d", value)}
+
+
+class DrawingGuide(unittest.TestCase):
+    """qet_drawing_guide: the default drawing standard, and the places that
+    send an assistant to it."""
+
+    SECTIONS = ["Checklist", "Numbers", "Sheet", "Rails", "Symbols", "Tags", "Wires",
+                "Field wiring", "Notes page", "Title block", "Finish"]
+
+    def call(self, arguments):
+        reply = m.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+            "name": "qet_drawing_guide", "arguments": arguments}})["result"]
+        self.assertNotIn("isError", reply)
+        return json.loads(reply["content"][0]["text"])
+
+    def test_whole_guide_without_launching(self):
+        with mock.patch.object(m, "_run_qet", side_effect=AssertionError("launched")):
+            r = self.call({})
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["sections"], self.SECTIONS)
+        self.assertTrue(r["guide"].startswith("# "), "the licence comment is not guidance")
+        for name in self.SECTIONS:
+            self.assertIn(f"\n## {name}\n", r["guide"])
+
+    def test_each_section_is_only_itself(self):
+        whole = self.call({})["guide"]
+        for name in self.SECTIONS:
+            with self.subTest(section=name):
+                r = self.call({"section": name})
+                self.assertTrue(r["ok"])
+                self.assertEqual(r["section"], name)
+                self.assertTrue(r["guide"].startswith(f"## {name}\n"))
+                self.assertEqual(len(re.findall(r"^## ", r["guide"], re.MULTILINE)), 1)
+                self.assertIn(r["guide"].strip(), whole)
+        # a "### " heading belongs to the section it stands in
+        for standard in ("IEC 60445", "AS/NZS 3000", "HD 308", "NFPA 79"):
+            self.assertIn(standard, self.call({"section": "Wires"})["guide"])
+
+    def test_section_name_in_any_case(self):
+        self.assertEqual(self.call({"section": " field WIRING "})["section"], "Field wiring")
+
+    def test_unknown_section_lists_the_names(self):
+        for bad in ("Colours", "", 3):
+            with self.subTest(section=bad):
+                r = self.call({"section": bad})
+                self.assertIs(r["ok"], False)
+                self.assertEqual(r["sections"], self.SECTIONS)
+                self.assertNotIn("guide", r)
+
+    def test_missing_file_says_where_it_belongs(self):
+        with mock.patch.object(m, "DRAWING_GUIDE_FILE", Path("/nowhere/drawing-guide.md")):
+            r = self.call({})
+        self.assertIs(r["ok"], False)
+        self.assertIn("next to qet_mcp.py", r["hint"])
+
+    def test_listed_with_a_schema_that_names_the_sections(self):
+        tools = m.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})["result"]["tools"]
+        [tool] = [t for t in tools if t["name"] == "qet_drawing_guide"]
+        self.assertEqual(tool["inputSchema"]["properties"]["section"]["type"], "string")
+        self.assertNotIn("required", tool["inputSchema"])
+        for name in self.SECTIONS:
+            self.assertIn(name, tool["description"])
+
+    def test_instructions_send_there_before_the_first_symbol(self):
+        text = m.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                         "params": {}})["result"]["instructions"]
+        self.assertRegex(text, "Before the first add_element.*house_style.*else qet_drawing_guide")
+        self.assertIn("IEC 60445", text)
+        self.assertIn("qet_drawing_guide", m._BY_NAME["qet_about"]["description"])
+
+    def test_about_points_to_it_unless_there_is_a_house_style(self):
+        for info, first in ((None, "No house style"),
+                            ({"house_style": None}, "No house style"),
+                            ({"house_style": "  "}, "No house style"),
+                            ({"house_style": "Rungs."}, "Follow house_style")):
+            with self.subTest(info=info), \
+                    mock.patch.object(m, "assistant_info", return_value=info):
+                standard = m.tool_about()["drawing_standard"]
+                self.assertTrue(standard.startswith(first), standard)
+                self.assertIn("qet_drawing_guide", standard)
+
+    def test_numbers_are_the_layout_checks_own(self):
+        """The guide's targets and what qet_layout_check measures cannot
+        drift apart. A constant this server does not have is passed over, so
+        a rule that adds one is held to the guide from then on."""
+        numbers = guide_numbers()
+        same = {
+            "Grid, for every symbol position": "LAYOUT_GRID",
+            "Farthest a text sits from its symbol": "LAYOUT_TEXT_GAP",
+            "Most wires in one `route_conductors`": "ROUTE_GROUP_MAX",
+            "Clear margin inside the drawing area": "LAYOUT_MARGIN",
+            "Closest two parallel wires run": "LAYOUT_PARALLEL",
+            "Largest terminal span ratio on one sheet": "LAYOUT_SCALE_RATIO",
+        }
+        compared = 0
+        for what, constant in same.items():
+            with self.subTest(what=what):
+                self.assertIn(what, numbers)
+                value = getattr(m, constant, None)
+                if value is None:
+                    continue
+                if isinstance(value, tuple):    # a range that is too close
+                    value = value[1]
+                self.assertEqual(numbers[what], value)
+                compared += 1
+        self.assertGreaterEqual(compared, 3)
+        # said again in words in "Finish"
+        target = numbers["Target `qet_layout_check` score"]
+        self.assertIn(f"at least {target:.0f}", m.tool_drawing_guide("Finish")["guide"])
+
+    def test_every_tool_and_operation_it_names_exists(self):
+        known = (set(m.OPS) | set(m._BY_NAME) | set(m.CONDUCTOR_PROPERTIES)
+                 | set(m.CHECKS)
+                 | {"house_style", "standard_symbols"})
+        named = set(re.findall(r"`([a-z]+(?:_[a-z]+)+)`", self.call({})["guide"]))
+        self.assertGreater(len(named), 15)
+        self.assertEqual(named - known, set())
+
+    def test_short_texts_keep_an_existing_projects_conventions(self):
+        """The guide puts a project's own sheets before itself. Whoever reads
+        only the instructions, qet_about or the tool list must see that too."""
+        with mock.patch.object(m, "assistant_info", return_value=None):
+            about = m.tool_about()["drawing_standard"]
+        for where, text in (("instructions", m.SERVER_INSTRUCTIONS), ("qet_about", about),
+                            ("tool", m._BY_NAME["qet_drawing_guide"]["description"])):
+            with self.subTest(where=where):
+                self.assertIn("existing sheets", text)
+
+    def test_title_block_fields_are_where_it_says(self):
+        """What set_folio cannot fill is named by the label it has in
+        QElectroTech, under the dialog that has it."""
+        guide = " ".join(self.call({"section": "Title block"})["guide"].split())
+        self.assertNotIn("folio properties", guide)
+        self.assertIn("Project properties > General > Document (ISO 7200)", guide)
+        self.assertIn("Sheet properties", guide)
+        self.assertNotIn("date", m.FOLIO_PROPERTIES)
+        self.assertRegex(guide, "cannot set.*the date")
+        repo = HERE.parent.parent
+        page = repo / "sources/ui/configpage/projectconfigpages.cpp"
+        if not page.is_file():
+            self.skipTest("not in the source tree")
+        labels = re.findall(r'tr\("([^"]+):", "ISO 7200 field"\)',
+                            page.read_text(encoding="utf-8"))
+        self.assertEqual(len(labels), 5)
+        for label in labels:
+            self.assertIn(label.lower(), guide.lower())
+        block = (repo / "titleblocks/ISO7200_A4_V1.titleblock").read_text(encoding="utf-8")
+        # no cell for "checked", and a revision that is not set_folio's
+        self.assertNotIn("check", block.lower())
+        self.assertIn("no field for checked", guide)
+        self.assertIn("%{rev}", block)
+        self.assertNotIn("indexrev", block)
+        self.assertIn("`rev`", guide)
+
+    def test_what_the_title_block_prints_by_itself_is_named(self):
+        """The ISO 7200 block has QElectroTech's logo, address and website
+        in it: the guide names each, so that the user hears of them."""
+        source = HERE.parent.parent / "titleblocks/ISO7200_A4_V1.titleblock"
+        if not source.is_file():
+            self.skipTest("not in the source tree")
+        grid = m.ET.parse(source).getroot().find("grid")
+        fixed = {t.text for cell in grid.iter("field")
+                 for t in cell.findall("value/translation")
+                 if t.text and "%" not in t.text}
+        self.assertEqual(len(fixed), 2, fixed)
+        self.assertEqual([c.get("resource") for c in grid.iter("logo")], ["Qet.svg"])
+        guide = " ".join(self.call({"section": "Title block"})["guide"].split())
+        self.assertNotIn("without a company logo", guide)
+        self.assertIn("prints QElectroTech's own logo", guide)
+        for text in fixed:
+            self.assertIn(f"`{text}`", guide)
+        self.assertRegex(guide, "Tell the user, .*Edit this template")
+
+    def test_a_notes_page_is_not_a_left_over_folio(self):
+        guide = " ".join(self.call({"section": "Finish"})["guide"].split())
+        self.assertRegex(guide, "`empty_folios` .*notes page.*do not delete")
+
+    def test_every_package_that_ships_the_server_ships_the_guide(self):
+        repo = HERE.parent.parent
+        recipes = ["CMakeLists.txt", "misc/MacQetDeploy_arm64_cmake.sh",
+                   "build-aux/macos/homebrew/03-build-installer.sh",
+                   ".github/workflows/windows-build.yml"]
+        if not (repo / "CMakeLists.txt").is_file():
+            self.skipTest("not in the source tree")
+        for recipe in recipes:
+            with self.subTest(recipe=recipe):
+                text = (repo / recipe).read_text(encoding="utf-8")
+                self.assertIn("misc/qet-mcp/qet_mcp.py", text)
+                self.assertIn("misc/qet-mcp/drawing-guide.md", text)
+
+
 class Recordings(unittest.TestCase):
     """Macro recordings as QElectroTech saves them: recording.json,
     before.qet, after.qet, steps/NNN.xml."""
@@ -7389,6 +7586,138 @@ class LayoutQualityIntegration(unittest.TestCase):
 
     def test_placeholder_numbers_counted(self):
         self.assertEqual(len(self.found("wire_number_placeholder")), 2)
+
+
+@needs_elements
+class DrawingGuideIntegration(unittest.TestCase):
+    """A sheet drawn with the guide's own numbers and operations is one
+    qet_layout_check passes: the guide does not ask for something the check
+    then marks down."""
+
+    ALLPOLE = "common://10_electric/10_allpole/"
+    FUSE = ALLPOLE + "200_fuses_protective_gears/10_fuses/pojistka1p.elmt"
+    LAMP = ALLPOLE + "380_signaling_operating/11_optical_signaling/lampe2.elmt"
+
+    def setUp(self):
+        self.sb = Sandbox()
+
+    def tearDown(self):
+        self.sb.close()
+
+    def draw(self, pitch, row, shift=0):
+        """Current paths of fuse, relay or lamp between two rails; every
+        second column moved by shift."""
+        ops = [{"op": "set_folio_border", "folio": 0, "property": "preset",
+                "value": "a4-landscape"}]
+        top, first = 80, 160
+        bottom = first + row + 80
+        paths = [("-F1", "Control supply", self.FUSE, "-K1", "Run relay", COIL),
+                 ("-F2", "Lamp supply", self.FUSE, "-P1", "Pump on", self.LAMP),
+                 ("-F3", "Alarm supply", self.FUSE, "-K2", "Alarm relay", COIL)]
+        xs = [120 + k * pitch for k in range(len(paths))]
+        for k, (tag1, does1, path1, tag2, does2, path2) in enumerate(paths):
+            for end, tag, does, path in (("a", tag1, does1, path1), ("b", tag2, does2, path2)):
+                name = f"{end}{k}"
+                at = {"folio": 0, "element": f"${name}"}
+                ops += [{"op": "add_element", "id": name, "folio": 0, "path": path,
+                         "x": xs[k] + (shift if end == "b" else 0),
+                         "y": first if end == "a" else first + row},
+                        {"op": "set_info", **at, "key": "label", "value": tag},
+                        {"op": "set_info", **at, "key": "function", "value": does},
+                        {"op": "add_element_text", **at, "source": "info",
+                         "value": "function", "x": 20, "y": 10},
+                        {"op": "place_element_texts", "folio": 0,
+                         "elements": [f"${name}"], "where": "right"}]
+            ops.append({"op": "add_conductor", "folio": 0, "from": f"$a{k}", "from_terminal": 1,
+                        "to": f"$b{k}", "to_terminal": 0})
+        for k in range(len(paths) - 1):
+            for end, terminal, y in (("a", 0, top), ("b", 1, bottom)):
+                wire = {"folio": 0, "from": f"${end}{k}", "from_terminal": terminal,
+                        "to": f"${end}{k + 1}", "to_terminal": terminal}
+                off = shift if end == "b" else 0
+                ops += [{"op": "add_conductor", **wire},
+                        {"op": "set_conductor_path", **wire,
+                         "corners": f"{xs[k] + off},{y};{xs[k + 1] + off},{y}"}]
+        r = self.sb.edit(self.sb.new(), ops, out=f"drawn{shift}.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+        wires = m.tool_conductors(r["output"])["conductors"]
+        colour = [{"op": "set_conductor", "folio": 0, "conductor": w["uuid"],
+                   "property": prop, "value": value}
+                  for w in wires for prop, value in (("conductor_color", "BN"),
+                                                     ("formula", "%wc"))]
+        r = self.sb.edit(r["output"], colour, out=f"coloured{shift}.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+        return r["output"]
+
+    def check(self, project):
+        r = m.tool_layout_check(BINARY, project, elements_dir=ELEMENTS)
+        self.assertTrue(r["ok"], r.get("hint"))
+        return r
+
+    def test_a_sheet_by_the_guide_passes(self):
+        n = guide_numbers()
+        pitch = 2 * n["Column pitch, between current paths"]    # texts beside the symbols
+        project = self.draw(pitch, n["Row pitch, between symbols of one path"])
+        self.assertEqual({w["num"] for w in m.tool_conductors(project)["conductors"]}, {"BN"},
+                         "the guide's way to show a wire's colour")
+        infos = [e["info"] for e in m.tool_elements(project)["elements"]]
+        self.assertTrue(all(i.get("label") and i.get("function") for i in infos), infos)
+        r = self.check(project)
+        self.assertEqual(r["style"], "iec")
+        self.assertGreaterEqual(r["score"], n["Target `qet_layout_check` score"])
+        self.assertEqual([f for f in r["findings"] if f["severity"] != "info"], [])
+
+    def with_iso_block(self):
+        """A project that has the ISO 7200 block embedded, so that the test
+        does not depend on where the binary looks for title blocks."""
+        source = HERE.parent.parent / "titleblocks/ISO7200_A4_V1.titleblock"
+        if not source.is_file():
+            self.skipTest("not in the source tree")
+        block = source.read_text(encoding="utf-8")
+        block = block[block.index("<titleblocktemplate"):]
+        project = Path(self.sb.new())
+        text = re.sub(r"<titleblocktemplates\s*/>", "", project.read_text(encoding="utf-8"))
+        text = re.sub(r"<project\b[^>]*>", lambda tag: tag.group() + "<titleblocktemplates>"
+                      + block + "</titleblocktemplates>", text, count=1)
+        project.write_text(text, encoding="utf-8")
+        return str(project)
+
+    def test_the_drawing_area_ends_where_the_guide_says(self):
+        rows = re.findall(r"^\| (.+?) \| \((\d+), (\d+)\) \| \((\d+), (\d+)\) \|$",
+                          m.tool_drawing_guide("Sheet")["guide"], re.MULTILINE)
+        self.assertEqual([row[0] for row in rows], ["default", "`ISO7200_A4_V1`"])
+        for name, *corners in rows:
+            iso = "ISO7200" in name
+            project = self.with_iso_block() if iso else self.sb.new()
+            for k, preset in enumerate(("a4-landscape", "a3-landscape")):
+                with self.subTest(block=name, preset=preset):
+                    ops = [{"op": "set_folio", "folio": 0, "property": "template",
+                            "value": "ISO7200_A4_V1"}] if iso else []
+                    ops.append({"op": "set_folio_border", "folio": 0, "property": "preset",
+                                "value": preset})
+                    r = self.sb.edit(project, ops)
+                    self.assertTrue(r["ok"], r.get("hint"))
+                    note = r["operations"][-1]["note"]
+                    cols, width, count, height = map(int, re.match(
+                        r"(\d+) columns of (\d+), (\d+) rows of (\d+);", note).groups())
+                    self.assertEqual([int(v) for v in corners[2 * k:2 * k + 2]],
+                                     [25 + cols * width, 25 + count * height], note)
+
+    def test_a_notes_page_is_listed_as_an_empty_folio(self):
+        """What the guide's Finish section says of qet_check is so."""
+        r = self.sb.edit(self.sb.new(), [
+            {"op": "add_text", "folio": 0, "text": "Notes", "x": 100, "y": 100},
+            {"op": "add_shape", "folio": 0, "shape": "line",
+             "x1": 100, "y1": 120, "x2": 300, "y2": 120}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        found = m.tool_check(BINARY, r["output"], checks=["empty_folios"])["findings"]
+        self.assertEqual([f["check"] for f in found], ["empty_folios"])
+
+    def test_the_same_sheet_off_the_grid_does_not(self):
+        """The control: the check sees it when the guide is not followed."""
+        n = guide_numbers()
+        r = self.check(self.draw(120, 120, shift=4))
+        self.assertLess(r["score"], n["Target `qet_layout_check` score"])
 
 
 @needs_elements

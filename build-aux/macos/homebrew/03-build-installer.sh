@@ -479,6 +479,7 @@ fi
 # Contents/Resources/elements by itself.
 mkdir -p $BUNDLE/Contents/Resources/mcp
 cp "${current_dir}/misc/qet-mcp/qet_mcp.py" "${current_dir}/misc/qet-mcp/README.md" \
+    "${current_dir}/misc/qet-mcp/drawing-guide.md" \
     $BUNDLE/Contents/Resources/mcp/ \
     || { echo "ERROR: cannot copy the MCP server"; exit 1; }
 
