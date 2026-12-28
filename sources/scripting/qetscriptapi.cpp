@@ -5393,7 +5393,14 @@ bool QetScriptApi::addAutoNum(const QString &kind, const QString &name, const QS
 		const QVariant value = f.size() > 1 ? QVariant(f.at(1)) : QVariant(1);
 		bool inc_ok = true;
 		const int increase = f.size() > 2 ? f.at(2).toInt(&inc_ok) : 1;
-		if (!context.keyIsAcceptable(type) || !inc_ok || !context.addValue(type, value, increase)) {
+			// A part counting per folio starts every folio at its value,
+			// as one written in the numbering dialog does
+		const bool per_folio = type == QLatin1String("unitfolio")
+				|| type == QLatin1String("tenfolio")
+				|| type == QLatin1String("hundredfolio");
+		const int start = per_folio ? value.toInt() : 0;
+		if (!context.keyIsAcceptable(type) || !inc_ok
+				|| !context.addValue(type, value, increase, start)) {
 			log(QStringLiteral("qet.addAutoNum: cannot use part '%1'").arg(part));
 			return false;
 		}
@@ -5547,9 +5554,8 @@ bool QetScriptApi::removeAutoNum(const QString &kind, const QString &name)
 /**
 	@brief QetScriptApi::useConductorAutoNum
 	Make new conductors on a folio take their number from a named context.
-	Sets both what the folio reads and the project's current name, because
-	ConductorAutoNumerotation reads the context by the former and writes the
-	advanced counter back under the latter.
+	Sets both what the folio follows, which is what ConductorAutoNumerotation
+	reads and advances, and the project's current name.
 */
 bool QetScriptApi::useConductorAutoNum(int folioIndex, const QString &name)
 {

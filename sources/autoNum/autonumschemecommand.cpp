@@ -139,6 +139,53 @@ AutoNumSchemeCommand *AutoNumSchemeCommand::create(QETProject *project, Kind kin
 }
 
 /**
+	@return the values and starts @p context has for its parts counting
+	per folio at @p level, one entry for each
+*/
+static QStringList folioParts(const NumerotationContext &context,
+			      const QString &level)
+{
+	QStringList parts;
+	for (int i = 0 ; i < context.size() ; ++i) {
+		const QStringList part = context.itemAt(i);
+		if (part.size() > 3 && part.at(0) == level) {
+				//A step of 0 has its counter kept another way
+				//(autonum::folioNumbersBefore())
+			parts << part.at(1) + QLatin1Char(' ') + part.at(3)
+				 + (part.at(2).toInt() == 0
+				    ? QStringLiteral(" 0") : QString());
+		}
+	}
+	return parts;
+}
+
+/**
+	@return for each level counting per folio which the edition of
+	@p before into @p after changes, how many of the numbers a folio has
+	counted still hold: none when one of them is given another number to go
+	on from. Parts are told apart by their place: those before one added or
+	taken away at the end go on, one put in again starts anew.
+*/
+static QHash<QString, int> countersLeft(const NumerotationContext &before,
+					const NumerotationContext &after)
+{
+	QHash<QString, int> left;
+	for (const QString &level : {QStringLiteral("unitfolio"),
+				     QStringLiteral("tenfolio"),
+				     QStringLiteral("hundredfolio")}) {
+		const QStringList old_parts = folioParts(before, level);
+		const QStringList new_parts = folioParts(after, level);
+		const int common = int(qMin(old_parts.size(), new_parts.size()));
+		if (old_parts.mid(0, common) != new_parts.mid(0, common)) {
+			left.insert(level, 0);
+		} else if (old_parts.size() != new_parts.size()) {
+			left.insert(level, common);
+		}
+	}
+	return left;
+}
+
+/**
 	Rename the scheme @p old_title to @p new_title and give it @p context.
 	@param make_current : for conductors, make it the scheme new conductors
 	take; otherwise it stays so if it was
@@ -182,6 +229,10 @@ AutoNumSchemeCommand *AutoNumSchemeCommand::edit(QETProject *project, Kind kind,
 			&& cmd->m_current_before == cmd->m_current_after) {
 		delete cmd;
 		return nullptr;
+	}
+	if (kind == Kind::Conductor) {
+		cmd->m_counters_left = countersLeft(cmd->m_before->context,
+						    cmd->m_after->context);
 	}
 	if (cmd->m_before->title != cmd->m_after->title && same_definition) {
 		cmd->setText(tr("Rename numbering %1 to %2")
@@ -231,11 +282,8 @@ void AutoNumSchemeCommand::rename(const QString &from, const QString &to)
 {
 	const NumerotationContext context = contextOf(m_project, m_kind, from);
 	if (m_kind == Kind::Conductor) {
-		m_project->removeConductorAutoNum(from);
-		m_project->addConductorAutoNum(to, context);
-		if (m_project->conductorCurrentAutoNum() == from) {
-			m_project->setCurrentConductorAutoNum(to);
-		}
+			//The folios' counters move first: removing the scheme
+			//forgets those it still has
 			//Folios' own data, read on opening: folios() builds nothing
 		for (Diagram *d : m_project->folios()) {
 				//The highest folio number given, kept by scheme title
@@ -246,6 +294,11 @@ void AutoNumSchemeCommand::rename(const QString &from, const QString &to)
 			}
 		}
 		m_project->dataBase()->renameFolioCounterScheme(QStringLiteral("conductor"), from, to);
+		m_project->removeConductorAutoNum(from);
+		m_project->addConductorAutoNum(to, context);
+		if (m_project->conductorCurrentAutoNum() == from) {
+			m_project->setCurrentConductorAutoNum(to);
+		}
 		m_project->renameConductorPlantCounters(from, to);
 	} else {
 		m_project->removeFolioAutoNum(from);
@@ -261,9 +314,37 @@ void AutoNumSchemeCommand::rename(const QString &from, const QString &to)
 	}
 }
 
+/**
+	@brief AutoNumSchemeCommand::keepFolioCounters
+	Keep what the folios have counted of the conductor numbering @p title,
+	which goes or starts again, to give it back
+*/
+void AutoNumSchemeCommand::keepFolioCounters(const QString &title)
+{
+	m_folio_counters.clear();
+	if (m_kind != Kind::Conductor) return;
+	const auto folios = m_project->folios();
+	for (Diagram *folio : folios) {
+		m_folio_counters << autonum::folioCounterState(
+					folio, title,
+					autonum::FolioCounterOwner::Conductor);
+	}
+}
+
+void AutoNumSchemeCommand::restoreFolioCounters()
+{
+	for (const auto &state : std::as_const(m_folio_counters)) {
+		autonum::restoreFolioCounters(state);
+	}
+}
+
 void AutoNumSchemeCommand::redo()
 {
 	if (!m_project) return;
+
+	if (m_before && !m_after) {
+		keepFolioCounters(m_before->title);
+	}
 
 	if (m_before && m_after && m_before->title != m_after->title) {
 		rename(m_before->title, m_after->title);
@@ -275,6 +356,22 @@ void AutoNumSchemeCommand::redo()
 		if (m_kind == Kind::Conductor) m_project->addConductorAutoNum(m_after->title, m_after->context);
 		else                           m_project->addFolioAutoNum(m_after->title, m_after->context);
 	}
+	if (!m_before) {
+			//Those the undo took away with the numbering
+		restoreFolioCounters();
+	} else if (!m_counters_left.isEmpty()) {
+		keepFolioCounters(m_after->title);
+		const auto counted = m_folio_counters;
+		for (autonum::FolioCounterState state : counted) {
+			state.unit = state.unit.mid(0, m_counters_left.value(
+					QStringLiteral("unitfolio"), -1));
+			state.ten = state.ten.mid(0, m_counters_left.value(
+					QStringLiteral("tenfolio"), -1));
+			state.hundred = state.hundred.mid(0, m_counters_left.value(
+					QStringLiteral("hundredfolio"), -1));
+			autonum::restoreFolioCounters(state);
+		}
+	}
 	if (m_kind == Kind::Conductor) {
 		m_project->setCurrentConductorAutoNum(m_current_after);
 	}
@@ -285,6 +382,12 @@ void AutoNumSchemeCommand::undo()
 {
 	if (!m_project) return;
 
+	if (!m_before && m_after) {
+		keepFolioCounters(m_after->title);
+	} else if (!m_counters_left.isEmpty()) {
+		restoreFolioCounters();
+	}
+
 	if (m_before && m_after && m_before->title != m_after->title) {
 		rename(m_after->title, m_before->title);
 	} else if (!m_before && m_after) {
@@ -294,6 +397,9 @@ void AutoNumSchemeCommand::undo()
 	if (m_before) {
 		if (m_kind == Kind::Conductor) m_project->addConductorAutoNum(m_before->title, m_before->context);
 		else                           m_project->addFolioAutoNum(m_before->title, m_before->context);
+	}
+	if (m_before && !m_after) {
+		restoreFolioCounters();
 	}
 	if (m_kind == Kind::Conductor) {
 		m_project->setCurrentConductorAutoNum(m_current_before);

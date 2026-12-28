@@ -169,6 +169,10 @@ RenumberConductorsCommand::Plan RenumberConductorsCommand::plan(
 		//The rest, numbered from the start
 	NumerotationContext context = autonum::resetContextCounters(plan.old_context);
 	QHash<QString, QStringList> plant_counts;
+	const autonum::sequentialNumbers counts = autonum::sequenceOf(context);
+	const bool per_folio = !counts.unit_folio.isEmpty()
+			|| !counts.ten_folio.isEmpty()
+			|| !counts.hundred_folio.isEmpty();
 	Diagram *folio = nullptr;
 	for (int i = 0 ; i < potentials.size() ; ++i) {
 		if (keep.at(i)) continue;
@@ -176,10 +180,16 @@ RenumberConductorsCommand::Plan RenumberConductorsCommand::plan(
 		if (p.folio != folio) {
 			folio = p.folio;
 			context = autonum::resetFolioCounters(context);
+			if (per_folio) {
+				const auto before = autonum::folioCounterState(
+						folio, scheme,
+						autonum::FolioCounterOwner::Conductor);
+				plan.folio_counters.append({before, before});
+			}
 		}
 		const QString plant = folio->border_and_titleblock.plant();
 		QString text, formula;
-		autonum::sequentialNumbers sequence;
+		autonum::sequentialNumbers sequence, counted;
 			//A number a kept potential has is skipped; bounded, should the
 			//rule give the same text again and again (only strings)
 		for (int attempt = 0 ; attempt < 100000 ; ++attempt) {
@@ -191,12 +201,20 @@ RenumberConductorsCommand::Plan RenumberConductorsCommand::plan(
 					formula, sequence, folio, nullptr, p.wires.first());
 			NumerotationContextCommands next(used, folio);
 			context = next.next();
+			counted = autonum::folioNumbersBefore(context);
 			if (per_plant)
 				plant_counts.insert(plant, autonum::plantCounterValues(used));
 			if (!reserved.contains(key(folio, text)))
 				break;
 		}
 		reserved.insert(key(folio, text));
+		if (per_folio) {
+			autonum::FolioCounterState &after =
+					plan.folio_counters.last().after;
+			after.unit = counted.unit_folio;
+			after.ten = counted.ten_folio;
+			after.hundred = counted.hundred_folio;
+		}
 		for (Conductor *wire : p.wires) {
 			Change change;
 			change.wire = wire;
@@ -246,6 +264,10 @@ void RenumberConductorsCommand::apply(bool use_new)
 	const auto &counts = use_new ? m_plan.new_plant_counters : m_plan.old_plant_counters;
 	for (auto it = counts.constBegin() ; it != counts.constEnd() ; ++it)
 		m_project->setConductorPlantCounter(m_scheme, it.key(), it.value());
+	for (const auto &counter : std::as_const(m_plan.folio_counters)) {
+		if (use_new) autonum::moveFolioCounters(counter.before, counter.after);
+		else         autonum::moveFolioCounters(counter.after, counter.before);
+	}
 	for (const Change &change : std::as_const(m_plan.changes)) {
 		if (!change.wire) continue;
 		change.wire->replaceSequenceNum(use_new ? change.new_sequence : change.old_sequence);

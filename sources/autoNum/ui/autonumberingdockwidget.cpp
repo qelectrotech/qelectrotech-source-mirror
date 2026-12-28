@@ -606,7 +606,16 @@ NumerotationContext AutoNumberingDockWidget::contextFor(QComboBox *combo_box, Au
 {
 	const QString key = combo_box->currentText();
 	switch (category) {
-		case AutoNumCategory::Conductor: return m_project->conductorAutoNum(key);
+		case AutoNumCategory::Conductor: {
+				//As the folio being looked at counts it: the numbering
+				//may stand where another folio left it
+			DiagramView *view = m_project_view
+					? m_project_view->currentDiagram() : nullptr;
+			return autonum::folioCounters(
+					m_project->conductorAutoNum(key),
+					view ? view->diagram() : nullptr, key,
+					autonum::FolioCounterOwner::Conductor);
+		}
 		case AutoNumCategory::Element:   return m_project->elementAutoNum(key);
 		case AutoNumCategory::Folio:     return m_project->folioAutoNum(key);
 	}
@@ -631,8 +640,8 @@ void AutoNumberingDockWidget::storeContext(QComboBox *combo_box, AutoNumCategory
 		//at, so the counter goes there as well: opening that folio again
 		//reads its own counter and would otherwise put the old number back
 		//over what the user just set.
-	if (category == AutoNumCategory::Element) {
-		storeFolioCounters(key, context);
+	if (category != AutoNumCategory::Folio) {
+		storeFolioCounters(category, key, context);
 	}
 	m_project->setModified(true);
 }
@@ -644,9 +653,12 @@ void AutoNumberingDockWidget::storeContext(QComboBox *combo_box, AutoNumCategory
 	the field holds is the next one to give, while a folio's counter is
 	the last one it gave (insertFolioSeqHash() stores it that way).
 */
-void AutoNumberingDockWidget::storeFolioCounters(const QString &title,
+void AutoNumberingDockWidget::storeFolioCounters(AutoNumCategory category,
+												 const QString &title,
 												 const NumerotationContext &context)
 {
+	const QString owner = category == AutoNumCategory::Conductor
+			? QStringLiteral("conductor") : QStringLiteral("element");
 	Diagram *diagram = (m_project_view && m_project_view->currentDiagram())
 					? m_project_view->currentDiagram()->diagram() : nullptr;
 	if (!diagram) {
@@ -665,7 +677,12 @@ void AutoNumberingDockWidget::storeFolioCounters(const QString &title,
 				&& type != QLatin1String("hundredfolio")) {
 			continue;
 		}
-		const int increase = item.size() > 2 && item.at(2).toInt() > 0
+			//A wire part with a step of 0 keeps the next number itself
+			//(autonum::folioNumbersBefore())
+		const bool no_step = category == AutoNumCategory::Conductor
+				&& item.size() > 2 && item.at(2).toInt() == 0;
+		const int increase = no_step ? 0
+				: item.size() > 2 && item.at(2).toInt() > 0
 				? item.at(2).toInt() : 1;
 			//The field holds the next number to give; a folio's own counter
 			//is the last one it gave, one step below (as
@@ -680,15 +697,15 @@ void AutoNumberingDockWidget::storeFolioCounters(const QString &title,
 		}
 	}
 	if (!unit.isEmpty()) {
-		diagram->setFolioSeqValues(QStringLiteral("element"),
+		diagram->setFolioSeqValues(owner,
 								   QStringLiteral("unitfolio"), title, unit);
 	}
 	if (!ten.isEmpty()) {
-		diagram->setFolioSeqValues(QStringLiteral("element"),
+		diagram->setFolioSeqValues(owner,
 								   QStringLiteral("tenfolio"), title, ten);
 	}
 	if (!hundred.isEmpty()) {
-		diagram->setFolioSeqValues(QStringLiteral("element"),
+		diagram->setFolioSeqValues(owner,
 								   QStringLiteral("hundredfolio"), title, hundred);
 	}
 }

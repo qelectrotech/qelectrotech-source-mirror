@@ -68,6 +68,8 @@ class RenumberConductorsCommand final : public QUndoCommand
 			NumerotationContext new_context;
 			QHash<QString, QStringList> old_plant_counters;
 			QHash<QString, QStringList> new_plant_counters;
+				/// The counter of each folio given new numbers
+			QVector<autonum::FolioCounterChange> folio_counters;
 		};
 
 		static Plan plan(QETProject *project, const QString &scheme,

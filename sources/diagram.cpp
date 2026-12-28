@@ -3966,7 +3966,8 @@ void Diagram::loadElmtFolioSeq()
 void Diagram::loadCndFolioSeq()
 {
 	//Conductor
-	QString title = project()->conductorCurrentAutoNum();
+		//The numbering this folio follows, not the one chosen last
+	QString title = conductorsAutonumName();
 	NumerotationContext nc = project()->conductorAutoNum(title);
 	QString formula = autonum::numerotationContextToFormula(nc);
 
