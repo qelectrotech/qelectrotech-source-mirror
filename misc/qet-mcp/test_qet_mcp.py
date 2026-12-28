@@ -1856,15 +1856,17 @@ class FrameAndTableOps(unittest.TestCase):
         self.assertEqual((top, b), (81, 99))              # between the rules at 80, 100
         self.assertTrue(cell["middle"])
 
-    def test_columns_fit_their_longest_cell(self):
+    def test_columns_without_widths_are_left_to_the_measured_sizes(self):
+        """Across, such a plan counts column lines; qetMcpDraw puts them
+        where the measured texts need them."""
         p = self.plan(self.TABLE)
-        xs = sorted({s["at"][0] for s in p["shapes"]})
-        self.assertEqual(len(xs), 3)
-        self.assertGreaterEqual(xs[1] - xs[0], 3 * 6 + 8)
-        self.assertGreaterEqual(xs[2] - xs[1], 10 * 6 + 8)
-        self.assertTrue(all(x % 10 == 0 for x in xs), xs)
-        wide = self.plan({**self.TABLE, "rows": [["i" * 10, "W" * 10]]})["box"]
-        self.assertGreaterEqual(wide[2] - wide[0], 122 + 34)   # as QElectroTech draws them
+        self.assertEqual(p["fit"], {"x": 40, "columns": 2, "grid": m.LAYOUT_GRID})
+        self.assertEqual(p["box"], [0, 60, 2, 120])
+        self.assertEqual([s["at"] for s in p["shapes"]][-3:],
+                         [[0, 60, 0, 120], [1, 60, 1, 120], [2, 60, 2, 120]])
+        self.assertEqual([(t["box"][0], t["box"][2]) for t in p["texts"]],
+                         [(0, 1), (1, 2), (0, 1), (1, 2), (0, 1)])
+        self.assertNotIn("fit", self.plan({**self.TABLE, "column_widths": [50, 120]}))
 
     def test_frame_refusals(self):
         self.bad({**self.FRAME, "right": 100}, "left < right")
@@ -7007,6 +7009,23 @@ class FrameAndTableIntegration(unittest.TestCase):
                       "rows": [["one\ntwo"]]}, "row 0, column 0", out="c.qet")
         self.refused({**self.FRAME, "folio": 7}, "no folio 7", out="d.qet")
 
+    def test_columns_fit_whatever_the_cells_hold(self):
+        """The widths come from the measured texts: an estimate per
+        character refused "wwwwwwww" as too wide for its own column."""
+        cells = ["w" * 8, "+" * 20, "=" * 20, "#" * 20, "0123456789" * 3, "i" * 20, "\u6f22" * 8]
+        for n, cell in enumerate(cells):
+            with self.subTest(cell=cell):
+                r = self.edit([{"op": "add_text_table", "folio": 0, "x": 40, "y": 100,
+                                "rows": [[cell, "", "a"]]}], out=f"w{n}.qet")
+                self.assertTrue(r["ok"], r.get("hint"))
+                xs = sorted(s[1] for s in self.shapes(r["output"]) if s[1] == s[3])
+                self.assertEqual((len(xs), xs[0]), (4, 40))
+                self.assertEqual(xs[3], r["operations"][0]["result"]["right"])
+                self.assertTrue(all(x % 10 == 0 for x in xs), xs)
+                self.assertEqual(xs[2] - xs[1], 10)          # nothing in it
+                spare = xs[1] - 4 - self.texts(r["output"])[cell][2]
+                self.assertTrue(0 <= spare < 10, f"{spare} px to spare")
+
     def test_text_with_a_placeholder_is_drawn(self):
         """texts() fills in %1 to %5 one after the other, so a cell's own
         "%1" hid the uuid the measuring looked for."""
@@ -7018,8 +7037,7 @@ class FrameAndTableIntegration(unittest.TestCase):
 
     def test_the_largest_table_is_drawn_in_time(self):
         rows = [[f"r{r}c{c}" for c in range(20)] for r in range(m.TABLE_CELLS_MAX // 20)]
-        r = self.edit([{"op": "add_text_table", "folio": 0, "x": 40, "y": 60, "rows": rows,
-                        "column_widths": [50] * 20}])
+        r = self.edit([{"op": "add_text_table", "folio": 0, "x": 40, "y": 60, "rows": rows}])
         self.assertTrue(r["ok"], r.get("hint"))
         self.assertEqual(m.tool_items(r["output"], kind="text", limit=1)["count"],
                          m.TABLE_CELLS_MAX)

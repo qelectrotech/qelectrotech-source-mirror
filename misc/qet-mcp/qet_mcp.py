@@ -67,7 +67,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import unicodedata
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
@@ -1911,20 +1910,6 @@ CELL_TEXT_CLEAR = 1.0       # least space between a cell's writing and the rule 
 TABLE_CELLS_MAX = 500       # QElectroTech stops a script after 30 s
 
 
-def _text_width(text: str) -> float:
-    """About how wide a text is written, in px, leaning to the wide side.
-
-    For the default 9 pt font; what QElectroTech really draws is measured
-    before anything is placed (qetMcpDraw)."""
-    def char(c):
-        if c in "WMm@%" or unicodedata.east_asian_width(c) in "WF":
-            return 12.0
-        if c in " ijlI.,:;|!'()[]":
-            return 4.5
-        return 9.0 if c.isupper() else 7.5
-    return max((sum(map(char, line)) for line in text.split("\n")), default=0.0)
-
-
 def _finite(op_index: int, op: dict, key: str) -> float:
     value = op[key]
     if (not isinstance(value, (int, float)) or isinstance(value, bool)
@@ -1970,7 +1955,11 @@ def _location_frame_plan(i: int, op: dict) -> dict:
 def _text_table_plan(i: int, op: dict) -> dict:
     """What add_text_table draws: one line per rule, one text per cell that
     has something in it, its writing TEXT_MARGIN px clear of the rules at
-    its sides and halfway between those above and below."""
+    its sides and halfway between those above and below.
+
+    Without column_widths only QElectroTech can tell how wide the columns
+    are, so the plan counts column lines across (0 is the left one) and
+    "fit" tells qetMcpDraw to put them where the measured texts need them."""
     x, y, height = (_finite(i, op, k) for k in ("x", "y", "row_height"))
     rows, widths = op["rows"], op["column_widths"]
     if (not isinstance(rows, list) or not rows
@@ -1995,16 +1984,14 @@ def _text_table_plan(i: int, op: dict) -> dict:
                          f"got {op['header']!r}")
     if height <= 0:
         raise ValueError(f"operation {i}: 'row_height' must be > 0, got {height:g}")
-    if widths is None:
-        # up to the next grid step, so the rules are on the grid with x
-        widths = [math.ceil((max(_text_width(row[c]) for row in rows) + 2 * TEXT_MARGIN)
-                            / LAYOUT_GRID) * LAYOUT_GRID for c in range(columns)]
-    elif (not isinstance(widths, list) or len(widths) != columns
-          or not all(isinstance(w, (int, float)) and not isinstance(w, bool)
-                     and math.isfinite(w) and w > 0 for w in widths)):
+    if widths is not None and (
+            not isinstance(widths, list) or len(widths) != columns
+            or not all(isinstance(w, (int, float)) and not isinstance(w, bool)
+                       and math.isfinite(w) and w > 0 for w in widths)):
         raise ValueError(f"operation {i}: 'column_widths' must be a list of {columns} "
                          f"number(s) > 0, one per column, got {widths!r}")
-    xs = [x + sum(widths[:c]) for c in range(columns + 1)]
+    xs = (list(range(columns + 1)) if widths is None
+          else [x + sum(widths[:c]) for c in range(columns + 1)])
     ys = [y + r * height for r in range(len(rows) + 1)]
     shapes = [{"shape": "line", "at": [xs[0], v, xs[-1], v],
                # texts have no bold in the scripting API: the header is set
@@ -2016,8 +2003,11 @@ def _text_table_plan(i: int, op: dict) -> dict:
     texts = [{"name": f"row {r}, column {c}", "text": cell, "right": False, "middle": True,
               "box": [xs[c], ys[r] - over, xs[c + 1], ys[r + 1] + over]}
              for r, row in enumerate(rows) for c, cell in enumerate(row) if cell.strip()]
-    return {"name": "the table", "box": [xs[0], ys[0], xs[-1], ys[-1]],
+    plan = {"name": "the table", "box": [xs[0], ys[0], xs[-1], ys[-1]],
             "shapes": shapes, "texts": texts}
+    if widths is None:
+        plan["fit"] = {"x": x, "columns": columns, "grid": LAYOUT_GRID}
+    return plan
 
 
 _DRAWING_PLANS = {"add_location_frame": _location_frame_plan,
@@ -2221,20 +2211,43 @@ def _build_script(operations: list, output: str) -> str:
         "  qet.undo();",
         "  return r.length === 1 ? r[0] : null;",
         "}",
+        # Gives a plan with "fit" its places across: each column as wide as
+        # its widest text, up to the next grid step so the rules are on the
+        # grid with x.
+        "function qetMcpFitColumns(plan, size) {",
+        "  var f = plan.fit, wide = [], xs = [f.x];",
+        "  for (var c = 0; c < f.columns; c++) wide.push(f.grid);",
+        "  plan.texts.forEach(function (t) {",
+        "    var c = t.box[0];",
+        "    wide[c] = Math.max(wide[c], Math.ceil(size(t).width / f.grid) * f.grid);",
+        "  });",
+        "  wide.forEach(function (w) { xs.push(xs[xs.length - 1] + w); });",
+        "  function place(b) { b[0] = xs[b[0]]; b[2] = xs[b[2]]; }",
+        "  place(plan.box);",
+        "  plan.shapes.forEach(function (p) { place(p.at); });",
+        "  plan.texts.forEach(function (t) { place(t.box); });",
+        "}",
         # Draws a plan (_DRAWING_PLANS), or nothing: every text is measured
         # and found to fit before the first shape is added.
         "function qetMcpDraw(folio, plan) {",
         "  var area = qetMcpArea(folio), box = plan.box, sizes = {}, at = [];",
+        "  function size(t) { return sizes['t' + t.text]; }",
         "  if (!area) { qetMcpNote('no folio ' + folio); return false; }",
+        "  for (var q = 0; q < plan.texts.length; q++) {",
+        "    var u = plan.texts[q];",
+        "    if (!size(u) && !(sizes['t' + u.text] = qetMcpTextSize(folio, u.text))) {",
+        "      qetMcpNote('could not measure ' + u.name);",
+        "      return false;",
+        "    }",
+        "  }",
+        "  if (plan.fit) qetMcpFitColumns(plan, size);",
         "  if (box[0] < area[0] || box[1] < area[1] || box[2] > area[2] || box[3] > area[3]) {",
         "    qetMcpNote(plan.name + ' (' + box.join(', ') + ') is outside the drawing area ('",
         "      + area.join(', ') + '); both are left, top, right, bottom');",
         "    return false;",
         "  }",
         "  for (var i = 0; i < plan.texts.length; i++) {",
-        "    var t = plan.texts[i], b = t.box, key = 't' + t.text;",
-        "    var s = sizes[key] || (sizes[key] = qetMcpTextSize(folio, t.text));",
-        "    if (!s) { qetMcpNote('could not measure ' + t.name); return false; }",
+        "    var t = plan.texts[i], b = t.box, s = size(t);",
         "    if (s.width > b[2] - b[0] || s.height > b[3] - b[1]) {",
         "      qetMcpNote(t.name + ' (' + JSON.stringify(t.text) + ') needs ' + Math.ceil(s.width)",
         "        + ' x ' + Math.ceil(s.height) + ' px and has ' + (b[2] - b[0]) + ' x '",
