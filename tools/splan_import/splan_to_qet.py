@@ -954,7 +954,7 @@ def tidy_layout(qet, rounds=2):
                 os.remove(tmp)
             break
         os.replace(tmp, qet)
-    r = qet_runner.layout_check(qet, limit=50)
+    r = qet_runner.layout_check(qet, limit=50, verify_fixes=False)   # figures only
     print("layout:", r.get("score"), r.get("summary"))
     return r
 

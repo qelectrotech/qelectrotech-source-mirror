@@ -4383,6 +4383,15 @@ class SheetLayoutRules(unittest.TestCase):
         self.assertEqual(self.rules(texts=[t], shapes=[sh], shape_types={"{r}": "Rectangle"},
                                     **UNROTATED(t)), ["text_overlap"])
 
+    def test_a_pictogram_past_the_edge(self):
+        """No terminals, no texts: only its declared box, only when past."""
+        pic = _sym("P", 60, 300, w=60, h=60, terminals=0)
+        pic["tpos"] = []
+        self.assertEqual(self.rules([pic], border=A4_BORDER), [])        # 30..90: near
+        pic = _sym("P", 40, 300, w=60, h=60, terminals=0)
+        pic["tpos"] = []
+        self.assertEqual(self.rules([pic], border=A4_BORDER), ["margin"])  # 10..70: past
+
     def test_a_symbol_with_no_terminals_is_judged_by_its_texts(self):
         # declared box 20..100, reaching past the edge at x 25
         holder = _sym("H", 60, 300, w=80, h=80, label="", terminals=0)
@@ -4446,10 +4455,20 @@ class SheetLayoutRules(unittest.TestCase):
 
     def test_wires_on_one_rail_or_a_grid_step_apart_are_fine(self):
         w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
-        for y in (200, 210):
-            with self.subTest(y=y):
-                w2 = _wire("W2", "C", "D", [(150, y), (400, y)])
-                self.assertEqual(self.findings(conductors=[w1, w2]), [])
+        rail = _wire("W2", "A", "D", [(150, 200), (400, 200)])
+        rail["ends"][0] = w1["ends"][0]                     # one potential
+        self.assertEqual(self.findings(conductors=[w1, rail]), [])
+        apart = _wire("W3", "C", "D", [(150, 210), (400, 210)])
+        self.assertEqual(self.findings(conductors=[w1, apart]), [])
+
+    def test_other_potentials_on_top_of_each_other(self):
+        """ArduinoLCD.qet: two signals share x 430 for 130 px and print as
+        one wire."""
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        w2 = _wire("W2", "C", "D", [(150, 200), (400, 200)])
+        [f] = self.findings(conductors=[w1, w2])
+        self.assertEqual((f["rule"], f["distance"], f["same_potential"]),
+                         ("parallel_wires", 0.0, False))
 
     def test_short_side_by_side_run_is_fine(self):
         w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
@@ -4673,6 +4692,16 @@ class LayoutFixVerification(unittest.TestCase):
         r, _ = self.run_check(a, {"move_elementA": 95, "route_conductors": trade,
                                   "route_conductor": 95})
         self.assertIn("fix_dropped", r["findings"][1])
+
+    def test_a_move_that_splits_a_row_is_worse(self):
+        a = self.answer()
+        a["findings"].append({"rule": "neighbours_out_of_line", "after_fixes": True})
+        a["summary"] = {"score_exact": 90.0, "warnings": 4, "crossings": 0}
+        split = {"ok": True, "score": 90, "summary": {"score_exact": 90.0, "warnings": 4,
+                                                      "crossings": 0}}
+        r, _ = self.run_check(a, {"move_elementA": split, "route_conductors": 95,
+                                  "route_conductor": 95})
+        self.assertEqual(r["fixes"], [])
 
     def test_a_row_only_the_dropped_moves_split_goes_with_them(self):
         a = self.answer()

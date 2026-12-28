@@ -3260,7 +3260,8 @@ LAYOUT_RULES = {
         "note": "Two wires run side by side \"distance\" px apart, so they print as "
                 "one thick or doubled line: wires of one potential 1 to 8 px apart "
                 "(a rail drawn twice; \"same_potential\"), or of different "
-                "potentials 1 to 3 px apart. Wires meant to share a rail should "
+                "potentials 0 to 3 px apart (0: on top of each other, which reads "
+                "as one connected wire). Wires meant to share a rail should "
                 "lie exactly on it (give set_conductor_path the rail's own "
                 "coordinate). Different potentials packed 4 px or more apart, as "
                 "harness drawings do, are left alone.",
@@ -4218,6 +4219,14 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
             # bigger than the drawing; a symbol with no terminals (a label
             # holder) has no body to tell, so only its texts are checked.
             body = _symbol_body(s)
+            if body is None and not s.get("texts") and s.get("box"):
+                # a pictogram: only its declared box can tell, and only
+                # when it is past the edge, not when it is near it
+                if _past_margin(s["box"], area, 0.0):
+                    add("margin", what="symbol", edge="outside", element=s["uuid"],
+                        label=s["label"], note=LAYOUT_RULES["margin"]["note"])
+                    dirty_symbols.add(s["uuid"])
+                continue
             if (body is not None and check(body, "symbol", element=s["uuid"],
                                            label=s["label"])) or any(
                     check(_glyphs(box), "symbol text", element=s["uuid"],
@@ -4298,15 +4307,15 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     # parallel_wires: two wires of one potential a few pixels apart are a
     # rail drawn twice; wires of different potentials are often packed
     # 5 px apart on purpose (harness drawings), so only a gap that prints
-    # as one line counts for them.
+    # as one line counts for them, on top of each other (gap 0) included.
     potential = _potentials(wires)
     lo, hi = LAYOUT_PARALLEL
     for i, w in enumerate(wires):
         for v in wires[i + 1:]:
             same = potential.get(w["uuid"]) == potential.get(v["uuid"])
-            top = hi if same else LAYOUT_PARALLEL_OTHER
+            low, top = (lo, hi) if same else (0.0, LAYOUT_PARALLEL_OTHER)
             gaps = [g for a, b in _segments(w) for c, d in _segments(v)
-                    for g in [_parallel_gap(a, b, c, d)] if g is not None and lo <= g <= top]
+                    for g in [_parallel_gap(a, b, c, d)] if g is not None and low <= g <= top]
             if gaps:
                 add("parallel_wires", conductors=[w["uuid"], v["uuid"]],
                     distance=round(min(gaps), 1), same_potential=same,
@@ -4654,7 +4663,11 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                 summary.get("crossings", 0) or 0)
 
     base = answer["score"]
+    # A row in line as drawn that only the moves split ("after_fixes") is in
+    # the count already; take it out, so a move that splits it is worse.
+    split = sum(1 for f in answer.get("findings") or [] if f.get("after_fixes"))
     base_faults = faults(answer)
+    base_faults = (base_faults[0], base_faults[1] - split, base_faults[2])
     proj = Path(project).expanduser()
     deadline = time.monotonic() + verify_seconds
     with tempfile.TemporaryDirectory(prefix="qet-layout-") as tmp:
