@@ -448,7 +448,10 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 			new QPropertyUndoCommand(m_text.data(), "rotation", QVariant(m_text->rotation()), QVariant(ui->m_angle_sb->value()), undo);
 		}
 		if (ui->m_line_edit->text() != m_text->toPlainText()) {
-			new ChangeDiagramTextCommand(m_text.data(), m_text->toHtml(), ui->m_line_edit->text(), undo);
+			if (m_text->lineAlignment() != Qt::AlignLeft)
+				new SetAlignedTextCommand(m_text.data(), ui->m_line_edit->text(), undo);
+			else
+				new ChangeDiagramTextCommand(m_text.data(), m_text->toHtml(), ui->m_line_edit->text(), undo);
 		}
 		if (!TextSizeBox::isUnchanged(ui->m_size_sb, sizePxPerMm(), m_text->font().pointSizeF(), m_text->font()))
 		{

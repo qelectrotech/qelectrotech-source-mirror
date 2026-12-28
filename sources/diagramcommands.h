@@ -31,6 +31,7 @@
 #include <utility>
 
 class DiagramTextItem;
+class IndependentTextItem;
 class Element;
 
 /**
@@ -139,6 +140,30 @@ class MoveConductorsTextsCommand : public QUndoCommand {
 	QHash<ConductorTextItem *, QPair<QPointF, bool> > texts_to_move_;
 	/// prevent the first call to redo()
 	bool first_redo;
+};
+
+/**
+	@brief The SetAlignedTextCommand class
+	New words in a centred or right-aligned free text. Setting the text as
+	HTML, as ChangeDiagramTextCommand does, would align it left again, in a
+	box as wide as the old words: this keeps the alignment, and keeps the
+	middle or the right edge where it is.
+*/
+class SetAlignedTextCommand : public QUndoCommand
+{
+	public:
+		SetAlignedTextCommand(IndependentTextItem *item, const QString &text,
+							  QUndoCommand *parent = nullptr);
+		void redo() override;
+		void undo() override;
+
+	private:
+		QPointer<IndependentTextItem> m_item;
+		Qt::Alignment m_alignment;
+		QString m_text, m_old_text, m_old_html;
+		bool m_was_html, m_did_fit;
+		qreal m_old_document_width;
+		QPointF m_old_pos;
 };
 
 /**

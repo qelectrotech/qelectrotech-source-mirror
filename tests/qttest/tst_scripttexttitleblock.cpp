@@ -18,6 +18,7 @@
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetproject.h"
 #include "scripting/qetscriptapi.h"
+#include "SearchAndReplace/searchandreplaceworker.h"
 #include "titleblock/templatescollection.h"
 #include "titleblocktemplate.h"
 
@@ -270,6 +271,58 @@ class tst_scripttexttitleblock : public QObject
 				QVERIFY(script.undo());
 			}
 		}
+	}
+
+	/// Search and replace (plain and by pattern) keeps a centred or
+	/// right-aligned text so, with its middle or right edge in place, and
+	/// undo brings the text back as it was.
+	void alignedTextSearchReplaced_data()
+	{
+		QTest::addColumn<QString>("align");
+		QTest::addColumn<double>("at");
+		QTest::addColumn<bool>("advanced");
+		QTest::newRow("center") << QStringLiteral("center") << 0.5 << false;
+		QTest::newRow("right") << QStringLiteral("right") << 1.0 << false;
+		QTest::newRow("center, pattern") << QStringLiteral("center") << 0.5 << true;
+		QTest::newRow("right, pattern") << QStringLiteral("right") << 1.0 << true;
+	}
+
+	void alignedTextSearchReplaced()
+	{
+		QFETCH(QString, align);
+		QFETCH(double, at);
+		QFETCH(bool, advanced);
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		QVERIFY(api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 14.5, false, align) >= 0);
+		IndependentTextItem *text = textOf(project.folios().first(), QStringLiteral("Pump"));
+		QVERIFY(text);
+		const auto xml = [text]() {
+			QDomDocument document;
+			document.appendChild(text->toXml(document));
+			return document.toString();
+		};
+		const QString before = xml();
+		const QString words = QStringLiteral("Pumping station control panel");
+		SearchAndReplaceWorker worker;
+		if (advanced) {
+			worker.m_advanced_struct.who = 3;
+			worker.m_advanced_struct.search = QStringLiteral("^Pump$");
+			worker.m_advanced_struct.replace = words;
+			worker.replaceAdvanced({}, {}, {text}, {});
+		} else {
+			worker.m_indi_text = words;
+			worker.replaceIndiText(text);
+		}
+		QCOMPARE(text->toPlainText(), words);
+		const QRectF box = text->sceneBoundingRect();
+		QVERIFY2(qAbs(box.left() + at * box.width() - 300) < 0.6,
+				 qPrintable(QStringLiteral("%1 + %2").arg(box.left()).arg(box.width())));
+		QCOMPARE(text->lineAlignment(), at == 0.5 ? Qt::Alignment(Qt::AlignHCenter)
+												  : Qt::Alignment(Qt::AlignRight));
+		QVERIFY(xml().contains(QStringLiteral("text_width_fit")));
+		project.undoStack()->undo();
+		QCOMPARE(xml(), before);
 	}
 
 	/// The same for a text right-aligned in the text editor, whose width is

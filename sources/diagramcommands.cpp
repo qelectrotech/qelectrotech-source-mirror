@@ -33,6 +33,7 @@
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetinformation.h"
+#include "textanchor.h"
 #include "qgimanager.h"
 #include "undocommand/linkelementcommand.h"
 
@@ -598,6 +599,46 @@ void MoveConductorsTextsCommand::regenerateTextLabel()
 			).arg(moved_content_sentence)
 		)
 	);
+}
+
+SetAlignedTextCommand::SetAlignedTextCommand(IndependentTextItem *item, const QString &text,
+											 QUndoCommand *parent) :
+	QUndoCommand(QObject::tr("Edit a text"), parent),
+	m_item(item),
+	m_alignment(item->lineAlignment()),
+	m_text(text),
+	m_old_text(item->toPlainText()),
+	m_old_html(item->toHtml()),
+	m_was_html(item->isHtml()),
+	m_did_fit(item->fitsWidth()),
+	m_old_document_width(item->document()->textWidth()),
+	m_old_pos(item->pos())
+{}
+
+void SetAlignedTextCommand::redo()
+{
+	if (!m_item) return;
+	const Qt::Alignment at = m_alignment | Qt::AlignTop;
+	const QPointF anchor = TextAnchor::pos(m_item, at);
+	m_item->setPlainText(m_text);
+	m_item->alignLines(m_alignment);
+		//A width the user gave stays: the words wrap in it
+	if (m_item->textWidth() > 0) return;
+	m_item->setFitsWidth(true);
+	m_item->setPos(TextAnchor::itemPosFor(m_item, at, anchor));
+}
+
+void SetAlignedTextCommand::undo()
+{
+	if (!m_item) return;
+	m_item->setFitsWidth(m_did_fit);
+	if (m_was_html) m_item->setHtml(m_old_html);
+	else {
+		m_item->setPlainText(m_old_text);
+		m_item->alignLines(m_alignment);
+	}
+	m_item->document()->setTextWidth(m_old_document_width);
+	m_item->setPos(m_old_pos);
 }
 
 /**

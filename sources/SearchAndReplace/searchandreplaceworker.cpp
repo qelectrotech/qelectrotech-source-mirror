@@ -186,6 +186,11 @@ void SearchAndReplaceWorker::replaceIndiText(QList<IndependentTextItem *> list)
 	project_->undoStack()->beginMacro(QObject::tr("Search / replace independent texts"));
 	for (IndependentTextItem *text : list)
 	{
+		if (text->lineAlignment() != Qt::AlignLeft) {
+				//Stays centred or right-aligned
+			project_->undoStack()->push(new SetAlignedTextCommand(text, m_indi_text));
+			continue;
+		}
 		QString before = text->toPlainText();
 		text->setPlainText(m_indi_text);
 		project_->undoStack()->push(new ChangeDiagramTextCommand(text, before, m_indi_text));
@@ -426,7 +431,10 @@ void SearchAndReplaceWorker::replaceAdvanced(
 			after = after.replace(rx, replace);
 
 			if (after != text->toPlainText()) {
-				project_->undoStack()->push(new ChangeDiagramTextCommand(text, text->toPlainText(), after));
+				if (text->lineAlignment() != Qt::AlignLeft)
+					project_->undoStack()->push(new SetAlignedTextCommand(text, after));
+				else
+					project_->undoStack()->push(new ChangeDiagramTextCommand(text, text->toPlainText(), after));
 			}
 		}
 	}

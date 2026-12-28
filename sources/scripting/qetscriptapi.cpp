@@ -2625,57 +2625,6 @@ QString QetScriptApi::textContent(int folioIndex, int textIndex) const
 	return item->toPlainText();
 }
 
-namespace {
-	//New words in a centred or right-aligned text. Setting the plain text
-	//alone would align it left again, in a box as wide as the old words.
-class SetAlignedTextCommand : public QUndoCommand
-{
-	public:
-		SetAlignedTextCommand(IndependentTextItem *item, const QString &text) :
-			m_item(item),
-			m_alignment(item->lineAlignment()),
-			m_text(text),
-			m_old_text(item->toPlainText()),
-			m_old_html(item->toHtml()),
-			m_was_html(item->isHtml()),
-			m_did_fit(item->fitsWidth()),
-			m_old_document_width(item->document()->textWidth()),
-			m_old_pos(item->pos())
-		{ setText(QObject::tr("Edit a text")); }
-
-		void redo() override {
-			if (!m_item) return;
-			const Qt::Alignment at = m_alignment | Qt::AlignTop;
-			const QPointF anchor = TextAnchor::pos(m_item, at);
-			m_item->setPlainText(m_text);
-			m_item->alignLines(m_alignment);
-				//A width the user gave stays: the words wrap in it
-			if (m_item->textWidth() > 0) return;
-			m_item->setFitsWidth(true);
-			m_item->setPos(TextAnchor::itemPosFor(m_item, at, anchor));
-		}
-		void undo() override {
-			if (!m_item) return;
-			m_item->setFitsWidth(m_did_fit);
-			if (m_was_html) m_item->setHtml(m_old_html);
-			else {
-				m_item->setPlainText(m_old_text);
-				m_item->alignLines(m_alignment);
-			}
-			m_item->document()->setTextWidth(m_old_document_width);
-			m_item->setPos(m_old_pos);
-		}
-
-	private:
-		QPointer<IndependentTextItem> m_item;
-		Qt::Alignment m_alignment;
-		QString m_text, m_old_text, m_old_html;
-		bool m_was_html, m_did_fit;
-		qreal m_old_document_width;
-		QPointF m_old_pos;
-};
-}
-
 /**
 	@brief QetScriptApi::setTextContent
 	Change the words of a text. A centred or right-aligned one stays so, and
