@@ -248,6 +248,27 @@ class Layout(unittest.TestCase):
             self.assertTrue(os.path.isfile(lines[-1][len("done: "):]))
 
 
+class TidyLayout(unittest.TestCase):
+    def test_the_tidy_check_has_an_edit_step_s_time_to_sort_out_moves(self):
+        """Folios whose moves are not sorted out in time are not returned:
+        a large import must not lose its tidying to the 60 s default."""
+        from qet_sheet import qet_runner
+        calls = []
+
+        def layout_check(project, **kw):
+            calls.append(kw)
+            return {"fixes": []}
+        saved = qet_runner.layout_check
+        qet_runner.layout_check = layout_check
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                Q.tidy_layout("x.qet")
+        finally:
+            qet_runner.layout_check = saved
+        self.assertEqual(calls[0].get("verify_seconds"), 1800)
+        self.assertIs(calls[-1].get("verify_fixes"), False)
+
+
 class ElementDestination(unittest.TestCase):
     """Where the elements the import makes go: by default into a folder of
     the run that QElectroTech embeds into the project, with --collection
@@ -269,7 +290,8 @@ class ElementDestination(unittest.TestCase):
                 f.write("<project/>\n")
             return {"ok": True, "operations": []}
 
-        def layout_check(project_, limit=50, timeout=1800, verify_fixes=True, verify_limit=8):
+        def layout_check(project_, limit=50, timeout=1800, verify_fixes=True, verify_limit=8,
+                         verify_seconds=60):
             return {"fixes": []}
         # two devices without a standard symbol, joined by two wires: device
         # boxes and wire corners, all written by the import (no common element)
