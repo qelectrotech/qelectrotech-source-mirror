@@ -278,6 +278,7 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 					auto *aligned = new SetAlignedTextCommand(m_text.data(), ui->m_line_edit->text());
 					aligned->setText(tr("Edit the text field"));
 					aligned->setMergeable(true);
+					delete undo;	//a move the X or Y box rounded, not asked for
 					return aligned;
 				}
 				undo = new QPropertyUndoCommand(m_text.data(), "plainText", m_text->toPlainText(), ui->m_line_edit->text());

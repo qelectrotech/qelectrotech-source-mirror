@@ -457,6 +457,12 @@ class tst_scripttexttitleblock : public QObject
 		QCOMPARE(text->lineAlignment(), Qt::Alignment(Qt::AlignLeft));
 		QCOMPARE(text->document()->textWidth(), -1.0);
 		QCOMPARE(text->document()->begin().layout()->lineCount(), 1);
+			//Lines aligned differently: lineAlignment() says left, but the
+			//centred line keeps a width to be centred in
+		text->setHtml(QStringLiteral("<p align=\"left\">Pumping station</p>"
+									 "<p align=\"center\">control panel</p>"));
+		QCOMPARE(text->lineAlignment(), Qt::Alignment(Qt::AlignLeft));
+		QVERIFY(text->document()->textWidth() > 0);
 	}
 
 	/// The same for a text right-aligned in the text editor, whose width is

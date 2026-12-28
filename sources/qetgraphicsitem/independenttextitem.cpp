@@ -256,9 +256,17 @@ void IndependentTextItem::refitWidth(const QRectF &before)
 		return;
 	const Qt::Alignment alignment = lineAlignment();
 	if (alignment == Qt::AlignLeft) {
-			//Aligned left again: the fitted width goes, as it is no longer
-			//saved, and the text takes the automatic width
-		document()->setTextWidth(-1);
+			//Every line aligned left again: the fitted width goes, as it is
+			//no longer saved, and the text takes the automatic width. Lines
+			//aligned differently keep the width setHtml() gave them.
+		bool all_left = true;
+		for (QTextBlock b = document()->begin() ; b.isValid() ; b = b.next()) {
+			const Qt::Alignment a = b.blockFormat().alignment();
+			if (a & (Qt::AlignHCenter | Qt::AlignRight | Qt::AlignJustify))
+				all_left = false;
+		}
+		if (all_left)
+			document()->setTextWidth(-1);
 		return;
 	}
 
