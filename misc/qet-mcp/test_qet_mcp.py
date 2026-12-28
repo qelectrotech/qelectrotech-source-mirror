@@ -7007,6 +7007,15 @@ class FrameAndTableIntegration(unittest.TestCase):
                       "rows": [["one\ntwo"]]}, "row 0, column 0", out="c.qet")
         self.refused({**self.FRAME, "folio": 7}, "no folio 7", out="d.qet")
 
+    def test_text_with_a_placeholder_is_drawn(self):
+        """texts() fills in %1 to %5 one after the other, so a cell's own
+        "%1" hid the uuid the measuring looked for."""
+        cells = ["%1", "%0 %2", "100 %5", "it's"]
+        r = self.edit([{**self.FRAME, "designation": "+%1"},
+                       {"op": "add_text_table", "folio": 0, "x": 40, "y": 100, "rows": [cells]}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        self.assertEqual(set(self.texts(r["output"])), {"+%1", "Control box", *cells})
+
     def test_the_largest_table_is_drawn_in_time(self):
         rows = [[f"r{r}c{c}" for c in range(20)] for r in range(m.TABLE_CELLS_MAX // 20)]
         r = self.edit([{"op": "add_text_table", "folio": 0, "x": 40, "y": 60, "rows": rows,

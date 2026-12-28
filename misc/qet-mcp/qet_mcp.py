@@ -1839,8 +1839,8 @@ _HELPER_NEEDS = {
     "qetMcpPlace": {"elementGeometry", "addElement", "deleteElement", "moveElement",
                     "rotateElement", "terminalPosition", "terminalIndex"},
     "qetMcpAlignTerminal": {"moveElement", "terminalPosition", "terminalIndex"},
-    "qetMcpDraw": {"addShape", "setShapeProperty", "addText", "texts", "undo", "query",
-                   "folioBorder"},
+    "qetMcpDraw": {"addShape", "setShapeProperty", "addText", "setTextContent", "texts",
+                   "undo", "query", "folioBorder"},
 }
 
 SHAPES = ["line", "rectangle", "ellipse", "polygon"]
@@ -2208,11 +2208,16 @@ def _build_script(operations: list, output: str) -> str:
         "          edge + head + b('rows') * b('row-height')];",
         "}",
         # The size a text will have: put on the folio, read back, undone.
+        # It goes on empty and is filled in after, as texts() garbles the
+        # uuid of a text that holds a "%1".
         "function qetMcpTextSize(folio, text) {",
-        "  var i = qet.addText(folio, text, 0, 0);",
+        "  var i = qet.addText(folio, '', 0, 0);",
         "  if (i < 0) return null;",
-        "  var uuid = qet.texts(folio)[i].split(' ').pop();",
-        "  var r = qet.query(\"SELECT width, height FROM drawing_item_view WHERE uuid = '\" + uuid + \"'\");",
+        "  var uuid = qet.texts(folio)[i].split(' ').pop(), r = [];",
+        "  if (qet.setTextContent(folio, i, text)) {",
+        "    r = qet.query(\"SELECT width, height FROM drawing_item_view WHERE uuid = '\" + uuid + \"'\");",
+        "    qet.undo();",
+        "  }",
         "  qet.undo();",
         "  return r.length === 1 ? r[0] : null;",
         "}",
