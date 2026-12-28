@@ -47,11 +47,13 @@
 #include "conductorproperties.h"
 
 #include <QCheckBox>
+#include <QDialog>
 #include <QDomDocument>
 #include <QListWidget>
 #include <QSpinBox>
 #include <QStringList>
 #include <QTabWidget>
+#include <QTimer>
 #include <QUndoStack>
 
 /**
@@ -120,6 +122,22 @@ class tst_bridgetool : public QObject
 		Diagram *diagram = diagramOf(project, first);
 		if (!diagram) return {};
 		return BridgeManager::crossedTerminals(diagram, QLineF(first->scenePos(), second->scenePos()));
+	}
+
+	//A bridge over wires which disagree asks which one it takes, and a
+	//dialog nobody answers would hang the test: every one coming in the
+	//next few seconds is answered OK, and nothing is asked when there is
+	//nothing to disagree about
+	static void answerNextDialog(int tries = 200)
+	{
+		QTimer::singleShot(25, qApp, [tries]() {
+			if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+				dialog->accept();
+			}
+			if (tries > 0) {
+				answerNextDialog(tries - 1);
+			}
+		});
 	}
 
 private slots:
@@ -2514,6 +2532,7 @@ private slots:
 		item_->setSelected(true);
 
 		const QPointF by_{0, -40};
+		answerNextDialog();
 		ElementsMover &mover_ = folio_->elementsMover();
 		QVERIFY(mover_.beginMovement(folio_, nullptr) > 0);
 		mover_.continueMovement(by_);
@@ -2588,6 +2607,7 @@ private slots:
 		item_->setSelected(true);
 
 		const QPointF by_{0, -40};
+		answerNextDialog();
 		ElementsMover &mover_ = folio_->elementsMover();
 		QVERIFY(mover_.beginMovement(folio_, nullptr) > 0);
 		mover_.continueMovement(by_);

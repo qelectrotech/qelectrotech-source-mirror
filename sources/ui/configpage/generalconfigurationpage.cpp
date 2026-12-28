@@ -276,6 +276,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_cut_paste_keeps_links_cb->setChecked(CutPaste::keepsLinks());
 	ui->m_autonumber_pasted->setChecked(settings.value("diagramcommands/autonumber-pasted-elements", true).toBool());
 	ui->m_enable_chained_reports->setChecked(settings.value("project/enable-chained-reports", false).toBool());
+	ui->m_enable_join_potential->setChecked(settings.value("project/bridges-join-potential", false).toBool());
 	ui->m_remember_last_dir_cb->setChecked(QetSettings::rememberLastDir());
 	const QString chained_key =
 			settings.value("project/chained-reports-key", "label").toString();
@@ -647,6 +648,7 @@ void GeneralConfigurationPage::applyConf()
 	CutPaste::setKeepsLinks(ui->m_cut_paste_keeps_links_cb->isChecked());
 	settings.setValue("diagramcommands/autonumber-pasted-elements", ui->m_autonumber_pasted->isChecked());
 	settings.setValue("project/enable-chained-reports", ui->m_enable_chained_reports->isChecked());
+	settings.setValue("project/bridges-join-potential", ui->m_enable_join_potential->isChecked());
 	QetSettings::setRememberLastDir(ui->m_remember_last_dir_cb->isChecked());
 	settings.setValue("project/chained-reports-key",
 			QETProject::reportLinkKeyToString(

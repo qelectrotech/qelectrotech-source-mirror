@@ -1212,6 +1212,16 @@
         </widget>
        </item>
        <item row="18" column="0">
+        <widget class="QCheckBox" name="m_enable_join_potential">
+         <property name="text">
+          <string>Bridges join the circuit</string>
+         </property>
+         <property name="toolTip">
+          <string>Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="19" column="0">
         <spacer name="verticalSpacer_2">
          <property name="orientation">
           <enum>Qt::Vertical</enum>

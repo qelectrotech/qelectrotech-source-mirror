@@ -1359,14 +1359,26 @@ BridgeInformation BridgeManager::informationOf(QETProject *project, const Bridge
 			if (!conductor) {
 				continue;
 			}
-			const QString tension = conductor->properties().m_tension_protocol;
+			const ConductorProperties properties = conductor->properties();
+				//The drawing is carried on its own: a wire which says
+				//nothing of the voltage still says how the node draws
+				//itself, and the bridge takes that to the wires it
+				//sits on. It is taken from the very wire which carries
+				//the voltage, and from the first one when none does
+			if (!without_voltage.carries_drawing) {
+				without_voltage.drawing.copyNodeProperties(properties);
+				without_voltage.carries_drawing = true;
+			}
+			const QString tension = properties.m_tension_protocol;
 			if (!tension.isEmpty()) {
 				information.tension = tension;
+				information.drawing.copyNodeProperties(properties);
+				information.carries_drawing = true;
 				return information;
 			}
 		}
 	}
-	return information;
+	return without_voltage;
 }
 
 /**
@@ -1400,11 +1412,14 @@ QList<BridgeInformation> BridgeManager::informationSets(QETProject *project,
 				if (!conductor) {
 					continue;
 				}
-				const QString tension = conductor->properties().m_tension_protocol;
-				if (tension.isEmpty()) {
-					continue;
-				}
-				const BridgeInformation information{tension};
+				const ConductorProperties properties = conductor->properties();
+				BridgeInformation information;
+				information.tension = properties.m_tension_protocol;
+					//The drawing goes with the voltage, and on its own
+					//where there is none: how the node draws itself is
+					//what two wires drawn differently disagree on
+				information.drawing.copyNodeProperties(properties);
+				information.carries_drawing = true;
 				if (!sets.contains(information)) {
 					sets << information;
 				}
@@ -1423,9 +1438,11 @@ QList<BridgeInformation> BridgeManager::informationSets(QETProject *project,
 
 	Give the wires wired to those pins what the bridge carries, so the
 	bridge and the wires it sits on say the same thing: one circle, never
-	half of one. Only the voltage and the protocol cross a bridge -- never
-	the function, which is the very business a separated function keeps
-	to itself.
+	half of one. The voltage and the protocol cross a bridge -- and,
+	where the project has bridges join the circuit, the drawing of the
+	wire goes with them, since one node draws itself the same everywhere.
+	Never the function: that is the very business a separated function
+	keeps to itself.
 
 	Every wire which is connected goes with it: at the pin the bridge
 	lands on, and on through the potential that pin belongs to, however
@@ -1484,11 +1501,16 @@ void BridgeManager::writeInformation(QETProject *project,
 			continue;
 		}
 		const ConductorProperties before = conductor->properties();
-		if (before.m_tension_protocol == information.tension) {
+		ConductorProperties after = before;
+			//The drawing goes with it where the bridge joins the
+			//circuit: one node draws itself the same everywhere
+		if (information.carries_drawing) {
+			after.copyNodeProperties(information.drawing);
+		}
+		after.m_tension_protocol = information.tension;
+		if (after == before) {
 			continue;
 		}
-		ConductorProperties after = before;
-		after.m_tension_protocol = information.tension;
 
 		QVariant old_value, new_value;
 		old_value.setValue(before);

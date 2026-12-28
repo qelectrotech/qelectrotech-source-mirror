@@ -41,6 +41,7 @@
 #include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 #include <utils/qetutils.h>
 #include <wirehops.h>
+#include <bridge/bridgemanager.h>
 #include <QSettings>
 #include <QtMath>
 #include <algorithm>
@@ -3400,6 +3401,28 @@ void Conductor::applySeparatedNodeProperties(ConductorProperties &properties)
 	QList<ConductorProperties> separated;
 	for (Conductor *c : functionSeparatedConductors()) {
 		separated << c->properties();
+	}
+		//And over a bridge, the way a function separation lets the node
+		//through: the voltage and the drawing of the wire describe the
+		//node the bridge joins, so a wire drawn onto that node takes
+		//them however the terminals it lands on are built. What the
+		//wires behind the bridge do not agree on is nobody's to give.
+		//A wire being created stands on no folio yet, so the project is
+		//asked for at the terminals it ends on
+	QETProject *project = nullptr;
+	for (Terminal *end : {terminal1, terminal2}) {
+		Element *holder = end ? end->parentElement() : nullptr;
+		if (holder && holder->diagram()) {
+			project = holder->diagram()->project();
+			break;
+		}
+	}
+	if (project) {
+		const auto bridged =
+				BridgeManager::conductorsOverBridges(project, {this});
+		for (Conductor *c : bridged) {
+			separated << c->properties();
+		}
 	}
 	properties.applyAgreedNodeProperties(separated);
 }
