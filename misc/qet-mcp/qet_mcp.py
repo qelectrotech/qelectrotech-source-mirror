@@ -67,6 +67,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
@@ -1809,6 +1810,15 @@ OPS = {
     "align_terminal":   ("qetMcpAlignTerminal", [("folio", "folio"), ("element", "elmt"),
                                                  ("terminal", "anyterm"), ("to", "elmt"),
                                                  ("to_terminal", "anyterm")]),
+    # Several shapes and texts drawn by one op. _DRAWING_PLANS turns the
+    # arguments after the folio into the plan qetMcpDraw carries out.
+    "add_location_frame": ("qetMcpDraw",         [("folio", "folio"), ("left", "num"),
+                                                 ("top", "num"), ("right", "num"),
+                                                 ("bottom", "num"), ("designation", "str"),
+                                                 ("description", "str")]),
+    "add_text_table":   ("qetMcpDraw",          [("folio", "folio"), ("x", "num"), ("y", "num"),
+                                                 ("rows", "cells"), ("column_widths", "widths"),
+                                                 ("row_height", "num"), ("header", "bool")]),
 }
 
 # Arguments those ops may leave out.
@@ -1816,6 +1826,8 @@ OP_DEFAULTS = {
     "align_elements": {"to": ""},
     "distribute_elements": {"pitch": 0},
     "place_element": {"side": "", "gap": 40, "angle": 0},
+    "add_location_frame": {"description": ""},
+    "add_text_table": {"column_widths": None, "row_height": 20, "header": True},
 }
 ALIGN_EDGES = ["left", "center", "right", "top", "middle", "bottom"]
 DISTRIBUTE_AXES = ["horizontal", "vertical"]
@@ -1827,6 +1839,8 @@ _HELPER_NEEDS = {
     "qetMcpPlace": {"elementGeometry", "addElement", "deleteElement", "moveElement",
                     "rotateElement", "terminalPosition", "terminalIndex"},
     "qetMcpAlignTerminal": {"moveElement", "terminalPosition", "terminalIndex"},
+    "qetMcpDraw": {"addShape", "setShapeProperty", "addText", "texts", "undo", "query",
+                   "folioBorder"},
 }
 
 SHAPES = ["line", "rectangle", "ellipse", "polygon"]
@@ -1887,6 +1901,128 @@ _REQUIRED_METHODS = sorted(({m for m, _ in OPS.values()
                              if m and not m.startswith("qetMcp")} - _ROUTE_METHODS) |
                            {"save", "folioCount", "conductorCount", "elementCount"})
 
+# A free text's box, as drawing_item_view gives it, is its writing plus the
+# text document's margin on every side.
+TEXT_MARGIN = 4.0
+FRAME_TEXT_GAP = 4.0        # clear space between a frame's line and its texts' boxes
+FRAME_LINE_PITCH = 18.0     # from the designation down to the description
+FRAME_TEXT_HEIGHT = 26.0    # room for one line: 22 in Latin script, 26 in Chinese
+CELL_TEXT_CLEAR = 1.0       # least space between a cell's writing and the rule above it
+TABLE_CELLS_MAX = 500       # QElectroTech stops a script after 30 s
+
+
+def _text_width(text: str) -> float:
+    """About how wide a text is written, in px, leaning to the wide side.
+
+    For the default 9 pt font; what QElectroTech really draws is measured
+    before anything is placed (qetMcpDraw)."""
+    def char(c):
+        if c in "WMm@%" or unicodedata.east_asian_width(c) in "WF":
+            return 12.0
+        if c in " ijlI.,:;|!'()[]":
+            return 4.5
+        return 9.0 if c.isupper() else 7.5
+    return max((sum(map(char, line)) for line in text.split("\n")), default=0.0)
+
+
+def _finite(op_index: int, op: dict, key: str) -> float:
+    value = op[key]
+    if (not isinstance(value, (int, float)) or isinstance(value, bool)
+            or not math.isfinite(value)):
+        raise ValueError(f"operation {op_index}: {key!r} must be a number, got {value!r}")
+    return float(value)
+
+
+def _location_frame_plan(i: int, op: dict) -> dict:
+    """What add_location_frame draws: a dash-dot rectangle with the
+    designation, and the description under it, inside its top-right corner.
+
+    A plan's texts each carry the box they must stay in; "right" puts the
+    text against the box's right side, "middle" halfway down it."""
+    left, top, right, bottom = (_finite(i, op, k) for k in ("left", "top", "right", "bottom"))
+    if left >= right or top >= bottom:
+        raise ValueError(f"operation {i}: the frame needs left < right and top < bottom, "
+                         f"got left {left:g}, top {top:g}, right {right:g}, bottom {bottom:g}")
+    for key in ("designation", "description"):
+        if not isinstance(op[key], str) or "\n" in op[key]:
+            raise ValueError(f"operation {i}: {key!r} must be one line of text, "
+                             f"got {op[key]!r}")
+    if not op["designation"].strip():
+        raise ValueError(f"operation {i}: 'designation' is empty; give the location's "
+                         "name, e.g. \"+CB\"")
+    lines = [k for k in ("designation", "description") if op[k].strip()]
+    least = 2 * FRAME_TEXT_GAP + FRAME_TEXT_HEIGHT + (len(lines) - 1) * FRAME_LINE_PITCH
+    if bottom - top < least:
+        raise ValueError(f"operation {i}: the frame is {bottom - top:g} px high; its "
+                         f"{' and '.join(lines)} need {least:g}")
+    texts = []
+    for n, key in enumerate(lines):
+        y = top + FRAME_TEXT_GAP + n * FRAME_LINE_PITCH
+        texts.append({"name": f"the {key}", "text": op[key], "right": True, "middle": False,
+                      "box": [left + FRAME_TEXT_GAP, y,
+                              right - FRAME_TEXT_GAP, y + FRAME_TEXT_HEIGHT]})
+    return {"name": "the frame", "box": [left, top, right, bottom],
+            "shapes": [{"shape": "rectangle", "at": [left, top, right, bottom],
+                        "set": {"line-style": "dashdot"}}],
+            "texts": texts}
+
+
+def _text_table_plan(i: int, op: dict) -> dict:
+    """What add_text_table draws: one line per rule, one text per cell that
+    has something in it, its writing TEXT_MARGIN px clear of the rules at
+    its sides and halfway between those above and below."""
+    x, y, height = (_finite(i, op, k) for k in ("x", "y", "row_height"))
+    rows, widths = op["rows"], op["column_widths"]
+    if (not isinstance(rows, list) or not rows
+            or not all(isinstance(r, list) and r for r in rows)):
+        raise ValueError(f"operation {i}: 'rows' must be a non-empty list of rows, each a "
+                         f"non-empty list of strings, got {rows!r}")
+    columns = len(rows[0])
+    for r, row in enumerate(rows):
+        if len(row) != columns:
+            raise ValueError(f"operation {i}: row {r} has {len(row)} cell(s) and row 0 has "
+                             f"{columns}; give every row the same number (\"\" for an "
+                             "empty cell)")
+        for c, cell in enumerate(row):
+            if not isinstance(cell, str):
+                raise ValueError(f"operation {i}: row {r}, column {c} must be a string, "
+                                 f"got {cell!r}")
+    if len(rows) * columns > TABLE_CELLS_MAX:
+        raise ValueError(f"operation {i}: a table takes at most {TABLE_CELLS_MAX} cells "
+                         f"(got {len(rows) * columns}); split it")
+    if not isinstance(op["header"], bool):
+        raise ValueError(f"operation {i}: 'header' must be true or false, "
+                         f"got {op['header']!r}")
+    if height <= 0:
+        raise ValueError(f"operation {i}: 'row_height' must be > 0, got {height:g}")
+    if widths is None:
+        # up to the next grid step, so the rules are on the grid with x
+        widths = [math.ceil((max(_text_width(row[c]) for row in rows) + 2 * TEXT_MARGIN)
+                            / LAYOUT_GRID) * LAYOUT_GRID for c in range(columns)]
+    elif (not isinstance(widths, list) or len(widths) != columns
+          or not all(isinstance(w, (int, float)) and not isinstance(w, bool)
+                     and math.isfinite(w) and w > 0 for w in widths)):
+        raise ValueError(f"operation {i}: 'column_widths' must be a list of {columns} "
+                         f"number(s) > 0, one per column, got {widths!r}")
+    xs = [x + sum(widths[:c]) for c in range(columns + 1)]
+    ys = [y + r * height for r in range(len(rows) + 1)]
+    shapes = [{"shape": "line", "at": [xs[0], v, xs[-1], v],
+               # texts have no bold in the scripting API: the header is set
+               # apart by a heavier rule under it
+               "set": {"width": "2"} if op["header"] and r == 1 else {}}
+              for r, v in enumerate(ys)]
+    shapes += [{"shape": "line", "at": [h, ys[0], h, ys[-1]], "set": {}} for h in xs]
+    over = TEXT_MARGIN - CELL_TEXT_CLEAR     # the box may pass a rule, the writing not
+    texts = [{"name": f"row {r}, column {c}", "text": cell, "right": False, "middle": True,
+              "box": [xs[c], ys[r] - over, xs[c + 1], ys[r + 1] + over]}
+             for r, row in enumerate(rows) for c, cell in enumerate(row) if cell.strip()]
+    return {"name": "the table", "box": [xs[0], ys[0], xs[-1], ys[-1]],
+            "shapes": shapes, "texts": texts}
+
+
+_DRAWING_PLANS = {"add_location_frame": _location_frame_plan,
+                  "add_text_table": _text_table_plan}
+
 _MARKER = "QETEDIT "
 
 _UUID_RE = re.compile(r"\{?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
@@ -1909,6 +2045,9 @@ def _build_script(operations: list, output: str) -> str:
     # "$name"s made by an op that creates a folio: held as the folio's uuid
     # too, since a later insert_folio or remove_folio shifts its index.
     folio_refs: set[str] = set()
+    # "$name"s of an op that drew several items: its result is a box, which
+    # no op takes.
+    box_refs: set[str] = set()
     # Resolvers a uuid reference needs; required only when one is used, so
     # an index-only edit still runs on a build that predates them.
     uuid_methods: set[str] = set()
@@ -2057,6 +2196,59 @@ def _build_script(operations: list, output: str) -> str:
         "  var along = a.facing === 'n' || a.facing === 's';",
         "  return qet.moveElement(folio, el, along ? a.x - b.x : 0, along ? 0 : a.y - b.y);",
         "}",
+        # The folio's drawing area, inside its column and row headers;
+        # null if there is no such folio.
+        "function qetMcpArea(folio) {",
+        "  function b(p) { return qet.folioBorder(folio, p); }",
+        "  if (b('columns') === '') return null;",
+        "  var edge = 5, head = 20;",       # Diagram::margin, the headers' size
+        "  return [edge + (b('display-rows') === 'true' ? head : 0),",
+        "          edge + (b('display-columns') === 'true' ? head : 0),",
+        "          edge + head + b('columns') * b('column-width'),",
+        "          edge + head + b('rows') * b('row-height')];",
+        "}",
+        # The size a text will have: put on the folio, read back, undone.
+        "function qetMcpTextSize(folio, text) {",
+        "  var i = qet.addText(folio, text, 0, 0);",
+        "  if (i < 0) return null;",
+        "  var uuid = qet.texts(folio)[i].split(' ').pop();",
+        "  var r = qet.query(\"SELECT width, height FROM drawing_item_view WHERE uuid = '\" + uuid + \"'\");",
+        "  qet.undo();",
+        "  return r.length === 1 ? r[0] : null;",
+        "}",
+        # Draws a plan (_DRAWING_PLANS), or nothing: every text is measured
+        # and found to fit before the first shape is added.
+        "function qetMcpDraw(folio, plan) {",
+        "  var area = qetMcpArea(folio), box = plan.box, sizes = {}, at = [];",
+        "  if (!area) { qetMcpNote('no folio ' + folio); return false; }",
+        "  if (box[0] < area[0] || box[1] < area[1] || box[2] > area[2] || box[3] > area[3]) {",
+        "    qetMcpNote(plan.name + ' (' + box.join(', ') + ') is outside the drawing area ('",
+        "      + area.join(', ') + '); both are left, top, right, bottom');",
+        "    return false;",
+        "  }",
+        "  for (var i = 0; i < plan.texts.length; i++) {",
+        "    var t = plan.texts[i], b = t.box, key = 't' + t.text;",
+        "    var s = sizes[key] || (sizes[key] = qetMcpTextSize(folio, t.text));",
+        "    if (!s) { qetMcpNote('could not measure ' + t.name); return false; }",
+        "    if (s.width > b[2] - b[0] || s.height > b[3] - b[1]) {",
+        "      qetMcpNote(t.name + ' (' + JSON.stringify(t.text) + ') needs ' + Math.ceil(s.width)",
+        "        + ' x ' + Math.ceil(s.height) + ' px and has ' + (b[2] - b[0]) + ' x '",
+        "        + (b[3] - b[1]) + '; nothing was drawn');",
+        "      return false;",
+        "    }",
+        "    at.push([t.right ? b[2] - s.width : b[0],",
+        "             t.middle ? (b[1] + b[3] - s.height) / 2 : b[1]]);",
+        "  }",
+        "  for (var j = 0; j < plan.shapes.length; j++) {",
+        "    var p = plan.shapes[j], a = p.at;",
+        "    var n = qet.addShape(folio, p.shape, a[0], a[1], a[2], a[3]);",
+        "    if (n < 0) return false;",
+        "    for (var k in p.set) if (!qet.setShapeProperty(folio, n, k, p.set[k])) return false;",
+        "  }",
+        "  for (var m = 0; m < plan.texts.length; m++)",
+        "    if (qet.addText(folio, plan.texts[m].text, at[m][0], at[m][1]) < 0) return false;",
+        "  return {left: box[0], top: box[1], right: box[2], bottom: box[3]};",
+        "}",
         "if (missing.length === 0) {",
     ]
 
@@ -2082,6 +2274,11 @@ def _build_script(operations: list, output: str) -> str:
                 raise ValueError(
                     f"operation {op_index} refers to {value!r}, which no earlier "
                     f"operation defined (set \"id\": {name!r} on the op that creates it)")
+            if name in box_refs:
+                raise ValueError(
+                    f"operation {op_index}: {value!r} names a frame or table, whose result "
+                    f"is its box, not an item; name its shapes and texts by uuid "
+                    f"(the diff of this run lists them)")
             if kind == "folio" and name in folio_refs:
                 # the folio's index now, not when it was made; the stored
                 # index on a build that cannot report folio uuids
@@ -2341,9 +2538,14 @@ def _build_script(operations: list, output: str) -> str:
             folio_js = args[0] if args else "0"
             element_js = args[1] if len(args) > 1 else None
             owner_js = args[-1] if args else None     # a terminal's element precedes it
+            if name in _DRAWING_PLANS and args:
+                continue                    # the plan checks everything but the folio
             args.append(ref_or(op[key], kind, i, key))
         if conductor_js is not None:
             args[1], args[2] = f"e{i}.element", f"e{i}.terminal"
+
+        if name in _DRAWING_PLANS:
+            args.append(_js(_DRAWING_PLANS[name](i, op)))
 
         ident = op.get("id")
         if ident is not None:
@@ -2400,6 +2602,8 @@ def _build_script(operations: list, output: str) -> str:
         if ident is not None:
             lines.append(f"  R[{_js(ident)}] = v{i};")
             refs.add(ident)
+            if name in _DRAWING_PLANS:
+                box_refs.add(ident)
             if name in FOLIO_MAKING_OPS:
                 lines.append(f"  F[{_js(ident)}] = (typeof qet.folioUuid === 'function' "
                              f"&& v{i} >= 0) ? qet.folioUuid(v{i}) : '';")
@@ -4309,6 +4513,8 @@ def tool_edit(binary: str, project: str, operations: list, output: str,
             hint = (f"operation {record['index']} ({record['op']}) returned "
                     f"{record['result']!r}; later operations were skipped. "
                     "qet.log lines in stderr/stdout say why.")
+            if record.get("note"):
+                hint += f" Note: {record['note']}."
             if 0 <= record["index"] < len(operations):
                 wrong = _wrong_folio(str(proj), operations[record["index"]])
                 if wrong:
@@ -5782,6 +5988,22 @@ TOOLS = [
                         "its uuid (the field's own, looked up within the op's element) "
                         "-- a uuid still names the right item after an "
                         "earlier one is deleted. "
+                        "add_location_frame (folio, left, top, right, bottom, "
+                        "designation such as \"+CB\", optional description) draws the "
+                        "dash-dot frame round the symbols of one place, with the "
+                        "designation and the description under it inside its top-right "
+                        "corner, clear of the line. Give the frame room there: symbols "
+                        "are not checked. add_text_table (folio, x, y for its top-left "
+                        "corner, rows as a list of lists of strings, optional "
+                        "column_widths in px, row_height 20, header true) draws a ruled "
+                        "table with one text per cell; without column_widths each column "
+                        "fits its longest cell, and header puts a heavier rule under the "
+                        "first row. Example: {\"op\": \"add_text_table\", \"folio\": 0, "
+                        "\"x\": 40, \"y\": 60, \"rows\": [[\"Tag\", \"Part\"], [\"-Q1\", "
+                        "\"MCB 1P C10\"]]}. Both return the outer box (left, top, right, "
+                        "bottom), draw nothing if it is outside the drawing area or a text "
+                        "does not fit, and are several undo steps, one per shape, line "
+                        "style and text. "
                         "Tables: add_table places a BOM/nomenclature or summary table "
                         "(kind is \"nomenclature\" or \"summary\") built from a query "
                         "against a project database view -- run qet.query() (the "
