@@ -505,6 +505,36 @@ already placed; `align_elements` and `distribute_elements` line up and
 space whole rows or columns. `place_element` and `align_terminal` need a
 QElectroTech with `qet.terminalPosition()`.
 
+**Frame a location, and add a table of text**
+
+`add_location_frame` draws the dash-dot frame round the symbols of one
+place, with its designation (and a description under it) inside the
+top-right corner, clear of the line. `add_text_table` draws a ruled table,
+one text per cell.
+
+```json
+{"op": "add_location_frame", "folio": 0, "left": 600, "top": 100, "right": 900, "bottom": 400,
+ "designation": "+CB", "description": "Control box"},
+{"op": "add_text_table", "folio": 0, "x": 40, "y": 60,
+ "rows": [["Tag", "Part"], ["-Q1", "MCB 1P C10"], ["-K1", "Relay 24 V DC"]]}
+```
+
+The table's `x`, `y` is its top-left corner. `column_widths` (px) is
+optional: without it each column fits its longest cell. `row_height` is 20
+and `header` is true, which puts a heavier rule under the first row, since
+the scripting API cannot make a text bold. Both ops return the outer box:
+
+```json
+{"left": 40, "top": 60, "right": 180, "bottom": 120}
+```
+
+QElectroTech measures each text first. If one does not fit, or the box is
+outside the drawing area, the op fails with nothing drawn and its `note`
+gives the sizes. Neither op looks at what is already on the folio. Each
+shape, line style and text is its own undo step. An `"id"` on these two
+names the box, so no later op can use it as an `index`; name their shapes
+and texts by the uuids in the returned diff.
+
 **Draw something, and check it landed**
 
 ```json
