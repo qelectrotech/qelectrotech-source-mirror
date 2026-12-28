@@ -308,6 +308,35 @@ class tst_scripttexttitleblock : public QObject
 		QVERIFY(text->document()->begin().blockFormat().alignment() & Qt::AlignRight);
 	}
 
+	void alignedTextBackToAutomaticWidth_data() { textFormat_data(); }
+
+	/// The automatic width asked for in the window (a double click on a
+	/// resize handle) keeps the lines aligned, as in a text read from a file.
+	void alignedTextBackToAutomaticWidth()
+	{
+		QFETCH(QString, align);
+		QFETCH(double, at);
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const QString words = QStringLiteral("a\nlonger line");
+		QVERIFY(api.addFormattedText(0, words, 300, 200, 0, false, align) >= 0);
+		IndependentTextItem *text = textOf(project.folios().first(), words);
+		QVERIFY(text);
+		text->setTextWidth(200);
+		text->setTextWidth(-1);
+		QCOMPARE(text->textWidth(), -1.0);
+		const double width = text->document()->textWidth();
+		QCOMPARE(width > 0, at > 0);
+		if (at > 0) {
+			const QTextLine line = text->document()->begin().layout()->lineAt(0);
+			const double room = width - 2 * text->document()->documentMargin()
+					- line.naturalTextWidth();
+			QVERIFY(room > 0);
+			QVERIFY2(qAbs(line.naturalTextRect().left() - at * room) < 0.6,
+					 qPrintable(QString::number(line.naturalTextRect().left())));
+		}
+	}
+
 	/// With nothing asked for, the text addText() makes.
 	void plainFormatIsAddText()
 	{

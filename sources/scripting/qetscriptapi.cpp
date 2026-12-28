@@ -142,7 +142,6 @@
 #include <QScopedPointer>
 #include <QTextBlock>
 #include <QTextBlockFormat>
-#include <QTextCursor>
 #include <QTextDocument>
 #include <QTextStream>
 #include <QUndoCommand>
@@ -2613,11 +2612,7 @@ int QetScriptApi::addFormattedText(int folioIndex, const QString &text, double x
 	item->setFont(font);
 	item->setPlainText(text);
 	if (alignment != Qt::AlignLeft) {
-		QTextCursor cursor(item->document());
-		cursor.select(QTextCursor::Document);
-		QTextBlockFormat format;
-		format.setAlignment(alignment);
-		cursor.mergeBlockFormat(format);
+		item->alignLines(alignment);
 			//A width of its own, which the file keeps: the automatic one is
 			//measured on loading before the font is set, so a bold text
 			//would come back narrower, moved or wrapped
@@ -2701,11 +2696,7 @@ class SetAlignedTextCommand : public QUndoCommand
 	private:
 		void write(const QString &text) {
 			m_item->setPlainText(text);
-			QTextCursor cursor(m_item->document());
-			cursor.select(QTextCursor::Document);
-			QTextBlockFormat format;
-			format.setAlignment(m_alignment);
-			cursor.mergeBlockFormat(format);
+			m_item->alignLines(m_alignment);
 		}
 			//An automatic width is the document's alone, it is not saved
 		void setWidth(bool own, qreal width) {

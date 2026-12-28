@@ -96,6 +96,7 @@ class DiagramTextItem : public QGraphicsTextItem
 	void setHtml(const QString &text);
 		void setPlainText(const QString &text);
 		bool isHtml() const;
+		void alignLines(Qt::Alignment alignment);
 
 	protected:
 		void refreshTextResizeHandles();

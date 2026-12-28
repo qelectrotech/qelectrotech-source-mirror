@@ -357,6 +357,22 @@ void DiagramTextItem::setPlainText(const QString &text)
 	m_is_html = false;
 }
 
+/**
+	@brief DiagramTextItem::alignLines
+	Align every line of this text, as the text editor does. The width of the
+	text is left as it is.
+	@param alignment : left, centre or right
+*/
+void DiagramTextItem::alignLines(Qt::Alignment alignment)
+{
+	QTextCursor cursor(document());
+	cursor.select(QTextCursor::Document);
+	QTextBlockFormat format;
+	format.setAlignment(alignment);
+	cursor.mergeBlockFormat(format);
+	m_non_left_alignment = !(alignment & Qt::AlignLeft);
+}
+
 bool DiagramTextItem::isHtml() const
 {
 	return m_is_html;
