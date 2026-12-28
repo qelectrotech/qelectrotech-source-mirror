@@ -272,6 +272,14 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 				undo->setText(tr("Rotate a text field"));
 			}
 			if (ui->m_line_edit->text() != m_text->toPlainText()) {
+				if (m_text->lineAlignment() != Qt::AlignLeft) {
+						//Stays centred or right-aligned, one undo step
+						//for the words typed
+					auto *aligned = new SetAlignedTextCommand(m_text.data(), ui->m_line_edit->text());
+					aligned->setText(tr("Edit the text field"));
+					aligned->setMergeable(true);
+					return aligned;
+				}
 				undo = new QPropertyUndoCommand(m_text.data(), "plainText", m_text->toPlainText(), ui->m_line_edit->text());
 				undo->setText(tr("Edit the text field"));
 			}

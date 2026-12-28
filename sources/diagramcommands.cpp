@@ -637,6 +637,14 @@ void SetAlignedTextCommand::redo()
 	m_item->setPos(TextAnchor::itemPosFor(m_item, at, anchor));
 }
 
+bool SetAlignedTextCommand::mergeWith(const QUndoCommand *other)
+{
+	auto next = static_cast<const SetAlignedTextCommand *>(other);
+	if (next->m_item != m_item || next->m_fit != m_fit) return false;
+	m_text = next->m_text;
+	return true;
+}
+
 void SetAlignedTextCommand::undo()
 {
 	if (!m_item) return;

@@ -359,6 +359,52 @@ class tst_scripttexttitleblock : public QObject
 		QCOMPARE(xml(), before);
 	}
 
+	/// Words typed one key at a time in the live properties panel: the text
+	/// stays aligned, and the keys make one undo step back to the old words.
+	void alignedTextTypedIsOneStep()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		QVERIFY(api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 0, false,
+									 QStringLiteral("center")) >= 0);
+		IndependentTextItem *text = textOf(project.folios().first(), QStringLiteral("Pump"));
+		QVERIFY(text);
+		const QString before = text->toHtml();
+		const int steps = project.undoStack()->count();
+		for (const QString &words : {QStringLiteral("Pump 1"), QStringLiteral("Pump 12"),
+									 QStringLiteral("Pump 123")}) {
+			auto *typed = new SetAlignedTextCommand(text, words);
+			typed->setMergeable(true);
+			project.undoStack()->push(typed);
+		}
+		QCOMPARE(project.undoStack()->count(), steps + 1);
+		QCOMPARE(text->toPlainText(), QStringLiteral("Pump 123"));
+		QCOMPARE(text->lineAlignment(), Qt::Alignment(Qt::AlignHCenter));
+		project.undoStack()->undo();
+		QCOMPARE(text->toHtml(), before);
+			//Not merged unless asked: each script call is its own step
+		project.undoStack()->push(new SetAlignedTextCommand(text, QStringLiteral("A"), true));
+		project.undoStack()->push(new SetAlignedTextCommand(text, QStringLiteral("B"), true));
+		QCOMPARE(project.undoStack()->count(), steps + 2);
+	}
+
+	/// A text fitted to its words, aligned left again in the window, takes
+	/// the automatic width: the fitted one is no longer saved.
+	void fittedTextAlignedLeftAgain()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		QVERIFY(api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 0, false,
+									 QStringLiteral("right")) >= 0);
+		IndependentTextItem *text = textOf(project.folios().first(), QStringLiteral("Pump"));
+		QVERIFY(text);
+		QVERIFY(text->document()->textWidth() > 0);
+		text->setHtml(QStringLiteral("<p align=\"left\">Pumping station control panel</p>"));
+		QCOMPARE(text->lineAlignment(), Qt::Alignment(Qt::AlignLeft));
+		QCOMPARE(text->document()->textWidth(), -1.0);
+		QCOMPARE(text->document()->begin().layout()->lineCount(), 1);
+	}
+
 	/// The same for a text right-aligned in the text editor, whose width is
 	/// automatic: it stays automatic.
 	void alignedTextOfAutomaticWidth()

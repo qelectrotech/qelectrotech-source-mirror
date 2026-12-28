@@ -255,8 +255,12 @@ void IndependentTextItem::refitWidth(const QRectF &before)
 	if (!m_fits_width || m_text_width > 0)
 		return;
 	const Qt::Alignment alignment = lineAlignment();
-	if (alignment == Qt::AlignLeft)
+	if (alignment == Qt::AlignLeft) {
+			//Aligned left again: the fitted width goes, as it is no longer
+			//saved, and the text takes the automatic width
+		document()->setTextWidth(-1);
 		return;
+	}
 
 	const Qt::Alignment at = alignment | Qt::AlignTop;
 	const QPointF anchor = mapToParent(TextAnchor::localPoint(before, at));

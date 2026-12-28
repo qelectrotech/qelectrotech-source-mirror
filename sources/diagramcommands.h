@@ -159,12 +159,16 @@ class SetAlignedTextCommand : public QUndoCommand
 							  bool fit = false, QUndoCommand *parent = nullptr);
 		void redo() override;
 		void undo() override;
+			//Typed one key at a time (the live properties panel): one step
+		void setMergeable(bool merge) {m_merge = merge;}
+		int id() const override {return m_merge ? 10001 : -1;}
+		bool mergeWith(const QUndoCommand *other) override;
 
 	private:
 		QPointer<IndependentTextItem> m_item;
 		Qt::Alignment m_alignment;
 		QString m_text, m_old_text, m_old_html;
-		bool m_was_html, m_did_fit, m_fit;
+		bool m_was_html, m_did_fit, m_fit, m_merge = false;
 		qreal m_old_document_width;
 		QPointF m_old_pos;
 };
