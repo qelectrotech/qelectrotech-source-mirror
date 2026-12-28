@@ -4966,6 +4966,16 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
         return a[0] > b[0] + 1e-6 or (abs(a[0] - b[0]) <= 1e-6
                                       and (a[1] > b[1] or a[2] > b[2]))
 
+    def key(mv: dict) -> str:
+        return json.dumps(mv, sort_keys=True)
+
+    def worse_moves(again: dict) -> bool:
+        """Worse, for planned moves: a try's re-check plans moves of its
+        own, and the rows that plan alone would split are not crooked yet."""
+        a = faults(again)
+        return worse({"summary": {"score_exact": -a[0], "warnings": a[1] - split_of(again),
+                                  "crossings": a[2]}}, moves_base)
+
     report = {"score_before": base, "tried": 0, "dropped": 0}
     if answer.get("fixes"):
         moves = answer["fixes"]
@@ -4973,67 +4983,59 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
         after = again["score"] if again else None
         report["tried"] += 1
         report["fixes_score_after"] = after
-        bad = []
         if after is None:
             report["unverified"] = report.get("unverified", 0) + 1
             for f in answer["findings"]:
                 if (f.get("fix") or {}).get("op") == "move_element":
                     f["fix_unverified"] = True
-        elif worse(again, moves_base):
-            # Find the moves that make it worse, so that one bad move
-            # does not cost every other: a folio at a time, then halves.
-            # Out of time, what is left untried goes too.
-            kept, queue = [], []
-            for fo in dict.fromkeys(mv.get("folio") for mv in moves):
-                queue.append([mv for mv in moves if mv.get("folio") == fo])
+        elif worse_moves(again):
+            # Find the moves that make it worse, so that one bad move does
+            # not cost every other: a folio at a time, then halves. A group
+            # out of time, or whose try did not run, is kept unverified, as
+            # any other fix is.
+            kept, unknown, bad = [], [], {}
+            queue = [[mv for mv in moves if mv.get("folio") == fo]
+                     for fo in dict.fromkeys(mv.get("folio") for mv in moves)]
             if len(queue) == 1:
                 queue = ([moves[:len(moves) // 2], moves[len(moves) // 2:]]
                          if len(moves) > 1 else [])
-                bad = moves[:1] if len(moves) == 1 else []
+                if len(moves) == 1:
+                    bad[key(moves[0])] = after
             while queue:
                 group = queue.pop(0)
                 if time.monotonic() > deadline:
-                    bad += group
+                    unknown += group
                     continue
                 trial = score_after(kept + group)
                 report["tried"] += 1
-                if trial is not None and not worse(trial, moves_base):
+                if trial is None:
+                    unknown += group
+                elif not worse_moves(trial):
                     kept += group
                     report["fixes_score_after"] = trial["score"]
                 elif len(group) > 1:
                     queue[:0] = [group[:len(group) // 2], group[len(group) // 2:]]
                 else:
-                    bad += group
+                    bad[key(group[0])] = trial["score"]
             if not kept:
                 report["fixes_score_after"] = after
-            gone = {json.dumps(mv, sort_keys=True) for mv in bad}
-            answer["fixes"] = [mv for mv in moves
-                               if json.dumps(mv, sort_keys=True) not in gone]
-            answer["fixes_dropped"] = [mv for mv in moves
-                                       if json.dumps(mv, sort_keys=True) in gone]
-            report["dropped"] += len(answer["fixes_dropped"])
+            answer["fixes"] = [mv for mv in moves if key(mv) not in bad]
+            answer["fixes_dropped"] = [mv for mv in moves if key(mv) in bad]
+            report["dropped"] += len(bad)
+            if unknown:
+                report["unverified"] = report.get("unverified", 0) + len(unknown)
+            unsure = {key(mv) for mv in unknown}
             for f in answer["findings"]:
                 fix = f.get("fix") or {}
-                if fix.get("op") == "move_element" and (
-                        json.dumps(fix, sort_keys=True) in gone or not answer["fixes"]):
+                if fix.get("op") != "move_element":
+                    continue
+                if key(fix) in bad:
                     f.pop("fix")
-                    f["fix_dropped"] = {"score_after": after}
-        if again is not None and not answer["fixes"]:
-            # A row the moves would have split is in line as drawn: with
-            # the moves gone, so is the finding.
-            if split:
-                shown = sum(1 for f in answer["findings"] if f.get("after_fixes"))
-                answer["findings"] = [f for f in answer["findings"]
-                                      if not f.get("after_fixes")]
-                if answer.get("truncated"):
-                    answer["truncated"] = max(0, answer["truncated"] - (split - shown))
-                    if not answer["truncated"]:
-                        answer.pop("truncated")
-                summary = answer.get("summary") or {}
-                for k in ("neighbours_out_of_line", "warnings"):
-                    if k in summary:
-                        summary[k] -= split
-                summary["rows_split_by_fixes"] = 0
+                    f["fix_dropped"] = {"score_after": bad[key(fix)]}
+                elif key(fix) in unsure:
+                    f["fix_unverified"] = True
+            if bad:
+                _drop_unsplit_rows(answer, split)
     tried = {}
     for f in answer["findings"]:
         fix = f.get("fix")
@@ -5057,6 +5059,35 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
         else:
             f["fix_score_after"] = after
     answer["fixes_verified"] = report
+
+
+def _drop_unsplit_rows(answer: dict, split: int) -> None:
+    """After planned moves are dropped: a row in line as drawn that only the
+    plan split ("after_fixes") is no longer split when none of its symbols
+    still has a move, and its finding goes. With every move gone, so do the
+    rows not shown (past the limit)."""
+    if not split:
+        return
+    moved = {mv.get("element") for mv in answer.get("fixes") or []}
+    gone = [f for f in answer["findings"] if f.get("after_fixes")
+            and not moved.intersection(f.get("elements") or [])]
+    if not gone and answer.get("fixes"):
+        return
+    answer["findings"] = [f for f in answer["findings"]
+                          if not any(f is g for g in gone)]
+    shown = sum(1 for f in answer["findings"] if f.get("after_fixes"))
+    removed = len(gone)
+    if not answer.get("fixes"):
+        removed = split - shown         # every such row, shown or not
+        if answer.get("truncated"):
+            answer["truncated"] = max(0, answer["truncated"] - (removed - len(gone)))
+            if not answer["truncated"]:
+                answer.pop("truncated")
+    summary = answer.get("summary") or {}
+    for k in ("neighbours_out_of_line", "warnings"):
+        if k in summary:
+            summary[k] -= removed
+    summary["rows_split_by_fixes"] = split - removed
 
 
 def _layout_check(binary: str, project: str, folio: int | None, style: str,
@@ -7100,7 +7131,9 @@ TOOLS = [
                                    "description": "stop trying findings' own fixes "
                                                   "after this long; the rest are marked "
                                                   "fix_unverified. The planned moves "
-                                                  "(\"fixes\") are always tried; "
+                                                  "(\"fixes\") are always tried as a "
+                                                  "whole; sorting out which of them "
+                                                  "make it worse stops here too; "
                                                   "verify_fixes=false skips all tries"},
             },
             "required": ["project"],

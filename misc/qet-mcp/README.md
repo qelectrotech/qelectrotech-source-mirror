@@ -511,7 +511,11 @@ again. A fix that lowers the score (before rounding), or keeps it
 and adds warnings or crossings, is taken out (`fix_dropped`, with the score
 it gave); `fixes_verified` counts what was tried. Up to `verify_limit` (8)
 findings' fixes are tried within `verify_seconds` (60); later ones, and any
-whose try could not run, are kept and marked `fix_unverified`. Each try is two
+whose try could not run, are kept and marked `fix_unverified`. When `fixes`
+together score worse, they are tried again a folio at a time, then in halves,
+and only the moves that make it worse are taken out (`fixes_dropped`); moves
+not sorted out within `verify_seconds` are kept unverified. A file with shapes
+saved without a uuid is judged against a re-saved copy. Each try is two
 launches of QElectroTech: about 2 s on a small project, minutes on a large
 one, so `verify_fixes: false` skips it. Over the 27 shipped examples, no fix
 that came back lowered a score; 10 of them had been offered at least one

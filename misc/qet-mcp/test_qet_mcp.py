@@ -4881,12 +4881,14 @@ class LayoutFixVerification(unittest.TestCase):
         self.assertEqual((r["summary"]["warnings"], r["summary"]["neighbours_out_of_line"]),
                          (3, 0))
 
-    def moves_check(self, moves, bad, shapes_without_uuid=False, resaved=None):
-        """Planned moves only; a try is worse when it holds a move in bad."""
+    def moves_check(self, moves, bad, shapes_without_uuid=False, resaved=None,
+                    fail=lambda ops: False, extra=(), warnings=0, own_split=0, same_score=False, **kw):
+        """Planned moves only; a try is worse when it holds a move in bad, and
+        does not run when fail(ops) says so."""
         first = {"ok": True, "score": 90,
-                 "summary": {"score_exact": 90.0, "warnings": 0, "crossings": 0},
+                 "summary": {"score_exact": 90.0, "warnings": warnings, "crossings": 0},
                  "fixes": moves, "findings": [{"rule": "avoidable_bend", "fix": dict(mv)}
-                                              for mv in moves]}
+                                              for mv in moves] + list(extra)}
         tries = []
 
         def check(binary, project, *a):
@@ -4897,10 +4899,14 @@ class LayoutFixVerification(unittest.TestCase):
             return tries[-1]
 
         def edit(binary, project, ops, output, **k):
-            hit = any(mv["element"] in bad for mv in ops)
-            tries.append({"ok": True, "score": 80 if hit else 95,
-                          "summary": {"score_exact": 80.0 if hit else 95.0,
-                                      "warnings": 0, "crossings": 0}})
+            hit = sum(mv["element"] in bad for mv in ops)
+            score = (first["score"] if same_score else 95) - 15 * hit
+            tries.append({"ok": True, "score": score,
+                          "summary": {"score_exact": float(score),
+                                      "warnings": warnings + own_split, "crossings": 0,
+                                      "rows_split_by_fixes": own_split}})
+            if fail([mv["element"] for mv in ops]):
+                return {"ok": False}
             Path(output).write_text("x", encoding="utf-8")
             return {"ok": True}
 
@@ -4912,7 +4918,7 @@ class LayoutFixVerification(unittest.TestCase):
                 mock.patch.object(m, "_resave", resave), \
                 mock.patch.object(m, "_shapes_without_uuid",
                                   lambda *a: shapes_without_uuid):
-            return m.tool_layout_check("qet", str(self.qet)), tries
+            return m.tool_layout_check("qet", str(self.qet), **kw), tries
 
     @staticmethod
     def move(folio, element):
@@ -4938,6 +4944,52 @@ class LayoutFixVerification(unittest.TestCase):
         r, tries = self.moves_check([self.move(0, "A")], {"A"})
         self.assertEqual(r["fixes"], [])
         self.assertEqual(len(tries), 1)
+
+    def test_a_dropped_move_says_what_its_own_try_scored(self):
+        """The whole plan, with two bad moves, scores 65; each bad move
+        tried with the good ones scores 80."""
+        moves = [self.move(0, e) for e in "ABCD"]
+        r, _ = self.moves_check(moves, {"B", "D"})
+        self.assertEqual(r["fixes_verified"]["fixes_score_after"], 95)
+        self.assertEqual([f.get("fix_dropped") for f in r["findings"]],
+                         [None, {"score_after": 80}, None, {"score_after": 80}])
+
+    def test_moves_out_of_time_are_kept_unverified(self):
+        """The whole plan is tried first whatever the time; what is left to
+        sort out after the deadline is kept, not dropped."""
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        r, tries = self.moves_check(moves, {"B"}, verify_seconds=0)
+        self.assertEqual(len(tries), 1)
+        self.assertEqual(len(r["fixes"]), 2)
+        self.assertEqual(r.get("fixes_dropped"), [])
+        self.assertTrue(all(f.get("fix_unverified") for f in r["findings"]))
+        self.assertEqual(r["fixes_verified"]["unverified"], 2)
+
+    def test_moves_whose_try_cannot_run_are_kept_unverified(self):
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
+        # B's own try fails; the whole plan's (with A) runs
+        r, _ = self.moves_check(moves, {"A"}, fail=lambda e: "B" in e and "A" not in e)
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["B", "C"])
+        self.assertTrue(r["findings"][1].get("fix_unverified"))
+        self.assertNotIn("fix_unverified", r["findings"][2])
+
+    def test_a_try_s_own_split_rows_do_not_count_against_it(self):
+        r, _ = self.moves_check([self.move(0, "A"), self.move(1, "B")], set(),
+                                own_split=1, same_score=True)
+        self.assertEqual(len(r["fixes"]), 2)
+        self.assertEqual(r["fixes_verified"]["tried"], 1)
+
+    def test_a_row_only_a_dropped_move_split_goes(self):
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        rows = [{"rule": "neighbours_out_of_line", "elements": ["A", "X"],
+                 "after_fixes": True},
+                {"rule": "neighbours_out_of_line", "elements": ["B", "Y"],
+                 "after_fixes": True}]
+        r, _ = self.moves_check(moves, {"A"}, extra=rows, warnings=2)
+        kept = [f["elements"] for f in r["findings"] if f.get("after_fixes")]
+        self.assertEqual(kept, [["B", "Y"]])
+        self.assertEqual(r["summary"]["warnings"], 1)
+        self.assertEqual(r["summary"]["rows_split_by_fixes"], 1)
 
     def test_shapes_without_uuid_judge_against_a_resaved_copy(self):
         """The copy reads lower (its shapes now have a type): a try that
