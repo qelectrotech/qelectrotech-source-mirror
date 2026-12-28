@@ -401,7 +401,10 @@ class tst_scripttexttitleblock : public QObject
 			QString(), QStringLiteral("not xml"), QStringLiteral("<element name=\"a\"/>"),
 			templateXml(QString()), templateXml(QStringLiteral("default")),
 			QStringLiteral("<titleblocktemplate name=\"a\"/>"),
-			templateXml(name, QStringLiteral("a"), QStringLiteral("no picture"))};
+			templateXml(name, QStringLiteral("a"), QStringLiteral("no picture")),
+				//the unreadable logo in a second <logos>
+			templateXml(name).replace(QStringLiteral("</logos>"), QStringLiteral(
+				"</logos><logos><logo name=\"two\" type=\"svg\" storage=\"xml\">no picture</logo></logos>"))};
 		for (const QString &xml : std::as_const(bad))
 			QVERIFY2(api.setTitleBlockTemplateXml(xml, 0).isEmpty(), qPrintable(xml));
 		QVERIFY(api.setTitleBlockTemplateXml(templateXml(name), 99).isEmpty());

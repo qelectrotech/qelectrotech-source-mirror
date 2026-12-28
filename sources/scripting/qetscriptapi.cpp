@@ -7382,14 +7382,17 @@ QString QetScriptApi::setTitleBlockTemplateXml(const QString &xml, int folioInde
 		log(QStringLiteral("qet.%1: template '%2' has no <grid> with rows and cols").arg(caller, name));
 		return QString();
 	}
-	const QDomNodeList logos = root.firstChildElement(QStringLiteral("logos"))
-			.elementsByTagName(QStringLiteral("logo"));
-	for (int i = 0 ; i < logos.count() ; ++i) {
-		const QString logo = logos.at(i).toElement().attribute(QStringLiteral("name"));
-		if (!probe.logos().contains(logo)) {
-			log(QStringLiteral("qet.%1: logo '%2' of template '%3' cannot be read")
-				.arg(caller, logo, name));
-			return QString();
+	const QString logos_tag = QStringLiteral("logos"), logo_tag = QStringLiteral("logo");
+	for (QDomElement logos = root.firstChildElement(logos_tag) ; !logos.isNull() ;
+		 logos = logos.nextSiblingElement(logos_tag)) {
+		for (QDomElement e = logos.firstChildElement(logo_tag) ; !e.isNull() ;
+			 e = e.nextSiblingElement(logo_tag)) {
+			const QString logo = e.attribute(QStringLiteral("name"));
+			if (!probe.logos().contains(logo)) {
+				log(QStringLiteral("qet.%1: logo '%2' of template '%3' cannot be read")
+					.arg(caller, logo, name));
+				return QString();
+			}
 		}
 	}
 
