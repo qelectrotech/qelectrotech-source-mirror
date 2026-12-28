@@ -5527,7 +5527,7 @@ class Integration(unittest.TestCase):
              "text": "Pumping station control panel"}]))
         node = next(t for t in ET.parse(r["output"]).iter("input") if "Pumping" in t.get("text"))
         self.assertRegex(node.get("text"), "align=.right.")
-            uuids[1]: {"num": ["_", "ONE"]}})
+        self.assertAlmostEqual(float(node.get("x")) + float(node.get("text_width")), 300, delta=0.6)
 
     def test_one_wire_at_a_shared_terminal_needs_its_uuid(self):
         project, uuids = self._hub()
