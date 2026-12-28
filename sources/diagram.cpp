@@ -3734,13 +3734,16 @@ void Diagram::loadFolioSeqHash(QHash<QString,
 			       const QString& type,
 			       NumerotationContext *nc) {
 		int j = 0;
+		const QStringList given = hash->value(title);
 		for (int i = 0; i < nc->size(); i++) {
 			if (nc->itemAt(i).at(0) == type) {
-				QString new_value;
-				new_value =
-					QString::number(
-						hash->value(title).at(j).toInt()
-						+ nc->itemAt(i).at(2).toInt());
+					//A part the rule did not have when this folio
+					//was last numbered begins at its start
+				const QString new_value = QString::number(
+					j < given.size()
+					? given.at(j).toInt()
+					  + nc->itemAt(i).at(2).toInt()
+					: nc->itemAt(i).at(3).toInt());
 				nc->replaceValue(i,new_value);
 				j++;
 			}
