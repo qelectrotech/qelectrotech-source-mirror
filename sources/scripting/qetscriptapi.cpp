@@ -4419,6 +4419,11 @@ bool QetScriptApi::setFolioCustomProperties(int folioIndex, const QVariantMap &v
 		}
 		const bool show = !old_p.context.contains(it.key())
 				|| old_p.context.keyMustShow(it.key());
+		if (!it.value().canConvert<QString>()) {
+			log(QStringLiteral("qet.setFolioCustomProperties: the value of '%1' is not a text "
+							   "or a number").arg(it.key()));
+			return false;
+		}
 		if (!new_p.context.addValue(it.key(), it.value().toString(), show)) {
 			log(QStringLiteral("qet.setFolioCustomProperties: '%1' is not a valid name: use "
 							   "lowercase letters, digits, - and _").arg(it.key()));

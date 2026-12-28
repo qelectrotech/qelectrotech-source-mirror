@@ -491,6 +491,12 @@ class tst_scripttexttitleblock : public QObject
 			QVERIFY2(!api.setFolioCustomProperties(0, {{QStringLiteral("aaa"), QStringLiteral("1")},
 													   {bad, QStringLiteral("2")}}), qPrintable(bad));
 		}
+			//an object or a list is no text to show
+		for (const QVariant &bad : {QVariant(QVariantMap{{QStringLiteral("by"), QStringLiteral("AB")}}),
+									QVariant(QVariantList{QStringLiteral("AB")})}) {
+			QVERIFY2(!api.setFolioCustomProperties(0, {{QStringLiteral("aaa"), QStringLiteral("1")},
+													   {QStringLiteral("bbb"), bad}}), bad.typeName());
+		}
 		QVERIFY(!api.setFolioCustomProperties(99, {{QStringLiteral("aaa"), QStringLiteral("1")}}));
 		QCOMPARE(api.folioCustomProperties(0), original);
 		QCOMPARE(project.undoStack()->count(), steps);
