@@ -1,0 +1,354 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include <QtTest>
+
+#include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextDocument>
+#include <QTextLayout>
+#include <QUndoStack>
+
+#include "dataBase/projectdatabase.h"
+#include "qetapptest.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/independenttextitem.h"
+#include "qetproject.h"
+#include "scripting/qetscriptapi.h"
+#include "titleblock/templatescollection.h"
+#include "titleblocktemplate.h"
+
+namespace {
+	//A template of one cell and a logo. @p field is the variable it shows
+QString templateXml(const QString &name, const QString &field = QStringLiteral("drawingno"),
+					const QString &svg = QStringLiteral("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">"
+														"<rect width=\"10\" height=\"10\"/></svg>"))
+{
+	return QStringLiteral(
+		"<titleblocktemplate name=\"%1\"><information>Example Ltd</information>"
+		"<logos><logo name=\"logo\" type=\"svg\" storage=\"xml\">%3</logo></logos>"
+		"<grid rows=\"25;25;\" cols=\"t50%;r100%;\">"
+		"<logo row=\"0\" col=\"0\" name=\"l\" resource=\"logo\"/>"
+		"<field row=\"0\" col=\"1\" name=\"n\"><value><translation lang=\"en\">%{%2}</translation></value></field>"
+		"</grid></titleblocktemplate>").arg(name, field, svg);
+}
+
+	//The text of the folio's title block template in use
+QString usedTemplate(Diagram *folio)
+{
+	return folio->border_and_titleblock.titleBlockTemplateName();
+}
+}
+
+// What a script needs to finish a drawing without editing the file by hand:
+// one wire of a potential, a text with a font of its own, a title block
+// template from its XML, and the custom fields such a template shows. Each
+// is one undo step, and the saved file holds it.
+class tst_scripttexttitleblock : public QObject
+{
+	Q_OBJECT
+
+	QTemporaryDir m_dir;
+
+	QString fixture() const { return QFINDTESTDATA("fixtures/qet_bug_repro_resaved.qet"); }
+		//Contacts in a row, wired from one to the next: one potential
+	QString potentialFixture() const { return QFINDTESTDATA("fixtures/junction_dot_shared_potential.qet"); }
+
+	//A wire of the first folio with others at its potential
+	Conductor *sharedWire(QETProject &project) const
+	{
+		Diagram *folio = project.folios().first();
+		project.buildFolioToShow(folio);
+		for (Conductor *c : folio->conductors())
+			if (!c->relatedPotentialConductors(true).isEmpty())
+				return c;
+		return nullptr;
+	}
+
+	IndependentTextItem *textOf(Diagram *folio, const QString &text) const
+	{
+		for (QGraphicsItem *item : folio->items())
+			if (auto *t = qgraphicsitem_cast<IndependentTextItem *>(item))
+				if (t->toPlainText() == text)
+					return t;
+		return nullptr;
+	}
+
+	private slots:
+
+	void initTestCase()
+	{
+		QVERIFY(m_dir.isValid());
+		QVERIFY(QFile::exists(fixture()));
+		QVERIFY(QFile::exists(potentialFixture()));
+	}
+
+	/// One wire changes; the others at its potential do not, unlike with
+	/// setConductorPropertyByUuid().
+	void oneWireOfAPotential()
+	{
+		QETProject project(potentialFixture());
+		QCOMPARE(project.state(), QETProject::Ok);
+		Conductor *wire = sharedWire(project);
+		QVERIFY(wire);
+		const QSet<Conductor *> others = wire->relatedPotentialConductors(true);
+		QHash<Conductor *, ConductorProperties> before;
+		for (Conductor *c : others) before.insert(c, c->properties());
+		const ConductorProperties own = wire->properties();
+		const QString uuid = wire->uuid().toString();
+
+		QetScriptApi api(&project);
+		const int steps = project.undoStack()->count();
+		const QList<std::pair<QString, QString>> changes {
+			{QStringLiteral("num"), QStringLiteral("ONE")},
+			{QStringLiteral("displaytext"), own.m_show_text ? QStringLiteral("false") : QStringLiteral("true")},
+			{QStringLiteral("color"), QStringLiteral("#0000ff")}};
+		for (const auto &change : changes) {
+			QVERIFY(api.setSingleConductorPropertyByUuid(0, uuid, change.first, change.second));
+			QCOMPARE(api.conductorPropertyByUuid(0, uuid, change.first), change.second);
+		}
+		for (Conductor *c : others)
+			QVERIFY(c->properties() == before.value(c));
+
+		while (project.undoStack()->index() > steps) QVERIFY(api.undo());
+		QVERIFY(wire->properties() == own);
+
+			//The call for the potential still reaches them all
+		QVERIFY(api.setConductorPropertyByUuid(0, uuid, QStringLiteral("num"), QStringLiteral("ALL")));
+		for (Conductor *c : others)
+			QCOMPARE(c->properties().text, QStringLiteral("ALL"));
+	}
+
+	void oneWireRefusals()
+	{
+		QETProject project(potentialFixture());
+		Conductor *wire = sharedWire(project);
+		QVERIFY(wire);
+		const QString uuid = wire->uuid().toString();
+		QetScriptApi api(&project);
+		QStringList log;
+		api.setLive(&log);
+		const int steps = project.undoStack()->count();
+		const QString num = QStringLiteral("num"), x = QStringLiteral("x");
+		QVERIFY(!api.setSingleConductorPropertyByUuid(0, uuid, QStringLiteral("voltage"), x));
+		QVERIFY(!api.setSingleConductorPropertyByUuid(0, uuid, QStringLiteral("color"), QStringLiteral("no colour")));
+		QVERIFY(!api.setSingleConductorPropertyByUuid(0, QUuid::createUuid().toString(), num, x));
+		QVERIFY(!api.setSingleConductorPropertyByUuid(99, uuid, num, x));
+		QCOMPARE(project.undoStack()->count(), steps);
+
+			//A number the formula would write over at once
+		QVERIFY(api.setSingleConductorPropertyByUuid(0, uuid, QStringLiteral("formula"), QStringLiteral("F1")));
+		QCOMPARE(api.conductorPropertyByUuid(0, uuid, num), QStringLiteral("F1"));
+		log.clear();
+		QVERIFY(!api.setSingleConductorPropertyByUuid(0, uuid, num, x));
+		QVERIFY2(log.join(QString()).contains(QStringLiteral("formula")), qPrintable(log.join(QString())));
+	}
+
+	void textFormat_data()
+	{
+		QTest::addColumn<QString>("align");
+		QTest::addColumn<double>("at");		//the part of the width left of x
+		QTest::newRow("left") << QStringLiteral("left") << 0.0;
+		QTest::newRow("center") << QStringLiteral("center") << 0.5;
+		QTest::newRow("right") << QStringLiteral("right") << 1.0;
+	}
+
+	/// Size, bold and alignment are there, and the same after a reload: also
+	/// for a line so long that its bold is wider than the room an aligned
+	/// text gets when its width is measured without the bold.
+	void textFormat()
+	{
+		QFETCH(QString, align);
+		QFETCH(double, at);
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const int steps = project.undoStack()->count();
+		const QString words = QStringLiteral(
+			"Example Ltd, pumping station control panel, general arrangement of the "
+			"motor circuits and of the field wiring\nsecond");
+		const int index = api.addFormattedText(0, words, 300, 200, 14.5, true, align);
+		QVERIFY(index >= 0);
+		QCOMPARE(project.undoStack()->count(), steps + 1);
+		QCOMPARE(api.textContent(0, index), words);
+
+		const QString path = m_dir.filePath(align + QStringLiteral(".qet"));
+		QVERIFY(api.save(path));
+		QETProject reloaded(path);
+		QCOMPARE(reloaded.state(), QETProject::Ok);
+		reloaded.buildFolioToShow(reloaded.folios().first());
+
+		for (QETProject *p : {&project, &reloaded}) {
+			IndependentTextItem *text = textOf(p->folios().first(), words);
+			QVERIFY(text);
+			QCOMPARE(text->font().pointSizeF(), 14.5);
+			QVERIFY(text->font().bold());
+			const QRectF box = text->sceneBoundingRect();
+			QVERIFY2(qAbs(box.left() + at * box.width() - 300) < 0.6,
+					 qPrintable(QStringLiteral("%1 + %2").arg(box.left()).arg(box.width())));
+			QCOMPARE(text->pos().y(), 200.0);
+			for (QTextBlock b = text->document()->begin() ; b.isValid() ; b = b.next()) {
+				QCOMPARE(b.layout()->lineCount(), 1);
+				const Qt::Alignment a = b.blockFormat().alignment();
+				QCOMPARE(bool(a & Qt::AlignHCenter), at == 0.5);
+				QCOMPARE(bool(a & Qt::AlignRight), at == 1.0);
+			}
+		}
+
+		QVERIFY(api.undo());
+		QVERIFY(!textOf(project.folios().first(), words));
+	}
+
+	/// With nothing asked for, the text addText() makes.
+	void plainFormatIsAddText()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		QVERIFY(api.addText(0, QStringLiteral("old"), 10, 20) >= 0);
+		QVERIFY(api.addFormattedText(0, QStringLiteral("new"), 10, 20, 0, false, QStringLiteral("left")) >= 0);
+		IndependentTextItem *a = textOf(project.folios().first(), QStringLiteral("old"));
+		IndependentTextItem *b = textOf(project.folios().first(), QStringLiteral("new"));
+		QVERIFY(a && b);
+		QCOMPARE(b->font(), a->font());
+		QCOMPARE(b->pos(), a->pos());
+
+		const int steps = project.undoStack()->count();
+		for (double size : {-1.0, 1001.0, qQNaN()})
+			QCOMPARE(api.addFormattedText(0, QStringLiteral("x"), 0, 0, size, false, QStringLiteral("left")), -1);
+		QCOMPARE(api.addFormattedText(0, QStringLiteral("x"), 0, 0, 9, false, QStringLiteral("middle")), -1);
+		QCOMPARE(api.addFormattedText(99, QStringLiteral("x"), 0, 0, 9, false, QStringLiteral("left")), -1);
+		QCOMPARE(project.undoStack()->count(), steps);
+	}
+
+	/// A template from its XML, on a folio, in one undo step.
+	void templateFromXml()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		Diagram *folio = project.folios().first();
+		auto *collection = project.embeddedTitleBlockTemplatesCollection();
+		const QString name = QStringLiteral("example");
+		const QString earlier = usedTemplate(folio);
+		QVERIFY(earlier != name);
+		const int steps = project.undoStack()->count();
+
+		QCOMPARE(api.setTitleBlockTemplateXml(templateXml(name), 0), name);
+		QCOMPARE(project.undoStack()->count(), steps + 1);
+		QCOMPARE(usedTemplate(folio), name);
+		QVERIFY(collection->getTemplate(name)->logos().contains(QStringLiteral("logo")));
+
+		const QString path = m_dir.filePath(QStringLiteral("template.qet"));
+		QVERIFY(api.save(path));
+		QETProject reloaded(path);
+		QCOMPARE(usedTemplate(reloaded.folios().first()), name);
+		TitleBlockTemplate *read = reloaded.embeddedTitleBlockTemplatesCollection()->getTemplate(name);
+		QVERIFY(read);
+		QVERIFY(read->vectorLogo(QStringLiteral("logo")));
+
+		QVERIFY(api.undo());
+		QCOMPARE(usedTemplate(folio), earlier);
+		QVERIFY(!collection->templates().contains(name));
+		QVERIFY(api.redo());
+		QCOMPARE(usedTemplate(folio), name);
+		QVERIFY(collection->templates().contains(name));
+	}
+
+	/// The same name again replaces the template; undo brings the first back.
+	/// A folio given it by setFolioProperty() has it again after a redo.
+	void templateReplaced()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		Diagram *folio = project.folios().first();
+		auto *collection = project.embeddedTitleBlockTemplatesCollection();
+		const QString name = QStringLiteral("example");
+		QCOMPARE(api.setTitleBlockTemplateXml(templateXml(name)), name);
+		QVERIFY(usedTemplate(folio) != name);
+		QVERIFY(api.setFolioProperty(0, QStringLiteral("template"), name));
+		const auto shows = [&](const QString &field) {
+			return collection->getTemplate(name)->listOfVariables().contains(field);
+		};
+		QVERIFY(shows(QStringLiteral("drawingno")));
+		QCOMPARE(api.setTitleBlockTemplateXml(templateXml(name, QStringLiteral("checked"))), name);
+		QVERIFY(shows(QStringLiteral("checked")) && !shows(QStringLiteral("drawingno")));
+		QVERIFY(api.undo());
+		QVERIFY(shows(QStringLiteral("drawingno")) && !shows(QStringLiteral("checked")));
+		QCOMPARE(usedTemplate(folio), name);
+
+		QVERIFY(api.undo());
+		QVERIFY(usedTemplate(folio) != name);
+		QVERIFY(api.redo());
+		QCOMPARE(usedTemplate(folio), name);
+	}
+
+	void templateRefusals()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const int steps = project.undoStack()->count();
+		const QStringList before = project.embeddedTitleBlockTemplatesCollection()->templates();
+		const QString name = QStringLiteral("example");
+		QStringList bad {
+			QString(), QStringLiteral("not xml"), QStringLiteral("<element name=\"a\"/>"),
+			templateXml(QString()), templateXml(QStringLiteral("default")),
+			QStringLiteral("<titleblocktemplate name=\"a\"/>"),
+			templateXml(name, QStringLiteral("a"), QStringLiteral("no picture"))};
+		for (const QString &xml : std::as_const(bad))
+			QVERIFY2(api.setTitleBlockTemplateXml(xml, 0).isEmpty(), qPrintable(xml));
+		QVERIFY(api.setTitleBlockTemplateXml(templateXml(name), 99).isEmpty());
+		QCOMPARE(project.undoStack()->count(), steps);
+		QCOMPARE(project.embeddedTitleBlockTemplatesCollection()->templates(), before);
+	}
+
+	/// Custom fields: in the title block, the file and the project database.
+	void customFields()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		Diagram *folio = project.folios().first();
+		const QVariantMap original = api.folioCustomProperties(0);
+		const QString checked = QStringLiteral("checked"), drawing = QStringLiteral("drawingno");
+		const int steps = project.undoStack()->count();
+		QVERIFY(api.setFolioCustomProperties(0, {{checked, QStringLiteral("AB")}, {drawing, QStringLiteral("E-001")}}));
+		QCOMPARE(project.undoStack()->count(), steps + 1);
+		QCOMPARE(folio->border_and_titleblock.titleblockInformation().value(drawing).toString(), QStringLiteral("E-001"));
+		const QVariantList rows = api.query(QStringLiteral(
+			"SELECT value FROM folio_titleblock WHERE name = 'custom:drawingno' AND value = 'E-001'"));
+		QVERIFY2(api.queryError().isEmpty(), qPrintable(api.queryError()));
+		QCOMPARE(rows.count(), 1);
+
+		const QString path = m_dir.filePath(QStringLiteral("custom.qet"));
+		QVERIFY(api.save(path));
+		QETProject reloaded(path);
+		QetScriptApi again(&reloaded);
+		QCOMPARE(again.folioCustomProperties(0).value(checked).toString(), QStringLiteral("AB"));
+
+			//a field not named is kept, null (as JavaScript's arrives) removes one
+		QVERIFY(api.setFolioCustomProperties(0, {{checked, QVariant::fromValue(nullptr)},
+												 {QStringLiteral("rev1"), QStringLiteral("A")}}));
+		QVariantMap now = original;
+		now.insert(drawing, QStringLiteral("E-001"));
+		now.insert(QStringLiteral("rev1"), QStringLiteral("A"));
+		QCOMPARE(api.folioCustomProperties(0), now);
+
+		QVERIFY(api.undo());
+		QVERIFY(api.undo());
+		QCOMPARE(api.folioCustomProperties(0), original);
+	}
+
+	void customFieldRefusals()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const QVariantMap original = api.folioCustomProperties(0);
+		const int steps = project.undoStack()->count();
+		for (const QString &bad : {QStringLiteral("title"), QStringLiteral("folio-id"),
+								   QStringLiteral("Drawing No"), QString()}) {
+			QVERIFY2(!api.setFolioCustomProperties(0, {{QStringLiteral("aaa"), QStringLiteral("1")},
+													   {bad, QStringLiteral("2")}}), qPrintable(bad));
+		}
+		QVERIFY(!api.setFolioCustomProperties(99, {{QStringLiteral("aaa"), QStringLiteral("1")}}));
+		QCOMPARE(api.folioCustomProperties(0), original);
+		QCOMPARE(project.undoStack()->count(), steps);
+	}
+};
+
+QET_APP_TEST_MAIN(tst_scripttexttitleblock)
+#include "tst_scripttexttitleblock.moc"

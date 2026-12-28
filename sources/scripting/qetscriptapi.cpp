@@ -103,6 +103,9 @@
 #include <autoNum/numerotationcontext.h>
 #include <borderproperties.h>
 #include <titleblock/templatescollection.h>
+#include <titleblocktemplate.h>
+#include <textanchor.h>
+#include <ui/titleblockpropertieswidget.h>
 #include <diagramcommands.h>
 #include <placerename.h>
 #include <symboltextplacement.h>
@@ -135,6 +138,8 @@
 #include <QSet>
 #include <QImage>
 #include <QPixmap>
+#include <QTextBlockFormat>
+#include <QTextCursor>
 #include <QTextStream>
 #include <QUndoCommand>
 
@@ -1642,6 +1647,62 @@ bool QetScriptApi::setConductorPropertyByUuid(int folioIndex, const QString &con
 }
 
 /**
+	@brief QetScriptApi::setSingleConductorPropertyByUuid
+	Set one property on the wire @p conductorUuid alone, as the properties
+	window does without "apply to all conductors of this potential": the
+	other wires at its potential keep theirs. One undo step.
+
+	A wire number is refused on a wire numbered by a formula: the formula
+	would write its own number back at once.
+	@return true if the wire was changed, or already held that value
+	@sa setConductorPropertyByUuid(), which changes the whole potential
+*/
+bool QetScriptApi::setSingleConductorPropertyByUuid(int folioIndex, const QString &conductorUuid,
+													const QString &property, const QString &value)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("setSingleConductorPropertyByUuid");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	if (!conductorPropertyNames().contains(property)) {
+		log(QStringLiteral("qet.%1: unknown property '%2'; expected one of %3")
+			.arg(caller, property, conductorPropertyNames().join(QStringLiteral(", "))));
+		return false;
+	}
+	Conductor *conductor = findConductorByUuid(folioIndex, conductorUuid, caller);
+	if (!conductor) return false;
+
+	const ConductorProperties before = conductor->properties();
+	ConductorProperties properties = before;
+	if (!setConductorPropertyValue(properties, property, value)) {
+		log(refusedConductorValue(caller, before, property, value));
+		return false;
+	}
+	if (properties == before) return true; // already so
+	if (property == QLatin1String("num") && !before.m_formula.isEmpty()) {
+		log(QStringLiteral("qet.%1: this wire is numbered by the formula '%2'; empty its "
+						   "formula first").arg(caller, before.m_formula));
+		return false;
+	}
+	if (conductor->medium() != TerminalData::Electrical
+			&& properties.withElectricalFieldsOf(before) == before) {
+		log(QStringLiteral("qet.%1: this line is a pipe or a signal line, it takes no property made for wires")
+			.arg(caller));
+		return false;
+	}
+
+	QVariant old_value, new_value;
+	old_value.setValue(before);
+	new_value.setValue(properties);
+	auto *cmd = new QPropertyUndoCommand(conductor, "properties", old_value, new_value);
+	cmd->setText(QObject::tr("Edit the conductor properties"));
+	m_project->undoStack()->push(cmd);
+	return true;
+}
+
+/**
 	@brief QetScriptApi::conductorSegments
 	List the drawn path of the conductor on a terminal, one line per
 	segment: "index: (x1,y1)-(x2,y2) horizontal|vertical static|movable".
@@ -2492,6 +2553,69 @@ int QetScriptApi::addText(int folioIndex, const QString &text, double x, double 
 	auto *item = new IndependentTextItem();
 	item->setPlainText(text);
 	diagram->undoStack().push(new AddGraphicsObjectCommand(item, diagram, QPointF(x, y)));
+	return sortedTexts(folioIndex).indexOf(item);
+}
+
+/**
+	@brief QetScriptApi::addFormattedText
+	addText() with a font size and an alignment of its own.
+	@param x, @param y : where the top of the text goes: its left edge for
+	@p align "left", its middle for "center", its right edge for "right"
+	@param size : in points, or 0 for the size addText() gives
+	@param bold
+	@param align : "left", "center" or "right"; lines of a text of several
+	lines are aligned to each other the same way
+	@return its index in texts(), or -1
+*/
+int QetScriptApi::addFormattedText(int folioIndex, const QString &text, double x, double y,
+								   double size, bool bold, const QString &align)
+{
+	if (!m_project) return -1;
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.addFormattedText: project is read-only"));
+		return -1;
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return -1;
+	if (!(size >= 0 && size <= 1000)) {
+		log(QStringLiteral("qet.addFormattedText: size %1 is not a number of points from "
+						   "0 (the usual size) to 1000").arg(size));
+		return -1;
+	}
+	Qt::Alignment alignment;
+	if (align == QLatin1String("left"))        alignment = Qt::AlignLeft;
+	else if (align == QLatin1String("center")) alignment = Qt::AlignHCenter;
+	else if (align == QLatin1String("right"))  alignment = Qt::AlignRight;
+	else {
+		log(QStringLiteral("qet.addFormattedText: unknown alignment '%1'; expected left, "
+						   "center or right").arg(align));
+		return -1;
+	}
+	Diagram *diagram = built(diagrams.at(folioIndex));
+
+	auto *item = new IndependentTextItem();
+	QFont font = item->font();
+	if (size > 0) font.setPointSizeF(size);
+	if (font.bold() != bold) {
+			//A style name ("Regular") is saved too and wins over the weight
+		font.setStyleName(QString());
+		font.setBold(bold);
+	}
+	item->setFont(font);
+	item->setPlainText(text);
+	if (alignment != Qt::AlignLeft) {
+		QTextCursor cursor(item->document());
+		cursor.select(QTextCursor::Document);
+		QTextBlockFormat format;
+		format.setAlignment(alignment);
+		cursor.mergeBlockFormat(format);
+			//A width of its own, which the file keeps: the automatic one is
+			//measured on loading before the font is set, so a bold text
+			//would come back narrower, moved or wrapped
+		item->setTextWidth(item->document()->idealWidth() + 40.0);
+	}
+	const QPointF pos = TextAnchor::itemPosFor(item, alignment | Qt::AlignTop, QPointF(x, y));
+	diagram->undoStack().push(new AddGraphicsObjectCommand(item, diagram, pos));
 	return sortedTexts(folioIndex).indexOf(item);
 }
 
@@ -4139,6 +4263,70 @@ bool QetScriptApi::setFolioProperty(int folioIndex, const QString &property, con
 	}
 	if (*field == value) return true;
 	*field = value;
+	m_project->undoStack()->push(new ChangeTitleBlockCommand(diagram, old_p, new_p));
+	return true;
+}
+
+/**
+	@brief QetScriptApi::folioCustomProperties
+	@return the custom fields of a folio's title block (Folio properties >
+	Custom), name to value
+*/
+QVariantMap QetScriptApi::folioCustomProperties(int folioIndex) const
+{
+	QVariantMap map;
+	if (!m_project) return map;
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return map;
+	const DiagramContext context =
+			diagrams.at(folioIndex)->border_and_titleblock.exportTitleBlock().context;
+	for (const QString &key : context.keys())
+		map.insert(key, context.value(key).toString());
+	return map;
+}
+
+/**
+	@brief QetScriptApi::setFolioCustomProperties
+	Set custom fields of a folio's title block, which a template shows as
+	%{name}, in one undo step (ChangeTitleBlockCommand). Fields not named
+	keep their value; null removes one.
+	@param values : name to value. A name is made of lowercase letters,
+	digits, "-" and "_", and is not one the title block fills itself
+	(title, author, folio...).
+	@return false, nothing changed, if any name is refused
+*/
+bool QetScriptApi::setFolioCustomProperties(int folioIndex, const QVariantMap &values)
+{
+	if (!m_project) return false;
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.setFolioCustomProperties: project is read-only"));
+		return false;
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return false;
+	Diagram *diagram = diagrams.at(folioIndex);
+
+	const TitleBlockProperties old_p = diagram->border_and_titleblock.exportTitleBlock();
+	TitleBlockProperties new_p = old_p;
+	for (auto it = values.cbegin() ; it != values.cend() ; ++it) {
+		if (it.value().isNull()) {
+			new_p.context.remove(it.key());
+			continue;
+		}
+		if (TitleBlockPropertiesWidget::standardVariables().contains(it.key())) {
+			log(QStringLiteral("qet.setFolioCustomProperties: '%1' is a field of every title "
+							   "block, not a custom one").arg(it.key()));
+			return false;
+		}
+		const bool show = !old_p.context.contains(it.key())
+				|| old_p.context.keyMustShow(it.key());
+		if (!new_p.context.addValue(it.key(), it.value().toString(), show)) {
+			log(QStringLiteral("qet.setFolioCustomProperties: '%1' is not a valid name: use "
+							   "lowercase letters, digits, - and _").arg(it.key()));
+			return false;
+		}
+	}
+	if (new_p.context == old_p.context) return true;
 	m_project->undoStack()->push(new ChangeTitleBlockCommand(diagram, old_p, new_p));
 	return true;
 }
@@ -6995,6 +7183,122 @@ bool QetScriptApi::embedTitleBlockTemplate(const QString &name)
 	}
 	log(QStringLiteral("qet.embedTitleBlockTemplate: no collection has a template named '%1'").arg(name));
 	return false;
+}
+
+namespace {
+	//A title block template put in the project's own collection, in place of
+	//the one of that name if there is one
+class SetTitleBlockTemplateXmlCommand : public QUndoCommand
+{
+	public:
+		SetTitleBlockTemplateXmlCommand(QETProject *project, const QString &name, const QDomElement &xml) :
+			m_project(project),
+			m_name(name),
+			m_new_xml(xml),
+			m_old_xml(project->embeddedTitleBlockTemplatesCollection()->getTemplateXmlDescription(name))
+		{ setText(QObject::tr("Set a title block template")); }
+
+		void redo() override {
+			m_project->embeddedTitleBlockTemplatesCollection()->setTemplateXmlDescription(m_name, m_new_xml);
+			for (const QPointer<Diagram> &folio : std::as_const(m_users))
+				if (folio) folio->setTitleBlockTemplate(m_name);
+			m_users.clear();
+		}
+		void undo() override {
+			auto *collection = m_project->embeddedTitleBlockTemplatesCollection();
+			if (!m_old_xml.isNull()) {
+				collection->setTemplateXmlDescription(m_name, m_old_xml);
+				return;
+			}
+				//The folios given the template since by a call that is not
+				//on the undo stack: they show the default one meanwhile
+			const QList<Diagram *> folios = m_project->folios();
+			for (Diagram *folio : folios)
+				if (folio->border_and_titleblock.titleBlockTemplateName() == m_name)
+					m_users << folio;
+			collection->removeTemplate(m_name);
+		}
+
+	private:
+		QETProject *m_project;
+		QString m_name;
+		QDomElement m_new_xml, m_old_xml;
+		QList<QPointer<Diagram>> m_users;
+};
+}
+
+/**
+	@brief QetScriptApi::setTitleBlockTemplateXml
+	Put the title block template written in @p xml (a <titleblocktemplate>,
+	its logos inside it) in the project's own collection, under the name the
+	XML gives, replacing the one the project has of that name. One undo step.
+	@param folioIndex : a folio to show it, in the same undo step; -1 for none
+	@return the template's name, or "" with the reason logged
+	@sa embedTitleBlockTemplate(), which copies one of an installed collection
+*/
+QString QetScriptApi::setTitleBlockTemplateXml(const QString &xml, int folioIndex)
+{
+	if (!m_project) return QString();
+	const QString caller = QStringLiteral("setTitleBlockTemplateXml");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return QString();
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < -1 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.%1: no folio at index %2").arg(caller).arg(folioIndex));
+		return QString();
+	}
+	QDomDocument document;
+	if (!static_cast<bool>(document.setContent(xml))) {
+		log(QStringLiteral("qet.%1: the template is not well-formed XML").arg(caller));
+		return QString();
+	}
+	const QDomElement root = document.documentElement();
+	const QString name = root.attribute(QStringLiteral("name"));
+	if (root.tagName() != QLatin1String("titleblocktemplate") || name.isEmpty()) {
+		log(QStringLiteral("qet.%1: expected a <titleblocktemplate> with a name").arg(caller));
+		return QString();
+	}
+		//A folio using "default" is saved as using none, and shows the
+		//application's own
+	if (name == QLatin1String("default")) {
+		log(QStringLiteral("qet.%1: \"default\" is the name of the application's own template; "
+						   "give this one another").arg(caller));
+		return QString();
+	}
+		//Read once here, as reading it later says nothing of what is wrong
+	TitleBlockTemplate probe;
+	probe.loadFromXmlElement(root);
+	if (probe.rowsCount() < 1 || probe.columnsCount() < 1) {
+		log(QStringLiteral("qet.%1: template '%2' has no <grid> with rows and cols").arg(caller, name));
+		return QString();
+	}
+	const QDomNodeList logos = root.firstChildElement(QStringLiteral("logos"))
+			.elementsByTagName(QStringLiteral("logo"));
+	for (int i = 0 ; i < logos.count() ; ++i) {
+		const QString logo = logos.at(i).toElement().attribute(QStringLiteral("name"));
+		if (!probe.logos().contains(logo)) {
+			log(QStringLiteral("qet.%1: logo '%2' of template '%3' cannot be read")
+				.arg(caller, logo, name));
+			return QString();
+		}
+	}
+
+	QUndoStack *stack = m_project->undoStack();
+	stack->beginMacro(QObject::tr("Set a title block template"));
+	stack->push(new SetTitleBlockTemplateXmlCommand(m_project, name, root));
+	if (folioIndex >= 0) {
+		Diagram *diagram = diagrams.at(folioIndex);
+		const TitleBlockProperties old_p = diagram->border_and_titleblock.exportTitleBlock();
+		if (old_p.template_name != name) {
+			TitleBlockProperties new_p = old_p;
+			new_p.template_name = name;
+			stack->push(new ChangeTitleBlockCommand(diagram, old_p, new_p));
+		}
+	}
+	stack->endMacro();
+	return name;
 }
 
 int QetScriptApi::addFolio()
