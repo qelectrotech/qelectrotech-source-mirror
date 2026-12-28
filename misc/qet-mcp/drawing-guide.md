@@ -49,8 +49,14 @@ Coordinates are pixels, from the top left; x grows right and y down.
   with `preset` `a4-landscape` or `a3-landscape`, after choosing the title
   block, since the preset leaves room for it.
 - The drawing area starts at (25, 25). Its size is columns x column width by
-  rows x row height, which the preset's note reports. With QElectroTech's
-  default title block, A4 ends at (1125, 745) and A3 at (1591, 1075).
+  rows x row height, which the preset's note reports. It depends on the
+  title block; landscape sheets of a new project end at:
+
+| Title block | A4 | A3 |
+|---|---|---|
+| default | (1125, 745) | (1591, 1075) |
+| `ISO7200_A4_V1` | (1125, 736) | (1591, 1065) |
+
 - Keep the margin free on all four sides. Nothing goes over the row and column
   headers or into the title block.
 - Current paths are vertical columns, read left to right in the order things
@@ -216,8 +222,15 @@ one from the project database; draw others with `add_shape` lines and
 - It should state: title, owner, drawing number, drawn / checked / approved,
   revision, status, date, and sheet n of m. Repeat it on every sheet.
 - `set_folio` sets title, author, file name, plant, location, revision index
-  and folio. The other fields (checked, approved, drawing number, status)
-  are for the user to fill in the folio properties: list the open ones.
+  and folio. It cannot set the fields below. Tell the user which are open and
+  where to fill them in:
+  - owner, drawing number, type, status and approved by: Project properties >
+    General > Document (ISO 7200), as "Legal owner", "Document number",
+    "Document type", "Document status" and "Approved by";
+  - the date: Sheet properties, on every sheet.
+- `ISO7200_A4_V1` has no field for checked: put it on the notes page. Its
+  revision cell shows a custom property `rev` (Sheet properties > Custom),
+  not the revision index: ask the user to add it.
 - Never put a name under checked or approved that the user did not give.
 - Keep a revision history: revision, date, what changed, by whom. If the
   block has no room for it, put it on the notes page. A first issue is

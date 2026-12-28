@@ -4517,9 +4517,10 @@ SERVER_INSTRUCTIONS = (
     "installation's own drawing conventions if the user set any.\n"
     "Before the first add_element, read how to draw: house_style if one is "
     "set, else qet_drawing_guide, and follow it when placing or wiring "
-    "anything. With no house style the default is IEC symbols in vertical "
-    "current paths, and wire colours of the installation's region if known, "
-    "else IEC 60445.\n"
+    "anything. What the project's existing sheets do comes before the guide. "
+    "For a new drawing with no house style the default is IEC symbols in "
+    "vertical current paths, and wire colours of the installation's region "
+    "if known, else IEC 60445.\n"
     "Two ways of working. HEADLESS (qet_* and qet_script_*): read, check "
     "and edit .qet files and store script buttons; nothing the user has "
     "open is touched. To make a button: qet_script_api for the calls, "
@@ -4608,10 +4609,12 @@ def tool_drawing_guide(section: str | None = None) -> dict:
 def _drawing_standard(house_style) -> str:
     """qet_about's pointer to the conventions to read before drawing."""
     if isinstance(house_style, str) and house_style.strip():
-        return ("Follow house_style. For what it leaves open, qet_drawing_guide "
-                "has the default standard.")
+        return ("Follow house_style. For what it leaves open, keep to the "
+                "project's existing sheets, then to qet_drawing_guide, the "
+                "default standard.")
     return ("No house style is known: read qet_drawing_guide before the first "
-            "add_element and follow it.")
+            "add_element and follow it, except where the project's existing "
+            "sheets do otherwise: keep their conventions.")
 
 
 def tool_about() -> dict:
@@ -6516,8 +6519,8 @@ TOOLS = [
         "description": "How to draw a schematic a drawing office would accept: the "
                        "default standard (IEC 60617 / IEC 61082-1 / ISO 7200) as a "
                        "checklist plus numbers. Read it before the first add_element "
-                       "when qet_about shows no house_style; a house style always "
-                       "wins over it. Sections: Checklist, Numbers, Sheet, Rails, "
+                       "when qet_about shows no house_style; a house style, then "
+                       "the project's existing sheets, always win over it. Sections: Checklist, Numbers, Sheet, Rails, "
                        "Symbols, Tags, Wires (colour tables per region), Field "
                        "wiring, Notes page, Title block, Finish. Reads one file; "
                        "does not launch QElectroTech.",

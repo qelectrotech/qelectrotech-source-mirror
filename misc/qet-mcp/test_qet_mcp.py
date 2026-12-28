@@ -4459,6 +4459,42 @@ class DrawingGuide(unittest.TestCase):
         self.assertGreater(len(named), 15)
         self.assertEqual(named - known, set())
 
+    def test_short_texts_keep_an_existing_projects_conventions(self):
+        """The guide puts a project's own sheets before itself. Whoever reads
+        only the instructions, qet_about or the tool list must see that too."""
+        with mock.patch.object(m, "assistant_info", return_value=None):
+            about = m.tool_about()["drawing_standard"]
+        for where, text in (("instructions", m.SERVER_INSTRUCTIONS), ("qet_about", about),
+                            ("tool", m._BY_NAME["qet_drawing_guide"]["description"])):
+            with self.subTest(where=where):
+                self.assertIn("existing sheets", text)
+
+    def test_title_block_fields_are_where_it_says(self):
+        """What set_folio cannot fill is named by the label it has in
+        QElectroTech, under the dialog that has it."""
+        guide = " ".join(self.call({"section": "Title block"})["guide"].split())
+        self.assertNotIn("folio properties", guide)
+        self.assertIn("Project properties > General > Document (ISO 7200)", guide)
+        self.assertIn("Sheet properties", guide)
+        self.assertNotIn("date", m.FOLIO_PROPERTIES)
+        self.assertRegex(guide, "cannot set.*the date")
+        repo = HERE.parent.parent
+        page = repo / "sources/ui/configpage/projectconfigpages.cpp"
+        if not page.is_file():
+            self.skipTest("not in the source tree")
+        labels = re.findall(r'tr\("([^"]+):", "ISO 7200 field"\)',
+                            page.read_text(encoding="utf-8"))
+        self.assertEqual(len(labels), 5)
+        for label in labels:
+            self.assertIn(label.lower(), guide.lower())
+        block = (repo / "titleblocks/ISO7200_A4_V1.titleblock").read_text(encoding="utf-8")
+        # no cell for "checked", and a revision that is not set_folio's
+        self.assertNotIn("check", block.lower())
+        self.assertIn("no field for checked", guide)
+        self.assertIn("%{rev}", block)
+        self.assertNotIn("indexrev", block)
+        self.assertIn("`rev`", guide)
+
     def test_every_package_that_ships_the_server_ships_the_guide(self):
         repo = HERE.parent.parent
         recipes = ["CMakeLists.txt", "misc/MacQetDeploy_arm64_cmake.sh",
@@ -6815,6 +6851,42 @@ class DrawingGuideIntegration(unittest.TestCase):
         self.assertEqual(r["style"], "iec")
         self.assertGreaterEqual(r["score"], n["Target `qet_layout_check` score"])
         self.assertEqual([f for f in r["findings"] if f["severity"] != "info"], [])
+
+    def with_iso_block(self):
+        """A project that has the ISO 7200 block embedded, so that the test
+        does not depend on where the binary looks for title blocks."""
+        source = HERE.parent.parent / "titleblocks/ISO7200_A4_V1.titleblock"
+        if not source.is_file():
+            self.skipTest("not in the source tree")
+        block = source.read_text(encoding="utf-8")
+        block = block[block.index("<titleblocktemplate"):]
+        project = Path(self.sb.new())
+        text = re.sub(r"<titleblocktemplates\s*/>", "", project.read_text(encoding="utf-8"))
+        text = re.sub(r"<project\b[^>]*>", lambda tag: tag.group() + "<titleblocktemplates>"
+                      + block + "</titleblocktemplates>", text, count=1)
+        project.write_text(text, encoding="utf-8")
+        return str(project)
+
+    def test_the_drawing_area_ends_where_the_guide_says(self):
+        rows = re.findall(r"^\| (.+?) \| \((\d+), (\d+)\) \| \((\d+), (\d+)\) \|$",
+                          m.tool_drawing_guide("Sheet")["guide"], re.MULTILINE)
+        self.assertEqual([row[0] for row in rows], ["default", "`ISO7200_A4_V1`"])
+        for name, *corners in rows:
+            iso = "ISO7200" in name
+            project = self.with_iso_block() if iso else self.sb.new()
+            for k, preset in enumerate(("a4-landscape", "a3-landscape")):
+                with self.subTest(block=name, preset=preset):
+                    ops = [{"op": "set_folio", "folio": 0, "property": "template",
+                            "value": "ISO7200_A4_V1"}] if iso else []
+                    ops.append({"op": "set_folio_border", "folio": 0, "property": "preset",
+                                "value": preset})
+                    r = self.sb.edit(project, ops)
+                    self.assertTrue(r["ok"], r.get("hint"))
+                    note = r["operations"][-1]["note"]
+                    cols, width, count, height = map(int, re.match(
+                        r"(\d+) columns of (\d+), (\d+) rows of (\d+);", note).groups())
+                    self.assertEqual([int(v) for v in corners[2 * k:2 * k + 2]],
+                                     [25 + cols * width, 25 + count * height], note)
 
     def test_the_same_sheet_off_the_grid_does_not(self):
         """The control: the check sees it when the guide is not followed."""

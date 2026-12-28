@@ -377,8 +377,8 @@ current paths, tags with a function text, wire colours by region (IEC 60445
 if the region is not known), terminals and cables for the field wiring, a
 notes page and a filled-in title block. The text is
 [drawing-guide.md](drawing-guide.md), next to the server; it is guidance for
-the assistant and changes nothing in a project by itself. A house style wins
-wherever the two differ.
+the assistant and changes nothing in a project by itself. A house style, then
+the project's existing sheets, win wherever they differ from it.
 
 ## Live mode: working in the QElectroTech you have open
 
