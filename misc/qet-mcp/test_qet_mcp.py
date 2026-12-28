@@ -4881,6 +4881,85 @@ class LayoutFixVerification(unittest.TestCase):
         self.assertEqual((r["summary"]["warnings"], r["summary"]["neighbours_out_of_line"]),
                          (3, 0))
 
+    def moves_check(self, moves, bad, shapes_without_uuid=False, resaved=None):
+        """Planned moves only; a try is worse when it holds a move in bad."""
+        first = {"ok": True, "score": 90,
+                 "summary": {"score_exact": 90.0, "warnings": 0, "crossings": 0},
+                 "fixes": moves, "findings": [{"rule": "avoidable_bend", "fix": dict(mv)}
+                                              for mv in moves]}
+        tries = []
+
+        def check(binary, project, *a):
+            if project == str(self.qet):
+                return first
+            if project.endswith("resaved.qet"):
+                return resaved
+            return tries[-1]
+
+        def edit(binary, project, ops, output, **k):
+            hit = any(mv["element"] in bad for mv in ops)
+            tries.append({"ok": True, "score": 80 if hit else 95,
+                          "summary": {"score_exact": 80.0 if hit else 95.0,
+                                      "warnings": 0, "crossings": 0}})
+            Path(output).write_text("x", encoding="utf-8")
+            return {"ok": True}
+
+        def resave(binary, project, output, *a):
+            output.write_text("x", encoding="utf-8")
+            return True
+        with mock.patch.object(m, "_layout_check", check), \
+                mock.patch.object(m, "tool_edit", edit), \
+                mock.patch.object(m, "_resave", resave), \
+                mock.patch.object(m, "_shapes_without_uuid",
+                                  lambda *a: shapes_without_uuid):
+            return m.tool_layout_check("qet", str(self.qet)), tries
+
+    @staticmethod
+    def move(folio, element):
+        return {"op": "move_element", "folio": folio, "element": element, "dx": 3, "dy": 0}
+
+    def test_one_bad_move_drops_only_its_folio_s_move(self):
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
+        r, _ = self.moves_check(moves, {"B"})
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A", "C"])
+        self.assertEqual([mv["element"] for mv in r["fixes_dropped"]], ["B"])
+        self.assertEqual([("fix" in f, "fix_dropped" in f) for f in r["findings"]],
+                         [(True, False), (False, True), (True, False)])
+        self.assertEqual(r["fixes_verified"]["dropped"], 1)
+
+    def test_one_bad_move_on_a_folio_is_found_by_halves(self):
+        moves = [self.move(0, e) for e in "ABCD"]
+        r, tries = self.moves_check(moves, {"C"})
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A", "B", "D"])
+        self.assertEqual(r["fixes_verified"]["fixes_score_after"], 95)
+        self.assertLessEqual(len(tries), 5)
+
+    def test_a_lone_bad_move_is_dropped_without_another_try(self):
+        r, tries = self.moves_check([self.move(0, "A")], {"A"})
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual(len(tries), 1)
+
+    def test_shapes_without_uuid_judge_against_a_resaved_copy(self):
+        """The copy reads lower (its shapes now have a type): a try that
+        scores the same as the copy is not worse."""
+        low = {"ok": True, "score": 80,
+               "summary": {"score_exact": 80.0, "warnings": 0, "crossings": 0}}
+        moves = [self.move(0, "A")]
+        r, _ = self.moves_check(moves, {"A"}, shapes_without_uuid=True, resaved=low)
+        self.assertEqual(len(r["fixes"]), 1)
+        r, _ = self.moves_check(moves, {"A"}, shapes_without_uuid=False, resaved=low)
+        self.assertEqual(r["fixes"], [])
+
+    def test_shapes_without_uuid_are_seen_in_the_file(self):
+        with_uuid = Path(self.tmp.name) / "u.qet"
+        with_uuid.write_text('<project><diagram><shapes><shape uuid="{1}"/></shapes>'
+                             '</diagram></project>', encoding="utf-8")
+        without = Path(self.tmp.name) / "n.qet"
+        without.write_text('<project><diagram><shapes><shape type="Line"/></shapes>'
+                           '</diagram></project>', encoding="utf-8")
+        self.assertFalse(m._shapes_without_uuid(with_uuid, None))
+        self.assertTrue(m._shapes_without_uuid(without, None))
+
     def test_a_half_saved_copy_leaves_the_fix_unverified(self):
         def check(binary, project, *a):
             if project == str(self.qet):
