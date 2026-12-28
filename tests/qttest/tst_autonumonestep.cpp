@@ -253,6 +253,18 @@ private slots:
 			ElementAutoNumSchemeCommand::create(m_project, name, rule));
 	}
 
+		//The rule @p name counts twice per folio, the second time from 5
+	void editToTwoParts(const QString &name)
+	{
+		NumerotationContext rule;
+		rule.addValue(QStringLiteral("string"), name);
+		rule.addValue(QStringLiteral("unitfolio"), 1, 1, 1);
+		rule.addValue(QStringLiteral("string"), QStringLiteral("."));
+		rule.addValue(QStringLiteral("unitfolio"), 5, 1, 5);
+		m_diagram->undoStack().push(ElementAutoNumSchemeCommand::edit(
+			m_project, name, name, rule));
+	}
+
 		//What the folio has handed out of @p name: the value it numbers
 		//from and the one saved with the project, which must agree
 	QStringList folioCounter(const QString &name)
@@ -349,6 +361,46 @@ private slots:
 			QStringLiteral("unitfolio"), name, {QStringLiteral("2")});
 		m_diagram->undoStack().redo();
 		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
+	}
+
+		//A rule changed from one number per folio to two: the folio has only
+		//one stored, the second starts where the rule says
+	void folioCounterGetsASecondPart()
+	{
+		const QString name = QStringLiteral("S");
+		folioRule(name);
+		Element *first = placeNumbered(1800);
+		Element *second = placeNumbered(1900);
+		QCOMPARE(second->actualLabel(), QStringLiteral("S2"));
+
+		editToTwoParts(name);
+		QCOMPARE(first->actualLabel(), QStringLiteral("S1.5"));
+		QCOMPARE(second->actualLabel(), QStringLiteral("S2.6"));
+		QCOMPARE(folioCounter(name), QStringList({"2", "6"}));
+		QCOMPARE(placeNumbered(2000)->actualLabel(), QStringLiteral("S3.7"));
+
+		m_diagram->undoStack().undo();
+		m_diagram->undoStack().undo();
+		QCOMPARE(second->actualLabel(), QStringLiteral("S2"));
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
+	}
+
+		//The same on a folio with no symbol left to number again: it keeps
+		//its one stored number, and is opened with that
+	void folioCounterOpenedWithASecondPart()
+	{
+		const QString name = QStringLiteral("T");
+		folioRule(name);
+		removeSymbols({placeNumbered(2100)});
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("1")));
+
+		editToTwoParts(name);
+		m_diagram->loadElmtFolioSeq();
+		const NumerotationContext next = m_project->elementAutoNum(name);
+		QCOMPARE(next.itemAt(1).at(1), QStringLiteral("2"));
+		QCOMPARE(next.itemAt(3).at(1), QStringLiteral("5"));
+		QCOMPARE(placeNumbered(2200)->actualLabel(), QStringLiteral("T2.5"));
+		QCOMPARE(folioCounter(name), QStringList({"2", "5"}));
 	}
 
 		//Undoing a paste gives the numbers of the copies back to the folio

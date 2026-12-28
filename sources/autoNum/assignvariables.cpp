@@ -859,7 +859,14 @@ namespace autonum
 			QStringList max = hash.value(autoNumName);
 			for (int i = 0; i < list.size(); i++)
 			{
-				if ((list.at(i).toInt()) > max.at(i).toInt())
+					//The rule has more parts than when this
+					//folio was last numbered
+				if (i >= max.size())
+				{
+					max.append(list.at(i));
+					hash.insert(autoNumName,max);
+				}
+				else if ((list.at(i).toInt()) > max.at(i).toInt())
 				{
 					max.replace(i,list.at(i));
 					hash.remove(autoNumName);
