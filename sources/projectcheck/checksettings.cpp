@@ -26,6 +26,7 @@
 #include "../qetgraphicsitem/qetshapeitem.h"
 #include "../qetproject.h"
 #include "../utils/qetsettings.h"
+#include "titleblockcheck.h"
 
 #include <QCryptographicHash>
 #include <QJsonDocument>
@@ -80,6 +81,8 @@ bool CheckSettings::isCheckKey(const QString &key)
 {
 	if (!key.startsWith(key_prefix)) return false;
 	if (key == rules_off_key || key == rules_on_key || key == accepted_key) return true;
+	if (key == TitleBlockCheck::key(TitleBlockCheck::Fields::Filled)
+		|| key == TitleBlockCheck::key(TitleBlockCheck::Fields::Same)) return true;
 	for (Option option : options())
 		if (key == CheckSettings::key(option)) return true;
 	return false;

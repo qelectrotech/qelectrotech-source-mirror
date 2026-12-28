@@ -1,0 +1,351 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#include "diagram.h"
+#include "diagramcontext.h"
+#include "projectcheck.h"
+#include "projectcheck/checksettings.h"
+#include "projectcheck/titleblockcheck.h"
+#include "qetapp.h"
+#include "qetapptest.h"
+#include "qetgraphicsitem/independenttextitem.h"
+#include "qetproject.h"
+#include "qetresult.h"
+#include "titleblock/templatescollection.h"
+#include "titleblockproperties.h"
+#include "ui/checkpaneldockwidget.h"
+#include "ui/configpage/projectconfigpages.h"
+#include "ui/titlefieldsmenu.h"
+
+#include <QDomDocument>
+#include <QFile>
+#include <QMenu>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QToolButton>
+#include <QTreeWidget>
+#include <QtTest>
+
+#include <functional>
+
+/**
+	The checks of the title blocks and of empty folios, all three off until
+	switched on: fields left empty, fields that are not the same on every
+	folio, folios with nothing drawn on them.
+*/
+class tst_titleblockcheck : public QObject
+{
+	Q_OBJECT
+
+	using Kind = ProjectCheck::Kind;
+	using Fields = TitleBlockCheck::Fields;
+
+		/// A folio whose title block shows the author, a field of the
+		/// user's own, "client", and fields QElectroTech fills in
+	static Diagram *folio(QETProject &project, const QString &author, const QString &client,
+						  const QString &title = QStringLiteral("Power"))
+	{
+		auto *collection = project.embeddedTitleBlockTemplatesCollection();
+		if (!collection->templates().contains(QStringLiteral("small"))) {
+			QDomDocument xml;
+			xml.setContent(QStringLiteral(R"(<titleblocktemplate name="small"><information/>
+<logos/><grid rows="25;" cols="100;100;100;100;">
+<field row="0" col="0" name="a"><value><translation lang="en">%{author}</translation></value></field>
+<field row="0" col="1" name="b"><value><translation lang="en">%{client}</translation></value></field>
+<field row="0" col="2" name="c"><value><translation lang="en">%{title}</translation></value></field>
+<field row="0" col="3" name="d"><value><translation lang="en">%{previous-folio-num}%{savedfilename}</translation></value></field>
+</grid></titleblocktemplate>)"));
+			if (!collection->setTemplateXmlDescription(QStringLiteral("small"), xml.documentElement()))
+				return nullptr;
+		}
+		Diagram *diagram = project.addNewDiagram();
+		TitleBlockProperties block = diagram->border_and_titleblock.exportTitleBlock();
+		block.author = author;
+		block.title = title;
+		block.filename.clear();
+		block.template_name = QStringLiteral("small");
+		block.collection = QET::QetCollection::Embedded;
+		if (!client.isNull()) block.context.addValue(QStringLiteral("client"), client);
+		diagram->border_and_titleblock.importTitleBlock(block);
+		diagram->setTitleBlockTemplate(QStringLiteral("small"));
+		return diagram;
+	}
+
+	static QStringList texts(QETProject &project, Kind kind)
+	{
+		QStringList out;
+		for (const auto &finding : ProjectCheck::run(&project, kind).findings) out << finding.text;
+		return out;
+	}
+
+	static void choose(QETProject &project, Fields which, const QStringList &fields)
+	{
+		project.setProjectProperties(TitleBlockCheck::withFields(project.projectProperties(), which, fields));
+	}
+
+private slots:
+	void initTestCase() { QETApp::instance(); }
+
+	void offUntilSwitchedOn()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		for (Kind kind : {Kind::TitleFieldsEmpty, Kind::TitleFieldsDiffer, Kind::EmptyFolios}) {
+			QVERIFY(ProjectCheck::kinds().contains(kind));
+			QVERIFY(!ProjectCheck::title(kind).isEmpty() && !ProjectCheck::toolTip(kind).isEmpty());
+			QVERIFY(!CheckSettings::ruleEnabled(&project, kind));
+			CheckSettings::setRuleEnabled(&project, kind, true);
+			QVERIFY(CheckSettings::ruleEnabled(&project, kind));
+		}
+	}
+
+		/// One line for a field, with the folios it is empty on; what
+		/// QElectroTech fills in is not asked for
+	void emptyFieldsAreListedByField()
+	{
+		QETProject project;
+		auto *one = folio(project, QString(), QStringLiteral("ACME"));
+		auto *two = folio(project, QStringLiteral(" "), QString());
+		auto *three = folio(project, QStringLiteral("Rossi"), QStringLiteral("ACME"));
+		QVERIFY(one && two && three);
+		QCOMPARE(TitleBlockCheck::shownFields(&project),
+				 QStringList({"author", "client", "title"}));
+
+		const auto found = ProjectCheck::run(&project, Kind::TitleFieldsEmpty).findings;
+		QCOMPARE(texts(project, Kind::TitleFieldsEmpty),
+				 QStringList({"Title block: Author is empty", "Title block: client is empty"}));
+		QCOMPARE(found.first().places.size(), 2);
+		QCOMPARE(found.first().places.at(0).diagram, one->uuid());
+		QCOMPARE(found.first().places.at(1).diagram, two->uuid());
+		QVERIFY(found.first().places.first().canShow());
+
+			// a value of the project shows on every folio
+		DiagramContext properties = project.projectProperties();
+		properties.addValue(QStringLiteral("client"), QStringLiteral("ACME"));
+		project.setProjectProperties(properties);
+		QCOMPARE(texts(project, Kind::TitleFieldsEmpty), QStringList({"Title block: Author is empty"}));
+
+			// accepted once, it stays so when another folio is as empty
+		const QString id = CheckSettings::findingId(Kind::TitleFieldsEmpty, found.first());
+		QVERIFY(folio(project, QString(), QString()));
+		QCOMPARE(CheckSettings::findingId(Kind::TitleFieldsEmpty,
+					ProjectCheck::run(&project, Kind::TitleFieldsEmpty).findings.first()), id);
+	}
+
+		/// The title blocks are read without building the folios: opening
+		/// Project properties on a large project stays quick
+	void theFoliosAreNotBuilt()
+	{
+		QTemporaryDir directory;
+		const QString path = directory.filePath(QStringLiteral("example.qet"));
+		QVERIFY(QFile::copy(QStringLiteral(QET_EXAMPLES_DIR "/m_000.qet"), path));
+		QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner);
+		QETProject project(path);
+		const int before = project.unloadedFolioCount();
+		if (!before) QSKIP("the folios are built when the project is opened");
+		QVERIFY(TitleBlockCheck::shownFields(&project).contains(QStringLiteral("author")));
+		QVERIFY(texts(project, Kind::TitleFieldsEmpty).isEmpty());
+		ProjectCheck::run(&project, Kind::TitleFieldsDiffer);
+		QCOMPARE(project.unloadedFolioCount(), before);
+	}
+
+	void aFolioWithNoTitleBlockIsNotChecked()
+	{
+		QETProject project;
+		auto *one = folio(project, QString(), QString());
+		QVERIFY(one);
+		QCOMPARE(texts(project, Kind::TitleFieldsEmpty).size(), 2);
+		one->border_and_titleblock.displayTitleBlock(false);
+		QVERIFY(texts(project, Kind::TitleFieldsEmpty).isEmpty());
+	}
+
+		/// Only the fields chosen, stored in the project and nothing
+		/// stored for the default
+	void theFieldsAreChosen()
+	{
+		QETProject project;
+		QVERIFY(folio(project, QString(), QString()));
+		choose(project, Fields::Filled, {"client"});
+		QCOMPARE(texts(project, Kind::TitleFieldsEmpty), QStringList({"Title block: client is empty"}));
+		QVERIFY(CheckSettings::isCheckKey(TitleBlockCheck::key(Fields::Filled)));
+		QVERIFY(CheckSettings::isCheckKey(TitleBlockCheck::key(Fields::Same)));
+
+		QTemporaryDir directory;
+		project.setFilePath(directory.filePath(QStringLiteral("fields.qet")));
+		QVERIFY(project.write().isOk());
+		QETProject again(project.filePath());
+		QCOMPARE(TitleBlockCheck::fields(again.projectProperties(), Fields::Filled), QStringList({"client"}));
+
+		choose(project, Fields::Filled, {});
+		choose(project, Fields::Same, {"filename", "author"});
+		QCOMPARE(project.projectProperties().contains(TitleBlockCheck::key(Fields::Filled)), false);
+		QCOMPARE(project.projectProperties().contains(TitleBlockCheck::key(Fields::Same)), false);
+	}
+
+		/// The folios that do not say what most of them say
+	void differentFieldsAreListed()
+	{
+		QETProject project;
+		QVERIFY(folio(project, QStringLiteral("Bianchi"), QStringLiteral("A")));
+		auto *odd = project.diagrams().last();
+		QVERIFY(folio(project, QStringLiteral("Rossi"), QStringLiteral("B")));
+		QVERIFY(folio(project, QStringLiteral("Rossi "), QString()));
+		QVERIFY(folio(project, QString(), QString()));   // empty is no value
+		auto found = ProjectCheck::run(&project, Kind::TitleFieldsDiffer).findings;
+		QCOMPARE(found.size(), 1);
+		QVERIFY2(found.first().text.contains(QStringLiteral("Author is not the same on every folio: Rossi (2")),
+				 qPrintable(found.first().text));
+		QCOMPARE(found.first().places.size(), 1);
+		QCOMPARE(found.first().places.first().diagram, odd->uuid());
+		QCOMPARE(found.first().places.first().text, QStringLiteral("Bianchi"));
+
+		choose(project, Fields::Same, {"client"});
+		found = ProjectCheck::run(&project, Kind::TitleFieldsDiffer).findings;
+		QCOMPARE(found.size(), 1);
+		QVERIFY(found.first().text.contains(QStringLiteral("client")));
+			// a third value is something new, not what was accepted
+		const QString id = CheckSettings::findingId(Kind::TitleFieldsDiffer, found.first());
+		QVERIFY(folio(project, QString(), QStringLiteral("C")));
+		QVERIFY(CheckSettings::findingId(Kind::TitleFieldsDiffer,
+					ProjectCheck::run(&project, Kind::TitleFieldsDiffer).findings.first()) != id);
+	}
+
+	void emptyFoliosAreListed()
+	{
+		QETProject project;
+		auto *drawn = folio(project, QString(), QString());
+		auto *empty = folio(project, QString(), QString(), QStringLiteral("Spare"));
+		QVERIFY(drawn && empty);
+		drawn->addItem(new IndependentTextItem(QStringLiteral("a note")));
+		const auto found = ProjectCheck::run(&project, Kind::EmptyFolios).findings;
+		QCOMPARE(found.size(), 1);
+		QCOMPARE(found.first().text, QStringLiteral("Nothing is drawn on this folio: Spare"));
+		QCOMPARE(found.first().places.first().diagram, empty->uuid());
+	}
+
+		/// The Check panel opens the folio itself
+	void aFolioIsShown()
+	{
+		QETProject *project = QetAppTest::diagram()->project();
+		ProjectCheck::Place place;
+		place.diagram = QetAppTest::diagram()->uuid();
+		QVERIFY(CheckPanelDockWidget::showPlace(project, place, QetAppTest::editor()));
+		place.diagram = QUuid::createUuid();
+		QVERIFY(!CheckPanelDockWidget::showPlace(project, place, QetAppTest::editor()));
+			// a symbol that is gone is still said to be
+		place.diagram = QetAppTest::diagram()->uuid();
+		place.element = QUuid::createUuid();
+		QVERIFY(!CheckPanelDockWidget::showPlace(project, place, QetAppTest::editor()));
+	}
+
+		/// Every field shown is ticked until some are taken away, and the
+		/// menu stays open while they are
+	void theMenuStaysOpen()
+	{
+		QETProject project;
+		QVERIFY(folio(project, QString(), QString()));
+		TitleFieldsMenu menu(Fields::Filled);
+		menu.fill(&project);
+		QCOMPARE(menu.actions().size(), 3);
+		for (QAction *action : menu.actions()) QVERIFY(action->isChecked());
+		QVERIFY(menu.fields().isEmpty());    // the default: nothing to store
+		QCOMPARE(menu.summary(), QStringLiteral("Every field shown"));
+		menu.popup(QPoint(50, 50));
+		QVERIFY(QTest::qWaitForWindowExposed(&menu));
+		for (int i : {0, 2}) {
+			const QPoint at = menu.actionGeometry(menu.actions().at(i)).center();
+			QTest::mouseMove(&menu, at);
+			QTest::mouseClick(&menu, Qt::LeftButton, Qt::NoModifier, at);
+			QVERIFY(menu.isVisible());
+			QVERIFY(!menu.actions().at(i)->isChecked());
+		}
+		QCOMPARE(menu.fields(), QStringList({"client"}));
+		QCOMPARE(menu.summary(), QStringLiteral("client"));
+		menu.close();
+	}
+
+		/// From the right-click menu of the check in the panel, which then
+		/// lists its findings again
+	void theCheckPanelChoosesTheFields()
+	{
+		QETProject project;
+		QVERIFY(folio(project, QString(), QString()));
+		CheckSettings::setRuleEnabled(&project, Kind::TitleFieldsEmpty, true);
+		CheckPanelDockWidget panel;
+		panel.setProject(&project);
+		panel.show();
+		panel.run();
+		QCOMPARE(panel.checkRow(Kind::TitleFieldsEmpty)->childCount(), 2);
+		const auto openMenu = [&panel](Kind kind, const std::function<void(TitleFieldsMenu *)> &then) {
+			bool opened = false;
+			QTimer::singleShot(0, &panel, [&opened, &then]() {
+				if (auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+					opened = true;
+					then(menu->findChild<TitleFieldsMenu *>());
+					menu->close();
+				}
+			});
+			auto *root = panel.checkRow(kind);
+			panel.tree()->scrollToItem(root);
+			emit panel.tree()->customContextMenuRequested(panel.tree()->visualItemRect(root).center());
+			return opened;
+		};
+		bool listed = false;
+		QVERIFY(openMenu(Kind::TitleFieldsEmpty, [&listed](TitleFieldsMenu *fields) {
+			if (!fields) return;
+			listed = true;
+			for (QAction *action : fields->actions())
+				action->setChecked(action->data().toString() == QLatin1String("client"));
+		}));
+		QVERIFY(listed);
+		QCOMPARE(TitleBlockCheck::fields(project.projectProperties(), Fields::Filled), QStringList({"client"}));
+		QCOMPARE(panel.checkRow(Kind::TitleFieldsEmpty)->childCount(), 1);
+			// only the two checks that look at chosen fields offer it
+		bool offered = true;
+		QVERIFY(openMenu(Kind::EmptyFolios, [&offered](TitleFieldsMenu *fields) { offered = fields; }));
+		QVERIFY(!offered);
+	}
+
+		/// Project properties: the same menus, beside the checks
+	void theProjectPropertiesChooseTheFields()
+	{
+		QETProject project;
+		QVERIFY(folio(project, QString(), QString()));
+		ProjectMainConfigPage page(&project);
+		auto *filled = page.findChild<QToolButton *>(QStringLiteral("checkTitleFilled"));
+		auto *same = page.findChild<QToolButton *>(QStringLiteral("checkTitleSame"));
+		QVERIFY(filled && same);
+		QCOMPARE(filled->text(), QStringLiteral("Every field shown"));
+		QCOMPARE(same->text(), QStringLiteral("Author, File"));
+			// applied untouched, it stores nothing
+		page.applyProjectConf();
+		for (Fields which : {Fields::Filled, Fields::Same})
+			QVERIFY(!project.projectProperties().contains(TitleBlockCheck::key(which)));
+		for (QAction *action : filled->menu()->actions())
+			action->setChecked(action->data().toString() == QLatin1String("client"));
+		QCOMPARE(filled->text(), QStringLiteral("client"));
+		page.applyProjectConf();
+		QCOMPARE(TitleBlockCheck::fields(project.projectProperties(), Fields::Filled), QStringList({"client"}));
+		QVERIFY(!project.projectProperties().contains(TitleBlockCheck::key(Fields::Same)));
+			// shown again as stored
+		ProjectMainConfigPage again(&project);
+		QCOMPARE(again.findChild<QToolButton *>(QStringLiteral("checkTitleFilled"))->text(), QStringLiteral("client"));
+	}
+};
+
+QET_APP_TEST_MAIN(tst_titleblockcheck)
+#include "tst_titleblockcheck.moc"

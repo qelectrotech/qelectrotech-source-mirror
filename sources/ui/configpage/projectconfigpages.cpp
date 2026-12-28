@@ -32,6 +32,7 @@
 #include <qet.h>
 #include <qeticons.h>
 #include <qetproject.h>
+#include <projectcheck/titleblockcheck.h>
 #include <undocommand/keepwireroutescommand.h>
 #include <undocommand/reportlinkkeycommand.h>
 #include <wiringrules.h>
@@ -44,6 +45,7 @@
 #include <ui/diagramcontextwidget.h>
 #include <ui/reportpropertiewidget.h>
 #include <ui/titleblockpropertieswidget.h>
+#include <ui/titlefieldsmenu.h>
 #include <ui/xrefpropertieswidget.h>
 #include <projectorigin.h>
 #include <drawinglayers/drawinglayers.h>
@@ -247,6 +249,10 @@ void ProjectMainConfigPage::applyProjectConf()
 		if (!it.value() -> isChecked()) rules_off << it.key();
 	new_properties = CheckSettings::withPanelState(new_properties, m_project -> projectProperties());
 	new_properties = CheckSettings::withRulesOff(new_properties, rules_off);
+	new_properties = TitleBlockCheck::withFields(new_properties, TitleBlockCheck::Fields::Filled,
+												 m_title_filled_menu -> fields());
+	new_properties = TitleBlockCheck::withFields(new_properties, TitleBlockCheck::Fields::Same,
+												 m_title_same_menu -> fields());
 	if (m_project -> projectProperties() != new_properties) {
 		m_project -> setProjectProperties(new_properties);
 		modified_project = true;
@@ -785,6 +791,26 @@ void ProjectMainConfigPage::initWidgets()
 			m_check_rules_touched.insert(kind);
 		});
 	}
+		//The title block fields two of them look at
+	const auto fields_button = [this](TitleFieldsMenu *menu, const QString &name,
+									  const QString &tool_tip) {
+		auto *button = new QToolButton(this);
+		button -> setObjectName(name);
+		button -> setToolTip(tool_tip);
+		button -> setPopupMode(QToolButton::InstantPopup);
+		button -> setToolButtonStyle(Qt::ToolButtonTextOnly);
+		button -> setMenu(menu);
+		connect(menu, &TitleFieldsMenu::fieldsChanged, button, [button, menu]() {
+			button -> setText(menu -> summary().replace(QLatin1Char('&'), QLatin1String("&&")));
+		});
+		return button;
+	};
+	m_title_filled_menu = new TitleFieldsMenu(TitleBlockCheck::Fields::Filled, this);
+	m_title_filled_tb = fields_button(m_title_filled_menu, QStringLiteral("checkTitleFilled"),
+			tr("The title block fields that must be filled in", "tooltip"));
+	m_title_same_menu = new TitleFieldsMenu(TitleBlockCheck::Fields::Same, this);
+	m_title_same_tb = fields_button(m_title_same_menu, QStringLiteral("checkTitleSame"),
+			tr("The title block fields that must say the same on every folio", "tooltip"));
 		//A new scale moves the checks the user did not touch to what the
 		//project's stored choices give under that scale (the default of
 		//the scale, unless the project says otherwise): the boxes show
@@ -972,8 +998,20 @@ void ProjectMainConfigPage::initLayout()
 		check_options_layout -> addWidget(m_check_option_cbs.value(option));
 	check_options_layout -> addSpacing(6);
 	check_options_layout -> addWidget(m_check_rules_label);
-	for (ProjectCheck::Kind kind : ProjectCheck::kinds())
-		check_options_layout -> addWidget(m_check_rule_cbs.value(kind));
+	for (ProjectCheck::Kind kind : ProjectCheck::kinds()) {
+		QToolButton *fields = kind == ProjectCheck::Kind::TitleFieldsEmpty ? m_title_filled_tb
+				: kind == ProjectCheck::Kind::TitleFieldsDiffer ? m_title_same_tb : nullptr;
+		if (!fields) {
+			check_options_layout -> addWidget(m_check_rule_cbs.value(kind));
+			continue;
+		}
+			//What it looks at, beside the check it is for
+		QHBoxLayout *check_layout = new QHBoxLayout();
+		check_layout -> addWidget(m_check_rule_cbs.value(kind));
+		check_layout -> addWidget(fields);
+		check_layout -> addStretch();
+		check_options_layout -> addLayout(check_layout);
+	}
 	main_layout0 -> addWidget(m_check_options_gb);
 	main_layout0 -> addSpacing(10);
 
@@ -1176,6 +1214,10 @@ void ProjectMainConfigPage::readValuesFromProject()
 	for (auto it = m_check_rule_cbs.cbegin() ; it != m_check_rule_cbs.cend() ; ++it)
 		it.value() -> setChecked(CheckSettings::ruleEnabled(m_project, it.key()));
 	m_check_rules_touched.clear();
+	for (TitleFieldsMenu *menu : {m_title_filled_menu, m_title_same_menu}) {
+		menu -> fill(m_project);
+		emit menu -> fieldsChanged();
+	}
 }
 
 /**

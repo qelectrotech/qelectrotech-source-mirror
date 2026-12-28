@@ -621,11 +621,16 @@ class tst_projectcheck : public QObject
 				QVERIFY(!ProjectCheck::title(kind).isEmpty());
 				const auto result = run(project, kind);
 				QCOMPARE(result.kind, kind);
+					// These show a folio, not something on it
+				const bool of_folios = kind == ProjectCheck::Kind::TitleFieldsEmpty
+						|| kind == ProjectCheck::Kind::TitleFieldsDiffer
+						|| kind == ProjectCheck::Kind::EmptyFolios;
 				for (const auto &finding : result.findings) {
 					QVERIFY(!finding.text.isEmpty());
 					for (const auto &place : finding.places)
 						if (place.canShow())
-							QVERIFY(place.item || !place.element.isNull() || !place.wires.isEmpty());
+							QVERIFY(place.item || !place.element.isNull() || !place.wires.isEmpty()
+									|| (of_folios && project.diagramByUuid(place.diagram)));
 				}
 			}
 		}
