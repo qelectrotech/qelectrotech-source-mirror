@@ -3758,6 +3758,8 @@ void Diagram::loadFolioSeqHash(QHash<QString,
 	do, and it is what keeps a counter the user put back, or one which
 	went down because the folio was numbered over from the start, from
 	being overwritten by the value saved for it.
+
+	No @p values: this folio has handed out none, and keeps no entry.
 */
 void Diagram::setFolioSeqValues(const QString &owner,
 				const QString &level,
@@ -3780,7 +3782,11 @@ void Diagram::setFolioSeqValues(const QString &owner,
 	if (!hash) {
 		return;
 	}
-	hash->insert(title, values);
+	if (values.isEmpty()) {
+		hash->remove(title);
+	} else {
+		hash->insert(title, values);
+	}
 	if (project() && project()->dataBase()) {
 		project()->dataBase()->setFolioCounterValues(
 				uuid(), owner, level, title, values);
