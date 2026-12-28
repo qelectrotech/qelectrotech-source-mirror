@@ -18,12 +18,15 @@
 #ifndef AUTONUMSCHEMECOMMAND_H
 #define AUTONUMSCHEMECOMMAND_H
 
+#include "assignvariables.h"
 #include "numerotationcontext.h"
 
 #include <QCoreApplication>
 #include <QList>
 #include <QPointer>
+#include <QHash>
 #include <QUndoCommand>
+#include <QVector>
 
 #include <optional>
 
@@ -98,6 +101,8 @@ class AutoNumSchemeCommand : public QUndoCommand
 		AutoNumSchemeCommand(QETProject *project, Kind kind);
 		void rename(const QString &from, const QString &to);
 		void announce(bool added, bool removed);
+		void keepFolioCounters(const QString &title);
+		void restoreFolioCounters();
 
 		QETProject *m_project = nullptr;
 		Kind m_kind;
@@ -106,6 +111,12 @@ class AutoNumSchemeCommand : public QUndoCommand
 		QString m_current_before;
 		QString m_current_after;
 		QList<QPointer<Diagram>> m_users;   ///< the folios which follow the scheme being renamed
+			/// What the folios had counted of a conductor numbering which
+			/// this command takes away or starts again
+		QVector<autonum::FolioCounterState> m_folio_counters;
+			/// How many numbers of a folio's counter the edition leaves,
+			/// for the levels it changes
+		QHash<QString, int> m_counters_left;
 };
 
 #endif // AUTONUMSCHEMECOMMAND_H

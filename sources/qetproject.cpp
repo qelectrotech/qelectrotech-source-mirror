@@ -2361,6 +2361,7 @@ void QETProject::addCableAutoNum(const QString& key, const NumerotationContext& 
 */
 void QETProject::removeConductorAutoNum(const QString& key) {
 	m_data_base.removeNumberingScheme(QStringLiteral("conductor"), key);
+	forgetFolioCounters(key, autonum::FolioCounterOwner::Conductor);
 }
 
 /**
@@ -2371,17 +2372,28 @@ void QETProject::removeConductorAutoNum(const QString& key) {
 void QETProject::removeElementAutoNum(const QString& key)
 {
 	m_data_base.removeNumberingScheme(QStringLiteral("element"), key);
-		//Its counters go with it, or a numbering made later under the same
-		//name would go on from them. A folio deleted before keeps its own:
-		//undoing its deletion comes after undoing this one.
+	forgetFolioCounters(key, autonum::FolioCounterOwner::Element);
+	emit elementAutoNumRemoved(key);
+}
+
+/**
+	@brief QETProject::forgetFolioCounters
+	The counters the folios keep of @p owner's numbering @p key go, or a
+	numbering made later under the same name would go on from them. A folio
+	deleted before keeps its own: undoing its deletion comes after undoing
+	this one.
+*/
+void QETProject::forgetFolioCounters(const QString &key,
+				     autonum::FolioCounterOwner owner)
+{
 	for (Diagram *d : std::as_const(m_diagrams_list)) {
 		if (!d) continue;
 		autonum::FolioCounterState none;
 		none.diagram = d;
 		none.key = key;
+		none.owner = owner;
 		autonum::restoreFolioCounters(none);
 	}
-	emit elementAutoNumRemoved(key);
 }
 
 /**

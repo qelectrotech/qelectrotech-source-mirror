@@ -4004,13 +4004,15 @@ void Element::setUpFormula(bool code_letter, QUndoCommand *parent_undo)
 			//Read before anything is numbered: undoing puts it back
 		autonum::FolioCounterChange folio_counters;
 		folio_counters.before = autonum::folioCounterState(
-				diagram(), element_currentAutoNum);
+				diagram(), element_currentAutoNum,
+				autonum::FolioCounterOwner::Element);
 
 			//A rule which counts per folio counts for the folio the element
 			//is placed on: its own counter, not wherever the project's counter
 			//was left by numbering some other folio.
 		NumerotationContext given = autonum::folioCounters(
-					nc, diagram(), element_currentAutoNum);
+					nc, diagram(), element_currentAutoNum,
+					autonum::FolioCounterOwner::Element);
 
 			//The number given is the first whose label no other element of
 			//the project carries: a counter set back, or an element which
@@ -4023,7 +4025,10 @@ void Element::setUpFormula(bool code_letter, QUndoCommand *parent_undo)
 			for (int attempt = 0 ; !held.isEmpty() && attempt < 100000 ; ++attempt)
 			{
 				autonum::sequentialNumbers probe;
-				autonum::setSequential(formula, probe, given, diagram(), element_currentAutoNum);
+				autonum::setSequential(
+							formula, probe, given, diagram(),
+							element_currentAutoNum,
+							autonum::FolioCounterOwner::Element);
 				const QString candidate = autonum::AssignVariables::formulaToLabel(
 							formula, probe, diagram(), this, nullptr);
 				if (candidate.isEmpty() || !held.contains(candidate)) {
@@ -4048,14 +4053,18 @@ void Element::setUpFormula(bool code_letter, QUndoCommand *parent_undo)
 					   numbers,
 					   given,
 					   diagram(),
-					   element_currentAutoNum);
+					   element_currentAutoNum,
+					   autonum::FolioCounterOwner::Element);
 		setSequenceStruct(numbers);
 			//Where this folio's own counter has got to: the numbers it has
 			//handed out, not only the highest it ever handed out, so that a
 			//counter put back by hand stays where the user put it.
-		autonum::storeFolioSequential(diagram(), element_currentAutoNum, numbers);
+		autonum::storeFolioSequential(
+				diagram(), element_currentAutoNum, numbers,
+				autonum::FolioCounterOwner::Element);
 		folio_counters.after = autonum::folioCounterState(
-				diagram(), element_currentAutoNum);
+				diagram(), element_currentAutoNum,
+				autonum::FolioCounterOwner::Element);
 			//A rule counting over the whole project moves none of them
 		const bool counts_per_folio = !numbers.unit_folio.isEmpty()
 				|| !numbers.ten_folio.isEmpty()

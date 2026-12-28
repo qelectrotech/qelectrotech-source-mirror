@@ -685,6 +685,9 @@ qet_add_app_test(tst_splitwirenumbers tst_splitwirenumbers.cpp)
 # Renumber conductors: one number per potential, folio then top-left order,
 # frozen and unchosen kept, plant counters, one undo step.
 qet_add_app_test(tst_renumberwires tst_renumberwires.cpp)
+# A wire numbering counting per folio: each folio goes on from its own last
+# number after another one was looked at, and symbols count apart.
+qet_add_app_test(tst_wirefoliocounter tst_wirefoliocounter.cpp)
 # Wires a folio could not join to a terminal and kept (F127, F128): taken
 # out of the folio by the Clean project option, given back by undo.
 qet_add_app_test(tst_unreconnectedwires tst_unreconnectedwires.cpp)
