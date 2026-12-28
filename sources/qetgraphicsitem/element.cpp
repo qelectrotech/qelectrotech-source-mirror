@@ -4003,7 +4003,8 @@ void Element::setUpFormula(bool code_letter, QUndoCommand *parent_undo)
 
 			//Read before anything is numbered: undoing puts it back
 		autonum::FolioCounterChange folio_counters;
-		folio_counters.before = autonum::folioCounterState(diagram(), element_currentAutoNum);
+		folio_counters.before = autonum::folioCounterState(
+				diagram(), element_currentAutoNum);
 
 			//A rule which counts per folio counts for the folio the element
 			//is placed on: its own counter, not wherever the project's counter
@@ -4053,7 +4054,8 @@ void Element::setUpFormula(bool code_letter, QUndoCommand *parent_undo)
 			//handed out, not only the highest it ever handed out, so that a
 			//counter put back by hand stays where the user put it.
 		autonum::storeFolioSequential(diagram(), element_currentAutoNum, numbers);
-		folio_counters.after = autonum::folioCounterState(diagram(), element_currentAutoNum);
+		folio_counters.after = autonum::folioCounterState(
+				diagram(), element_currentAutoNum);
 			//A rule counting over the whole project moves none of them
 		const bool counts_per_folio = !numbers.unit_folio.isEmpty()
 				|| !numbers.ten_folio.isEmpty()
@@ -4065,12 +4067,16 @@ void Element::setUpFormula(bool code_letter, QUndoCommand *parent_undo)
 
 		if (parent_undo)
 		{
-			auto *undo = new SetAutoNumContextCommand(setter, element_currentAutoNum, nc, new_context, parent_undo);
+			auto *undo = new SetAutoNumContextCommand(
+						setter, element_currentAutoNum,
+						nc, new_context, parent_undo);
 			if (counts_per_folio) undo->setFolioCounters(folio_counters);
 		}
 		else
 		{
-			auto *undo = new SetAutoNumContextCommand(setter, element_currentAutoNum, nc, new_context);
+			auto *undo = new SetAutoNumContextCommand(
+						setter, element_currentAutoNum,
+						nc, new_context);
 			if (counts_per_folio) undo->setFolioCounters(folio_counters);
 			undo->setText(tr("Automatically number an element", "undo caption"));
 			diagram()->undoStack().push(undo);

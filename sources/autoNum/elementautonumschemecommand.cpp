@@ -207,7 +207,8 @@ QVector<RenumberElementsCommand::ElementChange> ElementAutoNumSchemeCommand::ren
 			counted_folio = el->diagram();
 			gave_numbers = false;
 			counters << autonum::FolioCounterChange{
-						autonum::folioCounterState(counted_folio, hash_key), {}};
+						autonum::folioCounterState(
+							counted_folio, hash_key), {}};
 			nc = from_start ? autonum::resetFolioCounters(nc)
 							: autonum::folioCounters(nc, counted_folio, hash_key);
 		}
@@ -269,7 +270,8 @@ QVector<RenumberElementsCommand::ElementChange> ElementAutoNumSchemeCommand::ren
 		autonum::storeFolioSequential(counted_folio, hash_key, folio_seq);
 	}
 	for (auto &change : counters) {
-		change.after = autonum::folioCounterState(change.before.diagram, hash_key);
+		change.after = autonum::folioCounterState(
+					change.before.diagram, hash_key);
 		autonum::restoreFolioCounters(change.before);
 	}
 	if (folio_counters) {
@@ -445,7 +447,8 @@ RenumberElementsCommand *ElementAutoNumSchemeCommand::renumber(
 	if (changes.isEmpty()) {
 		return nullptr;
 	}
-	auto *cmd = new RenumberElementsCommand(project, changes, old_ctx, new_ctx, text);
+	auto *cmd = new RenumberElementsCommand(
+				project, changes, old_ctx, new_ctx, text);
 	cmd->setFolioCounters(folio_counters);
 	return cmd;
 }
@@ -901,7 +904,8 @@ RenumberElementsCommand *ElementAutoNumSchemeCommand::numberElements(
 	QVector<RenumberElementsCommand::ElementChange> changes = renumberChanges(
 				title, context, todo,
 				autonum::numerotationContextToFormula(context),
-				&final_context, &folio_counters, false, project->elementAutoNumId(title),
+				&final_context, &folio_counters, false,
+				project->elementAutoNumId(title),
 				reservedLabels(project, title, todo, source_folio));
 	for (auto &change : changes) {
 		change.new_frozen = freeze == FreezeRule::NewElementPolicy
@@ -1339,7 +1343,8 @@ ElementAutoNumSchemeCommand *ElementAutoNumSchemeCommand::edit(
 		{
 			cmd->m_changes = renumberChanges(old_title, after.context,
 											 elements, new_formula,
-											 &after.context, &cmd->m_folio_counters,
+											 &after.context,
+											 &cmd->m_folio_counters,
 											 true, QUuid(),
 											 reservedLabels(project, old_title, elements));
 		}

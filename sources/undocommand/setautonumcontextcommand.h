@@ -46,7 +46,7 @@ class SetAutoNumContextCommand : public QUndoCommand
 				const NumerotationContext &new_context,
 				QUndoCommand *parent = nullptr);
 
-			/// The counter the folio keeps of its own moves with this command too
+			/// The folio's own counter moves with this command too
 		void setFolioCounters(const autonum::FolioCounterChange &change);
 
 		void undo() override;

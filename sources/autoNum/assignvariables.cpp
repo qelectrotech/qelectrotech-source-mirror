@@ -950,29 +950,44 @@ namespace autonum
 		user since (the numbering panel is not on the undo stack): it stays.
 
 		A folio which has handed out nothing has no value, but opening it
-		writes one, a step below the rule's start: that is still @p from.
+		writes one, a step below the rule's start
+		(Diagram::insertFolioSeqHash()): that is still @p from. Any other
+		value was set by the user.
 	*/
 	void moveFolioCounters(const FolioCounterState &from,
 			       const FolioCounterState &to)
 	{
 		FolioCounterState now = folioCounterState(to.diagram, to.key);
-		const auto move = [](QStringList &value, const QStringList &before,
-				     const QStringList &after)
+		NumerotationContext rule;
+		if (to.diagram && to.diagram->project()) {
+			rule = to.diagram->project()->elementAutoNum(to.key);
+		}
+		const auto opened = [&rule](const QString &level)
 		{
-			bool there = value == before;
-			if (!there && before.isEmpty() && value.size() == after.size()) {
-				there = true;
-				for (int i = 0 ; there && i < value.size() ; ++i) {
-					there = value.at(i).toInt() < after.at(i).toInt();
+			QStringList values;
+			for (int i = 0 ; i < rule.size() ; ++i) {
+				const QStringList part = rule.itemAt(i);
+				if (part.size() > 3 && part.at(0) == level) {
+					values << QString::number(part.at(3).toInt()
+								  - part.at(2).toInt());
 				}
 			}
-			if (there) {
+			return values;
+		};
+		const auto move = [&opened](QStringList &value,
+					    const QStringList &before,
+					    const QStringList &after,
+					    const QString &level)
+		{
+			if (value == before
+			    || (before.isEmpty() && value == opened(level))) {
 				value = after;
 			}
 		};
-		move(now.unit, from.unit, to.unit);
-		move(now.ten, from.ten, to.ten);
-		move(now.hundred, from.hundred, to.hundred);
+		move(now.unit, from.unit, to.unit, QStringLiteral("unitfolio"));
+		move(now.ten, from.ten, to.ten, QStringLiteral("tenfolio"));
+		move(now.hundred, from.hundred, to.hundred,
+		     QStringLiteral("hundredfolio"));
 		restoreFolioCounters(now);
 	}
 

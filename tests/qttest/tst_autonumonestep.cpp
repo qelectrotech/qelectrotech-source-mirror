@@ -323,6 +323,34 @@ private slots:
 		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("1")));
 	}
 
+		//Set by hand on a folio which has handed out nothing, below what a
+		//redo gives: it stays. Only the value opening a folio writes, a step
+		//below the rule's start, is taken for "nothing handed out".
+	void folioCounterSetLowByHandStays()
+	{
+		const QString name = QStringLiteral("L");
+		NumerotationContext rule;
+		rule.addValue(QStringLiteral("string"), name);
+		rule.addValue(QStringLiteral("unitfolio"), 7, 2, 7);
+		m_diagram->undoStack().push(
+			ElementAutoNumSchemeCommand::create(m_project, name, rule));
+		placeNumbered(1700);
+		const QStringList given = folioCounter(name);
+		QCOMPARE(given, QStringList(QStringLiteral("7")));
+
+		m_diagram->undoStack().undo();
+		m_diagram->loadElmtFolioSeq();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("5")));
+		m_diagram->undoStack().redo();
+		QCOMPARE(folioCounter(name), given);
+
+		m_diagram->undoStack().undo();
+		m_diagram->setFolioSeqValues(QStringLiteral("element"),
+			QStringLiteral("unitfolio"), name, {QStringLiteral("2")});
+		m_diagram->undoStack().redo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("2")));
+	}
+
 		//Undoing a paste gives the numbers of the copies back to the folio
 	void folioCounterFollowsPaste()
 	{

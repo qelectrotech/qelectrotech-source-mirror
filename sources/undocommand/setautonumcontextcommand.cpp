@@ -41,7 +41,8 @@ SetAutoNumContextCommand::SetAutoNumContextCommand(
 	m_new_context(new_context)
 {}
 
-void SetAutoNumContextCommand::setFolioCounters(const autonum::FolioCounterChange &change)
+void SetAutoNumContextCommand::setFolioCounters(
+		const autonum::FolioCounterChange &change)
 {
 	m_folio_counters = change;
 }
