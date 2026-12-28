@@ -838,7 +838,8 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   refused on a wire numbered by a formula, which would write its own back.
   Needs `qet.setSingleConductorPropertyByUuid()` in the build.
 - **`add_text` takes `size`, `bold` and `align`** (points, true/false, and
-  `left`, `center` or `right`: which part of the text `x` is). Needs
+  `left`, `center` or `right`: which part of the text `x` is). With any of
+  them the text is not bold unless `bold` says so. Needs
   `qet.addFormattedText()` in the build; without them it works on any.
 - **A title block of your own**: `set_title_block_template` puts a
   `<titleblocktemplate>` given as `xml`, logos inside it, in the project and,

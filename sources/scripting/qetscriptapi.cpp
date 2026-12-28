@@ -2570,7 +2570,7 @@ int QetScriptApi::addText(int folioIndex, const QString &text, double x, double 
 	@param x, @param y : where the top of the text goes: its left edge for
 	@p align "left", its middle for "center", its right edge for "right"
 	@param size : in points, or 0 for the size addText() gives
-	@param bold
+	@param bold : false is not bold, even if the usual font is
 	@param align : "left", "center" or "right"; lines of a text of several
 	lines are aligned to each other the same way
 	@return its index in texts(), or -1

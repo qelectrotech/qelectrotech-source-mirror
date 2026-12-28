@@ -5909,7 +5909,8 @@ TOOLS = [
                         ", ".join(ELEMENT_TEXT_PROPERTIES) + ". A field bound with source "
                         "\"info\" follows set_label/set_info. Indexes shift on delete. "
                         "Texts, shapes and images: add_text takes optional \"size\" "
-                        "(points), \"bold\" (true/false) and \"align\" (" +
+                        "(points), \"bold\" (true/false; left out beside another "
+                        "of the three, not bold) and \"align\" (" +
                         ", ".join(TEXT_ALIGNS) + ": which part of the text x is, its left "
                         "edge, middle or right edge). add_text/add_shape/add_image return an "
                         "index you can name as \"$id\", and the other text/shape/image "
