@@ -4206,7 +4206,7 @@ class NeighbourAndTextLayoutRules(unittest.TestCase):
         self.assertEqual(self.findings([holder]), [])
 
     def test_a_text_far_from_its_symbol(self):
-        el = self.symbol_with_texts(self.LABEL_LEFT, ("composite", "", (10, 95, 40, 105)))
+        el = self.symbol_with_texts(self.LABEL_LEFT, ("composite", "", (10, 95, 40, 112)))
         r = self.folio([el])
         [f] = [f for f in r["findings"] if f["rule"] in self.RULES]
         self.assertEqual((f["rule"], f["text"], f["gap"], f["source"]),
@@ -4516,6 +4516,17 @@ class SheetLayoutRules(unittest.TestCase):
         unread = _two_term("R", 300, 500, label="-K9")       # an older build: no text boxes
         self.assertEqual(self.findings(cases + [unread]), [])
 
+    def test_an_empty_function_field_says_nothing(self):
+        """A field bound to an unset function draws only its padding."""
+        empty = _two_term("E", 110, 90, label="-K1",
+                          texts=[_stext(0, "label", 122, 74, 151, 96),
+                                 _stext(1, "function", 122, 96, 130, 107)])
+        self.assertEqual(self.rules([empty]), ["missing_function"])
+        shown = _two_term("E", 110, 90, label="-K1",
+                          texts=[_stext(0, "label", 122, 74, 151, 96),
+                                 _stext(1, "function", 122, 96, 180, 115)])
+        self.assertEqual(self.rules([shown]), [])
+
     def test_a_symbol_with_a_text_group_is_not_judged(self):
         sym = _two_term("G", 110, 90, label="-K1", texts=[_stext(0, "label", 122, 74, 151, 96)])
         self.assertEqual(self.rules([sym]), ["missing_function"])
@@ -4569,6 +4580,15 @@ class SheetFacts(unittest.TestCase):
                                 "types": {}})
         self.assertEqual(m._sheet_facts("/nonexistent.qet"), {})
 
+    def test_a_qetz_is_read_with_the_tools_binary(self):
+        seen = []
+        def as_qet(path, binary=None):
+            seen.append(binary)
+            raise ValueError("no binary")
+        with mock.patch.object(m, "_as_qet", as_qet):
+            self.assertEqual(m._sheet_facts("p.qetz", "/opt/qet"), {})
+        self.assertEqual(seen, ["/opt/qet"])
+
     def test_a_qetz_is_read_through_its_qet(self):
         with tempfile.TemporaryDirectory() as d:
             q = Path(d) / "p.qet"
@@ -4577,7 +4597,8 @@ class SheetFacts(unittest.TestCase):
                          '</project>', encoding="utf-8")
             z = Path(d) / "p.qetz"
             z.write_bytes(b"PK\x03\x04 not xml")
-            with mock.patch.object(m, "_as_qet", lambda path: q if str(path) == str(z) else path):
+            with mock.patch.object(m, "_as_qet",
+                                   lambda path, binary=None: q if str(path) == str(z) else path):
                 f = m._sheet_facts(str(z))
         self.assertEqual(f[0]["texts"], {(1.0, 2.0): 9.0})
 

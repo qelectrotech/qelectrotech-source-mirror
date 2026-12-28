@@ -134,9 +134,10 @@ def _is_qetz(path) -> bool:
     return str(path).lower().endswith(".qetz")
 
 
-def _as_qet(path) -> Path:
+def _as_qet(path, binary: str | None = None) -> Path:
     """The file the XML tools read for `path`: itself, or for a .qetz the
-    .qet QElectroTech saves from it (made with the configured binary)."""
+    .qet QElectroTech saves from it (made with `binary`, or the configured
+    one)."""
     p = Path(path).expanduser()
     if not _is_qetz(p):
         return p
@@ -148,7 +149,7 @@ def _as_qet(path) -> Path:
     if cached is not None and cached.is_file():
         _QETZ_COPIES[key] = _QETZ_COPIES.pop(key)   # newest last
         return cached
-    binary = resolve_binary()
+    binary = binary or resolve_binary()
     if not binary:
         raise ValueError(f"{p.name} is a zipped project (.qetz): reading it needs "
                          "QElectroTech; set QET_BINARY")
@@ -4013,14 +4014,14 @@ def _free_text_lines(t: dict, size: float = 9.0) -> list:
     return out
 
 
-def _sheet_facts(project: str) -> dict:
+def _sheet_facts(project: str, binary: str | None = None) -> dict:
     """What the scripting API does not report, from the saved file, per folio
     (counted from 0): the free texts drawn unrotated, by position, with their
     font size (not those wrapped to a set width); the symbols that keep texts
     in a text group; the shapes rotated other than by quarter turns, or
     skewed. {} when the file cannot be read."""
     try:
-        root = ET.parse(_as_qet(project)).getroot()
+        root = ET.parse(_as_qet(project, binary)).getroot()
     except (ET.ParseError, OSError, ValueError):
         return {}
     diagrams = [d for d in root if d.tag == "diagram"]
@@ -4356,10 +4357,11 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
             continue
         # Static texts on a symbol are its terminal markings; only an
         # information text other than the tag, or a composite one, says
-        # what the device does.
+        # what the device does, and only when it draws something (a field
+        # for an empty "function" is a box of padding).
         texts = s.get("texts") or []
-        if not any((src == "info" and info != "label") or src.startswith("composite")
-                   for _, src, info, _ in texts):
+        if not any(((src == "info" and info != "label") or src.startswith("composite"))
+                   and _glyphs(box) is not None for _, src, info, box in texts):
             add("missing_function", element=s["uuid"], label=s["label"], name=s["name"],
                 note=LAYOUT_RULES["missing_function"]["note"])
             dirty_symbols.add(s["uuid"])
@@ -4721,8 +4723,13 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                 # A row the moves would have split is in line as drawn: with
                 # the moves gone, so is the finding.
                 if split:
+                    shown = sum(1 for f in answer["findings"] if f.get("after_fixes"))
                     answer["findings"] = [f for f in answer["findings"]
                                           if not f.get("after_fixes")]
+                    if answer.get("truncated"):
+                        answer["truncated"] = max(0, answer["truncated"] - (split - shown))
+                        if not answer["truncated"]:
+                            answer.pop("truncated")
                     summary = answer.get("summary") or {}
                     for k in ("neighbours_out_of_line", "warnings"):
                         if k in summary:
@@ -4787,7 +4794,7 @@ def _layout_check(binary: str, project: str, folio: int | None, style: str,
             continue
         if rec.get("kind") == "layout":
             if facts is None:
-                facts = _sheet_facts(str(proj))
+                facts = _sheet_facts(str(proj), binary)
             fact = facts.get(int(rec.get("folio", -1)))
             if fact is not None:
                 rec["free_texts_unrotated"] = fact["texts"]
@@ -4805,6 +4812,11 @@ def _layout_check(binary: str, project: str, folio: int | None, style: str,
             answer["exit_code"] = result["exit_code"]
         return answer
     answer = _layout_answer(folios, style, limit)
+    if not facts:
+        answer["note_file"] = ("The saved file could not be read, so free texts were "
+                               "not checked, symbols with a text group may be reported "
+                               "as missing a function, and shapes are taken by their "
+                               "names.")
     if result.get("hint"):
         answer["ok"] = False
         answer["hint"] = result["hint"]
@@ -6768,8 +6780,11 @@ TOOLS = [
                                  "description": "the most findings' fixes to try; "
                                                 "later ones are marked fix_unverified"},
                 "verify_seconds": {"type": "number", "default": 60,
-                                   "description": "stop trying fixes after this long; "
-                                                  "the rest are marked fix_unverified"},
+                                   "description": "stop trying findings' own fixes "
+                                                  "after this long; the rest are marked "
+                                                  "fix_unverified. The planned moves "
+                                                  "(\"fixes\") are always tried; "
+                                                  "verify_fixes=false skips all tries"},
             },
             "required": ["project"],
         },

@@ -489,7 +489,7 @@ for a sheet to read well, so the check also reports:
 |---|---|---|
 | `margin` | a symbol, text, wire or shape within 10 px of the drawing area's edge, or past it (into the headers or the title block) | yes |
 | `text_overlap` | a text on another text, on a symbol it does not belong to, across a wire, or across a line of a shape (a frame label on the frame's own line) | yes |
-| `parallel_wires` | two wires of one potential 1–8 px apart (a rail drawn twice), or of different potentials 1–3 px apart | yes |
+| `parallel_wires` | two wires of one potential 1–8 px apart (a rail drawn twice), or of different potentials 0–3 px apart (0: drawn on top of each other) | yes |
 | `missing_function` | a tagged device that shows nothing but its tag (terminal markings do not count) | yes |
 | `symbol_scale` | a tagged two-terminal symbol whose terminals are 1.5 times further apart, or closer, than most on the folio | no: QElectroTech's own collection mixes 40, 42 and 60 px |
 | `wire_number_placeholder` | a wire showing the placeholder number `_` | no: every fresh wire shows it |
