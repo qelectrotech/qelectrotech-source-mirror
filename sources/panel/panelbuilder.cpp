@@ -113,12 +113,16 @@ QList<Rail> railsOf(const PanelLayout &layout)
 }
 
 	/// the place of a device of ws x hs scene units on the first rail
-	/// with room for it, centred on the rail
-bool railSpot(QList<Rail> &rails, double ws, double hs, double k, QPointF *pos)
+	/// with room for it: its rail axis @p axis (scene units from its top)
+	/// on the middle of the rail, else centred on the rail
+bool railSpot(QList<Rail> &rails, double ws, double hs, double k, QPointF *pos,
+			   double axis = 0)
 {
 	for (Rail &rail : rails)
 		if (rail.cursor + ws <= rail.r.right() - 2 / k && hs <= rail.room) {
-			*pos = QPointF(rail.cursor, rail.r.center().y() - hs / 2);
+			const bool fits = axis > 0 && axis < hs && axis <= rail.room / 2
+					&& hs - axis <= rail.room / 2;
+			*pos = QPointF(rail.cursor, rail.r.center().y() - (fits ? axis : hs / 2));
 			rail.cursor += ws;
 			return true;
 		}
@@ -321,19 +325,21 @@ QList<PanelBuilder::Candidate> PanelBuilder::candidates(Diagram *diagram)
 				// The sizes width_mm, height_mm and depth_mm of the device,
 				// else those of its main article (the Parts tab); keeping
 				// footprints in sync prefers the article. All three come
-				// from the same place, never one from each.
+				// from the same place, never one from each, and so does
+				// the rail axis.
 			const QStringList own{QStringLiteral("width_mm"), QStringLiteral("height_mm"),
-								  QStringLiteral("depth_mm")};
+								  QStringLiteral("depth_mm"), QStringLiteral("rail_axis_mm")};
 			const QStringList article{QETInformation::ELMT_WIDTH, QETInformation::ELMT_HEIGHT,
-									  QETInformation::ELMT_DEPTH};
+									  QETInformation::ELMT_DEPTH, QETInformation::ELMT_RAIL_AXIS};
 			const auto any = [e](const QStringList &keys) {
-				return std::any_of(keys.cbegin(), keys.cend(),
+				return std::any_of(keys.cbegin(), keys.cbegin() + 3,
 								   [e](const QString &key) {return PanelLayout::infoNumber(e, key) > 0;});
 			};
 			const QStringList &keys = any(article) && (sync || !any(own)) ? article : own;
 			c.width_mm = PanelLayout::infoNumber(e, keys.at(0));
 			c.height_mm = PanelLayout::infoNumber(e, keys.at(1));
 			c.depth_mm = PanelLayout::infoNumber(e, keys.at(2));
+			c.rail_axis_mm = PanelLayout::infoNumber(e, keys.at(3));
 			c.placed = placed.contains(label) || placedIds.contains(e->uuid());
 			out << c;
 		}
@@ -386,7 +392,7 @@ int PanelBuilder::placeDevices(QetShapeItem *surface, const QList<Candidate> &de
 		}
 		const double ws = c.width_mm / k, hs = c.height_mm / k;
 		QPointF pos;
-		if (!railSpot(rails, ws, hs, k, &pos)) {
+		if (!railSpot(rails, ws, hs, k, &pos, c.rail_axis_mm / k)) {
 			if (free_pos.x() + ws > plate.right() - 20 / k) {
 				free_pos = QPointF(plate.left() + 20 / k, free_pos.y() + free_row_h + 10 / k);
 				free_row_h = 0;

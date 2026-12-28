@@ -528,10 +528,10 @@ void PanelMenu::insertKeepout()
 /**
 	@brief PanelMenu::placeDevices
 	The devices of the schematic in a table: the size each one has in its
-	informations width_mm, height_mm, depth_mm (custom informations of the
-	symbol), else the width, height and depth of its main article (the
-	Parts tab), can be typed or corrected here; the checked ones go onto the
-	DIN rails of the mounting surface.
+	informations width_mm, height_mm, depth_mm and rail_axis_mm (custom
+	informations of the symbol), else the width, height, depth and rail
+	axis of its main article (the Parts tab), can be typed or corrected
+	here; the checked ones go onto the DIN rails of the mounting surface.
 */
 void PanelMenu::placeDevices()
 {
@@ -550,8 +550,9 @@ void PanelMenu::placeDevices()
 	QDialog dialog(m_editor);
 	dialog.setWindowTitle(tr("Place devices on %1").arg(PanelLayout(surface).name()));
 	dialog.resize(640, 480);
-	auto *table = new QTableWidget(int(list.size()), 4, &dialog);
-	table->setHorizontalHeaderLabels({tr("Device"), tr("Width mm"), tr("Height mm"), tr("Depth mm")});
+	auto *table = new QTableWidget(int(list.size()), 5, &dialog);
+	table->setHorizontalHeaderLabels({tr("Device"), tr("Width mm"), tr("Height mm"), tr("Depth mm"),
+									   tr("Rail axis mm")});
 	table->verticalHeader()->hide();
 	const auto text = [](double v) {return v > 0 ? QString::number(v, 'g', 6) : QString();};
 	for (int i = 0; i < list.size(); ++i) {
@@ -563,11 +564,14 @@ void PanelMenu::placeDevices()
 		table->setItem(i, 1, new QTableWidgetItem(text(c.width_mm)));
 		table->setItem(i, 2, new QTableWidgetItem(text(c.height_mm)));
 		table->setItem(i, 3, new QTableWidgetItem(text(c.depth_mm)));
+		table->setItem(i, 4, new QTableWidgetItem(text(c.rail_axis_mm)));
 	}
 	table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
-	auto *hint = new QLabel(tr("The sizes come from the width, height and depth of each device's main article "
-							   "(Parts tab), or from its informations width_mm, height_mm and depth_mm; "
-							   "type them here for a device that has none."), &dialog);
+	auto *hint = new QLabel(tr("The sizes come from the width, height, depth and rail axis of each device's "
+							   "main article (Parts tab), or from its informations width_mm, height_mm, "
+							   "depth_mm and rail_axis_mm; type them here for a device that has none. "
+							   "The rail axis is the distance from the top of the device to the middle "
+							   "of its rail clip; left empty, the device is centred on the rail."), &dialog);
 	hint->setWordWrap(true);
 	auto *buttons = okCancel(&dialog);
 	buttons->button(QDialogButtonBox::Ok)->setText(tr("Place"));
@@ -584,6 +588,7 @@ void PanelMenu::placeDevices()
 		c.width_mm = cellNumber(table, i, 1);
 		c.height_mm = cellNumber(table, i, 2);
 		c.depth_mm = cellNumber(table, i, 3);
+		c.rail_axis_mm = cellNumber(table, i, 4);
 		chosen << c;
 	}
 	QStringList report;

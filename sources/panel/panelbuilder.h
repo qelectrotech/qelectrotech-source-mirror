@@ -78,6 +78,9 @@ class PanelBuilder
 			Element *element = nullptr;
 			QString label;
 			double width_mm = 0, height_mm = 0, depth_mm = 0;
+				/// from the top of the device to the middle of its DIN rail
+				/// clip; 0 when unknown, the device is then centred on the rail
+			double rail_axis_mm = 0;
 			bool placed = false;    ///< a layout of the project has it already
 		};
 			/// the devices of the project (folios without a mounting
