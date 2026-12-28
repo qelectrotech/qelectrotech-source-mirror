@@ -48,7 +48,7 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 | `qet_fluidsim_import` | **take over a FluidSIM 6 circuit** (`.circ`, or a folder of them) as a new project, every part drawn anew after ISO 1219-1 / IEC 60617, with its wires, links, labels, values and GRAFCET; runs `fluidsim_import/fluidsim_import.py` next to QElectroTech |
 | `qet_element_search` | **find a symbol** in a collection by name (any language), type or terminal count |
 | `qet_check` | **design-rule checks** — duplicate labels, unlabelled masters, unnumbered conductors, empty folios, terminals with more than four wires, folio reports with several wires |
-| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings (and a one-call fix for wires crossing at one symbol), labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label; and the moves that fix them, ready for `qet_edit` |
+| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings (and a one-call fix for wires crossing at one symbol), labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label, anything too near the frame or in the title block, texts on texts, symbols, wires or frame lines, wires a few pixels apart, symbols at another scale, devices with no description; and the moves that fix them, ready for `qet_edit`, each tried first on a copy |
 | `qet_query` | **ask the project database** — read-only SQL over the views and tables |
 | `qet_about` | **start here** — where QElectroTech keeps things, what is switched on, the stored scripts, the calls a script can make (from `qet-assistant.json`), the installation's standard symbols if it has any, and your house style |
 | `qet_script_api` | **what a script can call** — every `qet.*` call of this build, and the header that makes a script a button |
@@ -481,6 +481,41 @@ drawing. The check is read-only. On a QElectroTech build without
 `conductorPath()`, a wire whose two terminals both carry other wires cannot
 be read; the answer names those in `unread_wires` and leaves them out of the
 score.
+
+**What a drawing office would send back.** Straight wires are not enough
+for a sheet to read well, so the check also reports:
+
+| Rule | Reported when | Lowers the score |
+|---|---|---|
+| `margin` | a symbol, text, wire or shape within 10 px of the drawing area's edge, or past it (into the headers or the title block) | yes |
+| `text_overlap` | a text on another text, on a symbol it does not belong to, across a wire, or across a line of a shape (a frame label on the frame's own line) | yes |
+| `parallel_wires` | two wires of one potential 1–8 px apart (a rail drawn twice), or of different potentials 0–3 px apart (0: drawn on top of each other) | yes |
+| `missing_function` | a tagged device that shows nothing but its tag (terminal markings do not count) | yes |
+| `symbol_scale` | a tagged two-terminal symbol whose terminals are 1.5 times further apart, or closer, than most on the folio | no: QElectroTech's own collection mixes 40, 42 and 60 px |
+| `wire_number_placeholder` | a wire showing the placeholder number `_` | no: every fresh wire shows it |
+
+Free texts and shapes count in the score once a folio has any: 50 % wires,
+30 % symbols, 20 % free texts and shapes (60/40 wires/symbols otherwise, as
+before). The scripting API reports a free text's corner only, so its size is
+estimated from its characters and font (read from the saved file) at the
+narrowest plausible width. What the API cannot see is left out rather than
+guessed: rotated free texts and those wrapped to a set width, texts of a
+symbol that has a text group, texts inside a symbol drawn around other
+symbols (a module), and the outline of a shape rotated other than by
+quarter turns. The live check
+(`qet_live_layout_check`) does not try fixes.
+
+**Every fix is tried first.** Before answering, the check applies `fixes` (as
+one edit) and each finding's own `fix` to temporary copies and scores them
+again. A fix that lowers the score (before rounding), or keeps it
+and adds warnings or crossings, is taken out (`fix_dropped`, with the score
+it gave); `fixes_verified` counts what was tried. Up to `verify_limit` (8)
+findings' fixes are tried within `verify_seconds` (60); later ones, and any
+whose try could not run, are kept and marked `fix_unverified`. Each try is two
+launches of QElectroTech: about 2 s on a small project, minutes on a large
+one, so `verify_fixes: false` skips it. Over the 27 shipped examples, no fix
+that came back lowered a score; 10 of them had been offered at least one
+that did (measured 2026-12-28; the slowest check, with its tries, took 85 s).
 
 **Draw with straight wires from the start**
 
