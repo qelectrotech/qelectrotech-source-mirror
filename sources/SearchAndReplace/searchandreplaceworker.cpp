@@ -186,6 +186,9 @@ void SearchAndReplaceWorker::replaceIndiText(QList<IndependentTextItem *> list)
 	project_->undoStack()->beginMacro(QObject::tr("Search / replace independent texts"));
 	for (IndependentTextItem *text : list)
 	{
+		if (text->toPlainText() == m_indi_text) {
+			continue;
+		}
 		if (text->lineAlignment() != Qt::AlignLeft) {
 				//Stays centred or right-aligned
 			project_->undoStack()->push(new SetAlignedTextCommand(text, m_indi_text));

@@ -602,7 +602,7 @@ void MoveConductorsTextsCommand::regenerateTextLabel()
 }
 
 SetAlignedTextCommand::SetAlignedTextCommand(IndependentTextItem *item, const QString &text,
-											 QUndoCommand *parent) :
+											 bool fit, QUndoCommand *parent) :
 	QUndoCommand(QObject::tr("Edit a text"), parent),
 	m_item(item),
 	m_alignment(item->lineAlignment()),
@@ -611,6 +611,7 @@ SetAlignedTextCommand::SetAlignedTextCommand(IndependentTextItem *item, const QS
 	m_old_html(item->toHtml()),
 	m_was_html(item->isHtml()),
 	m_did_fit(item->fitsWidth()),
+	m_fit(fit || item->fitsWidth()),
 	m_old_document_width(item->document()->textWidth()),
 	m_old_pos(item->pos())
 {}
@@ -618,19 +619,28 @@ SetAlignedTextCommand::SetAlignedTextCommand(IndependentTextItem *item, const QS
 void SetAlignedTextCommand::redo()
 {
 	if (!m_item) return;
+	if (m_item->diagram()) m_item->diagram()->showMe();
 	const Qt::Alignment at = m_alignment | Qt::AlignTop;
 	const QPointF anchor = TextAnchor::pos(m_item, at);
 	m_item->setPlainText(m_text);
 	m_item->alignLines(m_alignment);
 		//A width the user gave stays: the words wrap in it
 	if (m_item->textWidth() > 0) return;
-	m_item->setFitsWidth(true);
+	if (m_fit)
+		m_item->setFitsWidth(true);
+	else {
+			//The automatic width of an aligned text of the window, as
+			//DiagramTextItem::setHtml() gives it
+		m_item->document()->setTextWidth(-1);
+		m_item->document()->setTextWidth(m_item->document()->idealWidth() + 40.0);
+	}
 	m_item->setPos(TextAnchor::itemPosFor(m_item, at, anchor));
 }
 
 void SetAlignedTextCommand::undo()
 {
 	if (!m_item) return;
+	if (m_item->diagram()) m_item->diagram()->showMe();
 	m_item->setFitsWidth(m_did_fit);
 	if (m_was_html) m_item->setHtml(m_old_html);
 	else {

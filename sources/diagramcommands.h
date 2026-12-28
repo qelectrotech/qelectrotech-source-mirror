@@ -147,13 +147,16 @@ class MoveConductorsTextsCommand : public QUndoCommand {
 	New words in a centred or right-aligned free text. Setting the text as
 	HTML, as ChangeDiagramTextCommand does, would align it left again, in a
 	box as wide as the old words: this keeps the alignment, and keeps the
-	middle or the right edge where it is.
+	middle or the right edge where it is. With @p fit (the script API), the
+	text fits its width to its words from then on, and saves it; otherwise
+	(Search and replace, the properties panel) it stays as it was, a text of
+	the window keeping the automatic width the window gives it.
 */
 class SetAlignedTextCommand : public QUndoCommand
 {
 	public:
 		SetAlignedTextCommand(IndependentTextItem *item, const QString &text,
-							  QUndoCommand *parent = nullptr);
+							  bool fit = false, QUndoCommand *parent = nullptr);
 		void redo() override;
 		void undo() override;
 
@@ -161,7 +164,7 @@ class SetAlignedTextCommand : public QUndoCommand
 		QPointer<IndependentTextItem> m_item;
 		Qt::Alignment m_alignment;
 		QString m_text, m_old_text, m_old_html;
-		bool m_was_html, m_did_fit;
+		bool m_was_html, m_did_fit, m_fit;
 		qreal m_old_document_width;
 		QPointF m_old_pos;
 };

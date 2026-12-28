@@ -281,10 +281,16 @@ class tst_scripttexttitleblock : public QObject
 		QTest::addColumn<QString>("align");
 		QTest::addColumn<double>("at");
 		QTest::addColumn<bool>("advanced");
-		QTest::newRow("center") << QStringLiteral("center") << 0.5 << false;
-		QTest::newRow("right") << QStringLiteral("right") << 1.0 << false;
-		QTest::newRow("center, pattern") << QStringLiteral("center") << 0.5 << true;
-		QTest::newRow("right, pattern") << QStringLiteral("right") << 1.0 << true;
+		QTest::addColumn<bool>("window");
+		for (bool window : {false, true})
+			for (bool advanced : {false, true}) {
+				const QString kind = QString(window ? "window" : "script")
+						+ (advanced ? ", pattern" : "");
+				QTest::newRow(qPrintable(QStringLiteral("center, ") + kind))
+						<< QStringLiteral("center") << 0.5 << advanced << window;
+				QTest::newRow(qPrintable(QStringLiteral("right, ") + kind))
+						<< QStringLiteral("right") << 1.0 << advanced << window;
+			}
 	}
 
 	void alignedTextSearchReplaced()
@@ -292,11 +298,23 @@ class tst_scripttexttitleblock : public QObject
 		QFETCH(QString, align);
 		QFETCH(double, at);
 		QFETCH(bool, advanced);
+		QFETCH(bool, window);
 		QETProject project(fixture());
 		QetScriptApi api(&project);
-		QVERIFY(api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 14.5, false, align) >= 0);
-		IndependentTextItem *text = textOf(project.folios().first(), QStringLiteral("Pump"));
-		QVERIFY(text);
+		IndependentTextItem *text = nullptr;
+		if (window) {
+				//Aligned in the text editor: a width of its own, automatic
+			QVERIFY(api.addText(0, QStringLiteral("old"), 300, 200) >= 0);
+			text = textOf(project.folios().first(), QStringLiteral("old"));
+			QVERIFY(text);
+			text->setHtml(QStringLiteral("<p align=\"%1\">Pump</p>").arg(align));
+			const QRectF box = text->sceneBoundingRect();
+			text->setPos(text->pos() + QPointF(300 - (box.left() + at * box.width()), 0));
+		} else {
+			QVERIFY(api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 14.5, false, align) >= 0);
+			text = textOf(project.folios().first(), QStringLiteral("Pump"));
+			QVERIFY(text);
+		}
 		const auto xml = [text]() {
 			QDomDocument document;
 			document.appendChild(text->toXml(document));
@@ -320,7 +338,23 @@ class tst_scripttexttitleblock : public QObject
 				 qPrintable(QStringLiteral("%1 + %2").arg(box.left()).arg(box.width())));
 		QCOMPARE(text->lineAlignment(), at == 0.5 ? Qt::Alignment(Qt::AlignHCenter)
 												  : Qt::Alignment(Qt::AlignRight));
-		QVERIFY(xml().contains(QStringLiteral("text_width_fit")));
+		QCOMPARE(text->document()->begin().layout()->lineCount(), 1);
+			//A text of the window is saved as before, without a width
+		QCOMPARE(xml().contains(QStringLiteral("text_width_fit")), !window);
+		QCOMPARE(text->fitsWidth(), !window);
+			//Where it is once the project is opened again
+		const QString path = m_dir.filePath(QStringLiteral("replaced_%1_%2_%3.qet")
+											.arg(align).arg(advanced).arg(window));
+		QVERIFY(api.save(path));
+		{
+			QETProject reloaded(path);
+			reloaded.buildFolioToShow(reloaded.folios().first());
+			IndependentTextItem *read = textOf(reloaded.folios().first(), words);
+			QVERIFY(read);
+			const QRectF again = read->sceneBoundingRect();
+			QVERIFY2(qAbs(again.left() + at * again.width() - 300) < 0.6,
+					 qPrintable(QStringLiteral("%1 + %2").arg(again.left()).arg(again.width())));
+		}
 		project.undoStack()->undo();
 		QCOMPARE(xml(), before);
 	}

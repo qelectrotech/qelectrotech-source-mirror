@@ -2643,7 +2643,7 @@ bool QetScriptApi::setTextContent(int folioIndex, int textIndex, const QString &
 	if (item->toPlainText() == text) return true;
 
 	if (item->lineAlignment() != Qt::AlignLeft) {
-		m_project->undoStack()->push(new SetAlignedTextCommand(item, text));
+		m_project->undoStack()->push(new SetAlignedTextCommand(item, text, true));
 		return true;
 	}
 

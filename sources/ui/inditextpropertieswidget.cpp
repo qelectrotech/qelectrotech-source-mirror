@@ -449,7 +449,7 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 		}
 		if (ui->m_line_edit->text() != m_text->toPlainText()) {
 			if (m_text->lineAlignment() != Qt::AlignLeft)
-				new SetAlignedTextCommand(m_text.data(), ui->m_line_edit->text(), undo);
+				new SetAlignedTextCommand(m_text.data(), ui->m_line_edit->text(), false, undo);
 			else
 				new ChangeDiagramTextCommand(m_text.data(), m_text->toHtml(), ui->m_line_edit->text(), undo);
 		}
