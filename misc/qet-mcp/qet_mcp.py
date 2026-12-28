@@ -4573,6 +4573,8 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
             "score_exact": round(score, 3),
             "warnings": sum(1 for x in findings
                             if LAYOUT_RULES.get(x["rule"], {}).get("severity") == "warning"),
+            # rows in line as drawn that the moves in "fixes" would split
+            "rows_split_by_fixes": sum(1 for x in findings if x.get("after_fixes")),
             "folios": len(folios), "symbols": symbols, "wires": wires,
             "unread_wires": len(unread),
             "straight_wires": sum(f["straight"] for f in folios),
@@ -4663,11 +4665,16 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                 summary.get("crossings", 0) or 0)
 
     base = answer["score"]
-    # A row in line as drawn that only the moves split ("after_fixes") is in
-    # the count already; take it out, so a move that splits it is worse.
-    split = sum(1 for f in answer.get("findings") or [] if f.get("after_fixes"))
     base_faults = faults(answer)
-    base_faults = (base_faults[0], base_faults[1] - split, base_faults[2])
+    # A row in line as drawn that only the planned moves split
+    # ("after_fixes") is in the warnings already. Every re-check plans the
+    # same moves and counts it again, except after the moves are applied,
+    # when it is a real crooked row: so it is taken out of the count only
+    # for judging the moves.
+    split = (answer.get("summary") or {}).get("rows_split_by_fixes")
+    if split is None:
+        split = sum(1 for f in answer.get("findings") or [] if f.get("after_fixes"))
+    moves_base = (base_faults[0], base_faults[1] - split, base_faults[2])
     proj = Path(project).expanduser()
     deadline = time.monotonic() + verify_seconds
     with tempfile.TemporaryDirectory(prefix="qet-layout-") as tmp:
@@ -4676,16 +4683,19 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
         def score_after(ops: list):
             n[0] += 1
             out = Path(tmp) / f"try{n[0]}.qet"
-            edit = tool_edit(binary, str(proj), ops, str(out),
-                             elements_dir=elements_dir, timeout=timeout)
-            if not edit.get("ok") or not out.is_file():
-                return None
-            again = _layout_check(binary, str(out), folio, style, max_shift, 0,
-                                  elements_dir, timeout)
+            try:
+                edit = tool_edit(binary, str(proj), ops, str(out),
+                                 elements_dir=elements_dir, timeout=timeout)
+                if not edit.get("ok") or not out.is_file():
+                    return None
+                again = _layout_check(binary, str(out), folio, style, max_shift, 0,
+                                      elements_dir, timeout)
+            except (ValueError, OSError, ET.ParseError):
+                return None         # e.g. a copy left half-saved by a timeout
             return again if again.get("ok") else None
 
-        def worse(again: dict) -> bool:
-            a, b = faults(again), base_faults
+        def worse(again: dict, b: tuple = base_faults) -> bool:
+            a = faults(again)
             return a[0] > b[0] + 1e-6 or (abs(a[0] - b[0]) <= 1e-6
                                           and (a[1] > b[1] or a[2] > b[2]))
 
@@ -4700,7 +4710,7 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                 for f in answer["findings"]:
                     if (f.get("fix") or {}).get("op") == "move_element":
                         f["fix_unverified"] = True
-            elif worse(again):
+            elif worse(again, moves_base):
                 report["dropped"] += len(answer["fixes"])
                 answer["fixes_dropped"] = answer["fixes"]
                 answer["fixes"] = []
@@ -4710,15 +4720,14 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                         f["fix_dropped"] = {"score_after": after}
                 # A row the moves would have split is in line as drawn: with
                 # the moves gone, so is the finding.
-                gone = [f for f in answer["findings"] if f.get("after_fixes")]
-                if gone:
+                if split:
                     answer["findings"] = [f for f in answer["findings"]
                                           if not f.get("after_fixes")]
                     summary = answer.get("summary") or {}
-                    if "neighbours_out_of_line" in summary:
-                        summary["neighbours_out_of_line"] -= len(gone)
-                    if "warnings" in summary:
-                        summary["warnings"] -= len(gone)
+                    for k in ("neighbours_out_of_line", "warnings"):
+                        if k in summary:
+                            summary[k] -= split
+                    summary["rows_split_by_fixes"] = 0
         tried = {}
         for f in answer["findings"]:
             fix = f.get("fix")

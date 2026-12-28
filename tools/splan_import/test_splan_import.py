@@ -269,7 +269,7 @@ class ElementDestination(unittest.TestCase):
                 f.write("<project/>\n")
             return {"ok": True, "operations": []}
 
-        def layout_check(project_, limit=50, timeout=1800, verify_fixes=True):
+        def layout_check(project_, limit=50, timeout=1800, verify_fixes=True, verify_limit=8):
             return {"fixes": []}
         # two devices without a standard symbol, joined by two wires: device
         # boxes and wire corners, all written by the import (no common element)

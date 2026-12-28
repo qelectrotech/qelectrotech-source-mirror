@@ -4703,6 +4703,44 @@ class LayoutFixVerification(unittest.TestCase):
                                   "route_conductor": 95})
         self.assertEqual(r["fixes"], [])
 
+    def test_a_route_fix_is_judged_with_the_rows_the_moves_split_counted(self):
+        """Its re-check plans the same moves, so those rows are counted
+        again: the route fix that removes a warning is not worse."""
+        a = self.answer()
+        a["summary"] = {"score_exact": 90.0, "warnings": 10, "crossings": 0,
+                        "rows_split_by_fixes": 2}
+        one_less = {"ok": True, "score": 90, "summary": {"score_exact": 90.0, "warnings": 9,
+                                                         "crossings": 0}}
+        r, _ = self.run_check(a, {"move_elementA": 95, "route_conductors": one_less,
+                                  "route_conductor": 95})
+        self.assertNotIn("fix_dropped", r["findings"][1])
+
+    def test_rows_split_past_the_limit_count(self):
+        a = self.answer()                       # no after_fixes finding in the list
+        a["summary"] = {"score_exact": 90.0, "warnings": 4, "crossings": 0,
+                        "rows_split_by_fixes": 1, "neighbours_out_of_line": 1}
+        split = {"ok": True, "score": 90, "summary": {"score_exact": 90.0, "warnings": 4,
+                                                      "crossings": 0}}
+        r, _ = self.run_check(a, {"move_elementA": split, "route_conductors": 95,
+                                  "route_conductor": 95})
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual((r["summary"]["warnings"], r["summary"]["neighbours_out_of_line"]),
+                         (3, 0))
+
+    def test_a_half_saved_copy_leaves_the_fix_unverified(self):
+        def check(binary, project, *a):
+            if project == str(self.qet):
+                return self.answer()
+            raise ValueError(f"{project} is not parseable XML")
+
+        def edit(binary, project, ops, output, **k):
+            Path(output).write_text("<proj", encoding="utf-8")
+            return {"ok": True}
+        with mock.patch.object(m, "_layout_check", check), mock.patch.object(m, "tool_edit", edit):
+            r = m.tool_layout_check("qet", str(self.qet))
+        self.assertEqual(len(r["fixes"]), 1)
+        self.assertTrue(all(f.get("fix_unverified") for f in r["findings"]))
+
     def test_a_row_only_the_dropped_moves_split_goes_with_them(self):
         a = self.answer()
         a["findings"].append({"rule": "neighbours_out_of_line", "after_fixes": True})

@@ -943,7 +943,8 @@ def tidy_layout(qet, rounds=2):
     (grid offsets, alignment). Returns the figures of the last check."""
     r = {}
     for _ in range(rounds):
-        r = qet_runner.layout_check(qet, limit=2000)
+        # only "fixes" (the moves) are applied: try those, not each finding's
+        r = qet_runner.layout_check(qet, limit=2000, verify_limit=0)
         fixes = r.get("fixes") or []
         if not fixes:
             break
