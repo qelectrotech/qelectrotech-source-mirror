@@ -139,9 +139,6 @@
 #include <QImage>
 #include <QPixmap>
 #include <QPointer>
-#include <QScopedPointer>
-#include <QTextBlock>
-#include <QTextBlockFormat>
 #include <QTextDocument>
 #include <QTextStream>
 #include <QUndoCommand>
@@ -2613,10 +2610,7 @@ int QetScriptApi::addFormattedText(int folioIndex, const QString &text, double x
 	item->setPlainText(text);
 	if (alignment != Qt::AlignLeft) {
 		item->alignLines(alignment);
-			//A width of its own, which the file keeps: the automatic one is
-			//measured on loading before the font is set, so a bold text
-			//would come back narrower, moved or wrapped
-		item->setTextWidth(item->document()->idealWidth() + 40.0);
+		item->setFitsWidth(true);
 	}
 	const QPointF pos = TextAnchor::itemPosFor(item, alignment | Qt::AlignTop, QPointF(x, y));
 	diagram->undoStack().push(new AddGraphicsObjectCommand(item, diagram, pos));
@@ -2632,85 +2626,53 @@ QString QetScriptApi::textContent(int folioIndex, int textIndex) const
 }
 
 namespace {
-	//The alignment all the paragraphs of a text share, when it is centred
-	//or right; else left
-Qt::Alignment sharedAlignment(const QTextDocument *document)
-{
-	const auto of = [](const QTextBlock &block) {
-		const Qt::Alignment a = block.blockFormat().alignment();
-		if (a & Qt::AlignHCenter) return Qt::AlignHCenter;
-		return a & Qt::AlignRight ? Qt::AlignRight : Qt::AlignLeft;
-	};
-	const Qt::AlignmentFlag first = of(document->begin());
-	for (QTextBlock b = document->begin() ; b.isValid() ; b = b.next())
-		if (of(b) != first) return Qt::AlignLeft;
-	return first;
-}
-
-	//The width given to a centred or right-aligned text which has none from
-	//the user, as addFormattedText() and DiagramTextItem::setHtml() do
-qreal alignedTextWidth(const QTextDocument *document)
-{
-	QScopedPointer<QTextDocument> natural(document->clone());
-	natural->setTextWidth(-1);
-	return natural->idealWidth() + 40.0;
-}
-
 	//New words in a centred or right-aligned text. Setting the plain text
 	//alone would align it left again, in a box as wide as the old words.
 class SetAlignedTextCommand : public QUndoCommand
 {
 	public:
-		SetAlignedTextCommand(IndependentTextItem *item, Qt::Alignment alignment, const QString &text) :
+		SetAlignedTextCommand(IndependentTextItem *item, const QString &text) :
 			m_item(item),
-			m_alignment(alignment),
+			m_alignment(item->lineAlignment()),
 			m_text(text),
 			m_old_text(item->toPlainText()),
 			m_old_html(item->toHtml()),
 			m_was_html(item->isHtml()),
-			m_old_width(item->textWidth()),
+			m_did_fit(item->fitsWidth()),
 			m_old_document_width(item->document()->textWidth()),
-			m_old_pos(item->pos()),
-				//A width the user gave stays: the words wrap in it
-			m_fit(m_old_width <= 0
-				  || qAbs(m_old_width - alignedTextWidth(item->document())) < 1.0)
+			m_old_pos(item->pos())
 		{ setText(QObject::tr("Edit a text")); }
 
 		void redo() override {
 			if (!m_item) return;
 			const Qt::Alignment at = m_alignment | Qt::AlignTop;
 			const QPointF anchor = TextAnchor::pos(m_item, at);
-			write(m_text);
-			if (!m_fit) return;
-			setWidth(m_old_width > 0, alignedTextWidth(m_item->document()));
+			m_item->setPlainText(m_text);
+			m_item->alignLines(m_alignment);
+				//A width the user gave stays: the words wrap in it
+			if (m_item->textWidth() > 0) return;
+			m_item->setFitsWidth(true);
 			m_item->setPos(TextAnchor::itemPosFor(m_item, at, anchor));
 		}
 		void undo() override {
 			if (!m_item) return;
+			m_item->setFitsWidth(m_did_fit);
 			if (m_was_html) m_item->setHtml(m_old_html);
-			else write(m_old_text);
-			setWidth(m_old_width > 0, m_old_document_width);
+			else {
+				m_item->setPlainText(m_old_text);
+				m_item->alignLines(m_alignment);
+			}
+			m_item->document()->setTextWidth(m_old_document_width);
 			m_item->setPos(m_old_pos);
 		}
 
 	private:
-		void write(const QString &text) {
-			m_item->setPlainText(text);
-			m_item->alignLines(m_alignment);
-		}
-			//An automatic width is the document's alone, it is not saved
-		void setWidth(bool own, qreal width) {
-			if (own) m_item->setTextWidth(width);
-			else m_item->document()->setTextWidth(width);
-		}
-
 		QPointer<IndependentTextItem> m_item;
 		Qt::Alignment m_alignment;
 		QString m_text, m_old_text, m_old_html;
-		bool m_was_html;
-		qreal m_old_width, m_old_document_width;
+		bool m_was_html, m_did_fit;
+		qreal m_old_document_width;
 		QPointF m_old_pos;
-		bool m_fit;
 };
 }
 
@@ -2731,9 +2693,8 @@ bool QetScriptApi::setTextContent(int folioIndex, int textIndex, const QString &
 	if (!item) return false;
 	if (item->toPlainText() == text) return true;
 
-	const Qt::Alignment alignment = sharedAlignment(item->document());
-	if (alignment != Qt::AlignLeft) {
-		m_project->undoStack()->push(new SetAlignedTextCommand(item, alignment, text));
+	if (item->lineAlignment() != Qt::AlignLeft) {
+		m_project->undoStack()->push(new SetAlignedTextCommand(item, text));
 		return true;
 	}
 

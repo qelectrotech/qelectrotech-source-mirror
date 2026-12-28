@@ -25,12 +25,14 @@
 #include <qet.h>
 #include <qetapp.h>
 #include <qetproject.h>
+#include <textanchor.h>
 #include <utils/qetutils.h>
 
 #include <QDomElement>
 #include <QGraphicsSceneMouseEvent>
 #include <QScopedPointer>
 #include <QSettings>
+#include <QTextBlock>
 #include <QtCore/qnumeric.h>
 
 /**
@@ -89,6 +91,7 @@ IndependentTextItem::~IndependentTextItem()
 */
 void IndependentTextItem::fromXml(const QDomElement &e) {
 	DrawingLayers::readAttribute(this, e);
+	m_fits_width = false;
 	const QUuid uuid(e.attribute(QStringLiteral("uuid")));
 	if (!uuid.isNull() && uuid != m_uuid) setUuid(uuid);
 		//"nan" and "inf" parse as numbers; a non-finite position or
@@ -108,7 +111,18 @@ void IndependentTextItem::fromXml(const QDomElement &e) {
 		//Optional: absent for a text with the automatic width, the only
 		//kind older versions know (they show such a text unwrapped).
 		//Read after the text, setHtml() sets a width of its own.
-	setTextWidth(e.attribute(QStringLiteral("text_width"), QStringLiteral("-1")).toDouble());
+	const qreal width = e.attribute(QStringLiteral("text_width"), QStringLiteral("-1")).toDouble();
+		//A width fitted to the words, not chosen: as it was when saved, so
+		//that the text stays in place, until the font or the words change
+	if (e.attribute(QStringLiteral("text_width_fit")) == QLatin1String("true")
+		&& qIsFinite(width) && width > 0)
+	{
+		setTextWidth(-1);
+		document()->setTextWidth(width);
+		m_fits_width = true;
+	}
+	else
+		setTextWidth(width);
 	setDestination(QUuid(e.attribute(QStringLiteral("destination"))));
 }
 
@@ -129,6 +143,13 @@ QDomElement IndependentTextItem::toXml(QDomDocument &document) const
 		//Only when set, so a text with the automatic width is saved as before
 	if (m_text_width > 0)
 		result.setAttribute("text_width", QString::number(m_text_width));
+		//The fitted width too: measured on loading, before the font is set,
+		//it could be another one. Older versions take it for a chosen one.
+	else if (m_fits_width && lineAlignment() != Qt::AlignLeft)
+	{
+		result.setAttribute("text_width", QString::number(this->document()->textWidth()));
+		result.setAttribute(QStringLiteral("text_width_fit"), QStringLiteral("true"));
+	}
 		//Likewise: only a text which leads to a folio
 	if (!m_destination.isNull())
 		result.setAttribute(QStringLiteral("destination"), m_destination.toString());
@@ -168,15 +189,79 @@ void IndependentTextItem::setTextWidth(qreal width)
 		//The automatic width of a text with centred or right-aligned
 		//lines, as setHtml() gives it
 	if (width < 0 && m_non_left_alignment)
-	{
-		QScopedPointer<QTextDocument> natural(document()->clone());
-		natural->setTextWidth(-1);
-		document_width = natural->idealWidth() + 40.0;
-	}
+		document_width = alignedWidth();
 
 	document()->setTextWidth(document_width);
 	m_text_width = width;
 	emit textWidthChanged(width);
+}
+
+/**
+	@brief IndependentTextItem::alignedWidth
+	@return the automatic width of a text with centred or right-aligned lines
+*/
+qreal IndependentTextItem::alignedWidth() const
+{
+	QScopedPointer<QTextDocument> natural(document()->clone());
+	natural->setTextWidth(-1);
+	return natural->idealWidth() + 40.0;
+}
+
+/**
+	@brief IndependentTextItem::setFitsWidth
+	See fitsWidth(). The width is fitted at once, the top-left corner of the
+	text stays in place.
+	@param fits
+*/
+void IndependentTextItem::setFitsWidth(bool fits)
+{
+	m_fits_width = fits;
+	if (fits && m_text_width <= 0 && lineAlignment() != Qt::AlignLeft)
+		document()->setTextWidth(alignedWidth());
+}
+
+/**
+	@brief IndependentTextItem::lineAlignment
+	@return the alignment all the lines of this text share when they are
+	centred or right-aligned, else left
+*/
+Qt::Alignment IndependentTextItem::lineAlignment() const
+{
+	const auto of = [](const QTextBlock &block) {
+		const Qt::Alignment a = block.blockFormat().alignment();
+		if (a & Qt::AlignHCenter) return Qt::AlignHCenter;
+		return a & Qt::AlignRight ? Qt::AlignRight : Qt::AlignLeft;
+	};
+	const Qt::AlignmentFlag first = of(document()->begin());
+	for (QTextBlock b = document()->begin() ; b.isValid() ; b = b.next())
+		if (of(b) != first) return Qt::AlignLeft;
+	return first;
+}
+
+Qt::Alignment IndependentTextItem::keptLineAlignment() const
+{
+	return m_fits_width ? lineAlignment() : Qt::Alignment(Qt::AlignLeft);
+}
+
+/**
+	@brief IndependentTextItem::refitWidth
+	Fit the width of a text which has fitsWidth(), around its middle or its
+	right edge. Does nothing for the others.
+	@param before : bounding rect of this text before its font or its words
+	changed
+*/
+void IndependentTextItem::refitWidth(const QRectF &before)
+{
+	if (!m_fits_width || m_text_width > 0)
+		return;
+	const Qt::Alignment alignment = lineAlignment();
+	if (alignment == Qt::AlignLeft)
+		return;
+
+	const Qt::Alignment at = alignment | Qt::AlignTop;
+	const QPointF anchor = mapToParent(TextAnchor::localPoint(before, at));
+	document()->setTextWidth(alignedWidth());
+	setPos(TextAnchor::itemPosFor(this, at, anchor));
 }
 
 /**

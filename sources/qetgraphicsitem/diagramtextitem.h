@@ -127,6 +127,11 @@ class DiagramTextItem : public QGraphicsTextItem
 
 		virtual bool textResizeHandlesWanted() const;
 		virtual bool hasUserTextWidth() const {return false;}
+			//Called after a change of the font or of the words of this text,
+			//@p before is its bounding rect before the change
+		virtual void refitWidth(const QRectF &before) {Q_UNUSED(before)}
+			//The alignment to keep when the words are replaced by plain text
+		virtual Qt::Alignment keptLineAlignment() const {return Qt::AlignLeft;}
 		bool isEditing() const;
 		void removeTextResizeHandles();
 

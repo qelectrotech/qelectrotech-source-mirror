@@ -8,7 +8,11 @@
 #include <QTextLayout>
 #include <QUndoStack>
 
+#include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "dataBase/projectdatabase.h"
+#include "diagramcommands.h"
+#include "formatpainter.h"
+#include "qetapp.h"
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/independenttextitem.h"
@@ -289,6 +293,173 @@ class tst_scripttexttitleblock : public QObject
 		QVERIFY(api.undo());
 		QCOMPARE(text->toHtml(), html);
 		QCOMPARE(text->sceneBoundingRect(), box);
+	}
+
+	/// A text right-aligned in the text editor in a font of its own, rewritten
+	/// by a script, is where it was once the project is opened again.
+	void alignedTextOfAutomaticWidthReloaded_data()
+	{
+		QTest::addColumn<QString>("align");
+		QTest::addColumn<double>("at");
+		QTest::addColumn<QString>("family");
+		QTest::addColumn<QString>("style");
+			//A font chosen by the name of its style, which the text's HTML
+			//does not hold: its width is not known before the font is set
+		const QString own = QETApp::indiTextsItemFont().family();
+		const QString dejavu = QStringLiteral("DejaVu Sans");
+		QTest::newRow("center") << QStringLiteral("center") << 0.5 << own << QString();
+		QTest::newRow("right") << QStringLiteral("right") << 1.0 << own << QString();
+		QTest::newRow("center, style") << QStringLiteral("center") << 0.5 << own << QStringLiteral("Bold");
+		QTest::newRow("right, style") << QStringLiteral("right") << 1.0 << own << QStringLiteral("Bold");
+		QTest::newRow("right, condensed") << QStringLiteral("right") << 1.0 << dejavu << QStringLiteral("Condensed");
+	}
+
+	void alignedTextOfAutomaticWidthReloaded()
+	{
+		QFETCH(QString, align);
+		QFETCH(double, at);
+		QFETCH(QString, family);
+		QFETCH(QString, style);
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const int index = api.addText(0, QStringLiteral("old"), 300, 200);
+		IndependentTextItem *text = textOf(project.folios().first(), QStringLiteral("old"));
+		QVERIFY(text);
+		QFont font(family);
+		font.setPointSizeF(20);
+		font.setStyleName(style);
+		text->setFont(font);
+		text->setHtml(QStringLiteral("<p align=\"%1\">Pump</p>").arg(align));
+		const auto anchor = [at](IndependentTextItem *t) {
+			const QRectF box = t->sceneBoundingRect();
+			return box.left() + at * box.width();
+		};
+		const double x = anchor(text);
+		const QString words = QStringLiteral("Pumping station control panel, general "
+											 "arrangement of the motor circuits");
+		QVERIFY(api.setTextContent(0, index, words));
+		QVERIFY(qAbs(anchor(text) - x) < 0.6);
+
+		const QString path = m_dir.filePath(align + QStringLiteral("_automatic.qet"));
+		QVERIFY(api.save(path));
+		QETProject reloaded(path);
+		reloaded.buildFolioToShow(reloaded.folios().first());
+		IndependentTextItem *read = textOf(reloaded.folios().first(), words);
+		QVERIFY(read);
+		QVERIFY2(qAbs(anchor(read) - x) < 0.6,
+				 qPrintable(QStringLiteral("%1, was %2").arg(anchor(read)).arg(x)));
+		QCOMPARE(read->document()->begin().layout()->lineCount(), 1);
+	}
+
+	void alignedTextRefits_data()
+	{
+		QTest::addColumn<QString>("align");
+		QTest::addColumn<double>("at");
+		QTest::newRow("center") << QStringLiteral("center") << 0.5;
+		QTest::newRow("right") << QStringLiteral("right") << 1.0;
+	}
+
+
+	/// Nobody chose the width of an aligned text made by a script: a larger
+	/// font or more words in the window make it wider, around the same point,
+	/// also after a reload. Undo gives back the text as it was.
+	void alignedTextRefits()
+	{
+		QFETCH(QString, align);
+		QFETCH(double, at);
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const QString first = QStringLiteral("General arrangement of the pump station");
+		QVERIFY(api.addFormattedText(0, first, 300, 200, 10, false, align) >= 0);
+		const QString path = m_dir.filePath(align + QStringLiteral("_refit.qet"));
+		QVERIFY(api.save(path));
+		QETProject reloaded(path);
+		reloaded.buildFolioToShow(reloaded.folios().first());
+
+		for (QETProject *p : {&project, &reloaded}) {
+			IndependentTextItem *text = textOf(p->folios().first(), first);
+			QVERIFY(text);
+			const auto check = [&]() {
+				const QRectF box = text->sceneBoundingRect();
+				QVERIFY2(qAbs(box.left() + at * box.width() - 300) < 0.6,
+						 qPrintable(QStringLiteral("%1 + %2").arg(box.left()).arg(box.width())));
+				QCOMPARE(text->document()->begin().layout()->lineCount(), 1);
+				const Qt::Alignment a = text->document()->begin().blockFormat().alignment();
+				QCOMPARE(bool(a & Qt::AlignHCenter), at == 0.5);
+				QCOMPARE(bool(a & Qt::AlignRight), at == 1.0);
+			};
+			QCOMPARE(text->textWidth(), -1.0);
+			check();
+			if (QTest::currentTestFailed()) return;
+			const QRectF box = text->sceneBoundingRect();
+
+			QFont font = text->font();
+			font.setPointSizeF(24);
+			p->undoStack()->push(new QPropertyUndoCommand(text, "font", text->font(), font));
+			check();
+			if (QTest::currentTestFailed()) return;
+			const QString longer = first + QStringLiteral(" and of its control panel");
+			p->undoStack()->push(new QPropertyUndoCommand(text, "plainText", first, longer));
+			check();
+			if (QTest::currentTestFailed()) return;
+
+				//typed in the window: the command holds the text as HTML
+			const QString before = text->toHtml();
+			QString after = before;
+			after.replace(QStringLiteral("General"), QStringLiteral("Second general"));
+			p->undoStack()->push(new ChangeDiagramTextCommand(text, before, after));
+			check();
+			if (QTest::currentTestFailed()) return;
+
+			QetScriptApi script(p);
+			const int index = script.textIndex(0, text->uuid().toString());
+			QVERIFY(script.setTextContent(0, index, longer + longer));
+			check();
+			if (QTest::currentTestFailed()) return;
+
+			for (int i = 0 ; i < 4 ; ++i) {
+				QVERIFY(script.undo());
+				check();
+				if (QTest::currentTestFailed()) return;
+			}
+			QCOMPARE(text->toPlainText(), first);
+			const QRectF now = text->sceneBoundingRect();
+			QVERIFY(qAbs(now.left() - box.left()) < 0.6 && qAbs(now.width() - box.width()) < 0.6);
+		}
+	}
+
+	/// The look of another text put on it, with a width, and taken back.
+	void alignedTextFormatPainted()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		QVERIFY(api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 10, false, QStringLiteral("right")) >= 0);
+		IndependentTextItem *text = textOf(project.folios().first(), QStringLiteral("Pump"));
+		QVERIFY(text);
+		const QRectF box = text->sceneBoundingRect();
+		IndependentTextItem other(QStringLiteral("other"));
+		QFont font = other.font();
+		font.setPointSizeF(30);
+		other.setFont(font);
+		other.setTextWidth(90);
+		other.setRotation(90);
+		project.undoStack()->push(new ApplyTextFormatCommand({text}, TextFormatPattern::fromText(&other)));
+		QCOMPARE(text->textWidth(), 90.0);
+		QVERIFY(api.undo());
+		QCOMPARE(text->textWidth(), -1.0);
+		QCOMPARE(text->sceneBoundingRect(), box);
+	}
+
+	/// A text right-aligned in the text editor and never touched by a script is
+	/// saved as before, without a width.
+	void alignedTextOfTheEditorSavedAsBefore()
+	{
+		IndependentTextItem text;
+		text.setHtml(QStringLiteral("<p align=\"right\">Pump</p>"));
+		QDomDocument document;
+		const QDomElement xml = text.toXml(document);
+		QVERIFY(!xml.hasAttribute(QStringLiteral("text_width")));
+		QVERIFY(!xml.hasAttribute(QStringLiteral("text_width_fit")));
 	}
 
 	/// A width the user gave an aligned text is theirs: new words wrap in it.
