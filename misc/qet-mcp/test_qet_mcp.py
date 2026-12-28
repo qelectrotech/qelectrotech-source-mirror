@@ -70,6 +70,18 @@ COIL = "common://10_electric/10_allpole/310_relays_contactors_contacts/01_coils/
 SLAVE = ("common://10_electric/10_allpole/310_relays_contactors_contacts/"
          "02_contacts_cross_referencing/15_protection_contacts/contact_relais_nf_esclave.elmt")
 SHARED_UUID = "{11111111-2222-3333-4444-555555555555}"
+# A title block template of one's own: a logo and two custom fields.
+TEMPLATE = (
+    '<titleblocktemplate name="example"><information>Example Ltd</information>'
+    '<logos><logo name="logo" type="svg" storage="xml">'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">'
+    '<rect width="10" height="10"/></svg></logo></logos>'
+    '<grid rows="25;25;" cols="t50%;r100%;">'
+    '<logo row="0" col="0" name="l" resource="logo"/>'
+    '<field row="0" col="1" name="n"><value><translation lang="en">%{drawingno}'
+    '</translation></value></field>'
+    '<field row="1" col="1" name="c"><value><translation lang="en">%{checked}'
+    '</translation></value></field></grid></titleblocktemplate>')
 # The shipped "going/coming arrow" pair -- a folio-jump link, next_report on
 # one folio linked to previous_report on the next, one terminal each. Same
 # category of element as issue #974's custom "naechste_folie_rechts.elmt" /
@@ -548,6 +560,7 @@ class EditValidation(unittest.TestCase):
             "set_conductor_default": [f, {"op": "set_conductor_default", "folio": "$f",
                                           "property": "onetextperfolio", "value": "true"}],
             "embed_title_block_template": [{"op": "embed_title_block_template", "name": "default"}],
+            "set_title_block_template": [{"op": "set_title_block_template", "xml": TEMPLATE}],
             "duplicate_elements": el + [{"op": "duplicate_elements", "id": "d", "folio": "$f",
                                          "elements": ["$e"], "to_folio": "$f", "x": 50, "y": 50}],
             "number_element": el + [{"op": "number_element", "folio": "$f", "element": "$e"}],
@@ -591,6 +604,87 @@ class EditValidation(unittest.TestCase):
                 script = self.build(ops)
                 self.assertIn("qet.save(", script)
                 self.assertIn(m.OPS[name][0] or "addFolio", script)
+
+    def need(self, script):
+        return set(json.loads(re.search(r"var need = (\[.*?\]);", script).group(1)))
+
+    def test_one_wire_or_the_potential(self):
+        """"scope": "wire" calls the one-wire method, by the uuid given or
+        the uuid of the wire on the terminal; without it nothing changes."""
+        U = "{11111111-2222-4333-8444-555555555555}"
+        E = "{aaaaaaaa-0000-4000-8000-000000000001}"
+        op = {"op": "set_conductor", "folio": 2, "conductor": U, "property": "num", "value": "7"}
+        end = {"op": "set_conductor", "folio": 2, "element": E, "terminal": 1,
+               "property": "num", "value": "7"}
+        s = self.build([{**op, "scope": "wire"}])
+        self.assertIn(f'var v0 = qet.setSingleConductorPropertyByUuid(2, "{U}", "num", "7");', s)
+        self.assertIn("setSingleConductorPropertyByUuid", self.need(s))
+        s = self.build([{**end, "scope": "wire"}])
+        self.assertIn(f'qet.setSingleConductorPropertyByUuid(2, qetMcpWireOn(0, 2, "{E}", 1), '
+                      '"num", "7")', s)
+        self.assertTrue({"conductorUuids", "conductorEnds"} <= self.need(s))
+        for plain in (op, end):
+            s = self.build([plain])
+            self.assertEqual(s, self.build([{**plain, "scope": "potential"}]))
+            self.assertIn("qet.setConductorProperty(2, ", s)
+            self.assertNotIn("setSingleConductorPropertyByUuid", s)
+        with self.assertRaisesRegex(ValueError, "unknown scope 'net'"):
+            self.build([{**op, "scope": "net"}])
+
+    def test_text_format(self):
+        """Any of size, bold and align calls the newer method, the others at
+        their default; none of them calls addText as before."""
+        op = {"op": "add_text", "folio": 0, "text": "T", "x": 1, "y": 2}
+        s = self.build([op])
+        self.assertIn('qet.addText(0, "T", 1, 2)', s)
+        self.assertNotIn("addFormattedText", s)
+        for extra, args in (({"size": 14.5}, '14.5, false, "left"'),
+                            ({"bold": True}, '0, true, "left"'),
+                            ({"align": "right"}, '0, false, "right"')):
+            with self.subTest(extra=extra):
+                s = self.build([{**op, **extra}])
+                self.assertIn(f'qet.addFormattedText(0, "T", 1, 2, {args})', s)
+                self.assertIn("addFormattedText", self.need(s))
+        for bad, why in (({"align": "middle"}, "unknown align"), ({"size": -1}, "size"),
+                         ({"size": 1001}, "size"), ({"size": "9"}, "must be a number"),
+                         ({"size": True}, "must be a number"), ({"bold": 1}, "true or false")):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, why):
+                    self.build([{**op, **bad}])
+
+    def test_template_from_xml(self):
+        s = self.build([{"op": "set_title_block_template", "xml": TEMPLATE}])
+        self.assertIn(f"qet.setTitleBlockTemplateXml({json.dumps(TEMPLATE)}, -1)", s)
+        self.assertIn("setTitleBlockTemplateXml", self.need(s))
+        s = self.build([{"op": "set_title_block_template", "xml": TEMPLATE, "folio": 3}])
+        self.assertIn(f"qet.setTitleBlockTemplateXml({json.dumps(TEMPLATE)}, 3)", s)
+        for bad, why in ((None, "as a string"), ("<a", "not well-formed"), ("<a/>", "with a name"),
+                         ("<titleblocktemplate/>", "with a name"),
+                         ('<titleblocktemplate name="default"/>', "another")):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, why):
+                    self.build([{"op": "set_title_block_template", "xml": bad}])
+
+    def test_custom_folio_fields(self):
+        op = {"op": "set_folio", "folio": 0}
+        s = self.build([{**op, "custom": {"checked": "AB", "sheet_no": 3, "old": None}}])
+        self.assertIn('qet.setFolioCustomProperties(0, {"checked": "AB", "sheet_no": 3, '
+                      '"old": null})', s)
+        self.assertIn("setFolioCustomProperties", self.need(s))
+        for bad, why in ((None, "non-empty object"), ({}, "non-empty object"),
+                         ({"Drawing No": "1"}, "lowercase"), ({"a\n": "1"}, "lowercase"),
+                         ({"title": "T"}, 'set it as "property"'), ({"folio-id": 1}, "every title block"),
+                         ({"a": True}, "must be a string"), ({"a": ["1"]}, "must be a string")):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, why):
+                    self.build([{**op, "custom": bad}])
+        with self.assertRaisesRegex(ValueError, "not both"):
+            self.build([{**op, "custom": {"a": "1"}, "property": "title", "value": "T"}])
+
+    def test_an_edit_without_the_newer_ops_runs_on_an_older_build(self):
+        newer = {"setSingleConductorPropertyByUuid", "addFormattedText",
+                 "setTitleBlockTemplateXml", "setFolioCustomProperties"}
+        self.assertFalse(newer & self.need(self.build([{"op": "add_folio"}])))
 
     def test_unknown_op(self):
         with self.assertRaisesRegex(ValueError, "unknown op"):
@@ -2657,6 +2751,35 @@ class DiffContracts(unittest.TestCase):
         d = m.tool_diff(self.qet(self.folio() + strip("X1", 2)), self.qet(self.folio() + strip("X1", 3)))
         self.assertEqual(d["terminal_strips"]["changed"],
                          [{"item": "I L X1", "changed": {"terminals": [2, 3]}}])
+
+    def test_custom_fields_templates_and_a_wires_look(self):
+        """What a title block shows of its own, the templates in the project,
+        and a wire's drawn colour and hidden number are part of the diff; an
+        empty custom field and one at its default are not a change."""
+        def side(custom, templates, **wire):
+            return self.qet(
+                f'<diagram uuid="{self.D}"><properties>{custom}</properties><conductors>'
+                f'{self.wire(self.A, self.B, uuid=self.C, **wire)}</conductors></diagram>'
+                f'<titleblocktemplates>{templates}</titleblocktemplates>')
+        a = side('<property name="checked">AB</property>',
+                 '<titleblocktemplate name="t" x="1" y="2"/><titleblocktemplate name="old"/>')
+        same = side('<property name="checked">AB</property><property name="rev1"></property>',
+                    '<titleblocktemplate y="2" x="1" name="t"> </titleblocktemplate>'
+                    '<titleblocktemplate name="old"/>', displaytext="1", color="#000000")
+        b = side('<property name="checked">CD</property>',
+                 '<titleblocktemplate name="t" x="1" y="3"/><titleblocktemplate name="new"/>',
+                 displaytext="0", color="#0000FF")
+        d = m.tool_diff(a, same)
+        self.assertEqual(d["folios"]["changed"], [])
+        self.assertEqual(d["conductors"]["changed"], [])
+        self.assertEqual(d["title_block_templates"], {"added": [], "removed": [], "changed": []})
+        d = m.tool_diff(a, b)
+        self.assertEqual(d["folios"]["changed"][0]["changed"],
+                         {"custom": [{"checked": "AB"}, {"checked": "CD"}]})
+        self.assertEqual(d["conductors"]["changed"][0]["changed"],
+                         {"displaytext": ["1", "0"], "line_color": ["#000000", "#0000ff"]})
+        self.assertEqual(d["title_block_templates"],
+                         {"added": ["new"], "removed": ["old"], "changed": ["t"]})
 
 
 class Diff(unittest.TestCase):
@@ -5356,6 +5479,103 @@ class Integration(unittest.TestCase):
                     {"op": "delete_conductor", "folio": 1, "conductor": gone}], out="out2.qet"))
                 left = [c["uuid"] for c in m.tool_conductors(r["output"])["conductors"]]
                 self.assertEqual(left, [kept])
+
+    def test_one_wire_of_a_potential(self):
+        """"scope": "wire" changes the wire named, by uuid or by a terminal
+        only it is on, and not the other one of its potential."""
+        project, uuids = self._hub()
+        ends = {c["uuid"]: c["key"] for c in m.tool_conductors(project)["conductors"]}
+        leaf = next(e["uuid"] for e in m.tool_elements(project)["elements"]
+                    if e["uuid"] in ends[uuids[1]] and e["uuid"] not in ends[uuids[0]])
+        r = self.ok(self.sb.edit(project, [
+            {"op": "set_conductor", "folio": 1, "conductor": uuids[0], "property": "num", "value": "ALL"},
+            {"op": "set_conductor", "folio": 1, "conductor": uuids[0], "scope": "wire",
+             "property": "displaytext", "value": "false"},
+            {"op": "set_conductor", "folio": 1, "conductor": uuids[0], "scope": "wire",
+             "property": "color", "value": "#0000ff"},
+            {"op": "set_conductor", "folio": 1, "element": leaf, "terminal": 0, "scope": "wire",
+             "property": "num", "value": "ONE"}], out="out2.qet"))
+        changed = {c["uuid"]: c["changed"] for c in r["diff"]["conductors"]["changed"]}
+        self.assertEqual(changed, {
+            uuids[0]: {"num": ["_", "ALL"], "displaytext": ["1", "0"],
+                       "line_color": ["#000000", "#0000ff"]},
+            uuids[1]: {"num": ["_", "ONE"]}})
+
+    def test_one_wire_at_a_shared_terminal_needs_its_uuid(self):
+        project, uuids = self._hub()
+        keys = [c["key"] for c in m.tool_conductors(project)["conductors"]]
+        hub = next(e["uuid"] for e in m.tool_elements(project)["elements"]
+                   if all(e["uuid"] in k for k in keys))
+        r = self.sb.edit(project, [{"op": "set_conductor", "folio": 1, "element": hub, "terminal": 0,
+                                    "scope": "wire", "property": "num", "value": "X"}], out="out2.qet")
+        self.assertFalse(r["ok"])
+        self.assertIn("carries 2 conductors", r["operations"][0].get("note", ""))
+
+    def test_formatted_text(self):
+        r = self.ok(self.sb.edit(self.sb.new(), [
+            {"op": "add_text", "folio": 0, "text": "Plain", "x": 100, "y": 50},
+            {"op": "add_text", "folio": 0, "text": "Heading", "x": 300, "y": 100,
+             "size": 18, "bold": True, "align": "center"}]))
+        texts = {t["text"]: t for t in m.tool_items(r["output"], kind="text")["items"]}
+        family, size, _, _, weight = texts["Heading"]["font"].split(",")[:5]
+        self.assertEqual((size, weight), ("18", "75"))      # 75: bold, as the file writes it
+        self.assertNotEqual(texts["Plain"]["font"].split(",")[1:5:3], ["18", "75"])
+        self.assertEqual(float(texts["Plain"]["x"]), 100)
+        self.assertLess(float(texts["Heading"]["x"]), 300)  # its middle is at 300
+        node = next(t for t in ET.parse(r["output"]).iter("input") if "Heading" in t.get("text"))
+        self.assertRegex(node.get("text"), "align=.center.")
+
+    def test_template_with_logo_and_custom_fields(self):
+        base = self.sb.new(folios=2)
+        r = self.ok(self.sb.edit(base, [
+            {"op": "set_title_block_template", "id": "t", "xml": TEMPLATE, "folio": 0},
+            {"op": "set_folio", "folio": 1, "property": "template", "value": "example"},
+            {"op": "set_folio", "folio": 0, "custom": {"checked": "AB", "drawingno": "E-001"}},
+            {"op": "set_folio", "folio": 0, "custom": {"checked": None, "rev1": 2}}]))
+        self.assertEqual(r["operations"][0]["result"], "example")
+        d = r["diff"]
+        self.assertEqual(d["title_block_templates"], {"added": ["example"], "removed": [], "changed": []})
+        changed = {f["folio"]: f["changed"] for f in d["folios"]["changed"]}
+        self.assertEqual(changed, {
+            1: {"titleblocktemplate": ["", "example"],
+                "custom": [{}, {"drawingno": "E-001", "rev1": "2"}]},
+            2: {"titleblocktemplate": ["", "example"]}})
+        saved = ET.parse(r["output"]).getroot().find("titleblocktemplates/titleblocktemplate")
+        self.assertIsNotNone(saved.find("logos/logo/{http://www.w3.org/2000/svg}svg"))
+        # replaced, then undone
+        other = TEMPLATE.replace("%{checked}", "%{approved}")
+        r2 = self.ok(self.sb.edit(r["output"], [{"op": "set_title_block_template", "xml": other}],
+                                  out="out2.qet"))
+        self.assertEqual(r2["diff"]["title_block_templates"]["changed"], ["example"])
+        r3 = self.ok(self.sb.edit(r["output"], [{"op": "set_title_block_template", "xml": other},
+                                                {"op": "undo"}], out="out3.qet"))
+        self.assertEqual(r3["diff"]["title_block_templates"]["changed"], [])
+
+    def test_a_template_logo_that_cannot_be_read_is_refused(self):
+        bad = re.sub(r"<svg.*</svg>", "nothing", TEMPLATE)
+        r = self.sb.edit(self.sb.new(), [{"op": "set_title_block_template", "xml": bad, "folio": 0}])
+        self.assertFalse(r["ok"])
+        self.assertIn("logo 'logo'", r["stderr"] + r["stdout"])
+        self.assertEqual(r["diff"]["title_block_templates"]["added"], [])
+
+    def test_a_build_without_a_newer_method_says_so(self):
+        """What a build older than an op answers: nothing changed, and the
+        method it lacks named. The probe is the real one; only the name asked
+        for is one no build has."""
+        real = m._build_script
+        for op, method in (
+                ({"op": "add_text", "folio": 0, "text": "T", "x": 0, "y": 0, "size": 9}, "addFormattedText"),
+                ({"op": "set_folio", "folio": 0, "custom": {"a": "1"}}, "setFolioCustomProperties"),
+                ({"op": "set_title_block_template", "xml": TEMPLATE}, "setTitleBlockTemplateXml"),
+                ({"op": "set_conductor", "folio": 0, "conductor": SHARED_UUID, "scope": "wire",
+                  "property": "num", "value": "1"}, "setSingleConductorPropertyByUuid")):
+            with self.subTest(op=op["op"]):
+                with mock.patch.object(m, "_build_script", lambda ops, out: real(ops, out).replace(
+                        method, method + "Missing")):
+                    r = self.sb.edit(self.sb.new(), [op], out=f"{method}.qet")
+                self.assertFalse(r["ok"])
+                self.assertEqual(r["missing_methods"], [method + "Missing"])
+                self.assertFalse(r["output_exists"])
 
     def test_unknown_conductor_uuid_is_reported(self):
         project, _ = self._hub()

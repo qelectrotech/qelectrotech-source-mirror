@@ -658,7 +658,7 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   are shared the op fails and its `note` says why. Needs
   `qet.conductorEnds()` in the build. A uuid names one wire, but
   `set_conductor` still changes the whole potential, the same as by
-  terminal. A project saved before conductors carried a uuid has none in
+  terminal, unless it says `"scope": "wire"`. A project saved before conductors carried a uuid has none in
   the file until it is saved once: since #1107 QElectroTech works one out
   from the wire's two ends on load and writes it on the next save, so it
   appears after a first `qet_edit`.
@@ -832,7 +832,25 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   conductor electrically joined to it. A terminal several conductors meet
   at names none of them and is refused, so address a potential from one of
   its leaves. Property names are the file's own, so `qet_conductors` reads
-  back exactly what was set.
+  back exactly what was set. `"scope": "wire"` changes only the wire named,
+  as the properties window does with "apply to all" off: to show the number
+  on one wire of a potential and hide it on the others, say. A number is
+  refused on a wire numbered by a formula, which would write its own back.
+  Needs `qet.setSingleConductorPropertyByUuid()` in the build.
+- **`add_text` takes `size`, `bold` and `align`** (points, true/false, and
+  `left`, `center` or `right`: which part of the text `x` is). Needs
+  `qet.addFormattedText()` in the build; without them it works on any.
+- **A title block of your own**: `set_title_block_template` puts a
+  `<titleblocktemplate>` given as `xml`, logos inside it, in the project and,
+  with `folio`, on that folio. `set_folio` with `custom` then fills the
+  fields the template shows as `%{name}`:
+
+  ```json
+  {"op": "set_folio", "folio": 0, "custom": {"checked": "AB", "drawingno": "E-001"}}
+  ```
+
+  They need `qet.setTitleBlockTemplateXml()` and
+  `qet.setFolioCustomProperties()` in the build.
 - **`set_conductor_default` sets a folio's conductor defaults**, the
   Conductors tab of Folio properties: `onetextperfolio` (`"true"` shows one
   wire number per potential on the folio), or any `set_conductor` property,
