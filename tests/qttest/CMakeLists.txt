@@ -3344,6 +3344,10 @@ qet_add_app_test(tst_routedwirepath tst_routedwirepath.cpp)
 # moves (WireRoute): drag, undo, cancel, reopen, switch on and off.
 qet_add_app_test(tst_wireroutes tst_wireroutes.cpp)
 
+# A wire on terminals without a uuid, saved by their number, comes back from a
+# .qetz as from a .qet: the lists of terminals it needs stay in the folio.
+qet_add_app_test(tst_terminalswithoutuuid tst_terminalswithoutuuid.cpp)
+
 # Distribute horizontally / vertically (#1069 stage 3) on a real folio.
 qet_add_app_test(tst_aligndistribute tst_aligndistribute.cpp)
 
