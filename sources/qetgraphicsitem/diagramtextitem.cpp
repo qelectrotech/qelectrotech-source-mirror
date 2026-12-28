@@ -361,10 +361,11 @@ void DiagramTextItem::setPlainText(const QString &text)
 	const Qt::Alignment kept = keptLineAlignment();
 	QGraphicsTextItem::setPlainText(text);
 	m_is_html = false;
-	if (kept != Qt::AlignLeft) {
+	if (kept != Qt::AlignLeft)
 		alignLines(kept);
-		refitWidth(before);
-	}
+		//Also when the lines were aligned differently: they are all left now,
+		//and a fitted width is dropped for the automatic one
+	refitWidth(before);
 }
 
 /**

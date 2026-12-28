@@ -465,6 +465,38 @@ class tst_scripttexttitleblock : public QObject
 		QVERIFY(text->document()->textWidth() > 0);
 	}
 
+	/// A script's fitted text whose lines were then aligned differently in
+	/// the text editor, rewritten by a script: the words take the automatic
+	/// width, from the same top-left corner, as a left-aligned text does,
+	/// and undo gives the lines back as they were.
+	void fittedTextOfMixedLinesRewritten()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const int index = api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 0, false,
+											   QStringLiteral("center"));
+		QVERIFY(index >= 0);
+		IndependentTextItem *text = textOf(project.folios().first(), QStringLiteral("Pump"));
+		QVERIFY(text);
+		text->setHtml(QStringLiteral("<p align=\"center\">Pump</p>"
+									 "<p align=\"right\">P1</p>"));
+		QVERIFY(text->fitsWidth());
+		QCOMPARE(text->lineAlignment(), Qt::Alignment(Qt::AlignLeft));
+		const QString html = text->toHtml();
+		const QRectF box = text->sceneBoundingRect();
+		QVERIFY(api.setTextContent(0, index, QStringLiteral("Pumping station control panel")));
+		QCOMPARE(text->document()->textWidth(), -1.0);
+		QCOMPARE(text->document()->begin().layout()->lineCount(), 1);
+		QCOMPARE(text->sceneBoundingRect().topLeft(), box.topLeft());
+		QDomDocument doc;
+		const QDomElement e = text->toXml(doc);
+		QVERIFY(!e.hasAttribute(QStringLiteral("text_width")));
+		QVERIFY(!e.hasAttribute(QStringLiteral("text_width_fit")));
+		QVERIFY(api.undo());
+		QCOMPARE(text->toHtml(), html);
+		QCOMPARE(text->sceneBoundingRect(), box);
+	}
+
 	/// The same for a text right-aligned in the text editor, whose width is
 	/// automatic: it stays automatic.
 	void alignedTextOfAutomaticWidth()

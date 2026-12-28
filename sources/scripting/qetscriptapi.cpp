@@ -2642,7 +2642,9 @@ bool QetScriptApi::setTextContent(int folioIndex, int textIndex, const QString &
 	if (!item) return false;
 	if (item->toPlainText() == text) return true;
 
-	if (item->lineAlignment() != Qt::AlignLeft) {
+		//A fitted text too, whose lines may have been aligned differently
+		//since: undo gives them back
+	if (item->lineAlignment() != Qt::AlignLeft || item->fitsWidth()) {
 		m_project->undoStack()->push(new SetAlignedTextCommand(item, text, true));
 		return true;
 	}
