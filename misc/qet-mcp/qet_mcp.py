@@ -63,6 +63,7 @@ import math
 import re
 import os
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -3231,8 +3232,85 @@ LAYOUT_RULES = {
                 "\"label_side\" are n, e, s or w. Texts in a text group are not "
                 "checked.",
     },
+    "margin": {
+        "severity": "warning",
+        "note": "Drawn within 10 px of the edge of the folio's drawing area, or "
+                "outside it: over the row/column headers or into the title block. "
+                "A drawing office keeps a clear margin inside the frame. \"what\" "
+                "says which item: a symbol, one of its texts, a wire, a free text "
+                "or a shape; \"edge\" which side (n, e, s, w; \"outside\" when "
+                "past it). Move the item in; for a whole sheet, move everything. "
+                "A free text's size is estimated from its characters (the "
+                "scripting API reports only its corner), so the check allows a "
+                "little slack.",
+    },
+    "text_overlap": {
+        "severity": "warning",
+        "note": "A text is drawn over another text, over a symbol it does not "
+                "belong to, across a wire, or across a line of a shape (a frame or "
+                "a table rule) -- a location frame's label sitting on the frame's "
+                "own line is the usual case. Symbol labels over wires are "
+                "label_on_wire's. Move the text; for a frame label, put it inside "
+                "the frame's corner, clear of the line.",
+    },
+    "parallel_wires": {
+        "severity": "warning",
+        "note": "Two wires run side by side \"distance\" px apart, so they print as "
+                "one thick or doubled line: wires of one potential 1 to 8 px apart "
+                "(a rail drawn twice; \"same_potential\"), or of different "
+                "potentials 1 to 3 px apart. Wires meant to share a rail should "
+                "lie exactly on it (give set_conductor_path the rail's own "
+                "coordinate). Different potentials packed 4 px or more apart, as "
+                "harness drawings do, are left alone.",
+    },
+    "symbol_scale": {
+        "severity": "info",
+        "note": "A two-terminal symbol whose terminals are \"span\" px apart while "
+                "most two-terminal symbols on the folio span \"usual\" px: 1.5 "
+                "times bigger or smaller, or more, so the sheet mixes symbol libraries "
+                "drawn at different scales. Use one family of symbols per sheet. "
+                "Only tagged devices are compared; terminal blocks and folio "
+                "reports are left out. QElectroTech's own collection mixes 40, "
+                "42 and 60 px spans, so this does not lower the score.",
+    },
+    "missing_function": {
+        "severity": "warning",
+        "note": "The device has a tag but nothing on the sheet says what it does: "
+                "no function, description or other text is shown beside the "
+                "label (terminal markings do not count). Set the \"function\" information (set_info key function) "
+                "and show it under the tag. Linked contacts (slaves), terminal "
+                "blocks and folio reports are left out; texts kept in a text "
+                "group are not seen by this check.",
+    },
+    "wire_number_placeholder": {
+        "severity": "info",
+        "note": "The wire shows QElectroTech's placeholder number \"_\". Number the "
+                "wire, give it a colour code, or hide its text (set_conductor "
+                "displaytext false). Freshly drawn wires all show it, so this does "
+                "not lower the score.",
+    },
 }
 LAYOUT_TEXT_GAP = 40.0       # text_far_from_symbol: four grid steps
+LAYOUT_MARGIN = 10.0         # margin: clear space inside the drawing area
+LAYOUT_PARALLEL = (1.0, 8.0)  # parallel_wires: a gap in this range, in px
+LAYOUT_PARALLEL_RUN = 10.0   # ...along at least this much of both wires
+LAYOUT_PARALLEL_OTHER = 3.0  # wires of different potentials: up to this gap
+LAYOUT_SCALE_RATIO = 1.5     # symbol_scale
+# A free text's box from its corner: QElectroTech's default 9 pt text, a
+# document margin of ~5 px, ~5.6 px a character, 14 px a line, glyphs
+# 12 px tall. Measured on exported folios (2026-12-28).
+TEXT_PAD, TEXT_CHAR_W, TEXT_LINE_H, TEXT_GLYPH_H = 5.0, 5.6, 14.0, 12.0
+# A free text's font size is not readable, and many are smaller than the
+# default: the checks take the narrowest plausible width, so an estimate
+# that runs long cannot invent a finding.
+TEXT_CHAR_W_MIN = 4.5
+SHAPE_PAD = 6.5              # shapes() reports the pen and handle margin too
+BORDER_MARGIN, BORDER_HEADER = 5.0, 20.0   # Diagram::margin, header size
+SLACK = 2.0                  # estimated boxes: overlap must exceed this
+# elementTextGeometry() includes the text item's document margin; the
+# glyphs start this far in (left, top, right, bottom), measured 2026-12-28.
+SYMBOL_TEXT_PAD = (4.0, 5.0, 4.0, 6.0)
+SYMBOL_BODY_PAD = 6.0        # a symbol's body: its terminals' box, this much wider
 
 _LAYOUT_SEG = re.compile(r"^\s*\d+:\s*\(([^,]+),([^)]+)\)-\(([^,]+),([^)]+)\)")
 
@@ -3259,6 +3337,42 @@ function textBoxes(f, u) {
   }
   return out;
 }
+function terminalPositions(f, u) {
+  if (typeof qet.terminalPosition !== 'function') return null;
+  var n = qet.elementTerminals(f, u).length, out = [];
+  for (var k = 0; k < n; k++) out.push(qet.terminalPosition(f, u, k));
+  return out;
+}
+// The folio's frame, free texts and shapes, for the margin and overlap
+// rules. Each list is null on a build without the call.
+function border(f) {
+  if (typeof qet.folioBorder !== 'function') return null;
+  var b = {}, keys = ['columns', 'column-width', 'rows', 'row-height',
+                      'display-columns', 'display-rows'];
+  for (var i = 0; i < keys.length; i++) b[keys[i]] = qet.folioBorder(f, keys[i]);
+  return b;
+}
+function freeTexts(f) {
+  if (typeof qet.texts !== 'function' || typeof qet.textContent !== 'function') return null;
+  var t = qet.texts(f), out = [];
+  for (var i = 0; i < t.length; i++) {
+    var m = /at \(([-0-9.e]+), ([-0-9.e]+)\) (\{[^}]*\})$/.exec(t[i]);
+    if (m) out.push({index: i, text: qet.textContent(f, i), uuid: m[3],
+                     x: parseFloat(m[1]), y: parseFloat(m[2])});
+  }
+  return out;
+}
+function shapeList(f) {
+  if (typeof qet.shapes !== 'function') return null;
+  var t = qet.shapes(f), out = [];
+  for (var i = 0; i < t.length; i++) {
+    var m = /^\d+: (.*) \(([-0-9.e]+), ([-0-9.e]+)\) to \(([-0-9.e]+), ([-0-9.e]+)\) (\{[^}]*\})$/.exec(t[i]);
+    if (m) out.push({index: i, name: m[1], uuid: m[6], left: parseFloat(m[2]),
+                     top: parseFloat(m[3]), right: parseFloat(m[4]),
+                     bottom: parseFloat(m[5])});
+  }
+  return out;
+}
 function labelBox(texts) {
   for (var i = 0; texts && i < texts.length; i++)
     if (texts[i].source === 'info' && texts[i].info === 'label') return texts[i].box;
@@ -3272,7 +3386,10 @@ for (var f = 0; f < qet.folioCount(); f++) {
     E.push({uuid: els[i], name: qet.elementName(f, els[i]),
             label: qet.elementLabel(f, els[i]), g: qet.elementGeometry(f, els[i]),
             terminals: qet.elementTerminals(f, els[i]).length,
-            labelbox: labelBox(texts), texts: texts});
+            labelbox: labelBox(texts), texts: texts,
+            linktype: typeof qet.elementLinkType === 'function'
+                      ? qet.elementLinkType(f, els[i]) : '',
+            tpos: terminalPositions(f, els[i])});
   }
   var cu = qet.conductorUuids(f), lines = qet.conductors(f), C = [];
   for (var j = 0; j < cu.length; j++) {
@@ -3292,10 +3409,16 @@ for (var f = 0; f < qet.folioCount(); f++) {
         segs = qet.conductorSegments(f, m[0], parseInt(m[1], 10));
       }
     }
-    C.push({uuid: cu[j], ends: ends, path: path, segs: segs});
+    var num = null, shown = null;
+    if (typeof qet.conductorPropertyByUuid === 'function') {
+      num = qet.conductorPropertyByUuid(f, cu[j], 'num');
+      shown = qet.conductorPropertyByUuid(f, cu[j], 'displaytext');
+    }
+    C.push({uuid: cu[j], ends: ends, path: path, segs: segs, num: num, shown: shown});
   }
   qet.log(@MARKER@ + JSON.stringify({kind: 'layout', folio: f, elements: E,
-                                    conductors: C}));
+                                    conductors: C, border: border(f),
+                                    texts: freeTexts(f), shapes: shapeList(f)}));
 }
 """
 
@@ -3437,7 +3560,10 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
                                "box": box, "docks": [],
                                "labelbox": _box(el.get("labelbox") or {})
                                if el.get("labelbox") else None,
-                               "texts": _text_boxes(el.get("texts"))}
+                               "texts": _text_boxes(el.get("texts")),
+                               "texts_read": el.get("texts") is not None,
+                               "linktype": el.get("linktype") or "",
+                               "tpos": el.get("tpos")}
     wire_count = {}
     wires, unread = [], []
     joined = set()          # pairs of symbols with a wire between them
@@ -3457,7 +3583,9 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
         for end, dock in ((ends[0], pts[0]), (ends[1], pts[-1])):
             if end in symbols:
                 symbols[end]["docks"].append(dock)
-        wires.append({"uuid": w.get("uuid", ""), "ends": ends, "pts": _simplify(pts)})
+        wires.append({"uuid": w.get("uuid", ""), "ends": ends, "pts": _simplify(pts),
+                      "raw_ends": list(w.get("ends") or []),
+                      "num": w.get("num"), "shown": w.get("shown")})
 
     findings = []
     dirty_wires, dirty_symbols = set(), set()
@@ -3740,6 +3868,8 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
     _neighbour_rules(solid, folio, add, dirty_symbols, reported, move, locked, blocked,
                      wire_count)
     _text_rules(symbols, add)
+    items, dirty_items = _sheet_rules(data, symbols, wires, add, dirty_symbols,
+                                      dirty_wires)
 
     # The neighbour pass can add to a planned move or undo one, so each
     # finding's fix is read again from the final plan: a finding's fix is
@@ -3754,6 +3884,7 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
     return {"folio": folio, "symbols": len(symbols), "wires": len(wires),
             "unread": unread, "findings": findings, "dirty_wires": dirty_wires,
             "dirty_symbols": dirty_symbols, "length": length, "crossings": crossings,
+            "items": items, "dirty_items": dirty_items,
             "straight": sum(1 for w in wires if w.get("bends") == 0),
             "fixes": [op for op in map(move_op, move) if op]}
 
@@ -3836,6 +3967,297 @@ def _house_style_rules(symbols: dict, wires: list, add, dirty_symbols: set) -> N
                 add("misaligned_branch", elements=[s["uuid"], t["uuid"]],
                     labels=[s["label"], t["label"]], names=[s["name"], t["name"]],
                     dx=round(dx, 1), note=LAYOUT_RULES["misaligned_branch"]["note"])
+
+
+def _drawing_area(border) -> tuple | None:
+    """The folio's drawing area in scene coordinates: inside the row and
+    column headers, above the title block. None without the border."""
+    try:
+        cols, colw = float(border["columns"]), float(border["column-width"])
+        rows, rowh = float(border["rows"]), float(border["row-height"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    left = BORDER_MARGIN + (BORDER_HEADER if border.get("display-rows") == "true" else 0.0)
+    top = BORDER_MARGIN + (BORDER_HEADER if border.get("display-columns") == "true" else 0.0)
+    return (left, top, left + cols * colw, top + rows * rowh)
+
+
+def _free_text_lines(t: dict) -> list:
+    """A free text's lines as estimated glyph boxes, at the narrowest
+    plausible width (TEXT_CHAR_W_MIN)."""
+    try:
+        x, y = float(t["x"]), float(t["y"])
+    except (KeyError, TypeError, ValueError):
+        return []
+    out = []
+    for i, line in enumerate(str(t.get("text", "")).split("\n")):
+        line = line.rstrip()
+        if not line.strip():
+            continue
+        lead = len(line) - len(line.lstrip())
+        top = y + TEXT_PAD + i * TEXT_LINE_H
+        out.append((x + TEXT_PAD + lead * TEXT_CHAR_W_MIN, top,
+                    x + TEXT_PAD + len(line) * TEXT_CHAR_W_MIN, top + TEXT_GLYPH_H))
+    return out
+
+
+def _shape_parts(sh: dict) -> tuple:
+    """A shape's drawn box (the reported one less SHAPE_PAD) and the
+    axis-aligned lines it draws: a rectangle's four edges, a straight line.
+    Other shapes give their box only."""
+    try:
+        l, t = float(sh["left"]) + SHAPE_PAD, float(sh["top"]) + SHAPE_PAD
+        r, b = float(sh["right"]) - SHAPE_PAD, float(sh["bottom"]) - SHAPE_PAD
+    except (KeyError, TypeError, ValueError):
+        return None, []
+    if r < l or b < t:
+        return None, []
+    name = str(sh.get("name", "")).lower()
+    if "rect" in name:
+        return (l, t, r, b), [((l, t), (r, t)), ((r, t), (r, b)), ((l, b), (r, b)),
+                              ((l, t), (l, b))]
+    if "line" in name and (abs(r - l) < 1e-6 or abs(b - t) < 1e-6):
+        return (l, t, r, b), [((l, t), (r, b))]
+    return (l, t, r, b), []
+
+
+def _symbol_body(s: dict) -> tuple | None:
+    """Where a symbol is drawn, as near as the dump tells: the box around its
+    terminals, SYMBOL_BODY_PAD wider, inside its declared box. The declared
+    box is often much bigger than the drawing (room for texts), so a text in
+    it is not on the symbol. None without terminal positions."""
+    tp = [p for p in (s.get("tpos") or []) if isinstance(p, dict)]
+    try:
+        xs = [float(p["x"]) for p in tp]
+        ys = [float(p["y"]) for p in tp]
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not xs:
+        return None
+    b = s["box"]
+    box = (max(b[0], min(xs) - SYMBOL_BODY_PAD), max(b[1], min(ys) - SYMBOL_BODY_PAD),
+           min(b[2], max(xs) + SYMBOL_BODY_PAD), min(b[3], max(ys) + SYMBOL_BODY_PAD))
+    return box if box[2] > box[0] and box[3] > box[1] else None
+
+
+def _past_margin(box: tuple, area: tuple, margin: float) -> str:
+    """Which edge of the drawing area box comes within margin of, or
+    "outside" when it is past one; "" when clear."""
+    l, t, r, b = area
+    if box[0] < l or box[1] < t or box[2] > r or box[3] > b:
+        return "outside"
+    for edge, gap in (("w", box[0] - l), ("n", box[1] - t), ("e", r - box[2]),
+                      ("s", b - box[3])):
+        if gap < margin:
+            return edge
+    return ""
+
+
+def _glyphs(box: tuple) -> tuple | None:
+    """A symbol text's glyphs, from elementTextGeometry's box (which
+    includes the text item's margin, SYMBOL_TEXT_PAD)."""
+    pl, pt, pr, pb = SYMBOL_TEXT_PAD
+    g = (box[0] + pl, box[1] + pt, box[2] - pr, box[3] - pb)
+    return g if g[2] > g[0] and g[3] > g[1] else None
+
+
+def _potentials(wires: list) -> dict:
+    """Wire uuid -> a potential id: wires sharing a terminal are joined.
+    Read from the dump's ends ("{element} terminal N"), so a potential
+    continued through a terminal block counts as two, as it is drawn."""
+    parent = {}
+
+    def root(k):
+        while parent.setdefault(k, k) != k:
+            parent[k] = parent[parent[k]]
+            k = parent[k]
+        return k
+    for w in wires:
+        for end in w.get("raw_ends") or []:
+            if end and end != "?":
+                parent[root(("w", w["uuid"]))] = root(("t", end))
+    return {w["uuid"]: root(("w", w["uuid"])) for w in wires}
+
+
+def _segments(wire: dict) -> list:
+    return list(zip(wire["pts"], wire["pts"][1:]))
+
+
+def _parallel_gap(a: tuple, b: tuple, c: tuple, d: tuple) -> float | None:
+    """The gap between two parallel axis-aligned segments that run side by
+    side for at least LAYOUT_PARALLEL_RUN, or None."""
+    for axis in (0, 1):             # 0: horizontal (same y), 1: vertical
+        o = 1 - axis
+        if abs(a[o] - b[o]) < 1e-6 and abs(c[o] - d[o]) < 1e-6:
+            lo = max(min(a[axis], b[axis]), min(c[axis], d[axis]))
+            hi = min(max(a[axis], b[axis]), max(c[axis], d[axis]))
+            if hi - lo >= LAYOUT_PARALLEL_RUN:
+                return abs(a[o] - c[o])
+    return None
+
+
+def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set,
+                 dirty_wires: set) -> tuple:
+    """margin, text_overlap, parallel_wires, symbol_scale, missing_function and
+    wire_number_placeholder: what a drawing office would send back that the
+    wire and symbol rules do not see. Returns (free items, dirty free items):
+    free texts and shapes, which the score counts once a folio has any."""
+    ftexts = data.get("texts") or []
+    shapes = data.get("shapes") or []
+    dirty_items = set()
+    ftext_lines = {t.get("uuid") or f"text{t.get('index')}": (t, _free_text_lines(t))
+                   for t in ftexts}
+    shape_parts = {sh.get("uuid") or f"shape{sh.get('index')}": _shape_parts(sh)
+                   for sh in shapes}
+
+    # margin
+    area = _drawing_area(data.get("border"))
+    if area:
+        def check(box, what, **ids):
+            edge = _past_margin(box, area, LAYOUT_MARGIN)
+            if edge:
+                add("margin", what=what, edge=edge,
+                    note=LAYOUT_RULES["margin"]["note"], **ids)
+            return bool(edge)
+        for s in symbols.values():
+            # a symbol, then its texts: one finding per symbol is enough.
+            # The drawn body, not the declared box, which is often much
+            # bigger than the drawing.
+            if check(_symbol_body(s) or s["box"], "symbol", element=s["uuid"],
+                     label=s["label"]) or any(
+                    check(_glyphs(box), "symbol text", element=s["uuid"],
+                          label=s["label"], text=i)
+                    for i, _, _, box in s.get("texts") or [] if _glyphs(box)):
+                dirty_symbols.add(s["uuid"])
+        for w in wires:
+            xs = [p[0] for p in w["pts"]]
+            ys = [p[1] for p in w["pts"]]
+            if xs and check((min(xs), min(ys), max(xs), max(ys)), "wire",
+                            conductor=w["uuid"]):
+                dirty_wires.add(w["uuid"])
+        for key, (t, lines) in ftext_lines.items():
+            if lines:
+                box = (min(b[0] for b in lines), min(b[1] for b in lines),
+                       max(b[2] for b in lines), max(b[3] for b in lines))
+                if check(box, "free text", text=t.get("index"),
+                         content=str(t.get("text", ""))[:60]):
+                    dirty_items.add(key)
+        for key, (box, _) in shape_parts.items():
+            if box and check(box, "shape", shape=key):
+                dirty_items.add(key)
+
+    # text_overlap. Boxes of symbol texts are exact (elementTextGeometry)
+    # but include the text item's margin; free text boxes are estimates.
+    boxes = []              # (owner kind, owner, id, glyph box, is_label)
+    for s in symbols.values():
+        for i, src, info, box in s.get("texts") or []:
+            if _glyphs(box):
+                boxes.append(("symbol", s["uuid"], i, _glyphs(box),
+                              src == "info" and info == "label"))
+    for key, (t, lines) in ftext_lines.items():
+        for box in lines:
+            boxes.append(("text", key, t.get("index"), box, False))
+    reported = set()
+
+    def overlap(a, b, other, **fields):
+        """a over b (another text) or over `other` (a symbol, wire or shape)."""
+        pair = frozenset(((a[1], a[2]), (b[1], b[2]) if b else other))
+        if pair in reported:
+            return
+        reported.add(pair)
+        add("text_overlap", note=LAYOUT_RULES["text_overlap"]["note"], **fields)
+        for x in (a, b):
+            if x is None:
+                continue
+            (dirty_symbols if x[0] == "symbol" else dirty_items).add(x[1])
+    def ident(x):
+        return ({"element": x[1], "text": x[2]} if x[0] == "symbol"
+                else {"free_text": x[2]})
+    for i, a in enumerate(boxes):
+        for b in boxes[i + 1:]:
+            if (a[1], a[2]) != (b[1], b[2]) and _overlap(a[3], b[3], SLACK):
+                overlap(a, b, None, over="text", text_a=ident(a), text_b=ident(b))
+        for s in symbols.values():
+            if s["annotation"] or (a[0] == "symbol" and a[1] == s["uuid"]):
+                continue
+            body = _symbol_body(s)
+            if body and _overlap(a[3], body, 1.0):
+                overlap(a, None, s["uuid"], over="symbol", text_a=ident(a),
+                        element=s["uuid"], label=s["label"])
+        if not a[4]:                     # labels over wires: label_on_wire
+            for w in wires:
+                if any(_segment_through(p, q, a[3]) for p, q in _segments(w)):
+                    overlap(a, None, w["uuid"], over="wire", text_a=ident(a),
+                            conductor=w["uuid"])
+                    break
+        for key, (_, lines) in shape_parts.items():
+            if any(_segment_through(p, q, a[3]) for p, q in lines):
+                overlap(a, None, key, over="shape line", text_a=ident(a), shape=key)
+
+    # parallel_wires: two wires of one potential a few pixels apart are a
+    # rail drawn twice; wires of different potentials are often packed
+    # 5 px apart on purpose (harness drawings), so only a gap that prints
+    # as one line counts for them.
+    potential = _potentials(wires)
+    lo, hi = LAYOUT_PARALLEL
+    for i, w in enumerate(wires):
+        for v in wires[i + 1:]:
+            same = potential.get(w["uuid"]) == potential.get(v["uuid"])
+            top = hi if same else LAYOUT_PARALLEL_OTHER
+            gaps = [g for a, b in _segments(w) for c, d in _segments(v)
+                    for g in [_parallel_gap(a, b, c, d)] if g is not None and lo <= g <= top]
+            if gaps:
+                add("parallel_wires", conductors=[w["uuid"], v["uuid"]],
+                    distance=round(min(gaps), 1), same_potential=same,
+                    note=LAYOUT_RULES["parallel_wires"]["note"])
+                dirty_wires.update((w["uuid"], v["uuid"]))
+
+    # symbol_scale: two terminals facing opposite ways, span between them
+    opposite = ({"n", "s"}, {"e", "w"})
+    spans = {}
+    for s in symbols.values():
+        tp = s.get("tpos")
+        if (not tp or len(tp) != 2 or not str(s["label"]).strip()
+                or s["linktype"] in ("terminal", "next_report", "previous_report")
+                or any(not isinstance(p, dict) for p in tp)):
+            continue
+        if {tp[0].get("facing"), tp[1].get("facing")} not in opposite:
+            continue
+        try:
+            spans[s["uuid"]] = math.hypot(float(tp[0]["x"]) - float(tp[1]["x"]),
+                                          float(tp[0]["y"]) - float(tp[1]["y"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+    if len(spans) >= 3:
+        usual = statistics.median(spans.values())
+        for u, span in spans.items():
+            if usual > 0 and span > 0 and max(span / usual, usual / span) >= LAYOUT_SCALE_RATIO - 1e-9:
+                add("symbol_scale", element=u, label=symbols[u]["label"],
+                    name=symbols[u]["name"], span=round(span, 1), usual=round(usual, 1),
+                    note=LAYOUT_RULES["symbol_scale"]["note"])
+
+    # missing_function
+    for s in symbols.values():
+        if (s["annotation"] or not str(s["label"]).strip() or not s.get("texts_read")
+                or s["linktype"] in ("slave", "terminal", "next_report", "previous_report")):
+            continue
+        # Static texts on a symbol are its terminal markings; only an
+        # information text other than the tag, or a composite one, says
+        # what the device does.
+        texts = s.get("texts") or []
+        if not any((src == "info" and info != "label") or src.startswith("composite")
+                   for _, src, info, _ in texts):
+            add("missing_function", element=s["uuid"], label=s["label"], name=s["name"],
+                note=LAYOUT_RULES["missing_function"]["note"])
+            dirty_symbols.add(s["uuid"])
+
+    # wire_number_placeholder (info: does not lower the score)
+    for w in wires:
+        if w.get("num") == "_" and w.get("shown") == "true":
+            add("wire_number_placeholder", conductor=w["uuid"],
+                note=LAYOUT_RULES["wire_number_placeholder"]["note"])
+
+    return len(ftext_lines) + len(shape_parts), dirty_items
 
 
 def _text_boxes(texts) -> list:
@@ -4019,8 +4441,16 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
     count = {r: sum(1 for x in findings if x["rule"] == r) for r in LAYOUT_RULES}
     clean_wires = wires - sum(len(f["dirty_wires"]) for f in folios)
     clean_symbols = symbols - sum(len(f["dirty_symbols"]) for f in folios)
-    score = 100.0 * (0.6 * (clean_wires / wires if wires else 1.0)
-                     + 0.4 * (clean_symbols / symbols if symbols else 1.0))
+    items = sum(f.get("items", 0) for f in folios)
+    clean_items = items - sum(len(f.get("dirty_items", ())) for f in folios)
+    wire_part = clean_wires / wires if wires else 1.0
+    symbol_part = clean_symbols / symbols if symbols else 1.0
+    # Free texts and shapes (notes, frames, tables) count once a folio has
+    # any, so a sheet with none scores as it always did.
+    if items:
+        score = 100.0 * (0.5 * wire_part + 0.3 * symbol_part + 0.2 * clean_items / items)
+    else:
+        score = 100.0 * (0.6 * wire_part + 0.4 * symbol_part)
     unread = [u for f in folios for u in f["unread"]]
     answer = {
         "ok": True,
@@ -4043,6 +4473,13 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
             "neighbours_out_of_line": count["neighbours_out_of_line"],
             "texts_far_from_symbols": count["text_far_from_symbol"],
             "texts_apart_from_labels": count["text_apart_from_label"],
+            "free_items": items,
+            "margin": count["margin"],
+            "text_overlaps": count["text_overlap"],
+            "parallel_wires": count["parallel_wires"],
+            "symbol_scale": count["symbol_scale"],
+            "missing_functions": count["missing_function"],
+            "wire_number_placeholders": count["wire_number_placeholder"],
             "flow": {"vertical": round(vertical / total, 3) if total else 0.0,
                      "horizontal": round(horizontal / total, 3) if total else 0.0},
         },
@@ -4064,9 +4501,101 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
 
 def tool_layout_check(binary: str, project: str, folio: int | None = None,
                       style: str = "auto", max_shift: float = 40, limit: int = 50,
-                      elements_dir: str | None = None, timeout: int = 180) -> dict:
+                      elements_dir: str | None = None, timeout: int = 180,
+                      verify_fixes: bool = True, verify_limit: int = 8,
+                      verify_seconds: float = 60) -> dict:
     """Score how well a project's drawing reads: straight wires, symbols in
-    line and on the grid, nothing overlapping. Read-only."""
+    line and on the grid, nothing overlapping, a clear margin, readable
+    texts. Read-only: fixes are tried on temporary copies (verify_fixes)."""
+    if not isinstance(verify_fixes, bool):
+        raise ValueError("verify_fixes must be true or false")
+    if (isinstance(verify_limit, bool) or not isinstance(verify_limit, int)
+            or verify_limit < 0):
+        raise ValueError("verify_limit must be an integer >= 0")
+    if (isinstance(verify_seconds, bool) or not isinstance(verify_seconds, (int, float))
+            or verify_seconds < 0):
+        raise ValueError("verify_seconds must be a number >= 0")
+    answer = _layout_check(binary, project, folio, style, max_shift, limit,
+                           elements_dir, timeout)
+    if verify_fixes and answer.get("ok"):
+        _verify_fixes(answer, binary, project, folio, style, max_shift,
+                      elements_dir, timeout, verify_limit, verify_seconds)
+    return answer
+
+
+def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shift,
+                  elements_dir, timeout: int, verify_limit: int,
+                  verify_seconds: float = 60) -> None:
+    """Try the answer's fixes on temporary copies and keep only those that do
+    not lower the score: "fixes" (the planned moves) as one edit, and each
+    finding's own "fix" (a route_conductor(s) or a move) on its own. A fix
+    that lowers the score is taken out and its finding says by how much; a
+    fix past verify_limit, past verify_seconds, or one whose try could not
+    run (the edit failed), is kept and marked "fix_unverified". Each try is
+    two launches of QElectroTech, so a large project takes longer a try.
+
+    Applying every suggested fix of an earlier version without checking
+    lowered a real drawing's score twice (84 -> 83, 98 -> 96, 2026-12-28)."""
+    base = answer["score"]
+    proj = Path(project).expanduser()
+    deadline = time.monotonic() + verify_seconds
+    with tempfile.TemporaryDirectory(prefix="qet-layout-") as tmp:
+        n = [0]
+
+        def score_after(ops: list):
+            n[0] += 1
+            out = Path(tmp) / f"try{n[0]}.qet"
+            edit = tool_edit(binary, str(proj), ops, str(out),
+                             elements_dir=elements_dir, timeout=timeout)
+            if not edit.get("ok") or not out.is_file():
+                return None
+            again = _layout_check(binary, str(out), folio, style, max_shift, 0,
+                                  elements_dir, timeout)
+            return again.get("score") if again.get("ok") else None
+
+        report = {"score_before": base, "tried": 0, "dropped": 0}
+        if answer.get("fixes"):
+            after = score_after(answer["fixes"])
+            report["tried"] += 1
+            report["fixes_score_after"] = after
+            if after is None:
+                report["unverified"] = report.get("unverified", 0) + 1
+            elif after < base:
+                report["dropped"] += len(answer["fixes"])
+                answer["fixes_dropped"] = answer["fixes"]
+                answer["fixes"] = []
+                for f in answer["findings"]:
+                    if (f.get("fix") or {}).get("op") == "move_element":
+                        f.pop("fix")
+                        f["fix_dropped"] = {"score_after": after}
+        tried = {}
+        for f in answer["findings"]:
+            fix = f.get("fix")
+            if not fix or fix.get("op") == "move_element":
+                continue
+            key = json.dumps(fix, sort_keys=True)
+            if key not in tried:
+                if len(tried) >= verify_limit or time.monotonic() > deadline:
+                    f["fix_unverified"] = True
+                    continue
+                tried[key] = score_after([fix])
+                report["tried"] += 1
+            after = tried[key]
+            if after is None:           # the try did not run: say so, keep it
+                f["fix_unverified"] = True
+            elif after < base:
+                f.pop("fix")
+                f["fix_dropped"] = {"score_after": after}
+                report["dropped"] += 1
+            else:
+                f["fix_score_after"] = after
+        answer["fixes_verified"] = report
+
+
+def _layout_check(binary: str, project: str, folio: int | None, style: str,
+                  max_shift: float, limit: int, elements_dir: str | None,
+                  timeout: int) -> dict:
+    """tool_layout_check without the fix verification."""
     proj = Path(project).expanduser()
     if not proj.is_file():
         raise ValueError(f"no such project: {proj}")
@@ -6019,14 +6548,25 @@ TOOLS = [
                        "running through a symbol, overlapping symbols, symbols off the "
                        "10 px grid, crossings, two of the same symbol side by side "
                        "but a few pixels out of line, "
-                       "and symbol texts far from their symbol or on another side "
-                       "than its label. \"fixes\" is the list of "
+                       "symbol texts far from their symbol or on another side "
+                       "than its label, and what a drawing office would send back: "
+                       "anything within 10 px of the frame or in the title block "
+                       "(margin), texts on texts, symbols, wires or frame lines "
+                       "(text_overlap), wires a few pixels apart that print as one "
+                       "(parallel_wires), symbols from libraries drawn at different "
+                       "scales (symbol_scale), devices with a tag but no "
+                       "description (missing_function), and wires showing the "
+                       "placeholder \"_\". \"fixes\" is the list of "
                        "move_element operations that removes the jogs, off-grid "
                        "symbols and crooked rows, one move per symbol, planned together: pass the whole "
                        "list to one qet_edit call (folio counted from 0, as qet_edit "
                        "counts; findings report \"folio\" counted from 1). Run it "
                        "after drawing, apply \"fixes\", run it again. "
-                       "One QElectroTech launch; read-only, nothing is saved.",
+                       "Every fix offered has been tried on a temporary copy: one "
+                       "that lowered the score is taken out (\"fix_dropped\"), and "
+                       "\"fixes_verified\" says how many were tried. Read-only, "
+                       "nothing is saved; one QElectroTech launch, plus two per fix "
+                       "tried (verify_fixes false skips them).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -6046,6 +6586,15 @@ TOOLS = [
                                          "counts them all"},
                 "elements_dir": {"type": "string"},
                 "timeout": {"type": "integer", "default": 180},
+                "verify_fixes": {"type": "boolean", "default": True,
+                                 "description": "try each fix on a temporary copy "
+                                                "and drop those that lower the score"},
+                "verify_limit": {"type": "integer", "default": 8,
+                                 "description": "the most findings' fixes to try; "
+                                                "later ones are marked fix_unverified"},
+                "verify_seconds": {"type": "number", "default": 60,
+                                   "description": "stop trying fixes after this long; "
+                                                  "the rest are marked fix_unverified"},
             },
             "required": ["project"],
         },
@@ -6053,7 +6602,10 @@ TOOLS = [
                                                a.get("style", "auto"),
                                                a.get("max_shift", 40), a.get("limit", 50),
                                                a.get("elements_dir"),
-                                               a.get("timeout", 180)),
+                                               a.get("timeout", 180),
+                                               a.get("verify_fixes", True),
+                                               a.get("verify_limit", 8),
+                                               a.get("verify_seconds", 60)),
     },
     {
         "name": "qet_element_build",

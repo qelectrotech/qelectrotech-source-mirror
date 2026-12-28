@@ -4218,6 +4218,304 @@ class NeighbourAndTextLayoutRules(unittest.TestCase):
         self.assertEqual(a["summary"]["texts_far_from_symbols"], 1)
 
 
+def _two_term(uuid, x, y, span=60, label="", texts=None, linktype="simple", w=40):
+    """A vertical two-terminal symbol for the sheet rules: terminals at
+    y -/+ span/2, facing north and south."""
+    sym = _sym(uuid, x, y, w=w, h=span + 20, label=label)
+    sym["linktype"] = linktype
+    sym["tpos"] = [{"x": x, "y": y - span / 2, "facing": "n"},
+                   {"x": x, "y": y + span / 2, "facing": "s"}]
+    if texts is not None:           # None: as a build without text boxes
+        sym["texts"] = texts
+    return sym
+
+
+def _stext(index, info, left, top, right, bottom, source="info"):
+    """A symbol text as elementTextGeometry reports it (padding included)."""
+    return {"index": index, "source": source, "info": info,
+            "box": {"left": left, "top": top, "right": right, "bottom": bottom}}
+
+
+A4_BORDER = {"columns": "17", "column-width": "60", "rows": "8", "row-height": "80",
+             "display-columns": "true", "display-rows": "true"}
+
+
+class SheetLayoutRules(unittest.TestCase):
+    """margin, text_overlap, parallel_wires, symbol_scale, missing_function and
+    wire_number_placeholder (MCP-DRAWING-QUALITY Q1), on made-up geometry."""
+
+    RULES = ("margin", "text_overlap", "parallel_wires", "symbol_scale",
+             "missing_function", "wire_number_placeholder")
+
+    def folio(self, elements=(), conductors=(), **extra):
+        return m._layout_folio({"folio": 0, "elements": list(elements),
+                                "conductors": list(conductors), **extra}, 40)
+
+    def findings(self, *a, **k):
+        return [f for f in self.folio(*a, **k)["findings"] if f["rule"] in self.RULES]
+
+    def rules(self, *a, **k):
+        return sorted(f["rule"] for f in self.findings(*a, **k))
+
+    # -- the drawing area
+    def test_drawing_area_from_the_border(self):
+        self.assertEqual(m._drawing_area(A4_BORDER), (25.0, 25.0, 1045.0, 665.0))
+        hidden = dict(A4_BORDER, **{"display-rows": "false", "display-columns": "false"})
+        self.assertEqual(m._drawing_area(hidden), (5.0, 5.0, 1025.0, 645.0))
+        self.assertIsNone(m._drawing_area(None))
+        self.assertIsNone(m._drawing_area({"columns": "x"}))
+
+    # -- margin
+    def test_symbol_near_the_edge_is_flagged_and_dirty(self):
+        # the drawing (terminals at x 40, 6 px either side), not the
+        # declared box, is what must stay 10 px inside x 25
+        r = self.folio([_two_term("A", 40, 300)], border=A4_BORDER)
+        [f] = [f for f in r["findings"] if f["rule"] == "margin"]
+        self.assertEqual((f["what"], f["edge"]), ("symbol", "w"))
+        self.assertIn("A", r["dirty_symbols"])
+
+    def test_clear_of_the_edge_is_not(self):
+        self.assertEqual(self.rules([_two_term("A", 100, 300)], border=A4_BORDER), [])
+        # a declared box reaching the edge is room for texts, not drawing
+        self.assertEqual(self.rules([_two_term("A", 50, 300, w=80)], border=A4_BORDER), [])
+
+    def test_free_text_into_the_title_block(self):
+        t = {"index": 0, "uuid": "{t}", "x": 40, "y": 640, "text": "line one\nline two"}
+        r = self.folio(border=A4_BORDER, texts=[t], shapes=[])
+        [f] = r["findings"]
+        self.assertEqual((f["rule"], f["what"], f["edge"]), ("margin", "free text", "outside"))
+        self.assertEqual((r["items"], r["dirty_items"]), (1, {"{t}"}))
+
+    def test_shape_box_is_read_without_its_pad(self):
+        # a rectangle drawn from x 33, 8 px in: reported from 33 - 6.5 = 26.5
+        sh = {"index": 0, "uuid": "{s}", "name": "rectangle", "left": 26.5, "top": 33.5,
+              "right": 1016.5, "bottom": 526.5}
+        [f] = self.findings(border=A4_BORDER, shapes=[sh])
+        self.assertEqual((f["rule"], f["what"], f["edge"]), ("margin", "shape", "w"))
+        sh["left"] = 83.5
+        self.assertEqual(self.findings(border=A4_BORDER, shapes=[sh]), [])
+
+    def test_no_border_no_margin_rule(self):
+        self.assertEqual(self.rules([_two_term("A", 0, 0)]), [])
+
+    # -- text_overlap
+    def test_label_and_function_drawn_apart_do_not_overlap(self):
+        """Real boxes of -Q1 on the 2026-12-28 drawing: the item boxes
+        overlap by their padding, the glyphs do not."""
+        texts = [_stext(0, "label", 122, 74, 151, 96), _stext(1, "function", 122, 86, 198.5, 105)]
+        self.assertEqual(self.rules([_two_term("Q", 110, 90, label="-Q1", texts=texts)]), [])
+
+    def test_two_texts_on_top_of_each_other(self):
+        texts = [_stext(0, "label", 122, 74, 151, 96), _stext(1, "function", 122, 78, 198, 100)]
+        [f] = self.findings([_two_term("Q", 110, 90, label="-Q1", texts=texts)])
+        self.assertEqual((f["rule"], f["over"]), ("text_overlap", "text"))
+
+    def test_text_across_another_symbols_body(self):
+        a = _two_term("A", 100, 100, label="-A", texts=[
+            _stext(0, "label", 110, 90, 140, 112), _stext(1, "function", 110, 100, 200, 120)])
+        b = _two_term("B", 160, 100, label="-B", texts=[_stext(0, "label", 170, 90, 200, 112),
+                                                        _stext(1, "function", 170, 120, 220, 140)])
+        found = self.findings([a, b])
+        self.assertIn(("text_overlap", "symbol"), [(f["rule"], f.get("over")) for f in found])
+
+    def test_text_in_a_neighbours_declared_box_but_off_its_body_is_fine(self):
+        """Terminal blocks 20 px apart: the number sits in the next block's
+        declared box, clear of what is drawn."""
+        a = _two_term("A", 170, 500, span=20, w=20, linktype="terminal",
+                      texts=[_stext(0, "designation", 174, 486, 187, 504)])
+        b = _two_term("B", 190, 500, span=20, w=20, linktype="terminal")
+        self.assertEqual(self.rules([a, b]), [])
+
+    def test_frame_label_on_the_frame_line(self):
+        sh = {"index": 0, "uuid": "{f}", "name": "rectangle", "left": 23.5, "top": 19.5,
+              "right": 1016.5, "bottom": 551.5}           # drawn 30,26 - 1010,545
+        t = {"index": 0, "uuid": "{t}", "x": 880, "y": 532, "text": "+CB  Control box"}
+        found = self.findings(texts=[t], shapes=[sh])
+        self.assertEqual([(f["rule"], f["over"]) for f in found], [("text_overlap", "shape line")])
+        t["y"] = 30                                        # inside the corner
+        self.assertEqual(self.findings(texts=[t], shapes=[sh]), [])
+
+    def test_free_text_across_a_wire(self):
+        t = {"index": 0, "uuid": "{t}", "x": 80, "y": 90, "text": "a note"}
+        w = _wire("W", "A", "B", [(100, 50), (100, 150)])
+        found = self.findings(conductors=[w], texts=[t], shapes=[])
+        self.assertEqual([(f["rule"], f["over"]) for f in found], [("text_overlap", "wire")])
+
+    # -- parallel_wires
+    def test_one_potential_drawn_twice_five_px_apart(self):
+        """The rev 6 case: a wire from -Q3 drawn 5 px off the rail -Q3 feeds."""
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        w2 = _wire("W2", "A", "D", [(150, 205), (400, 205)])
+        w2["ends"][0] = w1["ends"][0]                       # both from A terminal 1
+        [f] = self.findings(conductors=[w1, w2])
+        self.assertEqual((f["rule"], f["distance"], f["same_potential"]),
+                         ("parallel_wires", 5.0, True))
+
+    def test_other_potentials_only_when_they_print_as_one(self):
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        harness = _wire("W2", "C", "D", [(150, 205), (400, 205)])
+        self.assertEqual(self.findings(conductors=[w1, harness]), [])
+        touching = _wire("W3", "E", "F", [(150, 202), (400, 202)])
+        [f] = self.findings(conductors=[w1, touching])
+        self.assertEqual((f["distance"], f["same_potential"]), (2.0, False))
+
+    def test_wires_on_one_rail_or_a_grid_step_apart_are_fine(self):
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        for y in (200, 210):
+            with self.subTest(y=y):
+                w2 = _wire("W2", "C", "D", [(150, y), (400, y)])
+                self.assertEqual(self.findings(conductors=[w1, w2]), [])
+
+    def test_short_side_by_side_run_is_fine(self):
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        w2 = _wire("W2", "C", "D", [(295, 205), (400, 205)])     # 5 px of overlap
+        self.assertEqual(self.findings(conductors=[w1, w2]), [])
+
+    # -- symbol_scale
+    def test_one_symbol_at_another_scale(self):
+        syms = [_two_term(u, 100 + 60 * i, 300, span=40, label="-" + u) for i, u in enumerate("ABCD")]
+        syms.append(_two_term("BIG", 400, 300, span=60, label="-K2"))
+        r = self.folio(syms)
+        [f] = [f for f in r["findings"] if f["rule"] == "symbol_scale"]
+        self.assertEqual((f["severity"], f["element"], f["span"], f["usual"]),
+                         ("info", "BIG", 60.0, 40.0))
+        self.assertNotIn("BIG", r["dirty_symbols"])       # info: not scored
+
+    def test_untagged_items_do_not_set_the_usual_scale(self):
+        syms = [_two_term(u, 100 + 60 * i, 300, span=60, label="-" + u) for i, u in enumerate("ABC")]
+        syms += [_two_term(f"m{i}", 100 + 20 * i, 500, span=20) for i in range(9)]
+        self.assertEqual([f for f in self.findings(syms) if f["rule"] == "symbol_scale"], [])
+
+    def test_one_family_and_terminal_blocks_are_fine(self):
+        syms = [_two_term(u, 100 + 60 * i, 300, label="-" + u, texts=None)
+                for i, u in enumerate("ABCD")]
+        syms += [_two_term(f"X{i}", 400 + 20 * i, 500, span=20, w=20, linktype="terminal",
+                           label=f"-X1:{i}") for i in range(4)]
+        self.assertEqual([f for f in self.findings(syms) if f["rule"] == "symbol_scale"], [])
+
+    def test_too_few_symbols_to_compare(self):
+        self.assertEqual(self.findings([_two_term("A", 100, 300, span=40, label="-A"),
+                                        _two_term("B", 200, 300, span=80, label="-B")]), [])
+
+    # -- missing_function
+    def test_tag_with_nothing_else(self):
+        texts = [_stext(0, "label", 122, 74, 151, 96), _stext(1, "", 80, 50, 90, 60, source="text")]
+        [f] = self.findings([_two_term("A", 110, 90, label="-Q1", texts=texts)])
+        self.assertEqual((f["rule"], f["label"]), ("missing_function", "-Q1"))
+
+    def test_tag_with_function_or_left_out(self):
+        texts = [_stext(0, "label", 122, 74, 151, 96), _stext(1, "function", 122, 86, 198, 105)]
+        cases = [_two_term("A", 110, 90, label="-Q1", texts=texts),
+                 _two_term("S", 110, 300, label="-K1", linktype="slave",
+                           texts=[_stext(0, "label", 122, 284, 151, 306)]),
+                 _two_term("U", 300, 300, label="", texts=[])]
+        unread = _two_term("R", 300, 500, label="-K9")       # an older build: no text boxes
+        self.assertEqual(self.findings(cases + [unread]), [])
+
+    # -- wire_number_placeholder
+    def test_placeholder_number_is_info_and_does_not_lower_the_score(self):
+        w = _wire("W", "A", "B", [(100, 100), (100, 200)])
+        w.update(num="_", shown="true")
+        r = self.folio(conductors=[w])
+        self.assertEqual([f["rule"] for f in r["findings"]], ["wire_number_placeholder"])
+        self.assertEqual(r["dirty_wires"], set())
+        w["shown"] = "false"
+        self.assertEqual(self.folio(conductors=[w])["findings"], [])
+
+    # -- score
+    def test_free_items_weigh_in_only_when_there_are_some(self):
+        base = self.folio([_two_term("A", 100, 300)])
+        self.assertEqual(m._layout_answer([base], "iec", 50)["score"], 100)
+        t = {"index": 0, "uuid": "{t}", "x": 40, "y": 640, "text": "into the title block"}
+        r = self.folio([_two_term("A", 100, 300)], border=A4_BORDER, texts=[t], shapes=[])
+        self.assertEqual(m._layout_answer([r], "iec", 50)["score"], 80)
+
+
+class LayoutFixVerification(unittest.TestCase):
+    """Fixes are tried on a copy; one that lowers the score is dropped."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.qet = Path(self.tmp.name) / "p.qet"
+        self.qet.write_text("<project><diagram/></project>", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_check(self, first, scores, **kw):
+        """first: the answer of the check itself; scores: what each try
+        scores, keyed by the first op of the edit."""
+        tries = []
+
+        def check(binary, project, *a):
+            return first if project == str(self.qet) else {"ok": True, "score": tries[-1]}
+
+        def edit(binary, project, ops, output, **k):
+            tries.append(scores[ops[0]["op"] + ops[0].get("element", "")])
+            Path(output).write_text("x", encoding="utf-8")
+            return {"ok": True}
+        with mock.patch.object(m, "_layout_check", check), mock.patch.object(m, "tool_edit", edit):
+            return m.tool_layout_check("qet", str(self.qet), **kw), tries
+
+    def answer(self):
+        move = {"op": "move_element", "folio": 0, "element": "A", "dx": 3, "dy": 0}
+        return {"ok": True, "score": 90, "fixes": [move],
+                "findings": [{"rule": "avoidable_bend", "fix": dict(move)},
+                             {"rule": "crossing_at_symbol",
+                              "fix": {"op": "route_conductors", "folio": 0, "conductors": ["a"]}},
+                             {"rule": "extra_bends",
+                              "fix": {"op": "route_conductor", "folio": 0, "conductor": "b"}}]}
+
+    def test_a_fix_that_lowers_the_score_is_dropped(self):
+        r, tries = self.run_check(self.answer(), {"move_elementA": 100, "route_conductors": 85,
+                                                  "route_conductor": 90})
+        self.assertEqual(len(tries), 3)
+        self.assertEqual(len(r["fixes"]), 1)
+        crossing, bends = r["findings"][1], r["findings"][2]
+        self.assertNotIn("fix", crossing)
+        self.assertEqual(crossing["fix_dropped"], {"score_after": 85})
+        self.assertEqual(bends["fix_score_after"], 90)
+        self.assertEqual(r["fixes_verified"], {"score_before": 90, "tried": 3, "dropped": 1,
+                                               "fixes_score_after": 100})
+
+    def test_planned_moves_that_lower_it_are_all_dropped(self):
+        r, _ = self.run_check(self.answer(), {"move_elementA": 80, "route_conductors": 95,
+                                              "route_conductor": 95})
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual(len(r["fixes_dropped"]), 1)
+        self.assertEqual(r["findings"][0]["fix_dropped"], {"score_after": 80})
+
+    def test_limit_and_switch_off(self):
+        r, tries = self.run_check(self.answer(), {"move_elementA": 100, "route_conductors": 95,
+                                                  "route_conductor": 95}, verify_limit=1)
+        self.assertTrue(r["findings"][2]["fix_unverified"])
+        self.assertEqual(len(tries), 2)
+        r, tries = self.run_check(self.answer(), {}, verify_fixes=False)
+        self.assertEqual(tries, [])
+        self.assertNotIn("fixes_verified", r)
+
+    def test_time_budget(self):
+        """Out of time: the planned moves (tried first) are still verified,
+        each finding's own fix is kept unverified."""
+        r, tries = self.run_check(self.answer(), {"move_elementA": 100}, verify_seconds=0)
+        self.assertEqual(len(tries), 1)
+        self.assertTrue(all(f.get("fix_unverified") for f in r["findings"][1:]))
+
+    def test_a_try_that_cannot_run_keeps_the_fix_unverified(self):
+        r, _ = self.run_check(self.answer(), {"move_elementA": None, "route_conductors": None,
+                                              "route_conductor": None})
+        self.assertEqual(len(r["fixes"]), 1)
+        self.assertEqual(r["fixes_verified"]["unverified"], 1)
+        self.assertTrue(all(f.get("fix_unverified") for f in r["findings"][1:]))
+        self.assertEqual(r["fixes_verified"]["dropped"], 0)
+
+    def test_bad_arguments(self):
+        for kw in ({"verify_fixes": "yes"}, {"verify_limit": -1}, {"verify_limit": True},
+                   {"verify_seconds": -1}, {"verify_seconds": "60"}):
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                m.tool_layout_check("qet", str(self.qet), **kw)
+
+
 class StandardSymbols(unittest.TestCase):
     def test_absent_listed_and_broken(self):
         with tempfile.TemporaryDirectory() as d:
@@ -6598,6 +6896,101 @@ class LayoutIntegration(unittest.TestCase):
         self.assertEqual(self.check(drawn, folio=1)["summary"]["folios"], 1)
         r = m.tool_layout_check(BINARY, drawn, folio=5, elements_dir=ELEMENTS)
         self.assertFalse(r["ok"])
+
+
+SOURCE_40 = ("common://10_electric/10_allpole/392_generators_sources/"
+             "70_voltage_current_sources/courant_o.elmt")
+SOURCE_60 = ("common://10_electric/10_allpole/392_generators_sources/"
+             "10_generators/dynamotachymtrique.elmt")
+
+
+@needs_elements
+class LayoutQualityIntegration(unittest.TestCase):
+    """The sheet rules on a project QElectroTech saved: each fault drawn on
+    purpose, through the same ops an assistant uses, is reported; the
+    same thing drawn properly is not (MCP-DRAWING-QUALITY Q1)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sb = Sandbox()
+        ops = [
+            # margin: a symbol drawn 9 px from the left edge of the drawing area
+            # (its terminals at x 40, the edge at x 25)
+            {"op": "add_element", "id": "edge", "folio": 0, "path": COIL, "x": 40, "y": 200},
+            # text_overlap: a frame, its label on its bottom line, one inside
+            {"op": "add_shape", "folio": 0, "shape": "rectangle",
+             "x1": 300, "y1": 100, "x2": 700, "y2": 300},
+            {"op": "add_text", "folio": 0, "text": "ON THE LINE", "x": 600, "y": 290},
+            {"op": "add_text", "folio": 0, "text": "INSIDE", "x": 310, "y": 105},
+            # a note running into the title block
+            {"op": "add_text", "folio": 0, "text": "one\ntwo\nthree", "x": 100, "y": 630},
+            # missing_function: tagged, nothing else; and tagged with a function
+            {"op": "add_element", "id": "bare", "folio": 0, "path": COIL, "x": 200, "y": 400},
+            {"op": "set_label", "folio": 0, "element": "$bare", "label": "-K1"},
+            {"op": "add_element", "id": "told", "folio": 0, "path": COIL, "x": 400, "y": 400},
+            {"op": "set_label", "folio": 0, "element": "$told", "label": "-K2"},
+            {"op": "set_info", "folio": 0, "element": "$told", "key": "function",
+             "value": "Pump relay"},
+            {"op": "add_element_text", "folio": 0, "element": "$told", "source": "info",
+             "value": "function", "x": 20, "y": 10},
+            # symbol_scale: three 40 px sources and one 60 px generator, tagged
+            *[op for i in range(3) for op in (
+                {"op": "add_element", "id": f"s{i}", "folio": 0, "path": SOURCE_40,
+                 "x": 600 + 60 * i, "y": 400},
+                {"op": "set_label", "folio": 0, "element": f"$s{i}", "label": f"-G{i}"})],
+            {"op": "add_element", "id": "big", "folio": 0, "path": SOURCE_60, "x": 800, "y": 400},
+            {"op": "set_label", "folio": 0, "element": "$big", "label": "-G9"},
+            # parallel_wires: two wires from one terminal, one 5 px below the other
+            {"op": "add_element", "id": "a", "folio": 0, "path": TERMINAL, "x": 150, "y": 500},
+            {"op": "add_element", "id": "b", "folio": 0, "path": TERMINAL, "x": 400, "y": 600},
+            {"op": "add_element", "id": "c", "folio": 0, "path": TERMINAL, "x": 500, "y": 600},
+            {"op": "add_conductor", "folio": 0, "from": "$a", "from_terminal": 2,
+             "to": "$b", "to_terminal": 0},
+            {"op": "add_conductor", "folio": 0, "from": "$a", "from_terminal": 2,
+             "to": "$c", "to_terminal": 0},
+            {"op": "set_conductor_path", "folio": 0, "from": "$a", "from_terminal": 2,
+             "to": "$b", "to_terminal": 0, "corners": "150,550;400,550"},
+            {"op": "set_conductor_path", "folio": 0, "from": "$a", "from_terminal": 2,
+             "to": "$c", "to_terminal": 0, "corners": "150,555;500,555"},
+        ]
+        r = cls.sb.edit(cls.sb.new(), ops, out="sheet.qet")
+        assert r["ok"], r.get("hint")
+        cls.result = m.tool_layout_check(BINARY, r["output"], elements_dir=ELEMENTS,
+                                         limit=500, verify_fixes=False)
+        assert cls.result["ok"], cls.result.get("hint")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.sb.close()
+
+    def found(self, rule):
+        return [f for f in self.result["findings"] if f["rule"] == rule]
+
+    def test_margin(self):
+        whats = sorted((f["what"], f["edge"]) for f in self.found("margin"))
+        self.assertIn(("symbol", "w"), whats)
+        self.assertIn(("free text", "outside"), whats)
+        self.assertEqual(len(whats), 2, whats)
+
+    def test_frame_label_on_its_line_only(self):
+        lines = [f for f in self.found("text_overlap") if f["over"] == "shape line"]
+        self.assertEqual(len(lines), 1, self.found("text_overlap"))
+
+    def test_missing_function(self):
+        # -K2 shows its function; the untagged symbols are not devices
+        self.assertEqual({f["label"] for f in self.found("missing_function")},
+                         {"-K1", "-G0", "-G1", "-G2", "-G9"})
+
+    def test_symbol_scale(self):
+        [f] = self.found("symbol_scale")
+        self.assertEqual((f["label"], f["span"], f["usual"]), ("-G9", 60.0, 40.0))
+
+    def test_parallel_wires(self):
+        [f] = self.found("parallel_wires")
+        self.assertEqual((f["distance"], f["same_potential"]), (5.0, True))
+
+    def test_placeholder_numbers_counted(self):
+        self.assertEqual(len(self.found("wire_number_placeholder")), 2)
 
 
 @needs_elements
