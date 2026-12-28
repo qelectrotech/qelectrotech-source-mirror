@@ -4798,6 +4798,7 @@ class LayoutFixVerification(unittest.TestCase):
                                                   "route_conductor": 95}, verify_limit=1)
         self.assertTrue(r["findings"][2]["fix_unverified"])
         self.assertEqual(len(tries), 2)
+        self.assertEqual(r["fixes_verified"]["unverified"], 1)
         r, tries = self.run_check(self.answer(), {}, verify_fixes=False)
         self.assertEqual(tries, [])
         self.assertNotIn("fixes_verified", r)
@@ -4813,7 +4814,7 @@ class LayoutFixVerification(unittest.TestCase):
         r, _ = self.run_check(self.answer(), {"move_elementA": None, "route_conductors": None,
                                               "route_conductor": None})
         self.assertEqual(len(r["fixes"]), 1)
-        self.assertEqual(r["fixes_verified"]["unverified"], 1)
+        self.assertEqual(r["fixes_verified"]["unverified"], 3)   # the moves, two routes
         self.assertTrue(all(f.get("fix_unverified") for f in r["findings"][1:]))
         self.assertEqual(r["fixes_verified"]["dropped"], 0)
 
@@ -4882,7 +4883,8 @@ class LayoutFixVerification(unittest.TestCase):
                          (3, 0))
 
     def moves_check(self, moves, bad, shapes_without_uuid=False, resaved=None,
-                    fail=lambda ops: False, extra=(), warnings=0, own_split=0, same_score=False, **kw):
+                    fail=lambda ops: False, extra=(), warnings=0, own_split=0, same_score=False, score_of=None,
+                    **kw):
         """Planned moves only; a try is worse when it holds a move in bad, and
         does not run when fail(ops) says so."""
         first = {"ok": True, "score": 90,
@@ -4901,6 +4903,8 @@ class LayoutFixVerification(unittest.TestCase):
         def edit(binary, project, ops, output, **k):
             hit = sum(mv["element"] in bad for mv in ops)
             score = (first["score"] if same_score else 95) - 15 * hit
+            if score_of:
+                score = score_of([mv["element"] for mv in ops])
             tries.append({"ok": True, "score": score,
                           "summary": {"score_exact": float(score),
                                       "warnings": warnings + own_split, "crossings": 0,
@@ -4956,26 +4960,46 @@ class LayoutFixVerification(unittest.TestCase):
         self.assertEqual([f.get("fix_dropped") for f in r["findings"]],
                          [None, {"score_after": 80}, None, {"score_after": 80}])
 
-    def test_moves_out_of_time_are_kept_unverified(self):
-        """The whole plan is tried first whatever the time; what is left to
-        sort out after the deadline is kept, not dropped."""
+    def test_moves_out_of_time_are_dropped_untried(self):
+        """The whole plan is tried first whatever the time and scored worse;
+        folios left to sort out after the deadline are part of that worse
+        set, so they are not returned, and are told apart from proven ones."""
         moves = [self.move(0, "A"), self.move(1, "B")]
         r, tries = self.moves_check(moves, {"B"}, verify_seconds=0)
         self.assertEqual(len(tries), 1)
-        self.assertEqual(len(r["fixes"]), 2)
-        self.assertEqual(r.get("fixes_dropped"), [])
-        self.assertTrue(all(f.get("fix_unverified") for f in r["findings"]))
-        self.assertEqual(r["fixes_verified"]["unverified"], 2)
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual([f["fix_dropped"] for f in r["findings"]],
+                         [{"untried": True}, {"untried": True}])
+        self.assertEqual((r["fixes_verified"]["dropped"],
+                          r["fixes_verified"]["dropped_untried"]), (0, 2))
         self.assertIsNone(r["fixes_verified"]["fixes_score_after"])
 
-    def test_moves_whose_try_cannot_run_are_kept_unverified(self):
+    def test_a_folio_whose_try_cannot_run_is_dropped_untried(self):
         moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
         # B's own try fails; the whole plan's (with A) runs
         r, _ = self.moves_check(moves, {"A"}, fail=lambda e: "B" in e and "A" not in e)
-        self.assertEqual([mv["element"] for mv in r["fixes"]], ["B", "C"])
-        self.assertTrue(r["findings"][1].get("fix_unverified"))
-        self.assertNotIn("fix_unverified", r["findings"][2])
-        self.assertIsNone(r["fixes_verified"]["fixes_score_after"])
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["C"])
+        self.assertEqual(r["findings"][1]["fix_dropped"], {"untried": True})
+        self.assertEqual(r["fixes_verified"]["fixes_score_after"], 95)
+
+    def test_each_folio_is_judged_against_the_moves_kept(self):
+        """A alone: 95. A and B: 92, better than the drawing's 90 but worse
+        than A alone, so B goes."""
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        r, _ = self.moves_check(moves, set(), score_of=self._ab_scores())
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A"])
+        self.assertEqual(r["findings"][1]["fix_dropped"], {"score_after": 92})
+
+    @staticmethod
+    def _ab_scores():
+        seen = []
+
+        def score(e):
+            seen.append(e)
+            if len(seen) == 1:
+                return 85               # the whole plan, first: worse
+            return 95 if e == ["A"] else 92
+        return score
 
     def test_a_try_s_own_split_rows_do_not_count_against_it(self):
         r, _ = self.moves_check([self.move(0, "A"), self.move(1, "B")], set(),
@@ -5005,6 +5029,18 @@ class LayoutFixVerification(unittest.TestCase):
         self.assertEqual(len(r["fixes"]), 1)
         r, _ = self.moves_check(moves, {"A"}, shapes_without_uuid=False, resaved=low)
         self.assertEqual(r["fixes"], [])
+
+    def test_nothing_to_try_launches_nothing(self):
+        """No planned move and no route fix: no re-saved copy either."""
+        resaves = []
+        with mock.patch.object(m, "_layout_check",
+                               lambda *a: {"ok": True, "score": 90, "fixes": [],
+                                           "findings": [{"rule": "margin"}]}), \
+                mock.patch.object(m, "_shapes_without_uuid", lambda *a: True), \
+                mock.patch.object(m, "_resave", lambda *a: resaves.append(a) or False):
+            r = m.tool_layout_check("qet", str(self.qet))
+        self.assertEqual(resaves, [])
+        self.assertNotIn("fixes_verified", r)
 
     def test_shapes_without_uuid_are_seen_in_the_file(self):
         with_uuid = Path(self.tmp.name) / "u.qet"

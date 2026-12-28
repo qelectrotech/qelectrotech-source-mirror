@@ -4921,6 +4921,10 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
     base = answer["score"]
     base_faults = faults(answer)
     judged = answer
+    if not answer.get("fixes") and not any(
+            (f.get("fix") or {}).get("op") not in (None, "move_element")
+            for f in answer.get("findings") or []):
+        return                      # nothing to try
     # A file with shapes saved without a uuid is read differently once
     # re-saved (as every try is): judge the tries against a re-saved copy.
     if _shapes_without_uuid(proj, binary):
@@ -4970,12 +4974,16 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
     def key(mv: dict) -> str:
         return json.dumps(mv, sort_keys=True)
 
-    def worse_moves(again: dict) -> bool:
-        """Worse, for planned moves: a try's re-check plans moves of its
+    def move_faults(again: dict) -> tuple:
+        """A try's faults, for planned moves: its re-check plans moves of its
         own, and the rows that plan alone would split are not crooked yet."""
         a = faults(again)
-        return worse({"summary": {"score_exact": -a[0], "warnings": a[1] - split_of(again),
-                                  "crossings": a[2]}}, moves_base)
+        return (a[0], a[1] - split_of(again), a[2])
+
+    def worse_moves(again: dict, b: tuple = moves_base) -> bool:
+        a = move_faults(again)
+        return worse({"summary": {"score_exact": -a[0], "warnings": a[1],
+                                  "crossings": a[2]}}, b)
 
     report = {"score_before": base, "tried": 0, "dropped": 0}
     if answer.get("fixes"):
@@ -4992,64 +5000,64 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
         elif worse_moves(again):
             # Find the folios whose moves make it worse, so that one bad
             # move does not cost every folio's. A folio's moves are planned
-            # together (a row snapped as one) and stay together. A folio out
-            # of time, or whose try did not run, is kept unverified, as any
-            # other fix is.
-            kept, unknown, bad = [], [], {}
+            # together (a row snapped as one) and stay together, and each
+            # folio is judged against the moves kept so far. A folio not
+            # tried (out of time, or its try did not run) is part of a set
+            # measured worse, so it is dropped too, marked "untried".
+            kept, untried, bad = [], [], {}
+            ref = moves_base
             groups = [[mv for mv in moves if mv.get("folio") == fo]
                       for fo in dict.fromkeys(mv.get("folio") for mv in moves)]
             if len(groups) == 1:
                 bad = {key(mv): after for mv in moves}
                 groups = []
+            report["fixes_score_after"] = None
             for group in groups:
-                if time.monotonic() > deadline:
-                    unknown += group
-                    continue
-                trial = score_after(kept + group)
-                report["tried"] += 1
+                trial = None
+                if time.monotonic() <= deadline:
+                    trial = score_after(kept + group)
+                    report["tried"] += 1
                 if trial is None:
-                    unknown += group
-                elif not worse_moves(trial):
+                    untried += group
+                elif not worse_moves(trial, ref):
                     kept += group
+                    ref = move_faults(trial)
                     report["fixes_score_after"] = trial["score"]
                 else:
                     bad.update((key(mv), trial["score"]) for mv in group)
-            if not kept or unknown:
-                # the score of exactly the moves returned is not known
-                report["fixes_score_after"] = after if not kept and not unknown else None
-            answer["fixes"] = [mv for mv in moves if key(mv) not in bad]
-            answer["fixes_dropped"] = [mv for mv in moves if key(mv) in bad]
+            gone = set(bad) | {key(mv) for mv in untried}
+            answer["fixes"] = [mv for mv in moves if key(mv) not in gone]
+            answer["fixes_dropped"] = [mv for mv in moves if key(mv) in gone]
             report["dropped"] += len(bad)
-            if unknown:
-                report["unverified"] = report.get("unverified", 0) + len(unknown)
-            unsure = {key(mv) for mv in unknown}
+            if untried:
+                report["dropped_untried"] = len(untried)
             for f in answer["findings"]:
                 fix = f.get("fix") or {}
-                if fix.get("op") != "move_element":
+                if fix.get("op") != "move_element" or key(fix) not in gone:
                     continue
-                if key(fix) in bad:
-                    f.pop("fix")
-                    f["fix_dropped"] = {"score_after": bad[key(fix)]}
-                elif key(fix) in unsure:
-                    f["fix_unverified"] = True
-            if bad:
+                f.pop("fix")
+                f["fix_dropped"] = ({"score_after": bad[key(fix)]} if key(fix) in bad
+                                    else {"untried": True})
+            if gone:
                 _drop_unsplit_rows(answer, split)
     tried = {}
     for f in answer["findings"]:
         fix = f.get("fix")
         if not fix or fix.get("op") == "move_element":
             continue
-        key = json.dumps(fix, sort_keys=True)
-        if key not in tried:
+        k = key(fix)
+        if k not in tried:
             if len(tried) >= verify_limit or time.monotonic() > deadline:
                 f["fix_unverified"] = True
+                report["unverified"] = report.get("unverified", 0) + 1
                 continue
-            tried[key] = score_after([fix])
+            tried[k] = score_after([fix])
             report["tried"] += 1
-        again = tried[key]
+        again = tried[k]
         after = again["score"] if again else None
         if after is None:           # the try did not run: say so, keep it
             f["fix_unverified"] = True
+            report["unverified"] = report.get("unverified", 0) + 1
         elif worse(again):
             f.pop("fix")
             f["fix_dropped"] = {"score_after": after}
@@ -7131,8 +7139,9 @@ TOOLS = [
                                                   "after this long; the rest are marked "
                                                   "fix_unverified. The planned moves "
                                                   "(\"fixes\") are always tried as a "
-                                                  "whole; sorting out which of them "
-                                                  "make it worse stops here too; "
+                                                  "whole; sorting out which folios' "
+                                                  "make it worse stops here too, and "
+                                                  "folios left untried lose theirs; "
                                                   "verify_fixes=false skips all tries"},
             },
             "required": ["project"],

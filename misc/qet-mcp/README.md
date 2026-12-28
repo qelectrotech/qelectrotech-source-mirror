@@ -513,10 +513,11 @@ it gave); `fixes_verified` counts what was tried. Up to `verify_limit` (8)
 findings' fixes are tried within `verify_seconds` (60); later ones, and any
 whose try could not run, are kept and marked `fix_unverified`. A finding's
 move is one of `fixes` and is judged with them, not on its own. When `fixes`
-together score worse, they are tried again a folio at a time, and only the
-folios whose moves make it worse lose them (`fixes_dropped`); folios not tried
-within `verify_seconds` keep theirs, unverified, and `fixes_score_after` is
-then empty. A file with shapes
+together score worse, they are tried again a folio at a time, each against
+the moves kept so far, and only the folios whose moves make it worse lose them
+(`fixes_dropped`). A folio not tried (out of `verify_seconds`, or its try did
+not run) is part of a set measured worse, so it loses its moves too, marked
+`"untried"` and counted in `dropped_untried`. A file with shapes
 saved without a uuid is judged against a re-saved copy. Each try is two
 launches of QElectroTech: about 2 s on a small project, minutes on a large
 one, so `verify_fixes: false` skips it. Over the 27 shipped examples, no fix
