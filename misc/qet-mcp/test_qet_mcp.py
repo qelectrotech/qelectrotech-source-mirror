@@ -583,6 +583,11 @@ class EditValidation(unittest.TestCase):
                                     "side": "below", "gap": 60}],
             "align_terminal": two + [{"op": "align_terminal", "folio": "$f", "element": "$e2",
                                       "terminal": 0, "to": "$e", "to_terminal": 1}],
+            "add_location_frame": [f, {"op": "add_location_frame", "folio": "$f", "left": 100,
+                                       "top": 100, "right": 300, "bottom": 200,
+                                       "designation": "+CB"}],
+            "add_text_table": [f, {"op": "add_text_table", "folio": "$f", "x": 40, "y": 60,
+                                   "rows": [["Tag"], ["-Q1"]]}],
         })
         self.assertEqual(set(samples), set(m.OPS),
                          "an op has no sample here: add one so it is exercised")
@@ -1783,6 +1788,134 @@ class LayoutOpsValidation(unittest.TestCase):
         s = m._build_script([{"op": "align_elements", "folio": 0, "elements": [self.A, self.B],
                               "edge": "center"}], "/tmp/x.qet")
         self.assertIn(f'qetMcpAlign(0, ["{self.A}", "{self.B}"], "center", "")', s)
+
+
+class FrameAndTableOps(unittest.TestCase):
+    """add_location_frame and add_text_table: where their lines and texts
+    go, and what they refuse, without QElectroTech."""
+
+    FRAME = {"op": "add_location_frame", "folio": 0, "left": 100, "top": 80,
+             "right": 400, "bottom": 300, "designation": "+CB"}
+    TABLE = {"op": "add_text_table", "folio": 0, "x": 40, "y": 60,
+             "rows": [["Tag", "Part"], ["-Q1", "MCB 1P C10"], ["-K1", ""]]}
+
+    def plan(self, op):
+        script = m._build_script([op], "/tmp/x.qet")
+        call = re.search(r"var v0 = qetMcpDraw\(0, (.*)\);", script).group(1)
+        return json.loads(call)
+
+    def bad(self, op, needle):
+        with self.assertRaises(ValueError) as cm:
+            m._build_script([op], "/tmp/x.qet")
+        self.assertIn(needle, str(cm.exception))
+
+    def test_frame_is_one_dashdot_rectangle(self):
+        p = self.plan(self.FRAME)
+        self.assertEqual(p["box"], [100, 80, 400, 300])
+        self.assertEqual(p["shapes"], [{"shape": "rectangle", "at": [100, 80, 400, 300],
+                                        "set": {"line-style": "dashdot"}}])
+
+    def test_frame_texts_are_in_the_top_right_corner_clear_of_the_line(self):
+        p = self.plan({**self.FRAME, "description": "Control box"})
+        self.assertEqual([t["text"] for t in p["texts"]], ["+CB", "Control box"])
+        for t in p["texts"]:
+            l, top, r, b = t["box"]
+            self.assertTrue(t["right"])
+            self.assertEqual((l, r), (104, 396))
+            self.assertGreaterEqual(top, 84)
+            self.assertLessEqual(b, 296)
+        self.assertEqual(p["texts"][0]["box"][1], 84)
+        self.assertEqual(p["texts"][1]["box"][1], 84 + m.FRAME_LINE_PITCH)
+
+    def test_frame_without_a_description_has_one_text(self):
+        for op in (self.FRAME, {**self.FRAME, "description": ""}):
+            self.assertEqual([t["text"] for t in self.plan(op)["texts"]], ["+CB"])
+
+    def test_table_rules(self):
+        p = self.plan({**self.TABLE, "column_widths": [50, 120], "row_height": 25})
+        self.assertEqual(p["box"], [40, 60, 210, 135])
+        self.assertEqual([s["at"] for s in p["shapes"]],
+                         [[40, 60, 210, 60], [40, 85, 210, 85],
+                          [40, 110, 210, 110], [40, 135, 210, 135],
+                          [40, 60, 40, 135], [90, 60, 90, 135], [210, 60, 210, 135]])
+        self.assertEqual({s["shape"] for s in p["shapes"]}, {"line"})
+
+    def test_table_header_is_a_heavier_rule_under_the_first_row(self):
+        heavy = [s["at"][1] for s in self.plan(self.TABLE)["shapes"] if s["set"]]
+        self.assertEqual(heavy, [80])
+        plain = self.plan({**self.TABLE, "header": False})["shapes"]
+        self.assertFalse(any(s["set"] for s in plain))
+
+    def test_table_texts_are_padded_inside_their_cells(self):
+        p = self.plan({**self.TABLE, "column_widths": [50, 120]})
+        self.assertEqual([t["text"] for t in p["texts"]],
+                         ["Tag", "Part", "-Q1", "MCB 1P C10", "-K1"])   # none for ""
+        cell = p["texts"][3]
+        l, top, r, b = (v + s * m.TEXT_MARGIN for v, s in zip(cell["box"], (1, 1, -1, -1)))
+        self.assertEqual((l, r), (94, 206))               # 4 px from the rules at 90, 210
+        self.assertEqual((top, b), (81, 99))              # between the rules at 80, 100
+        self.assertTrue(cell["middle"])
+
+    def test_columns_without_widths_are_left_to_the_measured_sizes(self):
+        """Across, such a plan counts column lines; qetMcpDraw puts them
+        where the measured texts need them."""
+        p = self.plan(self.TABLE)
+        self.assertEqual(p["fit"], {"x": 40, "columns": 2, "grid": m.LAYOUT_GRID})
+        self.assertEqual(p["box"], [0, 60, 2, 120])
+        self.assertEqual([s["at"] for s in p["shapes"]][-3:],
+                         [[0, 60, 0, 120], [1, 60, 1, 120], [2, 60, 2, 120]])
+        self.assertEqual([(t["box"][0], t["box"][2]) for t in p["texts"]],
+                         [(0, 1), (1, 2), (0, 1), (1, 2), (0, 1)])
+        self.assertNotIn("fit", self.plan({**self.TABLE, "column_widths": [50, 120]}))
+
+    def test_frame_refusals(self):
+        self.bad({**self.FRAME, "right": 100}, "left < right")
+        self.bad({**self.FRAME, "bottom": 10}, "top < bottom")
+        self.bad({**self.FRAME, "bottom": 100}, "need 34")
+        self.bad({**self.FRAME, "bottom": 120, "description": "Control box"}, "need 52")
+        self.bad({**self.FRAME, "designation": " "}, "'designation' is empty")
+        self.bad({**self.FRAME, "designation": "+A\n+B"}, "one line of text")
+        self.bad({**self.FRAME, "description": 5}, "one line of text")
+        self.bad({k: v for k, v in self.FRAME.items() if k != "designation"},
+                 "missing 'designation'")
+        for value in ("100", True, None, float("nan"), float("inf"), "$f"):
+            with self.subTest(left=value):
+                self.bad({**self.FRAME, "left": value}, "'left' must be a number")
+
+    def test_table_refusals(self):
+        for rows in ([], "Tag", [[]], ["Tag"], None):
+            with self.subTest(rows=rows):
+                self.bad({**self.TABLE, "rows": rows}, "non-empty list of rows")
+        self.bad({**self.TABLE, "rows": [["a", "b"], ["c"]]}, "row 1 has 1 cell(s) and row 0 has 2")
+        self.bad({**self.TABLE, "rows": [["a", 10]]}, "row 0, column 1 must be a string")
+        self.bad({**self.TABLE, "rows": [["a"]] * (m.TABLE_CELLS_MAX + 1)}, "at most")
+        for widths in ([50], [50, 0], [50, "60"], [50, True], 50):
+            with self.subTest(widths=widths):
+                self.bad({**self.TABLE, "column_widths": widths}, "list of 2 number(s) > 0")
+        self.bad({**self.TABLE, "row_height": 0}, "'row_height' must be > 0")
+        self.bad({**self.TABLE, "header": "yes"}, "'header' must be true or false")
+
+    def test_the_result_is_a_box_that_no_op_takes_as_an_item(self):
+        """{left, ...} passed on as an index would be read as item 0, and
+        so would its [0], which is undefined."""
+        for ref in ("$cb", "$cb[0]"):
+            with self.subTest(ref=ref), \
+                    self.assertRaisesRegex(ValueError, "names a frame or table"):
+                m._build_script([{**self.FRAME, "id": "cb"},
+                                 {"op": "delete_shape", "folio": 0, "index": ref}],
+                                "/tmp/x.qet")
+
+    def test_the_helpers_methods_are_needed_only_when_used(self):
+        def need(op):
+            script = m._build_script([op], "/tmp/x.qet")
+            return json.loads(re.search(r"var need = (\[.*?\]);", script).group(1))
+        self.assertTrue(m._HELPER_NEEDS["qetMcpDraw"] <= set(need(self.TABLE)))
+        self.assertNotIn("texts", need({"op": "add_folio"}))
+
+    def test_documented_in_the_schema(self):
+        text = m._BY_NAME["qet_edit"]["inputSchema"]["properties"]["operations"]["description"]
+        for name in m._DRAWING_PLANS:
+            self.assertIn(name, text)
 
 
 class ElementSearch(unittest.TestCase):
@@ -6751,6 +6884,163 @@ class LayoutOpsIntegration(unittest.TestCase):
         self.need_positions(r)
         self.assertTrue(r["ok"], r.get("hint"))
         self.assertIn((100.0, 200.0), self.xy(r["output"]).values())
+
+
+@needs_binary
+class FrameAndTableIntegration(unittest.TestCase):
+    """add_location_frame and add_text_table on a real QElectroTech, read
+    back from the saved file and, for the size of a text, the database."""
+
+    FRAME = {"op": "add_location_frame", "folio": 0, "left": 400, "top": 100,
+             "right": 700, "bottom": 300, "designation": "+CB", "description": "Control box"}
+    ROWS = [["Tag", "Part", "Maker"], ["-Q1", "MCB 1P C10 A9F74110", "Example Ltd"],
+            ["-WWWWWWWW", "Wire & <lug>", ""], ["-K1", "\u6f22\u5b57", "iiii"]]
+
+    def setUp(self):
+        self.sb = Sandbox()
+
+    def tearDown(self):
+        self.sb.close()
+
+    def edit(self, ops, out="out.qet"):
+        return self.sb.edit(self.sb.new(), ops, out=out)
+
+    def texts(self, path):
+        """description -> the box of its writing"""
+        rows = m.tool_query(BINARY, path, "SELECT description, x, y, width, height "
+                            "FROM drawing_item_view WHERE kind = 'text'")["rows"]
+        pad = m.TEXT_MARGIN
+        return {r["description"]: (r["x"] + pad, r["y"] + pad, r["x"] + r["width"] - pad,
+                                   r["y"] + r["height"] - pad) for r in rows}
+
+    def shapes(self, path):
+        return [(s["type"], *(float(v) for v in s["from"] + s["to"]), s["line_style"],
+                 float(s["line_width"])) for s in m.tool_items(path, kind="shape")["items"]]
+
+    def test_frame_and_table_are_where_they_were_asked_for(self):
+        r = self.edit([self.FRAME, {"op": "add_text_table", "folio": 0, "x": 40, "y": 100,
+                                    "rows": self.ROWS}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        self.assertEqual(r["operations"][0]["result"],
+                         {"left": 400, "top": 100, "right": 700, "bottom": 300})
+        box = r["operations"][1]["result"]
+        self.assertEqual((box["left"], box["top"], box["bottom"]), (40, 100, 180))
+
+        shapes, texts = self.shapes(r["output"]), self.texts(r["output"])
+        frames = [s for s in shapes if s[0] == "Rectangle"]
+        self.assertEqual([s[1:6] for s in frames], [(400, 100, 700, 300, "DashDotLine")])
+        lines = [s for s in shapes if s[0] == "Line"]
+        across = sorted(s for s in lines if s[2] == s[4])
+        down = sorted(s for s in lines if s[1] == s[3])
+        self.assertEqual(len(lines), len(across) + len(down))
+        self.assertEqual([s[2] for s in across], [100, 120, 140, 160, 180])
+        self.assertEqual([s[6] for s in across], [1, 2, 1, 1, 1])
+        self.assertEqual({(s[1], s[3]) for s in across}, {(40, box["right"])})
+        self.assertEqual({(s[2], s[4]) for s in down}, {(100, 180)})
+        xs = [s[1] for s in down]
+        self.assertEqual((len(xs), xs[0], xs[-1]), (4, 40, box["right"]))
+
+        # every cell's writing is inside its own cell, 4 px from its sides
+        self.assertEqual(set(texts), {"+CB", "Control box"}
+                         | {c for row in self.ROWS for c in row if c})
+        for n, row in enumerate(self.ROWS):
+            for c, cell in enumerate(row):
+                if not cell:
+                    continue
+                with self.subTest(cell=cell):
+                    l, t, rt, b = texts[cell]
+                    self.assertAlmostEqual(l, xs[c] + 4)
+                    self.assertLessEqual(rt, xs[c + 1] - 4)
+                    self.assertGreaterEqual(t, 100 + n * 20 + 1)
+                    self.assertLessEqual(b, 100 + (n + 1) * 20 - 1)
+                    self.assertAlmostEqual((t + b) / 2, 100 + n * 20 + 10)
+        # the frame's texts: right-aligned in the corner, clear of the line
+        # and of each other
+        for name in ("+CB", "Control box"):
+            l, t, rt, b = texts[name]
+            self.assertAlmostEqual(rt, 700 - 8, places=1)
+            self.assertGreaterEqual(l, 404)
+            self.assertGreaterEqual(t, 104)
+        self.assertGreaterEqual(texts["Control box"][1], texts["+CB"][3])
+
+        # and the diff sees all of it
+        self.assertEqual(len(r["diff"]["shapes"]["added"]), 1 + 5 + 4)
+        self.assertEqual(len(r["diff"]["texts"]["added"]), len(texts))
+
+    def test_it_is_all_on_the_undo_stack(self):
+        table = {"op": "add_text_table", "folio": 0, "x": 40, "y": 100, "rows": [["a"]],
+                 "header": False}
+        steps = 4 + 1                        # four rules, one text; no measuring left behind
+        r = self.edit([table] + [{"op": "undo"}] * steps)
+        self.assertTrue(r["ok"], r.get("hint"))
+        self.assertEqual(m.tool_items(r["output"])["count"], 0)
+        r = self.edit([table] + [{"op": "undo"}] * (steps + 1), out="more.qet")
+        self.assertFalse(r["ok"], "one more undo than the table took must find nothing")
+
+    def refused(self, op, needle, before=(), out="out.qet"):
+        r = self.edit([*before, op], out=out)
+        self.assertFalse(r["ok"])
+        self.assertIn(needle, r["hint"])
+        self.assertEqual(m.tool_items(r["output"])["count"], 0, "a refused op drew something")
+
+    def test_outside_the_drawing_area_is_refused(self):
+        # a new folio: 17 columns of 60, 8 rows of 80, headers of 20, edge 5
+        edge = {**self.FRAME, "left": 25, "top": 25, "right": 1045, "bottom": 665}
+        r = self.edit([edge], out="edge.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+        for n, over in enumerate(({"left": 24}, {"top": 24}, {"right": 1046}, {"bottom": 666})):
+            with self.subTest(over=over):
+                self.refused({**edge, **over}, "outside the drawing area (25, 25, 1045, 665)",
+                             out=f"o{n}.qet")
+        self.refused({"op": "add_text_table", "folio": 0, "x": 1000, "y": 100,
+                      "rows": self.ROWS}, "the table", out="t.qet")
+        # hidden headers give their room to the drawing area
+        hide = [{"op": "set_folio_border", "folio": 0, "property": p, "value": "false"}
+                for p in ("display-rows", "display-columns")]
+        r = self.edit([*hide, {**edge, "left": 5, "top": 5}], out="hidden.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+
+    def test_what_does_not_fit_is_refused_before_anything_is_drawn(self):
+        self.refused({**self.FRAME, "right": 440}, "the description", out="a.qet")
+        self.refused({"op": "add_text_table", "folio": 0, "x": 40, "y": 100,
+                      "rows": self.ROWS, "column_widths": [40, 150, 80]},
+                     "row 2, column 0", out="b.qet")
+        self.refused({"op": "add_text_table", "folio": 0, "x": 40, "y": 100,
+                      "rows": [["one\ntwo"]]}, "row 0, column 0", out="c.qet")
+        self.refused({**self.FRAME, "folio": 7}, "no folio 7", out="d.qet")
+
+    def test_columns_fit_whatever_the_cells_hold(self):
+        """The widths come from the measured texts: an estimate per
+        character refused "wwwwwwww" as too wide for its own column."""
+        cells = ["w" * 8, "+" * 20, "=" * 20, "#" * 20, "0123456789" * 3, "i" * 20, "\u6f22" * 8]
+        for n, cell in enumerate(cells):
+            with self.subTest(cell=cell):
+                r = self.edit([{"op": "add_text_table", "folio": 0, "x": 40, "y": 100,
+                                "rows": [[cell, "", "a"]]}], out=f"w{n}.qet")
+                self.assertTrue(r["ok"], r.get("hint"))
+                xs = sorted(s[1] for s in self.shapes(r["output"]) if s[1] == s[3])
+                self.assertEqual((len(xs), xs[0]), (4, 40))
+                self.assertEqual(xs[3], r["operations"][0]["result"]["right"])
+                self.assertTrue(all(x % 10 == 0 for x in xs), xs)
+                self.assertEqual(xs[2] - xs[1], 10)          # nothing in it
+                spare = xs[1] - 4 - self.texts(r["output"])[cell][2]
+                self.assertTrue(0 <= spare < 10, f"{spare} px to spare")
+
+    def test_text_with_a_placeholder_is_drawn(self):
+        """texts() fills in %1 to %5 one after the other, so a cell's own
+        "%1" hid the uuid the measuring looked for."""
+        cells = ["%1", "%0 %2", "100 %5", "it's"]
+        r = self.edit([{**self.FRAME, "designation": "+%1"},
+                       {"op": "add_text_table", "folio": 0, "x": 40, "y": 100, "rows": [cells]}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        self.assertEqual(set(self.texts(r["output"])), {"+%1", "Control box", *cells})
+
+    def test_the_largest_table_is_drawn_in_time(self):
+        rows = [[f"r{r}c{c}" for c in range(20)] for r in range(m.TABLE_CELLS_MAX // 20)]
+        r = self.edit([{"op": "add_text_table", "folio": 0, "x": 40, "y": 60, "rows": rows}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        self.assertEqual(m.tool_items(r["output"], kind="text", limit=1)["count"],
+                         m.TABLE_CELLS_MAX)
 
 
 @needs_binary
