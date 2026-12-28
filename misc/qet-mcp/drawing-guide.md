@@ -125,13 +125,16 @@ Coordinates are pixels, from the top left; x grows right and y down.
 ## Wires
 
 - Every wire shows its number or its colour code, once per potential. A wire
-  left at `_` is not finished.
+  left at `_` is not finished. For once per potential, set
+  `set_conductor_default` `onetextperfolio` `true` on the folio before
+  wiring; otherwise every piece of a chained rail repeats it.
 - Numbers: `set_conductor` property `num`, or `add_autonum` and
   `use_conductor_autonum` before wiring. Colours: `conductor_color` with the
   code, and `formula` `%wc` to show it. `set_conductor` changes the whole
   potential.
-- Where a cable already prints its core names, hide the wire's own text:
-  `displaytext` `false`.
+- Where a cable prints its core names, keep the wires' own texts: hiding one
+  (`displaytext` `false`) hides it on its whole potential, through the
+  terminals, inside the panel too.
 - Use the table of the installation's region if it is known, else IEC 60445.
   Put the one used on the notes page. These are summaries: check the edition
   in force, and never guess a colour on an existing installation.
