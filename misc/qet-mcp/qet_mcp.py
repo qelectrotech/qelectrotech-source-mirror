@@ -4870,9 +4870,10 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                   verify_seconds: float = 60) -> None:
     """Try the answer's fixes on temporary copies and keep only those that do
     not make the drawing worse: "fixes" (the planned moves) as one edit and,
-    when that is worse, a folio at a time and then in halves, so that only
-    the moves that make it worse are dropped; each other finding's own "fix"
-    (a route_conductor(s)) on its own. A file with shapes saved without a
+    when that is worse, a folio at a time, so that only the folios whose
+    moves make it worse lose them (a finding's move is one of these and is
+    judged with them); each other finding's own "fix" (a route_conductor(s))
+    on its own. A file with shapes saved without a
     uuid is judged against a re-saved copy, as the tries are. Worse is a lower score before rounding,
     or the same score with more warnings or crossings. A fix
     that lowers the score is taken out and its finding says by how much; a
@@ -4989,20 +4990,18 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
                 if (f.get("fix") or {}).get("op") == "move_element":
                     f["fix_unverified"] = True
         elif worse_moves(again):
-            # Find the moves that make it worse, so that one bad move does
-            # not cost every other: a folio at a time, then halves. A group
-            # out of time, or whose try did not run, is kept unverified, as
-            # any other fix is.
+            # Find the folios whose moves make it worse, so that one bad
+            # move does not cost every folio's. A folio's moves are planned
+            # together (a row snapped as one) and stay together. A folio out
+            # of time, or whose try did not run, is kept unverified, as any
+            # other fix is.
             kept, unknown, bad = [], [], {}
-            queue = [[mv for mv in moves if mv.get("folio") == fo]
-                     for fo in dict.fromkeys(mv.get("folio") for mv in moves)]
-            if len(queue) == 1:
-                queue = ([moves[:len(moves) // 2], moves[len(moves) // 2:]]
-                         if len(moves) > 1 else [])
-                if len(moves) == 1:
-                    bad[key(moves[0])] = after
-            while queue:
-                group = queue.pop(0)
+            groups = [[mv for mv in moves if mv.get("folio") == fo]
+                      for fo in dict.fromkeys(mv.get("folio") for mv in moves)]
+            if len(groups) == 1:
+                bad = {key(mv): after for mv in moves}
+                groups = []
+            for group in groups:
                 if time.monotonic() > deadline:
                     unknown += group
                     continue
@@ -5013,12 +5012,11 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
                 elif not worse_moves(trial):
                     kept += group
                     report["fixes_score_after"] = trial["score"]
-                elif len(group) > 1:
-                    queue[:0] = [group[:len(group) // 2], group[len(group) // 2:]]
                 else:
-                    bad[key(group[0])] = trial["score"]
-            if not kept:
-                report["fixes_score_after"] = after
+                    bad.update((key(mv), trial["score"]) for mv in group)
+            if not kept or unknown:
+                # the score of exactly the moves returned is not known
+                report["fixes_score_after"] = after if not kept and not unknown else None
             answer["fixes"] = [mv for mv in moves if key(mv) not in bad]
             answer["fixes_dropped"] = [mv for mv in moves if key(mv) in bad]
             report["dropped"] += len(bad)
@@ -7096,7 +7094,8 @@ TOOLS = [
                        "counts; findings report \"folio\" counted from 1). Run it "
                        "after drawing, apply \"fixes\", run it again. "
                        "Fixes are tried on a temporary copy first: one that lowered "
-                       "the score is taken out (\"fix_dropped\"); one not tried "
+                       "the score is taken out (\"fix_dropped\"; planned moves a "
+                       "folio at a time, a finding's move with its folio's); one not tried "
                        "(past verify_limit or verify_seconds, or its try failed) is "
                        "marked \"fix_unverified\"; \"fixes_verified\" counts them. "
                        "Read-only, "

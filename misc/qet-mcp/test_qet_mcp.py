@@ -4933,12 +4933,14 @@ class LayoutFixVerification(unittest.TestCase):
                          [(True, False), (False, True), (True, False)])
         self.assertEqual(r["fixes_verified"]["dropped"], 1)
 
-    def test_one_bad_move_on_a_folio_is_found_by_halves(self):
+    def test_a_folio_s_moves_stay_together(self):
+        """Moves planned together on one folio (a row snapped as one) are
+        kept or dropped together: one try, nothing split."""
         moves = [self.move(0, e) for e in "ABCD"]
         r, tries = self.moves_check(moves, {"C"})
-        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A", "B", "D"])
-        self.assertEqual(r["fixes_verified"]["fixes_score_after"], 95)
-        self.assertLessEqual(len(tries), 5)
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual(len(r["fixes_dropped"]), 4)
+        self.assertEqual(len(tries), 1)
 
     def test_a_lone_bad_move_is_dropped_without_another_try(self):
         r, tries = self.moves_check([self.move(0, "A")], {"A"})
@@ -4946,9 +4948,9 @@ class LayoutFixVerification(unittest.TestCase):
         self.assertEqual(len(tries), 1)
 
     def test_a_dropped_move_says_what_its_own_try_scored(self):
-        """The whole plan, with two bad moves, scores 65; each bad move
+        """The whole plan, with two bad moves, scores 65; each bad folio
         tried with the good ones scores 80."""
-        moves = [self.move(0, e) for e in "ABCD"]
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C"), self.move(3, "D")]
         r, _ = self.moves_check(moves, {"B", "D"})
         self.assertEqual(r["fixes_verified"]["fixes_score_after"], 95)
         self.assertEqual([f.get("fix_dropped") for f in r["findings"]],
@@ -4964,6 +4966,7 @@ class LayoutFixVerification(unittest.TestCase):
         self.assertEqual(r.get("fixes_dropped"), [])
         self.assertTrue(all(f.get("fix_unverified") for f in r["findings"]))
         self.assertEqual(r["fixes_verified"]["unverified"], 2)
+        self.assertIsNone(r["fixes_verified"]["fixes_score_after"])
 
     def test_moves_whose_try_cannot_run_are_kept_unverified(self):
         moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
@@ -4972,6 +4975,7 @@ class LayoutFixVerification(unittest.TestCase):
         self.assertEqual([mv["element"] for mv in r["fixes"]], ["B", "C"])
         self.assertTrue(r["findings"][1].get("fix_unverified"))
         self.assertNotIn("fix_unverified", r["findings"][2])
+        self.assertIsNone(r["fixes_verified"]["fixes_score_after"])
 
     def test_a_try_s_own_split_rows_do_not_count_against_it(self):
         r, _ = self.moves_check([self.move(0, "A"), self.move(1, "B")], set(),

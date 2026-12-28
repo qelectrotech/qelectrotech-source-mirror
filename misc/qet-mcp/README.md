@@ -506,15 +506,17 @@ quarter turns. The live check
 (`qet_live_layout_check`) does not try fixes.
 
 **Every fix is tried first.** Before answering, the check applies `fixes` (as
-one edit) and each finding's own `fix` to temporary copies and scores them
+one edit) and each finding's own route fix to temporary copies and scores them
 again. A fix that lowers the score (before rounding), or keeps it
 and adds warnings or crossings, is taken out (`fix_dropped`, with the score
 it gave); `fixes_verified` counts what was tried. Up to `verify_limit` (8)
 findings' fixes are tried within `verify_seconds` (60); later ones, and any
-whose try could not run, are kept and marked `fix_unverified`. When `fixes`
-together score worse, they are tried again a folio at a time, then in halves,
-and only the moves that make it worse are taken out (`fixes_dropped`); moves
-not sorted out within `verify_seconds` are kept unverified. A file with shapes
+whose try could not run, are kept and marked `fix_unverified`. A finding's
+move is one of `fixes` and is judged with them, not on its own. When `fixes`
+together score worse, they are tried again a folio at a time, and only the
+folios whose moves make it worse lose them (`fixes_dropped`); folios not tried
+within `verify_seconds` keep theirs, unverified, and `fixes_score_after` is
+then empty. A file with shapes
 saved without a uuid is judged against a re-saved copy. Each try is two
 launches of QElectroTech: about 2 s on a small project, minutes on a large
 one, so `verify_fixes: false` skips it. Over the 27 shipped examples, no fix
