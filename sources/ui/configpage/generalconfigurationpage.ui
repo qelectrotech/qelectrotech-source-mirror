@@ -510,6 +510,16 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QCheckBox" name="m_middle_double_click_zoom_fit_cb">
+            <property name="toolTip">
+             <string>Double-clicking the middle mouse button (mouse wheel) zooms the view to fit the whole folio.</string>
+            </property>
+            <property name="text">
+             <string>Fit folio to view on middle mouse button double-click</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
@@ -2765,6 +2775,7 @@
   <tabstop>m_strip_header_fits</tabstop>
   <tabstop>m_zoom_out_beyond_folio</tabstop>
   <tabstop>m_use_gesture_trackpad</tabstop>
+  <tabstop>m_middle_double_click_zoom_fit_cb</tabstop>
   <tabstop>m_selection_rectangle_cb</tabstop>
   <tabstop>m_conductor_properties_panel</tabstop>
   <tabstop>m_use_folio_label</tabstop>
