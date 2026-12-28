@@ -5528,6 +5528,13 @@ class Integration(unittest.TestCase):
         node = next(t for t in ET.parse(r["output"]).iter("input") if "Pumping" in t.get("text"))
         self.assertRegex(node.get("text"), "align=.right.")
         self.assertAlmostEqual(float(node.get("x")) + float(node.get("text_width")), 300, delta=0.6)
+        # fitted to the words, not a width someone chose: it changes with them
+        self.assertEqual(node.get("text_width_fit"), "true")
+        r = self.ok(self.sb.edit(r["output"], [
+            {"op": "set_text", "folio": 0, "index": 0, "text": "Pumping station"}], out="out2.qet"))
+        again = next(t for t in ET.parse(r["output"]).iter("input") if "Pumping" in t.get("text"))
+        self.assertLess(float(again.get("text_width")), float(node.get("text_width")))
+        self.assertAlmostEqual(float(again.get("x")) + float(again.get("text_width")), 300, delta=0.6)
 
     def test_one_wire_at_a_shared_terminal_needs_its_uuid(self):
         project, uuids = self._hub()
