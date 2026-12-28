@@ -92,6 +92,17 @@ double PanelLayout::infoNumber(Element *element, const QString &key)
 			.replace(QLatin1Char(','), QLatin1Char('.')).toDouble();
 }
 
+QRectF PanelLayout::deviceRect(Element *element, double k)
+{
+	const double w = infoNumber(element, QStringLiteral("width_mm"));
+	const double h = infoNumber(element, QStringLiteral("height_mm"));
+	if (w <= 0 || h <= 0 || k <= 0) return element->sceneBoundingRect();
+	QTransform t;
+	t.translate(element->scenePos().x(), element->scenePos().y());
+	t.rotate(element->rotation());
+	return t.mapRect(QRectF(0, 0, w / k, h / k));
+}
+
 QString PanelLayout::name() const
 {
 	return m_data.designation.isEmpty() ? tr("Mounting surface") : m_data.designation;
@@ -186,14 +197,7 @@ void PanelLayout::collect()
 		d.width_mm = infoNumber(element, QStringLiteral("width_mm"));
 		d.height_mm = infoNumber(element, QStringLiteral("height_mm"));
 		d.depth_mm = infoNumber(element, QStringLiteral("depth_mm"));
-			// the real size from the insertion point, turned with the
-			// element; without a size its drawing
-		if (d.width_mm > 0 && d.height_mm > 0) {
-			QTransform t;
-			t.translate(element->scenePos().x(), element->scenePos().y());
-			t.rotate(element->rotation());
-			r = t.mapRect(QRectF(0, 0, d.width_mm / k, d.height_mm / k));
-		}
+		r = deviceRect(element, k);
 		d.rect_mm = QRectF(toMm(r.topLeft()), toMm(r.bottomRight())).normalized();
 		if (d.width_mm <= 0 || d.height_mm <= 0) {
 			d.width_mm = d.rect_mm.width();

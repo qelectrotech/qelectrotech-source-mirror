@@ -44,6 +44,7 @@
 #include <foliogrid.h>
 #include <autoconnect.h>
 #include "panel/panelfootprint.h"
+#include "panel/panelsnap.h"
 #include <textgrid.h>
 #include <qetgraphicsitem/element.h>
 #include <qetgraphicsitem/terminalelement.h>
@@ -166,6 +167,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_ctrl_drag_copies_cb->setChecked(DiagramEventAddPaste::ctrlDragCopies());
 	ui->m_duplicate_follows_mouse_cb->setChecked(DiagramEventAddPaste::duplicateFollowsMouse());
 	ui->m_sync_panel_footprints_cb->setChecked(PanelFootprint::enabled());
+	ui->m_snap_panel_devices_cb->setChecked(PanelSnap::enabled());
 	ui->m_ask_parts_after_head_cb->setChecked(DeviceTypePlacement::askAfterHead());
 	ui->m_junction_replaces_cb->setChecked(ConnectionSymbols::newJunctionReplacesOld());
 	ui->m_structure_box_color_kpb->setColor(StructureBoxItem::newBoxColor());
@@ -798,6 +800,7 @@ void GeneralConfigurationPage::applyConf()
 	DiagramEventAddPaste::setCtrlDragCopies(ui->m_ctrl_drag_copies_cb->isChecked());
 	DiagramEventAddPaste::setDuplicateFollowsMouse(ui->m_duplicate_follows_mouse_cb->isChecked());
 	PanelFootprint::setEnabled(ui->m_sync_panel_footprints_cb->isChecked());
+	PanelSnap::setEnabled(ui->m_snap_panel_devices_cb->isChecked());
 	DeviceTypePlacement::setAskAfterHead(ui->m_ask_parts_after_head_cb->isChecked());
 	DiagramView::setTerminalHelpLinesShown(ui->m_terminal_help_lines_cb->isChecked());
 	DockFold::setEnabled(ui->m_dock_fold_cb->isChecked());
