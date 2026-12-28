@@ -5499,6 +5499,14 @@ class Integration(unittest.TestCase):
         self.assertEqual(changed, {
             uuids[0]: {"num": ["_", "ALL"], "displaytext": ["1", "0"],
                        "line_color": ["#000000", "#0000ff"]},
+            uuids[1]: {"num": ["_", "ONE"]}})
+        # the element's uuid as a person may write it: capitals, no braces
+        for n, written in enumerate((leaf.strip("{}"), leaf.upper(), leaf.strip("{}").upper())):
+            with self.subTest(written=written):
+                r = self.ok(self.sb.edit(project, [
+                    {"op": "set_conductor", "folio": 1, "element": written, "terminal": 0,
+                     "scope": "wire", "property": "num", "value": "ONE"}], out=f"written{n}.qet"))
+                self.assertEqual([c["uuid"] for c in r["diff"]["conductors"]["changed"]], [uuids[1]])
 
     def test_undo_takes_back_one_change_of_a_wire(self):
         project, uuids = self._hub()

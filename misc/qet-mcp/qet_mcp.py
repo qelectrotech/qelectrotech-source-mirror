@@ -2044,7 +2044,10 @@ def _build_script(operations: list, output: str) -> str:
         "}",
         # The uuid of the one conductor on a terminal, for the call that
         # changes one wire; '', with the reason logged, for none or several.
+        # The element's uuid is compared as conductorEnds() writes it: braces,
+        # small letters.
         "function qetMcpWireOn(index, folio, element, terminal) {",
+        "  element = '{' + String(element).replace(/[{}]/g, '').toLowerCase() + '}';",
         "  var end = element + ' terminal ' + terminal, uuids = qet.conductorUuids(folio), on = [];",
         "  for (var k = 0; k < uuids.length; k++) {",
         "    var ends = qet.conductorEnds(folio, uuids[k]);",
