@@ -21,6 +21,8 @@
 #include "SearchAndReplace/searchandreplaceworker.h"
 #include "titleblock/templatescollection.h"
 #include "titleblocktemplate.h"
+#include "qetgraphicsitem/qetshapeitem.h"
+#include "undocommand/scalegroupcommand.h"
 #include "ui/inditextpropertieswidget.h"
 
 #include <QLineEdit>
@@ -463,6 +465,49 @@ class tst_scripttexttitleblock : public QObject
 									 "<p align=\"center\">control panel</p>"));
 		QCOMPARE(text->lineAlignment(), Qt::Alignment(Qt::AlignLeft));
 		QVERIFY(text->document()->textWidth() > 0);
+	}
+
+	/// A script's centred or right-aligned text scaled with its group: its
+	/// middle or its right edge is scaled as a point of the group, and undo
+	/// puts it back where it was.
+	void fittedTextScaledWithItsGroup_data()
+	{
+		QTest::addColumn<QString>("align");
+		QTest::addColumn<double>("at");
+		QTest::newRow("center") << QStringLiteral("center") << 0.5;
+		QTest::newRow("right") << QStringLiteral("right") << 1.0;
+	}
+
+	void fittedTextScaledWithItsGroup()
+	{
+		QFETCH(QString, align);
+		QFETCH(double, at);
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		QVERIFY(api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 0, false, align) >= 0);
+		QVERIFY(api.addShape(0, QStringLiteral("rectangle"), 100, 100, 200, 160) >= 0);
+		Diagram *folio = project.folios().first();
+		IndependentTextItem *text = textOf(folio, QStringLiteral("Pump"));
+		QVERIFY(text && text->fitsWidth());
+		QList<QGraphicsItem *> items;
+		for (QGraphicsItem *item : folio->items())
+			if (item->type() == IndependentTextItem::Type || item->type() == QetShapeItem::Type)
+				items << item;
+		QCOMPARE(items.size(), 2);
+		QRectF box;
+		for (QGraphicsItem *item : items) box |= item->sceneBoundingRect();
+		const QPointF origin = Diagram::snapToGrid(box.topLeft());
+		const QRectF before = text->sceneBoundingRect();
+		const qreal edge = before.left() + before.width() * at;
+		const qreal expected = origin.x() + (edge - origin.x()) * 2;
+		folio->undoStack().push(new ScaleGroupCommand(items, 2, folio));
+		const QRectF after = text->sceneBoundingRect();
+		QVERIFY2(qAbs(after.left() + after.width() * at - expected) < 0.6,
+				 qPrintable(QStringLiteral("%1 against %2")
+					.arg(after.left() + after.width() * at).arg(expected)));
+		QVERIFY(qAbs(after.top() - (origin.y() + (before.top() - origin.y()) * 2)) < 0.6);
+		folio->undoStack().undo();
+		QCOMPARE(text->sceneBoundingRect(), before);
 	}
 
 	/// A script's fitted text whose lines were then aligned differently in

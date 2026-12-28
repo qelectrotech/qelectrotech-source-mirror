@@ -23,6 +23,7 @@
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/independenttextitem.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
+#include "../textanchor.h"
 #include "groupitemscommand.h"
 
 #include <QPointer>
@@ -115,6 +116,13 @@ ScaleGroupCommand::ScaleGroupCommand(const QList<QGraphicsItem *> &items, qreal 
 					font_after.setPixelSize(qMax(1, qRound(font_before.pixelSize() * factor)));
 				const qreal width_before = t->textWidth();
 				const qreal width_after = width_before > 0 ? width_before * factor : width_before;
+					// a width fitted to the words does not scale with them:
+					// the middle or the right edge of the lines is the point
+					// of the group that scales, the text is placed from it
+				const Qt::Alignment at = t->lineAlignment() | Qt::AlignTop;
+				const bool fitted = t->fitsWidth() && width_before <= 0
+						&& !(at & Qt::AlignLeft);
+				const QPointF anchor_after = scaled(TextAnchor::pos(t, at), origin, factor);
 				m_steps << Step{
 					[t, pos_before, font_before, width_before] {
 						if (!t) return;
@@ -122,11 +130,12 @@ ScaleGroupCommand::ScaleGroupCommand(const QList<QGraphicsItem *> &items, qreal 
 						t->setTextWidth(width_before);
 						t->setPos(pos_before);
 					},
-					[t, pos_after, font_after, width_after] {
+					[t, pos_after, font_after, width_after, fitted, at, anchor_after] {
 						if (!t) return;
 						t->setFont(font_after);
 						t->setTextWidth(width_after);
-						t->setPos(pos_after);
+						t->setPos(fitted ? TextAnchor::itemPosFor(t, at, anchor_after)
+								 : pos_after);
 					}};
 				break;
 			}
