@@ -573,7 +573,10 @@ void IndiTextPropertiesWidget::updateUi()
 	{
 		ui->m_x_sb->setValue(m_text->pos().x());
 		ui->m_y_sb->setValue(m_text->pos().y());
-		ui->m_line_edit->setText(m_text->toPlainText());
+			//Only when it differs: setText() puts the cursor at the end, and a
+			//centred text moves (so this runs) at each key typed in the middle
+		if (ui->m_line_edit->text() != m_text->toPlainText())
+			ui->m_line_edit->setText(m_text->toPlainText());
 		ui->m_angle_sb->setValue(m_text->rotation());
 		TextSizeBox::setPoints(ui->m_size_sb, sizePxPerMm(), m_text->font().pointSizeF(), m_text->font());
 		ui->m_width_sb->setValue(spinBoxWidth(m_text->textWidth()));

@@ -21,6 +21,9 @@
 #include "SearchAndReplace/searchandreplaceworker.h"
 #include "titleblock/templatescollection.h"
 #include "titleblocktemplate.h"
+#include "ui/inditextpropertieswidget.h"
+
+#include <QLineEdit>
 
 namespace {
 	//A template of one cell and a logo. @p field is the variable it shows
@@ -386,6 +389,57 @@ class tst_scripttexttitleblock : public QObject
 		project.undoStack()->push(new SetAlignedTextCommand(text, QStringLiteral("A"), true));
 		project.undoStack()->push(new SetAlignedTextCommand(text, QStringLiteral("B"), true));
 		QCOMPARE(project.undoStack()->count(), steps + 2);
+	}
+
+	/// Typing in the middle of a centred text in the docked panel: the text
+	/// moves at each key (it stays centred), and the cursor stays where the
+	/// keys go.
+	void alignedTextTypedInThePanel_data()
+	{
+		QTest::addColumn<bool>("window");
+		QTest::newRow("script") << false;
+		QTest::newRow("window") << true;
+	}
+
+	void alignedTextTypedInThePanel()
+	{
+		QFETCH(bool, window);
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		IndependentTextItem *text = nullptr;
+		if (window) {
+			QVERIFY(api.addText(0, QStringLiteral("old"), 300, 200) >= 0);
+			text = textOf(project.folios().first(), QStringLiteral("old"));
+			QVERIFY(text);
+			text->setHtml(QStringLiteral("<p align=\"center\">Pomp</p>"));
+				//Centred in the editor is HTML, which the panel does not
+				//edit; Search and replace leaves it plain, still centred
+			SearchAndReplaceWorker worker;
+			worker.m_indi_text = QStringLiteral("Pump");
+			worker.replaceIndiText(text);
+			QVERIFY(!text->isHtml());
+			QVERIFY(!text->fitsWidth());
+		} else {
+			QVERIFY(api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 0, false,
+										 QStringLiteral("center")) >= 0);
+			text = textOf(project.folios().first(), QStringLiteral("Pump"));
+		}
+		QVERIFY(text);
+		const QRectF box = text->sceneBoundingRect();
+		const qreal middle = box.left() + box.width() / 2;
+		IndiTextPropertiesWidget panel(text);
+		panel.setLiveEdit(true);
+		auto *edit = panel.findChild<QLineEdit *>(QStringLiteral("m_line_edit"));
+		QVERIFY(edit);
+		const int steps = project.undoStack()->count();
+		edit->setCursorPosition(2);
+		QTest::keyClicks(edit, QStringLiteral("xy"));
+		QCOMPARE(text->toPlainText(), QStringLiteral("Puxymp"));
+		QCOMPARE(edit->cursorPosition(), 4);
+		QCOMPARE(text->lineAlignment(), Qt::Alignment(Qt::AlignHCenter));
+		const QRectF now = text->sceneBoundingRect();
+		QVERIFY(qAbs(now.left() + now.width() / 2 - middle) < 0.6);
+		QCOMPARE(project.undoStack()->count(), steps + 1);
 	}
 
 	/// A text fitted to its words, aligned left again in the window, takes
