@@ -108,7 +108,15 @@ class tst_scripttexttitleblock : public QObject
 		for (Conductor *c : others)
 			QVERIFY(c->properties() == before.value(c));
 
-		while (project.undoStack()->index() > steps) QVERIFY(api.undo());
+			//One step each, though they follow one another on one wire
+		QCOMPARE(project.undoStack()->count(), steps + 3);
+		QVERIFY(api.undo());
+		QCOMPARE(api.conductorPropertyByUuid(0, uuid, QStringLiteral("num")), QStringLiteral("ONE"));
+		QVERIFY(wire->properties().color == own.color);
+		QCOMPARE(wire->properties().m_show_text, !own.m_show_text);
+		QVERIFY(api.undo());
+		QCOMPARE(wire->properties().m_show_text, own.m_show_text);
+		QVERIFY(api.undo());
 		QVERIFY(wire->properties() == own);
 
 			//The call for the potential still reaches them all

@@ -5499,6 +5499,16 @@ class Integration(unittest.TestCase):
         self.assertEqual(changed, {
             uuids[0]: {"num": ["_", "ALL"], "displaytext": ["1", "0"],
                        "line_color": ["#000000", "#0000ff"]},
+
+    def test_undo_takes_back_one_change_of_a_wire(self):
+        project, uuids = self._hub()
+        op = {"op": "set_conductor", "folio": 1, "conductor": uuids[0], "scope": "wire"}
+        r = self.ok(self.sb.edit(project, [
+            {**op, "property": "num", "value": "ONE"},
+            {**op, "property": "color", "value": "#0000ff"},
+            {"op": "undo"}], out="out2.qet"))
+        self.assertEqual({c["uuid"]: c["changed"] for c in r["diff"]["conductors"]["changed"]},
+                         {uuids[0]: {"num": ["_", "ONE"]}})
             uuids[1]: {"num": ["_", "ONE"]}})
 
     def test_one_wire_at_a_shared_terminal_needs_its_uuid(self):

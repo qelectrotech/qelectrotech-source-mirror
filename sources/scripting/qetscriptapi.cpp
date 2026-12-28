@@ -1696,9 +1696,14 @@ bool QetScriptApi::setSingleConductorPropertyByUuid(int folioIndex, const QStrin
 	QVariant old_value, new_value;
 	old_value.setValue(before);
 	new_value.setValue(properties);
+		//In a macro: two of these commands in a row on one wire would merge
+		//into a single undo step
+	const QString step = QObject::tr("Edit the conductor properties");
+	m_project->undoStack()->beginMacro(step);
 	auto *cmd = new QPropertyUndoCommand(conductor, "properties", old_value, new_value);
-	cmd->setText(QObject::tr("Edit the conductor properties"));
+	cmd->setText(step);
 	m_project->undoStack()->push(cmd);
+	m_project->undoStack()->endMacro();
 	return true;
 }
 
