@@ -1894,10 +1894,14 @@ class FrameAndTableOps(unittest.TestCase):
         self.bad({**self.TABLE, "header": "yes"}, "'header' must be true or false")
 
     def test_the_result_is_a_box_that_no_op_takes_as_an_item(self):
-        """{left, ...} passed on as an index would be read as item 0."""
-        with self.assertRaisesRegex(ValueError, "names a frame or table"):
-            m._build_script([{**self.FRAME, "id": "cb"},
-                             {"op": "delete_shape", "folio": 0, "index": "$cb"}], "/tmp/x.qet")
+        """{left, ...} passed on as an index would be read as item 0, and
+        so would its [0], which is undefined."""
+        for ref in ("$cb", "$cb[0]"):
+            with self.subTest(ref=ref), \
+                    self.assertRaisesRegex(ValueError, "names a frame or table"):
+                m._build_script([{**self.FRAME, "id": "cb"},
+                                 {"op": "delete_shape", "folio": 0, "index": ref}],
+                                "/tmp/x.qet")
 
     def test_the_helpers_methods_are_needed_only_when_used(self):
         def need(op):

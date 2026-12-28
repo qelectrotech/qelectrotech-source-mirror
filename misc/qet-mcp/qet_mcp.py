@@ -2260,6 +2260,11 @@ def _build_script(operations: list, output: str) -> str:
             return "[" + ", ".join(ref_or(v, "elmt", op_index, key) for v in value) + "]"
         if isinstance(value, str) and value.startswith("$"):
             indexed = re.fullmatch(r"\$([A-Za-z0-9_]+)\[(\d+)\]", value)
+            if (indexed.group(1) if indexed else value[1:]) in box_refs:
+                raise ValueError(
+                    f"operation {op_index}: {value!r} names a frame or table, whose result "
+                    f"is its box, not an item; name its shapes and texts by uuid "
+                    f"(the diff of this run lists them)")
             if indexed:
                 # one item of a list result, e.g. the second copy from
                 # duplicate_elements
@@ -2274,11 +2279,6 @@ def _build_script(operations: list, output: str) -> str:
                 raise ValueError(
                     f"operation {op_index} refers to {value!r}, which no earlier "
                     f"operation defined (set \"id\": {name!r} on the op that creates it)")
-            if name in box_refs:
-                raise ValueError(
-                    f"operation {op_index}: {value!r} names a frame or table, whose result "
-                    f"is its box, not an item; name its shapes and texts by uuid "
-                    f"(the diff of this run lists them)")
             if kind == "folio" and name in folio_refs:
                 # the folio's index now, not when it was made; the stored
                 # index on a build that cannot report folio uuids
