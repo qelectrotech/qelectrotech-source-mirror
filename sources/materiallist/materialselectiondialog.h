@@ -22,6 +22,7 @@
 
 #include <QDialog>
 
+class QCheckBox;
 class QShowEvent;
 class QTreeWidgetItem;
 
@@ -49,6 +50,7 @@ class MaterialSelectionDialog : public QDialog
 
 		MaterialRecord selectedRecord() const;
 		bool selectByArticleNumber(const QString &article_number);
+		void setMainArticle(const QString &article_number);
 		QStringList existingCategories() const;
 		void setManageMode(bool manage);
 		bool isManageMode() const { return m_manage_mode; }
@@ -82,6 +84,9 @@ class MaterialSelectionDialog : public QDialog
 		};
 
 		void reload();
+		void updateAccessoriesFilter();
+		bool accessoriesOnly() const;
+		bool isHiddenByAccessories(const MaterialRecord &record) const;
 		void populateFilterFields(const QString &keep_field);
 		void populateFilterValues(const QString &keep_value);
 		void rebuildTree();
@@ -110,6 +115,10 @@ class MaterialSelectionDialog : public QDialog
 		int m_editing_row = -1;
 		MaterialRecord m_editing_original;
 		bool m_shown_once = false;
+			/// the article an auxiliary article is picked for, and the
+			/// box that shows only its accessories (main_article column)
+		QString m_main_article;
+		QCheckBox *m_accessories_check = nullptr;
 };
 
 #endif // MATERIALSELECTIONDIALOG_H

@@ -1582,6 +1582,13 @@ void ElementArticlesWidget::materialFromFile(int block)
 	}
 
 	MaterialSelectionDialog dialog(path, this);
+	if (block > 0) {
+			//An auxiliary article: offer the accessories of the main one first
+		if (ElementInfoPartWidget *main_part = partForKey(
+				MaterialList::elementInfoKey(QStringLiteral("designation"), 0))) {
+			dialog.setMainArticle(main_part->text());
+		}
+	}
 	const QString desig_key = MaterialList::elementInfoKey(QStringLiteral("designation"), block);
 	if (ElementInfoPartWidget *desig_part = partForKey(desig_key)) {
 		const QString current_num = desig_part->text().trimmed();
