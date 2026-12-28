@@ -654,7 +654,7 @@ class EditValidation(unittest.TestCase):
 
     def test_template_from_xml(self):
         s = self.build([{"op": "set_title_block_template", "xml": TEMPLATE}])
-        self.assertIn(f"qet.setTitleBlockTemplateXml({json.dumps(TEMPLATE)}, -1)", s)
+        self.assertIn(f"qet.setTitleBlockTemplateXml({json.dumps(TEMPLATE)})", s)
         self.assertIn("setTitleBlockTemplateXml", self.need(s))
         s = self.build([{"op": "set_title_block_template", "xml": TEMPLATE, "folio": 3}])
         self.assertIn(f"qet.setTitleBlockTemplateXml({json.dumps(TEMPLATE)}, 3)", s)
@@ -5578,6 +5578,20 @@ class Integration(unittest.TestCase):
         r3 = self.ok(self.sb.edit(r["output"], [{"op": "set_title_block_template", "xml": other},
                                                 {"op": "undo"}], out="out3.qet"))
         self.assertEqual(r3["diff"]["title_block_templates"]["changed"], [])
+
+    def test_a_template_for_a_folio_that_is_not_there_is_refused(self):
+        """By a uuid no folio has, and by the "$name" of a folio removed since."""
+        op = {"op": "set_title_block_template", "xml": TEMPLATE}
+        for n, ops in enumerate((
+                [{**op, "folio": "{11111111-2222-4333-8444-555555555555}"}],
+                [{"op": "add_folio", "id": "f"}, {"op": "remove_folio", "folio": "$f"},
+                 {**op, "folio": "$f"}])):
+            with self.subTest(ops=ops):
+                r = self.sb.edit(self.sb.new(), ops, out=f"missing{n}.qet")
+                self.assertFalse(r["ok"])
+                self.assertEqual([o["succeeded"] for o in r["operations"]],
+                                 [True] * (len(ops) - 1) + [False])
+                self.assertEqual(r["diff"]["title_block_templates"]["added"], [])
 
     def test_a_template_logo_that_cannot_be_read_is_refused(self):
         bad = re.sub(r"<svg.*</svg>", "nothing", TEMPLATE)

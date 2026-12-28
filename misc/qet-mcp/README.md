@@ -842,7 +842,8 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   `qet.addFormattedText()` in the build; without them it works on any.
 - **A title block of your own**: `set_title_block_template` puts a
   `<titleblocktemplate>` given as `xml`, logos inside it, in the project and,
-  with `folio`, on that folio. `set_folio` with `custom` then fills the
+  with `folio`, on that folio (one that is not there fails the operation).
+  `set_folio` with `custom` then fills the
   fields the template shows as `%{name}`:
 
   ```json

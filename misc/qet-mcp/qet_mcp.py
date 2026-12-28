@@ -1844,7 +1844,6 @@ OP_DEFAULTS = {
     "align_elements": {"to": ""},
     "distribute_elements": {"pitch": 0},
     "place_element": {"side": "", "gap": 40, "angle": 0},
-    "set_title_block_template": {"folio": -1},
 }
 # add_text with any of these is addFormattedText(); without, addText(), which
 # every build has.
@@ -2350,6 +2349,8 @@ def _build_script(operations: list, output: str) -> str:
         if name == "set_title_block_template":
             _check_template_xml(i, op.get("xml"))
             uuid_methods.add(method)
+            if "folio" not in op:    # -1 would be a folio not found, which fails
+                spec = spec[:1]
         route = op.get("route", "default") if name == "add_conductor" else "default"
         if route not in ROUTE_MODES:
             raise ValueError(f"operation {i}: unknown route {route!r}; "

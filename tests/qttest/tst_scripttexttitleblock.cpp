@@ -408,6 +408,9 @@ class tst_scripttexttitleblock : public QObject
 		for (const QString &xml : std::as_const(bad))
 			QVERIFY2(api.setTitleBlockTemplateXml(xml, 0).isEmpty(), qPrintable(xml));
 		QVERIFY(api.setTitleBlockTemplateXml(templateXml(name), 99).isEmpty());
+			//what folioIndex() answers for a folio that is not there
+		const int missing = api.folioIndex(QUuid::createUuid().toString());
+		QVERIFY(api.setTitleBlockTemplateXml(templateXml(name), missing).isEmpty());
 		QCOMPARE(project.undoStack()->count(), steps);
 		QCOMPARE(project.embeddedTitleBlockTemplatesCollection()->templates(), before);
 	}

@@ -7340,21 +7340,43 @@ class SetTitleBlockTemplateXmlCommand : public QUndoCommand
 	Put the title block template written in @p xml (a <titleblocktemplate>,
 	its logos inside it) in the project's own collection, under the name the
 	XML gives, replacing the one the project has of that name. One undo step.
-	@param folioIndex : a folio to show it, in the same undo step; -1 for none
 	@return the template's name, or "" with the reason logged
 	@sa embedTitleBlockTemplate(), which copies one of an installed collection
 */
+QString QetScriptApi::setTitleBlockTemplateXml(const QString &xml)
+{
+	return putTitleBlockTemplate(xml, nullptr);
+}
+
+/**
+	@brief QetScriptApi::setTitleBlockTemplateXml
+	The same, and show it on a folio, in the same undo step.
+	@param folioIndex : of that folio. -1, which folioIndex() answers for a
+	folio that is not there, is refused as any other wrong index
+	@return the template's name, or "" with the reason logged
+*/
 QString QetScriptApi::setTitleBlockTemplateXml(const QString &xml, int folioIndex)
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.setTitleBlockTemplateXml: no folio at index %1").arg(folioIndex));
+		return QString();
+	}
+	return putTitleBlockTemplate(xml, diagrams.at(folioIndex));
+}
+
+/**
+	@brief QetScriptApi::putTitleBlockTemplate
+	What both setTitleBlockTemplateXml() do.
+	@param diagram : the folio to show the template, or nullptr
+*/
+QString QetScriptApi::putTitleBlockTemplate(const QString &xml, Diagram *diagram)
 {
 	if (!m_project) return QString();
 	const QString caller = QStringLiteral("setTitleBlockTemplateXml");
 	if (m_project->isReadOnly()) {
 		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
-		return QString();
-	}
-	const QList<Diagram *> diagrams = m_project->folios();
-	if (folioIndex < -1 || folioIndex >= diagrams.count()) {
-		log(QStringLiteral("qet.%1: no folio at index %2").arg(caller).arg(folioIndex));
 		return QString();
 	}
 	QDomDocument document;
@@ -7399,8 +7421,7 @@ QString QetScriptApi::setTitleBlockTemplateXml(const QString &xml, int folioInde
 	QUndoStack *stack = m_project->undoStack();
 	stack->beginMacro(QObject::tr("Set a title block template"));
 	stack->push(new SetTitleBlockTemplateXmlCommand(m_project, name, root));
-	if (folioIndex >= 0) {
-		Diagram *diagram = diagrams.at(folioIndex);
+	if (diagram) {
 		const TitleBlockProperties old_p = diagram->border_and_titleblock.exportTitleBlock();
 		if (old_p.template_name != name) {
 			TitleBlockProperties new_p = old_p;

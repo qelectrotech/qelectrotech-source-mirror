@@ -701,7 +701,8 @@ class QetScriptApi : public QObject
 		// -- title block templates: which exist, embedding one into the project --
 		Q_INVOKABLE QStringList titleBlockTemplates() const;
 		Q_INVOKABLE bool embedTitleBlockTemplate(const QString &name);
-		Q_INVOKABLE QString setTitleBlockTemplateXml(const QString &xml, int folioIndex = -1);
+		Q_INVOKABLE QString setTitleBlockTemplateXml(const QString &xml);
+		Q_INVOKABLE QString setTitleBlockTemplateXml(const QString &xml, int folioIndex);
 
 		// -- read an element's geometry --
 		Q_INVOKABLE QVariantMap elementGeometry(int folioIndex, const QString &elementUuid) const;
@@ -777,6 +778,7 @@ class QetScriptApi : public QObject
 		DynamicElementTextItem *findElementText(int folioIndex, const QString &elementUuid,
 												int textIndex, const QString &caller) const;
 		IndependentTextItem *findText(int folioIndex, int textIndex, const QString &caller);
+		QString putTitleBlockTemplate(const QString &xml, Diagram *diagram);
 		bool setInfoKey(int folioIndex, const QString &elementUuid,
 						const QString &key, const QString &value, const QString &caller);
 
