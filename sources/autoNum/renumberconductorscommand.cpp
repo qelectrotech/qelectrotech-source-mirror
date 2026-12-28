@@ -285,6 +285,9 @@ void RenumberConductorsCommand::apply(bool use_new)
 		if (use_new) autonum::moveFolioCounters(counter.before, counter.after);
 		else         autonum::moveFolioCounters(counter.after, counter.before);
 	}
+		//The numbering panel shows the folio's counter, moved only now
+	if (!m_plan.folio_counters.isEmpty())
+		emit m_project->autoNumContextUpdated();
 	for (const Change &change : std::as_const(m_plan.changes)) {
 		if (!change.wire) continue;
 		change.wire->replaceSequenceNum(use_new ? change.new_sequence : change.old_sequence);

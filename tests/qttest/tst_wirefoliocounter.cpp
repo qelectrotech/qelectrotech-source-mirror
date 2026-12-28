@@ -20,6 +20,7 @@
 #include "autoNum/autonumschemecommand.h"
 #include "autoNum/numerotationcontext.h"
 #include "autoNum/renumberconductorscommand.h"
+#include "autoNum/ui/autonumberingdockwidget.h"
 #include "conductorautonumerotation.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
@@ -28,9 +29,11 @@
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "projectview.h"
 #include "qetproject.h"
 
 #include <QDomDocument>
+#include <QLineEdit>
 #include <QTemporaryDir>
 #include <QUndoStack>
 #include <QUuid>
@@ -516,6 +519,71 @@ private slots:
 		QCOMPARE(counted(second), QString());
 		project.undoStack()->undo();
 		QCOMPARE(counted(second), QStringLiteral("5"));
+	}
+
+		//The numbering panel shows the next number of the folio, after an
+		//undo too, and gives the one typed in it
+	void thePanelFollows()
+	{
+			//The view owns its project
+		auto *project = new QETProject;
+		wireRule(*project);
+		Diagram *d = folio(*project);
+		ProjectView view(project);
+		view.showDiagram(d);
+		QVERIFY(view.currentDiagram());
+		QCOMPARE(view.currentDiagram()->diagram(), d);
+		AutoNumberingDockWidget panel;
+		panel.setProject(project, &view);
+		panel.setConductorActive(view.currentDiagram());
+		auto *value = panel.findChild<QLineEdit *>(
+				QStringLiteral("m_conductor_value_le"));
+		QVERIFY(value);
+		QUndoStack *undo = project->undoStack();
+
+		QCOMPARE(draw(d), QStringLiteral("W1"));
+		QCOMPARE(value->text(), QStringLiteral("2"));
+		undo->undo();
+		QCOMPARE(value->text(), QStringLiteral("1"));
+		undo->redo();
+		QCOMPARE(value->text(), QStringLiteral("2"));
+
+		QCOMPARE(draw(d), QStringLiteral("W2"));
+		delete d->conductors().first();
+		undo->push(new RenumberConductorsCommand(
+			project, QStringLiteral("R"),
+			RenumberConductorsCommand::plan(
+				project, QStringLiteral("R"), project->diagrams()),
+			QStringLiteral("renumber")));
+		QCOMPARE(value->text(), QStringLiteral("2"));
+		undo->undo();
+		QCOMPARE(value->text(), QStringLiteral("3"));
+
+		edit(*project, QStringLiteral("R"),
+		     rule(QStringLiteral("W"), 5));
+		QCOMPARE(value->text(), QStringLiteral("5"));
+		undo->undo();
+		QCOMPARE(value->text(), QStringLiteral("3"));
+
+			//Another folio looked at, and back
+		Diagram *other = folio(*project);
+		view.showDiagram(d);
+		QCOMPARE(value->text(), QStringLiteral("3"));
+		view.showDiagram(other);
+		QCOMPARE(view.currentDiagram()->diagram(), other);
+		QCOMPARE(value->text(), QStringLiteral("1"));
+		view.showDiagram(d);
+		QCOMPARE(value->text(), QStringLiteral("3"));
+
+			//A part counting down
+		NumerotationContext down;
+		down.addValue(QStringLiteral("string"), QStringLiteral("D"));
+		down.addValue(QStringLiteral("unitfolio"), 10, -1, 10);
+		project->addConductorAutoNum(QStringLiteral("R"), down);
+		value->setText(QStringLiteral("8"));
+		QVERIFY(QMetaObject::invokeMethod(
+				&panel, "on_m_conductor_value_le_editingFinished"));
+		QCOMPARE(draw(d), QStringLiteral("D8"));
 	}
 
 		//A count over the whole project put back by hand gives its numbers

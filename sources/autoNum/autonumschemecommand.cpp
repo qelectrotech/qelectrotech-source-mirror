@@ -275,6 +275,8 @@ void AutoNumSchemeCommand::announce(bool added, bool removed)
 		if (removed) m_project->folioAutoNumRemoved();
 		if (added)   m_project->folioAutoNumAdded();
 	}
+		//The numbering panel shows the folio's counter, moved only now
+	emit m_project->autoNumContextUpdated();
 }
 
 /// Give the scheme @p from the title @p to, and the folios which follow it

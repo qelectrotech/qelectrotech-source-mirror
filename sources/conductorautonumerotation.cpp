@@ -31,24 +31,38 @@
 #include <QSet>
 #include <optional>
 
+/// @return true if a part of @p numbering counts per folio
+static bool countsPerFolio(const NumerotationContext &numbering)
+{
+	const autonum::sequentialNumbers parts =
+			autonum::sequenceOf(numbering);
+	return !parts.unit_folio.isEmpty() || !parts.ten_folio.isEmpty()
+			|| !parts.hundred_folio.isEmpty();
+}
+
 /**
 	@brief textsInUse
 	@param diagram
-	@param formula : the numbering a number is wanted from
+	@param numbering : the numbering a number is wanted from
 	@param also : wires which are not on the folio yet
 	@param besides : a wire which does not count
 	@return the numbers the wires of @p diagram have. Those given by
-	@p formula are there as firstFree() reads them too: what the formula
-	shows of the wire itself, its colour say, is not worked out, as the
-	wire to number may not exist yet.
+	@p numbering are there as firstFree() reads them too: what it shows
+	of the wire itself, its colour say, is not worked out, as the wire to
+	number may not exist yet. Nothing for a numbering which has no part
+	counting per folio: it passes over no number.
 */
 static QSet<QString> textsInUse(
 		Diagram *diagram,
-		const QString &formula,
+		const NumerotationContext &numbering,
 		const QList<Conductor *> &also = {},
 		const Conductor *besides = nullptr)
 {
 	QSet<QString> texts;
+	if (!countsPerFolio(numbering))
+		return texts;
+	const QString formula =
+			autonum::numerotationContextToFormula(numbering);
 	const QList<Conductor *> wires = diagram->conductors() + also;
 	for (const Conductor *wire : wires)
 	{
@@ -80,11 +94,8 @@ static NumerotationContext firstFree(
 		Diagram *diagram,
 		const QSet<QString> &used)
 {
-	const autonum::sequentialNumbers parts = autonum::sequenceOf(context);
-	if (parts.unit_folio.isEmpty() && parts.ten_folio.isEmpty()
-			&& parts.hundred_folio.isEmpty()) {
+	if (!countsPerFolio(context))
 		return context;
-	}
 	const QString formula = autonum::numerotationContextToFormula(context);
 	const NumerotationContext first = context;
 	QSet<QString> seen;
@@ -282,7 +293,7 @@ QStringList ConductorAutoNumerotation::nextTexts(
 	for (const Conductor *wire : wires)
 	{
 		context = firstFree(context, diagram,
-				    textsInUse(diagram, formula, step, wire)
+				    textsInUse(diagram, context, step, wire)
 				    + given);
 		autonum::sequentialNumbers numbers = autonum::sequenceOf(context);
 		texts << autonum::AssignVariables::formulaToLabel(
@@ -463,7 +474,7 @@ void ConductorAutoNumerotation::newProperties(
 
 	cp.m_formula = autonum::numerotationContextToFormula(context);
 	const auto counters = takeNumber(context, seq, diagram, autoNum_name,
-					 textsInUse(diagram, cp.m_formula));
+					 textsInUse(diagram, context));
 
 	NumerotationContextCommands ncc (context, diagram);
 	NumerotationContext new_context = ncc.next();
@@ -592,7 +603,7 @@ void ConductorAutoNumerotation::numerateNewConductor(
 		const QString formula =
 				autonum::numerotationContextToFormula(context);
 		const QSet<QString> used = textsInUse(
-				m_diagram, formula, step, m_conductor);
+				m_diagram, context, step, m_conductor);
 		ConductorProperties cp = m_conductor -> properties();
 		cp.m_formula = formula;
 		m_conductor->setProperties(cp);
