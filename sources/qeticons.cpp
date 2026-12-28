@@ -28,6 +28,7 @@ namespace QET {
 		QIcon AlignLeft;
 		QIcon BranchesSpread;
 		QIcon BranchesStraighten;
+		QIcon WiresSeparate;
 		QIcon AlignRight;
 		QIcon AlignTop;
 		QIcon AlignVCenter;
@@ -419,6 +420,7 @@ void QET::Icons::initIcons()
 	AlignLeft           = QIcon::fromTheme("align-horizontal-left");
 	BranchesSpread      = QIcon::fromTheme("branches-spread");
 	BranchesStraighten  = QIcon::fromTheme("branches-straighten");
+	WiresSeparate       = QIcon::fromTheme("wires-separate");
 	AlignRight          = QIcon::fromTheme("align-horizontal-right");
 	AlignTop            = QIcon::fromTheme("align-vertical-top");
 	AlignVCenter        = QIcon::fromTheme("align-vertical-center");

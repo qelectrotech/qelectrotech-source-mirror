@@ -255,7 +255,9 @@ QStringList DiagramToolbarSettings::defaultIds(const QString &name)
 			QStringLiteral("diagrameditor.align_bottom"),
 			separatorId(),
 			QStringLiteral("diagrameditor.straighten_branches"),
-			QStringLiteral("diagrameditor.spread_branches")};
+			QStringLiteral("diagrameditor.spread_branches"),
+			separatorId(),
+			QStringLiteral("diagrameditor.separate_wires")};
 	}
 	if (name == QLatin1String("diagram_depth_toolbar")) {
 		return {QStringLiteral("depth.forward"),
