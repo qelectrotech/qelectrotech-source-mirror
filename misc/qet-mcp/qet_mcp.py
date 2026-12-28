@@ -3240,9 +3240,9 @@ LAYOUT_RULES = {
                 "says which item: a symbol, one of its texts, a wire, a free text "
                 "or a shape; \"edge\" which side (n, e, s, w; \"outside\" when "
                 "past it). Move the item in; for a whole sheet, move everything. "
-                "A free text's size is estimated from its characters (the "
-                "scripting API reports only its corner), so the check allows a "
-                "little slack.",
+                "A free text's size is estimated from its characters and font "
+                "(the scripting API reports only its corner); a rotated free "
+                "text is not checked.",
     },
     "text_overlap": {
         "severity": "warning",
@@ -3251,7 +3251,9 @@ LAYOUT_RULES = {
                 "a table rule) -- a location frame's label sitting on the frame's "
                 "own line is the usual case. Symbol labels over wires are "
                 "label_on_wire's. Move the text; for a frame label, put it inside "
-                "the frame's corner, clear of the line.",
+                "the frame's corner, clear of the line. A symbol drawn around "
+                "other symbols (a module) is a frame and is left out; rotated "
+                "free texts are not checked.",
     },
     "parallel_wires": {
         "severity": "warning",
@@ -3279,8 +3281,8 @@ LAYOUT_RULES = {
                 "no function, description or other text is shown beside the "
                 "label (terminal markings do not count). Set the \"function\" information (set_info key function) "
                 "and show it under the tag. Linked contacts (slaves), terminal "
-                "blocks and folio reports are left out; texts kept in a text "
-                "group are not seen by this check.",
+                "blocks and folio reports are left out, and so is a symbol "
+                "with a text group, whose texts the check cannot see.",
     },
     "wire_number_placeholder": {
         "severity": "info",
@@ -3982,23 +3984,59 @@ def _drawing_area(border) -> tuple | None:
     return (left, top, left + cols * colw, top + rows * rowh)
 
 
-def _free_text_lines(t: dict) -> list:
-    """A free text's lines as estimated glyph boxes, at the narrowest
-    plausible width (TEXT_CHAR_W_MIN)."""
+def _free_text_lines(t: dict, size: float = 9.0) -> list:
+    """A free text's lines as estimated glyph boxes, unrotated, for a font of
+    `size` points, at the narrowest plausible width (TEXT_CHAR_W_MIN at 9 pt)."""
     try:
         x, y = float(t["x"]), float(t["y"])
     except (KeyError, TypeError, ValueError):
         return []
+    k = size / 9.0
     out = []
     for i, line in enumerate(str(t.get("text", "")).split("\n")):
         line = line.rstrip()
         if not line.strip():
             continue
         lead = len(line) - len(line.lstrip())
-        top = y + TEXT_PAD + i * TEXT_LINE_H
-        out.append((x + TEXT_PAD + lead * TEXT_CHAR_W_MIN, top,
-                    x + TEXT_PAD + len(line) * TEXT_CHAR_W_MIN, top + TEXT_GLYPH_H))
+        top = y + TEXT_PAD + i * TEXT_LINE_H * k
+        out.append((x + TEXT_PAD + lead * TEXT_CHAR_W_MIN * k, top,
+                    x + TEXT_PAD + len(line) * TEXT_CHAR_W_MIN * k, top + TEXT_GLYPH_H * k))
     return out
+
+
+def _sheet_facts(project: str) -> dict:
+    """What the scripting API does not report, from the saved file, per folio
+    (counted from 0): the free texts drawn unrotated, by position, with their
+    font size; and the symbols that keep texts in a text group. {} when the
+    file cannot be read."""
+    try:
+        root = ET.parse(project).getroot()
+    except (ET.ParseError, OSError):
+        return {}
+    diagrams = [d for d in root if d.tag == "diagram"]
+    try:
+        diagrams.sort(key=lambda d: int(d.get("order")))
+    except (TypeError, ValueError):
+        pass                        # no order: as written
+    facts = {}
+    for index, d in enumerate(diagrams):
+        texts = {}
+        for t in d.iter("input"):
+            try:
+                if float(t.get("rotation") or 0) % 360:
+                    continue
+                key = (round(float(t.get("x")), 1), round(float(t.get("y")), 1))
+            except (TypeError, ValueError):
+                continue
+            try:
+                size = float((t.get("font") or "").split(",")[1])
+            except (IndexError, ValueError):
+                size = 9.0
+            texts[key] = size if size > 0 else 9.0
+        grouped = {e.get("uuid") for e in d.iter("element")
+                   if e.find("texts_groups") is not None and len(e.find("texts_groups"))}
+        facts[index] = {"texts": texts, "grouped": sorted(u for u in grouped if u)}
+    return facts
 
 
 def _shape_parts(sh: dict) -> tuple:
@@ -4105,8 +4143,20 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     ftexts = data.get("texts") or []
     shapes = data.get("shapes") or []
     dirty_items = set()
-    ftext_lines = {t.get("uuid") or f"text{t.get('index')}": (t, _free_text_lines(t))
-                   for t in ftexts}
+    # Free texts whose rotation is known to be 0 (matched in the saved file
+    # by position) are checked; a rotated one, or any when the file was not
+    # read, is left out rather than guessed.
+    unrotated = data.get("free_texts_unrotated")
+    ftext_lines = {}
+    for t in ftexts:
+        try:
+            key = (round(float(t["x"]), 1), round(float(t["y"]), 1))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if unrotated is None or key not in unrotated:
+            continue
+        ftext_lines[t.get("uuid") or f"text{t.get('index')}"] = (
+            t, _free_text_lines(t, unrotated[key]))
     shape_parts = {sh.get("uuid") or f"shape{sh.get('index')}": _shape_parts(sh)
                    for sh in shapes}
 
@@ -4173,14 +4223,20 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     def ident(x):
         return ({"element": x[1], "text": x[2]} if x[0] == "symbol"
                 else {"free_text": x[2]})
+    # A symbol drawn around others (a module, a device frame) is a frame:
+    # texts inside it are not on it, as wire_through_symbol leaves frames out.
+    bodies = {u: _symbol_body(s) for u, s in symbols.items() if not s["annotation"]}
+    enclosures = {u for u, b in bodies.items() if b and any(
+        o != u and ob and _contains(b, ob) for o, ob in bodies.items())}
     for i, a in enumerate(boxes):
         for b in boxes[i + 1:]:
             if (a[1], a[2]) != (b[1], b[2]) and _overlap(a[3], b[3], SLACK):
                 overlap(a, b, None, over="text", text_a=ident(a), text_b=ident(b))
         for s in symbols.values():
-            if s["annotation"] or (a[0] == "symbol" and a[1] == s["uuid"]):
+            if (s["annotation"] or s["uuid"] in enclosures
+                    or (a[0] == "symbol" and a[1] == s["uuid"])):
                 continue
-            body = _symbol_body(s)
+            body = bodies.get(s["uuid"])
             if body and _overlap(a[3], body, 1.0):
                 overlap(a, None, s["uuid"], over="symbol", text_a=ident(a),
                         element=s["uuid"], label=s["label"])
@@ -4236,9 +4292,12 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
                     name=symbols[u]["name"], span=round(span, 1), usual=round(usual, 1),
                     note=LAYOUT_RULES["symbol_scale"]["note"])
 
-    # missing_function
+    # missing_function. Texts in a text group are invisible to the scripting
+    # API, so a symbol that has one is not judged.
+    grouped = set(data.get("grouped_elements") or ())
     for s in symbols.values():
         if (s["annotation"] or not str(s["label"]).strip() or not s.get("texts_read")
+                or s["uuid"] in grouped
                 or s["linktype"] in ("slave", "terminal", "next_report", "previous_report")):
             continue
         # Static texts on a symbol are its terminal markings; only an
@@ -4560,6 +4619,9 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
             report["fixes_score_after"] = after
             if after is None:
                 report["unverified"] = report.get("unverified", 0) + 1
+                for f in answer["findings"]:
+                    if (f.get("fix") or {}).get("op") == "move_element":
+                        f["fix_unverified"] = True
             elif after < base:
                 report["dropped"] += len(answer["fixes"])
                 answer["fixes_dropped"] = answer["fixes"]
@@ -4615,6 +4677,7 @@ def _layout_check(binary: str, project: str, folio: int | None, style: str,
     result = _run_qet(binary, [str(proj)], timeout=timeout,
                       elements_dir=elements_dir, script=script, tail=20_000_000)
     folios = []
+    facts = None
     for line in (result.get("stdout", "") + "\n" + result.get("stderr", "")).splitlines():
         idx = line.find(_MARKER)
         if idx < 0:
@@ -4624,6 +4687,12 @@ def _layout_check(binary: str, project: str, folio: int | None, style: str,
         except json.JSONDecodeError:
             continue
         if rec.get("kind") == "layout":
+            if facts is None:
+                facts = _sheet_facts(str(proj))
+            fact = facts.get(int(rec.get("folio", -1)))
+            if fact is not None:
+                rec["free_texts_unrotated"] = fact["texts"]
+                rec["grouped_elements"] = fact["grouped"]
             folios.append(_layout_folio(rec, float(max_shift)))
 
     if not folios:
@@ -5669,9 +5738,12 @@ def tool_live_layout_check(folio: str | int = "current", style: str = "auto",
             folio_no = folio
         else:
             raise ValueError("'folio' is \"current\", \"all\" or a folio number counted from 1")
+        # No fix verification: live fixes are applied to the open project by
+        # script, and trying them on the snapshot would add two launches each.
         answer = tool_layout_check(str(binary), snap["path"], folio=folio_no, style=style,
                                    max_shift=max_shift, limit=limit,
-                                   elements_dir=elements_dir, timeout=timeout)
+                                   elements_dir=elements_dir, timeout=timeout,
+                                   verify_fixes=False)
         answer["checked"] = "the open project, as on screen (unsaved changes included)"
         # The moves in "fixes" are for qet_edit on a file; live, apply them
         # with qet_live_run_script (qet.moveElement), one undo step.
@@ -6562,9 +6634,11 @@ TOOLS = [
                        "list to one qet_edit call (folio counted from 0, as qet_edit "
                        "counts; findings report \"folio\" counted from 1). Run it "
                        "after drawing, apply \"fixes\", run it again. "
-                       "Every fix offered has been tried on a temporary copy: one "
-                       "that lowered the score is taken out (\"fix_dropped\"), and "
-                       "\"fixes_verified\" says how many were tried. Read-only, "
+                       "Fixes are tried on a temporary copy first: one that lowered "
+                       "the score is taken out (\"fix_dropped\"); one not tried "
+                       "(past verify_limit or verify_seconds, or its try failed) is "
+                       "marked \"fix_unverified\"; \"fixes_verified\" counts them. "
+                       "Read-only, "
                        "nothing is saved; one QElectroTech launch, plus two per fix "
                        "tried (verify_fixes false skips them).",
         "inputSchema": {

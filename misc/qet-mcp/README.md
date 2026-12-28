@@ -497,7 +497,11 @@ for a sheet to read well, so the check also reports:
 Free texts and shapes count in the score once a folio has any: 50 % wires,
 30 % symbols, 20 % free texts and shapes (60/40 wires/symbols otherwise, as
 before). The scripting API reports a free text's corner only, so its size is
-estimated from its characters at the narrowest plausible width.
+estimated from its characters and font (read from the saved file) at the
+narrowest plausible width. What the API cannot see is left out rather than
+guessed: rotated free texts, texts of a symbol that has a text group, and
+texts inside a symbol drawn around other symbols (a module). The live check
+(`qet_live_layout_check`) does not try fixes.
 
 **Every fix is tried first.** Before answering, the check applies `fixes` (as
 one edit) and each finding's own `fix` to temporary copies and scores them

@@ -4236,6 +4236,12 @@ def _stext(index, info, left, top, right, bottom, source="info"):
             "box": {"left": left, "top": top, "right": right, "bottom": bottom}}
 
 
+def UNROTATED(*texts, size=9.0):
+    """The file's word that these free texts are drawn unrotated."""
+    return {"free_texts_unrotated": {(round(float(t["x"]), 1), round(float(t["y"]), 1)): size
+                                     for t in texts}}
+
+
 A4_BORDER = {"columns": "17", "column-width": "60", "rows": "8", "row-height": "80",
              "display-columns": "true", "display-rows": "true"}
 
@@ -4281,7 +4287,7 @@ class SheetLayoutRules(unittest.TestCase):
 
     def test_free_text_into_the_title_block(self):
         t = {"index": 0, "uuid": "{t}", "x": 40, "y": 640, "text": "line one\nline two"}
-        r = self.folio(border=A4_BORDER, texts=[t], shapes=[])
+        r = self.folio(border=A4_BORDER, texts=[t], shapes=[], **UNROTATED(t))
         [f] = r["findings"]
         self.assertEqual((f["rule"], f["what"], f["edge"]), ("margin", "free text", "outside"))
         self.assertEqual((r["items"], r["dirty_items"]), (1, {"{t}"}))
@@ -4318,6 +4324,19 @@ class SheetLayoutRules(unittest.TestCase):
         found = self.findings([a, b])
         self.assertIn(("text_overlap", "symbol"), [(f["rule"], f.get("over")) for f in found])
 
+    def test_texts_inside_a_module_are_not_on_it(self):
+        """A module with terminals round its edge encloses two symbols; their
+        labels are inside the module's drawing, which is a frame."""
+        module = _sym("M", 300, 300, w=300, h=300, label="-A1", terminals=4)
+        module["tpos"] = [{"x": 160, "y": 300, "facing": "w"}, {"x": 440, "y": 300, "facing": "e"},
+                          {"x": 300, "y": 160, "facing": "n"}, {"x": 300, "y": 440, "facing": "s"}]
+        inner = [_two_term(u, x, 300, label="-" + u,
+                           texts=[_stext(0, "label", x + 12, 284, x + 40, 306),
+                                  _stext(1, "function", x + 12, 296, x + 80, 315)])
+                 for u, x in (("K1", 220), ("K2", 340))]
+        self.assertEqual([f for f in self.findings([module] + inner)
+                          if f["rule"] == "text_overlap"], [])
+
     def test_text_in_a_neighbours_declared_box_but_off_its_body_is_fine(self):
         """Terminal blocks 20 px apart: the number sits in the next block's
         declared box, clear of what is drawn."""
@@ -4330,15 +4349,33 @@ class SheetLayoutRules(unittest.TestCase):
         sh = {"index": 0, "uuid": "{f}", "name": "rectangle", "left": 23.5, "top": 19.5,
               "right": 1016.5, "bottom": 551.5}           # drawn 30,26 - 1010,545
         t = {"index": 0, "uuid": "{t}", "x": 880, "y": 532, "text": "+CB  Control box"}
-        found = self.findings(texts=[t], shapes=[sh])
+        found = self.findings(texts=[t], shapes=[sh], **UNROTATED(t))
         self.assertEqual([(f["rule"], f["over"]) for f in found], [("text_overlap", "shape line")])
         t["y"] = 30                                        # inside the corner
+        self.assertEqual(self.findings(texts=[t], shapes=[sh], **UNROTATED(t)), [])
+
+    def test_rotated_or_unknown_free_text_is_left_out(self):
+        """A text rotated 90 degrees reports another corner, which the file
+        does not list as unrotated; with no file read, none is checked."""
+        sh = {"index": 0, "uuid": "{f}", "name": "rectangle", "left": 23.5, "top": 19.5,
+              "right": 1016.5, "bottom": 551.5}
+        t = {"index": 0, "uuid": "{t}", "x": 880, "y": 532, "text": "+CB  Control box"}
+        self.assertEqual(self.findings(texts=[t], shapes=[sh], free_texts_unrotated={}), [])
         self.assertEqual(self.findings(texts=[t], shapes=[sh]), [])
+
+    def test_a_smaller_font_is_narrower(self):
+        t = {"index": 0, "uuid": "{t}", "x": 920, "y": 300, "text": "x" * 26}
+        # 9 pt: 920 + 5 + 26 * 4.5 = 1042, past 1035 (1045 less the margin);
+        # 6 pt: 920 + 5 + 26 * 3 = 1003
+        self.assertEqual(self.rules(border=A4_BORDER, texts=[t], shapes=[], **UNROTATED(t)),
+                         ["margin"])
+        self.assertEqual(self.rules(border=A4_BORDER, texts=[t], shapes=[],
+                                    **UNROTATED(t, size=6)), [])
 
     def test_free_text_across_a_wire(self):
         t = {"index": 0, "uuid": "{t}", "x": 80, "y": 90, "text": "a note"}
         w = _wire("W", "A", "B", [(100, 50), (100, 150)])
-        found = self.findings(conductors=[w], texts=[t], shapes=[])
+        found = self.findings(conductors=[w], texts=[t], shapes=[], **UNROTATED(t))
         self.assertEqual([(f["rule"], f["over"]) for f in found], [("text_overlap", "wire")])
 
     # -- parallel_wires
@@ -4412,6 +4449,11 @@ class SheetLayoutRules(unittest.TestCase):
         unread = _two_term("R", 300, 500, label="-K9")       # an older build: no text boxes
         self.assertEqual(self.findings(cases + [unread]), [])
 
+    def test_a_symbol_with_a_text_group_is_not_judged(self):
+        sym = _two_term("G", 110, 90, label="-K1", texts=[_stext(0, "label", 122, 74, 151, 96)])
+        self.assertEqual(self.rules([sym]), ["missing_function"])
+        self.assertEqual(self.rules([sym], grouped_elements=["G"]), [])
+
     # -- wire_number_placeholder
     def test_placeholder_number_is_info_and_does_not_lower_the_score(self):
         w = _wire("W", "A", "B", [(100, 100), (100, 200)])
@@ -4427,8 +4469,31 @@ class SheetLayoutRules(unittest.TestCase):
         base = self.folio([_two_term("A", 100, 300)])
         self.assertEqual(m._layout_answer([base], "iec", 50)["score"], 100)
         t = {"index": 0, "uuid": "{t}", "x": 40, "y": 640, "text": "into the title block"}
-        r = self.folio([_two_term("A", 100, 300)], border=A4_BORDER, texts=[t], shapes=[])
+        r = self.folio([_two_term("A", 100, 300)], border=A4_BORDER, texts=[t], shapes=[],
+                       **UNROTATED(t))
         self.assertEqual(m._layout_answer([r], "iec", 50)["score"], 80)
+
+
+class SheetFacts(unittest.TestCase):
+    """What the layout check reads from the saved file."""
+
+    def test_unrotated_texts_fonts_and_groups_per_folio(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "p.qet"
+            p.write_text(
+                '<project>'
+                '<diagram order="2"><inputs><input x="5" y="6" rotation="0" text="b"/>'
+                '</inputs></diagram>'
+                '<diagram order="1"><inputs>'
+                '<input x="10" y="20" rotation="0" font="Sans Serif,7,-1,5,0,0,0,0,0,0" text="a"/>'
+                '<input x="30" y="40" rotation="90" text="up"/></inputs>'
+                '<elements><element uuid="{e1}"><texts_groups><texts_group/></texts_groups>'
+                '</element><element uuid="{e2}"><texts_groups/></element></elements>'
+                '</diagram></project>', encoding="utf-8")
+            f = m._sheet_facts(str(p))
+        self.assertEqual(f[0], {"texts": {(10.0, 20.0): 7.0}, "grouped": ["{e1}"]})
+        self.assertEqual(f[1], {"texts": {(5.0, 6.0): 9.0}, "grouped": []})
+        self.assertEqual(m._sheet_facts("/nonexistent.qet"), {})
 
 
 class LayoutFixVerification(unittest.TestCase):
@@ -4508,6 +4573,12 @@ class LayoutFixVerification(unittest.TestCase):
         self.assertEqual(r["fixes_verified"]["unverified"], 1)
         self.assertTrue(all(f.get("fix_unverified") for f in r["findings"][1:]))
         self.assertEqual(r["fixes_verified"]["dropped"], 0)
+
+    def test_planned_moves_whose_try_fails_are_marked(self):
+        r, _ = self.run_check(self.answer(), {"move_elementA": None, "route_conductors": 95,
+                                              "route_conductor": 95})
+        self.assertEqual(len(r["fixes"]), 1)
+        self.assertTrue(r["findings"][0]["fix_unverified"])
 
     def test_bad_arguments(self):
         for kw in ({"verify_fixes": "yes"}, {"verify_limit": -1}, {"verify_limit": True},
