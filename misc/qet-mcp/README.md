@@ -51,6 +51,7 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 | `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings (and a one-call fix for wires crossing at one symbol), labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label; and the moves that fix them, ready for `qet_edit` |
 | `qet_query` | **ask the project database** — read-only SQL over the views and tables |
 | `qet_about` | **start here** — where QElectroTech keeps things, what is switched on, the stored scripts, the calls a script can make (from `qet-assistant.json`), the installation's standard symbols if it has any, and your house style |
+| `qet_drawing_guide` | **how to draw** — the default drawing standard (IEC) as a checklist plus numbers, whole or one section: sheet, rails, symbols, tags, wire colours per region, field wiring, notes page, title block |
 | `qet_script_api` | **what a script can call** — every `qet.*` call of this build, and the header that makes a script a button |
 | `qet_script_test` | **try a script** on a copy of a project: what it would change, what it logged, its errors |
 | `qet_script_install` | **make a button** — store a script (and an SVG icon) where QElectroTech shows it in Project > Scripts and the Scripts toolbar |
@@ -186,7 +187,8 @@ error, or 2 if the call itself was malformed. The workspace rule applies as
 it does in a server. The sandbox has no QElectroTech in it, so only the
 tools that read files work there: `qet_project_info`, `qet_elements`,
 `qet_conductors`, `qet_items`, `qet_diff`, `qet_scan`,
-`qet_element_info`, `qet_element_search` and `qet_element_build`.
+`qet_element_info`, `qet_element_search` and `qet_element_build`; and
+`qet_drawing_guide`, if you upload `drawing-guide.md` as well.
 
 ## Some tools need scripting switched on
 
@@ -368,6 +370,15 @@ It is stored in QElectroTech's settings (needs `QET_ENABLE_SCRIPTING=1`, as
 for any change), written to `qet-assistant.json` as `house_style`, and shown
 by `qet_about`, whose description tells the assistant to follow it. Every
 assistant that connects, of any make, reads the same text.
+
+Without a house style, the server tells the assistant to read
+`qet_drawing_guide` before it places anything: IEC symbols in vertical
+current paths, tags with a function text, wire colours by region (IEC 60445
+if the region is not known), terminals and cables for the field wiring, a
+notes page and a filled-in title block. The text is
+[drawing-guide.md](drawing-guide.md), next to the server; it is guidance for
+the assistant and changes nothing in a project by itself. A house style wins
+wherever the two differ.
 
 ## Live mode: working in the QElectroTech you have open
 
