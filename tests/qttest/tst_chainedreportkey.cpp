@@ -17,9 +17,12 @@
 */
 #include "qetapptest.h"
 #include "diagram.h"
+#include "ElementsCollection/xmlelementcollection.h"
 #include "diagramcontext.h"
+#include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/reportelement.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "undocommand/dissolvereportlinkscommand.h"
@@ -154,6 +157,65 @@ class tst_chainedreportkey : public QObject
 			project.setChainedReports(true);
 			QTRY_VERIFY(pair.first->isFree());
 			QTRY_VERIFY(pair.second->isFree());
+		}
+
+		/// Two reports of the same label on different media: a wire does
+		/// not go on as a pipe. The one of the same medium is chained,
+		/// though it comes after; a star takes that one alone too
+		void reportsOfTwoMediaAreNotChained()
+		{
+			QETProject project;
+			Diagram *folios[] = {project.addNewDiagram(), project.addNewDiagram()};
+			const auto report = [&](int folio, const QString &type, const QString &medium, qreal x) {
+				const QString name = type + medium;
+				QDomDocument definition;
+				definition.setContent(QStringLiteral(
+					"<definition type=\"element\" link_type=\"%1\" width=\"20\" height=\"20\" "
+					"hotspot_x=\"10\" hotspot_y=\"10\"><names><name lang=\"en\">R</name></names>"
+					"<description><line x1=\"0\" y1=\"0\" x2=\"5\" y2=\"0\"/>"
+					"<terminal x=\"0\" y=\"0\" orientation=\"w\" uuid=\"%2\"%3/></description></definition>")
+						.arg(type, QUuid::createUuid().toString(), medium.isEmpty()
+							 ? QString() : QStringLiteral(" medium=\"%1\"").arg(medium)));
+				project.embeddedElementCollection()->addElementDefinition(
+							QStringLiteral("import"), name, definition.documentElement());
+				int state = 0;
+				Element *element = ElementFactory::Instance()->createElement(
+							ElementsLocation(QStringLiteral("embed://import/%1.elmt").arg(name), &project),
+							nullptr, &state);
+				if (!element || state) return static_cast<ReportElement *>(nullptr);
+				folios[folio]->addItem(element);
+				element->setPos(x, 100);
+				setLabel(element, QStringLiteral("K1"));
+				return dynamic_cast<ReportElement *>(element);
+			};
+			ReportElement *wire = report(0, QStringLiteral("next_report"), QString(), 100);
+			ReportElement *pipe = report(1, QStringLiteral("previous_report"), QStringLiteral("pipe"), 100);
+			ReportElement *same = report(1, QStringLiteral("previous_report"), QString(), 300);
+			QVERIFY(wire && pipe && same);
+			QCOMPARE(project.starReportCandidates(wire), QList<ReportElement *>{same});
+				//Two reports of pipes without a label: known by their line
+			ReportElement *from = report(0, QStringLiteral("next_report"), QStringLiteral("pipe"), 500);
+			ReportElement *to = report(1, QStringLiteral("previous_report"), QStringLiteral("pipe"), 500);
+			QVERIFY(from && to);
+			for (ReportElement *end : {from, to}) {
+				setLabel(end, QString());
+				auto *line = new Conductor(end->terminals().first(), end == from
+										   ? report(0, QStringLiteral("next_report"), QStringLiteral("pipe"), 700)->terminals().first()
+										   : report(1, QStringLiteral("previous_report"), QStringLiteral("pipe"), 700)->terminals().first());
+				end->diagram()->addItem(line);
+				ConductorProperties properties = line->properties();
+				properties.text = QStringLiteral("L100");
+				line->setProperties(properties);
+			}
+			QCOMPARE(QETProject::starReportName(from), QStringLiteral("L100"));
+			QCOMPARE(project.starReportCandidates(from), QList<ReportElement *>{to});
+
+			project.setChainedReportsKey(QETProject::ReportLinkKey::Label);
+			project.setChainedReports(true);
+			QTRY_VERIFY(!wire->isFree());
+			QCOMPARE(wire->linkedElements(), QList<Element *>{same});
+			for (Element *other : pipe->linkedElements())
+				QCOMPARE(other->terminals().first()->medium(), TerminalData::Pipe);
 		}
 
 		/// The wire's function is not what chains the reports when the

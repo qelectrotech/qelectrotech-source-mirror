@@ -1004,7 +1004,8 @@ void BridgeManager::followDocks(QETProject *project, Element *moved)
 	@return the wire behind a bridge landing on that symbol, or nullptr
 	when no bridge is plugged into it. The values a text of the symbol
 	shows come from that wire: the bridge carries its voltage, and the
-	wire is where it comes from.
+	wire is where it comes from. A conductor of another medium than
+	electrical is no wire.
 */
 Conductor *BridgeManager::wireOfBridgeAt(QETProject *project, Element *element)
 {
@@ -1036,7 +1037,7 @@ Conductor *BridgeManager::wireOfBridgeAt(QETProject *project, Element *element)
 			}
 			for (Terminal *pin : landed->terminals()) {
 				for (Conductor *wire : pin->conductors()) {
-					if (wire) {
+					if (wire && wire->medium() == TerminalData::Electrical) {
 						return wire;
 					}
 				}
@@ -1671,6 +1672,8 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 		for (Terminal *pin : block->terminals()) {
 			for (Conductor *wire : pin->conductors()) {
 				if (!wire || potential_of.contains(wire)) continue;
+					//Only wires have a potential, and a number to join
+				if (wire->medium() != TerminalData::Electrical) continue;
 				QList<Conductor *> potential {wire};
 				const auto others = wire->relatedPotentialConductors(
 							true, nullptr, false, stop_at_report_links);

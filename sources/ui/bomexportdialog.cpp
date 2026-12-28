@@ -171,6 +171,7 @@ void BOMExportDialog::on_m_group_parts_clicked(bool checked)
 	ui->m_no_junctions->setEnabled(!checked);
 		//Prices are added up per part, so only the grouped list has them
 	ui->m_costing->setEnabled(checked);
+	ui->m_by_article_number->setEnabled(checked);
 }
 
 /**
@@ -183,6 +184,7 @@ QString BOMExportDialog::currentQuery() const
 	}
 	BomExport::GroupedOptions options;
 	options.costing = ui->m_costing->isChecked();
+	options.by_article_number = ui->m_by_article_number->isChecked();
 	options.total_label = tr("Total", "last line of the parts list with prices");
 	return BomExport::groupedQuery(options);
 }
@@ -197,6 +199,11 @@ QString BOMExportDialog::groupedHeader(const QString &field_name)
 	if (field_name == QLatin1String("quantity"))    return tr("Quantity");
 	if (field_name == QLatin1String("name"))        return tr("Name");
 	if (field_name == QLatin1String("part_number")) return tr("Part number");
+		//The two numbers, under the names they have in the properties
+	if (field_name == QLatin1String("article_number"))
+		return QETInformation::translatedInfoKey(QETInformation::ELMT_DESIGNATION);
+	if (field_name == QLatin1String("order_number"))
+		return QETInformation::translatedInfoKey(QETInformation::ELMT_MANUFACTURER_REF);
 	if (field_name == QLatin1String("references"))  return tr("References");
 	if (field_name == QLatin1String("manufacturer")) return tr("Manufacturer");
 	if (field_name == QLatin1String("unit"))        return tr("Unit");

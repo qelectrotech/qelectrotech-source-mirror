@@ -41,6 +41,8 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
+#include <QScreen>
+#include <QScrollArea>
 #include <QUndoStack>
 #include <QVBoxLayout>
 
@@ -67,7 +69,15 @@ CablePropertiesDialog::CablePropertiesDialog(Cable *cable,
 
 	auto *layout = new QVBoxLayout(this);
 	m_fields = new CablePropertiesWidget(this);
-	layout->addWidget(m_fields);
+		//On a small screen the fields scroll, so OK stays in reach
+	auto *scroll = new QScrollArea(this);
+	scroll->setWidgetResizable(true);
+	scroll->setFrameShape(QFrame::NoFrame);
+	scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	scroll->setWidget(m_fields);
+	scroll->setMinimumWidth(m_fields->minimumSizeHint().width()
+							+ style()->pixelMetric(QStyle::PM_ScrollBarExtent));
+	layout->addWidget(scroll);
 
 		//The button beside the type field: it opens the window which
 		//opens when a cable line has just been drawn, in the mode where
@@ -142,6 +152,12 @@ CablePropertiesDialog::CablePropertiesDialog(Cable *cable,
 	fillFreeCores();
 
 	setMinimumWidth(400);
+		//Every field in sight where the screen has the room
+	const QSize hint = sizeHint();
+	resize(hint.width(),
+		   qMin(hint.height() - scroll->sizeHint().height()
+					+ m_fields->sizeHint().height(),
+				screen()->availableGeometry().height() - 60));
 }
 
 /**

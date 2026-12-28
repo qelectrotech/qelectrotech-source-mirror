@@ -22,6 +22,7 @@
 #include <QHash>
 #include "elementslocation.h"
 
+class QTimer;
 class XmlProjectElementCollectionItem;
 class ElementCollectionItem;
 template<> class QList<QETProject>;
@@ -74,6 +75,9 @@ class ElementsCollectionModel : public QStandardItemModel
 		void itemRemovedFromCollection (const QString& path);
 		void updateItem (const QString& path);
 		void projectNameChanged (QETProject *project);
+#ifdef Q_OS_WASM
+		void setUpNextItems();
+#endif
 
 	private:
 		QList <QETProject *> m_project_list;
@@ -81,6 +85,12 @@ class ElementsCollectionModel : public QStandardItemModel
 		bool m_hide_element = false;
 		QFuture<void> m_future;
 		QList <ElementCollectionItem *> m_items_list_to_setUp;
+#ifdef Q_OS_WASM
+			/// Calls setUpNextItems() until every item is set up
+		QTimer *m_set_up_timer = nullptr;
+			/// How many items of m_items_list_to_setUp are set up
+		qsizetype m_set_up_count = 0;
+#endif
 };
 
 #endif // ELEMENTSCOLLECTIONMODEL2_H

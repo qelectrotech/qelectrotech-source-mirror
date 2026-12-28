@@ -21,6 +21,7 @@
 #include "openwireends.h"
 
 #include <properties/elementdata.h>
+#include <properties/terminaldata.h>
 #include <qetgraphicsitem/terminal.h>
 
 #include <QDomDocument>
@@ -73,6 +74,16 @@ QList<TerminalBranches::Finding> TerminalBranches::check(const QSqlDatabase &db)
 		return row == elements.constEnd() ? ElementData::Simple : row->kind;
 	};
 
+		//A pipe or a signal line on a junction is no wire of the run
+	QSet<QString> other_media;
+	{
+		QSqlQuery query(db);
+		query.exec(QStringLiteral("SELECT conductor_uuid, value FROM conductor_properties WHERE name = 'medium'"));
+		while (query.next())
+			if (TerminalData::mediumFromString(query.value(1).toString()) != TerminalData::Electrical)
+				other_media.insert(query.value(0).toString());
+	}
+
 	struct WireRow { QString uuid, folio; TerminalKey end1, end2; };
 	QList<WireRow> wires;
 	QHash<QString, int> junction_wires;   //wire ends on each junction
@@ -82,6 +93,7 @@ QList<TerminalBranches::Finding> TerminalBranches::check(const QSqlDatabase &db)
 		query.exec(QStringLiteral("SELECT uuid, diagram_uuid, terminal1_element_uuid, terminal1_uuid, "
 								  "terminal2_element_uuid, terminal2_uuid FROM conductor"));
 		while (query.next()) {
+			if (other_media.contains(query.value(0).toString())) continue;
 			const WireRow wire{query.value(0).toString(), query.value(1).toString(),
 							   {query.value(2).toString(), query.value(3).toString()},
 							   {query.value(4).toString(), query.value(5).toString()}};

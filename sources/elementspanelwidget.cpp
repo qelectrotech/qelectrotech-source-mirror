@@ -18,6 +18,7 @@
 #include "elementspanelwidget.h"
 #include "autoNum/elementautonumschemecommand.h"
 #include "copyfragment.h"
+#include "devicebyid.h"
 #include "diagram.h"
 #include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
 #include "qetgraphicsitem/conductor.h"
@@ -798,6 +799,7 @@ void ElementsPanelWidget::duplicateDiagram()
 					dc.addValue("label", "");
 					dc.addValue("comment", "");
 					dc.addValue("location", "");
+					DeviceById::forgetWait(dc);
 					changed = true;
 
 					for (const QString &key : {

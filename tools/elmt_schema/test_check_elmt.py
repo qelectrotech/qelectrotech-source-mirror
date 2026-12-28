@@ -86,6 +86,7 @@ CASES = [
     ("master empty type", lambda s: master(""), "error", "master value"),
     ("terminals share uuid", lambda s: s.replace("{4b6c7e8a-2222", "{4b6c7e8a-1111"), "error", "share the uuid"),
     ("misspelt key", lambda s: s.replace('name="erp_id"', 'name="manufacturer-reference"'), "warning", "did you mean"),
+    ("misspelt EAN", lambda s: s.replace('name="erp_id"', 'name="eans"'), "warning", "'ean'"),
     ("old key name", lambda s: s.replace('name="erp_id"', 'name="provider"'), "warning", "supplier"),
     ("flag not true", lambda s: s.replace('name="erp_id" show="0">42', 'name="exclude_from_bom" show="0">yes'), "warning", "exact string"),
     ("no English name", lambda s: s.replace('<name lang="en">Resistor</name>', ""), "warning", "English"),

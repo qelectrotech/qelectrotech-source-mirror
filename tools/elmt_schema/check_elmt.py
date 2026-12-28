@@ -53,7 +53,7 @@ KNOWN_INFO_KEYS = set("""formula label terminal_number plant location higher_pla
 higher_location comment function description designation manufacturer
 manufacturer_reference model device_type category voltage_rating current_rating
 notes machine_manufacturer_reference supplier quantity unity width height depth
-unit_price labour_time plc_type plc_address plc_function plc_comment plc_crossref
+unit_price labour_time ean plc_type plc_address plc_function plc_comment plc_crossref
 xref exclude_from_bom formula_id auto_num_locked potential_isolating label_shown
 outside_box""".split())
 for _n in range(1, 5):

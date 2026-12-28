@@ -18,6 +18,8 @@
 #ifndef ALIGNSELECTIONCOMMAND_H
 #define ALIGNSELECTIONCOMMAND_H
 
+#include "movedroutes.h"
+
 #include <QPointer>
 #include <QUndoCommand>
 
@@ -65,6 +67,7 @@ class AlignSelectionCommand : public QUndoCommand
 		int m_locked_count = 0;
 		int m_item_count = 0;
 		bool m_uneven = false;
+		MovedRoutes m_routes;
 };
 
 #endif // ALIGNSELECTIONCOMMAND_H

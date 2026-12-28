@@ -33,6 +33,7 @@
 #include <undocommand/changeelementdatacommand.h>
 
 #include <algorithm>
+#include <cmath>
 
 //define the height of the header.
 static int header = 5;
@@ -151,6 +152,9 @@ void CrossRefItem::setUpConnection()
 		m_update_connection << connect(m_element,
 					       &Element::linkedElementChanged,
 					       this, &CrossRefItem::linkedChanged);
+		m_update_connection << connect(m_element,
+					       &Element::plcTableChanged,
+					       this, &CrossRefItem::updateLabel);
 
 		auto diagram_ = dynamic_cast<Diagram *>(this->scene());
 		auto formula_ = autonum::AssignVariables::withPlainFolio(
@@ -263,6 +267,11 @@ void CrossRefItem::updateProperties()
 			ShownKinds::setVisible(this, true);
 		else if((m_properties.snapTo() == XRefProperties::Bottom && !m_text && !m_group)) //Snap to bottom of element is the parent
 			ShownKinds::setVisible(this, true);
+			//The table of a PLC card is in the symbol, wherever the
+			//cross-references of the others stand
+		else if (m_element->elementData().m_master_type == ElementData::PLC
+				 && !m_text && !m_group)
+			ShownKinds::setVisible(this, true);
 		
 		setUpConnection();
 		updateLabel();
@@ -307,6 +316,18 @@ void CrossRefItem::updateLabel()
 		drawAsPlcTable(qp);
 		m_update_map = false;
 
+			//Element::drawPlcTable() draws the same table at each position
+		const auto cells = m_hovered_contacts_map;
+		const QRectF table = m_bounding_rect;
+		for (int i = 1 ; i < positions.size() && !table.isEmpty() ; ++i) {
+			const QPointF offset = positions.at(i) - pos;
+			for (auto it = cells.cbegin() ; it != cells.cend() ; ++it)
+				m_hovered_contacts_map.insert(
+					it.key(), it.value().translated(offset));
+			m_shape_path.addRect(table.translated(offset));
+			m_bounding_rect |= table.translated(offset);
+		}
+
 		update();
 		QTimer::singleShot(0, this, [this]{ update(); });
 		return;
@@ -325,6 +346,12 @@ void CrossRefItem::updateLabel()
 		else if (dh == XRefProperties::Contacts)
 			drawAsContacts(qp);
 		m_update_map = false;
+	}
+		//Nothing drawn: no contact to point at, nor to link to in a PDF
+	if (m_bounding_rect.isNull())
+	{
+		m_hovered_contacts_map.clear();
+		m_hovered_contact = nullptr;
 	}
 
 	autoPos();
@@ -1444,16 +1471,25 @@ QRectF CrossRefItem::drawContact(QPainter &painter, int flags, Element *elmt, in
 		// terminal_names[2] = Common (right)
 		if (!terminal_names.isEmpty() && m_properties.showTerminalName()) {
 			painter.setFont(QETApp::diagramTextsFont(4));
+			//The rects are made for a name such as "14": they grow to
+			//the left for a longer one ("4.14", issue #2312), away from
+			//the symbol for NO and NC, over its blade for the common.
+			//The item grows with them.
+			auto drawName = [&](QRectF rect, int alignment, const QString &name) {
+				const qreal width = std::ceil(painter.boundingRect(
+						QRectF(0, 0, 500, 20), Qt::AlignLeft, name).width());
+				if (width > rect.width())
+					rect.setLeft(rect.right() - width);
+				drawText(painter, rect, alignment|Qt::AlignTop, name);
+				bounding_rect = bounding_rect.united(rect);
+			};
 			// Storage order set above: [0]=NC, [1]=NO, [2]=Common
 			if (terminal_names.size() >= 2)
-				drawText(painter, QRectF(0, offset, 8, 8),
-						Qt::AlignLeft|Qt::AlignTop, terminal_names[1]);   // NO  top-left
+				drawName(QRectF(0, offset, 8, 8), Qt::AlignLeft, terminal_names[1]);     // NO  top-left
 			if (terminal_names.size() >= 3)
-				drawText(painter, QRectF(16, offset+4, 8, 6),
-						Qt::AlignRight|Qt::AlignTop, terminal_names[2]); // Common right
+				drawName(QRectF(16, offset+4, 8, 6), Qt::AlignRight, terminal_names[2]); // Common right
 			if (terminal_names.size() >= 1)
-				drawText(painter, QRectF(0, offset+9, 8, 6),
-						Qt::AlignLeft|Qt::AlignTop, terminal_names[0]); // NC  bottom-left
+				drawName(QRectF(0, offset+9, 8, 6), Qt::AlignLeft, terminal_names[0]);   // NC  bottom-left
 			painter.setFont(QETApp::diagramTextsFont(5));
 		}
 
@@ -1850,6 +1886,9 @@ QList<Element *> CrossRefItem::NCElements() const
  */
 void CrossRefItem::drawAsPlcTable(QPainter &painter)
 {
+		//Before any return: a table with nothing to show has no links
+	if (m_update_map) m_hovered_contacts_map.clear();
+
 	// Get PLC data from the element
 	ElementData ed = m_element->elementData();
 	if (ed.m_master_type != ElementData::PLC)

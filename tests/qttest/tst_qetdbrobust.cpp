@@ -15,6 +15,7 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QRandomGenerator>
+#include <QSet>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -206,17 +207,23 @@ private slots:
 		const QString target = m_dir.filePath(QStringLiteral("copied.qetdb"));
 		putOld(target);
 		std::atomic<bool> stop{false};
-		std::atomic<int> copies{0}, broken{0};
+		std::atomic<int> copies{0};
+			//A slow machine takes thousands of copies during the saves, of a
+			//few contents: each content is kept, and looked at, once
+		QSet<QByteArray> contents;
 		const QString copy_dir = m_dir.filePath(QStringLiteral("copies"));
 		QDir().mkpath(copy_dir);
 		std::thread copier([&]() {
 			while (!stop) {
 				const QByteArray bytes = read(target);
 				if (bytes.isEmpty()) continue;
-				const QString copy = copy_dir + QStringLiteral("/%1.qetdb").arg(copies.load());
-				QFile f(copy);
-				if (f.open(QIODevice::WriteOnly)) f.write(bytes);
-				f.close();
+				const QByteArray content = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256);
+				if (!contents.contains(content)) {
+					QFile f(copy_dir + QStringLiteral("/%1.qetdb").arg(contents.size()));
+					if (f.open(QIODevice::WriteOnly)) f.write(bytes);
+					f.close();
+					contents.insert(content);
+				}
 				++copies;
 				QThread::msleep(5);
 			}
@@ -232,11 +239,13 @@ private slots:
 		stop = true;
 		copier.join();
 		QVERIFY2(saved, qPrintable(log.right(600)));
-		for (int i = 0 ; i < copies ; ++i)
+		int broken = 0;
+		for (int i = 0 ; i < contents.size() ; ++i)
 			if (!complete(copy_dir + QStringLiteral("/%1.qetdb").arg(i))) ++broken;
-		qInfo().noquote() << copies.load() << "copies taken during 3 saves," << broken.load() << "broken";
+		qInfo().noquote() << copies.load() << "copies taken during 3 saves, of" << contents.size()
+						  << "contents," << broken << "broken";
 		QVERIFY(copies > 0);
-		QCOMPARE(broken.load(), 0);
+		QCOMPARE(broken, 0);
 	}
 
 	// A disk that fills up during the save, and a folder that is not there:

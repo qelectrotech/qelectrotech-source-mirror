@@ -18,6 +18,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "branchlayoutcommand.h"
 
+#include "movedroutes.h"
+
 #include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include <diagram.h>
 #include <diagramcontent.h>
@@ -50,23 +52,28 @@ namespace {
 
 			void move(QGraphicsObject *item, qreal dx)
 			{
-				if (qAbs(dx) > 1e-6)
-					new QPropertyUndoCommand(item, "pos", item->pos(),
-											 item->pos() + QPointF(dx, 0), this);
+				if (qAbs(dx) <= 1e-6) return;
+				new QPropertyUndoCommand(item, "pos", item->pos(),
+										 item->pos() + QPointF(dx, 0), this);
+				if (auto *element = qobject_cast<Element *>(item))
+					m_routes.add(element, QPointF(dx, 0));
 			}
 			void undo() override
 			{
 				if (m_diagram) m_diagram->showMe();
 				QUndoCommand::undo();
+				m_routes.follow(true);
 			}
 			void redo() override
 			{
 				if (m_diagram) m_diagram->showMe();
 				QUndoCommand::redo();
+				m_routes.follow(false);
 			}
 
 		private:
 			QPointer<Diagram> m_diagram;
+			MovedRoutes m_routes;
 	};
 
 	/**

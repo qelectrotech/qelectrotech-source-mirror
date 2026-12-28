@@ -189,6 +189,27 @@ private slots:
 	void initTestCase() { QETProject::setBackupEnabled(false); }
 	void init() { m_position = 0; }
 
+		//The article number and the EAN (#2145) are offered, and left out
+		//of a list and an export nobody chose them for
+	void theArticleNumberAndTheEanAreChosenByHand()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *x1 = terminal(folio, QStringLiteral("X1:1"));
+		QVERIFY(x1);
+		auto info = x1->elementInformations();
+		info.addValue(QETInformation::ELMT_DESIGNATION, QStringLiteral("100234"));
+		info.addValue(QETInformation::ELMT_EAN, QStringLiteral("4006381333931"));
+		x1->setElementInformations(info);
+		const QStringList keys{QETInformation::ELMT_DESIGNATION, QETInformation::ELMT_EAN};
+		QCOMPARE(TerminalList::toCsv(&project, keys, true, false).trimmed(),
+				 QByteArray("\xEF\xBB\xBF\"Article number\";\"EAN\"\n"
+							"\"100234\";\"4006381333931\""));
+		for (const QString &key : keys)
+			QVERIFY(!TerminalList::defaultKeys().contains(key));
+		QVERIFY(!TerminalList::toCsv(&project, QStringList(), true, false).contains("4006381333931"));
+	}
+
 		//The rows read the terminal symbols themselves: one row per
 		//terminal, its label split into the strip it names and its
 		//number in it, its address on the sheet, its cable with its

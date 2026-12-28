@@ -129,6 +129,23 @@ private slots:
 		QCOMPARE(name->toPlainText(), QStringLiteral("XB"));
 	}
 
+		/// The composite text of a placed symbol is changed, as the text
+		/// properties do: the new text is shown with its values at once
+	void aChangedCompositeTextShowsTheStrip()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		TerminalStrip *strip = project.terminalStrip().value(0);
+		QVERIFY(strip);
+		strip->setName(QStringLiteral("100X8"));
+		Element *e = terminalOf(strip);
+		QVERIFY(e);
+		DynamicElementTextItem *composite = addComposite(e, QStringLiteral("old"));
+		QCOMPARE(composite->toPlainText(), QStringLiteral("old"));
+		composite->setCompositeText(QStringLiteral("-%{terminal_strip}"));
+		QCOMPARE(composite->toPlainText(), QStringLiteral("-100X8"));
+	}
+
 		/// Saved and opened again: the strips are read before most folios
 		/// are built (lazy folios, 3 of the fixture's 4), and the text of a
 		/// symbol built later still shows its strip

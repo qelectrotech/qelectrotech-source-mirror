@@ -19,6 +19,7 @@
 
 #include "autoconnect.h"
 #include "autoNum/elementautonumschemecommand.h"
+#include "devicebyid.h"
 #include "diagram.h"
 #include "itemgroups.h"
 #include "qetproject.h"
@@ -33,6 +34,7 @@
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetinformation.h"
 #include "qgimanager.h"
+#include "undocommand/linkelementcommand.h"
 
 namespace {
 /// Is @p element among those the numberings in @p schemes are given to?
@@ -134,6 +136,47 @@ void PasteDiagramCommand::undo()
 
 	foreach(QGraphicsItem *item, content.items(filter))
 		diagram->removeItem(item);
+
+	if (m_move && diagram->project()) {
+		diagram->project()->setPendingCut(m_cut);
+	}
+}
+
+/**
+	@brief PasteDiagramCommand::linkToFormerPartners
+	Link the symbols of a move to the symbols they were linked to before the
+	cut, as steps of this command. A partner that is gone, or was linked to
+	another symbol since, is left as it is.
+	@param links : for each pasted symbol the uuid and the contact group of
+	the partners it was cut with
+	@return the pasted symbols that get a partner back
+*/
+QSet<Element *> PasteDiagramCommand::linkToFormerPartners(
+		const QHash<Element *, QList<std::pair<QUuid, int>>> &links)
+{
+	QSet<Element *> linked;
+	for (Element *e : std::as_const(content.m_elements))
+	{
+		for (const auto &link : links.value(e))
+		{
+				//Builds the folio of this partner only (lazy folios)
+			Element *partner = diagram->project()->buildSymbol(link.first);
+			if (!partner || !LinkElementCommand::isLinkable(e, partner)) {
+				continue;
+			}
+				//Set from the side that has one partner only: a link
+				//command replaces the partners of the symbol it is for
+			const bool many = e->linkType() == Element::Master
+					|| e->isReportStar();
+			auto *command = new LinkElementCommand(many ? partner : e, this);
+			command->setLink(many ? e : partner);
+			command->setGroupIndex(link.second);
+				//A contact may be on another folio: the one pasted on stays
+			command->setQuiet(true);
+			linked << e;
+		}
+	}
+	return linked;
 }
 
 /**
@@ -145,9 +188,23 @@ void PasteDiagramCommand::redo()
 	diagram -> showMe();
 	QSettings settings;
 
+	if (m_move && diagram->project()) {
+		m_cut = diagram->project()->pendingCut();
+		diagram->project()->setPendingCut(QUuid());
+	}
+
 	if (first_redo)
 	{
 		first_redo = false;
+
+			//Read now: linking the pasted symbols together, below, drops
+			//the links they were cut with
+		QHash<Element *, QList<std::pair<QUuid, int>>> former_links;
+		if (m_move) {
+			for (Element *e : std::as_const(content.m_elements)) {
+				former_links.insert(e, e->savedLinkList());
+			}
+		}
 
 		//Resolve a linked master/slave pair pasted together (bugtracker
 		//#607) before anything below renews their uuids: at this exact
@@ -165,12 +222,16 @@ void PasteDiagramCommand::redo()
 		for (Element *e : elmts_list) {
 			e->initLink(elmts_list);
 		}
+		QSet<Element *> back_with_partner;
+		if (m_move && diagram->project()) {
+			back_with_partner = linkToFormerPartners(former_links);
+		}
 
 		//The numberings the pasted elements follow, known now: the label
 		//erasing below empties their formula. Pasted elements get the next
 		//number of their numbering, as placed ones do, instead of the
 		//label of the element they were copied from.
-		const bool autonumber = m_autonumber && settings.value(
+		const bool autonumber = m_autonumber && !m_move && settings.value(
 					"diagramcommands/autonumber-pasted-elements", true).toBool();
 		QETProject *project = diagram->project();
 		QMap<QString, QVector<Element *>> pasted_schemes;
@@ -214,7 +275,7 @@ void PasteDiagramCommand::redo()
 			// master's copy by initLink() above: that data is still right,
 			// and its texts show the master's label, so leave it alone.
 			const bool is_slave = (e->linkType() == Element::Slave);
-			if (is_slave && e->isFree()) {
+			if (is_slave && e->isFree() && !back_with_partner.contains(e)) {
 				DiagramContext dc = e->elementInformations();
 				dc.remove(QETInformation::ELMT_PLC_TYPE);
 				dc.remove(QETInformation::ELMT_PLC_ADDRESS);
@@ -222,6 +283,7 @@ void PasteDiagramCommand::redo()
 				dc.remove(QETInformation::ELMT_PLC_COMMENT);
 				dc.remove(QETInformation::ELMT_PLC_CROSSREF);
 				dc.remove(QETInformation::ELMT_LABEL);
+				DeviceById::forgetWait(dc);
 				dc.remove(QETInformation::ELMT_PLC_TC);
 				dc.remove(QETInformation::ELMT_PLC_T1);
 				dc.remove(QETInformation::ELMT_PLC_T2);
@@ -265,7 +327,8 @@ void PasteDiagramCommand::redo()
 				}
 			}
 
-			if (settings.value("diagramcommands/erase-label-on-copy", true).toBool())
+			if (!m_move
+				&& settings.value("diagramcommands/erase-label-on-copy", true).toBool())
 			{
 				eraseInformation(diagram, e);
 
@@ -387,7 +450,8 @@ CutDiagramCommand::CutDiagramCommand(
 	const DiagramContent &content,
 	QUndoCommand *parent
 ) : 
-	DeleteQGraphicsItemCommand(dia, content, parent)
+	DeleteQGraphicsItemCommand(dia, content, parent),
+	m_project(dia->project())
 {
 	setText(
 		QString(
@@ -405,6 +469,30 @@ CutDiagramCommand::CutDiagramCommand(
 */
 CutDiagramCommand::~CutDiagramCommand()
 {
+}
+
+/**
+	@brief CutDiagramCommand::undo
+	What was cut is back: pasting it from the clipboard makes a copy
+*/
+void CutDiagramCommand::undo()
+{
+	DeleteQGraphicsItemCommand::undo();
+	if (m_project && !m_cut.isNull()) {
+		m_project->setPendingCut(QUuid());
+	}
+}
+
+/**
+	@brief CutDiagramCommand::redo
+	What is cut can be pasted as a move, once
+*/
+void CutDiagramCommand::redo()
+{
+	DeleteQGraphicsItemCommand::redo();
+	if (m_project && !m_cut.isNull()) {
+		m_project->setPendingCut(m_cut);
+	}
 }
 
 /**

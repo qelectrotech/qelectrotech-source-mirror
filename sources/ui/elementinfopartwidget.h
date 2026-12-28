@@ -20,6 +20,8 @@
 
 #include <QWidget>
 
+#include <functional>
+
 class QCompleter;
 class QStringListModel;
 
@@ -58,6 +60,7 @@ class ElementInfoPartWidget : public QWidget
 		void setEraseTextChecked (bool check);
 		Qt::CheckState EraseTextCheckState ()const;
 		void setMaterialButtonVisible (bool visible);
+		void setUndoneByProject (const std::function<bool ()> &when);
 		bool eventFilter(QObject *watched, QEvent *event) override;
 
 	signals:
@@ -78,6 +81,8 @@ class ElementInfoPartWidget : public QWidget
 		bool m_show_erase = false;
 		QCompleter *m_completer = nullptr;
 		QStringListModel *m_suggestions_model = nullptr;
+			/// Whether undo is that of the project once the text is entered
+		std::function<bool ()> m_undone_by_project;
 };
 
 #endif // ELEMENTINFOPARTWIDGET_H

@@ -27,7 +27,12 @@
 
 
 #include <QCoreApplication>
+#ifdef Q_OS_WASM
+#include <QElapsedTimer>
+#include <QTimer>
+#else
 #include <QtConcurrentMap>
+#endif
 
 /**
 	@brief ElementsCollectionModel::ElementsCollectionModel
@@ -320,6 +325,19 @@ void ElementsCollectionModel::loadCollections(bool common_collection,
 		m_items_list_to_setUp.append(projectItems(project));
 	}
 
+#ifdef Q_OS_WASM
+		//In a browser, on the main thread, a few items at a time: a worker
+		//thread asks the main thread for each file it reads, and the main
+		//thread must never wait for a worker. The page stays usable.
+	m_set_up_count = 0;
+	if (!m_set_up_timer) {
+		m_set_up_timer = new QTimer(this);
+		connect(m_set_up_timer, &QTimer::timeout,
+				this, &ElementsCollectionModel::setUpNextItems);
+	}
+	emit loadingProgressRangeChanged(0, int(m_items_list_to_setUp.size()));
+	m_set_up_timer->start(0);
+#else
 	auto *watcher = new QFutureWatcher<void>();
 	connect(watcher, &QFutureWatcher<void>::progressValueChanged,
 			this, &ElementsCollectionModel::loadingProgressValueChanged);
@@ -339,7 +357,29 @@ void ElementsCollectionModel::loadCollections(bool common_collection,
 
 	m_future = QtConcurrent::map(m_items_list_to_setUp, setUpData);
 	watcher->setFuture(m_future);
+#endif
 }
+
+#ifdef Q_OS_WASM
+/**
+	@brief ElementsCollectionModel::setUpNextItems
+	Set up the next items of m_items_list_to_setUp for some 30 ms, then
+	let the browser breathe. See loadCollections().
+*/
+void ElementsCollectionModel::setUpNextItems()
+{
+	QElapsedTimer timer;
+	timer.start();
+	while (m_set_up_count < m_items_list_to_setUp.size() && timer.elapsed() < 30)
+		m_items_list_to_setUp.at(m_set_up_count++)->setUpData();
+
+	emit loadingProgressValueChanged(int(m_set_up_count));
+	if (m_set_up_count >= m_items_list_to_setUp.size()) {
+		m_set_up_timer->stop();
+		emit loadingFinished();
+	}
+}
+#endif
 
 /**
  * @brief ElementsCollectionModel::loadMacrosCollection
@@ -544,7 +584,15 @@ void ElementsCollectionModel::removeProject(QETProject *project)
 		//the list applied when it is finished.
 	m_future.waitForFinished();
 	for (ElementCollectionItem *eci : projectItems(project))
+	{
+#ifdef Q_OS_WASM
+			//One already set up: the next to set up moves down with it
+		const qsizetype index = m_items_list_to_setUp.indexOf(eci);
+		if (index >= 0 && index < m_set_up_count)
+			--m_set_up_count;
+#endif
 		m_items_list_to_setUp.removeOne(eci);
+	}
 
 	int row = m_project_list.indexOf(project);
 	if (removeRows(row, 1, QModelIndex())) {

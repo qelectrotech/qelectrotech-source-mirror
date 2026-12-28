@@ -21,6 +21,7 @@
 #include <QSharedPointer>
 #include <QColor>
 #include <QDomElement>
+#include <QHash>
 #include <QPair>
 #include <QStringList>
 #include <QVector>
@@ -34,7 +35,7 @@ class Terminal;
 class TerminalElement;
 class PhysicalTerminal;
 class TerminalStripBridge;
-namespace TerminalStripDrawer { struct CableConnection; }
+namespace TerminalStripDrawer { struct CableConnection; enum class Edge; }
 
 /**
  * @brief The RealTerminal class
@@ -99,6 +100,9 @@ class RealTerminal
 		int ownStage() const { return m_stage; }
 		QString label() const;
 		QString Xref() const;
+			///Xref() as another folio shows it: a folio without a number
+			///is named by its place in the project
+		QString drawingPlace() const;
 		QString cable() const;
 		QString cableWire() const;
 		QStringList cableCoreTargets(const QString &cable_name,
@@ -128,6 +132,37 @@ class RealTerminal
 			///with the empty ones left out). A terminal with a twin
 			///sleeve carries two wires and gets two entries.
 		QVector<QPair<QString, QStringList>> wires() const;
+			///The side of its strip a connection point of a terminal is
+			///on (QETProject::terminalSides()). Automatic: nobody said, a
+			///plain wire is then internal and a cable external.
+		enum class Side { Automatic, Internal, External, Jumper };
+			///The side of @p pin: what this copy of the symbol was given
+			///(sidesInfoKey()), else what the symbol says of the pin
+		static Side sideOf(const Terminal *pin);
+			///The side this copy of the symbol gives @p pin
+		static Side givenSide(const Terminal *pin);
+			///The sides a sidesInfoKey() text of @p element names, by
+			///Terminal::stableUuid(); a word not known is Automatic
+		static QHash<QUuid, Side> parseSides(const QString &text,
+											 const Element *element);
+			///The text parseSides() reads, empty when all are Automatic
+		static QString sidesText(const QHash<QUuid, Side> &sides);
+			///Key of the sides of a terminal symbol's connection points,
+			///"uuid=internal" for each point given one
+		static QString sidesInfoKey() { return QStringLiteral(
+				"terminal_sides"); }
+			///Whether the project of this terminal reads the sides
+		bool usesSides() const;
+			///Where the wires and the cable cores of this drawing alone
+			///go, by the side of the point each is on
+		struct SideTargets
+		{
+			QStringList internal;
+			QStringList external;
+			QStringList jumper;
+		};
+		SideTargets ownSideTargets() const;
+
 			///One wire of wires(), with the clamping point of the
 			///terminal block it lands on (issue #2136)
 		struct ClampedWire
@@ -137,6 +172,11 @@ class RealTerminal
 			int clamping_point{0};
 			QString target;
 			QStringList definition;
+				///Automatic when the project does not use the sides
+			Side side{Side::Automatic};
+				///Where the symbol the wire is drawn on is ("12-C4"), for
+				///a level drawn by several joined symbols; else empty
+			QString place;
 		};
 			///The wires of wires(), in the same order, each with the
 			///clamping point it lands on
@@ -149,6 +189,7 @@ class RealTerminal
 			///right -- the order %{conductor_text_N} counts in. 0 for a
 			///pin of no symbol.
 		static int clampingPointOf(const Terminal *pin);
+		static int clampingPointAt(int place, const QVector<int> &points);
 			///The clamping points a *Clamping points* property names, in
 			///the order of the pins: "3" or "1,3" or "3-4"; empty when
 			///@p text names none, or one that is not a number from 1
@@ -238,6 +279,7 @@ class RealTerminal
 		QVector<Element *> wiredElements() const;
 		QVector<TerminalStripDrawer::CableConnection> connectionsOf(
 				QVector<TerminalStripDrawer::CableConnection> cores) const;
+		TerminalStripDrawer::Edge shieldEdge(const QUuid &cable) const;
 			///The highest clamping point the pins of this drawing alone are
 		int ownClampingPointCount() const;
 

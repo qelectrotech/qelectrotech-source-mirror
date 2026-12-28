@@ -269,7 +269,8 @@ void makeWire(State &s, Terminal *a, Terminal *b, QUndoCommand *parent)
 		inherited.dropCableSection();
 		conductor->setProperties(inherited);
 	} else {
-		conductor->setProperties(diagram->defaultConductorProperties);
+		conductor->setProperties(ConductorProperties::defaultsFor(
+				conductor->medium(), diagram->defaultConductorProperties));
 			//An empty side of a function separated terminal element takes
 			//what the separation lets through from its other side (@see
 			//Conductor::applySeparatedNodePropertiesIfEmpty)

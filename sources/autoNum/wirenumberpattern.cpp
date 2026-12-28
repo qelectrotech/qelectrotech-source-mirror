@@ -327,13 +327,16 @@ void addTextsOfOtherFolios(QSet<QString> &used,
 			continue;
 		if (folio->isLoaded()) {
 			for (Conductor *wire : folio->conductors())
-				addText(used, wire->properties().text);
+				if (wire->medium() == TerminalData::Electrical)
+					addText(used, wire->properties().text);
 			continue;
 		}
 		for (const QDomElement &xml : QET::findInDomElement(
 			     folio->deferredXml(), QStringLiteral("conductors"),
 			     QStringLiteral("conductor")))
-			addText(used, xml.attribute(QStringLiteral("num")));
+			if (TerminalData::mediumFromString(xml.attribute(QStringLiteral("medium")))
+			    == TerminalData::Electrical)
+				addText(used, xml.attribute(QStringLiteral("num")));
 	}
 }
 
@@ -581,7 +584,9 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 				      s.order);
 		});
 		for (Conductor *wire : std::as_const(wires)) {
-			if (seen.contains(wire))
+				//A pipe or a signal line has a designation, no number
+			if (seen.contains(wire)
+			    || wire->medium() != TerminalData::Electrical)
 				continue;
 			QSet<Conductor *> group =
 				wire->relatedPotentialConductors(true);
@@ -662,7 +667,8 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		if (p.keep)
 			addText(used, p.text);
 	for (const Conductor *wire : leaving)
-		addText(used, wire->properties().text);
+		if (wire->medium() == TerminalData::Electrical)
+			addText(used, wire->properties().text);
 	if (!drawn_set.isEmpty())
 		addTextsOfOtherFolios(used, all, folios);
 

@@ -182,6 +182,19 @@ namespace QetPrint {
 	}
 
 	/**
+		@brief pageOnSheet
+		@return where a page of size @p page is shown whole on @p sheet:
+		as large as it fits, with its proportions, in the middle
+	*/
+	inline QRectF pageOnSheet(const QSizeF &page, const QRectF &sheet)
+	{
+		const QSizeF size = page.scaled(sheet.size(), Qt::KeepAspectRatio);
+		return QRectF(sheet.left() + (sheet.width() - size.width()) / 2,
+			      sheet.top() + (sheet.height() - size.height()) / 2,
+			      size.width(), size.height());
+	}
+
+	/**
 		@brief pageSizeInDrawingUnits
 		@return the printable size of a page in folio coordinates
 	*/

@@ -217,6 +217,11 @@ namespace TerminalStripDrawer
 		return m_strip && m_strip->cableAbove(key);
 	}
 
+	ShieldedCables TrueTerminalStrip::shieldsOf() const
+	{
+		return m_strip ? m_strip->shieldsOf() : ShieldedCables();
+	}
+
 	QVector<CableConnection> TrueRealTerminal::cableConnections() const
 	{
 		return m_real ? m_real->cableConnections() : QVector<CableConnection>();
@@ -255,7 +260,12 @@ namespace TerminalStripDrawer
 			return result;
 		}
 		for (const auto &entry : m_real->clampedWires()) {
-			result.append({entry.target, entry.definition, entry.clamping_point});
+			result.append({entry.target, entry.definition, entry.clamping_point,
+						   entry.side == RealTerminal::Side::Automatic
+								? Edge::Automatic
+								: entry.side == RealTerminal::Side::External
+									? Edge::Bottom : Edge::Top,
+						   entry.place});
 		}
 		return result;
 	}
@@ -263,6 +273,11 @@ namespace TerminalStripDrawer
 	int TrueRealTerminal::clampingPointCount() const
 	{
 		return m_real ? m_real->clampingPointCount() : 0;
+	}
+
+	bool TrueRealTerminal::usesEdges() const
+	{
+		return m_real && m_real->usesSides();
 	}
 
 	bool TrueRealTerminal::hasWire() const

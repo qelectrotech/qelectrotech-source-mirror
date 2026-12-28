@@ -285,6 +285,9 @@ QSet<Terminal *> autoBreakConductors(
 	{
 		if (used_terminals.contains(t))
 			continue;
+			//A nozzle which has its pipe takes no other
+		if (t->medium() == TerminalData::Pipe && !t->hasRoomForWire())
+			continue;
 
 		QPointF t_dock = t->dockConductor();
 
@@ -379,6 +382,9 @@ QSet<Terminal *> autoBreakConductors(
 		}
 
 		const QList<ConductorMatch> &matches = groups[best_other];
+			//Two pipes one nozzle has from an older file: this one takes one
+		if (t->medium() == TerminalData::Pipe && matches.size() > 1)
+			continue;
 
 			//The terminal the far side of the cut goes to, sought first: when
 			//only a terminal of another medium faces it, the wire is left
@@ -403,7 +409,9 @@ QSet<Terminal *> autoBreakConductors(
 			}
 			if (!orientation_ok)
 				continue;
-			if (!best_other->sameMediumAs(ot)) {
+				//Nor does a nozzle which has its pipe already take the far side
+			if (!best_other->sameMediumAs(ot)
+				|| (ot->medium() == TerminalData::Pipe && !ot->hasRoomForWire())) {
 				other_medium_faces = true;
 				continue;
 			}

@@ -222,6 +222,9 @@ class ConductorProperties
 		ConductorProperties withoutBlock() const;
 
 		static ConductorProperties defaultProperties();
+		static ConductorProperties defaultsFor(TerminalData::Medium medium,
+						       const ConductorProperties &electrical);
+		ConductorProperties withElectricalFieldsOf(const ConductorProperties &own) const;
 
 		// operators
 		bool operator==(const ConductorProperties &) const;

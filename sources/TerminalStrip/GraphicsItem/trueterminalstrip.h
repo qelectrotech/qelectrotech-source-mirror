@@ -38,6 +38,7 @@ namespace TerminalStripDrawer
 			QString location() const override;
 			QString name() const override;
 			bool cableAbove(const QString &key) const override;
+			ShieldedCables shieldsOf() const override;
 			QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const override;
 
 		private:
@@ -101,6 +102,7 @@ namespace TerminalStripDrawer
 			QVector<QString> cableTarget(const QUuid &uuid) const override;
 			QVector<Wire> wires() const override;
 			int clampingPointCount() const override;
+			bool usesEdges() const override;
 			bool hasWire() const override;
 			QColor color() const override;
 			QColor stripeColor() const override;

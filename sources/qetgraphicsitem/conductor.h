@@ -100,6 +100,9 @@ class Conductor : public QGraphicsObject
 		void setUuid(const QUuid &uuid);	//saved from now on
 		void updatePath(const QRectF & = QRectF());
 		void routeAgain();
+		void translateRoute(const QPointF &movement);
+		void takeRoute();
+		void restoreProfiles(const ConductorProfilesGroup &profiles);
 
 		//This method do nothing, it's only made to be used with Q_PROPERTY
 		//It's used to anim the path when is change
@@ -325,6 +328,8 @@ class Conductor : public QGraphicsObject
 		QPointF before_mov_text_pos_;
 			/// Whether the conductor was manually modified by users
 		bool modified_path;
+			/// Profiles were given before it was on a folio (setProfiles())
+		bool m_profiles_waiting = false;
 			/// Whether the current path is the saved one (hasRoutedPath())
 		bool m_routed_path = false;
 			/// The path saved in the file's <routed> block, in scene
@@ -372,6 +377,10 @@ class Conductor : public QGraphicsObject
 	private:
 		void segmentsToPath();
 		void saveProfile(bool = true);
+		bool keepsRoute() const;
+		const ConductorProfile *keptRoute() const;
+		void applyKeptRoute();
+		void followRoute(const ConductorProfile &route);
 		void generateConductorPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation, bool go_round = false);
 		bool turnsAtTerminals() const;
 		void updateConductorPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation);

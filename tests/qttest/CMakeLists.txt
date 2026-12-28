@@ -81,6 +81,15 @@ add_executable(tst_darkselectionframe tst_darkselectionframe.cpp
 add_test(NAME tst_darkselectionframe COMMAND tst_darkselectionframe)
 target_include_directories(tst_darkselectionframe PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_darkselectionframe PRIVATE Qt::Test Qt::Widgets)
+# The docks of a main window keep their saved width when the window system
+# grows the window as it opens (Wayland).
+add_executable(tst_mainwindowstate tst_mainwindowstate.cpp
+  ${QET_DIR}/sources/utils/mainwindowstate.cpp ${QET_DIR}/sources/utils/mainwindowstate.h)
+add_test(NAME tst_mainwindowstate COMMAND tst_mainwindowstate)
+set_tests_properties(tst_mainwindowstate PROPERTIES
+  ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+target_include_directories(tst_mainwindowstate PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_mainwindowstate PRIVATE Qt::Test Qt::Widgets)
 # MSVC's Debug libraries make QElectroTech five to eight times slower than a
 # GCC build, for which the tests' time limits were chosen. Every limit is
 # multiplied by this scale: ctest's below, and the tests' own through
@@ -566,6 +575,9 @@ endfunction()
 # places it, and the symbol of a button can be changed.
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
 
+# Where symbols overlap, a click takes the one whose drawing is nearest.
+qet_add_app_test(tst_picknearestsymbol tst_picknearestsymbol.cpp)
+
 # The hash of a .qet just saved, by which a change from outside is noticed.
 qet_add_app_test(tst_savedfilehash tst_savedfilehash.cpp)
 
@@ -690,11 +702,19 @@ qet_add_app_test(tst_plclist tst_plclist.cpp)
 # the table lands on, with the variables of the Content tab read from
 # the first row of each of those sheets.
 qet_add_app_test(tst_sheettitle tst_sheettitle.cpp)
+# tst_plclinkundo: undo of a link gives back the PLC entry or contact group.
+qet_add_app_test(tst_plclinkundo tst_plclinkundo.cpp)
 # tst_plclooseends: IEC 61082-1 7.4.7, PLC entries with no channel and channels with no card.
 qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
+# One address on several channels of the PLC cards.
+qet_add_app_test(tst_plcaddresstwice tst_plcaddresstwice.cpp)
 # tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...
 qet_add_app_test(tst_plcchannelplacement tst_plcchannelplacement.cpp)
 qet_add_app_test(tst_plccrossref tst_plccrossref.cpp)
+# tst_typedtextalignment: a text typed in on the folio keeps its alignment point (#2275).
+qet_add_app_test(tst_typedtextalignment tst_typedtextalignment.cpp)
+# tst_plctablelinks: what a PLC card's table leads to, clicked or in a PDF (#2286).
+qet_add_app_test(tst_plctablelinks tst_plctablelinks.cpp)
 # Device types: parts and their ways to be drawn, kept by .qet, .qetdb and
 # the user's library of .qetdt files.
 qet_add_app_test(tst_devicetype tst_devicetype.cpp)
@@ -709,6 +729,8 @@ qet_add_app_test(tst_devicetypeeditor tst_devicetypeeditor.cpp)
 qet_add_app_test(tst_devicetypelink tst_devicetypelink.cpp)
 # Linking a contact by typing the ID of its device
 qet_add_app_test(tst_devicebyid tst_devicebyid.cpp)
+# Contacts waiting for the device of their ID
+qet_add_app_test(tst_waitingcontacts tst_waitingcontacts.cpp)
 # Asking which device type a master placed is
 qet_add_app_test(tst_devicetypechooser tst_devicetypechooser.cpp)
 # The label and the part asked when a symbol is placed
@@ -731,8 +753,18 @@ qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
 # A copy carried under the cursor shows what will land: the erased label
 # is erased already (issue #2122).
 qet_add_app_test(tst_pastepreviewlabels tst_pastepreviewlabels.cpp)
+# Cut and paste keeps the label and the links (discussion #1174).
+qet_add_app_test(tst_cutpastelinks tst_cutpastelinks.cpp)
+# A paste still on the mouse goes on to the folio shown (after #2260).
+qet_add_app_test(tst_pastetabchange tst_pastetabchange.cpp)
+target_compile_definitions(tst_pastetabchange PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
+# The picture of a device for a cabinet layout, on its symbol, and its
+# picker in the symbol editor.
+qet_add_app_test(tst_layoutreference tst_layoutreference.cpp)
+target_link_libraries(tst_layoutreference PRIVATE Qt::Svg)
 # Layers of the free drawing: kept, shown and hidden.
 qet_add_app_test(tst_drawinglayers tst_drawinglayers.cpp)
 # Saying once the device type of a part of the material list.
@@ -790,6 +822,12 @@ qet_add_app_test(tst_terminalmedium tst_terminalmedium.cpp)
 # terminal it starts from, kept, saved only when not electrical; only an
 # electrical one has a potential and a wire number.
 qet_add_app_test(tst_conductormedium tst_conductormedium.cpp)
+# The functions made for wires leave a pipe and a signal line alone: numbers,
+# lists and exports, cables, bridges, strips, search and replace, checks.
+qet_add_app_test(tst_mediumguards tst_mediumguards.cpp)
+add_dependencies(tst_mediumguards qelectrotech)
+target_compile_definitions(tst_mediumguards PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
 # The prefix dialog names the folders the way the collection panel does (#1802).
 qet_add_app_test(tst_prefixdialogtitles tst_prefixdialogtitles.cpp)
 # The prefix dialog also edits the company collection, and shows where the
@@ -798,6 +836,7 @@ qet_add_app_test(tst_companyprefixes tst_companyprefixes.cpp)
 # A quick second click on the same spot reaches the shape tools as a
 # double-click: it must still start the next line, rectangle or ellipse.
 qet_add_app_test(tst_shapequickclick tst_shapequickclick.cpp)
+qet_add_app_test(tst_shieldtool tst_shieldtool.cpp)
 # While a tool runs, a double-click it does not use reaches it as a click
 # and never opens the properties of the item under the cursor.
 qet_add_app_test(tst_tooldoubleclick tst_tooldoubleclick.cpp)
@@ -814,13 +853,23 @@ qet_add_app_test(tst_symbolpicturecache tst_symbolpicturecache.cpp)
 # What a terminal strip says about the wires which end at it, and how
 # long the stub it draws above itself has to be for it.
 qet_add_app_test(tst_stripwires tst_stripwires.cpp)
+# The cross-references and the header of a terminal strip plan, shrunk
+# until they fit when the user wants it.
+qet_add_app_test(tst_stripplantexts tst_stripplantexts.cpp)
 # The clamping point of each wire of a terminal block (issue #2136): the
 # manager and terminal list columns, and the plans' setting, off by default.
 qet_add_app_test(tst_terminalclamping tst_terminalclamping.cpp)
 qet_add_app_test(tst_terminaljoin tst_terminaljoin.cpp)
+# The internal and the external side of a terminal, a project option off by
+# default: the Side column, the terminal list and both plans.
+qet_add_app_test(tst_terminalsides tst_terminalsides.cpp)
+qet_add_app_test(tst_jointerminaldialog tst_jointerminaldialog.cpp)
 # A copy of a conductor definition keeps the point its right-aligned texts
 # stand on, as a copy of a folio report does.
 qet_add_app_test(tst_conductordefcopy tst_conductordefcopy.cpp)
+# A wire shaped by hand is saved with its shape after moving a symbol to the
+# other side, shaping it there and undoing both.
+qet_add_app_test(tst_shapedwireundo tst_shapedwireundo.cpp)
 # The projects of the last session are opened again at start, and the
 # ones open when the editor closes are kept for the next start.
 qet_add_app_test(tst_autoconnecthand tst_autoconnecthand.cpp)
@@ -955,6 +1004,12 @@ qet_add_app_test(tst_symbolcustominfo tst_symbolcustominfo.cpp)
 # another place changes it -- the contact shows the new label at once, the
 # way a contact of a coil shows the coil's.
 qet_add_app_test(tst_plcslavelabel tst_plcslavelabel.cpp)
+
+# The label of a symbol is kept twice, as the formula it is made from and
+# as the string that formula gave: a sheet renumbered changed what the
+# drawing showed while the stored copy -- which the file and the lists
+# read -- kept the label the sheet had then.
+qet_add_app_test(tst_storedlabel tst_storedlabel.cpp)
 
 # Deleting a folio and then linking one of its symbols to another symbol:
 # undo twice brings the folio back and the symbol with the partner it had
@@ -3031,6 +3086,8 @@ target_compile_definitions(tst_terminalstage PRIVATE
 # The Check panel (#1878 B1): every check at once, each finding shown on
 # its folio; wires over the limit and repeated terminal names are new.
 qet_add_app_test(tst_projectcheck tst_projectcheck.cpp)
+# Check while drawing: only what the last edits brought in is reported.
+qet_add_app_test(tst_livecheck tst_livecheck.cpp)
 # The Check panel's own checks: the circuit read as a graph of its
 # potentials (interlocks, self-holding, wire protection, RCDs), contacts
 # with no coil, devices with no label, and their corrections (CheckFixes).
@@ -3061,6 +3118,9 @@ qet_add_app_test(tst_chainedreportkey tst_chainedreportkey.cpp)
 # the other folios) and pair cross-references (a contact drawn once more,
 # left out of its master's contact mirror): links, undo, save and load.
 qet_add_app_test(tst_starandpairxref tst_starandpairxref.cpp)
+
+# A star folio report joins the wires of all its partners into one potential.
+qet_add_app_test(tst_starpotential tst_starpotential.cpp)
 
 # A core of a cable: section, colour and type are locked in the dialog and
 # show a small sign saying why, so an edit cannot write over the cable
@@ -3284,6 +3344,9 @@ qet_add_app_test(tst_wireends tst_wireends.cpp)
 # Roadmap item 8: a wire routed automatically saved with its path (<routed>),
 # drawn as saved while its ends are the same, routed again on a move or reset.
 qet_add_app_test(tst_routedwirepath tst_routedwirepath.cpp)
+# The project setting that keeps the corners of a shaped wire when a symbol
+# moves (WireRoute): drag, undo, cancel, reopen, switch on and off.
+qet_add_app_test(tst_wireroutes tst_wireroutes.cpp)
 
 # Distribute horizontally / vertically (#1069 stage 3) on a real folio.
 qet_add_app_test(tst_aligndistribute tst_aligndistribute.cpp)

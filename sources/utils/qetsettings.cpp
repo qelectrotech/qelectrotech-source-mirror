@@ -544,6 +544,42 @@ namespace QetSettings
 	}
 
 	/**
+	* @brief stripReferencesOnOneLine
+	* @return whether the cross-references written on the terminals of a
+	* plan are shrunk until the longest of them fits on one line, instead of
+	* being broken over several which the terminal cuts off. Off by
+	* default: the plans drawn before it look the same.
+	*/
+	bool stripReferencesOnOneLine()
+	{
+		return QSettings().value("terminalstrip/references_on_one_line", false)
+			.toBool();
+	}
+
+	void setStripReferencesOnOneLine(bool one_line)
+	{
+		QSettings().setValue("terminalstrip/references_on_one_line", one_line);
+	}
+
+	/**
+	* @brief stripHeaderFitsItsBox
+	* @return whether the installation, location and name written in the
+	* header of a plan are shrunk until they fit in its box, instead of
+	* a long word being cut off at both sides. Off by default: the plans
+	* drawn before it look the same.
+	*/
+	bool stripHeaderFitsItsBox()
+	{
+		return QSettings().value("terminalstrip/header_fits_its_box", false)
+			.toBool();
+	}
+
+	void setStripHeaderFitsItsBox(bool fits)
+	{
+		QSettings().setValue("terminalstrip/header_fits_its_box", fits);
+	}
+
+	/**
 	* @brief stripWireClampingPointsShown
 	* @return whether the wires a terminal strip draws above itself
 	* (stripWiresShown()) stand each at the clamping point of the terminal
@@ -560,6 +596,24 @@ namespace QetSettings
 	void setStripWireClampingPointsShown(bool shown)
 	{
 		QSettings().setValue("terminalstrip/wire_clamping_points_shown", shown);
+	}
+
+	/**
+	* @brief stripWirePlacesShown
+	* @return whether the wires a terminal strip draws above itself
+	* (stripWiresShown()) say where they are drawn, "B3:1 (12-C4)", on a
+	* terminal block drawn by several joined symbols (issue #2136). Off by
+	* default: the plans drawn before it look the same.
+	*/
+	bool stripWirePlacesShown()
+	{
+		return QSettings().value("terminalstrip/wire_places_shown", false)
+			.toBool();
+	}
+
+	void setStripWirePlacesShown(bool shown)
+	{
+		QSettings().setValue("terminalstrip/wire_places_shown", shown);
 	}
 
 	/**
@@ -703,6 +757,25 @@ namespace QetSettings
 	{
 		QSettings settings;
 		settings.setValue("check_panel/unwired_skip_contacts", skip);
+	}
+
+	/**
+	* @brief checkWhileDrawing
+	* @return whether the quick checks of the Check panel run a moment
+	* after each edit, the status bar then telling what the edit brought
+	* in (LiveCheck). Off by default.
+	* @sa setCheckWhileDrawing
+	*/
+	bool checkWhileDrawing()
+	{
+		QSettings settings;
+		return settings.value("check_panel/while_drawing", false).toBool();
+	}
+
+	void setCheckWhileDrawing(bool check)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/while_drawing", check);
 	}
 
 	/**

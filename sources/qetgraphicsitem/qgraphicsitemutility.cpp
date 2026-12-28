@@ -116,6 +116,9 @@ bool centerToBottomDiagram (QGraphicsItem *item_to_center, Element *element_to_f
 namespace {
 	int s_strong_selection = -1;
 	const QString strong_selection_key = QStringLiteral("diagrameditor/strong_selection_frame");
+
+	int s_pick_nearest_symbol = -1;
+	const QString pick_nearest_symbol_key = QStringLiteral("diagrameditor/pick_nearest_symbol");
 }
 
 bool strongSelection()
@@ -129,6 +132,19 @@ void setStrongSelection(bool strong)
 {
 	s_strong_selection = strong ? 1 : 0;
 	QSettings().setValue(strong_selection_key, strong);
+}
+
+bool pickNearestSymbol()
+{
+	if (s_pick_nearest_symbol < 0)
+		s_pick_nearest_symbol = QSettings().value(pick_nearest_symbol_key, false).toBool() ? 1 : 0;
+	return s_pick_nearest_symbol == 1;
+}
+
+void setPickNearestSymbol(bool nearest)
+{
+	s_pick_nearest_symbol = nearest ? 1 : 0;
+	QSettings().setValue(pick_nearest_symbol_key, nearest);
 }
 
 void drawBoundingRectSelection(QGraphicsItem *item, QPainter *painter)

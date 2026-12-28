@@ -22,6 +22,7 @@
 #include <cable/cablecopy.h>
 #include <cable/cablepart.h>
 #include <cable/editcablecommand.h>
+#include <cutpaste.h>
 #include <diagram.h>
 #include <foliogrid.h>
 #include <diagramcommands.h>
@@ -59,9 +60,12 @@
 	the OS cursor to the group's origin so baseline and screen match.
 	@param fragment : the diagram fragment to place, as Diagram::toXml()
 	writes it; the clipboard's when empty
+	@param moves_pointer : false leaves the OS cursor where it is, whatever
+	the placement
 */
 	DiagramEventAddPaste::DiagramEventAddPaste(Diagram *diagram, const QPointF &start_pos,
-						   PastePlacement placement, const QString &fragment) :
+						   PastePlacement placement, const QString &fragment,
+						   bool moves_pointer) :
 	DiagramEventInterface(diagram)
 {
 	m_placement = placement;
@@ -74,6 +78,7 @@
 	const QString clipboard_text = fragment.isEmpty() ? QApplication::clipboard()->text()
 													  : fragment;
 	if (clipboard_text.isEmpty()) return;
+	m_fragment = clipboard_text;
 
 	QDomDocument document_xml;
 	if (!document_xml.setContent(clipboard_text)) return;
@@ -88,6 +93,9 @@
 		db->blockSignals(true);
 		db->setUpdateBlocked(true);
 	}
+
+	m_move = CutPaste::isMove(m_diagram->project(), document_xml);
+	if (m_move) m_cut = m_diagram->project()->pendingCut();
 
 		//Load items at their original XML coordinates. A cable line
 		//comes back through its own list rather than through the
@@ -112,7 +120,8 @@
 		//copy follows, and erases it itself. None of it is written to the
 		//project's store: the copy still has the uuid of the symbol copied,
 		//whose information the store holds under it.
-	if (QSettings().value("diagramcommands/erase-label-on-copy", true).toBool())
+	if (!m_move
+		&& QSettings().value("diagramcommands/erase-label-on-copy", true).toBool())
 	{
 		for (Element *e : std::as_const(m_content.m_elements)) {
 			m_copied_information.append({e, e->elementInformations()});
@@ -192,6 +201,7 @@
 			: snapGrid(start_pos);
 	m_current_pos = grid_origin;
 
+	QPointF placed_by;
 	if (m_placement == UnderCursor) {
 			//Land the pasted content under the cursor immediately, rather than
 			//leaving it at the copied source's own coordinates: fromXml() above
@@ -204,6 +214,7 @@
 			//left wherever it had originally been copied from, which could be
 			//anywhere on the folio -- exactly the "far from the cursor" bug.
 		const QPointF initial_delta = grid_origin - snapGrid(top_left);
+		placed_by = initial_delta;
 		for (auto *item : movable) {
 			item->setPos(item->pos() + initial_delta);
 		}
@@ -227,6 +238,7 @@
 		//positions, so re-route them before anything is drawn.
 	const QList<Conductor *> conductors = m_content.conductors(DiagramContent::AnyConductor);
 	for (auto *conductor : conductors) {
+		conductor->translateRoute(placed_by);
 		conductor->updatePath();
 	}
 
@@ -254,7 +266,7 @@
 			}
 			const QPoint view_pos = view->mapFromScene(m_group_origin);
 			const QPoint global_pos = view->viewport()->mapToGlobal(view_pos);
-			QCursor::setPos(global_pos);
+			if (moves_pointer) QCursor::setPos(global_pos);
 			if ((QCursor::pos() - global_pos).manhattanLength() <= 4) {
 				m_initial_cursor = m_group_origin;
 				m_baseline_captured = true;
@@ -417,6 +429,24 @@ void DiagramEventAddPaste::updateEffectivePosition()
 	updateHelpLines();
 }
 
+/**
+	@brief DiagramEventAddPaste::setLocks
+	Keep the paste in the column (@p x) or in the row (@p y) it was copied
+	from. Without a baseline yet the group stands at its original position,
+	and the first mouse move takes the lock into account.
+*/
+void DiagramEventAddPaste::setLocks(bool x, bool y)
+{
+	m_lock_x = x;
+	m_lock_y = y;
+	if (m_baseline_captured) {
+		updateEffectivePosition();
+	} else {
+		updateHelpLines();
+	}
+	showHint();
+}
+
 void DiagramEventAddPaste::updateHelpLines()
 {
 	if (!m_diagram) return;
@@ -559,6 +589,7 @@ void DiagramEventAddPaste::moveTo(const QPointF &scene_pos)
 		//Update conductor paths so they follow the moved terminals.
 	const QList<Conductor *> conductors = m_content.conductors(DiagramContent::AnyConductor);
 	for (auto *conductor : conductors) {
+		conductor->translateRoute(step);
 		conductor->updatePath();
 	}
 }
@@ -567,6 +598,8 @@ void DiagramEventAddPaste::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
 	if (!m_running) return;
 	m_current_pos = event->scenePos();
+		//Taken before a locked axis changes the position
+	if (!m_baseline_captured) moveTo(m_current_pos);
 	updateEffectivePosition();
 	event->setAccepted(true);
 }
@@ -603,17 +636,13 @@ void DiagramEventAddPaste::keyPressEvent(QKeyEvent *event)
 	if (!m_running) return;
 
 	if (matchesShortcut(event, QStringLiteral("diagrameditor.paste_lock_x"))) {
-		m_lock_x = !m_lock_x;
-		updateEffectivePosition();
-		showHint();
+		setLocks(!m_lock_x, m_lock_y);
 		event->setAccepted(true);
 		return;
 	}
 
 	if (matchesShortcut(event, QStringLiteral("diagrameditor.paste_lock_y"))) {
-		m_lock_y = !m_lock_y;
-		updateEffectivePosition();
-		showHint();
+		setLocks(m_lock_x, !m_lock_y);
 		event->setAccepted(true);
 		return;
 	}
@@ -700,14 +729,24 @@ void DiagramEventAddPaste::commit()
 	}
 	m_copied_information.clear();
 
+		//The cut was undone, or pasted elsewhere, while the symbols
+		//followed the cursor: what lands is a copy
+	if (m_move && m_diagram->project()->pendingCut() != m_cut) {
+		m_move = false;
+	}
+
+		//A step of the paste that shows another folio ends this tool, as
+		//changing folio does (ProjectView::tabChanged())
+	const QPointer<DiagramEventAddPaste> self(this);
 PasteNumberingImport::push(m_diagram->views().isEmpty() ? nullptr : m_diagram->views().first(),
-							   m_diagram, m_content, m_copied_schemes, cable_commands + bridge_commands);
+							   m_diagram, m_content, m_copied_schemes, cable_commands + bridge_commands,
+							   m_move);
 
 		//The undo stack has just run its first redo, which may have
 		//renewed the identity of a pasted conductor: the cores are
 		//pointed at the wires again so their cable field survives it.
 	CableCopy::repoint(wired);
-	emit finish();
+	if (self) emit finish();
 }
 
 /**

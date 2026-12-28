@@ -72,6 +72,11 @@ private slots:
 		QCOMPARE(autonum::AssignVariables::replaceVariable(
 					 QStringLiteral("%{label} %{address_a} %{io-card_2}"), dc),
 				 QStringLiteral("-A1 I0.0 Q4.7"));
+			//The composite text editor offers the EAN too
+		dc.addValue(QStringLiteral("ean"), QStringLiteral("4006381333931"));
+		QCOMPARE(autonum::AssignVariables::replaceVariable(
+					 QStringLiteral("EAN %{ean}"), dc),
+				 QStringLiteral("EAN 4006381333931"));
 			//A key the symbol does not have stays as it was typed
 		QCOMPARE(autonum::AssignVariables::replaceVariable(
 					 QStringLiteral("%{address_z}"), dc),

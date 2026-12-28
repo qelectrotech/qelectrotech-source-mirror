@@ -197,6 +197,14 @@ private slots:
 		QVERIFY2(near(got, QRectF(0, 100, 2900, 1700)), qPrintable(text(got)));
 	}
 
+		//A portrait page on a landscape sheet, and one of its proportions
+	void pageOnSheet()
+	{
+		const QRectF sheet(0, 0, 400, 200);
+		QCOMPARE(QetPrint::pageOnSheet(QSizeF(50, 100), sheet), QRectF(150, 0, 100, 200));
+		QCOMPARE(QetPrint::pageOnSheet(QSizeF(800, 400), sheet), sheet);
+	}
+
 		//The page of a folio printed to scale and centred: the smallest A
 		//sheet that holds it, turned the folio's way, or the folio's own
 		//size beyond A0

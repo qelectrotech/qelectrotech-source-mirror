@@ -141,7 +141,11 @@ class CablePropertiesWidget : public QWidget
 		QLineEdit *m_length = nullptr;
 			///What the cable is bought as: never drawn, so no tick
 		QLineEdit *m_manufacturer = nullptr;
+		QLineEdit *m_article_number = nullptr;
 		QLineEdit *m_manufacturer_reference = nullptr;
+		QLineEdit *m_machine_manufacturer_reference = nullptr;
+		QLineEdit *m_supplier = nullptr;
+		QLineEdit *m_ean = nullptr;
 			///The cross-section of each core, which the cores show
 		QLineEdit *m_cross_section = nullptr;
 			///A note of the user's own, never drawn either
@@ -151,6 +155,7 @@ class CablePropertiesWidget : public QWidget
 		QCheckBox *m_show_installation = nullptr;
 		QCheckBox *m_show_location = nullptr;
 		QCheckBox *m_show_length = nullptr;
+		QCheckBox *m_show_core_names = nullptr;
 			///What each text of this form is written with; a text which
 			///is not in here follows what the preferences say
 		QHash<QString, CableTextFormat> m_formats;

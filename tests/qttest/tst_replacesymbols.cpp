@@ -148,6 +148,35 @@ class tst_replacesymbols : public QObject
 			QCOMPARE(elementsOf(QStringLiteral("three")).size(), 1);
 		}
 
+			//A wire is not made again on a nozzle: lost, told, and brought
+			//back by one undo step. One drawn to a nozzle by an older version
+			//stays
+		void noWireIsMadeAgainOnANozzle()
+		{
+			define(QStringLiteral("valve"), QStringLiteral(
+				R"(<terminal x="0" y="-10" orientation="n" name="1" medium="pipe"/><terminal x="0" y="10" orientation="s" name="2"/>
+<terminal x="10" y="-10" orientation="n" name="3"/><terminal x="10" y="10" orientation="s" name="4"/>)"));
+			for (const bool nozzle_before : {false, true}) {
+				const QPointF at(nozzle_before ? 800 : 600, 200);
+				Element *old_element = place(nozzle_before ? QStringLiteral("valve") : QStringLiteral("two"), at);
+				Element *other = place(QStringLiteral("other"), at - QPointF(0, 100));
+				QVERIFY(old_element && other);
+				m_diagram->addItem(new Conductor(named(other, "a"), named(old_element, "1")));
+				m_diagram->addItem(new Conductor(named(other, "b"), named(old_element, "3")));
+
+				const ReplaceSymbols::Result result = ReplaceSymbols::build(
+					m_diagram, {old_element}, location(QStringLiteral("valve")));
+				QVERIFY(result.command);
+				QCOMPARE(result.lost_wires, nozzle_before ? 0 : 1);
+				m_diagram->undoStack().push(result.command);
+				QCOMPARE(named(other, "a")->conductors().size(), nozzle_before ? 1 : 0);
+				QCOMPARE(named(other, "b")->conductors().size(), 1);
+				m_diagram->undoStack().undo();
+				QCOMPARE(old_element->conductors().size(), 2);
+				m_diagram->undoStack().redo();
+			}
+		}
+
 			//The same point comes before the same name
 		void samePointFirst()
 		{

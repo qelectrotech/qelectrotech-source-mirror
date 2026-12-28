@@ -29,7 +29,11 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QRadioButton>
+#include <QCheckBox>
+#include <QFile>
 #include <QSettings>
+#include <QTemporaryDir>
+#include "ui/configpage/projectconfigpages.h"
 #include "properties/elementdata.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
@@ -155,6 +159,20 @@ class tst_terminallabeldisplay : public QObject
 				return element;
 			}
 		return nullptr;
+	}
+
+	static QCheckBox *showNameBox(QWidget &panel)
+	{
+		for (QCheckBox *box : panel.findChildren<QCheckBox *>())
+			if (box->text() == QStringLiteral("Show name")) return box;
+		return nullptr;
+	}
+
+	//Give @p panel another comment
+	static void setComment(ElementInfoWidget &panel, const QString &text)
+	{
+		for (ElementInfoPartWidget *part : panel.findChildren<ElementInfoPartWidget *>())
+			if (part->key() == QETInformation::ELMT_COMMENT) part->setText(text);
 	}
 
 private slots:
@@ -569,6 +587,480 @@ private slots:
 					 "The labelling of a saved project is set in its own properties, "
 					 "not in the defaults of its sheets");
 		}
+	}
+	//The project setting "Terminals show their number only", off: the
+	//drawing is the one the project always had, and the file is saved
+	//without a trace of it
+	void numberOnlyOffChangesNothing()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		QVERIFY(!project.terminalsNumberOnly());
+
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		QVERIFY(element->labelShown());
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("X1\n1"));
+		QVERIFY(!project.toXml().toString().contains(QLatin1String("number_only")));
+	}
+
+	//On: every terminal without a choice of its own draws its number
+	//only, the way an unticked Show name box draws it, and the labels
+	//already drawn follow the setting both ways
+	void numberOnlyShowsTheNumberOfEveryTerminal()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		DynamicElementTextItem *label = fieldBoundTo(element, QETInformation::ELMT_LABEL);
+		QVERIFY(label);
+		QCOMPARE(label->toPlainText(), QStringLiteral("X1\n1"));
+
+		project.setTerminalsNumberOnly(true);
+		QVERIFY(!element->labelShown());
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("1"));
+		QCOMPARE(label->toPlainText(), QStringLiteral("1"));
+		QVERIFY(label->isVisible());
+		QCOMPARE(element->actualLabel(), QStringLiteral("X1:1"));
+
+		project.setTerminalsNumberOnly(false);
+		QVERIFY(element->labelShown());
+		QCOMPARE(label->toPlainText(), QStringLiteral("X1\n1"));
+	}
+
+	//The number has a place of its own only while the labelling is
+	//split: with the labelling in one field the setting changes nothing
+	void numberOnlyNeedsTheSplitLabelling()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalsNumberOnly(true);
+
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		QVERIFY(element->labelShown());
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("X1:1"));
+	}
+
+	//A terminal's own Show name box wins, ticked or unticked, and so
+	//does a terminal which is no terminal (never hidden)
+	void numberOnlyLeavesTheOwnChoiceAlone()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setTerminalsNumberOnly(true);
+
+		Element *ticked = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(ticked);
+		DiagramContext dc = ticked->elementInformations();
+		dc.addValue(QStringLiteral("label_shown"), QStringLiteral("true"));
+		ticked->setElementInformations(dc);
+		QVERIFY(ticked->labelShown());
+		QCOMPARE(ticked->labelForDisplay(), QStringLiteral("X1\n1"));
+		DynamicElementTextItem *label = fieldBoundTo(ticked, QETInformation::ELMT_LABEL);
+		QVERIFY(label);
+		QCOMPARE(label->toPlainText(), QStringLiteral("X1\n1"));
+
+		Element *unticked = nullptr;
+		for (const QSharedPointer<RealTerminal> &real_t
+			 : project.terminalStrip().first()->realTerminals()) {
+			Element *e = real_t ? real_t->element() : nullptr;
+			if (e && e != ticked && !e->terminals().isEmpty()) { unticked = e; break; }
+		}
+		if (unticked) {
+			hideName(unticked);
+			QVERIFY(!unticked->labelShown());
+		}
+
+		Element *other = aNonTerminal(project);
+		QVERIFY(other);
+		QVERIFY(other->labelShown());
+		QCOMPARE(other->labelForDisplay(), other->actualLabel());
+	}
+
+	//Show name ticked for several terminals at once is kept as the
+	//choice of each while the project hides the names
+	void numberOnlyKeepsATickForSeveralTerminals()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setTerminalsNumberOnly(true);
+
+		QList<Element *> terminals;
+		for (Diagram *diagram : project.diagrams())
+			for (Element *element : diagram->elements())
+				if (element->elementData().m_type == ElementData::Terminal
+					&& terminals.size() < 2)
+					terminals << element;
+		QCOMPARE(terminals.size(), 2);
+		for (Element *element : std::as_const(terminals)) {
+			DiagramContext dc = element->elementInformations();
+			dc.remove(QETInformation::ELMT_FORMULA);
+			dc.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X1:1"));
+			element->setElementInformations(dc);
+			QVERIFY(!element->labelShown());
+		}
+
+		ElementInfoWidget widget(terminals);
+		QCheckBox *box = widget.findChild<QCheckBox *>(
+					QStringLiteral("m_label_shown_cb"));
+		QVERIFY(box);
+		QCOMPARE(box->checkState(), Qt::Unchecked);
+		box->setCheckState(Qt::Checked);
+
+		QHash<Element *, DiagramContext> contexts;
+		for (Element *element : std::as_const(terminals))
+			contexts.insert(element, element->elementInformations());
+		widget.applyMultiChanges(contexts);
+		for (Element *element : std::as_const(terminals)) {
+			element->setElementInformations(contexts.value(element));
+			QVERIFY(element->labelShown());
+		}
+	}
+
+	//"PE" has no number: drawn whole, unless its own box is unticked
+	void numberOnlyKeepsALabelWithoutANumber()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		DynamicElementTextItem *label = fieldBoundTo(element, QETInformation::ELMT_LABEL);
+		QVERIFY(label);
+		DiagramContext dc = element->elementInformations();
+		dc.remove(QETInformation::ELMT_FORMULA);
+		dc.addValue(QETInformation::ELMT_LABEL, QStringLiteral("PE"));
+		element->setElementInformations(dc);
+		project.setTerminalsNumberOnly(true);
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("PE"));
+		QVERIFY(label->isVisible());
+		QCOMPARE(label->toPlainText(), QStringLiteral("PE"));
+			//...and its Show name box says so
+		QVERIFY(element->labelShown());
+		dc.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X1:"));
+		element->setElementInformations(dc);
+		QVERIFY(element->labelShown());
+		QVERIFY(label->isVisible());
+		QVERIFY(label->toPlainText().startsWith(QStringLiteral("X1")));
+		dc.addValue(QETInformation::ELMT_LABEL, QStringLiteral("PE"));
+		element->setElementInformations(dc);
+		hideName(element);
+		QVERIFY(element->labelForDisplay().isEmpty());
+	}
+
+	//Another field edited in an open panel stores no choice, and takes
+	//none away, whatever the project was set to meanwhile
+	void editingAnotherFieldIsNoChoice()
+	{
+		const QString key = QStringLiteral("label_shown");
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		const auto editComment = [element](ElementInfoWidget &widget, const QString &text) {
+			for (ElementInfoPartWidget *part : widget.findChildren<ElementInfoPartWidget *>())
+				if (part->key() == QETInformation::ELMT_COMMENT) part->setText(text);
+			QUndoCommand *undo = widget.associatedUndo();
+			if (undo) element->diagram()->undoStack().push(undo);
+			return undo != nullptr;
+		};
+		for (const bool on : {true, false}) {
+			project.setTerminalsNumberOnly(on);
+			ElementInfoWidget widget(element);
+			project.setTerminalsNumberOnly(!on);
+			QVERIFY(editComment(widget, on ? QStringLiteral("a") : QStringLiteral("b")));
+			QVERIFY(!element->elementInformations().contains(key));
+		}
+
+			//Chosen on purpose, and kept while the project hides nothing
+		project.setTerminalsNumberOnly(true);
+		{
+			ElementInfoWidget widget(element);
+			auto *box = widget.findChild<QCheckBox *>(QStringLiteral("m_label_shown_cb"));
+			QVERIFY(box && !box->isChecked());
+			box->click();
+			QUndoCommand *undo = widget.associatedUndo();
+			QVERIFY(undo);
+			element->diagram()->undoStack().push(undo);
+		}
+		QCOMPARE(element->elementInformations().value(key).toString(), QStringLiteral("true"));
+		project.setTerminalsNumberOnly(false);
+		ElementInfoWidget widget(element);
+		QVERIFY(editComment(widget, QStringLiteral("c")));
+		QCOMPARE(element->elementInformations().value(key).toString(), QStringLiteral("true"));
+	}
+
+	//Ticked again for several terminals: no choice of their own while
+	//the project hides nothing, as for one terminal
+	void severalTickedAgainFollowTheProject()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		hideName(element);
+		MultiElementInfoWidget many({element});
+		QCheckBox *box = nullptr;
+		for (QCheckBox *check : many.findChildren<QCheckBox *>())
+			if (check->text() == QStringLiteral("Show name")) box = check;
+		QVERIFY(box && !box->isChecked());
+		box->click();
+		QUndoCommand *undo = many.associatedUndo();
+		QVERIFY(undo);
+		element->diagram()->undoStack().push(undo);
+		QVERIFY(!element->elementInformations().contains(QStringLiteral("label_shown")));
+		project.setTerminalsNumberOnly(true);
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("1"));
+	}
+
+	//Deleted, the setting changed, brought back: drawn as the others
+	void aTerminalBroughtBackFollowsTheSetting()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		DynamicElementTextItem *label = fieldBoundTo(element, QETInformation::ELMT_LABEL);
+		QVERIFY(label);
+		Diagram *diagram = element->diagram();
+		diagram->removeItem(element);
+		project.setTerminalsNumberOnly(true);
+		diagram->addItem(element);
+		QCOMPARE(label->toPlainText(), QStringLiteral("1"));
+	}
+
+	//Saved in the project, read back, and a project saved with the
+	//setting off is the file it always was
+	void numberOnlyIsSavedWithTheProject()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString path = dir.filePath(QStringLiteral("saved.qet"));
+		{
+			QETProject project(fixture);
+			QCOMPARE(project.state(), QETProject::Ok);
+			project.setTerminalLabelSplit(true);
+			project.setTerminalsNumberOnly(true);
+			QFile file(path);
+			QVERIFY(file.open(QIODevice::WriteOnly));
+			file.write(project.toXml().toByteArray());
+		}
+		QETProject reloaded(path);
+		QCOMPARE(reloaded.state(), QETProject::Ok);
+		QVERIFY(reloaded.terminalLabelSplit());
+		QVERIFY(reloaded.terminalsNumberOnly());
+		Element *element = terminalWithLabel(reloaded, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		QCOMPARE(element->labelForDisplay(), QStringLiteral("1"));
+
+			//A project saved with it, as qet-verify reads it too
+		QETProject saved(QFINDTESTDATA("fixtures/terminals_number_only.qet"));
+		QCOMPARE(saved.state(), QETProject::Ok);
+		QVERIFY(saved.terminalLabelSplit());
+		QVERIFY(saved.terminalsNumberOnly());
+
+			//Split alone: the same attribute as before, nothing new
+		QETProject split_only(fixture);
+		split_only.setTerminalLabelSplit(true);
+		const QString xml = split_only.toXml().toString();
+		QVERIFY(xml.contains(QLatin1String("terminal_labelling")));
+		QVERIFY(!xml.contains(QLatin1String("number_only")));
+	}
+
+	//The setting is offered next to the split radio buttons of the
+	//project properties, follows them, and applying the page sets it
+	void numberOnlyIsOfferedInTheProjectProperties()
+	{
+		const QString fixture = QFINDTESTDATA("fixtures/every_feature.qet");
+		QETProject project(fixture);
+		QCOMPARE(project.state(), QETProject::Ok);
+
+		ProjectMainConfigPage page(&project);
+		QCheckBox *box = page.findChild<QCheckBox *>(QStringLiteral("m_terminals_number_only_cb"));
+		QVERIFY2(box, "the project properties offer the setting");
+		QCOMPARE(box->text(), QStringLiteral("Terminals show their number only"));
+		QVERIFY(!box->isChecked());
+		QVERIFY2(!box->isEnabled(), "nothing to choose while the labelling is in one field");
+
+		QRadioButton *split = nullptr;
+		const QList<QRadioButton *> radios = page.findChildren<QRadioButton *>();
+		for (QRadioButton *rb : radios) {
+			if (rb->text() == QStringLiteral("Split the label and the terminal number")) split = rb;
+		}
+		QVERIFY(split);
+		split->setChecked(true);
+		QVERIFY(box->isEnabled());
+		box->setChecked(true);
+		page.applyProjectConf();
+		QVERIFY(project.terminalLabelSplit());
+		QVERIFY(project.terminalsNumberOnly());
+	}
+
+	//The number stays a number when the project draws the names as
+	//reference designations: "1", not "=A+B-1"
+	void theNumberAloneIsNoDesignation()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setDesignationDisplay(QETProject::DesignationDisplay::Full);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		DynamicElementTextItem *label = fieldBoundTo(element, QETInformation::ELMT_LABEL);
+		QVERIFY(label);
+		QVERIFY(label->toPlainText().contains(QStringLiteral("-X1")));
+		project.setTerminalsNumberOnly(true);
+		QCOMPARE(label->toPlainText(), QStringLiteral("1"));
+			//The same for a box unticked by hand
+		project.setTerminalsNumberOnly(false);
+		hideName(element);
+		QCOMPARE(label->toPlainText(), QStringLiteral("1"));
+	}
+
+	//The box of an open panel follows undo and redo
+	void theBoxFollowsUndoAndRedo()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		ElementInfoWidget panel(element);
+			//The other boxes of the panel stored once, so that nothing but
+			//the box differs afterwards
+		setComment(panel, QStringLiteral("a"));
+		panel.apply();
+		panel.setLiveEdit(true);
+		QCheckBox *box = showNameBox(panel);
+		QVERIFY(box && box->isChecked());
+		QUndoStack &stack = element->diagram()->undoStack();
+		stack.clear();
+
+		box->click();
+		QVERIFY(!element->labelShown());
+		stack.undo();
+		QVERIFY(element->labelShown());
+		QVERIFY(box->isChecked());
+		stack.redo();
+		QVERIFY(!element->labelShown());
+		QVERIFY(!box->isChecked());
+	}
+
+	//A click counts once: editing another field later neither stores nor
+	//takes away the choice, and a box clicked twice is no choice
+	void aClickCountsOnce()
+	{
+		const QString key = QStringLiteral("label_shown");
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setTerminalsNumberOnly(true);
+		Element *element = terminalWithLabel(project, QStringLiteral("X1:1"));
+		QVERIFY(element);
+		{
+			ElementInfoWidget panel(element);
+			QCheckBox *box = showNameBox(panel);
+			QVERIFY(box && !box->isChecked());
+			box->click();
+			box->click();
+			panel.apply();
+			QVERIFY(!element->elementInformations().contains(key));
+		}
+		ElementInfoWidget panel(element);
+		panel.setLiveEdit(true);
+		QCheckBox *box = showNameBox(panel);
+		QVERIFY(box && !box->isChecked());
+		box->click();
+		QCOMPARE(element->elementInformations().value(key).toString(), QStringLiteral("true"));
+		project.setTerminalsNumberOnly(false);
+		setComment(panel, QStringLiteral("b"));
+		panel.apply();
+		QCOMPARE(element->elementInformations().value(key).toString(), QStringLiteral("true"));
+	}
+
+	//The box of an open panel follows the setting of the project
+	void theBoxFollowsTheProject()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		QList<Element *> terminals;
+		for (Diagram *diagram : project.diagrams())
+			for (Element *element : diagram->elements())
+				if (element->elementData().m_type == ElementData::Terminal
+					&& element->actualLabel().contains(QLatin1Char(':'))
+					&& terminals.size() < 2)
+					terminals << element;
+		if (terminals.size() < 2) {
+			terminals.clear();
+			for (const QSharedPointer<RealTerminal> &real_t
+				 : project.terminalStrip().first()->realTerminals()) {
+				Element *element = real_t ? real_t->element() : nullptr;
+				if (!element || terminals.size() == 2) continue;
+				DiagramContext dc = element->elementInformations();
+				dc.remove(QETInformation::ELMT_FORMULA);
+				dc.addValue(QETInformation::ELMT_LABEL,
+							QStringLiteral("X1:%1").arg(terminals.size() + 1));
+				element->setElementInformations(dc);
+				terminals << element;
+			}
+		}
+		QCOMPARE(terminals.size(), 2);
+
+		ElementInfoWidget one(terminals.first());
+		ElementInfoWidget two(terminals);
+		MultiElementInfoWidget many(terminals);
+		QList<QCheckBox *> boxes{showNameBox(one), showNameBox(two), showNameBox(many)};
+		for (QCheckBox *box : std::as_const(boxes))
+			QVERIFY(box && box->checkState() == Qt::Checked);
+		project.setTerminalsNumberOnly(true);
+		for (QCheckBox *box : std::as_const(boxes))
+			QTRY_COMPARE(box->checkState(), Qt::Unchecked);
+		project.setTerminalLabelSplit(false);
+		for (QCheckBox *box : std::as_const(boxes))
+			QTRY_COMPARE(box->checkState(), Qt::Checked);
+
+			//A choice not applied yet stays
+		boxes.first()->click();
+		project.setTerminalLabelSplit(true);
+		QVERIFY(!boxes.first()->isChecked());
+	}
+
+	//Show name is a choice of terminals: with another symbol among the
+	//edited ones the box writes nothing
+	void showNameIsForTerminalsOnly()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/every_feature.qet"));
+		QCOMPARE(project.state(), QETProject::Ok);
+		project.setTerminalLabelSplit(true);
+		project.setTerminalsNumberOnly(true);
+		Element *terminal = terminalWithLabel(project, QStringLiteral("X1:1"));
+		Element *other = aNonTerminal(project);
+		QVERIFY(terminal && other);
+		ElementInfoWidget panel({terminal, other});
+		QCheckBox *box = showNameBox(panel);
+		QVERIFY(box && !box->isEnabled());
+		box->setCheckState(Qt::Checked);
+		QHash<Element *, DiagramContext> contexts{
+			{terminal, terminal->elementInformations()},
+			{other, other->elementInformations()}};
+		panel.applyMultiChanges(contexts);
+		QVERIFY(!contexts.value(other).contains(QStringLiteral("label_shown")));
 	}
 };
 

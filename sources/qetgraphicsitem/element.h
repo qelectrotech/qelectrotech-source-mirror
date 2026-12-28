@@ -135,6 +135,10 @@ class Element : public QetGraphicsItem
 				DynamicElementTextItem *text,
 				ElementTextItemGroup *group);
 		void mirrorChanged();
+			/// The table of this PLC master has other cells: its
+			/// entries or its layout changed, or a slave got another
+			/// entry
+		void plcTableChanged();
 
 	public slots:
 		void updateConductorTexts();
@@ -229,6 +233,13 @@ class Element : public QetGraphicsItem
 		void freezeNewAddedElement();
 		QString actualLabel() const;
 			/**
+				Work the label out again and keep it in the copy this
+				symbol stores, when the two differ: that copy follows a
+				renumbered sheet only when something writes it back.
+				@return whether the stored label was out of date
+			*/
+		bool refreshStoredLabel();
+			/**
 				What the drawing shows of the label and of the terminal
 				number, the terminal labelling of the project being
 				read (@sa QETProject::terminalLabelSplit). The label itself
@@ -270,11 +281,17 @@ class Element : public QetGraphicsItem
 		bool canUseFootprintDrawing(const ElementsLocation &location) const;
 		bool setFootprintDrawing(const ElementsLocation &location);
 		bool followMovedOrigin();
+		bool followMovedTerminals(const QDomElement &previous);
 			/// Whether updating the elements from the collections moves a
 			/// placed symbol whose insertion point moved, so that its
 			/// terminals stay where they are: off unless set
 		static bool updateFollowsMovedOrigin();
 		static void setUpdateFollowsMovedOrigin(bool follows);
+			/// Whether saving a symbol in the element editor moves the
+			/// terminals of the placed ones to where it has them now:
+			/// off unless set
+		static bool editFollowsMovedTerminals();
+		static void setEditFollowsMovedTerminals(bool follows);
 		virtual void setHighlighted(bool);
 		void showAsJumpTarget();
 		bool isShownAsJumpTarget() const { return m_jump_highlight > 0; }
@@ -534,6 +551,13 @@ class Element : public QetGraphicsItem
 				const QStyleOptionGraphicsItem *,
 				QWidget *) override;
 		QRectF boundingRect() const override;
+		bool contains(const QPointF &point) const override;
+		bool collidesWithPath(
+				const QPainterPath &path,
+				Qt::ItemSelectionMode mode = Qt::IntersectsItemShape) const override;
+		qreal distanceToDrawing(const QPointF &point, qreal reach) const;
+		bool leftToNearerSymbol(const QPointF &point) const;
+		bool leftToNearerSymbol(const QPainterPath &path) const;
 	protected:
 		void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
 		void mouseReleaseEvent(
@@ -594,7 +618,7 @@ class Element : public QetGraphicsItem
 	ElementData m_data;
 	QList<QPointF> m_plc_table_positions;  // Positions of plc_table parts in the element definition
 
-	void drawPlcTable(QPainter *painter);
+	void drawPlcTable(QPainter *painter) const;
 	void setMirror(bool horizontal, bool vertical);
 	void applyMirrorTransform();
 	void keepChildrenReadable() const;
@@ -608,6 +632,9 @@ class Element : public QetGraphicsItem
 							  const Element *drawn_on = nullptr) const;
 		void storeInformation();
 		projectDataBase *placedStore() const;
+			/// @p informations with the label worked out from its formula
+			/// again, the way the drawing shows it (@sa actualLabel())
+		DiagramContext withActualLabel(DiagramContext informations) const;
 		void appendTextsXml(QDomDocument &document, QDomElement &element) const;
 		void appendDataXml(QDomDocument &document, QDomElement &element) const;
 		void appendTerminalLabelsXml(QDomDocument &document, QDomElement &element) const;

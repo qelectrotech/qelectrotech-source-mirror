@@ -45,14 +45,18 @@ QetShapeItem *DiagramEventAddStructureBox::createShapeItem(QPointF p1, QPointF p
 /**
 	@brief DiagramEventAddStructureBox::shapeDrawn
 	A box without a place does nothing: if wanted, it is asked for at once.
+	@return the undo step of the box itself -- the place asked for here is
+	part of that step.
 */
-void DiagramEventAddStructureBox::shapeDrawn(QetShapeItem *shape)
+QUndoCommand *DiagramEventAddStructureBox::shapeDrawn(QetShapeItem *shape)
 {
-	if (!StructureBoxItem::askPlaceWhenDrawn())
-		return;
-	auto box = static_cast<StructureBoxItem *>(shape);
-	const auto views = m_diagram->views();
-	askPlace(box, views.isEmpty() ? nullptr : views.first());
+	if (StructureBoxItem::askPlaceWhenDrawn())
+	{
+		auto box = static_cast<StructureBoxItem *>(shape);
+		const auto views = m_diagram->views();
+		askPlace(box, views.isEmpty() ? nullptr : views.first());
+	}
+	return DiagramEventAddShape::shapeDrawn(shape);
 }
 
 bool DiagramEventAddStructureBox::askPlace(StructureBoxItem *box, QWidget *parent)

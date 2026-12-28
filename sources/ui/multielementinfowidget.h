@@ -123,6 +123,8 @@ class MultiElementInfoWidget : public PropertiesEditorWidget
 		bool m_applying = false;
 		bool m_refresh_pending = false;
 		quint64 m_session = 0;
+			/// To the project of the edited elements
+		QMetaObject::Connection m_labelling_connection;
 };
 
 #endif // MULTIELEMENTINFOWIDGET_H

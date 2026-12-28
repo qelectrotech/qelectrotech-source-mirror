@@ -25,11 +25,14 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
+#include "TerminalStrip/realterminal.h"
 #include "undocommand/addgraphicsobjectcommand.h"
 #include "qgimanager.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
+#include "undocommand/linkelementcommand.h"
 
 #include <QHash>
+#include <QUuid>
 #include <QLineF>
 #include <QUndoCommand>
 
@@ -76,7 +79,10 @@ namespace {
 	const QStringList kept_informations {
 		QStringLiteral("label"), QStringLiteral("formula"), QStringLiteral("formula_id"),
 		QStringLiteral("plant"), QStringLiteral("location"),
-		QStringLiteral("function"), QStringLiteral("comment")};
+		QStringLiteral("function"), QStringLiteral("comment"),
+			//How a contact keeps the ID it waits for (DeviceById::KeptId)
+		QStringLiteral("waits_at_own_place"), QStringLiteral("waits_for_full_id"),
+		QStringLiteral("waits_for_device")};
 
 	/**
 		@return the name a terminal is matched by when a symbol is
@@ -133,6 +139,48 @@ namespace {
 		}
 		return map;
 	}
+
+	/**
+		@return the sides of a strip the points of @a old_element were
+		given (RealTerminal::sidesInfoKey()), for the points of
+		@a new_element: the one that takes the wires of the old point
+		(@a map), and for a point with no wire the one at the same place,
+		else of the same name. Empty when none was given.
+	*/
+	QString sidesFor(const Element *new_element, const Element *old_element,
+					 const QHash<Terminal *, Terminal *> &map)
+	{
+		QHash<QUuid, RealTerminal::Side> sides;
+		QList<Terminal *> free_terminals = new_element->terminals();
+		for (Terminal *taken : map)
+			free_terminals.removeOne(taken);
+		QList<Terminal *> left;
+		for (Terminal *old_terminal : old_element->terminals()) {
+			if (RealTerminal::givenSide(old_terminal) == RealTerminal::Side::Automatic)
+				continue;
+			Terminal *found = map.value(old_terminal);
+			for (Terminal *t : std::as_const(free_terminals))
+				if (!found && old_terminal->conductors().isEmpty()
+					&& QLineF(t->dockConductor(), old_terminal->dockConductor()).length() < 0.5)
+					found = t;
+			if (found) {
+				sides.insert(found->stableUuid(), RealTerminal::givenSide(old_terminal));
+				free_terminals.removeOne(found);
+			} else if (old_terminal->conductors().isEmpty()) {
+				left << old_terminal;
+			}
+		}
+		for (Terminal *old_terminal : std::as_const(left)) {
+			const QString name = matchingName(old_terminal);
+			for (Terminal *t : std::as_const(free_terminals))
+				if (!name.isEmpty() && matchingName(t) == name) {
+					sides.insert(t->stableUuid(), RealTerminal::givenSide(old_terminal));
+					free_terminals.removeOne(t);
+					break;
+				}
+		}
+		return RealTerminal::sidesText(sides);
+	}
 }
 
 /**
@@ -177,6 +225,9 @@ ReplaceSymbols::Result ReplaceSymbols::build(Diagram *diagram, const QList<Eleme
 		gone << wire;
 	for (Element *element : elements)
 		gone << element;
+		//The contacts of a device wait for the symbol which takes its place
+	for (Element *element : elements)
+		LinkElementCommand::leaveWaiting(element, undo, elements);
 	new RemoveItemsCommand(diagram, gone, undo);
 
 	QHash<Terminal *, Terminal *> terminals;
@@ -199,9 +250,13 @@ ReplaceSymbols::Result ReplaceSymbols::build(Diagram *diagram, const QList<Eleme
 		for (const QString &key : kept_informations)
 			if (old_informations.contains(key))
 				informations.addValue(key, old_informations.value(key));
+		const auto map = terminalMap(old_element, element);
+		const QString sides = sidesFor(element, old_element, map);
+		if (!sides.isEmpty())
+			informations.addValue(RealTerminal::sidesInfoKey(), sides);
 		element->setElementInformations(informations);
 		new AddGraphicsObjectCommand(element, diagram, old_element->pos(), undo);
-		terminals.insert(terminalMap(old_element, element));
+		terminals.insert(map);
 	}
 
 		//The wires again, on the new terminals; a wire between two
@@ -211,7 +266,12 @@ ReplaceSymbols::Result ReplaceSymbols::build(Diagram *diagram, const QList<Eleme
 		const bool from_old_2 = elements.contains(conductor->terminal2->parentElement());
 		Terminal *a = from_old_1 ? terminals.value(conductor->terminal1) : conductor->terminal1;
 		Terminal *b = from_old_2 ? terminals.value(conductor->terminal2) : conductor->terminal2;
-		if (!a || !b || a == b) {
+			//Nor a line which would join two media: refused by hand, not
+			//made here either. One which did already, from an older
+			//version, is kept
+		if (!a || !b || a == b
+				|| (!a->sameMediumAs(b)
+					&& conductor->terminal1->sameMediumAs(conductor->terminal2))) {
 			++result.lost_wires;
 			continue;
 		}

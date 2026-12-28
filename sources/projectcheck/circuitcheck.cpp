@@ -135,6 +135,8 @@ class Nets
 			for (Diagram *d : project->diagrams()) {
 				if (!PanelLayout::surfaces(d).isEmpty()) continue;
 				for (Conductor *w : d->conductors()) {
+						//A pipe or a signal line carries no potential
+					if (w->medium() != TerminalData::Electrical) continue;
 					unite(w->terminal1, w->terminal2);
 					m_wires << w;
 				}

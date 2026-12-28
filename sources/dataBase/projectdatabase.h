@@ -500,10 +500,12 @@ class projectDataBase : public QObject
 			QString label, comment, sub_kind, position;
 			QString wire_number, wire_function, wire_voltage, wire_colour, wire_section;
 		};
-		QHash<QUuid, LinkRow> linkRows(const QList<QUuid> &elements) const;
+		QHash<QUuid, LinkRow> linkRows(const QList<QUuid> &elements,
+									bool wires = true) const;
 			/// A wire placed on a folio: its text and the kinds of the
-			/// symbols at its ends (ElementData::typeToString())
-		struct FolioWire { QString text; QString kind1; QString kind2; };
+			/// symbols at its ends (ElementData::typeToString()); its
+			/// medium, as the file writes it (empty for an electrical one)
+		struct FolioWire { QString text; QString kind1; QString kind2; QString medium; };
 		QList<FolioWire> wiresOnFolios(const QList<QUuid> &folios) const;
 		QString elementLabel(const QUuid &element) const;
 		QString terminalName(const QUuid &terminal, const QUuid &element) const;
@@ -520,6 +522,16 @@ class projectDataBase : public QObject
 			/// The same from the tables of @p db alone, so a .qetdb read by
 			/// itself, without opening the project, gives the project's answer
 		static PotentialGroups potentialGroupsOf(const QSqlDatabase &db);
+			/// The conductors of another medium than electrical (pipes...),
+			/// which are no wires: from the conductor_properties table, then
+			/// from the properties this database holds in memory, not
+			/// written to the table yet
+		QSet<QUuid> otherMediumWires() const;
+			/// An SQL condition true for a wire whose medium, read in the
+			/// column @p medium (as qet_wires has it), is electrical: empty,
+			/// or any word TerminalData::mediumFromString() reads so. The
+			/// lists of wires keep only those
+		static QString electricalWireSql(const QString &medium);
 			/// A potential that reaches more than one potential type
 		struct PotentialMismatch {
 			int potential = 0;
@@ -611,6 +623,15 @@ class projectDataBase : public QObject
 
 	public:
 		void spareTerminalsChanged();
+			/**
+				A folio's number changed without its place changing: the
+				labels and wire texts made from a formula show it, and so
+				do the copies of the label each symbol stores (@sa
+				Element::refreshStoredLabel()), and the folio's own rows
+				(diagram, diagram_info). Brought up to date at the next
+				updateDB().
+			*/
+		void folioNumbersChanged();
 			//The name a placed symbol gave one of its terminals, so the
 			//lists read the name the drawing shows. A terminal instance
 			//is only told apart by its uuid together with its element's
@@ -680,6 +701,7 @@ class projectDataBase : public QObject
 		void putRowsInFolioOrder();
 		QHash<QString, std::pair<qint64, qint64>> folioRowRanges(const QUuid &folio);
 		void refreshFolioTexts();
+		void refreshNumberedFolioTexts();
 		bool placeFolioRows(const QUuid &folio, const QHash<QString, std::pair<qint64, qint64>> &ranges);
 		QStringList rebuildMismatches();
 		void populateElementInfoTableFromFolios();
@@ -743,6 +765,10 @@ class projectDataBase : public QObject
 		QHash<QString, qint64> m_ordered_rows;
 			//A folio was added, removed or moved since the last update
 		bool m_folio_places_changed = false;
+			//A folio's number changed since the last update: the labels
+			//and texts made from a formula show it, and so does what a
+			//symbol stores of its own label
+		bool m_folio_numbers_changed = false;
 		QSqlDatabase m_data_base;
 		QSqlQuery m_insert_elements_query,
 				  m_insert_element_info_query,

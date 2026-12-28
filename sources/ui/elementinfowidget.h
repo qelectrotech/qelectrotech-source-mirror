@@ -84,6 +84,8 @@ class ElementInfoWidget : public AbstractElementPropertiesEditorWidget
 		void setupSchemeRow();
 		void setupFreezeRow();
 		void setupLabelShownRow();
+		void watchTerminalLabelling();
+		Qt::CheckState labelShownState() const;
 		void setupClampingPointsRow();
 		void setupNumberRow();
 		void refreshNumberRow();
@@ -99,6 +101,7 @@ class ElementInfoWidget : public AbstractElementPropertiesEditorWidget
 	private slots:
 		void firstActivated();
 		void elementInfoChange();
+		void terminalLabellingChanged();
 		void addCustomProperty(const QString &key = QString(), const QString &value = QString());
 		void removeCustomProperty(CustomElementInfoPartWidget *widget);
 
@@ -114,6 +117,11 @@ class ElementInfoWidget : public AbstractElementPropertiesEditorWidget
 		QComboBox                        *m_scheme_cb = nullptr;
 		QCheckBox                        *m_freeze_cb = nullptr;
 		QCheckBox                        *m_label_shown_cb = nullptr;
+			/// What the box said when it was filled or last applied:
+			/// only a box which says something else is a choice
+		bool                              m_label_shown_filled = false;
+			/// To the project of the edited elements
+		QMetaObject::Connection           m_labelling_connection;
 			///The clamping points of its terminal block a terminal's
 			///pins are (issue #2136); a terminal only
 		QLineEdit                        *m_clamping_points_le = nullptr;

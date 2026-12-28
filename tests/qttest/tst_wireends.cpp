@@ -242,6 +242,29 @@ class tst_wireends : public QObject
 		QCOMPARE(drawn(conductor), reshaped);
 	}
 
+		/// A shape given to a wire counts only while its symbols stand the
+		/// way they did then: drawn automatically meanwhile, it follows the
+		/// setting. In a project that keeps wire routes it always counts.
+	void aShapeForAnotherWayDoesNotCount()
+	{
+		for (const bool keeps_routes : {false, true}) {
+			QETProject project;
+			project.setKeepsWireRoutes(keeps_routes);
+			Diagram *diagram = project.addNewDiagram();
+			Conductor *conductor = wire(project, diagram, QPointF(200, 100));
+			QVERIFY(conductor);
+			QVERIFY(conductor->moveSegment(1, 0, -30));
+			Element *element = conductor->terminal2->parentElement();
+			element->setPos(QPointF(20, 100));
+			for (Terminal *terminal : element->terminals()) terminal->updateConductor();
+			const QList<QPointF> before = drawn(conductor);
+			QCOMPARE(before.size(), 4);
+			project.setWiresTurnAtTerminals(true);
+			if (keeps_routes) QCOMPARE(drawn(conductor), before);
+			else QCOMPARE(drawn(conductor).size(), 2);
+		}
+	}
+
 		/// A straight wire can still be dragged away from its connections,
 		/// and undo puts it back
 	void aStraightWireCanBeDragged()

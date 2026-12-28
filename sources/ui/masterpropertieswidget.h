@@ -19,6 +19,7 @@
 #define MASTERPROPERTIESWIDGET_H
 
 #include <QWidget>
+#include <QTimer>
 #include <QHash>
 #include <QUuid>
 #include <QMap>
@@ -97,6 +98,7 @@ class MasterPropertiesWidget : public AbstractElementPropertiesEditorWidget
 		/// The free slaves on folios not built yet (lazy folios): their
 		/// symbol in m_qtwi_hash is nullptr until elementOf() builds its folio
 	QHash <QTreeWidgetItem *, QUuid> m_qtwi_uuid_hash;
+	QTimer m_update_timer;	///< makes the lists again after the links changed
 	Element *elementOf(QTreeWidgetItem *qtwi);
 	void addUnbuiltSlaves(QList<QTreeWidgetItem *> &items);
 	QMap <Element *, int> m_pending_group_indices;

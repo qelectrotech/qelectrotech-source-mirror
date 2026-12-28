@@ -226,6 +226,8 @@ class CableCreateDialog : public QDialog
 			///can only work on a line which was picked
 		QPushButton *m_edit_button = nullptr;
 		CableTypeListData m_types;
+			///The line of m_types the cable already has, -1 when none
+		int m_type_row = -1;
 
 		QLineEdit *m_existing_search = nullptr;
 		QCheckBox *m_existing_hide = nullptr;

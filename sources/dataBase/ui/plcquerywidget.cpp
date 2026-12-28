@@ -227,6 +227,7 @@ void PlcQueryWidget::setUpItems()
 		QStringLiteral("model"),
 		QStringLiteral("description"),
 		QStringLiteral("supplier"),
+		QStringLiteral("ean"),
 		QStringLiteral("plc_type"),
 		QStringLiteral("plc_type_full"),
 		QStringLiteral("plc_address"),

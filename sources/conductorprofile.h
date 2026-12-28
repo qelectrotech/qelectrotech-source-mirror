@@ -19,6 +19,7 @@
 #define CONDUCTOR_PROFILE_H
 #include <QList>
 #include "qet.h"
+#include <QPointF>
 class Conductor;
 class ConductorSegmentProfile;
 /**
@@ -44,6 +45,14 @@ class ConductorProfile {
 	Qet::Orientation beginOrientation = Qet::North;
 	/// Orientation of the end terminal.
 	Qet::Orientation endOrientation = Qet::North;
+	/// The points of the conductor, and where its terminals were, on the
+	/// folio, for a project whose wires keep their route (WireRoute). Not
+	/// worked out from the segments, which are upright or level: a line may
+	/// be a hair off
+	QList<QPointF> route;
+	QPointF begin, end;
+	/// Counts up with each profile taken: the highest is the last shape
+	quint64 number = 0;
 	
 	// methods
 	public:
@@ -55,6 +64,7 @@ class ConductorProfile {
 	QList<ConductorSegmentProfile *> horizontalSegments();
 	QList<ConductorSegmentProfile *> verticalSegments();
 	void fromConductor(Conductor *);
+	void translate(const QPointF &movement);
 };
 QDebug &operator<<(QDebug d, ConductorProfile &);
 #endif

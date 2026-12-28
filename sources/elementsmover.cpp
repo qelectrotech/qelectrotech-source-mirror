@@ -274,6 +274,7 @@ void ElementsMover::applyMovement(const QPointF &movement)
 
 	// update conductors 'conductors_to_move'
 	for(auto *cond : list_conductors){
+		cond->translateRoute(movement);
 		cond->updatePath();
 		if(cond->textItem()->wasMovedByUser() == true)
 			cond->textItem()->setPos(cond->textItem()->pos()+movement);
@@ -641,7 +642,8 @@ void ElementsMover::endMovement()
 				}
 				else
 				{
-					conductor -> setProperties(m_diagram -> defaultConductorProperties);
+					conductor -> setProperties(ConductorProperties::defaultsFor(
+						conductor -> medium(), m_diagram -> defaultConductorProperties));
 						//An empty side of a function separated terminal
 						//element takes what the separation lets through
 						//from its other side (@see Conductor::
@@ -756,7 +758,9 @@ void ElementsMover::cancelMovement()
 
 	for (auto *conductor : m_moved_content.m_conductors_to_move)
 	{
-		if (conductor) conductor->updatePath();
+		if (!conductor) continue;
+		conductor->translateRoute(-m_current_movement);
+		conductor->updatePath();
 	}
 
 		//Every line of the selection puts itself back where it stood

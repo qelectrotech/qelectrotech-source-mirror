@@ -195,6 +195,9 @@ void MasterElement::xrefPropertiesChanged()
 			//because the Xref may be useless.
 		if(!m_Xref_item)
 			m_Xref_item = new CrossRefItem(this);
+			//One that drew nothing may have something to draw now
+		else
+			m_Xref_item->updateProperties();
 	}
 	// Always create Xref for PLC master elements (they show IO table even without linked slaves)
 	else if (m_data.m_master_type == ElementData::PLC)

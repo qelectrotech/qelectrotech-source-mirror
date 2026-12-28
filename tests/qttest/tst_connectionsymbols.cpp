@@ -82,21 +82,24 @@ class TstConnectionSymbols : public QObject
 			of this change, so what is checked here is what QElectroTech
 			does with a junction wherever the symbol came from (#1500).
 		*/
-		ElementsLocation ownJunction()
+		ElementsLocation ownJunction(const QString &medium = QString(), const QUuid &uuid = QUuid())
 		{
 			Diagram *diagram = QetAppTest::diagram();
 			auto *collection = diagram->project()->embeddedElementCollection();
-			const QString name = QStringLiteral("test_junction");
+			const QString name = QStringLiteral("test_junction") + medium
+					+ (uuid.isNull() ? QString() : QStringLiteral("_corner"));
 			if (!collection->exist(QStringLiteral("import/%1.elmt").arg(name))) {
 				QDomDocument definition;
 				definition.setContent(QStringLiteral(
 					R"(<definition type="element" link_type="junction" width="20" height="20" hotspot_x="10" hotspot_y="10">
-<names><name lang="en">Test junction</name></names>
+%4<names><name lang="en">Test junction</name></names>
 <description>
 <line x1="0" y1="10" x2="20" y2="10" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
-<terminal orientation="w" uuid="%1" x="0" y="10"/><terminal orientation="e" uuid="%2" x="20" y="10"/>
+<terminal orientation="w" uuid="%1" x="0" y="10"%3/><terminal orientation="e" uuid="%2" x="20" y="10"%3/>
 </description></definition>)")
-						.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString()));
+						.arg(QUuid::createUuid().toString(), QUuid::createUuid().toString(),
+							 medium.isEmpty() ? QString() : QStringLiteral(" medium=\"%1\"").arg(medium),
+							 uuid.isNull() ? QString() : QStringLiteral("<uuid uuid=\"%1\"/>").arg(uuid.toString())));
 				if (!collection->addElementDefinition(QStringLiteral("import"), name,
 								 definition.documentElement())) {
 					return ElementsLocation();
@@ -197,6 +200,39 @@ class TstConnectionSymbols : public QObject
 			QCOMPARE(cornersAt(diagram, at), QList<Element *>{old});
 			QCOMPARE(old->conductors().size(), 1);
 			ConnectionSymbols::setNewJunctionReplacesOld(false);
+		}
+
+			//The new junction has a nozzle where the old one had a wire: the
+			//wire does not go to it, and comes back with the old one
+		void aNozzleTakesNoWireOfTheOldJunction()
+		{
+			ConnectionSymbols::setNewJunctionReplacesOld(true);
+			const auto off = qScopeGuard([] { ConnectionSymbols::setNewJunctionReplacesOld(false); });
+			Diagram *diagram = QetAppTest::diagram();
+				//Known as a corner by its uuid
+			const QUuid corner = ConnectionSymbols::location(ConnectionSymbols::Corner).uuid();
+			QVERIFY(!corner.isNull());
+			for (const QString &medium : {QString(), QStringLiteral("pipe")}) {
+					//Rows of their own: nothing is wired automatically
+				const qreal y = medium.isEmpty() ? 1300 : 1700;
+				const QPointF at(600, y), far(600, y + 200);
+				placeAt(ownJunction(QString(), corner), diagram, at);
+				placeAt(ownJunction(QString(), corner), diagram, far);
+				Element *old = cornersAt(diagram, at).value(0);
+				Element *other = cornersAt(diagram, far).value(0);
+				QVERIFY(old && other);
+				auto *wire = new Conductor(old->terminals().first(), other->terminals().first());
+				diagram->addItem(wire);
+
+				placeAt(ownJunction(medium, corner), diagram, at);
+				const QList<Element *> now = cornersAt(diagram, at);
+				QCOMPARE(now.size(), 1);
+				QVERIFY(now.first() != old);
+				QCOMPARE(now.first()->conductors().size(), medium.isEmpty() ? 1 : 0);
+				diagram->undoStack().undo();
+				QCOMPARE(cornersAt(diagram, at), QList<Element *>{old});
+				QCOMPARE(old->conductors().size(), 1);
+			}
 		}
 
 		void chosenSymbolIsPlaced()

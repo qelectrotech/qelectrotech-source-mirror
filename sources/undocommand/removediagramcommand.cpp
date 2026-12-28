@@ -20,6 +20,34 @@
 #include <qetproject.h>
 #include <diagram.h>
 #include "circuits/circuitcommands.h"
+#include "../dataBase/projectdatabase.h"
+#include "../qetgraphicsitem/element.h"
+#include "linkelementcommand.h"
+
+#include <QSet>
+#include <QSqlQuery>
+#include <QUuid>
+
+namespace
+{
+	/// The devices of @p folio with a contact on another folio, and those
+	/// contacts: on folios built or not
+QSet<QUuid> linkedAcross(QETProject *project, Diagram *folio)
+{
+	QSet<QUuid> symbols;
+	QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
+		"SELECT m.uuid, c.uuid FROM element m "
+		"JOIN link l ON m.uuid IN (l.element_uuid, l.linked_uuid) "
+		"JOIN element c ON c.uuid IN (l.element_uuid, l.linked_uuid) "
+		"WHERE m.type = 'master' AND c.type = 'slave' "
+		"AND m.diagram_uuid = '%1' AND c.diagram_uuid <> '%1'")
+			.arg(folio->uuid().toString()));
+	while (query.next())
+		symbols << QUuid(query.value(0).toString())
+				<< QUuid(query.value(1).toString());
+	return symbols;
+}
+}
 
 /**
 	@brief RemoveDiagramCommand::RemoveDiagramCommand
@@ -36,6 +64,11 @@ RemoveDiagramCommand::RemoveDiagramCommand(QETProject *project, Diagram *diagram
 	setText(QObject::tr("Delete a sheet", "undo command text"));
 		//The circuit instances drawn on the folio go with it
 	RemoveCircuitInstancesCommand::forRemovedFolio(diagram, this);
+
+	if (!project || !diagram || !project->contactsFollowId()) return;
+	project->buildFoliosHoldingSymbols(linkedAcross(project, diagram));
+	for (Element *element : diagram->elements())
+		LinkElementCommand::leaveWaiting(element, &m_leave_waiting, {}, diagram);
 }
 
 /**
@@ -56,6 +89,7 @@ void RemoveDiagramCommand::redo()
 	if (!m_project || !m_diagram) {
 		return;
 	}
+	m_leave_waiting.redo();
 	m_project->detachDiagram(m_diagram);
 	m_owns_diagram = true;
 	QUndoCommand::redo();
@@ -68,5 +102,6 @@ void RemoveDiagramCommand::undo()
 	}
 	QUndoCommand::undo();
 	m_project->addDiagram(m_diagram, m_position);
+	m_leave_waiting.undo();
 	m_owns_diagram = false;
 }

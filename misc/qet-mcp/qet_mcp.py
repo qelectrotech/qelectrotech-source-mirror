@@ -378,6 +378,8 @@ def _conductor_row(folio: int, c: ET.Element, index: dict | None = None) -> dict
         "folio": folio,
         "uuid": c.get("uuid", ""),
         "key": _conductor_key(folio, c, index or {}),
+        # "pipe" or "signal" for a line of a process diagram, empty for a wire
+        "medium": c.get("medium", ""),
         "num": c.get("num", ""),
         "formula": c.get("formula", ""),
         "cable": c.get("cable", ""),
@@ -822,8 +824,8 @@ def tool_diff(before: str, after: str) -> dict:
         if b is None:
             continue
         fields = {f: [a[f], b[f]] for f in
-                  ("num", "formula", "cable", "bus", "color", "section",
-                   "function", "type")
+                  ("medium", "num", "formula", "cable", "bus", "color",
+                   "section", "function", "type")
                   if a[f] != b[f]}
         if a["key"] != b["key"]:
             fields["ends"] = [a["key"], b["key"]]
@@ -2950,8 +2952,13 @@ CHECKS = {
                 "numbering is configured. If every conductor is unnumbered the "
                 "project simply does not use wire numbering; a few among many "
                 "numbered ones is the finding.",
-        "sql": "SELECT COUNT(*) AS unnumbered, (SELECT COUNT(*) FROM wiring_list_view) AS total "
+        # wires only: a pipe or a signal line takes no wire number
+        "sql": "SELECT COUNT(*) AS unnumbered, (SELECT COUNT(*) FROM wiring_list_view "
+               "WHERE conductor_uuid NOT IN (SELECT conductor_uuid FROM conductor_properties "
+               "WHERE name = 'medium' AND value IN ('pipe', 'signal'))) AS total "
                "FROM wiring_list_view WHERE COALESCE(wire_number,'') IN ('', '_') "
+               "AND conductor_uuid NOT IN (SELECT conductor_uuid FROM conductor_properties "
+               "WHERE name = 'medium' AND value IN ('pipe', 'signal')) "
                "HAVING unnumbered > 0",
     },
     "empty_folios": {
@@ -2974,7 +2981,11 @@ CHECKS = {
                "COALESCE(t.name,'') AS terminal, w.n AS wires FROM ("
                "SELECT tu, eu, COUNT(*) AS n FROM ("
                "SELECT terminal1_uuid AS tu, terminal1_element_uuid AS eu FROM conductor "
-               "UNION ALL SELECT terminal2_uuid, terminal2_element_uuid FROM conductor"
+               "WHERE uuid NOT IN (SELECT conductor_uuid FROM conductor_properties "
+               "WHERE name = 'medium' AND value IN ('pipe', 'signal')) "
+               "UNION ALL SELECT terminal2_uuid, terminal2_element_uuid FROM conductor "
+               "WHERE uuid NOT IN (SELECT conductor_uuid FROM conductor_properties "
+               "WHERE name = 'medium' AND value IN ('pipe', 'signal'))"
                ") GROUP BY tu, eu HAVING n > 4) AS w "
                "JOIN element e ON e.uuid = w.eu "
                "LEFT JOIN diagram d ON d.uuid = e.diagram_uuid "
@@ -2994,7 +3005,11 @@ CHECKS = {
                "COALESCE(ei.label,'') AS label, w.n AS wires FROM ("
                "SELECT tu, eu, COUNT(*) AS n FROM ("
                "SELECT terminal1_uuid AS tu, terminal1_element_uuid AS eu FROM conductor "
-               "UNION ALL SELECT terminal2_uuid, terminal2_element_uuid FROM conductor"
+               "WHERE uuid NOT IN (SELECT conductor_uuid FROM conductor_properties "
+               "WHERE name = 'medium' AND value IN ('pipe', 'signal')) "
+               "UNION ALL SELECT terminal2_uuid, terminal2_element_uuid FROM conductor "
+               "WHERE uuid NOT IN (SELECT conductor_uuid FROM conductor_properties "
+               "WHERE name = 'medium' AND value IN ('pipe', 'signal'))"
                ") GROUP BY tu, eu HAVING n > 1) AS w "
                "JOIN element e ON e.uuid = w.eu "
                "LEFT JOIN diagram d ON d.uuid = e.diagram_uuid "

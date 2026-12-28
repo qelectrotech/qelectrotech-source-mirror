@@ -90,6 +90,9 @@ class PhysicalTerminal
 		bool joinDrawing(const QSharedPointer<RealTerminal> &head,
 						 const QSharedPointer<RealTerminal> &drawing);
 		bool unjoinDrawing(const QSharedPointer<RealTerminal> &drawing);
+			///The symbols of this block show where its other drawings are:
+			///called when one was joined or left
+		void updateDrawingTexts() const;
 
 	public:
 			///One further drawing of a level of this block: @a drawing

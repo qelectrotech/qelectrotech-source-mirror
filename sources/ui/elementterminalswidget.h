@@ -22,10 +22,14 @@
 #include "abstractelementpropertieseditorwidget.h"
 #include "properties/terminallabel.h"
 
+#include <QHash>
 #include <QList>
 #include <QPointer>
 
 class QCheckBox;
+class QComboBox;
+class QETProject;
+class DiagramContext;
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -57,6 +61,9 @@ class ElementTerminalsWidget : public AbstractElementPropertiesEditorWidget
 		void reset() override {updateUi();}
 		QUndoCommand *associatedUndo() const override;
 		QList<QUndoCommand *> associatedUndos() const;
+			/// Put the sides changed in the rows into the informations of
+			/// each symbol edited together, which the dialog applies
+		void applyMultiChanges(QHash<Element *, DiagramContext> &contexts) const;
 		QString title() const override;
 		bool setLiveEdit(bool live_edit) override;
 		void updateUi() override;
@@ -81,9 +88,12 @@ class ElementTerminalsWidget : public AbstractElementPropertiesEditorWidget
 			bool mixed_name = false;
 			bool mixed_font = false;
 			bool any_from_master = false;
+			bool side_touched = false;
+			bool mixed_side = false;
 			QCheckBox *show = nullptr;
 			QLineEdit *name = nullptr;
 			QPushButton *font = nullptr;
+			QComboBox *side = nullptr;
 			QPushButton *reset = nullptr;
 		};
 
@@ -95,6 +105,20 @@ class ElementTerminalsWidget : public AbstractElementPropertiesEditorWidget
 		void showChanged(int row);
 		void fontClicked(int row);
 		void resetClicked(int row);
+		void sideChanged(int row);
+			/// Whether the Side column is there: the symbol is a terminal
+			/// and the project uses the sides of its terminals
+		bool showsSides() const;
+		void showSideColumn(bool shown);
+		void buildSide(int row, const QList<Terminal *> &terminals);
+			/// The informations of @p element with the sides of the rows
+			/// the user changed, @p infos its informations so far
+		DiagramContext withSides(Element *element,
+								 const DiagramContext &infos) const;
+			/// Follow the option of the project of the symbol shown
+		void followProject();
+			/// The informations changed from outside: an undo of a side
+		void elementInfoChange();
 			/// The symbol changed from outside: an undo, a redo, the
 			/// other properties of it -- show what it has now
 		void terminalLabelsChanged();
@@ -104,6 +128,9 @@ class ElementTerminalsWidget : public AbstractElementPropertiesEditorWidget
 		QLabel *m_empty_lb = nullptr;
 		QList<Row> m_rows;
 		QList<QPointer<Element>> m_elements;
+		QPointer<QETProject> m_project;
+			/// The sides the rows were filled from
+		QString m_shown_sides;
 			/// Set while this editor pushes its own step, so the signal
 			/// it makes does not rebuild the rows under the typing
 		bool m_pushing = false;

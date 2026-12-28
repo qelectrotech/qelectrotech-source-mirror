@@ -268,6 +268,28 @@ class ElementData : public PropertiesInterface
 			}
 		};
 
+		/**
+		 * @brief The ReferenceData struct
+		 * An optional picture of the device for a cabinet layout: either an
+		 * embedded SVG/PNG/JPEG file, or another symbol of the collection,
+		 * whose SVG is embedded once the user converts it
+		 * (ElementPictureFactory::getSvg()).
+		 * Based on the work of IBSYSLevi in pull request #1400.
+		 */
+		struct ReferenceData {
+			QString    source;      ///< "" (none), "direct", or "reference"
+			QByteArray data;        ///< the embedded file or the converted SVG
+			QString    format;      ///< "svg", "png" or "jpg" when data is set
+			QString    reference;   ///< ElementsLocation::toString(), only when source == "reference"
+
+			bool isEmpty() const { return source.isEmpty(); }
+			bool operator==(const ReferenceData &other) const {
+				return source == other.source && data == other.data
+					&& format == other.format && reference == other.reference;
+			}
+			bool operator!=(const ReferenceData &other) const { return !(*this == other); }
+		};
+
 		ElementData() {}
 		~ElementData() override {}
 
@@ -276,6 +298,10 @@ class ElementData : public PropertiesInterface
 		QDomElement toXml(QDomDocument &xml_element) const override;
 		bool fromXml(const QDomElement &xml_element) override;
 		QDomElement kindInfoToXml(QDomDocument &document);
+		static QDomElement referenceDataToXml(QDomDocument &document,
+											  const ReferenceData &ref,
+											  const QString &tag_name);
+		static ReferenceData referenceDataFromXml(const QDomElement &xml_element);
 		QDomElement customInfoToXml(QDomDocument &document) const;
 		DiagramContext withCustomInfo(DiagramContext informations) const;
 	QDomElement plcMasterDataToXml(QDomDocument &document) const;
@@ -373,6 +399,8 @@ class ElementData : public PropertiesInterface
 		QStringList m_custom_info_keys;
 		NamesList m_names_list;
 		QString m_drawing_information;
+			/// Picture of the device for a cabinet layout, saved as <layoutReference>
+		ReferenceData m_layout_reference;
 			/// Optional default drawing layer assigned when this symbol is placed
 		QString m_default_layer;
 

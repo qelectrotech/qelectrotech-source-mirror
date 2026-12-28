@@ -18,6 +18,7 @@
 #include "element.h"
 
 #include <bridge/bridgemanager.h>
+#include <shield/shieldshapeitem.h>
 #include <qetapp.h>
 #include <qetproject.h>
 #include <dataBase/projectdatabase.h>
@@ -44,6 +45,7 @@
 #include <ui/elementpropertieswidget.h>
 #include <undocommand/changeelementinformationcommand.h>
 #include <undocommand/setautonumcontextcommand.h>
+#include <utils/qetutils.h>
 #include "crossrefitem.h"
 #include "terminalelement.h"
 #include "TerminalStrip/realterminal.h"
@@ -56,6 +58,7 @@
 #include <QAbstractTextDocumentLayout>
 #include <QApplication>
 #include <QCursor>
+#include <QGraphicsView>
 #include <QGuiApplication>
 #include <QCollator>
 #include <QScreen>
@@ -189,6 +192,10 @@ Element::Element(
 			//along: the line grows or shrinks with it the way a wire
 			//follows the terminal it is docked to
 		BridgeManager::followDocks(diagram() ? diagram()->project() : nullptr, this);
+			//The line of a shield wired from this symbol goes along
+			//with it, for the same reason and with no undo step of its
+			//own: it is the move of the symbol which moved it
+		ShieldShapeItem::followConnectionPoint(diagram() ? diagram()->project() : nullptr, this);
 	};
 	connect(this, &Element::rotationChanged, update_docked_conductors);
 	connect(this, &Element::xChanged, update_docked_conductors);
@@ -670,6 +677,16 @@ void Element::keepReadable(QGraphicsItem *child) const
 	if (!child || child->parentItem() != this)
 		return;
 
+		//The table of a PLC card is drawn by the symbol itself, mirrored
+		//with it (drawPlcTable()): its links stay on its rows
+	if (child->type() == CrossRefItem::Type
+		&& m_data.m_type == ElementData::Master
+		&& m_data.m_master_type == ElementData::PLC)
+	{
+		child->setTransform(QTransform());
+		return;
+	}
+
 		//A text that reads from top to bottom may be turned to read from
 		//bottom to top, see DynamicElementTextItem::readingFlip()
 	QTransform flip;
@@ -1040,6 +1057,161 @@ QRectF Element::boundingRect() const
 	const QRectF bounds = m_drawn_rect.isNull() ? frame : frame.united(m_drawn_rect);
 	return m_data.m_type == ElementData::Thumbnail
 			? footprintTransform(m_data).mapRect(bounds) : bounds;
+}
+
+/**
+	@brief viewScale
+	@return how large the folio @p scene is shown, 1 without a view
+*/
+static qreal viewScale(const QGraphicsScene *scene)
+{
+	const QList<QGraphicsView *> views = scene->views();
+	for (const QGraphicsView *view : views) {
+		if (view->isVisible()) {
+			return qMax(0.01, view->transform().m11());
+		}
+	}
+	return 1;
+}
+
+/**
+	@brief Element::distanceToDrawing
+	@param point in the coordinates of this symbol
+	@param reach how far to look around the point
+	@return how far the drawing of this symbol (lines, fills, fixed
+	texts, the table of a PLC card and the lines of its terminals) is
+	from @p point, 0 on it; more than @p reach when nothing of it is as
+	near as that. Found by drawing the surroundings of the point, so
+	it goes for whatever a symbol can be made of.
+*/
+qreal Element::distanceToDrawing(const QPointF &point, qreal reach) const
+{
+	constexpr int steps = 10;
+	constexpr int side = steps * 2 + 1;
+	QImage around(side, side, QImage::Format_ARGB32_Premultiplied);
+	around.fill(Qt::transparent);
+	{
+		QPainter painter(&around);
+			//The point is the middle of the middle pixel
+		painter.translate(side / 2.0, side / 2.0);
+		painter.scale(steps / reach, steps / reach);
+		painter.translate(-point);
+		if (m_data.m_type == ElementData::Thumbnail) {
+			painter.setWorldTransform(footprintTransform(m_data), true);
+		}
+			//As paint() draws it, with the lines of its terminals
+		const std::optional<QPointF> dot = m_shown_as_dot
+				? dotPoint() : std::nullopt;
+		if (dot) {
+			drawAsDot(&painter, *dot);
+		} else {
+			painter.drawPicture(0, 0, m_readable_transform.isIdentity()
+								? m_picture : m_readable_picture);
+				//The table of a PLC card is not in the picture
+			drawPlcTable(&painter);
+		}
+		if (!diagram() || diagram()->drawTerminals()) {
+			painter.setPen(QPen(Qt::black, 1));
+			for (const Terminal *terminal : m_terminals)
+				painter.drawLine(terminal->stem());
+		}
+	}
+
+	qreal nearest = reach * 2;
+	for (int y = 0; y < side; ++y) {
+		for (int x = 0; x < side; ++x) {
+			if (qAlpha(around.pixel(x, y)) > 0) {
+				nearest = qMin(nearest, std::hypot(x - steps, y - steps)
+										* reach / steps);
+			}
+		}
+	}
+	return nearest;
+}
+
+/**
+	@brief Element::leftToNearerSymbol
+	@param point in the coordinates of this symbol, within it
+	@return true if the mouse at @p point is for another symbol: its
+	drawing is near the point, and clearly nearer than the one of this
+	symbol, which only lies over it with its frame. Never when the
+	preference is off (@see QGIUtility::pickNearestSymbol).
+*/
+bool Element::leftToNearerSymbol(const QPointF &point) const
+{
+	if (!QGIUtility::pickNearestSymbol() || !scene()) {
+		return false;
+	}
+
+		//Six pixels on the screen, and one between two symbols about as
+		//near: the topmost is taken then, as ever
+	const qreal pixel = 1 / viewScale(scene());
+	const qreal reach = qBound(2.0, 6 * pixel, 15.0);
+	const QPointF scene_point = mapToScene(point);
+	qreal own = -1;
+
+		//By their frames: by their shapes it would come back here
+	const QList<QGraphicsItem *> under = scene()->items(
+			scene_point, Qt::IntersectsItemBoundingRect);
+	for (const QGraphicsItem *item : under)
+	{
+		const Element *other = qgraphicsitem_cast<const Element *>(item);
+		if (!other || other == this || !other->isEnabled()
+			|| !(other->flags() & QGraphicsItem::ItemIsSelectable)) {
+			continue;
+		}
+			//Each measures in its own units, compared on the folio
+		if (own < 0) {
+			own = distanceToDrawing(point, reach / scale()) * scale();
+		}
+		const qreal its = other->distanceToDrawing(
+				other->mapFromScene(scene_point),
+				reach / other->scale()) * other->scale();
+		if (its <= reach && its + pixel < own) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+	@brief Element::contains
+	Whether the mouse at @p point is on this symbol: within its frame, and
+	not for a symbol drawn nearer to the point (@see leftToNearerSymbol)
+*/
+bool Element::contains(const QPointF &point) const
+{
+	return QetGraphicsItem::contains(point) && !leftToNearerSymbol(point);
+}
+
+/**
+	@brief Element::collidesWithPath
+	As contains() for the pixel the mouse is on, which is how Qt looks up
+	what is under it. An area, such as a selection rectangle, takes this
+	symbol by its frame.
+*/
+bool Element::collidesWithPath(const QPainterPath &path,
+							   Qt::ItemSelectionMode mode) const
+{
+	return QetGraphicsItem::collidesWithPath(path, mode)
+			&& !(mode == Qt::IntersectsItemShape && leftToNearerSymbol(path));
+}
+
+/**
+	@brief Element::leftToNearerSymbol
+	@param path in the coordinates of this symbol
+	@return the same for the pixel the mouse is on, false for a larger area
+*/
+bool Element::leftToNearerSymbol(const QPainterPath &path) const
+{
+	if (!QGIUtility::pickNearestSymbol() || !scene()) {
+		return false;
+	}
+	const QRectF area = mapToScene(path).controlPointRect();
+		//A little more than one, as the pixel may arrive turned or rounded
+	const qreal pixel = 1.5 / viewScale(scene());
+	return area.width() <= pixel && area.height() <= pixel
+			&& leftToNearerSymbol(mapFromScene(area.center()));
 }
 
 /**
@@ -2530,7 +2702,7 @@ void Element::initLink(QETProject *prj)
 			if (elmt->uuid() == link_info.uuid) {
 				elmt->linkToElement(this);
 				if (link_info.group_index >= 0) {
-					m_group_index_map[elmt] = link_info.group_index;
+					setGroupIndexForElement(elmt, link_info.group_index);
 					applyContactGroupLabels(elmt, link_info.group_index);
 				} else if (from_rows && linkType() == Slave
 						   && elmt->linkType() == Master
@@ -2598,7 +2770,8 @@ void Element::initLink(const QList<Element *> &candidates)
 			if (elmt->uuid() == tmp_uuids_link[i].uuid) {
 				elmt->linkToElement(this);
 				if (tmp_uuids_link[i].group_index >= 0) {
-					m_group_index_map[elmt] = tmp_uuids_link[i].group_index;
+					setGroupIndexForElement(elmt,
+							tmp_uuids_link[i].group_index);
 					applyContactGroupLabels(elmt, tmp_uuids_link[i].group_index);
 				}
 				break;
@@ -2706,11 +2879,17 @@ int Element::groupIndexForElement(Element *elmt) const
  */
 void Element::setGroupIndexForElement(Element *elmt, int index)
 {
+	const int before = groupIndexForElement(elmt);
 	if (index >= 0) {
 		m_group_index_map[elmt] = index;
 	} else {
 		m_group_index_map.remove(elmt);
 	}
+		//The link is made before its entry is known: the table was laid
+		//out without it
+	if (groupIndexForElement(elmt) != before && linkType() == Master
+		&& m_data.m_master_type == ElementData::PLC)
+		emit plcTableChanged();
 }
 
 /**
@@ -2925,7 +3104,11 @@ void Element::setElementInformations(DiagramContext dc)
 				Element *slave = it.key();
 				if (!slave)
 					continue;
-				if (slave->elementInformations().value(QETInformation::ELMT_LABEL).toString() == new_label)
+				//The slave's own copy, not elementInformations(): that
+				//one works the label out again from the master and so
+				//always reads as the new one, which would make this
+				//comparison skip the write forever (@sa withActualLabel())
+				if (slave->ownInformations().value(QETInformation::ELMT_LABEL).toString() == new_label)
 					continue;
 				DiagramContext ctx = slave->elementInformations();
 				ctx.addValue(QETInformation::ELMT_LABEL, new_label);
@@ -2933,6 +3116,80 @@ void Element::setElementInformations(DiagramContext dc)
 			}
 		}
 	}
+}
+
+/**
+	@brief Element::withActualLabel
+	@return @p informations with its label worked out from its formula
+	again, the way the drawing shows it (@sa actualLabel()).
+
+	The label of a symbol is kept twice: as the formula it is made from
+	(or, for a slave, as a copy of its master's label), and as the string
+	that gave. Only the worked out copy follows a renumbered sheet, so the
+	stored one is still the label of the sheet as it was numbered then --
+	and it is the stored one every reader which is not the drawing takes:
+	the file (toXml()) and the lists and plans which show a device's BMK.
+
+	A frozen label keeps the one it stores: freezing is what stops its
+	text fields from watching the sheet
+	(@sa DynamicElementTextItem::setupFormulaConnection()), so the
+	information must not start following it either. So does a symbol with
+	no folio to work the formula out from: actualLabel() would give the
+	formula as it is typed.
+
+	A worked out label which is empty is written as it is: a formula
+	which no longer gives anything, or a master whose label was emptied,
+	must not leave the old text behind.
+*/
+DiagramContext Element::withActualLabel(DiagramContext informations) const
+{
+	if (m_freeze_label || !diagram()) {
+		return informations;
+	}
+		//Only a label which can be worked out again is written: one
+		//made from a formula, or a PLC slave's copy of its master's
+		//label. Any other one is the stored one already, so writing it
+		//back would change nothing.
+	const QString worked_out = actualLabel();
+	const QString stored = informations
+			.value(QStringLiteral("label")).toString();
+	if (worked_out == stored) {
+		return informations;
+	}
+	informations.addValue(QStringLiteral("label"), worked_out);
+	return informations;
+}
+
+/**
+	@brief Element::refreshStoredLabel
+	Work this symbol's label out again and keep it in the copy it stores
+	(the one the file, the lists and the plans read), when the two differ.
+	That copy follows a renumbered sheet only when something writes it
+	back: a folio renumbered under the symbol writes no information of
+	its own, so without this the stored label would stay the one the sheet
+	had then (@sa withActualLabel()).
+
+	Nothing is written for a frozen label, which keeps the text it was
+	frozen with, nor for a symbol with no folio to work the formula out
+	from.
+
+	@return whether the stored label was out of date and has been written
+*/
+bool Element::refreshStoredLabel()
+{
+	if (m_freeze_label || !diagram()) {
+		return false;
+	}
+	const QString worked_out = actualLabel();
+	if (worked_out == m_data.m_informations
+			.value(QStringLiteral("label")).toString()) {
+		return false;
+	}
+	m_data.m_informations.addValue(QStringLiteral("label"), worked_out);
+		//The store keeps its own copy of the information, which is where
+		//elementData() and elementInformations() read it from
+	storeInformation();
+	return true;
 }
 
 /**
@@ -2944,7 +3201,8 @@ ElementData Element::elementData() const
 	ElementData data = m_data;
 	if (projectDataBase *store = placedStore())
 		data.m_informations = store->elementInformation(m_uuid);
-	data.m_informations = data.withCustomInfo(data.m_informations);
+	data.m_informations = withActualLabel(
+				data.withCustomInfo(data.m_informations));
 	return data;
 }
 
@@ -2952,13 +3210,17 @@ ElementData Element::elementData() const
 	@brief Element::elementInformations
 	@return this symbol's information: for a placed symbol the project's
 	store holds it, for one not placed
-	(a preview, the symbol editor) its own copy.
+	(a preview, the symbol editor) its own copy. The label in it is the
+	one the drawing shows, worked out from the formula again
+	(@sa withActualLabel()).
 */
 DiagramContext Element::elementInformations() const
 {
-	if (projectDataBase *store = placedStore())
-		return m_data.withCustomInfo(store->elementInformation(m_uuid));
-	return m_data.withCustomInfo(m_data.m_informations);
+	if (projectDataBase *store = placedStore()) {
+		const DiagramContext stored = store->elementInformation(m_uuid);
+		return withActualLabel(m_data.withCustomInfo(stored));
+	}
+	return withActualLabel(m_data.withCustomInfo(m_data.m_informations));
 }
 
 /**
@@ -3481,6 +3743,7 @@ void Element::setElementData(ElementData data)
 	{
 		const auto &new_plc = m_data.plcMasterData();
 		bool plc_changed = (old_plc.ios != new_plc.ios);
+		if (old_plc != new_plc) emit plcTableChanged();
 		bool label_changed = (old_info.value(QStringLiteral("label")) !=
 			m_data.m_informations.value(QStringLiteral("label")));
 		if (!m_group_index_map.isEmpty() && (plc_changed || label_changed))
@@ -3698,6 +3961,10 @@ QVariant Element::itemChange(GraphicsItemChange change, const QVariant &value)
 			//put in place before it is added (a dropped symbol) has no
 			//move to refresh it once it is on the folio (issue #2078)
 		StructureBoxItem::refreshTextsOf(this);
+			//A deleted terminal brought back by an undo: the project may
+			//have changed how it draws the names meanwhile
+		if (scene() && m_data.m_type == ElementData::Terminal)
+			refreshLabelFields();
 	}
 	return QetGraphicsItem::itemChange(change, value);
 }
@@ -3833,7 +4100,20 @@ void Element::setPrefix(QString prefix)
 */
 void Element::freezeLabel(bool freeze)
 {
+		//Freezing keeps the label the drawing shows now: work it out one
+		//more time before the stored copy stops following the sheet, or
+		//freezing after a renumbered sheet would bring the label the
+		//sheet had then back (@sa refreshStoredLabel())
+	if (freeze && !m_freeze_label) {
+		refreshStoredLabel();
+	}
 	m_freeze_label = freeze;
+		//Unfreezing lets the label follow the sheet again: what the copy
+		//keeps is the one it was frozen with, and has to catch up with
+		//the one shown now, which is what the store and the file read
+	if (!freeze) {
+		refreshStoredLabel();
+	}
 	scheduleTextsStore();
 }
 
@@ -3870,8 +4150,37 @@ QString Element::actualLabel() const
 {
 		//The symbol's own copy, not the store: this runs while the
 		//information is being changed, before the store has the change.
+	const QString own_label = m_data.m_informations
+			.value(QStringLiteral("label")).toString();
+
+		//A PLC slave keeps a copy of its master's label (for its
+		//%{plc_*} information) which is written when the master's label
+		//is written -- not when only the sheet numbering under it
+		//changes. Read the master's label then, the way the drawing does
+		//(@sa DynamicElementTextItem::labelSource()). No other slave
+		//takes its master's label here: a contact which keeps a label of
+		//its own would have it replaced by the coil's the next time the
+		//project is saved.
+	if (m_data.m_type == ElementData::Slave
+			&& m_data.m_slave_type == ElementData::PLCSlave
+			&& !own_label.isEmpty()) {
+		const QList<Element *> masters = linkedElements();
+		for (Element *master : masters) {
+			if (master && master->linkType() == Master) {
+					//A frozen master keeps the label it stores: the
+					//slave keeps its copy of that one rather than follow
+					//a sheet numbering under a master which does not
+				if (master->isFreezeLabel()) {
+					return master->ownInformations()
+							.value(QStringLiteral("label")).toString();
+				}
+				return master->actualLabel();
+			}
+		}
+	}
+
 	if (m_data.m_informations.value(QStringLiteral("formula")).toString().isEmpty()) {
-		return m_data.m_informations.value(QStringLiteral("label")).toString();
+		return own_label;
 	} else {
 	autonum::sequentialNumbers numbers = m_autoNum_seq;
 	return autonum::AssignVariables::formulaToLabel(
@@ -3999,7 +4308,9 @@ bool Element::hasTerminalNumberText() const
 	box of the selection properties: an element whose name is not shown
 	keeps all of its data, nothing is only not drawn. An element which
 	never got the box unticked keeps drawing its name, which is why a
-	missing information means true.
+	missing information means true -- unless the project draws the
+	number only of the terminals which have no choice of their own
+	(@sa QETProject::terminalNameHidden).
 */
 bool Element::labelShown() const
 {
@@ -4009,7 +4320,17 @@ bool Element::labelShown() const
 		return true;
 	}
 	if (!m_data.m_informations.contains(QStringLiteral("label_shown"))) {
-		return true;
+			//No choice of its own: the project may hide the names of
+			//all such terminals (@sa QETProject::terminalNameHidden)
+		const Diagram *d = diagram();
+		if (!d || !d->project() || !d->project()->terminalNameHidden()) {
+			return true;
+		}
+			//"PE" or "X1:" has no number to draw alone: its name stays,
+			//or nothing would say what it is
+		const QString label = actualLabel();
+		const int colon = label.lastIndexOf(QLatin1Char(':'));
+		return colon < 0 || colon == label.size() - 1;
 	}
 	return QET::infoFlagIsTrue(
 				m_data.m_informations.value(QStringLiteral("label_shown")).toString());
@@ -4069,6 +4390,11 @@ QString Element::designationOf(const QString &label, const Element *drawn_on) co
 {
 	const Diagram *d = diagram();
 	if (label.isEmpty() || !d || !d->project()) {
+		return label;
+	}
+		//The number of a terminal whose name is not drawn is no name:
+		//nothing goes in front of it
+	if (!labelShown()) {
 		return label;
 	}
 	const QETProject::DesignationDisplay display = d->project()->designationDisplay();
@@ -4159,6 +4485,7 @@ QString Element::conductorInfoForDisplay(const QString &info_name)
 	QStringList values;
 	for (Terminal *terminal : terminals) {
 		for (Conductor *conductor : terminal->conductors()) {
+			if (conductor->medium() != TerminalData::Electrical) continue;
 			const ConductorProperties p = conductor->properties();
 			const QString value = property == QETInformation::COND_COLOR   ? p.m_wire_color
 								: property == QETInformation::COND_SECTION ? p.m_wire_section
@@ -4190,7 +4517,8 @@ bool Element::showsTerminalStripInfo(const QString &info_name) const
 	@brief Element::terminalStripInfoForDisplay
 	@param info_name : one of QETInformation::terminalStripInfoKeys()
 	@return the name, installation or location of the terminal strip this
-	terminal symbol is assigned to in the terminal strip editor; empty
+	terminal symbol is assigned to in the terminal strip editor, or where
+	the other symbols joined to its block are drawn (issue #2136); empty
 	while it is in no strip, and for any other symbol. Display only,
 	nothing is stored (issue #2046).
 */
@@ -4209,6 +4537,9 @@ QString Element::terminalStripInfoForDisplay(const QString &info_name) const
 	}
 	if (info_name == QETInformation::ELMT_TERMINAL_STRIP_LOCATION) {
 		return strip->location();
+	}
+	if (info_name == QETInformation::ELMT_TERMINAL_STRIP_DRAWINGS) {
+		return terminal->otherDrawingsText();
 	}
 	return QString();
 }
@@ -4433,6 +4764,135 @@ bool Element::followMovedOrigin()
 	return true;
 }
 
+/**
+	@brief Element::followMovedTerminals
+	The definition of this symbol was edited and its terminals moved, as when
+	the symbol was scaled: move the terminals of this placed symbol to where
+	the definition has them now, and redraw their conductors. That is what
+	closing and opening the project again gives. Then reloadPicture() takes
+	the drawing over.
+
+	The terminals are told apart by their uuid, so it works only when each
+	one has its own and none was added, removed or turned.
+
+	A placed symbol has its own copy of the texts of its symbol. Those still
+	laid out as in @p previous follow the definition too; the ones moved,
+	resized or restyled on the folio stay as they are.
+
+	Not undoable, like the edition of the definition that calls it.
+	@param previous : the definition before it was edited, may be null: the
+	texts then stay as they are
+	@return false, and nothing changed, if the terminals cannot be paired
+*/
+bool Element::followMovedTerminals(const QDomElement &previous)
+{
+	const auto parts = [](const QDomElement &definition, const QString &tag) {
+		QList<QDomElement> list;
+		for (QDomElement description = definition.firstChildElement(QStringLiteral("description")) ;
+			 !description.isNull() ;
+			 description = description.nextSiblingElement(QStringLiteral("description")))
+			for (QDomElement part = description.firstChildElement(tag) ;
+				 !part.isNull() ; part = part.nextSiblingElement(tag))
+				list << part;
+		return list;
+	};
+	const auto uuid = [](const QDomElement &part) {
+		return QUuid(part.attribute(QStringLiteral("uuid")));
+	};
+	const auto place = [](const QDomElement &part) {
+		return QPointF(part.attribute(QStringLiteral("x")).toDouble(),
+					   part.attribute(QStringLiteral("y")).toDouble());
+	};
+	const auto close = [](const QPointF &a, const QPointF &b) {
+		return qAbs(a.x() - b.x()) < 0.01 && qAbs(a.y() - b.y()) < 0.01;
+	};
+
+	const QDomElement definition = m_location.xml();
+	QHash<QUuid, QDomElement> now;
+	const auto new_terminals = parts(definition, QStringLiteral("terminal"));
+	for (const QDomElement &terminal : new_terminals)
+		now.insert(uuid(terminal), terminal);
+	if (now.isEmpty() || now.contains(QUuid())
+		|| now.size() != new_terminals.size() || now.size() != m_terminals.size())
+		return false;
+	QSet<QUuid> live;
+	for (const Terminal *terminal : std::as_const(m_terminals)) {
+		const QDomElement moved = now.value(terminal->uuid());
+		if (moved.isNull() || terminal->definitionOrientation()
+				!= Qet::orientationFromString(moved.attribute(QStringLiteral("orientation"))))
+			return false;
+		live << terminal->uuid();
+	}
+	if (live.size() != m_terminals.size())
+		return false;
+
+	QSet<Conductor *> conductors;
+	for (Terminal *terminal : std::as_const(m_terminals)) {
+		terminal->shiftInSymbol(place(now.value(terminal->uuid()))
+								- mapFromScene(terminal->dockConductor()));
+		for (Conductor *conductor : terminal->conductors())
+			conductors << conductor;
+	}
+		//Only now that both ends of each are where they belong
+	for (Conductor *conductor : std::as_const(conductors))
+		conductor->updatePath();
+
+	QHash<QUuid, QDomElement> new_texts;
+	for (const QDomElement &text : parts(definition, QStringLiteral("dynamic_text")))
+		new_texts.insert(uuid(text), text);
+	const auto font = [](const QDomElement &text) {
+		QFont f;
+		QETUtils::fontFromString(f, text.attribute(QStringLiteral("font")));
+		return f;
+	};
+		//Given another width, height or alignment on the folio
+	const auto resized = [](const QDomElement &own, const QDomElement &text) {
+		const QString automatic = QStringLiteral("-1");
+		for (const QString &size : {QStringLiteral("text_width"), QStringLiteral("text_height")})
+			if (qAbs(own.attribute(size, automatic).toDouble()
+					 - text.attribute(size, automatic).toDouble()) >= 0.01)
+				return true;
+		const QString left = QStringLiteral("AlignLeft"), top = QStringLiteral("AlignTop");
+		return own.attribute(QStringLiteral("Halignment"), left)
+					!= text.attribute(QStringLiteral("Halignment"), left)
+				|| own.attribute(QStringLiteral("Valignment"), top)
+					!= text.attribute(QStringLiteral("Valignment"), top);
+	};
+	QList<DynamicElementTextItem *> texts = m_dynamic_text_list;
+	for (const QDomElement &old_text : parts(previous, QStringLiteral("dynamic_text"))) {
+		const QDomElement new_text = new_texts.value(uuid(old_text));
+		if (new_text.isNull() || uuid(old_text).isNull()
+			|| !old_text.hasAttribute(QStringLiteral("font"))
+			|| !new_text.hasAttribute(QStringLiteral("font")))
+			continue;
+		const QFont old_font = font(old_text);
+		for (int i = 0 ; i < texts.size() ; ++i) {
+			DynamicElementTextItem *text = texts.at(i);
+			QDomDocument document;
+			const QDomElement own = text->toXml(document);
+			if (!close(text->pos(), place(old_text))
+				|| text->font().family() != old_font.family()
+				|| !qFuzzyCompare(text->font().pointSizeF(), old_font.pointSizeF())
+				|| resized(own, old_text)
+				|| own.attribute(QStringLiteral("text_from")) != old_text.attribute(QStringLiteral("text_from"))
+				|| own.firstChildElement(QStringLiteral("info_name")).text()
+						!= old_text.firstChildElement(QStringLiteral("info_name")).text())
+				continue;
+			QFont new_font = text->font();
+			new_font.setPointSizeF(font(new_text).pointSizeF());
+				//Font and width before position: they can move a text to
+				//keep its alignment
+			text->setFont(new_font);
+			text->setTextWidth(new_text.attribute(QStringLiteral("text_width"),
+												  QStringLiteral("-1")).toDouble());
+			text->setPos(place(new_text));
+			texts.removeAt(i);
+			break;
+		}
+	}
+	return true;
+}
+
 bool Element::updateFollowsMovedOrigin()
 {
 	return QSettings().value(QStringLiteral("diagrameditor/update_follows_moved_origin"), false).toBool();
@@ -4441,6 +4901,16 @@ bool Element::updateFollowsMovedOrigin()
 void Element::setUpdateFollowsMovedOrigin(bool follows)
 {
 	QSettings().setValue(QStringLiteral("diagrameditor/update_follows_moved_origin"), follows);
+}
+
+bool Element::editFollowsMovedTerminals()
+{
+	return QSettings().value(QStringLiteral("diagrameditor/edit_follows_moved_terminals"), false).toBool();
+}
+
+void Element::setEditFollowsMovedTerminals(bool follows)
+{
+	QSettings().setValue(QStringLiteral("diagrameditor/edit_follows_moved_terminals"), follows);
 }
 
 /**
@@ -4609,7 +5079,7 @@ void Element::updateConductorTexts()
 	Draw the PLC table directly from in-memory ElementData.
 	This overlays the stale picture from the .elmt file with current data.
 */
-void Element::drawPlcTable(QPainter *painter)
+void Element::drawPlcTable(QPainter *painter) const
 {
 	if (!painter || !painter->isActive() || !scene())
 		return;
