@@ -998,20 +998,24 @@ void BridgeManager::followDocks(QETProject *project, Element *moved)
 }
 
 /**
-	@brief BridgeManager::wireOfBridgeAt
+	Which wire the symbols a bridge landing on @p element carry, @p
+	own's own wire apart when it is named.
 	@param project
-	@param element
-	@return the wire behind a bridge landing on that symbol, or nullptr
-	when no bridge is plugged into it. The values a text of the symbol
-	shows come from that wire: the bridge carries its voltage, and the
-	wire is where it comes from. A conductor of another medium than
-	electrical is no wire.
+	@param element the symbol the bridge lands on
+	@param own the symbol whose own wire is left out, nullptr to take it
+	like any other
+	@return that wire, or nullptr when none of them is wired
 */
-Conductor *BridgeManager::wireOfBridgeAt(QETProject *project, Element *element)
+static Conductor *wireBehindBridge(QETProject *project,
+                                   Element *element,
+                                   Element *own)
 {
 	if (!project || !element) {
 		return nullptr;
 	}
+	const auto element_at = [project](const BridgeTerminal &landing) {
+		return BridgeManager::elementFor(project, landing);
+	};
 	const auto bridges = project->bridges();
 	for (Bridge *bridge : bridges)
 	{
@@ -1021,7 +1025,7 @@ Conductor *BridgeManager::wireOfBridgeAt(QETProject *project, Element *element)
 		const auto lands_on = bridge->landings();
 		bool lands_here = false;
 		for (const BridgeTerminal &landing : lands_on) {
-			if (elementFor(project, landing) == element) {
+			if (element_at(landing) == element) {
 				lands_here = true;
 				break;
 			}
@@ -1031,8 +1035,8 @@ Conductor *BridgeManager::wireOfBridgeAt(QETProject *project, Element *element)
 		}
 		for (const BridgeTerminal &landing : lands_on)
 		{
-			Element *landed = elementFor(project, landing);
-			if (!landed) {
+			Element *landed = element_at(landing);
+			if (!landed || landed == own) {
 				continue;
 			}
 			for (Terminal *pin : landed->terminals()) {
@@ -1045,6 +1049,37 @@ Conductor *BridgeManager::wireOfBridgeAt(QETProject *project, Element *element)
 		}
 	}
 	return nullptr;
+}
+
+/**
+	@brief BridgeManager::wireOfBridgeAt
+	@param project
+	@param element
+	@return the wire behind a bridge landing on that symbol, or nullptr
+	when no bridge is plugged into it. The values a text of the symbol
+	shows come from that wire: the bridge carries its voltage, and the
+	wire is where it comes from. A conductor of another medium than
+	electrical is no wire.
+*/
+Conductor *BridgeManager::wireOfBridgeAt(QETProject *project, Element *element)
+{
+	return wireBehindBridge(project, element, nullptr);
+}
+
+/**
+	@brief BridgeManager::wireBehindBridgeAt
+	@param project
+	@param element a symbol a bridge lands on
+	@return the wire one of the other symbols that bridge lands on is
+	wired to, or nullptr when there is none. The symbol's own wire is
+	left out: its texts read that one first, so asking it again could
+	only give back what they already say -- nothing at all, when this is
+	asked (@see DynamicElementTextItem::valueOf).
+*/
+Conductor *BridgeManager::wireBehindBridgeAt(
+		QETProject *project, Element *element)
+{
+	return wireBehindBridge(project, element, element);
 }
 
 /**
@@ -1309,6 +1344,9 @@ BridgeInformation BridgeManager::informationOf(QETProject *project, const Bridge
 	if (!element) {
 		return information;
 	}
+		//The drawing of the first wire, for the case where none of them
+		//carries a voltage: it still says how the node draws itself
+	BridgeInformation without_voltage;
 
 	const auto pins = element->terminals();
 	for (Terminal *pin : pins)
