@@ -388,6 +388,15 @@ class tst_elementarticleswidget : public QObject
 			const bool empty_box = box_shown;
 			const bool empty_checked = box_checked;
 
+				//The order number of the main article fits as well
+			findPart(&widget, QETInformation::ELMT_DESIGNATION)
+				->setText(QStringLiteral("SIE.X"));
+			findPart(&widget, MaterialList::elementInfoKey(
+				QStringLiteral("manufacturer_reference"), 0))
+				->setText(QStringLiteral("81-2"));
+			pick(MaterialList::elementInfoKey(QStringLiteral("designation"), 2));
+			const bool order_checked = box_checked;
+
 			MaterialList::setConfiguredPath(prev_path);
 			QVERIFY(main_opened);
 			QVERIFY(!main_box);
@@ -395,6 +404,7 @@ class tst_elementarticleswidget : public QObject
 			QVERIFY(!other_checked);
 			QVERIFY(empty_box);
 			QVERIFY(empty_checked);
+			QVERIFY(order_checked);
 		}
 
 		void autoFillOnMatchingArticleNumber()

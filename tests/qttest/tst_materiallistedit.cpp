@@ -78,6 +78,7 @@ class tst_materiallistedit : public QObject
 		void testFitsMainArticle_data();
 		void testFitsMainArticle();
 		void testAccessoriesOfMainArticle();
+		void testAccessoriesByOrderNumber();
 		void testNoAccessoriesNoBox();
 };
 
@@ -972,6 +973,47 @@ void tst_materiallistedit::testAccessoriesOfMainArticle()
 			 QStringLiteral("3RV2*"));
 	QVERIFY(!MaterialList::elementInfoFor(reloaded.records.at(1), 1).values()
 				.contains(QStringLiteral("3RV2*")));
+}
+
+	//The online catalogue puts a prefix before the article number, and the
+	//number of the manufacturer in the order number
+void tst_materiallistedit::testAccessoriesByOrderNumber()
+{
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString path = dir.filePath(QStringLiteral("prefix.csv"));
+	{
+		QFile f(path);
+		QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+		f.write("designation;manufacturer_reference;main_article\n"
+				"SIE.3RV2011-1AA10;3RV2011-1AA10;\n"
+				"SIE.3RV2901-1E;3RV2901-1E;3RV2*\n"
+				"SIE.3RV2901-1A;3RV2901-1A;SIE.3RV2*\n"
+				"SIE.3RH2911-1HA22;3RH2911-1HA22;3RT20*\n");
+	}
+
+	MaterialSelectionDialog dialog(path);
+	auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	auto *group = dialog.findChild<QComboBox *>(QStringLiteral("m_group_combo"));
+	auto *check = dialog.findChild<QCheckBox *>(QStringLiteral("m_accessories_check"));
+	QVERIFY(tree && group && check);
+	group->setCurrentIndex(0);
+
+		//Both ways of writing it fit, the other family does not
+	dialog.setMainArticle(QStringLiteral("SIE.3RV2011-1AA10"),
+						  QStringLiteral("3RV2011-1AA10"));
+	QVERIFY(check->isChecked());
+	QVERIFY(check->text().contains(QStringLiteral("SIE.3RV2011-1AA10")));
+	QCOMPARE(tree->topLevelItemCount(), 2);
+
+		//Only the article number is known
+	dialog.setMainArticle(QStringLiteral("SIE.3RV2011-1AA10"));
+	QCOMPARE(tree->topLevelItemCount(), 1);
+
+		//Only the order number is known: the box names it
+	dialog.setMainArticle(QString(), QStringLiteral(" 3RV2011-1AA10 "));
+	QVERIFY(check->text().endsWith(QStringLiteral(" 3RV2011-1AA10")));
+	QCOMPARE(tree->topLevelItemCount(), 1);
 }
 
 void tst_materiallistedit::testNoAccessoriesNoBox()

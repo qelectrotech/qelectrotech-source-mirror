@@ -207,8 +207,8 @@ QStringList MaterialList::defaultColumns()
 	@param main_articles the main_article cell of the accessory: article
 	numbers separated by commas, each one may hold * for any characters
 	("3RV2*, 3RT201*")
-	@param article_number the article number (designation) of the main
-	article
+	@param article_number the article number (designation) or the order
+	number (manufacturer_reference) of the main article
 	@return true when one of @p main_articles matches @p article_number,
 	case ignored; false when either is empty
 */

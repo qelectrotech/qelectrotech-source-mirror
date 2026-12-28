@@ -1584,10 +1584,14 @@ void ElementArticlesWidget::materialFromFile(int block)
 	MaterialSelectionDialog dialog(path, this);
 	if (block > 0) {
 			//An auxiliary article: offer the accessories of the main one first
-		if (ElementInfoPartWidget *main_part = partForKey(
-				MaterialList::elementInfoKey(QStringLiteral("designation"), 0))) {
-			dialog.setMainArticle(main_part->text());
-		}
+		const auto main_text = [this](const QString &column) {
+			ElementInfoPartWidget *part = partForKey(
+				MaterialList::elementInfoKey(column, 0));
+			return part ? part->text() : QString();
+		};
+		dialog.setMainArticle(
+			main_text(QStringLiteral("designation")),
+			main_text(QStringLiteral("manufacturer_reference")));
 	}
 	const QString desig_key = MaterialList::elementInfoKey(QStringLiteral("designation"), block);
 	if (ElementInfoPartWidget *desig_part = partForKey(desig_key)) {
