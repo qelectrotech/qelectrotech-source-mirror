@@ -252,6 +252,7 @@ class QETDiagramEditor : public QETMainWindow
 		void applyTextFormat();
 		void placeSymbolTexts(Qt::Alignment where);
 		void replaceSelectedSymbols();
+		void placeOnCabinetLayout();
 		void joinSelectedTerminal();
 		void updateJoinTerminalAction();
 			/// Circuit types and instances (IEC 61082-1 11.2, #2207)
@@ -289,6 +290,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_edit_circuit_types = nullptr,	///< The project's circuit types: value sets, ports
 		*m_detach_circuit_instance = nullptr,	///< The selected instances become ordinary drawing
 		*m_add_pin_table = nullptr,	///< Add a table of the selected symbol's terminals (IEC 61082-1 11.2)
+		*m_place_on_cabinet_layout = nullptr,	///< Place a box of the selected device on a cabinet layout sheet
 		*m_select_same_symbols = nullptr;	///< Select the symbols of the same kind as a selected one
 		
 		QActionGroup

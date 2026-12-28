@@ -32,6 +32,7 @@
 #include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/diagramimageitem.h>
 #include <qetgraphicsitem/dimensionitem.h>
+#include <qetgraphicsitem/cabinetlayoutreferenceitem.h>
 #include <qetgraphicsitem/element.h>
 #include <qetgraphicsitem/independenttextitem.h>
 #include <qetgraphicsitem/qetshapeitem.h>
@@ -4222,6 +4223,7 @@ QUuid drawingItemUuid(QObject *object)
 	if (auto i = qobject_cast<DiagramImageItem *>(object))    return i->uuid();
 	if (auto g = qobject_cast<QetGraphicsTableItem *>(object)) return g->uuid();
 	if (auto d = qobject_cast<DimensionItem *>(object))       return d->uuid();
+	if (auto b = qobject_cast<CabinetLayoutReferenceItem *>(object)) return b->uuid();
 	if (auto p = qobject_cast<TerminalStripItem *>(object))   return p->uuid();
 	return QUuid();
 }
@@ -4237,6 +4239,7 @@ bool isDrawnItem(QObject *object)
 			|| qobject_cast<DiagramImageItem *>(object)
 			|| qobject_cast<QetGraphicsTableItem *>(object)
 			|| qobject_cast<DimensionItem *>(object)
+			|| qobject_cast<CabinetLayoutReferenceItem *>(object)
 			|| qobject_cast<TerminalStripItem *>(object);
 }
 
@@ -4308,6 +4311,11 @@ void projectDataBase::addDrawingItem(QGraphicsItem *item)
 		watch(dimension, &DimensionItem::uuidChanged, changed);
 		watch(dimension, &DimensionItem::geometryChanged, changed);
 		watch(dimension, &DimensionItem::propertiesChanged, changed);
+	}
+	else if (auto box = qobject_cast<CabinetLayoutReferenceItem *>(object)) {
+		watch(box, &CabinetLayoutReferenceItem::uuidChanged, changed);
+			//Its look, and the label and sizes it saw of its device
+		watch(box, &CabinetLayoutReferenceItem::changed, changed);
 	}
 	else if (auto plan = qobject_cast<TerminalStripItem *>(object)) {
 			//What is saved of it: the strip or device it draws, which
@@ -4629,6 +4637,8 @@ void projectDataBase::writeDrawnItem(QObject *object, const QUuid &uuid, Diagram
 		xml = image->toXml(document);
 	else if (auto dimension = qobject_cast<DimensionItem *>(object))
 		xml = dimension->toXml(document);
+	else if (auto box = qobject_cast<CabinetLayoutReferenceItem *>(object))
+		xml = box->toXml(document);
 	else if (auto plan = qobject_cast<TerminalStripItem *>(object))
 		xml = TerminalStripItemXml::toXml(plan, document);
 	if (xml.isNull()) {
@@ -8869,6 +8879,7 @@ void projectDataBase::prefillFromDocument(const QDomDocument &document)
 			{QStringLiteral("inputs"), QStringLiteral("input")},
 			{QStringLiteral("tables"), QStringLiteral("graphics_table")},
 			{QStringLiteral("dimensions"), QStringLiteral("dimension")},
+			{QStringLiteral("layout_boxes"), QStringLiteral("layout_box")},
 			{QStringLiteral("terminal_strip_items"), QStringLiteral("terminal_strip_item")}};
 		if (!folio_uuid.isNull())
 			for (const auto &tags : drawn_tags)
@@ -10548,7 +10559,8 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 	static const QSet<QString> folio_known{
 		QStringLiteral("defaultconductor"), QStringLiteral("elements"), QStringLiteral("conductors"),
 		QStringLiteral("inputs"), QStringLiteral("images"), QStringLiteral("shapes"),
-		QStringLiteral("tables"), QStringLiteral("dimensions"), QStringLiteral("properties"),
+		QStringLiteral("tables"), QStringLiteral("dimensions"), QStringLiteral("layout_boxes"),
+		QStringLiteral("properties"),
 		QStringLiteral("terminal_strip_items"),
 		QStringLiteral("elementautonumfoliosequentials"),
 		QStringLiteral("conductorautonumfoliosequentials"),

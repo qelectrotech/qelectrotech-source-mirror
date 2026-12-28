@@ -1078,7 +1078,8 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 	const int movable = DiagramContent::Elements | DiagramContent::TextFields
 					   | DiagramContent::Images | DiagramContent::Shapes
 					   | DiagramContent::Tables | DiagramContent::TerminalStrip
-					   | DiagramContent::Dimensions;
+					   | DiagramContent::Dimensions
+					   | DiagramContent::LayoutBoxes;
 		//Still on its source here: where the source stands
 	QGraphicsObject *moving = nullptr;
 	QPointF source;
@@ -3655,6 +3656,7 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_make_circuit_type;
 			list << qde->m_detach_circuit_instance;
 			list << qde->m_add_pin_table;
+			list << qde->m_place_on_cabinet_layout;
 			list << m_separators.at(1);
 			list << qde->m_selection_actions_group.actions();
 			list << qde->m_align_menu->menuAction();

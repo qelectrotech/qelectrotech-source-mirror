@@ -63,7 +63,17 @@ class Diagram : public QGraphicsScene
 	friend QETProject;
 
 	Q_OBJECT
-	
+
+	Q_PROPERTY(bool cabinetLayoutEnabled READ cabinetLayoutEnabled WRITE setCabinetLayoutEnabled)
+	Q_PROPERTY(qreal cabinetLayoutScale READ cabinetLayoutScale WRITE setCabinetLayoutScale)
+	Q_PROPERTY(CabinetLayoutView cabinetLayoutView READ cabinetLayoutView WRITE setCabinetLayoutView)
+
+	public:
+			/// Which view of the devices the boxes of a cabinet layout
+			/// folio show
+		enum CabinetLayoutView { CabinetLayoutFront, CabinetLayoutSide };
+		Q_ENUM(CabinetLayoutView)
+
 		// constructors, destructor
 	private:
 		Diagram(QETProject *project);
@@ -146,6 +156,10 @@ class Diagram : public QGraphicsScene
 
 		bool m_freeze_new_elements;
 		bool m_freeze_new_conductors_;
+			/// A cabinet layout folio, its scale 1:n and its view
+		bool m_cabinet_layout_enabled = false;
+		qreal m_cabinet_layout_scale = 10.0;
+		CabinetLayoutView m_cabinet_layout_view = CabinetLayoutFront;
 		QUuid m_uuid = QUuid::createUuid();
 			/// The XML of this folio's items, while they are not built yet
 		QDomElement m_deferred;
@@ -456,6 +470,14 @@ class Diagram : public QGraphicsScene
 		void freezeConductors(bool freeze);
 		void setFreezeNewConductors(bool);
 		bool freezeNewConductors();
+
+		bool cabinetLayoutEnabled() const { return m_cabinet_layout_enabled; }
+		void setCabinetLayoutEnabled(bool enabled);
+		qreal cabinetLayoutScale() const { return m_cabinet_layout_scale; }
+		void setCabinetLayoutScale(qreal scale);
+		CabinetLayoutView cabinetLayoutView() const { return m_cabinet_layout_view; }
+		void setCabinetLayoutView(CabinetLayoutView view);
+		void resizeCabinetLayoutBoxes();
 	
 		//methods related to insertion and loading of folio sequential
 		void insertFolioSeqHash (QHash<QString, QStringList> *hash,

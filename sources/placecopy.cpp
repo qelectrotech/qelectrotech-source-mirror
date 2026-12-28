@@ -31,6 +31,7 @@
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
+#include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/independenttextitem.h"
@@ -226,6 +227,8 @@ namespace
 					shape->newUuid();
 				else if (auto *dimension = dynamic_cast<DimensionItem *>(item))
 					dimension->newUuid();
+				else if (auto *box = dynamic_cast<CabinetLayoutReferenceItem *>(item))
+					box->newUuid();
 				else if (auto *plan = dynamic_cast<TerminalStripItem *>(item))
 					plan->newUuid();
 				else if (auto *conductor = dynamic_cast<Conductor *>(item))
