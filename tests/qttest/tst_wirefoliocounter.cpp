@@ -77,13 +77,16 @@ class tst_wirefoliocounter : public QObject
 
 		//A wire drawn by hand between two new symbols, on a potential of
 		//its own: what it is numbered
-	QString draw(Diagram *d)
+	QString draw(Diagram *d, const QString &colour = QString())
 	{
 		m_x += 40;
 		auto *step = new QUndoCommand();
 		auto *wire = new Conductor(
 			symbol(d, {m_x, 100})->terminals().last(),
 			symbol(d, {m_x, 200})->terminals().first());
+		ConductorProperties properties = wire->properties();
+		properties.m_wire_color = colour;
+		wire->setProperties(properties);
 		new AddGraphicsObjectCommand(wire, d, QPointF(), step);
 		ConductorAutoNumerotation(wire, d, step).numerate();
 		d->undoStack().push(step);
@@ -463,6 +466,56 @@ private slots:
 		QCOMPARE(counted(d), QStringLiteral("3"));
 			//Those of another folio are not
 		QCOMPARE(draw(folio(project)), QStringLiteral("W1"));
+	}
+
+		//A number shown with something of the wire itself, its colour
+	void passesNumbersShownWithTheColour()
+	{
+		QETProject project;
+		wireRule(project);
+		project.addConductorAutoNum(QStringLiteral("R"),
+					    rule(QStringLiteral("%wc-")));
+		Diagram *d = folio(project);
+		const QString red = QStringLiteral("RD");
+			//The colour is put in when the wire works its text out again
+		const auto texts = [d]() {
+			QStringList list;
+			for (Conductor *wire : d->conductors()) {
+				wire->refreshText();
+				list << wire->properties().text;
+			}
+			list.sort();
+			return list;
+		};
+		draw(d, red);
+		draw(d, red);
+		QCOMPARE(texts(), QStringList({"RD-1", "RD-2"}));
+		d->setFolioSeqValues(QStringLiteral("conductor"),
+				     QStringLiteral("unitfolio"),
+				     QStringLiteral("R"), {QStringLiteral("0")});
+		draw(d, red);
+		QCOMPARE(texts(), QStringList({"RD-1", "RD-2", "RD-3"}));
+	}
+
+		//A folio renumbered with no wire of its own left counts anew
+	void renumberingAnEmptyFolio()
+	{
+		QETProject project;
+		wireRule(project);
+		Diagram *first = folio(project), *second = folio(project);
+		draw(first);
+		second->setFolioSeqValues(QStringLiteral("conductor"),
+					  QStringLiteral("unitfolio"),
+					  QStringLiteral("R"),
+					  {QStringLiteral("5")});
+		project.undoStack()->push(new RenumberConductorsCommand(
+			&project, QStringLiteral("R"),
+			RenumberConductorsCommand::plan(
+				&project, QStringLiteral("R"), project.diagrams()),
+			QStringLiteral("renumber")));
+		QCOMPARE(counted(second), QString());
+		project.undoStack()->undo();
+		QCOMPARE(counted(second), QStringLiteral("5"));
 	}
 
 		//A count over the whole project put back by hand gives its numbers

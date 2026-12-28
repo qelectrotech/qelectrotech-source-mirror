@@ -34,12 +34,17 @@
 /**
 	@brief textsInUse
 	@param diagram
+	@param formula : the numbering a number is wanted from
 	@param also : wires which are not on the folio yet
 	@param besides : a wire which does not count
-	@return the numbers the wires of @p diagram have
+	@return the numbers the wires of @p diagram have. Those given by
+	@p formula are there as firstFree() reads them too: what the formula
+	shows of the wire itself, its colour say, is not worked out, as the
+	wire to number may not exist yet.
 */
 static QSet<QString> textsInUse(
 		Diagram *diagram,
+		const QString &formula,
 		const QList<Conductor *> &also = {},
 		const Conductor *besides = nullptr)
 {
@@ -48,9 +53,17 @@ static QSet<QString> textsInUse(
 	for (const Conductor *wire : wires)
 	{
 			//The text of a pipe or a signal is no wire number
-		if (wire != besides
-				&& wire->medium() == TerminalData::Electrical)
-			texts << wire->properties().text;
+		if (wire == besides
+				|| wire->medium() != TerminalData::Electrical)
+			continue;
+		const ConductorProperties properties = wire->properties();
+		texts << properties.text;
+		if (properties.m_formula == formula)
+		{
+			autonum::sequentialNumbers numbers = wire->sequenceNum();
+			texts << autonum::AssignVariables::formulaToLabel(
+					formula, numbers, diagram);
+		}
 	}
 	return texts;
 }
@@ -269,7 +282,8 @@ QStringList ConductorAutoNumerotation::nextTexts(
 	for (const Conductor *wire : wires)
 	{
 		context = firstFree(context, diagram,
-				    textsInUse(diagram, step, wire) + given);
+				    textsInUse(diagram, formula, step, wire)
+				    + given);
 		autonum::sequentialNumbers numbers = autonum::sequenceOf(context);
 		texts << autonum::AssignVariables::formulaToLabel(
 				formula, numbers, diagram);
@@ -449,7 +463,7 @@ void ConductorAutoNumerotation::newProperties(
 
 	cp.m_formula = autonum::numerotationContextToFormula(context);
 	const auto counters = takeNumber(context, seq, diagram, autoNum_name,
-					 textsInUse(diagram));
+					 textsInUse(diagram, cp.m_formula));
 
 	NumerotationContextCommands ncc (context, diagram);
 	NumerotationContext new_context = ncc.next();
@@ -575,10 +589,12 @@ void ConductorAutoNumerotation::numerateNewConductor(
 		if (context.isEmpty())
 			return;
 
-		const QSet<QString> used =
-				textsInUse(m_diagram, step, m_conductor);
+		const QString formula =
+				autonum::numerotationContextToFormula(context);
+		const QSet<QString> used = textsInUse(
+				m_diagram, formula, step, m_conductor);
 		ConductorProperties cp = m_conductor -> properties();
-		cp.m_formula = autonum::numerotationContextToFormula(context);
+		cp.m_formula = formula;
 		m_conductor->setProperties(cp);
 
 		autonum::sequentialNumbers numbers = m_conductor->sequenceNum();

@@ -657,11 +657,16 @@ void AutoNumberingDockWidget::storeFolioCounters(AutoNumCategory category,
 												 const QString &title,
 												 const NumerotationContext &context)
 {
-	const QString owner = category == AutoNumCategory::Conductor
-			? QStringLiteral("conductor") : QStringLiteral("element");
 	Diagram *diagram = (m_project_view && m_project_view->currentDiagram())
 					? m_project_view->currentDiagram()->diagram() : nullptr;
 	if (!diagram) {
+		return;
+	}
+	if (category == AutoNumCategory::Conductor) {
+		autonum::storeFolioSequential(
+				diagram, title,
+				autonum::folioNumbersBefore(context),
+				autonum::FolioCounterOwner::Conductor);
 		return;
 	}
 	QStringList unit, ten, hundred;
@@ -677,12 +682,7 @@ void AutoNumberingDockWidget::storeFolioCounters(AutoNumCategory category,
 				&& type != QLatin1String("hundredfolio")) {
 			continue;
 		}
-			//A wire part with a step of 0 keeps the next number itself
-			//(autonum::folioNumbersBefore())
-		const bool no_step = category == AutoNumCategory::Conductor
-				&& item.size() > 2 && item.at(2).toInt() == 0;
-		const int increase = no_step ? 0
-				: item.size() > 2 && item.at(2).toInt() > 0
+		const int increase = item.size() > 2 && item.at(2).toInt() > 0
 				? item.at(2).toInt() : 1;
 			//The field holds the next number to give; a folio's own counter
 			//is the last one it gave, one step below (as
@@ -697,15 +697,15 @@ void AutoNumberingDockWidget::storeFolioCounters(AutoNumCategory category,
 		}
 	}
 	if (!unit.isEmpty()) {
-		diagram->setFolioSeqValues(owner,
+		diagram->setFolioSeqValues(QStringLiteral("element"),
 								   QStringLiteral("unitfolio"), title, unit);
 	}
 	if (!ten.isEmpty()) {
-		diagram->setFolioSeqValues(owner,
+		diagram->setFolioSeqValues(QStringLiteral("element"),
 								   QStringLiteral("tenfolio"), title, ten);
 	}
 	if (!hundred.isEmpty()) {
-		diagram->setFolioSeqValues(owner,
+		diagram->setFolioSeqValues(QStringLiteral("element"),
 								   QStringLiteral("hundredfolio"), title, hundred);
 	}
 }

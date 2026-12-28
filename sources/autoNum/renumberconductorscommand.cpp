@@ -227,6 +227,23 @@ RenumberConductorsCommand::Plan RenumberConductorsCommand::plan(
 			plan.changes.append(change);
 		}
 	}
+		//A chosen folio which got no number counts anew
+	if (per_folio) {
+		QSet<Diagram *> numbered;
+		for (const auto &counter : std::as_const(plan.folio_counters))
+			numbered.insert(counter.after.diagram);
+		for (Diagram *d : std::as_const(order)) {
+			if (numbered.contains(d)) continue;
+			autonum::FolioCounterChange counter;
+			counter.before = autonum::folioCounterState(
+					d, scheme,
+					autonum::FolioCounterOwner::Conductor);
+			counter.after.diagram = d;
+			counter.after.key = scheme;
+			counter.after.owner = autonum::FolioCounterOwner::Conductor;
+			plan.folio_counters.append(counter);
+		}
+	}
 	plan.new_context = context;
 	for (auto it = plant_counts.constBegin() ; it != plant_counts.constEnd() ; ++it) {
 		plan.old_plant_counters.insert(it.key(), project->conductorPlantCounter(scheme, it.key()));
