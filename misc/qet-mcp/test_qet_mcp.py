@@ -4454,6 +4454,7 @@ class DrawingGuide(unittest.TestCase):
 
     def test_every_tool_and_operation_it_names_exists(self):
         known = (set(m.OPS) | set(m._BY_NAME) | set(m.CONDUCTOR_PROPERTIES)
+                 | set(m.CHECKS)
                  | {"house_style", "standard_symbols"})
         named = set(re.findall(r"`([a-z]+(?:_[a-z]+)+)`", self.call({})["guide"]))
         self.assertGreater(len(named), 15)
@@ -4513,6 +4514,10 @@ class DrawingGuide(unittest.TestCase):
         for text in fixed:
             self.assertIn(f"`{text}`", guide)
         self.assertRegex(guide, "Tell the user, .*Edit this template")
+
+    def test_a_notes_page_is_not_a_left_over_folio(self):
+        guide = " ".join(self.call({"section": "Finish"})["guide"].split())
+        self.assertRegex(guide, "`empty_folios` .*notes page.*do not delete")
 
     def test_every_package_that_ships_the_server_ships_the_guide(self):
         repo = HERE.parent.parent
@@ -6906,6 +6911,16 @@ class DrawingGuideIntegration(unittest.TestCase):
                         r"(\d+) columns of (\d+), (\d+) rows of (\d+);", note).groups())
                     self.assertEqual([int(v) for v in corners[2 * k:2 * k + 2]],
                                      [25 + cols * width, 25 + count * height], note)
+
+    def test_a_notes_page_is_listed_as_an_empty_folio(self):
+        """What the guide's Finish section says of qet_check is so."""
+        r = self.sb.edit(self.sb.new(), [
+            {"op": "add_text", "folio": 0, "text": "Notes", "x": 100, "y": 100},
+            {"op": "add_shape", "folio": 0, "shape": "line",
+             "x1": 100, "y1": 120, "x2": 300, "y2": 120}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        found = m.tool_check(BINARY, r["output"], checks=["empty_folios"])["findings"]
+        self.assertEqual([f["check"] for f in found], ["empty_folios"])
 
     def test_the_same_sheet_off_the_grid_does_not(self):
         """The control: the check sees it when the guide is not followed."""

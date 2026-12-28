@@ -249,6 +249,8 @@ one from the project database; draw others with `add_shape` lines and
 2. Go on until the score is at least 95 and no warning is left. If one must
    stay, tell the user which and why.
 3. Run `qet_check` for double tags, unnumbered wires and empty folios.
+   `empty_folios` lists every folio without a symbol, so also the notes page
+   and a page with only a table: that is expected, do not delete them.
 4. Export with `qet_export` (`png` or `pdf`) and look at it. The score does
    not see everything: check the margins, texts on texts, and frame lines
    through wire texts.
