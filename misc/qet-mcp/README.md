@@ -499,13 +499,16 @@ Free texts and shapes count in the score once a folio has any: 50 % wires,
 before). The scripting API reports a free text's corner only, so its size is
 estimated from its characters and font (read from the saved file) at the
 narrowest plausible width. What the API cannot see is left out rather than
-guessed: rotated free texts, texts of a symbol that has a text group, and
-texts inside a symbol drawn around other symbols (a module). The live check
+guessed: rotated free texts and those wrapped to a set width, texts of a
+symbol that has a text group, texts inside a symbol drawn around other
+symbols (a module), and the outline of a shape rotated other than by
+quarter turns. The live check
 (`qet_live_layout_check`) does not try fixes.
 
 **Every fix is tried first.** Before answering, the check applies `fixes` (as
 one edit) and each finding's own `fix` to temporary copies and scores them
-again. A fix that lowers the score is taken out (`fix_dropped`, with the score
+again. A fix that lowers the score (before rounding), or keeps it
+and adds warnings or crossings, is taken out (`fix_dropped`, with the score
 it gave); `fixes_verified` counts what was tried. Up to `verify_limit` (8)
 findings' fixes are tried within `verify_seconds` (60); later ones, and any
 whose try could not run, are kept and marked `fix_unverified`. Each try is two

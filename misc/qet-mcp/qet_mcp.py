@@ -3279,7 +3279,8 @@ LAYOUT_RULES = {
         "severity": "warning",
         "note": "The device has a tag but nothing on the sheet says what it does: "
                 "no function, description or other text is shown beside the "
-                "label (terminal markings do not count). Set the \"function\" information (set_info key function) "
+                "label (terminal markings and other texts typed into the "
+                "symbol do not count, as the check cannot tell them apart). Set the \"function\" information (set_info key function) "
                 "and show it under the tag. Linked contacts (slaves), terminal "
                 "blocks and folio reports are left out, and so is a symbol "
                 "with a text group, whose texts the check cannot see.",
@@ -3306,7 +3307,8 @@ TEXT_PAD, TEXT_CHAR_W, TEXT_LINE_H, TEXT_GLYPH_H = 5.0, 5.6, 14.0, 12.0
 # default: the checks take the narrowest plausible width, so an estimate
 # that runs long cannot invent a finding.
 TEXT_CHAR_W_MIN = 4.5
-SHAPE_PAD = 6.5              # shapes() reports the pen and handle margin too
+SHAPE_PAD = 6.5
+SHAPE_LINE_PEN = 6          # thickest pen a straight line is taken for              # shapes() reports the pen and handle margin too
 BORDER_MARGIN, BORDER_HEADER = 5.0, 20.0   # Diagram::margin, header size
 SLACK = 2.0                  # estimated boxes: overlap must exceed this
 # elementTextGeometry() includes the text item's document margin; the
@@ -3979,9 +3981,15 @@ def _drawing_area(border) -> tuple | None:
         rows, rowh = float(border["rows"]), float(border["row-height"])
     except (KeyError, TypeError, ValueError):
         return None
-    left = BORDER_MARGIN + (BORDER_HEADER if border.get("display-rows") == "true" else 0.0)
-    top = BORDER_MARGIN + (BORDER_HEADER if border.get("display-columns") == "true" else 0.0)
-    return (left, top, left + cols * colw, top + rows * rowh)
+    # As BorderTitleBlock::insideBorderRect(): a hidden header's room goes
+    # to the drawing area.
+    rows_shown = border.get("display-rows") == "true"
+    cols_shown = border.get("display-columns") == "true"
+    left = BORDER_MARGIN + (BORDER_HEADER if rows_shown else 0.0)
+    top = BORDER_MARGIN + (BORDER_HEADER if cols_shown else 0.0)
+    width = cols * colw + (0.0 if rows_shown else BORDER_HEADER)
+    height = rows * rowh + (0.0 if cols_shown else BORDER_HEADER)
+    return (left, top, left + width, top + height)
 
 
 def _free_text_lines(t: dict, size: float = 9.0) -> list:
@@ -4007,11 +4015,12 @@ def _free_text_lines(t: dict, size: float = 9.0) -> list:
 def _sheet_facts(project: str) -> dict:
     """What the scripting API does not report, from the saved file, per folio
     (counted from 0): the free texts drawn unrotated, by position, with their
-    font size; and the symbols that keep texts in a text group. {} when the
-    file cannot be read."""
+    font size (not those wrapped to a set width); the symbols that keep texts
+    in a text group; the shapes rotated other than by quarter turns, or
+    skewed. {} when the file cannot be read."""
     try:
-        root = ET.parse(project).getroot()
-    except (ET.ParseError, OSError):
+        root = ET.parse(_as_qet(project)).getroot()
+    except (ET.ParseError, OSError, ValueError):
         return {}
     diagrams = [d for d in root if d.tag == "diagram"]
     try:
@@ -4023,7 +4032,7 @@ def _sheet_facts(project: str) -> dict:
         texts = {}
         for t in d.iter("input"):
             try:
-                if float(t.get("rotation") or 0) % 360:
+                if float(t.get("rotation") or 0) % 360 or float(t.get("text_width") or -1) > 0:
                     continue
                 key = (round(float(t.get("x")), 1), round(float(t.get("y")), 1))
             except (TypeError, ValueError):
@@ -4035,27 +4044,49 @@ def _sheet_facts(project: str) -> dict:
             texts[key] = size if size > 0 else 9.0
         grouped = {e.get("uuid") for e in d.iter("element")
                    if e.find("texts_groups") is not None and len(e.find("texts_groups"))}
-        facts[index] = {"texts": texts, "grouped": sorted(u for u in grouped if u)}
+        turned = set()
+        for sh in d.iter("shape"):
+            tr = sh.find("transform")
+            if tr is None:
+                continue
+            try:
+                if (float(tr.get("rotation") or 0) % 90 or float(tr.get("skewX") or 0)
+                        or float(tr.get("skewY") or 0)):
+                    turned.add(sh.get("uuid"))
+            except ValueError:
+                turned.add(sh.get("uuid"))
+        facts[index] = {"texts": texts, "grouped": sorted(u for u in grouped if u),
+                        "turned": sorted(u for u in turned if u)}
     return facts
 
 
-def _shape_parts(sh: dict) -> tuple:
-    """A shape's drawn box (the reported one less SHAPE_PAD) and the
-    axis-aligned lines it draws: a rectangle's four edges, a straight line.
-    Other shapes give their box only."""
+def _shape_parts(sh: dict, turned: bool = False) -> tuple:
+    """A shape's drawn box (the reported one less SHAPE_PAD, which assumes a
+    1 px pen) and the axis-aligned lines it draws: a rectangle's four edges,
+    a straight line (on its centre line, whatever the pen). Other shapes, and
+    a shape `turned` (rotated other than by quarter turns, or skewed), whose
+    reported box is not its outline, give their box only."""
     try:
-        l, t = float(sh["left"]) + SHAPE_PAD, float(sh["top"]) + SHAPE_PAD
-        r, b = float(sh["right"]) - SHAPE_PAD, float(sh["bottom"]) - SHAPE_PAD
+        L, T, R, B = (float(sh[k]) for k in ("left", "top", "right", "bottom"))
     except (KeyError, TypeError, ValueError):
         return None, []
-    if r < l or b < t:
+    if R < L or B < T:
         return None, []
+    cx, cy = (L + R) / 2, (T + B) / 2
+    l, r = (L + SHAPE_PAD, R - SHAPE_PAD) if R - L >= 2 * SHAPE_PAD else (cx, cx)
+    t, b = (T + SHAPE_PAD, B - SHAPE_PAD) if B - T >= 2 * SHAPE_PAD else (cy, cy)
     name = str(sh.get("name", "")).lower()
+    if turned:
+        return (l, t, r, b), []
     if "rect" in name:
         return (l, t, r, b), [((l, t), (r, t)), ((r, t), (r, b)), ((l, b), (r, b)),
                               ((l, t), (l, b))]
-    if "line" in name and (abs(r - l) < 1e-6 or abs(b - t) < 1e-6):
-        return (l, t, r, b), [((l, t), (r, b))]
+    if "line" in name:
+        # A straight line's box is its pen wide across: a few pixels at most.
+        if r - l <= SHAPE_LINE_PEN:
+            return (cx, t, cx, b), [((cx, t), (cx, b))]
+        if b - t <= SHAPE_LINE_PEN:
+            return (l, cy, r, cy), [((l, cy), (r, cy))]
     return (l, t, r, b), []
 
 
@@ -4157,7 +4188,9 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
             continue
         ftext_lines[t.get("uuid") or f"text{t.get('index')}"] = (
             t, _free_text_lines(t, unrotated[key]))
-    shape_parts = {sh.get("uuid") or f"shape{sh.get('index')}": _shape_parts(sh)
+    turned = set(data.get("turned_shapes") or ())
+    shape_parts = {sh.get("uuid") or f"shape{sh.get('index')}":
+                   _shape_parts(sh, sh.get("uuid") in turned)
                    for sh in shapes}
 
     # margin
@@ -4516,6 +4549,9 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
         "style": style,
         "score": round(score),
         "summary": {
+            "score_exact": round(score, 3),
+            "warnings": sum(1 for x in findings
+                            if LAYOUT_RULES.get(x["rule"], {}).get("severity") == "warning"),
             "folios": len(folios), "symbols": symbols, "wires": wires,
             "unread_wires": len(unread),
             "straight_wires": sum(f["straight"] for f in folios),
@@ -4586,8 +4622,10 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                   elements_dir, timeout: int, verify_limit: int,
                   verify_seconds: float = 60) -> None:
     """Try the answer's fixes on temporary copies and keep only those that do
-    not lower the score: "fixes" (the planned moves) as one edit, and each
-    finding's own "fix" (a route_conductor(s) or a move) on its own. A fix
+    make the drawing worse: "fixes" (the planned moves) as one edit, which
+    decides for every finding's move, and each other finding's own "fix" (a
+    route_conductor(s)) on its own. Worse is a lower score before rounding,
+    or the same score with more warnings or crossings. A fix
     that lowers the score is taken out and its finding says by how much; a
     fix past verify_limit, past verify_seconds, or one whose try could not
     run (the edit failed), is kept and marked "fix_unverified". Each try is
@@ -4595,7 +4633,16 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
 
     Applying every suggested fix of an earlier version without checking
     lowered a real drawing's score twice (84 -> 83, 98 -> 96, 2026-12-28)."""
+    def faults(a: dict) -> tuple:
+        """What a fix must not make worse: the score before rounding, then
+        warnings and crossings, which a large project's score can hide."""
+        summary = a.get("summary") or {}
+        warn = summary.get("warnings", 0) or 0
+        return (-float(summary.get("score_exact", a.get("score", 0))),
+                warn + (summary.get("crossings", 0) or 0))
+
     base = answer["score"]
+    base_faults = faults(answer)
     proj = Path(project).expanduser()
     deadline = time.monotonic() + verify_seconds
     with tempfile.TemporaryDirectory(prefix="qet-layout-") as tmp:
@@ -4610,11 +4657,16 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                 return None
             again = _layout_check(binary, str(out), folio, style, max_shift, 0,
                                   elements_dir, timeout)
-            return again.get("score") if again.get("ok") else None
+            return again if again.get("ok") else None
+
+        def worse(again: dict) -> bool:
+            a, b = faults(again), base_faults
+            return a[0] > b[0] + 1e-6 or (abs(a[0] - b[0]) <= 1e-6 and a[1] > b[1])
 
         report = {"score_before": base, "tried": 0, "dropped": 0}
         if answer.get("fixes"):
-            after = score_after(answer["fixes"])
+            again = score_after(answer["fixes"])
+            after = again["score"] if again else None
             report["tried"] += 1
             report["fixes_score_after"] = after
             if after is None:
@@ -4622,7 +4674,7 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                 for f in answer["findings"]:
                     if (f.get("fix") or {}).get("op") == "move_element":
                         f["fix_unverified"] = True
-            elif after < base:
+            elif worse(again):
                 report["dropped"] += len(answer["fixes"])
                 answer["fixes_dropped"] = answer["fixes"]
                 answer["fixes"] = []
@@ -4642,10 +4694,11 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                     continue
                 tried[key] = score_after([fix])
                 report["tried"] += 1
-            after = tried[key]
+            again = tried[key]
+            after = again["score"] if again else None
             if after is None:           # the try did not run: say so, keep it
                 f["fix_unverified"] = True
-            elif after < base:
+            elif worse(again):
                 f.pop("fix")
                 f["fix_dropped"] = {"score_after": after}
                 report["dropped"] += 1
@@ -4693,6 +4746,7 @@ def _layout_check(binary: str, project: str, folio: int | None, style: str,
             if fact is not None:
                 rec["free_texts_unrotated"] = fact["texts"]
                 rec["grouped_elements"] = fact["grouped"]
+                rec["turned_shapes"] = fact["turned"]
             folios.append(_layout_folio(rec, float(max_shift)))
 
     if not folios:

@@ -4267,7 +4267,7 @@ class SheetLayoutRules(unittest.TestCase):
     def test_drawing_area_from_the_border(self):
         self.assertEqual(m._drawing_area(A4_BORDER), (25.0, 25.0, 1045.0, 665.0))
         hidden = dict(A4_BORDER, **{"display-rows": "false", "display-columns": "false"})
-        self.assertEqual(m._drawing_area(hidden), (5.0, 5.0, 1025.0, 645.0))
+        self.assertEqual(m._drawing_area(hidden), (5.0, 5.0, 1045.0, 665.0))
         self.assertIsNone(m._drawing_area(None))
         self.assertIsNone(m._drawing_area({"columns": "x"}))
 
@@ -4353,6 +4353,33 @@ class SheetLayoutRules(unittest.TestCase):
         self.assertEqual([(f["rule"], f["over"]) for f in found], [("text_overlap", "shape line")])
         t["y"] = 30                                        # inside the corner
         self.assertEqual(self.findings(texts=[t], shapes=[sh], **UNROTATED(t)), [])
+
+    def test_hidden_headers_give_their_room_to_the_drawing_area(self):
+        border = dict(A4_BORDER, **{"display-rows": "false", "display-columns": "false"})
+        self.assertEqual(m._drawing_area(border), (5.0, 5.0, 1045.0, 665.0))
+        self.assertEqual(m._drawing_area(A4_BORDER), (25.0, 25.0, 1045.0, 665.0))
+        near_right = _two_term("A", 1010, 300)
+        self.assertEqual(self.rules([near_right], border=border), [])
+
+    def test_a_line_drawn_with_any_pen_is_a_line(self):
+        # the reported box is the line, 6 px and half the pen either side:
+        # pens of 1, 2, 4 and 0.5 px
+        for pen_box in ((493.5, 506.5), (493.0, 507.0), (492.0, 508.0), (493.75, 506.25)):
+            sh = {"index": 0, "uuid": "{l}", "name": "line", "left": pen_box[0], "top": 93.5,
+                  "right": pen_box[1], "bottom": 306.5}
+            box, lines = m._shape_parts(sh)
+            self.assertEqual(lines, [((500.0, 100.0), (500.0, 300.0))], pen_box)
+            self.assertIsNotNone(box)
+
+    def test_a_turned_shape_draws_no_axis_lines(self):
+        sh = {"index": 0, "uuid": "{r}", "name": "rectangle", "left": 93.5, "top": 93.5,
+              "right": 306.5, "bottom": 306.5}
+        self.assertEqual(len(m._shape_parts(sh)[1]), 4)
+        self.assertEqual(m._shape_parts(sh, turned=True)[1], [])
+        t = {"index": 0, "uuid": "{t}", "x": 250, "y": 280, "text": "in a corner"}
+        self.assertEqual(self.rules(texts=[t], shapes=[sh], **UNROTATED(t)), ["text_overlap"])
+        self.assertEqual(self.rules(texts=[t], shapes=[sh], turned_shapes=["{r}"],
+                                    **UNROTATED(t)), [])
 
     def test_rotated_or_unknown_free_text_is_left_out(self):
         """A text rotated 90 degrees reports another corner, which the file
@@ -4486,14 +4513,32 @@ class SheetFacts(unittest.TestCase):
                 '</inputs></diagram>'
                 '<diagram order="1"><inputs>'
                 '<input x="10" y="20" rotation="0" font="Sans Serif,7,-1,5,0,0,0,0,0,0" text="a"/>'
-                '<input x="30" y="40" rotation="90" text="up"/></inputs>'
+                '<input x="30" y="40" rotation="90" text="up"/>'
+                '<input x="50" y="60" rotation="0" text_width="200" text="wrapped"/></inputs>'
                 '<elements><element uuid="{e1}"><texts_groups><texts_group/></texts_groups>'
                 '</element><element uuid="{e2}"><texts_groups/></element></elements>'
+                '<shapes><shape uuid="{s1}"><transform rotation="45"/></shape>'
+                '<shape uuid="{s2}"><transform rotation="90"/></shape>'
+                '<shape uuid="{s3}"><transform rotation="0" skewX="10"/></shape>'
+                '<shape uuid="{s4}"/></shapes>'
                 '</diagram></project>', encoding="utf-8")
             f = m._sheet_facts(str(p))
-        self.assertEqual(f[0], {"texts": {(10.0, 20.0): 7.0}, "grouped": ["{e1}"]})
-        self.assertEqual(f[1], {"texts": {(5.0, 6.0): 9.0}, "grouped": []})
+        self.assertEqual(f[0], {"texts": {(10.0, 20.0): 7.0}, "grouped": ["{e1}"],
+                                "turned": ["{s1}", "{s3}"]})
+        self.assertEqual(f[1], {"texts": {(5.0, 6.0): 9.0}, "grouped": [], "turned": []})
         self.assertEqual(m._sheet_facts("/nonexistent.qet"), {})
+
+    def test_a_qetz_is_read_through_its_qet(self):
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d) / "p.qet"
+            q.write_text('<project><diagram order="1"><inputs>'
+                         '<input x="1" y="2" rotation="0" text="a"/></inputs></diagram>'
+                         '</project>', encoding="utf-8")
+            z = Path(d) / "p.qetz"
+            z.write_bytes(b"PK\x03\x04 not xml")
+            with mock.patch.object(m, "_as_qet", lambda path: q if str(path) == str(z) else path):
+                f = m._sheet_facts(str(z))
+        self.assertEqual(f[0]["texts"], {(1.0, 2.0): 9.0})
 
 
 class LayoutFixVerification(unittest.TestCase):
@@ -4513,7 +4558,10 @@ class LayoutFixVerification(unittest.TestCase):
         tries = []
 
         def check(binary, project, *a):
-            return first if project == str(self.qet) else {"ok": True, "score": tries[-1]}
+            if project == str(self.qet):
+                return first
+            last = tries[-1]
+            return last if isinstance(last, dict) else {"ok": True, "score": last}
 
         def edit(binary, project, ops, output, **k):
             tries.append(scores[ops[0]["op"] + ops[0].get("element", "")])
@@ -4579,6 +4627,21 @@ class LayoutFixVerification(unittest.TestCase):
                                               "route_conductor": 95})
         self.assertEqual(len(r["fixes"]), 1)
         self.assertTrue(r["findings"][0]["fix_unverified"])
+
+    def test_worse_before_rounding_or_with_more_warnings_is_dropped(self):
+        a = self.answer()
+        a["summary"] = {"score_exact": 90.2, "warnings": 3, "crossings": 1}
+        same_round = {"ok": True, "score": 90, "summary": {"score_exact": 90.05, "warnings": 3,
+                                                           "crossings": 1}}
+        more_crossings = {"ok": True, "score": 90, "summary": {"score_exact": 90.2,
+                                                               "warnings": 3, "crossings": 2}}
+        better = {"ok": True, "score": 91, "summary": {"score_exact": 90.6, "warnings": 2,
+                                                       "crossings": 1}}
+        r, _ = self.run_check(a, {"move_elementA": better, "route_conductors": same_round,
+                                  "route_conductor": more_crossings})
+        self.assertEqual(len(r["fixes"]), 1)
+        self.assertIn("fix_dropped", r["findings"][1])
+        self.assertIn("fix_dropped", r["findings"][2])
 
     def test_bad_arguments(self):
         for kw in ({"verify_fixes": "yes"}, {"verify_limit": -1}, {"verify_limit": True},
