@@ -4495,6 +4495,25 @@ class DrawingGuide(unittest.TestCase):
         self.assertNotIn("indexrev", block)
         self.assertIn("`rev`", guide)
 
+    def test_what_the_title_block_prints_by_itself_is_named(self):
+        """The ISO 7200 block has QElectroTech's logo, address and website
+        in it: the guide names each, so that the user hears of them."""
+        source = HERE.parent.parent / "titleblocks/ISO7200_A4_V1.titleblock"
+        if not source.is_file():
+            self.skipTest("not in the source tree")
+        grid = m.ET.parse(source).getroot().find("grid")
+        fixed = {t.text for cell in grid.iter("field")
+                 for t in cell.findall("value/translation")
+                 if t.text and "%" not in t.text}
+        self.assertEqual(len(fixed), 2, fixed)
+        self.assertEqual([c.get("resource") for c in grid.iter("logo")], ["Qet.svg"])
+        guide = " ".join(self.call({"section": "Title block"})["guide"].split())
+        self.assertNotIn("without a company logo", guide)
+        self.assertIn("prints QElectroTech's own logo", guide)
+        for text in fixed:
+            self.assertIn(f"`{text}`", guide)
+        self.assertRegex(guide, "Tell the user, .*Edit this template")
+
     def test_every_package_that_ships_the_server_ships_the_guide(self):
         repo = HERE.parent.parent
         recipes = ["CMakeLists.txt", "misc/MacQetDeploy_arm64_cmake.sh",

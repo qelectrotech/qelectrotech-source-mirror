@@ -216,9 +216,15 @@ one from the project database; draw others with `add_shape` lines and
 
 ## Title block
 
-- Unless the user has one, use a plain ISO 7200 block without a company logo:
-  `set_folio` property `template` value `ISO7200_A4_V1`. If this
-  QElectroTech cannot find it, keep the default block and say so.
+- Unless the user has one, use the ISO 7200 block: `set_folio` property
+  `template` value `ISO7200_A4_V1`. If this QElectroTech cannot find it, keep
+  the default block and say so.
+- `ISO7200_A4_V1` prints QElectroTech's own logo, `qet@lists.tuxfamily.org`
+  and `Qelectrotech.org` on every sheet, and no operation here can change
+  them. Tell the user, and how to put their own there: right-click the
+  template under the project in the project panel, "Edit this template". If
+  they do not want them at all, use `template` value `default`: it has no
+  logo, but no owner, drawing number, status or approval either.
 - It should state: title, owner, drawing number, drawn / checked / approved,
   revision, status, date, and sheet n of m. Repeat it on every sheet.
 - `set_folio` sets title, author, file name, plant, location, revision index
