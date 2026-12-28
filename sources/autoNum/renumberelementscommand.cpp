@@ -67,6 +67,11 @@ void RenumberElementsCommand::apply(bool use_new)
         project_->addElementAutoNum(it.key(), it.value());
     }
 
+    for (const auto &change : std::as_const(folio_counters_)) {
+        if (use_new) autonum::moveFolioCounters(change.before, change.after);
+        else         autonum::moveFolioCounters(change.after, change.before);
+    }
+
     // Apply per-element changes
     for (const ElementChange &c : changes_) {
         applyChange(c, use_new);

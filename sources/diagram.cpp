@@ -3734,13 +3734,16 @@ void Diagram::loadFolioSeqHash(QHash<QString,
 			       const QString& type,
 			       NumerotationContext *nc) {
 		int j = 0;
+		const QStringList given = hash->value(title);
 		for (int i = 0; i < nc->size(); i++) {
 			if (nc->itemAt(i).at(0) == type) {
-				QString new_value;
-				new_value =
-					QString::number(
-						hash->value(title).at(j).toInt()
-						+ nc->itemAt(i).at(2).toInt());
+					//A part the rule did not have when this folio
+					//was last numbered begins at its start
+				const QString new_value = QString::number(
+					j < given.size()
+					? given.at(j).toInt()
+					  + nc->itemAt(i).at(2).toInt()
+					: nc->itemAt(i).at(3).toInt());
 				nc->replaceValue(i,new_value);
 				j++;
 			}
@@ -3758,6 +3761,8 @@ void Diagram::loadFolioSeqHash(QHash<QString,
 	do, and it is what keeps a counter the user put back, or one which
 	went down because the folio was numbered over from the start, from
 	being overwritten by the value saved for it.
+
+	No @p values: this folio has handed out none, and keeps no entry.
 */
 void Diagram::setFolioSeqValues(const QString &owner,
 				const QString &level,
@@ -3780,7 +3785,11 @@ void Diagram::setFolioSeqValues(const QString &owner,
 	if (!hash) {
 		return;
 	}
-	hash->insert(title, values);
+	if (values.isEmpty()) {
+		hash->remove(title);
+	} else {
+		hash->insert(title, values);
+	}
 	if (project() && project()->dataBase()) {
 		project()->dataBase()->setFolioCounterValues(
 				uuid(), owner, level, title, values);

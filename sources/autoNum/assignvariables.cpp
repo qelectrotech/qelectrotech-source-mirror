@@ -859,7 +859,14 @@ namespace autonum
 			QStringList max = hash.value(autoNumName);
 			for (int i = 0; i < list.size(); i++)
 			{
-				if ((list.at(i).toInt()) > max.at(i).toInt())
+					//The rule has more parts than when this
+					//folio was last numbered
+				if (i >= max.size())
+				{
+					max.append(list.at(i));
+					hash.insert(autoNumName,max);
+				}
+				else if ((list.at(i).toInt()) > max.at(i).toInt())
 				{
 					max.replace(i,list.at(i));
 					hash.remove(autoNumName);
@@ -904,6 +911,91 @@ namespace autonum
 			diagram->setFolioSeqValues(QStringLiteral("element"),
 						  level.level, key, *level.values);
 		}
+	}
+
+	/**
+		@brief folioCounterState
+		@return where @p diagram has got to in the element numbering @p key
+	*/
+	FolioCounterState folioCounterState(Diagram *diagram, const QString &key)
+	{
+		FolioCounterState state;
+		state.diagram = diagram;
+		state.key = key;
+		if (diagram) {
+			state.unit = diagram->m_elmt_unitfolio_max.value(key);
+			state.ten = diagram->m_elmt_tenfolio_max.value(key);
+			state.hundred = diagram->m_elmt_hundredfolio_max.value(key);
+		}
+		return state;
+	}
+
+	/**
+		@brief restoreFolioCounters
+		Put the folio of @p state back to where it was when
+		folioCounterState() read it, a level which had handed out nothing
+		included
+	*/
+	void restoreFolioCounters(const FolioCounterState &state)
+	{
+		if (!state.diagram) {
+			return;
+		}
+		const QString owner = QStringLiteral("element");
+		state.diagram->setFolioSeqValues(owner, QStringLiteral("unitfolio"),
+						 state.key, state.unit);
+		state.diagram->setFolioSeqValues(owner, QStringLiteral("tenfolio"),
+						 state.key, state.ten);
+		state.diagram->setFolioSeqValues(owner, QStringLiteral("hundredfolio"),
+						 state.key, state.hundred);
+	}
+
+	/**
+		@brief moveFolioCounters
+		What an undo command does to a folio's counter: take it from @p from
+		to @p to. A level which is not at @p from any more was set by the
+		user since (the numbering panel is not on the undo stack): it stays.
+
+		A folio which has handed out nothing has no value, but opening it
+		writes one, a step below the rule's start
+		(Diagram::insertFolioSeqHash()): that is still @p from. Any other
+		value was set by the user.
+	*/
+	void moveFolioCounters(const FolioCounterState &from,
+			       const FolioCounterState &to)
+	{
+		FolioCounterState now = folioCounterState(to.diagram, to.key);
+		NumerotationContext rule;
+		if (to.diagram && to.diagram->project()) {
+			rule = to.diagram->project()->elementAutoNum(to.key);
+		}
+		const auto opened = [&rule](const QString &level)
+		{
+			QStringList values;
+			for (int i = 0 ; i < rule.size() ; ++i) {
+				const QStringList part = rule.itemAt(i);
+				if (part.size() > 3 && part.at(0) == level) {
+					values << QString::number(part.at(3).toInt()
+								  - part.at(2).toInt());
+				}
+			}
+			return values;
+		};
+		const auto move = [&opened](QStringList &value,
+					    const QStringList &before,
+					    const QStringList &after,
+					    const QString &level)
+		{
+			if (value == before
+			    || (before.isEmpty() && value == opened(level))) {
+				value = after;
+			}
+		};
+		move(now.unit, from.unit, to.unit, QStringLiteral("unitfolio"));
+		move(now.ten, from.ten, to.ten, QStringLiteral("tenfolio"));
+		move(now.hundred, from.hundred, to.hundred,
+		     QStringLiteral("hundredfolio"));
+		restoreFolioCounters(now);
 	}
 
 	/**
