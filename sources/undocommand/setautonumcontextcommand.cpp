@@ -50,7 +50,8 @@ void SetAutoNumContextCommand::redo()
 {
 	m_setter(m_key, m_new_context);
 	if (m_folio_counters) {
-		autonum::restoreFolioCounters(m_folio_counters->after);
+		autonum::moveFolioCounters(m_folio_counters->before,
+					   m_folio_counters->after);
 	}
 }
 
@@ -58,6 +59,7 @@ void SetAutoNumContextCommand::undo()
 {
 	m_setter(m_key, m_old_context);
 	if (m_folio_counters) {
-		autonum::restoreFolioCounters(m_folio_counters->before);
+		autonum::moveFolioCounters(m_folio_counters->after,
+					   m_folio_counters->before);
 	}
 }

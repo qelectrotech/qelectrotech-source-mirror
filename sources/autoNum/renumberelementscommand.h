@@ -57,7 +57,8 @@ public:
     const QVector<ElementChange> &changes() const { return changes_; }
 
     /// The folios' own counters, which move with the numbers given
-    void setFolioCounters(const QVector<autonum::FolioCounterChange> &changes) { folio_counters_ = changes; }
+    void setFolioCounters(const QVector<autonum::FolioCounterChange> &changes)
+    { folio_counters_ = changes; }
 
     void undo() override;
     void redo() override;

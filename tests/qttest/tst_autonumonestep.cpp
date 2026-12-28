@@ -282,6 +282,47 @@ private slots:
 		QCOMPARE(placeNumbered(300)->actualLabel(), QStringLiteral("U1"));
 	}
 
+		//A counter the user sets in the numbering panel, which is not on the
+		//undo stack, is not lost to the undo of what came before it
+	void folioCounterSetByHandStays()
+	{
+		const QString name = QStringLiteral("H");
+		folioRule(name);
+		placeNumbered(1400);
+		const auto set = [&](const QString &value) {
+			m_diagram->setFolioSeqValues(QStringLiteral("element"),
+				QStringLiteral("unitfolio"), name, {value});
+		};
+		set(QStringLiteral("49"));
+		m_diagram->undoStack().undo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("49")));
+		m_diagram->undoStack().redo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("49")));
+		QCOMPARE(placeNumbered(1500)->actualLabel(), QStringLiteral("H50"));
+
+			//The rule goes and comes back with it
+		m_diagram->undoStack().undo();
+		m_diagram->undoStack().undo();
+		m_diagram->undoStack().undo();
+		QCOMPARE(folioCounter(name), QStringList());
+		m_diagram->undoStack().redo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("49")));
+	}
+
+		//Opening a folio which has handed out nothing writes a value for
+		//it: a redo after that still moves the counter
+	void folioCounterRedoAfterOpening()
+	{
+		const QString name = QStringLiteral("O");
+		folioRule(name);
+		placeNumbered(1600);
+		m_diagram->undoStack().undo();
+		m_diagram->loadElmtFolioSeq();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("0")));
+		m_diagram->undoStack().redo();
+		QCOMPARE(folioCounter(name), QStringList(QStringLiteral("1")));
+	}
+
 		//Undoing a paste gives the numbers of the copies back to the folio
 	void folioCounterFollowsPaste()
 	{

@@ -1394,22 +1394,30 @@ ElementAutoNumSchemeCommand *ElementAutoNumSchemeCommand::remove(
 	return cmd;
 }
 
+/**
+	@brief ElementAutoNumSchemeCommand::keepFolioCounters
+	Removing the scheme @p title forgets the folios' counters: keep them
+	to give them back with it
+*/
+void ElementAutoNumSchemeCommand::keepFolioCounters(const QString &title)
+{
+	m_folio_counters.clear();
+	const auto folios = m_project->folios();
+	for (Diagram *folio : folios) {
+		m_folio_counters << autonum::FolioCounterChange{
+					autonum::folioCounterState(folio, title), {}};
+	}
+}
+
 void ElementAutoNumSchemeCommand::redo()
 {
 	if (!m_project) return;
 
 	if (m_before && !m_after) {
-			//Removing the scheme forgets the folios' counters: undoing
-			//gives them back
-		m_folio_counters.clear();
-		const auto folios = m_project->folios();
-		for (Diagram *folio : folios) {
-			m_folio_counters << autonum::FolioCounterChange{
-						autonum::folioCounterState(folio, m_before->title), {}};
-		}
-	} else {
+		keepFolioCounters(m_before->title);
+	} else if (m_before) {
 		for (const auto &change : std::as_const(m_folio_counters)) {
-			autonum::restoreFolioCounters(change.after);
+			autonum::moveFolioCounters(change.before, change.after);
 		}
 	}
 
@@ -1420,6 +1428,11 @@ void ElementAutoNumSchemeCommand::redo()
 	}
 	if (m_after) {
 		m_project->addElementAutoNum(m_after->title, m_after->context, m_after->id);
+	}
+	if (!m_before) {
+		for (const auto &change : std::as_const(m_folio_counters)) {
+			autonum::restoreFolioCounters(change.before);
+		}
 	}
 	m_project->setCurrrentElementAutonum(m_current_after);
 
@@ -1439,12 +1452,17 @@ void ElementAutoNumSchemeCommand::undo()
 	if (m_before && m_after) {
 		m_project->renameElementAutoNum(m_after->title, m_before->title);
 	} else if (m_after) {
+		keepFolioCounters(m_after->title);
 		m_project->removeElementAutoNum(m_after->title);
 	}
 	if (m_before) {
 		m_project->addElementAutoNum(m_before->title, m_before->context, m_before->id);
 		for (const auto &change : std::as_const(m_folio_counters)) {
-			autonum::restoreFolioCounters(change.before);
+			if (m_after) {
+				autonum::moveFolioCounters(change.after, change.before);
+			} else {
+				autonum::restoreFolioCounters(change.before);
+			}
 		}
 	}
 	m_project->setCurrrentElementAutonum(m_current_before);

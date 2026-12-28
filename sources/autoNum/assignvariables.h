@@ -218,6 +218,8 @@ namespace autonum
 	};
 	FolioCounterState folioCounterState(Diagram *diagram, const QString &key);
 	void restoreFolioCounters(const FolioCounterState &state);
+	void moveFolioCounters(const FolioCounterState &from,
+			       const FolioCounterState &to);
 	QString numerotationContextToFormula(const NumerotationContext &nc);
 	/**
 		Put back every part of a numbering rule whose counter belongs to

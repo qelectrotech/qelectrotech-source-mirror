@@ -68,7 +68,8 @@ void RenumberElementsCommand::apply(bool use_new)
     }
 
     for (const auto &change : std::as_const(folio_counters_)) {
-        autonum::restoreFolioCounters(use_new ? change.after : change.before);
+        if (use_new) autonum::moveFolioCounters(change.before, change.after);
+        else         autonum::moveFolioCounters(change.after, change.before);
     }
 
     // Apply per-element changes

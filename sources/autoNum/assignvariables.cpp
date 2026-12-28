@@ -935,9 +935,45 @@ namespace autonum
 			return;
 		}
 		const QString owner = QStringLiteral("element");
-		state.diagram->setFolioSeqValues(owner, QStringLiteral("unitfolio"), state.key, state.unit);
-		state.diagram->setFolioSeqValues(owner, QStringLiteral("tenfolio"), state.key, state.ten);
-		state.diagram->setFolioSeqValues(owner, QStringLiteral("hundredfolio"), state.key, state.hundred);
+		state.diagram->setFolioSeqValues(owner, QStringLiteral("unitfolio"),
+						 state.key, state.unit);
+		state.diagram->setFolioSeqValues(owner, QStringLiteral("tenfolio"),
+						 state.key, state.ten);
+		state.diagram->setFolioSeqValues(owner, QStringLiteral("hundredfolio"),
+						 state.key, state.hundred);
+	}
+
+	/**
+		@brief moveFolioCounters
+		What an undo command does to a folio's counter: take it from @p from
+		to @p to. A level which is not at @p from any more was set by the
+		user since (the numbering panel is not on the undo stack): it stays.
+
+		A folio which has handed out nothing has no value, but opening it
+		writes one, a step below the rule's start: that is still @p from.
+	*/
+	void moveFolioCounters(const FolioCounterState &from,
+			       const FolioCounterState &to)
+	{
+		FolioCounterState now = folioCounterState(to.diagram, to.key);
+		const auto move = [](QStringList &value, const QStringList &before,
+				     const QStringList &after)
+		{
+			bool there = value == before;
+			if (!there && before.isEmpty() && value.size() == after.size()) {
+				there = true;
+				for (int i = 0 ; there && i < value.size() ; ++i) {
+					there = value.at(i).toInt() < after.at(i).toInt();
+				}
+			}
+			if (there) {
+				value = after;
+			}
+		};
+		move(now.unit, from.unit, to.unit);
+		move(now.ten, from.ten, to.ten);
+		move(now.hundred, from.hundred, to.hundred);
+		restoreFolioCounters(now);
 	}
 
 	/**
