@@ -5509,6 +5509,16 @@ class Integration(unittest.TestCase):
             {"op": "undo"}], out="out2.qet"))
         self.assertEqual({c["uuid"]: c["changed"] for c in r["diff"]["conductors"]["changed"]},
                          {uuids[0]: {"num": ["_", "ONE"]}})
+
+    def test_new_words_in_an_aligned_text(self):
+        """set_text keeps a heading's alignment and its right edge."""
+        r = self.ok(self.sb.edit(self.sb.new(), [
+            {"op": "add_text", "id": "t", "folio": 0, "text": "Pump", "x": 300, "y": 100,
+             "size": 18, "bold": True, "align": "right"},
+            {"op": "set_text", "folio": 0, "index": "$t",
+             "text": "Pumping station control panel"}]))
+        node = next(t for t in ET.parse(r["output"]).iter("input") if "Pumping" in t.get("text"))
+        self.assertRegex(node.get("text"), "align=.right.")
             uuids[1]: {"num": ["_", "ONE"]}})
 
     def test_one_wire_at_a_shared_terminal_needs_its_uuid(self):

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <QtTest>
 
+#include <QDomDocument>
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextDocument>
@@ -202,6 +203,109 @@ class tst_scripttexttitleblock : public QObject
 
 		QVERIFY(api.undo());
 		QVERIFY(!textOf(project.folios().first(), words));
+	}
+
+	void alignedTextRewritten_data() { textFormat_data(); }
+
+	/// New words in a text keep its alignment and the point it is aligned
+	/// on, on one line each, as made here and as read from a file; undo
+	/// gives back the text as it was.
+	void alignedTextRewritten()
+	{
+		QFETCH(QString, align);
+		QFETCH(double, at);
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const QString first = QStringLiteral("Pump");
+		QVERIFY(api.addFormattedText(0, first, 300, 200, 14.5, true, align) >= 0);
+		const QString path = m_dir.filePath(align + QStringLiteral("_rewritten.qet"));
+		QVERIFY(api.save(path));
+		QETProject reloaded(path);
+		reloaded.buildFolioToShow(reloaded.folios().first());
+
+		for (QETProject *p : {&project, &reloaded}) {
+			QetScriptApi script(p);
+			IndependentTextItem *text = textOf(p->folios().first(), first);
+			QVERIFY(text);
+			const auto xml = [text]() {
+				QDomDocument document;
+				document.appendChild(text->toXml(document));
+				return document.toString();
+			};
+			const QString before = xml();
+			const int steps = p->undoStack()->count();
+			for (const QString &words : {
+					QStringLiteral("Pumping station control panel, general arrangement\nsecond"),
+					QStringLiteral("P")}) {
+				const int index = script.textIndex(0, text->uuid().toString());
+				QVERIFY(index >= 0);
+				QVERIFY(script.setTextContent(0, index, words));
+				QCOMPARE(p->undoStack()->count(), steps + 1);
+				QCOMPARE(text->toPlainText(), words);
+				QVERIFY(text->font().bold());
+				const auto check = [&]() {
+					const QRectF box = text->sceneBoundingRect();
+					QVERIFY2(qAbs(box.left() + at * box.width() - 300) < 0.6,
+							 qPrintable(QStringLiteral("%1 + %2").arg(box.left()).arg(box.width())));
+					for (QTextBlock b = text->document()->begin() ; b.isValid() ; b = b.next()) {
+						QCOMPARE(b.layout()->lineCount(), 1);
+						const Qt::Alignment a = b.blockFormat().alignment();
+						QCOMPARE(bool(a & Qt::AlignHCenter), at == 0.5);
+						QCOMPARE(bool(a & Qt::AlignRight), at == 1.0);
+					}
+				};
+				check();
+				if (QTest::currentTestFailed()) return;
+				const QString after = xml();
+				QVERIFY(script.undo());
+				QCOMPARE(xml(), before);
+				QVERIFY(script.redo());
+				QCOMPARE(xml(), after);
+				check();
+				if (QTest::currentTestFailed()) return;
+				QVERIFY(script.undo());
+			}
+		}
+	}
+
+	/// The same for a text right-aligned in the text editor, whose width is
+	/// automatic: it stays automatic.
+	void alignedTextOfAutomaticWidth()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const int index = api.addText(0, QStringLiteral("old"), 300, 200);
+		IndependentTextItem *text = textOf(project.folios().first(), QStringLiteral("old"));
+		QVERIFY(text);
+		text->setHtml(QStringLiteral("<p align=\"right\">Pump</p>"));
+		const QString html = text->toHtml();
+		const QRectF box = text->sceneBoundingRect();
+		QVERIFY(api.setTextContent(0, index, QStringLiteral("Pumping station control panel")));
+		QCOMPARE(text->textWidth(), -1.0);
+		QVERIFY(qAbs(text->sceneBoundingRect().right() - box.right()) < 0.6);
+		QVERIFY(text->sceneBoundingRect().width() > box.width());
+		QCOMPARE(text->document()->begin().layout()->lineCount(), 1);
+		QVERIFY(text->document()->begin().blockFormat().alignment() & Qt::AlignRight);
+		QVERIFY(api.undo());
+		QCOMPARE(text->toHtml(), html);
+		QCOMPARE(text->sceneBoundingRect(), box);
+	}
+
+	/// A width the user gave an aligned text is theirs: new words wrap in it.
+	void alignedTextKeepsAWidthOfTheUser()
+	{
+		QETProject project(fixture());
+		QetScriptApi api(&project);
+		const int index = api.addFormattedText(0, QStringLiteral("Pump"), 300, 200, 0, false, QStringLiteral("right"));
+		IndependentTextItem *text = textOf(project.folios().first(), QStringLiteral("Pump"));
+		QVERIFY(text);
+		text->setTextWidth(150);
+		const QPointF pos = text->pos();
+		QVERIFY(api.setTextContent(0, index, QStringLiteral("Pumping station control panel, general arrangement")));
+		QCOMPARE(text->textWidth(), 150.0);
+		QCOMPARE(text->pos(), pos);
+		QVERIFY(text->document()->begin().layout()->lineCount() > 1);
+		QVERIFY(text->document()->begin().blockFormat().alignment() & Qt::AlignRight);
 	}
 
 	/// With nothing asked for, the text addText() makes.

@@ -138,8 +138,12 @@
 #include <QSet>
 #include <QImage>
 #include <QPixmap>
+#include <QPointer>
+#include <QScopedPointer>
+#include <QTextBlock>
 #include <QTextBlockFormat>
 #include <QTextCursor>
+#include <QTextDocument>
 #include <QTextStream>
 #include <QUndoCommand>
 
@@ -2632,6 +2636,99 @@ QString QetScriptApi::textContent(int folioIndex, int textIndex) const
 	return item->toPlainText();
 }
 
+namespace {
+	//The alignment all the paragraphs of a text share, when it is centred
+	//or right; else left
+Qt::Alignment sharedAlignment(const QTextDocument *document)
+{
+	const auto of = [](const QTextBlock &block) {
+		const Qt::Alignment a = block.blockFormat().alignment();
+		if (a & Qt::AlignHCenter) return Qt::AlignHCenter;
+		return a & Qt::AlignRight ? Qt::AlignRight : Qt::AlignLeft;
+	};
+	const Qt::AlignmentFlag first = of(document->begin());
+	for (QTextBlock b = document->begin() ; b.isValid() ; b = b.next())
+		if (of(b) != first) return Qt::AlignLeft;
+	return first;
+}
+
+	//The width given to a centred or right-aligned text which has none from
+	//the user, as addFormattedText() and DiagramTextItem::setHtml() do
+qreal alignedTextWidth(const QTextDocument *document)
+{
+	QScopedPointer<QTextDocument> natural(document->clone());
+	natural->setTextWidth(-1);
+	return natural->idealWidth() + 40.0;
+}
+
+	//New words in a centred or right-aligned text. Setting the plain text
+	//alone would align it left again, in a box as wide as the old words.
+class SetAlignedTextCommand : public QUndoCommand
+{
+	public:
+		SetAlignedTextCommand(IndependentTextItem *item, Qt::Alignment alignment, const QString &text) :
+			m_item(item),
+			m_alignment(alignment),
+			m_text(text),
+			m_old_text(item->toPlainText()),
+			m_old_html(item->toHtml()),
+			m_was_html(item->isHtml()),
+			m_old_width(item->textWidth()),
+			m_old_document_width(item->document()->textWidth()),
+			m_old_pos(item->pos()),
+				//A width the user gave stays: the words wrap in it
+			m_fit(m_old_width <= 0
+				  || qAbs(m_old_width - alignedTextWidth(item->document())) < 1.0)
+		{ setText(QObject::tr("Edit a text")); }
+
+		void redo() override {
+			if (!m_item) return;
+			const Qt::Alignment at = m_alignment | Qt::AlignTop;
+			const QPointF anchor = TextAnchor::pos(m_item, at);
+			write(m_text);
+			if (!m_fit) return;
+			setWidth(m_old_width > 0, alignedTextWidth(m_item->document()));
+			m_item->setPos(TextAnchor::itemPosFor(m_item, at, anchor));
+		}
+		void undo() override {
+			if (!m_item) return;
+			if (m_was_html) m_item->setHtml(m_old_html);
+			else write(m_old_text);
+			setWidth(m_old_width > 0, m_old_document_width);
+			m_item->setPos(m_old_pos);
+		}
+
+	private:
+		void write(const QString &text) {
+			m_item->setPlainText(text);
+			QTextCursor cursor(m_item->document());
+			cursor.select(QTextCursor::Document);
+			QTextBlockFormat format;
+			format.setAlignment(m_alignment);
+			cursor.mergeBlockFormat(format);
+		}
+			//An automatic width is the document's alone, it is not saved
+		void setWidth(bool own, qreal width) {
+			if (own) m_item->setTextWidth(width);
+			else m_item->document()->setTextWidth(width);
+		}
+
+		QPointer<IndependentTextItem> m_item;
+		Qt::Alignment m_alignment;
+		QString m_text, m_old_text, m_old_html;
+		bool m_was_html;
+		qreal m_old_width, m_old_document_width;
+		QPointF m_old_pos;
+		bool m_fit;
+};
+}
+
+/**
+	@brief QetScriptApi::setTextContent
+	Change the words of a text. A centred or right-aligned one stays so, and
+	keeps its middle or its right edge where it is.
+	@return true if the text was changed, or already held these words
+*/
 bool QetScriptApi::setTextContent(int folioIndex, int textIndex, const QString &text)
 {
 	if (!m_project) return false;
@@ -2642,6 +2739,12 @@ bool QetScriptApi::setTextContent(int folioIndex, int textIndex, const QString &
 	IndependentTextItem *item = findText(folioIndex, textIndex, QStringLiteral("setTextContent"));
 	if (!item) return false;
 	if (item->toPlainText() == text) return true;
+
+	const Qt::Alignment alignment = sharedAlignment(item->document());
+	if (alignment != Qt::AlignLeft) {
+		m_project->undoStack()->push(new SetAlignedTextCommand(item, alignment, text));
+		return true;
+	}
 
 	auto *cmd = new QPropertyUndoCommand(item, "plainText",
 										 QVariant(item->toPlainText()), QVariant(text));
