@@ -39,6 +39,7 @@
 #include "../qetproject.h"
 #include "../qetversion.h"
 #include "../undocommand/addgraphicsobjectcommand.h"
+#include "../undocommand/changeelementinformationcommand.h"
 #include "../undocommand/promoteshapecommand.h"
 
 #include <QHash>
@@ -65,6 +66,26 @@ bool isRound(const PanelData &data)
 {
 	return data.role == PanelData::Cutout
 			&& (data.cutout.type == PanelHole::Drill || data.cutout.type == PanelHole::Thread);
+}
+
+	/// the informations of a symbol that hold its sizes, in the order of
+	/// PanelBuilder::Sizes, and those of its main article
+QStringList ownSizeKeys()
+{
+	return {QStringLiteral("width_mm"), QStringLiteral("height_mm"),
+			QStringLiteral("depth_mm"), QStringLiteral("rail_axis_mm")};
+}
+
+QStringList partSizeKeys()
+{
+	return {QETInformation::ELMT_WIDTH, QETInformation::ELMT_HEIGHT,
+			QETInformation::ELMT_DEPTH, QETInformation::ELMT_RAIL_AXIS};
+}
+
+PanelBuilder::Sizes sizesOf(Element *e, const QStringList &keys)
+{
+	const auto size = [e](const QString &key) {return qMax(0.0, PanelLayout::infoNumber(e, key));};
+	return {size(keys.at(0)), size(keys.at(1)), size(keys.at(2)), size(keys.at(3))};
 }
 
 	/// width of a 35 mm DIN rail (EN 60715)
@@ -327,19 +348,14 @@ QList<PanelBuilder::Candidate> PanelBuilder::candidates(Diagram *diagram)
 				// footprints in sync prefers the article. All three come
 				// from the same place, never one from each, and so does
 				// the rail axis.
-			const QStringList own{QStringLiteral("width_mm"), QStringLiteral("height_mm"),
-								  QStringLiteral("depth_mm"), QStringLiteral("rail_axis_mm")};
-			const QStringList article{QETInformation::ELMT_WIDTH, QETInformation::ELMT_HEIGHT,
-									  QETInformation::ELMT_DEPTH, QETInformation::ELMT_RAIL_AXIS};
-			const auto any = [e](const QStringList &keys) {
-				return std::any_of(keys.cbegin(), keys.cbegin() + 3,
-								   [e](const QString &key) {return PanelLayout::infoNumber(e, key) > 0;});
-			};
-			const QStringList &keys = any(article) && (sync || !any(own)) ? article : own;
-			c.width_mm = PanelLayout::infoNumber(e, keys.at(0));
-			c.height_mm = PanelLayout::infoNumber(e, keys.at(1));
-			c.depth_mm = PanelLayout::infoNumber(e, keys.at(2));
-			c.rail_axis_mm = PanelLayout::infoNumber(e, keys.at(3));
+			c.information = sizesOf(e, ownSizeKeys());
+			c.parts = sizesOf(e, partSizeKeys());
+			c.from_parts = !c.parts.isNull() && (sync || c.information.isNull());
+			const Sizes &from = c.from_parts ? c.parts : c.information;
+			c.width_mm = from.width_mm;
+			c.height_mm = from.height_mm;
+			c.depth_mm = from.depth_mm;
+			c.rail_axis_mm = from.rail_axis_mm;
 			c.placed = placed.contains(label) || placedIds.contains(e->uuid());
 			out << c;
 		}
@@ -353,6 +369,33 @@ QList<PanelBuilder::Candidate> PanelBuilder::candidates(Diagram *diagram)
 		return QString::localeAwareCompare(a.label, b.label) < 0;
 	});
 	return out;
+}
+
+int PanelBuilder::moveSizesToParts(Diagram *diagram, const QList<Candidate> &devices)
+{
+	if (!diagram) return 0;
+	const QStringList own = ownSizeKeys(), article = partSizeKeys();
+	QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
+	for (const Candidate &c : devices) {
+		if (!c.element || c.information.isNull()) continue;
+		const QList<double> sizes{c.width_mm, c.height_mm, c.depth_mm, c.rail_axis_mm};
+			// all emptied: the device would be left without any size
+		if (sizes.at(0) <= 0 && sizes.at(1) <= 0 && sizes.at(2) <= 0) continue;
+		const DiagramContext before = c.element->elementInformations();
+		DiagramContext after = before;
+		for (int i = 0; i < own.size(); ++i) {
+			after.remove(own.at(i));
+				// a size the article has already keeps the way it is written
+			if (sizes.at(i) > 0 && sizes.at(i) != PanelLayout::infoNumber(c.element, article.at(i)))
+				after.addValue(article.at(i), QString::number(sizes.at(i), 'g', 12));
+		}
+		changes.insert(c.element, qMakePair(before, after));
+	}
+	if (changes.isEmpty()) return 0;
+	auto *cmd = new ChangeElementInformationCommand(changes);
+	cmd->setText(tr("move the sizes to the Parts tab"));
+	diagram->undoStack().push(cmd);
+	return int(changes.size());
 }
 
 int PanelBuilder::placeDevices(QetShapeItem *surface, const QList<Candidate> &devices, QStringList *report)

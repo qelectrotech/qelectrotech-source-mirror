@@ -45,6 +45,7 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QGraphicsObject>
+#include <QHash>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
@@ -56,6 +57,8 @@
 #include <QTableWidget>
 #include <QUndoStack>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace {
 QRectF sceneRectOf(QetShapeItem *shape)
@@ -532,6 +535,10 @@ void PanelMenu::insertKeepout()
 	informations of the symbol), else the width, height, depth and rail
 	axis of its main article (the Parts tab), can be typed or corrected
 	here; the checked ones go onto the DIN rails of the mounting surface.
+	The last column says where the sizes come from and, when the two places
+	differ, lets the user pick one. A button moves the informations to the
+	Parts tab. Both may have been typed by hand, so where they differ it
+	leaves the device alone until the user has picked one or typed another.
 */
 void PanelMenu::placeDevices()
 {
@@ -547,26 +554,123 @@ void PanelMenu::placeDevices()
 		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("The project has no devices with a label."));
 		return;
 	}
+	QSet<Element *> picked;    // the devices whose place the user picked
 	QDialog dialog(m_editor);
 	dialog.setWindowTitle(tr("Place devices on %1").arg(PanelLayout(surface).name()));
-	dialog.resize(640, 480);
-	auto *table = new QTableWidget(int(list.size()), 5, &dialog);
+	dialog.resize(760, 480);
+	auto *table = new QTableWidget(int(list.size()), 6, &dialog);
 	table->setHorizontalHeaderLabels({tr("Device"), tr("Width mm"), tr("Height mm"), tr("Depth mm"),
-									   tr("Rail axis mm")});
+									   tr("Rail axis mm"), tr("Sizes from")});
 	table->verticalHeader()->hide();
 	const auto text = [](double v) {return v > 0 ? QString::number(v, 'g', 6) : QString();};
+	const auto showSizes = [&](int row, const PanelBuilder::Sizes &s) {
+		const QList<double> sizes{s.width_mm, s.height_mm, s.depth_mm, s.rail_axis_mm};
+		for (int i = 0; i < sizes.size(); ++i)
+			table->setItem(row, i + 1, new QTableWidgetItem(text(sizes.at(i))));
+	};
+	const auto readSizes = [&](int row, PanelBuilder::Candidate *c) {
+		c->width_mm = cellNumber(table, row, 1);
+		c->height_mm = cellNumber(table, row, 2);
+		c->depth_mm = cellNumber(table, row, 3);
+		c->rail_axis_mm = cellNumber(table, row, 4);
+	};
+		// what is left to pick, said below the table rather than asked
+	auto *differing = new QLabel(&dialog);
+	differing->setObjectName(QStringLiteral("differing_sizes_label"));
+	differing->setWordWrap(true);
+	const auto countDiffering = [&] {
+		const auto count = std::count_if(list.cbegin(), list.cend(), [&](const PanelBuilder::Candidate &c) {
+			return c.sizesDiffer() && !picked.contains(c.element);
+		});
+		differing->setText(tr("%n device(s) have other sizes in the Parts tab than in their informations: "
+							  "pick the ones to use under \"Sizes from\".", "", int(count)));
+		differing->setVisible(count > 0);
+	};
+		// a choice only where the two places say different things
+	const auto showSource = [&](int row) {
+		const PanelBuilder::Candidate &c = list.at(row);
+		const auto place = [&](const QString &name, const PanelBuilder::Sizes &s) {
+			return QStringLiteral("%1 (%2 x %3)").arg(name, s.width_mm > 0 ? text(s.width_mm) : QStringLiteral("-"),
+													  s.height_mm > 0 ? text(s.height_mm) : QStringLiteral("-"));
+		};
+		const QString information = tr("Information"), parts = tr("Parts tab");
+		table->removeCellWidget(row, 5);
+		auto *item = new QTableWidgetItem;
+		item->setFlags(Qt::ItemIsEnabled);
+		table->setItem(row, 5, item);
+		if (!c.sizesDiffer()) {
+			if (!c.information.isNull() || !c.parts.isNull())
+				item->setText(c.from_parts ? parts : information);
+			return;
+		}
+		auto *source = new QComboBox(table);
+		source->addItems({place(information, c.information), place(parts, c.parts)});
+		source->setCurrentIndex(c.from_parts ? 1 : 0);
+		source->setToolTip(tr("The informations and the Parts tab have different sizes: pick the ones to use"));
+		table->setCellWidget(row, 5, source);
+		connect(source, &QComboBox::activated, &dialog, [&, row](int index) {
+			picked << list.at(row).element;
+			countDiffering();
+			showSizes(row, index == 1 ? list.at(row).parts : list.at(row).information);
+		});
+	};
 	for (int i = 0; i < list.size(); ++i) {
 		const PanelBuilder::Candidate &c = list.at(i);
 		auto *name = new QTableWidgetItem(c.placed ? tr("%1 (already placed)").arg(c.label) : c.label);
 		name->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled);
 		name->setCheckState(!c.placed && c.width_mm > 0 && c.height_mm > 0 ? Qt::Checked : Qt::Unchecked);
 		table->setItem(i, 0, name);
-		table->setItem(i, 1, new QTableWidgetItem(text(c.width_mm)));
-		table->setItem(i, 2, new QTableWidgetItem(text(c.height_mm)));
-		table->setItem(i, 3, new QTableWidgetItem(text(c.depth_mm)));
-		table->setItem(i, 4, new QTableWidgetItem(text(c.rail_axis_mm)));
+		showSizes(i, c.sizes());
+		showSource(i);
 	}
 	table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+	table->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
+
+	auto *move = new QPushButton(tr("Move the sizes to the Parts tab"), &dialog);
+	move->setObjectName(QStringLiteral("move_sizes_btn"));
+	move->setToolTip(tr("Every device with sizes in its informations: they go to its main article "
+						"(Parts tab), and the informations are removed. Where the two differ, "
+						"pick one first: such a device is left as it is until then"));
+	const auto movable = [&list] {
+		return std::any_of(list.cbegin(), list.cend(), [](const PanelBuilder::Candidate &c) {
+			return !c.information.isNull();
+		});
+	};
+	move->setVisible(movable());
+	connect(move, &QPushButton::clicked, &dialog, [&] {
+		QList<PanelBuilder::Candidate> shown;
+		for (int i = 0; i < list.size(); ++i) {
+			PanelBuilder::Candidate c = list.at(i);
+			readSizes(i, &c);
+			if (picked.contains(c.element) || c.sizes() != list.at(i).sizes()) {
+				shown << c;
+				continue;
+			}
+			if (c.sizesDiffer()) continue;
+				// nothing to pick: what the Parts tab lacks is filled in
+			const auto first = [](double a, double b) {return a > 0 ? a : b;};
+			c.width_mm = first(c.parts.width_mm, c.information.width_mm);
+			c.height_mm = first(c.parts.height_mm, c.information.height_mm);
+			c.depth_mm = first(c.parts.depth_mm, c.information.depth_mm);
+			c.rail_axis_mm = first(c.parts.rail_axis_mm, c.information.rail_axis_mm);
+			shown << c;
+		}
+		PanelBuilder::moveSizesToParts(d, shown);
+		QHash<Element *, PanelBuilder::Candidate> moved;
+		for (const PanelBuilder::Candidate &c : PanelBuilder::candidates(d)) moved.insert(c.element, c);
+			// the other rows keep what was typed in them
+		for (int i = 0; i < list.size(); ++i) {
+			if (list.at(i).information.isNull() || !moved.contains(list.at(i).element)
+					|| !moved.value(list.at(i).element).information.isNull()) continue;
+			list[i] = moved.value(list.at(i).element);
+			showSizes(i, list.at(i).parts);
+			showSource(i);
+		}
+		move->setVisible(movable());
+		countDiffering();
+	});
+	countDiffering();
+
 	auto *hint = new QLabel(tr("The sizes come from the width, height, depth and rail axis of each device's "
 							   "main article (Parts tab), or from its informations width_mm, height_mm, "
 							   "depth_mm and rail_axis_mm; type them here for a device that has none. "
@@ -577,6 +681,8 @@ void PanelMenu::placeDevices()
 	buttons->button(QDialogButtonBox::Ok)->setText(tr("Place"));
 	auto *box = new QVBoxLayout(&dialog);
 	box->addWidget(table, 1);
+	box->addWidget(differing);
+	box->addWidget(move, 0, Qt::AlignRight);
 	box->addWidget(hint);
 	box->addWidget(buttons);
 	if (dialog.exec() != QDialog::Accepted) return;
@@ -585,10 +691,7 @@ void PanelMenu::placeDevices()
 	for (int i = 0; i < list.size(); ++i) {
 		if (table->item(i, 0)->checkState() != Qt::Checked) continue;
 		PanelBuilder::Candidate c = list.at(i);
-		c.width_mm = cellNumber(table, i, 1);
-		c.height_mm = cellNumber(table, i, 2);
-		c.depth_mm = cellNumber(table, i, 3);
-		c.rail_axis_mm = cellNumber(table, i, 4);
+		readSizes(i, &c);
 		chosen << c;
 	}
 	QStringList report;

@@ -47,6 +47,8 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetinformation.h"
 #include "qetproject.h"
+#include "projectview.h"
+#include "qetdiagrameditor.h"
 #include "qetresult.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "scripting/qetscriptapi.h"
@@ -60,7 +62,10 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLabel>
 #include <QLineEdit>
+#include <QPushButton>
+#include <QTimer>
 #include <QListWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -2080,6 +2085,173 @@ private slots:
 		QCOMPARE(plate->panelData().climate.ambient_c, 31.0);
 		QCOMPARE(plate->panelData().climate.k, 0.05);
 		QCOMPARE(plate->panelData().climate.simultaneity, 0.875);
+	}
+
+	void sizesMovedToTheParts()
+	{
+		QETProject project;
+		auto *schematic = project.addNewDiagram();
+		m_folio = project.addNewDiagram();
+		surface();
+		auto *old = symbol(schematic, "K1", {20, 20});
+		auto *both = symbol(schematic, "K2", {80, 20});
+		auto *parts = symbol(schematic, "K3", {140, 20});
+		auto *emptied = symbol(schematic, "K4", {200, 20});
+		QVERIFY(old && both && parts && emptied);
+		const auto set = [](Element *e, const QHash<QString, QString> &values) {
+			auto info = e->elementInformations();
+			for (auto it = values.cbegin(); it != values.cend(); ++it) info.addValue(it.key(), it.value());
+			e->setElementInformations(info);
+		};
+		set(old, {{"width_mm", "20"}, {"height_mm", "57,5"}, {"rail_axis_mm", "25"}, {"depth", "73"}});
+		set(both, {{"width_mm", "45"}, {"height_mm", "57.5"}, {"depth_mm", "60"},
+				   {"width", "45"}, {"height", "90"}, {"depth", "70"}});
+		set(parts, {{"width", "18"}, {"height", "90,0"}});
+		set(emptied, {{"width_mm", "20"}, {"height_mm", "40"}});
+
+		auto list = PanelBuilder::candidates(m_folio);
+		QCOMPARE(list.size(), 4);
+			// where the sizes come from
+		QVERIFY(!list.at(1).from_parts);
+		QVERIFY(list.at(1).information != list.at(1).parts);
+		QCOMPARE(list.at(1).information.height_mm, 57.5);
+		QCOMPARE(list.at(1).parts.height_mm, 90.);
+		QVERIFY(list.at(2).from_parts);
+		QVERIFY(list.at(2).information.isNull());
+
+			// K2: the sizes of the Parts tab are picked; K4: all emptied
+		list[1].width_mm = 45;
+		list[1].height_mm = 90;
+		list[1].depth_mm = 70;
+		list[3].width_mm = list[3].height_mm = 0;
+		const auto before_old = old->elementInformations(), before_both = both->elementInformations(),
+				before_parts = parts->elementInformations(), before_emptied = emptied->elementInformations();
+		const int steps = project.undoStack()->index();
+		QCOMPARE(PanelBuilder::moveSizesToParts(m_folio, list), 2);
+		QCOMPARE(project.undoStack()->index(), steps + 1);
+
+		const auto info = [](Element *e, const char *key) {
+			return e->elementInformations().value(QLatin1String(key)).toString();
+		};
+		for (Element *e : {old, both})
+			for (const char *key : {"width_mm", "height_mm", "depth_mm", "rail_axis_mm"})
+				QVERIFY2(!e->elementInformations().contains(QLatin1String(key)), key);
+		QCOMPARE(info(old, "width"), QString("20"));
+		QCOMPARE(info(old, "height"), QString("57.5"));
+		QCOMPARE(info(old, "rail_axis"), QString("25"));
+			// a size the informations do not have stays in the Parts tab
+		QCOMPARE(info(old, "depth"), QString("73"));
+		QCOMPARE(info(both, "height"), QString("90"));
+		QCOMPARE(info(both, "depth"), QString("70"));
+		QVERIFY(parts->elementInformations() == before_parts);
+		QVERIFY(emptied->elementInformations() == before_emptied);
+		QVERIFY(PanelBuilder::candidates(m_folio).at(0).from_parts);
+
+		project.undoStack()->undo();
+		QVERIFY(old->elementInformations() == before_old);
+		QVERIFY(both->elementInformations() == before_both);
+		project.undoStack()->redo();
+		QCOMPARE(info(old, "width"), QString("20"));
+
+			// nothing left to move: no undo step
+		const int moved = project.undoStack()->index();
+		auto rest = PanelBuilder::candidates(m_folio);
+		rest.removeLast();
+		QCOMPARE(PanelBuilder::moveSizesToParts(m_folio, rest), 0);
+		QCOMPARE(project.undoStack()->index(), moved);
+	}
+
+	void placeDevicesDialogSaysWhereSizesComeFrom()
+	{
+		const bool previous = PanelFootprint::enabled();
+		const auto restore = qScopeGuard([&] { PanelFootprint::setEnabled(previous); });
+		PanelFootprint::setEnabled(false);
+		QETDiagramEditor *editor = QetAppTest::editor();
+		surface();
+		auto *schematic = m_folio->project()->addNewDiagram();
+		auto *both = symbol(schematic, "ZZ1", {20, 20});
+		auto *parts = symbol(schematic, "ZZ2", {80, 20});
+		auto *gap = symbol(schematic, "ZZ3", {140, 20});
+		auto *chosen = symbol(schematic, "ZZ4", {200, 20});
+		QVERIFY(both && parts && gap && chosen);
+		const auto set = [](Element *e, const QHash<QString, QString> &values) {
+			auto info = e->elementInformations();
+			for (auto it = values.cbegin(); it != values.cend(); ++it) info.addValue(it.key(), it.value());
+			e->setElementInformations(info);
+		};
+		set(both, {{"width_mm", "45"}, {"height_mm", "57.5"}, {"depth_mm", "60"},
+				   {"width", "45"}, {"height", "90"}});
+		set(gap, {{"width_mm", "20"}, {"height_mm", "40"}, {"width", "20"}, {"depth", "70"}});
+		set(chosen, {{"width_mm", "20"}, {"height_mm", "40"}, {"width", "22"}, {"height", "44"}});
+		const auto before = both->elementInformations();
+		bool untouched = false;
+		set(parts, {{"width", "18"}, {"height", "80"}});
+		editor->currentProjectView()->showDiagram(m_folio);
+		auto *menu = editor->findChild<PanelMenu *>(QStringLiteral("cabinet_layout_menu"));
+		auto *action = menu ? menu->findChild<QAction *>(QStringLiteral("panel_place_devices")) : nullptr;
+		QVERIFY(action);
+
+		QStringList seen;
+		QTimer::singleShot(0, menu, [&] {
+			auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+			if (!dialog) return;
+			auto *table = dialog->findChild<QTableWidget *>();
+			auto *move = dialog->findChild<QPushButton *>(QStringLiteral("move_sizes_btn"));
+			auto *differing = dialog->findChild<QLabel *>(QStringLiteral("differing_sizes_label"));
+			const auto row = [table](const QString &label) {
+				for (int i = 0; i < table->rowCount(); ++i)
+					if (table->item(i, 0)->text() == label) return i;
+				return -1;
+			};
+			const int a = row("ZZ1"), b = row("ZZ2"), c = row("ZZ3"), d = row("ZZ4");
+			if (qMin(qMin(a, b), qMin(c, d)) >= 0 && move && differing) {
+				const auto choice = [&](int r) {return qobject_cast<QComboBox *>(table->cellWidget(r, 5));};
+				const auto say = [&](int r) {
+					seen << (choice(r) ? choice(r)->currentText() : table->item(r, 5)->text())
+						 << table->item(r, 1)->text() + "x" + table->item(r, 2)->text();
+				};
+				const auto pick = [&](int r, int index) {
+					if (!choice(r)) return;
+					choice(r)->setCurrentIndex(index);
+					emit choice(r)->activated(index);
+				};
+				say(a); say(b); say(c); say(d);
+				pick(d, 1);
+				say(d);
+				table->item(b, 1)->setText(QStringLiteral("19"));
+				move->click();
+					// ZZ1 not picked: left alone, still to move
+				say(a); say(b); say(c); say(d);
+				seen << (differing->isHidden() ? "none left" : "to pick")
+					 << (move->isHidden() ? "hidden" : "shown");
+				untouched = both->elementInformations() == before;
+				pick(a, 0);
+				move->click();
+				say(a);
+				seen << (differing->isHidden() ? "none left" : "to pick")
+					 << (move->isHidden() ? "hidden" : "shown");
+			}
+			dialog->reject();
+		});
+		action->trigger();
+		QCOMPARE(seen, QStringList({
+			"Information (45 x 57.5)", "45x57.5", "Parts tab", "18x80",
+			"Information", "20x40", "Information (20 x 40)", "20x40",
+			"Parts tab (22 x 44)", "22x44",
+			"Information (45 x 57.5)", "45x57.5", "Parts tab", "19x80",
+			"Parts tab", "20x40", "Parts tab", "22x44", "to pick", "shown",
+			"Parts tab", "45x57.5", "none left", "hidden"}));
+		QVERIFY(untouched);
+		const auto info = [](Element *e, const char *key) {
+			return e->elementInformations().value(QLatin1String(key)).toString();
+		};
+		for (Element *e : {both, gap, chosen})
+			QVERIFY(!e->elementInformations().contains(QStringLiteral("height_mm")));
+		QCOMPARE(info(both, "height"), QString("57.5"));
+		QCOMPARE(info(both, "depth"), QString("60"));
+		QCOMPARE(info(gap, "height"), QString("40"));
+		QCOMPARE(info(gap, "depth"), QString("70"));
+		QCOMPARE(info(chosen, "height"), QString("44"));
 	}
 
 	void menu()
