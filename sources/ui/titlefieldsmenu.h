@@ -22,8 +22,8 @@ class TitleFieldsMenu : public QMenu
 
 			/// List the fields of @p project, ticked as it says now
 		void fill(QETProject *project);
-			/// The fields ticked; none when it is every field, or no field
-			/// at all, which both stand for the default
+			/// The fields ticked: an empty list when they are the default,
+			/// TitleBlockCheck::noField() when there is none
 		QStringList fields() const;
 			/// What is ticked in a few words
 		QString summary() const;
@@ -37,6 +37,7 @@ class TitleFieldsMenu : public QMenu
 
 	private:
 		bool toggleActive();
+		bool isDefault(const QString &field) const;
 
 		TitleBlockCheck::Fields m_which;
 };

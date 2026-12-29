@@ -9,6 +9,7 @@
 #include "../titleblocktemplate.h"
 
 #include <QMap>
+#include <QRegularExpression>
 #include <QSet>
 
 #include <algorithm>
@@ -40,11 +41,13 @@ namespace {
 		if (!model) return shown;
 		const DiagramContext values = block.titleblockInformation();
 		const QStringList keys = values.keys();
+		const QStringList braced = model->listOfVariables(true);
 		for (const QString &name : model->listOfVariables()) {
 			if (ownFields().contains(name)) continue;
 				// A bare "%name2" may be drawn as the field "name" and a
-				// 2: not a field of that name left empty
-			if (!values.contains(name)
+				// 2: not a field of that name left empty. "%{name2}" is
+				// that field and no other
+			if (!values.contains(name) && !braced.contains(name)
 				&& std::any_of(keys.cbegin(), keys.cend(), [&name](const QString &key) {
 						return !key.isEmpty() && name.startsWith(key);
 					}))
@@ -91,6 +94,18 @@ QString TitleBlockCheck::fieldName(const QString &field)
 	return name.isEmpty() ? field : name;
 }
 
+bool TitleBlockCheck::isRevisionField(const QString &field)
+{
+	static const QRegularExpression names(QStringLiteral(
+			"^(?:[a-z]-.+|\\d+-(?:rev\\d+|rev-construct|desc-rev|(?:des|date|init)r\\d+))$"));
+	return names.match(field).hasMatch();
+}
+
+QString TitleBlockCheck::noField()
+{
+	return QStringLiteral("(none)");
+}
+
 QString TitleBlockCheck::key(Fields which)
 {
 	return which == Fields::Filled ? QStringLiteral("check_title_fields_filled")
@@ -100,7 +115,7 @@ QString TitleBlockCheck::key(Fields which)
 QStringList TitleBlockCheck::defaultFields(Fields which)
 {
 	if (which == Fields::Filled) return QStringList();
-	return {QETInformation::DIA_AUTHOR, QETInformation::DIA_FILENAME};
+	return {QETInformation::DIA_AUTHOR};
 }
 
 QStringList TitleBlockCheck::fields(const DiagramContext &properties, Fields which)
@@ -143,7 +158,7 @@ ProjectCheck::Result TitleBlockCheck::emptyFields(QETProject *project)
 	QHash<QString, QList<Diagram *>> empty;
 	for (Diagram *diagram : project->folios())
 		for (const QString &field : shownBy(diagram)) {
-			if (!chosen.isEmpty() && !chosen.contains(field)) continue;
+			if (chosen.isEmpty() ? isRevisionField(field) : !chosen.contains(field)) continue;
 			if (!valueOf(diagram, field).isEmpty()) continue;
 			if (!empty.contains(field)) order << field;
 			empty[field] << diagram;
