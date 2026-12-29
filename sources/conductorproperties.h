@@ -199,6 +199,17 @@ class ConductorProperties
 		void applyNodePropertiesChange(const ConductorProperties &before,
 					      const ConductorProperties &after);
 		void applyAgreedNodeProperties(const QList<ConductorProperties> &list);
+			/**
+				Copy into this the fields a node lets through as they
+				stand in @p from -- the voltage / protocol and the
+				drawing of the wire (@see applyNodePropertiesChange),
+				whatever they are. Where those fields say nothing of
+				the change that was made, applyNodePropertiesChange()
+				leaves them out; this takes them all, so that one
+				drawing is given to a set of wires however they stood
+				before (@see BridgeManager::writeInformation).
+			*/
+		void copyNodeProperties(const ConductorProperties &from);
 
 			/**
 				@brief sameValuesAs
