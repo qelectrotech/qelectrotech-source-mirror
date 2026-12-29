@@ -114,7 +114,7 @@ void ResourceUsageLabel::refresh()
 	const qint64 memory = memoryBytes();
 	if (memory >= 0) {
 		const qint64 limit = memoryLimit();
-		parts << figure(tr("RAM %1 MB").arg(QLocale().toString(memory / (1024 * 1024))),
+		parts << figure(tr("RAM %1 GB").arg(QLocale().toString(memory / (1024.0 * 1024 * 1024), 'f', 2)),
 				limit > 0 && memory >= limit * 0.8);
 	}
 	setText(parts.join(QStringLiteral("&nbsp;&nbsp;")));
