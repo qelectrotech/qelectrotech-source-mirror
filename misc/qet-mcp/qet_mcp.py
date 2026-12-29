@@ -4832,6 +4832,10 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
     }
     if len(findings) > limit:
         answer["truncated"] = len(findings) - limit
+    # Every row only the planned moves split, shown or past the limit: the
+    # fix verification needs them all (tool_layout_check takes it out).
+    answer["_split_rows"] = [(x["folio"], list(x.get("elements") or ()))
+                             for x in findings if x.get("after_fixes")]
     if unread:
         answer["unread_wires"] = unread[:limit]
         answer["note"] = (f"{len(unread)} wire(s) could not be read: both of their "
@@ -4862,6 +4866,7 @@ def tool_layout_check(binary: str, project: str, folio: int | None = None,
     if verify_fixes and answer.get("ok"):
         _verify_fixes(answer, binary, project, folio, style, max_shift,
                       elements_dir, timeout, verify_limit, verify_seconds)
+    answer.pop("_split_rows", None)
     return answer
 
 
@@ -4986,6 +4991,32 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
                                   "crossings": a[2]}}, b)
 
     report = {"score_before": base, "tried": 0, "dropped": 0}
+    # Each finding's own fix first, up to verify_limit: sorting the planned
+    # moves out folio by folio can take every second left.
+    tried = {}
+    for f in answer["findings"]:
+        fix = f.get("fix")
+        if not fix or fix.get("op") == "move_element":
+            continue
+        k = key(fix)
+        if k not in tried:
+            if len(tried) >= verify_limit or time.monotonic() > deadline:
+                f["fix_unverified"] = True
+                report["unverified"] = report.get("unverified", 0) + 1
+                continue
+            tried[k] = score_after([fix])
+            report["tried"] += 1
+        again = tried[k]
+        after = again["score"] if again else None
+        if after is None:           # the try did not run: say so, keep it
+            f["fix_unverified"] = True
+            report["unverified"] = report.get("unverified", 0) + 1
+        elif worse(again):
+            f.pop("fix")
+            f["fix_dropped"] = {"score_after": after}
+            report["dropped"] += 1
+        else:
+            f["fix_score_after"] = after
     if answer.get("fixes"):
         moves = answer["fixes"]
         again = score_after(moves)
@@ -5040,55 +5071,41 @@ def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir
                                     else {"untried": True})
             if gone:
                 _drop_unsplit_rows(answer, split)
-    tried = {}
-    for f in answer["findings"]:
-        fix = f.get("fix")
-        if not fix or fix.get("op") == "move_element":
-            continue
-        k = key(fix)
-        if k not in tried:
-            if len(tried) >= verify_limit or time.monotonic() > deadline:
-                f["fix_unverified"] = True
-                report["unverified"] = report.get("unverified", 0) + 1
-                continue
-            tried[k] = score_after([fix])
-            report["tried"] += 1
-        again = tried[k]
-        after = again["score"] if again else None
-        if after is None:           # the try did not run: say so, keep it
-            f["fix_unverified"] = True
-            report["unverified"] = report.get("unverified", 0) + 1
-        elif worse(again):
-            f.pop("fix")
-            f["fix_dropped"] = {"score_after": after}
-            report["dropped"] += 1
-        else:
-            f["fix_score_after"] = after
     answer["fixes_verified"] = report
 
 
 def _drop_unsplit_rows(answer: dict, split: int) -> None:
     """After planned moves are dropped: a row in line as drawn that only the
     plan split ("after_fixes") is no longer split when none of its symbols
-    still has a move, and its finding goes. With every move gone, so do the
-    rows not shown (past the limit)."""
+    on its folio still has a move, and its finding goes; so do such rows
+    not shown (past the limit) from the count. Findings count folios from
+    1, moves from 0."""
     if not split:
         return
-    moved = {mv.get("element") for mv in answer.get("fixes") or []}
+    moved = {(mv.get("folio"), mv.get("element")) for mv in answer.get("fixes") or []}
+    moved_any = {e for _, e in moved}
+
+    def unsplit(folio, elements) -> bool:
+        if folio is None:
+            return not moved_any.intersection(elements or ())
+        return not any((folio - 1, e) in moved for e in elements or ())
     gone = [f for f in answer["findings"] if f.get("after_fixes")
-            and not moved.intersection(f.get("elements") or [])]
-    if not gone and answer.get("fixes"):
-        return
+            and unsplit(f.get("folio"), f.get("elements"))]
     answer["findings"] = [f for f in answer["findings"]
                           if not any(f is g for g in gone)]
     shown = sum(1 for f in answer["findings"] if f.get("after_fixes"))
-    removed = len(gone)
+    rows = answer.get("_split_rows")
     if not answer.get("fixes"):
         removed = split - shown         # every such row, shown or not
-        if answer.get("truncated"):
-            answer["truncated"] = max(0, answer["truncated"] - (removed - len(gone)))
-            if not answer["truncated"]:
-                answer.pop("truncated")
+    elif rows is not None:
+        removed = sum(1 for folio, elements in rows if unsplit(folio, elements))
+    else:
+        removed = len(gone)
+    hidden = removed - len(gone)
+    if hidden > 0 and answer.get("truncated"):
+        answer["truncated"] = max(0, answer["truncated"] - hidden)
+        if not answer["truncated"]:
+            answer.pop("truncated")
     summary = answer.get("summary") or {}
     for k in ("neighbours_out_of_line", "warnings"):
         if k in summary:
@@ -7108,7 +7125,10 @@ TOOLS = [
                        "marked \"fix_unverified\"; \"fixes_verified\" counts them. "
                        "Read-only, "
                        "nothing is saved; one QElectroTech launch, plus two per fix "
-                       "tried (verify_fixes false skips them).",
+                       "tried: each finding's own fix (up to verify_limit) first, then "
+                       "\"fixes\" once, and once a folio when that is worse; two more "
+                       "for a file with shapes saved without a uuid (verify_fixes "
+                       "false skips them all).",
         "inputSchema": {
             "type": "object",
             "properties": {

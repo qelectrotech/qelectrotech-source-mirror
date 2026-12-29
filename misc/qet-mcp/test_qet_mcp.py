@@ -4884,14 +4884,20 @@ class LayoutFixVerification(unittest.TestCase):
 
     def moves_check(self, moves, bad, shapes_without_uuid=False, resaved=None,
                     fail=lambda ops: False, extra=(), warnings=0, own_split=0, same_score=False, score_of=None,
-                    **kw):
+                    first_more=None, tick=0, **kw):
         """Planned moves only; a try is worse when it holds a move in bad, and
         does not run when fail(ops) says so."""
         first = {"ok": True, "score": 90,
                  "summary": {"score_exact": 90.0, "warnings": warnings, "crossings": 0},
                  "fixes": moves, "findings": [{"rule": "avoidable_bend", "fix": dict(mv)}
                                               for mv in moves] + list(extra)}
+        for k, v in (first_more or {}).items():
+            if k == "summary":
+                first["summary"].update(v)
+            else:
+                first[k] = v
         tries = []
+        now = [0.0]
 
         def check(binary, project, *a):
             if project == str(self.qet):
@@ -4901,15 +4907,16 @@ class LayoutFixVerification(unittest.TestCase):
             return tries[-1]
 
         def edit(binary, project, ops, output, **k):
-            hit = sum(mv["element"] in bad for mv in ops)
+            now[0] += tick
+            hit = sum(mv.get("element") in bad for mv in ops)
             score = (first["score"] if same_score else 95) - 15 * hit
             if score_of:
-                score = score_of([mv["element"] for mv in ops])
+                score = score_of([mv.get("element") for mv in ops])
             tries.append({"ok": True, "score": score,
                           "summary": {"score_exact": float(score),
                                       "warnings": warnings + own_split, "crossings": 0,
                                       "rows_split_by_fixes": own_split}})
-            if fail([mv["element"] for mv in ops]):
+            if fail([mv.get("element") for mv in ops]):
                 return {"ok": False}
             Path(output).write_text("x", encoding="utf-8")
             return {"ok": True}
@@ -4921,7 +4928,9 @@ class LayoutFixVerification(unittest.TestCase):
                 mock.patch.object(m, "tool_edit", edit), \
                 mock.patch.object(m, "_resave", resave), \
                 mock.patch.object(m, "_shapes_without_uuid",
-                                  lambda *a: shapes_without_uuid):
+                                  lambda *a: shapes_without_uuid), \
+                mock.patch.object(m.time, "monotonic",
+                                  (lambda: now[0]) if tick else m.time.monotonic):
             return m.tool_layout_check("qet", str(self.qet), **kw), tries
 
     @staticmethod
@@ -5009,15 +5018,56 @@ class LayoutFixVerification(unittest.TestCase):
 
     def test_a_row_only_a_dropped_move_split_goes(self):
         moves = [self.move(0, "A"), self.move(1, "B")]
-        rows = [{"rule": "neighbours_out_of_line", "elements": ["A", "X"],
+        rows = [{"rule": "neighbours_out_of_line", "folio": 1, "elements": ["A", "X"],
                  "after_fixes": True},
-                {"rule": "neighbours_out_of_line", "elements": ["B", "Y"],
+                {"rule": "neighbours_out_of_line", "folio": 2, "elements": ["B", "Y"],
                  "after_fixes": True}]
         r, _ = self.moves_check(moves, {"A"}, extra=rows, warnings=2)
         kept = [f["elements"] for f in r["findings"] if f.get("after_fixes")]
         self.assertEqual(kept, [["B", "Y"]])
         self.assertEqual(r["summary"]["warnings"], 1)
         self.assertEqual(r["summary"]["rows_split_by_fixes"], 1)
+
+    def test_a_row_past_the_limit_on_a_dropped_folio_goes(self):
+        """Folio 2's moves split a row not shown (past the limit) and are
+        dropped, folio 1's are kept: the row is no longer counted."""
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        more = {"summary": {"warnings": 1, "neighbours_out_of_line": 1,
+                            "rows_split_by_fixes": 1},
+                "truncated": 1, "_split_rows": [(2, ["B", "Y"])]}
+        r, _ = self.moves_check(moves, {"B"}, own_split=1, first_more=more)
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A"])
+        self.assertEqual((r["summary"]["warnings"], r["summary"]["neighbours_out_of_line"],
+                          r["summary"]["rows_split_by_fixes"]), (0, 0, 0))
+        self.assertNotIn("truncated", r)
+        self.assertNotIn("_split_rows", r)
+
+    def test_a_row_is_matched_to_moves_by_folio_too(self):
+        """Folio 2 is a copy of folio 1, same uuids: folio 2's moves are
+        dropped, so its row is no longer split, though folio 1 moves A."""
+        moves = [self.move(0, "A"), self.move(1, "A")]
+        row = {"rule": "neighbours_out_of_line", "folio": 2, "elements": ["A", "Y"],
+               "after_fixes": True}
+        seen = []
+
+        def score(e):
+            seen.append(e)
+            return 95 if len(seen) == 2 else 80     # only folio 1 alone is better
+        r, _ = self.moves_check(moves, set(), extra=[row], warnings=1, score_of=score)
+        self.assertEqual([mv["folio"] for mv in r["fixes"]], [0])
+        self.assertFalse([f for f in r["findings"] if f.get("after_fixes")])
+        self.assertEqual(r["summary"]["rows_split_by_fixes"], 0)
+
+    def test_route_fixes_are_tried_before_the_folios_are_sorted(self):
+        """10 s a try, 25 s in all: sorting three folios out would use it
+        all, and the route fix would be kept without a try."""
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
+        route = {"rule": "extra_bends",
+                 "fix": {"op": "route_conductor", "folio": 0, "conductor": "b"}}
+        r, _ = self.moves_check(moves, {"C"}, extra=[route], tick=10, verify_seconds=25)
+        bends = r["findings"][-1]
+        self.assertNotIn("fix_unverified", bends)
+        self.assertEqual(bends["fix_score_after"], 95)
 
     def test_shapes_without_uuid_judge_against_a_resaved_copy(self):
         """The copy reads lower (its shapes now have a type): a try that

@@ -510,7 +510,8 @@ one edit) and each finding's own route fix to temporary copies and scores them
 again. A fix that lowers the score (before rounding), or keeps it
 and adds warnings or crossings, is taken out (`fix_dropped`, with the score
 it gave); `fixes_verified` counts what was tried. Up to `verify_limit` (8)
-findings' fixes are tried within `verify_seconds` (60); later ones, and any
+findings' fixes are tried within `verify_seconds` (60), before the planned
+moves are sorted out; later ones, and any
 whose try could not run, are kept and marked `fix_unverified`. A finding's
 move is one of `fixes` and is judged with them, not on its own. When `fixes`
 together score worse, they are tried again a folio at a time, each against
@@ -518,8 +519,9 @@ the moves kept so far, and only the folios whose moves make it worse lose them
 (`fixes_dropped`). A folio not tried (out of `verify_seconds`, or its try did
 not run) is part of a set measured worse, so it loses its moves too, marked
 `"untried"` and counted in `dropped_untried`. A file with shapes
-saved without a uuid is judged against a re-saved copy. Each try is two
-launches of QElectroTech: about 2 s on a small project, minutes on a large
+saved without a uuid is judged against a re-saved copy (two more launches).
+Each try is two launches of QElectroTech, and `fixes` take one try, plus one a
+folio when they score worse, whatever `verify_limit` says: about 2 s on a small project, minutes on a large
 one, so `verify_fixes: false` skips it. Over the 27 shipped examples, no fix
 that came back lowered a score; 10 of them had been offered at least one
 that did (measured 2026-12-28; the slowest check, with its tries, took 85 s).
