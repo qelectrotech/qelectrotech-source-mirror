@@ -38,6 +38,8 @@
 #include "../materiallist/partsearch.h"
 
 #include <QAbstractItemView>
+#include <QCheckBox>
+#include <QFileInfo>
 #include <QCompleter>
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -52,6 +54,8 @@
 #include <QStandardItemModel>
 #include <QUndoCommand>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace
 {
@@ -272,6 +276,18 @@ PlaceLabelPartDialog::PlaceLabelPartDialog(Element *symbol, QWidget *parent) :
 	part_row->addWidget(m_part, 1);
 	part_row->addWidget(choose);
 	form->addRow(tr("Part number"), part_row);
+	m_suitable = FindPartDialog::suitingRows(m_data, m_symbol);
+	m_suits = new QCheckBox(tr("Suits this symbol"), this);
+	m_suits->setObjectName(QStringLiteral("placePartSuits"));
+	m_suits->setEnabled(!m_suitable.isEmpty());
+	m_suits->setChecked(!m_suitable.isEmpty());
+	m_suits->setToolTip(m_suitable.isEmpty()
+		? tr("No device type lists this symbol: every part is offered")
+		: tr("Offers the parts whose device type draws this symbol. Unchecked, every part is offered."));
+	form->addRow(QString(), m_suits);
+	connect(m_suits, &QCheckBox::toggled, this, [this]() {
+		if (m_part->hasFocus()) suggest(m_part->text());
+	});
 
 	m_info = new QLabel(this);
 	m_info->setObjectName(QStringLiteral("placePartInfo"));
@@ -334,8 +350,12 @@ void PlaceLabelPartDialog::suggest(const QString &text)
 		m_completer->popup()->hide();
 		return;
 	}
-	const QList<int> found = PartSearch::rank(m_data.records, wanted, SuggestionCount, m_used);
+	const bool suits = m_suits->isChecked();
+	const QList<int> found = PartSearch::rank(m_data.records, wanted,
+											  suits ? -1 : SuggestionCount, m_used);
 	for (int index : found) {
+		if (suits && !m_suitable.contains(index)) continue;
+		if (m_suggestions->rowCount() == SuggestionCount) break;
 		const MaterialRecord &record = m_data.records.at(index);
 		const QString number = PartSearch::partNumber(record);
 		QStringList columns{number};
@@ -411,6 +431,7 @@ void PlaceLabelPartDialog::choosePart()
 	}
 	const QString label = m_symbol ? resolvedLabel(m_symbol, m_label->text()) : QString();
 	FindPartDialog dialog(m_data, m_symbol, label, m_used, this);
+	dialog.setSuits(m_suits->isChecked());
 	if (m_record.values.isEmpty()) dialog.setSearchText(m_part->text().trimmed());
 	if (dialog.exec() != QDialog::Accepted) return;
 	m_record = dialog.selectedRecord();
@@ -441,6 +462,9 @@ void PlaceLabelPartDialog::showPart()
 			lines << tr("Part: %1").arg(pins.names.join(QLatin1Char(' ')));
 	}
 	m_info->setText(lines.join(QLatin1Char('\n')));
+		//As high as its lines: the pins are the last of them
+	const int height_wanted = layout()->totalHeightForWidth(width());
+	if (height_wanted > height()) resize(width(), height_wanted);
 }
 
 /**
@@ -676,6 +700,16 @@ PlaceLabelPartDialog::Pins PlaceLabelPartDialog::pinsFor(Element *symbol, const 
 			for (int part_drawn : std::as_const(drawn)) free.removeAll(part_drawn);
 		}
 	}
+		//The parts drawn with this very symbol, when the type has any: an
+		//NO contact never takes the pins of an NC one, nor of the coil
+	const QString file = QFileInfo(symbol->location().toString()).fileName();
+	const auto drawn_so = [&file](const DeviceType::Part &p) {
+		return std::any_of(p.symbols.cbegin(), p.symbols.cend(), [&file](const DeviceType::Symbol &way) {
+			return QFileInfo(way.location).fileName() == file;
+		});
+	};
+	if (!file.isEmpty() && std::any_of(type.parts.cbegin(), type.parts.cend(), drawn_so))
+		free.removeIf([&](int i) {return !drawn_so(type.parts.at(i));});
 	const QStringList names = namesOf(symbol);
 	for (int i : std::as_const(free)) {
 		const DeviceType::Part &p = type.parts.at(i);

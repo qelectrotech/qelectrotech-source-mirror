@@ -287,6 +287,15 @@ void FindPartDialog::setSearchText(const QString &text)
 	m_search->setText(text);
 }
 
+/**
+	Show only the parts which suit the symbol, or all of them; without
+	effect when none does
+*/
+void FindPartDialog::setSuits(bool suits)
+{
+	m_suits->setChecked(suits && m_any_suits);
+}
+
 QString FindPartDialog::facetValue(const MaterialRecord &record, Facet facet)
 {
 	if (facet == Category) return PartCategory::categoryOf(record);

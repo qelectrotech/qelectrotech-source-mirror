@@ -22,8 +22,10 @@
 
 #include <QDialog>
 #include <QPointer>
+#include <QSet>
 
 class Element;
+class QCheckBox;
 class QCompleter;
 class QLabel;
 class QModelIndex;
@@ -123,6 +125,9 @@ class PlaceLabelPartDialog : public QDialog
 		QStandardItemModel *m_suggestions = nullptr;
 		MaterialListData m_data;
 		QStringList m_used;
+			/// The rows of m_data whose device type draws the symbol
+		QSet<int> m_suitable;
+		QCheckBox *m_suits = nullptr;
 		MaterialRecord m_record;
 };
 

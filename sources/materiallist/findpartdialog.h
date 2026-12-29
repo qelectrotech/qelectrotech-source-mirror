@@ -90,6 +90,7 @@ class FindPartDialog : public QDialog
 		MaterialRecord selectedRecord() const;
 		QString partNumber() const;
 		void setSearchText(const QString &text);
+		void setSuits(bool suits);
 		Filter filter() const {return m_filter;}
 		int resultCount() const {return m_results.size();}
 
