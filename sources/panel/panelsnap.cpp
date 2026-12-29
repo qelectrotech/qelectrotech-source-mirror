@@ -17,19 +17,21 @@
 */
 #include "panelsnap.h"
 
-#include "panelbuilder.h"
 #include "panelfootprint.h"
 #include "panellayout.h"
+#include "../dataBase/projectdatabase.h"
 #include "../diagram.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
 #include "../qetinformation.h"
+#include "../qetproject.h"
 
 #include <QApplication>
 #include <QGraphicsObject>
 #include <QPainter>
 #include <QPointer>
 #include <QSettings>
+#include <QSqlQuery>
 #include <QTransform>
 #include <QUuid>
 
@@ -42,6 +44,7 @@ const QString setting = QStringLiteral("diagrameditor/snap_panel_devices");
 	/// the drag under way: the mouse drags one item at a time
 QList<PanelSnap::Surface> s_surfaces;
 QPointer<Diagram> s_diagram;
+QGraphicsItem *s_item = nullptr;    ///< compared only, never used
 
 /**
 	@brief What holds the device dragged: drawn over the folio during the
@@ -101,21 +104,65 @@ void showGuides(const QList<QLineF> &lines)
 	s_guides->setLines(lines);
 }
 
-	/// the rail axis of the device of the schematic @p footprint stands for,
-	/// from where Place devices takes it; 0 when it has none
-double railAxisMm(Element *footprint)
+	/// a device Place devices would take: not one of a layout
+bool isScheduled(Element *e, const QString &label)
 {
+	return (e->linkType() == Element::Simple || e->linkType() == Element::Master)
+			&& e->actualLabel().trimmed() == label;
+}
+
+	/// the device of the schematic @p footprint stands for, by its uuid,
+	/// else by its label. The drag waits for it, so of the folios not built
+	/// yet (lazy folios) only the one that holds it is built
+Element *deviceOf(Element *footprint)
+{
+	QETProject *project = footprint->diagram()->project();
 	const auto info = footprint->elementInformations();
 	const QUuid source(info.value(QStringLiteral("panel_source_uuid")).toString());
-	const QString label = info.value(QStringLiteral("panel_of")).toString();
-	if (source.isNull() && label.isEmpty()) return 0;
-	const bool linked = PanelFootprint::enabled() && !source.isNull();
-	for (const PanelBuilder::Candidate &c : PanelBuilder::candidates(footprint->diagram()))
-		if (linked ? c.element->uuid() == source : c.label == label)
-				// sizes from its informations hide no axis of the Parts tab
-			return c.rail_axis_mm > 0 ? c.rail_axis_mm
-									  : PanelLayout::infoNumber(c.element, QETInformation::ELMT_RAIL_AXIS);
-	return 0;
+	if (!project) return nullptr;
+	if (!source.isNull())
+		if (Element *device = project->buildSymbol(source)) return device;
+	const QString label = info.value(QStringLiteral("panel_of")).toString().trimmed();
+	if (label.isEmpty()) return nullptr;
+	for (Diagram *folio : project->builtFolios()) {
+		if (!PanelLayout::surfaces(folio).isEmpty()) continue;
+		for (Element *e : folio->elements())
+			if (isScheduled(e, label)) return e;
+	}
+	if (!project->unloadedFolioCount()) return nullptr;
+	QSqlQuery query = project->dataBase()->newQuery();
+	query.prepare(QStringLiteral(
+			"SELECT e.uuid FROM element e JOIN element_info ei ON ei.element_uuid = e.uuid "
+			"JOIN diagram d ON d.uuid = e.diagram_uuid "
+			"WHERE ei.label = :label AND e.type IN ('simple', 'master') ORDER BY d.pos"));
+	query.bindValue(QStringLiteral(":label"), label);
+	QList<QUuid> found;
+	if (query.exec())
+		while (query.next()) found << QUuid(query.value(0).toString());
+	for (const QUuid &uuid : std::as_const(found)) {
+		Element *e = project->buildSymbol(uuid);
+		if (e && isScheduled(e, label) && PanelLayout::surfaces(e->diagram()).isEmpty()) return e;
+	}
+	return nullptr;
+}
+
+	/// the rail axis of the device @p footprint stands for, from the place
+	/// Place devices takes its sizes from; 0 when it has none
+double railAxisMm(Element *footprint)
+{
+	Element *device = deviceOf(footprint);
+	if (!device) return 0;
+	const auto sized = [device](const QStringList &keys) {
+		return std::any_of(keys.cbegin(), keys.cend(),
+						   [device](const QString &key) {return PanelLayout::infoNumber(device, key) > 0;});
+	};
+	const double article = PanelLayout::infoNumber(device, QETInformation::ELMT_RAIL_AXIS);
+	const bool from_parts = sized({QETInformation::ELMT_WIDTH, QETInformation::ELMT_HEIGHT, QETInformation::ELMT_DEPTH})
+			&& (PanelFootprint::enabled()
+				|| !sized({QStringLiteral("width_mm"), QStringLiteral("height_mm"), QStringLiteral("depth_mm")}));
+	const double own = PanelLayout::infoNumber(device, QStringLiteral("rail_axis_mm"));
+		// sizes from its informations hide no axis of the Parts tab
+	return from_parts || own <= 0 ? article : own;
 }
 
 	/// a device drilled onto the mounting plate, not one for a rail
@@ -153,6 +200,7 @@ void PanelSnap::begin(QGraphicsItem *item)
 	end();
 	if (!enabled()) return;
 	if (auto *device = dynamic_cast<Element *>(item)) {
+		s_item = item;
 		s_diagram = device->diagram();
 		s_surfaces = surfacesFor(device);
 	}
@@ -163,6 +211,12 @@ void PanelSnap::end()
 	s_surfaces.clear();
 	showGuides({});
 	s_diagram.clear();
+	s_item = nullptr;
+}
+
+void PanelSnap::left(QGraphicsItem *item)
+{
+	if (s_item && s_item == item) end();
 }
 
 QList<QLineF> PanelSnap::guides()

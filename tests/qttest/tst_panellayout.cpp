@@ -2211,6 +2211,73 @@ private slots:
 		drag(QPointF(edge + 3, middle - 45 + 4));
 		QVERIFY(near(moved->pos().y(), middle - 45));
 		undo();
+
+			// deleted with the button still down: no release comes, the
+			// lines go with the device
+		PanelSnap::begin(moved);
+		QPointF at;
+		QVERIFY(PanelSnap::snap(QPointF(edge + 3, middle - 45 + 4), &at));
+		QVERIFY(!PanelSnap::guides().isEmpty());
+		m_folio->removeItem(moved);
+		QVERIFY(PanelSnap::guides().isEmpty());
+		QVERIFY(!PanelSnap::snap(QPointF(edge + 3, middle - 45 + 4), &at));
+		m_folio->addItem(moved);
+	}
+
+		/// The first drag builds the folio of the device dragged, if it is
+		/// not built yet, and no other: with its uuid and with its label
+	void dragBuildsOneFolio()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("lazy.qet"));
+		QUuid by_uuid, by_label;
+		{
+			QETProject project;
+			m_folio = project.addNewDiagram();
+			auto *plate = surface();
+			QVERIFY(plate);
+			const auto put = [&](const QString &label, const QUuid &source, double x) {
+				QDomDocument doc;
+				auto *e = PanelBuilder::addDevice(m_folio, PanelBuilder::deviceDefinition(
+					doc, label, label, 45, 90, 0, 1, label), label, QPointF(x, 100));
+				if (!e) return QUuid();
+				auto info = e->elementInformations();
+				if (!source.isNull()) info.addValue("panel_source_uuid", source.toString());
+				e->setElementInformations(info);
+				return e->uuid();
+			};
+			for (int i = 0; i < 4; ++i) {
+				auto *device = symbol(project.addNewDiagram(), QStringLiteral("LZ%1").arg(i), {20, 20});
+				QVERIFY(device);
+				auto info = device->elementInformations();
+				info.addValue(QETInformation::ELMT_WIDTH, "45");
+				info.addValue(QETInformation::ELMT_HEIGHT, "90");
+				info.addValue(QETInformation::ELMT_RAIL_AXIS, QString::number(20 + i));
+				device->setElementInformations(info);
+				if (i == 1) by_uuid = put(QStringLiteral("LZ1"), device->uuid(), 100);
+				if (i == 2) by_label = put(QStringLiteral("LZ2"), QUuid(), 200);
+			}
+			QVERIFY(!by_uuid.isNull() && !by_label.isNull());
+			project.setFilePath(path);
+			QVERIFY(project.write().isOk());
+		}
+		m_folio = nullptr;
+		const QByteArray eager = qgetenv("QET_EAGER_FOLIOS");
+		const auto restore = qScopeGuard([&] { if (!eager.isNull()) qputenv("QET_EAGER_FOLIOS", eager); });
+		qunsetenv("QET_EAGER_FOLIOS");
+		QETProject project(path);
+		Element *first = project.buildSymbol(by_uuid), *second = project.buildSymbol(by_label);
+		QVERIFY(first && second);
+		const int unbuilt = project.unloadedFolioCount();
+		QVERIFY(unbuilt >= 3);
+		const auto axis = [](Element *e) {
+			const auto surfaces = PanelSnap::surfacesFor(e);
+			return surfaces.isEmpty() ? 0. : surfaces.first().axis - surfaces.first().device.top();
+		};
+		QCOMPARE(axis(first), 21.);
+		QCOMPARE(project.unloadedFolioCount(), unbuilt - 1);
+		QCOMPARE(axis(second), 22.);
+		QCOMPARE(project.unloadedFolioCount(), unbuilt - 2);
 	}
 
 	void menu()

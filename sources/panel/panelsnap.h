@@ -58,6 +58,9 @@ class PanelSnap
 		static bool snap(const QPointF &expected, QPointF *pos);
 			/// the drag is over: the lines go
 		static void end();
+			/// @p item left its folio (deleted during the drag, say): no
+			/// release will come, so a drag of it ends here
+		static void left(QGraphicsItem *item);
 			/// the lines shown now, in the scene; none when nothing holds
 		static QList<QLineF> guides();
 
