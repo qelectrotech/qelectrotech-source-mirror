@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <QtTest>
+#include <QApplication>
+#include <QDialog>
 #include <QDomDocument>
+#include <QMenu>
 #include <QPushButton>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QUuid>
 
 #include "ElementsCollection/elementslocation.h"
@@ -21,6 +25,7 @@
 #include "qetresult.h"
 #include "ui/elementarticleswidget.h"
 #include "ui/elementinfopartwidget.h"
+#include "ui/elementpropertieswidget.h"
 
 // A placed symbol takes a part of its device type: the part's terminals, on
 // a project copy of its own drawing or on the type's, keeping its wires.
@@ -341,6 +346,74 @@ private slots:
 		ElementArticlesWidget without(symbol);
 		without.updateUi();
 		QVERIFY(without.findChild<QPushButton *>(QStringLiteral("deviceTypeSymbolButton"))->isHidden());
+	}
+
+		//The buttons of the Parts tab may replace the symbol, and the window
+		//showing it closes: what was typed on its other tabs is kept
+	void theButtonsKeepWhatIsTypedOnTheOtherTabs_data()
+	{
+		QTest::addColumn<QString>("button_name");
+		QTest::newRow("set this symbol") << QStringLiteral("deviceTypeSymbolButton");
+		QTest::newRow("change the type") << QStringLiteral("deviceTypeChangeButton");
+	}
+
+	void theButtonsKeepWhatIsTypedOnTheOtherTabs()
+	{
+		QFETCH(QString, button_name);
+		const auto field = [](QWidget *in, const QString &key) {
+			for (ElementInfoPartWidget *row : in->findChildren<ElementInfoPartWidget *>())
+				if (row->key() == key) return row;
+			return static_cast<ElementInfoPartWidget *>(nullptr);
+		};
+		const bool choose = button_name == QLatin1String("deviceTypeSymbolButton");
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *symbol = place(folio, define(project, QStringLiteral("coil"), QStringLiteral("master"), 2),
+								QString(), QPointF(100, 100));
+		const DeviceType type = contactor();
+		project.setDeviceType(type);
+
+		auto *dialog = new QDialog;
+		auto *properties = new ElementPropertiesWidget(symbol, dialog);
+		auto *label = field(properties, QStringLiteral("label"));
+		auto *model = field(properties, QStringLiteral("device_type"));
+		auto *button = properties->findChild<QPushButton *>(button_name);
+		QVERIFY(label && model && button);
+		label->setText(QStringLiteral("K99"));
+		model->setText(type.name);
+		QVERIFY(symbol->elementInformations().value(QStringLiteral("label")).toString().isEmpty());
+
+			//The menu of the parts, or the list of the types
+		bool answered = false;
+		QTimer::singleShot(0, dialog, [&answered, choose]() {
+			if (choose) {
+				auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+				if (!menu) return;
+				answered = true;
+				menu->setActiveAction(menu->actions().constFirst());
+				QTest::keyClick(menu, Qt::Key_Return);
+			} else if (auto *chooser = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+				answered = true;
+				chooser->reject();
+			}
+		});
+		button->click();
+		QVERIFY(answered);
+
+		Element *now = nullptr;
+		for (Element *element : folio->elements()) now = element;
+		QVERIFY(now);
+		if (choose) {
+			QVERIFY(now != symbol);
+			QCOMPARE(pins(now), QStringList({QStringLiteral("A1"), QStringLiteral("A2")}));
+		}
+		QCOMPARE(now->elementInformations().value(QStringLiteral("device_type")).toString(), type.name);
+		QCOMPARE(now->elementInformations().value(QStringLiteral("label")).toString(), QStringLiteral("K99"));
+		delete dialog;
+
+		while (project.undoStack()->canUndo()) project.undoStack()->undo();
+		QCOMPARE(folio->elements().size(), 1);
+		QVERIFY(symbol->elementInformations().value(QStringLiteral("label")).toString().isEmpty());
 	}
 
 		//A Device type field naming a type of the user's library (a part
