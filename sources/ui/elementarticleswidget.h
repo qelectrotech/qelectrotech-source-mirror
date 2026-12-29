@@ -103,6 +103,7 @@ class ElementArticlesWidget : public AbstractElementPropertiesEditorWidget
 		ElementInfoPartWidget *partForKey(const QString &key) const;
 		void updateTypeRow();
 		void bringTypeNow();
+		void saveFields();
 		void chooseTypeSymbol();
 		void changeType();
 		DeviceType typeToBring(const DiagramContext &info) const;
