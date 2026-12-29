@@ -4683,7 +4683,7 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
             # the symbol has lines (not a picture alone)
             beside = a[0] in ("wire", "cable") and bool(s.get("outline"))
             if (not own and not beside and body
-                    and _overlap(a[3], body, 1.0)):
+                    and _overlap(a[3], body, min(1.0, 0.49 * _thinnest(a[3])))):
                 overlap(a, None, s["uuid"], over="symbol", text_a=ident(a),
                         element=s["uuid"], label=s["label"])
             # On or touching a line the symbol draws, its own included:
@@ -4706,11 +4706,14 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
         if not a[4] and a[0] != "cable":
             mine = set(ends_of.get(a[1], ())) if a[0] == "wire" else set()
             for w in wires:
-                if a[0] == "wire" and (w["uuid"] == a[1]
-                                       or mine & set(ends_of.get(w["uuid"], ()))):
-                    continue
-                if any(_segment_through(p, q, a[3], min(1.0, 0.49 * _thinnest(a[3])))
-                       for p, q in _segments(w)):
+                # Its own wire, and the wires sharing a terminal with it,
+                # may graze the number beside them; one through its middle
+                # (a number dragged onto the line) strikes it out all the same
+                near = a[0] == "wire" and (w["uuid"] == a[1]
+                                          or mine & set(ends_of.get(w["uuid"], ())))
+                margin = (0.25 * _thinnest(a[3]) if near
+                          else min(1.0, 0.49 * _thinnest(a[3])))
+                if any(_segment_through(p, q, a[3], margin) for p, q in _segments(w)):
                     overlap(a, None, w["uuid"], over="wire", text_a=ident(a),
                             conductor=w["uuid"])
                     break

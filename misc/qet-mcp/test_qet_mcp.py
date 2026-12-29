@@ -4682,6 +4682,23 @@ class SheetLayoutRules(unittest.TestCase):
         b["num"] = "x"
         self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
 
+    def test_a_wire_number_dragged_onto_its_own_wire(self):
+        """Beside its wire, grazing it: fine. Across its middle: struck out."""
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 99.5, "top": 95, "right": 120, "bottom": 104}
+        self.assertEqual(self.findings(conductors=[a]), [])
+        a["tbox"] = {"left": 92, "top": 95, "right": 108, "bottom": 104}
+        self.assertEqual([(f["over"], f["conductor"]) for f in self.findings(conductors=[a])],
+                         [("wire", "A")])
+
+    def test_a_thin_text_inside_another_symbols_body(self):
+        """A "-" under 1 px tall in the middle of another symbol's body."""
+        other = _two_term("B", 300, 300, w=40)
+        own = _two_term("A", 200, 300, texts=[_stext(0, "function", 280, 290, 320, 310)])
+        own["texts"][0]["box"]["ink"] = {"left": 295, "top": 299.2, "right": 305, "bottom": 300.1}
+        self.assertEqual([(f["over"], f["element"]) for f in self.findings([own, other])],
+                         [("symbol", "B")])
+
     def test_unresolved_ends_are_no_shared_terminal(self):
         a = _wire("A", "S", "T", [(100, 50), (100, 150)])
         a["ends"] = ["?", "T terminal 0"]
@@ -4697,9 +4714,13 @@ class SheetLayoutRules(unittest.TestCase):
         found = self.findings(conductors=[a, b])
         self.assertEqual([(f["over"], f["text_a"], f["conductor"]) for f in found],
                          [("wire", {"conductor": "A"}, "B")])
-        # a wire joined to it (one potential, a branch) is not
+        # a wire joined to it (a branch from its terminal) grazing its edge
+        # is not; through its middle it is
         b["ends"] = ["S terminal 1", "V terminal 0"]
+        b["path"] = [{"x": 80, "y": 96}, {"x": 200, "y": 96}]
         self.assertEqual(self.findings(conductors=[a, b]), [])
+        b["path"] = [{"x": 80, "y": 100}, {"x": 200, "y": 100}]
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["wire"])
 
     def test_a_text_on_a_slanted_or_round_line(self):
         self.assertTrue(m._line_touches((0, 0), (100, 100), (45, 45, 60, 50)))

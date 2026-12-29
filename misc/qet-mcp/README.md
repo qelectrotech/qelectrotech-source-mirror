@@ -499,7 +499,7 @@ texts and cable texts are not checked, and symbol texts are estimated from
 their boxes. A cable's texts are not checked against the wires it crosses,
 and one cable's text on another's is reported without lowering the score.
 A wire or cable text is judged against a symbol's drawn lines, not the
-inside of its pictures or filled shapes, and a text turned at a slant (not
+inside of its pictures or filled shapes, nor a PLC symbol's table, and a text turned at a slant (not
 a quarter turn) is left out, as turned free texts are.
 
 **What a drawing office would send back.** Straight wires are not enough

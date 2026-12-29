@@ -6995,7 +6995,8 @@ QVariantList QetScriptApi::conductorPath(int folioIndex, const QString &conducto
 	square), each polygon as the line through its points, and circles,
 	ellipses and arcs as short straight pieces. Texts are not lines: see
 	elementTextGeometry(). Turns and mirrors are those of the symbol.
-	The shapes at the ends of a line (arrows, dots) are not included.
+	The shapes at the ends of a line (arrows, dots) and a PLC symbol's
+	table, which is drawn when shown, are not included.
 	Parts that show nothing on paper (no pen or a white one, and no
 	fill) and the boxes of pictures are left out.
 	@return a list of [x1, y1, x2, y2], empty if the element is not found
