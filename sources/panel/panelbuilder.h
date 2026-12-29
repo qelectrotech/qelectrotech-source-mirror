@@ -104,6 +104,8 @@ class PanelBuilder
 				/// its main article (Parts tab)
 			Sizes information, parts;
 			bool from_parts = false;    ///< they come from the main article
+				/// a size in one of the two is no plain number ("57,5 mm")
+			bool unreadable = false;
 
 			Sizes sizes() const {return {width_mm, height_mm, depth_mm, rail_axis_mm};}
 				/// size @p i, in the order of Sizes, is in both places with
@@ -126,7 +128,8 @@ class PanelBuilder
 			/// rail_axis_mm taken away, one undo step on @p diagram. A size
 			/// that is 0 leaves the one of the article as it is, and where
 			/// the article has none the information is moved: no size is
-			/// lost. A device without such informations is left alone.
+			/// lost. A device without such informations is left alone, and so
+			/// is one with a size that is no plain number.
 			/// @return the devices changed
 		static int moveSizesToParts(Diagram *diagram, const QList<Candidate> &devices);
 			/// the devices as rectangles of their size onto the DIN rails of

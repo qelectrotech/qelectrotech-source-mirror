@@ -88,6 +88,19 @@ PanelBuilder::Sizes sizesOf(Element *e, const QStringList &keys)
 	return {size(keys.at(0)), size(keys.at(1)), size(keys.at(2)), size(keys.at(3))};
 }
 
+	/// a size of @p e is written, but not as a plain number: "57,5 mm"
+bool hasUnreadableSize(Element *e)
+{
+	const auto info = e->elementInformations();
+	for (const QString &key : ownSizeKeys() + partSizeKeys()) {
+		QString value = info.value(key).toString().trimmed();
+		bool ok = false;
+		value.replace(QLatin1Char(','), QLatin1Char('.')).toDouble(&ok);
+		if (!ok && !value.isEmpty()) return true;
+	}
+	return false;
+}
+
 	/// width of a 35 mm DIN rail (EN 60715)
 const double kRailWidthMm = 35;
 
@@ -350,6 +363,7 @@ QList<PanelBuilder::Candidate> PanelBuilder::candidates(Diagram *diagram)
 				// the rail axis.
 			c.information = sizesOf(e, ownSizeKeys());
 			c.parts = sizesOf(e, partSizeKeys());
+			c.unreadable = hasUnreadableSize(e);
 			c.from_parts = !c.parts.isNull() && (sync || c.information.isNull());
 			const Sizes &from = c.from_parts ? c.parts : c.information;
 			c.width_mm = from.width_mm;
@@ -377,7 +391,8 @@ int PanelBuilder::moveSizesToParts(Diagram *diagram, const QList<Candidate> &dev
 	const QStringList own = ownSizeKeys(), article = partSizeKeys();
 	QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
 	for (const Candidate &c : devices) {
-		if (!c.element || c.information.isNull()) continue;
+			// what cannot be read cannot be compared nor moved
+		if (!c.element || c.information.isNull() || hasUnreadableSize(c.element)) continue;
 		QList<double> sizes{c.width_mm, c.height_mm, c.depth_mm, c.rail_axis_mm};
 			// all emptied: the device would be left without any size
 		if (sizes.at(0) <= 0 && sizes.at(1) <= 0 && sizes.at(2) <= 0) continue;

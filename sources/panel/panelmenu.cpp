@@ -586,7 +586,7 @@ void PanelMenu::placeDevices()
 	const auto settled = [&](int row) {
 		if (picked.contains(list.at(row).element)) return true;
 		for (int i = 0; i < 4; ++i)
-			if (list.at(row).sizeDiffers(i) && !typed(row, i)) return false;
+			if (list.at(row).sizeDiffers(i) && !(typed(row, i) && cellNumber(table, row, i + 1) > 0)) return false;
 		return true;
 	};
 		// what is left to pick, said below the table rather than asked
@@ -629,8 +629,13 @@ void PanelMenu::placeDevices()
 		table->setCellWidget(row, 5, source);
 		connect(source, &QComboBox::activated, &dialog, [&, row](int index) {
 			picked << list.at(row).element;
-			countDiffering();
+				// what was typed stays, but for the sizes just chosen
+			QHash<int, QString> kept;
+			for (int i = 0; i < 4; ++i)
+				if (typed(row, i) && !list.at(row).sizeDiffers(i)) kept.insert(i, table->item(row, i + 1)->text());
 			showSizes(row, index == 1 ? list.at(row).parts : list.at(row).information);
+			for (auto it = kept.cbegin(); it != kept.cend(); ++it) table->item(row, it.key() + 1)->setText(it.value());
+			countDiffering();
 		});
 	};
 	for (int i = 0; i < list.size(); ++i) {
@@ -650,10 +655,11 @@ void PanelMenu::placeDevices()
 	move->setToolTip(tr("Every device with sizes in its informations: they go to its main article "
 						"(Parts tab), and the informations are removed. Where the two differ, "
 						"pick one first: such a device is left as it is until then. "
-						"Symbols with the same label are one device: the first one counts"));
+						"Symbols with the same label are one device: the first one counts. "
+						"The project changes at once, also if you cancel here: Undo takes it back"));
 	const auto movable = [&list] {
 		return std::any_of(list.cbegin(), list.cend(), [](const PanelBuilder::Candidate &c) {
-			return !c.information.isNull();
+			return !c.information.isNull() && !c.unreadable;
 		});
 	};
 	move->setVisible(movable());
@@ -691,6 +697,15 @@ void PanelMenu::placeDevices()
 		countDiffering();
 	});
 	countDiffering();
+
+	QStringList not_read;
+	for (const PanelBuilder::Candidate &c : std::as_const(list))
+		if (c.unreadable && !c.information.isNull()) not_read << c.label;
+	auto *unreadable = new QLabel(tr("Not moved, a size is not a plain number: %1")
+										  .arg(not_read.join(QStringLiteral(", "))), &dialog);
+	unreadable->setObjectName(QStringLiteral("unreadable_sizes_label"));
+	unreadable->setWordWrap(true);
+	unreadable->setVisible(!not_read.isEmpty());
 	connect(table, &QTableWidget::itemChanged, &dialog, [&](QTableWidgetItem *item) {
 		if (item->column() >= 1 && item->column() <= 4) countDiffering();
 	});
@@ -706,6 +721,7 @@ void PanelMenu::placeDevices()
 	auto *box = new QVBoxLayout(&dialog);
 	box->addWidget(table, 1);
 	box->addWidget(differing);
+	box->addWidget(unreadable);
 	box->addWidget(move, 0, Qt::AlignRight);
 	box->addWidget(hint);
 	box->addWidget(buttons);

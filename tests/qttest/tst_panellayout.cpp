@@ -2262,7 +2262,9 @@ private slots:
 		surface();
 		auto *e = symbol(schematic, "K1", {20, 20});
 		auto *axis = symbol(schematic, "K2", {80, 20});
-		QVERIFY(e && axis);
+		auto *own_text = symbol(schematic, "K3", {140, 20});
+		auto *article_text = symbol(schematic, "K4", {200, 20});
+		QVERIFY(e && axis && own_text && article_text);
 		const auto edited = [](Element *of, const QHash<QString, QString> &values) {
 			auto info = of->elementInformations();
 			for (auto it = values.cbegin(); it != values.cend(); ++it) info.addValue(it.key(), it.value());
@@ -2272,6 +2274,11 @@ private slots:
 											 {"rail_axis_mm", "25"}, {"height", "90"}}));
 		axis->setElementInformations(edited(axis, {{"rail_axis_mm", "25"}, {"width", "45"},
 												   {"height", "90"}, {"rail_axis", "30"}}));
+			// sizes that are no plain numbers: neither lost nor overwritten
+		own_text->setElementInformations(edited(own_text, {{"width_mm", "20"}, {"height_mm", "57,5 mm"}}));
+		article_text->setElementInformations(edited(article_text, {{"height_mm", "57.5"}, {"height", "90 mm"}}));
+		const auto before_own = own_text->elementInformations(),
+				before_article = article_text->elementInformations();
 			// an edit of the same device just before: the move is not merged
 			// into it
 		const auto after_edit = edited(e, {{"comment", "x"}});
@@ -2279,7 +2286,8 @@ private slots:
 				e, e->elementInformations(), after_edit));
 
 		auto list = PanelBuilder::candidates(m_folio);
-		QCOMPARE(list.size(), 2);
+		QCOMPARE(list.size(), 4);
+		QVERIFY(!list.at(0).unreadable && list.at(2).unreadable && list.at(3).unreadable);
 		QVERIFY(list.at(0).sizesDiffer());
 			// a rail axis alone is no place to choose
 		QVERIFY(!list.at(1).sizesDiffer());
@@ -2297,6 +2305,8 @@ private slots:
 		QCOMPARE(info("height"), QString("90"));
 		QCOMPARE(info("rail_axis"), QString("25"));
 		QVERIFY(!e->elementInformations().contains(QStringLiteral("width_mm")));
+		QVERIFY(own_text->elementInformations() == before_own);
+		QVERIFY(article_text->elementInformations() == before_article);
 		project.undoStack()->undo();
 		QVERIFY(e->elementInformations() == after_edit);
 	}
@@ -2313,7 +2323,9 @@ private slots:
 		auto *other_cell = symbol(schematic, "YY2", {80, 20});
 		auto *deep = symbol(schematic, "YY3", {140, 20});
 		auto *typed = symbol(schematic, "YY4", {200, 20});
-		QVERIFY(digits && other_cell && deep && typed);
+		auto *emptied = symbol(schematic, "YY5", {260, 20});
+		auto *kept = symbol(schematic, "YY6", {320, 20});
+		QVERIFY(digits && other_cell && deep && typed && emptied && kept);
 		const auto set = [](Element *e, const QHash<QString, QString> &values) {
 			auto info = e->elementInformations();
 			for (auto it = values.cbegin(); it != values.cend(); ++it) info.addValue(it.key(), it.value());
@@ -2324,8 +2336,11 @@ private slots:
 		set(deep, {{"width_mm", "45"}, {"height_mm", "90"}, {"depth_mm", "60"}, {"rail_axis_mm", "25"},
 				   {"width", "45"}, {"height", "90"}, {"depth", "70"}, {"rail_axis", "30"}});
 		set(typed, {{"width_mm", "45"}, {"height_mm", "57.5"}, {"width", "45"}, {"height", "90"}});
+		for (Element *e : {emptied, kept})
+			set(e, {{"width_mm", "45"}, {"height_mm", "57.5"}, {"width", "45"}, {"height", "90"}});
 		const auto before_digits = digits->elementInformations(),
-				before_other = other_cell->elementInformations();
+				before_other = other_cell->elementInformations(),
+				before_emptied = emptied->elementInformations();
 		editor->currentProjectView()->showDiagram(m_folio);
 		auto *menu = editor->findChild<PanelMenu *>(QStringLiteral("cabinet_layout_menu"));
 		auto *action = menu ? menu->findChild<QAction *>(QStringLiteral("panel_place_devices")) : nullptr;
@@ -2342,6 +2357,12 @@ private slots:
 				if (label == QLatin1String("YY2")) table->item(i, 4)->setText(QStringLiteral("30"));
 				if (label == QLatin1String("YY4")) table->item(i, 2)->setText(QStringLiteral("80"));
 				auto *choice = qobject_cast<QComboBox *>(table->cellWidget(i, 5));
+				if (label == QLatin1String("YY5")) table->item(i, 2)->setText(QString());
+				if (label == QLatin1String("YY6") && choice) {
+					table->item(i, 4)->setText(QStringLiteral("30"));
+					choice->setCurrentIndex(1);
+					emit choice->activated(1);
+				}
 				if (label == QLatin1String("YY3") && choice)
 					choices << choice->itemText(0) << choice->itemText(1);
 			}
@@ -2355,6 +2376,11 @@ private slots:
 		QVERIFY(digits->elementInformations() == before_digits);
 			// a rail axis typed says nothing about the two heights
 		QVERIFY(other_cell->elementInformations() == before_other);
+			// an emptied cell is no choice between the two heights
+		QVERIFY(emptied->elementInformations() == before_emptied);
+			// picking a place keeps the rail axis typed before
+		QCOMPARE(kept->elementInformations().value(QStringLiteral("height")).toString(), QString("90"));
+		QCOMPARE(kept->elementInformations().value(QStringLiteral("rail_axis")).toString(), QString("30"));
 			// the height that differed was typed
 		QCOMPARE(typed->elementInformations().value(QStringLiteral("height")).toString(), QString("80"));
 		QVERIFY(!typed->elementInformations().contains(QStringLiteral("height_mm")));
