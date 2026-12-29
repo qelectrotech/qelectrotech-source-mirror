@@ -73,6 +73,17 @@ build_qet_wasm.sh writes the size of the two big files into it.
 </div>
 
 <script>
+		//Safari greys out the .qet files as soon as the list of accepted
+		//types also has one it knows (.xml): offer every file there. Every
+		//browser of an iPad or an iPhone is Safari underneath.
+	if (/^((?!chrome|chromium|android).)*safari/i.test(navigator.userAgent)) {
+		const plainClick = HTMLInputElement.prototype.click;
+		HTMLInputElement.prototype.click = function() {
+			if (this.type === 'file') this.removeAttribute('accept');
+			return plainClick.call(this);
+		};
+	}
+
 	const loading = document.getElementById('loading');
 	const bar = document.getElementById('bar');
 	const fill = document.getElementById('fill');
