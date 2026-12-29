@@ -31,6 +31,7 @@
 #include "terminalstriptreedockwidget.h"
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QElapsedTimer>
 #include <QMessageBox>
@@ -228,21 +229,37 @@ void TerminalStripEditorWindow::importFreeTerminals(bool move_placed)
 			 "and no strip is re-sorted.")
 		) + stages_ + tr("\n\nThis action can be undone with a single Undo.");
 
-	if (QMessageBox::question(this, title_, text_,
-							  QMessageBox::Yes | QMessageBox::No,
-							  QMessageBox::No) != QMessageBox::Yes) {
+		//The reader may ask for the existing strips to be sorted as
+		//well: off by default, so the promises of the text above hold
+		//for everybody who does not tick it
+	QMessageBox box(QMessageBox::Question, title_, text_,
+					QMessageBox::Yes | QMessageBox::No, this);
+	box.setDefaultButton(QMessageBox::No);
+	if (move_placed) {
+		box.setCheckBox(new QCheckBox(
+			tr("Also re-sort the existing terminal strips"), &box));
+	}
+	if (box.exec() != QMessageBox::Yes) {
 		return;
 	}
+	const bool resort_existing = box.checkBox() && box.checkBox()->isChecked();
 
 	const auto result_ = TerminalStripAutoImport::importFreeTerminals(
-		m_project, move_placed);
-	if (result_.terminals == 0 && result_.strips == 0) {
+		m_project, move_placed, resort_existing);
+	if (result_.terminals == 0 && result_.strips == 0 && result_.sorted == 0) {
 		return;
 	}
 
 	m_tree_dock->reload();
 
-	if (move_placed) {
+	if (move_placed && result_.terminals == 0 && result_.strips == 0
+		&& result_.sorted > 0) {
+			//Nothing was assigned or moved: say what did happen
+		statusBar()->showMessage(
+			tr("%1 terminal strip(s) re-sorted.",
+			   "", result_.sorted).arg(result_.sorted),
+			10000);
+	} else if (move_placed) {
 		statusBar()->showMessage(
 			tr("%1 terminal(s) assigned or moved to a terminal strip.",
 			   "", result_.terminals).arg(result_.terminals),

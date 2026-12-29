@@ -21,9 +21,11 @@
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "TerminalStrip/GraphicsItem/trueterminalstrip.h"
 #include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
+#include "TerminalStrip/terminalstripautoimport.h"
 #include "dataBase/projectdatabase.h"
 #include "project/projectpropertieshandler.h"
 #include "properties/elementdata.h"
@@ -548,6 +550,55 @@ class tst_terminalstripbreak : public QObject
 		page_.applyProjectConf();
 		QVERIFY(project.projectOptionsWereModified());
 		QVERIFY(handler_.stripBreakEnabled());
+	}
+
+		//The re-group action sorts the strips it creates; the ones
+		//which already exist keep the order their user gave them --
+		//unless the reader ticks the box in the dialog, which is what
+		//puts a terminal moved into such a strip where its place in the
+		//drawing says
+	void theRegroupSortsTheExistingStripsOnlyWhenAsked()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+			//Drawn left to right: X1:1 stands left of X1:2
+		auto *left_ = terminalSymbol(folio_, QStringLiteral("X1:1"), 100);
+		auto *right_ = terminalSymbol(folio_, QStringLiteral("X1:2"), 400);
+		QVERIFY(left_ && right_);
+
+			//Added the wrong way round, the way a terminal moved into a
+			//strip which already existed lands at its end
+		auto *strip_ = project.newTerminalStrip(QString(), QString(), QStringLiteral("X1"));
+		QVERIFY(strip_->addTerminal(right_->realTerminal()));
+		QVERIFY(strip_->addTerminal(left_->realTerminal()));
+		QCOMPARE(strip_->physicalTerminalCount(), 2);
+
+		const auto firstOf = [strip_]() -> Element * {
+			const auto physicals_ = strip_->physicalTerminal();
+			if (physicals_.isEmpty() || physicals_.constFirst()->realTerminals().isEmpty()) {
+				return nullptr;
+			}
+			return physicals_.constFirst()->realTerminals().constFirst()->element();
+		};
+		QCOMPARE(firstOf(), static_cast<Element *>(right_));
+
+			//Nothing to assign and nothing asked for: the order the
+			//user gave the strip is kept
+		auto result_ = TerminalStripAutoImport::importFreeTerminals(&project, false, false);
+		QCOMPARE(result_.sorted, 0);
+		QCOMPARE(firstOf(), static_cast<Element *>(right_));
+
+			//Asked for: the strip comes out sorted the way it would be
+			//if this action had created it
+		const auto count_before_ = project.undoStack()->count();
+		result_ = TerminalStripAutoImport::importFreeTerminals(&project, false, true);
+		QCOMPARE(result_.sorted, 1);
+		QCOMPARE(firstOf(), static_cast<Element *>(left_));
+
+			//The whole run is one step on top of what was there
+		QCOMPARE(project.undoStack()->count(), count_before_ + 1);
+		project.undoStack()->undo();
+		QCOMPARE(firstOf(), static_cast<Element *>(right_));
 	}
 
 		//An xref leads to the terminal it is written on, whichever end

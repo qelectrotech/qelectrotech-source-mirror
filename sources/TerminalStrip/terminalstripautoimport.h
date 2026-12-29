@@ -60,6 +60,7 @@ namespace TerminalStripAutoImport
 	{
 		int terminals = 0;	///< Terminals added to a strip, moved ones included
 		int strips = 0;		///< Terminal strips created
+		int sorted = 0;		///< Terminal strips re-sorted because the reader asked for it
 	};
 
 	/**
@@ -94,10 +95,16 @@ namespace TerminalStripAutoImport
 	 * True (the "re-group all terminals" action) also moves a placed
 	 * terminal whose label prefix or plant and location no longer match
 	 * its strip. Existing strips are never re-sorted.
+	 * @param resort_existing : false (default) keeps that promise for
+	 * every strip which already exists. True sorts the strips of the
+	 * project as well, the way a strip this action creates is sorted,
+	 * so that a terminal moved into a strip which already existed ends
+	 * up where its place in the drawing says.
 	 * @return What has been done. Empty : nothing was pushed, the
 	 * project is untouched.
 	 */
-	ImportResult importFreeTerminals(QETProject *project, bool move_placed = false);
+	ImportResult importFreeTerminals(QETProject *project, bool move_placed = false,
+									 bool resort_existing = false);
 }
 
 #endif // TERMINALSTRIPAUTOIMPORT_H

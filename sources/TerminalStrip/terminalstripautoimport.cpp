@@ -222,7 +222,7 @@ static int groupByStages(QETProject *project)
 }
 
 TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTerminals(
-	QETProject *project, bool move_placed)
+	QETProject *project, bool move_placed, bool resort_existing)
 {
 	if (!project) {
 		return ImportResult{};
@@ -333,9 +333,10 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 			plans.append(plan_);
 		}
 	}
-	if (plans.isEmpty()) {
+	if (plans.isEmpty() && !resort_existing) {
 			//Nothing to assign: the stages may still say that some of
-			//the terminals of a strip belong to one block
+			//the terminals of a strip belong to one block. A reader who
+			//asked for the strips to be sorted goes on for that alone.
 		groupByStages(project);
 		return ImportResult{};
 	}
@@ -402,6 +403,23 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		}
 	}
 
+		//The strips which already existed keep the order their user
+		//gave them -- unless he asked for them to be sorted too, which
+		//is what puts a terminal moved into such a strip where its
+		//place in the drawing says. Sorted before the stages are
+		//grouped, so that the grouping works on the sorted order.
+	int sorted_ = 0;
+	if (resort_existing)
+	{
+		for (auto strip_ : project->terminalStrip())
+		{
+			if (strip_ && strip_->physicalTerminalCount() > 1) {
+				undo_->push(new SortTerminalStripCommand(strip_));
+				++sorted_;
+			}
+		}
+	}
+
 		//Terminals with the same label are one terminal drawn on several
 		//folios, when the project says so (issue #2136)
 		//The strips that took terminals only: the others stay as their
@@ -421,5 +439,6 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 	ImportResult result_;
 	result_.terminals = added_ + moved_;
 	result_.strips = created_strips_;
+	result_.sorted = sorted_;
 	return result_;
 }
