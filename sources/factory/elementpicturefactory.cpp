@@ -706,7 +706,7 @@ void ElementPictureFactory::parseLine(const QDomElement &dom, QPainter &painter,
 	QLineF line(x1, y1, x2, y2);
 
 	prim.m_lines << line;
-	prim.m_lines_drawn << drawsSomething(painter);
+	prim.m_lines_drawn << drawsSomething(painter, false);
 
 	QPointF point1(line.p1());
 	QPointF point2(line.p2());
@@ -872,7 +872,7 @@ void ElementPictureFactory::parseArc(const QDomElement &dom, QPainter &painter, 
 	arc.push_back(arc_s);
 	arc.push_back(arc_a);
 	prim.m_arcs << arc;
-	prim.m_arcs_drawn << drawsSomething(painter);
+	prim.m_arcs_drawn << drawsSomething(painter, false);
 
 	painter.drawArc(QRectF(arc_x, arc_y, arc_l, arc_h), (int)(arc_s * 16), (int)(arc_a * 16));
 	painter.restore();
@@ -911,7 +911,7 @@ void ElementPictureFactory::parsePolygon(const QDomElement &dom, QPainter &paint
 	}
 
 	prim.m_polygons << points;
-	prim.m_polygons_drawn << drawsSomething(painter);
+	prim.m_polygons_drawn << drawsSomething(painter, dom.attribute("closed") != "false");
 
 	painter.restore();
 }
@@ -1026,14 +1026,16 @@ void ElementPictureFactory::parseText(const QDomElement &dom, QPainter &painter,
 	@brief ElementPictureFactory::drawsSomething
 	@return whether a part painted with @a painter's pen and brush shows
 	on paper: a pen or a fill that is neither transparent nor white
+	@param filled false for a part never filled (a line, an arc, an open
+	polyline): only its pen counts
 */
-bool ElementPictureFactory::drawsSomething(const QPainter &painter)
+bool ElementPictureFactory::drawsSomething(const QPainter &painter, bool filled)
 {
 	auto shows = [](const QColor &c) { return c.alpha() > 0 && c != QColor(Qt::white); };
 	const QPen pen = painter.pen();
 	const QBrush brush = painter.brush();
 	return (pen.style() != Qt::NoPen && shows(pen.color()))
-		|| (brush.style() != Qt::NoBrush && shows(brush.color()));
+		|| (filled && brush.style() != Qt::NoBrush && shows(brush.color()));
 }
 
 /**

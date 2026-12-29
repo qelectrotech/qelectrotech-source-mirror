@@ -4586,6 +4586,55 @@ class SheetLayoutRules(unittest.TestCase):
         tbl["outline"].append([260, 300, 340, 300])
         self.assertEqual([f["over"] for f in self.findings([tbl])], ["symbol line"])
 
+    def test_one_potential_printing_one_number_twice(self):
+        """Two wires leaving one terminal along a shared stretch, both
+        showing 12 in the same place: one number on paper."""
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        b = _wire("B", "S", "U", [(100, 50), (100, 150), (200, 150)])
+        b["ends"] = ["S terminal 1", "U terminal 0"]
+        for w in (a, b):
+            w["num"] = "12"
+            w["tbox"] = {"left": 103, "top": 95, "right": 115, "bottom": 104}
+        self.assertEqual(self.findings(conductors=[a, b]), [])
+        b["tbox"] = {"left": 108, "top": 98, "right": 120, "bottom": 107}   # half on it
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
+        b["tbox"] = {"left": 103, "top": 95, "right": 115, "bottom": 104}
+        b["num"] = "13"                                       # another number
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
+
+    def test_a_wire_number_on_a_picture_only_symbol(self):
+        """A symbol made of a picture has no lines: its body is used."""
+        pic = _two_term("P", 300, 300, w=60)
+        pic["outline"] = []
+        w = _wire("W", "Q", "R", [(250, 200), (250, 400)])
+        w["tbox"] = {"left": 295, "top": 295, "right": 310, "bottom": 304}
+        self.assertEqual([(f["over"], f["element"]) for f in self.findings([pic], conductors=[w])],
+                         [("symbol", "P")])
+
+    def test_a_line_through_a_thin_text(self):
+        """A "-" 2 px tall in its box, a line struck through its middle."""
+        blk = _two_term("X", 300, 300, span=40, w=20, linktype="terminal",
+                        texts=[_stext(0, "label", 290, 290, 310, 310)])
+        blk["texts"][0]["box"]["ink"] = {"left": 296, "top": 299, "right": 304, "bottom": 301}
+        blk["outline"] = [[291, 290, 309, 290], [309, 290, 309, 310],
+                          [309, 310, 291, 310], [291, 310, 291, 290]]
+        self.assertEqual(self.findings([blk]), [])
+        blk["outline"].append([291, 300, 309, 300])
+        self.assertEqual([f["over"] for f in self.findings([blk])], ["symbol line"])
+
+    def test_a_text_that_draws_nothing_on_a_new_build(self):
+        """Spaces in a fixed width: the build measures no ink, so nothing
+        is there to overlap; an older build's estimate stays."""
+        t = _stext(0, "function", 200, 290, 300, 310)
+        t["measured"] = True
+        sym = _two_term("S", 250, 300, texts=[t])
+        w = _wire("W", "Q", "R", [(270, 200), (270, 400)])
+        self.assertIsNone(m._glyphs(m._text_boxes([t])[0][3]))
+        self.assertEqual(self.findings([sym], conductors=[w]), [])
+        t.pop("measured")
+        self.assertIsNotNone(m._glyphs(m._text_boxes([t])[0][3]))
+        self.assertEqual([f["over"] for f in self.findings([sym], conductors=[w])], ["wire"])
+
     def test_a_wire_number_struck_out_by_another_wire(self):
         a = _wire("A", "S", "T", [(100, 50), (100, 150)])
         a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}

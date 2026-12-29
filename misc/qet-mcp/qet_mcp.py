@@ -3569,6 +3569,7 @@ function textBoxes(f, u) {
     if (!g || !(g.right > g.left)) continue;
     var src = qet.elementTextProperty(f, u, i, 'source');
     out.push({index: i, source: src, box: g,
+              measured: typeof qet.elementOutline === 'function',
               info: src === 'info' ? qet.elementTextProperty(f, u, i, 'info') : ''});
   }
   return out;
@@ -3766,6 +3767,12 @@ def _outline(lines) -> list | None:
 
 def _centre(box: tuple) -> tuple:
     return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+
+
+def _cross_reach(box: tuple, depth: float = TEXT_LINE_CROSS) -> float:
+    """The reach that asks a line to run depth inside box, or through its
+    middle when the box is thinner than twice that ("1", "-")."""
+    return -min(depth, 0.49 * min(box[2] - box[0], box[3] - box[1]))
 
 
 def _enclosed(pt: tuple, lines: list) -> bool:
@@ -4434,6 +4441,8 @@ def _glyphs(box: tuple) -> tuple | None:
     (right for an unturned text at the usual size only)."""
     if getattr(box, "ink", None):
         return box.ink
+    if getattr(box, "measured", False):          # measured, and draws nothing
+        return None
     pl, pt, pr, pb = SYMBOL_TEXT_PAD
     g = (box[0] + pl, box[1] + pt, box[2] - pr, box[3] - pb)
     return g if g[2] > g[0] and g[3] > g[1] else None
@@ -4615,14 +4624,22 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     enclosures = {u for u, b in bodies.items() if b and any(
         o != u and ob and _contains(b, ob) for o, ob in bodies.items())}
     potential = _potentials(wires)
+    texts_of = {w["uuid"]: str(w.get("num") or "") for w in wires}
     for i, a in enumerate(boxes):
         # A measured box may only touch a drawn line; an estimated one (a
         # free text, a symbol text on an older build) must be crossed by
         # more than its error
-        reach = TEXT_LINE_REACH if a[:3] in measured else -SLACK
+        reach = TEXT_LINE_REACH if a[:3] in measured else _cross_reach(a[3], SLACK)
         for b in boxes[i + 1:]:
-            if (a[1], a[2]) != (b[1], b[2]) and _overlap(a[3], b[3], SLACK):
-                overlap(a, b, None, over="text", text_a=ident(a), text_b=ident(b))
+            if (a[1], a[2]) == (b[1], b[2]) or not _overlap(a[3], b[3], SLACK):
+                continue
+            # Two wires of one potential on a shared stretch print the same
+            # number in the same place: one number on paper
+            if (a[0] == b[0] == "wire" and potential.get(a[1]) == potential.get(b[1])
+                    and texts_of.get(a[1]) == texts_of.get(b[1])
+                    and all(abs(u - v) <= SLACK for u, v in zip(a[3], b[3]))):
+                continue
+            overlap(a, b, None, over="text", text_a=ident(a), text_b=ident(b))
         for s in symbols.values():
             # A symbol drawn around others (a module, a panel layout) is a
             # frame: texts sit inside it and over its guide lines on purpose
@@ -4632,8 +4649,9 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
             body = bodies.get(s["uuid"])
             # A wire's or a cable's text stands next to the terminal its
             # wire docks on, inside that body box: only the drawn lines
-            # tell whether it is on the symbol, when the build can say
-            beside = a[0] in ("wire", "cable") and s.get("outline") is not None
+            # tell whether it is on the symbol, when the build can say and
+            # the symbol has lines (not a picture alone)
+            beside = a[0] in ("wire", "cable") and bool(s.get("outline"))
             if (not own and not beside and body
                     and _overlap(a[3], body, 1.0)):
                 overlap(a, None, s["uuid"], over="symbol", text_a=ident(a),
@@ -4644,7 +4662,7 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
             # its box, a word in a table cell) may touch the lines round it;
             # one a line runs through, or touching from outside, may not
             elif s.get("outline") and (
-                    any(_line_touches(p, q, a[3], -TEXT_LINE_CROSS if own else reach)
+                    any(_line_touches(p, q, a[3], _cross_reach(a[3]) if own else reach)
                         for p, q in s["outline"])
                     or (own and not _enclosed(_centre(a[3]), s["outline"])
                         and any(_line_touches(p, q, a[3], reach) for p, q in s["outline"]))):
@@ -4743,8 +4761,10 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
 
 class _TextBox(tuple):
     """A symbol text's box (left, top, right, bottom) as the item covers
-    it, carrying in .ink what the build measured as drawn, if it did."""
+    it, carrying in .ink what the build measured as drawn, if it did;
+    .measured says the build measures ink at all."""
     ink = None
+    measured = False
 
 
 def _text_boxes(texts) -> list:
@@ -4757,6 +4777,7 @@ def _text_boxes(texts) -> list:
         if box is not None:
             box = _TextBox(box)
             box.ink = _box(g.get("ink") or {}) if isinstance(g, dict) else None
+            box.measured = bool(t.get("measured"))
             out.append((t.get("index"), t.get("source", ""), t.get("info", ""), box))
     return out
 

@@ -166,7 +166,7 @@ class ElementPictureFactory
 		void parseImage  (const QDomElement &dom, QPainter &painter, primitives &prim) const;
 		void parsePlcTable(const QDomElement &dom, const QDomElement &plc_data, QPainter &painter) const;
 		void setPainterStyle(const QDomElement &dom, QPainter &painter) const;
-		static bool drawsSomething(const QPainter &painter);
+		static bool drawsSomething(const QPainter &painter, bool filled = true);
 			/// @a color, one colour of the definition, in the colour the
 			/// drawing takes: itself when there is none to take or when it
 			/// is white, which covers what is under it rather than inks it

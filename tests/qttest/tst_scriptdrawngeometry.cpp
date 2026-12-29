@@ -54,7 +54,8 @@ class tst_scriptdrawngeometry : public QObject
 
 			// A collection of one symbol, common://custom/parts.elmt: a
 			// line that shows, and a rectangle with no pen, a white line
-			// and a picture, which do not
+			// and a line with no pen but a fill (a line is never filled),
+			// which do not
 		const QString collection = m_dir.filePath(QStringLiteral("collection"));
 		QDir().mkpath(collection + QStringLiteral("/custom"));
 		QFile elmt(collection + QStringLiteral("/custom/parts.elmt"));
@@ -73,6 +74,9 @@ class tst_scriptdrawngeometry : public QObject
 			"  <line x1=\"-20\" y1=\"0\" x2=\"20\" y2=\"0\" end1=\"none\" end2=\"none\""
 			" length1=\"1.5\" length2=\"1.5\" antialias=\"false\""
 			" style=\"line-style:normal;line-weight:normal;filling:none;color:white\"/>\n"
+			"  <line x1=\"-20\" y1=\"10\" x2=\"20\" y2=\"10\" end1=\"none\" end2=\"none\""
+			" length1=\"1.5\" length2=\"1.5\" antialias=\"false\""
+			" style=\"line-style:normal;line-weight:none;filling:black;color:black\"/>\n"
 			"  <terminal x=\"0\" y=\"-20\" orientation=\"n\"/>\n"
 			"  <terminal x=\"0\" y=\"20\" orientation=\"s\"/>\n"
 			" </description>\n"
