@@ -81,6 +81,7 @@
 #endif
 #include <QPageSize>
 #include <cmath>
+#include <qetgraphicsitem/diagramtextitem.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/independenttextitem.h>
 #include <QAbstractTextDocumentLayout>
@@ -5832,9 +5833,10 @@ namespace {
 		what a text touches needs what is drawn.
 		@return an empty rect for a text that draws nothing
 	*/
-	QRectF inkOf(const QGraphicsTextItem *item)
+	QRectF inkOf(const DiagramTextItem *item)
 	{
-		QTextDocument *doc = item->document();
+			//What is drawn: the text in the project's active language
+		const QTextDocument *doc = item->shownDocument();
 		const QFontMetricsF metrics(item->font());
 		QRectF ink;
 		for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
@@ -5845,11 +5847,16 @@ namespace {
 				const QTextLine line = layout->lineAt(i);
 				const QRectF tight = metrics.tightBoundingRect(
 					block.text().mid(line.textStart(), line.textLength()));
-				ink |= tight.translated(at + QPointF(line.x(), line.y() + line.ascent()));
+					//naturalTextRect() starts where the aligned letters
+					//start, not at the line's left edge
+				ink |= tight.translated(at + QPointF(line.naturalTextRect().x(),
+													 line.y() + line.ascent()));
 			}
 		}
 			//A text cut to a fixed height draws only what its box holds
-		ink &= item->boundingRect();
+		const auto *dynamic = qobject_cast<const DynamicElementTextItem *>(item);
+		if (dynamic && dynamic->textHeight() > 0)
+			ink &= item->boundingRect();
 		return ink.isEmpty() ? QRectF() : item->mapRectToScene(ink);
 	}
 }
@@ -5861,7 +5868,8 @@ namespace {
 	that sits on a wire is visible here, not from x/y alone (x/y are
 	relative to the symbol and say nothing about the text's size).
 	"ink" holds the box of what is drawn, without the item's margin and
-	line spacing, turned with the text; absent when it draws nothing.
+	line spacing, turned with the text, in the project's active language,
+	with its frame if it has one; absent when it draws nothing.
 	@return an empty map when the text does not exist
 */
 QVariantMap QetScriptApi::elementTextGeometry(int folioIndex, const QString &elementUuid,
@@ -5871,7 +5879,10 @@ QVariantMap QetScriptApi::elementTextGeometry(int folioIndex, const QString &ele
 												QStringLiteral("elementTextGeometry"));
 	if (!t) return {};
 	QVariantMap box = boxOf(t->sceneBoundingRect());
-	const QRectF ink = inkOf(t);
+	QRectF ink = inkOf(t);
+		//A framed text draws its frame too
+	if (t->frame() && !ink.isEmpty())
+		ink |= t->mapRectToScene(t->frameRect());
 	if (!ink.isEmpty())
 		box.insert(QStringLiteral("ink"), boxOf(ink));
 	return box;
@@ -6966,6 +6977,7 @@ QVariantList QetScriptApi::conductorPath(int folioIndex, const QString &conducto
 	square), each polygon as the line through its points, and circles,
 	ellipses and arcs as short straight pieces. Texts are not lines: see
 	elementTextGeometry(). Turns and mirrors are those of the symbol.
+	The shapes at the ends of a line (arrows, dots) are not included.
 	Parts that show nothing on paper (no pen or a white one, and no
 	fill) and the boxes of pictures are left out.
 	@return a list of [x1, y1, x2, y2], empty if the element is not found

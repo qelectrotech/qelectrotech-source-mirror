@@ -496,7 +496,8 @@ score. Texts are judged by what the build can measure: with
 `ink` box of `elementTextGeometry()`, a text touching a drawn line is
 reported. An older build gives none of them: symbols' drawn lines, wire
 texts and cable texts are not checked, and symbol texts are estimated from
-their boxes. A cable's texts are not checked against the wires it crosses.
+their boxes. A cable's texts are not checked against the wires it crosses,
+and one cable's text on another's is reported without lowering the score.
 
 **What a drawing office would send back.** Straight wires are not enough
 for a sheet to read well, so the check also reports:

@@ -110,6 +110,47 @@ class tst_scriptdrawngeometry : public QObject
 		return {};
 	}
 
+	// The fixture with @p edits applied (each a pair: what, with what),
+	// written as @p name in the sandbox; empty if one is not found once
+	QString fixtureWith(const QString &name,
+						const QList<QPair<QByteArray, QByteArray>> &edits)
+	{
+		QFile in(QFINDTESTDATA("fixtures/qet_bug_repro_resaved.qet"));
+		if (!in.open(QIODevice::ReadOnly)) return {};
+		QByteArray xml = in.readAll();
+		for (const auto &edit : edits) {
+			if (xml.count(edit.first) != 1) return {};
+			xml.replace(edit.first, edit.second);
+		}
+		const QString path = m_dir.filePath(name);
+		QFile out(path);
+		if (!out.open(QIODevice::WriteOnly)) return {};
+		out.write(xml);
+		return path;
+	}
+
+	// elementTextGeometry() of the symbol text showing "175 A MAIN"
+	QJsonObject mainBreakerText(const QString &project)
+	{
+		return run(QStringLiteral(
+			"var els = qet.elementUuids(0), g = null;\n"
+			"for (var i = 0; i < els.length && !g; i++) {\n"
+			"  var t = qet.elementTexts(0, els[i]);\n"
+			"  for (var k = 0; k < t.length; k++)\n"
+			"    if (t[k].indexOf('175 A MAIN') >= 0) { g = qet.elementTextGeometry(0, els[i], k); break; }\n"
+			"}\n"
+			"qet.log('PROBE ' + JSON.stringify({g: g}));\n"), project)
+			.value(QStringLiteral("g")).toObject();
+	}
+
+	static QRectF rectOf(const QJsonObject &b)
+	{
+		return QRectF(QPointF(b.value(QStringLiteral("left")).toDouble(),
+							  b.value(QStringLiteral("top")).toDouble()),
+					  QPointF(b.value(QStringLiteral("right")).toDouble(),
+							  b.value(QStringLiteral("bottom")).toDouble()));
+	}
+
 private slots:
 	void initTestCase()
 	{
@@ -215,38 +256,73 @@ private slots:
 	/// the ink stops there too.
 	void inkOfATextCutToItsHeight()
 	{
-		QFile in(QFINDTESTDATA("fixtures/qet_bug_repro_resaved.qet"));
-		QVERIFY(in.open(QIODevice::ReadOnly));
-		QByteArray xml = in.readAll();
-		const QByteArray text = "<text>175 A MAIN</text>";
-		QCOMPARE(xml.count(text), 1);
-		xml.replace(text, "<text>175 A MAIN\nSECOND LINE\nTHIRD LINE</text>");
-		const QByteArray uuid = "uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\"";
-		QCOMPARE(xml.count(uuid), 1);
-		xml.replace(uuid, uuid + " text_height=\"12\"");
-		const QString project = m_dir.filePath(QStringLiteral("cut.qet"));
-		QFile out(project);
-		QVERIFY(out.open(QIODevice::WriteOnly));
-		out.write(xml);
-		out.close();
-
-		const QJsonObject r = run(QStringLiteral(
-			"var els = qet.elementUuids(0), g = null;\n"
-			"for (var i = 0; i < els.length && !g; i++) {\n"
-			"  var t = qet.elementTexts(0, els[i]);\n"
-			"  for (var k = 0; k < t.length; k++)\n"
-			"    if (t[k].indexOf('175 A MAIN') >= 0) { g = qet.elementTextGeometry(0, els[i], k); break; }\n"
-			"}\n"
-			"qet.log('PROBE ' + JSON.stringify({g: g}));\n"), project);
-		const QJsonObject g = r.value(QStringLiteral("g")).toObject();
+		const QString project = fixtureWith(QStringLiteral("cut.qet"), {
+			{"<text>175 A MAIN</text>", "<text>175 A MAIN\nSECOND LINE\nTHIRD LINE</text>"},
+			{"uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\"",
+			 "uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\" text_height=\"12\""}});
+		QVERIFY(!project.isEmpty());
+		const QJsonObject g = mainBreakerText(project);
 		QVERIFY2(!g.isEmpty(), "the text was not found");
-		const QJsonObject ink = g.value(QStringLiteral("ink")).toObject();
+		const QRectF box = rectOf(g), ink = rectOf(g.value(QStringLiteral("ink")).toObject());
 		QVERIFY(!ink.isEmpty());
-		QVERIFY2(ink.value(QStringLiteral("bottom")).toDouble()
-					 <= g.value(QStringLiteral("bottom")).toDouble() + 0.01,
-				 qPrintable(QStringLiteral("ink to %1, box to %2")
-							.arg(ink.value(QStringLiteral("bottom")).toDouble())
-							.arg(g.value(QStringLiteral("bottom")).toDouble())));
+		QVERIFY2(ink.bottom() <= box.bottom() + 0.01,
+				 qPrintable(QStringLiteral("ink to %1, box to %2").arg(ink.bottom()).arg(box.bottom())));
+	}
+
+	/// A right-aligned text in a fixed width: the ink is at the right.
+	void inkOfARightAlignedText()
+	{
+		const QString project = fixtureWith(QStringLiteral("right.qet"), {
+			{"Halignment=\"AlignLeft\" uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\"",
+			 "Halignment=\"AlignRight\" uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\""},
+			{"uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\" y=\"7.5\" rotation=\"0\" Valignment=\"AlignTop\" x=\"9.3\" frame=\"false\" text_width=\"-1\"",
+			 "uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\" y=\"7.5\" rotation=\"0\" Valignment=\"AlignTop\" x=\"9.3\" frame=\"false\" text_width=\"300\""}});
+		QVERIFY(!project.isEmpty());
+		const QJsonObject g = mainBreakerText(project);
+		QVERIFY2(!g.isEmpty(), "the text was not found");
+		const QRectF box = rectOf(g), ink = rectOf(g.value(QStringLiteral("ink")).toObject());
+		QVERIFY(box.width() > 250);
+		QVERIFY2(box.right() - ink.right() < 15 && ink.left() - box.left() > 150,
+				 qPrintable(QStringLiteral("box %1-%2, ink %3-%4").arg(box.left()).arg(box.right())
+							.arg(ink.left()).arg(ink.right())));
+	}
+
+	/// A framed text's frame is part of what it draws.
+	void inkOfAFramedTextHoldsItsFrame()
+	{
+		const QJsonObject plain = mainBreakerText(fixtureWith(QStringLiteral("plain.qet"), {}));
+		const QJsonObject framed = mainBreakerText(fixtureWith(QStringLiteral("framed.qet"), {
+			{"uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\" y=\"7.5\" rotation=\"0\" Valignment=\"AlignTop\" x=\"9.3\" frame=\"false\"",
+			 "uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\" y=\"7.5\" rotation=\"0\" Valignment=\"AlignTop\" x=\"9.3\" frame=\"true\""}}));
+		QVERIFY(!plain.isEmpty() && !framed.isEmpty());
+		const QRectF a = rectOf(plain.value(QStringLiteral("ink")).toObject());
+		const QRectF b = rectOf(framed.value(QStringLiteral("ink")).toObject());
+		QVERIFY2(b.contains(a) && b.width() > a.width() + 1 && b.height() > a.height() + 1,
+				 qPrintable(QStringLiteral("plain %1x%2, framed %3x%4")
+							.arg(a.width()).arg(a.height()).arg(b.width()).arg(b.height())));
+	}
+
+	/// In a project shown in another language, the words drawn are measured.
+	void inkOfATranslatedText()
+	{
+			// words, not an identifier: those are never translated
+		const QPair<QByteArray, QByteArray> words{"<text>175 A MAIN</text>",
+												  "<text>Main switch 175 A MAIN</text>"};
+		const QJsonObject plain = mainBreakerText(fixtureWith(QStringLiteral("words.qet"), {words}));
+		const QJsonObject shown = mainBreakerText(fixtureWith(QStringLiteral("lang.qet"), {words,
+			{"version=\"0.100.1\">",
+			 "version=\"0.100.1\">\n<languages source=\"en\" active=\"de\"><language code=\"en\"/>"
+			 "<language code=\"de\"/><phrase source=\"Main switch 175 A MAIN\">"
+			 "<text language=\"de\" value=\"Hauptschalter einhundertfuenfundsiebzig Ampere 175 A MAIN\"/>"
+			 "</phrase></languages>"}}));
+		QVERIFY(!plain.isEmpty() && !shown.isEmpty());
+			// laid out at the source's width, the longer words take more
+			// lines: the ink is far bigger, below the item's own box
+		const QRectF a = rectOf(plain.value(QStringLiteral("ink")).toObject());
+		const QRectF b = rectOf(shown.value(QStringLiteral("ink")).toObject());
+		QVERIFY2(b.width() * b.height() > 2 * a.width() * a.height(),
+				 qPrintable(QStringLiteral("source %1x%2, shown %3x%4")
+							.arg(a.width()).arg(a.height()).arg(b.width()).arg(b.height())));
 	}
 
 	/// A wire's text is where it is drawn, beside the wire; none when hidden.

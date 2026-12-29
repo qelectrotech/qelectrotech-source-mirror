@@ -3474,8 +3474,7 @@ LAYOUT_RULES = {
                 "a table rule) -- a location frame's label sitting on the frame's "
                 "own line is the usual case. \"over\": \"symbol line\" is a text "
                 "on or touching a line a symbol draws, its own symbol's too (a "
-                "coil's function written into its box; a text lying wholly inside "
-                "its own drawing, a terminal's number in its box, is fine). Wire texts (\"conductor\") "
+                "coil's function written into its box). Wire texts (\"conductor\") "
                 "and cable texts (\"cable\", \"what\": label, type, length, "
                 "reference or core) are checked as well when this QElectroTech "
                 "can tell where they are drawn; touching a frame line counts for "
@@ -3547,6 +3546,7 @@ SLACK = 2.0                  # estimated boxes: overlap must exceed this
 SYMBOL_TEXT_PAD = (4.0, 5.0, 4.0, 6.0)
 SYMBOL_BODY_PAD = 6.0        # a symbol's body: its terminals' box, this much wider
 TEXT_LINE_REACH = 1.0        # a text this close to a drawn line touches it
+TEXT_LINE_CROSS = 1.5        # a line this far inside a text runs through it
 
 _LAYOUT_SEG = re.compile(r"^\s*\d+:\s*\(([^,]+),([^)]+)\)-\(([^,]+),([^)]+)\)")
 
@@ -3764,19 +3764,23 @@ def _outline(lines) -> list | None:
     return out
 
 
-def _extent(lines: list) -> tuple | None:
-    """The box round a symbol's drawn lines."""
-    if not lines:
-        return None
-    xs = [v for p, q in lines for v in (p[0], q[0])]
-    ys = [v for p, q in lines for v in (p[1], q[1])]
-    return (min(xs), min(ys), max(xs), max(ys))
+def _centre(box: tuple) -> tuple:
+    return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
 
 
-def _within(inner: tuple, box: tuple | None, slack: float = 1.0) -> bool:
-    """Does inner lie wholly inside box, give or take slack?"""
-    return (box is not None and inner[0] >= box[0] - slack and inner[1] >= box[1] - slack
-            and inner[2] <= box[2] + slack and inner[3] <= box[3] + slack)
+def _enclosed(pt: tuple, lines: list) -> bool:
+    """Do lines close round pt: does a ray from it meet one of them going
+    left, right, up and down?"""
+    x, y = pt
+    hit = set()
+    for (x1, y1), (x2, y2) in lines:
+        if (y1 - y) * (y2 - y) <= 0 and y1 != y2:          # crosses the row
+            cx = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            hit.add("w" if cx < x else "e")
+        if (x1 - x) * (x2 - x) <= 0 and x1 != x2:          # crosses the column
+            cy = y1 + (x - x1) * (y2 - y1) / (x2 - x1)
+            hit.add("n" if cy < y else "s")
+    return len(hit) == 4
 
 
 def _line_touches(p: tuple, q: tuple, box: tuple, reach: float = TEXT_LINE_REACH) -> bool:
@@ -4636,12 +4640,14 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
                         element=s["uuid"], label=s["label"])
             # On or touching a line the symbol draws, its own included:
             # what its body misses (a coil's box, a field device's outline).
-            # A symbol's own text lying wholly inside its drawing is written
-            # there on purpose (a terminal's number in its box); one reaching
-            # outside must keep clear of its lines
-            elif (s.get("outline")
-                  and not (own and _within(a[3], _extent(s["outline"])))
-                  and any(_line_touches(p, q, a[3], reach) for p, q in s["outline"])):
+            # A text written inside its own drawing (a terminal's number in
+            # its box, a word in a table cell) may touch the lines round it;
+            # one a line runs through, or touching from outside, may not
+            elif s.get("outline") and (
+                    any(_line_touches(p, q, a[3], -TEXT_LINE_CROSS if own else reach)
+                        for p, q in s["outline"])
+                    or (own and not _enclosed(_centre(a[3]), s["outline"])
+                        and any(_line_touches(p, q, a[3], reach) for p, q in s["outline"]))):
                 overlap(a, None, s["uuid"], over="symbol line", text_a=ident(a),
                         element=s["uuid"], label=s["label"])
         # labels over wires: label_on_wire's. A wire's text stands beside

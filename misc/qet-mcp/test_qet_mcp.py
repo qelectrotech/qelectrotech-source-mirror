@@ -4523,9 +4523,10 @@ class SheetLayoutRules(unittest.TestCase):
         self.assertEqual(self.findings([estimated]), [])
 
     def test_a_number_written_inside_its_own_box_is_fine(self):
-        """A terminal's number drawn in its box, touching the box's edges."""
-        blk = _two_term("X", 300, 300, span=40, w=20, linktype="terminal",
-                        texts=[_stext(0, "label", 287.5, 285.5, 312.5, 316)])
+        """A terminal's number drawn in its box, its ink clear of the edges."""
+        t = _stext(0, "label", 287.5, 285.5, 312.5, 316)
+        t["box"]["ink"] = {"left": 294, "top": 295, "right": 306, "bottom": 304}
+        blk = _two_term("X", 300, 300, span=40, w=20, linktype="terminal", texts=[t])
         blk["outline"] = [[291, 290, 309, 290], [309, 290, 309, 310],
                           [309, 310, 291, 310], [291, 310, 291, 290]]
         self.assertEqual(self.findings([blk]), [])
@@ -4564,6 +4565,26 @@ class SheetLayoutRules(unittest.TestCase):
         coil["texts"] = [_stext(1, "function", 266, 291, 334, 309)]
         coil["texts"][0]["box"]["ink"] = {"left": 270, "top": 296, "right": 330, "bottom": 303}
         self.assertEqual([f["over"] for f in self.findings([coil])], ["symbol line"])
+
+    def test_a_symbols_text_on_its_box_inside_its_leads(self):
+        """The function on the coil box's top edge: inside the reach of the
+        terminal leads, still on a line."""
+        coil = self._coil()
+        coil["texts"] = [_stext(1, "function", 286, 281, 314, 300)]
+        coil["texts"][0]["box"]["ink"] = {"left": 290, "top": 286, "right": 310, "bottom": 294}
+        self.assertEqual([f["over"] for f in self.findings([coil])], ["symbol line"])
+
+    def test_a_word_touching_its_table_cell_from_inside(self):
+        """A table drawn as one symbol: a word fills its cell and touches
+        its lines from inside, which is how such tables are drawn."""
+        tbl = _two_term("T", 300, 300, span=40, w=100, texts=[_stext(0, "label", 255, 282, 345, 318)])
+        tbl["texts"][0]["box"]["ink"] = {"left": 259.5, "top": 289.5, "right": 340.5, "bottom": 310.5}
+        tbl["outline"] = [[260, 290, 340, 290], [340, 290, 340, 310],
+                          [340, 310, 260, 310], [260, 310, 260, 290]]
+        self.assertEqual(self.findings([tbl]), [])
+        # a rule through the middle of it is not
+        tbl["outline"].append([260, 300, 340, 300])
+        self.assertEqual([f["over"] for f in self.findings([tbl])], ["symbol line"])
 
     def test_a_wire_number_struck_out_by_another_wire(self):
         a = _wire("A", "S", "T", [(100, 50), (100, 150)])
