@@ -175,6 +175,7 @@ QStringList QETInformation::elementInfoKeys()
 						 ELMT_WIDTH,
 						 ELMT_HEIGHT,
 						 ELMT_DEPTH,
+						 ELMT_RAIL_AXIS,
 						 ELMT_UNIT_PRICE,
 						 ELMT_LABOUR_TIME,
 						 ELMT_AUX1,
@@ -337,6 +338,7 @@ QString QETInformation::elementInfoToVar(const QString &info)
 bool QETInformation::isNumericInfoKey(const QString &key)
 {
 	return key == ELMT_WIDTH || key == ELMT_HEIGHT || key == ELMT_DEPTH
+			|| key == ELMT_RAIL_AXIS
 			|| key == ELMT_UNIT_PRICE || key == ELMT_LABOUR_TIME;
 }
 
@@ -450,12 +452,13 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == ELMT_MANUFACTURER_REF)            return QObject::tr("Order number");
 	else if (info == ELMT_MACHINE_MANUFACTURER_REF)    return QObject::tr("Internal number");
 	else if (info == ELMT_SUPPLIER)                    return QObject::tr("Supplier");
-	else if (info == ELMT_EAN)                         return QObject::tr("EAN");
+	else if (info == ELMT_EAN)                         return QObject::tr("GTIN / EAN");
 	else if (info == ELMT_QUANTITY)                    return QObject::tr("Quantity");
 	else if (info == ELMT_UNITY)                       return QObject::tr("Unity");
 	else if (info == ELMT_WIDTH)					   return QObject::tr("Width [mm]");
 	else if (info == ELMT_HEIGHT)                      return QObject::tr("Height [mm]");
 	else if (info == ELMT_DEPTH)                       return QObject::tr("Depth [mm]");
+	else if (info == ELMT_RAIL_AXIS)                   return QObject::tr("Rail axis [mm]");
 	else if (info == ELMT_UNIT_PRICE)                  return QObject::tr("Unit price");
 	else if (info == ELMT_LABOUR_TIME)                 return QObject::tr("Labour time [h]");
 	else if (info == ELMT_LOCATION)                    return QObject::tr("Location (+)");
@@ -610,6 +613,7 @@ QStringList QETInformation::elementEditorElementInfoKeys()
 						 ELMT_WIDTH,
 						 ELMT_HEIGHT,
 						 ELMT_DEPTH,
+						 ELMT_RAIL_AXIS,
 						 ELMT_UNIT_PRICE,
 						 ELMT_LABOUR_TIME,
 						 ELMT_AUX1,

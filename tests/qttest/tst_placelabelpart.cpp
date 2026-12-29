@@ -34,6 +34,8 @@
 #include <QUndoStack>
 #include <QtTest>
 
+#include <tuple>
+
 /**
 	The label and the part asked when a symbol is placed
 	(PlaceLabelPartDialog): what is proposed, what is given in one undo
@@ -526,6 +528,49 @@ class tst_placelabelpart : public QObject
 		QVERIFY(info(head, QStringLiteral("label")).isEmpty());
 		folio->undoStack().redo();
 		QVERIFY(theOne(folio, head_pins));
+	}
+
+		//The contact made for the first contactor, used again for the second
+		//one, has its pins already: it still belongs to that contactor
+	void aContactWithItsPinsAlreadyLinksToItsCoil()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QString plain = defineTerminals(project, QStringLiteral("plain2"), 2);
+		DeviceType type;
+		type.name = QStringLiteral("CONTACTOR");
+		type.informations << qMakePair(QStringLiteral("model"), QStringLiteral("C10"));
+		for (const auto &[role, kind, pins] : {
+				std::tuple{QStringLiteral("master"), QStringLiteral("coil"), QStringList{QStringLiteral("A1"), QStringLiteral("A2")}},
+				std::tuple{QStringLiteral("slave"), QStringLiteral("simple"), QStringList{QStringLiteral("13"), QStringLiteral("14")}}}) {
+			DeviceType::Part part;
+			part.role = role;
+			part.kind = kind;
+			DeviceType::Symbol symbol;
+			symbol.location = plain;
+			symbol.pins = pins;
+			part.symbols << symbol;
+			type.parts << part;
+		}
+		project.setDeviceType(type);
+		MaterialRecord part;
+		part.setValue(QStringLiteral("device_type"), type.name);
+
+		QString contact_drawing = plain;
+		for (const QString &label : {QStringLiteral("-K1"), QStringLiteral("-K2")}) {
+			Element *coil = PlaceLabelPartDialog::applyAndPush(place(project, folio, plain, QString()), label, part);
+			QVERIFY(coil);
+			Element *placed = place(project, folio, contact_drawing, QString());
+			QVERIFY(placed);
+			const int steps = folio->undoStack().count();
+			Element *contact = PlaceLabelPartDialog::applyAndPush(placed, label, MaterialRecord());
+			QCOMPARE(contact == placed, label == QStringLiteral("-K2"));
+			QCOMPARE(pinsOf(contact), QStringList({QStringLiteral("13"), QStringLiteral("14")}));
+			QCOMPARE(info(contact, QStringLiteral("model")), QStringLiteral("C10"));
+			QVERIFY2(contact->linkedElements().contains(coil), qPrintable(label));
+			QCOMPARE(folio->undoStack().count(), steps + 1);
+			contact_drawing = contact->location().toString();
+		}
 	}
 
 	void aChildTakesTheWholeIdOfItsDevice()

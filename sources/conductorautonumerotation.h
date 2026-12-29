@@ -58,7 +58,8 @@ class ConductorAutoNumerotation
 	private:
 		//methods
 		void numeratePotential ();
-		void numerateNewConductor ();
+		void numerateNewConductor(
+				const QList<Conductor *> &step = {});
 		void setNumber (Conductor *wire,
 				const ConductorProperties &number,
 				const autonum::sequentialNumbers &sequence);

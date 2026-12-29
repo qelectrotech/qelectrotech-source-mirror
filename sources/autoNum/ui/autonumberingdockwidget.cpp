@@ -606,7 +606,16 @@ NumerotationContext AutoNumberingDockWidget::contextFor(QComboBox *combo_box, Au
 {
 	const QString key = combo_box->currentText();
 	switch (category) {
-		case AutoNumCategory::Conductor: return m_project->conductorAutoNum(key);
+		case AutoNumCategory::Conductor: {
+				//As the folio being looked at counts it: the numbering
+				//may stand where another folio left it
+			DiagramView *view = m_project_view
+					? m_project_view->currentDiagram() : nullptr;
+			return autonum::folioCounters(
+					m_project->conductorAutoNum(key),
+					view ? view->diagram() : nullptr, key,
+					autonum::FolioCounterOwner::Conductor);
+		}
 		case AutoNumCategory::Element:   return m_project->elementAutoNum(key);
 		case AutoNumCategory::Folio:     return m_project->folioAutoNum(key);
 	}
@@ -631,8 +640,8 @@ void AutoNumberingDockWidget::storeContext(QComboBox *combo_box, AutoNumCategory
 		//at, so the counter goes there as well: opening that folio again
 		//reads its own counter and would otherwise put the old number back
 		//over what the user just set.
-	if (category == AutoNumCategory::Element) {
-		storeFolioCounters(key, context);
+	if (category != AutoNumCategory::Folio) {
+		storeFolioCounters(category, key, context);
 	}
 	m_project->setModified(true);
 }
@@ -644,12 +653,20 @@ void AutoNumberingDockWidget::storeContext(QComboBox *combo_box, AutoNumCategory
 	the field holds is the next one to give, while a folio's counter is
 	the last one it gave (insertFolioSeqHash() stores it that way).
 */
-void AutoNumberingDockWidget::storeFolioCounters(const QString &title,
+void AutoNumberingDockWidget::storeFolioCounters(AutoNumCategory category,
+												 const QString &title,
 												 const NumerotationContext &context)
 {
 	Diagram *diagram = (m_project_view && m_project_view->currentDiagram())
 					? m_project_view->currentDiagram()->diagram() : nullptr;
 	if (!diagram) {
+		return;
+	}
+	if (category == AutoNumCategory::Conductor) {
+		autonum::storeFolioSequential(
+				diagram, title,
+				autonum::folioNumbersBefore(context),
+				autonum::FolioCounterOwner::Conductor);
 		return;
 	}
 	QStringList unit, ten, hundred;

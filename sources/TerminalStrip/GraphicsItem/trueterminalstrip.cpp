@@ -22,7 +22,11 @@
 #include <TerminalStrip/terminalstripbridge.h>
 #include <autoNum/assignvariables.h>
 #include <devicetype/devicetypecheck.h>
+#include <project/projectpropertieshandler.h>
 #include <qetgraphicsitem/element.h>
+#include <qetproject.h>
+
+#include <algorithm>
 
 #include "terminalstripdrawer.h"
 
@@ -68,22 +72,38 @@ namespace TerminalStripDrawer
 		}
 	}
 
+	/**
+	 * @brief TrueTerminalStrip::levelsReversed
+	 * @return whether the project asks for the levels of a multi-level
+	 * terminal to be drawn highest first, from the left
+	 */
+	bool TrueTerminalStrip::levelsReversed() const
+	{
+		return m_strip && m_strip->project()
+				&& m_strip->project()->projectPropertiesHandler()
+				.terminalStripLayoutHandler().reverseLevels();
+	}
+
 	QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> TrueTerminalStrip::physicalTerminal() const
 	{
 		QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> vector_;
+			//The order the levels of a block are drawn in is a setting
+			//of the project, read here so that a change takes effect at
+			//the next drawing rather than at the next opening
+		const bool reverse_ = levelsReversed();
 			//A connector is drawn with the pins of its device type
 			//which are drawn nowhere, as spare rows after its terminals
 		if (m_strip && m_strip->isConnector()) {
 			for (const auto &row : ConnectorPinPlan::ofStrip(m_strip).rows) {
 				if (row.physical) {
-					vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(row.physical) });
+					vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(row.physical, reverse_) });
 				} else {
 					vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new PinPlanRowPhysicalTerminal(row) });
 				}
 			}
 		} else if (m_strip) {
 			for (const auto &phy : m_strip->physicalTerminal()) {
-				vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(phy) });
+				vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(phy, reverse_) });
 			}
 		}
 
@@ -135,8 +155,10 @@ namespace TerminalStripDrawer
 		return vector_;
 	}
 
-	TruePhysicalTerminal::TruePhysicalTerminal(QSharedPointer<PhysicalTerminal> physical) :
-		m_physical { physical }
+	TruePhysicalTerminal::TruePhysicalTerminal(QSharedPointer<PhysicalTerminal> physical,
+											   bool reverse_levels) :
+		m_physical { physical },
+		m_reverse_levels { reverse_levels }
 	{}
 
 	QVector<QSharedPointer<AbstractRealTerminalInterface>> TruePhysicalTerminal::realTerminals() const
@@ -145,6 +167,13 @@ namespace TerminalStripDrawer
 		if (m_physical) {
 			for (const auto &real_ : m_physical->realTerminals()) {
 				vector_.append(QSharedPointer<AbstractRealTerminalInterface> { new TrueRealTerminal{ real_ }});
+			}
+				//The project may ask for the levels of a block to be
+				//drawn highest first, from the left: they are handed
+				//over in that order then, and every drawing of them --
+				//the plan, its cables, its wires -- goes along with it
+			if (m_reverse_levels) {
+				std::reverse(vector_.begin(), vector_.end());
 			}
 		}
 

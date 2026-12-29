@@ -213,6 +213,16 @@ class CablePart : public QetGraphicsItem
 		};
 		QList<PdfRef> pdfRefs() const;
 
+			/// One text this part draws: what it is ("label", "type",
+			/// "length", "reference" or "core") and its rectangle, in
+			/// scene coordinates
+		struct DrawnText
+		{
+			QString what;
+			QRectF rect;
+		};
+		QList<DrawnText> drawnTexts() const;
+
 	protected:
 		QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 

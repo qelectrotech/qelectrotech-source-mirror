@@ -29,6 +29,7 @@
 #include "../dataBase/projectdatabase.h"
 #include "../projectcheck/checkfixes.h"
 #include "../projectcheck/checksettings.h"
+#include "titlefieldsmenu.h"
 
 #include <QApplication>
 #include <QFont>
@@ -577,7 +578,30 @@ void CheckPanelDockWidget::showMenu(const QPoint &pos)
 	connect(toggle, &QAction::triggered, this, [this, kind, enabled]() {
 		setCheckEnabled(kind, !enabled);
 	});
+		// The title block fields it looks at: listed again once the menu,
+		// which stays open while fields are ticked, is closed
+	const bool title_fields = kind == ProjectCheck::Kind::TitleFieldsEmpty
+			|| kind == ProjectCheck::Kind::TitleFieldsDiffer;
+	bool changed = false;
+	const auto which = kind == ProjectCheck::Kind::TitleFieldsEmpty
+			? TitleBlockCheck::Fields::Filled : TitleBlockCheck::Fields::Same;
+	TitleFieldsMenu *fields = nullptr;
+	if (title_fields) {
+		fields = new TitleFieldsMenu(which, &menu);
+		fields->setObjectName(QStringLiteral("checkPanelTitleFields"));
+		fields->fill(m_project);
+		fields->menuAction()->setEnabled(!read_only && !fields->isEmpty());
+		connect(fields, &TitleFieldsMenu::fieldsChanged, this, [&changed]() { changed = true; });
+		menu.addMenu(fields);
+	}
+	const QPointer<QETProject> project(m_project);
 	menu.exec(m_tree->viewport()->mapToGlobal(pos));
+	if (!changed || !project || project != m_project) return;
+	TitleBlockCheck::setFields(project, which, fields->fields());
+	if (QTreeWidgetItem *check = checkRow(kind)) {
+		fillCheck(check, kind);
+		updateSummary();
+	}
 }
 
 /**
@@ -648,12 +672,16 @@ bool CheckPanelDockWidget::showPlace(QETProject *project,
 						targets << conductor;
 		}
 	}
-	if (!diagram || targets.isEmpty()) return false;
+		// A place may be the folio itself: shown as it is, nothing selected
+	const bool folio_only = !place.item && place.element.isNull()
+			&& place.drawing.isNull() && place.wires.isEmpty();
+	if (!diagram || (targets.isEmpty() && !folio_only)) return false;
 
 	if (auto *editor = qobject_cast<QETDiagramEditor *>(window))
 		editor->activateProject(project);
 	diagram->showMe();
 	diagram->clearSelection();
+	if (targets.isEmpty()) return true;
 	QRectF bounds;
 	for (QGraphicsItem *item : targets) {
 		item->setSelected(true);

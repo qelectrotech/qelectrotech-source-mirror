@@ -225,6 +225,23 @@ private slots:
 		}
 	}
 
+		//The rail axis of an article comes with it from the material file,
+		//like its width, height and depth
+	void materialFileCarriesTheRailAxis()
+	{
+		const QString key = QStringLiteral("rail_axis");
+		QCOMPARE(QETInformation::ELMT_RAIL_AXIS, key);
+		QVERIFY(QETInformation::elementInfoKeys().contains(key));
+		QVERIFY(QETInformation::elementEditorElementInfoKeys().contains(key));
+		QVERIFY(MaterialList::columnsForBlock(0).contains(key));
+		QVERIFY(!MaterialList::columnsForBlock(1).contains(key));
+		QVERIFY(MaterialList::defaultColumns().contains(key));
+		QCOMPARE(MaterialList::elementInfoKey(key, 0), key);
+		QVERIFY(MaterialList::isArticleBound(key));
+		QVERIFY(QETInformation::isNumericInfoKey(key));
+		QCOMPARE(QETInformation::translatedInfoKey(key), QStringLiteral("Rail axis [mm]"));
+	}
+
 		//The EAN is filled from the EAN column of the material file, else
 		//from the GTIN column of the online catalogue; an article without
 		//one takes the old one away, a file which knows neither does not
@@ -258,6 +275,8 @@ private slots:
 				unfinished = QValidator::Intermediate;
 		QTest::newRow("width 57.5") << "width" << "57.5" << ok;
 		QTest::newRow("width 57.125") << "width" << "57.125" << not_ok;
+		QTest::newRow("rail axis 27.5") << "rail_axis" << "27.5" << ok;
+		QTest::newRow("rail axis 27.125") << "rail_axis" << "27.125" << not_ok;
 		QTest::newRow("price 0.0045") << "unit_price" << "0.0045" << ok;
 		QTest::newRow("price 38,90") << "unit_price" << "38,90" << ok;
 		QTest::newRow("price 0.00451") << "unit_price" << "0.00451" << not_ok;

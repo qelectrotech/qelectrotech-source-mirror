@@ -5798,6 +5798,7 @@ void projectDataBase::createElementNomenclatureView()
 					 "ei.width AS width,"
 					 "ei.height AS height,"
 					 "ei.depth AS depth,"
+					 "ei.rail_axis AS rail_axis,"
 					 "ei.unit_price AS unit_price,"
 					 "ei.labour_time AS labour_time,"
 					 "ei.ean AS ean,"
@@ -10539,6 +10540,7 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 		QStringLiteral("terminal_labelling"), QStringLiteral("wiring_rules"),
 		QStringLiteral("chained_reports"), QStringLiteral("style"),
 		QStringLiteral("terminal_strip_layout"), QStringLiteral("strip_break"),
+		QStringLiteral("reverse_levels"),
 		QStringLiteral("terminal_strips"),
 		QStringLiteral("cables"), QStringLiteral("bridges"), QStringLiteral("circuits"),
 			//Written only when not empty or not the default: if they were

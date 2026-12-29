@@ -28,6 +28,134 @@
 #include "undocommand/setautonumcontextcommand.h"
 #include "utils/conductorcreator.h"
 
+#include <QSet>
+#include <optional>
+
+/// @return true if a part of @p numbering counts per folio
+static bool countsPerFolio(const NumerotationContext &numbering)
+{
+	const autonum::sequentialNumbers parts =
+			autonum::sequenceOf(numbering);
+	return !parts.unit_folio.isEmpty() || !parts.ten_folio.isEmpty()
+			|| !parts.hundred_folio.isEmpty();
+}
+
+/**
+	@brief textsInUse
+	@param diagram
+	@param numbering : the numbering a number is wanted from
+	@param also : wires which are not on the folio yet
+	@param besides : a wire which does not count
+	@return the numbers the wires of @p diagram have. Those given by
+	@p numbering are there as firstFree() reads them too: what it shows
+	of the wire itself, its colour say, is not worked out, as the wire to
+	number may not exist yet. Nothing for a numbering which has no part
+	counting per folio: it passes over no number.
+*/
+static QSet<QString> textsInUse(
+		Diagram *diagram,
+		const NumerotationContext &numbering,
+		const QList<Conductor *> &also = {},
+		const Conductor *besides = nullptr)
+{
+	QSet<QString> texts;
+	if (!countsPerFolio(numbering))
+		return texts;
+	const QString formula =
+			autonum::numerotationContextToFormula(numbering);
+	const QList<Conductor *> wires = diagram->conductors() + also;
+	for (const Conductor *wire : wires)
+	{
+			//The text of a pipe or a signal is no wire number
+		if (wire == besides
+				|| wire->medium() != TerminalData::Electrical)
+			continue;
+		const ConductorProperties properties = wire->properties();
+		texts << properties.text;
+		if (properties.m_formula == formula)
+		{
+			autonum::sequentialNumbers numbers = wire->sequenceNum();
+			texts << autonum::AssignVariables::formulaToLabel(
+					formula, numbers, diagram);
+		}
+	}
+	return texts;
+}
+
+/**
+	@brief firstFree
+	@return @p context, gone on to the first number which is not one of
+	@p used. A numbering which cannot go on stays as it is, as does one
+	with no part counting per folio: its count is the project's, and is
+	put back by hand to give numbers again.
+*/
+static NumerotationContext firstFree(
+		NumerotationContext context,
+		Diagram *diagram,
+		const QSet<QString> &used)
+{
+	if (!countsPerFolio(context))
+		return context;
+	const QString formula = autonum::numerotationContextToFormula(context);
+	const NumerotationContext first = context;
+	QSet<QString> seen;
+	while (true)
+	{
+		autonum::sequentialNumbers numbers = autonum::sequenceOf(context);
+		const QString text = autonum::AssignVariables::formulaToLabel(
+				formula, numbers, diagram);
+		if (!used.contains(text))
+			return context;
+			//Come round: a fixed text, or a cycle with no number left
+		if (seen.contains(text))
+			return first;
+		seen << text;
+		context = NumerotationContextCommands(context, diagram).next();
+	}
+}
+
+/**
+	@brief takeNumber
+	Take the next number of the numbering @p scheme on @p diagram: the
+	parts counting per folio go on from that folio's own counter, whatever
+	folio was numbered since, and the counter moves with them
+	@param context : the numbering; gets the values of the number taken
+	@param numbers : receives the numbers taken
+	@param used : the numbers not to give again
+	@return the folio's counter before and after, for the undo command;
+	nothing for a numbering with no part counting per folio
+*/
+static std::optional<autonum::FolioCounterChange> takeNumber(
+		NumerotationContext &context,
+		autonum::sequentialNumbers &numbers,
+		Diagram *diagram,
+		const QString &scheme,
+		const QSet<QString> &used)
+{
+	constexpr auto owner = autonum::FolioCounterOwner::Conductor;
+		//Plant counters continue the count of the folio's plant
+	QETProject *project = diagram->project();
+	const QString plant = diagram->border_and_titleblock.plant();
+	context = autonum::plantCounters(context, project, plant, scheme);
+	context = autonum::folioCounters(context, diagram, scheme, owner);
+	context = firstFree(context, diagram, used);
+	autonum::storePlantCounters(project, plant, scheme, context);
+
+	autonum::FolioCounterChange change;
+	change.before = autonum::folioCounterState(diagram, scheme, owner);
+	autonum::setSequential(autonum::numerotationContextToFormula(context),
+			       numbers, context, diagram, scheme, owner);
+	const autonum::sequentialNumbers given = autonum::folioNumbersBefore(
+				NumerotationContextCommands(context, diagram).next());
+	if (given.unit_folio.isEmpty() && given.ten_folio.isEmpty()
+			&& given.hundred_folio.isEmpty()) {
+		return std::nullopt;
+	}
+	autonum::storeFolioSequential(diagram, scheme, given, owner);
+	change.after = autonum::folioCounterState(diagram, scheme, owner);
+	return change;
+}
+
 /**
 	@brief ConductorAutoNumerotation::ConductorAutoNumerotation
 	Constructor of autonum, after create a class,
@@ -151,17 +279,26 @@ QStringList ConductorAutoNumerotation::nextTexts(
 		return texts;
 	}
 
-	NumerotationContext context = autonum::plantCounters(
-		project->conductorAutoNum(diagram->conductorsAutonumName()),
-		project,
-		diagram->border_and_titleblock.plant(),
-		project->conductorCurrentAutoNum());
+	const QString scheme = diagram->conductorsAutonumName();
+	NumerotationContext context = autonum::folioCounters(
+		autonum::plantCounters(
+			project->conductorAutoNum(scheme),
+			project,
+			diagram->border_and_titleblock.plant(),
+			scheme),
+		diagram, scheme, autonum::FolioCounterOwner::Conductor);
 	const QString formula = autonum::numerotationContextToFormula(context);
-	for (int i = 0 ; i < wires.size() ; ++i)
+		//The numbers given here, which the wires do not have yet
+	QSet<QString> given;
+	for (const Conductor *wire : wires)
 	{
+		context = firstFree(context, diagram,
+				    textsInUse(diagram, context, step, wire)
+				    + given);
 		autonum::sequentialNumbers numbers = autonum::sequenceOf(context);
 		texts << autonum::AssignVariables::formulaToLabel(
 				formula, numbers, diagram);
+		given << texts.last();
 		context = NumerotationContextCommands(context, diagram).next();
 	}
 	return texts;
@@ -197,7 +334,7 @@ void ConductorAutoNumerotation::numerateAnew(
 			//then take with its formula and its counters
 		conductor_list.clear();
 		m_conductor->replaceSequenceNum(autonum::sequentialNumbers());
-		numerateNewConductor();
+		numerateNewConductor(step);
 		conductor_list = others;
 		number = m_conductor->properties();
 	}
@@ -327,21 +464,17 @@ void ConductorAutoNumerotation::newProperties(
 		ConductorProperties &cp,
 		autonum::sequentialNumbers &seq)
 {	
-	NumerotationContext context = diagram->project()->conductorAutoNum(
-				diagram->conductorsAutonumName());
+		//The numbering the folio follows, not the one chosen last
+	const QString autoNum_name = diagram->conductorsAutonumName();
+	NumerotationContext context =
+			diagram->project()->conductorAutoNum(autoNum_name);
 	if (context.isEmpty()) {
 		return;
 	}
 
-	QString autoNum_name = diagram->project()->conductorCurrentAutoNum();
-		//Plant counters continue the count of the folio's plant
-	const QString plant = diagram->border_and_titleblock.plant();
-	context = autonum::plantCounters(context, diagram->project(), plant, autoNum_name);
-	autonum::storePlantCounters(diagram->project(), plant, autoNum_name, context);
-	QString formula = autonum::numerotationContextToFormula(context);
-	cp.m_formula = formula;
-
-	autonum::setSequential(formula, seq, context, diagram, autoNum_name);
+	cp.m_formula = autonum::numerotationContextToFormula(context);
+	const auto counters = takeNumber(context, seq, diagram, autoNum_name,
+					 textsInUse(diagram, context));
 
 	NumerotationContextCommands ncc (context, diagram);
 	NumerotationContext new_context = ncc.next();
@@ -352,6 +485,7 @@ void ConductorAutoNumerotation::newProperties(
 			autoNum_name,
 			context,
 			new_context);
+	if (counters) undo->setFolioCounters(*counters);
 	undo->setText(QObject::tr("Automatically number a conductor", "undo caption"));
 	diagram->undoStack().push(undo);
 }
@@ -430,8 +564,11 @@ void ConductorAutoNumerotation::numeratePotential()
 /**
 	@brief ConductorAutoNumerotation::numerateNewConductor
 	create and apply a new numerotation to m_conductor
+	@param step : the other wires of the step being made, whose numbers
+	are taken
 */
-void ConductorAutoNumerotation::numerateNewConductor()
+void ConductorAutoNumerotation::numerateNewConductor(
+		const QList<Conductor *> &step)
 {
 	if (!m_conductor) {
 		return;
@@ -456,28 +593,24 @@ void ConductorAutoNumerotation::numerateNewConductor()
 
 	if (!m_diagram->conductorsAutonumName().isEmpty())
 	{
-		NumerotationContext context = m_diagram->project()->conductorAutoNum(
-			m_diagram -> conductorsAutonumName());
+			//The numbering the folio follows, not the one chosen last
+		const QString autoNum_name = m_diagram->conductorsAutonumName();
+		NumerotationContext context =
+				m_diagram->project()->conductorAutoNum(autoNum_name);
 		if (context.isEmpty())
 			return;
 
-		QString autoNum_name = m_diagram->project()->conductorCurrentAutoNum();
-			//Plant counters continue the count of the folio's plant
-		const QString plant = m_diagram->border_and_titleblock.plant();
-		context = autonum::plantCounters(context, m_diagram->project(), plant, autoNum_name);
-		autonum::storePlantCounters(m_diagram->project(), plant, autoNum_name, context);
-		QString formula = autonum::numerotationContextToFormula(context);
-
+		const QString formula =
+				autonum::numerotationContextToFormula(context);
+		const QSet<QString> used = textsInUse(
+				m_diagram, context, step, m_conductor);
 		ConductorProperties cp = m_conductor -> properties();
 		cp.m_formula = formula;
 		m_conductor->setProperties(cp);
 
 		autonum::sequentialNumbers numbers = m_conductor->sequenceNum();
-		autonum::setSequential(formula,
-							   numbers,
-							   context,
-							   m_diagram,
-							   autoNum_name);
+		const auto counters = takeNumber(
+					context, numbers, m_diagram, autoNum_name, used);
 		m_conductor->replaceSequenceNum(numbers);
 
 		NumerotationContextCommands ncc (context, m_diagram);
@@ -488,7 +621,10 @@ void ConductorAutoNumerotation::numerateNewConductor()
 
 		if (m_parent_undo)
 		{
-			new SetAutoNumContextCommand(setter, autoNum_name, context, new_context, m_parent_undo);
+			auto *undo = new SetAutoNumContextCommand(
+						setter, autoNum_name,
+						context, new_context, m_parent_undo);
+			if (counters) undo->setFolioCounters(*counters);
 				//The parent is pushed only once the whole step is
 				//made: the next wire of the same step must find the
 				//counter already gone on, or it takes the same number
@@ -496,7 +632,10 @@ void ConductorAutoNumerotation::numerateNewConductor()
 		}
 		else
 		{
-			auto *undo = new SetAutoNumContextCommand(setter, autoNum_name, context, new_context);
+			auto *undo = new SetAutoNumContextCommand(
+						setter, autoNum_name,
+						context, new_context);
+			if (counters) undo->setFolioCounters(*counters);
 			undo->setText(QObject::tr("Automatically number a conductor", "undo caption"));
 			m_diagram->undoStack().push(undo);
 		}

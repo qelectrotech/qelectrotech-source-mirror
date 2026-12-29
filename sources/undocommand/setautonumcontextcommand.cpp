@@ -17,6 +17,9 @@
 */
 #include "setautonumcontextcommand.h"
 
+#include "diagram.h"
+#include "qetproject.h"
+
 #include <utility>
 
 /**
@@ -47,12 +50,21 @@ void SetAutoNumContextCommand::setFolioCounters(
 	m_folio_counters = change;
 }
 
+/// The numbering panel shows the folio's counter: read it again, moved
+void SetAutoNumContextCommand::showCounters() const
+{
+	Diagram *diagram = m_folio_counters->after.diagram;
+	if (diagram && diagram->project())
+		emit diagram->project()->autoNumContextUpdated();
+}
+
 void SetAutoNumContextCommand::redo()
 {
 	m_setter(m_key, m_new_context);
 	if (m_folio_counters) {
 		autonum::moveFolioCounters(m_folio_counters->before,
 					   m_folio_counters->after);
+		showCounters();
 	}
 }
 
@@ -62,5 +74,6 @@ void SetAutoNumContextCommand::undo()
 	if (m_folio_counters) {
 		autonum::moveFolioCounters(m_folio_counters->after,
 					   m_folio_counters->before);
+		showCounters();
 	}
 }

@@ -140,6 +140,7 @@
 #include "materiallist/materialselectiondialog.h"
 #include "ui/parttypesdialog.h"
 #include "ui/reportsdialog.h"
+#include "ui/resourceusagelabel.h"
 #include "ui/plantslocationsdialog.h"
 #include "ui/potentialcheckdialog.h"
 #include "ui/openwireendsdialog.h"
@@ -159,6 +160,7 @@
 #include "undocommand/symboltopicturecommand.h"
 #include "undocommand/alignselectioncommand.h"
 #include "undocommand/branchlayoutcommand.h"
+#include "undocommand/separatewirescommand.h"
 #include "undocommand/mirrorselectioncommand.h"
 #include "undocommand/resetsymboltextscommand.h"
 #include "undocommand/rotateselectioncommand.h"
@@ -436,10 +438,18 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	ShortcutManager::instance().registerAction(
 		fold_left->action(), "diagrameditor.fold_left_docks",
 		tr("Diagram editors"), Qt::CTRL | Qt::SHIFT | Qt::Key_F5);
+		//The processor and the memory QElectroTech uses, hidden by default
+	auto *resource_usage = new ResourceUsageLabel(this);
+	statusBar()->addPermanentWidget(resource_usage);
+	resource_usage->setVisible(resource_usage->action()->isChecked());
+	ShortcutManager::instance().registerAction(
+		resource_usage->action(), "diagrameditor.resource_usage",
+		tr("Diagram editors"), QKeySequence());
 	if (auto *display_menu = findChild<QMenu *>(QStringLiteral("display_menu"))) {
 		display_menu->addSeparator();
 		display_menu->addAction(fold_left->action());
 		display_menu->addAction(fold_right->action());
+		display_menu->addAction(resource_usage->action());
 	}
 #ifdef Q_OS_WASM
 		//A tablet or a phone: the panels of the right side one behind the
@@ -2439,6 +2449,11 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(spread, "diagrameditor.spread_branches", tr("Diagram editors"), QKeySequence());
 	spread->setStatusTip(tr("Puts the same distance between the selected branches, over the whole sheet or along a line you draw", "status bar tip"));
 	spread->setData("spread_branches");
+
+	QAction *separate = m_align_actions_group.addAction(QET::Icons::WiresSeparate, tr("Separate overlapping wires"));
+	ShortcutManager::instance().registerAction(separate, "diagrameditor.separate_wires", tr("Diagram editors"), QKeySequence());
+	separate->setStatusTip(tr("Gives wires of different potentials that run on top of each other a lane of their own: the selected ones, or with nothing selected those of the whole sheet", "status bar tip"));
+	separate->setData("separate_wires");
 	connect(&m_align_actions_group, &QActionGroup::triggered, this, &QETDiagramEditor::alignGroupTriggered);
 
 		//Select Action
@@ -3023,15 +3038,15 @@ void QETDiagramEditor::setUpMenu()
 	group_menu -> addSeparator();
 	group_menu -> addAction(m_group_selected_texts);
 	m_align_menu = menu_edition -> addMenu(tr("Align"));
-		//Snap to grid, then the horizontal three, then the vertical three,
-		//then those that move whole branches, in the order setUpActions() adds them
-	m_align_menu -> addAction(m_align_actions_group.actions().first());
-	m_align_menu -> addSeparator();
-	m_align_menu -> addActions(m_align_actions_group.actions().mid(1, 3));
-	m_align_menu -> addSeparator();
-	m_align_menu -> addActions(m_align_actions_group.actions().mid(4, 3));
-	m_align_menu -> addSeparator();
-	m_align_menu -> addActions(m_align_actions_group.actions().mid(7));
+		//In the order setUpActions() adds them, a separator before each block
+	const QStringList blocks {
+		QStringLiteral("align_left"), QStringLiteral("align_top"),
+		QStringLiteral("distribute_horizontally"), QStringLiteral("separate_wires")};
+	for (QAction *action : m_align_actions_group.actions()) {
+		if (blocks.contains(action->data().toString()))
+			m_align_menu -> addSeparator();
+		m_align_menu -> addAction(action);
+	}
 	menu_edition -> addSeparator();
 	menu_edition -> addAction(m_conductor_reset);
 	menu_edition -> addSeparator();
@@ -4844,6 +4859,10 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		arrangeBranches(dv->diagram(), id == QLatin1String("spread_branches"));
 		return;
 	}
+	if (id == QLatin1String("separate_wires")) {
+		separateWires(dv->diagram());
+		return;
+	}
 	if (!modes.contains(id))
 		return;
 	const AlignSelectionCommand::Mode mode = modes.value(id);
@@ -4885,6 +4904,33 @@ void QETDiagramEditor::alignGroupTriggered(QAction *action)
 		//Queued, not shown at once: when the action comes from a menu or the
 		//command search, closing it queues events that would clear a message
 		//shown right now.
+	QTimer::singleShot(0, this, [this, message]() {
+		statusBar()->showMessage(message, 5000);
+	});
+}
+
+/**
+	@brief QETDiagramEditor::separateWires
+	Take the overlapping wires of @a diagram apart, and say in the status
+	bar how many moved and how many could not.
+	@param diagram
+*/
+void QETDiagramEditor::separateWires(Diagram *diagram)
+{
+	const SeparateWires::Outcome outcome = SeparateWires::run(diagram);
+	QString message;
+	if (outcome.no_wires)
+		message = tr("The selection has no wires: select wires or the symbols they end at, or nothing for the whole sheet");
+	else if (outcome.moved)
+		message = tr("%n wires moved to a lane of their own", "", outcome.moved);
+	else if (!outcome.left)
+		message = tr("No wires of different potentials run on top of each other");
+	if (outcome.left) {
+		if (!message.isEmpty())
+			message += QLatin1Char(' ');
+		message += tr("%n wires still run on top of another one: move a symbol or the wire by hand", "", outcome.left);
+	}
+		//Queued for the same reason as in alignGroupTriggered()
 	QTimer::singleShot(0, this, [this, message]() {
 		statusBar()->showMessage(message, 5000);
 	});
@@ -5366,14 +5412,18 @@ void QETDiagramEditor::slot_updateComplexActions()
 
 		//Align actions: symbols, pictures, free texts and shapes take part,
 		//counted the way the command counts them, a group as one.
-		//Snapping needs one of them, lining them up needs two.
+		//Snapping needs one of them, lining them up two, spacing them and
+		//what works on branches three. Separating wires needs none: with
+		//nothing selected it works on the whole sheet.
 	const int alignable = AlignSelectionCommand::unitCount(dc);
-	m_align_actions_group.setEnabled(!ro && alignable);
-	const QList<QAction *> align_actions = m_align_actions_group.actions();
-	for (QAction *action : align_actions.mid(1, 6))
-		action->setEnabled(!ro && alignable >= 2);
-	for (QAction *action : align_actions.mid(7))
-		action->setEnabled(!ro && alignable >= 3);
+	m_align_actions_group.setEnabled(!ro);
+	for (QAction *action : m_align_actions_group.actions()) {
+		const QString id = action->data().toString();
+		const int needed = id == QLatin1String("separate_wires") ? 0
+				: id == QLatin1String("snap_selection_to_grid") ? 1
+				: id.startsWith(QLatin1String("align_")) ? 2 : 3;
+		action->setEnabled(!ro && alignable >= needed);
+	}
 }
 
 /**

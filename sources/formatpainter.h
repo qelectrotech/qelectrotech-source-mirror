@@ -199,6 +199,7 @@ class ApplyTextFormatCommand : public QUndoCommand
 			Qt::Alignment oldAlignment = Qt::AlignLeft;
 			qreal oldRotation = 0;
 			qreal oldTextWidth = -1;
+			QPointF oldPos;
 			bool isDynamic = false;
 			qreal oldTextHeight = -1;
 			bool oldFrame = false;

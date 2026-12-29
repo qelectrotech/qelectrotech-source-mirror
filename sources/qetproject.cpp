@@ -133,6 +133,14 @@ m_project_properties_handler{this}
 				QStringLiteral("project/chained-reports-key"),
 				QStringLiteral("label")).toString());
 
+		//A new project has its bridges join the circuit when the
+		//settings chose it for new projects (Configure QElectroTech >
+		//General). A project read keeps what its file says
+		//(readDefaultPropertiesXml())
+	m_bridges_join_potential = settings.value(
+				QStringLiteral("project/bridges-join-potential"),
+				false).toBool();
+
 		//A new project draws its definition marks the way the last
 		//customized drawing chose it for new projects (the "Use for
 		//new projects" box of its editor), the standard drawing when
@@ -2361,6 +2369,7 @@ void QETProject::addCableAutoNum(const QString& key, const NumerotationContext& 
 */
 void QETProject::removeConductorAutoNum(const QString& key) {
 	m_data_base.removeNumberingScheme(QStringLiteral("conductor"), key);
+	forgetFolioCounters(key, autonum::FolioCounterOwner::Conductor);
 }
 
 /**
@@ -2371,17 +2380,28 @@ void QETProject::removeConductorAutoNum(const QString& key) {
 void QETProject::removeElementAutoNum(const QString& key)
 {
 	m_data_base.removeNumberingScheme(QStringLiteral("element"), key);
-		//Its counters go with it, or a numbering made later under the same
-		//name would go on from them. A folio deleted before keeps its own:
-		//undoing its deletion comes after undoing this one.
+	forgetFolioCounters(key, autonum::FolioCounterOwner::Element);
+	emit elementAutoNumRemoved(key);
+}
+
+/**
+	@brief QETProject::forgetFolioCounters
+	The counters the folios keep of @p owner's numbering @p key go, or a
+	numbering made later under the same name would go on from them. A folio
+	deleted before keeps its own: undoing its deletion comes after undoing
+	this one.
+*/
+void QETProject::forgetFolioCounters(const QString &key,
+				     autonum::FolioCounterOwner owner)
+{
 	for (Diagram *d : std::as_const(m_diagrams_list)) {
 		if (!d) continue;
 		autonum::FolioCounterState none;
 		none.diagram = d;
 		none.key = key;
+		none.owner = owner;
 		autonum::restoreFolioCounters(none);
 	}
-	emit elementAutoNumRemoved(key);
 }
 
 /**

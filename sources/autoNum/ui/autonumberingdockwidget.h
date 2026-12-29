@@ -107,7 +107,9 @@ class AutoNumberingDockWidget : public QDockWidget
 			/// Write the folio-bound parts of @p context into the folio
 			/// being looked at, which counts them for itself (see
 			/// Diagram::setFolioSeqValues()).
-		void storeFolioCounters(const QString &title, const NumerotationContext &context);
+		void storeFolioCounters(AutoNumCategory category,
+					const QString &title,
+					const NumerotationContext &context);
 
 			/// Index of the counter the value field shows and edits: the last
 			/// part that actually progresses. Returns -1 when the context has

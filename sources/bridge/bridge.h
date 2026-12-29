@@ -23,7 +23,9 @@
 #include <QObject>
 #include <QPointF>
 #include <QString>
+#include <QStringList>
 #include <QUuid>
+#include <conductorproperties.h>
 
 class QDomDocument;
 class QDomElement;
@@ -83,23 +85,50 @@ inline size_t qHash(const BridgeTerminal &terminal, size_t seed = 0)
 }
 
 /**
-	@brief What a bridge crosses: the voltage/protocol of the wires it
-	sits on, and nothing else. A bridge carries no function -- the
-	function of a terminal is its own business and a separated function
-	stays separated however many bridges sit across it.
+	@brief What a bridge crosses: the voltage/protocol and the drawing
+	of the wires it sits on, and nothing else. A bridge carries no
+	function -- the function of a terminal is its own business and a
+	separated function stays separated however many bridges sit across
+	it.
+
+	The drawing is the colour, the line style and the width of the wire:
+	the node draws itself the same wherever it is reached, the way the
+	voltage is the same on all of it. It is carried only where the
+	project has bridges join the circuit (@see QETProject::bridgesJoinPotential)
+	-- without the box a bridge is documentation only and says nothing
+	of how the wires are drawn -- and only where the bridge is told to
+	(@see carries_drawing), since a bridge asked for the voltage alone
+	says nothing of it.
 */
 struct BridgeInformation
 {
 	QString tension;
+		///The drawing of the wire the bridge takes over
+	ConductorProperties drawing;
+		///Whether the drawing is part of what this carries
+	bool carries_drawing = false;
 
 	friend bool operator==(const BridgeInformation &a, const BridgeInformation &b)
 	{
-		return a.tension == b.tension;
+		if (a.tension != b.tension) {
+			return false;
+		}
+			//The drawing is compared where both carry one: what the
+			//bridge itself holds says nothing of how wires are drawn,
+			//and is no disagreement with a set which does
+		if (a.carries_drawing && b.carries_drawing) {
+			return a.drawing.sameValuesAs(b.drawing);
+		}
+		return true;
 	}
 	friend bool operator!=(const BridgeInformation &a, const BridgeInformation &b)
 	{
 		return !(a == b);
 	}
+
+		///What a choice shows for this: the voltage, and the drawing
+		///when it carries one -- two sets are told apart by it
+	QString shown() const;
 };
 
 /**

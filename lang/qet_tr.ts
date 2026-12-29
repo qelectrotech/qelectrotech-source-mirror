@@ -1830,6 +1830,51 @@ Not: Bu durum &quot;Otomatik Numaralandırma&quot;&apos;ya engel koymaz veya izi
         <source>The line crosses terminals of different stages (%1). A bridge lies at one stage only: draw it along one stage.</source>
         <translation type="unfinished">Çizgi farklı kademelerdeki klemenslerden geçiyor (%1). Bir köprü yalnızca tek bir kademede bulunur: köprüyü tek kademe boyunca çizin.</translation>
     </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="87"/>
+        <source>Black</source>
+        <translation type="unfinished">Siyah</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="90"/>
+        <source>White</source>
+        <translation type="unfinished">Beyaz</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="93"/>
+        <source>Red</source>
+        <translation type="unfinished">Kırmızı</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="96"/>
+        <source>Green</source>
+        <translation type="unfinished">Yeşil</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="99"/>
+        <source>Blue</source>
+        <translation type="unfinished">Mavi</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="102"/>
+        <source>Cyan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="105"/>
+        <source>Magenta</source>
+        <translation type="unfinished">Eflatun</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="108"/>
+        <source>Yellow</source>
+        <translation type="unfinished">Sarı</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="111"/>
+        <source>Grey</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BridgePart</name>

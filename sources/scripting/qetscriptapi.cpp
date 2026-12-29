@@ -35,6 +35,7 @@
 #include <diagramcontent.h>
 #include <diagramview.h>
 #include <factory/elementfactory.h>
+#include <factory/elementpicturefactory.h>
 #include <imagedrop.h>
 #include <factory/qetgraphicstablefactory.h>
 #include <factory/ui/addtabledialog.h>
@@ -80,8 +81,15 @@
 #endif
 #include <QPageSize>
 #include <cmath>
+#include <qetgraphicsitem/diagramtextitem.h>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/independenttextitem.h>
+#include <QAbstractTextDocumentLayout>
+#include <QFontMetricsF>
+#include <QTextBlock>
+#include <QTextDocument>
+#include <QTextLayout>
+#include <QtMath>
 #include <qetgraphicsitem/qetshapeitem.h>
 #include <undocommand/mirrorselectioncommand.h>
 #include <undocommand/promoteshapecommand.h>
@@ -103,6 +111,9 @@
 #include <autoNum/numerotationcontext.h>
 #include <borderproperties.h>
 #include <titleblock/templatescollection.h>
+#include <titleblocktemplate.h>
+#include <textanchor.h>
+#include <ui/titleblockpropertieswidget.h>
 #include <diagramcommands.h>
 #include <placerename.h>
 #include <symboltextplacement.h>
@@ -135,6 +146,8 @@
 #include <QSet>
 #include <QImage>
 #include <QPixmap>
+#include <QPointer>
+#include <QTextDocument>
 #include <QTextStream>
 #include <QUndoCommand>
 
@@ -1642,6 +1655,67 @@ bool QetScriptApi::setConductorPropertyByUuid(int folioIndex, const QString &con
 }
 
 /**
+	@brief QetScriptApi::setSingleConductorPropertyByUuid
+	Set one property on the wire @p conductorUuid alone, as the properties
+	window does without "apply to all conductors of this potential": the
+	other wires at its potential keep theirs. One undo step.
+
+	A wire number is refused on a wire numbered by a formula: the formula
+	would write its own number back at once.
+	@return true if the wire was changed, or already held that value
+	@sa setConductorPropertyByUuid(), which changes the whole potential
+*/
+bool QetScriptApi::setSingleConductorPropertyByUuid(int folioIndex, const QString &conductorUuid,
+													const QString &property, const QString &value)
+{
+	if (!m_project) return false;
+	const QString caller = QStringLiteral("setSingleConductorPropertyByUuid");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return false;
+	}
+	if (!conductorPropertyNames().contains(property)) {
+		log(QStringLiteral("qet.%1: unknown property '%2'; expected one of %3")
+			.arg(caller, property, conductorPropertyNames().join(QStringLiteral(", "))));
+		return false;
+	}
+	Conductor *conductor = findConductorByUuid(folioIndex, conductorUuid, caller);
+	if (!conductor) return false;
+
+	const ConductorProperties before = conductor->properties();
+	ConductorProperties properties = before;
+	if (!setConductorPropertyValue(properties, property, value)) {
+		log(refusedConductorValue(caller, before, property, value));
+		return false;
+	}
+	if (properties == before) return true; // already so
+	if (property == QLatin1String("num") && !before.m_formula.isEmpty()) {
+		log(QStringLiteral("qet.%1: this wire is numbered by the formula '%2'; empty its "
+						   "formula first").arg(caller, before.m_formula));
+		return false;
+	}
+	if (conductor->medium() != TerminalData::Electrical
+			&& properties.withElectricalFieldsOf(before) == before) {
+		log(QStringLiteral("qet.%1: this line is a pipe or a signal line, it takes no property made for wires")
+			.arg(caller));
+		return false;
+	}
+
+	QVariant old_value, new_value;
+	old_value.setValue(before);
+	new_value.setValue(properties);
+		//In a macro: two of these commands in a row on one wire would merge
+		//into a single undo step
+	const QString step = QObject::tr("Edit the conductor properties");
+	m_project->undoStack()->beginMacro(step);
+	auto *cmd = new QPropertyUndoCommand(conductor, "properties", old_value, new_value);
+	cmd->setText(step);
+	m_project->undoStack()->push(cmd);
+	m_project->undoStack()->endMacro();
+	return true;
+}
+
+/**
 	@brief QetScriptApi::conductorSegments
 	List the drawn path of the conductor on a terminal, one line per
 	segment: "index: (x1,y1)-(x2,y2) horizontal|vertical static|movable".
@@ -2495,6 +2569,62 @@ int QetScriptApi::addText(int folioIndex, const QString &text, double x, double 
 	return sortedTexts(folioIndex).indexOf(item);
 }
 
+/**
+	@brief QetScriptApi::addFormattedText
+	addText() with a font size and an alignment of its own.
+	@param x, @param y : where the top of the text goes: its left edge for
+	@p align "left", its middle for "center", its right edge for "right"
+	@param size : in points, or 0 for the size addText() gives
+	@param bold : false is not bold, even if the usual font is
+	@param align : "left", "center" or "right"; lines of a text of several
+	lines are aligned to each other the same way
+	@return its index in texts(), or -1
+*/
+int QetScriptApi::addFormattedText(int folioIndex, const QString &text, double x, double y,
+								   double size, bool bold, const QString &align)
+{
+	if (!m_project) return -1;
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.addFormattedText: project is read-only"));
+		return -1;
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return -1;
+	if (!(size >= 0 && size <= 1000)) {
+		log(QStringLiteral("qet.addFormattedText: size %1 is not a number of points from "
+						   "0 (the usual size) to 1000").arg(size));
+		return -1;
+	}
+	Qt::Alignment alignment;
+	if (align == QLatin1String("left"))        alignment = Qt::AlignLeft;
+	else if (align == QLatin1String("center")) alignment = Qt::AlignHCenter;
+	else if (align == QLatin1String("right"))  alignment = Qt::AlignRight;
+	else {
+		log(QStringLiteral("qet.addFormattedText: unknown alignment '%1'; expected left, "
+						   "center or right").arg(align));
+		return -1;
+	}
+	Diagram *diagram = built(diagrams.at(folioIndex));
+
+	auto *item = new IndependentTextItem();
+	QFont font = item->font();
+	if (size > 0) font.setPointSizeF(size);
+	if (font.bold() != bold) {
+			//A style name ("Regular") is saved too and wins over the weight
+		font.setStyleName(QString());
+		font.setBold(bold);
+	}
+	item->setFont(font);
+	item->setPlainText(text);
+	if (alignment != Qt::AlignLeft) {
+		item->alignLines(alignment);
+		item->setFitsWidth(true);
+	}
+	const QPointF pos = TextAnchor::itemPosFor(item, alignment | Qt::AlignTop, QPointF(x, y));
+	diagram->undoStack().push(new AddGraphicsObjectCommand(item, diagram, pos));
+	return sortedTexts(folioIndex).indexOf(item);
+}
+
 QString QetScriptApi::textContent(int folioIndex, int textIndex) const
 {
 	auto *self = const_cast<QetScriptApi *>(this);
@@ -2503,6 +2633,12 @@ QString QetScriptApi::textContent(int folioIndex, int textIndex) const
 	return item->toPlainText();
 }
 
+/**
+	@brief QetScriptApi::setTextContent
+	Change the words of a text. A centred or right-aligned one stays so, and
+	keeps its middle or its right edge where it is.
+	@return true if the text was changed, or already held these words
+*/
 bool QetScriptApi::setTextContent(int folioIndex, int textIndex, const QString &text)
 {
 	if (!m_project) return false;
@@ -2513,6 +2649,13 @@ bool QetScriptApi::setTextContent(int folioIndex, int textIndex, const QString &
 	IndependentTextItem *item = findText(folioIndex, textIndex, QStringLiteral("setTextContent"));
 	if (!item) return false;
 	if (item->toPlainText() == text) return true;
+
+		//A fitted text too, whose lines may have been aligned differently
+		//since: undo gives them back
+	if (item->lineAlignment() != Qt::AlignLeft || item->fitsWidth()) {
+		m_project->undoStack()->push(new SetAlignedTextCommand(item, text, true));
+		return true;
+	}
 
 	auto *cmd = new QPropertyUndoCommand(item, "plainText",
 										 QVariant(item->toPlainText()), QVariant(text));
@@ -4144,6 +4287,75 @@ bool QetScriptApi::setFolioProperty(int folioIndex, const QString &property, con
 }
 
 /**
+	@brief QetScriptApi::folioCustomProperties
+	@return the custom fields of a folio's title block (Folio properties >
+	Custom), name to value
+*/
+QVariantMap QetScriptApi::folioCustomProperties(int folioIndex) const
+{
+	QVariantMap map;
+	if (!m_project) return map;
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return map;
+	const DiagramContext context =
+			diagrams.at(folioIndex)->border_and_titleblock.exportTitleBlock().context;
+	for (const QString &key : context.keys())
+		map.insert(key, context.value(key).toString());
+	return map;
+}
+
+/**
+	@brief QetScriptApi::setFolioCustomProperties
+	Set custom fields of a folio's title block, which a template shows as
+	%{name}, in one undo step (ChangeTitleBlockCommand). Fields not named
+	keep their value; null removes one.
+	@param values : name to value. A name is made of lowercase letters,
+	digits, "-" and "_", and is not one the title block fills itself
+	(title, author, folio...).
+	@return false, nothing changed, if any name is refused
+*/
+bool QetScriptApi::setFolioCustomProperties(int folioIndex, const QVariantMap &values)
+{
+	if (!m_project) return false;
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.setFolioCustomProperties: project is read-only"));
+		return false;
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return false;
+	Diagram *diagram = diagrams.at(folioIndex);
+
+	const TitleBlockProperties old_p = diagram->border_and_titleblock.exportTitleBlock();
+	TitleBlockProperties new_p = old_p;
+	for (auto it = values.cbegin() ; it != values.cend() ; ++it) {
+		if (it.value().isNull()) {
+			new_p.context.remove(it.key());
+			continue;
+		}
+		if (TitleBlockPropertiesWidget::standardVariables().contains(it.key())) {
+			log(QStringLiteral("qet.setFolioCustomProperties: '%1' is a field of every title "
+							   "block, not a custom one").arg(it.key()));
+			return false;
+		}
+		const bool show = !old_p.context.contains(it.key())
+				|| old_p.context.keyMustShow(it.key());
+		if (!it.value().canConvert<QString>()) {
+			log(QStringLiteral("qet.setFolioCustomProperties: the value of '%1' is not a text "
+							   "or a number").arg(it.key()));
+			return false;
+		}
+		if (!new_p.context.addValue(it.key(), it.value().toString(), show)) {
+			log(QStringLiteral("qet.setFolioCustomProperties: '%1' is not a valid name: use "
+							   "lowercase letters, digits, - and _").arg(it.key()));
+			return false;
+		}
+	}
+	if (new_p.context == old_p.context) return true;
+	m_project->undoStack()->push(new ChangeTitleBlockCommand(diagram, old_p, new_p));
+	return true;
+}
+
+/**
 	@brief QetScriptApi::renamePlant
 	Rename a plant in the whole project, in one undo step, as Project >
 	Plants and locations > Rename plant does.
@@ -5393,7 +5605,14 @@ bool QetScriptApi::addAutoNum(const QString &kind, const QString &name, const QS
 		const QVariant value = f.size() > 1 ? QVariant(f.at(1)) : QVariant(1);
 		bool inc_ok = true;
 		const int increase = f.size() > 2 ? f.at(2).toInt(&inc_ok) : 1;
-		if (!context.keyIsAcceptable(type) || !inc_ok || !context.addValue(type, value, increase)) {
+			// A part counting per folio starts every folio at its value,
+			// as one written in the numbering dialog does
+		const bool per_folio = type == QLatin1String("unitfolio")
+				|| type == QLatin1String("tenfolio")
+				|| type == QLatin1String("hundredfolio");
+		const int start = per_folio ? value.toInt() : 0;
+		if (!context.keyIsAcceptable(type) || !inc_ok
+				|| !context.addValue(type, value, increase, start)) {
 			log(QStringLiteral("qet.addAutoNum: cannot use part '%1'").arg(part));
 			return false;
 		}
@@ -5547,9 +5766,8 @@ bool QetScriptApi::removeAutoNum(const QString &kind, const QString &name)
 /**
 	@brief QetScriptApi::useConductorAutoNum
 	Make new conductors on a folio take their number from a named context.
-	Sets both what the folio reads and the project's current name, because
-	ConductorAutoNumerotation reads the context by the former and writes the
-	advanced counter back under the latter.
+	Sets both what the folio follows, which is what ConductorAutoNumerotation
+	reads and advances, and the project's current name.
 */
 bool QetScriptApi::useConductorAutoNum(int folioIndex, const QString &name)
 {
@@ -5803,12 +6021,75 @@ bool QetScriptApi::deleteImage(int folioIndex, int imageIndex)
 	return true;
 }
 
+namespace {
+		/// @a rect as a box of folio coordinates, for a script
+	QVariantMap boxOf(const QRectF &rect)
+	{
+		return {{QStringLiteral("left"), rect.left()}, {QStringLiteral("top"), rect.top()},
+				{QStringLiteral("right"), rect.right()},
+				{QStringLiteral("bottom"), rect.bottom()}};
+	}
+
+	/**
+		Whether @a item is turned by an angle that is not a multiple of a
+		quarter turn: its box in folio coordinates then holds empty corners,
+		so it says where the text is only roughly.
+	*/
+	bool slanted(const QGraphicsItem *item)
+	{
+		const QTransform t = item->sceneTransform();
+		const qreal degrees = qRadiansToDegrees(std::atan2(t.m12(), t.m11()));
+		const qreal off = std::fmod(std::fabs(degrees), 90.0);
+		return qMin(off, 90.0 - off) > 0.5;
+	}
+
+	/**
+		The ink of a text item, in folio coordinates: each laid-out line's
+		characters measured tightly from its baseline, then turned and
+		placed as the item is. Not the item's box, which adds the document
+		margin and the font's full line height on every side; a check of
+		what a text touches needs what is drawn.
+		@return an empty rect for a text that draws nothing
+	*/
+	QRectF inkOf(const DiagramTextItem *item)
+	{
+			//What is drawn: the text in the project's active language
+		const QTextDocument *doc = item->shownDocument();
+		const QFontMetricsF metrics(item->font());
+		QRectF ink;
+		for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+			const QTextLayout *layout = block.layout();
+			if (!layout) continue;
+			const QPointF at = doc->documentLayout()->blockBoundingRect(block).topLeft();
+			for (int i = 0; i < layout->lineCount(); ++i) {
+				const QTextLine line = layout->lineAt(i);
+				const QRectF tight = metrics.tightBoundingRect(
+					block.text().mid(line.textStart(), line.textLength()));
+					//naturalTextRect() starts where the aligned letters
+					//start, not at the line's left edge
+				ink |= tight.translated(at + QPointF(line.naturalTextRect().x(),
+													 line.y() + line.ascent()));
+			}
+		}
+			//A text cut to a fixed height draws only what its box holds
+		const auto *dynamic = qobject_cast<const DynamicElementTextItem *>(item);
+		if (dynamic && dynamic->textHeight() > 0)
+			ink &= item->boundingRect();
+		return ink.isEmpty() ? QRectF() : item->mapRectToScene(ink);
+	}
+}
+
 /**
 	@brief QetScriptApi::elementTextGeometry
 	Where one of a symbol's text fields is drawn on the folio, in folio
 	coordinates: left, top, right, bottom of the text as shown. A label
 	that sits on a wire is visible here, not from x/y alone (x/y are
 	relative to the symbol and say nothing about the text's size).
+	"ink" holds the box of what is drawn, without the item's margin and
+	line spacing, turned with the text, in the project's active language,
+	with its frame if it has one; absent when it draws nothing.
+	"slanted" is true for a text turned by other than a quarter turn: its
+	boxes then hold empty corners.
 	@return an empty map when the text does not exist
 */
 QVariantMap QetScriptApi::elementTextGeometry(int folioIndex, const QString &elementUuid,
@@ -5817,9 +6098,16 @@ QVariantMap QetScriptApi::elementTextGeometry(int folioIndex, const QString &ele
 	DynamicElementTextItem *t = findElementText(folioIndex, elementUuid, textIndex,
 												QStringLiteral("elementTextGeometry"));
 	if (!t) return {};
-	const QRectF r = t->sceneBoundingRect();
-	return {{QStringLiteral("left"), r.left()}, {QStringLiteral("top"), r.top()},
-			{QStringLiteral("right"), r.right()}, {QStringLiteral("bottom"), r.bottom()}};
+	QVariantMap box = boxOf(t->sceneBoundingRect());
+	QRectF ink = inkOf(t);
+		//A framed text draws its frame too
+	if (t->frame() && !ink.isEmpty())
+		ink |= t->mapRectToScene(t->frameRect());
+	if (!ink.isEmpty())
+		box.insert(QStringLiteral("ink"), boxOf(ink));
+	if (slanted(t))
+		box.insert(QStringLiteral("slanted"), true);
+	return box;
 }
 
 /**
@@ -6905,6 +7193,135 @@ QVariantList QetScriptApi::conductorPath(int folioIndex, const QString &conducto
 }
 
 /**
+	@brief QetScriptApi::elementOutline
+	The lines a symbol draws, in folio coordinates, as its picture is
+	drawn: each line, the sides of each rectangle (rounded corners as
+	square), each polygon as the line through its points, and circles,
+	ellipses and arcs as short straight pieces. Texts are not lines: see
+	elementTextGeometry(). Turns and mirrors are those of the symbol.
+	The shapes at the ends of a line (arrows, dots) and a PLC symbol's
+	table, which is drawn when shown, are not included.
+	Parts that show nothing on paper (no pen or a white one, and no
+	fill) and the boxes of pictures are left out.
+	@return a list of [x1, y1, x2, y2], empty if the element is not found
+*/
+QVariantList QetScriptApi::elementOutline(int folioIndex, const QString &elementUuid) const
+{
+	Element *element = findElement(folioIndex, elementUuid);
+	if (!element) return {};
+	const ElementPictureFactory::primitives drawn =
+			ElementPictureFactory::instance()->getPrimitives(element->location());
+	QVariantList out;
+	const auto line = [element, &out](const QPointF &a, const QPointF &b) {
+		const QPointF p = element->mapToScene(a), q = element->mapToScene(b);
+		out.append(QVariant(QVariantList{p.x(), p.y(), q.x(), q.y()}));
+	};
+		//An ellipse in its box, from start for span degrees as Qt counts
+		//them (anticlockwise from three o'clock), in pieces of 15 degrees
+	const auto curve = [&line](const QRectF &box, qreal start, qreal span) {
+		const int pieces = qMax(1, qCeil(qAbs(span) / 15.0));
+		const QPointF c = box.center();
+		const auto at = [&](qreal degrees) {
+			const qreal r = qDegreesToRadians(degrees);
+			return QPointF(c.x() + box.width() / 2 * qCos(r),
+						   c.y() - box.height() / 2 * qSin(r));
+		};
+		for (int i = 0 ; i < pieces ; ++i)
+			line(at(start + span * i / pieces), at(start + span * (i + 1) / pieces));
+	};
+		//Parts that show nothing on paper (no pen, a white one, a
+		//picture's box) are left out
+	const auto shows = [](const QList<bool> &flags, int i) {
+		return i >= flags.size() || flags.at(i);
+	};
+	for (int i = 0 ; i < drawn.m_lines.size() ; ++i)
+		if (shows(drawn.m_lines_drawn, i))
+			line(drawn.m_lines.at(i).p1(), drawn.m_lines.at(i).p2());
+	for (int i = 0 ; i < drawn.m_rectangles.size() ; ++i) {
+		if (!shows(drawn.m_rectangles_drawn, i)) continue;
+		const QRectF &r = drawn.m_rectangles.at(i);
+		line(r.topLeft(), r.topRight());
+		line(r.topRight(), r.bottomRight());
+		line(r.bottomRight(), r.bottomLeft());
+		line(r.bottomLeft(), r.topLeft());
+	}
+	for (int i = 0 ; i < drawn.m_polygons.size() ; ++i) {
+		if (!shows(drawn.m_polygons_drawn, i)) continue;
+		const QVector<QPointF> &points = drawn.m_polygons.at(i);
+		for (int k = 1 ; k < points.size() ; ++k) line(points.at(k - 1), points.at(k));
+	}
+	for (int i = 0 ; i < drawn.m_circles.size() ; ++i)
+		if (shows(drawn.m_circles_drawn, i)) curve(drawn.m_circles.at(i), 0, 360);
+	for (int i = 0 ; i < drawn.m_arcs.size() ; ++i) {
+		const QVector<qreal> &arc = drawn.m_arcs.at(i);
+		if (shows(drawn.m_arcs_drawn, i) && arc.size() >= 6)
+			curve(QRectF(arc[0], arc[1], arc[2], arc[3]), arc[4], arc[5]);
+	}
+	return out;
+}
+
+/**
+	@brief QetScriptApi::conductorTextGeometry
+	Where the text of a wire (its number, its colour) is drawn, in folio
+	coordinates: the box of its ink, without the margin and line spacing
+	the text item keeps around it. Turned with the text; "slanted" is true
+	when that is by other than a quarter turn.
+	@return an empty map when the wire is not found or shows no text
+*/
+QVariantMap QetScriptApi::conductorTextGeometry(int folioIndex,
+												const QString &conductorUuid) const
+{
+	if (!m_project) return {};
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return {};
+	const QUuid wanted(conductorUuid);
+	if (wanted.isNull()) return {};
+
+	DiagramContent content(built(diagrams.at(folioIndex)), false);
+	for (Conductor *c : content.conductors(DiagramContent::AnyConductor)) {
+		if (c->uuid() != wanted) continue;
+		ConductorTextItem *text = c->textItem();
+		if (!text || !text->isVisible() || text->toPlainText().trimmed().isEmpty())
+			return {};
+		const QRectF ink = inkOf(text);
+		if (ink.isEmpty()) return {};
+		QVariantMap box = boxOf(ink);
+		if (slanted(text))
+			box.insert(QStringLiteral("slanted"), true);
+		return box;
+	}
+	return {};
+}
+
+/**
+	@brief QetScriptApi::cableTextGeometry
+	Every text the cable markers of a folio draw, in folio coordinates: the
+	lines of a cable's label, its type, its length, its folio references
+	and the colour beside each core (CablePart::drawnTexts()).
+	@return a list of {cable, part, what, left, top, right, bottom}
+*/
+QVariantList QetScriptApi::cableTextGeometry(int folioIndex) const
+{
+	if (!m_project) return {};
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return {};
+	QVariantList out;
+	for (QGraphicsItem *item : built(diagrams.at(folioIndex))->items()) {
+		if (item->type() != CablePart::Type) continue;
+		auto *part = static_cast<CablePart *>(item);
+		for (const CablePart::DrawnText &text : part->drawnTexts()) {
+			QVariantMap m = boxOf(text.rect);
+			m.insert(QStringLiteral("cable"),
+					 part->cable() ? part->cable()->uuid().toString() : QString());
+			m.insert(QStringLiteral("part"), part->partUuid().toString());
+			m.insert(QStringLiteral("what"), text.what);
+			out.append(m);
+		}
+	}
+	return out;
+}
+
+/**
 	@brief QetScriptApi::insertFolio
 	Add a folio at a position (0 is first, folioCount() is last) through
 	QETProject::addNewDiagram(pos) -- undoable. The position is checked
@@ -6995,6 +7412,146 @@ bool QetScriptApi::embedTitleBlockTemplate(const QString &name)
 	}
 	log(QStringLiteral("qet.embedTitleBlockTemplate: no collection has a template named '%1'").arg(name));
 	return false;
+}
+
+namespace {
+	//A title block template put in the project's own collection, in place of
+	//the one of that name if there is one
+class SetTitleBlockTemplateXmlCommand : public QUndoCommand
+{
+	public:
+		SetTitleBlockTemplateXmlCommand(QETProject *project, const QString &name, const QDomElement &xml) :
+			m_project(project),
+			m_name(name),
+			m_new_xml(xml),
+			m_old_xml(project->embeddedTitleBlockTemplatesCollection()->getTemplateXmlDescription(name))
+		{ setText(QObject::tr("Set a title block template")); }
+
+		void redo() override {
+			m_project->embeddedTitleBlockTemplatesCollection()->setTemplateXmlDescription(m_name, m_new_xml);
+			for (const QPointer<Diagram> &folio : std::as_const(m_users))
+				if (folio) folio->setTitleBlockTemplate(m_name);
+			m_users.clear();
+		}
+		void undo() override {
+			auto *collection = m_project->embeddedTitleBlockTemplatesCollection();
+			if (!m_old_xml.isNull()) {
+				collection->setTemplateXmlDescription(m_name, m_old_xml);
+				return;
+			}
+				//The folios given the template since by a call that is not
+				//on the undo stack: they show the default one meanwhile
+			const QList<Diagram *> folios = m_project->folios();
+			for (Diagram *folio : folios)
+				if (folio->border_and_titleblock.titleBlockTemplateName() == m_name)
+					m_users << folio;
+			collection->removeTemplate(m_name);
+		}
+
+	private:
+		QETProject *m_project;
+		QString m_name;
+		QDomElement m_new_xml, m_old_xml;
+		QList<QPointer<Diagram>> m_users;
+};
+}
+
+/**
+	@brief QetScriptApi::setTitleBlockTemplateXml
+	Put the title block template written in @p xml (a <titleblocktemplate>,
+	its logos inside it) in the project's own collection, under the name the
+	XML gives, replacing the one the project has of that name. One undo step.
+	@return the template's name, or "" with the reason logged
+	@sa embedTitleBlockTemplate(), which copies one of an installed collection
+*/
+QString QetScriptApi::setTitleBlockTemplateXml(const QString &xml)
+{
+	return putTitleBlockTemplate(xml, nullptr);
+}
+
+/**
+	@brief QetScriptApi::setTitleBlockTemplateXml
+	The same, and show it on a folio, in the same undo step.
+	@param folioIndex : of that folio. -1, which folioIndex() answers for a
+	folio that is not there, is refused as any other wrong index
+	@return the template's name, or "" with the reason logged
+*/
+QString QetScriptApi::setTitleBlockTemplateXml(const QString &xml, int folioIndex)
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.setTitleBlockTemplateXml: no folio at index %1").arg(folioIndex));
+		return QString();
+	}
+	return putTitleBlockTemplate(xml, diagrams.at(folioIndex));
+}
+
+/**
+	@brief QetScriptApi::putTitleBlockTemplate
+	What both setTitleBlockTemplateXml() do.
+	@param diagram : the folio to show the template, or nullptr
+*/
+QString QetScriptApi::putTitleBlockTemplate(const QString &xml, Diagram *diagram)
+{
+	if (!m_project) return QString();
+	const QString caller = QStringLiteral("setTitleBlockTemplateXml");
+	if (m_project->isReadOnly()) {
+		log(QStringLiteral("qet.%1: project is read-only").arg(caller));
+		return QString();
+	}
+	QDomDocument document;
+	if (!static_cast<bool>(document.setContent(xml))) {
+		log(QStringLiteral("qet.%1: the template is not well-formed XML").arg(caller));
+		return QString();
+	}
+	const QDomElement root = document.documentElement();
+	const QString name = root.attribute(QStringLiteral("name"));
+	if (root.tagName() != QLatin1String("titleblocktemplate") || name.isEmpty()) {
+		log(QStringLiteral("qet.%1: expected a <titleblocktemplate> with a name").arg(caller));
+		return QString();
+	}
+		//A folio using "default" is saved as using none, and shows the
+		//application's own
+	if (name == QLatin1String("default")) {
+		log(QStringLiteral("qet.%1: \"default\" is the name of the application's own template; "
+						   "give this one another").arg(caller));
+		return QString();
+	}
+		//Read once here, as reading it later says nothing of what is wrong
+	TitleBlockTemplate probe;
+	probe.loadFromXmlElement(root);
+	if (probe.rowsCount() < 1 || probe.columnsCount() < 1) {
+		log(QStringLiteral("qet.%1: template '%2' has no <grid> with rows and cols").arg(caller, name));
+		return QString();
+	}
+	const QString logos_tag = QStringLiteral("logos"), logo_tag = QStringLiteral("logo");
+	for (QDomElement logos = root.firstChildElement(logos_tag) ; !logos.isNull() ;
+		 logos = logos.nextSiblingElement(logos_tag)) {
+		for (QDomElement e = logos.firstChildElement(logo_tag) ; !e.isNull() ;
+			 e = e.nextSiblingElement(logo_tag)) {
+			const QString logo = e.attribute(QStringLiteral("name"));
+			if (!probe.logos().contains(logo)) {
+				log(QStringLiteral("qet.%1: logo '%2' of template '%3' cannot be read")
+					.arg(caller, logo, name));
+				return QString();
+			}
+		}
+	}
+
+	QUndoStack *stack = m_project->undoStack();
+	stack->beginMacro(QObject::tr("Set a title block template"));
+	stack->push(new SetTitleBlockTemplateXmlCommand(m_project, name, root));
+	if (diagram) {
+		const TitleBlockProperties old_p = diagram->border_and_titleblock.exportTitleBlock();
+		if (old_p.template_name != name) {
+			TitleBlockProperties new_p = old_p;
+			new_p.template_name = name;
+			stack->push(new ChangeTitleBlockCommand(diagram, old_p, new_p));
+		}
+	}
+	stack->endMacro();
+	return name;
 }
 
 int QetScriptApi::addFolio()

@@ -96,6 +96,31 @@ void TerminalStripLayoutsHandler::setStripBreak(bool enabled, int width)
 }
 
 /**
+ * @brief TerminalStripLayoutsHandler::reverseLevels
+ * @return whether the levels of a multi-level terminal are drawn
+ * highest first, from the left, rather than foot first
+ */
+bool TerminalStripLayoutsHandler::reverseLevels() const
+{
+	return m_reverse_levels;
+}
+
+/**
+ * @brief TerminalStripLayoutsHandler::setReverseLevels
+ * @param reverse : draw the levels of a multi-level terminal highest
+ * first, from the left
+ */
+void TerminalStripLayoutsHandler::setReverseLevels(bool reverse)
+{
+	if (m_reverse_levels == reverse) {
+		return;
+	}
+	m_reverse_levels = reverse;
+		//The project stores what this handler holds
+	emit changed();
+}
+
+/**
  * @brief TerminalStripLayoutsHandler::toXml
  * Append the default layout (font included) as a child of @a parent_element
  * @param parent_element
@@ -111,6 +136,13 @@ void TerminalStripLayoutsHandler::toXml(QDomElement &parent_element) const
 		auto break_element = document.createElement(QStringLiteral("strip_break"));
 		break_element.setAttribute(QStringLiteral("width"), m_strip_break_width);
 		parent_element.appendChild(break_element);
+	}
+
+		//The order of the levels is only written when it is reversed,
+		//so a project which never asked for it saves exactly as it did
+		//before
+	if (m_reverse_levels) {
+		parent_element.appendChild(document.createElement(QStringLiteral("reverse_levels")));
 	}
 }
 
@@ -131,4 +163,9 @@ void TerminalStripLayoutsHandler::fromXml(const QDomElement &parent_element)
 	const auto break_element = parent_element.firstChildElement(QStringLiteral("strip_break"));
 	m_strip_break_enabled = !break_element.isNull();
 	m_strip_break_width = break_element.attribute(QStringLiteral("width")).toInt();
+
+		//The same for the order of the levels: no element, and they are
+		//drawn foot first the way every older file draws them
+	m_reverse_levels = !parent_element
+			.firstChildElement(QStringLiteral("reverse_levels")).isNull();
 }

@@ -57,6 +57,7 @@ class SetAutoNumContextCommand : public QUndoCommand
 		QString m_key;
 		NumerotationContext m_old_context;
 		NumerotationContext m_new_context;
+		void showCounters() const;
 		std::optional<autonum::FolioCounterChange> m_folio_counters;
 };
 

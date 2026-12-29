@@ -41,6 +41,7 @@
 #include <QetGraphicsItemModeler/qetgraphicshandleritem.h>
 #include <utils/qetutils.h>
 #include <wirehops.h>
+#include <bridge/bridgemanager.h>
 #include <QSettings>
 #include <QtMath>
 #include <algorithm>
@@ -2058,6 +2059,38 @@ QVector<QPointF> Conductor::handlerPoints() const
 	return middle_points;
 }
 
+/**
+	@brief Conductor::scenePoints
+	@return the corners of this wire's path, in scene coordinates
+*/
+QList<QPointF> Conductor::scenePoints() const
+{
+	QList<QPointF> points = segmentsToPoints();
+	for (QPointF &point : points)
+		point = mapToScene(point);
+	return points;
+}
+
+/**
+	@brief Conductor::automaticScenePoints
+	@return the corners of the path this wire would find by itself; the
+	one it has does not change
+*/
+QList<QPointF> Conductor::automaticScenePoints()
+{
+	const QList<QPointF> own = segmentsToPoints();
+	const bool routed = m_routed_path;
+	generateConductorPath(terminal1->dockConductor(), terminal1->orientation(),
+						  terminal2->dockConductor(), terminal2->orientation());
+	const QList<QPointF> result = scenePoints();
+	m_routed_path = routed;
+	if (own.size() > 1) {
+		pointsToSegments(own);
+		segmentsToPath();
+	}
+	return result;
+}
+
 /// @return les segments de ce conducteur
 const QList<ConductorSegment *> Conductor::segmentsList() const
 {
@@ -3483,6 +3516,30 @@ void Conductor::applySeparatedNodeProperties(ConductorProperties &properties)
 	QList<ConductorProperties> separated;
 	for (Conductor *c : functionSeparatedConductors()) {
 		separated << c->properties();
+	}
+		//And over a bridge, the way a function separation lets the node
+		//through: the voltage and the drawing of the wire describe the
+		//node the bridge joins, so a wire drawn onto that node takes
+		//them however the terminals it lands on are built. Only where
+		//the project has bridges join the circuit: without the box a
+		//bridge is documentation only and gives nothing to anybody.
+		//What the wires behind the bridge do not agree on is nobody's
+		//to give. A wire being created stands on no folio yet, so the
+		//project is asked for at the terminals it ends on
+	QETProject *project = nullptr;
+	for (Terminal *end : {terminal1, terminal2}) {
+		Element *holder = end ? end->parentElement() : nullptr;
+		if (holder && holder->diagram()) {
+			project = holder->diagram()->project();
+			break;
+		}
+	}
+	if (project && project->bridgesJoinPotential()) {
+		const auto bridged =
+				BridgeManager::conductorsOverBridges(project, {this});
+		for (Conductor *c : bridged) {
+			separated << c->properties();
+		}
 	}
 	properties.applyAgreedNodeProperties(separated);
 }

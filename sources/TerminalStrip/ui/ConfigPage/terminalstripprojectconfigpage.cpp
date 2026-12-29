@@ -65,6 +65,7 @@ void TerminalStripProjectConfigPage::initWidgets()
 		//A strip longer than the width below is drawn in several parts
 		//when it is placed on a folio
 	m_break_check = new QCheckBox(tr("Break the terminal strip"), this);
+	m_break_check->setObjectName(QStringLiteral("m_break_check"));
 	m_break_check->setToolTip(tr("A strip longer than the width below is placed "
 								"as several drawings, each a part of its terminals. "
 								"Without it the whole strip is always placed at once."));
@@ -86,8 +87,24 @@ void TerminalStripProjectConfigPage::initWidgets()
 	break_layout_->addWidget(m_break_width_spin);
 	break_layout_->addStretch();
 
+		//The levels of a multi-level terminal are drawn foot first,
+		//the way they are numbered: the project may ask for the other
+		//order, the highest level at the left
+	m_reverse_check = new QCheckBox(tr("Reverse the level order"), this);
+	m_reverse_check->setObjectName(QStringLiteral("m_reverse_check"));
+	m_reverse_check->setChecked(handler_.reverseLevels());
+	m_reverse_check->setToolTip(tr(
+		"Draw the levels of a multi-level terminal highest first, from "
+		"the left, rather than foot first. The height of a level does "
+		"not change with it: the foot of the block keeps its size and "
+		"stands at the other end then."));
+	auto reverse_layout_ = new QHBoxLayout;
+	reverse_layout_->addWidget(m_reverse_check);
+	reverse_layout_->addStretch();
+
 	auto v_layout = new QVBoxLayout { this };
 	v_layout->addLayout(break_layout_);
+	v_layout->addLayout(reverse_layout_);
 	v_layout->addWidget(m_layout_editor);
 	setLayout(v_layout);
 }
@@ -98,7 +115,28 @@ void TerminalStripProjectConfigPage::initWidgets()
  */
 void TerminalStripProjectConfigPage::applyProjectConf()
 {
-	project()->projectPropertiesHandler().terminalStripLayoutHandler().setStripBreak(
-				m_break_check->isChecked(),
-				m_break_width_spin->value());
+	auto &handler_ = project()->projectPropertiesHandler().terminalStripLayoutHandler();
+
+		//What this page writes into the project is an edit of it:
+		//without saying so the project is not seen as changed when it
+		//is closed, the question about saving never comes and the
+		//setting is lost without a warning (review of #2319). The
+		//break of the strips had the same fault before this page got
+		//the order of the levels, so both are covered here.
+	const bool break_was_ = handler_.stripBreakEnabled();
+	const int width_was_ = handler_.stripBreakWidth();
+	const bool order_was_ = handler_.reverseLevels();
+
+	handler_.setStripBreak(m_break_check->isChecked(), m_break_width_spin->value());
+	handler_.setReverseLevels(m_reverse_check->isChecked());
+
+		//The width of a break which is off is no change: it is not
+		//read until the break is on (see setStripBreak())
+	const bool width_changed_ = handler_.stripBreakEnabled()
+			&& handler_.stripBreakWidth() != width_was_;
+	if (handler_.stripBreakEnabled() != break_was_
+		|| width_changed_
+		|| handler_.reverseLevels() != order_was_) {
+		project()->setModified(true);
+	}
 }

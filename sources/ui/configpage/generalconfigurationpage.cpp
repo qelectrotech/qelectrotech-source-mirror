@@ -119,6 +119,18 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui(new Ui::GeneralConfigurationPage)
 {
 	ui->setupUi(this);
+
+		//The box is worded the way the project properties dialog words
+		//it, so both are translated together and a translator writes
+		//them once (QCoreApplication::translate: this page is not the
+		//one those strings belong to, and is not to make them new)
+	ui->m_enable_join_potential->setText(QCoreApplication::translate(
+			"ProjectMainConfigPage", "Bridges join the circuit", "checkbox label"));
+	ui->m_enable_join_potential->setToolTip(QCoreApplication::translate(
+			"ProjectMainConfigPage",
+			"Terminals joined by a bridge share one potential: one wire number, "
+			"and potential-wide edits cross the bridge. Off: a bridge is "
+			"documentation only.", "tooltip"));
 	
 	QSettings settings;
 	
@@ -219,6 +231,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_zoom_out_beyond_folio->setChecked(settings.value("diagrameditor/zoom-out-beyond-of-folio", false).toBool());
 	ui->m_zoom_step_sb->setValue(DiagramView::zoomStep());
 	ui->m_jump_zoom_sb->setValue(DiagramView::jumpZoom());
+	ui->m_middle_double_click_zoom_fit_cb->setChecked(DiagramView::middleDoubleClickZoomFit());
 	ui->m_terminal_conductor_color->setChecked(Terminal::takesConductorColor());
 	ui->m_format_painter_terminal_labels_cb->setChecked(ElementTextFormatPattern::copiesTerminalLabels());
 	ui->m_outline_light_wires_cb->setChecked(Conductor::outlinesLightWires());
@@ -276,6 +289,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_cut_paste_keeps_links_cb->setChecked(CutPaste::keepsLinks());
 	ui->m_autonumber_pasted->setChecked(settings.value("diagramcommands/autonumber-pasted-elements", true).toBool());
 	ui->m_enable_chained_reports->setChecked(settings.value("project/enable-chained-reports", false).toBool());
+	ui->m_enable_join_potential->setChecked(settings.value("project/bridges-join-potential", false).toBool());
 	ui->m_remember_last_dir_cb->setChecked(QetSettings::rememberLastDir());
 	const QString chained_key =
 			settings.value("project/chained-reports-key", "label").toString();
@@ -647,6 +661,7 @@ void GeneralConfigurationPage::applyConf()
 	CutPaste::setKeepsLinks(ui->m_cut_paste_keeps_links_cb->isChecked());
 	settings.setValue("diagramcommands/autonumber-pasted-elements", ui->m_autonumber_pasted->isChecked());
 	settings.setValue("project/enable-chained-reports", ui->m_enable_chained_reports->isChecked());
+	settings.setValue("project/bridges-join-potential", ui->m_enable_join_potential->isChecked());
 	QetSettings::setRememberLastDir(ui->m_remember_last_dir_cb->isChecked());
 	settings.setValue("project/chained-reports-key",
 			QETProject::reportLinkKeyToString(
@@ -692,6 +707,7 @@ void GeneralConfigurationPage::applyConf()
 	settings.setValue("diagrameditor/zoom-out-beyond-of-folio", ui->m_zoom_out_beyond_folio->isChecked());
 	DiagramView::setZoomStep(ui->m_zoom_step_sb->value());
 	DiagramView::setJumpZoom(ui->m_jump_zoom_sb->value());
+	DiagramView::setMiddleDoubleClickZoomFit(ui->m_middle_double_click_zoom_fit_cb->isChecked());
 	settings.setValue("diagrameditor/conductor_properties_panel", ui->m_conductor_properties_panel->isChecked());
 	settings.setValue("diagrameditor/scale_groups", ui->m_scale_groups_cb->isChecked());
 	QetSettings::setNewFolioTakesPreviousGroup(ui->m_new_folio_group_cb->isChecked());

@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "materialonlinecatalog.h"
+#include "qetinformation.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -201,19 +202,32 @@ QString MaterialOnlineCatalog::recordGtinKey(const MaterialRecord &record)
 
 QString MaterialOnlineCatalog::recordFingerprint(const MaterialRecord &record)
 {
-	QStringList keys = record.values.keys();
-	std::sort(keys.begin(), keys.end());
-
-	QByteArray payload;
-	for (const QString &key : std::as_const(keys))
+	// Hash "ean" under the legacy column name "GTIN" (mapped before sorting)
+	// so fingerprints saved before GTIN and EAN were unified remain valid.
+	QList<QPair<QString, QString>> entries;
+	entries.reserve(record.values.size());
+	for (auto it = record.values.cbegin(); it != record.values.cend(); ++it)
 	{
-		const QString val = record.value(key).trimmed();
+		const QString val = it.value().trimmed();
 		if (val.isEmpty()) {
 			continue;
 		}
-		payload.append(key.toUtf8());
+		const QString hash_key = (it.key() == QETInformation::ELMT_EAN)
+			? QStringLiteral("GTIN")
+			: it.key();
+		entries.append({hash_key, val});
+	}
+	std::sort(entries.begin(), entries.end(),
+			  [](const QPair<QString, QString> &a, const QPair<QString, QString> &b) {
+				  return a.first < b.first;
+			  });
+
+	QByteArray payload;
+	for (const auto &entry : std::as_const(entries))
+	{
+		payload.append(entry.first.toUtf8());
 		payload.append('\x1e');
-		payload.append(val.toUtf8());
+		payload.append(entry.second.toUtf8());
 		payload.append('\x1f');
 	}
 	for (const QString &extra_val : record.extra)

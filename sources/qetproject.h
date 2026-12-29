@@ -249,6 +249,8 @@ class QETProject : public QObject
 		void addFolioAutoNum     (const QString& key, const NumerotationContext& context);
 		void removeConductorAutoNum (const QString& key);
 		void removeElementAutoNum (const QString& key);
+		void forgetFolioCounters(const QString &key,
+					 autonum::FolioCounterOwner owner);
 		void removeFolioAutoNum (const QString& key);
 		NumerotationContext conductorAutoNum(const QString &key) const;
 		NumerotationContext folioAutoNum(const QString &key)     const;
