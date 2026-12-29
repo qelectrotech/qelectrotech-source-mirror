@@ -11,6 +11,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "TerminalStrip/realterminal.h"
 #include "devicetype/devicetypeassign.h"
+#include "devicetype/devicetypeplacement.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
@@ -553,6 +554,72 @@ private slots:
 		QCOMPARE(pins(fresh), QStringList({QStringLiteral("21"), QStringLiteral("22")}));
 		QCOMPARE(fresh->linkType(), Element::Slave);
 		QVERIFY(fresh->linkedElements().contains(coil));
+	}
+
+		//A symbol already drawn with the part's terminals is kept, but is
+		//still made of the type: it takes the type and its data
+	void aSymbolWithThePartsPinsTakesTheType()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Element *symbol = place(folio, define(project, QStringLiteral("coil"), QStringLiteral("master"), 2,
+											  {QStringLiteral("A1"), QStringLiteral("A2")}),
+								QStringLiteral("K1"), QPointF(100, 100));
+		QVERIFY(symbol);
+		DeviceType type = contactor();
+		type.informations << qMakePair(QStringLiteral("label"), QStringLiteral("not this one"));
+		project.setDeviceType(type);
+		const DiagramContext before = symbol->elementInformations();
+		const int unchanged = folio->undoStack().count();
+
+		const auto device = DeviceTypeAssign::deviceOf(symbol, type);
+		QCOMPARE(DeviceTypeAssign::apply(symbol, device, own(DeviceTypeAssign::choices(symbol, device), 0, 0)), symbol);
+		QCOMPARE(symbol->elementInformations().value(QStringLiteral("device_type")).toString(), type.name);
+		QCOMPARE(symbol->elementInformations().value(QStringLiteral("model")).toString(), QStringLiteral("CONTR"));
+		QCOMPARE(symbol->elementInformations().value(QStringLiteral("label")).toString(), QStringLiteral("K1"));
+
+			//One undo step, and none when there is nothing left to give
+		const int steps = folio->undoStack().count();
+		QCOMPARE(steps, unchanged + 1);
+		const auto again = DeviceTypeAssign::deviceOf(symbol, type);
+		QCOMPARE(DeviceTypeAssign::apply(symbol, again, own(DeviceTypeAssign::choices(symbol, again), 0, 0)), symbol);
+		QCOMPARE(folio->undoStack().count(), steps);
+		folio->undoStack().undo();
+		QVERIFY(symbol->elementInformations() == before);
+	}
+
+	void aContactWithThePartsPinsLinksToItsCoil()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QString coil_drawing = define(project, QStringLiteral("coil"), QStringLiteral("master"), 2,
+											{QStringLiteral("A1"), QStringLiteral("A2")});
+		Element *coil = place(folio, coil_drawing, QStringLiteral("K1"), QPointF(100, 100));
+		QVERIFY(coil);
+		DiagramContext info = coil->elementInformations();
+		info.addValue(QStringLiteral("device_type"), QStringLiteral("CONTR"));
+		coil->setElementInformations(info);
+		const DeviceType type = contactor(coil_drawing);
+		project.setDeviceType(type);
+			//The type's own contact, 13-14, put on the folio by hand
+		const auto device = DeviceTypeCheck::checkDevice(coil);
+		const ElementsLocation drawing = DeviceTypePlacement::symbolFor(device, 1, 0,
+				ElementsLocation(define(project, QStringLiteral("contact"), QStringLiteral("slave"), 2), &project));
+		Element *contact = place(folio, drawing.toString(), QStringLiteral("K1"), QPointF(300, 100));
+		QVERIFY(contact);
+		QVERIFY(contact->linkedElements().isEmpty());
+
+		const auto now = DeviceTypeAssign::deviceOf(contact, type);
+		const auto no = own(DeviceTypeAssign::choices(contact, now), 1, 0);
+		QVERIFY(no.possible);
+		const int steps = folio->undoStack().count();
+		QCOMPARE(DeviceTypeAssign::apply(contact, now, no), contact);
+		QVERIFY(contact->linkedElements().contains(coil));
+		QCOMPARE(folio->undoStack().count(), steps + 1);
+		folio->undoStack().undo();
+		QVERIFY(contact->linkedElements().isEmpty());
+		folio->undoStack().redo();
+		QVERIFY(contact->linkedElements().contains(coil));
 	}
 
 	void aMasterKeepsItsContacts()

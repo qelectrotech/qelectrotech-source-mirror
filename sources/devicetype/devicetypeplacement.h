@@ -53,6 +53,7 @@ namespace DeviceTypePlacement
 	QString wayText(const DeviceType::Part &part, int way);
 	ElementsLocation symbolFor(const DeviceTypeCheck::Device &device, int part, int way,
 							   const ElementsLocation &own_drawing = ElementsLocation());
+	bool linksToMaster(const DeviceTypeCheck::Device &device, const DeviceType::Part &part);
 	void finish(Element *placed, const DeviceTypeCheck::Device &device, int part,
 				int way, QUndoCommand *undo);
 	DiagramEventAddElement *begin(const DeviceTypeCheck::Device &device, int part,
