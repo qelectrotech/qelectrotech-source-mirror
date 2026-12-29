@@ -289,6 +289,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/layersdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.cpp
+  ${QET_DIR}/sources/ui/resourceusagelabel.cpp
+  ${QET_DIR}/sources/ui/resourceusagelabel.h
   ${QET_DIR}/sources/ui/plantslocationsdialog.h
   ${QET_DIR}/sources/ui/plantslocationsdialog.cpp
   ${QET_DIR}/sources/reports/projectreports.h

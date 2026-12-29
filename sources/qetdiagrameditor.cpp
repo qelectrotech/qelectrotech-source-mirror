@@ -140,6 +140,7 @@
 #include "materiallist/materialselectiondialog.h"
 #include "ui/parttypesdialog.h"
 #include "ui/reportsdialog.h"
+#include "ui/resourceusagelabel.h"
 #include "ui/plantslocationsdialog.h"
 #include "ui/potentialcheckdialog.h"
 #include "ui/openwireendsdialog.h"
@@ -437,10 +438,18 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	ShortcutManager::instance().registerAction(
 		fold_left->action(), "diagrameditor.fold_left_docks",
 		tr("Diagram editors"), Qt::CTRL | Qt::SHIFT | Qt::Key_F5);
+		//The processor and the memory QElectroTech uses, hidden by default
+	auto *resource_usage = new ResourceUsageLabel(this);
+	statusBar()->addPermanentWidget(resource_usage);
+	resource_usage->setVisible(resource_usage->action()->isChecked());
+	ShortcutManager::instance().registerAction(
+		resource_usage->action(), "diagrameditor.resource_usage",
+		tr("Diagram editors"), QKeySequence());
 	if (auto *display_menu = findChild<QMenu *>(QStringLiteral("display_menu"))) {
 		display_menu->addSeparator();
 		display_menu->addAction(fold_left->action());
 		display_menu->addAction(fold_right->action());
+		display_menu->addAction(resource_usage->action());
 	}
 #ifdef Q_OS_WASM
 		//A tablet or a phone: the panels of the right side one behind the
