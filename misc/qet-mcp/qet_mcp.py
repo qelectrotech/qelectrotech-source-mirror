@@ -4977,6 +4977,10 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
     }
     if len(findings) > limit:
         answer["truncated"] = len(findings) - limit
+    # Every row only the planned moves split, shown or past the limit: the
+    # fix verification needs them all (tool_layout_check takes it out).
+    answer["_split_rows"] = [(x["folio"], list(x.get("elements") or ()))
+                             for x in findings if x.get("after_fixes")]
     if unread:
         answer["unread_wires"] = unread[:limit]
         answer["note"] = (f"{len(unread)} wire(s) could not be read: both of their "
@@ -5007,6 +5011,7 @@ def tool_layout_check(binary: str, project: str, folio: int | None = None,
     if verify_fixes and answer.get("ok"):
         _verify_fixes(answer, binary, project, folio, style, max_shift,
                       elements_dir, timeout, verify_limit, verify_seconds)
+    answer.pop("_split_rows", None)
     return answer
 
 
@@ -5014,9 +5019,12 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
                   elements_dir, timeout: int, verify_limit: int,
                   verify_seconds: float = 60) -> None:
     """Try the answer's fixes on temporary copies and keep only those that do
-    make the drawing worse: "fixes" (the planned moves) as one edit, which
-    decides for every finding's move, and each other finding's own "fix" (a
-    route_conductor(s)) on its own. Worse is a lower score before rounding,
+    not make the drawing worse: "fixes" (the planned moves) as one edit and,
+    when that is worse, a folio at a time, so that only the folios whose
+    moves make it worse lose them (a finding's move is one of these and is
+    judged with them); each other finding's own "fix" (a route_conductor(s))
+    on its own. A file with shapes saved without a
+    uuid is judged against a re-saved copy, as the tries are. Worse is a lower score before rounding,
     or the same score with more warnings or crossings. A fix
     that lowers the score is taken out and its finding says by how much; a
     fix past verify_limit, past verify_seconds, or one whose try could not
@@ -5033,98 +5041,221 @@ def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shi
         return (-float(summary.get("score_exact", a.get("score", 0))), warn,
                 summary.get("crossings", 0) or 0)
 
+    proj = Path(project).expanduser()
+    with tempfile.TemporaryDirectory(prefix="qet-layout-") as tmp:
+        _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir,
+                         timeout, verify_limit, verify_seconds, faults, Path(tmp))
+
+
+def _shapes_without_uuid(project: Path, binary: str) -> bool:
+    """Whether the saved file has a shape with no uuid. QElectroTech gives
+    one on the next save, so the facts read from a re-saved copy (shape
+    types, turned shapes) differ from those of the file as it is."""
+    try:
+        root = ET.parse(_as_qet(str(project), binary)).getroot()
+    except (ET.ParseError, OSError, ValueError):
+        return False
+    return any(not sh.get("uuid") for sh in root.iter("shape"))
+
+
+def _resave(binary: str, project: Path, output: Path, elements_dir, timeout: int) -> bool:
+    """Open and save the project unchanged, as every try's copy is."""
+    _run_qet(binary, [str(project)], timeout=timeout, elements_dir=elements_dir,
+             script=_build_script([], str(output)), tail=200_000)
+    return output.is_file()
+
+
+def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir,
+                     timeout, verify_limit, verify_seconds, faults, tmp: Path) -> None:
+    deadline = time.monotonic() + verify_seconds
     base = answer["score"]
     base_faults = faults(answer)
+    judged = answer
+    if not answer.get("fixes") and not any(
+            (f.get("fix") or {}).get("op") not in (None, "move_element")
+            for f in answer.get("findings") or []):
+        return                      # nothing to try
+    # A file with shapes saved without a uuid is read differently once
+    # re-saved (as every try is): judge the tries against a re-saved copy.
+    if _shapes_without_uuid(proj, binary):
+        copy = tmp / "resaved.qet"
+        try:
+            again = (_layout_check(binary, str(copy), folio, style, max_shift, 0,
+                                   elements_dir, timeout)
+                     if _resave(binary, proj, copy, elements_dir, timeout) else None)
+        except (ValueError, OSError, ET.ParseError):
+            again = None
+        if again and again.get("ok"):
+            judged = again
+            base_faults = faults(again)
     # A row in line as drawn that only the planned moves split
     # ("after_fixes") is in the warnings already. Every re-check plans the
     # same moves and counts it again, except after the moves are applied,
     # when it is a real crooked row: so it is taken out of the count only
     # for judging the moves.
-    split = (answer.get("summary") or {}).get("rows_split_by_fixes")
-    if split is None:
-        split = sum(1 for f in answer.get("findings") or [] if f.get("after_fixes"))
-    moves_base = (base_faults[0], base_faults[1] - split, base_faults[2])
-    proj = Path(project).expanduser()
-    deadline = time.monotonic() + verify_seconds
-    with tempfile.TemporaryDirectory(prefix="qet-layout-") as tmp:
-        n = [0]
+    def split_of(a: dict) -> int:
+        n = (a.get("summary") or {}).get("rows_split_by_fixes")
+        if n is None:
+            n = sum(1 for f in a.get("findings") or [] if f.get("after_fixes"))
+        return n
+    split = split_of(answer)
+    moves_base = (base_faults[0], base_faults[1] - split_of(judged), base_faults[2])
+    n = [0]
 
-        def score_after(ops: list):
-            n[0] += 1
-            out = Path(tmp) / f"try{n[0]}.qet"
-            try:
-                edit = tool_edit(binary, str(proj), ops, str(out),
-                                 elements_dir=elements_dir, timeout=timeout)
-                if not edit.get("ok") or not out.is_file():
-                    return None
-                again = _layout_check(binary, str(out), folio, style, max_shift, 0,
-                                      elements_dir, timeout)
-            except (ValueError, OSError, ET.ParseError):
-                return None         # e.g. a copy left half-saved by a timeout
-            return again if again.get("ok") else None
+    def score_after(ops: list):
+        n[0] += 1
+        out = tmp / f"try{n[0]}.qet"
+        try:
+            edit = tool_edit(binary, str(proj), ops, str(out),
+                             elements_dir=elements_dir, timeout=timeout)
+            if not edit.get("ok") or not out.is_file():
+                return None
+            again = _layout_check(binary, str(out), folio, style, max_shift, 0,
+                                  elements_dir, timeout)
+        except (ValueError, OSError, ET.ParseError):
+            return None         # e.g. a copy left half-saved by a timeout
+        return again if again.get("ok") else None
 
-        def worse(again: dict, b: tuple = base_faults) -> bool:
-            a = faults(again)
-            return a[0] > b[0] + 1e-6 or (abs(a[0] - b[0]) <= 1e-6
-                                          and (a[1] > b[1] or a[2] > b[2]))
+    def worse(again: dict, b: tuple = base_faults) -> bool:
+        a = faults(again)
+        return a[0] > b[0] + 1e-6 or (abs(a[0] - b[0]) <= 1e-6
+                                      and (a[1] > b[1] or a[2] > b[2]))
 
-        report = {"score_before": base, "tried": 0, "dropped": 0}
-        if answer.get("fixes"):
-            again = score_after(answer["fixes"])
-            after = again["score"] if again else None
-            report["tried"] += 1
-            report["fixes_score_after"] = after
-            if after is None:
-                report["unverified"] = report.get("unverified", 0) + 1
-                for f in answer["findings"]:
-                    if (f.get("fix") or {}).get("op") == "move_element":
-                        f["fix_unverified"] = True
-            elif worse(again, moves_base):
-                report["dropped"] += len(answer["fixes"])
-                answer["fixes_dropped"] = answer["fixes"]
-                answer["fixes"] = []
-                for f in answer["findings"]:
-                    if (f.get("fix") or {}).get("op") == "move_element":
-                        f.pop("fix")
-                        f["fix_dropped"] = {"score_after": after}
-                # A row the moves would have split is in line as drawn: with
-                # the moves gone, so is the finding.
-                if split:
-                    shown = sum(1 for f in answer["findings"] if f.get("after_fixes"))
-                    answer["findings"] = [f for f in answer["findings"]
-                                          if not f.get("after_fixes")]
-                    if answer.get("truncated"):
-                        answer["truncated"] = max(0, answer["truncated"] - (split - shown))
-                        if not answer["truncated"]:
-                            answer.pop("truncated")
-                    summary = answer.get("summary") or {}
-                    for k in ("neighbours_out_of_line", "warnings"):
-                        if k in summary:
-                            summary[k] -= split
-                    summary["rows_split_by_fixes"] = 0
-        tried = {}
-        for f in answer["findings"]:
-            fix = f.get("fix")
-            if not fix or fix.get("op") == "move_element":
-                continue
-            key = json.dumps(fix, sort_keys=True)
-            if key not in tried:
-                if len(tried) >= verify_limit or time.monotonic() > deadline:
-                    f["fix_unverified"] = True
-                    continue
-                tried[key] = score_after([fix])
-                report["tried"] += 1
-            again = tried[key]
-            after = again["score"] if again else None
-            if after is None:           # the try did not run: say so, keep it
+    def key(mv: dict) -> str:
+        return json.dumps(mv, sort_keys=True)
+
+    def move_faults(again: dict) -> tuple:
+        """A try's faults, for planned moves: its re-check plans moves of its
+        own, and the rows that plan alone would split are not crooked yet."""
+        a = faults(again)
+        return (a[0], a[1] - split_of(again), a[2])
+
+    def worse_moves(again: dict, b: tuple = moves_base) -> bool:
+        a = move_faults(again)
+        return worse({"summary": {"score_exact": -a[0], "warnings": a[1],
+                                  "crossings": a[2]}}, b)
+
+    report = {"score_before": base, "tried": 0, "dropped": 0}
+    # Each finding's own fix first, up to verify_limit: sorting the planned
+    # moves out folio by folio can take every second left.
+    tried = {}
+    for f in answer["findings"]:
+        fix = f.get("fix")
+        if not fix or fix.get("op") == "move_element":
+            continue
+        k = key(fix)
+        if k not in tried:
+            if len(tried) >= verify_limit or time.monotonic() > deadline:
                 f["fix_unverified"] = True
-            elif worse(again):
+                report["unverified"] = report.get("unverified", 0) + 1
+                continue
+            tried[k] = score_after([fix])
+            report["tried"] += 1
+        again = tried[k]
+        after = again["score"] if again else None
+        if after is None:           # the try did not run: say so, keep it
+            f["fix_unverified"] = True
+            report["unverified"] = report.get("unverified", 0) + 1
+        elif worse(again):
+            f.pop("fix")
+            f["fix_dropped"] = {"score_after": after}
+            report["dropped"] += 1
+        else:
+            f["fix_score_after"] = after
+    if answer.get("fixes"):
+        moves = answer["fixes"]
+        again = score_after(moves)
+        after = again["score"] if again else None
+        report["tried"] += 1
+        report["fixes_score_after"] = after
+        if after is None:
+            report["unverified"] = report.get("unverified", 0) + 1
+            for f in answer["findings"]:
+                if (f.get("fix") or {}).get("op") == "move_element":
+                    f["fix_unverified"] = True
+        elif worse_moves(again):
+            # Find the folios whose moves make it worse, so that one bad
+            # move does not cost every folio's. A folio's moves are planned
+            # together (a row snapped as one) and stay together, and each
+            # folio is judged against the moves kept so far. A folio not
+            # tried (out of time, or its try did not run) is part of a set
+            # measured worse, so it is dropped too, marked "untried".
+            kept, untried, bad = [], [], {}
+            ref = moves_base
+            groups = [[mv for mv in moves if mv.get("folio") == fo]
+                      for fo in dict.fromkeys(mv.get("folio") for mv in moves)]
+            if len(groups) == 1:
+                bad = {key(mv): after for mv in moves}
+                groups = []
+            report["fixes_score_after"] = None
+            for group in groups:
+                trial = None
+                if time.monotonic() <= deadline:
+                    trial = score_after(kept + group)
+                    report["tried"] += 1
+                if trial is None:
+                    untried += group
+                elif not worse_moves(trial, ref):
+                    kept += group
+                    ref = move_faults(trial)
+                    report["fixes_score_after"] = trial["score"]
+                else:
+                    bad.update((key(mv), trial["score"]) for mv in group)
+            gone = set(bad) | {key(mv) for mv in untried}
+            answer["fixes"] = [mv for mv in moves if key(mv) not in gone]
+            answer["fixes_dropped"] = [mv for mv in moves if key(mv) in gone]
+            report["dropped"] += len(bad)
+            if untried:
+                report["dropped_untried"] = len(untried)
+            for f in answer["findings"]:
+                fix = f.get("fix") or {}
+                if fix.get("op") != "move_element" or key(fix) not in gone:
+                    continue
                 f.pop("fix")
-                f["fix_dropped"] = {"score_after": after}
-                report["dropped"] += 1
-            else:
-                f["fix_score_after"] = after
-        answer["fixes_verified"] = report
+                f["fix_dropped"] = ({"score_after": bad[key(fix)]} if key(fix) in bad
+                                    else {"untried": True})
+            if gone:
+                _drop_unsplit_rows(answer, split)
+    answer["fixes_verified"] = report
+
+
+def _drop_unsplit_rows(answer: dict, split: int) -> None:
+    """After planned moves are dropped: a row in line as drawn that only the
+    plan split ("after_fixes") is no longer split when none of its symbols
+    on its folio still has a move, and its finding goes; so do such rows
+    not shown (past the limit) from the count. Findings count folios from
+    1, moves from 0."""
+    if not split:
+        return
+    moved = {(mv.get("folio"), mv.get("element")) for mv in answer.get("fixes") or []}
+    moved_any = {e for _, e in moved}
+
+    def unsplit(folio, elements) -> bool:
+        if folio is None:
+            return not moved_any.intersection(elements or ())
+        return not any((folio - 1, e) in moved for e in elements or ())
+    gone = [f for f in answer["findings"] if f.get("after_fixes")
+            and unsplit(f.get("folio"), f.get("elements"))]
+    answer["findings"] = [f for f in answer["findings"]
+                          if not any(f is g for g in gone)]
+    shown = sum(1 for f in answer["findings"] if f.get("after_fixes"))
+    rows = answer.get("_split_rows")
+    if not answer.get("fixes"):
+        removed = split - shown         # every such row, shown or not
+    elif rows is not None:
+        removed = sum(1 for folio, elements in rows if unsplit(folio, elements))
+    else:
+        removed = len(gone)
+    hidden = removed - len(gone)
+    if hidden > 0 and answer.get("truncated"):
+        answer["truncated"] = max(0, answer["truncated"] - hidden)
+        if not answer["truncated"]:
+            answer.pop("truncated")
+    summary = answer.get("summary") or {}
+    for k in ("neighbours_out_of_line", "warnings"):
+        if k in summary:
+            summary[k] -= removed
+    summary["rows_split_by_fixes"] = split - removed
 
 
 def _layout_check(binary: str, project: str, folio: int | None, style: str,
@@ -7208,12 +7339,16 @@ TOOLS = [
                        "counts; findings report \"folio\" counted from 1). Run it "
                        "after drawing, apply \"fixes\", run it again. "
                        "Fixes are tried on a temporary copy first: one that lowered "
-                       "the score is taken out (\"fix_dropped\"); one not tried "
+                       "the score is taken out (\"fix_dropped\"; planned moves a "
+                       "folio at a time, a finding's move with its folio's); one not tried "
                        "(past verify_limit or verify_seconds, or its try failed) is "
                        "marked \"fix_unverified\"; \"fixes_verified\" counts them. "
                        "Read-only, "
                        "nothing is saved; one QElectroTech launch, plus two per fix "
-                       "tried (verify_fixes false skips them).",
+                       "tried: each finding's own fix (up to verify_limit) first, then "
+                       "\"fixes\" once, and once a folio when that is worse; two more "
+                       "for a file with shapes saved without a uuid (verify_fixes "
+                       "false skips them all).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -7243,7 +7378,10 @@ TOOLS = [
                                    "description": "stop trying findings' own fixes "
                                                   "after this long; the rest are marked "
                                                   "fix_unverified. The planned moves "
-                                                  "(\"fixes\") are always tried; "
+                                                  "(\"fixes\") are always tried as a "
+                                                  "whole; sorting out which folios' "
+                                                  "make it worse stops here too, and "
+                                                  "folios left untried lose theirs; "
                                                   "verify_fixes=false skips all tries"},
             },
             "required": ["project"],

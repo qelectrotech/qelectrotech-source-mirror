@@ -943,8 +943,10 @@ def tidy_layout(qet, rounds=2):
     (grid offsets, alignment). Returns the figures of the last check."""
     r = {}
     for _ in range(rounds):
-        # only "fixes" (the moves) are applied: try those, not each finding's
-        r = qet_runner.layout_check(qet, limit=2000, verify_limit=0)
+        # only "fixes" (the moves) are applied: try those, not each finding's.
+        # A folio's moves not sorted out in time are not returned, so allow
+        # as long as an edit step.
+        r = qet_runner.layout_check(qet, limit=2000, verify_limit=0, verify_seconds=1800)
         fixes = r.get("fixes") or []
         if not fixes:
             break

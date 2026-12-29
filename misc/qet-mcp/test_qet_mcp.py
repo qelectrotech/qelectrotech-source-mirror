@@ -4921,6 +4921,7 @@ class LayoutFixVerification(unittest.TestCase):
                                                   "route_conductor": 95}, verify_limit=1)
         self.assertTrue(r["findings"][2]["fix_unverified"])
         self.assertEqual(len(tries), 2)
+        self.assertEqual(r["fixes_verified"]["unverified"], 1)
         r, tries = self.run_check(self.answer(), {}, verify_fixes=False)
         self.assertEqual(tries, [])
         self.assertNotIn("fixes_verified", r)
@@ -4936,7 +4937,7 @@ class LayoutFixVerification(unittest.TestCase):
         r, _ = self.run_check(self.answer(), {"move_elementA": None, "route_conductors": None,
                                               "route_conductor": None})
         self.assertEqual(len(r["fixes"]), 1)
-        self.assertEqual(r["fixes_verified"]["unverified"], 1)
+        self.assertEqual(r["fixes_verified"]["unverified"], 3)   # the moves, two routes
         self.assertTrue(all(f.get("fix_unverified") for f in r["findings"][1:]))
         self.assertEqual(r["fixes_verified"]["dropped"], 0)
 
@@ -5003,6 +5004,226 @@ class LayoutFixVerification(unittest.TestCase):
         self.assertEqual(r["fixes"], [])
         self.assertEqual((r["summary"]["warnings"], r["summary"]["neighbours_out_of_line"]),
                          (3, 0))
+
+    def moves_check(self, moves, bad, shapes_without_uuid=False, resaved=None,
+                    fail=lambda ops: False, extra=(), warnings=0, own_split=0, same_score=False, score_of=None,
+                    first_more=None, tick=0, **kw):
+        """Planned moves only; a try is worse when it holds a move in bad, and
+        does not run when fail(ops) says so."""
+        first = {"ok": True, "score": 90,
+                 "summary": {"score_exact": 90.0, "warnings": warnings, "crossings": 0},
+                 "fixes": moves, "findings": [{"rule": "avoidable_bend", "fix": dict(mv)}
+                                              for mv in moves] + list(extra)}
+        for k, v in (first_more or {}).items():
+            if k == "summary":
+                first["summary"].update(v)
+            else:
+                first[k] = v
+        tries = []
+        now = [0.0]
+
+        def check(binary, project, *a):
+            if project == str(self.qet):
+                return first
+            if project.endswith("resaved.qet"):
+                return resaved
+            return tries[-1]
+
+        def edit(binary, project, ops, output, **k):
+            now[0] += tick
+            hit = sum(mv.get("element") in bad for mv in ops)
+            score = (first["score"] if same_score else 95) - 15 * hit
+            if score_of:
+                score = score_of([mv.get("element") for mv in ops])
+            tries.append({"ok": True, "score": score,
+                          "summary": {"score_exact": float(score),
+                                      "warnings": warnings + own_split, "crossings": 0,
+                                      "rows_split_by_fixes": own_split}})
+            if fail([mv.get("element") for mv in ops]):
+                return {"ok": False}
+            Path(output).write_text("x", encoding="utf-8")
+            return {"ok": True}
+
+        def resave(binary, project, output, *a):
+            output.write_text("x", encoding="utf-8")
+            return True
+        with mock.patch.object(m, "_layout_check", check), \
+                mock.patch.object(m, "tool_edit", edit), \
+                mock.patch.object(m, "_resave", resave), \
+                mock.patch.object(m, "_shapes_without_uuid",
+                                  lambda *a: shapes_without_uuid), \
+                mock.patch.object(m.time, "monotonic",
+                                  (lambda: now[0]) if tick else m.time.monotonic):
+            return m.tool_layout_check("qet", str(self.qet), **kw), tries
+
+    @staticmethod
+    def move(folio, element):
+        return {"op": "move_element", "folio": folio, "element": element, "dx": 3, "dy": 0}
+
+    def test_one_bad_move_drops_only_its_folio_s_move(self):
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
+        r, _ = self.moves_check(moves, {"B"})
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A", "C"])
+        self.assertEqual([mv["element"] for mv in r["fixes_dropped"]], ["B"])
+        self.assertEqual([("fix" in f, "fix_dropped" in f) for f in r["findings"]],
+                         [(True, False), (False, True), (True, False)])
+        self.assertEqual(r["fixes_verified"]["dropped"], 1)
+
+    def test_a_folio_s_moves_stay_together(self):
+        """Moves planned together on one folio (a row snapped as one) are
+        kept or dropped together: one try, nothing split."""
+        moves = [self.move(0, e) for e in "ABCD"]
+        r, tries = self.moves_check(moves, {"C"})
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual(len(r["fixes_dropped"]), 4)
+        self.assertEqual(len(tries), 1)
+
+    def test_a_lone_bad_move_is_dropped_without_another_try(self):
+        r, tries = self.moves_check([self.move(0, "A")], {"A"})
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual(len(tries), 1)
+
+    def test_a_dropped_move_says_what_its_own_try_scored(self):
+        """The whole plan, with two bad moves, scores 65; each bad folio
+        tried with the good ones scores 80."""
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C"), self.move(3, "D")]
+        r, _ = self.moves_check(moves, {"B", "D"})
+        self.assertEqual(r["fixes_verified"]["fixes_score_after"], 95)
+        self.assertEqual([f.get("fix_dropped") for f in r["findings"]],
+                         [None, {"score_after": 80}, None, {"score_after": 80}])
+
+    def test_moves_out_of_time_are_dropped_untried(self):
+        """The whole plan is tried first whatever the time and scored worse;
+        folios left to sort out after the deadline are part of that worse
+        set, so they are not returned, and are told apart from proven ones."""
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        r, tries = self.moves_check(moves, {"B"}, verify_seconds=0)
+        self.assertEqual(len(tries), 1)
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual([f["fix_dropped"] for f in r["findings"]],
+                         [{"untried": True}, {"untried": True}])
+        self.assertEqual((r["fixes_verified"]["dropped"],
+                          r["fixes_verified"]["dropped_untried"]), (0, 2))
+        self.assertIsNone(r["fixes_verified"]["fixes_score_after"])
+
+    def test_a_folio_whose_try_cannot_run_is_dropped_untried(self):
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
+        # B's own try fails; the whole plan's (with A) runs
+        r, _ = self.moves_check(moves, {"A"}, fail=lambda e: "B" in e and "A" not in e)
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["C"])
+        self.assertEqual(r["findings"][1]["fix_dropped"], {"untried": True})
+        self.assertEqual(r["fixes_verified"]["fixes_score_after"], 95)
+
+    def test_each_folio_is_judged_against_the_moves_kept(self):
+        """A alone: 95. A and B: 92, better than the drawing's 90 but worse
+        than A alone, so B goes."""
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        r, _ = self.moves_check(moves, set(), score_of=self._ab_scores())
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A"])
+        self.assertEqual(r["findings"][1]["fix_dropped"], {"score_after": 92})
+
+    @staticmethod
+    def _ab_scores():
+        seen = []
+
+        def score(e):
+            seen.append(e)
+            if len(seen) == 1:
+                return 85               # the whole plan, first: worse
+            return 95 if e == ["A"] else 92
+        return score
+
+    def test_a_try_s_own_split_rows_do_not_count_against_it(self):
+        r, _ = self.moves_check([self.move(0, "A"), self.move(1, "B")], set(),
+                                own_split=1, same_score=True)
+        self.assertEqual(len(r["fixes"]), 2)
+        self.assertEqual(r["fixes_verified"]["tried"], 1)
+
+    def test_a_row_only_a_dropped_move_split_goes(self):
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        rows = [{"rule": "neighbours_out_of_line", "folio": 1, "elements": ["A", "X"],
+                 "after_fixes": True},
+                {"rule": "neighbours_out_of_line", "folio": 2, "elements": ["B", "Y"],
+                 "after_fixes": True}]
+        r, _ = self.moves_check(moves, {"A"}, extra=rows, warnings=2)
+        kept = [f["elements"] for f in r["findings"] if f.get("after_fixes")]
+        self.assertEqual(kept, [["B", "Y"]])
+        self.assertEqual(r["summary"]["warnings"], 1)
+        self.assertEqual(r["summary"]["rows_split_by_fixes"], 1)
+
+    def test_a_row_past_the_limit_on_a_dropped_folio_goes(self):
+        """Folio 2's moves split a row not shown (past the limit) and are
+        dropped, folio 1's are kept: the row is no longer counted."""
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        more = {"summary": {"warnings": 1, "neighbours_out_of_line": 1,
+                            "rows_split_by_fixes": 1},
+                "truncated": 1, "_split_rows": [(2, ["B", "Y"])]}
+        r, _ = self.moves_check(moves, {"B"}, own_split=1, first_more=more)
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A"])
+        self.assertEqual((r["summary"]["warnings"], r["summary"]["neighbours_out_of_line"],
+                          r["summary"]["rows_split_by_fixes"]), (0, 0, 0))
+        self.assertNotIn("truncated", r)
+        self.assertNotIn("_split_rows", r)
+
+    def test_a_row_is_matched_to_moves_by_folio_too(self):
+        """Folio 2 is a copy of folio 1, same uuids: folio 2's moves are
+        dropped, so its row is no longer split, though folio 1 moves A."""
+        moves = [self.move(0, "A"), self.move(1, "A")]
+        row = {"rule": "neighbours_out_of_line", "folio": 2, "elements": ["A", "Y"],
+               "after_fixes": True}
+        seen = []
+
+        def score(e):
+            seen.append(e)
+            return 95 if len(seen) == 2 else 80     # only folio 1 alone is better
+        r, _ = self.moves_check(moves, set(), extra=[row], warnings=1, score_of=score)
+        self.assertEqual([mv["folio"] for mv in r["fixes"]], [0])
+        self.assertFalse([f for f in r["findings"] if f.get("after_fixes")])
+        self.assertEqual(r["summary"]["rows_split_by_fixes"], 0)
+
+    def test_route_fixes_are_tried_before_the_folios_are_sorted(self):
+        """10 s a try, 25 s in all: sorting three folios out would use it
+        all, and the route fix would be kept without a try."""
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
+        route = {"rule": "extra_bends",
+                 "fix": {"op": "route_conductor", "folio": 0, "conductor": "b"}}
+        r, _ = self.moves_check(moves, {"C"}, extra=[route], tick=10, verify_seconds=25)
+        bends = r["findings"][-1]
+        self.assertNotIn("fix_unverified", bends)
+        self.assertEqual(bends["fix_score_after"], 95)
+
+    def test_shapes_without_uuid_judge_against_a_resaved_copy(self):
+        """The copy reads lower (its shapes now have a type): a try that
+        scores the same as the copy is not worse."""
+        low = {"ok": True, "score": 80,
+               "summary": {"score_exact": 80.0, "warnings": 0, "crossings": 0}}
+        moves = [self.move(0, "A")]
+        r, _ = self.moves_check(moves, {"A"}, shapes_without_uuid=True, resaved=low)
+        self.assertEqual(len(r["fixes"]), 1)
+        r, _ = self.moves_check(moves, {"A"}, shapes_without_uuid=False, resaved=low)
+        self.assertEqual(r["fixes"], [])
+
+    def test_nothing_to_try_launches_nothing(self):
+        """No planned move and no route fix: no re-saved copy either."""
+        resaves = []
+        with mock.patch.object(m, "_layout_check",
+                               lambda *a: {"ok": True, "score": 90, "fixes": [],
+                                           "findings": [{"rule": "margin"}]}), \
+                mock.patch.object(m, "_shapes_without_uuid", lambda *a: True), \
+                mock.patch.object(m, "_resave", lambda *a: resaves.append(a) or False):
+            r = m.tool_layout_check("qet", str(self.qet))
+        self.assertEqual(resaves, [])
+        self.assertNotIn("fixes_verified", r)
+
+    def test_shapes_without_uuid_are_seen_in_the_file(self):
+        with_uuid = Path(self.tmp.name) / "u.qet"
+        with_uuid.write_text('<project><diagram><shapes><shape uuid="{1}"/></shapes>'
+                             '</diagram></project>', encoding="utf-8")
+        without = Path(self.tmp.name) / "n.qet"
+        without.write_text('<project><diagram><shapes><shape type="Line"/></shapes>'
+                           '</diagram></project>', encoding="utf-8")
+        self.assertFalse(m._shapes_without_uuid(with_uuid, None))
+        self.assertTrue(m._shapes_without_uuid(without, None))
 
     def test_a_half_saved_copy_leaves_the_fix_unverified(self):
         def check(binary, project, *a):

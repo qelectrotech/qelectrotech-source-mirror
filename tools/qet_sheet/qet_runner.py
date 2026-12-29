@@ -99,11 +99,12 @@ def edit(project, operations, output, timeout=3000):
                            timeout=timeout)
 
 
-def layout_check(project, limit=50, timeout=1800, verify_fixes=True, verify_limit=8):
+def layout_check(project, limit=50, timeout=1800, verify_fixes=True, verify_limit=8,
+                 verify_seconds=60):
     _prepare()
     return mcp().tool_layout_check(binary(), project, limit=limit, elements_dir=_elements(),
                                    timeout=timeout, verify_fixes=verify_fixes,
-                                   verify_limit=verify_limit)
+                                   verify_limit=verify_limit, verify_seconds=verify_seconds)
 
 
 def export_pdf(project, output, timeout=1800):
