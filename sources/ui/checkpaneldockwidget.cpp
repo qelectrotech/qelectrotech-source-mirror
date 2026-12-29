@@ -760,7 +760,10 @@ int CheckPanelDockWidget::applyAllFixes(ProjectCheck::Kind kind)
 {
 	if (m_building || !m_project || m_project->isReadOnly()) return 0;
 	const int done = CheckFixes::applyAll(m_project, kind, fixable(kind));
-	if (!done) return 0;
+	if (!done) {
+		m_summary->setText(tr("No correction made: what is left can be put right in more than one way."));
+		return 0;
+	}
 	run();
 		// The corrections, not the findings: linking two reports puts
 		// the findings of both right
