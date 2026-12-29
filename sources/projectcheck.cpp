@@ -47,6 +47,7 @@
 #include "qetunits.h"
 #include "projectcheck/contactdirection.h"
 #include "projectcheck/designationside.h"
+#include "projectcheck/titleblockcheck.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "ui/openwireendsdialog.h"
 #include "utils/qetsettings.h"
@@ -142,7 +143,8 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::CableTargets, Kind::UnconnectedTerminals,
 			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent,
 			Kind::CableCoreColors, Kind::SeveralNumbers,
-			Kind::PlcAddressTwice};
+			Kind::PlcAddressTwice, Kind::TitleFieldsEmpty,
+			Kind::TitleFieldsDiffer, Kind::EmptyFolios};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -178,6 +180,9 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::CableCoreColors: return tr("Cable core colors");
 		case Kind::SeveralNumbers: return tr("Potentials with several wire numbers");
 		case Kind::PlcAddressTwice: return tr("PLC addresses used twice");
+		case Kind::TitleFieldsEmpty: return tr("Empty title block fields");
+		case Kind::TitleFieldsDiffer: return tr("Title block fields that differ");
+		case Kind::EmptyFolios: return tr("Empty folios");
 	}
 	return QString();
 }
@@ -336,6 +341,18 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "each is in its own plant and the option \"Duplicates: a wire "
 					  "number is unique within its plant (=)\" is on. Off until it is "
 					  "switched on in Project properties.");
+		case Kind::TitleFieldsEmpty:
+			return tr("Fields the title block of a folio shows and that have no "
+					  "value, such as the author. Which fields must be filled in "
+					  "is chosen in Project properties. Off until it is switched "
+					  "on there.");
+		case Kind::TitleFieldsDiffer:
+			return tr("Title block fields that should say the same on every folio "
+					  "and do not, such as the author. Which fields is chosen in "
+					  "Project properties. Off until it is switched on there.");
+		case Kind::EmptyFolios:
+			return tr("Folios with no symbol, wire, text, shape, picture or table. "
+					  "Off until it is switched on in Project properties.");
 	}
 	return QString();
 }
@@ -353,7 +370,8 @@ bool ProjectCheck::offByDefault(Kind kind)
 			|| kind == Kind::PlcLooseEnds || kind == Kind::UnconnectedTerminals
 			|| kind == Kind::WireProtection || kind == Kind::ResidualCurrent
 			|| kind == Kind::CableCoreColors || kind == Kind::SeveralNumbers
-			|| kind == Kind::PlcAddressTwice;
+			|| kind == Kind::PlcAddressTwice || kind == Kind::TitleFieldsEmpty
+			|| kind == Kind::TitleFieldsDiffer || kind == Kind::EmptyFolios;
 }
 
 ProjectCheck::Place ProjectCheck::itemPlace(QETProject *project, QGraphicsObject *item,
@@ -400,6 +418,9 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::CableCoreColors: return cableCoreColors(project);
 		case Kind::SeveralNumbers: return severalNumbers(project);
 		case Kind::PlcAddressTwice: return plcAddressTwice(project);
+		case Kind::TitleFieldsEmpty: return TitleBlockCheck::emptyFields(project);
+		case Kind::TitleFieldsDiffer: return TitleBlockCheck::differentFields(project);
+		case Kind::EmptyFolios: return TitleBlockCheck::emptyFolios(project);
 	}
 	return Result();
 }

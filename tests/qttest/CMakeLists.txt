@@ -711,6 +711,10 @@ qet_add_app_test(tst_plclinkundo tst_plclinkundo.cpp)
 qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
 # One address on several channels of the PLC cards.
 qet_add_app_test(tst_plcaddresstwice tst_plcaddresstwice.cpp)
+# Title block fields empty or not the same on every folio, and empty folios.
+qet_add_app_test(tst_titleblockcheck tst_titleblockcheck.cpp)
+target_compile_definitions(tst_titleblockcheck PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...
 qet_add_app_test(tst_plcchannelplacement tst_plcchannelplacement.cpp)
 qet_add_app_test(tst_plccrossref tst_plccrossref.cpp)
