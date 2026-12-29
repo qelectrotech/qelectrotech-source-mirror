@@ -57,16 +57,6 @@ namespace DeviceTypePlacement
 			return head && head->diagram() ? head->diagram()->project() : nullptr;
 		}
 
-			/// Does the part become a contact linked to the device's master?
-		bool linksToMaster(const DeviceTypeCheck::Device &device, const DeviceType::Part &part)
-		{
-			Element *head = headOf(device);
-			return head && part.role == QLatin1String("slave")
-					&& part.kind != QLatin1String("plc")
-					&& head->linkType() == Element::Master
-					&& head->elementData().m_master_type != ElementData::PLC;
-		}
-
 			/// The state of a contact drawn this way; NO when the type does not say
 		QString stateOf(const DeviceType::Part &part, const DeviceType::Symbol &symbol)
 		{
@@ -268,6 +258,19 @@ namespace DeviceTypePlacement
 				return ElementsLocation();
 		}
 		return ElementsLocation(QStringLiteral("embed://") + copy, project);
+	}
+
+	/**
+		@return whether a symbol drawing @p part of @p device links to the
+		device's head: a contact of a master, a PLC's points apart
+	*/
+	bool linksToMaster(const DeviceTypeCheck::Device &device, const DeviceType::Part &part)
+	{
+		Element *head = headOf(device);
+		return head && part.role == QLatin1String("slave")
+				&& part.kind != QLatin1String("plc")
+				&& head->linkType() == Element::Master
+				&& head->elementData().m_master_type != ElementData::PLC;
 	}
 
 	/**

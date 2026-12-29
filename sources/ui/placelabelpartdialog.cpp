@@ -684,7 +684,6 @@ PlaceLabelPartDialog::Pins PlaceLabelPartDialog::pinsFor(Element *symbol, const 
 			pins.part = i;
 			pins.way = way;
 			pins.names = p.symbols.at(way).pins;
-			pins.already = names == pins.names;
 			return pins;
 		}
 	}
@@ -714,7 +713,7 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 	if (undo) diagram->undoStack().push(undo);
 	Element *result = symbol;
 	if (!pins.type.isEmpty() && pins.part < 0 && none_free) *none_free = true;
-	if (pins.part >= 0 && !pins.already) {
+	if (pins.part >= 0) {
 		const DeviceType type = project->deviceType(pins.type);
 		const DeviceTypeCheck::Device device = DeviceTypeAssign::deviceOf(symbol, type);
 		for (const DeviceTypeAssign::Choice &choice : DeviceTypeAssign::choices(symbol, device)) {
