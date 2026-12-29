@@ -31,6 +31,8 @@ class QLineEdit;
 class QCheckBox;
 class QRadioButton;
 class QPushButton;
+class QToolButton;
+class TitleFieldsMenu;
 class QSpinBox;
 class QGroupBox;
 class QETProject;
@@ -201,6 +203,11 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QLabel *m_check_rules_label;
 	QHash<ProjectCheck::Kind, QCheckBox *> m_check_rule_cbs;
 	QSet<ProjectCheck::Kind> m_check_rules_touched;
+		/// the title block fields the checks look at, ticked in a menu
+	TitleFieldsMenu *m_title_filled_menu;
+	QToolButton *m_title_filled_tb;
+	TitleFieldsMenu *m_title_same_menu;
+	QToolButton *m_title_same_tb;
 	QLabel *origin_label_;
 	QComboBox *origin_cb_;
 	QLabel *m_missing_layer_label = nullptr;

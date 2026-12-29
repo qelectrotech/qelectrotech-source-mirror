@@ -48,9 +48,10 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 | `qet_fluidsim_import` | **take over a FluidSIM 6 circuit** (`.circ`, or a folder of them) as a new project, every part drawn anew after ISO 1219-1 / IEC 60617, with its wires, links, labels, values and GRAFCET; runs `fluidsim_import/fluidsim_import.py` next to QElectroTech |
 | `qet_element_search` | **find a symbol** in a collection by name (any language), type or terminal count |
 | `qet_check` | **design-rule checks** — duplicate labels, unlabelled masters, unnumbered conductors, empty folios, terminals with more than four wires, folio reports with several wires |
-| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings (and a one-call fix for wires crossing at one symbol), labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label, anything too near the frame or in the title block, texts on texts, symbols, wires or frame lines, wires a few pixels apart, symbols at another scale, devices with no description; and the moves that fix them, ready for `qet_edit`, each tried first on a copy |
+| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings (and a one-call fix for wires crossing at one symbol), labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label, anything too near the frame or in the title block, texts (wire and cable texts too) on texts, symbols' drawn lines, wires or frame lines, wires a few pixels apart, symbols at another scale, devices with no description; and the moves that fix them, ready for `qet_edit`, each tried first on a copy |
 | `qet_query` | **ask the project database** — read-only SQL over the views and tables |
 | `qet_about` | **start here** — where QElectroTech keeps things, what is switched on, the stored scripts, the calls a script can make (from `qet-assistant.json`), the installation's standard symbols if it has any, and your house style |
+| `qet_drawing_guide` | **how to draw** — the default drawing standard (IEC) as a checklist plus numbers, whole or one section: sheet, rails, symbols, tags, wire colours per region, field wiring, notes page, title block |
 | `qet_script_api` | **what a script can call** — every `qet.*` call of this build, and the header that makes a script a button |
 | `qet_script_test` | **try a script** on a copy of a project: what it would change, what it logged, its errors |
 | `qet_script_install` | **make a button** — store a script (and an SVG icon) where QElectroTech shows it in Project > Scripts and the Scripts toolbar |
@@ -186,7 +187,8 @@ error, or 2 if the call itself was malformed. The workspace rule applies as
 it does in a server. The sandbox has no QElectroTech in it, so only the
 tools that read files work there: `qet_project_info`, `qet_elements`,
 `qet_conductors`, `qet_items`, `qet_diff`, `qet_scan`,
-`qet_element_info`, `qet_element_search` and `qet_element_build`.
+`qet_element_info`, `qet_element_search` and `qet_element_build`; and
+`qet_drawing_guide`, if you upload `drawing-guide.md` as well.
 
 ## Some tools need scripting switched on
 
@@ -369,6 +371,15 @@ for any change), written to `qet-assistant.json` as `house_style`, and shown
 by `qet_about`, whose description tells the assistant to follow it. Every
 assistant that connects, of any make, reads the same text.
 
+Without a house style, the server tells the assistant to read
+`qet_drawing_guide` before it places anything: IEC symbols in vertical
+current paths, tags with a function text, wire colours by region (IEC 60445
+if the region is not known), terminals and cables for the field wiring, a
+notes page and a filled-in title block. The text is
+[drawing-guide.md](drawing-guide.md), next to the server; it is guidance for
+the assistant and changes nothing in a project by itself. A house style, then
+the project's existing sheets, win wherever they differ from it.
+
 ## Live mode: working in the QElectroTech you have open
 
 Every tool above works on files, with no QElectroTech window involved. The
@@ -480,7 +491,16 @@ terminals are not spaced alike) is reported with `"conflict": true`.
 drawing. The check is read-only. On a QElectroTech build without
 `conductorPath()`, a wire whose two terminals both carry other wires cannot
 be read; the answer names those in `unread_wires` and leaves them out of the
-score.
+score. Texts are judged by what the build can measure: with
+`elementOutline()`, `conductorTextGeometry()`, `cableTextGeometry()` and the
+`ink` box of `elementTextGeometry()`, a text touching a drawn line is
+reported. An older build gives none of them: symbols' drawn lines, wire
+texts and cable texts are not checked, and symbol texts are estimated from
+their boxes. A cable's texts are not checked against the wires it crosses,
+and one cable's text on another's is reported without lowering the score.
+A wire or cable text is judged against a symbol's drawn lines, not the
+inside of its pictures or filled shapes, nor a PLC symbol's table, and a text turned at a slant (not
+a quarter turn) is left out, as turned free texts are.
 
 **What a drawing office would send back.** Straight wires are not enough
 for a sheet to read well, so the check also reports:
@@ -488,7 +508,7 @@ for a sheet to read well, so the check also reports:
 | Rule | Reported when | Lowers the score |
 |---|---|---|
 | `margin` | a symbol, text, wire or shape within 10 px of the drawing area's edge, or past it (into the headers or the title block) | yes |
-| `text_overlap` | a text on another text, on a symbol it does not belong to, across a wire, or across a line of a shape (a frame label on the frame's own line) | yes |
+| `text_overlap` | a text on another text, on a symbol it does not belong to, on or touching a line a symbol draws (its own symbol's too: a coil's function written into its box), across a wire, or across a line of a shape (a frame label on the frame's own line). Wire numbers and colours, and a cable marker's designation, type and core colours, are checked too, where the build has `qet.conductorTextGeometry()` and `qet.cableTextGeometry()`; for them touching a frame line counts | yes |
 | `parallel_wires` | two wires of one potential 1–8 px apart (a rail drawn twice), or of different potentials 0–3 px apart (0: drawn on top of each other) | yes |
 | `missing_function` | a tagged device that shows nothing but its tag (terminal markings do not count) | yes |
 | `symbol_scale` | a tagged two-terminal symbol whose terminals are 1.5 times further apart, or closer, than most on the folio | no: QElectroTech's own collection mixes 40, 42 and 60 px |
@@ -506,13 +526,22 @@ quarter turns. The live check
 (`qet_live_layout_check`) does not try fixes.
 
 **Every fix is tried first.** Before answering, the check applies `fixes` (as
-one edit) and each finding's own `fix` to temporary copies and scores them
+one edit) and each finding's own route fix to temporary copies and scores them
 again. A fix that lowers the score (before rounding), or keeps it
 and adds warnings or crossings, is taken out (`fix_dropped`, with the score
 it gave); `fixes_verified` counts what was tried. Up to `verify_limit` (8)
-findings' fixes are tried within `verify_seconds` (60); later ones, and any
-whose try could not run, are kept and marked `fix_unverified`. Each try is two
-launches of QElectroTech: about 2 s on a small project, minutes on a large
+findings' fixes are tried within `verify_seconds` (60), before the planned
+moves are sorted out; later ones, and any
+whose try could not run, are kept and marked `fix_unverified`. A finding's
+move is one of `fixes` and is judged with them, not on its own. When `fixes`
+together score worse, they are tried again a folio at a time, each against
+the moves kept so far, and only the folios whose moves make it worse lose them
+(`fixes_dropped`). A folio not tried (out of `verify_seconds`, or its try did
+not run) is part of a set measured worse, so it loses its moves too, marked
+`"untried"` and counted in `dropped_untried`. A file with shapes
+saved without a uuid is judged against a re-saved copy (two more launches).
+Each try is two launches of QElectroTech, and `fixes` take one try, plus one a
+folio when they score worse, whatever `verify_limit` says: about 2 s on a small project, minutes on a large
 one, so `verify_fixes: false` skips it. Over the 27 shipped examples, no fix
 that came back lowered a score; 10 of them had been offered at least one
 that did (measured 2026-12-28; the slowest check, with its tries, took 85 s).
@@ -723,7 +752,7 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   are shared the op fails and its `note` says why. Needs
   `qet.conductorEnds()` in the build. A uuid names one wire, but
   `set_conductor` still changes the whole potential, the same as by
-  terminal. A project saved before conductors carried a uuid has none in
+  terminal, unless it says `"scope": "wire"`. A project saved before conductors carried a uuid has none in
   the file until it is saved once: since #1107 QElectroTech works one out
   from the wire's two ends on load and writes it on the next save, so it
   appears after a first `qet_edit`.
@@ -897,7 +926,27 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   conductor electrically joined to it. A terminal several conductors meet
   at names none of them and is refused, so address a potential from one of
   its leaves. Property names are the file's own, so `qet_conductors` reads
-  back exactly what was set.
+  back exactly what was set. `"scope": "wire"` changes only the wire named,
+  as the properties window does with "apply to all" off: to show the number
+  on one wire of a potential and hide it on the others, say. A number is
+  refused on a wire numbered by a formula, which would write its own back.
+  Needs `qet.setSingleConductorPropertyByUuid()` in the build.
+- **`add_text` takes `size`, `bold` and `align`** (points, true/false, and
+  `left`, `center` or `right`: which part of the text `x` is). With any of
+  them the text is not bold unless `bold` says so. Needs
+  `qet.addFormattedText()` in the build; without them it works on any.
+- **A title block of your own**: `set_title_block_template` puts a
+  `<titleblocktemplate>` given as `xml`, logos inside it, in the project and,
+  with `folio`, on that folio (one that is not there fails the operation).
+  `set_folio` with `custom` then fills the
+  fields the template shows as `%{name}`:
+
+  ```json
+  {"op": "set_folio", "folio": 0, "custom": {"checked": "AB", "drawingno": "E-001"}}
+  ```
+
+  They need `qet.setTitleBlockTemplateXml()` and
+  `qet.setFolioCustomProperties()` in the build.
 - **`set_conductor_default` sets a folio's conductor defaults**, the
   Conductors tab of Folio properties: `onetextperfolio` (`"true"` shows one
   wire number per potential on the folio), or any `set_conductor` property,

@@ -138,10 +138,14 @@ class TerminalStripItem;
 	  conductor is ambiguous and is refused rather than guessed at -- which
 	  in practice means a potential is addressed from one of its leaf
 	  terminals, not from the hub several conductors meet at.
+	  setSingleConductorPropertyByUuid() is the exception to both rules: it
+	  names one wire by its uuid (conductorUuids()) and changes only it, as
+	  the properties window does with "apply to all" off.
 	- @b Text and @b shapes: the drawing furniture a folio carries beside
 	  its circuit -- a free-standing note, a line, a rectangle, an ellipse
 	  -- added with the same AddGraphicsObjectCommand the corresponding GUI
-	  tools use, and changed through the plainText/color/rotation
+	  tools use (addFormattedText() with a size, bold and an alignment of
+	  its own), and changed through the plainText/color/rotation
 	  properties those items already publish. A shape's look is set with
 	  setShapeProperty(): color and fill (a colour name, or "none" for no
 	  fill), width, line-style (solid, dashed, dotted, dashdot) and
@@ -290,7 +294,9 @@ class TerminalStripItem;
 	  side is scripting-specific code, both already exist for the template
 	  editor to call). setFolioProperty(folio, "template", name) then
 	  embeds it first if it is not already, refusing only if no collection
-	  has that name at all. Embedding is not undoable, the same as defining
+	  has that name at all. setTitleBlockTemplateXml() takes the template
+	  itself instead, from no collection, and is undoable. Embedding by name
+	  is not, the same as defining
 	  an auto-numbering context is not: the application does both through
 	  direct collection/project calls with no undo command of their own.
 	  A template literally named "default" reads back as folioProperty()
@@ -452,6 +458,9 @@ class QetScriptApi : public QObject
 													const QString &property) const;
 		Q_INVOKABLE bool setConductorPropertyByUuid(int folioIndex, const QString &conductorUuid,
 													const QString &property, const QString &value);
+			// That one wire alone, the rest of its potential left as it is
+		Q_INVOKABLE bool setSingleConductorPropertyByUuid(int folioIndex, const QString &conductorUuid,
+														  const QString &property, const QString &value);
 
 		// -- a conductor's own drawn path, not the whole potential's
 		// properties above -- one conductor only, addressed the same way --
@@ -502,6 +511,8 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QStringList texts(int folioIndex) const;
 		Q_INVOKABLE int textIndex(int folioIndex, const QString &uuid) const;
 		Q_INVOKABLE int addText(int folioIndex, const QString &text, double x, double y);
+		Q_INVOKABLE int addFormattedText(int folioIndex, const QString &text, double x, double y,
+										 double size, bool bold, const QString &align);
 		Q_INVOKABLE QString textContent(int folioIndex, int textIndex) const;
 		Q_INVOKABLE bool setTextContent(int folioIndex, int textIndex, const QString &text);
 		Q_INVOKABLE bool setTextColor(int folioIndex, int textIndex, const QString &color);
@@ -571,6 +582,8 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool removeFolio(int folioIndex);
 		Q_INVOKABLE bool setFolioProperty(int folioIndex, const QString &property, const QString &value);
 		Q_INVOKABLE QString folioProperty(int folioIndex, const QString &property) const;
+		Q_INVOKABLE bool setFolioCustomProperties(int folioIndex, const QVariantMap &values);
+		Q_INVOKABLE QVariantMap folioCustomProperties(int folioIndex) const;
 
 		// -- plants and locations: renamed in the whole project --
 		Q_INVOKABLE bool renamePlant(const QString &plant, const QString &newName,
@@ -688,12 +701,20 @@ class QetScriptApi : public QObject
 		// -- title block templates: which exist, embedding one into the project --
 		Q_INVOKABLE QStringList titleBlockTemplates() const;
 		Q_INVOKABLE bool embedTitleBlockTemplate(const QString &name);
+		Q_INVOKABLE QString setTitleBlockTemplateXml(const QString &xml);
+		Q_INVOKABLE QString setTitleBlockTemplateXml(const QString &xml, int folioIndex);
 
 		// -- read an element's geometry --
 		Q_INVOKABLE QVariantMap elementGeometry(int folioIndex, const QString &elementUuid) const;
 		Q_INVOKABLE QVariantMap terminalPosition(int folioIndex, const QString &elementUuid,
 												 int terminalIndex) const;
 		Q_INVOKABLE QVariantList conductorPath(int folioIndex, const QString &conductorUuid) const;
+		// -- what is drawn where, for checking a drawing: a symbol's lines, --
+		// -- the text of a wire, the texts of the cable markers on a folio --
+		Q_INVOKABLE QVariantList elementOutline(int folioIndex, const QString &elementUuid) const;
+		Q_INVOKABLE QVariantMap conductorTextGeometry(int folioIndex,
+													  const QString &conductorUuid) const;
+		Q_INVOKABLE QVariantList cableTextGeometry(int folioIndex) const;
 
 		// -- folios --
 		Q_INVOKABLE int addFolio();
@@ -763,6 +784,7 @@ class QetScriptApi : public QObject
 		DynamicElementTextItem *findElementText(int folioIndex, const QString &elementUuid,
 												int textIndex, const QString &caller) const;
 		IndependentTextItem *findText(int folioIndex, int textIndex, const QString &caller);
+		QString putTitleBlockTemplate(const QString &xml, Diagram *diagram);
 		bool setInfoKey(int folioIndex, const QString &elementUuid,
 						const QString &key, const QString &value, const QString &caller);
 

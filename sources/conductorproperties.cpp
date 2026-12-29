@@ -1220,6 +1220,28 @@ void ConductorProperties::applyAgreedNodeProperties(const QList<ConductorPropert
 }
 
 /**
+	@brief ConductorProperties::copyNodeProperties
+	Copy into this the fields a node lets through as they stand in
+	@a from -- the voltage / protocol and the drawing of the wire
+	(@see applyNodePropertiesChange). Where those fields say nothing of
+	the change that was made, applyNodePropertiesChange() leaves them
+	out; this takes them all, so that one drawing is given to a set of
+	wires however they stood before (@see BridgeManager::writeInformation).
+	@param from : the properties to take the fields from
+*/
+void ConductorProperties::copyNodeProperties(const ConductorProperties &from)
+{
+	m_tension_protocol = from.m_tension_protocol;
+	color                  = from.color;
+	m_bicolor              = from.m_bicolor;
+	m_color_2              = from.m_color_2;
+	style                  = from.style;
+	m_dash_size            = from.m_dash_size;
+	m_dash_pattern         = from.m_dash_pattern;
+	cond_size              = from.cond_size;
+}
+
+/**
 	@brief ConductorProperties::sameValuesAs
 	Whether @p other holds every field this does, the block of a global
  overwrite excepted (@see ConductorProperties::m_block_global_overwrite)

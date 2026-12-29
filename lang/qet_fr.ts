@@ -1844,6 +1844,51 @@ Remarque: Ces options n&apos;autorisent ou bloquent l&apos;auto numérotation, s
         <source>The line crosses terminals of different stages (%1). A bridge lies at one stage only: draw it along one stage.</source>
         <translation>La ligne traverse des bornes d&apos;étages différents (%1). Un pont ne se trouve que sur un seul étage : tracez-le le long d&apos;un seul étage.</translation>
     </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="87"/>
+        <source>Black</source>
+        <translation type="unfinished">Noir</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="90"/>
+        <source>White</source>
+        <translation type="unfinished">Blanc</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="93"/>
+        <source>Red</source>
+        <translation type="unfinished">Rouge</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="96"/>
+        <source>Green</source>
+        <translation type="unfinished">Vert</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="99"/>
+        <source>Blue</source>
+        <translation type="unfinished">Bleu</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="102"/>
+        <source>Cyan</source>
+        <translation type="unfinished">Cyan</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="105"/>
+        <source>Magenta</source>
+        <translation type="unfinished">Magenta</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="108"/>
+        <source>Yellow</source>
+        <translation type="unfinished">Jaune</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="111"/>
+        <source>Grey</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BridgePart</name>

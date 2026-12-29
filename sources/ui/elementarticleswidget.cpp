@@ -20,6 +20,7 @@
 #include "dockfit.h"
 #include "elementinfopartwidget.h"
 #include "elementinfowidget.h"
+#include "elementpropertieswidget.h"
 #include "devicetypechangedialog.h"
 #include "devicetypechooser.h"
 
@@ -588,6 +589,26 @@ void ElementArticlesWidget::bringTypeNow()
 }
 
 /**
+	@brief ElementArticlesWidget::saveFields
+	Save what is typed before a button of the device type uses it. In a
+	properties window that is every tab of it, not only this one: the
+	label says which device the symbol belongs to, and the window closes
+	when the symbol is replaced. A live edit has saved the others already.
+*/
+void ElementArticlesWidget::saveFields()
+{
+	if (!m_live_edit && !isMultiEdit()) {
+		for (QWidget *w = parentWidget() ; w ; w = w->parentWidget()) {
+			if (auto *properties = qobject_cast<ElementPropertiesWidget *>(w)) {
+				properties->apply();
+				break;
+			}
+		}
+	}
+	bringTypeNow();
+}
+
+/**
 	@brief ElementArticlesWidget::changeType
 	Give the device another device type, as when a relay needs one more
 	contact: choose the type, then its symbols take the parts of the new
@@ -600,7 +621,7 @@ void ElementArticlesWidget::changeType()
 	if (!type_row || !diagram) {
 		return;
 	}
-	bringTypeNow();
+	saveFields();
 	const DeviceTypeCheck::Device device = DeviceTypeCheck::checkDevice(m_element.data());
 	if (!device.known()) {
 		return;
@@ -663,9 +684,9 @@ void ElementArticlesWidget::changeType()
 /**
 	@brief ElementArticlesWidget::chooseTypeSymbol
 	Ask which part of the device type this symbol draws, and give it that
-	part's terminals. The fields are saved first, the type brought into
-	the project with them: the choice replaces the symbol, so a properties
-	window showing it closes.
+	part's terminals. The fields are saved first (saveFields()), the type
+	brought into the project with them: the choice replaces the symbol, so
+	a properties window showing it closes.
 */
 void ElementArticlesWidget::chooseTypeSymbol()
 {
@@ -674,7 +695,7 @@ void ElementArticlesWidget::chooseTypeSymbol()
 	if (!type_row || !diagram) {
 		return;
 	}
-	bringTypeNow();
+	saveFields();
 	const QString name = type_row->text().trimmed();
 	const DeviceType type = diagram->project()->deviceType(name);
 	if (type.isNull()) {
@@ -1582,6 +1603,17 @@ void ElementArticlesWidget::materialFromFile(int block)
 	}
 
 	MaterialSelectionDialog dialog(path, this);
+	if (block > 0) {
+			//An auxiliary article: offer the accessories of the main one first
+		const auto main_text = [this](const QString &column) {
+			ElementInfoPartWidget *part = partForKey(
+				MaterialList::elementInfoKey(column, 0));
+			return part ? part->text() : QString();
+		};
+		dialog.setMainArticle(
+			main_text(QStringLiteral("designation")),
+			main_text(QStringLiteral("manufacturer_reference")));
+	}
 	const QString desig_key = MaterialList::elementInfoKey(QStringLiteral("designation"), block);
 	if (ElementInfoPartWidget *desig_part = partForKey(desig_key)) {
 		const QString current_num = desig_part->text().trimmed();

@@ -539,7 +539,7 @@ install(DIRECTORY templates   DESTINATION ${QET_DATA_PATH})
 # from here: <prefix>/share/qelectrotech/mcp -> <prefix>/bin, or on Windows
 # <prefix>/mcp -> <prefix>/bin.
 install(PROGRAMS misc/qet-mcp/qet_mcp.py DESTINATION ${QET_DATA_PATH}mcp)
-install(FILES misc/qet-mcp/README.md DESTINATION ${QET_DATA_PATH}mcp)
+install(FILES misc/qet-mcp/README.md misc/qet-mcp/drawing-guide.md DESTINATION ${QET_DATA_PATH}mcp)
 # The EPLAN import program (File > Import EPLAN project), run with Python 3:
 # the dialog finds it in <data>/eplan_import/eplan_zw1, and it finds the MCP
 # module beside it in <data>/mcp.

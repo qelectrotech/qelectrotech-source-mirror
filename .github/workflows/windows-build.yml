@@ -290,7 +290,8 @@ jobs:
           cp -r "$GITHUB_WORKSPACE/fonts"       "$FILES/fonts"       || true
           # The MCP server finds bin/QElectroTech.exe and elements/ from mcp/.
           mkdir -p "$FILES/mcp"
-          cp "$GITHUB_WORKSPACE/misc/qet-mcp/qet_mcp.py" "$GITHUB_WORKSPACE/misc/qet-mcp/README.md" "$FILES/mcp/"
+          cp "$GITHUB_WORKSPACE/misc/qet-mcp/qet_mcp.py" "$GITHUB_WORKSPACE/misc/qet-mcp/README.md" \
+             "$GITHUB_WORKSPACE/misc/qet-mcp/drawing-guide.md" "$FILES/mcp/"
           # Python for it, so Windows users need not install one: the official
           # embeddable package, pinned by version and checksum (python.org's
           # own sha256 for this file). The installer offers it unticked; the

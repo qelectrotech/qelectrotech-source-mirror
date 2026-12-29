@@ -3,6 +3,7 @@
 
 #include "diagram.h"
 #include "materiallist/materiallist.h"
+#include "materiallist/materialselectiondialog.h"
 #include "projectview.h"
 #include "qetgraphicsitem/element.h"
 #include "qetinformation.h"
@@ -14,6 +15,7 @@
 #include "ui/elementpropertieswidget.h"
 #include "undocommand/changeelementinformationcommand.h"
 
+#include <QCheckBox>
 #include <QDockWidget>
 #include <QFile>
 #include <QLineEdit>
@@ -21,6 +23,7 @@
 #include <QStackedWidget>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QUndoStack>
 
@@ -252,6 +255,40 @@ class tst_elementarticleswidget : public QObject
 			QCOMPARE(reverted.value(QETInformation::ELMT_DESIGNATION_AUX1).toString(), QStringLiteral("955"));
 		}
 
+			// A number emptied on the Parts tab is cleared: an empty field
+			// failed the number check and kept the old value
+		void clearingANumberRemovesIt()
+		{
+			{
+				ElementPropertiesWidget props(m_element);
+				auto *articles = props.findChild<ElementArticlesWidget *>();
+				QVERIFY(articles);
+				findPart(articles, QETInformation::ELMT_WIDTH)->setText(QStringLiteral("17.5"));
+				findPart(articles, QETInformation::ELMT_UNIT_PRICE)->setText(QStringLiteral("38.90"));
+				props.apply();
+			}
+			QCOMPARE(m_element->elementInformations().value(QETInformation::ELMT_WIDTH).toString(),
+					 QStringLiteral("17.5"));
+
+			ElementPropertiesWidget props(m_element);
+			auto *articles = props.findChild<ElementArticlesWidget *>();
+			QVERIFY(articles);
+			auto *width = findPart(articles, QETInformation::ELMT_WIDTH);
+			QCOMPARE(width->text(), QStringLiteral("17.5"));
+			width->setText(QString());
+			findPart(articles, QETInformation::ELMT_UNIT_PRICE)->setText(QString());
+			props.apply();
+			const DiagramContext saved = m_element->elementInformations();
+			QVERIFY(!saved.contains(QETInformation::ELMT_WIDTH));
+			QVERIFY(!saved.contains(QETInformation::ELMT_UNIT_PRICE));
+			QCOMPARE(saved.value(QStringLiteral("custom_note")).toString(), QStringLiteral("KeepMe"));
+
+				// an unfinished number still keeps the value it had
+			findPart(articles, QETInformation::ELMT_WIDTH)->setText(QStringLiteral("12."));
+			props.apply();
+			QVERIFY(!m_element->elementInformations().contains(QETInformation::ELMT_WIDTH));
+		}
+
 		void liveEditAndReset()
 		{
 			ElementArticlesWidget articles(m_element);
@@ -333,6 +370,75 @@ class tst_elementarticleswidget : public QObject
 			QCOMPARE(m_element->elementInformations().value(QETInformation::ELMT_FUNCTION).toString(), QStringLiteral("Circuit breaker"));
 			QCOMPARE(findPart(info_widget, QETInformation::ELMT_FUNCTION)->text(), QStringLiteral("Circuit breaker"));
 			QCOMPARE(findPart(info_widget, QETInformation::ELMT_PLANT)->text(), QStringLiteral("P2"));
+		}
+
+		void materialPickerOffersAccessoriesOfTheMainArticle()
+		{
+			const QString prev_path = MaterialList::configuredPath();
+			const QString csv_path = m_dir.filePath(QStringLiteral("accessories.csv"));
+			{
+				QFile f(csv_path);
+				QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+				f.write("designation;description;main_article\n"
+						"815;Fuse;\n"
+						"955;Busbar;\n"
+						"956;Auxiliary switch;81*\n");
+			}
+			MaterialList::setConfiguredPath(csv_path);
+
+			ElementArticlesWidget widget(m_element);
+				//Open the materials list from the article number of a block
+			bool opened = false;
+			bool box_shown = false;
+			bool box_checked = false;
+			const auto pick = [&](const QString &key) {
+				opened = box_shown = box_checked = false;
+				QTimer::singleShot(0, &widget, [&]() {
+					auto *dialog = widget.findChild<MaterialSelectionDialog *>();
+					if (!dialog) {
+						return;
+					}
+					opened = true;
+					if (auto *check = dialog->findChild<QCheckBox *>(
+							QStringLiteral("m_accessories_check"))) {
+						box_shown = !check->isHidden();
+						box_checked = check->isChecked();
+					}
+					dialog->reject();
+				});
+				emit findPart(&widget, key)->materialButtonClicked();
+			};
+
+			pick(QETInformation::ELMT_DESIGNATION);
+			const bool main_opened = opened;
+			const bool main_box = box_shown;
+
+				//955 is on the symbol already and no accessory of 815
+			pick(QETInformation::ELMT_DESIGNATION_AUX1);
+			const bool other_box = box_shown;
+			const bool other_checked = box_checked;
+
+			pick(MaterialList::elementInfoKey(QStringLiteral("designation"), 2));
+			const bool empty_box = box_shown;
+			const bool empty_checked = box_checked;
+
+				//The order number of the main article fits as well
+			findPart(&widget, QETInformation::ELMT_DESIGNATION)
+				->setText(QStringLiteral("SIE.X"));
+			findPart(&widget, MaterialList::elementInfoKey(
+				QStringLiteral("manufacturer_reference"), 0))
+				->setText(QStringLiteral("81-2"));
+			pick(MaterialList::elementInfoKey(QStringLiteral("designation"), 2));
+			const bool order_checked = box_checked;
+
+			MaterialList::setConfiguredPath(prev_path);
+			QVERIFY(main_opened);
+			QVERIFY(!main_box);
+			QVERIFY(other_box);
+			QVERIFY(!other_checked);
+			QVERIFY(empty_box);
+			QVERIFY(empty_checked);
+			QVERIFY(order_checked);
 		}
 
 		void autoFillOnMatchingArticleNumber()

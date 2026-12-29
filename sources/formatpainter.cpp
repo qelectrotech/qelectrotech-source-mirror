@@ -300,6 +300,7 @@ ApplyTextFormatCommand::ApplyTextFormatCommand(const QList<DiagramTextItem *> &t
 			ch.oldRotationPointCenter = deti->rotationPointCenter();
 		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(text)) {
 			ch.oldTextWidth = iti->textWidth();
+			ch.oldPos = iti->pos();
 		}
 		m_changes.append(ch);
 	}
@@ -321,6 +322,8 @@ void ApplyTextFormatCommand::undo()
 			deti->setRotationPointCenter(ch.oldRotationPointCenter);
 		} else if (auto *iti = qgraphicsitem_cast<IndependentTextItem *>(ch.item.data())) {
 			iti->setTextWidth(ch.oldTextWidth);
+				//The font may have moved a text which fits its width
+			iti->setPos(ch.oldPos);
 		}
 		ch.item->update();
 	}

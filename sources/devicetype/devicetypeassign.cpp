@@ -31,6 +31,7 @@
 #include "../qetgraphicsitem/terminal.h"
 #include "../qetproject.h"
 #include "../undocommand/addgraphicsobjectcommand.h"
+#include "../undocommand/changeelementinformationcommand.h"
 #include "../undocommand/deleteqgraphicsitemcommand.h"
 #include "../undocommand/linkelementcommand.h"
 
@@ -101,6 +102,44 @@ namespace DeviceTypeAssign
 				}
 			}
 			return true;
+		}
+
+			/// The informations of @p symbol once it is of @p type; what else
+			/// the type gives fills only what the symbol has not got
+		DiagramContext informationOf(Element *symbol, const DeviceType &type)
+		{
+			DiagramContext info = symbol->elementInformations();
+			info.addValue(QETInformation::ELMT_DEVICE_TYPE, type.name);
+			for (const auto &given : type.informations) {
+				if (info.value(given.first).toString().trimmed().isEmpty())
+					info.addValue(given.first, given.second);
+			}
+			return info;
+		}
+
+		/**
+			@p symbol already draws part @p part with its terminals and stays:
+			it takes the type and, a contact linked to nothing yet, its link to
+			the device's master, as one undo step. No step when it has both.
+		*/
+		void keepAs(Element *symbol, const DeviceTypeCheck::Device &device, int part)
+		{
+			auto *undo = new QUndoCommand(QObject::tr("Give a symbol the terminals of its part"));
+			const DiagramContext old_info = symbol->elementInformations();
+			const DiagramContext new_info = informationOf(symbol, device.type);
+			if (new_info != old_info)
+				new ChangeElementInformationCommand(symbol, old_info, new_info, undo);
+			Element *head = device.symbols.value(0);
+			if (head && head != symbol && symbol->linkedElements().isEmpty()
+					&& DeviceTypePlacement::linksToMaster(device, device.type.parts.at(part))
+					&& LinkElementCommand::isLinkable(symbol, head)) {
+				auto *link = new LinkElementCommand(symbol, undo);
+				link->setLink(head);
+			}
+			if (undo->childCount())
+				symbol->diagram()->undoStack().push(undo);
+			else
+				delete undo;
 		}
 	}
 
@@ -185,7 +224,10 @@ namespace DeviceTypeAssign
 			target = diagram->project()->importElement(target);
 		if (target.toString().isEmpty())
 			return fail(QObject::tr("The device type gives no usable drawing for this part."));
-		if (target == symbol->location()) return symbol;
+		if (target == symbol->location()) {
+			keepAs(symbol, device, choice.part);
+			return symbol;
+		}
 
 		int state = 0;
 		Element *fresh = ElementFactory::Instance()->createElement(target, nullptr, &state);
@@ -211,14 +253,7 @@ namespace DeviceTypeAssign
 		fresh->setHorizontalMirror(symbol->hasHorizontalMirror());
 		fresh->setVerticalMirror(symbol->hasVerticalMirror());
 
-			//The symbol is of the type; what else the type gives fills only
-			//what the symbol has not got
-		DiagramContext info = symbol->elementInformations();
-		info.addValue(QETInformation::ELMT_DEVICE_TYPE, device.type.name);
-		for (const auto &given : device.type.informations) {
-			if (info.value(given.first).toString().trimmed().isEmpty())
-				info.addValue(given.first, given.second);
-		}
+		DiagramContext info = informationOf(symbol, device.type);
 			//The sides of a strip are kept by the points of the old drawing
 		QHash<QUuid, RealTerminal::Side> sides;
 		for (auto it = terminals.cbegin() ; it != terminals.cend() ; ++it)

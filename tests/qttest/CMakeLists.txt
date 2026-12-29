@@ -711,6 +711,10 @@ qet_add_app_test(tst_plclinkundo tst_plclinkundo.cpp)
 qet_add_app_test(tst_plclooseends tst_plclooseends.cpp)
 # One address on several channels of the PLC cards.
 qet_add_app_test(tst_plcaddresstwice tst_plcaddresstwice.cpp)
+# Title block fields empty or not the same on every folio, and empty folios.
+qet_add_app_test(tst_titleblockcheck tst_titleblockcheck.cpp)
+target_compile_definitions(tst_titleblockcheck PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # tst_plcchannelplacement: IEC 61082-1 7.4.7, Project > Place a PLC channel...
 qet_add_app_test(tst_plcchannelplacement tst_plcchannelplacement.cpp)
 qet_add_app_test(tst_plccrossref tst_plccrossref.cpp)
@@ -2060,6 +2064,17 @@ if(QET_HAS_SCRIPTING)
   target_compile_definitions(tst_scriptlayoutreads PRIVATE
     "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
 
+  # qet.elementOutline(), qet.conductorTextGeometry() and
+  # qet.cableTextGeometry(): what is drawn where, for qet_layout_check.
+  add_executable(
+    tst_scriptdrawngeometry
+    tst_scriptdrawngeometry.cpp)
+  add_test(NAME tst_scriptdrawngeometry COMMAND tst_scriptdrawngeometry)
+  add_dependencies(tst_scriptdrawngeometry qelectrotech)
+  target_link_libraries(tst_scriptdrawngeometry PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptdrawngeometry PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+
   # The project database keeps the width of a free text (independent_text),
   # read with qet.query() on fixtures/free_text_width.qet.
   add_executable(
@@ -3117,6 +3132,9 @@ target_compile_definitions(tst_terminalbranches PRIVATE
 # together is the project's choice -- the labels they carry, or the
 # function of the wires their terminals hold.
 qet_add_app_test(tst_chainedreportkey tst_chainedreportkey.cpp)
+# What a text of a folio report reads: its own wire, the wire of the
+# report it is linked to, or the wire behind a bridge landed on it.
+qet_add_app_test(tst_reporttextsource tst_reporttextsource.cpp)
 # Star folio reports (one report linked to every report of its name on
 # the other folios) and pair cross-references (a contact drawn once more,
 # left out of its master's contact mirror): links, undo, save and load.
@@ -3307,6 +3325,10 @@ qet_add_app_test(tst_panel3d tst_panel3d.cpp)
 # A script sets a folio's title block date: the exportDate() vocabulary
 # ("yyyyMMdd", "today", "now", "null"), one undo per set, save/reload.
 qet_add_app_test(tst_foliodate tst_foliodate.cpp)
+# A script sets one wire of a potential, adds a text with a size, bold and an
+# alignment, puts a title block template in the project from its XML and sets
+# custom title block fields: one undo step each, kept by the saved file.
+qet_add_app_test(tst_scripttexttitleblock tst_scripttexttitleblock.cpp)
 # File > Import sPlan schematic: target, command line, progress and result
 # of the import program, and the menu command (tools/splan_import has the
 # tests of the translation itself).

@@ -279,6 +279,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/projectcheck.h
   ${QET_DIR}/sources/projectcheck.cpp
   ${QET_DIR}/sources/ui/checkpaneldockwidget.h
+  ${QET_DIR}/sources/ui/titlefieldsmenu.cpp
+  ${QET_DIR}/sources/ui/titlefieldsmenu.h
   ${QET_DIR}/sources/ui/checkpaneldockwidget.cpp
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.h
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.cpp
@@ -288,6 +290,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/layersdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.cpp
+  ${QET_DIR}/sources/ui/resourceusagelabel.cpp
+  ${QET_DIR}/sources/ui/resourceusagelabel.h
   ${QET_DIR}/sources/ui/plantslocationsdialog.h
   ${QET_DIR}/sources/ui/plantslocationsdialog.cpp
   ${QET_DIR}/sources/reports/projectreports.h
@@ -1212,6 +1216,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/projectcheck/openwireends.h
   ${QET_DIR}/sources/projectcheck/terminalbranches.cpp
   ${QET_DIR}/sources/projectcheck/terminalbranches.h
+  ${QET_DIR}/sources/projectcheck/titleblockcheck.cpp
+  ${QET_DIR}/sources/projectcheck/titleblockcheck.h
   ${QET_DIR}/sources/ui/potentialsourceswidget.cpp
   ${QET_DIR}/sources/ui/potentialsourceswidget.h
   ${QET_DIR}/sources/ui/potentialtypeswidget.cpp

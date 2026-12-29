@@ -24,6 +24,7 @@
 #include <titleblockproperties.h>
 #include "diagramcontextwidget.h"
 
+#include <QSet>
 #include <QWidget>
 
 class NumerotationContext;
@@ -59,6 +60,8 @@ class TitleBlockPropertiesWidget : public QWidget
 			QETProject *project = nullptr,
 			QWidget *parent = nullptr);
 		~TitleBlockPropertiesWidget() override;
+
+		static const QSet<QString> &standardVariables();
 
 		void setProperties(const TitleBlockProperties &properties);
 		TitleBlockProperties properties() const;

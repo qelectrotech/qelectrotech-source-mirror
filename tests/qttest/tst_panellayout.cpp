@@ -444,10 +444,13 @@ private slots:
 			for (auto it = values.cbegin(); it != values.cend(); ++it) info.addValue(it.key(), it.value());
 			e->setElementInformations(info);
 		};
-		set(article_only, {{"width", "45"}, {"height", "57,5"}, {"depth", "73"}});
-		set(both, {{"width", "45"}, {"height", "57.5"}, {"depth", "73"},
-				   {"width_mm", "20"}, {"height_mm", "40"}, {"depth_mm", "60"}});
-		set(own_only, {{"width_mm", "20"}, {"height_mm", "40"}, {"depth_mm", "60"}});
+		set(article_only, {{"width", "45"}, {"height", "57,5"}, {"depth", "73"},
+						   {"rail_axis", "30"}});
+		set(both, {{"width", "45"}, {"height", "57.5"}, {"depth", "73"}, {"rail_axis", "30"},
+				   {"width_mm", "20"}, {"height_mm", "40"}, {"depth_mm", "60"},
+				   {"rail_axis_mm", "25"}});
+		set(own_only, {{"width_mm", "20"}, {"height_mm", "40"}, {"depth_mm", "60"},
+					   {"rail_axis", "30"}});
 		set(part_own, {{"width", "45"}, {"height", "57.5"}, {"width_mm", "20"}});
 		set(unusable_own, {{"width", "45"}, {"height", "57.5"}, {"width_mm", " "}, {"height_mm", "0"}});
 		const auto candidates = PanelBuilder::candidates(m_folio);
@@ -456,14 +459,18 @@ private slots:
 		QCOMPARE(candidates.at(0).width_mm, 45.);
 		QCOMPARE(candidates.at(0).height_mm, 57.5);
 		QCOMPARE(candidates.at(0).depth_mm, 73.);
+		QCOMPARE(candidates.at(0).rail_axis_mm, 30.);
 			// a device's own sizes stay, unless keeping footprints in sync
 			// prefers the article; all three from the same place
 		QCOMPARE(candidates.at(1).width_mm, sync ? 45. : 20.);
 		QCOMPARE(candidates.at(1).height_mm, sync ? 57.5 : 40.);
 		QCOMPARE(candidates.at(1).depth_mm, sync ? 73. : 60.);
+		QCOMPARE(candidates.at(1).rail_axis_mm, sync ? 30. : 25.);
 		QCOMPARE(candidates.at(2).width_mm, 20.);
 		QCOMPARE(candidates.at(2).height_mm, 40.);
 		QCOMPARE(candidates.at(2).depth_mm, 60.);
+			// the rail axis comes from where the sizes come from
+		QCOMPARE(candidates.at(2).rail_axis_mm, 0.);
 			// never the width of one and the height of the other
 		QCOMPARE(candidates.at(3).width_mm, sync ? 45. : 20.);
 		QCOMPARE(candidates.at(3).height_mm, sync ? 57.5 : 0.);
@@ -983,6 +990,47 @@ private slots:
 		QCOMPARE(PanelLayout(plate).devices().size(), 0);
 		project()->undoStack()->redo();
 		QCOMPARE(PanelLayout(plate).devices().size(), 3);
+	}
+
+		// a device with a rail axis hangs on the rail by its clip; without
+		// one, or when the clip would leave it too close to the rail below,
+		// it is centred on the rail as before
+	void devicesOnRailAxis()
+	{
+		QetShapeItem *plate = surface();
+		PanelData rail = PanelData::defaults(PanelData::DinRail);
+		profile(plate, rail, 50, 550, 400, 35);
+		profile(plate, rail, 50, 550, 300, 35);   // 65 mm free between the rails
+
+		const auto device = [](const QString &label, double w, double h, double axis) {
+			PanelBuilder::Candidate c;
+			c.label = label;
+			c.width_mm = w;
+			c.height_mm = h;
+			c.rail_axis_mm = axis;
+			return c;
+		};
+		const QList<PanelBuilder::Candidate> devices{
+			device(QStringLiteral("-Q1"), 18, 90, 0),
+			device(QStringLiteral("-K1"), 45, 90, 30),
+			device(QStringLiteral("-K2"), 45, 150, 10),
+			device(QStringLiteral("-K3"), 45, 90, 90)};
+		QCOMPARE(PanelBuilder::placeDevices(plate, devices), 4);
+
+		QHash<QString, QRectF> rects;
+		for (const PanelDevice &d : PanelLayout(plate).devices()) {
+			QVERIFY(d.on_rail);
+			rects.insert(d.designation, d.rect_mm);
+		}
+		QCOMPARE(rects.size(), 4);
+		QCOMPARE(rects.value(QStringLiteral("-Q1")).center().y(), 400.0);
+			// the top 30 mm above the middle of the rail
+		QCOMPARE(rects.value(QStringLiteral("-K1")).bottom(), 430.0);
+		QCOMPARE(rects.value(QStringLiteral("-K1")).top(), 340.0);
+			// 140 mm under the rail do not fit: centred
+		QCOMPARE(rects.value(QStringLiteral("-K2")).center().y(), 400.0);
+			// an axis not inside the device is no axis
+		QCOMPARE(rects.value(QStringLiteral("-K3")).center().y(), 400.0);
 	}
 
 	void screwedDeviceDrillingPattern()

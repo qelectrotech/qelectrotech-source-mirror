@@ -134,6 +134,14 @@ m_project_properties_handler{this}
 				QStringLiteral("project/chained-reports-key"),
 				QStringLiteral("label")).toString());
 
+		//A new project has its bridges join the circuit when the
+		//settings chose it for new projects (Configure QElectroTech >
+		//General). A project read keeps what its file says
+		//(readDefaultPropertiesXml())
+	m_bridges_join_potential = settings.value(
+				QStringLiteral("project/bridges-join-potential"),
+				false).toBool();
+
 		//A new project draws its definition marks the way the last
 		//customized drawing chose it for new projects (the "Use for
 		//new projects" box of its editor), the standard drawing when
