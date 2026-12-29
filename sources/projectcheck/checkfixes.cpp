@@ -76,31 +76,53 @@ QString reportKey(Element *report)
 	return wire ? wire->properties().m_function.trimmed() : QString();
 }
 
+	/// The number of the wire on @p report, empty when the wire has none:
+	/// "_" is what a new wire says before it is numbered
+QString reportNumber(Element *report)
+{
+	const QList<Terminal *> terminals = report->terminals();
+	if (terminals.isEmpty()) return QString();
+	const Conductor *wire = Conductor::firstWire(terminals.first()->conductors());
+	const QString number = wire ? wire->properties().text.trimmed() : QString();
+	return number == QLatin1String("_") ? QString() : number;
+}
+
 	/// A folio report linked to no other: the one free report of the
-	/// other direction, on another folio, with its key
+	/// other direction, on another folio, with its key. When none has it,
+	/// the one with the number of its wire, unless the keys of the two
+	/// say otherwise
 Plan reportPlan(QETProject *project, Element *report)
 {
 	Plan plan;
 	if (!(report->linkType() & Element::AllReport) || !report->isFree()) return plan;
-	const QString key = reportKey(report);
-	if (key.isEmpty()) return plan;
+	const QString key = reportKey(report), number = reportNumber(report);
+	if (key.isEmpty() && number.isEmpty()) return plan;
 	const int other_type = report->linkType() == Element::NextReport
 			? Element::PreviousReport : Element::NextReport;
-	Element *partner = nullptr;
-	int count = 0;
+	QList<Element *> of_key, of_number;
 	for (Diagram *d : project->diagrams()) {
 		if (d == report->diagram()) continue;
 		for (Element *e : d->elements()) {
-			if (e->linkType() != other_type || !e->isFree() || reportKey(e) != key
+			if (e->linkType() != other_type || !e->isFree()
 				|| !LinkElementCommand::reportsShareMedium(report, e)) continue;
-			partner = e;
-			++count;
+			const QString other_key = reportKey(e);
+			if (!key.isEmpty() && other_key == key) of_key << e;
+			else if ((key.isEmpty() || other_key.isEmpty())
+					 && !number.isEmpty() && reportNumber(e) == number) of_number << e;
 		}
 	}
-	if (count != 1 || !LinkElementCommand::isLinkable(report, partner)) return plan;
-	//: %1 is the key of the reports (a label or a wire function), %2 a folio
-	plan.label = QCoreApplication::translate("CheckFixes", "Link it to the report %1 on folio %2")
-			.arg(key, folioName(partner->diagram()));
+	const bool by_number = of_key.isEmpty();
+	const QList<Element *> &partners = by_number ? of_number : of_key;
+	if (partners.size() != 1) return plan;
+	Element *partner = partners.first();
+	if (!LinkElementCommand::isLinkable(report, partner)) return plan;
+	plan.label = by_number
+			//: %1 is a wire number, %2 a folio
+			? QCoreApplication::translate("CheckFixes", "Link it to the report of wire %1 on folio %2")
+				.arg(number, folioName(partner->diagram()))
+			//: %1 is the key of the reports (a label or a wire function), %2 a folio
+			: QCoreApplication::translate("CheckFixes", "Link it to the report %1 on folio %2")
+				.arg(key, folioName(partner->diagram()));
 	plan.make = [report, partner]() -> QUndoCommand * {
 		auto *command = new LinkElementCommand(report);
 		command->setLink(partner);

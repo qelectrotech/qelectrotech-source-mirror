@@ -37,7 +37,9 @@ class QETProject;
 	- a folio report linked to no other report (Open wire ends): link it
 	  to the one free report of the other direction on another folio that
 	  shares its key, the label or the function of its wire, as chained
-	  reports do (QETProject::ReportLinkKey);
+	  reports do (QETProject::ReportLinkKey); when none shares it, to the
+	  one with the same number on its wire, unless both reports have a
+	  key and the two differ;
 	- a contact linked to no coil or main function: link it to the one
 	  device of its label;
 	- a device with no label which follows an element numbering: give it
