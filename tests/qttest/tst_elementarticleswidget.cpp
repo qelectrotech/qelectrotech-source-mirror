@@ -255,6 +255,40 @@ class tst_elementarticleswidget : public QObject
 			QCOMPARE(reverted.value(QETInformation::ELMT_DESIGNATION_AUX1).toString(), QStringLiteral("955"));
 		}
 
+			// A number emptied on the Parts tab is cleared: an empty field
+			// failed the number check and kept the old value
+		void clearingANumberRemovesIt()
+		{
+			{
+				ElementPropertiesWidget props(m_element);
+				auto *articles = props.findChild<ElementArticlesWidget *>();
+				QVERIFY(articles);
+				findPart(articles, QETInformation::ELMT_WIDTH)->setText(QStringLiteral("17.5"));
+				findPart(articles, QETInformation::ELMT_UNIT_PRICE)->setText(QStringLiteral("38.90"));
+				props.apply();
+			}
+			QCOMPARE(m_element->elementInformations().value(QETInformation::ELMT_WIDTH).toString(),
+					 QStringLiteral("17.5"));
+
+			ElementPropertiesWidget props(m_element);
+			auto *articles = props.findChild<ElementArticlesWidget *>();
+			QVERIFY(articles);
+			auto *width = findPart(articles, QETInformation::ELMT_WIDTH);
+			QCOMPARE(width->text(), QStringLiteral("17.5"));
+			width->setText(QString());
+			findPart(articles, QETInformation::ELMT_UNIT_PRICE)->setText(QString());
+			props.apply();
+			const DiagramContext saved = m_element->elementInformations();
+			QVERIFY(!saved.contains(QETInformation::ELMT_WIDTH));
+			QVERIFY(!saved.contains(QETInformation::ELMT_UNIT_PRICE));
+			QCOMPARE(saved.value(QStringLiteral("custom_note")).toString(), QStringLiteral("KeepMe"));
+
+				// an unfinished number still keeps the value it had
+			findPart(articles, QETInformation::ELMT_WIDTH)->setText(QStringLiteral("12."));
+			props.apply();
+			QVERIFY(!m_element->elementInformations().contains(QETInformation::ELMT_WIDTH));
+		}
+
 		void liveEditAndReset()
 		{
 			ElementArticlesWidget articles(m_element);

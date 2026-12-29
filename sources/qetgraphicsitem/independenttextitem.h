@@ -65,6 +65,14 @@ class IndependentTextItem : public DiagramTextItem
 		qreal textWidth() const {return m_text_width;}
 		void setTextWidth(qreal width);
 
+			//For a centred or right-aligned text of automatic width: it is
+			//made as wide as its lines need again when its font or its words
+			//change, its middle or its right edge staying in place, and its
+			//width is saved. Texts made in the window do not have it.
+		bool fitsWidth() const {return m_fits_width;}
+		void setFitsWidth(bool fits);
+		Qt::Alignment lineAlignment() const;
+
 			//The folio this text leads to (a reference such as /12.3):
 			//Ctrl-click follows it, and the PDF export makes it a link.
 			//Null for a text which leads nowhere. Navigation only, it does
@@ -79,12 +87,16 @@ class IndependentTextItem : public DiagramTextItem
 		void focusOutEvent(QFocusEvent *event) override;
 		bool textResizeHandlesWanted() const override;
 		bool hasUserTextWidth() const override {return m_text_width > 0;}
+		void refitWidth(const QRectF &before) override;
+		Qt::Alignment keptLineAlignment() const override;
 
 	private:
 		void wrapAtWords();
+		qreal alignedWidth() const;
 
 		QUuid m_uuid = QUuid::createUuid();
 		qreal m_text_width = -1;
+		bool m_fits_width = false;
 		QUuid m_destination;
 };
 #endif

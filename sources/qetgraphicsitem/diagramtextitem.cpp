@@ -179,9 +179,11 @@ void DiagramTextItem::setFont(const QFont &font)
 	}
 	else
 	{
+		const QRectF before = boundingRect();
 		prepareAlignment();
 		QGraphicsTextItem::setFont(font);
 		finishAlignment();
+		refitWidth(before);
 		emit fontChanged(font);
 	}
 }
@@ -322,6 +324,7 @@ bool DiagramTextItem::contains(const QPointF &point) const
 
 void DiagramTextItem::setHtml(const QString &text)
 {
+	const QRectF before = boundingRect();
 	QGraphicsTextItem::setHtml(text);
 	m_is_html = true;
 
@@ -341,6 +344,7 @@ void DiagramTextItem::setHtml(const QString &text)
 	if (m_non_left_alignment && !hasUserTextWidth()) {
 		document()->setTextWidth(document()->idealWidth() + 40.0);
 	}
+	refitWidth(before);
 }
 
 void DiagramTextItem::setPlainText(const QString &text)
@@ -353,8 +357,31 @@ void DiagramTextItem::setPlainText(const QString &text)
 	if (!m_is_html && text == toPlainText()) {
 		return;
 	}
+	const QRectF before = boundingRect();
+	const Qt::Alignment kept = keptLineAlignment();
 	QGraphicsTextItem::setPlainText(text);
 	m_is_html = false;
+	if (kept != Qt::AlignLeft)
+		alignLines(kept);
+		//Also when the lines were aligned differently: they are all left now,
+		//and a fitted width is dropped for the automatic one
+	refitWidth(before);
+}
+
+/**
+	@brief DiagramTextItem::alignLines
+	Align every line of this text, as the text editor does. The width of the
+	text is left as it is.
+	@param alignment : left, centre or right
+*/
+void DiagramTextItem::alignLines(Qt::Alignment alignment)
+{
+	QTextCursor cursor(document());
+	cursor.select(QTextCursor::Document);
+	QTextBlockFormat format;
+	format.setAlignment(alignment);
+	cursor.mergeBlockFormat(format);
+	m_non_left_alignment = !(alignment & Qt::AlignLeft);
 }
 
 bool DiagramTextItem::isHtml() const
@@ -809,6 +836,7 @@ void DiagramTextItem::edit()
 			i++;
 		}
 		cursor.endEditBlock();
+		refitWidth(boundingRect());
 	}
 }
 

@@ -768,7 +768,8 @@ QString CableManager::nextDesignation(QETProject *project,
 		NumerotationContext evaluated = context;
 		const QString formula = autonum::numerotationContextToFormula(evaluated);
 		autonum::sequentialNumbers seq;
-		autonum::setSequential(formula, seq, evaluated, diagram, key);
+		autonum::setSequential(formula, seq, evaluated, diagram, key,
+							   autonum::FolioCounterOwner::None);
 		const QString candidate =
 			autonum::AssignVariables::formulaToLabel(formula, seq, diagram);
 

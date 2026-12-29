@@ -202,15 +202,20 @@ QVector<RenumberElementsCommand::ElementChange> ElementAutoNumSchemeCommand::ren
 		if (per_folio && el->diagram() && el->diagram() != counted_folio) {
 				//The folio counted up to here has been given its numbers
 			if (gave_numbers && counted_folio) {
-				autonum::storeFolioSequential(counted_folio, hash_key, folio_seq);
+				autonum::storeFolioSequential(
+					counted_folio, hash_key, folio_seq,
+					autonum::FolioCounterOwner::Element);
 			}
 			counted_folio = el->diagram();
 			gave_numbers = false;
 			counters << autonum::FolioCounterChange{
 						autonum::folioCounterState(
-							counted_folio, hash_key), {}};
+							counted_folio, hash_key,
+							autonum::FolioCounterOwner::Element), {}};
 			nc = from_start ? autonum::resetFolioCounters(nc)
-							: autonum::folioCounters(nc, counted_folio, hash_key);
+							: autonum::folioCounters(
+									nc, counted_folio, hash_key,
+									autonum::FolioCounterOwner::Element);
 		}
 
 		RenumberElementsCommand::ElementChange ch;
@@ -229,7 +234,9 @@ QVector<RenumberElementsCommand::ElementChange> ElementAutoNumSchemeCommand::ren
 		for (int attempt = 0 ; ; ++attempt)
 		{
 			new_seq = autonum::sequentialNumbers();
-			autonum::setSequential(formula, new_seq, nc, el->diagram(), hash_key);
+			autonum::setSequential(
+						formula, new_seq, nc, el->diagram(), hash_key,
+						autonum::FolioCounterOwner::Element);
 			label = autonum::AssignVariables::formulaToLabel(
 						formula, new_seq, el->diagram(), el, nullptr);
 			if (label.isEmpty() || !reserved.contains(label) || attempt >= 100000) {
@@ -267,11 +274,14 @@ QVector<RenumberElementsCommand::ElementChange> ElementAutoNumSchemeCommand::ren
 		//numbering on it reads -- setSequential() only ever raises it, which
 		//kept the old high value and made every reset short-lived.
 	if (gave_numbers && counted_folio) {
-		autonum::storeFolioSequential(counted_folio, hash_key, folio_seq);
+		autonum::storeFolioSequential(
+					counted_folio, hash_key, folio_seq,
+					autonum::FolioCounterOwner::Element);
 	}
 	for (auto &change : counters) {
 		change.after = autonum::folioCounterState(
-					change.before.diagram, hash_key);
+					change.before.diagram, hash_key,
+					autonum::FolioCounterOwner::Element);
 		autonum::restoreFolioCounters(change.before);
 	}
 	if (folio_counters) {
@@ -664,7 +674,8 @@ QString ElementAutoNumSchemeCommand::labelForNumber(const QETProject *project,
 	context.replaceValue(support.partIndex, QString::number(number));
 	const QString formula = autonum::numerotationContextToFormula(context);
 	autonum::sequentialNumbers seq;
-	autonum::setSequential(formula, seq, context, element->diagram(), title);
+	autonum::setSequential(formula, seq, context, element->diagram(), title,
+						   autonum::FolioCounterOwner::Element);
 	return autonum::AssignVariables::formulaToLabel(formula, seq, element->diagram(), element, nullptr);
 }
 
@@ -769,7 +780,8 @@ RenumberElementsCommand *ElementAutoNumSchemeCommand::assignNumber(QETProject *p
 	NumerotationContext at = context;
 	at.replaceValue(support.partIndex, QString::number(number));
 	autonum::sequentialNumbers seq;
-	autonum::setSequential(formula, seq, at, element->diagram(), title);
+	autonum::setSequential(formula, seq, at, element->diagram(), title,
+						   autonum::FolioCounterOwner::Element);
 
 	RenumberElementsCommand::ElementChange change;
 	change.element = element;
@@ -1410,7 +1422,8 @@ void ElementAutoNumSchemeCommand::keepFolioCounters(const QString &title)
 	const auto folios = m_project->folios();
 	for (Diagram *folio : folios) {
 		m_folio_counters << autonum::FolioCounterChange{
-					autonum::folioCounterState(folio, title), {}};
+					autonum::folioCounterState(
+						folio, title, autonum::FolioCounterOwner::Element), {}};
 	}
 }
 

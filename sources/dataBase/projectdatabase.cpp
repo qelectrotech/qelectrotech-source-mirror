@@ -5798,6 +5798,7 @@ void projectDataBase::createElementNomenclatureView()
 					 "ei.width AS width,"
 					 "ei.height AS height,"
 					 "ei.depth AS depth,"
+					 "ei.rail_axis AS rail_axis,"
 					 "ei.unit_price AS unit_price,"
 					 "ei.labour_time AS labour_time,"
 					 "ei.ean AS ean,"

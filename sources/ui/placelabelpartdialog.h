@@ -91,7 +91,6 @@ class PlaceLabelPartDialog : public QDialog
 			int part = -1;          ///< the part, -1 when none
 			int way = -1;
 			QStringList names;      ///< its pins, as the terminals are named
-			bool already = false;   ///< the terminals carry these names already
 			bool none_free = false; ///< a type, but no part free for this symbol
 		};
 		static Pins pinsFor(Element *symbol, const QString &label, const MaterialRecord &part);

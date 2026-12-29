@@ -63,6 +63,7 @@ import math
 import re
 import os
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -133,9 +134,10 @@ def _is_qetz(path) -> bool:
     return str(path).lower().endswith(".qetz")
 
 
-def _as_qet(path) -> Path:
+def _as_qet(path, binary: str | None = None) -> Path:
     """The file the XML tools read for `path`: itself, or for a .qetz the
-    .qet QElectroTech saves from it (made with the configured binary)."""
+    .qet QElectroTech saves from it (made with `binary`, or the configured
+    one)."""
     p = Path(path).expanduser()
     if not _is_qetz(p):
         return p
@@ -147,7 +149,7 @@ def _as_qet(path) -> Path:
     if cached is not None and cached.is_file():
         _QETZ_COPIES[key] = _QETZ_COPIES.pop(key)   # newest last
         return cached
-    binary = resolve_binary()
+    binary = binary or resolve_binary()
     if not binary:
         raise ValueError(f"{p.name} is a zipped project (.qetz): reading it needs "
                          "QElectroTech; set QET_BINARY")
@@ -487,6 +489,7 @@ _FOLIO_FIELDS = ("title", "author", "plant", "locmach", "indexrev",
                  # the frame: attribute names as the file writes them
                  "cols", "colsize", "rows", "rowsize", "displaycols", "displayrows",
                  "titleblocktemplate")
+_FOLIO_COMPARED = _FOLIO_FIELDS + ("custom",)
 
 
 def _plain_text(html: str) -> str:
@@ -533,6 +536,10 @@ def _extras(root: ET.Element) -> dict:
 
     for n, d in _folios(root):
         folios[n] = {f: d.get(f, "") for f in _FOLIO_FIELDS}
+        # The title block's custom fields. An empty one shows nothing, like
+        # one that is not there.
+        folios[n]["custom"] = {p.get("name", ""): p.text
+                               for p in d.findall("properties/property") if p.text}
         folio_uuids[n] = d.get("uuid", "")
         for tb in d.findall("tables/graphics_table"):
             tables.append(record(
@@ -668,7 +675,7 @@ def _diff_folios(a: dict, b: dict) -> dict:
         pos_b = {u: n for n, u in ub.items()}
         for u in sorted(set(pos_a) & set(pos_b), key=lambda u: pos_b[u]):
             fa, fb = a["folios"][pos_a[u]], b["folios"][pos_b[u]]
-            delta = {f: [fa[f], fb[f]] for f in _FOLIO_FIELDS if fa[f] != fb[f]}
+            delta = {f: [fa[f], fb[f]] for f in _FOLIO_COMPARED if fa[f] != fb[f]}
             if delta:
                 changed.append({"folio": pos_b[u], "uuid": u, "changed": delta})
             if pos_a[u] != pos_b[u]:
@@ -680,7 +687,7 @@ def _diff_folios(a: dict, b: dict) -> dict:
                    for u in sorted(set(pos_a) - set(pos_b), key=lambda u: pos_a[u])]
     else:
         for n in sorted(set(a["folios"]) & set(b["folios"])):
-            delta = {f: [a["folios"][n][f], b["folios"][n][f]] for f in _FOLIO_FIELDS
+            delta = {f: [a["folios"][n][f], b["folios"][n][f]] for f in _FOLIO_COMPARED
                      if a["folios"][n][f] != b["folios"][n][f]}
             if delta:
                 changed.append({"folio": n, "changed": delta})
@@ -721,12 +728,25 @@ def _diff_element_texts(a: dict, b: dict) -> dict:
     return out
 
 
+def _diff_templates(before: ET.Element, after: ET.Element) -> dict:
+    """The title block templates in the project, by name. Which folio uses
+    one is a field of the folio."""
+    def read(root):
+        return {t.get("name", ""): ET.canonicalize(ET.tostring(t, encoding="unicode"),
+                                                   strip_text=True)
+                for t in root.findall("titleblocktemplates/titleblocktemplate")}
+    a, b = read(before), read(after)
+    return {"added": sorted(set(b) - set(a)), "removed": sorted(set(a) - set(b)),
+            "changed": sorted(n for n in set(a) & set(b) if a[n] != b[n])}
+
+
 def _diff_extras(before: ET.Element, after: ET.Element) -> dict:
     a, b = _extras(before), _extras(after)
     out = {}
     ta, tb = before.get("title", ""), after.get("title", "")
     out["project"] = {"changed": {"title": [ta, tb]} if ta != tb else {}}
     out["folios"] = _diff_folios(a, b)
+    out["title_block_templates"] = _diff_templates(before, after)
     out["texts"] = _diff_items(a["texts"], b["texts"])
     out["shapes"] = _diff_items(a["shapes"], b["shapes"])
     out["images"] = _diff_items(a["images"], b["images"])
@@ -796,8 +816,14 @@ def tool_diff(before: str, after: str) -> dict:
             changed_info.append({"uuid": k, "name": a["name"],
                                  "from": a_info, "to": b_info})
 
-    a_rows = [_conductor_row(i, c, ix) for i, c, ix in _conductors(_root(before))]
-    b_rows = [_conductor_row(i, c, ix) for i, c, ix in _conductors(_root(after))]
+    def rows(path):
+        # Also the drawn line's colour and whether the number is shown; a
+        # file leaves out what is at its default.
+        return [{**_conductor_row(i, c, ix),
+                 "line_color": (c.get("color", "") or "#000000").lower(),
+                 "displaytext": c.get("displaytext", "") or "1"}
+                for i, c, ix in _conductors(_root(path))]
+    a_rows, b_rows = rows(before), rows(after)
     # Keyed by the conductor's own uuid when every conductor on both sides
     # has one, so a rewired conductor is that conductor, changed ("ends").
     # QElectroTech keeps a uuid only on conductors that were loaded with one
@@ -825,7 +851,7 @@ def tool_diff(before: str, after: str) -> dict:
             continue
         fields = {f: [a[f], b[f]] for f in
                   ("medium", "num", "formula", "cable", "bus", "color",
-                   "section", "function", "type")
+                   "section", "function", "type", "line_color", "displaytext")
                   if a[f] != b[f]}
         if a["key"] != b["key"]:
             fields["ends"] = [a["key"], b["key"]]
@@ -1750,6 +1776,10 @@ OPS = {
     "set_conductor_default": ("setConductorDefault", [("folio", "folio"), ("property", "str"),
                                                       ("value", "str")]),
     "embed_title_block_template": ("embedTitleBlockTemplate", [("name", "str")]),
+    # The template itself, as XML with its logos inside, and optionally the
+    # folio to show it. Returns the template's name.
+    "set_title_block_template": ("setTitleBlockTemplateXml", [("xml", "str"),
+                                                              ("folio", "folio")]),
     "duplicate_elements": ("duplicateElements", [("folio", "folio"), ("elements", "elmts"),
                                                  ("to_folio", "folio"), ("x", "num"), ("y", "num")]),
     "add_text":         ("addText",             [("folio", "folio"), ("text", "str"),
@@ -1809,6 +1839,15 @@ OPS = {
     "align_terminal":   ("qetMcpAlignTerminal", [("folio", "folio"), ("element", "elmt"),
                                                  ("terminal", "anyterm"), ("to", "elmt"),
                                                  ("to_terminal", "anyterm")]),
+    # Several shapes and texts drawn by one op. _DRAWING_PLANS turns the
+    # arguments after the folio into the plan qetMcpDraw carries out.
+    "add_location_frame": ("qetMcpDraw",         [("folio", "folio"), ("left", "num"),
+                                                 ("top", "num"), ("right", "num"),
+                                                 ("bottom", "num"), ("designation", "str"),
+                                                 ("description", "str")]),
+    "add_text_table":   ("qetMcpDraw",          [("folio", "folio"), ("x", "num"), ("y", "num"),
+                                                 ("rows", "cells"), ("column_widths", "widths"),
+                                                 ("row_height", "num"), ("header", "bool")]),
 }
 
 # Arguments those ops may leave out.
@@ -1816,7 +1855,22 @@ OP_DEFAULTS = {
     "align_elements": {"to": ""},
     "distribute_elements": {"pitch": 0},
     "place_element": {"side": "", "gap": 40, "angle": 0},
+    "add_location_frame": {"description": ""},
+    "add_text_table": {"column_widths": None, "row_height": 20, "header": True},
 }
+# add_text with any of these is addFormattedText(); without, addText(), which
+# every build has.
+TEXT_FORMAT = {"size": 0, "bold": False, "align": "left"}
+TEXT_ALIGNS = ["left", "center", "right"]
+# What set_conductor changes: every wire of the potential, or the one named.
+CONDUCTOR_SCOPES = ["potential", "wire"]
+# Names set_folio's "custom" cannot take: every title block fills these itself
+# (TitleBlockPropertiesWidget::standardVariables()).
+STANDARD_FOLIO_VARIABLES = {
+    "author", "date", "title", "filename", "plant", "locmach", "folio_group",
+    "folio_subgroup", "higher_plant", "higher_location", "document_kind",
+    "folio_designation", "indexrev", "version", "folio", "folio-id", "folio-total",
+    "auto_page_num", "previous-folio-num", "next-folio-num"}
 ALIGN_EDGES = ["left", "center", "right", "top", "middle", "bottom"]
 DISTRIBUTE_AXES = ["horizontal", "vertical"]
 PLACE_SIDES = ["", "below", "above", "right", "left"]
@@ -1827,6 +1881,8 @@ _HELPER_NEEDS = {
     "qetMcpPlace": {"elementGeometry", "addElement", "deleteElement", "moveElement",
                     "rotateElement", "terminalPosition", "terminalIndex"},
     "qetMcpAlignTerminal": {"moveElement", "terminalPosition", "terminalIndex"},
+    "qetMcpDraw": {"addShape", "setShapeProperty", "addText", "setTextContent", "texts",
+                   "undo", "query", "folioBorder"},
 }
 
 SHAPES = ["line", "rectangle", "ellipse", "polygon"]
@@ -1866,6 +1922,9 @@ ROUTE_MODES = ["default", "avoid"]
 _ROUTE_METHODS = {"routeConductor", "routeConductorBetween", "routeConductorsByUuid",
                  "setConductorPathBetween"}
 
+# Likewise: an edit without a template from XML runs on a build without it.
+_NEWER_METHODS = {"setTitleBlockTemplateXml"}
+
 # Accepted by set_conductor. The names are the project file's own, so what
 # a script sets is what qet_conductors reports back.
 CONDUCTOR_PROPERTIES = ["num", "formula", "function", "bus", "cable",
@@ -1884,8 +1943,122 @@ CONDUCTOR_DEFAULT_PROPERTIES = ["onetextperfolio"] + CONDUCTOR_PROPERTIES
 # otherwise is a TypeError on line N of a generated file the caller never
 # sees, reported as "the edit failed".
 _REQUIRED_METHODS = sorted(({m for m, _ in OPS.values()
-                             if m and not m.startswith("qetMcp")} - _ROUTE_METHODS) |
+                             if m and not m.startswith("qetMcp")}
+                            - _ROUTE_METHODS - _NEWER_METHODS) |
                            {"save", "folioCount", "conductorCount", "elementCount"})
+
+# A free text's box, as drawing_item_view gives it, is its writing plus the
+# text document's margin on every side.
+TEXT_MARGIN = 4.0
+FRAME_TEXT_GAP = 4.0        # clear space between a frame's line and its texts' boxes
+FRAME_LINE_PITCH = 18.0     # from the designation down to the description
+FRAME_TEXT_HEIGHT = 26.0    # room for one line: 22 in Latin script, 26 in Chinese
+CELL_TEXT_CLEAR = 1.0       # least space between a cell's writing and the rule above it
+TABLE_CELLS_MAX = 500       # QElectroTech stops a script after 30 s
+
+
+def _finite(op_index: int, op: dict, key: str) -> float:
+    value = op[key]
+    if (not isinstance(value, (int, float)) or isinstance(value, bool)
+            or not math.isfinite(value)):
+        raise ValueError(f"operation {op_index}: {key!r} must be a number, got {value!r}")
+    return float(value)
+
+
+def _location_frame_plan(i: int, op: dict) -> dict:
+    """What add_location_frame draws: a dash-dot rectangle with the
+    designation, and the description under it, inside its top-right corner.
+
+    A plan's texts each carry the box they must stay in; "right" puts the
+    text against the box's right side, "middle" halfway down it."""
+    left, top, right, bottom = (_finite(i, op, k) for k in ("left", "top", "right", "bottom"))
+    if left >= right or top >= bottom:
+        raise ValueError(f"operation {i}: the frame needs left < right and top < bottom, "
+                         f"got left {left:g}, top {top:g}, right {right:g}, bottom {bottom:g}")
+    for key in ("designation", "description"):
+        if not isinstance(op[key], str) or "\n" in op[key]:
+            raise ValueError(f"operation {i}: {key!r} must be one line of text, "
+                             f"got {op[key]!r}")
+    if not op["designation"].strip():
+        raise ValueError(f"operation {i}: 'designation' is empty; give the location's "
+                         "name, e.g. \"+CB\"")
+    lines = [k for k in ("designation", "description") if op[k].strip()]
+    least = 2 * FRAME_TEXT_GAP + FRAME_TEXT_HEIGHT + (len(lines) - 1) * FRAME_LINE_PITCH
+    if bottom - top < least:
+        raise ValueError(f"operation {i}: the frame is {bottom - top:g} px high; its "
+                         f"{' and '.join(lines)} need {least:g}")
+    texts = []
+    for n, key in enumerate(lines):
+        y = top + FRAME_TEXT_GAP + n * FRAME_LINE_PITCH
+        texts.append({"name": f"the {key}", "text": op[key], "right": True, "middle": False,
+                      "box": [left + FRAME_TEXT_GAP, y,
+                              right - FRAME_TEXT_GAP, y + FRAME_TEXT_HEIGHT]})
+    return {"name": "the frame", "box": [left, top, right, bottom],
+            "shapes": [{"shape": "rectangle", "at": [left, top, right, bottom],
+                        "set": {"line-style": "dashdot"}}],
+            "texts": texts}
+
+
+def _text_table_plan(i: int, op: dict) -> dict:
+    """What add_text_table draws: one line per rule, one text per cell that
+    has something in it, its writing TEXT_MARGIN px clear of the rules at
+    its sides and halfway between those above and below.
+
+    Without column_widths only QElectroTech can tell how wide the columns
+    are, so the plan counts column lines across (0 is the left one) and
+    "fit" tells qetMcpDraw to put them where the measured texts need them."""
+    x, y, height = (_finite(i, op, k) for k in ("x", "y", "row_height"))
+    rows, widths = op["rows"], op["column_widths"]
+    if (not isinstance(rows, list) or not rows
+            or not all(isinstance(r, list) and r for r in rows)):
+        raise ValueError(f"operation {i}: 'rows' must be a non-empty list of rows, each a "
+                         f"non-empty list of strings, got {rows!r}")
+    columns = len(rows[0])
+    for r, row in enumerate(rows):
+        if len(row) != columns:
+            raise ValueError(f"operation {i}: row {r} has {len(row)} cell(s) and row 0 has "
+                             f"{columns}; give every row the same number (\"\" for an "
+                             "empty cell)")
+        for c, cell in enumerate(row):
+            if not isinstance(cell, str):
+                raise ValueError(f"operation {i}: row {r}, column {c} must be a string, "
+                                 f"got {cell!r}")
+    if len(rows) * columns > TABLE_CELLS_MAX:
+        raise ValueError(f"operation {i}: a table takes at most {TABLE_CELLS_MAX} cells "
+                         f"(got {len(rows) * columns}); split it")
+    if not isinstance(op["header"], bool):
+        raise ValueError(f"operation {i}: 'header' must be true or false, "
+                         f"got {op['header']!r}")
+    if height <= 0:
+        raise ValueError(f"operation {i}: 'row_height' must be > 0, got {height:g}")
+    if widths is not None and (
+            not isinstance(widths, list) or len(widths) != columns
+            or not all(isinstance(w, (int, float)) and not isinstance(w, bool)
+                       and math.isfinite(w) and w > 0 for w in widths)):
+        raise ValueError(f"operation {i}: 'column_widths' must be a list of {columns} "
+                         f"number(s) > 0, one per column, got {widths!r}")
+    xs = (list(range(columns + 1)) if widths is None
+          else [x + sum(widths[:c]) for c in range(columns + 1)])
+    ys = [y + r * height for r in range(len(rows) + 1)]
+    shapes = [{"shape": "line", "at": [xs[0], v, xs[-1], v],
+               # texts have no bold in the scripting API: the header is set
+               # apart by a heavier rule under it
+               "set": {"width": "2"} if op["header"] and r == 1 else {}}
+              for r, v in enumerate(ys)]
+    shapes += [{"shape": "line", "at": [h, ys[0], h, ys[-1]], "set": {}} for h in xs]
+    over = TEXT_MARGIN - CELL_TEXT_CLEAR     # the box may pass a rule, the writing not
+    texts = [{"name": f"row {r}, column {c}", "text": cell, "right": False, "middle": True,
+              "box": [xs[c], ys[r] - over, xs[c + 1], ys[r + 1] + over]}
+             for r, row in enumerate(rows) for c, cell in enumerate(row) if cell.strip()]
+    plan = {"name": "the table", "box": [xs[0], ys[0], xs[-1], ys[-1]],
+            "shapes": shapes, "texts": texts}
+    if widths is None:
+        plan["fit"] = {"x": x, "columns": columns, "grid": LAYOUT_GRID}
+    return plan
+
+
+_DRAWING_PLANS = {"add_location_frame": _location_frame_plan,
+                  "add_text_table": _text_table_plan}
 
 _MARKER = "QETEDIT "
 
@@ -1896,6 +2069,46 @@ _UUID_RE = re.compile(r"\{?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
 def _js(value) -> str:
     """A JSON literal is a JavaScript literal for every type used here."""
     return json.dumps(value)
+
+
+def _check_custom_fields(i: int, op: dict) -> None:
+    """set_folio's "custom": the title block's own fields by name."""
+    if "property" in op or "value" in op:
+        raise ValueError(f"operation {i} (set_folio): give either \"custom\" or "
+                         f"\"property\" + \"value\", not both")
+    custom = op["custom"]
+    if not isinstance(custom, dict) or not custom:
+        raise ValueError(f"operation {i}: \"custom\" must be a non-empty object of "
+                         f"name -> value, got {custom!r}")
+    for key, value in custom.items():
+        if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9_-]+", key):
+            raise ValueError(f"operation {i}: custom field name {key!r} must be lowercase "
+                             f"letters, digits, - and _")
+        if key in STANDARD_FOLIO_VARIABLES and value is not None:
+            raise ValueError(f"operation {i}: {key!r} is a field of every title block, "
+                             f"not a custom one" + (f"; set it as \"property\": {key!r}"
+                                                    if key in FOLIO_PROPERTIES else ""))
+        if value is not None and (isinstance(value, bool)
+                                  or not isinstance(value, (str, int, float))):
+            raise ValueError(f"operation {i}: custom field {key!r} must be a string, a "
+                             f"number, or null to remove it, got {value!r}")
+
+
+def _check_template_xml(i: int, xml) -> None:
+    """set_title_block_template's "xml", as far as it can be told without
+    QElectroTech, which refuses a grid or a logo it cannot read."""
+    if not isinstance(xml, str):
+        raise ValueError(f"operation {i} (set_title_block_template): \"xml\" must be the "
+                         f"template's XML as a string, got {xml!r}")
+    try:
+        root = ET.fromstring(xml)
+    except (ET.ParseError, ValueError) as exc:
+        raise ValueError(f"operation {i}: the template is not well-formed XML: {exc}")
+    if root.tag != "titleblocktemplate" or not root.get("name"):
+        raise ValueError(f"operation {i}: \"xml\" must be a <titleblocktemplate> with a name")
+    if root.get("name") == "default":
+        raise ValueError(f"operation {i}: \"default\" is the name of QElectroTech's own "
+                         f"template; give this one another")
 
 
 def _build_script(operations: list, output: str) -> str:
@@ -1909,6 +2122,9 @@ def _build_script(operations: list, output: str) -> str:
     # "$name"s made by an op that creates a folio: held as the folio's uuid
     # too, since a later insert_folio or remove_folio shifts its index.
     folio_refs: set[str] = set()
+    # "$name"s of an op that drew several items: its result is a box, which
+    # no op takes.
+    box_refs: set[str] = set()
     # Resolvers a uuid reference needs; required only when one is used, so
     # an index-only edit still runs on a build that predates them.
     uuid_methods: set[str] = set()
@@ -1955,6 +2171,23 @@ def _build_script(operations: list, output: str) -> str:
         f"  qet.log({_js(_MARKER)} + JSON.stringify("
         "{kind: 'op_note', index: index, note: why}));",
         "  return null;",
+        "}",
+        # The uuid of the one conductor on a terminal, for the call that
+        # changes one wire; '', with the reason logged, for none or several.
+        # The element's uuid is compared as conductorEnds() writes it: braces,
+        # small letters.
+        "function qetMcpWireOn(index, folio, element, terminal) {",
+        "  element = '{' + String(element).replace(/[{}]/g, '').toLowerCase() + '}';",
+        "  var end = element + ' terminal ' + terminal, uuids = qet.conductorUuids(folio), on = [];",
+        "  for (var k = 0; k < uuids.length; k++) {",
+        "    var ends = qet.conductorEnds(folio, uuids[k]);",
+        "    if (ends[0] === end || ends[1] === end) on.push(uuids[k]);",
+        "  }",
+        "  if (on.length === 1) return on[0];",
+        f"  qet.log({_js(_MARKER)} + JSON.stringify("
+        "{kind: 'op_note', index: index, note: end + ' carries ' + on.length + "
+        "' conductors, so it names none; give \"conductor\", its uuid'}));",
+        "  return '';",
         "}",
         # A terminal named by uuid is turned into the index the calls take,
         # on its own element; -1, with the reason logged, if that element
@@ -2057,6 +2290,87 @@ def _build_script(operations: list, output: str) -> str:
         "  var along = a.facing === 'n' || a.facing === 's';",
         "  return qet.moveElement(folio, el, along ? a.x - b.x : 0, along ? 0 : a.y - b.y);",
         "}",
+        # The folio's drawing area, inside its column and row headers;
+        # null if there is no such folio.
+        "function qetMcpArea(folio) {",
+        "  function b(p) { return qet.folioBorder(folio, p); }",
+        "  if (b('columns') === '') return null;",
+        "  var edge = 5, head = 20;",       # Diagram::margin, the headers' size
+        "  return [edge + (b('display-rows') === 'true' ? head : 0),",
+        "          edge + (b('display-columns') === 'true' ? head : 0),",
+        "          edge + head + b('columns') * b('column-width'),",
+        "          edge + head + b('rows') * b('row-height')];",
+        "}",
+        # The size a text will have: put on the folio, read back, undone.
+        # It goes on empty and is filled in after, as texts() garbles the
+        # uuid of a text that holds a "%1".
+        "function qetMcpTextSize(folio, text) {",
+        "  var i = qet.addText(folio, '', 0, 0);",
+        "  if (i < 0) return null;",
+        "  var uuid = qet.texts(folio)[i].split(' ').pop(), r = [];",
+        "  if (qet.setTextContent(folio, i, text)) {",
+        "    r = qet.query(\"SELECT width, height FROM drawing_item_view WHERE uuid = '\" + uuid + \"'\");",
+        "    qet.undo();",
+        "  }",
+        "  qet.undo();",
+        "  return r.length === 1 ? r[0] : null;",
+        "}",
+        # Gives a plan with "fit" its places across: each column as wide as
+        # its widest text, up to the next grid step so the rules are on the
+        # grid with x.
+        "function qetMcpFitColumns(plan, size) {",
+        "  var f = plan.fit, wide = [], xs = [f.x];",
+        "  for (var c = 0; c < f.columns; c++) wide.push(f.grid);",
+        "  plan.texts.forEach(function (t) {",
+        "    var c = t.box[0];",
+        "    wide[c] = Math.max(wide[c], Math.ceil(size(t).width / f.grid) * f.grid);",
+        "  });",
+        "  wide.forEach(function (w) { xs.push(xs[xs.length - 1] + w); });",
+        "  function place(b) { b[0] = xs[b[0]]; b[2] = xs[b[2]]; }",
+        "  place(plan.box);",
+        "  plan.shapes.forEach(function (p) { place(p.at); });",
+        "  plan.texts.forEach(function (t) { place(t.box); });",
+        "}",
+        # Draws a plan (_DRAWING_PLANS), or nothing: every text is measured
+        # and found to fit before the first shape is added.
+        "function qetMcpDraw(folio, plan) {",
+        "  var area = qetMcpArea(folio), box = plan.box, sizes = {}, at = [];",
+        "  function size(t) { return sizes['t' + t.text]; }",
+        "  if (!area) { qetMcpNote('no folio ' + folio); return false; }",
+        "  for (var q = 0; q < plan.texts.length; q++) {",
+        "    var u = plan.texts[q];",
+        "    if (!size(u) && !(sizes['t' + u.text] = qetMcpTextSize(folio, u.text))) {",
+        "      qetMcpNote('could not measure ' + u.name);",
+        "      return false;",
+        "    }",
+        "  }",
+        "  if (plan.fit) qetMcpFitColumns(plan, size);",
+        "  if (box[0] < area[0] || box[1] < area[1] || box[2] > area[2] || box[3] > area[3]) {",
+        "    qetMcpNote(plan.name + ' (' + box.join(', ') + ') is outside the drawing area ('",
+        "      + area.join(', ') + '); both are left, top, right, bottom');",
+        "    return false;",
+        "  }",
+        "  for (var i = 0; i < plan.texts.length; i++) {",
+        "    var t = plan.texts[i], b = t.box, s = size(t);",
+        "    if (s.width > b[2] - b[0] || s.height > b[3] - b[1]) {",
+        "      qetMcpNote(t.name + ' (' + JSON.stringify(t.text) + ') needs ' + Math.ceil(s.width)",
+        "        + ' x ' + Math.ceil(s.height) + ' px and has ' + (b[2] - b[0]) + ' x '",
+        "        + (b[3] - b[1]) + '; nothing was drawn');",
+        "      return false;",
+        "    }",
+        "    at.push([t.right ? b[2] - s.width : b[0],",
+        "             t.middle ? (b[1] + b[3] - s.height) / 2 : b[1]]);",
+        "  }",
+        "  for (var j = 0; j < plan.shapes.length; j++) {",
+        "    var p = plan.shapes[j], a = p.at;",
+        "    var n = qet.addShape(folio, p.shape, a[0], a[1], a[2], a[3]);",
+        "    if (n < 0) return false;",
+        "    for (var k in p.set) if (!qet.setShapeProperty(folio, n, k, p.set[k])) return false;",
+        "  }",
+        "  for (var m = 0; m < plan.texts.length; m++)",
+        "    if (qet.addText(folio, plan.texts[m].text, at[m][0], at[m][1]) < 0) return false;",
+        "  return {left: box[0], top: box[1], right: box[2], bottom: box[3]};",
+        "}",
         "if (missing.length === 0) {",
     ]
 
@@ -2068,6 +2382,11 @@ def _build_script(operations: list, output: str) -> str:
             return "[" + ", ".join(ref_or(v, "elmt", op_index, key) for v in value) + "]"
         if isinstance(value, str) and value.startswith("$"):
             indexed = re.fullmatch(r"\$([A-Za-z0-9_]+)\[(\d+)\]", value)
+            if (indexed.group(1) if indexed else value[1:]) in box_refs:
+                raise ValueError(
+                    f"operation {op_index}: {value!r} names a frame or table, whose result "
+                    f"is its box, not an item; name its shapes and texts by uuid "
+                    f"(the diff of this run lists them)")
             if indexed:
                 # one item of a list result, e.g. the second copy from
                 # duplicate_elements
@@ -2092,6 +2411,8 @@ def _build_script(operations: list, output: str) -> str:
             if not isinstance(value, (int, float)) or isinstance(value, bool):
                 raise ValueError(f"operation {op_index}: {key!r} must be a number, "
                                  f"got {value!r}")
+            return _js(value)
+        if kind == "json":           # checked by the op itself
             return _js(value)
         if kind == "list":
             if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
@@ -2216,6 +2537,37 @@ def _build_script(operations: list, output: str) -> str:
             raise ValueError(f"operation {i}: unknown conductor property "
                              f"{op.get('property')!r}; expected one of "
                              f"{', '.join(CONDUCTOR_PROPERTIES)}")
+        one_wire = False
+        if name == "set_conductor":
+            scope = op.get("scope", "potential")
+            if scope not in CONDUCTOR_SCOPES:
+                raise ValueError(f"operation {i}: unknown scope {scope!r}; "
+                                 f"expected one of {', '.join(CONDUCTOR_SCOPES)}")
+            one_wire = scope == "wire"
+        formatted = name == "add_text" and any(key in op for key in TEXT_FORMAT)
+        if formatted:
+            op = {**TEXT_FORMAT, **op}
+            if op["align"] not in TEXT_ALIGNS:
+                raise ValueError(f"operation {i}: unknown align {op['align']!r}; "
+                                 f"expected one of {', '.join(TEXT_ALIGNS)}")
+            size = op["size"]
+            if (isinstance(size, (int, float)) and not isinstance(size, bool)
+                    and not 0 <= size <= 1000):
+                raise ValueError(f"operation {i}: \"size\" must be from 0 (the usual size) "
+                                 f"to 1000 points, got {size!r}")
+            method = "addFormattedText"
+            spec = spec + [("size", "num"), ("bold", "bool"), ("align", "str")]
+            uuid_methods.add(method)
+        custom = name == "set_folio" and "custom" in op
+        if custom:
+            _check_custom_fields(i, op)
+            method, spec = "setFolioCustomProperties", [("folio", "folio"), ("custom", "json")]
+            uuid_methods.add(method)
+        if name == "set_title_block_template":
+            _check_template_xml(i, op.get("xml"))
+            uuid_methods.add(method)
+            if "folio" not in op:    # -1 would be a folio not found, which fails
+                spec = spec[:1]
         route = op.get("route", "default") if name == "add_conductor" else "default"
         if route not in ROUTE_MODES:
             raise ValueError(f"operation {i}: unknown route {route!r}; "
@@ -2237,7 +2589,7 @@ def _build_script(operations: list, output: str) -> str:
             uuid_methods.add("setConductorPathBetween")
         if route == "avoid":
             uuid_methods.add("routeConductorBetween")
-        if name == "set_folio" and op.get("property") not in FOLIO_PROPERTIES:
+        if name == "set_folio" and not custom and op.get("property") not in FOLIO_PROPERTIES:
             raise ValueError(f"operation {i}: unknown folio property "
                              f"{op.get('property')!r}; expected one of "
                              f"{', '.join(FOLIO_PROPERTIES)}")
@@ -2332,7 +2684,8 @@ def _build_script(operations: list, output: str) -> str:
                 raise ValueError(f"operation {i}: \"conductor\" must be a conductor uuid, "
                                  f"got {op['conductor']!r}")
             conductor_js = _js(op["conductor"])
-            uuid_methods.add("conductorEnds")
+            if not one_wire:
+                uuid_methods.add("conductorEnds")
             op = {**op, "element": "{00000000-0000-0000-0000-000000000000}", "terminal": 0}
         args = []
         for key, kind in spec:
@@ -2341,9 +2694,23 @@ def _build_script(operations: list, output: str) -> str:
             folio_js = args[0] if args else "0"
             element_js = args[1] if len(args) > 1 else None
             owner_js = args[-1] if args else None     # a terminal's element precedes it
+            if name in _DRAWING_PLANS and args:
+                continue                    # the plan checks everything but the folio
             args.append(ref_or(op[key], kind, i, key))
+        if one_wire:
+            method = "setSingleConductorPropertyByUuid"
+            uuid_methods.add(method)
+            wire = conductor_js
+            if wire is None:
+                uuid_methods.update(("conductorUuids", "conductorEnds"))
+                wire = f"qetMcpWireOn({i}, {', '.join(args[:3])})"
+            args[1:3] = [wire]
+            conductor_js = None      # no end of it is needed
         if conductor_js is not None:
             args[1], args[2] = f"e{i}.element", f"e{i}.terminal"
+
+        if name in _DRAWING_PLANS:
+            args.append(_js(_DRAWING_PLANS[name](i, op)))
 
         ident = op.get("id")
         if ident is not None:
@@ -2400,6 +2767,8 @@ def _build_script(operations: list, output: str) -> str:
         if ident is not None:
             lines.append(f"  R[{_js(ident)}] = v{i};")
             refs.add(ident)
+            if name in _DRAWING_PLANS:
+                box_refs.add(ident)
             if name in FOLIO_MAKING_OPS:
                 lines.append(f"  F[{_js(ident)}] = (typeof qet.folioUuid === 'function' "
                              f"&& v{i} >= 0) ? qet.folioUuid(v{i}) : '';")
@@ -3231,8 +3600,98 @@ LAYOUT_RULES = {
                 "\"label_side\" are n, e, s or w. Texts in a text group are not "
                 "checked.",
     },
+    "margin": {
+        "severity": "warning",
+        "note": "Drawn within 10 px of the edge of the folio's drawing area, or "
+                "outside it: over the row/column headers or into the title block. "
+                "A drawing office keeps a clear margin inside the frame. \"what\" "
+                "says which item: a symbol, one of its texts, a wire, a wire text, "
+                "a cable text, a free text or a shape; \"edge\" which side (n, e, s, w; \"outside\" when "
+                "past it). Move the item in; for a whole sheet, move everything. "
+                "A free text's size is estimated from its characters and font "
+                "(the scripting API reports only its corner); a rotated free "
+                "text is not checked.",
+    },
+    "text_overlap": {
+        "severity": "warning",
+        "note": "A text is drawn over another text, over a symbol it does not "
+                "belong to, across a wire, or across a line of a shape (a frame or "
+                "a table rule) -- a location frame's label sitting on the frame's "
+                "own line is the usual case. \"over\": \"symbol line\" is a text "
+                "on or touching a line a symbol draws, its own symbol's too (a "
+                "coil's function written into its box). Wire texts (\"conductor\") "
+                "and cable texts (\"cable\", \"what\": label, type, length, "
+                "reference or core) are checked as well when this QElectroTech "
+                "can tell where they are drawn; touching a frame line counts for "
+                "them. Symbol labels over wires are label_on_wire's. Move the "
+                "text, the frame, or the cable marker; for a frame label, put it "
+                "inside the frame's corner, clear of the line. A symbol drawn "
+                "around other symbols (a module, a panel layout) is a frame and is "
+                "left out; rotated free texts are not checked.",
+    },
+    "parallel_wires": {
+        "severity": "warning",
+        "note": "Two wires run side by side \"distance\" px apart, so they print as "
+                "one thick or doubled line: wires of one potential 1 to 8 px apart "
+                "(a rail drawn twice; \"same_potential\"), or of different "
+                "potentials 0 to 3 px apart (0: on top of each other, which reads "
+                "as one connected wire). Wires meant to share a rail should "
+                "lie exactly on it (give set_conductor_path the rail's own "
+                "coordinate). Different potentials packed 4 px or more apart, as "
+                "harness drawings do, are left alone.",
+    },
+    "symbol_scale": {
+        "severity": "info",
+        "note": "A two-terminal symbol whose terminals are \"span\" px apart while "
+                "most two-terminal symbols on the folio span \"usual\" px: 1.5 "
+                "times bigger or smaller, or more, so the sheet mixes symbol libraries "
+                "drawn at different scales. Use one family of symbols per sheet. "
+                "Only tagged devices are compared; terminal blocks and folio "
+                "reports are left out. QElectroTech's own collection mixes 40, "
+                "42 and 60 px spans, so this does not lower the score.",
+    },
+    "missing_function": {
+        "severity": "warning",
+        "note": "The device has a tag but nothing on the sheet says what it does: "
+                "no function, description or other text is shown beside the "
+                "label (terminal markings and other texts typed into the "
+                "symbol do not count, as the check cannot tell them apart). Set the \"function\" information (set_info key function) "
+                "and show it under the tag. Linked contacts (slaves), terminal "
+                "blocks and folio reports are left out, and so is a symbol "
+                "with a text group, whose texts the check cannot see.",
+    },
+    "wire_number_placeholder": {
+        "severity": "info",
+        "note": "The wire shows QElectroTech's placeholder number \"_\". Number the "
+                "wire, give it a colour code, or hide its text (set_conductor "
+                "displaytext false). Freshly drawn wires all show it, so this does "
+                "not lower the score.",
+    },
 }
 LAYOUT_TEXT_GAP = 40.0       # text_far_from_symbol: four grid steps
+LAYOUT_MARGIN = 10.0         # margin: clear space inside the drawing area
+LAYOUT_PARALLEL = (1.0, 8.0)  # parallel_wires: a gap in this range, in px
+LAYOUT_PARALLEL_RUN = 10.0   # ...along at least this much of both wires
+LAYOUT_PARALLEL_OTHER = 3.0  # wires of different potentials: up to this gap
+LAYOUT_SCALE_RATIO = 1.5     # symbol_scale
+# A free text's box from its corner: QElectroTech's default 9 pt text, a
+# document margin of ~5 px, ~5.6 px a character, 14 px a line, glyphs
+# 12 px tall. Measured on exported folios (2026-12-28).
+TEXT_PAD, TEXT_CHAR_W, TEXT_LINE_H, TEXT_GLYPH_H = 5.0, 5.6, 14.0, 12.0
+# A free text's font size is not readable, and many are smaller than the
+# default: the checks take the narrowest plausible width, so an estimate
+# that runs long cannot invent a finding.
+TEXT_CHAR_W_MIN = 4.5
+SHAPE_PAD = 6.5             # shapes() reports the pen and handle margin too
+SHAPE_LINE_PEN = 6          # thickest pen a straight line is taken for
+BORDER_MARGIN, BORDER_HEADER = 5.0, 20.0   # Diagram::margin, header size
+SLACK = 2.0                  # estimated boxes: overlap must exceed this
+# elementTextGeometry() includes the text item's document margin; the
+# glyphs start this far in (left, top, right, bottom), measured 2026-12-28.
+SYMBOL_TEXT_PAD = (4.0, 5.0, 4.0, 6.0)
+SYMBOL_BODY_PAD = 6.0        # a symbol's body: its terminals' box, this much wider
+TEXT_LINE_REACH = 1.0        # a text this close to a drawn line touches it
+TEXT_LINE_CROSS = 1.5        # a line this far inside a text runs through it
 
 _LAYOUT_SEG = re.compile(r"^\s*\d+:\s*\(([^,]+),([^)]+)\)-\(([^,]+),([^)]+)\)")
 
@@ -3255,7 +3714,44 @@ function textBoxes(f, u) {
     if (!g || !(g.right > g.left)) continue;
     var src = qet.elementTextProperty(f, u, i, 'source');
     out.push({index: i, source: src, box: g,
+              measured: typeof qet.elementOutline === 'function',
               info: src === 'info' ? qet.elementTextProperty(f, u, i, 'info') : ''});
+  }
+  return out;
+}
+function terminalPositions(f, u) {
+  if (typeof qet.terminalPosition !== 'function') return null;
+  var n = qet.elementTerminals(f, u).length, out = [];
+  for (var k = 0; k < n; k++) out.push(qet.terminalPosition(f, u, k));
+  return out;
+}
+// The folio's frame, free texts and shapes, for the margin and overlap
+// rules. Each list is null on a build without the call.
+function border(f) {
+  if (typeof qet.folioBorder !== 'function') return null;
+  var b = {}, keys = ['columns', 'column-width', 'rows', 'row-height',
+                      'display-columns', 'display-rows'];
+  for (var i = 0; i < keys.length; i++) b[keys[i]] = qet.folioBorder(f, keys[i]);
+  return b;
+}
+function freeTexts(f) {
+  if (typeof qet.texts !== 'function' || typeof qet.textContent !== 'function') return null;
+  var t = qet.texts(f), out = [];
+  for (var i = 0; i < t.length; i++) {
+    var m = /at \(([-0-9.e]+), ([-0-9.e]+)\) (\{[^}]*\})$/.exec(t[i]);
+    if (m) out.push({index: i, text: qet.textContent(f, i), uuid: m[3],
+                     x: parseFloat(m[1]), y: parseFloat(m[2])});
+  }
+  return out;
+}
+function shapeList(f) {
+  if (typeof qet.shapes !== 'function') return null;
+  var t = qet.shapes(f), out = [];
+  for (var i = 0; i < t.length; i++) {
+    var m = /^\d+: (.*) \(([-0-9.e]+), ([-0-9.e]+)\) to \(([-0-9.e]+), ([-0-9.e]+)\) (\{[^}]*\})$/.exec(t[i]);
+    if (m) out.push({index: i, name: m[1], uuid: m[6], left: parseFloat(m[2]),
+                     top: parseFloat(m[3]), right: parseFloat(m[4]),
+                     bottom: parseFloat(m[5])});
   }
   return out;
 }
@@ -3272,7 +3768,12 @@ for (var f = 0; f < qet.folioCount(); f++) {
     E.push({uuid: els[i], name: qet.elementName(f, els[i]),
             label: qet.elementLabel(f, els[i]), g: qet.elementGeometry(f, els[i]),
             terminals: qet.elementTerminals(f, els[i]).length,
-            labelbox: labelBox(texts), texts: texts});
+            labelbox: labelBox(texts), texts: texts,
+            linktype: typeof qet.elementLinkType === 'function'
+                      ? qet.elementLinkType(f, els[i]) : '',
+            tpos: terminalPositions(f, els[i]),
+            outline: typeof qet.elementOutline === 'function'
+                     ? qet.elementOutline(f, els[i]) : null});
   }
   var cu = qet.conductorUuids(f), lines = qet.conductors(f), C = [];
   for (var j = 0; j < cu.length; j++) {
@@ -3292,10 +3793,21 @@ for (var f = 0; f < qet.folioCount(); f++) {
         segs = qet.conductorSegments(f, m[0], parseInt(m[1], 10));
       }
     }
-    C.push({uuid: cu[j], ends: ends, path: path, segs: segs});
+    var num = null, shown = null;
+    if (typeof qet.conductorPropertyByUuid === 'function') {
+      num = qet.conductorPropertyByUuid(f, cu[j], 'num');
+      shown = qet.conductorPropertyByUuid(f, cu[j], 'displaytext');
+    }
+    var tbox = typeof qet.conductorTextGeometry === 'function'
+               ? qet.conductorTextGeometry(f, cu[j]) : null;
+    C.push({uuid: cu[j], ends: ends, path: path, segs: segs, num: num, shown: shown,
+            tbox: tbox});
   }
   qet.log(@MARKER@ + JSON.stringify({kind: 'layout', folio: f, elements: E,
-                                    conductors: C}));
+                                    conductors: C, border: border(f),
+                                    texts: freeTexts(f), shapes: shapeList(f),
+                                    cable_texts: typeof qet.cableTextGeometry === 'function'
+                                                 ? qet.cableTextGeometry(f) : null}));
 }
 """
 
@@ -3383,6 +3895,78 @@ def _segment_through(p: tuple, q: tuple, box: tuple, margin: float = 1.0) -> boo
     return False
 
 
+def _outline(lines) -> list | None:
+    """A symbol's drawn lines (elementOutline()) as point pairs; None when
+    the build cannot tell them."""
+    if not isinstance(lines, list):
+        return None
+    out = []
+    for line in lines:
+        try:
+            x1, y1, x2, y2 = (float(v) for v in line)
+        except (TypeError, ValueError):
+            continue
+        out.append(((x1, y1), (x2, y2)))
+    return out
+
+
+def _centre(box: tuple) -> tuple:
+    return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+
+
+def _grown(box: tuple, by: float) -> tuple:
+    return (box[0] - by, box[1] - by, box[2] + by, box[3] + by)
+
+
+def _thinnest(*boxes: tuple) -> float:
+    """The smallest width or height among boxes: a margin wider than half
+    of it would leave a thin text ("-", "I") nothing to be touched in."""
+    return min(min(b[2] - b[0], b[3] - b[1]) for b in boxes)
+
+
+def _cross_reach(box: tuple, depth: float = TEXT_LINE_CROSS) -> float:
+    """The reach that asks a line to run depth inside box, or through its
+    middle when the box is thinner than twice that ("1", "-")."""
+    return -min(depth, 0.49 * min(box[2] - box[0], box[3] - box[1]))
+
+
+def _enclosed(pt: tuple, lines: list) -> bool:
+    """Do lines close round pt: does a ray from it meet one of them going
+    left, right, up and down?"""
+    x, y = pt
+    hit = set()
+    for (x1, y1), (x2, y2) in lines:
+        if (y1 - y) * (y2 - y) <= 0 and y1 != y2:          # crosses the row
+            cx = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            hit.add("w" if cx < x else "e")
+        if (x1 - x) * (x2 - x) <= 0 and x1 != x2:          # crosses the column
+            cy = y1 + (x - x1) * (y2 - y1) / (x2 - x1)
+            hit.add("n" if cy < y else "s")
+    return len(hit) == 4
+
+
+def _line_touches(p: tuple, q: tuple, box: tuple, reach: float = TEXT_LINE_REACH) -> bool:
+    """Does the line p-q, at any angle, pass through box or come within
+    reach of it? Clips the line to the box grown by reach (Liang-Barsky);
+    a negative reach asks for the line to run that far inside."""
+    l, t, r, b = box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    lo, hi = 0.0, 1.0
+    for d, gap in ((-dx, p[0] - l), (dx, r - p[0]), (-dy, p[1] - t), (dy, b - p[1])):
+        if abs(d) < 1e-12:
+            if gap < 0:
+                return False
+            continue
+        k = gap / d
+        if d < 0:
+            lo = max(lo, k)
+        else:
+            hi = min(hi, k)
+        if lo > hi:
+            return False
+    return True
+
+
 def _crosses(a: tuple, b: tuple, c: tuple, d: tuple) -> bool:
     """Do a horizontal and a vertical segment cross inside both?"""
     if abs(a[1] - b[1]) < 1e-6 and abs(c[0] - d[0]) < 1e-6:
@@ -3437,7 +4021,11 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
                                "box": box, "docks": [],
                                "labelbox": _box(el.get("labelbox") or {})
                                if el.get("labelbox") else None,
-                               "texts": _text_boxes(el.get("texts"))}
+                               "texts": _text_boxes(el.get("texts")),
+                               "texts_read": el.get("texts") is not None,
+                               "linktype": el.get("linktype") or "",
+                               "tpos": el.get("tpos"),
+                               "outline": _outline(el.get("outline"))}
     wire_count = {}
     wires, unread = [], []
     joined = set()          # pairs of symbols with a wire between them
@@ -3457,7 +4045,11 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
         for end, dock in ((ends[0], pts[0]), (ends[1], pts[-1])):
             if end in symbols:
                 symbols[end]["docks"].append(dock)
-        wires.append({"uuid": w.get("uuid", ""), "ends": ends, "pts": _simplify(pts)})
+        wires.append({"uuid": w.get("uuid", ""), "ends": ends, "pts": _simplify(pts),
+                      "raw_ends": list(w.get("ends") or []),
+                      "num": w.get("num"), "shown": w.get("shown"),
+                      "tbox": _box(w.get("tbox") or {}),
+                      "tslanted": bool((w.get("tbox") or {}).get("slanted"))})
 
     findings = []
     dirty_wires, dirty_symbols = set(), set()
@@ -3740,6 +4332,8 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
     _neighbour_rules(solid, folio, add, dirty_symbols, reported, move, locked, blocked,
                      wire_count)
     _text_rules(symbols, add)
+    items, dirty_items = _sheet_rules(data, symbols, wires, add, dirty_symbols,
+                                      dirty_wires)
 
     # The neighbour pass can add to a planned move or undo one, so each
     # finding's fix is read again from the final plan: a finding's fix is
@@ -3754,6 +4348,7 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
     return {"folio": folio, "symbols": len(symbols), "wires": len(wires),
             "unread": unread, "findings": findings, "dirty_wires": dirty_wires,
             "dirty_symbols": dirty_symbols, "length": length, "crossings": crossings,
+            "items": items, "dirty_items": dirty_items,
             "straight": sum(1 for w in wires if w.get("bends") == 0),
             "fixes": [op for op in map(move_op, move) if op]}
 
@@ -3838,13 +4433,535 @@ def _house_style_rules(symbols: dict, wires: list, add, dirty_symbols: set) -> N
                     dx=round(dx, 1), note=LAYOUT_RULES["misaligned_branch"]["note"])
 
 
+def _drawing_area(border) -> tuple | None:
+    """The folio's drawing area in scene coordinates: inside the row and
+    column headers, above the title block. None without the border."""
+    try:
+        cols, colw = float(border["columns"]), float(border["column-width"])
+        rows, rowh = float(border["rows"]), float(border["row-height"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    # As BorderTitleBlock::insideBorderRect(): a hidden header's room goes
+    # to the drawing area.
+    rows_shown = border.get("display-rows") == "true"
+    cols_shown = border.get("display-columns") == "true"
+    left = BORDER_MARGIN + (BORDER_HEADER if rows_shown else 0.0)
+    top = BORDER_MARGIN + (BORDER_HEADER if cols_shown else 0.0)
+    width = cols * colw + (0.0 if rows_shown else BORDER_HEADER)
+    height = rows * rowh + (0.0 if cols_shown else BORDER_HEADER)
+    return (left, top, left + width, top + height)
+
+
+def _free_text_lines(t: dict, size: float = 9.0) -> list:
+    """A free text's lines as estimated glyph boxes, unrotated, for a font of
+    `size` points, at the narrowest plausible width (TEXT_CHAR_W_MIN at 9 pt)."""
+    try:
+        x, y = float(t["x"]), float(t["y"])
+    except (KeyError, TypeError, ValueError):
+        return []
+    k = size / 9.0
+    out = []
+    for i, line in enumerate(str(t.get("text", "")).split("\n")):
+        line = line.rstrip()
+        if not line.strip():
+            continue
+        lead = len(line) - len(line.lstrip())
+        top = y + TEXT_PAD + i * TEXT_LINE_H * k
+        out.append((x + TEXT_PAD + lead * TEXT_CHAR_W_MIN * k, top,
+                    x + TEXT_PAD + len(line) * TEXT_CHAR_W_MIN * k, top + TEXT_GLYPH_H * k))
+    return out
+
+
+def _sheet_facts(project: str, binary: str | None = None) -> dict:
+    """What the scripting API does not report, from the saved file, per folio
+    (counted from 0): the free texts drawn unrotated, by position, with their
+    font size (not those wrapped to a set width); the symbols that keep texts
+    in a text group; the shapes rotated other than by quarter turns, or
+    skewed. {} when the file cannot be read."""
+    try:
+        root = ET.parse(_as_qet(project, binary)).getroot()
+    except (ET.ParseError, OSError, ValueError):
+        return {}
+    diagrams = [d for d in root if d.tag == "diagram"]
+    try:
+        diagrams.sort(key=lambda d: int(d.get("order")))
+    except (TypeError, ValueError):
+        pass                        # no order: as written
+    facts = {}
+    for index, d in enumerate(diagrams):
+        texts = {}
+        for t in d.iter("input"):
+            try:
+                if float(t.get("rotation") or 0) % 360 or float(t.get("text_width") or -1) > 0:
+                    continue
+                key = (round(float(t.get("x")), 1), round(float(t.get("y")), 1))
+            except (TypeError, ValueError):
+                continue
+            try:
+                size = float((t.get("font") or "").split(",")[1])
+            except (IndexError, ValueError):
+                size = 9.0
+            texts[key] = size if size > 0 else 9.0
+        grouped = {e.get("uuid") for e in d.iter("element")
+                   if e.find("texts_groups") is not None and len(e.find("texts_groups"))}
+        turned, kinds = set(), {}
+        for sh in d.iter("shape"):
+            if sh.get("uuid") and sh.get("type"):
+                kinds[sh.get("uuid")] = sh.get("type")
+            tr = sh.find("transform")
+            if tr is None:
+                continue
+            try:
+                if (float(tr.get("rotation") or 0) % 90 or float(tr.get("skewX") or 0)
+                        or float(tr.get("skewY") or 0)):
+                    turned.add(sh.get("uuid"))
+            except ValueError:
+                turned.add(sh.get("uuid"))
+        facts[index] = {"texts": texts, "grouped": sorted(u for u in grouped if u),
+                        "turned": sorted(u for u in turned if u), "types": kinds}
+    return facts
+
+
+def _shape_parts(sh: dict, turned: bool = False, kind: str | None = None) -> tuple:
+    """A shape's drawn box (the reported one less SHAPE_PAD, which assumes a
+    1 px pen) and the axis-aligned lines it draws: a rectangle's four edges,
+    a straight line (on its centre line, whatever the pen). Other shapes, and
+    a shape `turned` (rotated other than by quarter turns, or skewed), whose
+    reported box is not its outline, give their box only. `kind` is the
+    shape's type as saved (Line, Rectangle...); shapes() gives only a name in
+    the user's language, which is used, in English, when the type is not
+    known."""
+    try:
+        L, T, R, B = (float(sh[k]) for k in ("left", "top", "right", "bottom"))
+    except (KeyError, TypeError, ValueError):
+        return None, []
+    if R < L or B < T:
+        return None, []
+    cx, cy = (L + R) / 2, (T + B) / 2
+    l, r = (L + SHAPE_PAD, R - SHAPE_PAD) if R - L >= 2 * SHAPE_PAD else (cx, cx)
+    t, b = (T + SHAPE_PAD, B - SHAPE_PAD) if B - T >= 2 * SHAPE_PAD else (cy, cy)
+    if kind:
+        is_rect, is_line = kind.lower() == "rectangle", kind.lower() == "line"
+    else:
+        name = str(sh.get("name", "")).lower()
+        is_rect, is_line = "rect" in name, "line" in name and "poly" not in name
+    if turned:
+        return (l, t, r, b), []
+    if is_rect:
+        return (l, t, r, b), [((l, t), (r, t)), ((r, t), (r, b)), ((l, b), (r, b)),
+                              ((l, t), (l, b))]
+    if is_line:
+        # A straight line's box is its pen wide across: a few pixels at most.
+        if r - l <= SHAPE_LINE_PEN:
+            return (cx, t, cx, b), [((cx, t), (cx, b))]
+        if b - t <= SHAPE_LINE_PEN:
+            return (l, cy, r, cy), [((l, cy), (r, cy))]
+    return (l, t, r, b), []
+
+
+def _symbol_body(s: dict) -> tuple | None:
+    """Where a symbol is drawn, as near as the dump tells: the box around its
+    terminals, SYMBOL_BODY_PAD wider, inside its declared box. The declared
+    box is often much bigger than the drawing (room for texts), so a text in
+    it is not on the symbol. None without terminal positions."""
+    tp = [p for p in (s.get("tpos") or []) if isinstance(p, dict)]
+    try:
+        xs = [float(p["x"]) for p in tp]
+        ys = [float(p["y"]) for p in tp]
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not xs:
+        return None
+    b = s["box"]
+    box = (max(b[0], min(xs) - SYMBOL_BODY_PAD), max(b[1], min(ys) - SYMBOL_BODY_PAD),
+           min(b[2], max(xs) + SYMBOL_BODY_PAD), min(b[3], max(ys) + SYMBOL_BODY_PAD))
+    return box if box[2] > box[0] and box[3] > box[1] else None
+
+
+def _past_margin(box: tuple, area: tuple, margin: float) -> str:
+    """Which edge of the drawing area box comes within margin of, or
+    "outside" when it is past one; "" when clear."""
+    l, t, r, b = area
+    if box[0] < l or box[1] < t or box[2] > r or box[3] > b:
+        return "outside"
+    for edge, gap in (("w", box[0] - l), ("n", box[1] - t), ("e", r - box[2]),
+                      ("s", b - box[3])):
+        if gap < margin:
+            return edge
+    return ""
+
+
+def _glyphs(box: tuple) -> tuple | None:
+    """A symbol text's glyphs: the ink elementTextGeometry measured, or on
+    an older build its box less the text item's margin, SYMBOL_TEXT_PAD
+    (right for an unturned text at the usual size only)."""
+    if getattr(box, "ink", None):
+        return box.ink
+    if getattr(box, "measured", False):          # measured, and draws nothing
+        return None
+    pl, pt, pr, pb = SYMBOL_TEXT_PAD
+    g = (box[0] + pl, box[1] + pt, box[2] - pr, box[3] - pb)
+    return g if g[2] > g[0] and g[3] > g[1] else None
+
+
+def _potentials(wires: list) -> dict:
+    """Wire uuid -> a potential id: wires sharing a terminal are joined.
+    Read from the dump's ends ("{element} terminal N"), so a potential
+    continued through a terminal block counts as two, as it is drawn."""
+    parent = {}
+
+    def root(k):
+        while parent.setdefault(k, k) != k:
+            parent[k] = parent[parent[k]]
+            k = parent[k]
+        return k
+    for w in wires:
+        for end in w.get("raw_ends") or []:
+            if end and end != "?":
+                parent[root(("w", w["uuid"]))] = root(("t", end))
+    return {w["uuid"]: root(("w", w["uuid"])) for w in wires}
+
+
+def _segments(wire: dict) -> list:
+    return list(zip(wire["pts"], wire["pts"][1:]))
+
+
+def _parallel_gap(a: tuple, b: tuple, c: tuple, d: tuple) -> float | None:
+    """The gap between two parallel axis-aligned segments that run side by
+    side for at least LAYOUT_PARALLEL_RUN, or None."""
+    for axis in (0, 1):             # 0: horizontal (same y), 1: vertical
+        o = 1 - axis
+        if abs(a[o] - b[o]) < 1e-6 and abs(c[o] - d[o]) < 1e-6:
+            lo = max(min(a[axis], b[axis]), min(c[axis], d[axis]))
+            hi = min(max(a[axis], b[axis]), max(c[axis], d[axis]))
+            if hi - lo >= LAYOUT_PARALLEL_RUN:
+                return abs(a[o] - c[o])
+    return None
+
+
+def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set,
+                 dirty_wires: set) -> tuple:
+    """margin, text_overlap, parallel_wires, symbol_scale, missing_function and
+    wire_number_placeholder: what a drawing office would send back that the
+    wire and symbol rules do not see. Returns (free items, dirty free items):
+    free texts and shapes, which the score counts once a folio has any."""
+    ftexts = data.get("texts") or []
+    shapes = data.get("shapes") or []
+    dirty_items = set()
+    # Free texts whose rotation is known to be 0 (matched in the saved file
+    # by position) are checked; a rotated one, or any when the file was not
+    # read, is left out rather than guessed.
+    unrotated = data.get("free_texts_unrotated")
+    ftext_lines = {}
+    for t in ftexts:
+        try:
+            key = (round(float(t["x"]), 1), round(float(t["y"]), 1))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if unrotated is None or key not in unrotated:
+            continue
+        ftext_lines[t.get("uuid") or f"text{t.get('index')}"] = (
+            t, _free_text_lines(t, unrotated[key]))
+    turned = set(data.get("turned_shapes") or ())
+    kinds = data.get("shape_types") or {}
+    shape_parts = {sh.get("uuid") or f"shape{sh.get('index')}":
+                   _shape_parts(sh, sh.get("uuid") in turned, kinds.get(sh.get("uuid")))
+                   for sh in shapes}
+
+    # margin
+    area = _drawing_area(data.get("border"))
+    if area:
+        def check(box, what, **ids):
+            edge = _past_margin(box, area, LAYOUT_MARGIN)
+            if edge:
+                add("margin", what=what, edge=edge,
+                    note=LAYOUT_RULES["margin"]["note"], **ids)
+            return bool(edge)
+        for s in symbols.values():
+            # a symbol, then its texts: one finding per symbol is enough.
+            # The drawn body, not the declared box, which is often much
+            # bigger than the drawing; a symbol with no terminals (a label
+            # holder) has no body to tell, so only its texts are checked.
+            body = _symbol_body(s)
+            if body is None and not s.get("texts") and s.get("box"):
+                # a pictogram: only its declared box can tell, and only
+                # when it is past the edge, not when it is near it
+                if _past_margin(s["box"], area, 0.0):
+                    add("margin", what="symbol", edge="outside", element=s["uuid"],
+                        label=s["label"], note=LAYOUT_RULES["margin"]["note"])
+                    dirty_symbols.add(s["uuid"])
+                continue
+            if (body is not None and check(body, "symbol", element=s["uuid"],
+                                           label=s["label"])) or any(
+                    check(_glyphs(box), "symbol text", element=s["uuid"],
+                          label=s["label"], text=i)
+                    for i, _, _, box in s.get("texts") or [] if _glyphs(box)):
+                dirty_symbols.add(s["uuid"])
+        for w in wires:
+            xs = [p[0] for p in w["pts"]]
+            ys = [p[1] for p in w["pts"]]
+            if xs and check((min(xs), min(ys), max(xs), max(ys)), "wire",
+                            conductor=w["uuid"]):
+                dirty_wires.add(w["uuid"])
+            elif w.get("tbox") and check(w["tbox"], "wire text", conductor=w["uuid"]):
+                dirty_wires.add(w["uuid"])
+        # a cable's texts: reported; a cable is no item of the score
+        for ct in data.get("cable_texts") or []:
+            box = _box(ct if isinstance(ct, dict) else {})
+            if box:
+                check(box, "cable text", cable=str(ct.get("cable", "")),
+                      text_what=str(ct.get("what", "")))
+        for key, (t, lines) in ftext_lines.items():
+            if lines:
+                box = (min(b[0] for b in lines), min(b[1] for b in lines),
+                       max(b[2] for b in lines), max(b[3] for b in lines))
+                if check(box, "free text", text=t.get("index"),
+                         content=str(t.get("text", ""))[:60]):
+                    dirty_items.add(key)
+        for key, (box, _) in shape_parts.items():
+            if box and check(box, "shape", shape=key):
+                dirty_items.add(key)
+
+    # text_overlap. Boxes of symbol texts are exact (elementTextGeometry)
+    # but include the text item's margin; free text boxes are estimates.
+    boxes = []              # (owner kind, owner, id, glyph box, is_label)
+    measured = set()        # (kind, owner, id) whose box the build measured
+    for s in symbols.values():
+        for i, src, info, box in s.get("texts") or []:
+            # a text at a slant: its box holds empty corners, so it is left
+            # out, as turned free texts are
+            if _glyphs(box) and not getattr(box, "slanted", False):
+                boxes.append(("symbol", s["uuid"], i, _glyphs(box),
+                              src == "info" and info == "label"))
+                if getattr(box, "ink", None):
+                    measured.add(("symbol", s["uuid"], i))
+    for key, (t, lines) in ftext_lines.items():
+        for box in lines:
+            boxes.append(("text", key, t.get("index"), box, False))
+    # What wires and cable markers write, where the build says (None on an
+    # older one): a wire's number or colour, a cable's designation, type,
+    # length and the colour beside each core.
+    for w in wires:
+        if w.get("tbox") and not w.get("tslanted"):
+            boxes.append(("wire", w["uuid"], 0, w["tbox"], False))
+            measured.add(("wire", w["uuid"], 0))
+    for n, ct in enumerate(data.get("cable_texts") or []):
+        box = _box(ct if isinstance(ct, dict) else {})
+        if box:
+            boxes.append(("cable", str(ct.get("cable", "")), n, box, False,
+                          str(ct.get("what", ""))))
+            measured.add(("cable", str(ct.get("cable", "")), n))
+    reported = set()
+
+    def overlap(a, b, other, **fields):
+        """a over b (another text) or over `other` (a symbol, wire or shape)."""
+        pair = frozenset(((a[1], a[2]), (b[1], b[2]) if b else other))
+        if pair in reported:
+            return
+        reported.add(pair)
+        add("text_overlap", note=LAYOUT_RULES["text_overlap"]["note"], **fields)
+        for x in (a, b):
+            if x is None:
+                continue
+            if x[0] == "symbol":
+                dirty_symbols.add(x[1])
+            elif x[0] == "wire":
+                dirty_wires.add(x[1])
+            elif x[0] == "text":
+                dirty_items.add(x[1])
+        # A cable's text is no symbol, wire or item of the score: what it
+        # lies on is what the sheet loses
+        if a[0] == "cable" and b is None:
+            if fields.get("element"):
+                dirty_symbols.add(fields["element"])
+            elif fields.get("shape"):
+                dirty_items.add(fields["shape"])
+    def ident(x):
+        if x[0] == "symbol":
+            return {"element": x[1], "text": x[2]}
+        if x[0] == "wire":
+            return {"conductor": x[1]}
+        if x[0] == "cable":
+            return {"cable": x[1], "what": x[5]}
+        return {"free_text": x[2]}
+    # A symbol drawn around others (a module, a device frame) is a frame:
+    # texts inside it are not on it, as wire_through_symbol leaves frames out.
+    bodies = {u: _symbol_body(s) for u, s in symbols.items() if not s["annotation"]}
+    enclosures = {u for u, b in bodies.items() if b and any(
+        o != u and ob and _contains(b, ob) for o, ob in bodies.items())}
+    potential = _potentials(wires)
+    texts_of = {w["uuid"]: str(w.get("num") or "") for w in wires}
+    # the box round each symbol's lines: a text clear of it touches none
+    outline_box = {u: (min(v for p, q in s["outline"] for v in (p[0], q[0])),
+                       min(v for p, q in s["outline"] for v in (p[1], q[1])),
+                       max(v for p, q in s["outline"] for v in (p[0], q[0])),
+                       max(v for p, q in s["outline"] for v in (p[1], q[1])))
+                   for u, s in symbols.items() if s.get("outline")}
+    ends_of = {w["uuid"]: [e for e in w.get("raw_ends") or [] if e and e != "?"]
+               for w in wires}
+    for i, a in enumerate(boxes):
+        # A measured box may only touch a drawn line; an estimated one (a
+        # free text, a symbol text on an older build) must be crossed by
+        # more than its error
+        reach = TEXT_LINE_REACH if a[:3] in measured else _cross_reach(a[3], SLACK)
+        for b in boxes[i + 1:]:
+            if (a[1], a[2]) == (b[1], b[2]) or not _overlap(
+                    a[3], b[3], min(SLACK, 0.49 * _thinnest(a[3], b[3]))):
+                continue
+            # Two wires of one potential on a shared stretch print the same
+            # number in the same place: one number on paper
+            if (a[0] == b[0] == "wire" and potential.get(a[1]) == potential.get(b[1])
+                    and texts_of.get(a[1]) == texts_of.get(b[1])
+                    and all(abs(u - v) <= SLACK for u, v in zip(a[3], b[3]))):
+                continue
+            overlap(a, b, None, over="text", text_a=ident(a), text_b=ident(b))
+        for s in symbols.values():
+            # A symbol drawn around others (a module, a panel layout) is a
+            # frame: texts sit inside it and over its guide lines on purpose
+            if s["annotation"] or s["uuid"] in enclosures:
+                continue
+            own = a[0] == "symbol" and a[1] == s["uuid"]
+            body = bodies.get(s["uuid"])
+            # A wire's or a cable's text stands next to the terminal its
+            # wire docks on, inside that body box: only the drawn lines
+            # tell whether it is on the symbol, when the build can say and
+            # the symbol has lines (not a picture alone)
+            beside = a[0] in ("wire", "cable") and bool(s.get("outline"))
+            if (not own and not beside and body
+                    and _overlap(a[3], body, min(1.0, 0.49 * _thinnest(a[3])))):
+                overlap(a, None, s["uuid"], over="symbol", text_a=ident(a),
+                        element=s["uuid"], label=s["label"])
+            # On or touching a line the symbol draws, its own included:
+            # what its body misses (a coil's box, a field device's outline).
+            # A text written inside its own drawing (a terminal's number in
+            # its box, a word in a table cell) may touch the lines round it;
+            # one a line runs through, or touching from outside, may not
+            elif s.get("outline") and _overlap(_grown(a[3], TEXT_LINE_REACH),
+                                               outline_box[s["uuid"]], -1e-9) and (
+                    any(_line_touches(p, q, a[3], _cross_reach(a[3]) if own else reach)
+                        for p, q in s["outline"])
+                    or (own and not _enclosed(_centre(a[3]), s["outline"])
+                        and any(_line_touches(p, q, a[3], reach) for p, q in s["outline"]))):
+                overlap(a, None, s["uuid"], over="symbol line", text_a=ident(a),
+                        element=s["uuid"], label=s["label"])
+        # labels over wires: label_on_wire's. A wire's text stands beside
+        # its own wire, and may meet the wires sharing a terminal with it;
+        # any other wire through it strikes it out. A cable's texts sit across the
+        # wires it carries and are not checked against wires.
+        if not a[4] and a[0] != "cable":
+            mine = set(ends_of.get(a[1], ())) if a[0] == "wire" else set()
+            for w in wires:
+                # Its own wire, and the wires sharing a terminal with it,
+                # may graze the number beside them; one through its middle
+                # (a number dragged onto the line) strikes it out all the same
+                near = a[0] == "wire" and (w["uuid"] == a[1]
+                                          or mine & set(ends_of.get(w["uuid"], ())))
+                margin = (0.25 * _thinnest(a[3]) if near
+                          else min(1.0, 0.49 * _thinnest(a[3])))
+                if any(_segment_through(p, q, a[3], margin) for p, q in _segments(w)):
+                    overlap(a, None, w["uuid"], over="wire", text_a=ident(a),
+                            conductor=w["uuid"])
+                    break
+        # A wire's or a cable's text placed by QElectroTech touching a frame
+        # line is as bad as one across it; a free text inside a table cell
+        # sits that close on purpose
+        thin = min(1.0, 0.49 * _thinnest(a[3]))
+        on_line = (_line_touches if a[0] in ("wire", "cable")
+                   else lambda p, q, box: _segment_through(p, q, box, thin))
+        for key, (_, lines) in shape_parts.items():
+            if any(on_line(p, q, a[3]) for p, q in lines):
+                overlap(a, None, key, over="shape line", text_a=ident(a), shape=key)
+
+    # parallel_wires: two wires of one potential a few pixels apart are a
+    # rail drawn twice; wires of different potentials are often packed
+    # 5 px apart on purpose (harness drawings), so only a gap that prints
+    # as one line counts for them, on top of each other (gap 0) included.
+    lo, hi = LAYOUT_PARALLEL
+    for i, w in enumerate(wires):
+        for v in wires[i + 1:]:
+            same = potential.get(w["uuid"]) == potential.get(v["uuid"])
+            low, top = (lo, hi) if same else (0.0, LAYOUT_PARALLEL_OTHER)
+            gaps = [g for a, b in _segments(w) for c, d in _segments(v)
+                    for g in [_parallel_gap(a, b, c, d)] if g is not None and low <= g <= top]
+            if gaps:
+                add("parallel_wires", conductors=[w["uuid"], v["uuid"]],
+                    distance=round(min(gaps), 1), same_potential=same,
+                    note=LAYOUT_RULES["parallel_wires"]["note"])
+                dirty_wires.update((w["uuid"], v["uuid"]))
+
+    # symbol_scale: two terminals facing opposite ways, span between them
+    opposite = ({"n", "s"}, {"e", "w"})
+    spans = {}
+    for s in symbols.values():
+        tp = s.get("tpos")
+        if (not tp or len(tp) != 2 or not str(s["label"]).strip()
+                or s["linktype"] in ("terminal", "next_report", "previous_report")
+                or any(not isinstance(p, dict) for p in tp)):
+            continue
+        if {tp[0].get("facing"), tp[1].get("facing")} not in opposite:
+            continue
+        try:
+            spans[s["uuid"]] = math.hypot(float(tp[0]["x"]) - float(tp[1]["x"]),
+                                          float(tp[0]["y"]) - float(tp[1]["y"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+    if len(spans) >= 3:
+        usual = statistics.median(spans.values())
+        for u, span in spans.items():
+            if usual > 0 and span > 0 and max(span / usual, usual / span) >= LAYOUT_SCALE_RATIO - 1e-9:
+                add("symbol_scale", element=u, label=symbols[u]["label"],
+                    name=symbols[u]["name"], span=round(span, 1), usual=round(usual, 1),
+                    note=LAYOUT_RULES["symbol_scale"]["note"])
+
+    # missing_function. Texts in a text group are invisible to the scripting
+    # API, so a symbol that has one is not judged.
+    grouped = set(data.get("grouped_elements") or ())
+    for s in symbols.values():
+        if (s["annotation"] or not str(s["label"]).strip() or not s.get("texts_read")
+                or s["uuid"] in grouped
+                or s["linktype"] in ("slave", "terminal", "next_report", "previous_report")):
+            continue
+        # Static texts on a symbol are its terminal markings; only an
+        # information text other than the tag, or a composite one, says
+        # what the device does, and only when it draws something (a field
+        # for an empty "function" is a box of padding).
+        texts = s.get("texts") or []
+        if not any(((src == "info" and info != "label") or src.startswith("composite"))
+                   and _glyphs(box) is not None for _, src, info, box in texts):
+            add("missing_function", element=s["uuid"], label=s["label"], name=s["name"],
+                note=LAYOUT_RULES["missing_function"]["note"])
+            dirty_symbols.add(s["uuid"])
+
+    # wire_number_placeholder (info: does not lower the score)
+    for w in wires:
+        if w.get("num") == "_" and w.get("shown") == "true":
+            add("wire_number_placeholder", conductor=w["uuid"],
+                note=LAYOUT_RULES["wire_number_placeholder"]["note"])
+
+    return len(ftext_lines) + len(shape_parts), dirty_items
+
+
+class _TextBox(tuple):
+    """A symbol text's box (left, top, right, bottom) as the item covers
+    it, carrying in .ink what the build measured as drawn, if it did;
+    .measured says the build measures ink at all."""
+    ink = None
+    measured = False
+    slanted = False
+
+
 def _text_boxes(texts) -> list:
     """The dump's text fields as (index, source, info, box), skipping any
     whose box cannot be read."""
     out = []
     for t in texts or []:
-        box = _box(t.get("box") or {}) if isinstance(t, dict) else None
+        g = (t.get("box") or {}) if isinstance(t, dict) else {}
+        box = _box(g)
         if box is not None:
+            box = _TextBox(box)
+            box.ink = _box(g.get("ink") or {}) if isinstance(g, dict) else None
+            box.measured = bool(t.get("measured"))
+            box.slanted = bool(g.get("slanted")) if isinstance(g, dict) else False
             out.append((t.get("index"), t.get("source", ""), t.get("info", ""), box))
     return out
 
@@ -4019,14 +5136,27 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
     count = {r: sum(1 for x in findings if x["rule"] == r) for r in LAYOUT_RULES}
     clean_wires = wires - sum(len(f["dirty_wires"]) for f in folios)
     clean_symbols = symbols - sum(len(f["dirty_symbols"]) for f in folios)
-    score = 100.0 * (0.6 * (clean_wires / wires if wires else 1.0)
-                     + 0.4 * (clean_symbols / symbols if symbols else 1.0))
+    items = sum(f.get("items", 0) for f in folios)
+    clean_items = items - sum(len(f.get("dirty_items", ())) for f in folios)
+    wire_part = clean_wires / wires if wires else 1.0
+    symbol_part = clean_symbols / symbols if symbols else 1.0
+    # Free texts and shapes (notes, frames, tables) count once a folio has
+    # any, so a sheet with none scores as it always did.
+    if items:
+        score = 100.0 * (0.5 * wire_part + 0.3 * symbol_part + 0.2 * clean_items / items)
+    else:
+        score = 100.0 * (0.6 * wire_part + 0.4 * symbol_part)
     unread = [u for f in folios for u in f["unread"]]
     answer = {
         "ok": True,
         "style": style,
         "score": round(score),
         "summary": {
+            "score_exact": round(score, 3),
+            "warnings": sum(1 for x in findings
+                            if LAYOUT_RULES.get(x["rule"], {}).get("severity") == "warning"),
+            # rows in line as drawn that the moves in "fixes" would split
+            "rows_split_by_fixes": sum(1 for x in findings if x.get("after_fixes")),
             "folios": len(folios), "symbols": symbols, "wires": wires,
             "unread_wires": len(unread),
             "straight_wires": sum(f["straight"] for f in folios),
@@ -4043,6 +5173,13 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
             "neighbours_out_of_line": count["neighbours_out_of_line"],
             "texts_far_from_symbols": count["text_far_from_symbol"],
             "texts_apart_from_labels": count["text_apart_from_label"],
+            "free_items": items,
+            "margin": count["margin"],
+            "text_overlaps": count["text_overlap"],
+            "parallel_wires": count["parallel_wires"],
+            "symbol_scale": count["symbol_scale"],
+            "missing_functions": count["missing_function"],
+            "wire_number_placeholders": count["wire_number_placeholder"],
             "flow": {"vertical": round(vertical / total, 3) if total else 0.0,
                      "horizontal": round(horizontal / total, 3) if total else 0.0},
         },
@@ -4053,6 +5190,10 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
     }
     if len(findings) > limit:
         answer["truncated"] = len(findings) - limit
+    # Every row only the planned moves split, shown or past the limit: the
+    # fix verification needs them all (tool_layout_check takes it out).
+    answer["_split_rows"] = [(x["folio"], list(x.get("elements") or ()))
+                             for x in findings if x.get("after_fixes")]
     if unread:
         answer["unread_wires"] = unread[:limit]
         answer["note"] = (f"{len(unread)} wire(s) could not be read: both of their "
@@ -4064,9 +5205,276 @@ def _layout_answer(folios: list, style: str, limit: int) -> dict:
 
 def tool_layout_check(binary: str, project: str, folio: int | None = None,
                       style: str = "auto", max_shift: float = 40, limit: int = 50,
-                      elements_dir: str | None = None, timeout: int = 180) -> dict:
+                      elements_dir: str | None = None, timeout: int = 180,
+                      verify_fixes: bool = True, verify_limit: int = 8,
+                      verify_seconds: float = 60) -> dict:
     """Score how well a project's drawing reads: straight wires, symbols in
-    line and on the grid, nothing overlapping. Read-only."""
+    line and on the grid, nothing overlapping, a clear margin, readable
+    texts. Read-only: fixes are tried on temporary copies (verify_fixes)."""
+    if not isinstance(verify_fixes, bool):
+        raise ValueError("verify_fixes must be true or false")
+    if (isinstance(verify_limit, bool) or not isinstance(verify_limit, int)
+            or verify_limit < 0):
+        raise ValueError("verify_limit must be an integer >= 0")
+    if (isinstance(verify_seconds, bool) or not isinstance(verify_seconds, (int, float))
+            or verify_seconds < 0):
+        raise ValueError("verify_seconds must be a number >= 0")
+    answer = _layout_check(binary, project, folio, style, max_shift, limit,
+                           elements_dir, timeout)
+    if verify_fixes and answer.get("ok"):
+        _verify_fixes(answer, binary, project, folio, style, max_shift,
+                      elements_dir, timeout, verify_limit, verify_seconds)
+    answer.pop("_split_rows", None)
+    return answer
+
+
+def _verify_fixes(answer: dict, binary: str, project: str, folio, style, max_shift,
+                  elements_dir, timeout: int, verify_limit: int,
+                  verify_seconds: float = 60) -> None:
+    """Try the answer's fixes on temporary copies and keep only those that do
+    not make the drawing worse: "fixes" (the planned moves) as one edit and,
+    when that is worse, a folio at a time, so that only the folios whose
+    moves make it worse lose them (a finding's move is one of these and is
+    judged with them); each other finding's own "fix" (a route_conductor(s))
+    on its own. A file with shapes saved without a
+    uuid is judged against a re-saved copy, as the tries are. Worse is a lower score before rounding,
+    or the same score with more warnings or crossings. A fix
+    that lowers the score is taken out and its finding says by how much; a
+    fix past verify_limit, past verify_seconds, or one whose try could not
+    run (the edit failed), is kept and marked "fix_unverified". Each try is
+    two launches of QElectroTech, so a large project takes longer a try.
+
+    Applying every suggested fix of an earlier version without checking
+    lowered a real drawing's score twice (84 -> 83, 98 -> 96, 2026-12-28)."""
+    def faults(a: dict) -> tuple:
+        """What a fix must not make worse: the score before rounding, then
+        warnings and crossings, which a large project's score can hide."""
+        summary = a.get("summary") or {}
+        warn = summary.get("warnings", 0) or 0
+        return (-float(summary.get("score_exact", a.get("score", 0))), warn,
+                summary.get("crossings", 0) or 0)
+
+    proj = Path(project).expanduser()
+    with tempfile.TemporaryDirectory(prefix="qet-layout-") as tmp:
+        _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir,
+                         timeout, verify_limit, verify_seconds, faults, Path(tmp))
+
+
+def _shapes_without_uuid(project: Path, binary: str) -> bool:
+    """Whether the saved file has a shape with no uuid. QElectroTech gives
+    one on the next save, so the facts read from a re-saved copy (shape
+    types, turned shapes) differ from those of the file as it is."""
+    try:
+        root = ET.parse(_as_qet(str(project), binary)).getroot()
+    except (ET.ParseError, OSError, ValueError):
+        return False
+    return any(not sh.get("uuid") for sh in root.iter("shape"))
+
+
+def _resave(binary: str, project: Path, output: Path, elements_dir, timeout: int) -> bool:
+    """Open and save the project unchanged, as every try's copy is."""
+    _run_qet(binary, [str(project)], timeout=timeout, elements_dir=elements_dir,
+             script=_build_script([], str(output)), tail=200_000)
+    return output.is_file()
+
+
+def _verify_fixes_in(answer, binary, proj, folio, style, max_shift, elements_dir,
+                     timeout, verify_limit, verify_seconds, faults, tmp: Path) -> None:
+    deadline = time.monotonic() + verify_seconds
+    base = answer["score"]
+    base_faults = faults(answer)
+    judged = answer
+    if not answer.get("fixes") and not any(
+            (f.get("fix") or {}).get("op") not in (None, "move_element")
+            for f in answer.get("findings") or []):
+        return                      # nothing to try
+    # A file with shapes saved without a uuid is read differently once
+    # re-saved (as every try is): judge the tries against a re-saved copy.
+    if _shapes_without_uuid(proj, binary):
+        copy = tmp / "resaved.qet"
+        try:
+            again = (_layout_check(binary, str(copy), folio, style, max_shift, 0,
+                                   elements_dir, timeout)
+                     if _resave(binary, proj, copy, elements_dir, timeout) else None)
+        except (ValueError, OSError, ET.ParseError):
+            again = None
+        if again and again.get("ok"):
+            judged = again
+            base_faults = faults(again)
+    # A row in line as drawn that only the planned moves split
+    # ("after_fixes") is in the warnings already. Every re-check plans the
+    # same moves and counts it again, except after the moves are applied,
+    # when it is a real crooked row: so it is taken out of the count only
+    # for judging the moves.
+    def split_of(a: dict) -> int:
+        n = (a.get("summary") or {}).get("rows_split_by_fixes")
+        if n is None:
+            n = sum(1 for f in a.get("findings") or [] if f.get("after_fixes"))
+        return n
+    split = split_of(answer)
+    moves_base = (base_faults[0], base_faults[1] - split_of(judged), base_faults[2])
+    n = [0]
+
+    def score_after(ops: list):
+        n[0] += 1
+        out = tmp / f"try{n[0]}.qet"
+        try:
+            edit = tool_edit(binary, str(proj), ops, str(out),
+                             elements_dir=elements_dir, timeout=timeout)
+            if not edit.get("ok") or not out.is_file():
+                return None
+            again = _layout_check(binary, str(out), folio, style, max_shift, 0,
+                                  elements_dir, timeout)
+        except (ValueError, OSError, ET.ParseError):
+            return None         # e.g. a copy left half-saved by a timeout
+        return again if again.get("ok") else None
+
+    def worse(again: dict, b: tuple = base_faults) -> bool:
+        a = faults(again)
+        return a[0] > b[0] + 1e-6 or (abs(a[0] - b[0]) <= 1e-6
+                                      and (a[1] > b[1] or a[2] > b[2]))
+
+    def key(mv: dict) -> str:
+        return json.dumps(mv, sort_keys=True)
+
+    def move_faults(again: dict) -> tuple:
+        """A try's faults, for planned moves: its re-check plans moves of its
+        own, and the rows that plan alone would split are not crooked yet."""
+        a = faults(again)
+        return (a[0], a[1] - split_of(again), a[2])
+
+    def worse_moves(again: dict, b: tuple = moves_base) -> bool:
+        a = move_faults(again)
+        return worse({"summary": {"score_exact": -a[0], "warnings": a[1],
+                                  "crossings": a[2]}}, b)
+
+    report = {"score_before": base, "tried": 0, "dropped": 0}
+    # Each finding's own fix first, up to verify_limit: sorting the planned
+    # moves out folio by folio can take every second left.
+    tried = {}
+    for f in answer["findings"]:
+        fix = f.get("fix")
+        if not fix or fix.get("op") == "move_element":
+            continue
+        k = key(fix)
+        if k not in tried:
+            if len(tried) >= verify_limit or time.monotonic() > deadline:
+                f["fix_unverified"] = True
+                report["unverified"] = report.get("unverified", 0) + 1
+                continue
+            tried[k] = score_after([fix])
+            report["tried"] += 1
+        again = tried[k]
+        after = again["score"] if again else None
+        if after is None:           # the try did not run: say so, keep it
+            f["fix_unverified"] = True
+            report["unverified"] = report.get("unverified", 0) + 1
+        elif worse(again):
+            f.pop("fix")
+            f["fix_dropped"] = {"score_after": after}
+            report["dropped"] += 1
+        else:
+            f["fix_score_after"] = after
+    if answer.get("fixes"):
+        moves = answer["fixes"]
+        again = score_after(moves)
+        after = again["score"] if again else None
+        report["tried"] += 1
+        report["fixes_score_after"] = after
+        if after is None:
+            report["unverified"] = report.get("unverified", 0) + 1
+            for f in answer["findings"]:
+                if (f.get("fix") or {}).get("op") == "move_element":
+                    f["fix_unverified"] = True
+        elif worse_moves(again):
+            # Find the folios whose moves make it worse, so that one bad
+            # move does not cost every folio's. A folio's moves are planned
+            # together (a row snapped as one) and stay together, and each
+            # folio is judged against the moves kept so far. A folio not
+            # tried (out of time, or its try did not run) is part of a set
+            # measured worse, so it is dropped too, marked "untried".
+            kept, untried, bad = [], [], {}
+            ref = moves_base
+            groups = [[mv for mv in moves if mv.get("folio") == fo]
+                      for fo in dict.fromkeys(mv.get("folio") for mv in moves)]
+            if len(groups) == 1:
+                bad = {key(mv): after for mv in moves}
+                groups = []
+            report["fixes_score_after"] = None
+            for group in groups:
+                trial = None
+                if time.monotonic() <= deadline:
+                    trial = score_after(kept + group)
+                    report["tried"] += 1
+                if trial is None:
+                    untried += group
+                elif not worse_moves(trial, ref):
+                    kept += group
+                    ref = move_faults(trial)
+                    report["fixes_score_after"] = trial["score"]
+                else:
+                    bad.update((key(mv), trial["score"]) for mv in group)
+            gone = set(bad) | {key(mv) for mv in untried}
+            answer["fixes"] = [mv for mv in moves if key(mv) not in gone]
+            answer["fixes_dropped"] = [mv for mv in moves if key(mv) in gone]
+            report["dropped"] += len(bad)
+            if untried:
+                report["dropped_untried"] = len(untried)
+            for f in answer["findings"]:
+                fix = f.get("fix") or {}
+                if fix.get("op") != "move_element" or key(fix) not in gone:
+                    continue
+                f.pop("fix")
+                f["fix_dropped"] = ({"score_after": bad[key(fix)]} if key(fix) in bad
+                                    else {"untried": True})
+            if gone:
+                _drop_unsplit_rows(answer, split)
+    answer["fixes_verified"] = report
+
+
+def _drop_unsplit_rows(answer: dict, split: int) -> None:
+    """After planned moves are dropped: a row in line as drawn that only the
+    plan split ("after_fixes") is no longer split when none of its symbols
+    on its folio still has a move, and its finding goes; so do such rows
+    not shown (past the limit) from the count. Findings count folios from
+    1, moves from 0."""
+    if not split:
+        return
+    moved = {(mv.get("folio"), mv.get("element")) for mv in answer.get("fixes") or []}
+    moved_any = {e for _, e in moved}
+
+    def unsplit(folio, elements) -> bool:
+        if folio is None:
+            return not moved_any.intersection(elements or ())
+        return not any((folio - 1, e) in moved for e in elements or ())
+    gone = [f for f in answer["findings"] if f.get("after_fixes")
+            and unsplit(f.get("folio"), f.get("elements"))]
+    answer["findings"] = [f for f in answer["findings"]
+                          if not any(f is g for g in gone)]
+    shown = sum(1 for f in answer["findings"] if f.get("after_fixes"))
+    rows = answer.get("_split_rows")
+    if not answer.get("fixes"):
+        removed = split - shown         # every such row, shown or not
+    elif rows is not None:
+        removed = sum(1 for folio, elements in rows if unsplit(folio, elements))
+    else:
+        removed = len(gone)
+    hidden = removed - len(gone)
+    if hidden > 0 and answer.get("truncated"):
+        answer["truncated"] = max(0, answer["truncated"] - hidden)
+        if not answer["truncated"]:
+            answer.pop("truncated")
+    summary = answer.get("summary") or {}
+    for k in ("neighbours_out_of_line", "warnings"):
+        if k in summary:
+            summary[k] -= removed
+    summary["rows_split_by_fixes"] = split - removed
+
+
+def _layout_check(binary: str, project: str, folio: int | None, style: str,
+                  max_shift: float, limit: int, elements_dir: str | None,
+                  timeout: int) -> dict:
+    """tool_layout_check without the fix verification."""
     proj = Path(project).expanduser()
     if not proj.is_file():
         raise ValueError(f"no such project: {proj}")
@@ -4086,6 +5494,7 @@ def tool_layout_check(binary: str, project: str, folio: int | None = None,
     result = _run_qet(binary, [str(proj)], timeout=timeout,
                       elements_dir=elements_dir, script=script, tail=20_000_000)
     folios = []
+    facts = None
     for line in (result.get("stdout", "") + "\n" + result.get("stderr", "")).splitlines():
         idx = line.find(_MARKER)
         if idx < 0:
@@ -4095,6 +5504,14 @@ def tool_layout_check(binary: str, project: str, folio: int | None = None,
         except json.JSONDecodeError:
             continue
         if rec.get("kind") == "layout":
+            if facts is None:
+                facts = _sheet_facts(str(proj), binary)
+            fact = facts.get(int(rec.get("folio", -1)))
+            if fact is not None:
+                rec["free_texts_unrotated"] = fact["texts"]
+                rec["grouped_elements"] = fact["grouped"]
+                rec["turned_shapes"] = fact["turned"]
+                rec["shape_types"] = fact["types"]
             folios.append(_layout_folio(rec, float(max_shift)))
 
     if not folios:
@@ -4106,6 +5523,11 @@ def tool_layout_check(binary: str, project: str, folio: int | None = None,
             answer["exit_code"] = result["exit_code"]
         return answer
     answer = _layout_answer(folios, style, limit)
+    if not facts:
+        answer["note_file"] = ("The saved file could not be read, so free texts were "
+                               "not checked, symbols with a text group may be reported "
+                               "as missing a function, and shapes are taken by their "
+                               "names.")
     if result.get("hint"):
         answer["ok"] = False
         answer["hint"] = result["hint"]
@@ -4309,6 +5731,8 @@ def tool_edit(binary: str, project: str, operations: list, output: str,
             hint = (f"operation {record['index']} ({record['op']}) returned "
                     f"{record['result']!r}; later operations were skipped. "
                     "qet.log lines in stderr/stdout say why.")
+            if record.get("note"):
+                hint += f" Note: {record['note']}."
             if 0 <= record["index"] < len(operations):
                 wrong = _wrong_folio(str(proj), operations[record["index"]])
                 if wrong:
@@ -4514,8 +5938,13 @@ SERVER_INSTRUCTIONS = (
     "first read of a big one takes a while. Folio indexes count from 0.\n"
     "Start with qet_about: where QElectroTech keeps things, what is "
     "switched on, the stored scripts, and house_style -- this "
-    "installation's own drawing conventions if the user set any. Follow "
-    "house_style when placing or wiring anything.\n"
+    "installation's own drawing conventions if the user set any.\n"
+    "Before the first add_element, read how to draw: house_style if one is "
+    "set, else qet_drawing_guide, and follow it when placing or wiring "
+    "anything. What the project's existing sheets do comes before the guide. "
+    "For a new drawing with no house style the default is IEC symbols in "
+    "vertical current paths, and wire colours of the installation's region "
+    "if known, else IEC 60445.\n"
     "Two ways of working. HEADLESS (qet_* and qet_script_*): read, check "
     "and edit .qet files and store script buttons; nothing the user has "
     "open is touched. To make a button: qet_script_api for the calls, "
@@ -4564,6 +5993,54 @@ def standard_symbols(info: dict | None = None):
                       for r in roles if isinstance(r, dict) and r.get("path")]}
 
 
+# The default drawing standard, in a file of its own so that it can be
+# reviewed like documentation. Every "## " heading is a section.
+DRAWING_GUIDE_FILE = Path(__file__).resolve().parent / "drawing-guide.md"
+
+
+def _drawing_guide() -> tuple:
+    """The guide's text, without the licence comment above its title, and
+    its sections by name, in the file's order."""
+    text = DRAWING_GUIDE_FILE.read_text(encoding="utf-8")
+    text = text[text.index("# "):].strip() + "\n"
+    sections = {}
+    for part in re.split(r"^(?=## )", text, flags=re.MULTILINE)[1:]:
+        sections[part.split("\n", 1)[0][3:].strip()] = part.strip() + "\n"
+    return text, sections
+
+
+def tool_drawing_guide(section: str | None = None) -> dict:
+    """The default drawing standard, whole or one section of it."""
+    try:
+        text, sections = _drawing_guide()
+    except (OSError, ValueError) as exc:
+        return {"ok": False,
+                "hint": f"{DRAWING_GUIDE_FILE} could not be read ({exc}). It "
+                        "belongs next to qet_mcp.py: copy it from the same version."}
+    names = list(sections)
+    if section is None:
+        return {"ok": True, "guide": text, "sections": names}
+    wanted = section.strip().casefold() if isinstance(section, str) else None
+    for name in names:
+        if name.casefold() == wanted:
+            return {"ok": True, "section": name, "guide": sections[name],
+                    "sections": names}
+    return {"ok": False, "hint": f"no section {section!r}; use one of \"sections\", "
+                                 "or leave section out for the whole guide",
+            "sections": names}
+
+
+def _drawing_standard(house_style) -> str:
+    """qet_about's pointer to the conventions to read before drawing."""
+    if isinstance(house_style, str) and house_style.strip():
+        return ("Follow house_style. For what it leaves open, keep to the "
+                "project's existing sheets, then to qet_drawing_guide, the "
+                "default standard.")
+    return ("No house style is known: read qet_drawing_guide before the first "
+            "add_element and follow it, except where the project's existing "
+            "sheets do otherwise: keep their conventions.")
+
+
 def tool_about() -> dict:
     """What this server and the QElectroTech it works with look like now."""
     info = assistant_info()
@@ -4580,6 +6057,7 @@ def tool_about() -> dict:
     }
     if info is None:
         out["found"] = False
+        out["drawing_standard"] = _drawing_standard(None)
         out["note"] = ("QElectroTech writes this file when an editor window opens; "
                        "start it once (a version with script buttons) to fill it in. "
                        "Until then folders are this server's own guess.")
@@ -4602,6 +6080,7 @@ def tool_about() -> dict:
         # them without being told by the user each time. No GUI field yet
         # -- QetSettings::setHouseStyle() is there for one if it is wanted.
         "house_style": info.get("house_style"),
+        "drawing_standard": _drawing_standard(info.get("house_style")),
         # One symbol per device role, the user's own choice: use these
         # paths with add_element / qet.addElement before searching.
         "standard_symbols": standard_symbols(info),
@@ -5140,9 +6619,12 @@ def tool_live_layout_check(folio: str | int = "current", style: str = "auto",
             folio_no = folio
         else:
             raise ValueError("'folio' is \"current\", \"all\" or a folio number counted from 1")
+        # No fix verification: live fixes are applied to the open project by
+        # script, and trying them on the snapshot would add two launches each.
         answer = tool_layout_check(str(binary), snap["path"], folio=folio_no, style=style,
                                    max_shift=max_shift, limit=limit,
-                                   elements_dir=elements_dir, timeout=timeout)
+                                   elements_dir=elements_dir, timeout=timeout,
+                                   verify_fixes=False)
         answer["checked"] = "the open project, as on screen (unsaved changes included)"
         # The moves in "fixes" are for qet_edit on a file; live, apply them
         # with qet_live_run_script (qet.moveElement), one undo step.
@@ -5593,7 +7075,13 @@ TOOLS = [
                         "needs one of the conductor's two terminals to carry only it, "
                         "and a conductor qet_conductors lists with an empty uuid has "
                         "none to give). A uuid names one wire, but set_conductor still "
-                        "changes its whole potential, as it does by terminal. "
+                        "changes its whole potential, as it does by terminal, "
+                        "unless \"scope\" is \"wire\" (default \"potential\"): then "
+                        "only the wire named changes, e.g. to hide the number "
+                        "(\"displaytext\": \"false\") on all but one wire of a "
+                        "potential, and its uuid works at a shared terminal too. "
+                        "qet_continuity reports a potential whose wires "
+                        "differ in number, colour, section or function. "
                         "set_conductor's \"property\" is one of " + ", ".join(CONDUCTOR_PROPERTIES) +
                         ". move_conductor_segment reroutes the drawn path itself rather "
                         "than a property of the potential -- addressed the same way (a "
@@ -5628,7 +7116,11 @@ TOOLS = [
                         "delete_conductor removes only the conductor on the named "
                         "terminal (which must carry exactly one). remove_folio shifts "
                         "later folio indexes down. set_folio takes one of " +
-                        ", ".join(FOLIO_PROPERTIES) + ". "
+                        ", ".join(FOLIO_PROPERTIES) + ", or \"custom\" in place of "
+                        "\"property\" and \"value\": an object of the title block's own "
+                        "fields, name to value ({\"checked\": \"AB\", \"rev1\": \"A\"}; "
+                        "lowercase letters, digits, - and _), which a template shows as "
+                        "%{checked}; null removes one, those not named stay. "
                         "Auto-numbering: add_autonum defines a named context of kind "
                         "conductor, element or folio from parts written "
                         "\"type[:value[:increase]]\" (e.g. [\"string:W\", \"unit:1:1\"]); "
@@ -5733,6 +7225,12 @@ TOOLS = [
                         "then embeds-if-needed and applies it in one call; a template literally "
                         "named \"default\" reads back as \"\" afterwards, since QElectroTech "
                         "treats the two as the same thing. "
+                        "set_title_block_template puts a template of your own in the "
+                        "project: \"xml\" is the whole <titleblocktemplate name=\"...\">, "
+                        "its logos inside it (<logos><logo name type=\"svg\" "
+                        "storage=\"xml\"><svg>...), and replaces one of the same name; "
+                        "with \"folio\", that folio shows it, and set_folio's "
+                        "\"template\" gives it to others. Returns the name. "
                         "duplicate_elements copies elements, with the conductors between "
                         "them, to a position (the top-left of the copied group's bounding "
                         "box; (0,0) keeps the source coordinates) on the same or another "
@@ -5747,7 +7245,11 @@ TOOLS = [
                         "that element; set_element_text takes " +
                         ", ".join(ELEMENT_TEXT_PROPERTIES) + ". A field bound with source "
                         "\"info\" follows set_label/set_info. Indexes shift on delete. "
-                        "Texts, shapes and images: add_text/add_shape/add_image return an "
+                        "Texts, shapes and images: add_text takes optional \"size\" "
+                        "(points), \"bold\" (true/false; left out beside another "
+                        "of the three, not bold) and \"align\" (" +
+                        ", ".join(TEXT_ALIGNS) + ": which part of the text x is, its left "
+                        "edge, middle or right edge). add_text/add_shape/add_image return an "
                         "index you can name as \"$id\", and the other text/shape/image "
                         "ops take it as \"index\". Indexes shift when one is added or "
                         "deleted; \"index\" also accepts the item's uuid (from the "
@@ -5782,6 +7284,22 @@ TOOLS = [
                         "its uuid (the field's own, looked up within the op's element) "
                         "-- a uuid still names the right item after an "
                         "earlier one is deleted. "
+                        "add_location_frame (folio, left, top, right, bottom, "
+                        "designation such as \"+CB\", optional description) draws the "
+                        "dash-dot frame round the symbols of one place, with the "
+                        "designation and the description under it inside its top-right "
+                        "corner, clear of the line. Give the frame room there: symbols "
+                        "are not checked. add_text_table (folio, x, y for its top-left "
+                        "corner, rows as a list of lists of strings, optional "
+                        "column_widths in px, row_height 20, header true) draws a ruled "
+                        "table with one text per cell; without column_widths each column "
+                        "fits its longest cell, and header puts a heavier rule under the "
+                        "first row. Example: {\"op\": \"add_text_table\", \"folio\": 0, "
+                        "\"x\": 40, \"y\": 60, \"rows\": [[\"Tag\", \"Part\"], [\"-Q1\", "
+                        "\"MCB 1P C10\"]]}. Both return the outer box (left, top, right, "
+                        "bottom), draw nothing if it is outside the drawing area or a text "
+                        "does not fit, and are several undo steps, one per shape, line "
+                        "style and text. "
                         "Tables: add_table places a BOM/nomenclature or summary table "
                         "(kind is \"nomenclature\" or \"summary\") built from a query "
                         "against a project database view -- run qet.query() (the "
@@ -6019,14 +7537,31 @@ TOOLS = [
                        "running through a symbol, overlapping symbols, symbols off the "
                        "10 px grid, crossings, two of the same symbol side by side "
                        "but a few pixels out of line, "
-                       "and symbol texts far from their symbol or on another side "
-                       "than its label. \"fixes\" is the list of "
+                       "symbol texts far from their symbol or on another side "
+                       "than its label, and what a drawing office would send back: "
+                       "anything within 10 px of the frame or in the title block "
+                       "(margin), texts (symbol, wire and cable texts) on texts, symbols' drawn lines, wires or frame lines "
+                       "(text_overlap), wires a few pixels apart that print as one "
+                       "(parallel_wires), symbols from libraries drawn at different "
+                       "scales (symbol_scale), devices with a tag but no "
+                       "description (missing_function), and wires showing the "
+                       "placeholder \"_\". \"fixes\" is the list of "
                        "move_element operations that removes the jogs, off-grid "
                        "symbols and crooked rows, one move per symbol, planned together: pass the whole "
                        "list to one qet_edit call (folio counted from 0, as qet_edit "
                        "counts; findings report \"folio\" counted from 1). Run it "
                        "after drawing, apply \"fixes\", run it again. "
-                       "One QElectroTech launch; read-only, nothing is saved.",
+                       "Fixes are tried on a temporary copy first: one that lowered "
+                       "the score is taken out (\"fix_dropped\"; planned moves a "
+                       "folio at a time, a finding's move with its folio's); one not tried "
+                       "(past verify_limit or verify_seconds, or its try failed) is "
+                       "marked \"fix_unverified\"; \"fixes_verified\" counts them. "
+                       "Read-only, "
+                       "nothing is saved; one QElectroTech launch, plus two per fix "
+                       "tried: each finding's own fix (up to verify_limit) first, then "
+                       "\"fixes\" once, and once a folio when that is worse; two more "
+                       "for a file with shapes saved without a uuid (verify_fixes "
+                       "false skips them all).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -6046,6 +7581,21 @@ TOOLS = [
                                          "counts them all"},
                 "elements_dir": {"type": "string"},
                 "timeout": {"type": "integer", "default": 180},
+                "verify_fixes": {"type": "boolean", "default": True,
+                                 "description": "try each fix on a temporary copy "
+                                                "and drop those that lower the score"},
+                "verify_limit": {"type": "integer", "default": 8,
+                                 "description": "the most findings' fixes to try; "
+                                                "later ones are marked fix_unverified"},
+                "verify_seconds": {"type": "number", "default": 60,
+                                   "description": "stop trying findings' own fixes "
+                                                  "after this long; the rest are marked "
+                                                  "fix_unverified. The planned moves "
+                                                  "(\"fixes\") are always tried as a "
+                                                  "whole; sorting out which folios' "
+                                                  "make it worse stops here too, and "
+                                                  "folios left untried lose theirs; "
+                                                  "verify_fixes=false skips all tries"},
             },
             "required": ["project"],
         },
@@ -6053,7 +7603,10 @@ TOOLS = [
                                                a.get("style", "auto"),
                                                a.get("max_shift", 40), a.get("limit", 50),
                                                a.get("elements_dir"),
-                                               a.get("timeout", 180)),
+                                               a.get("timeout", 180),
+                                               a.get("verify_fixes", True),
+                                               a.get("verify_limit", 8),
+                                               a.get("verify_seconds", 60)),
     },
     {
         "name": "qet_element_build",
@@ -6452,10 +8005,32 @@ TOOLS = [
                        "installation's own drawing conventions, in the user's words, "
                        "if they set any (qet.setHouseStyle()); null if not. Read "
                        "house_style and follow it, the same as any explicit "
-                       "instruction, before placing or wiring anything. "
+                       "instruction, before placing or wiring anything; if it "
+                       "is null, read qet_drawing_guide instead, before the "
+                       "first add_element. "
                        "Reads one file; changes nothing.",
         "inputSchema": {"type": "object", "properties": {}},
         "handler": lambda a: tool_about(),
+    },
+    {
+        "name": "qet_drawing_guide",
+        "description": "How to draw a schematic a drawing office would accept: the "
+                       "default standard (IEC 60617 / IEC 61082-1 / ISO 7200) as a "
+                       "checklist plus numbers. Read it before the first add_element "
+                       "when qet_about shows no house_style; a house style, then "
+                       "the project's existing sheets, always win over it. Sections: Checklist, Numbers, Sheet, Rails, "
+                       "Symbols, Tags, Wires (colour tables per region), Field "
+                       "wiring, Notes page, Title block, Finish. Reads one file; "
+                       "does not launch QElectroTech.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "section": {"type": "string",
+                            "description": "one section by name, e.g. \"Wires\"; leave "
+                                           "it out for the whole guide"},
+            },
+        },
+        "handler": lambda a: tool_drawing_guide(a.get("section")),
     },
     {
         "name": "qet_recording_list",

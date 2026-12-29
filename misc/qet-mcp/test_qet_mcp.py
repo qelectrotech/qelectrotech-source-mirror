@@ -70,6 +70,18 @@ COIL = "common://10_electric/10_allpole/310_relays_contactors_contacts/01_coils/
 SLAVE = ("common://10_electric/10_allpole/310_relays_contactors_contacts/"
          "02_contacts_cross_referencing/15_protection_contacts/contact_relais_nf_esclave.elmt")
 SHARED_UUID = "{11111111-2222-3333-4444-555555555555}"
+# A title block template of one's own: a logo and two custom fields.
+TEMPLATE = (
+    '<titleblocktemplate name="example"><information>Example Ltd</information>'
+    '<logos><logo name="logo" type="svg" storage="xml">'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">'
+    '<rect width="10" height="10"/></svg></logo></logos>'
+    '<grid rows="25;25;" cols="t50%;r100%;">'
+    '<logo row="0" col="0" name="l" resource="logo"/>'
+    '<field row="0" col="1" name="n"><value><translation lang="en">%{drawingno}'
+    '</translation></value></field>'
+    '<field row="1" col="1" name="c"><value><translation lang="en">%{checked}'
+    '</translation></value></field></grid></titleblocktemplate>')
 # The shipped "going/coming arrow" pair -- a folio-jump link, next_report on
 # one folio linked to previous_report on the next, one terminal each. Same
 # category of element as issue #974's custom "naechste_folie_rechts.elmt" /
@@ -183,7 +195,7 @@ class ToolRegistry(unittest.TestCase):
         "qet_script_install", "qet_script_list", "qet_script_read",
         "qet_script_remove", "qet_live_status", "qet_live_run_script",
         "qet_live_run_stored", "qet_live_command", "qet_live_show_folio",
-        "qet_live_undo_last", "qet_live_screenshot", "qet_about",
+        "qet_live_undo_last", "qet_live_screenshot", "qet_about", "qet_drawing_guide",
         "qet_recording_list", "qet_recording_read", "qet_recording_check",
         "qet_recording_remove", "qet_layout_check", "qet_live_new_project",
         "qet_live_open_project", "qet_live_switch_project", "qet_live_save_project",
@@ -548,6 +560,7 @@ class EditValidation(unittest.TestCase):
             "set_conductor_default": [f, {"op": "set_conductor_default", "folio": "$f",
                                           "property": "onetextperfolio", "value": "true"}],
             "embed_title_block_template": [{"op": "embed_title_block_template", "name": "default"}],
+            "set_title_block_template": [{"op": "set_title_block_template", "xml": TEMPLATE}],
             "duplicate_elements": el + [{"op": "duplicate_elements", "id": "d", "folio": "$f",
                                          "elements": ["$e"], "to_folio": "$f", "x": 50, "y": 50}],
             "number_element": el + [{"op": "number_element", "folio": "$f", "element": "$e"}],
@@ -583,6 +596,11 @@ class EditValidation(unittest.TestCase):
                                     "side": "below", "gap": 60}],
             "align_terminal": two + [{"op": "align_terminal", "folio": "$f", "element": "$e2",
                                       "terminal": 0, "to": "$e", "to_terminal": 1}],
+            "add_location_frame": [f, {"op": "add_location_frame", "folio": "$f", "left": 100,
+                                       "top": 100, "right": 300, "bottom": 200,
+                                       "designation": "+CB"}],
+            "add_text_table": [f, {"op": "add_text_table", "folio": "$f", "x": 40, "y": 60,
+                                   "rows": [["Tag"], ["-Q1"]]}],
         })
         self.assertEqual(set(samples), set(m.OPS),
                          "an op has no sample here: add one so it is exercised")
@@ -591,6 +609,87 @@ class EditValidation(unittest.TestCase):
                 script = self.build(ops)
                 self.assertIn("qet.save(", script)
                 self.assertIn(m.OPS[name][0] or "addFolio", script)
+
+    def need(self, script):
+        return set(json.loads(re.search(r"var need = (\[.*?\]);", script).group(1)))
+
+    def test_one_wire_or_the_potential(self):
+        """"scope": "wire" calls the one-wire method, by the uuid given or
+        the uuid of the wire on the terminal; without it nothing changes."""
+        U = "{11111111-2222-4333-8444-555555555555}"
+        E = "{aaaaaaaa-0000-4000-8000-000000000001}"
+        op = {"op": "set_conductor", "folio": 2, "conductor": U, "property": "num", "value": "7"}
+        end = {"op": "set_conductor", "folio": 2, "element": E, "terminal": 1,
+               "property": "num", "value": "7"}
+        s = self.build([{**op, "scope": "wire"}])
+        self.assertIn(f'var v0 = qet.setSingleConductorPropertyByUuid(2, "{U}", "num", "7");', s)
+        self.assertIn("setSingleConductorPropertyByUuid", self.need(s))
+        s = self.build([{**end, "scope": "wire"}])
+        self.assertIn(f'qet.setSingleConductorPropertyByUuid(2, qetMcpWireOn(0, 2, "{E}", 1), '
+                      '"num", "7")', s)
+        self.assertTrue({"conductorUuids", "conductorEnds"} <= self.need(s))
+        for plain in (op, end):
+            s = self.build([plain])
+            self.assertEqual(s, self.build([{**plain, "scope": "potential"}]))
+            self.assertIn("qet.setConductorProperty(2, ", s)
+            self.assertNotIn("setSingleConductorPropertyByUuid", s)
+        with self.assertRaisesRegex(ValueError, "unknown scope 'net'"):
+            self.build([{**op, "scope": "net"}])
+
+    def test_text_format(self):
+        """Any of size, bold and align calls the newer method, the others at
+        their default; none of them calls addText as before."""
+        op = {"op": "add_text", "folio": 0, "text": "T", "x": 1, "y": 2}
+        s = self.build([op])
+        self.assertIn('qet.addText(0, "T", 1, 2)', s)
+        self.assertNotIn("addFormattedText", s)
+        for extra, args in (({"size": 14.5}, '14.5, false, "left"'),
+                            ({"bold": True}, '0, true, "left"'),
+                            ({"align": "right"}, '0, false, "right"')):
+            with self.subTest(extra=extra):
+                s = self.build([{**op, **extra}])
+                self.assertIn(f'qet.addFormattedText(0, "T", 1, 2, {args})', s)
+                self.assertIn("addFormattedText", self.need(s))
+        for bad, why in (({"align": "middle"}, "unknown align"), ({"size": -1}, "size"),
+                         ({"size": 1001}, "size"), ({"size": "9"}, "must be a number"),
+                         ({"size": True}, "must be a number"), ({"bold": 1}, "true or false")):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, why):
+                    self.build([{**op, **bad}])
+
+    def test_template_from_xml(self):
+        s = self.build([{"op": "set_title_block_template", "xml": TEMPLATE}])
+        self.assertIn(f"qet.setTitleBlockTemplateXml({json.dumps(TEMPLATE)})", s)
+        self.assertIn("setTitleBlockTemplateXml", self.need(s))
+        s = self.build([{"op": "set_title_block_template", "xml": TEMPLATE, "folio": 3}])
+        self.assertIn(f"qet.setTitleBlockTemplateXml({json.dumps(TEMPLATE)}, 3)", s)
+        for bad, why in ((None, "as a string"), ("<a", "not well-formed"), ("<a/>", "with a name"),
+                         ("<titleblocktemplate/>", "with a name"),
+                         ('<titleblocktemplate name="default"/>', "another")):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, why):
+                    self.build([{"op": "set_title_block_template", "xml": bad}])
+
+    def test_custom_folio_fields(self):
+        op = {"op": "set_folio", "folio": 0}
+        s = self.build([{**op, "custom": {"checked": "AB", "sheet_no": 3, "old": None}}])
+        self.assertIn('qet.setFolioCustomProperties(0, {"checked": "AB", "sheet_no": 3, '
+                      '"old": null})', s)
+        self.assertIn("setFolioCustomProperties", self.need(s))
+        for bad, why in ((None, "non-empty object"), ({}, "non-empty object"),
+                         ({"Drawing No": "1"}, "lowercase"), ({"a\n": "1"}, "lowercase"),
+                         ({"title": "T"}, 'set it as "property"'), ({"folio-id": 1}, "every title block"),
+                         ({"a": True}, "must be a string"), ({"a": ["1"]}, "must be a string")):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, why):
+                    self.build([{**op, "custom": bad}])
+        with self.assertRaisesRegex(ValueError, "not both"):
+            self.build([{**op, "custom": {"a": "1"}, "property": "title", "value": "T"}])
+
+    def test_an_edit_without_the_newer_ops_runs_on_an_older_build(self):
+        newer = {"setSingleConductorPropertyByUuid", "addFormattedText",
+                 "setTitleBlockTemplateXml", "setFolioCustomProperties"}
+        self.assertFalse(newer & self.need(self.build([{"op": "add_folio"}])))
 
     def test_unknown_op(self):
         with self.assertRaisesRegex(ValueError, "unknown op"):
@@ -1785,6 +1884,134 @@ class LayoutOpsValidation(unittest.TestCase):
         self.assertIn(f'qetMcpAlign(0, ["{self.A}", "{self.B}"], "center", "")', s)
 
 
+class FrameAndTableOps(unittest.TestCase):
+    """add_location_frame and add_text_table: where their lines and texts
+    go, and what they refuse, without QElectroTech."""
+
+    FRAME = {"op": "add_location_frame", "folio": 0, "left": 100, "top": 80,
+             "right": 400, "bottom": 300, "designation": "+CB"}
+    TABLE = {"op": "add_text_table", "folio": 0, "x": 40, "y": 60,
+             "rows": [["Tag", "Part"], ["-Q1", "MCB 1P C10"], ["-K1", ""]]}
+
+    def plan(self, op):
+        script = m._build_script([op], "/tmp/x.qet")
+        call = re.search(r"var v0 = qetMcpDraw\(0, (.*)\);", script).group(1)
+        return json.loads(call)
+
+    def bad(self, op, needle):
+        with self.assertRaises(ValueError) as cm:
+            m._build_script([op], "/tmp/x.qet")
+        self.assertIn(needle, str(cm.exception))
+
+    def test_frame_is_one_dashdot_rectangle(self):
+        p = self.plan(self.FRAME)
+        self.assertEqual(p["box"], [100, 80, 400, 300])
+        self.assertEqual(p["shapes"], [{"shape": "rectangle", "at": [100, 80, 400, 300],
+                                        "set": {"line-style": "dashdot"}}])
+
+    def test_frame_texts_are_in_the_top_right_corner_clear_of_the_line(self):
+        p = self.plan({**self.FRAME, "description": "Control box"})
+        self.assertEqual([t["text"] for t in p["texts"]], ["+CB", "Control box"])
+        for t in p["texts"]:
+            l, top, r, b = t["box"]
+            self.assertTrue(t["right"])
+            self.assertEqual((l, r), (104, 396))
+            self.assertGreaterEqual(top, 84)
+            self.assertLessEqual(b, 296)
+        self.assertEqual(p["texts"][0]["box"][1], 84)
+        self.assertEqual(p["texts"][1]["box"][1], 84 + m.FRAME_LINE_PITCH)
+
+    def test_frame_without_a_description_has_one_text(self):
+        for op in (self.FRAME, {**self.FRAME, "description": ""}):
+            self.assertEqual([t["text"] for t in self.plan(op)["texts"]], ["+CB"])
+
+    def test_table_rules(self):
+        p = self.plan({**self.TABLE, "column_widths": [50, 120], "row_height": 25})
+        self.assertEqual(p["box"], [40, 60, 210, 135])
+        self.assertEqual([s["at"] for s in p["shapes"]],
+                         [[40, 60, 210, 60], [40, 85, 210, 85],
+                          [40, 110, 210, 110], [40, 135, 210, 135],
+                          [40, 60, 40, 135], [90, 60, 90, 135], [210, 60, 210, 135]])
+        self.assertEqual({s["shape"] for s in p["shapes"]}, {"line"})
+
+    def test_table_header_is_a_heavier_rule_under_the_first_row(self):
+        heavy = [s["at"][1] for s in self.plan(self.TABLE)["shapes"] if s["set"]]
+        self.assertEqual(heavy, [80])
+        plain = self.plan({**self.TABLE, "header": False})["shapes"]
+        self.assertFalse(any(s["set"] for s in plain))
+
+    def test_table_texts_are_padded_inside_their_cells(self):
+        p = self.plan({**self.TABLE, "column_widths": [50, 120]})
+        self.assertEqual([t["text"] for t in p["texts"]],
+                         ["Tag", "Part", "-Q1", "MCB 1P C10", "-K1"])   # none for ""
+        cell = p["texts"][3]
+        l, top, r, b = (v + s * m.TEXT_MARGIN for v, s in zip(cell["box"], (1, 1, -1, -1)))
+        self.assertEqual((l, r), (94, 206))               # 4 px from the rules at 90, 210
+        self.assertEqual((top, b), (81, 99))              # between the rules at 80, 100
+        self.assertTrue(cell["middle"])
+
+    def test_columns_without_widths_are_left_to_the_measured_sizes(self):
+        """Across, such a plan counts column lines; qetMcpDraw puts them
+        where the measured texts need them."""
+        p = self.plan(self.TABLE)
+        self.assertEqual(p["fit"], {"x": 40, "columns": 2, "grid": m.LAYOUT_GRID})
+        self.assertEqual(p["box"], [0, 60, 2, 120])
+        self.assertEqual([s["at"] for s in p["shapes"]][-3:],
+                         [[0, 60, 0, 120], [1, 60, 1, 120], [2, 60, 2, 120]])
+        self.assertEqual([(t["box"][0], t["box"][2]) for t in p["texts"]],
+                         [(0, 1), (1, 2), (0, 1), (1, 2), (0, 1)])
+        self.assertNotIn("fit", self.plan({**self.TABLE, "column_widths": [50, 120]}))
+
+    def test_frame_refusals(self):
+        self.bad({**self.FRAME, "right": 100}, "left < right")
+        self.bad({**self.FRAME, "bottom": 10}, "top < bottom")
+        self.bad({**self.FRAME, "bottom": 100}, "need 34")
+        self.bad({**self.FRAME, "bottom": 120, "description": "Control box"}, "need 52")
+        self.bad({**self.FRAME, "designation": " "}, "'designation' is empty")
+        self.bad({**self.FRAME, "designation": "+A\n+B"}, "one line of text")
+        self.bad({**self.FRAME, "description": 5}, "one line of text")
+        self.bad({k: v for k, v in self.FRAME.items() if k != "designation"},
+                 "missing 'designation'")
+        for value in ("100", True, None, float("nan"), float("inf"), "$f"):
+            with self.subTest(left=value):
+                self.bad({**self.FRAME, "left": value}, "'left' must be a number")
+
+    def test_table_refusals(self):
+        for rows in ([], "Tag", [[]], ["Tag"], None):
+            with self.subTest(rows=rows):
+                self.bad({**self.TABLE, "rows": rows}, "non-empty list of rows")
+        self.bad({**self.TABLE, "rows": [["a", "b"], ["c"]]}, "row 1 has 1 cell(s) and row 0 has 2")
+        self.bad({**self.TABLE, "rows": [["a", 10]]}, "row 0, column 1 must be a string")
+        self.bad({**self.TABLE, "rows": [["a"]] * (m.TABLE_CELLS_MAX + 1)}, "at most")
+        for widths in ([50], [50, 0], [50, "60"], [50, True], 50):
+            with self.subTest(widths=widths):
+                self.bad({**self.TABLE, "column_widths": widths}, "list of 2 number(s) > 0")
+        self.bad({**self.TABLE, "row_height": 0}, "'row_height' must be > 0")
+        self.bad({**self.TABLE, "header": "yes"}, "'header' must be true or false")
+
+    def test_the_result_is_a_box_that_no_op_takes_as_an_item(self):
+        """{left, ...} passed on as an index would be read as item 0, and
+        so would its [0], which is undefined."""
+        for ref in ("$cb", "$cb[0]"):
+            with self.subTest(ref=ref), \
+                    self.assertRaisesRegex(ValueError, "names a frame or table"):
+                m._build_script([{**self.FRAME, "id": "cb"},
+                                 {"op": "delete_shape", "folio": 0, "index": ref}],
+                                "/tmp/x.qet")
+
+    def test_the_helpers_methods_are_needed_only_when_used(self):
+        def need(op):
+            script = m._build_script([op], "/tmp/x.qet")
+            return json.loads(re.search(r"var need = (\[.*?\]);", script).group(1))
+        self.assertTrue(m._HELPER_NEEDS["qetMcpDraw"] <= set(need(self.TABLE)))
+        self.assertNotIn("texts", need({"op": "add_folio"}))
+
+    def test_documented_in_the_schema(self):
+        text = m._BY_NAME["qet_edit"]["inputSchema"]["properties"]["operations"]["description"]
+        for name in m._DRAWING_PLANS:
+            self.assertIn(name, text)
+
+
 class ElementSearch(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -2657,6 +2884,35 @@ class DiffContracts(unittest.TestCase):
         d = m.tool_diff(self.qet(self.folio() + strip("X1", 2)), self.qet(self.folio() + strip("X1", 3)))
         self.assertEqual(d["terminal_strips"]["changed"],
                          [{"item": "I L X1", "changed": {"terminals": [2, 3]}}])
+
+    def test_custom_fields_templates_and_a_wires_look(self):
+        """What a title block shows of its own, the templates in the project,
+        and a wire's drawn colour and hidden number are part of the diff; an
+        empty custom field and one at its default are not a change."""
+        def side(custom, templates, **wire):
+            return self.qet(
+                f'<diagram uuid="{self.D}"><properties>{custom}</properties><conductors>'
+                f'{self.wire(self.A, self.B, uuid=self.C, **wire)}</conductors></diagram>'
+                f'<titleblocktemplates>{templates}</titleblocktemplates>')
+        a = side('<property name="checked">AB</property>',
+                 '<titleblocktemplate name="t" x="1" y="2"/><titleblocktemplate name="old"/>')
+        same = side('<property name="checked">AB</property><property name="rev1"></property>',
+                    '<titleblocktemplate y="2" x="1" name="t"> </titleblocktemplate>'
+                    '<titleblocktemplate name="old"/>', displaytext="1", color="#000000")
+        b = side('<property name="checked">CD</property>',
+                 '<titleblocktemplate name="t" x="1" y="3"/><titleblocktemplate name="new"/>',
+                 displaytext="0", color="#0000FF")
+        d = m.tool_diff(a, same)
+        self.assertEqual(d["folios"]["changed"], [])
+        self.assertEqual(d["conductors"]["changed"], [])
+        self.assertEqual(d["title_block_templates"], {"added": [], "removed": [], "changed": []})
+        d = m.tool_diff(a, b)
+        self.assertEqual(d["folios"]["changed"][0]["changed"],
+                         {"custom": [{"checked": "AB"}, {"checked": "CD"}]})
+        self.assertEqual(d["conductors"]["changed"][0]["changed"],
+                         {"displaytext": ["1", "0"], "line_color": ["#000000", "#0000ff"]})
+        self.assertEqual(d["title_block_templates"],
+                         {"added": ["new"], "removed": ["old"], "changed": ["t"]})
 
 
 class Diff(unittest.TestCase):
@@ -4206,7 +4462,7 @@ class NeighbourAndTextLayoutRules(unittest.TestCase):
         self.assertEqual(self.findings([holder]), [])
 
     def test_a_text_far_from_its_symbol(self):
-        el = self.symbol_with_texts(self.LABEL_LEFT, ("composite", "", (10, 95, 40, 105)))
+        el = self.symbol_with_texts(self.LABEL_LEFT, ("composite", "", (10, 95, 40, 112)))
         r = self.folio([el])
         [f] = [f for f in r["findings"] if f["rule"] in self.RULES]
         self.assertEqual((f["rule"], f["text"], f["gap"], f["source"]),
@@ -4216,6 +4472,1085 @@ class NeighbourAndTextLayoutRules(unittest.TestCase):
         self.assertEqual(r["dirty_symbols"], set())
         a = m._layout_answer([r], "auto", 50)
         self.assertEqual(a["summary"]["texts_far_from_symbols"], 1)
+
+
+def _two_term(uuid, x, y, span=60, label="", texts=None, linktype="simple", w=40):
+    """A vertical two-terminal symbol for the sheet rules: terminals at
+    y -/+ span/2, facing north and south."""
+    sym = _sym(uuid, x, y, w=w, h=span + 20, label=label)
+    sym["linktype"] = linktype
+    sym["tpos"] = [{"x": x, "y": y - span / 2, "facing": "n"},
+                   {"x": x, "y": y + span / 2, "facing": "s"}]
+    if texts is not None:           # None: as a build without text boxes
+        sym["texts"] = texts
+    return sym
+
+
+def _stext(index, info, left, top, right, bottom, source="info"):
+    """A symbol text as elementTextGeometry reports it (padding included)."""
+    return {"index": index, "source": source, "info": info,
+            "box": {"left": left, "top": top, "right": right, "bottom": bottom}}
+
+
+def UNROTATED(*texts, size=9.0):
+    """The file's word that these free texts are drawn unrotated."""
+    return {"free_texts_unrotated": {(round(float(t["x"]), 1), round(float(t["y"]), 1)): size
+                                     for t in texts}}
+
+
+A4_BORDER = {"columns": "17", "column-width": "60", "rows": "8", "row-height": "80",
+             "display-columns": "true", "display-rows": "true"}
+
+
+class SheetLayoutRules(unittest.TestCase):
+    """margin, text_overlap, parallel_wires, symbol_scale, missing_function and
+    wire_number_placeholder (MCP-DRAWING-QUALITY Q1), on made-up geometry."""
+
+    RULES = ("margin", "text_overlap", "parallel_wires", "symbol_scale",
+             "missing_function", "wire_number_placeholder")
+
+    def folio(self, elements=(), conductors=(), **extra):
+        return m._layout_folio({"folio": 0, "elements": list(elements),
+                                "conductors": list(conductors), **extra}, 40)
+
+    def findings(self, *a, **k):
+        return [f for f in self.folio(*a, **k)["findings"] if f["rule"] in self.RULES]
+
+    def rules(self, *a, **k):
+        return sorted(f["rule"] for f in self.findings(*a, **k))
+
+    # -- the drawing area
+    def test_drawing_area_from_the_border(self):
+        self.assertEqual(m._drawing_area(A4_BORDER), (25.0, 25.0, 1045.0, 665.0))
+        hidden = dict(A4_BORDER, **{"display-rows": "false", "display-columns": "false"})
+        self.assertEqual(m._drawing_area(hidden), (5.0, 5.0, 1045.0, 665.0))
+        self.assertIsNone(m._drawing_area(None))
+        self.assertIsNone(m._drawing_area({"columns": "x"}))
+
+    # -- margin
+    def test_symbol_near_the_edge_is_flagged_and_dirty(self):
+        # the drawing (terminals at x 40, 6 px either side), not the
+        # declared box, is what must stay 10 px inside x 25
+        r = self.folio([_two_term("A", 40, 300)], border=A4_BORDER)
+        [f] = [f for f in r["findings"] if f["rule"] == "margin"]
+        self.assertEqual((f["what"], f["edge"]), ("symbol", "w"))
+        self.assertIn("A", r["dirty_symbols"])
+
+    def test_clear_of_the_edge_is_not(self):
+        self.assertEqual(self.rules([_two_term("A", 100, 300)], border=A4_BORDER), [])
+        # a declared box reaching the edge is room for texts, not drawing
+        self.assertEqual(self.rules([_two_term("A", 50, 300, w=80)], border=A4_BORDER), [])
+
+    def test_free_text_into_the_title_block(self):
+        t = {"index": 0, "uuid": "{t}", "x": 40, "y": 640, "text": "line one\nline two"}
+        r = self.folio(border=A4_BORDER, texts=[t], shapes=[], **UNROTATED(t))
+        [f] = r["findings"]
+        self.assertEqual((f["rule"], f["what"], f["edge"]), ("margin", "free text", "outside"))
+        self.assertEqual((r["items"], r["dirty_items"]), (1, {"{t}"}))
+
+    def test_shape_box_is_read_without_its_pad(self):
+        # a rectangle drawn from x 33, 8 px in: reported from 33 - 6.5 = 26.5
+        sh = {"index": 0, "uuid": "{s}", "name": "rectangle", "left": 26.5, "top": 33.5,
+              "right": 1016.5, "bottom": 526.5}
+        [f] = self.findings(border=A4_BORDER, shapes=[sh])
+        self.assertEqual((f["rule"], f["what"], f["edge"]), ("margin", "shape", "w"))
+        sh["left"] = 83.5
+        self.assertEqual(self.findings(border=A4_BORDER, shapes=[sh]), [])
+
+    def test_no_border_no_margin_rule(self):
+        self.assertEqual(self.rules([_two_term("A", 0, 0)]), [])
+
+    # -- text_overlap
+    def test_label_and_function_drawn_apart_do_not_overlap(self):
+        """Real boxes of -Q1 on the 2026-12-28 drawing: the item boxes
+        overlap by their padding, the glyphs do not."""
+        texts = [_stext(0, "label", 122, 74, 151, 96), _stext(1, "function", 122, 86, 198.5, 105)]
+        self.assertEqual(self.rules([_two_term("Q", 110, 90, label="-Q1", texts=texts)]), [])
+
+    def test_two_texts_on_top_of_each_other(self):
+        texts = [_stext(0, "label", 122, 74, 151, 96), _stext(1, "function", 122, 78, 198, 100)]
+        [f] = self.findings([_two_term("Q", 110, 90, label="-Q1", texts=texts)])
+        self.assertEqual((f["rule"], f["over"]), ("text_overlap", "text"))
+
+    def test_text_across_another_symbols_body(self):
+        a = _two_term("A", 100, 100, label="-A", texts=[
+            _stext(0, "label", 110, 90, 140, 112), _stext(1, "function", 110, 100, 200, 120)])
+        b = _two_term("B", 160, 100, label="-B", texts=[_stext(0, "label", 170, 90, 200, 112),
+                                                        _stext(1, "function", 170, 120, 220, 140)])
+        found = self.findings([a, b])
+        self.assertIn(("text_overlap", "symbol"), [(f["rule"], f.get("over")) for f in found])
+
+    def test_texts_inside_a_module_are_not_on_it(self):
+        """A module with terminals round its edge encloses two symbols; their
+        labels are inside the module's drawing, which is a frame."""
+        module = _sym("M", 300, 300, w=300, h=300, label="-A1", terminals=4)
+        module["tpos"] = [{"x": 160, "y": 300, "facing": "w"}, {"x": 440, "y": 300, "facing": "e"},
+                          {"x": 300, "y": 160, "facing": "n"}, {"x": 300, "y": 440, "facing": "s"}]
+        inner = [_two_term(u, x, 300, label="-" + u,
+                           texts=[_stext(0, "label", x + 12, 284, x + 40, 306),
+                                  _stext(1, "function", x + 12, 296, x + 80, 315)])
+                 for u, x in (("K1", 220), ("K2", 340))]
+        self.assertEqual([f for f in self.findings([module] + inner)
+                          if f["rule"] == "text_overlap"], [])
+
+    def test_text_in_a_neighbours_declared_box_but_off_its_body_is_fine(self):
+        """Terminal blocks 20 px apart: the number sits in the next block's
+        declared box, clear of what is drawn."""
+        a = _two_term("A", 170, 500, span=20, w=20, linktype="terminal",
+                      texts=[_stext(0, "designation", 174, 486, 187, 504)])
+        b = _two_term("B", 190, 500, span=20, w=20, linktype="terminal")
+        self.assertEqual(self.rules([a, b]), [])
+
+    def test_frame_label_on_the_frame_line(self):
+        sh = {"index": 0, "uuid": "{f}", "name": "rectangle", "left": 23.5, "top": 19.5,
+              "right": 1016.5, "bottom": 551.5}           # drawn 30,26 - 1010,545
+        t = {"index": 0, "uuid": "{t}", "x": 880, "y": 532, "text": "+CB  Control box"}
+        found = self.findings(texts=[t], shapes=[sh], **UNROTATED(t))
+        self.assertEqual([(f["rule"], f["over"]) for f in found], [("text_overlap", "shape line")])
+        t["y"] = 30                                        # inside the corner
+        self.assertEqual(self.findings(texts=[t], shapes=[sh], **UNROTATED(t)), [])
+
+    # -- text_overlap on drawn lines (elementOutline, conductorTextGeometry,
+    #    cableTextGeometry), the faults of the 2026-12-28 control box
+    @staticmethod
+    def _coil(x=300, y=300, texts=None):
+        """A relay coil: terminals 60 px apart, a 40 x 20 box drawn round
+        its middle, which the terminals' box does not tell."""
+        coil = _two_term("K", x, y, label="-K1", w=80, texts=texts)
+        l, t, r, b = x - 20, y - 10, x + 20, y + 10
+        coil["outline"] = [[x, y - 30, x, t], [x, b, x, y + 30],
+                           [l, t, r, t], [r, t, r, b], [r, b, l, b], [l, b, l, t]]
+        return coil
+
+    def test_a_symbols_text_touching_its_own_drawing(self):
+        """-K1's function written left of the coil, its last letter on the
+        box (rev 7): the glyphs end at x 280, the box starts there."""
+        def inked(t, l, tp, r, b):
+            t["box"]["ink"] = {"left": l, "top": tp, "right": r, "bottom": b}
+            return t
+        touching = self._coil(texts=[_stext(0, "label", 324, 296, 352, 318),
+                                     inked(_stext(1, "function", 228, 284, 284, 302),
+                                           232, 289, 280, 296)])
+        found = self.findings([touching])
+        self.assertEqual([(f["rule"], f["over"], f["element"], f["text_a"]) for f in found],
+                         [("text_overlap", "symbol line", "K", {"element": "K", "text": 1})])
+        self.assertIn("K", self.folio([touching])["dirty_symbols"])
+        clear = self._coil(texts=[_stext(0, "label", 324, 296, 352, 318),
+                                  inked(_stext(1, "function", 222, 284, 278, 302),
+                                        226, 289, 274, 296)])
+        self.assertEqual(self.findings([clear]), [])
+        # an estimated box (an older build) touching the line is within
+        # the estimate's error
+        estimated = self._coil(texts=[_stext(0, "label", 324, 296, 352, 318),
+                                      _stext(1, "function", 228, 284, 284, 302)])
+        self.assertEqual(self.findings([estimated]), [])
+
+    def test_a_number_written_inside_its_own_box_is_fine(self):
+        """A terminal's number drawn in its box, its ink clear of the edges."""
+        t = _stext(0, "label", 287.5, 285.5, 312.5, 316)
+        t["box"]["ink"] = {"left": 294, "top": 295, "right": 306, "bottom": 304}
+        blk = _two_term("X", 300, 300, span=40, w=20, linktype="terminal", texts=[t])
+        blk["outline"] = [[291, 290, 309, 290], [309, 290, 309, 310],
+                          [309, 310, 291, 310], [291, 310, 291, 290]]
+        self.assertEqual(self.findings([blk]), [])
+
+    def test_the_measured_ink_is_used_over_the_estimate(self):
+        """A small turned terminal number left of the terminal's line
+        (m_000.qet, X3:62): its item box reaches the line, its ink does
+        not. Without the ink, the estimate would report it."""
+        def blk(ink):
+            t = _stext(0, "label", 284, 280, 310, 320)
+            if ink:
+                t["box"]["ink"] = {"left": 287, "top": 290, "right": 293, "bottom": 310}
+            b = _two_term("X", 300, 300, span=60, w=20, linktype="terminal", texts=[t])
+            b["outline"] = [[300, 270, 300, 330]]
+            return b
+        self.assertEqual(self.findings([blk(True)]), [])
+        self.assertEqual([f["over"] for f in self.findings([blk(False)])], ["symbol line"])
+
+    def test_guide_lines_of_a_symbol_drawn_round_others(self):
+        """A panel layout drawn as one symbol round the devices
+        (tableau_domestique.qet): its dotted guide line runs behind their
+        labels."""
+        panel = _sym("P", 300, 300, w=300, h=300, label="", terminals=4)
+        panel["tpos"] = [{"x": 160, "y": 300, "facing": "w"}, {"x": 440, "y": 300, "facing": "e"},
+                         {"x": 300, "y": 160, "facing": "n"}, {"x": 300, "y": 440, "facing": "s"}]
+        panel["outline"] = [[262, 150, 262, 450]]
+        inner = _two_term("K1", 220, 300, label="-K1",
+                          texts=[_stext(0, "label", 232, 284, 270, 306)])
+        self.assertEqual([f for f in self.findings([panel, inner])
+                          if f["rule"] == "text_overlap"], [])
+
+    def test_a_symbols_text_written_across_its_own_drawing(self):
+        """A function centred on the coil, both sides of the box through
+        it: centred inside the drawing, but not lying inside it."""
+        coil = self._coil()
+        coil["texts"] = [_stext(1, "function", 266, 291, 334, 309)]
+        coil["texts"][0]["box"]["ink"] = {"left": 270, "top": 296, "right": 330, "bottom": 303}
+        self.assertEqual([f["over"] for f in self.findings([coil])], ["symbol line"])
+
+    def test_a_symbols_text_on_its_box_inside_its_leads(self):
+        """The function on the coil box's top edge: inside the reach of the
+        terminal leads, still on a line."""
+        coil = self._coil()
+        coil["texts"] = [_stext(1, "function", 286, 281, 314, 300)]
+        coil["texts"][0]["box"]["ink"] = {"left": 290, "top": 286, "right": 310, "bottom": 294}
+        self.assertEqual([f["over"] for f in self.findings([coil])], ["symbol line"])
+
+    def test_a_word_touching_its_table_cell_from_inside(self):
+        """A table drawn as one symbol: a word fills its cell and touches
+        its lines from inside, which is how such tables are drawn."""
+        tbl = _two_term("T", 300, 300, span=40, w=100, texts=[_stext(0, "label", 255, 282, 345, 318)])
+        tbl["texts"][0]["box"]["ink"] = {"left": 259.5, "top": 289.5, "right": 340.5, "bottom": 310.5}
+        tbl["outline"] = [[260, 290, 340, 290], [340, 290, 340, 310],
+                          [340, 310, 260, 310], [260, 310, 260, 290]]
+        self.assertEqual(self.findings([tbl]), [])
+        # a rule through the middle of it is not
+        tbl["outline"].append([260, 300, 340, 300])
+        self.assertEqual([f["over"] for f in self.findings([tbl])], ["symbol line"])
+
+    def test_one_potential_printing_one_number_twice(self):
+        """Two wires leaving one terminal along a shared stretch, both
+        showing 12 in the same place: one number on paper."""
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        b = _wire("B", "S", "U", [(100, 50), (100, 150), (200, 150)])
+        b["ends"] = ["S terminal 1", "U terminal 0"]
+        for w in (a, b):
+            w["num"] = "12"
+            w["tbox"] = {"left": 103, "top": 95, "right": 115, "bottom": 104}
+        self.assertEqual(self.findings(conductors=[a, b]), [])
+        b["tbox"] = {"left": 108, "top": 98, "right": 120, "bottom": 107}   # half on it
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
+        b["tbox"] = {"left": 103, "top": 95, "right": 115, "bottom": 104}
+        b["num"] = "13"                                       # another number
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
+
+    def test_a_wire_number_on_a_picture_only_symbol(self):
+        """A symbol made of a picture has no lines: its body is used."""
+        pic = _two_term("P", 300, 300, w=60)
+        pic["outline"] = []
+        w = _wire("W", "Q", "R", [(250, 200), (250, 400)])
+        w["tbox"] = {"left": 295, "top": 295, "right": 310, "bottom": 304}
+        self.assertEqual([(f["over"], f["element"]) for f in self.findings([pic], conductors=[w])],
+                         [("symbol", "P")])
+
+    def test_a_line_through_a_thin_text(self):
+        """A "-" 2 px tall in its box, a line struck through its middle."""
+        blk = _two_term("X", 300, 300, span=40, w=20, linktype="terminal",
+                        texts=[_stext(0, "label", 290, 290, 310, 310)])
+        blk["texts"][0]["box"]["ink"] = {"left": 296, "top": 299, "right": 304, "bottom": 301}
+        blk["outline"] = [[291, 290, 309, 290], [309, 290, 309, 310],
+                          [309, 310, 291, 310], [291, 310, 291, 290]]
+        self.assertEqual(self.findings([blk]), [])
+        blk["outline"].append([291, 300, 309, 300])
+        self.assertEqual([f["over"] for f in self.findings([blk])], ["symbol line"])
+
+    def test_a_text_that_draws_nothing_on_a_new_build(self):
+        """Spaces in a fixed width: the build measures no ink, so nothing
+        is there to overlap; an older build's estimate stays."""
+        t = _stext(0, "function", 200, 290, 300, 310)
+        t["measured"] = True
+        sym = _two_term("S", 250, 300, texts=[t])
+        w = _wire("W", "Q", "R", [(270, 200), (270, 400)])
+        self.assertIsNone(m._glyphs(m._text_boxes([t])[0][3]))
+        self.assertEqual(self.findings([sym], conductors=[w]), [])
+        t.pop("measured")
+        self.assertIsNotNone(m._glyphs(m._text_boxes([t])[0][3]))
+        self.assertEqual([f["over"] for f in self.findings([sym], conductors=[w])], ["wire"])
+
+    def test_a_slanted_text_is_left_out(self):
+        """A text at 45 degrees: its box's corners are empty on paper."""
+        coil = self._coil()
+        coil["texts"] = [_stext(1, "function", 266, 291, 334, 309)]
+        coil["texts"][0]["box"]["ink"] = {"left": 270, "top": 296, "right": 330, "bottom": 303}
+        coil["texts"][0]["box"]["slanted"] = True
+        self.assertEqual(self.findings([coil]), [])
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104, "slanted": True}
+        b = _wire("B", "U", "V", [(80, 100), (200, 100)])
+        self.assertEqual(self.findings(conductors=[a, b]), [])
+
+    def test_wire_and_cable_texts_in_the_title_block(self):
+        w = _wire("W", "A", "B", [(500, 300), (500, 600)])
+        w["tbox"] = {"left": 503, "top": 662, "right": 520, "bottom": 672}
+        cable = [{"cable": "{c}", "part": "{p}", "what": "type",
+                  "left": 600, "top": 660, "right": 640, "bottom": 668}]
+        r = self.folio(conductors=[w], border=A4_BORDER, cable_texts=cable)
+        found = sorted((f["what"], f.get("conductor") or f.get("cable"))
+                       for f in r["findings"] if f["rule"] == "margin")
+        self.assertEqual(found, [("cable text", "{c}"), ("wire text", "W")])
+        self.assertIn("W", r["dirty_wires"])
+
+    def test_a_wire_of_the_same_potential_further_on_still_strikes(self):
+        """A-B's number crossed by C-D, joined to it only through B-C."""
+        ab = _wire("AB", "A", "B", [(100, 50), (100, 150)])
+        ab["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
+        bc = _wire("BC", "B", "C", [(300, 50), (300, 150)])
+        bc["ends"] = ["B terminal 0", "C terminal 0"]
+        ab["ends"] = ["A terminal 1", "B terminal 0"]
+        cd = _wire("CD", "C", "D", [(80, 100), (200, 100)])
+        cd["ends"] = ["C terminal 0", "D terminal 0"]
+        self.assertEqual([(f["over"], f["conductor"]) for f in
+                          self.findings(conductors=[ab, bc, cd])], [("wire", "CD")])
+
+    def test_a_thin_text_struck_through_or_printed_twice(self):
+        """A "-" 1.5 px tall: a wire through it, or a second "-" on it."""
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 103, "top": 99, "right": 109, "bottom": 100.5}
+        b = _wire("B", "U", "V", [(80, 99.75), (200, 99.75)])
+        self.assertEqual([(f["over"], f["conductor"]) for f in
+                          self.findings(conductors=[a, b])], [("wire", "B")])
+        b["path"] = [{"x": 300, "y": 50}, {"x": 300, "y": 150}]
+        b["tbox"] = {"left": 103.5, "top": 99, "right": 109.5, "bottom": 100.5}
+        b["num"] = "x"
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
+
+    def test_a_wire_number_dragged_onto_its_own_wire(self):
+        """Beside its wire, grazing it: fine. Across its middle: struck out."""
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 99.5, "top": 95, "right": 120, "bottom": 104}
+        self.assertEqual(self.findings(conductors=[a]), [])
+        a["tbox"] = {"left": 92, "top": 95, "right": 108, "bottom": 104}
+        self.assertEqual([(f["over"], f["conductor"]) for f in self.findings(conductors=[a])],
+                         [("wire", "A")])
+
+    def test_a_thin_text_inside_another_symbols_body(self):
+        """A "-" under 1 px tall in the middle of another symbol's body."""
+        other = _two_term("B", 300, 300, w=40)
+        own = _two_term("A", 200, 300, texts=[_stext(0, "function", 280, 290, 320, 310)])
+        own["texts"][0]["box"]["ink"] = {"left": 295, "top": 299.2, "right": 305, "bottom": 300.1}
+        self.assertEqual([(f["over"], f["element"]) for f in self.findings([own, other])],
+                         [("symbol", "B")])
+
+    def test_unresolved_ends_are_no_shared_terminal(self):
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["ends"] = ["?", "T terminal 0"]
+        a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
+        b = _wire("B", "U", "V", [(80, 100), (200, 100)])
+        b["ends"] = ["?", "V terminal 0"]
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["wire"])
+
+    def test_a_wire_number_struck_out_by_another_wire(self):
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
+        b = _wire("B", "U", "V", [(80, 100), (200, 100)])
+        found = self.findings(conductors=[a, b])
+        self.assertEqual([(f["over"], f["text_a"], f["conductor"]) for f in found],
+                         [("wire", {"conductor": "A"}, "B")])
+        # a wire joined to it (a branch from its terminal) grazing its edge
+        # is not; through its middle it is
+        b["ends"] = ["S terminal 1", "V terminal 0"]
+        b["path"] = [{"x": 80, "y": 96}, {"x": 200, "y": 96}]
+        self.assertEqual(self.findings(conductors=[a, b]), [])
+        b["path"] = [{"x": 80, "y": 100}, {"x": 200, "y": 100}]
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["wire"])
+
+    def test_a_text_on_a_slanted_or_round_line(self):
+        self.assertTrue(m._line_touches((0, 0), (100, 100), (45, 45, 60, 50)))
+        self.assertFalse(m._line_touches((0, 0), (100, 100), (60, 10, 90, 30)))
+        self.assertTrue(m._line_touches((0, 0), (0, 100), (0.5, 40, 20, 50)))     # 0.5 px off
+        self.assertFalse(m._line_touches((0, 0), (0, 100), (2.5, 40, 20, 50)))
+
+    def test_a_wire_text_on_a_frame_line(self):
+        """The incoming supply's "RD" ending on the frame's left line (rev 7)."""
+        sh = {"index": 0, "uuid": "{f}", "name": "rectangle", "left": 83.5, "top": 33.5,
+              "right": 1016.5, "bottom": 526.5}           # drawn 90,40 - 1010,520
+        w = _wire("W", "A", "B", [(80, 50), (110, 50)])
+        w["tbox"] = {"left": 77, "top": 38, "right": 89.5, "bottom": 48}
+        r = self.folio(conductors=[w], shapes=[sh])
+        found = [f for f in r["findings"] if f["rule"] == "text_overlap"]
+        self.assertEqual([(f["over"], f["text_a"], f["shape"]) for f in found],
+                         [("shape line", {"conductor": "W"}, "{f}")])
+        self.assertIn("W", r["dirty_wires"])
+        w["tbox"] = {"left": 60, "top": 38, "right": 72, "bottom": 48}
+        self.assertEqual(self.findings(conductors=[w], shapes=[sh]), [])
+
+    def test_a_cable_text_on_a_field_devices_outline(self):
+        """"3G flex" ending on the dashed box drawn round -M1 (rev 8, first
+        try): a cable's text, another symbol's drawing."""
+        pump = _two_term("M", 190, 610, label="-M1", w=100)
+        pump["outline"] = [[155, 571, 235, 571], [235, 571, 235, 640],
+                           [235, 640, 155, 640], [155, 640, 155, 571]]
+        cable = [{"cable": "{c}", "part": "{p}", "what": "label",
+                  "left": 145, "top": 540, "right": 168, "bottom": 553},
+                 {"cable": "{c}", "part": "{p}", "what": "type",
+                  "left": 133, "top": 556, "right": 169, "bottom": 570.5}]
+        r = self.folio([pump], cable_texts=cable)
+        found = [f for f in r["findings"] if f["rule"] == "text_overlap"]
+        self.assertEqual([(f["over"], f["text_a"], f["element"]) for f in found],
+                         [("symbol line", {"cable": "{c}", "what": "type"}, "M")])
+        self.assertIn("M", r["dirty_symbols"])
+        cable[1]["bottom"] = 567
+        self.assertEqual(self.findings([pump], cable_texts=cable), [])
+
+    def test_a_wire_text_beside_a_terminal_is_not_on_the_symbol(self):
+        """"WH" next to -S1's terminal 2 (rev 8): in the terminals' box, off
+        every line the switch draws."""
+        sw = _two_term("S", 900, 330, label="-S1")
+        sw["outline"] = [[900, 300, 900, 318], [900, 342, 900, 360], [900, 318, 910, 340]]
+        w = _wire("W", "S", "P", [(900, 360), (900, 400)])
+        w["tbox"] = {"left": 902, "top": 352, "right": 911, "bottom": 368}
+        self.assertEqual(self.findings([sw], conductors=[w]), [])
+        w["tbox"] = {"left": 902, "top": 335, "right": 911, "bottom": 351}      # on the blade
+        self.assertEqual([f["over"] for f in self.findings([sw], conductors=[w])],
+                         ["symbol line"])
+
+    def test_an_older_build_reports_none_of_them(self):
+        """Without elementOutline(), conductorTextGeometry() and
+        cableTextGeometry() the check reads as before."""
+        coil = self._coil(texts=[_stext(1, "function", 228, 284, 284, 302)])
+        coil.pop("outline")
+        w = _wire("W", "A", "B", [(80, 50), (110, 50)])
+        sh = {"index": 0, "uuid": "{f}", "name": "rectangle", "left": 83.5, "top": 33.5,
+              "right": 1016.5, "bottom": 526.5}
+        self.assertEqual(self.findings([coil], conductors=[w], shapes=[sh]), [])
+
+    def test_hidden_headers_give_their_room_to_the_drawing_area(self):
+        border = dict(A4_BORDER, **{"display-rows": "false", "display-columns": "false"})
+        self.assertEqual(m._drawing_area(border), (5.0, 5.0, 1045.0, 665.0))
+        self.assertEqual(m._drawing_area(A4_BORDER), (25.0, 25.0, 1045.0, 665.0))
+        near_right = _two_term("A", 1010, 300)
+        self.assertEqual(self.rules([near_right], border=border), [])
+
+    def test_a_line_drawn_with_any_pen_is_a_line(self):
+        # the reported box is the line, 6 px and half the pen either side:
+        # pens of 1, 2, 4 and 0.5 px
+        for pen_box in ((493.5, 506.5), (493.0, 507.0), (492.0, 508.0), (493.75, 506.25)):
+            sh = {"index": 0, "uuid": "{l}", "name": "line", "left": pen_box[0], "top": 93.5,
+                  "right": pen_box[1], "bottom": 306.5}
+            box, lines = m._shape_parts(sh)
+            self.assertEqual(lines, [((500.0, 100.0), (500.0, 300.0))], pen_box)
+            self.assertIsNotNone(box)
+
+    def test_the_saved_type_beats_a_translated_name(self):
+        sh = {"index": 0, "uuid": "{r}", "name": "eines Rechtecks", "left": 93.5, "top": 93.5,
+              "right": 306.5, "bottom": 306.5}
+        self.assertEqual(m._shape_parts(sh)[1], [])
+        self.assertEqual(len(m._shape_parts(sh, kind="Rectangle")[1]), 4)
+        line = {"index": 1, "uuid": "{l}", "name": "une ligne", "left": 493.5, "top": 93.5,
+                "right": 506.5, "bottom": 306.5}
+        self.assertEqual(m._shape_parts(line, kind="Line")[1], [((500.0, 100.0), (500.0, 300.0))])
+        t = {"index": 0, "uuid": "{t}", "x": 250, "y": 280, "text": "in a corner"}
+        self.assertEqual(self.rules(texts=[t], shapes=[sh], shape_types={"{r}": "Rectangle"},
+                                    **UNROTATED(t)), ["text_overlap"])
+
+    def test_a_pictogram_past_the_edge(self):
+        """No terminals, no texts: only its declared box, only when past."""
+        pic = _sym("P", 60, 300, w=60, h=60, terminals=0)
+        pic["tpos"] = []
+        self.assertEqual(self.rules([pic], border=A4_BORDER), [])        # 30..90: near
+        pic = _sym("P", 40, 300, w=60, h=60, terminals=0)
+        pic["tpos"] = []
+        self.assertEqual(self.rules([pic], border=A4_BORDER), ["margin"])  # 10..70: past
+
+    def test_a_symbol_with_no_terminals_is_judged_by_its_texts(self):
+        # declared box 20..100, reaching past the edge at x 25
+        holder = _sym("H", 60, 300, w=80, h=80, label="", terminals=0)
+        holder["tpos"] = []
+        holder["texts"] = [_stext(0, "label", 60, 290, 90, 310)]
+        self.assertEqual(self.rules([holder], border=A4_BORDER), [])
+        holder["texts"] = [_stext(0, "label", 22, 290, 60, 310)]
+        self.assertEqual(self.rules([holder], border=A4_BORDER), ["margin"])
+
+    def test_a_turned_shape_draws_no_axis_lines(self):
+        sh = {"index": 0, "uuid": "{r}", "name": "rectangle", "left": 93.5, "top": 93.5,
+              "right": 306.5, "bottom": 306.5}
+        self.assertEqual(len(m._shape_parts(sh)[1]), 4)
+        self.assertEqual(m._shape_parts(sh, turned=True)[1], [])
+        t = {"index": 0, "uuid": "{t}", "x": 250, "y": 280, "text": "in a corner"}
+        self.assertEqual(self.rules(texts=[t], shapes=[sh], **UNROTATED(t)), ["text_overlap"])
+        self.assertEqual(self.rules(texts=[t], shapes=[sh], turned_shapes=["{r}"],
+                                    **UNROTATED(t)), [])
+
+    def test_rotated_or_unknown_free_text_is_left_out(self):
+        """A text rotated 90 degrees reports another corner, which the file
+        does not list as unrotated; with no file read, none is checked."""
+        sh = {"index": 0, "uuid": "{f}", "name": "rectangle", "left": 23.5, "top": 19.5,
+              "right": 1016.5, "bottom": 551.5}
+        t = {"index": 0, "uuid": "{t}", "x": 880, "y": 532, "text": "+CB  Control box"}
+        self.assertEqual(self.findings(texts=[t], shapes=[sh], free_texts_unrotated={}), [])
+        self.assertEqual(self.findings(texts=[t], shapes=[sh]), [])
+
+    def test_a_smaller_font_is_narrower(self):
+        t = {"index": 0, "uuid": "{t}", "x": 920, "y": 300, "text": "x" * 26}
+        # 9 pt: 920 + 5 + 26 * 4.5 = 1042, past 1035 (1045 less the margin);
+        # 6 pt: 920 + 5 + 26 * 3 = 1003
+        self.assertEqual(self.rules(border=A4_BORDER, texts=[t], shapes=[], **UNROTATED(t)),
+                         ["margin"])
+        self.assertEqual(self.rules(border=A4_BORDER, texts=[t], shapes=[],
+                                    **UNROTATED(t, size=6)), [])
+
+    def test_free_text_across_a_wire(self):
+        t = {"index": 0, "uuid": "{t}", "x": 80, "y": 90, "text": "a note"}
+        w = _wire("W", "A", "B", [(100, 50), (100, 150)])
+        found = self.findings(conductors=[w], texts=[t], shapes=[], **UNROTATED(t))
+        self.assertEqual([(f["rule"], f["over"]) for f in found], [("text_overlap", "wire")])
+
+    # -- parallel_wires
+    def test_one_potential_drawn_twice_five_px_apart(self):
+        """The rev 6 case: a wire from -Q3 drawn 5 px off the rail -Q3 feeds."""
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        w2 = _wire("W2", "A", "D", [(150, 205), (400, 205)])
+        w2["ends"][0] = w1["ends"][0]                       # both from A terminal 1
+        [f] = self.findings(conductors=[w1, w2])
+        self.assertEqual((f["rule"], f["distance"], f["same_potential"]),
+                         ("parallel_wires", 5.0, True))
+
+    def test_other_potentials_only_when_they_print_as_one(self):
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        harness = _wire("W2", "C", "D", [(150, 205), (400, 205)])
+        self.assertEqual(self.findings(conductors=[w1, harness]), [])
+        touching = _wire("W3", "E", "F", [(150, 202), (400, 202)])
+        [f] = self.findings(conductors=[w1, touching])
+        self.assertEqual((f["distance"], f["same_potential"]), (2.0, False))
+
+    def test_wires_on_one_rail_or_a_grid_step_apart_are_fine(self):
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        rail = _wire("W2", "A", "D", [(150, 200), (400, 200)])
+        rail["ends"][0] = w1["ends"][0]                     # one potential
+        self.assertEqual(self.findings(conductors=[w1, rail]), [])
+        apart = _wire("W3", "C", "D", [(150, 210), (400, 210)])
+        self.assertEqual(self.findings(conductors=[w1, apart]), [])
+
+    def test_other_potentials_on_top_of_each_other(self):
+        """ArduinoLCD.qet: two signals share x 430 for 130 px and print as
+        one wire."""
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        w2 = _wire("W2", "C", "D", [(150, 200), (400, 200)])
+        [f] = self.findings(conductors=[w1, w2])
+        self.assertEqual((f["rule"], f["distance"], f["same_potential"]),
+                         ("parallel_wires", 0.0, False))
+
+    def test_short_side_by_side_run_is_fine(self):
+        w1 = _wire("W1", "A", "B", [(100, 200), (300, 200)])
+        w2 = _wire("W2", "C", "D", [(295, 205), (400, 205)])     # 5 px of overlap
+        self.assertEqual(self.findings(conductors=[w1, w2]), [])
+
+    # -- symbol_scale
+    def test_one_symbol_at_another_scale(self):
+        syms = [_two_term(u, 100 + 60 * i, 300, span=40, label="-" + u) for i, u in enumerate("ABCD")]
+        syms.append(_two_term("BIG", 400, 300, span=60, label="-K2"))
+        r = self.folio(syms)
+        [f] = [f for f in r["findings"] if f["rule"] == "symbol_scale"]
+        self.assertEqual((f["severity"], f["element"], f["span"], f["usual"]),
+                         ("info", "BIG", 60.0, 40.0))
+        self.assertNotIn("BIG", r["dirty_symbols"])       # info: not scored
+
+    def test_untagged_items_do_not_set_the_usual_scale(self):
+        syms = [_two_term(u, 100 + 60 * i, 300, span=60, label="-" + u) for i, u in enumerate("ABC")]
+        syms += [_two_term(f"m{i}", 100 + 20 * i, 500, span=20) for i in range(9)]
+        self.assertEqual([f for f in self.findings(syms) if f["rule"] == "symbol_scale"], [])
+
+    def test_one_family_and_terminal_blocks_are_fine(self):
+        syms = [_two_term(u, 100 + 60 * i, 300, label="-" + u, texts=None)
+                for i, u in enumerate("ABCD")]
+        syms += [_two_term(f"X{i}", 400 + 20 * i, 500, span=20, w=20, linktype="terminal",
+                           label=f"-X1:{i}") for i in range(4)]
+        self.assertEqual([f for f in self.findings(syms) if f["rule"] == "symbol_scale"], [])
+
+    def test_too_few_symbols_to_compare(self):
+        self.assertEqual(self.findings([_two_term("A", 100, 300, span=40, label="-A"),
+                                        _two_term("B", 200, 300, span=80, label="-B")]), [])
+
+    # -- missing_function
+    def test_tag_with_nothing_else(self):
+        texts = [_stext(0, "label", 122, 74, 151, 96), _stext(1, "", 80, 50, 90, 60, source="text")]
+        [f] = self.findings([_two_term("A", 110, 90, label="-Q1", texts=texts)])
+        self.assertEqual((f["rule"], f["label"]), ("missing_function", "-Q1"))
+
+    def test_tag_with_function_or_left_out(self):
+        texts = [_stext(0, "label", 122, 74, 151, 96), _stext(1, "function", 122, 86, 198, 105)]
+        cases = [_two_term("A", 110, 90, label="-Q1", texts=texts),
+                 _two_term("S", 110, 300, label="-K1", linktype="slave",
+                           texts=[_stext(0, "label", 122, 284, 151, 306)]),
+                 _two_term("U", 300, 300, label="", texts=[])]
+        unread = _two_term("R", 300, 500, label="-K9")       # an older build: no text boxes
+        self.assertEqual(self.findings(cases + [unread]), [])
+
+    def test_an_empty_function_field_says_nothing(self):
+        """A field bound to an unset function draws only its padding."""
+        empty = _two_term("E", 110, 90, label="-K1",
+                          texts=[_stext(0, "label", 122, 74, 151, 96),
+                                 _stext(1, "function", 122, 96, 130, 107)])
+        self.assertEqual(self.rules([empty]), ["missing_function"])
+        shown = _two_term("E", 110, 90, label="-K1",
+                          texts=[_stext(0, "label", 122, 74, 151, 96),
+                                 _stext(1, "function", 122, 96, 180, 115)])
+        self.assertEqual(self.rules([shown]), [])
+
+    def test_a_symbol_with_a_text_group_is_not_judged(self):
+        sym = _two_term("G", 110, 90, label="-K1", texts=[_stext(0, "label", 122, 74, 151, 96)])
+        self.assertEqual(self.rules([sym]), ["missing_function"])
+        self.assertEqual(self.rules([sym], grouped_elements=["G"]), [])
+
+    # -- wire_number_placeholder
+    def test_placeholder_number_is_info_and_does_not_lower_the_score(self):
+        w = _wire("W", "A", "B", [(100, 100), (100, 200)])
+        w.update(num="_", shown="true")
+        r = self.folio(conductors=[w])
+        self.assertEqual([f["rule"] for f in r["findings"]], ["wire_number_placeholder"])
+        self.assertEqual(r["dirty_wires"], set())
+        w["shown"] = "false"
+        self.assertEqual(self.folio(conductors=[w])["findings"], [])
+
+    # -- score
+    def test_free_items_weigh_in_only_when_there_are_some(self):
+        base = self.folio([_two_term("A", 100, 300)])
+        self.assertEqual(m._layout_answer([base], "iec", 50)["score"], 100)
+        t = {"index": 0, "uuid": "{t}", "x": 40, "y": 640, "text": "into the title block"}
+        r = self.folio([_two_term("A", 100, 300)], border=A4_BORDER, texts=[t], shapes=[],
+                       **UNROTATED(t))
+        self.assertEqual(m._layout_answer([r], "iec", 50)["score"], 80)
+
+
+class SheetFacts(unittest.TestCase):
+    """What the layout check reads from the saved file."""
+
+    def test_unrotated_texts_fonts_and_groups_per_folio(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "p.qet"
+            p.write_text(
+                '<project>'
+                '<diagram order="2"><inputs><input x="5" y="6" rotation="0" text="b"/>'
+                '</inputs></diagram>'
+                '<diagram order="1"><inputs>'
+                '<input x="10" y="20" rotation="0" font="Sans Serif,7,-1,5,0,0,0,0,0,0" text="a"/>'
+                '<input x="30" y="40" rotation="90" text="up"/>'
+                '<input x="50" y="60" rotation="0" text_width="200" text="wrapped"/></inputs>'
+                '<elements><element uuid="{e1}"><texts_groups><texts_group/></texts_groups>'
+                '</element><element uuid="{e2}"><texts_groups/></element></elements>'
+                '<shapes><shape uuid="{s1}" type="Rectangle"><transform rotation="45"/></shape>'
+                '<shape uuid="{s2}"><transform rotation="90"/></shape>'
+                '<shape uuid="{s3}"><transform rotation="0" skewX="10"/></shape>'
+                '<shape uuid="{s4}"/></shapes>'
+                '</diagram></project>', encoding="utf-8")
+            f = m._sheet_facts(str(p))
+        self.assertEqual(f[0], {"texts": {(10.0, 20.0): 7.0}, "grouped": ["{e1}"],
+                                "turned": ["{s1}", "{s3}"], "types": {"{s1}": "Rectangle"}})
+        self.assertEqual(f[1], {"texts": {(5.0, 6.0): 9.0}, "grouped": [], "turned": [],
+                                "types": {}})
+        self.assertEqual(m._sheet_facts("/nonexistent.qet"), {})
+
+    def test_a_qetz_is_read_with_the_tools_binary(self):
+        seen = []
+        def as_qet(path, binary=None):
+            seen.append(binary)
+            raise ValueError("no binary")
+        with mock.patch.object(m, "_as_qet", as_qet):
+            self.assertEqual(m._sheet_facts("p.qetz", "/opt/qet"), {})
+        self.assertEqual(seen, ["/opt/qet"])
+
+    def test_a_qetz_is_read_through_its_qet(self):
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d) / "p.qet"
+            q.write_text('<project><diagram order="1"><inputs>'
+                         '<input x="1" y="2" rotation="0" text="a"/></inputs></diagram>'
+                         '</project>', encoding="utf-8")
+            z = Path(d) / "p.qetz"
+            z.write_bytes(b"PK\x03\x04 not xml")
+            with mock.patch.object(m, "_as_qet",
+                                   lambda path, binary=None: q if str(path) == str(z) else path):
+                f = m._sheet_facts(str(z))
+        self.assertEqual(f[0]["texts"], {(1.0, 2.0): 9.0})
+
+
+class LayoutFixVerification(unittest.TestCase):
+    """Fixes are tried on a copy; one that lowers the score is dropped."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.qet = Path(self.tmp.name) / "p.qet"
+        self.qet.write_text("<project><diagram/></project>", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_check(self, first, scores, **kw):
+        """first: the answer of the check itself; scores: what each try
+        scores, keyed by the first op of the edit."""
+        tries = []
+
+        def check(binary, project, *a):
+            if project == str(self.qet):
+                return first
+            last = tries[-1]
+            return last if isinstance(last, dict) else {"ok": True, "score": last}
+
+        def edit(binary, project, ops, output, **k):
+            tries.append(scores[ops[0]["op"] + ops[0].get("element", "")])
+            Path(output).write_text("x", encoding="utf-8")
+            return {"ok": True}
+        with mock.patch.object(m, "_layout_check", check), mock.patch.object(m, "tool_edit", edit):
+            return m.tool_layout_check("qet", str(self.qet), **kw), tries
+
+    def answer(self):
+        move = {"op": "move_element", "folio": 0, "element": "A", "dx": 3, "dy": 0}
+        return {"ok": True, "score": 90, "fixes": [move],
+                "findings": [{"rule": "avoidable_bend", "fix": dict(move)},
+                             {"rule": "crossing_at_symbol",
+                              "fix": {"op": "route_conductors", "folio": 0, "conductors": ["a"]}},
+                             {"rule": "extra_bends",
+                              "fix": {"op": "route_conductor", "folio": 0, "conductor": "b"}}]}
+
+    def test_a_fix_that_lowers_the_score_is_dropped(self):
+        r, tries = self.run_check(self.answer(), {"move_elementA": 100, "route_conductors": 85,
+                                                  "route_conductor": 90})
+        self.assertEqual(len(tries), 3)
+        self.assertEqual(len(r["fixes"]), 1)
+        crossing, bends = r["findings"][1], r["findings"][2]
+        self.assertNotIn("fix", crossing)
+        self.assertEqual(crossing["fix_dropped"], {"score_after": 85})
+        self.assertEqual(bends["fix_score_after"], 90)
+        self.assertEqual(r["fixes_verified"], {"score_before": 90, "tried": 3, "dropped": 1,
+                                               "fixes_score_after": 100})
+
+    def test_planned_moves_that_lower_it_are_all_dropped(self):
+        r, _ = self.run_check(self.answer(), {"move_elementA": 80, "route_conductors": 95,
+                                              "route_conductor": 95})
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual(len(r["fixes_dropped"]), 1)
+        self.assertEqual(r["findings"][0]["fix_dropped"], {"score_after": 80})
+
+    def test_limit_and_switch_off(self):
+        r, tries = self.run_check(self.answer(), {"move_elementA": 100, "route_conductors": 95,
+                                                  "route_conductor": 95}, verify_limit=1)
+        self.assertTrue(r["findings"][2]["fix_unverified"])
+        self.assertEqual(len(tries), 2)
+        self.assertEqual(r["fixes_verified"]["unverified"], 1)
+        r, tries = self.run_check(self.answer(), {}, verify_fixes=False)
+        self.assertEqual(tries, [])
+        self.assertNotIn("fixes_verified", r)
+
+    def test_time_budget(self):
+        """Out of time: the planned moves (tried first) are still verified,
+        each finding's own fix is kept unverified."""
+        r, tries = self.run_check(self.answer(), {"move_elementA": 100}, verify_seconds=0)
+        self.assertEqual(len(tries), 1)
+        self.assertTrue(all(f.get("fix_unverified") for f in r["findings"][1:]))
+
+    def test_a_try_that_cannot_run_keeps_the_fix_unverified(self):
+        r, _ = self.run_check(self.answer(), {"move_elementA": None, "route_conductors": None,
+                                              "route_conductor": None})
+        self.assertEqual(len(r["fixes"]), 1)
+        self.assertEqual(r["fixes_verified"]["unverified"], 3)   # the moves, two routes
+        self.assertTrue(all(f.get("fix_unverified") for f in r["findings"][1:]))
+        self.assertEqual(r["fixes_verified"]["dropped"], 0)
+
+    def test_planned_moves_whose_try_fails_are_marked(self):
+        r, _ = self.run_check(self.answer(), {"move_elementA": None, "route_conductors": 95,
+                                              "route_conductor": 95})
+        self.assertEqual(len(r["fixes"]), 1)
+        self.assertTrue(r["findings"][0]["fix_unverified"])
+
+    def test_worse_before_rounding_or_with_more_warnings_is_dropped(self):
+        a = self.answer()
+        a["summary"] = {"score_exact": 90.2, "warnings": 3, "crossings": 1}
+        same_round = {"ok": True, "score": 90, "summary": {"score_exact": 90.05, "warnings": 3,
+                                                           "crossings": 1}}
+        more_crossings = {"ok": True, "score": 90, "summary": {"score_exact": 90.2,
+                                                               "warnings": 3, "crossings": 2}}
+        better = {"ok": True, "score": 91, "summary": {"score_exact": 90.6, "warnings": 2,
+                                                       "crossings": 1}}
+        r, _ = self.run_check(a, {"move_elementA": better, "route_conductors": same_round,
+                                  "route_conductor": more_crossings})
+        self.assertEqual(len(r["fixes"]), 1)
+        self.assertIn("fix_dropped", r["findings"][1])
+        self.assertIn("fix_dropped", r["findings"][2])
+
+    def test_fewer_warnings_do_not_pay_for_more_crossings(self):
+        a = self.answer()
+        a["summary"] = {"score_exact": 90.0, "warnings": 5, "crossings": 1}
+        trade = {"ok": True, "score": 90, "summary": {"score_exact": 90.0, "warnings": 3,
+                                                      "crossings": 2}}
+        r, _ = self.run_check(a, {"move_elementA": 95, "route_conductors": trade,
+                                  "route_conductor": 95})
+        self.assertIn("fix_dropped", r["findings"][1])
+
+    def test_a_move_that_splits_a_row_is_worse(self):
+        a = self.answer()
+        a["findings"].append({"rule": "neighbours_out_of_line", "after_fixes": True})
+        a["summary"] = {"score_exact": 90.0, "warnings": 4, "crossings": 0}
+        split = {"ok": True, "score": 90, "summary": {"score_exact": 90.0, "warnings": 4,
+                                                      "crossings": 0}}
+        r, _ = self.run_check(a, {"move_elementA": split, "route_conductors": 95,
+                                  "route_conductor": 95})
+        self.assertEqual(r["fixes"], [])
+
+    def test_a_route_fix_is_judged_with_the_rows_the_moves_split_counted(self):
+        """Its re-check plans the same moves, so those rows are counted
+        again: the route fix that removes a warning is not worse."""
+        a = self.answer()
+        a["summary"] = {"score_exact": 90.0, "warnings": 10, "crossings": 0,
+                        "rows_split_by_fixes": 2}
+        one_less = {"ok": True, "score": 90, "summary": {"score_exact": 90.0, "warnings": 9,
+                                                         "crossings": 0}}
+        r, _ = self.run_check(a, {"move_elementA": 95, "route_conductors": one_less,
+                                  "route_conductor": 95})
+        self.assertNotIn("fix_dropped", r["findings"][1])
+
+    def test_rows_split_past_the_limit_count(self):
+        a = self.answer()                       # no after_fixes finding in the list
+        a["summary"] = {"score_exact": 90.0, "warnings": 4, "crossings": 0,
+                        "rows_split_by_fixes": 1, "neighbours_out_of_line": 1}
+        split = {"ok": True, "score": 90, "summary": {"score_exact": 90.0, "warnings": 4,
+                                                      "crossings": 0}}
+        r, _ = self.run_check(a, {"move_elementA": split, "route_conductors": 95,
+                                  "route_conductor": 95})
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual((r["summary"]["warnings"], r["summary"]["neighbours_out_of_line"]),
+                         (3, 0))
+
+    def moves_check(self, moves, bad, shapes_without_uuid=False, resaved=None,
+                    fail=lambda ops: False, extra=(), warnings=0, own_split=0, same_score=False, score_of=None,
+                    first_more=None, tick=0, **kw):
+        """Planned moves only; a try is worse when it holds a move in bad, and
+        does not run when fail(ops) says so."""
+        first = {"ok": True, "score": 90,
+                 "summary": {"score_exact": 90.0, "warnings": warnings, "crossings": 0},
+                 "fixes": moves, "findings": [{"rule": "avoidable_bend", "fix": dict(mv)}
+                                              for mv in moves] + list(extra)}
+        for k, v in (first_more or {}).items():
+            if k == "summary":
+                first["summary"].update(v)
+            else:
+                first[k] = v
+        tries = []
+        now = [0.0]
+
+        def check(binary, project, *a):
+            if project == str(self.qet):
+                return first
+            if project.endswith("resaved.qet"):
+                return resaved
+            return tries[-1]
+
+        def edit(binary, project, ops, output, **k):
+            now[0] += tick
+            hit = sum(mv.get("element") in bad for mv in ops)
+            score = (first["score"] if same_score else 95) - 15 * hit
+            if score_of:
+                score = score_of([mv.get("element") for mv in ops])
+            tries.append({"ok": True, "score": score,
+                          "summary": {"score_exact": float(score),
+                                      "warnings": warnings + own_split, "crossings": 0,
+                                      "rows_split_by_fixes": own_split}})
+            if fail([mv.get("element") for mv in ops]):
+                return {"ok": False}
+            Path(output).write_text("x", encoding="utf-8")
+            return {"ok": True}
+
+        def resave(binary, project, output, *a):
+            output.write_text("x", encoding="utf-8")
+            return True
+        with mock.patch.object(m, "_layout_check", check), \
+                mock.patch.object(m, "tool_edit", edit), \
+                mock.patch.object(m, "_resave", resave), \
+                mock.patch.object(m, "_shapes_without_uuid",
+                                  lambda *a: shapes_without_uuid), \
+                mock.patch.object(m.time, "monotonic",
+                                  (lambda: now[0]) if tick else m.time.monotonic):
+            return m.tool_layout_check("qet", str(self.qet), **kw), tries
+
+    @staticmethod
+    def move(folio, element):
+        return {"op": "move_element", "folio": folio, "element": element, "dx": 3, "dy": 0}
+
+    def test_one_bad_move_drops_only_its_folio_s_move(self):
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
+        r, _ = self.moves_check(moves, {"B"})
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A", "C"])
+        self.assertEqual([mv["element"] for mv in r["fixes_dropped"]], ["B"])
+        self.assertEqual([("fix" in f, "fix_dropped" in f) for f in r["findings"]],
+                         [(True, False), (False, True), (True, False)])
+        self.assertEqual(r["fixes_verified"]["dropped"], 1)
+
+    def test_a_folio_s_moves_stay_together(self):
+        """Moves planned together on one folio (a row snapped as one) are
+        kept or dropped together: one try, nothing split."""
+        moves = [self.move(0, e) for e in "ABCD"]
+        r, tries = self.moves_check(moves, {"C"})
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual(len(r["fixes_dropped"]), 4)
+        self.assertEqual(len(tries), 1)
+
+    def test_a_lone_bad_move_is_dropped_without_another_try(self):
+        r, tries = self.moves_check([self.move(0, "A")], {"A"})
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual(len(tries), 1)
+
+    def test_a_dropped_move_says_what_its_own_try_scored(self):
+        """The whole plan, with two bad moves, scores 65; each bad folio
+        tried with the good ones scores 80."""
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C"), self.move(3, "D")]
+        r, _ = self.moves_check(moves, {"B", "D"})
+        self.assertEqual(r["fixes_verified"]["fixes_score_after"], 95)
+        self.assertEqual([f.get("fix_dropped") for f in r["findings"]],
+                         [None, {"score_after": 80}, None, {"score_after": 80}])
+
+    def test_moves_out_of_time_are_dropped_untried(self):
+        """The whole plan is tried first whatever the time and scored worse;
+        folios left to sort out after the deadline are part of that worse
+        set, so they are not returned, and are told apart from proven ones."""
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        r, tries = self.moves_check(moves, {"B"}, verify_seconds=0)
+        self.assertEqual(len(tries), 1)
+        self.assertEqual(r["fixes"], [])
+        self.assertEqual([f["fix_dropped"] for f in r["findings"]],
+                         [{"untried": True}, {"untried": True}])
+        self.assertEqual((r["fixes_verified"]["dropped"],
+                          r["fixes_verified"]["dropped_untried"]), (0, 2))
+        self.assertIsNone(r["fixes_verified"]["fixes_score_after"])
+
+    def test_a_folio_whose_try_cannot_run_is_dropped_untried(self):
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
+        # B's own try fails; the whole plan's (with A) runs
+        r, _ = self.moves_check(moves, {"A"}, fail=lambda e: "B" in e and "A" not in e)
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["C"])
+        self.assertEqual(r["findings"][1]["fix_dropped"], {"untried": True})
+        self.assertEqual(r["fixes_verified"]["fixes_score_after"], 95)
+
+    def test_each_folio_is_judged_against_the_moves_kept(self):
+        """A alone: 95. A and B: 92, better than the drawing's 90 but worse
+        than A alone, so B goes."""
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        r, _ = self.moves_check(moves, set(), score_of=self._ab_scores())
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A"])
+        self.assertEqual(r["findings"][1]["fix_dropped"], {"score_after": 92})
+
+    @staticmethod
+    def _ab_scores():
+        seen = []
+
+        def score(e):
+            seen.append(e)
+            if len(seen) == 1:
+                return 85               # the whole plan, first: worse
+            return 95 if e == ["A"] else 92
+        return score
+
+    def test_a_try_s_own_split_rows_do_not_count_against_it(self):
+        r, _ = self.moves_check([self.move(0, "A"), self.move(1, "B")], set(),
+                                own_split=1, same_score=True)
+        self.assertEqual(len(r["fixes"]), 2)
+        self.assertEqual(r["fixes_verified"]["tried"], 1)
+
+    def test_a_row_only_a_dropped_move_split_goes(self):
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        rows = [{"rule": "neighbours_out_of_line", "folio": 1, "elements": ["A", "X"],
+                 "after_fixes": True},
+                {"rule": "neighbours_out_of_line", "folio": 2, "elements": ["B", "Y"],
+                 "after_fixes": True}]
+        r, _ = self.moves_check(moves, {"A"}, extra=rows, warnings=2)
+        kept = [f["elements"] for f in r["findings"] if f.get("after_fixes")]
+        self.assertEqual(kept, [["B", "Y"]])
+        self.assertEqual(r["summary"]["warnings"], 1)
+        self.assertEqual(r["summary"]["rows_split_by_fixes"], 1)
+
+    def test_a_row_past_the_limit_on_a_dropped_folio_goes(self):
+        """Folio 2's moves split a row not shown (past the limit) and are
+        dropped, folio 1's are kept: the row is no longer counted."""
+        moves = [self.move(0, "A"), self.move(1, "B")]
+        more = {"summary": {"warnings": 1, "neighbours_out_of_line": 1,
+                            "rows_split_by_fixes": 1},
+                "truncated": 1, "_split_rows": [(2, ["B", "Y"])]}
+        r, _ = self.moves_check(moves, {"B"}, own_split=1, first_more=more)
+        self.assertEqual([mv["element"] for mv in r["fixes"]], ["A"])
+        self.assertEqual((r["summary"]["warnings"], r["summary"]["neighbours_out_of_line"],
+                          r["summary"]["rows_split_by_fixes"]), (0, 0, 0))
+        self.assertNotIn("truncated", r)
+        self.assertNotIn("_split_rows", r)
+
+    def test_a_row_is_matched_to_moves_by_folio_too(self):
+        """Folio 2 is a copy of folio 1, same uuids: folio 2's moves are
+        dropped, so its row is no longer split, though folio 1 moves A."""
+        moves = [self.move(0, "A"), self.move(1, "A")]
+        row = {"rule": "neighbours_out_of_line", "folio": 2, "elements": ["A", "Y"],
+               "after_fixes": True}
+        seen = []
+
+        def score(e):
+            seen.append(e)
+            return 95 if len(seen) == 2 else 80     # only folio 1 alone is better
+        r, _ = self.moves_check(moves, set(), extra=[row], warnings=1, score_of=score)
+        self.assertEqual([mv["folio"] for mv in r["fixes"]], [0])
+        self.assertFalse([f for f in r["findings"] if f.get("after_fixes")])
+        self.assertEqual(r["summary"]["rows_split_by_fixes"], 0)
+
+    def test_route_fixes_are_tried_before_the_folios_are_sorted(self):
+        """10 s a try, 25 s in all: sorting three folios out would use it
+        all, and the route fix would be kept without a try."""
+        moves = [self.move(0, "A"), self.move(1, "B"), self.move(2, "C")]
+        route = {"rule": "extra_bends",
+                 "fix": {"op": "route_conductor", "folio": 0, "conductor": "b"}}
+        r, _ = self.moves_check(moves, {"C"}, extra=[route], tick=10, verify_seconds=25)
+        bends = r["findings"][-1]
+        self.assertNotIn("fix_unverified", bends)
+        self.assertEqual(bends["fix_score_after"], 95)
+
+    def test_shapes_without_uuid_judge_against_a_resaved_copy(self):
+        """The copy reads lower (its shapes now have a type): a try that
+        scores the same as the copy is not worse."""
+        low = {"ok": True, "score": 80,
+               "summary": {"score_exact": 80.0, "warnings": 0, "crossings": 0}}
+        moves = [self.move(0, "A")]
+        r, _ = self.moves_check(moves, {"A"}, shapes_without_uuid=True, resaved=low)
+        self.assertEqual(len(r["fixes"]), 1)
+        r, _ = self.moves_check(moves, {"A"}, shapes_without_uuid=False, resaved=low)
+        self.assertEqual(r["fixes"], [])
+
+    def test_nothing_to_try_launches_nothing(self):
+        """No planned move and no route fix: no re-saved copy either."""
+        resaves = []
+        with mock.patch.object(m, "_layout_check",
+                               lambda *a: {"ok": True, "score": 90, "fixes": [],
+                                           "findings": [{"rule": "margin"}]}), \
+                mock.patch.object(m, "_shapes_without_uuid", lambda *a: True), \
+                mock.patch.object(m, "_resave", lambda *a: resaves.append(a) or False):
+            r = m.tool_layout_check("qet", str(self.qet))
+        self.assertEqual(resaves, [])
+        self.assertNotIn("fixes_verified", r)
+
+    def test_shapes_without_uuid_are_seen_in_the_file(self):
+        with_uuid = Path(self.tmp.name) / "u.qet"
+        with_uuid.write_text('<project><diagram><shapes><shape uuid="{1}"/></shapes>'
+                             '</diagram></project>', encoding="utf-8")
+        without = Path(self.tmp.name) / "n.qet"
+        without.write_text('<project><diagram><shapes><shape type="Line"/></shapes>'
+                           '</diagram></project>', encoding="utf-8")
+        self.assertFalse(m._shapes_without_uuid(with_uuid, None))
+        self.assertTrue(m._shapes_without_uuid(without, None))
+
+    def test_a_half_saved_copy_leaves_the_fix_unverified(self):
+        def check(binary, project, *a):
+            if project == str(self.qet):
+                return self.answer()
+            raise ValueError(f"{project} is not parseable XML")
+
+        def edit(binary, project, ops, output, **k):
+            Path(output).write_text("<proj", encoding="utf-8")
+            return {"ok": True}
+        with mock.patch.object(m, "_layout_check", check), mock.patch.object(m, "tool_edit", edit):
+            r = m.tool_layout_check("qet", str(self.qet))
+        self.assertEqual(len(r["fixes"]), 1)
+        self.assertTrue(all(f.get("fix_unverified") for f in r["findings"]))
+
+    def test_a_row_only_the_dropped_moves_split_goes_with_them(self):
+        a = self.answer()
+        a["findings"].append({"rule": "neighbours_out_of_line", "after_fixes": True})
+        a["summary"] = {"score_exact": 90.0, "warnings": 4, "crossings": 0,
+                        "neighbours_out_of_line": 1}
+        r, _ = self.run_check(a, {"move_elementA": 80, "route_conductors": 95,
+                                  "route_conductor": 95})
+        self.assertEqual(r["fixes"], [])
+        self.assertFalse([f for f in r["findings"] if f.get("after_fixes")])
+        self.assertEqual(r["summary"]["neighbours_out_of_line"], 0)
+        self.assertEqual(r["summary"]["warnings"], 3)
+
+    def test_bad_arguments(self):
+        for kw in ({"verify_fixes": "yes"}, {"verify_limit": -1}, {"verify_limit": True},
+                   {"verify_seconds": -1}, {"verify_seconds": "60"}):
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                m.tool_layout_check("qet", str(self.qet), **kw)
 
 
 class StandardSymbols(unittest.TestCase):
@@ -4334,6 +5669,203 @@ class AssistantInfoFile(unittest.TestCase):
                 mock.patch.object(m.os, "name", "posix"), mock.patch.object(m.sys, "platform", "linux"):
             self.assertEqual(m.assistant_info_file(),
                              Path("/x/QElectroTech/QElectroTech/qet-assistant.json"))
+
+
+def guide_numbers() -> dict:
+    """The "Numbers" table of the drawing guide: what -> value as a number."""
+    rows = re.findall(r"^\| (.+?) \| (.+?) \|$",
+                      m.tool_drawing_guide("Numbers")["guide"], re.MULTILINE)
+    return {what: float(re.search(r"\d+(?:\.\d+)?", value).group())
+            for what, value in rows if re.search(r"\d", value)}
+
+
+class DrawingGuide(unittest.TestCase):
+    """qet_drawing_guide: the default drawing standard, and the places that
+    send an assistant to it."""
+
+    SECTIONS = ["Checklist", "Numbers", "Sheet", "Rails", "Symbols", "Tags", "Wires",
+                "Field wiring", "Notes page", "Title block", "Finish"]
+
+    def call(self, arguments):
+        reply = m.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+            "name": "qet_drawing_guide", "arguments": arguments}})["result"]
+        self.assertNotIn("isError", reply)
+        return json.loads(reply["content"][0]["text"])
+
+    def test_whole_guide_without_launching(self):
+        with mock.patch.object(m, "_run_qet", side_effect=AssertionError("launched")):
+            r = self.call({})
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["sections"], self.SECTIONS)
+        self.assertTrue(r["guide"].startswith("# "), "the licence comment is not guidance")
+        for name in self.SECTIONS:
+            self.assertIn(f"\n## {name}\n", r["guide"])
+
+    def test_each_section_is_only_itself(self):
+        whole = self.call({})["guide"]
+        for name in self.SECTIONS:
+            with self.subTest(section=name):
+                r = self.call({"section": name})
+                self.assertTrue(r["ok"])
+                self.assertEqual(r["section"], name)
+                self.assertTrue(r["guide"].startswith(f"## {name}\n"))
+                self.assertEqual(len(re.findall(r"^## ", r["guide"], re.MULTILINE)), 1)
+                self.assertIn(r["guide"].strip(), whole)
+        # a "### " heading belongs to the section it stands in
+        for standard in ("IEC 60445", "AS/NZS 3000", "HD 308", "NFPA 79"):
+            self.assertIn(standard, self.call({"section": "Wires"})["guide"])
+
+    def test_section_name_in_any_case(self):
+        self.assertEqual(self.call({"section": " field WIRING "})["section"], "Field wiring")
+
+    def test_unknown_section_lists_the_names(self):
+        for bad in ("Colours", "", 3):
+            with self.subTest(section=bad):
+                r = self.call({"section": bad})
+                self.assertIs(r["ok"], False)
+                self.assertEqual(r["sections"], self.SECTIONS)
+                self.assertNotIn("guide", r)
+
+    def test_missing_file_says_where_it_belongs(self):
+        with mock.patch.object(m, "DRAWING_GUIDE_FILE", Path("/nowhere/drawing-guide.md")):
+            r = self.call({})
+        self.assertIs(r["ok"], False)
+        self.assertIn("next to qet_mcp.py", r["hint"])
+
+    def test_listed_with_a_schema_that_names_the_sections(self):
+        tools = m.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})["result"]["tools"]
+        [tool] = [t for t in tools if t["name"] == "qet_drawing_guide"]
+        self.assertEqual(tool["inputSchema"]["properties"]["section"]["type"], "string")
+        self.assertNotIn("required", tool["inputSchema"])
+        for name in self.SECTIONS:
+            self.assertIn(name, tool["description"])
+
+    def test_instructions_send_there_before_the_first_symbol(self):
+        text = m.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                         "params": {}})["result"]["instructions"]
+        self.assertRegex(text, "Before the first add_element.*house_style.*else qet_drawing_guide")
+        self.assertIn("IEC 60445", text)
+        self.assertIn("qet_drawing_guide", m._BY_NAME["qet_about"]["description"])
+
+    def test_about_points_to_it_unless_there_is_a_house_style(self):
+        for info, first in ((None, "No house style"),
+                            ({"house_style": None}, "No house style"),
+                            ({"house_style": "  "}, "No house style"),
+                            ({"house_style": "Rungs."}, "Follow house_style")):
+            with self.subTest(info=info), \
+                    mock.patch.object(m, "assistant_info", return_value=info):
+                standard = m.tool_about()["drawing_standard"]
+                self.assertTrue(standard.startswith(first), standard)
+                self.assertIn("qet_drawing_guide", standard)
+
+    def test_numbers_are_the_layout_checks_own(self):
+        """The guide's targets and what qet_layout_check measures cannot
+        drift apart. A constant this server does not have is passed over, so
+        a rule that adds one is held to the guide from then on."""
+        numbers = guide_numbers()
+        same = {
+            "Grid, for every symbol position": "LAYOUT_GRID",
+            "Farthest a text sits from its symbol": "LAYOUT_TEXT_GAP",
+            "Most wires in one `route_conductors`": "ROUTE_GROUP_MAX",
+            "Clear margin inside the drawing area": "LAYOUT_MARGIN",
+            "Closest two parallel wires run": "LAYOUT_PARALLEL",
+            "Largest terminal span ratio on one sheet": "LAYOUT_SCALE_RATIO",
+        }
+        compared = 0
+        for what, constant in same.items():
+            with self.subTest(what=what):
+                self.assertIn(what, numbers)
+                value = getattr(m, constant, None)
+                if value is None:
+                    continue
+                if isinstance(value, tuple):    # a range that is too close
+                    value = value[1]
+                self.assertEqual(numbers[what], value)
+                compared += 1
+        self.assertGreaterEqual(compared, 3)
+        # said again in words in "Finish"
+        target = numbers["Target `qet_layout_check` score"]
+        self.assertIn(f"at least {target:.0f}", m.tool_drawing_guide("Finish")["guide"])
+
+    def test_every_tool_and_operation_it_names_exists(self):
+        known = (set(m.OPS) | set(m._BY_NAME) | set(m.CONDUCTOR_PROPERTIES)
+                 | set(m.CHECKS)
+                 | {"house_style", "standard_symbols"})
+        named = set(re.findall(r"`([a-z]+(?:_[a-z]+)+)`", self.call({})["guide"]))
+        self.assertGreater(len(named), 15)
+        self.assertEqual(named - known, set())
+
+    def test_short_texts_keep_an_existing_projects_conventions(self):
+        """The guide puts a project's own sheets before itself. Whoever reads
+        only the instructions, qet_about or the tool list must see that too."""
+        with mock.patch.object(m, "assistant_info", return_value=None):
+            about = m.tool_about()["drawing_standard"]
+        for where, text in (("instructions", m.SERVER_INSTRUCTIONS), ("qet_about", about),
+                            ("tool", m._BY_NAME["qet_drawing_guide"]["description"])):
+            with self.subTest(where=where):
+                self.assertIn("existing sheets", text)
+
+    def test_title_block_fields_are_where_it_says(self):
+        """What set_folio cannot fill is named by the label it has in
+        QElectroTech, under the dialog that has it."""
+        guide = " ".join(self.call({"section": "Title block"})["guide"].split())
+        self.assertNotIn("folio properties", guide)
+        self.assertIn("Project properties > General > Document (ISO 7200)", guide)
+        self.assertIn("Sheet properties", guide)
+        self.assertNotIn("date", m.FOLIO_PROPERTIES)
+        self.assertRegex(guide, "cannot set.*the date")
+        repo = HERE.parent.parent
+        page = repo / "sources/ui/configpage/projectconfigpages.cpp"
+        if not page.is_file():
+            self.skipTest("not in the source tree")
+        labels = re.findall(r'tr\("([^"]+):", "ISO 7200 field"\)',
+                            page.read_text(encoding="utf-8"))
+        self.assertEqual(len(labels), 5)
+        for label in labels:
+            self.assertIn(label.lower(), guide.lower())
+        block = (repo / "titleblocks/ISO7200_A4_V1.titleblock").read_text(encoding="utf-8")
+        # no cell for "checked", and a revision that is not set_folio's
+        self.assertNotIn("check", block.lower())
+        self.assertIn("no field for checked", guide)
+        self.assertIn("%{rev}", block)
+        self.assertNotIn("indexrev", block)
+        self.assertIn("`rev`", guide)
+
+    def test_what_the_title_block_prints_by_itself_is_named(self):
+        """The ISO 7200 block has QElectroTech's logo, address and website
+        in it: the guide names each, so that the user hears of them."""
+        source = HERE.parent.parent / "titleblocks/ISO7200_A4_V1.titleblock"
+        if not source.is_file():
+            self.skipTest("not in the source tree")
+        grid = m.ET.parse(source).getroot().find("grid")
+        fixed = {t.text for cell in grid.iter("field")
+                 for t in cell.findall("value/translation")
+                 if t.text and "%" not in t.text}
+        self.assertEqual(len(fixed), 2, fixed)
+        self.assertEqual([c.get("resource") for c in grid.iter("logo")], ["Qet.svg"])
+        guide = " ".join(self.call({"section": "Title block"})["guide"].split())
+        self.assertNotIn("without a company logo", guide)
+        self.assertIn("prints QElectroTech's own logo", guide)
+        for text in fixed:
+            self.assertIn(f"`{text}`", guide)
+        self.assertRegex(guide, "Tell the user, .*Edit this template")
+
+    def test_a_notes_page_is_not_a_left_over_folio(self):
+        guide = " ".join(self.call({"section": "Finish"})["guide"].split())
+        self.assertRegex(guide, "`empty_folios` .*notes page.*do not delete")
+
+    def test_every_package_that_ships_the_server_ships_the_guide(self):
+        repo = HERE.parent.parent
+        recipes = ["CMakeLists.txt", "misc/MacQetDeploy_arm64_cmake.sh",
+                   "build-aux/macos/homebrew/03-build-installer.sh",
+                   ".github/workflows/windows-build.yml"]
+        if not (repo / "CMakeLists.txt").is_file():
+            self.skipTest("not in the source tree")
+        for recipe in recipes:
+            with self.subTest(recipe=recipe):
+                text = (repo / recipe).read_text(encoding="utf-8")
+                self.assertIn("misc/qet-mcp/qet_mcp.py", text)
+                self.assertIn("misc/qet-mcp/drawing-guide.md", text)
 
 
 class Recordings(unittest.TestCase):
@@ -5356,6 +6888,152 @@ class Integration(unittest.TestCase):
                     {"op": "delete_conductor", "folio": 1, "conductor": gone}], out="out2.qet"))
                 left = [c["uuid"] for c in m.tool_conductors(r["output"])["conductors"]]
                 self.assertEqual(left, [kept])
+
+    def test_one_wire_of_a_potential(self):
+        """"scope": "wire" changes the wire named, by uuid or by a terminal
+        only it is on, and not the other one of its potential."""
+        project, uuids = self._hub()
+        ends = {c["uuid"]: c["key"] for c in m.tool_conductors(project)["conductors"]}
+        leaf = next(e["uuid"] for e in m.tool_elements(project)["elements"]
+                    if e["uuid"] in ends[uuids[1]] and e["uuid"] not in ends[uuids[0]])
+        r = self.ok(self.sb.edit(project, [
+            {"op": "set_conductor", "folio": 1, "conductor": uuids[0], "property": "num", "value": "ALL"},
+            {"op": "set_conductor", "folio": 1, "conductor": uuids[0], "scope": "wire",
+             "property": "displaytext", "value": "false"},
+            {"op": "set_conductor", "folio": 1, "conductor": uuids[0], "scope": "wire",
+             "property": "color", "value": "#0000ff"},
+            {"op": "set_conductor", "folio": 1, "element": leaf, "terminal": 0, "scope": "wire",
+             "property": "num", "value": "ONE"}], out="out2.qet"))
+        changed = {c["uuid"]: c["changed"] for c in r["diff"]["conductors"]["changed"]}
+        self.assertEqual(changed, {
+            uuids[0]: {"num": ["_", "ALL"], "displaytext": ["1", "0"],
+                       "line_color": ["#000000", "#0000ff"]},
+            uuids[1]: {"num": ["_", "ONE"]}})
+        # the element's uuid as a person may write it: capitals, no braces
+        for n, written in enumerate((leaf.strip("{}"), leaf.upper(), leaf.strip("{}").upper())):
+            with self.subTest(written=written):
+                r = self.ok(self.sb.edit(project, [
+                    {"op": "set_conductor", "folio": 1, "element": written, "terminal": 0,
+                     "scope": "wire", "property": "num", "value": "ONE"}], out=f"written{n}.qet"))
+                self.assertEqual([c["uuid"] for c in r["diff"]["conductors"]["changed"]], [uuids[1]])
+
+    def test_undo_takes_back_one_change_of_a_wire(self):
+        project, uuids = self._hub()
+        op = {"op": "set_conductor", "folio": 1, "conductor": uuids[0], "scope": "wire"}
+        r = self.ok(self.sb.edit(project, [
+            {**op, "property": "num", "value": "ONE"},
+            {**op, "property": "color", "value": "#0000ff"},
+            {"op": "undo"}], out="out2.qet"))
+        self.assertEqual({c["uuid"]: c["changed"] for c in r["diff"]["conductors"]["changed"]},
+                         {uuids[0]: {"num": ["_", "ONE"]}})
+
+    def test_new_words_in_an_aligned_text(self):
+        """set_text keeps a heading's alignment and its right edge."""
+        r = self.ok(self.sb.edit(self.sb.new(), [
+            {"op": "add_text", "id": "t", "folio": 0, "text": "Pump", "x": 300, "y": 100,
+             "size": 18, "bold": True, "align": "right"},
+            {"op": "set_text", "folio": 0, "index": "$t",
+             "text": "Pumping station control panel"}]))
+        node = next(t for t in ET.parse(r["output"]).iter("input") if "Pumping" in t.get("text"))
+        self.assertRegex(node.get("text"), "align=.right.")
+        self.assertAlmostEqual(float(node.get("x")) + float(node.get("text_width")), 300, delta=0.6)
+        # fitted to the words, not a width someone chose: it changes with them
+        self.assertEqual(node.get("text_width_fit"), "true")
+        r = self.ok(self.sb.edit(r["output"], [
+            {"op": "set_text", "folio": 0, "index": 0, "text": "Pumping station"}], out="out2.qet"))
+        again = next(t for t in ET.parse(r["output"]).iter("input") if "Pumping" in t.get("text"))
+        self.assertLess(float(again.get("text_width")), float(node.get("text_width")))
+        self.assertAlmostEqual(float(again.get("x")) + float(again.get("text_width")), 300, delta=0.6)
+
+    def test_one_wire_at_a_shared_terminal_needs_its_uuid(self):
+        project, uuids = self._hub()
+        keys = [c["key"] for c in m.tool_conductors(project)["conductors"]]
+        hub = next(e["uuid"] for e in m.tool_elements(project)["elements"]
+                   if all(e["uuid"] in k for k in keys))
+        r = self.sb.edit(project, [{"op": "set_conductor", "folio": 1, "element": hub, "terminal": 0,
+                                    "scope": "wire", "property": "num", "value": "X"}], out="out2.qet")
+        self.assertFalse(r["ok"])
+        self.assertIn("carries 2 conductors", r["operations"][0].get("note", ""))
+
+    def test_formatted_text(self):
+        r = self.ok(self.sb.edit(self.sb.new(), [
+            {"op": "add_text", "folio": 0, "text": "Plain", "x": 100, "y": 50},
+            {"op": "add_text", "folio": 0, "text": "Heading", "x": 300, "y": 100,
+             "size": 18, "bold": True, "align": "center"}]))
+        texts = {t["text"]: t for t in m.tool_items(r["output"], kind="text")["items"]}
+        family, size, _, _, weight = texts["Heading"]["font"].split(",")[:5]
+        self.assertEqual((size, weight), ("18", "75"))      # 75: bold, as the file writes it
+        self.assertNotEqual(texts["Plain"]["font"].split(",")[1:5:3], ["18", "75"])
+        self.assertEqual(float(texts["Plain"]["x"]), 100)
+        self.assertLess(float(texts["Heading"]["x"]), 300)  # its middle is at 300
+        node = next(t for t in ET.parse(r["output"]).iter("input") if "Heading" in t.get("text"))
+        self.assertRegex(node.get("text"), "align=.center.")
+
+    def test_template_with_logo_and_custom_fields(self):
+        base = self.sb.new(folios=2)
+        r = self.ok(self.sb.edit(base, [
+            {"op": "set_title_block_template", "id": "t", "xml": TEMPLATE, "folio": 0},
+            {"op": "set_folio", "folio": 1, "property": "template", "value": "example"},
+            {"op": "set_folio", "folio": 0, "custom": {"checked": "AB", "drawingno": "E-001"}},
+            {"op": "set_folio", "folio": 0, "custom": {"checked": None, "rev1": 2}}]))
+        self.assertEqual(r["operations"][0]["result"], "example")
+        d = r["diff"]
+        self.assertEqual(d["title_block_templates"], {"added": ["example"], "removed": [], "changed": []})
+        changed = {f["folio"]: f["changed"] for f in d["folios"]["changed"]}
+        self.assertEqual(changed, {
+            1: {"titleblocktemplate": ["", "example"],
+                "custom": [{}, {"drawingno": "E-001", "rev1": "2"}]},
+            2: {"titleblocktemplate": ["", "example"]}})
+        saved = ET.parse(r["output"]).getroot().find("titleblocktemplates/titleblocktemplate")
+        self.assertIsNotNone(saved.find("logos/logo/{http://www.w3.org/2000/svg}svg"))
+        # replaced, then undone
+        other = TEMPLATE.replace("%{checked}", "%{approved}")
+        r2 = self.ok(self.sb.edit(r["output"], [{"op": "set_title_block_template", "xml": other}],
+                                  out="out2.qet"))
+        self.assertEqual(r2["diff"]["title_block_templates"]["changed"], ["example"])
+        r3 = self.ok(self.sb.edit(r["output"], [{"op": "set_title_block_template", "xml": other},
+                                                {"op": "undo"}], out="out3.qet"))
+        self.assertEqual(r3["diff"]["title_block_templates"]["changed"], [])
+
+    def test_a_template_for_a_folio_that_is_not_there_is_refused(self):
+        """By a uuid no folio has, and by the "$name" of a folio removed since."""
+        op = {"op": "set_title_block_template", "xml": TEMPLATE}
+        for n, ops in enumerate((
+                [{**op, "folio": "{11111111-2222-4333-8444-555555555555}"}],
+                [{"op": "add_folio", "id": "f"}, {"op": "remove_folio", "folio": "$f"},
+                 {**op, "folio": "$f"}])):
+            with self.subTest(ops=ops):
+                r = self.sb.edit(self.sb.new(), ops, out=f"missing{n}.qet")
+                self.assertFalse(r["ok"])
+                self.assertEqual([o["succeeded"] for o in r["operations"]],
+                                 [True] * (len(ops) - 1) + [False])
+                self.assertEqual(r["diff"]["title_block_templates"]["added"], [])
+
+    def test_a_template_logo_that_cannot_be_read_is_refused(self):
+        bad = re.sub(r"<svg.*</svg>", "nothing", TEMPLATE)
+        r = self.sb.edit(self.sb.new(), [{"op": "set_title_block_template", "xml": bad, "folio": 0}])
+        self.assertFalse(r["ok"])
+        self.assertIn("logo 'logo'", r["stderr"] + r["stdout"])
+        self.assertEqual(r["diff"]["title_block_templates"]["added"], [])
+
+    def test_a_build_without_a_newer_method_says_so(self):
+        """What a build older than an op answers: nothing changed, and the
+        method it lacks named. The probe is the real one; only the name asked
+        for is one no build has."""
+        real = m._build_script
+        for op, method in (
+                ({"op": "add_text", "folio": 0, "text": "T", "x": 0, "y": 0, "size": 9}, "addFormattedText"),
+                ({"op": "set_folio", "folio": 0, "custom": {"a": "1"}}, "setFolioCustomProperties"),
+                ({"op": "set_title_block_template", "xml": TEMPLATE}, "setTitleBlockTemplateXml"),
+                ({"op": "set_conductor", "folio": 0, "conductor": SHARED_UUID, "scope": "wire",
+                  "property": "num", "value": "1"}, "setSingleConductorPropertyByUuid")):
+            with self.subTest(op=op["op"]):
+                with mock.patch.object(m, "_build_script", lambda ops, out: real(ops, out).replace(
+                        method, method + "Missing")):
+                    r = self.sb.edit(self.sb.new(), [op], out=f"{method}.qet")
+                self.assertFalse(r["ok"])
+                self.assertEqual(r["missing_methods"], [method + "Missing"])
+                self.assertFalse(r["output_exists"])
 
     def test_unknown_conductor_uuid_is_reported(self):
         project, _ = self._hub()
@@ -6600,6 +8278,233 @@ class LayoutIntegration(unittest.TestCase):
         self.assertFalse(r["ok"])
 
 
+SOURCE_40 = ("common://10_electric/10_allpole/392_generators_sources/"
+             "70_voltage_current_sources/courant_o.elmt")
+SOURCE_60 = ("common://10_electric/10_allpole/392_generators_sources/"
+             "10_generators/dynamotachymtrique.elmt")
+
+
+@needs_elements
+class LayoutQualityIntegration(unittest.TestCase):
+    """The sheet rules on a project QElectroTech saved: each fault drawn on
+    purpose, through the same ops an assistant uses, is reported; the
+    same thing drawn properly is not (MCP-DRAWING-QUALITY Q1)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sb = Sandbox()
+        ops = [
+            # margin: a symbol drawn 9 px from the left edge of the drawing area
+            # (its terminals at x 40, the edge at x 25)
+            {"op": "add_element", "id": "edge", "folio": 0, "path": COIL, "x": 40, "y": 200},
+            # text_overlap: a frame, its label on its bottom line, one inside
+            {"op": "add_shape", "folio": 0, "shape": "rectangle",
+             "x1": 300, "y1": 100, "x2": 700, "y2": 300},
+            {"op": "add_text", "folio": 0, "text": "ON THE LINE", "x": 600, "y": 290},
+            {"op": "add_text", "folio": 0, "text": "INSIDE", "x": 310, "y": 105},
+            # a note running into the title block
+            {"op": "add_text", "folio": 0, "text": "one\ntwo\nthree", "x": 100, "y": 630},
+            # missing_function: tagged, nothing else; and tagged with a function
+            {"op": "add_element", "id": "bare", "folio": 0, "path": COIL, "x": 200, "y": 400},
+            {"op": "set_label", "folio": 0, "element": "$bare", "label": "-K1"},
+            {"op": "add_element", "id": "told", "folio": 0, "path": COIL, "x": 400, "y": 400},
+            {"op": "set_label", "folio": 0, "element": "$told", "label": "-K2"},
+            {"op": "set_info", "folio": 0, "element": "$told", "key": "function",
+             "value": "Pump relay"},
+            {"op": "add_element_text", "folio": 0, "element": "$told", "source": "info",
+             "value": "function", "x": 20, "y": 10},
+            # symbol_scale: three 40 px sources and one 60 px generator, tagged
+            *[op for i in range(3) for op in (
+                {"op": "add_element", "id": f"s{i}", "folio": 0, "path": SOURCE_40,
+                 "x": 600 + 60 * i, "y": 400},
+                {"op": "set_label", "folio": 0, "element": f"$s{i}", "label": f"-G{i}"})],
+            {"op": "add_element", "id": "big", "folio": 0, "path": SOURCE_60, "x": 800, "y": 400},
+            {"op": "set_label", "folio": 0, "element": "$big", "label": "-G9"},
+            # parallel_wires: two wires from one terminal, one 5 px below the other
+            {"op": "add_element", "id": "a", "folio": 0, "path": TERMINAL, "x": 150, "y": 500},
+            {"op": "add_element", "id": "b", "folio": 0, "path": TERMINAL, "x": 400, "y": 600},
+            {"op": "add_element", "id": "c", "folio": 0, "path": TERMINAL, "x": 500, "y": 600},
+            {"op": "add_conductor", "folio": 0, "from": "$a", "from_terminal": 2,
+             "to": "$b", "to_terminal": 0},
+            {"op": "add_conductor", "folio": 0, "from": "$a", "from_terminal": 2,
+             "to": "$c", "to_terminal": 0},
+            {"op": "set_conductor_path", "folio": 0, "from": "$a", "from_terminal": 2,
+             "to": "$b", "to_terminal": 0, "corners": "150,550;400,550"},
+            {"op": "set_conductor_path", "folio": 0, "from": "$a", "from_terminal": 2,
+             "to": "$c", "to_terminal": 0, "corners": "150,555;500,555"},
+        ]
+        r = cls.sb.edit(cls.sb.new(), ops, out="sheet.qet")
+        assert r["ok"], r.get("hint")
+        cls.result = m.tool_layout_check(BINARY, r["output"], elements_dir=ELEMENTS,
+                                         limit=500, verify_fixes=False)
+        assert cls.result["ok"], cls.result.get("hint")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.sb.close()
+
+    def found(self, rule):
+        return [f for f in self.result["findings"] if f["rule"] == rule]
+
+    def test_margin(self):
+        whats = sorted((f["what"], f["edge"]) for f in self.found("margin"))
+        self.assertIn(("symbol", "w"), whats)
+        self.assertIn(("free text", "outside"), whats)
+        self.assertEqual(len(whats), 2, whats)
+
+    def test_frame_label_on_its_line_only(self):
+        lines = [f for f in self.found("text_overlap") if f["over"] == "shape line"]
+        self.assertEqual(len(lines), 1, self.found("text_overlap"))
+
+    def test_missing_function(self):
+        # -K2 shows its function; the untagged symbols are not devices
+        self.assertEqual({f["label"] for f in self.found("missing_function")},
+                         {"-K1", "-G0", "-G1", "-G2", "-G9"})
+
+    def test_symbol_scale(self):
+        [f] = self.found("symbol_scale")
+        self.assertEqual((f["label"], f["span"], f["usual"]), ("-G9", 60.0, 40.0))
+
+    def test_parallel_wires(self):
+        [f] = self.found("parallel_wires")
+        self.assertEqual((f["distance"], f["same_potential"]), (5.0, True))
+
+    def test_placeholder_numbers_counted(self):
+        self.assertEqual(len(self.found("wire_number_placeholder")), 2)
+
+
+@needs_elements
+class DrawingGuideIntegration(unittest.TestCase):
+    """A sheet drawn with the guide's own numbers and operations is one
+    qet_layout_check passes: the guide does not ask for something the check
+    then marks down."""
+
+    ALLPOLE = "common://10_electric/10_allpole/"
+    FUSE = ALLPOLE + "200_fuses_protective_gears/10_fuses/pojistka1p.elmt"
+    LAMP = ALLPOLE + "380_signaling_operating/11_optical_signaling/lampe2.elmt"
+
+    def setUp(self):
+        self.sb = Sandbox()
+
+    def tearDown(self):
+        self.sb.close()
+
+    def draw(self, pitch, row, shift=0):
+        """Current paths of fuse, relay or lamp between two rails; every
+        second column moved by shift."""
+        ops = [{"op": "set_folio_border", "folio": 0, "property": "preset",
+                "value": "a4-landscape"}]
+        top, first = 80, 160
+        bottom = first + row + 80
+        paths = [("-F1", "Control supply", self.FUSE, "-K1", "Run relay", COIL),
+                 ("-F2", "Lamp supply", self.FUSE, "-P1", "Pump on", self.LAMP),
+                 ("-F3", "Alarm supply", self.FUSE, "-K2", "Alarm relay", COIL)]
+        xs = [120 + k * pitch for k in range(len(paths))]
+        for k, (tag1, does1, path1, tag2, does2, path2) in enumerate(paths):
+            for end, tag, does, path in (("a", tag1, does1, path1), ("b", tag2, does2, path2)):
+                name = f"{end}{k}"
+                at = {"folio": 0, "element": f"${name}"}
+                ops += [{"op": "add_element", "id": name, "folio": 0, "path": path,
+                         "x": xs[k] + (shift if end == "b" else 0),
+                         "y": first if end == "a" else first + row},
+                        {"op": "set_info", **at, "key": "label", "value": tag},
+                        {"op": "set_info", **at, "key": "function", "value": does},
+                        {"op": "add_element_text", **at, "source": "info",
+                         "value": "function", "x": 20, "y": 10},
+                        {"op": "place_element_texts", "folio": 0,
+                         "elements": [f"${name}"], "where": "right"}]
+            ops.append({"op": "add_conductor", "folio": 0, "from": f"$a{k}", "from_terminal": 1,
+                        "to": f"$b{k}", "to_terminal": 0})
+        for k in range(len(paths) - 1):
+            for end, terminal, y in (("a", 0, top), ("b", 1, bottom)):
+                wire = {"folio": 0, "from": f"${end}{k}", "from_terminal": terminal,
+                        "to": f"${end}{k + 1}", "to_terminal": terminal}
+                off = shift if end == "b" else 0
+                ops += [{"op": "add_conductor", **wire},
+                        {"op": "set_conductor_path", **wire,
+                         "corners": f"{xs[k] + off},{y};{xs[k + 1] + off},{y}"}]
+        r = self.sb.edit(self.sb.new(), ops, out=f"drawn{shift}.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+        wires = m.tool_conductors(r["output"])["conductors"]
+        colour = [{"op": "set_conductor", "folio": 0, "conductor": w["uuid"],
+                   "property": prop, "value": value}
+                  for w in wires for prop, value in (("conductor_color", "BN"),
+                                                     ("formula", "%wc"))]
+        r = self.sb.edit(r["output"], colour, out=f"coloured{shift}.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+        return r["output"]
+
+    def check(self, project):
+        r = m.tool_layout_check(BINARY, project, elements_dir=ELEMENTS)
+        self.assertTrue(r["ok"], r.get("hint"))
+        return r
+
+    def test_a_sheet_by_the_guide_passes(self):
+        n = guide_numbers()
+        pitch = 2 * n["Column pitch, between current paths"]    # texts beside the symbols
+        project = self.draw(pitch, n["Row pitch, between symbols of one path"])
+        self.assertEqual({w["num"] for w in m.tool_conductors(project)["conductors"]}, {"BN"},
+                         "the guide's way to show a wire's colour")
+        infos = [e["info"] for e in m.tool_elements(project)["elements"]]
+        self.assertTrue(all(i.get("label") and i.get("function") for i in infos), infos)
+        r = self.check(project)
+        self.assertEqual(r["style"], "iec")
+        self.assertGreaterEqual(r["score"], n["Target `qet_layout_check` score"])
+        self.assertEqual([f for f in r["findings"] if f["severity"] != "info"], [])
+
+    def with_iso_block(self):
+        """A project that has the ISO 7200 block embedded, so that the test
+        does not depend on where the binary looks for title blocks."""
+        source = HERE.parent.parent / "titleblocks/ISO7200_A4_V1.titleblock"
+        if not source.is_file():
+            self.skipTest("not in the source tree")
+        block = source.read_text(encoding="utf-8")
+        block = block[block.index("<titleblocktemplate"):]
+        project = Path(self.sb.new())
+        text = re.sub(r"<titleblocktemplates\s*/>", "", project.read_text(encoding="utf-8"))
+        text = re.sub(r"<project\b[^>]*>", lambda tag: tag.group() + "<titleblocktemplates>"
+                      + block + "</titleblocktemplates>", text, count=1)
+        project.write_text(text, encoding="utf-8")
+        return str(project)
+
+    def test_the_drawing_area_ends_where_the_guide_says(self):
+        rows = re.findall(r"^\| (.+?) \| \((\d+), (\d+)\) \| \((\d+), (\d+)\) \|$",
+                          m.tool_drawing_guide("Sheet")["guide"], re.MULTILINE)
+        self.assertEqual([row[0] for row in rows], ["default", "`ISO7200_A4_V1`"])
+        for name, *corners in rows:
+            iso = "ISO7200" in name
+            project = self.with_iso_block() if iso else self.sb.new()
+            for k, preset in enumerate(("a4-landscape", "a3-landscape")):
+                with self.subTest(block=name, preset=preset):
+                    ops = [{"op": "set_folio", "folio": 0, "property": "template",
+                            "value": "ISO7200_A4_V1"}] if iso else []
+                    ops.append({"op": "set_folio_border", "folio": 0, "property": "preset",
+                                "value": preset})
+                    r = self.sb.edit(project, ops)
+                    self.assertTrue(r["ok"], r.get("hint"))
+                    note = r["operations"][-1]["note"]
+                    cols, width, count, height = map(int, re.match(
+                        r"(\d+) columns of (\d+), (\d+) rows of (\d+);", note).groups())
+                    self.assertEqual([int(v) for v in corners[2 * k:2 * k + 2]],
+                                     [25 + cols * width, 25 + count * height], note)
+
+    def test_a_notes_page_is_listed_as_an_empty_folio(self):
+        """What the guide's Finish section says of qet_check is so."""
+        r = self.sb.edit(self.sb.new(), [
+            {"op": "add_text", "folio": 0, "text": "Notes", "x": 100, "y": 100},
+            {"op": "add_shape", "folio": 0, "shape": "line",
+             "x1": 100, "y1": 120, "x2": 300, "y2": 120}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        found = m.tool_check(BINARY, r["output"], checks=["empty_folios"])["findings"]
+        self.assertEqual([f["check"] for f in found], ["empty_folios"])
+
+    def test_the_same_sheet_off_the_grid_does_not(self):
+        """The control: the check sees it when the guide is not followed."""
+        n = guide_numbers()
+        r = self.check(self.draw(120, 120, shift=4))
+        self.assertLess(r["score"], n["Target `qet_layout_check` score"])
+
+
 @needs_elements
 class LayoutGroupIntegration(unittest.TestCase):
     """Three phases routed one at a time in a poor order cross; the layout
@@ -6751,6 +8656,163 @@ class LayoutOpsIntegration(unittest.TestCase):
         self.need_positions(r)
         self.assertTrue(r["ok"], r.get("hint"))
         self.assertIn((100.0, 200.0), self.xy(r["output"]).values())
+
+
+@needs_binary
+class FrameAndTableIntegration(unittest.TestCase):
+    """add_location_frame and add_text_table on a real QElectroTech, read
+    back from the saved file and, for the size of a text, the database."""
+
+    FRAME = {"op": "add_location_frame", "folio": 0, "left": 400, "top": 100,
+             "right": 700, "bottom": 300, "designation": "+CB", "description": "Control box"}
+    ROWS = [["Tag", "Part", "Maker"], ["-Q1", "MCB 1P C10 A9F74110", "Example Ltd"],
+            ["-WWWWWWWW", "Wire & <lug>", ""], ["-K1", "\u6f22\u5b57", "iiii"]]
+
+    def setUp(self):
+        self.sb = Sandbox()
+
+    def tearDown(self):
+        self.sb.close()
+
+    def edit(self, ops, out="out.qet"):
+        return self.sb.edit(self.sb.new(), ops, out=out)
+
+    def texts(self, path):
+        """description -> the box of its writing"""
+        rows = m.tool_query(BINARY, path, "SELECT description, x, y, width, height "
+                            "FROM drawing_item_view WHERE kind = 'text'")["rows"]
+        pad = m.TEXT_MARGIN
+        return {r["description"]: (r["x"] + pad, r["y"] + pad, r["x"] + r["width"] - pad,
+                                   r["y"] + r["height"] - pad) for r in rows}
+
+    def shapes(self, path):
+        return [(s["type"], *(float(v) for v in s["from"] + s["to"]), s["line_style"],
+                 float(s["line_width"])) for s in m.tool_items(path, kind="shape")["items"]]
+
+    def test_frame_and_table_are_where_they_were_asked_for(self):
+        r = self.edit([self.FRAME, {"op": "add_text_table", "folio": 0, "x": 40, "y": 100,
+                                    "rows": self.ROWS}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        self.assertEqual(r["operations"][0]["result"],
+                         {"left": 400, "top": 100, "right": 700, "bottom": 300})
+        box = r["operations"][1]["result"]
+        self.assertEqual((box["left"], box["top"], box["bottom"]), (40, 100, 180))
+
+        shapes, texts = self.shapes(r["output"]), self.texts(r["output"])
+        frames = [s for s in shapes if s[0] == "Rectangle"]
+        self.assertEqual([s[1:6] for s in frames], [(400, 100, 700, 300, "DashDotLine")])
+        lines = [s for s in shapes if s[0] == "Line"]
+        across = sorted(s for s in lines if s[2] == s[4])
+        down = sorted(s for s in lines if s[1] == s[3])
+        self.assertEqual(len(lines), len(across) + len(down))
+        self.assertEqual([s[2] for s in across], [100, 120, 140, 160, 180])
+        self.assertEqual([s[6] for s in across], [1, 2, 1, 1, 1])
+        self.assertEqual({(s[1], s[3]) for s in across}, {(40, box["right"])})
+        self.assertEqual({(s[2], s[4]) for s in down}, {(100, 180)})
+        xs = [s[1] for s in down]
+        self.assertEqual((len(xs), xs[0], xs[-1]), (4, 40, box["right"]))
+
+        # every cell's writing is inside its own cell, 4 px from its sides
+        self.assertEqual(set(texts), {"+CB", "Control box"}
+                         | {c for row in self.ROWS for c in row if c})
+        for n, row in enumerate(self.ROWS):
+            for c, cell in enumerate(row):
+                if not cell:
+                    continue
+                with self.subTest(cell=cell):
+                    l, t, rt, b = texts[cell]
+                    self.assertAlmostEqual(l, xs[c] + 4)
+                    self.assertLessEqual(rt, xs[c + 1] - 4)
+                    self.assertGreaterEqual(t, 100 + n * 20 + 1)
+                    self.assertLessEqual(b, 100 + (n + 1) * 20 - 1)
+                    self.assertAlmostEqual((t + b) / 2, 100 + n * 20 + 10)
+        # the frame's texts: right-aligned in the corner, clear of the line
+        # and of each other
+        for name in ("+CB", "Control box"):
+            l, t, rt, b = texts[name]
+            self.assertAlmostEqual(rt, 700 - 8, places=1)
+            self.assertGreaterEqual(l, 404)
+            self.assertGreaterEqual(t, 104)
+        self.assertGreaterEqual(texts["Control box"][1], texts["+CB"][3])
+
+        # and the diff sees all of it
+        self.assertEqual(len(r["diff"]["shapes"]["added"]), 1 + 5 + 4)
+        self.assertEqual(len(r["diff"]["texts"]["added"]), len(texts))
+
+    def test_it_is_all_on_the_undo_stack(self):
+        table = {"op": "add_text_table", "folio": 0, "x": 40, "y": 100, "rows": [["a"]],
+                 "header": False}
+        steps = 4 + 1                        # four rules, one text; no measuring left behind
+        r = self.edit([table] + [{"op": "undo"}] * steps)
+        self.assertTrue(r["ok"], r.get("hint"))
+        self.assertEqual(m.tool_items(r["output"])["count"], 0)
+        r = self.edit([table] + [{"op": "undo"}] * (steps + 1), out="more.qet")
+        self.assertFalse(r["ok"], "one more undo than the table took must find nothing")
+
+    def refused(self, op, needle, before=(), out="out.qet"):
+        r = self.edit([*before, op], out=out)
+        self.assertFalse(r["ok"])
+        self.assertIn(needle, r["hint"])
+        self.assertEqual(m.tool_items(r["output"])["count"], 0, "a refused op drew something")
+
+    def test_outside_the_drawing_area_is_refused(self):
+        # a new folio: 17 columns of 60, 8 rows of 80, headers of 20, edge 5
+        edge = {**self.FRAME, "left": 25, "top": 25, "right": 1045, "bottom": 665}
+        r = self.edit([edge], out="edge.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+        for n, over in enumerate(({"left": 24}, {"top": 24}, {"right": 1046}, {"bottom": 666})):
+            with self.subTest(over=over):
+                self.refused({**edge, **over}, "outside the drawing area (25, 25, 1045, 665)",
+                             out=f"o{n}.qet")
+        self.refused({"op": "add_text_table", "folio": 0, "x": 1000, "y": 100,
+                      "rows": self.ROWS}, "the table", out="t.qet")
+        # hidden headers give their room to the drawing area
+        hide = [{"op": "set_folio_border", "folio": 0, "property": p, "value": "false"}
+                for p in ("display-rows", "display-columns")]
+        r = self.edit([*hide, {**edge, "left": 5, "top": 5}], out="hidden.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+
+    def test_what_does_not_fit_is_refused_before_anything_is_drawn(self):
+        self.refused({**self.FRAME, "right": 440}, "the description", out="a.qet")
+        self.refused({"op": "add_text_table", "folio": 0, "x": 40, "y": 100,
+                      "rows": self.ROWS, "column_widths": [40, 150, 80]},
+                     "row 2, column 0", out="b.qet")
+        self.refused({"op": "add_text_table", "folio": 0, "x": 40, "y": 100,
+                      "rows": [["one\ntwo"]]}, "row 0, column 0", out="c.qet")
+        self.refused({**self.FRAME, "folio": 7}, "no folio 7", out="d.qet")
+
+    def test_columns_fit_whatever_the_cells_hold(self):
+        """The widths come from the measured texts: an estimate per
+        character refused "wwwwwwww" as too wide for its own column."""
+        cells = ["w" * 8, "+" * 20, "=" * 20, "#" * 20, "0123456789" * 3, "i" * 20, "\u6f22" * 8]
+        for n, cell in enumerate(cells):
+            with self.subTest(cell=cell):
+                r = self.edit([{"op": "add_text_table", "folio": 0, "x": 40, "y": 100,
+                                "rows": [[cell, "", "a"]]}], out=f"w{n}.qet")
+                self.assertTrue(r["ok"], r.get("hint"))
+                xs = sorted(s[1] for s in self.shapes(r["output"]) if s[1] == s[3])
+                self.assertEqual((len(xs), xs[0]), (4, 40))
+                self.assertEqual(xs[3], r["operations"][0]["result"]["right"])
+                self.assertTrue(all(x % 10 == 0 for x in xs), xs)
+                self.assertEqual(xs[2] - xs[1], 10)          # nothing in it
+                spare = xs[1] - 4 - self.texts(r["output"])[cell][2]
+                self.assertTrue(0 <= spare < 10, f"{spare} px to spare")
+
+    def test_text_with_a_placeholder_is_drawn(self):
+        """texts() fills in %1 to %5 one after the other, so a cell's own
+        "%1" hid the uuid the measuring looked for."""
+        cells = ["%1", "%0 %2", "100 %5", "it's"]
+        r = self.edit([{**self.FRAME, "designation": "+%1"},
+                       {"op": "add_text_table", "folio": 0, "x": 40, "y": 100, "rows": [cells]}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        self.assertEqual(set(self.texts(r["output"])), {"+%1", "Control box", *cells})
+
+    def test_the_largest_table_is_drawn_in_time(self):
+        rows = [[f"r{r}c{c}" for c in range(20)] for r in range(m.TABLE_CELLS_MAX // 20)]
+        r = self.edit([{"op": "add_text_table", "folio": 0, "x": 40, "y": 60, "rows": rows}])
+        self.assertTrue(r["ok"], r.get("hint"))
+        self.assertEqual(m.tool_items(r["output"], kind="text", limit=1)["count"],
+                         m.TABLE_CELLS_MAX)
 
 
 @needs_binary

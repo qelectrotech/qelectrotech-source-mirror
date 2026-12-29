@@ -270,6 +270,7 @@ QStringList MaterialList::columnsForBlock(int block)
 		QStringLiteral("width"),
 		QStringLiteral("height"),
 		QStringLiteral("depth"),
+		QStringLiteral("rail_axis"),
 		QStringLiteral("unit_price"),
 		QStringLiteral("labour_time"),
 		QStringLiteral("ean")
@@ -357,6 +358,7 @@ bool MaterialList::isArticleBound(const QString &column)
 		QStringLiteral("width"),
 		QStringLiteral("height"),
 		QStringLiteral("depth"),
+		QStringLiteral("rail_axis"),
 		QStringLiteral("unit_price"),
 		QStringLiteral("labour_time"),
 		QStringLiteral("ean"),
@@ -485,6 +487,11 @@ QMap<QString, QString> MaterialList::headerAliasMap()
 		}
 	}
 
+	map.insert(QStringLiteral("gtin"), QETInformation::ELMT_EAN);
+	map.insert(QStringLiteral("ean"), QETInformation::ELMT_EAN);
+	map.insert(QStringLiteral("gtin/ean"), QETInformation::ELMT_EAN);
+	map.insert(QStringLiteral("gtin / ean"), QETInformation::ELMT_EAN);
+
 	map.insert(QStringLiteral("auxiliary"), QStringLiteral("auxiliary"));
 	const QString auxiliary_label = QCoreApplication::translate("MaterialList", "Auxiliary block").toLower();
 	map.insert(auxiliary_label, QStringLiteral("auxiliary"));
@@ -513,6 +520,7 @@ QMap<QString, QString> MaterialList::headerAliasMap()
 		{QStringLiteral("width [mm]"),          QStringLiteral("width")},
 		{QStringLiteral("height [mm]"),         QStringLiteral("height")},
 		{QStringLiteral("depth [mm]"),          QStringLiteral("depth")},
+		{QStringLiteral("rail axis [mm]"),      QStringLiteral("rail_axis")},
 		{QStringLiteral("unit price"),          QStringLiteral("unit_price")},
 		{QStringLiteral("labour time [h]"),     QStringLiteral("labour_time")},
 		{QStringLiteral("auxiliary block"),     QStringLiteral("auxiliary")},

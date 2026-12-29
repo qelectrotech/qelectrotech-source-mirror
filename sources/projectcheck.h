@@ -84,11 +84,14 @@ class ProjectCheck
 			ResidualCurrent,   ///< RCDs in series, socket-outlets with no RCD
 			CableCoreColors,   ///< PE on a core not green-yellow, or the reverse (#2043)
 			SeveralNumbers,    ///< DuplicateLabels::severalNumbers()
-			PlcAddressTwice    ///< one PLC address on several channels
+			PlcAddressTwice,   ///< one PLC address on several channels
+			TitleFieldsEmpty,  ///< title block fields left empty (TitleBlockCheck)
+			TitleFieldsDiffer, ///< title block fields that say different things
+			EmptyFolios        ///< folios with nothing drawn on them
 		};
 		Q_ENUM(Kind)
 
-			/// Where a finding is. One of item, element or wires says what
+			/// Where a finding is. One of item, element, wires or diagram says what
 			/// to show; a place with none of them is a line of detail only.
 		struct Place {
 			QString text;                    ///< what is there: a label, a part
@@ -98,13 +101,14 @@ class ProjectCheck
 			QUuid element;                   ///< a symbol, when item is not given
 			QUuid drawing;                   ///< a free text of the folio, found
 											 ///< on the folio diagram
-			QUuid diagram;                   ///< the symbol's folio
+			QUuid diagram;                   ///< the symbol's folio; alone, the folio itself
 			QList<QUuid> wires;              ///< wires, found when shown, on
 											 ///< the folio diagram if given
 			int thing = 0;                   ///< places of one thing (a coil
 											 ///< and its contacts, the wires of
 											 ///< one potential) share a number
-			bool canShow() const {return item || !element.isNull() || !drawing.isNull() || !wires.isEmpty();}
+			bool canShow() const {return item || !element.isNull() || !drawing.isNull()
+									 || !wires.isEmpty() || !diagram.isNull();}
 		};
 
 		struct Finding {

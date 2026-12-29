@@ -63,7 +63,8 @@ QString readRule(NumerotationContext context, Diagram *diagram, const QString &k
 {
 	const QString formula = autonum::numerotationContextToFormula(context);
 	autonum::sequentialNumbers seq;
-	autonum::setSequential(formula, seq, context, diagram, key);
+	autonum::setSequential(formula, seq, context, diagram, key,
+						   autonum::FolioCounterOwner::None);
 	return autonum::AssignVariables::formulaToLabel(formula, seq, diagram);
 }
 

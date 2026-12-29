@@ -175,6 +175,7 @@ class QETDiagramEditor : public QETMainWindow
 		void selectionGroupTriggered (QAction *action);
 		void alignGroupTriggered     (QAction *action);
 		void arrangeBranches         (Diagram *diagram, bool spread);
+		void separateWires           (Diagram *diagram);
 		void rowColumnGroupTriggered (QAction *action);
 		void slot_updateActions();
 		void updateZoomLabel();

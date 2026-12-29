@@ -95,6 +95,7 @@ class SearchAndReplaceWorker
 		advancedReplaceStruct m_advanced_struct;
 		
 		friend class SearchAndReplaceWidget;
+		friend class tst_scripttexttitleblock;
 };
 
 #endif // SEARCHANDREPLACEWORKER_H
