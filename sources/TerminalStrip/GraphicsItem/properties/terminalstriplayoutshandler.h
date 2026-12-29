@@ -46,6 +46,11 @@ class TerminalStripLayoutsHandler : public QObject
 		int stripBreakWidth() const;
 		void setStripBreak(bool enabled, int width);
 
+			/// Whether the levels of a multi-level terminal are drawn
+			/// highest first, from the left, rather than foot first
+		bool reverseLevels() const;
+		void setReverseLevels(bool reverse);
+
 		void toXml(QDomElement &parent_element) const;
 		void fromXml(const QDomElement &parent_element);
 
@@ -59,6 +64,8 @@ class TerminalStripLayoutsHandler : public QObject
 		QSharedPointer<TerminalStripLayoutPattern> m_connector_layout;
 		bool m_strip_break_enabled{false};
 		int m_strip_break_width{0};
+			/// Draw the levels of a multi-level terminal highest first
+		bool m_reverse_levels{false};
 };
 
 #endif // TERMINALSTRIPLAYOUTSHANDLER_H

@@ -31,6 +31,7 @@ class Element;
 class QETProject;
 class TerminalStrip;
 class PhysicalTerminal;
+class RealTerminal;
 namespace TerminalStripDrawer {class DevicePinPlanStrip;}
 
 class TerminalStripItem : public QetGraphicsItem
@@ -130,6 +131,10 @@ class TerminalStripItem : public QetGraphicsItem
 			/// for: the drawer reads only the terminals of the section,
 			/// so the first one of it stands ahead of the answer
 		QSharedPointer<PhysicalTerminal> terminalAt(int drawer_index) const;
+			/// The real terminal the drawer reports as the level @p level
+			/// of the terminal @p drawer_index: it counts the levels in
+			/// the order they are drawn, which the project may reverse
+		QSharedPointer<RealTerminal> realTerminalAt(int drawer_index, int level) const;
 			/// Hand the strip -- the whole one, or only the terminals of
 			/// the section -- over to the drawer
 		void updateDrawerStrip();

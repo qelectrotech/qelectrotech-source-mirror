@@ -10539,6 +10539,7 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 		QStringLiteral("terminal_labelling"), QStringLiteral("wiring_rules"),
 		QStringLiteral("chained_reports"), QStringLiteral("style"),
 		QStringLiteral("terminal_strip_layout"), QStringLiteral("strip_break"),
+		QStringLiteral("reverse_levels"),
 		QStringLiteral("terminal_strips"),
 		QStringLiteral("cables"), QStringLiteral("bridges"), QStringLiteral("circuits"),
 			//Written only when not empty or not the default: if they were

@@ -45,6 +45,7 @@ class TerminalStripProjectConfigPage : public ProjectConfigPage
 		TerminalStripLayoutEditor *m_layout_editor { nullptr };
 		QCheckBox *m_break_check { nullptr };
 		QSpinBox *m_break_width_spin { nullptr };
+		QCheckBox *m_reverse_check { nullptr };
 };
 
 #endif // TERMINALSTRIPPROJECTCONFIGPAGE_H
