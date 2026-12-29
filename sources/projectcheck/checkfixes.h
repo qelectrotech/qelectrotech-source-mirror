@@ -39,7 +39,9 @@ class QETProject;
 	  shares its key, the label or the function of its wire, as chained
 	  reports do (QETProject::ReportLinkKey); when none shares it, to the
 	  one with the same number on its wire, unless both reports have a
-	  key and the two differ;
+	  key and the two differ. Only when each is the one report that fits
+	  the other: a second one on either side leaves the choice to the
+	  user, but for a star, which takes several;
 	- a contact linked to no coil or main function: link it to the one
 	  device of its label;
 	- a device with no label which follows an element numbering: give it
