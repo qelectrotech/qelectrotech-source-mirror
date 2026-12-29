@@ -984,7 +984,8 @@ QRectF CablePart::coreLabelRect(const QPointF &at, const QString &color) const
 	of its label, its type, its length, the folio references under them and
 	the colour of each core it wires. A check of the drawing reads them
 	here, so that a text on a frame line or a symbol can be told.
-	@return the texts, their rectangles in scene coordinates
+	@return the texts and the box of their ink (what is drawn, without the
+	line spacing), in scene coordinates
 */
 QList<CablePart::DrawnText> CablePart::drawnTexts() const
 {
@@ -993,17 +994,47 @@ QList<CablePart::DrawnText> CablePart::drawnTexts() const
 	const auto add = [this, &out](const QString &what, const QRectF &rect) {
 		if (!rect.isEmpty()) out.append({what, mapRectToScene(rect)});
 	};
+		//The ink of one line of text as drawText() puts it in @a rect,
+		//across at @a align, down in the middle
+	const auto ink = [](const QRectF &rect, Qt::Alignment align, const QFont &font,
+						const QString &text) {
+		const QFontMetricsF metrics(font);
+		const qreal advance = metrics.horizontalAdvance(text);
+		qreal x = rect.left();
+		if (align & Qt::AlignHCenter) x = rect.center().x() - advance / 2;
+		else if (align & Qt::AlignRight) x = rect.right() - advance;
+		const qreal baseline = rect.center().y() - metrics.height() / 2 + metrics.ascent();
+		return metrics.tightBoundingRect(text).translated(x, baseline);
+	};
 	for (const LabelLine &line : labelLines())
-		if (!line.text.isEmpty()) add(QStringLiteral("label"), line.rect);
-	add(QStringLiteral("type"), typeRect());
-	add(QStringLiteral("length"), lengthRect());
+		if (!line.text.isEmpty())
+			add(QStringLiteral("label"), ink(line.rect, line.align, line.font, line.text));
+	const QRectF type_rect = typeRect();
+	if (!type_rect.isEmpty())
+		add(QStringLiteral("type"), ink(type_rect, alignOf(QStringLiteral("type")),
+										fontOf(QStringLiteral("type")), typeText()));
+	const QRectF length_rect = lengthRect();
+	if (!length_rect.isEmpty())
+		add(QStringLiteral("length"), ink(length_rect, alignOf(QStringLiteral("length")),
+										  fontOf(QStringLiteral("length")), lengthText()));
 	for (const LabelLine &line : refLines())
-		if (!line.text.isEmpty()) add(QStringLiteral("reference"), line.rect);
+		if (!line.text.isEmpty())
+			add(QStringLiteral("reference"), ink(line.rect, line.align, line.font, line.text));
 	for (const CableCore &core : m_cable->usedCores())
 	{
 		if (core.part != m_part_uuid || !coreDrawn(core)) continue;
+		const QString color = m_cable->colorOfCore(core.core);
+		if (coreLabelRect(coreDrawPosition(core), color).isEmpty()) continue;
+			//Drawn centred on its pivot, then turned by -90 degrees as
+			//drawCoreMark() does: (x, y) goes to (y, -x)
+		const QFontMetricsF metrics(coreFont());
+		const QRectF flat = ink(QRectF(-metrics.horizontalAdvance(color) / 2,
+									   -metrics.height() / 2,
+									   metrics.horizontalAdvance(color), metrics.height()),
+								Qt::AlignHCenter, coreFont(), color);
 		add(QStringLiteral("core"),
-			coreLabelRect(coreDrawPosition(core), m_cable->colorOfCore(core.core)));
+			QRectF(QPointF(flat.top(), -flat.right()), QPointF(flat.bottom(), -flat.left()))
+				.translated(coreLabelPivot(coreDrawPosition(core), color)));
 	}
 	return out;
 }

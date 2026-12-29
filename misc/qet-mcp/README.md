@@ -494,8 +494,9 @@ be read; the answer names those in `unread_wires` and leaves them out of the
 score. Texts are judged by what the build can measure: with
 `elementOutline()`, `conductorTextGeometry()`, `cableTextGeometry()` and the
 `ink` box of `elementTextGeometry()`, a text touching a drawn line is
-reported; on an older build symbol texts are estimated, must cross a line by
-more than 2 px, and wire and cable texts are not checked.
+reported. An older build gives none of them: symbols' drawn lines, wire
+texts and cable texts are not checked, and symbol texts are estimated from
+their boxes. A cable's texts are not checked against the wires it crosses.
 
 **What a drawing office would send back.** Straight wires are not enough
 for a sheet to read well, so the check also reports:

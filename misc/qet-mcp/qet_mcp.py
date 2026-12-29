@@ -3474,7 +3474,8 @@ LAYOUT_RULES = {
                 "a table rule) -- a location frame's label sitting on the frame's "
                 "own line is the usual case. \"over\": \"symbol line\" is a text "
                 "on or touching a line a symbol draws, its own symbol's too (a "
-                "coil's function written into its box). Wire texts (\"conductor\") "
+                "coil's function written into its box; a text lying wholly inside "
+                "its own drawing, a terminal's number in its box, is fine). Wire texts (\"conductor\") "
                 "and cable texts (\"cable\", \"what\": label, type, length, "
                 "reference or core) are checked as well when this QElectroTech "
                 "can tell where they are drawn; touching a frame line counts for "
@@ -3763,10 +3764,6 @@ def _outline(lines) -> list | None:
     return out
 
 
-def _centre(box: tuple) -> tuple:
-    return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
-
-
 def _extent(lines: list) -> tuple | None:
     """The box round a symbol's drawn lines."""
     if not lines:
@@ -3776,8 +3773,10 @@ def _extent(lines: list) -> tuple | None:
     return (min(xs), min(ys), max(xs), max(ys))
 
 
-def _inside(pt: tuple, box: tuple | None) -> bool:
-    return box is not None and box[0] < pt[0] < box[2] and box[1] < pt[1] < box[3]
+def _within(inner: tuple, box: tuple | None, slack: float = 1.0) -> bool:
+    """Does inner lie wholly inside box, give or take slack?"""
+    return (box is not None and inner[0] >= box[0] - slack and inner[1] >= box[1] - slack
+            and inner[2] <= box[2] + slack and inner[3] <= box[3] + slack)
 
 
 def _line_touches(p: tuple, q: tuple, box: tuple, reach: float = TEXT_LINE_REACH) -> bool:
@@ -4611,6 +4610,7 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     bodies = {u: _symbol_body(s) for u, s in symbols.items() if not s["annotation"]}
     enclosures = {u for u, b in bodies.items() if b and any(
         o != u and ob and _contains(b, ob) for o, ob in bodies.items())}
+    potential = _potentials(wires)
     for i, a in enumerate(boxes):
         # A measured box may only touch a drawn line; an estimated one (a
         # free text, a symbol text on an older build) must be crossed by
@@ -4636,18 +4636,24 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
                         element=s["uuid"], label=s["label"])
             # On or touching a line the symbol draws, its own included:
             # what its body misses (a coil's box, a field device's outline).
-            # A symbol's own text centred inside its
-            # drawing is written there on purpose (a terminal's number in
-            # its box); one standing outside must keep clear of it
+            # A symbol's own text lying wholly inside its drawing is written
+            # there on purpose (a terminal's number in its box); one reaching
+            # outside must keep clear of its lines
             elif (s.get("outline")
-                  and not (own and _inside(_centre(a[3]), _extent(s["outline"])))
+                  and not (own and _within(a[3], _extent(s["outline"])))
                   and any(_line_touches(p, q, a[3], reach) for p, q in s["outline"])):
                 overlap(a, None, s["uuid"], over="symbol line", text_a=ident(a),
                         element=s["uuid"], label=s["label"])
-        # labels over wires: label_on_wire's; a wire's or a cable's text
-        # stands beside its wire on purpose
-        if not a[4] and a[0] not in ("wire", "cable"):
+        # labels over wires: label_on_wire's. A wire's text stands beside
+        # its own wire, and may meet the wires that wire joins; any other
+        # wire through it strikes it out. A cable's texts sit across the
+        # wires it carries and are not checked against wires.
+        if not a[4] and a[0] != "cable":
+            mine = potential.get(a[1]) if a[0] == "wire" else None
             for w in wires:
+                if a[0] == "wire" and (w["uuid"] == a[1] or (
+                        mine is not None and potential.get(w["uuid"]) == mine)):
+                    continue
                 if any(_segment_through(p, q, a[3]) for p, q in _segments(w)):
                     overlap(a, None, w["uuid"], over="wire", text_a=ident(a),
                             conductor=w["uuid"])
@@ -4664,7 +4670,6 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     # rail drawn twice; wires of different potentials are often packed
     # 5 px apart on purpose (harness drawings), so only a gap that prints
     # as one line counts for them, on top of each other (gap 0) included.
-    potential = _potentials(wires)
     lo, hi = LAYOUT_PARALLEL
     for i, w in enumerate(wires):
         for v in wires[i + 1:]:

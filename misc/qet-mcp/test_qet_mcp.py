@@ -4557,6 +4557,25 @@ class SheetLayoutRules(unittest.TestCase):
         self.assertEqual([f for f in self.findings([panel, inner])
                           if f["rule"] == "text_overlap"], [])
 
+    def test_a_symbols_text_written_across_its_own_drawing(self):
+        """A function centred on the coil, both sides of the box through
+        it: centred inside the drawing, but not lying inside it."""
+        coil = self._coil()
+        coil["texts"] = [_stext(1, "function", 266, 291, 334, 309)]
+        coil["texts"][0]["box"]["ink"] = {"left": 270, "top": 296, "right": 330, "bottom": 303}
+        self.assertEqual([f["over"] for f in self.findings([coil])], ["symbol line"])
+
+    def test_a_wire_number_struck_out_by_another_wire(self):
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
+        b = _wire("B", "U", "V", [(80, 100), (200, 100)])
+        found = self.findings(conductors=[a, b])
+        self.assertEqual([(f["over"], f["text_a"], f["conductor"]) for f in found],
+                         [("wire", {"conductor": "A"}, "B")])
+        # a wire joined to it (one potential, a branch) is not
+        b["ends"] = ["S terminal 1", "V terminal 0"]
+        self.assertEqual(self.findings(conductors=[a, b]), [])
+
     def test_a_text_on_a_slanted_or_round_line(self):
         self.assertTrue(m._line_touches((0, 0), (100, 100), (45, 45, 60, 50)))
         self.assertFalse(m._line_touches((0, 0), (100, 100), (60, 10, 90, 30)))

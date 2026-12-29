@@ -1,6 +1,24 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
 #include <QtTest>
 
+#include <QDir>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -24,7 +42,7 @@ class tst_scriptdrawngeometry : public QObject
 
 	// Run @p script on the fixture in a sandbox of its own and return the
 	// JSON object it logged.
-	QJsonObject run(const QString &script)
+	QJsonObject run(const QString &script, const QString &project = QString())
 	{
 		const QString path = m_dir.filePath(QStringLiteral("probe.js"));
 		const QString home = m_dir.filePath(QStringLiteral("home"));
@@ -34,7 +52,41 @@ class tst_scriptdrawngeometry : public QObject
 		f.write(script.toUtf8());
 		f.close();
 
+			// A collection of one symbol, common://custom/parts.elmt: a
+			// line that shows, and a rectangle with no pen, a white line
+			// and a picture, which do not
+		const QString collection = m_dir.filePath(QStringLiteral("collection"));
+		QDir().mkpath(collection + QStringLiteral("/custom"));
+		QFile elmt(collection + QStringLiteral("/custom/parts.elmt"));
+		if (!elmt.open(QIODevice::WriteOnly)) return {};
+		elmt.write(
+			"<definition version=\"0.90\" type=\"element\" link_type=\"simple\""
+			" width=\"60\" height=\"60\" hotspot_x=\"30\" hotspot_y=\"30\">\n"
+			" <uuid uuid=\"{4d0e7c7e-3b1a-4b8e-9f45-2c1f9d6a7b01}\"/>\n"
+			" <names><name lang=\"en\">parts</name></names>\n"
+			" <description>\n"
+			"  <line x1=\"0\" y1=\"-20\" x2=\"0\" y2=\"20\" end1=\"none\" end2=\"none\""
+			" length1=\"1.5\" length2=\"1.5\" antialias=\"false\""
+			" style=\"line-style:normal;line-weight:normal;filling:none;color:black\"/>\n"
+			"  <rect x=\"-20\" y=\"-20\" width=\"40\" height=\"40\" antialias=\"false\""
+			" style=\"line-style:normal;line-weight:none;filling:none;color:black\"/>\n"
+			"  <line x1=\"-20\" y1=\"0\" x2=\"20\" y2=\"0\" end1=\"none\" end2=\"none\""
+			" length1=\"1.5\" length2=\"1.5\" antialias=\"false\""
+			" style=\"line-style:normal;line-weight:normal;filling:none;color:white\"/>\n"
+			"  <terminal x=\"0\" y=\"-20\" orientation=\"n\"/>\n"
+			"  <terminal x=\"0\" y=\"20\" orientation=\"s\"/>\n"
+			" </description>\n"
+			"</definition>\n");
+		elmt.close();
+		const QString settings = m_dir.filePath(QStringLiteral("settings"));
+		QDir().mkpath(settings + QStringLiteral("/QElectroTech"));
+		QFile ini(settings + QStringLiteral("/QElectroTech/QElectroTech.ini"));
+		if (!ini.open(QIODevice::WriteOnly)) return {};
+		ini.write("[elements-collections]\ncommon-collection-path=" + collection.toUtf8() + "\n");
+		ini.close();
+
 		QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+		env.insert(QStringLiteral("QET_SETTINGS_DIR"), settings);
 		env.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("offscreen"));
 		env.insert(QStringLiteral("QET_ENABLE_SCRIPTING"), QStringLiteral("1"));
 		env.insert(QStringLiteral("HOME"), home);
@@ -44,7 +96,8 @@ class tst_scriptdrawngeometry : public QObject
 		proc.setProcessEnvironment(env);
 		proc.start(QStringLiteral(QET_TEST_BINARY_PATH),
 				   {QStringLiteral("--run"), path,
-					QFINDTESTDATA("fixtures/qet_bug_repro_resaved.qet")});
+					project.isEmpty() ? QFINDTESTDATA("fixtures/qet_bug_repro_resaved.qet")
+									  : project});
 		if (!proc.waitForFinished(QetTest::timeout(60000))) return {};
 		const QString out = QString::fromUtf8(proc.readAllStandardOutput()
 											  + proc.readAllStandardError());
@@ -106,6 +159,21 @@ private slots:
 		QVERIFY(r.value(QStringLiteral("badFolio")).toArray().isEmpty());
 	}
 
+	/// Parts that show nothing on paper are not lines of the symbol.
+	void outlineLeavesOutWhatIsNotDrawn()
+	{
+		const QJsonObject r = run(QStringLiteral(
+			"var el = qet.addElement(0, 'common://custom/parts.elmt', 400, 400);\n"
+			"qet.log('PROBE ' + JSON.stringify({el: el, o: el ? qet.elementOutline(0, el) : null}));\n"));
+		QVERIFY2(!r.value(QStringLiteral("el")).toString().isEmpty(), "the symbol was not placed");
+		const QJsonArray lines = r.value(QStringLiteral("o")).toArray();
+			// the black line only, where it was placed
+		QCOMPARE(lines.size(), 1);
+		const QJsonArray l = lines.at(0).toArray();
+		QCOMPARE(l.at(0).toDouble(), l.at(2).toDouble());
+		QCOMPARE(qAbs(l.at(1).toDouble() - l.at(3).toDouble()), 40.0);
+	}
+
 	/// A symbol text's ink lies inside its box, without the margin, and
 	/// turns with it.
 	void textInkInsideItsBoxAndTurned()
@@ -141,6 +209,44 @@ private slots:
 				QVERIFY(ink.height() > 3 * ink.width());
 		}
 		QVERIFY(!r.value(QStringLiteral("blank")).toObject().contains(QStringLiteral("ink")));
+	}
+
+	/// A text cut to a fixed height draws only the lines its box holds:
+	/// the ink stops there too.
+	void inkOfATextCutToItsHeight()
+	{
+		QFile in(QFINDTESTDATA("fixtures/qet_bug_repro_resaved.qet"));
+		QVERIFY(in.open(QIODevice::ReadOnly));
+		QByteArray xml = in.readAll();
+		const QByteArray text = "<text>175 A MAIN</text>";
+		QCOMPARE(xml.count(text), 1);
+		xml.replace(text, "<text>175 A MAIN\nSECOND LINE\nTHIRD LINE</text>");
+		const QByteArray uuid = "uuid=\"{7c64eaac-f664-5ae1-a721-928c337105fc}\"";
+		QCOMPARE(xml.count(uuid), 1);
+		xml.replace(uuid, uuid + " text_height=\"12\"");
+		const QString project = m_dir.filePath(QStringLiteral("cut.qet"));
+		QFile out(project);
+		QVERIFY(out.open(QIODevice::WriteOnly));
+		out.write(xml);
+		out.close();
+
+		const QJsonObject r = run(QStringLiteral(
+			"var els = qet.elementUuids(0), g = null;\n"
+			"for (var i = 0; i < els.length && !g; i++) {\n"
+			"  var t = qet.elementTexts(0, els[i]);\n"
+			"  for (var k = 0; k < t.length; k++)\n"
+			"    if (t[k].indexOf('175 A MAIN') >= 0) { g = qet.elementTextGeometry(0, els[i], k); break; }\n"
+			"}\n"
+			"qet.log('PROBE ' + JSON.stringify({g: g}));\n"), project);
+		const QJsonObject g = r.value(QStringLiteral("g")).toObject();
+		QVERIFY2(!g.isEmpty(), "the text was not found");
+		const QJsonObject ink = g.value(QStringLiteral("ink")).toObject();
+		QVERIFY(!ink.isEmpty());
+		QVERIFY2(ink.value(QStringLiteral("bottom")).toDouble()
+					 <= g.value(QStringLiteral("bottom")).toDouble() + 0.01,
+				 qPrintable(QStringLiteral("ink to %1, box to %2")
+							.arg(ink.value(QStringLiteral("bottom")).toDouble())
+							.arg(g.value(QStringLiteral("bottom")).toDouble())));
 	}
 
 	/// A wire's text is where it is drawn, beside the wire; none when hidden.
@@ -198,7 +304,7 @@ private slots:
 			"    cross = {x: a.x, y: Math.round((a.y + b.y) / 2)};\n"
 			"}\n"
 			"var before = qet.cableTextGeometry(0);\n"
-			"var c = qet.addCable(0, '-W9', '3G1.5', ['BN', 'BU', 'GNYE'], '',\n"
+			"var c = qet.addCable(0, '-W9', '3G1.5', ['BN', 'BU', 'BK'], '',\n"
 			"                     cross.x - 30, cross.y, cross.x + 30, cross.y);\n"
 			"qet.log('PROBE ' + JSON.stringify({cross: cross, cable: c, before: before,\n"
 			"  after: qet.cableTextGeometry(0), badFolio: qet.cableTextGeometry(99)}));\n"));
@@ -221,8 +327,11 @@ private slots:
 			const QString what = t.value(QStringLiteral("what")).toString();
 			kinds[what]++;
 			if (what == QLatin1String("core")) {
-					// turned a quarter: taller than wide, beside the crossing
-				QVERIFY(box.height() > box.width());
+					// turned a quarter, and its ink only: two capitals stand
+				// about twice as tall as they are wide (with the font's
+				// line spacing, about 1.2)
+				QVERIFY2(box.height() > 1.6 * box.width(),
+						 qPrintable(QStringLiteral("%1 x %2").arg(box.width()).arg(box.height())));
 				QVERIFY(qAbs(box.center().x() - cross.x()) < 20);
 				QVERIFY(box.bottom() <= cross.y() + 1);
 			}

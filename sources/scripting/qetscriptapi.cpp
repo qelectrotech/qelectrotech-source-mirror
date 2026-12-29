@@ -5848,6 +5848,8 @@ namespace {
 				ink |= tight.translated(at + QPointF(line.x(), line.y() + line.ascent()));
 			}
 		}
+			//A text cut to a fixed height draws only what its box holds
+		ink &= item->boundingRect();
 		return ink.isEmpty() ? QRectF() : item->mapRectToScene(ink);
 	}
 }
@@ -6964,6 +6966,8 @@ QVariantList QetScriptApi::conductorPath(int folioIndex, const QString &conducto
 	square), each polygon as the line through its points, and circles,
 	ellipses and arcs as short straight pieces. Texts are not lines: see
 	elementTextGeometry(). Turns and mirrors are those of the symbol.
+	Parts that show nothing on paper (no pen or a white one, and no
+	fill) and the boxes of pictures are left out.
 	@return a list of [x1, y1, x2, y2], empty if the element is not found
 */
 QVariantList QetScriptApi::elementOutline(int folioIndex, const QString &elementUuid) const
@@ -6990,18 +6994,34 @@ QVariantList QetScriptApi::elementOutline(int folioIndex, const QString &element
 		for (int i = 0 ; i < pieces ; ++i)
 			line(at(start + span * i / pieces), at(start + span * (i + 1) / pieces));
 	};
-	for (const QLineF &l : drawn.m_lines) line(l.p1(), l.p2());
-	for (const QRectF &r : drawn.m_rectangles) {
+		//Parts that show nothing on paper (no pen, a white one, a
+		//picture's box) are left out
+	const auto shows = [](const QList<bool> &flags, int i) {
+		return i >= flags.size() || flags.at(i);
+	};
+	for (int i = 0 ; i < drawn.m_lines.size() ; ++i)
+		if (shows(drawn.m_lines_drawn, i))
+			line(drawn.m_lines.at(i).p1(), drawn.m_lines.at(i).p2());
+	for (int i = 0 ; i < drawn.m_rectangles.size() ; ++i) {
+		if (!shows(drawn.m_rectangles_drawn, i)) continue;
+		const QRectF &r = drawn.m_rectangles.at(i);
 		line(r.topLeft(), r.topRight());
 		line(r.topRight(), r.bottomRight());
 		line(r.bottomRight(), r.bottomLeft());
 		line(r.bottomLeft(), r.topLeft());
 	}
-	for (const QVector<QPointF> &points : drawn.m_polygons)
-		for (int i = 1 ; i < points.size() ; ++i) line(points.at(i - 1), points.at(i));
-	for (const QRectF &r : drawn.m_circles) curve(r, 0, 360);
-	for (const QVector<qreal> &arc : drawn.m_arcs)
-		if (arc.size() >= 6) curve(QRectF(arc[0], arc[1], arc[2], arc[3]), arc[4], arc[5]);
+	for (int i = 0 ; i < drawn.m_polygons.size() ; ++i) {
+		if (!shows(drawn.m_polygons_drawn, i)) continue;
+		const QVector<QPointF> &points = drawn.m_polygons.at(i);
+		for (int k = 1 ; k < points.size() ; ++k) line(points.at(k - 1), points.at(k));
+	}
+	for (int i = 0 ; i < drawn.m_circles.size() ; ++i)
+		if (shows(drawn.m_circles_drawn, i)) curve(drawn.m_circles.at(i), 0, 360);
+	for (int i = 0 ; i < drawn.m_arcs.size() ; ++i) {
+		const QVector<qreal> &arc = drawn.m_arcs.at(i);
+		if (shows(drawn.m_arcs_drawn, i) && arc.size() >= 6)
+			curve(QRectF(arc[0], arc[1], arc[2], arc[3]), arc[4], arc[5]);
+	}
 	return out;
 }
 
