@@ -1859,6 +1859,51 @@ Piezīme: šīs opcijas neieslēdz un nebloķē automātisko numerāciju, bet no
         <source>The line crosses terminals of different stages (%1). A bridge lies at one stage only: draw it along one stage.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="87"/>
+        <source>Black</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="90"/>
+        <source>White</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="93"/>
+        <source>Red</source>
+        <translation type="unfinished">Sarkana</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="96"/>
+        <source>Green</source>
+        <translation type="unfinished">Zaļa</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="99"/>
+        <source>Blue</source>
+        <translation type="unfinished">Zila</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="102"/>
+        <source>Cyan</source>
+        <translation type="unfinished">Ciāna</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="105"/>
+        <source>Magenta</source>
+        <translation type="unfinished">Fuksīna</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="108"/>
+        <source>Yellow</source>
+        <translation type="unfinished">Dzeltena</translation>
+    </message>
+    <message>
+        <location filename="../sources/bridge/bridgemanager.cpp" line="111"/>
+        <source>Grey</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BridgePart</name>
