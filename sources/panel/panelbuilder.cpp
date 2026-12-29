@@ -378,12 +378,16 @@ int PanelBuilder::moveSizesToParts(Diagram *diagram, const QList<Candidate> &dev
 	QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
 	for (const Candidate &c : devices) {
 		if (!c.element || c.information.isNull()) continue;
-		const QList<double> sizes{c.width_mm, c.height_mm, c.depth_mm, c.rail_axis_mm};
+		QList<double> sizes{c.width_mm, c.height_mm, c.depth_mm, c.rail_axis_mm};
 			// all emptied: the device would be left without any size
 		if (sizes.at(0) <= 0 && sizes.at(1) <= 0 && sizes.at(2) <= 0) continue;
 		const DiagramContext before = c.element->elementInformations();
 		DiagramContext after = before;
 		for (int i = 0; i < own.size(); ++i) {
+				// neither given nor in the article: the information is the
+				// only one to hold it, so it moves instead of being lost
+			if (sizes.at(i) <= 0 && PanelLayout::infoNumber(c.element, article.at(i)) <= 0)
+				sizes[i] = PanelLayout::infoNumber(c.element, own.at(i));
 			after.remove(own.at(i));
 				// a size the article has already keeps the way it is written
 			if (sizes.at(i) > 0 && sizes.at(i) != PanelLayout::infoNumber(c.element, article.at(i)))
@@ -392,8 +396,10 @@ int PanelBuilder::moveSizesToParts(Diagram *diagram, const QList<Candidate> &dev
 		changes.insert(c.element, qMakePair(before, after));
 	}
 	if (changes.isEmpty()) return 0;
-	auto *cmd = new ChangeElementInformationCommand(changes);
-	cmd->setText(tr("move the sizes to the Parts tab"));
+		// a step of its own: alone, the command would merge into an edit of
+		// the same devices made just before
+	auto *cmd = new QUndoCommand(tr("move the sizes to the Parts tab"));
+	new ChangeElementInformationCommand(changes, cmd);
 	diagram->undoStack().push(cmd);
 	return int(changes.size());
 }

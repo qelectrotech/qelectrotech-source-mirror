@@ -2254,6 +2254,112 @@ private slots:
 		QCOMPARE(info(chosen, "height"), QString("44"));
 	}
 
+	void movingSizesLosesNone()
+	{
+		QETProject project;
+		auto *schematic = project.addNewDiagram();
+		m_folio = project.addNewDiagram();
+		surface();
+		auto *e = symbol(schematic, "K1", {20, 20});
+		auto *axis = symbol(schematic, "K2", {80, 20});
+		QVERIFY(e && axis);
+		const auto edited = [](Element *of, const QHash<QString, QString> &values) {
+			auto info = of->elementInformations();
+			for (auto it = values.cbegin(); it != values.cend(); ++it) info.addValue(it.key(), it.value());
+			return info;
+		};
+		e->setElementInformations(edited(e, {{"width_mm", "45"}, {"height_mm", "57.5"},
+											 {"rail_axis_mm", "25"}, {"height", "90"}}));
+		axis->setElementInformations(edited(axis, {{"rail_axis_mm", "25"}, {"width", "45"},
+												   {"height", "90"}, {"rail_axis", "30"}}));
+			// an edit of the same device just before: the move is not merged
+			// into it
+		const auto after_edit = edited(e, {{"comment", "x"}});
+		project.undoStack()->push(new ChangeElementInformationCommand(
+				e, e->elementInformations(), after_edit));
+
+		auto list = PanelBuilder::candidates(m_folio);
+		QCOMPARE(list.size(), 2);
+		QVERIFY(list.at(0).sizesDiffer());
+			// a rail axis alone is no place to choose
+		QVERIFY(!list.at(1).sizesDiffer());
+			// the Parts tab is picked: it has the height alone
+		list[0].width_mm = 0;
+		list[0].height_mm = 90;
+		list[0].rail_axis_mm = 0;
+		const int steps = project.undoStack()->index();
+		QCOMPARE(PanelBuilder::moveSizesToParts(m_folio, list), 1);
+		QCOMPARE(project.undoStack()->index(), steps + 1);
+		const auto info = [e](const char *key) {
+			return e->elementInformations().value(QLatin1String(key)).toString();
+		};
+		QCOMPARE(info("width"), QString("45"));
+		QCOMPARE(info("height"), QString("90"));
+		QCOMPARE(info("rail_axis"), QString("25"));
+		QVERIFY(!e->elementInformations().contains(QStringLiteral("width_mm")));
+		project.undoStack()->undo();
+		QVERIFY(e->elementInformations() == after_edit);
+	}
+
+	void onlyWhatWasTypedCountsAsPicked()
+	{
+		const bool previous = PanelFootprint::enabled();
+		const auto restore = qScopeGuard([&] { PanelFootprint::setEnabled(previous); });
+		PanelFootprint::setEnabled(false);
+		QETDiagramEditor *editor = QetAppTest::editor();
+		surface();
+		auto *schematic = m_folio->project()->addNewDiagram();
+		auto *digits = symbol(schematic, "YY1", {20, 20});
+		auto *other_cell = symbol(schematic, "YY2", {80, 20});
+		auto *deep = symbol(schematic, "YY3", {140, 20});
+		auto *typed = symbol(schematic, "YY4", {200, 20});
+		QVERIFY(digits && other_cell && deep && typed);
+		const auto set = [](Element *e, const QHash<QString, QString> &values) {
+			auto info = e->elementInformations();
+			for (auto it = values.cbegin(); it != values.cend(); ++it) info.addValue(it.key(), it.value());
+			e->setElementInformations(info);
+		};
+		set(digits, {{"width_mm", "45"}, {"height_mm", "177.7999"}, {"width", "45"}, {"height", "200"}});
+		set(other_cell, {{"width_mm", "45"}, {"height_mm", "57.5"}, {"width", "45"}, {"height", "90"}});
+		set(deep, {{"width_mm", "45"}, {"height_mm", "90"}, {"depth_mm", "60"}, {"rail_axis_mm", "25"},
+				   {"width", "45"}, {"height", "90"}, {"depth", "70"}, {"rail_axis", "30"}});
+		set(typed, {{"width_mm", "45"}, {"height_mm", "57.5"}, {"width", "45"}, {"height", "90"}});
+		const auto before_digits = digits->elementInformations(),
+				before_other = other_cell->elementInformations();
+		editor->currentProjectView()->showDiagram(m_folio);
+		auto *menu = editor->findChild<PanelMenu *>(QStringLiteral("cabinet_layout_menu"));
+		auto *action = menu ? menu->findChild<QAction *>(QStringLiteral("panel_place_devices")) : nullptr;
+		QVERIFY(action);
+
+		QStringList choices;
+		QTimer::singleShot(0, menu, [&] {
+			auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+			if (!dialog) return;
+			auto *table = dialog->findChild<QTableWidget *>();
+			auto *move = dialog->findChild<QPushButton *>(QStringLiteral("move_sizes_btn"));
+			for (int i = 0; table && move && i < table->rowCount(); ++i) {
+				const QString label = table->item(i, 0)->text();
+				if (label == QLatin1String("YY2")) table->item(i, 4)->setText(QStringLiteral("30"));
+				if (label == QLatin1String("YY4")) table->item(i, 2)->setText(QStringLiteral("80"));
+				auto *choice = qobject_cast<QComboBox *>(table->cellWidget(i, 5));
+				if (label == QLatin1String("YY3") && choice)
+					choices << choice->itemText(0) << choice->itemText(1);
+			}
+			if (move) move->click();
+			dialog->reject();
+		});
+		action->trigger();
+		QCOMPARE(choices, QStringList({"Information (45 x 90 x 60, rail axis 25)",
+									   "Parts tab (45 x 90 x 70, rail axis 30)"}));
+			// a height with more digits than its cell shows was not typed
+		QVERIFY(digits->elementInformations() == before_digits);
+			// a rail axis typed says nothing about the two heights
+		QVERIFY(other_cell->elementInformations() == before_other);
+			// the height that differed was typed
+		QCOMPARE(typed->elementInformations().value(QStringLiteral("height")).toString(), QString("80"));
+		QVERIFY(!typed->elementInformations().contains(QStringLiteral("height_mm")));
+	}
+
 	void menu()
 	{
 		auto *menu = QetAppTest::editor()->findChild<PanelMenu *>(QStringLiteral("cabinet_layout_menu"));

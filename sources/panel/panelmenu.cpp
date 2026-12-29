@@ -563,35 +563,54 @@ void PanelMenu::placeDevices()
 									   tr("Rail axis mm"), tr("Sizes from")});
 	table->verticalHeader()->hide();
 	const auto text = [](double v) {return v > 0 ? QString::number(v, 'g', 6) : QString();};
+	QList<PanelBuilder::Sizes> shown(list.size());    // what was put in the cells
 	const auto showSizes = [&](int row, const PanelBuilder::Sizes &s) {
-		const QList<double> sizes{s.width_mm, s.height_mm, s.depth_mm, s.rail_axis_mm};
-		for (int i = 0; i < sizes.size(); ++i)
-			table->setItem(row, i + 1, new QTableWidgetItem(text(sizes.at(i))));
+		shown[row] = s;
+		for (int i = 0; i < 4; ++i)
+			table->setItem(row, i + 1, new QTableWidgetItem(text(s.at(i))));
+	};
+		// compared as text: a cell shows fewer digits than the size has
+	const auto typed = [&](int row, int i) {
+		return table->item(row, i + 1)->text() != text(shown.at(row).at(i));
+	};
+	const auto sizeOf = [&](int row, int i) {
+		return typed(row, i) ? cellNumber(table, row, i + 1) : shown.at(row).at(i);
 	};
 	const auto readSizes = [&](int row, PanelBuilder::Candidate *c) {
-		c->width_mm = cellNumber(table, row, 1);
-		c->height_mm = cellNumber(table, row, 2);
-		c->depth_mm = cellNumber(table, row, 3);
-		c->rail_axis_mm = cellNumber(table, row, 4);
+		c->width_mm = sizeOf(row, 0);
+		c->height_mm = sizeOf(row, 1);
+		c->depth_mm = sizeOf(row, 2);
+		c->rail_axis_mm = sizeOf(row, 3);
+	};
+		// a place is picked, or every size that differs was typed anew
+	const auto settled = [&](int row) {
+		if (picked.contains(list.at(row).element)) return true;
+		for (int i = 0; i < 4; ++i)
+			if (list.at(row).sizeDiffers(i) && !typed(row, i)) return false;
+		return true;
 	};
 		// what is left to pick, said below the table rather than asked
 	auto *differing = new QLabel(&dialog);
 	differing->setObjectName(QStringLiteral("differing_sizes_label"));
 	differing->setWordWrap(true);
 	const auto countDiffering = [&] {
-		const auto count = std::count_if(list.cbegin(), list.cend(), [&](const PanelBuilder::Candidate &c) {
-			return c.sizesDiffer() && !picked.contains(c.element);
-		});
+		int count = 0;
+		for (int i = 0; i < list.size(); ++i)
+			if (!settled(i)) ++count;
 		differing->setText(tr("%n device(s) have other sizes in the Parts tab than in their informations: "
-							  "pick the ones to use under \"Sizes from\".", "", int(count)));
+							  "pick the ones to use under \"Sizes from\".", "", count));
 		differing->setVisible(count > 0);
 	};
 		// a choice only where the two places say different things
 	const auto showSource = [&](int row) {
 		const PanelBuilder::Candidate &c = list.at(row);
+			// depth and rail axis only where they are what differs
 		const auto place = [&](const QString &name, const PanelBuilder::Sizes &s) {
-			return QStringLiteral("%1 (%2 x %3)").arg(name, s.width_mm > 0 ? text(s.width_mm) : QStringLiteral("-"),
-													  s.height_mm > 0 ? text(s.height_mm) : QStringLiteral("-"));
+			const auto size = [&](int i) {return s.at(i) > 0 ? text(s.at(i)) : QStringLiteral("-");};
+			QString sizes = size(0) + QStringLiteral(" x ") + size(1);
+			if (c.sizeDiffers(2)) sizes += QStringLiteral(" x ") + size(2);
+			if (c.sizeDiffers(3)) sizes += QStringLiteral(", ") + tr("rail axis %1").arg(size(3));
+			return QStringLiteral("%1 (%2)").arg(name, sizes);
 		};
 		const QString information = tr("Information"), parts = tr("Parts tab");
 		table->removeCellWidget(row, 5);
@@ -630,7 +649,8 @@ void PanelMenu::placeDevices()
 	move->setObjectName(QStringLiteral("move_sizes_btn"));
 	move->setToolTip(tr("Every device with sizes in its informations: they go to its main article "
 						"(Parts tab), and the informations are removed. Where the two differ, "
-						"pick one first: such a device is left as it is until then"));
+						"pick one first: such a device is left as it is until then. "
+						"Symbols with the same label are one device: the first one counts"));
 	const auto movable = [&list] {
 		return std::any_of(list.cbegin(), list.cend(), [](const PanelBuilder::Candidate &c) {
 			return !c.information.isNull();
@@ -638,24 +658,25 @@ void PanelMenu::placeDevices()
 	};
 	move->setVisible(movable());
 	connect(move, &QPushButton::clicked, &dialog, [&] {
-		QList<PanelBuilder::Candidate> shown;
+		QList<PanelBuilder::Candidate> ready;
 		for (int i = 0; i < list.size(); ++i) {
 			PanelBuilder::Candidate c = list.at(i);
+			if (!settled(i)) continue;
 			readSizes(i, &c);
-			if (picked.contains(c.element) || c.sizes() != list.at(i).sizes()) {
-				shown << c;
-				continue;
+			if (!picked.contains(c.element)) {
+					// not typed: the Parts tab, filled in from the informations
+				const auto size = [&](int n, double read) {
+					if (typed(i, n)) return read;
+					return c.parts.at(n) > 0 ? c.parts.at(n) : c.information.at(n);
+				};
+				c.width_mm = size(0, c.width_mm);
+				c.height_mm = size(1, c.height_mm);
+				c.depth_mm = size(2, c.depth_mm);
+				c.rail_axis_mm = size(3, c.rail_axis_mm);
 			}
-			if (c.sizesDiffer()) continue;
-				// nothing to pick: what the Parts tab lacks is filled in
-			const auto first = [](double a, double b) {return a > 0 ? a : b;};
-			c.width_mm = first(c.parts.width_mm, c.information.width_mm);
-			c.height_mm = first(c.parts.height_mm, c.information.height_mm);
-			c.depth_mm = first(c.parts.depth_mm, c.information.depth_mm);
-			c.rail_axis_mm = first(c.parts.rail_axis_mm, c.information.rail_axis_mm);
-			shown << c;
+			ready << c;
 		}
-		PanelBuilder::moveSizesToParts(d, shown);
+		PanelBuilder::moveSizesToParts(d, ready);
 		QHash<Element *, PanelBuilder::Candidate> moved;
 		for (const PanelBuilder::Candidate &c : PanelBuilder::candidates(d)) moved.insert(c.element, c);
 			// the other rows keep what was typed in them
@@ -670,6 +691,9 @@ void PanelMenu::placeDevices()
 		countDiffering();
 	});
 	countDiffering();
+	connect(table, &QTableWidget::itemChanged, &dialog, [&](QTableWidgetItem *item) {
+		if (item->column() >= 1 && item->column() <= 4) countDiffering();
+	});
 
 	auto *hint = new QLabel(tr("The sizes come from the width, height, depth and rail axis of each device's "
 							   "main article (Parts tab), or from its informations width_mm, height_mm, "
