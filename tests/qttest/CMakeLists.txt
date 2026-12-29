@@ -3311,6 +3311,10 @@ qet_add_app_test(tst_panel3d tst_panel3d.cpp)
 # A script sets a folio's title block date: the exportDate() vocabulary
 # ("yyyyMMdd", "today", "now", "null"), one undo per set, save/reload.
 qet_add_app_test(tst_foliodate tst_foliodate.cpp)
+# A script sets one wire of a potential, adds a text with a size, bold and an
+# alignment, puts a title block template in the project from its XML and sets
+# custom title block fields: one undo step each, kept by the saved file.
+qet_add_app_test(tst_scripttexttitleblock tst_scripttexttitleblock.cpp)
 # File > Import sPlan schematic: target, command line, progress and result
 # of the import program, and the menu command (tools/splan_import has the
 # tests of the translation itself).

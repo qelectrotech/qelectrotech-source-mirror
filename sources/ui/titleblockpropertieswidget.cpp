@@ -585,19 +585,12 @@ void TitleBlockPropertiesWidget::addTemplateVariables(
 }
 
 /**
-	@brief TitleBlockPropertiesWidget::addTemplateVariables
-	Add to @p context every CUSTOM variable used by @p tpl that is not already
-	present, with an empty value.
-	The standard fields (title, author, date, …) are handled by their own
-	widgets and are skipped. Existing values in @p context are preserved.
+	@brief TitleBlockPropertiesWidget::standardVariables
+	@return the variables every title block fills itself, from the
+	standard-field widgets and the folio's place: not custom ones
 */
-void TitleBlockPropertiesWidget::addTemplateVariables(
-		DiagramContext &context, const TitleBlockTemplate *tpl)
+const QSet<QString> &TitleBlockPropertiesWidget::standardVariables()
 {
-	if (!tpl) return;
-
-	// Variables rendered from the dedicated standard-field widgets; they must
-	// not appear in the "Custom" tab.
 	static const QSet<QString> reserved {
 		QStringLiteral("author"), QStringLiteral("date"),
 		QStringLiteral("title"), QStringLiteral("filename"),
@@ -610,6 +603,23 @@ void TitleBlockPropertiesWidget::addTemplateVariables(
 		QStringLiteral("folio-total"), QStringLiteral("auto_page_num"),
 		QStringLiteral("previous-folio-num"), QStringLiteral("next-folio-num")
 	};
+	return reserved;
+}
+
+/**
+	@brief TitleBlockPropertiesWidget::addTemplateVariables
+	Add to @p context every CUSTOM variable used by @p tpl that is not already
+	present, with an empty value.
+	The standard fields (title, author, date, …) are handled by their own
+	widgets and are skipped. Existing values in @p context are preserved.
+*/
+void TitleBlockPropertiesWidget::addTemplateVariables(
+		DiagramContext &context, const TitleBlockTemplate *tpl)
+{
+	if (!tpl) return;
+
+	// They must not appear in the "Custom" tab.
+	const QSet<QString> &reserved = standardVariables();
 
 	const QStringList variables = tpl -> listOfVariables();
 	for (const QString &name : variables) {

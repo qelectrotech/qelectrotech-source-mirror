@@ -489,6 +489,7 @@ _FOLIO_FIELDS = ("title", "author", "plant", "locmach", "indexrev",
                  # the frame: attribute names as the file writes them
                  "cols", "colsize", "rows", "rowsize", "displaycols", "displayrows",
                  "titleblocktemplate")
+_FOLIO_COMPARED = _FOLIO_FIELDS + ("custom",)
 
 
 def _plain_text(html: str) -> str:
@@ -535,6 +536,10 @@ def _extras(root: ET.Element) -> dict:
 
     for n, d in _folios(root):
         folios[n] = {f: d.get(f, "") for f in _FOLIO_FIELDS}
+        # The title block's custom fields. An empty one shows nothing, like
+        # one that is not there.
+        folios[n]["custom"] = {p.get("name", ""): p.text
+                               for p in d.findall("properties/property") if p.text}
         folio_uuids[n] = d.get("uuid", "")
         for tb in d.findall("tables/graphics_table"):
             tables.append(record(
@@ -670,7 +675,7 @@ def _diff_folios(a: dict, b: dict) -> dict:
         pos_b = {u: n for n, u in ub.items()}
         for u in sorted(set(pos_a) & set(pos_b), key=lambda u: pos_b[u]):
             fa, fb = a["folios"][pos_a[u]], b["folios"][pos_b[u]]
-            delta = {f: [fa[f], fb[f]] for f in _FOLIO_FIELDS if fa[f] != fb[f]}
+            delta = {f: [fa[f], fb[f]] for f in _FOLIO_COMPARED if fa[f] != fb[f]}
             if delta:
                 changed.append({"folio": pos_b[u], "uuid": u, "changed": delta})
             if pos_a[u] != pos_b[u]:
@@ -682,7 +687,7 @@ def _diff_folios(a: dict, b: dict) -> dict:
                    for u in sorted(set(pos_a) - set(pos_b), key=lambda u: pos_a[u])]
     else:
         for n in sorted(set(a["folios"]) & set(b["folios"])):
-            delta = {f: [a["folios"][n][f], b["folios"][n][f]] for f in _FOLIO_FIELDS
+            delta = {f: [a["folios"][n][f], b["folios"][n][f]] for f in _FOLIO_COMPARED
                      if a["folios"][n][f] != b["folios"][n][f]}
             if delta:
                 changed.append({"folio": n, "changed": delta})
@@ -723,12 +728,25 @@ def _diff_element_texts(a: dict, b: dict) -> dict:
     return out
 
 
+def _diff_templates(before: ET.Element, after: ET.Element) -> dict:
+    """The title block templates in the project, by name. Which folio uses
+    one is a field of the folio."""
+    def read(root):
+        return {t.get("name", ""): ET.canonicalize(ET.tostring(t, encoding="unicode"),
+                                                   strip_text=True)
+                for t in root.findall("titleblocktemplates/titleblocktemplate")}
+    a, b = read(before), read(after)
+    return {"added": sorted(set(b) - set(a)), "removed": sorted(set(a) - set(b)),
+            "changed": sorted(n for n in set(a) & set(b) if a[n] != b[n])}
+
+
 def _diff_extras(before: ET.Element, after: ET.Element) -> dict:
     a, b = _extras(before), _extras(after)
     out = {}
     ta, tb = before.get("title", ""), after.get("title", "")
     out["project"] = {"changed": {"title": [ta, tb]} if ta != tb else {}}
     out["folios"] = _diff_folios(a, b)
+    out["title_block_templates"] = _diff_templates(before, after)
     out["texts"] = _diff_items(a["texts"], b["texts"])
     out["shapes"] = _diff_items(a["shapes"], b["shapes"])
     out["images"] = _diff_items(a["images"], b["images"])
@@ -798,8 +816,14 @@ def tool_diff(before: str, after: str) -> dict:
             changed_info.append({"uuid": k, "name": a["name"],
                                  "from": a_info, "to": b_info})
 
-    a_rows = [_conductor_row(i, c, ix) for i, c, ix in _conductors(_root(before))]
-    b_rows = [_conductor_row(i, c, ix) for i, c, ix in _conductors(_root(after))]
+    def rows(path):
+        # Also the drawn line's colour and whether the number is shown; a
+        # file leaves out what is at its default.
+        return [{**_conductor_row(i, c, ix),
+                 "line_color": (c.get("color", "") or "#000000").lower(),
+                 "displaytext": c.get("displaytext", "") or "1"}
+                for i, c, ix in _conductors(_root(path))]
+    a_rows, b_rows = rows(before), rows(after)
     # Keyed by the conductor's own uuid when every conductor on both sides
     # has one, so a rewired conductor is that conductor, changed ("ends").
     # QElectroTech keeps a uuid only on conductors that were loaded with one
@@ -827,7 +851,7 @@ def tool_diff(before: str, after: str) -> dict:
             continue
         fields = {f: [a[f], b[f]] for f in
                   ("medium", "num", "formula", "cable", "bus", "color",
-                   "section", "function", "type")
+                   "section", "function", "type", "line_color", "displaytext")
                   if a[f] != b[f]}
         if a["key"] != b["key"]:
             fields["ends"] = [a["key"], b["key"]]
@@ -1752,6 +1776,10 @@ OPS = {
     "set_conductor_default": ("setConductorDefault", [("folio", "folio"), ("property", "str"),
                                                       ("value", "str")]),
     "embed_title_block_template": ("embedTitleBlockTemplate", [("name", "str")]),
+    # The template itself, as XML with its logos inside, and optionally the
+    # folio to show it. Returns the template's name.
+    "set_title_block_template": ("setTitleBlockTemplateXml", [("xml", "str"),
+                                                              ("folio", "folio")]),
     "duplicate_elements": ("duplicateElements", [("folio", "folio"), ("elements", "elmts"),
                                                  ("to_folio", "folio"), ("x", "num"), ("y", "num")]),
     "add_text":         ("addText",             [("folio", "folio"), ("text", "str"),
@@ -1830,6 +1858,19 @@ OP_DEFAULTS = {
     "add_location_frame": {"description": ""},
     "add_text_table": {"column_widths": None, "row_height": 20, "header": True},
 }
+# add_text with any of these is addFormattedText(); without, addText(), which
+# every build has.
+TEXT_FORMAT = {"size": 0, "bold": False, "align": "left"}
+TEXT_ALIGNS = ["left", "center", "right"]
+# What set_conductor changes: every wire of the potential, or the one named.
+CONDUCTOR_SCOPES = ["potential", "wire"]
+# Names set_folio's "custom" cannot take: every title block fills these itself
+# (TitleBlockPropertiesWidget::standardVariables()).
+STANDARD_FOLIO_VARIABLES = {
+    "author", "date", "title", "filename", "plant", "locmach", "folio_group",
+    "folio_subgroup", "higher_plant", "higher_location", "document_kind",
+    "folio_designation", "indexrev", "version", "folio", "folio-id", "folio-total",
+    "auto_page_num", "previous-folio-num", "next-folio-num"}
 ALIGN_EDGES = ["left", "center", "right", "top", "middle", "bottom"]
 DISTRIBUTE_AXES = ["horizontal", "vertical"]
 PLACE_SIDES = ["", "below", "above", "right", "left"]
@@ -1881,6 +1922,9 @@ ROUTE_MODES = ["default", "avoid"]
 _ROUTE_METHODS = {"routeConductor", "routeConductorBetween", "routeConductorsByUuid",
                  "setConductorPathBetween"}
 
+# Likewise: an edit without a template from XML runs on a build without it.
+_NEWER_METHODS = {"setTitleBlockTemplateXml"}
+
 # Accepted by set_conductor. The names are the project file's own, so what
 # a script sets is what qet_conductors reports back.
 CONDUCTOR_PROPERTIES = ["num", "formula", "function", "bus", "cable",
@@ -1899,7 +1943,8 @@ CONDUCTOR_DEFAULT_PROPERTIES = ["onetextperfolio"] + CONDUCTOR_PROPERTIES
 # otherwise is a TypeError on line N of a generated file the caller never
 # sees, reported as "the edit failed".
 _REQUIRED_METHODS = sorted(({m for m, _ in OPS.values()
-                             if m and not m.startswith("qetMcp")} - _ROUTE_METHODS) |
+                             if m and not m.startswith("qetMcp")}
+                            - _ROUTE_METHODS - _NEWER_METHODS) |
                            {"save", "folioCount", "conductorCount", "elementCount"})
 
 # A free text's box, as drawing_item_view gives it, is its writing plus the
@@ -2026,6 +2071,46 @@ def _js(value) -> str:
     return json.dumps(value)
 
 
+def _check_custom_fields(i: int, op: dict) -> None:
+    """set_folio's "custom": the title block's own fields by name."""
+    if "property" in op or "value" in op:
+        raise ValueError(f"operation {i} (set_folio): give either \"custom\" or "
+                         f"\"property\" + \"value\", not both")
+    custom = op["custom"]
+    if not isinstance(custom, dict) or not custom:
+        raise ValueError(f"operation {i}: \"custom\" must be a non-empty object of "
+                         f"name -> value, got {custom!r}")
+    for key, value in custom.items():
+        if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9_-]+", key):
+            raise ValueError(f"operation {i}: custom field name {key!r} must be lowercase "
+                             f"letters, digits, - and _")
+        if key in STANDARD_FOLIO_VARIABLES and value is not None:
+            raise ValueError(f"operation {i}: {key!r} is a field of every title block, "
+                             f"not a custom one" + (f"; set it as \"property\": {key!r}"
+                                                    if key in FOLIO_PROPERTIES else ""))
+        if value is not None and (isinstance(value, bool)
+                                  or not isinstance(value, (str, int, float))):
+            raise ValueError(f"operation {i}: custom field {key!r} must be a string, a "
+                             f"number, or null to remove it, got {value!r}")
+
+
+def _check_template_xml(i: int, xml) -> None:
+    """set_title_block_template's "xml", as far as it can be told without
+    QElectroTech, which refuses a grid or a logo it cannot read."""
+    if not isinstance(xml, str):
+        raise ValueError(f"operation {i} (set_title_block_template): \"xml\" must be the "
+                         f"template's XML as a string, got {xml!r}")
+    try:
+        root = ET.fromstring(xml)
+    except (ET.ParseError, ValueError) as exc:
+        raise ValueError(f"operation {i}: the template is not well-formed XML: {exc}")
+    if root.tag != "titleblocktemplate" or not root.get("name"):
+        raise ValueError(f"operation {i}: \"xml\" must be a <titleblocktemplate> with a name")
+    if root.get("name") == "default":
+        raise ValueError(f"operation {i}: \"default\" is the name of QElectroTech's own "
+                         f"template; give this one another")
+
+
 def _build_script(operations: list, output: str) -> str:
     """Turn the operation list into a script, or raise on a bad operation.
 
@@ -2086,6 +2171,23 @@ def _build_script(operations: list, output: str) -> str:
         f"  qet.log({_js(_MARKER)} + JSON.stringify("
         "{kind: 'op_note', index: index, note: why}));",
         "  return null;",
+        "}",
+        # The uuid of the one conductor on a terminal, for the call that
+        # changes one wire; '', with the reason logged, for none or several.
+        # The element's uuid is compared as conductorEnds() writes it: braces,
+        # small letters.
+        "function qetMcpWireOn(index, folio, element, terminal) {",
+        "  element = '{' + String(element).replace(/[{}]/g, '').toLowerCase() + '}';",
+        "  var end = element + ' terminal ' + terminal, uuids = qet.conductorUuids(folio), on = [];",
+        "  for (var k = 0; k < uuids.length; k++) {",
+        "    var ends = qet.conductorEnds(folio, uuids[k]);",
+        "    if (ends[0] === end || ends[1] === end) on.push(uuids[k]);",
+        "  }",
+        "  if (on.length === 1) return on[0];",
+        f"  qet.log({_js(_MARKER)} + JSON.stringify("
+        "{kind: 'op_note', index: index, note: end + ' carries ' + on.length + "
+        "' conductors, so it names none; give \"conductor\", its uuid'}));",
+        "  return '';",
         "}",
         # A terminal named by uuid is turned into the index the calls take,
         # on its own element; -1, with the reason logged, if that element
@@ -2310,6 +2412,8 @@ def _build_script(operations: list, output: str) -> str:
                 raise ValueError(f"operation {op_index}: {key!r} must be a number, "
                                  f"got {value!r}")
             return _js(value)
+        if kind == "json":           # checked by the op itself
+            return _js(value)
         if kind == "list":
             if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
                 raise ValueError(f"operation {op_index}: {key!r} must be a list of strings, "
@@ -2433,6 +2537,37 @@ def _build_script(operations: list, output: str) -> str:
             raise ValueError(f"operation {i}: unknown conductor property "
                              f"{op.get('property')!r}; expected one of "
                              f"{', '.join(CONDUCTOR_PROPERTIES)}")
+        one_wire = False
+        if name == "set_conductor":
+            scope = op.get("scope", "potential")
+            if scope not in CONDUCTOR_SCOPES:
+                raise ValueError(f"operation {i}: unknown scope {scope!r}; "
+                                 f"expected one of {', '.join(CONDUCTOR_SCOPES)}")
+            one_wire = scope == "wire"
+        formatted = name == "add_text" and any(key in op for key in TEXT_FORMAT)
+        if formatted:
+            op = {**TEXT_FORMAT, **op}
+            if op["align"] not in TEXT_ALIGNS:
+                raise ValueError(f"operation {i}: unknown align {op['align']!r}; "
+                                 f"expected one of {', '.join(TEXT_ALIGNS)}")
+            size = op["size"]
+            if (isinstance(size, (int, float)) and not isinstance(size, bool)
+                    and not 0 <= size <= 1000):
+                raise ValueError(f"operation {i}: \"size\" must be from 0 (the usual size) "
+                                 f"to 1000 points, got {size!r}")
+            method = "addFormattedText"
+            spec = spec + [("size", "num"), ("bold", "bool"), ("align", "str")]
+            uuid_methods.add(method)
+        custom = name == "set_folio" and "custom" in op
+        if custom:
+            _check_custom_fields(i, op)
+            method, spec = "setFolioCustomProperties", [("folio", "folio"), ("custom", "json")]
+            uuid_methods.add(method)
+        if name == "set_title_block_template":
+            _check_template_xml(i, op.get("xml"))
+            uuid_methods.add(method)
+            if "folio" not in op:    # -1 would be a folio not found, which fails
+                spec = spec[:1]
         route = op.get("route", "default") if name == "add_conductor" else "default"
         if route not in ROUTE_MODES:
             raise ValueError(f"operation {i}: unknown route {route!r}; "
@@ -2454,7 +2589,7 @@ def _build_script(operations: list, output: str) -> str:
             uuid_methods.add("setConductorPathBetween")
         if route == "avoid":
             uuid_methods.add("routeConductorBetween")
-        if name == "set_folio" and op.get("property") not in FOLIO_PROPERTIES:
+        if name == "set_folio" and not custom and op.get("property") not in FOLIO_PROPERTIES:
             raise ValueError(f"operation {i}: unknown folio property "
                              f"{op.get('property')!r}; expected one of "
                              f"{', '.join(FOLIO_PROPERTIES)}")
@@ -2549,7 +2684,8 @@ def _build_script(operations: list, output: str) -> str:
                 raise ValueError(f"operation {i}: \"conductor\" must be a conductor uuid, "
                                  f"got {op['conductor']!r}")
             conductor_js = _js(op["conductor"])
-            uuid_methods.add("conductorEnds")
+            if not one_wire:
+                uuid_methods.add("conductorEnds")
             op = {**op, "element": "{00000000-0000-0000-0000-000000000000}", "terminal": 0}
         args = []
         for key, kind in spec:
@@ -2561,6 +2697,15 @@ def _build_script(operations: list, output: str) -> str:
             if name in _DRAWING_PLANS and args:
                 continue                    # the plan checks everything but the folio
             args.append(ref_or(op[key], kind, i, key))
+        if one_wire:
+            method = "setSingleConductorPropertyByUuid"
+            uuid_methods.add(method)
+            wire = conductor_js
+            if wire is None:
+                uuid_methods.update(("conductorUuids", "conductorEnds"))
+                wire = f"qetMcpWireOn({i}, {', '.join(args[:3])})"
+            args[1:3] = [wire]
+            conductor_js = None      # no end of it is needed
         if conductor_js is not None:
             args[1], args[2] = f"e{i}.element", f"e{i}.terminal"
 
@@ -6586,7 +6731,13 @@ TOOLS = [
                         "needs one of the conductor's two terminals to carry only it, "
                         "and a conductor qet_conductors lists with an empty uuid has "
                         "none to give). A uuid names one wire, but set_conductor still "
-                        "changes its whole potential, as it does by terminal. "
+                        "changes its whole potential, as it does by terminal, "
+                        "unless \"scope\" is \"wire\" (default \"potential\"): then "
+                        "only the wire named changes, e.g. to hide the number "
+                        "(\"displaytext\": \"false\") on all but one wire of a "
+                        "potential, and its uuid works at a shared terminal too. "
+                        "qet_continuity reports a potential whose wires "
+                        "differ in number, colour, section or function. "
                         "set_conductor's \"property\" is one of " + ", ".join(CONDUCTOR_PROPERTIES) +
                         ". move_conductor_segment reroutes the drawn path itself rather "
                         "than a property of the potential -- addressed the same way (a "
@@ -6621,7 +6772,11 @@ TOOLS = [
                         "delete_conductor removes only the conductor on the named "
                         "terminal (which must carry exactly one). remove_folio shifts "
                         "later folio indexes down. set_folio takes one of " +
-                        ", ".join(FOLIO_PROPERTIES) + ". "
+                        ", ".join(FOLIO_PROPERTIES) + ", or \"custom\" in place of "
+                        "\"property\" and \"value\": an object of the title block's own "
+                        "fields, name to value ({\"checked\": \"AB\", \"rev1\": \"A\"}; "
+                        "lowercase letters, digits, - and _), which a template shows as "
+                        "%{checked}; null removes one, those not named stay. "
                         "Auto-numbering: add_autonum defines a named context of kind "
                         "conductor, element or folio from parts written "
                         "\"type[:value[:increase]]\" (e.g. [\"string:W\", \"unit:1:1\"]); "
@@ -6726,6 +6881,12 @@ TOOLS = [
                         "then embeds-if-needed and applies it in one call; a template literally "
                         "named \"default\" reads back as \"\" afterwards, since QElectroTech "
                         "treats the two as the same thing. "
+                        "set_title_block_template puts a template of your own in the "
+                        "project: \"xml\" is the whole <titleblocktemplate name=\"...\">, "
+                        "its logos inside it (<logos><logo name type=\"svg\" "
+                        "storage=\"xml\"><svg>...), and replaces one of the same name; "
+                        "with \"folio\", that folio shows it, and set_folio's "
+                        "\"template\" gives it to others. Returns the name. "
                         "duplicate_elements copies elements, with the conductors between "
                         "them, to a position (the top-left of the copied group's bounding "
                         "box; (0,0) keeps the source coordinates) on the same or another "
@@ -6740,7 +6901,11 @@ TOOLS = [
                         "that element; set_element_text takes " +
                         ", ".join(ELEMENT_TEXT_PROPERTIES) + ". A field bound with source "
                         "\"info\" follows set_label/set_info. Indexes shift on delete. "
-                        "Texts, shapes and images: add_text/add_shape/add_image return an "
+                        "Texts, shapes and images: add_text takes optional \"size\" "
+                        "(points), \"bold\" (true/false; left out beside another "
+                        "of the three, not bold) and \"align\" (" +
+                        ", ".join(TEXT_ALIGNS) + ": which part of the text x is, its left "
+                        "edge, middle or right edge). add_text/add_shape/add_image return an "
                         "index you can name as \"$id\", and the other text/shape/image "
                         "ops take it as \"index\". Indexes shift when one is added or "
                         "deleted; \"index\" also accepts the item's uuid (from the "

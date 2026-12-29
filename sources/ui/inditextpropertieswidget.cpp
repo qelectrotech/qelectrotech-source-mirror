@@ -272,6 +272,15 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 				undo->setText(tr("Rotate a text field"));
 			}
 			if (ui->m_line_edit->text() != m_text->toPlainText()) {
+				if (m_text->lineAlignment() != Qt::AlignLeft) {
+						//Stays centred or right-aligned, one undo step
+						//for the words typed
+					auto *aligned = new SetAlignedTextCommand(m_text.data(), ui->m_line_edit->text());
+					aligned->setText(tr("Edit the text field"));
+					aligned->setMergeable(true);
+					delete undo;	//a move the X or Y box rounded, not asked for
+					return aligned;
+				}
 				undo = new QPropertyUndoCommand(m_text.data(), "plainText", m_text->toPlainText(), ui->m_line_edit->text());
 				undo->setText(tr("Edit the text field"));
 			}
@@ -448,7 +457,10 @@ QUndoCommand *IndiTextPropertiesWidget::associatedUndo() const
 			new QPropertyUndoCommand(m_text.data(), "rotation", QVariant(m_text->rotation()), QVariant(ui->m_angle_sb->value()), undo);
 		}
 		if (ui->m_line_edit->text() != m_text->toPlainText()) {
-			new ChangeDiagramTextCommand(m_text.data(), m_text->toHtml(), ui->m_line_edit->text(), undo);
+			if (m_text->lineAlignment() != Qt::AlignLeft)
+				new SetAlignedTextCommand(m_text.data(), ui->m_line_edit->text(), false, undo);
+			else
+				new ChangeDiagramTextCommand(m_text.data(), m_text->toHtml(), ui->m_line_edit->text(), undo);
 		}
 		if (!TextSizeBox::isUnchanged(ui->m_size_sb, sizePxPerMm(), m_text->font().pointSizeF(), m_text->font()))
 		{
@@ -562,7 +574,10 @@ void IndiTextPropertiesWidget::updateUi()
 	{
 		ui->m_x_sb->setValue(m_text->pos().x());
 		ui->m_y_sb->setValue(m_text->pos().y());
-		ui->m_line_edit->setText(m_text->toPlainText());
+			//Only when it differs: setText() puts the cursor at the end, and a
+			//centred text moves (so this runs) at each key typed in the middle
+		if (ui->m_line_edit->text() != m_text->toPlainText())
+			ui->m_line_edit->setText(m_text->toPlainText());
 		ui->m_angle_sb->setValue(m_text->rotation());
 		TextSizeBox::setPoints(ui->m_size_sb, sizePxPerMm(), m_text->font().pointSizeF(), m_text->font());
 		ui->m_width_sb->setValue(spinBoxWidth(m_text->textWidth()));
