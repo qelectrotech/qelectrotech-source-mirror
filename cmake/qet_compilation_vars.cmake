@@ -1215,6 +1215,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/potentialsourceswidget.h
   ${QET_DIR}/sources/ui/potentialtypeswidget.cpp
   ${QET_DIR}/sources/ui/potentialtypeswidget.h
+  ${QET_DIR}/sources/ui/potentialtypetoolbutton.cpp
+  ${QET_DIR}/sources/ui/potentialtypetoolbutton.h
   ${QET_DIR}/sources/ui/projectpropertiesdialog.cpp
   ${QET_DIR}/sources/ui/projectpropertiesdialog.h
   ${QET_DIR}/sources/ui/reportpropertiewidget.cpp

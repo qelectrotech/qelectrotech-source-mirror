@@ -3494,6 +3494,30 @@ void Conductor::applySeparatedNodePropertiesIfEmpty()
 }
 
 /**
+	@brief Conductor::applyNextPotentialType
+	Give this wire the potential type chosen on the toolbar for the next
+	wires (@see QETProject::applyNextPotentialType). A wire that joins a
+	potential takes what that potential has instead, so this does nothing
+	when there is one.
+
+	Only wires being created are meant, before they are numbered: the
+	pieces of a wire that is split, or a wire made anew in place of
+	another, are not new to the user and keep what they had.
+*/
+void Conductor::applyNextPotentialType()
+{
+	Diagram *folio = terminal1->diagram();
+	if (medium() != TerminalData::Electrical || !folio || !folio->project()
+			|| !relatedPotentialConductors().isEmpty()) {
+		return;
+	}
+	ConductorProperties properties = this->properties();
+	if (folio->project()->applyNextPotentialType(properties)) {
+		setProperties(properties);
+	}
+}
+
+/**
 	@brief Conductor::diagramEditor
 	@return The parent diagram editor or nullptr;
 */

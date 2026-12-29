@@ -852,6 +852,7 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 			//comes from the other side of it (@see
 			//Conductor::applySeparatedNodePropertiesIfEmpty)
 		new_conductor->applySeparatedNodePropertiesIfEmpty();
+		new_conductor->applyNextPotentialType();
 		//Autonum it
 		ConductorAutoNumerotation can (new_conductor, diagram(), undo);
 		can.numerate();

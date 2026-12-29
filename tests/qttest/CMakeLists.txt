@@ -3091,6 +3091,9 @@ qet_add_app_test(tst_dragtextswithoutshift tst_dragtextswithoutshift.cpp)
 # Potential types (#1539): a project that asks for it draws a conductor in the
 # colour, line style and width of its potential type.
 qet_add_app_test(tst_potentialtypes tst_potentialtypes.cpp)
+# The potential type chosen on the toolbar for the next conductors drawn: given
+# to new wires only, and in a project whose conductors choose their own type.
+qet_add_app_test(tst_nextpotentialtype tst_nextpotentialtype.cpp)
 # The form of a terminal (through terminal, multi-level one...): a second
 # choice beside the function type, saved and loaded apart from it, unset in
 # every symbol written before the list existed.

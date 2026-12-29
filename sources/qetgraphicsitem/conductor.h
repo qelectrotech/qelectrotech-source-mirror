@@ -229,6 +229,7 @@ class Conductor : public QGraphicsObject
 				const bool all_diagram = true);
 		void applySeparatedNodeProperties(ConductorProperties &properties);
 		void applySeparatedNodePropertiesIfEmpty();
+		void applyNextPotentialType();
 		QETDiagramEditor* diagramEditor() const;
 		void editProperty ();
 
