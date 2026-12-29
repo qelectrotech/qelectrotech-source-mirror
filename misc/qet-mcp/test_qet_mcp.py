@@ -4635,6 +4635,41 @@ class SheetLayoutRules(unittest.TestCase):
         self.assertIsNotNone(m._glyphs(m._text_boxes([t])[0][3]))
         self.assertEqual([f["over"] for f in self.findings([sym], conductors=[w])], ["wire"])
 
+    def test_a_slanted_text_is_left_out(self):
+        """A text at 45 degrees: its box's corners are empty on paper."""
+        coil = self._coil()
+        coil["texts"] = [_stext(1, "function", 266, 291, 334, 309)]
+        coil["texts"][0]["box"]["ink"] = {"left": 270, "top": 296, "right": 330, "bottom": 303}
+        coil["texts"][0]["box"]["slanted"] = True
+        self.assertEqual(self.findings([coil]), [])
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104, "slanted": True}
+        b = _wire("B", "U", "V", [(80, 100), (200, 100)])
+        self.assertEqual(self.findings(conductors=[a, b]), [])
+
+    def test_wire_and_cable_texts_in_the_title_block(self):
+        w = _wire("W", "A", "B", [(500, 300), (500, 600)])
+        w["tbox"] = {"left": 503, "top": 662, "right": 520, "bottom": 672}
+        cable = [{"cable": "{c}", "part": "{p}", "what": "type",
+                  "left": 600, "top": 660, "right": 640, "bottom": 668}]
+        r = self.folio(conductors=[w], border=A4_BORDER, cable_texts=cable)
+        found = sorted((f["what"], f.get("conductor") or f.get("cable"))
+                       for f in r["findings"] if f["rule"] == "margin")
+        self.assertEqual(found, [("cable text", "{c}"), ("wire text", "W")])
+        self.assertIn("W", r["dirty_wires"])
+
+    def test_a_wire_of_the_same_potential_further_on_still_strikes(self):
+        """A-B's number crossed by C-D, joined to it only through B-C."""
+        ab = _wire("AB", "A", "B", [(100, 50), (100, 150)])
+        ab["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
+        bc = _wire("BC", "B", "C", [(300, 50), (300, 150)])
+        bc["ends"] = ["B terminal 0", "C terminal 0"]
+        ab["ends"] = ["A terminal 1", "B terminal 0"]
+        cd = _wire("CD", "C", "D", [(80, 100), (200, 100)])
+        cd["ends"] = ["C terminal 0", "D terminal 0"]
+        self.assertEqual([(f["over"], f["conductor"]) for f in
+                          self.findings(conductors=[ab, bc, cd])], [("wire", "CD")])
+
     def test_a_wire_number_struck_out_by_another_wire(self):
         a = _wire("A", "S", "T", [(100, 50), (100, 150)])
         a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}

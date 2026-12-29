@@ -89,6 +89,7 @@
 #include <QTextBlock>
 #include <QTextDocument>
 #include <QTextLayout>
+#include <QtMath>
 #include <qetgraphicsitem/qetshapeitem.h>
 #include <undocommand/mirrorselectioncommand.h>
 #include <undocommand/promoteshapecommand.h>
@@ -5833,6 +5834,19 @@ namespace {
 		what a text touches needs what is drawn.
 		@return an empty rect for a text that draws nothing
 	*/
+	/**
+		Whether @a item is turned by an angle that is not a multiple of a
+		quarter turn: its box in folio coordinates then holds empty corners,
+		so it says where the text is only roughly.
+	*/
+	bool slanted(const QGraphicsItem *item)
+	{
+		const QTransform t = item->sceneTransform();
+		const qreal degrees = qRadiansToDegrees(std::atan2(t.m12(), t.m11()));
+		const qreal off = std::fmod(std::fabs(degrees), 90.0);
+		return qMin(off, 90.0 - off) > 0.5;
+	}
+
 	QRectF inkOf(const DiagramTextItem *item)
 	{
 			//What is drawn: the text in the project's active language
@@ -5870,6 +5884,8 @@ namespace {
 	"ink" holds the box of what is drawn, without the item's margin and
 	line spacing, turned with the text, in the project's active language,
 	with its frame if it has one; absent when it draws nothing.
+	"slanted" is true for a text turned by other than a quarter turn: its
+	boxes then hold empty corners.
 	@return an empty map when the text does not exist
 */
 QVariantMap QetScriptApi::elementTextGeometry(int folioIndex, const QString &elementUuid,
@@ -5885,6 +5901,8 @@ QVariantMap QetScriptApi::elementTextGeometry(int folioIndex, const QString &ele
 		ink |= t->mapRectToScene(t->frameRect());
 	if (!ink.isEmpty())
 		box.insert(QStringLiteral("ink"), boxOf(ink));
+	if (slanted(t))
+		box.insert(QStringLiteral("slanted"), true);
 	return box;
 }
 
@@ -7041,7 +7059,8 @@ QVariantList QetScriptApi::elementOutline(int folioIndex, const QString &element
 	@brief QetScriptApi::conductorTextGeometry
 	Where the text of a wire (its number, its colour) is drawn, in folio
 	coordinates: the box of its ink, without the margin and line spacing
-	the text item keeps around it. Turned with the text.
+	the text item keeps around it. Turned with the text; "slanted" is true
+	when that is by other than a quarter turn.
 	@return an empty map when the wire is not found or shows no text
 */
 QVariantMap QetScriptApi::conductorTextGeometry(int folioIndex,
@@ -7060,7 +7079,11 @@ QVariantMap QetScriptApi::conductorTextGeometry(int folioIndex,
 		if (!text || !text->isVisible() || text->toPlainText().trimmed().isEmpty())
 			return {};
 		const QRectF ink = inkOf(text);
-		return ink.isEmpty() ? QVariantMap() : boxOf(ink);
+		if (ink.isEmpty()) return {};
+		QVariantMap box = boxOf(ink);
+		if (slanted(text))
+			box.insert(QStringLiteral("slanted"), true);
+		return box;
 	}
 	return {};
 }

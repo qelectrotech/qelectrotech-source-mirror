@@ -230,8 +230,10 @@ private slots:
 			"var flat = qet.elementTextGeometry(0, el, i);\n"
 			"qet.setElementTextProperty(0, el, i, 'rotation', '90');\n"
 			"var turned = qet.elementTextGeometry(0, el, i);\n"
+			"qet.setElementTextProperty(0, el, i, 'rotation', '45');\n"
+			"var slant = qet.elementTextGeometry(0, el, i);\n"
 			"qet.setElementTextProperty(0, el, i, 'text', '   ');\n"
-			"qet.log('PROBE ' + JSON.stringify({flat: flat, turned: turned,\n"
+			"qet.log('PROBE ' + JSON.stringify({flat: flat, turned: turned, slant: slant,\n"
 			"  blank: qet.elementTextGeometry(0, el, i)}));\n"));
 		QVERIFY2(!r.isEmpty(), "the script logged nothing");
 		auto rect = [](const QJsonObject &b) {
@@ -254,6 +256,10 @@ private slots:
 				QVERIFY(ink.height() > 3 * ink.width());
 		}
 		QVERIFY(!r.value(QStringLiteral("blank")).toObject().contains(QStringLiteral("ink")));
+			// a quarter turn is still exact; a slant is not
+		QVERIFY(!r.value(QStringLiteral("flat")).toObject().contains(QStringLiteral("slanted")));
+		QVERIFY(!r.value(QStringLiteral("turned")).toObject().contains(QStringLiteral("slanted")));
+		QVERIFY(r.value(QStringLiteral("slant")).toObject().value(QStringLiteral("slanted")).toBool());
 	}
 
 	/// A text cut to a fixed height draws only the lines its box holds:

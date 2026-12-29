@@ -3460,8 +3460,8 @@ LAYOUT_RULES = {
         "note": "Drawn within 10 px of the edge of the folio's drawing area, or "
                 "outside it: over the row/column headers or into the title block. "
                 "A drawing office keeps a clear margin inside the frame. \"what\" "
-                "says which item: a symbol, one of its texts, a wire, a free text "
-                "or a shape; \"edge\" which side (n, e, s, w; \"outside\" when "
+                "says which item: a symbol, one of its texts, a wire, a wire text, "
+                "a cable text, a free text or a shape; \"edge\" which side (n, e, s, w; \"outside\" when "
                 "past it). Move the item in; for a whole sheet, move everything. "
                 "A free text's size is estimated from its characters and font "
                 "(the scripting API reports only its corner); a rotated free "
@@ -3893,7 +3893,8 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
         wires.append({"uuid": w.get("uuid", ""), "ends": ends, "pts": _simplify(pts),
                       "raw_ends": list(w.get("ends") or []),
                       "num": w.get("num"), "shown": w.get("shown"),
-                      "tbox": _box(w.get("tbox") or {})})
+                      "tbox": _box(w.get("tbox") or {}),
+                      "tslanted": bool((w.get("tbox") or {}).get("slanted"))})
 
     findings = []
     dirty_wires, dirty_symbols = set(), set()
@@ -4547,6 +4548,14 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
             if xs and check((min(xs), min(ys), max(xs), max(ys)), "wire",
                             conductor=w["uuid"]):
                 dirty_wires.add(w["uuid"])
+            elif w.get("tbox") and check(w["tbox"], "wire text", conductor=w["uuid"]):
+                dirty_wires.add(w["uuid"])
+        # a cable's texts: reported; a cable is no item of the score
+        for ct in data.get("cable_texts") or []:
+            box = _box(ct if isinstance(ct, dict) else {})
+            if box:
+                check(box, "cable text", cable=str(ct.get("cable", "")),
+                      text_what=str(ct.get("what", "")))
         for key, (t, lines) in ftext_lines.items():
             if lines:
                 box = (min(b[0] for b in lines), min(b[1] for b in lines),
@@ -4564,7 +4573,9 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     measured = set()        # (kind, owner, id) whose box the build measured
     for s in symbols.values():
         for i, src, info, box in s.get("texts") or []:
-            if _glyphs(box):
+            # a text at a slant: its box holds empty corners, so it is left
+            # out, as turned free texts are
+            if _glyphs(box) and not getattr(box, "slanted", False):
                 boxes.append(("symbol", s["uuid"], i, _glyphs(box),
                               src == "info" and info == "label"))
                 if getattr(box, "ink", None):
@@ -4576,7 +4587,7 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     # older one): a wire's number or colour, a cable's designation, type,
     # length and the colour beside each core.
     for w in wires:
-        if w.get("tbox"):
+        if w.get("tbox") and not w.get("tslanted"):
             boxes.append(("wire", w["uuid"], 0, w["tbox"], False))
             measured.add(("wire", w["uuid"], 0))
     for n, ct in enumerate(data.get("cable_texts") or []):
@@ -4625,6 +4636,7 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
         o != u and ob and _contains(b, ob) for o, ob in bodies.items())}
     potential = _potentials(wires)
     texts_of = {w["uuid"]: str(w.get("num") or "") for w in wires}
+    ends_of = {w["uuid"]: [e for e in w.get("raw_ends") or [] if e] for w in wires}
     for i, a in enumerate(boxes):
         # A measured box may only touch a drawn line; an estimated one (a
         # free text, a symbol text on an older build) must be crossed by
@@ -4669,14 +4681,14 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
                 overlap(a, None, s["uuid"], over="symbol line", text_a=ident(a),
                         element=s["uuid"], label=s["label"])
         # labels over wires: label_on_wire's. A wire's text stands beside
-        # its own wire, and may meet the wires that wire joins; any other
-        # wire through it strikes it out. A cable's texts sit across the
+        # its own wire, and may meet the wires sharing a terminal with it;
+        # any other wire through it strikes it out. A cable's texts sit across the
         # wires it carries and are not checked against wires.
         if not a[4] and a[0] != "cable":
-            mine = potential.get(a[1]) if a[0] == "wire" else None
+            mine = set(ends_of.get(a[1], ())) if a[0] == "wire" else set()
             for w in wires:
-                if a[0] == "wire" and (w["uuid"] == a[1] or (
-                        mine is not None and potential.get(w["uuid"]) == mine)):
+                if a[0] == "wire" and (w["uuid"] == a[1]
+                                       or mine & set(ends_of.get(w["uuid"], ()))):
                     continue
                 if any(_segment_through(p, q, a[3]) for p, q in _segments(w)):
                     overlap(a, None, w["uuid"], over="wire", text_a=ident(a),
@@ -4765,6 +4777,7 @@ class _TextBox(tuple):
     .measured says the build measures ink at all."""
     ink = None
     measured = False
+    slanted = False
 
 
 def _text_boxes(texts) -> list:
@@ -4778,6 +4791,7 @@ def _text_boxes(texts) -> list:
             box = _TextBox(box)
             box.ink = _box(g.get("ink") or {}) if isinstance(g, dict) else None
             box.measured = bool(t.get("measured"))
+            box.slanted = bool(g.get("slanted")) if isinstance(g, dict) else False
             out.append((t.get("index"), t.get("source", ""), t.get("info", ""), box))
     return out
 
