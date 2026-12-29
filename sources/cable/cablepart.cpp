@@ -979,6 +979,36 @@ QRectF CablePart::coreLabelRect(const QPointF &at, const QString &color) const
 }
 
 /**
+	@brief CablePart::drawnTexts
+	Every text this part draws and where, as paint() draws it: the lines
+	of its label, its type, its length, the folio references under them and
+	the colour of each core it wires. A check of the drawing reads them
+	here, so that a text on a frame line or a symbol can be told.
+	@return the texts, their rectangles in scene coordinates
+*/
+QList<CablePart::DrawnText> CablePart::drawnTexts() const
+{
+	QList<DrawnText> out;
+	if (!m_cable) return out;
+	const auto add = [this, &out](const QString &what, const QRectF &rect) {
+		if (!rect.isEmpty()) out.append({what, mapRectToScene(rect)});
+	};
+	for (const LabelLine &line : labelLines())
+		if (!line.text.isEmpty()) add(QStringLiteral("label"), line.rect);
+	add(QStringLiteral("type"), typeRect());
+	add(QStringLiteral("length"), lengthRect());
+	for (const LabelLine &line : refLines())
+		if (!line.text.isEmpty()) add(QStringLiteral("reference"), line.rect);
+	for (const CableCore &core : m_cable->usedCores())
+	{
+		if (core.part != m_part_uuid || !coreDrawn(core)) continue;
+		add(QStringLiteral("core"),
+			coreLabelRect(coreDrawPosition(core), m_cable->colorOfCore(core.core)));
+	}
+	return out;
+}
+
+/**
 	@brief CablePart::coreDrawPosition
 	Where a stored core is drawn right now. While the trunk line is
 	being dragged the label stands where it stood, carried along by

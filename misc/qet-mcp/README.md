@@ -48,7 +48,7 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 | `qet_fluidsim_import` | **take over a FluidSIM 6 circuit** (`.circ`, or a folder of them) as a new project, every part drawn anew after ISO 1219-1 / IEC 60617, with its wires, links, labels, values and GRAFCET; runs `fluidsim_import/fluidsim_import.py` next to QElectroTech |
 | `qet_element_search` | **find a symbol** in a collection by name (any language), type or terminal count |
 | `qet_check` | **design-rule checks** — duplicate labels, unlabelled masters, unnumbered conductors, empty folios, terminals with more than four wires, folio reports with several wires |
-| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings (and a one-call fix for wires crossing at one symbol), labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label, anything too near the frame or in the title block, texts on texts, symbols, wires or frame lines, wires a few pixels apart, symbols at another scale, devices with no description; and the moves that fix them, ready for `qet_edit`, each tried first on a copy |
+| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings (and a one-call fix for wires crossing at one symbol), labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label, anything too near the frame or in the title block, texts (wire and cable texts too) on texts, symbols' drawn lines, wires or frame lines, wires a few pixels apart, symbols at another scale, devices with no description; and the moves that fix them, ready for `qet_edit`, each tried first on a copy |
 | `qet_query` | **ask the project database** — read-only SQL over the views and tables |
 | `qet_about` | **start here** — where QElectroTech keeps things, what is switched on, the stored scripts, the calls a script can make (from `qet-assistant.json`), the installation's standard symbols if it has any, and your house style |
 | `qet_drawing_guide` | **how to draw** — the default drawing standard (IEC) as a checklist plus numbers, whole or one section: sheet, rails, symbols, tags, wire colours per region, field wiring, notes page, title block |
@@ -491,7 +491,11 @@ terminals are not spaced alike) is reported with `"conflict": true`.
 drawing. The check is read-only. On a QElectroTech build without
 `conductorPath()`, a wire whose two terminals both carry other wires cannot
 be read; the answer names those in `unread_wires` and leaves them out of the
-score.
+score. Texts are judged by what the build can measure: with
+`elementOutline()`, `conductorTextGeometry()`, `cableTextGeometry()` and the
+`ink` box of `elementTextGeometry()`, a text touching a drawn line is
+reported; on an older build symbol texts are estimated, must cross a line by
+more than 2 px, and wire and cable texts are not checked.
 
 **What a drawing office would send back.** Straight wires are not enough
 for a sheet to read well, so the check also reports:
@@ -499,7 +503,7 @@ for a sheet to read well, so the check also reports:
 | Rule | Reported when | Lowers the score |
 |---|---|---|
 | `margin` | a symbol, text, wire or shape within 10 px of the drawing area's edge, or past it (into the headers or the title block) | yes |
-| `text_overlap` | a text on another text, on a symbol it does not belong to, across a wire, or across a line of a shape (a frame label on the frame's own line) | yes |
+| `text_overlap` | a text on another text, on a symbol it does not belong to, on or touching a line a symbol draws (its own symbol's too: a coil's function written into its box), across a wire, or across a line of a shape (a frame label on the frame's own line). Wire numbers and colours, and a cable marker's designation, type and core colours, are checked too, where the build has `qet.conductorTextGeometry()` and `qet.cableTextGeometry()`; for them touching a frame line counts | yes |
 | `parallel_wires` | two wires of one potential 1–8 px apart (a rail drawn twice), or of different potentials 0–3 px apart (0: drawn on top of each other) | yes |
 | `missing_function` | a tagged device that shows nothing but its tag (terminal markings do not count) | yes |
 | `symbol_scale` | a tagged two-terminal symbol whose terminals are 1.5 times further apart, or closer, than most on the folio | no: QElectroTech's own collection mixes 40, 42 and 60 px |

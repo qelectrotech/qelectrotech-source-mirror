@@ -35,6 +35,7 @@
 #include <diagramcontent.h>
 #include <diagramview.h>
 #include <factory/elementfactory.h>
+#include <factory/elementpicturefactory.h>
 #include <imagedrop.h>
 #include <factory/qetgraphicstablefactory.h>
 #include <factory/ui/addtabledialog.h>
@@ -82,6 +83,11 @@
 #include <cmath>
 #include <qetgraphicsitem/dynamicelementtextitem.h>
 #include <qetgraphicsitem/independenttextitem.h>
+#include <QAbstractTextDocumentLayout>
+#include <QFontMetricsF>
+#include <QTextBlock>
+#include <QTextDocument>
+#include <QTextLayout>
 #include <qetgraphicsitem/qetshapeitem.h>
 #include <undocommand/mirrorselectioncommand.h>
 #include <undocommand/promoteshapecommand.h>
@@ -5809,12 +5815,51 @@ bool QetScriptApi::deleteImage(int folioIndex, int imageIndex)
 	return true;
 }
 
+namespace {
+		/// @a rect as a box of folio coordinates, for a script
+	QVariantMap boxOf(const QRectF &rect)
+	{
+		return {{QStringLiteral("left"), rect.left()}, {QStringLiteral("top"), rect.top()},
+				{QStringLiteral("right"), rect.right()},
+				{QStringLiteral("bottom"), rect.bottom()}};
+	}
+
+	/**
+		The ink of a text item, in folio coordinates: each laid-out line's
+		characters measured tightly from its baseline, then turned and
+		placed as the item is. Not the item's box, which adds the document
+		margin and the font's full line height on every side; a check of
+		what a text touches needs what is drawn.
+		@return an empty rect for a text that draws nothing
+	*/
+	QRectF inkOf(const QGraphicsTextItem *item)
+	{
+		QTextDocument *doc = item->document();
+		const QFontMetricsF metrics(item->font());
+		QRectF ink;
+		for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+			const QTextLayout *layout = block.layout();
+			if (!layout) continue;
+			const QPointF at = doc->documentLayout()->blockBoundingRect(block).topLeft();
+			for (int i = 0; i < layout->lineCount(); ++i) {
+				const QTextLine line = layout->lineAt(i);
+				const QRectF tight = metrics.tightBoundingRect(
+					block.text().mid(line.textStart(), line.textLength()));
+				ink |= tight.translated(at + QPointF(line.x(), line.y() + line.ascent()));
+			}
+		}
+		return ink.isEmpty() ? QRectF() : item->mapRectToScene(ink);
+	}
+}
+
 /**
 	@brief QetScriptApi::elementTextGeometry
 	Where one of a symbol's text fields is drawn on the folio, in folio
 	coordinates: left, top, right, bottom of the text as shown. A label
 	that sits on a wire is visible here, not from x/y alone (x/y are
 	relative to the symbol and say nothing about the text's size).
+	"ink" holds the box of what is drawn, without the item's margin and
+	line spacing, turned with the text; absent when it draws nothing.
 	@return an empty map when the text does not exist
 */
 QVariantMap QetScriptApi::elementTextGeometry(int folioIndex, const QString &elementUuid,
@@ -5823,9 +5868,11 @@ QVariantMap QetScriptApi::elementTextGeometry(int folioIndex, const QString &ele
 	DynamicElementTextItem *t = findElementText(folioIndex, elementUuid, textIndex,
 												QStringLiteral("elementTextGeometry"));
 	if (!t) return {};
-	const QRectF r = t->sceneBoundingRect();
-	return {{QStringLiteral("left"), r.left()}, {QStringLiteral("top"), r.top()},
-			{QStringLiteral("right"), r.right()}, {QStringLiteral("bottom"), r.bottom()}};
+	QVariantMap box = boxOf(t->sceneBoundingRect());
+	const QRectF ink = inkOf(t);
+	if (!ink.isEmpty())
+		box.insert(QStringLiteral("ink"), boxOf(ink));
+	return box;
 }
 
 /**
@@ -6908,6 +6955,110 @@ QVariantList QetScriptApi::conductorPath(int folioIndex, const QString &conducto
 		return points;
 	}
 	return {};
+}
+
+/**
+	@brief QetScriptApi::elementOutline
+	The lines a symbol draws, in folio coordinates, as its picture is
+	drawn: each line, the sides of each rectangle (rounded corners as
+	square), each polygon as the line through its points, and circles,
+	ellipses and arcs as short straight pieces. Texts are not lines: see
+	elementTextGeometry(). Turns and mirrors are those of the symbol.
+	@return a list of [x1, y1, x2, y2], empty if the element is not found
+*/
+QVariantList QetScriptApi::elementOutline(int folioIndex, const QString &elementUuid) const
+{
+	Element *element = findElement(folioIndex, elementUuid);
+	if (!element) return {};
+	const ElementPictureFactory::primitives drawn =
+			ElementPictureFactory::instance()->getPrimitives(element->location());
+	QVariantList out;
+	const auto line = [element, &out](const QPointF &a, const QPointF &b) {
+		const QPointF p = element->mapToScene(a), q = element->mapToScene(b);
+		out.append(QVariant(QVariantList{p.x(), p.y(), q.x(), q.y()}));
+	};
+		//An ellipse in its box, from start for span degrees as Qt counts
+		//them (anticlockwise from three o'clock), in pieces of 15 degrees
+	const auto curve = [&line](const QRectF &box, qreal start, qreal span) {
+		const int pieces = qMax(1, qCeil(qAbs(span) / 15.0));
+		const QPointF c = box.center();
+		const auto at = [&](qreal degrees) {
+			const qreal r = qDegreesToRadians(degrees);
+			return QPointF(c.x() + box.width() / 2 * qCos(r),
+						   c.y() - box.height() / 2 * qSin(r));
+		};
+		for (int i = 0 ; i < pieces ; ++i)
+			line(at(start + span * i / pieces), at(start + span * (i + 1) / pieces));
+	};
+	for (const QLineF &l : drawn.m_lines) line(l.p1(), l.p2());
+	for (const QRectF &r : drawn.m_rectangles) {
+		line(r.topLeft(), r.topRight());
+		line(r.topRight(), r.bottomRight());
+		line(r.bottomRight(), r.bottomLeft());
+		line(r.bottomLeft(), r.topLeft());
+	}
+	for (const QVector<QPointF> &points : drawn.m_polygons)
+		for (int i = 1 ; i < points.size() ; ++i) line(points.at(i - 1), points.at(i));
+	for (const QRectF &r : drawn.m_circles) curve(r, 0, 360);
+	for (const QVector<qreal> &arc : drawn.m_arcs)
+		if (arc.size() >= 6) curve(QRectF(arc[0], arc[1], arc[2], arc[3]), arc[4], arc[5]);
+	return out;
+}
+
+/**
+	@brief QetScriptApi::conductorTextGeometry
+	Where the text of a wire (its number, its colour) is drawn, in folio
+	coordinates: the box of its ink, without the margin and line spacing
+	the text item keeps around it. Turned with the text.
+	@return an empty map when the wire is not found or shows no text
+*/
+QVariantMap QetScriptApi::conductorTextGeometry(int folioIndex,
+												const QString &conductorUuid) const
+{
+	if (!m_project) return {};
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return {};
+	const QUuid wanted(conductorUuid);
+	if (wanted.isNull()) return {};
+
+	DiagramContent content(built(diagrams.at(folioIndex)), false);
+	for (Conductor *c : content.conductors(DiagramContent::AnyConductor)) {
+		if (c->uuid() != wanted) continue;
+		ConductorTextItem *text = c->textItem();
+		if (!text || !text->isVisible() || text->toPlainText().trimmed().isEmpty())
+			return {};
+		const QRectF ink = inkOf(text);
+		return ink.isEmpty() ? QVariantMap() : boxOf(ink);
+	}
+	return {};
+}
+
+/**
+	@brief QetScriptApi::cableTextGeometry
+	Every text the cable markers of a folio draw, in folio coordinates: the
+	lines of a cable's label, its type, its length, its folio references
+	and the colour beside each core (CablePart::drawnTexts()).
+	@return a list of {cable, part, what, left, top, right, bottom}
+*/
+QVariantList QetScriptApi::cableTextGeometry(int folioIndex) const
+{
+	if (!m_project) return {};
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return {};
+	QVariantList out;
+	for (QGraphicsItem *item : built(diagrams.at(folioIndex))->items()) {
+		if (item->type() != CablePart::Type) continue;
+		auto *part = static_cast<CablePart *>(item);
+		for (const CablePart::DrawnText &text : part->drawnTexts()) {
+			QVariantMap m = boxOf(text.rect);
+			m.insert(QStringLiteral("cable"),
+					 part->cable() ? part->cable()->uuid().toString() : QString());
+			m.insert(QStringLiteral("part"), part->partUuid().toString());
+			m.insert(QStringLiteral("what"), text.what);
+			out.append(m);
+		}
+	}
+	return out;
 }
 
 /**

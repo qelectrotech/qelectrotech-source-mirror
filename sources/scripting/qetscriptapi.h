@@ -694,6 +694,12 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QVariantMap terminalPosition(int folioIndex, const QString &elementUuid,
 												 int terminalIndex) const;
 		Q_INVOKABLE QVariantList conductorPath(int folioIndex, const QString &conductorUuid) const;
+		// -- what is drawn where, for checking a drawing: a symbol's lines, --
+		// -- the text of a wire, the texts of the cable markers on a folio --
+		Q_INVOKABLE QVariantList elementOutline(int folioIndex, const QString &elementUuid) const;
+		Q_INVOKABLE QVariantMap conductorTextGeometry(int folioIndex,
+													  const QString &conductorUuid) const;
+		Q_INVOKABLE QVariantList cableTextGeometry(int folioIndex) const;
 
 		// -- folios --
 		Q_INVOKABLE int addFolio();
