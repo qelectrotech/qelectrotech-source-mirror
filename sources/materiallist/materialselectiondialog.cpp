@@ -30,6 +30,7 @@
 
 #include <QAbstractItemView>
 #include <QApplication>
+#include <QCheckBox>
 #include <QClipboard>
 #include <QCollator>
 #include <QComboBox>
@@ -445,6 +446,18 @@ MaterialSelectionDialog::MaterialSelectionDialog(const QString &path,
 
 	ui->m_filter_field_combo->addItem(tr("Off"), QString());
 
+		//Only shown when an article is picked for a main article, see setMainArticle()
+	m_accessories_check = new QCheckBox(ui->m_left_widget);
+	m_accessories_check->setObjectName(QStringLiteral("m_accessories_check"));
+	m_accessories_check->setToolTip(
+		tr("Show only the entries whose \"Main article\" field fits this number"));
+	m_accessories_check->setVisible(false);
+	ui->m_left_layout->insertWidget(1, m_accessories_check);
+	connect(m_accessories_check, &QCheckBox::toggled, this, [this]() {
+		populateFilterValues(ui->m_filter_value_combo->currentData().toString());
+		filterUpdated();
+	});
+
 	connect(ui->m_search_edit, &QLineEdit::textChanged, this, [this]() {
 			//The filter only offers what the search leaves
 		populateFilterValues(ui->m_filter_value_combo->currentData().toString());
@@ -539,11 +552,80 @@ void MaterialSelectionDialog::reload()
 	const QString current_filter_val = ui->m_filter_value_combo->currentData().toString();
 	m_data = data;
 
+	updateAccessoriesFilter();
 	populateFilterFields(current_filter_field);
 	populateFilterValues(current_filter_val);
 	rebuildTree();
 	populateDetails(selectedRecord());
 	updateButtons();
+}
+
+/**
+	@brief MaterialSelectionDialog::setMainArticle
+	Say that an auxiliary article is picked, to go with @p article_number.
+	When the list has accessories of that article (main_article column), only
+	they are shown, until the user clears the box above the list. Otherwise
+	the dialog stays as it is.
+	@param article_number the article number of the main article
+	@param order_number its order number. The online catalogue writes the
+	article number with a prefix (SIE.3RV2011-1AA10) and the number of the
+	manufacturer here, so an accessory may name either of them.
+*/
+void MaterialSelectionDialog::setMainArticle(const QString &article_number,
+											 const QString &order_number)
+{
+	m_main_article = article_number.trimmed();
+	m_main_order_number = order_number.trimmed();
+		//Cleared first, so that checking it again always updates the list
+	m_accessories_check->setChecked(false);
+	updateAccessoriesFilter();
+	m_accessories_check->setChecked(!m_accessories_check->isHidden());
+}
+
+/**
+	@brief MaterialSelectionDialog::updateAccessoriesFilter
+	Show the accessories box only while the list has accessories of the main
+	article. The box comes back cleared, so that an entry just saved does not
+	hide the rest of the list.
+*/
+void MaterialSelectionDialog::updateAccessoriesFilter()
+{
+	const bool has_accessories = std::any_of(
+		m_data.records.cbegin(), m_data.records.cend(),
+		[this](const MaterialRecord &record) {
+			return isAccessory(record);
+		});
+
+	if (has_accessories) {
+		QString article = m_main_article.isEmpty() ? m_main_order_number
+												   : m_main_article;
+		article.replace(QLatin1Char('&'), QLatin1String("&&"));
+		m_accessories_check->setText(tr("Only accessories of %1").arg(article));
+	} else {
+		const QSignalBlocker blocker(m_accessories_check);
+		m_accessories_check->setChecked(false);
+	}
+	m_accessories_check->setVisible(has_accessories);
+}
+
+bool MaterialSelectionDialog::accessoriesOnly() const
+{
+	return m_accessories_check->isChecked();
+}
+
+/// @return true when @p record goes with the main article, by its article
+/// number or by its order number
+bool MaterialSelectionDialog::isAccessory(const MaterialRecord &record) const
+{
+	const QString main_articles = record.value(QStringLiteral("main_article"));
+	return MaterialList::fitsMainArticle(main_articles, m_main_article)
+		|| MaterialList::fitsMainArticle(main_articles, m_main_order_number);
+}
+
+/// @return true when the accessories box leaves @p record out of the list
+bool MaterialSelectionDialog::isHiddenByAccessories(const MaterialRecord &record) const
+{
+	return accessoriesOnly() && !isAccessory(record);
 }
 
 void MaterialSelectionDialog::populateFilterFields(const QString &keep_field)
@@ -596,7 +678,8 @@ void MaterialSelectionDialog::populateFilterValues(const QString &keep_value)
 		}
 			//The value in use stays, even if the search leaves nothing of it
 		const bool kept = key.isEmpty() ? keep_value == empty_value : key == keep_key;
-		if (!kept && !recordMatchesTokens(record, cols, tokens)) {
+		if (!kept && (isHiddenByAccessories(record)
+					  || !recordMatchesTokens(record, cols, tokens))) {
 			continue;
 		}
 		if (key.isEmpty()) {
@@ -681,7 +764,7 @@ void MaterialSelectionDialog::rebuildTree()
 			}
 		}
 
-		if (!recordMatchesTokens(rec, cols, tokens)) {
+		if (isHiddenByAccessories(rec) || !recordMatchesTokens(rec, cols, tokens)) {
 			continue;
 		}
 
@@ -740,7 +823,8 @@ void MaterialSelectionDialog::rebuildTree()
 
 		ui->m_tree_widget->setSortingEnabled(true);
 
-		if (!tokens.isEmpty() || !filter_val.isEmpty() || group_names.size() <= 3) {
+		if (!tokens.isEmpty() || !filter_val.isEmpty() || accessoriesOnly()
+			|| group_names.size() <= 3) {
 			ui->m_tree_widget->expandAll();
 		} else if (!expanded_groups.isEmpty()) {
 			for (int i = 0; i < ui->m_tree_widget->topLevelItemCount(); ++i) {
@@ -807,6 +891,14 @@ void MaterialSelectionDialog::populateDetails(const MaterialRecord &record)
 			value_item->setData(PlaceholderRole, QStringLiteral("BN,BK,GY,BU,GNYE"));
 			value_item->setToolTip(
 				tr("The color of each core, separated by a comma and in the order of the cores."));
+		}
+		else if (column == QLatin1String("main_article"))
+		{
+			const QString help =
+				tr("For an accessory: the article or order numbers it goes with, separated by commas. "
+				   "* stands for any characters, e.g. 3RV2*");
+			field_item->setToolTip(help);
+			value_item->setToolTip(help);
 		}
 		Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 		if (editable) {
@@ -925,6 +1017,7 @@ void MaterialSelectionDialog::setEditMode(EditMode mode)
 	ui->m_tree_widget->setEnabled(!editing);
 	ui->m_search_edit->setEnabled(!editing);
 	ui->m_group_combo->setEnabled(!editing);
+	m_accessories_check->setEnabled(!editing);
 	ui->m_filter_field_combo->setEnabled(!editing);
 	ui->m_filter_value_combo->setEnabled(
 		!editing && !ui->m_filter_field_combo->currentData().toString().isEmpty());
@@ -1142,7 +1235,16 @@ bool MaterialSelectionDialog::selectByArticleNumber(const QString &article_numbe
 			}
 		}
 	}
-	return selectSourceRow(target_row);
+	if (selectSourceRow(target_row)) {
+		return true;
+	}
+	if (target_row >= 0 && accessoriesOnly())
+	{
+			//In the list, but not as an accessory of the main article
+		m_accessories_check->setChecked(false);
+		return selectSourceRow(target_row);
+	}
+	return false;
 }
 
 bool MaterialSelectionDialog::selectRecord(const MaterialRecord &record)
@@ -1263,6 +1365,7 @@ void MaterialSelectionDialog::on_m_save_entry_btn_clicked()
 	{
 		ui->m_search_edit->clear();
 		ui->m_filter_field_combo->setCurrentIndex(0);
+		m_accessories_check->setChecked(false);
 		selectRecord(record);
 	}
 	populateDetails(selectedRecord());
