@@ -1423,14 +1423,22 @@
             </property>
            </widget>
           </item>
-          <item row="6" column="0">
+          <item row="6" column="0" alignment="Qt::AlignTop">
            <widget class="QLabel" name="m_material_list_label">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>26</height>
+             </size>
+            </property>
             <property name="text">
              <string>Materials list file</string>
             </property>
            </widget>
           </item>
           <item row="6" column="1">
+           <layout class="QVBoxLayout" name="m_material_lists_layout">
+            <item>
            <layout class="QHBoxLayout" name="m_material_list_layout">
             <item>
              <widget class="QLineEdit" name="m_material_list_path_le">
@@ -1471,6 +1479,90 @@
                <string>Manage...</string>
               </property>
              </widget>
+            </item>
+           </layout>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="m_other_lists_layout">
+              <item>
+               <widget class="QTreeWidget" name="m_other_lists_tw">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="toolTip">
+                 <string>Lists searched together with the materials list above, such as a shared or downloaded one. QElectroTech only reads them. Untick a list to leave it out; double-click its name to change it.</string>
+                </property>
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>96</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>96</height>
+                 </size>
+                </property>
+                <property name="rootIsDecorated">
+                 <bool>false</bool>
+                </property>
+                <column>
+                 <property name="text">
+                  <string>Other lists (read only)</string>
+                 </property>
+                </column>
+                <column>
+                 <property name="text">
+                  <string>File</string>
+                 </property>
+                </column>
+               </widget>
+              </item>
+              <item>
+               <layout class="QVBoxLayout" name="m_other_lists_buttons_layout">
+                <item>
+                 <widget class="QPushButton" name="m_other_list_add_pb">
+                  <property name="text">
+                   <string>Add...</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="m_other_list_remove_pb">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="toolTip">
+                   <string>Take the selected list out of the preferences; its file is kept</string>
+                  </property>
+                  <property name="text">
+                   <string>Remove</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="m_other_lists_spacer">
+                  <property name="orientation">
+                   <enum>Qt::Vertical</enum>
+                  </property>
+                  <property name="sizeType">
+                   <enum>QSizePolicy::Minimum</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>0</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
+             </layout>
             </item>
            </layout>
           </item>

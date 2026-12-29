@@ -179,7 +179,7 @@ namespace DeviceTypeChange
 		QString path = MaterialList::configuredPath();
 		if (path.isEmpty()) path = MaterialList::defaultPath();
 		MaterialListData data;
-		if (!MaterialList::load(path, &data)) return QString();
+		if (!MaterialList::loadAll(path, &data)) return QString();
 		for (const MaterialRecord &record : std::as_const(data.records))
 			if (record.value(QStringLiteral("manufacturer_reference")).trimmed() == part)
 				return record.value(QStringLiteral("device_type")).trimmed();

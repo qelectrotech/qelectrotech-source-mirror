@@ -253,7 +253,7 @@ PlaceLabelPartDialog::PlaceLabelPartDialog(Element *symbol, QWidget *parent) :
 
 	QString path = MaterialList::configuredPath();
 	if (path.isEmpty()) path = MaterialList::defaultPath();
-	if (!MaterialList::isEmptyFile(path)) MaterialList::load(path, &m_data);
+	MaterialList::loadAll(path, &m_data);
 	m_used = usedParts(symbol);
 	m_part = new QLineEdit(this);
 	m_part->setObjectName(QStringLiteral("placePart"));

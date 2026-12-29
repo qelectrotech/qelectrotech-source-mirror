@@ -46,6 +46,9 @@ struct MaterialRecord
 		//not stored in values, a large catalogue has millions of them, but
 		//it still has a meaning: see MaterialList::elementInfoFor().
 	QStringList file_columns;
+		//The file of the other list the record was read from, empty for a
+		//record of the user's own list: see MaterialList::loadAll()
+	QString other_list;
 
 	QString value(const QString &column) const {return values.value(column);}
 	bool hasColumn(const QString &column) const {
@@ -103,6 +106,24 @@ class MaterialList
 		static QString defaultPath();
 		static QString defaultFileName();
 
+			//The other lists, searched together with the user's own one and
+			//never written to: a shared folder, a downloaded library...
+		struct OtherList
+		{
+			QString path;
+			QString name;
+			bool used = true;
+
+			bool operator==(const OtherList &other) const {
+				return path == other.path && name == other.name
+						&& used == other.used;
+			}
+		};
+		static QList<OtherList> otherLists();
+		static QList<OtherList> usedOtherLists();
+		static void setOtherLists(const QList<OtherList> &lists);
+		static QString listName(const QString &other_list);
+
 			//Geometry of the selection window, remembered from one opening
 			//to the next : column widths are part of how the user reads his
 			//own catalogue and must not be lost when the window closes.
@@ -124,6 +145,10 @@ class MaterialList
 
 		//File io
 		static bool load(const QString &path, MaterialListData *data, QString *error = nullptr);
+		static bool loadAll(const QString &own_path, MaterialListData *data,
+							QString *error = nullptr,
+							QStringList *unread = nullptr);
+		static QString filesStamp(const QString &own_path);
 		static bool loadFromBytes(const QByteArray &raw, MaterialListData *data, QString *error = nullptr);
 		static bool writeFile(const QString &path, const MaterialListData &data, QString *error = nullptr);
 		static bool appendRecord(const QString &path, const MaterialRecord &record, QString *error = nullptr);

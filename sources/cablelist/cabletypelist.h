@@ -41,6 +41,8 @@ struct CableTypeRecord
 		//Cells written after the last column of the header, kept as they
 		//are, exactly like MaterialRecord::extra.
 	QStringList extra;
+		//MaterialRecord::other_list: such a line is only read
+	QString other_list;
 
 	QString value(const QString &column) const {return values.value(column);}
 	void setValue(const QString &column, const QString &value) {values.insert(column, value);}

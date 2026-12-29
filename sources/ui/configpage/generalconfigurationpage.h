@@ -19,6 +19,7 @@
 #define GENERALCONFIGURATIONPAGE_H
 
 #include "configpage.h"
+#include <materiallist/materiallist.h>
 
 #include <QWidget>
 
@@ -56,6 +57,8 @@ class GeneralConfigurationPage : public ConfigPage
 		void on_m_material_list_browse_pb_clicked();
 		void on_m_material_list_create_pb_clicked();
 		void on_m_material_list_manage_pb_clicked();
+		void on_m_other_list_add_pb_clicked();
+		void on_m_other_list_remove_pb_clicked();
 		void on_m_cable_type_list_browse_pb_clicked();
 		void on_m_cable_type_list_create_pb_clicked();
 		void on_m_indi_text_font_pb_clicked();
@@ -88,6 +91,7 @@ class GeneralConfigurationPage : public ConfigPage
 		QList<CableTextRow> m_cable_text_rows;
 		void refreshCableTextRow(const CableTextRow &row);
 		void editCableTextFont(const CableTextRow &row);
+		void addOtherList(const MaterialList::OtherList &list);
 	
 	private:
 		Ui::GeneralConfigurationPage *ui;

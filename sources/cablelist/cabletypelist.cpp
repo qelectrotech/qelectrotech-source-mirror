@@ -1030,7 +1030,7 @@ bool CableTypeList::loadFromMaterialList(const QString &path, CableTypeListData 
 	data->separator = QLatin1Char(';');
 
 	MaterialListData mat;
-	if (!MaterialList::load(path, &mat, error)) {
+	if (!MaterialList::loadAll(path, &mat, error)) {
 		return false;
 	}
 
@@ -1066,6 +1066,7 @@ bool CableTypeList::loadFromMaterialList(const QString &path, CableTypeListData 
 		CableTypeRecord crec;
 		crec.values = mrec.values;
 		crec.extra = mrec.extra;
+		crec.other_list = mrec.other_list;
 		if (isCableRecord(crec)) {
 			data->records.append(crec);
 		}

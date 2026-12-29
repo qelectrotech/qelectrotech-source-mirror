@@ -40,9 +40,7 @@
 
 #include <QApplication>
 #include <QCursor>
-#include <QDateTime>
 #include <QDialog>
-#include <QFileInfo>
 #include <QHash>
 #include <QMenu>
 #include <QPointer>
@@ -79,9 +77,7 @@ namespace
 	*/
 	struct MaterialCache
 	{
-		QString path;
-		QDateTime mtime;
-		qint64 size = -1;
+		QString stamp;
 			///Shared with what MaterialList::load() keeps
 		MaterialListData data;
 			///Sorted, without duplicates, and the same case folded for lookups
@@ -108,8 +104,8 @@ namespace
 	};
 
 	/**
-		@return the materials list, read again only when its path, timestamp
-		or size changed.
+		@return the parts of the lists in use, read again only when the
+		path, timestamp or size of one of them changed.
 	*/
 	const MaterialCache &materialCache()
 	{
@@ -119,26 +115,14 @@ namespace
 		if (path.isEmpty()) {
 			path = MaterialList::defaultPath();
 		}
-		const QFileInfo fi(path);
-		if (path.isEmpty() || !fi.exists() || !fi.isFile()) {
-			cache = MaterialCache();
-			return cache;
-		}
-
-		const QDateTime mtime = fi.lastModified();
-		const qint64 size = fi.size();
-		if (path == cache.path && mtime == cache.mtime && size == cache.size) {
+		const QString stamp = MaterialList::filesStamp(path);
+		if (stamp == cache.stamp) {
 			return cache;
 		}
 
 		cache = MaterialCache();
-		cache.path = path;
-		cache.mtime = mtime;
-		cache.size = size;
-		if (!MaterialList::load(path, &cache.data)) {
-			cache.data = MaterialListData();
-			return cache;
-		}
+		cache.stamp = stamp;
+		MaterialList::loadAll(path, &cache.data);
 
 		cache.collect(QStringLiteral("designation"), &cache.designations, &cache.designations_folded);
 		cache.collect(QStringLiteral("category"), &cache.categories, &cache.categories_folded);
@@ -1577,7 +1561,9 @@ void ElementArticlesWidget::materialFromFile(int block)
 		MaterialList::setConfiguredPath(path);
 	}
 
-	if (MaterialList::isEmptyFile(path)) {
+		//With another list in use there are parts to choose without it
+	if (MaterialList::isEmptyFile(path)
+			&& MaterialList::usedOtherLists().isEmpty()) {
 		const auto answer = QET::QetMessageBox::question(
 			this,
 			tr("No materials list"),
