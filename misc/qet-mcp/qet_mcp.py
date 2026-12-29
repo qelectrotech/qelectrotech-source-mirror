@@ -3605,8 +3605,8 @@ LAYOUT_RULES = {
         "note": "Drawn within 10 px of the edge of the folio's drawing area, or "
                 "outside it: over the row/column headers or into the title block. "
                 "A drawing office keeps a clear margin inside the frame. \"what\" "
-                "says which item: a symbol, one of its texts, a wire, a free text "
-                "or a shape; \"edge\" which side (n, e, s, w; \"outside\" when "
+                "says which item: a symbol, one of its texts, a wire, a wire text, "
+                "a cable text, a free text or a shape; \"edge\" which side (n, e, s, w; \"outside\" when "
                 "past it). Move the item in; for a whole sheet, move everything. "
                 "A free text's size is estimated from its characters and font "
                 "(the scripting API reports only its corner); a rotated free "
@@ -3617,11 +3617,17 @@ LAYOUT_RULES = {
         "note": "A text is drawn over another text, over a symbol it does not "
                 "belong to, across a wire, or across a line of a shape (a frame or "
                 "a table rule) -- a location frame's label sitting on the frame's "
-                "own line is the usual case. Symbol labels over wires are "
-                "label_on_wire's. Move the text; for a frame label, put it inside "
-                "the frame's corner, clear of the line. A symbol drawn around "
-                "other symbols (a module) is a frame and is left out; rotated "
-                "free texts are not checked.",
+                "own line is the usual case. \"over\": \"symbol line\" is a text "
+                "on or touching a line a symbol draws, its own symbol's too (a "
+                "coil's function written into its box). Wire texts (\"conductor\") "
+                "and cable texts (\"cable\", \"what\": label, type, length, "
+                "reference or core) are checked as well when this QElectroTech "
+                "can tell where they are drawn; touching a frame line counts for "
+                "them. Symbol labels over wires are label_on_wire's. Move the "
+                "text, the frame, or the cable marker; for a frame label, put it "
+                "inside the frame's corner, clear of the line. A symbol drawn "
+                "around other symbols (a module, a panel layout) is a frame and is "
+                "left out; rotated free texts are not checked.",
     },
     "parallel_wires": {
         "severity": "warning",
@@ -3684,6 +3690,8 @@ SLACK = 2.0                  # estimated boxes: overlap must exceed this
 # glyphs start this far in (left, top, right, bottom), measured 2026-12-28.
 SYMBOL_TEXT_PAD = (4.0, 5.0, 4.0, 6.0)
 SYMBOL_BODY_PAD = 6.0        # a symbol's body: its terminals' box, this much wider
+TEXT_LINE_REACH = 1.0        # a text this close to a drawn line touches it
+TEXT_LINE_CROSS = 1.5        # a line this far inside a text runs through it
 
 _LAYOUT_SEG = re.compile(r"^\s*\d+:\s*\(([^,]+),([^)]+)\)-\(([^,]+),([^)]+)\)")
 
@@ -3706,6 +3714,7 @@ function textBoxes(f, u) {
     if (!g || !(g.right > g.left)) continue;
     var src = qet.elementTextProperty(f, u, i, 'source');
     out.push({index: i, source: src, box: g,
+              measured: typeof qet.elementOutline === 'function',
               info: src === 'info' ? qet.elementTextProperty(f, u, i, 'info') : ''});
   }
   return out;
@@ -3762,7 +3771,9 @@ for (var f = 0; f < qet.folioCount(); f++) {
             labelbox: labelBox(texts), texts: texts,
             linktype: typeof qet.elementLinkType === 'function'
                       ? qet.elementLinkType(f, els[i]) : '',
-            tpos: terminalPositions(f, els[i])});
+            tpos: terminalPositions(f, els[i]),
+            outline: typeof qet.elementOutline === 'function'
+                     ? qet.elementOutline(f, els[i]) : null});
   }
   var cu = qet.conductorUuids(f), lines = qet.conductors(f), C = [];
   for (var j = 0; j < cu.length; j++) {
@@ -3787,11 +3798,16 @@ for (var f = 0; f < qet.folioCount(); f++) {
       num = qet.conductorPropertyByUuid(f, cu[j], 'num');
       shown = qet.conductorPropertyByUuid(f, cu[j], 'displaytext');
     }
-    C.push({uuid: cu[j], ends: ends, path: path, segs: segs, num: num, shown: shown});
+    var tbox = typeof qet.conductorTextGeometry === 'function'
+               ? qet.conductorTextGeometry(f, cu[j]) : null;
+    C.push({uuid: cu[j], ends: ends, path: path, segs: segs, num: num, shown: shown,
+            tbox: tbox});
   }
   qet.log(@MARKER@ + JSON.stringify({kind: 'layout', folio: f, elements: E,
                                     conductors: C, border: border(f),
-                                    texts: freeTexts(f), shapes: shapeList(f)}));
+                                    texts: freeTexts(f), shapes: shapeList(f),
+                                    cable_texts: typeof qet.cableTextGeometry === 'function'
+                                                 ? qet.cableTextGeometry(f) : null}));
 }
 """
 
@@ -3879,6 +3895,78 @@ def _segment_through(p: tuple, q: tuple, box: tuple, margin: float = 1.0) -> boo
     return False
 
 
+def _outline(lines) -> list | None:
+    """A symbol's drawn lines (elementOutline()) as point pairs; None when
+    the build cannot tell them."""
+    if not isinstance(lines, list):
+        return None
+    out = []
+    for line in lines:
+        try:
+            x1, y1, x2, y2 = (float(v) for v in line)
+        except (TypeError, ValueError):
+            continue
+        out.append(((x1, y1), (x2, y2)))
+    return out
+
+
+def _centre(box: tuple) -> tuple:
+    return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+
+
+def _grown(box: tuple, by: float) -> tuple:
+    return (box[0] - by, box[1] - by, box[2] + by, box[3] + by)
+
+
+def _thinnest(*boxes: tuple) -> float:
+    """The smallest width or height among boxes: a margin wider than half
+    of it would leave a thin text ("-", "I") nothing to be touched in."""
+    return min(min(b[2] - b[0], b[3] - b[1]) for b in boxes)
+
+
+def _cross_reach(box: tuple, depth: float = TEXT_LINE_CROSS) -> float:
+    """The reach that asks a line to run depth inside box, or through its
+    middle when the box is thinner than twice that ("1", "-")."""
+    return -min(depth, 0.49 * min(box[2] - box[0], box[3] - box[1]))
+
+
+def _enclosed(pt: tuple, lines: list) -> bool:
+    """Do lines close round pt: does a ray from it meet one of them going
+    left, right, up and down?"""
+    x, y = pt
+    hit = set()
+    for (x1, y1), (x2, y2) in lines:
+        if (y1 - y) * (y2 - y) <= 0 and y1 != y2:          # crosses the row
+            cx = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            hit.add("w" if cx < x else "e")
+        if (x1 - x) * (x2 - x) <= 0 and x1 != x2:          # crosses the column
+            cy = y1 + (x - x1) * (y2 - y1) / (x2 - x1)
+            hit.add("n" if cy < y else "s")
+    return len(hit) == 4
+
+
+def _line_touches(p: tuple, q: tuple, box: tuple, reach: float = TEXT_LINE_REACH) -> bool:
+    """Does the line p-q, at any angle, pass through box or come within
+    reach of it? Clips the line to the box grown by reach (Liang-Barsky);
+    a negative reach asks for the line to run that far inside."""
+    l, t, r, b = box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    lo, hi = 0.0, 1.0
+    for d, gap in ((-dx, p[0] - l), (dx, r - p[0]), (-dy, p[1] - t), (dy, b - p[1])):
+        if abs(d) < 1e-12:
+            if gap < 0:
+                return False
+            continue
+        k = gap / d
+        if d < 0:
+            lo = max(lo, k)
+        else:
+            hi = min(hi, k)
+        if lo > hi:
+            return False
+    return True
+
+
 def _crosses(a: tuple, b: tuple, c: tuple, d: tuple) -> bool:
     """Do a horizontal and a vertical segment cross inside both?"""
     if abs(a[1] - b[1]) < 1e-6 and abs(c[0] - d[0]) < 1e-6:
@@ -3936,7 +4024,8 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
                                "texts": _text_boxes(el.get("texts")),
                                "texts_read": el.get("texts") is not None,
                                "linktype": el.get("linktype") or "",
-                               "tpos": el.get("tpos")}
+                               "tpos": el.get("tpos"),
+                               "outline": _outline(el.get("outline"))}
     wire_count = {}
     wires, unread = [], []
     joined = set()          # pairs of symbols with a wire between them
@@ -3958,7 +4047,9 @@ def _layout_folio(data: dict, max_shift: float) -> dict:
                 symbols[end]["docks"].append(dock)
         wires.append({"uuid": w.get("uuid", ""), "ends": ends, "pts": _simplify(pts),
                       "raw_ends": list(w.get("ends") or []),
-                      "num": w.get("num"), "shown": w.get("shown")})
+                      "num": w.get("num"), "shown": w.get("shown"),
+                      "tbox": _box(w.get("tbox") or {}),
+                      "tslanted": bool((w.get("tbox") or {}).get("slanted"))})
 
     findings = []
     dirty_wires, dirty_symbols = set(), set()
@@ -4501,8 +4592,13 @@ def _past_margin(box: tuple, area: tuple, margin: float) -> str:
 
 
 def _glyphs(box: tuple) -> tuple | None:
-    """A symbol text's glyphs, from elementTextGeometry's box (which
-    includes the text item's margin, SYMBOL_TEXT_PAD)."""
+    """A symbol text's glyphs: the ink elementTextGeometry measured, or on
+    an older build its box less the text item's margin, SYMBOL_TEXT_PAD
+    (right for an unturned text at the usual size only)."""
+    if getattr(box, "ink", None):
+        return box.ink
+    if getattr(box, "measured", False):          # measured, and draws nothing
+        return None
     pl, pt, pr, pb = SYMBOL_TEXT_PAD
     g = (box[0] + pl, box[1] + pt, box[2] - pr, box[3] - pb)
     return g if g[2] > g[0] and g[3] > g[1] else None
@@ -4607,6 +4703,14 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
             if xs and check((min(xs), min(ys), max(xs), max(ys)), "wire",
                             conductor=w["uuid"]):
                 dirty_wires.add(w["uuid"])
+            elif w.get("tbox") and check(w["tbox"], "wire text", conductor=w["uuid"]):
+                dirty_wires.add(w["uuid"])
+        # a cable's texts: reported; a cable is no item of the score
+        for ct in data.get("cable_texts") or []:
+            box = _box(ct if isinstance(ct, dict) else {})
+            if box:
+                check(box, "cable text", cable=str(ct.get("cable", "")),
+                      text_what=str(ct.get("what", "")))
         for key, (t, lines) in ftext_lines.items():
             if lines:
                 box = (min(b[0] for b in lines), min(b[1] for b in lines),
@@ -4621,14 +4725,32 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     # text_overlap. Boxes of symbol texts are exact (elementTextGeometry)
     # but include the text item's margin; free text boxes are estimates.
     boxes = []              # (owner kind, owner, id, glyph box, is_label)
+    measured = set()        # (kind, owner, id) whose box the build measured
     for s in symbols.values():
         for i, src, info, box in s.get("texts") or []:
-            if _glyphs(box):
+            # a text at a slant: its box holds empty corners, so it is left
+            # out, as turned free texts are
+            if _glyphs(box) and not getattr(box, "slanted", False):
                 boxes.append(("symbol", s["uuid"], i, _glyphs(box),
                               src == "info" and info == "label"))
+                if getattr(box, "ink", None):
+                    measured.add(("symbol", s["uuid"], i))
     for key, (t, lines) in ftext_lines.items():
         for box in lines:
             boxes.append(("text", key, t.get("index"), box, False))
+    # What wires and cable markers write, where the build says (None on an
+    # older one): a wire's number or colour, a cable's designation, type,
+    # length and the colour beside each core.
+    for w in wires:
+        if w.get("tbox") and not w.get("tslanted"):
+            boxes.append(("wire", w["uuid"], 0, w["tbox"], False))
+            measured.add(("wire", w["uuid"], 0))
+    for n, ct in enumerate(data.get("cable_texts") or []):
+        box = _box(ct if isinstance(ct, dict) else {})
+        if box:
+            boxes.append(("cable", str(ct.get("cable", "")), n, box, False,
+                          str(ct.get("what", ""))))
+            measured.add(("cable", str(ct.get("cable", "")), n))
     reported = set()
 
     def overlap(a, b, other, **fields):
@@ -4641,42 +4763,119 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
         for x in (a, b):
             if x is None:
                 continue
-            (dirty_symbols if x[0] == "symbol" else dirty_items).add(x[1])
+            if x[0] == "symbol":
+                dirty_symbols.add(x[1])
+            elif x[0] == "wire":
+                dirty_wires.add(x[1])
+            elif x[0] == "text":
+                dirty_items.add(x[1])
+        # A cable's text is no symbol, wire or item of the score: what it
+        # lies on is what the sheet loses
+        if a[0] == "cable" and b is None:
+            if fields.get("element"):
+                dirty_symbols.add(fields["element"])
+            elif fields.get("shape"):
+                dirty_items.add(fields["shape"])
     def ident(x):
-        return ({"element": x[1], "text": x[2]} if x[0] == "symbol"
-                else {"free_text": x[2]})
+        if x[0] == "symbol":
+            return {"element": x[1], "text": x[2]}
+        if x[0] == "wire":
+            return {"conductor": x[1]}
+        if x[0] == "cable":
+            return {"cable": x[1], "what": x[5]}
+        return {"free_text": x[2]}
     # A symbol drawn around others (a module, a device frame) is a frame:
     # texts inside it are not on it, as wire_through_symbol leaves frames out.
     bodies = {u: _symbol_body(s) for u, s in symbols.items() if not s["annotation"]}
     enclosures = {u for u, b in bodies.items() if b and any(
         o != u and ob and _contains(b, ob) for o, ob in bodies.items())}
+    potential = _potentials(wires)
+    texts_of = {w["uuid"]: str(w.get("num") or "") for w in wires}
+    # the box round each symbol's lines: a text clear of it touches none
+    outline_box = {u: (min(v for p, q in s["outline"] for v in (p[0], q[0])),
+                       min(v for p, q in s["outline"] for v in (p[1], q[1])),
+                       max(v for p, q in s["outline"] for v in (p[0], q[0])),
+                       max(v for p, q in s["outline"] for v in (p[1], q[1])))
+                   for u, s in symbols.items() if s.get("outline")}
+    ends_of = {w["uuid"]: [e for e in w.get("raw_ends") or [] if e and e != "?"]
+               for w in wires}
     for i, a in enumerate(boxes):
+        # A measured box may only touch a drawn line; an estimated one (a
+        # free text, a symbol text on an older build) must be crossed by
+        # more than its error
+        reach = TEXT_LINE_REACH if a[:3] in measured else _cross_reach(a[3], SLACK)
         for b in boxes[i + 1:]:
-            if (a[1], a[2]) != (b[1], b[2]) and _overlap(a[3], b[3], SLACK):
-                overlap(a, b, None, over="text", text_a=ident(a), text_b=ident(b))
-        for s in symbols.values():
-            if (s["annotation"] or s["uuid"] in enclosures
-                    or (a[0] == "symbol" and a[1] == s["uuid"])):
+            if (a[1], a[2]) == (b[1], b[2]) or not _overlap(
+                    a[3], b[3], min(SLACK, 0.49 * _thinnest(a[3], b[3]))):
                 continue
+            # Two wires of one potential on a shared stretch print the same
+            # number in the same place: one number on paper
+            if (a[0] == b[0] == "wire" and potential.get(a[1]) == potential.get(b[1])
+                    and texts_of.get(a[1]) == texts_of.get(b[1])
+                    and all(abs(u - v) <= SLACK for u, v in zip(a[3], b[3]))):
+                continue
+            overlap(a, b, None, over="text", text_a=ident(a), text_b=ident(b))
+        for s in symbols.values():
+            # A symbol drawn around others (a module, a panel layout) is a
+            # frame: texts sit inside it and over its guide lines on purpose
+            if s["annotation"] or s["uuid"] in enclosures:
+                continue
+            own = a[0] == "symbol" and a[1] == s["uuid"]
             body = bodies.get(s["uuid"])
-            if body and _overlap(a[3], body, 1.0):
+            # A wire's or a cable's text stands next to the terminal its
+            # wire docks on, inside that body box: only the drawn lines
+            # tell whether it is on the symbol, when the build can say and
+            # the symbol has lines (not a picture alone)
+            beside = a[0] in ("wire", "cable") and bool(s.get("outline"))
+            if (not own and not beside and body
+                    and _overlap(a[3], body, min(1.0, 0.49 * _thinnest(a[3])))):
                 overlap(a, None, s["uuid"], over="symbol", text_a=ident(a),
                         element=s["uuid"], label=s["label"])
-        if not a[4]:                     # labels over wires: label_on_wire
+            # On or touching a line the symbol draws, its own included:
+            # what its body misses (a coil's box, a field device's outline).
+            # A text written inside its own drawing (a terminal's number in
+            # its box, a word in a table cell) may touch the lines round it;
+            # one a line runs through, or touching from outside, may not
+            elif s.get("outline") and _overlap(_grown(a[3], TEXT_LINE_REACH),
+                                               outline_box[s["uuid"]], -1e-9) and (
+                    any(_line_touches(p, q, a[3], _cross_reach(a[3]) if own else reach)
+                        for p, q in s["outline"])
+                    or (own and not _enclosed(_centre(a[3]), s["outline"])
+                        and any(_line_touches(p, q, a[3], reach) for p, q in s["outline"]))):
+                overlap(a, None, s["uuid"], over="symbol line", text_a=ident(a),
+                        element=s["uuid"], label=s["label"])
+        # labels over wires: label_on_wire's. A wire's text stands beside
+        # its own wire, and may meet the wires sharing a terminal with it;
+        # any other wire through it strikes it out. A cable's texts sit across the
+        # wires it carries and are not checked against wires.
+        if not a[4] and a[0] != "cable":
+            mine = set(ends_of.get(a[1], ())) if a[0] == "wire" else set()
             for w in wires:
-                if any(_segment_through(p, q, a[3]) for p, q in _segments(w)):
+                # Its own wire, and the wires sharing a terminal with it,
+                # may graze the number beside them; one through its middle
+                # (a number dragged onto the line) strikes it out all the same
+                near = a[0] == "wire" and (w["uuid"] == a[1]
+                                          or mine & set(ends_of.get(w["uuid"], ())))
+                margin = (0.25 * _thinnest(a[3]) if near
+                          else min(1.0, 0.49 * _thinnest(a[3])))
+                if any(_segment_through(p, q, a[3], margin) for p, q in _segments(w)):
                     overlap(a, None, w["uuid"], over="wire", text_a=ident(a),
                             conductor=w["uuid"])
                     break
+        # A wire's or a cable's text placed by QElectroTech touching a frame
+        # line is as bad as one across it; a free text inside a table cell
+        # sits that close on purpose
+        thin = min(1.0, 0.49 * _thinnest(a[3]))
+        on_line = (_line_touches if a[0] in ("wire", "cable")
+                   else lambda p, q, box: _segment_through(p, q, box, thin))
         for key, (_, lines) in shape_parts.items():
-            if any(_segment_through(p, q, a[3]) for p, q in lines):
+            if any(on_line(p, q, a[3]) for p, q in lines):
                 overlap(a, None, key, over="shape line", text_a=ident(a), shape=key)
 
     # parallel_wires: two wires of one potential a few pixels apart are a
     # rail drawn twice; wires of different potentials are often packed
     # 5 px apart on purpose (harness drawings), so only a gap that prints
     # as one line counts for them, on top of each other (gap 0) included.
-    potential = _potentials(wires)
     lo, hi = LAYOUT_PARALLEL
     for i, w in enumerate(wires):
         for v in wires[i + 1:]:
@@ -4742,13 +4941,27 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
     return len(ftext_lines) + len(shape_parts), dirty_items
 
 
+class _TextBox(tuple):
+    """A symbol text's box (left, top, right, bottom) as the item covers
+    it, carrying in .ink what the build measured as drawn, if it did;
+    .measured says the build measures ink at all."""
+    ink = None
+    measured = False
+    slanted = False
+
+
 def _text_boxes(texts) -> list:
     """The dump's text fields as (index, source, info, box), skipping any
     whose box cannot be read."""
     out = []
     for t in texts or []:
-        box = _box(t.get("box") or {}) if isinstance(t, dict) else None
+        g = (t.get("box") or {}) if isinstance(t, dict) else {}
+        box = _box(g)
         if box is not None:
+            box = _TextBox(box)
+            box.ink = _box(g.get("ink") or {}) if isinstance(g, dict) else None
+            box.measured = bool(t.get("measured"))
+            box.slanted = bool(g.get("slanted")) if isinstance(g, dict) else False
             out.append((t.get("index"), t.get("source", ""), t.get("info", ""), box))
     return out
 
@@ -7327,7 +7540,7 @@ TOOLS = [
                        "symbol texts far from their symbol or on another side "
                        "than its label, and what a drawing office would send back: "
                        "anything within 10 px of the frame or in the title block "
-                       "(margin), texts on texts, symbols, wires or frame lines "
+                       "(margin), texts (symbol, wire and cable texts) on texts, symbols' drawn lines, wires or frame lines "
                        "(text_overlap), wires a few pixels apart that print as one "
                        "(parallel_wires), symbols from libraries drawn at different "
                        "scales (symbol_scale), devices with a tag but no "

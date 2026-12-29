@@ -2064,6 +2064,17 @@ if(QET_HAS_SCRIPTING)
   target_compile_definitions(tst_scriptlayoutreads PRIVATE
     "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
 
+  # qet.elementOutline(), qet.conductorTextGeometry() and
+  # qet.cableTextGeometry(): what is drawn where, for qet_layout_check.
+  add_executable(
+    tst_scriptdrawngeometry
+    tst_scriptdrawngeometry.cpp)
+  add_test(NAME tst_scriptdrawngeometry COMMAND tst_scriptdrawngeometry)
+  add_dependencies(tst_scriptdrawngeometry qelectrotech)
+  target_link_libraries(tst_scriptdrawngeometry PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptdrawngeometry PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+
   # The project database keeps the width of a free text (independent_text),
   # read with qet.query() on fixtures/free_text_width.qet.
   add_executable(

@@ -4610,6 +4610,301 @@ class SheetLayoutRules(unittest.TestCase):
         t["y"] = 30                                        # inside the corner
         self.assertEqual(self.findings(texts=[t], shapes=[sh], **UNROTATED(t)), [])
 
+    # -- text_overlap on drawn lines (elementOutline, conductorTextGeometry,
+    #    cableTextGeometry), the faults of the 2026-12-28 control box
+    @staticmethod
+    def _coil(x=300, y=300, texts=None):
+        """A relay coil: terminals 60 px apart, a 40 x 20 box drawn round
+        its middle, which the terminals' box does not tell."""
+        coil = _two_term("K", x, y, label="-K1", w=80, texts=texts)
+        l, t, r, b = x - 20, y - 10, x + 20, y + 10
+        coil["outline"] = [[x, y - 30, x, t], [x, b, x, y + 30],
+                           [l, t, r, t], [r, t, r, b], [r, b, l, b], [l, b, l, t]]
+        return coil
+
+    def test_a_symbols_text_touching_its_own_drawing(self):
+        """-K1's function written left of the coil, its last letter on the
+        box (rev 7): the glyphs end at x 280, the box starts there."""
+        def inked(t, l, tp, r, b):
+            t["box"]["ink"] = {"left": l, "top": tp, "right": r, "bottom": b}
+            return t
+        touching = self._coil(texts=[_stext(0, "label", 324, 296, 352, 318),
+                                     inked(_stext(1, "function", 228, 284, 284, 302),
+                                           232, 289, 280, 296)])
+        found = self.findings([touching])
+        self.assertEqual([(f["rule"], f["over"], f["element"], f["text_a"]) for f in found],
+                         [("text_overlap", "symbol line", "K", {"element": "K", "text": 1})])
+        self.assertIn("K", self.folio([touching])["dirty_symbols"])
+        clear = self._coil(texts=[_stext(0, "label", 324, 296, 352, 318),
+                                  inked(_stext(1, "function", 222, 284, 278, 302),
+                                        226, 289, 274, 296)])
+        self.assertEqual(self.findings([clear]), [])
+        # an estimated box (an older build) touching the line is within
+        # the estimate's error
+        estimated = self._coil(texts=[_stext(0, "label", 324, 296, 352, 318),
+                                      _stext(1, "function", 228, 284, 284, 302)])
+        self.assertEqual(self.findings([estimated]), [])
+
+    def test_a_number_written_inside_its_own_box_is_fine(self):
+        """A terminal's number drawn in its box, its ink clear of the edges."""
+        t = _stext(0, "label", 287.5, 285.5, 312.5, 316)
+        t["box"]["ink"] = {"left": 294, "top": 295, "right": 306, "bottom": 304}
+        blk = _two_term("X", 300, 300, span=40, w=20, linktype="terminal", texts=[t])
+        blk["outline"] = [[291, 290, 309, 290], [309, 290, 309, 310],
+                          [309, 310, 291, 310], [291, 310, 291, 290]]
+        self.assertEqual(self.findings([blk]), [])
+
+    def test_the_measured_ink_is_used_over_the_estimate(self):
+        """A small turned terminal number left of the terminal's line
+        (m_000.qet, X3:62): its item box reaches the line, its ink does
+        not. Without the ink, the estimate would report it."""
+        def blk(ink):
+            t = _stext(0, "label", 284, 280, 310, 320)
+            if ink:
+                t["box"]["ink"] = {"left": 287, "top": 290, "right": 293, "bottom": 310}
+            b = _two_term("X", 300, 300, span=60, w=20, linktype="terminal", texts=[t])
+            b["outline"] = [[300, 270, 300, 330]]
+            return b
+        self.assertEqual(self.findings([blk(True)]), [])
+        self.assertEqual([f["over"] for f in self.findings([blk(False)])], ["symbol line"])
+
+    def test_guide_lines_of_a_symbol_drawn_round_others(self):
+        """A panel layout drawn as one symbol round the devices
+        (tableau_domestique.qet): its dotted guide line runs behind their
+        labels."""
+        panel = _sym("P", 300, 300, w=300, h=300, label="", terminals=4)
+        panel["tpos"] = [{"x": 160, "y": 300, "facing": "w"}, {"x": 440, "y": 300, "facing": "e"},
+                         {"x": 300, "y": 160, "facing": "n"}, {"x": 300, "y": 440, "facing": "s"}]
+        panel["outline"] = [[262, 150, 262, 450]]
+        inner = _two_term("K1", 220, 300, label="-K1",
+                          texts=[_stext(0, "label", 232, 284, 270, 306)])
+        self.assertEqual([f for f in self.findings([panel, inner])
+                          if f["rule"] == "text_overlap"], [])
+
+    def test_a_symbols_text_written_across_its_own_drawing(self):
+        """A function centred on the coil, both sides of the box through
+        it: centred inside the drawing, but not lying inside it."""
+        coil = self._coil()
+        coil["texts"] = [_stext(1, "function", 266, 291, 334, 309)]
+        coil["texts"][0]["box"]["ink"] = {"left": 270, "top": 296, "right": 330, "bottom": 303}
+        self.assertEqual([f["over"] for f in self.findings([coil])], ["symbol line"])
+
+    def test_a_symbols_text_on_its_box_inside_its_leads(self):
+        """The function on the coil box's top edge: inside the reach of the
+        terminal leads, still on a line."""
+        coil = self._coil()
+        coil["texts"] = [_stext(1, "function", 286, 281, 314, 300)]
+        coil["texts"][0]["box"]["ink"] = {"left": 290, "top": 286, "right": 310, "bottom": 294}
+        self.assertEqual([f["over"] for f in self.findings([coil])], ["symbol line"])
+
+    def test_a_word_touching_its_table_cell_from_inside(self):
+        """A table drawn as one symbol: a word fills its cell and touches
+        its lines from inside, which is how such tables are drawn."""
+        tbl = _two_term("T", 300, 300, span=40, w=100, texts=[_stext(0, "label", 255, 282, 345, 318)])
+        tbl["texts"][0]["box"]["ink"] = {"left": 259.5, "top": 289.5, "right": 340.5, "bottom": 310.5}
+        tbl["outline"] = [[260, 290, 340, 290], [340, 290, 340, 310],
+                          [340, 310, 260, 310], [260, 310, 260, 290]]
+        self.assertEqual(self.findings([tbl]), [])
+        # a rule through the middle of it is not
+        tbl["outline"].append([260, 300, 340, 300])
+        self.assertEqual([f["over"] for f in self.findings([tbl])], ["symbol line"])
+
+    def test_one_potential_printing_one_number_twice(self):
+        """Two wires leaving one terminal along a shared stretch, both
+        showing 12 in the same place: one number on paper."""
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        b = _wire("B", "S", "U", [(100, 50), (100, 150), (200, 150)])
+        b["ends"] = ["S terminal 1", "U terminal 0"]
+        for w in (a, b):
+            w["num"] = "12"
+            w["tbox"] = {"left": 103, "top": 95, "right": 115, "bottom": 104}
+        self.assertEqual(self.findings(conductors=[a, b]), [])
+        b["tbox"] = {"left": 108, "top": 98, "right": 120, "bottom": 107}   # half on it
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
+        b["tbox"] = {"left": 103, "top": 95, "right": 115, "bottom": 104}
+        b["num"] = "13"                                       # another number
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
+
+    def test_a_wire_number_on_a_picture_only_symbol(self):
+        """A symbol made of a picture has no lines: its body is used."""
+        pic = _two_term("P", 300, 300, w=60)
+        pic["outline"] = []
+        w = _wire("W", "Q", "R", [(250, 200), (250, 400)])
+        w["tbox"] = {"left": 295, "top": 295, "right": 310, "bottom": 304}
+        self.assertEqual([(f["over"], f["element"]) for f in self.findings([pic], conductors=[w])],
+                         [("symbol", "P")])
+
+    def test_a_line_through_a_thin_text(self):
+        """A "-" 2 px tall in its box, a line struck through its middle."""
+        blk = _two_term("X", 300, 300, span=40, w=20, linktype="terminal",
+                        texts=[_stext(0, "label", 290, 290, 310, 310)])
+        blk["texts"][0]["box"]["ink"] = {"left": 296, "top": 299, "right": 304, "bottom": 301}
+        blk["outline"] = [[291, 290, 309, 290], [309, 290, 309, 310],
+                          [309, 310, 291, 310], [291, 310, 291, 290]]
+        self.assertEqual(self.findings([blk]), [])
+        blk["outline"].append([291, 300, 309, 300])
+        self.assertEqual([f["over"] for f in self.findings([blk])], ["symbol line"])
+
+    def test_a_text_that_draws_nothing_on_a_new_build(self):
+        """Spaces in a fixed width: the build measures no ink, so nothing
+        is there to overlap; an older build's estimate stays."""
+        t = _stext(0, "function", 200, 290, 300, 310)
+        t["measured"] = True
+        sym = _two_term("S", 250, 300, texts=[t])
+        w = _wire("W", "Q", "R", [(270, 200), (270, 400)])
+        self.assertIsNone(m._glyphs(m._text_boxes([t])[0][3]))
+        self.assertEqual(self.findings([sym], conductors=[w]), [])
+        t.pop("measured")
+        self.assertIsNotNone(m._glyphs(m._text_boxes([t])[0][3]))
+        self.assertEqual([f["over"] for f in self.findings([sym], conductors=[w])], ["wire"])
+
+    def test_a_slanted_text_is_left_out(self):
+        """A text at 45 degrees: its box's corners are empty on paper."""
+        coil = self._coil()
+        coil["texts"] = [_stext(1, "function", 266, 291, 334, 309)]
+        coil["texts"][0]["box"]["ink"] = {"left": 270, "top": 296, "right": 330, "bottom": 303}
+        coil["texts"][0]["box"]["slanted"] = True
+        self.assertEqual(self.findings([coil]), [])
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104, "slanted": True}
+        b = _wire("B", "U", "V", [(80, 100), (200, 100)])
+        self.assertEqual(self.findings(conductors=[a, b]), [])
+
+    def test_wire_and_cable_texts_in_the_title_block(self):
+        w = _wire("W", "A", "B", [(500, 300), (500, 600)])
+        w["tbox"] = {"left": 503, "top": 662, "right": 520, "bottom": 672}
+        cable = [{"cable": "{c}", "part": "{p}", "what": "type",
+                  "left": 600, "top": 660, "right": 640, "bottom": 668}]
+        r = self.folio(conductors=[w], border=A4_BORDER, cable_texts=cable)
+        found = sorted((f["what"], f.get("conductor") or f.get("cable"))
+                       for f in r["findings"] if f["rule"] == "margin")
+        self.assertEqual(found, [("cable text", "{c}"), ("wire text", "W")])
+        self.assertIn("W", r["dirty_wires"])
+
+    def test_a_wire_of_the_same_potential_further_on_still_strikes(self):
+        """A-B's number crossed by C-D, joined to it only through B-C."""
+        ab = _wire("AB", "A", "B", [(100, 50), (100, 150)])
+        ab["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
+        bc = _wire("BC", "B", "C", [(300, 50), (300, 150)])
+        bc["ends"] = ["B terminal 0", "C terminal 0"]
+        ab["ends"] = ["A terminal 1", "B terminal 0"]
+        cd = _wire("CD", "C", "D", [(80, 100), (200, 100)])
+        cd["ends"] = ["C terminal 0", "D terminal 0"]
+        self.assertEqual([(f["over"], f["conductor"]) for f in
+                          self.findings(conductors=[ab, bc, cd])], [("wire", "CD")])
+
+    def test_a_thin_text_struck_through_or_printed_twice(self):
+        """A "-" 1.5 px tall: a wire through it, or a second "-" on it."""
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 103, "top": 99, "right": 109, "bottom": 100.5}
+        b = _wire("B", "U", "V", [(80, 99.75), (200, 99.75)])
+        self.assertEqual([(f["over"], f["conductor"]) for f in
+                          self.findings(conductors=[a, b])], [("wire", "B")])
+        b["path"] = [{"x": 300, "y": 50}, {"x": 300, "y": 150}]
+        b["tbox"] = {"left": 103.5, "top": 99, "right": 109.5, "bottom": 100.5}
+        b["num"] = "x"
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
+
+    def test_a_wire_number_dragged_onto_its_own_wire(self):
+        """Beside its wire, grazing it: fine. Across its middle: struck out."""
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 99.5, "top": 95, "right": 120, "bottom": 104}
+        self.assertEqual(self.findings(conductors=[a]), [])
+        a["tbox"] = {"left": 92, "top": 95, "right": 108, "bottom": 104}
+        self.assertEqual([(f["over"], f["conductor"]) for f in self.findings(conductors=[a])],
+                         [("wire", "A")])
+
+    def test_a_thin_text_inside_another_symbols_body(self):
+        """A "-" under 1 px tall in the middle of another symbol's body."""
+        other = _two_term("B", 300, 300, w=40)
+        own = _two_term("A", 200, 300, texts=[_stext(0, "function", 280, 290, 320, 310)])
+        own["texts"][0]["box"]["ink"] = {"left": 295, "top": 299.2, "right": 305, "bottom": 300.1}
+        self.assertEqual([(f["over"], f["element"]) for f in self.findings([own, other])],
+                         [("symbol", "B")])
+
+    def test_unresolved_ends_are_no_shared_terminal(self):
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["ends"] = ["?", "T terminal 0"]
+        a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
+        b = _wire("B", "U", "V", [(80, 100), (200, 100)])
+        b["ends"] = ["?", "V terminal 0"]
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["wire"])
+
+    def test_a_wire_number_struck_out_by_another_wire(self):
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
+        b = _wire("B", "U", "V", [(80, 100), (200, 100)])
+        found = self.findings(conductors=[a, b])
+        self.assertEqual([(f["over"], f["text_a"], f["conductor"]) for f in found],
+                         [("wire", {"conductor": "A"}, "B")])
+        # a wire joined to it (a branch from its terminal) grazing its edge
+        # is not; through its middle it is
+        b["ends"] = ["S terminal 1", "V terminal 0"]
+        b["path"] = [{"x": 80, "y": 96}, {"x": 200, "y": 96}]
+        self.assertEqual(self.findings(conductors=[a, b]), [])
+        b["path"] = [{"x": 80, "y": 100}, {"x": 200, "y": 100}]
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["wire"])
+
+    def test_a_text_on_a_slanted_or_round_line(self):
+        self.assertTrue(m._line_touches((0, 0), (100, 100), (45, 45, 60, 50)))
+        self.assertFalse(m._line_touches((0, 0), (100, 100), (60, 10, 90, 30)))
+        self.assertTrue(m._line_touches((0, 0), (0, 100), (0.5, 40, 20, 50)))     # 0.5 px off
+        self.assertFalse(m._line_touches((0, 0), (0, 100), (2.5, 40, 20, 50)))
+
+    def test_a_wire_text_on_a_frame_line(self):
+        """The incoming supply's "RD" ending on the frame's left line (rev 7)."""
+        sh = {"index": 0, "uuid": "{f}", "name": "rectangle", "left": 83.5, "top": 33.5,
+              "right": 1016.5, "bottom": 526.5}           # drawn 90,40 - 1010,520
+        w = _wire("W", "A", "B", [(80, 50), (110, 50)])
+        w["tbox"] = {"left": 77, "top": 38, "right": 89.5, "bottom": 48}
+        r = self.folio(conductors=[w], shapes=[sh])
+        found = [f for f in r["findings"] if f["rule"] == "text_overlap"]
+        self.assertEqual([(f["over"], f["text_a"], f["shape"]) for f in found],
+                         [("shape line", {"conductor": "W"}, "{f}")])
+        self.assertIn("W", r["dirty_wires"])
+        w["tbox"] = {"left": 60, "top": 38, "right": 72, "bottom": 48}
+        self.assertEqual(self.findings(conductors=[w], shapes=[sh]), [])
+
+    def test_a_cable_text_on_a_field_devices_outline(self):
+        """"3G flex" ending on the dashed box drawn round -M1 (rev 8, first
+        try): a cable's text, another symbol's drawing."""
+        pump = _two_term("M", 190, 610, label="-M1", w=100)
+        pump["outline"] = [[155, 571, 235, 571], [235, 571, 235, 640],
+                           [235, 640, 155, 640], [155, 640, 155, 571]]
+        cable = [{"cable": "{c}", "part": "{p}", "what": "label",
+                  "left": 145, "top": 540, "right": 168, "bottom": 553},
+                 {"cable": "{c}", "part": "{p}", "what": "type",
+                  "left": 133, "top": 556, "right": 169, "bottom": 570.5}]
+        r = self.folio([pump], cable_texts=cable)
+        found = [f for f in r["findings"] if f["rule"] == "text_overlap"]
+        self.assertEqual([(f["over"], f["text_a"], f["element"]) for f in found],
+                         [("symbol line", {"cable": "{c}", "what": "type"}, "M")])
+        self.assertIn("M", r["dirty_symbols"])
+        cable[1]["bottom"] = 567
+        self.assertEqual(self.findings([pump], cable_texts=cable), [])
+
+    def test_a_wire_text_beside_a_terminal_is_not_on_the_symbol(self):
+        """"WH" next to -S1's terminal 2 (rev 8): in the terminals' box, off
+        every line the switch draws."""
+        sw = _two_term("S", 900, 330, label="-S1")
+        sw["outline"] = [[900, 300, 900, 318], [900, 342, 900, 360], [900, 318, 910, 340]]
+        w = _wire("W", "S", "P", [(900, 360), (900, 400)])
+        w["tbox"] = {"left": 902, "top": 352, "right": 911, "bottom": 368}
+        self.assertEqual(self.findings([sw], conductors=[w]), [])
+        w["tbox"] = {"left": 902, "top": 335, "right": 911, "bottom": 351}      # on the blade
+        self.assertEqual([f["over"] for f in self.findings([sw], conductors=[w])],
+                         ["symbol line"])
+
+    def test_an_older_build_reports_none_of_them(self):
+        """Without elementOutline(), conductorTextGeometry() and
+        cableTextGeometry() the check reads as before."""
+        coil = self._coil(texts=[_stext(1, "function", 228, 284, 284, 302)])
+        coil.pop("outline")
+        w = _wire("W", "A", "B", [(80, 50), (110, 50)])
+        sh = {"index": 0, "uuid": "{f}", "name": "rectangle", "left": 83.5, "top": 33.5,
+              "right": 1016.5, "bottom": 526.5}
+        self.assertEqual(self.findings([coil], conductors=[w], shapes=[sh]), [])
+
     def test_hidden_headers_give_their_room_to_the_drawing_area(self):
         border = dict(A4_BORDER, **{"display-rows": "false", "display-columns": "false"})
         self.assertEqual(m._drawing_area(border), (5.0, 5.0, 1045.0, 665.0))
