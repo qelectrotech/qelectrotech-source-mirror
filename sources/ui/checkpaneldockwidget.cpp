@@ -571,6 +571,13 @@ void CheckPanelDockWidget::showMenu(const QPoint &pos)
 		}
 		menu.addSeparator();
 	}
+	const int fixes = int(fixable(kind).size());
+	if (fixes > 1) {
+		QAction *action = menu.addAction(tr("Fix all findings of this check that have a fix (%n)", "", fixes));
+		action->setObjectName(QStringLiteral("checkPanelFixAll"));
+		connect(action, &QAction::triggered, this, [this, kind]() { applyAllFixes(kind); });
+		menu.addSeparator();
+	}
 	const bool enabled = CheckSettings::ruleEnabled(m_project, kind);
 	QAction *toggle = menu.addAction(enabled ? tr("Switch this check off for this project")
 											 : tr("Switch this check on for this project"));
@@ -727,4 +734,37 @@ bool CheckPanelDockWidget::applyFix(QTreeWidgetItem *row)
 	//: %1 is what the correction did, %2 the summary of the new run
 	m_summary->setText(tr("Done: %1. %2").arg(done, m_summary->text()));
 	return true;
+}
+
+QVector<ProjectCheck::Finding> CheckPanelDockWidget::fixable(ProjectCheck::Kind kind) const
+{
+	QVector<ProjectCheck::Finding> out;
+	QTreeWidgetItem *root = checkRow(kind);
+	const auto findings = m_findings.value(int(kind));
+	for (int i = 0 ; root && i < root->childCount() ; ++i) {
+		QTreeWidgetItem *row = root->child(i);
+		const int index = row->data(0, finding_role).toInt();
+		if (fixOf(row).isEmpty() || row->data(0, accepted_role).toBool()
+			|| index < 0 || index >= findings.size()) continue;
+		out << findings.at(index);
+	}
+	return out;
+}
+
+/**
+	@brief CheckPanelDockWidget::applyAllFixes
+	Put right every finding of the check @p kind that has a correction
+	(CheckFixes::applyAll()), then run the checks again
+	@return how many were put right
+*/
+int CheckPanelDockWidget::applyAllFixes(ProjectCheck::Kind kind)
+{
+	if (m_building || !m_project || m_project->isReadOnly()) return 0;
+	const auto findings = fixable(kind);
+	const int done = CheckFixes::applyAll(m_project, kind, findings);
+	if (!done) return 0;
+	run();
+	//: %1 of %2 findings; %3 is the summary of the new run
+	m_summary->setText(tr("Fixed: %1 of %2. %3").arg(done).arg(findings.size()).arg(m_summary->text()));
+	return done;
 }

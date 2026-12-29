@@ -80,6 +80,12 @@ class CheckPanelDockWidget : public QDockWidget
 		QString fixOf(QTreeWidgetItem *row) const;
 			/// Put the finding of @p row right and run the checks again
 		bool applyFix(QTreeWidgetItem *row);
+			/// The findings of the check @p kind that have a correction,
+			/// the accepted ones left out
+		QVector<ProjectCheck::Finding> fixable(ProjectCheck::Kind kind) const;
+			/// Put them all right, one undo step, and run the checks again
+			/// @return how many were put right
+		int applyAllFixes(ProjectCheck::Kind kind);
 
 	private:
 		void clear(const QString &summary);

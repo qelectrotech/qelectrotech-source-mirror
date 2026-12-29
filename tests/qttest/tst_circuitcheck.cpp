@@ -756,6 +756,70 @@ class tst_circuitcheck : public QObject
 			QVERIFY(previous->isFree());
 		}
 
+		/// Every open report with a correction is linked in one undo step.
+		/// Two that would be linked to the same one are left alone, and so
+		/// is an accepted finding
+		void panelFixesAllFindingsOfACheck()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *first = project.addNewDiagram();
+			Diagram *second = project.addNewDiagram();
+			Diagram *third = project.addNewDiagram();
+			int sockets = 0;
+			const auto report = [&](Diagram *folio, const QString &type, const QString &label) -> Element * {
+				Element *e = place(folio, type, label);
+				Element *socket = place(folio, QStringLiteral("socket"),
+										QStringLiteral("-X%1").arg(++sockets));
+				if (!e || !socket) return nullptr;
+				wire(pin(socket, QStringLiteral("L")), pin(e, QStringLiteral("1")));
+				return e;
+			};
+			const QString next = QStringLiteral("next"), previous = QStringLiteral("previous");
+				// a chain over three folios
+			Element *a1 = report(first, next, QStringLiteral("A"));
+			Element *a2 = report(second, previous, QStringLiteral("A"));
+			Element *a3 = report(second, next, QStringLiteral("A"));
+			Element *a4 = report(third, previous, QStringLiteral("A"));
+				// two that go to one
+			Element *b1 = report(first, next, QStringLiteral("B"));
+			Element *b2 = report(second, next, QStringLiteral("B"));
+			Element *b3 = report(third, previous, QStringLiteral("B"));
+			Element *c1 = report(first, next, QStringLiteral("C"));
+			Element *c2 = report(second, previous, QStringLiteral("C"));
+			QVERIFY(a1 && a2 && a3 && a4 && b1 && b2 && b3 && c1 && c2);
+			project.dataBase()->updateDB();
+
+			CheckPanelDockWidget panel;
+			panel.setProject(&project);
+			panel.run();
+			const auto kind = ProjectCheck::Kind::OpenWireEnds;
+			QTreeWidgetItem *root = panel.checkRow(kind);
+			QVERIFY(root);
+			const int all = int(panel.fixable(kind).size());
+			int accepted = 0;
+			for (int i = 0 ; i < root->childCount() ; ++i)
+				if (panel.fixOf(root->child(i)).contains(QStringLiteral(" C "))
+					&& panel.setAccepted(root->child(i), true)) ++accepted;
+			QCOMPARE(accepted, 2);
+			QCOMPARE(int(panel.fixable(kind).size()), all - 2);
+
+			const int steps = project.undoStack()->count();
+			QCOMPARE(panel.applyAllFixes(kind), 2);
+			QCOMPARE(project.undoStack()->count(), steps + 1);
+			QCOMPARE(a1->linkedElements(), QList<Element *>{a2});
+			QCOMPARE(a3->linkedElements(), QList<Element *>{a4});
+			for (Element *e : {b1, b2, b3, c1, c2}) QVERIFY(e->isFree());
+			project.undoStack()->undo();
+			for (Element *e : {a1, a2, a3, a4}) QVERIFY(e->isFree());
+				// nothing left that is plain: no undo step
+			project.undoStack()->redo();
+			panel.run();
+			const int after = project.undoStack()->count();
+			QCOMPARE(panel.applyAllFixes(kind), 0);
+			QCOMPARE(project.undoStack()->count(), after);
+		}
+
 		/// Two free reports of one label on other folios: no correction
 		void ambiguousReportHasNoFix()
 		{
