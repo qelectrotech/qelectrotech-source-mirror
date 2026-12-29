@@ -173,6 +173,30 @@ class tst_multielementinfo : public QObject
 				QVERIFY(!e->elementInformations().contains(QETInformation::ELMT_MANUFACTURER));
 		}
 
+			// A number too, though its validator refuses an empty field; a
+			// number not finished is still left out
+		void emptyingASharedNumberClearsIt()
+		{
+			MultiElementInfoWidget set(m_elements);
+			set.setFieldText(QETInformation::ELMT_WIDTH, "45");
+			set.apply();
+			for (Element *e : m_elements)
+				QCOMPARE(info(e, QETInformation::ELMT_WIDTH), QString("45"));
+
+			MultiElementInfoWidget w(m_elements);
+			w.setFieldText(QETInformation::ELMT_WIDTH, "-");
+			QVERIFY(!w.associatedUndo());
+			w.setFieldText(QETInformation::ELMT_WIDTH, QString());
+			const int before = stack().index();
+			w.apply();
+			QCOMPARE(stack().index(), before + 1);
+			for (Element *e : m_elements)
+				QVERIFY(!e->elementInformations().contains(QETInformation::ELMT_WIDTH));
+			stack().undo();
+			for (Element *e : m_elements)
+				QCOMPARE(info(e, QETInformation::ELMT_WIDTH), QString("45"));
+		}
+
 			// A mixed field emptied again, or a shared one typed back to its
 			// value, changes nothing
 		void typingBackToTheValueKeeps()

@@ -299,10 +299,12 @@ QUndoCommand *MultiElementInfoWidget::associatedUndo() const
 					new_info.remove(row->key);
 					continue;
 				case Set:
-					if (!row->edit->hasAcceptableInput()) {
+					txt = row->edit->text();
+						//The validator of a number refuses an empty field,
+						//which is how the value is cleared.
+					if (!txt.isEmpty() && !row->edit->hasAcceptableInput()) {
 						continue;
 					}
-					txt = row->edit->text();
 					if (txt.isEmpty()) {
 						new_info.remove(row->key);
 					} else {
