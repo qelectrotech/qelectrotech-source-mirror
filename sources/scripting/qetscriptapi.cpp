@@ -5827,14 +5827,6 @@ namespace {
 	}
 
 	/**
-		The ink of a text item, in folio coordinates: each laid-out line's
-		characters measured tightly from its baseline, then turned and
-		placed as the item is. Not the item's box, which adds the document
-		margin and the font's full line height on every side; a check of
-		what a text touches needs what is drawn.
-		@return an empty rect for a text that draws nothing
-	*/
-	/**
 		Whether @a item is turned by an angle that is not a multiple of a
 		quarter turn: its box in folio coordinates then holds empty corners,
 		so it says where the text is only roughly.
@@ -5847,6 +5839,14 @@ namespace {
 		return qMin(off, 90.0 - off) > 0.5;
 	}
 
+	/**
+		The ink of a text item, in folio coordinates: each laid-out line's
+		characters measured tightly from its baseline, then turned and
+		placed as the item is. Not the item's box, which adds the document
+		margin and the font's full line height on every side; a check of
+		what a text touches needs what is drawn.
+		@return an empty rect for a text that draws nothing
+	*/
 	QRectF inkOf(const DiagramTextItem *item)
 	{
 			//What is drawn: the text in the project's active language

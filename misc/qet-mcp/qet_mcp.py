@@ -3769,6 +3769,16 @@ def _centre(box: tuple) -> tuple:
     return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
 
 
+def _grown(box: tuple, by: float) -> tuple:
+    return (box[0] - by, box[1] - by, box[2] + by, box[3] + by)
+
+
+def _thinnest(*boxes: tuple) -> float:
+    """The smallest width or height among boxes: a margin wider than half
+    of it would leave a thin text ("-", "I") nothing to be touched in."""
+    return min(min(b[2] - b[0], b[3] - b[1]) for b in boxes)
+
+
 def _cross_reach(box: tuple, depth: float = TEXT_LINE_CROSS) -> float:
     """The reach that asks a line to run depth inside box, or through its
     middle when the box is thinner than twice that ("1", "-")."""
@@ -4636,14 +4646,22 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
         o != u and ob and _contains(b, ob) for o, ob in bodies.items())}
     potential = _potentials(wires)
     texts_of = {w["uuid"]: str(w.get("num") or "") for w in wires}
-    ends_of = {w["uuid"]: [e for e in w.get("raw_ends") or [] if e] for w in wires}
+    # the box round each symbol's lines: a text clear of it touches none
+    outline_box = {u: (min(v for p, q in s["outline"] for v in (p[0], q[0])),
+                       min(v for p, q in s["outline"] for v in (p[1], q[1])),
+                       max(v for p, q in s["outline"] for v in (p[0], q[0])),
+                       max(v for p, q in s["outline"] for v in (p[1], q[1])))
+                   for u, s in symbols.items() if s.get("outline")}
+    ends_of = {w["uuid"]: [e for e in w.get("raw_ends") or [] if e and e != "?"]
+               for w in wires}
     for i, a in enumerate(boxes):
         # A measured box may only touch a drawn line; an estimated one (a
         # free text, a symbol text on an older build) must be crossed by
         # more than its error
         reach = TEXT_LINE_REACH if a[:3] in measured else _cross_reach(a[3], SLACK)
         for b in boxes[i + 1:]:
-            if (a[1], a[2]) == (b[1], b[2]) or not _overlap(a[3], b[3], SLACK):
+            if (a[1], a[2]) == (b[1], b[2]) or not _overlap(
+                    a[3], b[3], min(SLACK, 0.49 * _thinnest(a[3], b[3]))):
                 continue
             # Two wires of one potential on a shared stretch print the same
             # number in the same place: one number on paper
@@ -4673,7 +4691,8 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
             # A text written inside its own drawing (a terminal's number in
             # its box, a word in a table cell) may touch the lines round it;
             # one a line runs through, or touching from outside, may not
-            elif s.get("outline") and (
+            elif s.get("outline") and _overlap(_grown(a[3], TEXT_LINE_REACH),
+                                               outline_box[s["uuid"]], -1e-9) and (
                     any(_line_touches(p, q, a[3], _cross_reach(a[3]) if own else reach)
                         for p, q in s["outline"])
                     or (own and not _enclosed(_centre(a[3]), s["outline"])
@@ -4690,14 +4709,17 @@ def _sheet_rules(data: dict, symbols: dict, wires: list, add, dirty_symbols: set
                 if a[0] == "wire" and (w["uuid"] == a[1]
                                        or mine & set(ends_of.get(w["uuid"], ()))):
                     continue
-                if any(_segment_through(p, q, a[3]) for p, q in _segments(w)):
+                if any(_segment_through(p, q, a[3], min(1.0, 0.49 * _thinnest(a[3])))
+                       for p, q in _segments(w)):
                     overlap(a, None, w["uuid"], over="wire", text_a=ident(a),
                             conductor=w["uuid"])
                     break
         # A wire's or a cable's text placed by QElectroTech touching a frame
         # line is as bad as one across it; a free text inside a table cell
         # sits that close on purpose
-        on_line = _line_touches if a[0] in ("wire", "cable") else _segment_through
+        thin = min(1.0, 0.49 * _thinnest(a[3]))
+        on_line = (_line_touches if a[0] in ("wire", "cable")
+                   else lambda p, q, box: _segment_through(p, q, box, thin))
         for key, (_, lines) in shape_parts.items():
             if any(on_line(p, q, a[3]) for p, q in lines):
                 overlap(a, None, key, over="shape line", text_a=ident(a), shape=key)

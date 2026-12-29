@@ -4670,6 +4670,26 @@ class SheetLayoutRules(unittest.TestCase):
         self.assertEqual([(f["over"], f["conductor"]) for f in
                           self.findings(conductors=[ab, bc, cd])], [("wire", "CD")])
 
+    def test_a_thin_text_struck_through_or_printed_twice(self):
+        """A "-" 1.5 px tall: a wire through it, or a second "-" on it."""
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["tbox"] = {"left": 103, "top": 99, "right": 109, "bottom": 100.5}
+        b = _wire("B", "U", "V", [(80, 99.75), (200, 99.75)])
+        self.assertEqual([(f["over"], f["conductor"]) for f in
+                          self.findings(conductors=[a, b])], [("wire", "B")])
+        b["path"] = [{"x": 300, "y": 50}, {"x": 300, "y": 150}]
+        b["tbox"] = {"left": 103.5, "top": 99, "right": 109.5, "bottom": 100.5}
+        b["num"] = "x"
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["text"])
+
+    def test_unresolved_ends_are_no_shared_terminal(self):
+        a = _wire("A", "S", "T", [(100, 50), (100, 150)])
+        a["ends"] = ["?", "T terminal 0"]
+        a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
+        b = _wire("B", "U", "V", [(80, 100), (200, 100)])
+        b["ends"] = ["?", "V terminal 0"]
+        self.assertEqual([f["over"] for f in self.findings(conductors=[a, b])], ["wire"])
+
     def test_a_wire_number_struck_out_by_another_wire(self):
         a = _wire("A", "S", "T", [(100, 50), (100, 150)])
         a["tbox"] = {"left": 103, "top": 95, "right": 125, "bottom": 104}
