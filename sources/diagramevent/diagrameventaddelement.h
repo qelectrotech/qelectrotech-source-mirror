@@ -20,6 +20,7 @@
 
 #include <ElementsCollection/elementslocation.h>
 #include "diagrameventinterface.h"
+#include "../materiallist/materiallist.h"
 
 #include <QPointF>
 
@@ -62,6 +63,10 @@ class DiagramEventAddElement : public DiagramEventInterface
 			/// given it and the command placing it, then this event ends
 		void placeOnce(std::function<void(Element *, QUndoCommand *)> placed)
 		{ m_placed = std::move(placed); }
+			/// The part of the materials lists the symbols placed are: each
+			/// takes its values and its device type, in the undo step
+			/// placing it (@see PartPlacement)
+		void setPart(const MaterialRecord &part) { m_part = part; }
 
 	private:
 		bool buildElement();
@@ -70,6 +75,7 @@ class DiagramEventAddElement : public DiagramEventInterface
 		void updateDrag(const QPointF &to);
 		void endDrag();
 		void addElements(const QList<QPointF> &positions);
+		void push(QUndoCommand *undo_object, const QList<Element *> &added);
 
 	private:
 		ElementsLocation m_location;
@@ -77,6 +83,7 @@ class DiagramEventAddElement : public DiagramEventInterface
 		QString m_integrate_path;
 		QPointer<QStatusBar> m_status_bar;
 		std::function<void(Element *, QUndoCommand *)> m_placed;
+		MaterialRecord m_part;
 
 			/// Placing along a drag
 		bool m_pressed = false,

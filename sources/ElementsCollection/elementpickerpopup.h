@@ -19,6 +19,7 @@
 #define ELEMENTPICKERPOPUP_H
 
 #include "elementslocation.h"
+#include <materiallist/materiallist.h>
 #include <shortcutbarsettings.h>
 
 #include <QFrame>
@@ -64,6 +65,8 @@ class ElementPickerPopup : public QFrame
 	signals:
 			/// Emitted when the user picks an element; the popup has closed
 		void elementChosen(const ElementsLocation &location);
+			/// Emitted when the user picks a pinned part; the popup has closed
+		void partChosen(const MaterialRecord &part);
 
 	protected:
 		void keyPressEvent(QKeyEvent *event) override;

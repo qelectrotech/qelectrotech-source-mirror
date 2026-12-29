@@ -46,6 +46,7 @@ class QMenu;
 */
 class Element;
 class Terminal;
+struct MaterialRecord;
 class DiagramView : public PaletteGraphicsView
 {
 	Q_OBJECT
@@ -204,6 +205,8 @@ class DiagramView : public PaletteGraphicsView
 	
 		bool startElementPlacement(const ElementsLocation &location,
 					   const QPointF &scene_pos);
+		bool startPartPlacement(const MaterialRecord &part,
+					const QPointF &scene_pos);
 		QPointF defaultPlacementPos() const;
 		void setCellRulersShown(bool shown);
 		void setCellLinesShown(bool shown);
@@ -293,6 +296,7 @@ class DiagramView : public PaletteGraphicsView
 		void setPointedDescription(const QString &description);
 		bool textIsBeingEdited() const;
 		void handleElementDrop(QDropEvent *);
+		void handlePartDrop(QDropEvent *);
 		void updateFolioReportMenu();
 			/**
 				The menu of one single core: the right button coming down

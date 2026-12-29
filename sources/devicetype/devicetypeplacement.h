@@ -26,6 +26,7 @@
 
 class Diagram;
 class DiagramEventAddElement;
+class QETProject;
 class QUndoCommand;
 class QWidget;
 
@@ -49,10 +50,16 @@ class QWidget;
 */
 namespace DeviceTypePlacement
 {
+		/// Where the symbol of a part drawn this way is. A project's copy of a
+		/// type may name it by a path it had before: the library's type then
+		/// says where it is, if it draws the part with the same pins
+	ElementsLocation drawingOf(const DeviceType &type, int part, int way, QETProject *project);
 	QList<int> placeableWays(const DeviceTypeCheck::Device &device, int part);
 	QString wayText(const DeviceType::Part &part, int way);
 	ElementsLocation symbolFor(const DeviceTypeCheck::Device &device, int part, int way,
 							   const ElementsLocation &own_drawing = ElementsLocation());
+	ElementsLocation headSymbolFor(QETProject *project, const DeviceType &type,
+								   int part, int way);
 	bool linksToMaster(const DeviceTypeCheck::Device &device, const DeviceType::Part &part);
 	void finish(Element *placed, const DeviceTypeCheck::Device &device, int part,
 				int way, QUndoCommand *undo);

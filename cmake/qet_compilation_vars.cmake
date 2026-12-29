@@ -1087,6 +1087,8 @@ set(QET_SRC_FILES
 
   ${QET_DIR}/sources/ui/aboutqetdialog.cpp
   ${QET_DIR}/sources/ui/aboutqetdialog.h
+  ${QET_DIR}/sources/ui/partspaneldockwidget.cpp
+  ${QET_DIR}/sources/ui/partspaneldockwidget.h
   ${QET_DIR}/sources/ui/devicenavigatordockwidget.cpp
   ${QET_DIR}/sources/ui/devicenavigatordockwidget.h
   ${QET_DIR}/sources/ui/devicenavigatorfilterdialog.cpp
@@ -1393,6 +1395,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/materiallist/findpartdialog.h
   ${QET_DIR}/sources/materiallist/partcategory.cpp
   ${QET_DIR}/sources/materiallist/partcategory.h
+  ${QET_DIR}/sources/materiallist/partplacement.cpp
+  ${QET_DIR}/sources/materiallist/partplacement.h
   ${QET_DIR}/sources/materiallist/partsearch.cpp
   ${QET_DIR}/sources/materiallist/partsearch.h
   ${QET_DIR}/sources/materiallist/materiallist.cpp

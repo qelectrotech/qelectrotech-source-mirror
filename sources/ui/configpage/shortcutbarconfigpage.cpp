@@ -18,6 +18,7 @@
 #include "shortcutbarconfigpage.h"
 
 #include <ElementsCollection/elementslocation.h>
+#include <materiallist/partplacement.h>
 #include <qeticons.h>
 #include <shortcutmanager.h>
 
@@ -224,7 +225,10 @@ void ShortcutBarConfigPage::appendItem(QListWidget *list, const QString &id)
 {
 	QString text = m_descriptions.value(id, id);
 	QIcon icon;
-	if (ShortcutBarSettings::isElement(id)) {
+	if (ShortcutBarSettings::isPart(id)) {
+		text = PartPlacement::numberOf(id);
+		icon = PartPlacement::icon(PartPlacement::recordOf(id));
+	} else if (ShortcutBarSettings::isElement(id)) {
 		const ElementsLocation location(id);
 		if (location.exist()) {
 			text = location.name();

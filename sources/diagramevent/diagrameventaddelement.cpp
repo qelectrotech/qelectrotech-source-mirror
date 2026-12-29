@@ -462,7 +462,7 @@ void DiagramEventAddElement::addElement()
 		//undo step as the placing
 	DesignationSide::onPlacing(element, undo_object);
 
-	m_diagram -> undoStack().push(undo_object);
+	push(undo_object, {element});
 	element->freezeNewAddedElement();
 
 		//The label and the part of a symbol just placed, when the setting
@@ -472,8 +472,9 @@ void DiagramEventAddElement::addElement()
 	{
 		QPointer<Element> placed = element;
 		QWidget *view = m_diagram->views().value(0);
-		QTimer::singleShot(0, element, [placed, view]() {
-			if (placed) PlaceLabelPartDialog::askFor(placed, view);
+		const MaterialRecord part = m_part;
+		QTimer::singleShot(0, element, [placed, view, part]() {
+			if (placed) PlaceLabelPartDialog::askFor(placed, view, part);
 		});
 	}
 		//A master placed in a project following the device types: which
@@ -499,6 +500,28 @@ void DiagramEventAddElement::addElement()
 		m_running = false;
 		emit finish();
 	}
+}
+
+/**
+	@brief DiagramEventAddElement::push
+	Push @a undo_object, which places @a added. When a part of the
+	materials lists is placed (setPart()), its values and its device type go
+	to each symbol in the same undo step.
+*/
+void DiagramEventAddElement::push(QUndoCommand *undo_object, const QList<Element *> &added)
+{
+	if (m_part.values.isEmpty()) {
+		m_diagram->undoStack().push(undo_object);
+		return;
+	}
+		//The part is given once the symbol is placed and numbered: what it
+		//changes starts from the informations the symbol then has
+	m_diagram->undoStack().beginMacro(undo_object->text());
+	m_diagram->undoStack().push(undo_object);
+	for (Element *element : added)
+		if (QUndoCommand *part = PlaceLabelPartDialog::apply(element, QString(), m_part))
+			m_diagram->undoStack().push(part);
+	m_diagram->undoStack().endMacro();
 }
 
 /**
@@ -642,7 +665,7 @@ void DiagramEventAddElement::addElements(const QList<QPointF> &positions)
 		element->setUpFormula(true, undo_object);
 		DesignationSide::onPlacing(element, undo_object);
 	}
-	m_diagram->undoStack().push(undo_object);
+	push(undo_object, added);
 	for (Element *element : std::as_const(added))
 		element->freezeNewAddedElement();
 }

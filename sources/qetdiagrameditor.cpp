@@ -70,6 +70,7 @@
 #include "projectcheck/livecheck.h"
 #include "ui/checkpaneldockwidget.h"
 #include "ui/cabinetlayoutdockwidget.h"
+#include "ui/partspaneldockwidget.h"
 #include "ui/wirenumberpatterndialog.h"
 #include "ui/toolmenu.h"
 #include "conductornumexport.h"
@@ -211,6 +212,7 @@
 #include <QCheckBox>
 #include <QFileDialog>
 #include <QSpinBox>
+#include <QDataStream>
 #include <QDockWidget>
 #include <QJsonObject>
 #include <QTime>
@@ -399,6 +401,7 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	setUpDeviceNavigatorDock();
 	setUpCheckPanelDock();
 	setUpCabinetLayoutDock();
+	setUpPartsPanelDock();
 
 	setUpActions();
 	setUpToolBar();
@@ -687,6 +690,26 @@ void QETDiagramEditor::updateCabinetLayoutDock()
 	m_cabinet_layout_dock->setProject(currentProject());
 	DiagramView *dv = currentDiagramView();
 	m_cabinet_layout_dock->setActiveFolio(dv ? dv->diagram() : nullptr);
+}
+
+/**
+	@brief QETDiagramEditor::setUpPartsPanelDock
+	The parts of the materials lists, to be dragged onto the folio: behind
+	the collections, hidden until it is asked for in the Display menu.
+*/
+void QETDiagramEditor::setUpPartsPanelDock()
+{
+	m_parts_panel_dock = new PartsPanelDockWidget(this);
+	m_parts_panel_dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+	addDockWidget(Qt::RightDockWidgetArea, m_parts_panel_dock);
+	tabifyDockWidget(m_qdw_elmt_collection, m_parts_panel_dock);
+	m_parts_panel_dock->hide();
+	connect(m_parts_panel_dock, &PartsPanelDockWidget::placeRequested,
+			this, &QETDiagramEditor::placePart);
+		//Asked for, it comes in front of the collections
+	connect(m_parts_panel_dock->toggleViewAction(), &QAction::triggered, this, [this](bool on) {
+		if (on) m_parts_panel_dock->raise();
+	});
 }
 
 /**
@@ -1693,7 +1716,11 @@ void QETDiagramEditor::setUpActions()
 		}
 		MaterialSelectionDialog dialog(path, this);
 		dialog.setManageMode(true);
+		DiagramView *dv = currentDiagramView();
+		dialog.setPlacing(dv && !dv->diagram()->isReadOnly() ? currentProject() : nullptr);
 		dialog.exec();
+		if (!dialog.recordToPlace().values.isEmpty())
+			placePart(dialog.recordToPlace());
 	});
 	// Devices not drawn the way their device type says
 	m_part_types = new QAction(tr("Parts without a device type..."), this);
@@ -3267,6 +3294,9 @@ void QETDiagramEditor::setUpMenu()
 		m_cabinet_layout_dock->toggleViewAction()->setStatusTip(
 			tr("Show or hide the devices to drag onto a cabinet layout"));
 	}
+	if (m_parts_panel_dock) {
+		m_parts_panel_dock->toggleViewAction()->setStatusTip(tr("Show or hide the parts of your materials lists, to drag onto the sheet"));
+	}
 
 
 	// menu Affichage
@@ -3307,6 +3337,9 @@ void QETDiagramEditor::setUpMenu()
 	}
 	if (m_cabinet_layout_dock) {
 		panels_menu -> addAction(m_cabinet_layout_dock->toggleViewAction());
+	}
+	if (m_parts_panel_dock) {
+		panels_menu -> addAction(m_parts_panel_dock->toggleViewAction());
 	}
 	menu_affichage -> addSeparator();
 	menu_affichage -> addActions(m_zoom_actions_group.actions());
@@ -6060,6 +6093,16 @@ void QETDiagramEditor::readSettingsState()
 		if (!MainWindowState::restore(this, state.toByteArray())) {
 			settings.remove("diagrameditor/state");
 		}
+			//A layout saved before the Parts panel existed does not say
+			//where it goes: behind the collections, not squeezed below
+		QByteArray panel;
+		QDataStream stream(&panel, QIODevice::WriteOnly);
+		stream << m_parts_panel_dock->objectName();
+		if (!state.toByteArray().contains(panel)) {
+			const bool shown = m_parts_panel_dock->isVisible();
+			tabifyDockWidget(m_qdw_elmt_collection, m_parts_panel_dock);
+			m_parts_panel_dock->setVisible(shown);
+		}
 	}
 }
 
@@ -6589,6 +6632,22 @@ void QETDiagramEditor::insertElementFromCollection(const ElementsLocation &locat
 }
 
 /**
+	@brief QETDiagramEditor::placePart
+	Place @a part, of the materials lists, on the current folio: the symbol
+	of its device type follows the mouse.
+	@param part
+*/
+void QETDiagramEditor::placePart(const MaterialRecord &part)
+{
+	if (DiagramView *dv = currentDiagramView()) {
+		dv->startPartPlacement(part, dv->defaultPlacementPos());
+	} else {
+		QET::QetMessageBox::information(this, tr("Place on drawing"),
+			tr("Open a folio to place parts on."));
+	}
+}
+
+/**
 	@brief QETDiagramEditor::placeConnectionSymbol
 	Place the symbol chosen for @a kind (ConnectionSymbols::Kind) on the
 	current folio, as a symbol taken from the collection is placed: it
@@ -6721,6 +6780,8 @@ ElementPickerPopup *QETDiagramEditor::elementPicker()
 							  this);
 		connect(m_element_picker, &ElementPickerPopup::elementChosen,
 			this, &QETDiagramEditor::insertElementFromCollection);
+		connect(m_element_picker, &ElementPickerPopup::partChosen,
+			this, &QETDiagramEditor::placePart);
 	}
 	return m_element_picker;
 }

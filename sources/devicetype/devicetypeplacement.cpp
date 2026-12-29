@@ -112,6 +112,9 @@ namespace DeviceTypePlacement
 			return view ? view->mapToScene(view->mapFromGlobal(QCursor::pos())) : QPointF();
 		}
 
+		ElementsLocation drawingFor(QETProject *project, const DeviceType::Part &p, int way,
+									const ElementsLocation &base, bool own, bool link);
+
 		void setKinds(QDomDocument &document, QDomElement &definition, const QString &type,
 					  const QString &state)
 		{
@@ -132,6 +135,21 @@ namespace DeviceTypePlacement
 		}
 	}
 
+	ElementsLocation drawingOf(const DeviceType &type, int part, int way, QETProject *project)
+	{
+		const DeviceType::Part &p = type.parts.at(part);
+		const DeviceType::Symbol &symbol = p.symbols.at(way);
+		const ElementsLocation location = DeviceTypeCheck::symbolLocation(symbol.location, project);
+		if (symbol.location.isEmpty() || location.exist()) return location;
+		const DeviceType::Part known = DeviceTypeLibrary::load(type.name).parts.value(part);
+		const DeviceType::Symbol now = known.symbols.value(way);
+		if (known.role != p.role || now.pins != symbol.pins || now.location.isEmpty()
+				|| now.location.startsWith(QLatin1String("embed://")))
+			return location;
+		const ElementsLocation moved(now.location);
+		return moved.exist() ? moved : location;
+	}
+
 	/**
 		@return the ways part @p part of @p device can be placed: its symbols
 		which exist in the project. None for a PLC point.
@@ -145,8 +163,8 @@ namespace DeviceTypePlacement
 		const DeviceType::Part &p = device.type.parts.at(part);
 		if (p.kind == QLatin1String("plc")) return ways;
 		for (int way = 0 ; way < p.symbols.size() ; ++way) {
-			const QString location = p.symbols.at(way).location;
-			if (!location.isEmpty() && DeviceTypeCheck::symbolLocation(location, project).exist())
+			if (!p.symbols.at(way).location.isEmpty()
+					&& drawingOf(device.type, part, way, project).exist())
 				ways << way;
 		}
 		return ways;
@@ -181,14 +199,44 @@ namespace DeviceTypePlacement
 			return ElementsLocation();
 		QETProject *project = projectOf(device);
 		const DeviceType::Part &p = device.type.parts.at(part);
-		const DeviceType::Symbol &symbol = p.symbols.at(way);
-		ElementsLocation base = own ? own_drawing : DeviceTypeCheck::symbolLocation(symbol.location, project);
+		const ElementsLocation base = own ? own_drawing
+				: drawingOf(device.type, part, way, project);
+		return drawingFor(project, p, way, base, own, linksToMaster(device, p));
+	}
 
+	/**
+		@return the element to place for part @p part of @p type, drawn the
+		way @p way, as the first symbol of a device of @p project: as
+		symbolFor(), without a head to link to. An invalid location when it
+		cannot be placed.
+	*/
+	ElementsLocation headSymbolFor(QETProject *project, const DeviceType &type, int part, int way)
+	{
+		if (!project || project->isReadOnly() || part < 0 || part >= type.parts.size()
+				|| way < 0 || way >= type.parts.at(part).symbols.size())
+			return ElementsLocation();
+		const DeviceType::Part &p = type.parts.at(part);
+		const ElementsLocation base = drawingOf(type, part, way, project);
+		if (!base.exist()) return ElementsLocation();
+		return drawingFor(project, p, way, base, false, false);
+	}
+
+	namespace
+	{
+	/**
+		@return @p base, or the project's copy of it with the pins, contact
+		kind and state of the way @p way of @p p
+		@param own : @p base is not the part's drawing but one given for it
+		@param link : the symbol links to the head of its device
+	*/
+	ElementsLocation drawingFor(QETProject *project, const DeviceType::Part &p, int way,
+								const ElementsLocation &base, bool own, bool link)
+	{
+		const DeviceType::Symbol &symbol = p.symbols.at(way);
 		QDomDocument document;
 		document.appendChild(document.importNode(base.xml(), true));
 		QDomElement definition = document.documentElement();
 
-		const bool link = linksToMaster(device, p);
 		const QString state = stateOf(p, symbol);
 		const QString type = p.kind.isEmpty() ? QStringLiteral("simple") : p.kind;
 		bool changed = false;
@@ -258,6 +306,7 @@ namespace DeviceTypePlacement
 				return ElementsLocation();
 		}
 		return ElementsLocation(QStringLiteral("embed://") + copy, project);
+	}
 	}
 
 	/**

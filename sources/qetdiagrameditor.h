@@ -58,6 +58,8 @@ class AutoNumberingDockWidget;
 class DeviceNavigatorDockWidget;
 class CheckPanelDockWidget;
 class CabinetLayoutDockWidget;
+class PartsPanelDockWidget;
+struct MaterialRecord;
 class TerminalNumberingDialog;
 
 class KAutoSaveFile;
@@ -130,6 +132,7 @@ class QETDiagramEditor : public QETMainWindow
 		void setUpCheckPanelDock();
 		void setUpCabinetLayoutDock();
 		void updateCabinetLayoutDock();
+		void setUpPartsPanelDock();
 		void fillLiveCheckMenu();
 		void setUpActions       ();
 		void setUpToolBar       ();
@@ -194,6 +197,7 @@ class QETDiagramEditor : public QETMainWindow
 		void slot_updateWindowsMenu();
 		void slot_updateAutoNumDock();
 		void insertElementFromCollection(const ElementsLocation &location);
+		void placePart(const MaterialRecord &part);
 		void insertLastElement();
 		void placeConnectionSymbol(int kind);
 		void rememberPlacedElement(const ElementsLocation &location);
@@ -517,6 +521,7 @@ class QETDiagramEditor : public QETMainWindow
 		DeviceNavigatorDockWidget *m_device_navigator_dock = nullptr;
 		CheckPanelDockWidget *m_check_panel_dock = nullptr;
 		CabinetLayoutDockWidget *m_cabinet_layout_dock = nullptr;
+		PartsPanelDockWidget *m_parts_panel_dock = nullptr;
 		int activeSubWindowIndex;
 		SearchAndReplaceWidget m_search_and_replace_widget;
 };

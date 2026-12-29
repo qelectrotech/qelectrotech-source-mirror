@@ -60,6 +60,7 @@ class PlaceLabelPartDialog : public QDialog
 		MaterialRecord record() const;
 		void setLabel(const QString &label);
 		void setPart(const QString &part);
+		void setRecord(const MaterialRecord &record);
 		void accept() override;
 
 			/// Whether placing @p symbol asks its label and part: the
@@ -106,8 +107,10 @@ class PlaceLabelPartDialog : public QDialog
 			/// Whether the device type question (DeviceTypeChooser) is still
 			/// to be asked for @p symbol, which a part may have answered
 		static bool asksDeviceType(Element *symbol);
-			/// Ask, apply, then the device type question when still needed
-		static void askFor(Element *symbol, QWidget *parent = nullptr);
+			/// Ask, apply, then the device type question when still needed.
+			/// @p given is the part @p symbol was placed as and has already
+		static void askFor(Element *symbol, QWidget *parent = nullptr,
+						   const MaterialRecord &given = MaterialRecord());
 
 	private:
 		void partEdited(const QString &text);

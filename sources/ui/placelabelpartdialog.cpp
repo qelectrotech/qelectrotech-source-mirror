@@ -323,6 +323,16 @@ void PlaceLabelPartDialog::setPart(const QString &part)
 }
 
 /**
+	The part is @p record itself, not the first one with its number
+*/
+void PlaceLabelPartDialog::setRecord(const MaterialRecord &record)
+{
+	m_part->setText(partNumberOf(record));
+	m_record = record;
+	showPart();
+}
+
+/**
 	@return the number of @p record: its reference, the machine's else
 */
 QString PlaceLabelPartDialog::partNumberOf(const MaterialRecord &record)
@@ -779,14 +789,18 @@ bool PlaceLabelPartDialog::asksDeviceType(Element *symbol)
 	device type question, unless the part brought the type, and the parts
 	of that type. Cancel leaves the symbol as it was placed.
 */
-void PlaceLabelPartDialog::askFor(Element *symbol, QWidget *parent)
+void PlaceLabelPartDialog::askFor(Element *symbol, QWidget *parent, const MaterialRecord &given)
 {
 	if (!symbol || !symbol->diagram()) return;
 	QPointer<Element> placed = symbol;
 	PlaceLabelPartDialog dialog(symbol, parent);
+	if (!given.values.isEmpty()) dialog.setRecord(given);
 	if (dialog.exec() == QDialog::Accepted && placed && placed->diagram()) {
+			//A part the symbol has already is not given twice
+		const bool same = !given.values.isEmpty() && dialog.record() == given;
 			//The symbol may be replaced by one with its part's pin names
-		placed = applyAndPush(placed, dialog.label(), dialog.record());
+		placed = applyAndPush(placed, dialog.label(),
+							  same ? MaterialRecord() : dialog.record());
 	}
 	if (!placed) return;
 	if (asksDeviceType(placed)) DeviceTypeChooser::askFor(placed, parent);

@@ -18,6 +18,7 @@
 #include "materialselectiondialog.h"
 
 #include "materialonlinecatalogdialog.h"
+#include "partplacement.h"
 #include "ui_materialselectiondialog.h"
 
 #include <cable/cablecreatedialog.h>
@@ -27,6 +28,7 @@
 #include <qeticons.h>
 #include <qetinformation.h>
 #include <qetmessagebox.h>
+#include <qetproject.h>
 
 #include <QAbstractItemView>
 #include <QApplication>
@@ -1194,6 +1196,9 @@ void MaterialSelectionDialog::updateButtons()
 	ui->m_online_catalog_btn->setEnabled(in_view);
 	ui->m_export_btn->setEnabled(in_view && !m_data.records.isEmpty());
 	ui->m_settings_btn->setEnabled(in_view);
+	if (m_place_btn) {
+		m_place_btn->setEnabled(in_view && has_selection && m_place_project);
+	}
 }
 
 void MaterialSelectionDialog::filterFieldChanged()
@@ -1229,6 +1234,49 @@ void MaterialSelectionDialog::setManageMode(bool manage)
 		manage ? QDialogButtonBox::Close
 			   : (QDialogButtonBox::Ok | QDialogButtonBox::Cancel));
 	updateButtons();
+}
+
+/**
+	@brief MaterialSelectionDialog::setPlacing
+	Offer to place the selected part on the drawing: a button and an entry of
+	the context menu.
+	@param project : the project of the folio on screen, null when there is
+	none: the button is then greyed
+*/
+void MaterialSelectionDialog::setPlacing(QETProject *project)
+{
+	m_place_project = project;
+	if (!m_place_btn) {
+		m_place_btn = ui->m_button_box->addButton(tr("Place on drawing"),
+												  QDialogButtonBox::ActionRole);
+		m_place_btn->setObjectName(QStringLiteral("m_place_btn"));
+		m_place_btn->setAutoDefault(false);
+		connect(m_place_btn, &QPushButton::clicked,
+				this, &MaterialSelectionDialog::placeSelected);
+	}
+	m_place_btn->setToolTip(project
+		? tr("The symbol of the part's device type follows the mouse; a click drops it, with the values of the part")
+		: tr("Open a folio to place parts on"));
+	updateButtons();
+}
+
+/**
+	@brief MaterialSelectionDialog::placeSelected
+	Close the window to place the selected part, or tell why it cannot be.
+*/
+void MaterialSelectionDialog::placeSelected()
+{
+	const MaterialRecord record = selectedRecord();
+	if (!m_place_btn || !m_place_project || record.values.isEmpty()) {
+		return;
+	}
+	const QString reason = PartPlacement::drawingOf(record, m_place_project).reason;
+	if (!reason.isEmpty()) {
+		QET::QetMessageBox::information(this, m_place_btn->text(), reason);
+		return;
+	}
+	m_to_place = record;
+	done(QDialog::Accepted);
 }
 
 void MaterialSelectionDialog::treeItemDoubleClicked(QTreeWidgetItem *item, int)
@@ -1882,6 +1930,15 @@ void MaterialSelectionDialog::showTreeContextMenu(const QPoint &pos)
 	}
 
 	QMenu menu(this);
+	if (m_place_btn) {
+		QAction *place_action = menu.addAction(m_place_btn->text(),
+											   this, &MaterialSelectionDialog::placeSelected);
+		place_action->setEnabled(m_place_btn->isEnabled());
+		if (selectedSourceRow() >= 0) {
+			PartPlacement::addPinAction(&menu, selectedRecord());
+		}
+		menu.addSeparator();
+	}
 	QAction *new_action = menu.addAction(QET::Icons::Add, tr("New"),
 										 this, &MaterialSelectionDialog::on_m_new_entry_btn_clicked);
 	new_action->setEnabled(true);
