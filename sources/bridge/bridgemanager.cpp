@@ -45,6 +45,103 @@
 namespace {
 
 	/**
+		The symbols a bridge may land on, by identity -- of the folios
+		which are built so far. Nothing is built for this: the texts of
+		a report ask it while the project is opening, when a folio is to
+		stay unbuilt until it is looked at (@see QETProject::folios()).
+		What a bridge lands on in a folio not built yet is found when
+		that folio is built, and the texts of the reports are read again
+		then (QETProject::diagramAdded).
+	*/
+	QHash<QUuid, Element *> builtBridgeableElements(QETProject *project)
+	{
+		QHash<QUuid, Element *> hash;
+		if (!project) {
+			return hash;
+		}
+		const auto diagrams = project->folios();
+		for (Diagram *diagram : diagrams) {
+			if (!diagram || !diagram->isLoaded()) {
+				continue;
+			}
+			const auto elements = diagram->elements();
+			for (Element *element : elements) {
+					//The element's own kind is asked for, not its data:
+					//elementData() works out the label of every symbol it
+					//is asked for, which resolves a formula each time, and
+					//this is asked for while the project is opening
+				if (element
+					&& (qobject_cast<TerminalElement *>(element)
+						|| (element->linkType() & Element::AllReport))) {
+					hash.insert(element->uuid(), element);
+				}
+			}
+		}
+		return hash;
+	}
+
+	/**
+		The name of a colour a user can read: the few every palette has,
+		its own value for anything else. A wire may be drawn in whatever
+		the palette holds, and "#0000ff" tells nobody much.
+	*/
+	QString colourName(const QColor &colour)
+	{
+		if (colour == QColor(Qt::black)) {
+			return QCoreApplication::translate("BridgeManager", "Black");
+		}
+		if (colour == QColor(Qt::white)) {
+			return QCoreApplication::translate("BridgeManager", "White");
+		}
+		if (colour == QColor(Qt::red)) {
+			return QCoreApplication::translate("BridgeManager", "Red");
+		}
+		if (colour == QColor(Qt::green)) {
+			return QCoreApplication::translate("BridgeManager", "Green");
+		}
+		if (colour == QColor(Qt::blue)) {
+			return QCoreApplication::translate("BridgeManager", "Blue");
+		}
+		if (colour == QColor(Qt::cyan)) {
+			return QCoreApplication::translate("BridgeManager", "Cyan");
+		}
+		if (colour == QColor(Qt::magenta)) {
+			return QCoreApplication::translate("BridgeManager", "Magenta");
+		}
+		if (colour == QColor(Qt::yellow)) {
+			return QCoreApplication::translate("BridgeManager", "Yellow");
+		}
+		if (colour == QColor(Qt::gray)) {
+			return QCoreApplication::translate("BridgeManager", "Grey");
+		}
+		return colour.name();
+	}
+
+	/**
+		The name of a line style a user can read. The names are the ones
+		the conductor properties dialog already uses, so they are
+		translated wherever they stand already (@see
+		ConductorPropertiesWidget).
+	*/
+	QString lineStyleName(Qt::PenStyle style)
+	{
+		switch (style)
+		{
+			case Qt::SolidLine:
+				return QCoreApplication::translate("ConductorPropertiesWidget",
+						"Solid line", "conductor style: solid line");
+			case Qt::DashLine:
+				return QCoreApplication::translate("ConductorPropertiesWidget",
+						"Dashed line", "conductor style: dashed line");
+			case Qt::DashDotLine:
+				return QCoreApplication::translate("ConductorPropertiesWidget",
+						"Dots and dashes", "conductor style: dashed and dotted line");
+			default:
+				return QString();
+		}
+	}
+
+	/**
 		Every element of @p project a bridge may land on, by identity: a
 		terminal symbol, or the connection of a sheet reference -- what
 		carries a bridge on to the sheet the other half of the reference
@@ -1013,8 +1110,12 @@ static Conductor *wireBehindBridge(QETProject *project,
 	if (!project || !element) {
 		return nullptr;
 	}
-	const auto element_at = [project](const BridgeTerminal &landing) {
-		return BridgeManager::elementFor(project, landing);
+		//Built once for the whole walk, and nothing is built for it:
+		//elementFor() goes through every element of the project on every
+		//landing of every bridge, and would build every folio to do so
+	const QHash<QUuid, Element *> bridgeable = builtBridgeableElements(project);
+	const auto element_at = [&bridgeable](const BridgeTerminal &landing) {
+		return bridgeable.value(landing.element);
 	};
 	const auto bridges = project->bridges();
 	for (Bridge *bridge : bridges)
@@ -1327,12 +1428,37 @@ Element *BridgeManager::elementFor(QETProject *project, const BridgeTerminal &te
 }
 
 /**
+	@brief BridgeInformation::shown
+	@return what a choice shows for this: the voltage, and the drawing
+	when it carries one. Two sets are told apart by it, so it says what
+	the user is choosing between in words rather than in a colour code.
+*/
+QString BridgeInformation::shown() const
+{
+	QStringList parts;
+	if (!tension.isEmpty()) {
+		parts << tension;
+	}
+	if (carries_drawing) {
+		parts << colourName(drawing.color);
+		const QString style = lineStyleName(drawing.style);
+		if (!style.isEmpty()) {
+			parts << style;
+		}
+		parts << QString::number(drawing.cond_size);
+	}
+	return parts.join(QStringLiteral(", "));
+}
+
+/**
 	@brief BridgeManager::informationOf
 	@param project
 	@param terminal
 	@return what that very pin carries: the voltage/protocol of a wire
-	wired to it, the very value the wires carry themselves. Read live, so
-	the bridge follows them the way they follow each other. A symbol
+	wired to it, the very value the wires carry themselves -- and,
+	where the project has bridges join the circuit, the drawing of that
+	wire, since one node draws itself the same everywhere. Read live,
+	so the bridge follows them the way they follow each other. A symbol
 	with several terminals is asked at the pin the bridge lands on:
 	each of them may carry a different voltage and none of them carries
 	a function across a bridge.
@@ -1344,8 +1470,13 @@ BridgeInformation BridgeManager::informationOf(QETProject *project, const Bridge
 	if (!element) {
 		return information;
 	}
-		//The drawing of the first wire, for the case where none of them
-		//carries a voltage: it still says how the node draws itself
+		//The drawing is carried where the project has bridges join the
+		//circuit: one node draws itself the same everywhere, the way it
+		//carries one voltage. Without the box a bridge is documentation
+		//only and says nothing of how the wires are drawn
+	const bool joins = project && project->bridgesJoinPotential();
+		//... and where it is, a wire which carries no voltage still
+		//says how the node draws itself
 	BridgeInformation without_voltage;
 
 	const auto pins = element->terminals();
@@ -1360,16 +1491,20 @@ BridgeInformation BridgeManager::informationOf(QETProject *project, const Bridge
 				continue;
 			}
 			const ConductorProperties properties = conductor->properties();
-				//The drawing is carried on its own: a wire which says
-				//nothing of the voltage still says how the node draws
-				//itself, and the bridge takes that to the wires it
-				//sits on. It is taken from the very wire which carries
-				//the voltage, and from the first one when none does
+			const QString tension = properties.m_tension_protocol;
+			if (!joins) {
+				if (!tension.isEmpty()) {
+					information.tension = tension;
+					return information;
+				}
+				continue;
+			}
+				//The drawing goes with the voltage, and is taken from
+				//the first wire when none of them carries one
 			if (!without_voltage.carries_drawing) {
 				without_voltage.drawing.copyNodeProperties(properties);
 				without_voltage.carries_drawing = true;
 			}
-			const QString tension = properties.m_tension_protocol;
 			if (!tension.isEmpty()) {
 				information.tension = tension;
 				information.drawing.copyNodeProperties(properties);
@@ -1390,13 +1525,19 @@ BridgeInformation BridgeManager::informationOf(QETProject *project, const Bridge
 	which the bridge takes. Every pin of every terminal is asked -- a
 	symbol may carry several and each of them may say something else --
 	so the question sees all of them and not only the one the line
-	happened to run closest to. Only the voltage/protocol: a bridge
-	crosses that and nothing else.
+	happened to run closest to. Only the voltage/protocol, and the
+	drawing of the wire where the project has bridges join the circuit:
+	a bridge crosses those and nothing else, and never the function.
 */
 QList<BridgeInformation> BridgeManager::informationSets(QETProject *project,
 														const QList<BridgeTerminal> &terminals)
 {
 	QList<BridgeInformation> sets;
+		//The drawing is carried where the project has bridges join the
+		//circuit. Without the box a bridge is documentation only and
+		//carries the voltage alone: a wire with none says nothing, as
+		//it always did
+	const bool joins = project && project->bridgesJoinPotential();
 	for (const BridgeTerminal &terminal : terminals)
 	{
 		Element *element = elementFor(project, terminal);
@@ -1413,13 +1554,20 @@ QList<BridgeInformation> BridgeManager::informationSets(QETProject *project,
 					continue;
 				}
 				const ConductorProperties properties = conductor->properties();
+				const QString tension = properties.m_tension_protocol;
+				if (tension.isEmpty() && !joins) {
+					continue;
+				}
 				BridgeInformation information;
-				information.tension = properties.m_tension_protocol;
-					//The drawing goes with the voltage, and on its own
-					//where there is none: how the node draws itself is
-					//what two wires drawn differently disagree on
-				information.drawing.copyNodeProperties(properties);
-				information.carries_drawing = true;
+				information.tension = tension;
+				if (joins) {
+						//The drawing goes with the voltage, and on its
+						//own where there is none: how the node draws
+						//itself is what two wires drawn differently
+						//disagree on
+					information.drawing.copyNodeProperties(properties);
+					information.carries_drawing = true;
+				}
 				if (!sets.contains(information)) {
 					sets << information;
 				}
@@ -1495,6 +1643,8 @@ void BridgeManager::writeInformation(QETProject *project,
 		}
 	}
 
+	const bool carries = information.carries_drawing
+			&& project->bridgesJoinPotential();
 	for (Conductor *conductor : std::as_const(conductors))
 	{
 		if (!conductor) {
@@ -1502,9 +1652,9 @@ void BridgeManager::writeInformation(QETProject *project,
 		}
 		const ConductorProperties before = conductor->properties();
 		ConductorProperties after = before;
-			//The drawing goes with it where the bridge joins the
-			//circuit: one node draws itself the same everywhere
-		if (information.carries_drawing) {
+			//The drawing goes with it where the project has bridges join
+			//the circuit: one node draws itself the same everywhere
+		if (carries) {
 			after.copyNodeProperties(information.drawing);
 		}
 		after.m_tension_protocol = information.tension;

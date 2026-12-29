@@ -3405,10 +3405,12 @@ void Conductor::applySeparatedNodeProperties(ConductorProperties &properties)
 		//And over a bridge, the way a function separation lets the node
 		//through: the voltage and the drawing of the wire describe the
 		//node the bridge joins, so a wire drawn onto that node takes
-		//them however the terminals it lands on are built. What the
-		//wires behind the bridge do not agree on is nobody's to give.
-		//A wire being created stands on no folio yet, so the project is
-		//asked for at the terminals it ends on
+		//them however the terminals it lands on are built. Only where
+		//the project has bridges join the circuit: without the box a
+		//bridge is documentation only and gives nothing to anybody.
+		//What the wires behind the bridge do not agree on is nobody's
+		//to give. A wire being created stands on no folio yet, so the
+		//project is asked for at the terminals it ends on
 	QETProject *project = nullptr;
 	for (Terminal *end : {terminal1, terminal2}) {
 		Element *holder = end ? end->parentElement() : nullptr;
@@ -3417,7 +3419,7 @@ void Conductor::applySeparatedNodeProperties(ConductorProperties &properties)
 			break;
 		}
 	}
-	if (project) {
+	if (project && project->bridgesJoinPotential()) {
 		const auto bridged =
 				BridgeManager::conductorsOverBridges(project, {this});
 		for (Conductor *c : bridged) {

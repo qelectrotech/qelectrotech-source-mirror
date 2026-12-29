@@ -93,9 +93,12 @@ inline size_t qHash(const BridgeTerminal &terminal, size_t seed = 0)
 
 	The drawing is the colour, the line style and the width of the wire:
 	the node draws itself the same wherever it is reached, the way the
-	voltage is the same on all of it. It is carried only where the bridge
-	is told to (@see carries_drawing), since a bridge asked for the
-	voltage alone says nothing of how the wires are drawn.
+	voltage is the same on all of it. It is carried only where the
+	project has bridges join the circuit (@see QETProject::bridgesJoinPotential)
+	-- without the box a bridge is documentation only and says nothing
+	of how the wires are drawn -- and only where the bridge is told to
+	(@see carries_drawing), since a bridge asked for the voltage alone
+	says nothing of it.
 */
 struct BridgeInformation
 {
@@ -125,22 +128,7 @@ struct BridgeInformation
 
 		///What a choice shows for this: the voltage, and the drawing
 		///when it carries one -- two sets are told apart by it
-	QString shown() const
-	{
-		QString text = tension;
-		if (carries_drawing) {
-			QStringList looks {drawing.color.name()};
-			if (drawing.style != Qt::SolidLine) {
-				looks << QStringLiteral("dash");
-			}
-			looks << QString::number(drawing.cond_size);
-			if (!text.isEmpty()) {
-				text += QStringLiteral(", ");
-			}
-			text += looks.join(QLatin1Char(' '));
-		}
-		return text;
-	}
+	QString shown() const;
 };
 
 /**

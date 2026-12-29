@@ -114,11 +114,18 @@ class tst_bridgepotential : public QObject
 
 		//Answer the next modal dialog, OK or Cancel, and say whether one
 		//came at all: a dialog nobody answers would hang the test. The
-		//flag is shared, so a retry still pending when the test is over
-		//writes to nothing that is gone
-	static void answerNextDialog(bool accept, QSharedPointer<bool> asked, int tries = 40)
+		//flag it hands back is set to true when the test is over, and
+		//the helper touches nothing after that -- one still running when
+		//the next test starts would eat that test's dialog
+	static QSharedPointer<bool> answerNextDialog(bool accept,
+												 QSharedPointer<bool> asked,
+												 int tries = 5)
 	{
-		QTimer::singleShot(25, qApp, [accept, asked, tries]() {
+		auto stop = QSharedPointer<bool>::create(false);
+		QTimer::singleShot(25, qApp, [accept, asked, stop, tries]() {
+			if (*stop) {
+				return;
+			}
 			auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
 			if (!dialog) {
 				if (tries > 0) answerNextDialog(accept, asked, tries - 1);
@@ -127,6 +134,7 @@ class tst_bridgepotential : public QObject
 			*asked = true;
 			accept ? dialog->accept() : dialog->reject();
 		});
+		return stop;
 	}
 
 	static void number(Conductor *wire, const QString &text)
@@ -456,10 +464,19 @@ private slots:
 	}
 
 		//A wire drawn onto a block a bridge joins, where the block says
-		//"function separation": the node's drawing reaches it the way
-		//its voltage does, so a new line is not born black
+		//"function separation": with the box ticked the node's drawing
+		//reaches it the way its voltage does, so a new line is not born
+		//black. Without the box a bridge is documentation only and gives
+		//nothing to anybody
+	void newWireTakesTheBridgedColourWithoutAPotential_data()
+	{
+		QTest::addColumn<bool>("join");
+		QTest::newRow("bridges join the circuit") << true;
+		QTest::newRow("a bridge is documentation only") << false;
+	}
 	void newWireTakesTheBridgedColourWithoutAPotential()
 	{
+		QFETCH(bool, join);
 		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
 		Fixture f = wire(project);
 		QVERIFY(f.first_wire && f.second_wire);
@@ -495,7 +512,7 @@ private slots:
 		bridge->addPart(BridgePartData{
 			QUuid::createUuid(), f.folio->uuid(),
 			f.first->element()->scenePos(), f.second->element()->scenePos()});
-		project.setBridgesJoinPotential(false);
+		project.setBridgesJoinPotential(join);
 
 		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
 		release.setButton(Qt::LeftButton);
@@ -510,17 +527,22 @@ private slots:
 			}
 		}
 		QVERIFY2(fresh, "the drag made a wire to the bridged terminal");
-		QCOMPARE(fresh->properties().color, QColor(Qt::blue));
+		if (join) {
+			QCOMPARE(fresh->properties().color, QColor(Qt::blue));
+		} else {
+			QVERIFY2(fresh->properties().color != QColor(Qt::blue),
+					 "without the box a bridge gives nothing to anybody");
+		}
 			//The function stays with the wire it is written on: what a
 			//bridge and a function separation let through is what the
 			//node describes, and the function describes one wire
 		QCOMPARE(fresh->properties().m_function, QString());
 	}
 
-		//Wires drawn differently: the user is asked which one the
-		//bridge takes, and the answer is written onto all of them --
-		//with the box ticked and without it, since how the node draws
-		//itself travels with what the bridge carries either way
+		//Wires drawn differently: where the project has bridges join the
+		//circuit the user is asked which one the bridge takes, and the
+		//answer is written onto all of them. Without the box a bridge is
+		//documentation only: nobody is asked, and nothing is written
 	void differentDrawingsAskWhichTheBridgeTakes_data()
 	{
 		QTest::addColumn<bool>("join");
@@ -547,14 +569,28 @@ private slots:
 		project.setBridgesJoinPotential(join);
 		const QList<BridgeInformation> candidates =
 				BridgeManager::informationSets(&project, pins);
-		QCOMPARE(candidates.size(), 2);
 
 		const QSharedPointer<bool> asked(new bool(false));
-		answerNextDialog(true, asked);
+		auto stop = answerNextDialog(true, asked);
 		bool take = false;
 		const BridgeInformation chosen =
 				BridgeCreateDialog::askForInformation(candidates, &take);
+			//Stopped before the wait, so that no retry of the helper
+			//runs on after this test and eats the next test's dialog
+		*stop = true;
 		QTest::qWait(150);
+
+		if (!join) {
+				//Without the box nothing says how the wires are drawn:
+				//the sets carry the voltage alone and agree on it, so
+				//there is nothing to ask about and nothing to write
+			QCOMPARE(candidates.size(), 1);
+			QVERIFY2(!*asked, "without the box nobody is asked");
+			QCOMPARE(f.first_wire->properties().color, QColor(Qt::blue));
+			QCOMPARE(f.second_wire->properties().color, QColor(Qt::red));
+			return;
+		}
+		QCOMPARE(candidates.size(), 2);
 		QVERIFY2(*asked, "two drawings: the user is asked");
 		QVERIFY(take);
 		QVERIFY(chosen.carries_drawing);
@@ -568,8 +604,9 @@ private slots:
 	}
 
 		//Wires which carry no voltage at all, on blocks a function
-		//separation is ticked on: how the node draws itself is still
-		//what the bridge carries, and it reaches the wires it sits on
+		//separation is ticked on: where the project has bridges join
+		//the circuit, how the node draws itself is still what the
+		//bridge carries, and it reaches the wires it sits on
 	void theDrawingTravelsWithoutAVoltage()
 	{
 		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
@@ -590,6 +627,7 @@ private slots:
 		QVERIFY(f.first_wire->properties().m_tension_protocol.isEmpty());
 
 		const QList<BridgeTerminal> pins = landings(f);
+		project.setBridgesJoinPotential(true);
 		const QList<BridgeInformation> candidates =
 				BridgeManager::informationSets(&project, pins);
 		QCOMPARE(candidates.size(), 2);
@@ -625,10 +663,12 @@ private slots:
 		TerminalStrip *strip = project.terminalStrip().first();
 
 		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(true, asked);
+		auto stop = answerNextDialog(true, asked);
 		BridgeManager::JoinedNumber answer;
-		QVERIFY(BridgeManager::chooseJoinedNumber(
-					&project, {f.first->element(), f.second->element()}, &answer));
+		const bool returned = BridgeManager::chooseJoinedNumber(
+					&project, {f.first->element(), f.second->element()}, &answer);
+		*stop = true;
+		QVERIFY(returned);
 		QVERIFY2(*asked, "two numbers meet: the user is asked");
 		QVERIFY(!answer.isEmpty());
 
@@ -659,10 +699,12 @@ private slots:
 		project.setBridgesJoinPotential(true);
 
 		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(false, asked);
+		auto stop = answerNextDialog(false, asked);
 		BridgeManager::JoinedNumber answer;
-		QVERIFY(!BridgeManager::chooseJoinedNumber(
-					&project, {f.first->element(), f.second->element()}, &answer));
+		const bool returned = BridgeManager::chooseJoinedNumber(
+					&project, {f.first->element(), f.second->element()}, &answer);
+		*stop = true;
+		QVERIFY(!returned);
 		QVERIFY(*asked);
 		QVERIFY(answer.isEmpty());
 	}
@@ -697,10 +739,11 @@ private slots:
 		project.setBridgesJoinPotential(join);
 
 		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(false, asked, 8);
+		auto stop = answerNextDialog(false, asked, 8);
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {f.first->element(), f.second->element()}, &answer));
+		*stop = true;
 		QTest::qWait(300);	//every retry of the answer has run
 		QVERIFY2(!*asked, "nothing clashes: nobody is asked");
 		QVERIFY(answer.isEmpty());
@@ -729,10 +772,11 @@ private slots:
 		QVERIFY(f.first_wire->relatedPotentialConductors(true).contains(mixed));
 
 		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(false, asked, 8);
+		auto stop = answerNextDialog(false, asked, 8);
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {f.first->element(), f.second->element()}, &answer));
+		*stop = true;
 		QTest::qWait(300);	//every retry of the answer has run
 		QVERIFY2(!*asked, "one potential only: nothing to choose between");
 		QVERIFY(answer.isEmpty());

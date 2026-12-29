@@ -2208,11 +2208,6 @@ void DynamicElementTextItem::refreshConnection()
 */
 void DynamicElementTextItem::setPotentialConductor()
 {
-		//Which wire behind a bridge this text may take the function
-		//from is read again here: this runs whenever what hangs on
-		//the symbol is read again, which is when a bridge comes or
-		//goes
-	watchBridgeSource();
 	if(parentElement() && ((parentElement()->linkType() & Element::AllReport) || (parentElement()->linkType() == Element::ConductorDefinition) ||
 		parentElement()->linkType() == Element::ConductorDefinition))
 	{
@@ -2239,6 +2234,7 @@ void DynamicElementTextItem::setPotentialConductor()
 						   this, &DynamicElementTextItem::conductorPropertiesChanged);
 			}
 			m_watched_conductor.clear();
+			watchBridgeSource();
 			conductorPropertiesChanged();
 			return;
 		}
@@ -2249,8 +2245,12 @@ void DynamicElementTextItem::setPotentialConductor()
 			//already stays, unless it is no wire and there is one now
 		Conductor *wire = Conductor::firstWire(c_list);
 		if(!c_list.isEmpty() && c_list.contains(m_watched_conductor.data())
-				&& (!wire || m_watched_conductor->medium() == TerminalData::Electrical))
+				&& (!wire || m_watched_conductor->medium() == TerminalData::Electrical)) {
+				//What is watched stays watched, but a bridge may have
+				//come or gone meanwhile
+			watchBridgeSource();
 			return;
+		}
 		else if(!c_list.isEmpty())
 		{
 			if(!m_watched_conductor.isNull())
@@ -2289,6 +2289,11 @@ void DynamicElementTextItem::setPotentialConductor()
 						this, &DynamicElementTextItem::conductorPropertiesChanged);
 			}
 		}
+			//What is watched is settled by now, so the wire behind a
+			//bridge is the right one to compare against: asked for
+			//before the watched wire is chosen, the same wire would be
+			//connected twice
+		watchBridgeSource();
 		conductorPropertiesChanged();
 	}
 	else //This text haven't got a parent element, then ther isn't a conductor in the potential
@@ -2297,6 +2302,7 @@ void DynamicElementTextItem::setPotentialConductor()
 			disconnect(m_watched_conductor.data(), &Conductor::propertiesChange, this, &DynamicElementTextItem::conductorPropertiesChanged);
 		
 		m_watched_conductor.clear();
+		watchBridgeSource();
 	}
 }
 
@@ -2324,13 +2330,11 @@ QString DynamicElementTextItem::valueOf(const QString &info_name) const
 	if (!own.isEmpty() || info_name != QETInformation::COND_FUNCTION) {
 		return own;
 	}
-	Element *report = m_parent_element.data();
-	if (!report || !(report->linkType() & Element::AllReport)) {
-		return own;
-	}
-	Conductor *behind = BridgeManager::wireBehindBridgeAt(
-				projectOf(m_parent_element), report);
-	return conductorValue(behind, info_name);
+		//The wire behind the bridge was found when what hangs on the
+		//symbol was last read (@see watchBridgeSource): asking for it
+		//again here would go through every element of the project on
+		//every draw of the text
+	return conductorValue(m_bridge_source.data(), info_name);
 }
 
 /**

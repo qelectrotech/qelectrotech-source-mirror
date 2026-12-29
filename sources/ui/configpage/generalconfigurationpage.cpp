@@ -119,6 +119,18 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui(new Ui::GeneralConfigurationPage)
 {
 	ui->setupUi(this);
+
+		//The box is worded the way the project properties dialog words
+		//it, so both are translated together and a translator writes
+		//them once (QCoreApplication::translate: this page is not the
+		//one those strings belong to, and is not to make them new)
+	ui->m_enable_join_potential->setText(QCoreApplication::translate(
+			"ProjectMainConfigPage", "Bridges join the circuit", "checkbox label"));
+	ui->m_enable_join_potential->setToolTip(QCoreApplication::translate(
+			"ProjectMainConfigPage",
+			"Terminals joined by a bridge share one potential: one wire number, "
+			"and potential-wide edits cross the bridge. Off: a bridge is "
+			"documentation only.", "tooltip"));
 	
 	QSettings settings;
 	

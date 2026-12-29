@@ -136,7 +136,7 @@ m_project_properties_handler{this}
 		//A new project has its bridges join the circuit when the
 		//settings chose it for new projects (Configure QElectroTech >
 		//General). A project read keeps what its file says
-		//(readNewDiagramsXml())
+		//(readDefaultPropertiesXml())
 	m_bridges_join_potential = settings.value(
 				QStringLiteral("project/bridges-join-potential"),
 				false).toBool();
