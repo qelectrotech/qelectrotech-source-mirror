@@ -1000,7 +1000,7 @@ private slots:
 		QetShapeItem *plate = surface();
 		PanelData rail = PanelData::defaults(PanelData::DinRail);
 		profile(plate, rail, 50, 550, 400, 35);
-		profile(plate, rail, 50, 550, 300, 35);   // 65 mm free between the rails
+		profile(plate, rail, 50, 550, 270, 35);   // the middle between them is 65 mm away
 
 		const auto device = [](const QString &label, double w, double h, double axis) {
 			PanelBuilder::Candidate c;
@@ -1015,7 +1015,10 @@ private slots:
 			device(QStringLiteral("-K1"), 45, 90, 30),
 			device(QStringLiteral("-K2"), 45, 150, 10),
 			device(QStringLiteral("-K3"), 45, 90, 90)};
-		QCOMPARE(PanelBuilder::placeDevices(plate, devices), 4);
+		QStringList report;
+		QCOMPARE(PanelBuilder::placeDevices(plate, devices, &report), 4);
+			// the two whose axis was not used are named, not the one without
+		QCOMPARE(report, QStringList{QStringLiteral("Rail axis does not fit, centred on the rail: -K2, -K3")});
 
 		QHash<QString, QRectF> rects;
 		for (const PanelDevice &d : PanelLayout(plate).devices()) {
@@ -1031,6 +1034,31 @@ private slots:
 		QCOMPARE(rects.value(QStringLiteral("-K2")).center().y(), 400.0);
 			// an axis not inside the device is no axis
 		QCOMPARE(rects.value(QStringLiteral("-K3")).center().y(), 400.0);
+	}
+
+		// towards the next rail, which has devices of its own, a device
+		// hung by its clip reaches half way at most
+	void railAxisLeavesTheNextRailItsHalf()
+	{
+		QetShapeItem *plate = surface();
+		PanelData rail = PanelData::defaults(PanelData::DinRail);
+		profile(plate, rail, 50, 550, 400, 35);
+		profile(plate, rail, 50, 550, 300, 35);
+
+		QList<PanelBuilder::Candidate> devices(2);
+		devices[0].label = QStringLiteral("-K1");
+		devices[0].rail_axis_mm = 30;   // 60 mm below the rail: past the middle
+		devices[1].label = QStringLiteral("-K2");
+		devices[1].rail_axis_mm = 60;   // 30 mm below it, 60 on the free side
+		for (auto &device : devices) {
+			device.width_mm = 45;
+			device.height_mm = 90;
+		}
+		QStringList report;
+		QCOMPARE(PanelBuilder::placeDevices(plate, devices, &report), 2);
+		QCOMPARE(report, QStringList{QStringLiteral("Rail axis does not fit, centred on the rail: -K1")});
+		for (const PanelDevice &d : PanelLayout(plate).devices())
+			QCOMPARE(d.rect_mm.bottom(), d.designation == QStringLiteral("-K1") ? 445.0 : 460.0);
 	}
 
 	void screwedDeviceDrillingPattern()
