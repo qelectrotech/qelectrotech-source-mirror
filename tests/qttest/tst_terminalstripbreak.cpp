@@ -22,6 +22,7 @@
 #include "TerminalStrip/GraphicsItem/trueterminalstrip.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
 #include "dataBase/projectdatabase.h"
 #include "project/projectpropertieshandler.h"
@@ -504,6 +505,49 @@ class tst_terminalstripbreak : public QObject
 			QVERIFY2(tallestInkColumnX(highest_first_) > tallestInkColumnX(foot_first_),
 					 "the foot of the block keeps its height and stands at the other end");
 		}
+	}
+
+		//What this page writes into the project marks the project as
+		//changed: without it the project is closed without being asked
+		//about it and the setting is lost without a warning (review of
+		//#2319). The break of the strips is covered by the same lines
+		//and had the same fault on master.
+	void theTerminalPlanPageMarksTheProjectAsChanged()
+	{
+		QETProject project;
+		stripOf(project, QStringLiteral("X1"), 4);
+		project.setModified(false);
+		auto &handler_ = project.projectPropertiesHandler().terminalStripLayoutHandler();
+
+		TerminalStripProjectConfigPage page_(&project);
+		auto *break_ = page_.findChild<QCheckBox *>(QStringLiteral("m_break_check"));
+		auto *order_ = page_.findChild<QCheckBox *>(QStringLiteral("m_reverse_check"));
+		QVERIFY(break_ && order_);
+
+			//The page starts out holding what the project holds:
+			//writing that back changes nothing at all
+		QVERIFY(!project.projectOptionsWereModified());
+		QVERIFY(!project.projectWasModified());
+		page_.applyProjectConf();
+		QVERIFY(!project.projectOptionsWereModified());
+		QVERIFY(!project.projectWasModified());
+		QVERIFY(!handler_.reverseLevels());
+
+			//The level order ticked: without the question about saving
+			//on close, that setting would be lost
+		order_->setChecked(true);
+		page_.applyProjectConf();
+		QVERIFY(project.projectOptionsWereModified());
+		QVERIFY(project.projectWasModified());
+		QVERIFY(handler_.reverseLevels());
+
+			//The break of the strips, which had the same fault
+		project.setModified(false);
+		QVERIFY(!project.projectOptionsWereModified());
+		break_->setChecked(true);
+		page_.applyProjectConf();
+		QVERIFY(project.projectOptionsWereModified());
+		QVERIFY(handler_.stripBreakEnabled());
 	}
 
 		//An xref leads to the terminal it is written on, whichever end
