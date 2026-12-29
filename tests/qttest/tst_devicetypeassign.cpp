@@ -287,6 +287,29 @@ private slots:
 		QETApp::resetCollectionsPath();
 	}
 
+		//The copy with a part's pins is named after its drawing. Two drawings
+		//ending in the same letter once shared one copy: a socket was drawn
+		//as a plug
+	void drawingsWithTheSameLastLetterKeepTheirOwnCopies()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QString plug = define(project, QStringLiteral("plug_4p"), QStringLiteral("simple"), 2);
+		const QString socket = define(project, QStringLiteral("socket_4p"), QStringLiteral("simple"), 2);
+		QCOMPARE(ElementsLocation(plug, &project).baseName(), QStringLiteral("plug_4p"));
+		const DeviceType type = contactor();
+		project.setDeviceType(type);
+		QStringList names;
+		for (const QString &drawing : {plug, socket}) {
+			Element *symbol = place(folio, drawing, QStringLiteral("K%1").arg(names.size() + 1), QPointF(100, 100));
+			const auto device = DeviceTypeAssign::deviceOf(symbol, type);
+			Element *fresh = DeviceTypeAssign::apply(symbol, device, own(DeviceTypeAssign::choices(symbol, device), 0, 0));
+			QVERIFY(fresh && fresh != symbol);
+			names << fresh->name();
+		}
+		QCOMPARE(names, QStringList({QStringLiteral("plug_4p"), QStringLiteral("socket_4p")}));
+	}
+
 	void survivesSavingAndOpeningAgain()
 	{
 		QTemporaryDir dir;

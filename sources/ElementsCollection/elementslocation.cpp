@@ -148,7 +148,7 @@ bool ElementsLocation::operator!=(const ElementsLocation &other) const
 QString ElementsLocation::baseName() const
 {
 		//Made once: every wire asks this of both its symbols at each save
-	static const QRegularExpression regexp("^.*(?<name>[^/]+)\\.elmt$");
+	static const QRegularExpression regexp("^(?:.*/)?(?<name>[^/]+)\\.elmt$");
 	if (!regexp.isValid())
 	{
 		qWarning() <<"this is an error in the code"
