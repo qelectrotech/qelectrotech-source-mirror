@@ -55,6 +55,8 @@ CabinetLayoutReferencePropertiesWidget::CabinetLayoutReferencePropertiesWidget(
 	ui->m_box_width_dsb->setSuffix(tr(" mm"));
 	ui->m_box_height_dsb->setSuffix(tr(" mm"));
 	ui->m_box_rotation_sb->setSuffix(tr(" °"));
+		//The box's rotation is kept in [0, 360[ (CabinetLayoutReferenceItem::itemChange())
+	ui->m_box_rotation_sb->setWrapping(true);
 	ui->m_text_rotation_sb->setSuffix(tr(" °"));
 	ui->m_elmt_info_cb->addItem(QETInformation::translatedInfoKey(QStringLiteral("label")),
 								QStringLiteral("label"));

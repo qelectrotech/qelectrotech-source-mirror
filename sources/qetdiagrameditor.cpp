@@ -7662,12 +7662,6 @@ void QETDiagramEditor::joinSelectedTerminal()
  * Applies the stored text formatting template to all selected elements in the active diagram.
  */
 /**
-	@brief QETDiagramEditor::replaceSelectedSymbols
-	Ask for a symbol in the collections and put it in place of each
-	selected symbol, in one undo step (see ReplaceSymbols). Wires that
-	find no terminal on the new symbol are removed, and the user is told.
-*/
-/**
 	@brief QETDiagramEditor::placeOnCabinetLayout
 	Places a box of the one selected device on a cabinet layout sheet of
 	its project: the sheet is shown and the box follows the mouse until a
@@ -7736,6 +7730,12 @@ void QETDiagramEditor::placeOnCabinetLayout()
 	layout->setEventInterface(event);
 }
 
+/**
+	@brief QETDiagramEditor::replaceSelectedSymbols
+	Ask for a symbol in the collections and put it in place of each
+	selected symbol, in one undo step (see ReplaceSymbols). Wires that
+	find no terminal on the new symbol are removed, and the user is told.
+*/
 void QETDiagramEditor::replaceSelectedSymbols()
 {
 	DiagramView *dv = currentDiagramView();

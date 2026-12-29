@@ -17,6 +17,9 @@
 */
 #include "cabinetlayoutreferenceitem.h"
 
+#include <cmath>
+#include <QTransform>
+
 #include "../diagram.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetproject.h"
@@ -68,7 +71,8 @@ CabinetLayoutReferenceItem::CabinetLayoutReferenceItem(const QUuid &source_eleme
 	m_source_element_uuid(source_element_uuid),
 	m_is_side_view(is_side_view)
 {
-	setFlags(QGraphicsItem::ItemIsMovable | QGraphicsItem::ItemIsSelectable);
+	setFlags(QGraphicsItem::ItemIsMovable | QGraphicsItem::ItemIsSelectable
+			 | QGraphicsItem::ItemSendsGeometryChanges);
 	setAcceptHoverEvents(true);
 	setZValue(10);
 }
@@ -95,14 +99,29 @@ QRectF CabinetLayoutReferenceItem::boxRect() const
 }
 
 /**
-	@return the box and, when it shows a picture, the label above it
+	@return where the label is drawn: over the box, turned by
+	textRotation(), or above the box when it shows a picture. Sized for an
+	orphan's label, the longest: a box turning orphan keeps its size.
+	A label may be larger than its box (a small device at 1:10).
+*/
+QRectF CabinetLayoutReferenceItem::labelRect() const
+{
+	const QFontMetricsF metrics(m_font);
+	const qreal width = metrics.horizontalAdvance(QStringLiteral("\u26A0 ") + m_label) + 2;
+	const qreal height = metrics.height();
+	const QRectF box = boxRect();
+	if (hasLayoutPicture())
+		return QRectF(box.center().x() - width / 2, box.top() - height - 4, width, height + 4);
+	return QTransform().rotate(m_text_rotation)
+			.mapRect(QRectF(-width / 2, -height / 2, width, height));
+}
+
+/**
+	@return the box and its label
 */
 QRectF CabinetLayoutReferenceItem::boundingRect() const
 {
-	QRectF rect = boxRect();
-	if (hasLayoutPicture())
-		rect.setTop(rect.top() - QFontMetricsF(m_font).height() - 4);
-	return rect.adjusted(-1, -1, 1, 1);
+	return boxRect().united(labelRect()).adjusted(-1, -1, 1, 1);
 }
 
 void CabinetLayoutReferenceItem::setUuid(const QUuid &uuid)
@@ -119,7 +138,42 @@ void CabinetLayoutReferenceItem::setUuid(const QUuid &uuid)
 */
 bool CabinetLayoutReferenceItem::isOrphaned() const
 {
-	return !m_source_element || !m_source_element->scene();
+	if (!m_source_element || !m_source_element->scene()) return true;
+		//On a folio deleted from the project (kept by its undo step)
+	Diagram *folio = m_source_element->diagram();
+	return !folio || !folio->project() || !folio->project()->folios().contains(folio);
+}
+
+/**
+	@brief CabinetLayoutReferenceItem::setSourceElementUuid
+	The box stands for another device: the one a cut device became once
+	pasted (PasteDiagramCommand)
+*/
+void CabinetLayoutReferenceItem::setSourceElementUuid(const QUuid &uuid)
+{
+	if (uuid == m_source_element_uuid) return;
+	m_source_element_uuid = uuid;
+	linkToSource(diagram() ? diagram()->project() : nullptr);
+	emit changed();
+}
+
+/**
+	@brief CabinetLayoutReferenceItem::itemChange
+	The rotation is kept in [0, 360[: turning by 90 four times comes back
+	to 0, as the properties panel shows it. A rotation is saved, so it is
+	told as a change.
+*/
+QVariant CabinetLayoutReferenceItem::itemChange(GraphicsItemChange change, const QVariant &value)
+{
+	if (change == ItemRotationChange) {
+		qreal angle = std::fmod(value.toReal(), 360.0);
+		if (angle < 0) angle += 360.0;
+		if (qFuzzyCompare(1 + angle, 1 + 360.0)) angle = 0;
+		return QVariant(angle);
+	}
+	if (change == ItemRotationHasChanged)
+		emit changed();
+	return QetGraphicsItem::itemChange(change, value);
 }
 
 void CabinetLayoutReferenceItem::setPen(const QPen &pen)
@@ -141,6 +195,7 @@ void CabinetLayoutReferenceItem::setBrush(const QBrush &brush)
 void CabinetLayoutReferenceItem::setTextRotation(qreal angle)
 {
 	if (qFuzzyCompare(angle, m_text_rotation)) return;
+	prepareGeometryChange();
 	m_text_rotation = angle;
 	update();
 	emit changed();
@@ -265,6 +320,7 @@ void CabinetLayoutReferenceItem::applyElementData(const Element *element)
 	const bool seen_changed = label != m_label
 			|| !qFuzzyCompare(1 + width, 1 + m_real_width_mm)
 			|| !qFuzzyCompare(1 + height, 1 + m_real_height_mm);
+	if (label != m_label) prepareGeometryChange();
 	m_label = label;
 	m_real_width_mm = width;
 	m_real_height_mm = height;
@@ -335,19 +391,17 @@ void CabinetLayoutReferenceItem::drawLabel(QPainter *painter) const
 	painter->setPen(pen);
 	painter->setFont(m_font);
 
-	const QString text = isOrphaned() ? QStringLiteral("⚠ ") + m_label : m_label;
-	const QRectF box = boxRect();
+	const QString text = isOrphaned() ? QStringLiteral("\u26A0 ") + m_label : m_label;
 	painter->save();
 	if (hasLayoutPicture()) {
 			//Above the picture, not over it
-		const qreal height = QFontMetricsF(m_font).height() + 4;
-		painter->translate(box.center().x(), box.top() - height / 2);
-		painter->drawText(QRectF(-box.width(), -height / 2, 2 * box.width(), height),
-						  Qt::AlignCenter, text);
+		painter->drawText(labelRect(), Qt::AlignCenter, text);
 	} else {
 		painter->rotate(m_text_rotation);
-		const qreal side = qMax(m_box_width, m_box_height);
-		painter->drawText(QRectF(-side / 2, -side / 2, side, side), Qt::AlignCenter, text);
+		const QFontMetricsF metrics(m_font);
+		const qreal width = metrics.horizontalAdvance(QStringLiteral("\u26A0 ") + m_label) + 2;
+		painter->drawText(QRectF(-width / 2, -metrics.height() / 2, width, metrics.height()),
+						  Qt::AlignCenter, text);
 	}
 	painter->restore();
 }
@@ -414,6 +468,61 @@ void CabinetLayoutReferenceItem::sourceSceneChanged(QETProject *project, const E
 }
 
 /**
+	@brief CabinetLayoutReferenceItem::foliosChanged
+	A folio was added to @p project or taken off it (deleted, or its
+	deletion undone): the boxes of the devices on it are drawn again, as
+	orphans or not
+*/
+void CabinetLayoutReferenceItem::foliosChanged(QETProject *project)
+{
+		//Not while a project is read or folios are built: the boxes are
+		//linked once their folio is (Diagram::refreshContents())
+	if (!project || project->state() == QETProject::ProjectParsingRunning) return;
+	for (Diagram *folio : project->builtFolios()) {
+		if (!folio->cabinetLayoutEnabled()) continue;
+		for (QGraphicsItem *item : folio->items()) {
+			if (auto *box = qgraphicsitem_cast<CabinetLayoutReferenceItem *>(item)) {
+				if (!box->m_source_element)
+					box->linkToSource(project);
+				box->update();
+			}
+		}
+	}
+}
+
+/**
+	@return the cabinet layout folios of @p project, built: a folio not
+	built yet (lazy folios) is built, its boxes count. There are few such
+	folios.
+*/
+QList<Diagram *> CabinetLayoutReferenceItem::layoutFolios(QETProject *project)
+{
+	QList<Diagram *> layouts;
+	if (!project) return layouts;
+	for (Diagram *folio : project->folios())
+		if (folio->cabinetLayoutEnabled()) layouts << folio;
+	project->buildFolios(layouts);
+	return layouts;
+}
+
+/**
+	@return the boxes of @p project standing for the device
+	@p source_element_uuid, in both views
+*/
+QList<CabinetLayoutReferenceItem *> CabinetLayoutReferenceItem::boxesFor(
+		QETProject *project, const QUuid &source_element_uuid)
+{
+	QList<CabinetLayoutReferenceItem *> boxes;
+	for (Diagram *folio : layoutFolios(project))
+		for (QGraphicsItem *item : folio->items()) {
+			auto *box = qgraphicsitem_cast<CabinetLayoutReferenceItem *>(item);
+			if (box && box->sourceElementUuid() == source_element_uuid)
+				boxes << box;
+		}
+	return boxes;
+}
+
+/**
 	@brief CabinetLayoutReferenceItem::jumpToSource
 	Shows the device on its folio, selected
 */
@@ -445,22 +554,9 @@ bool CabinetLayoutReferenceItem::existsReferenceFor(QETProject *project,
 													bool is_side_view,
 													const CabinetLayoutReferenceItem *except)
 {
-	if (!project) return false;
-		//A cabinet layout folio not built yet (lazy folios) is built: its
-		//boxes count. There are few such folios.
-	QList<Diagram *> layouts;
-	for (Diagram *folio : project->folios())
-		if (folio->cabinetLayoutEnabled()) layouts << folio;
-	project->buildFolios(layouts);
-	for (Diagram *folio : std::as_const(layouts)) {
-		for (QGraphicsItem *item : folio->items()) {
-			auto *box = qgraphicsitem_cast<CabinetLayoutReferenceItem *>(item);
-			if (box && box != except
-					&& box->sourceElementUuid() == source_element_uuid
-					&& box->isSideView() == is_side_view)
-				return true;
-		}
-	}
+	for (CabinetLayoutReferenceItem *box : boxesFor(project, source_element_uuid))
+		if (box != except && box->isSideView() == is_side_view)
+			return true;
 	return false;
 }
 

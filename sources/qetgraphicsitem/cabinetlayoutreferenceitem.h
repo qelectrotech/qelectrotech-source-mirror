@@ -59,6 +59,7 @@ class CabinetLayoutReferenceItem : public QetGraphicsItem
 	Q_PROPERTY(qreal textRotation READ textRotation WRITE setTextRotation NOTIFY changed)
 	Q_PROPERTY(QFont font READ font WRITE setFont NOTIFY changed)
 	Q_PROPERTY(QString displayedInfoKey READ displayedInfoKey WRITE setDisplayedInfoKey NOTIFY changed)
+	Q_PROPERTY(QUuid sourceElementUuid READ sourceElementUuid WRITE setSourceElementUuid NOTIFY changed)
 
 	public:
 		explicit CabinetLayoutReferenceItem(const QUuid &source_element_uuid = QUuid(),
@@ -84,6 +85,7 @@ class CabinetLayoutReferenceItem : public QetGraphicsItem
 		void newUuid() { setUuid(QUuid::createUuid()); }
 
 		QUuid sourceElementUuid() const { return m_source_element_uuid; }
+		void setSourceElementUuid(const QUuid &uuid);
 		bool isSideView() const { return m_is_side_view; }
 		bool isOrphaned() const;
 		QString label() const { return m_label; }
@@ -115,6 +117,9 @@ class CabinetLayoutReferenceItem : public QetGraphicsItem
 									   bool is_side_view,
 									   const CabinetLayoutReferenceItem *except = nullptr);
 		static void sourceSceneChanged(QETProject *project, const Element *element);
+		static void foliosChanged(QETProject *project);
+		static QList<CabinetLayoutReferenceItem *> boxesFor(QETProject *project,
+															const QUuid &source_element_uuid);
 
 	signals:
 		void uuidChanged();
@@ -123,6 +128,7 @@ class CabinetLayoutReferenceItem : public QetGraphicsItem
 
 	protected:
 		void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
+		QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 
 	private:
 		void onSourceInfoChanged();
@@ -130,6 +136,8 @@ class CabinetLayoutReferenceItem : public QetGraphicsItem
 		void applyLayoutPicture(const Element *element);
 		void drawBox(QPainter *painter) const;
 		void drawLabel(QPainter *painter) const;
+		QRectF labelRect() const;
+		static QList<Diagram *> layoutFolios(QETProject *project);
 		qreal paperPxPerMm() const;
 
 		QUuid m_uuid;

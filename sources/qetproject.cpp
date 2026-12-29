@@ -7220,6 +7220,7 @@ void QETProject::addDiagram(Diagram *diagram, int pos)
 	m_folios_shown.clear();
 
 	updateDiagramsFolioData();
+	CabinetLayoutReferenceItem::foliosChanged(this);
 	emit diagramAdded(this, diagram);
 }
 
@@ -7261,6 +7262,7 @@ void QETProject::detachDiagram(Diagram *diagram)
 
 	m_diagrams_list.removeAll(diagram);
 	updateDiagramsFolioData();
+	CabinetLayoutReferenceItem::foliosChanged(this);
 	emit diagramRemoved(this, diagram);
 }
 

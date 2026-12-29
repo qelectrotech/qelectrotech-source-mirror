@@ -28,6 +28,7 @@
 #include "qetgraphicsitem/diagramimageitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
 #include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
+#include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/elementtextitemgroup.h"
@@ -270,7 +271,16 @@ void PasteDiagramCommand::redo()
 		for (Element *e : elmts_list)
 		{
 			//make new uuid, because old uuid are the uuid of the copied element
+			const QUuid former_uuid = e->uuid();
 			e -> newUuid();
+				//A cut device keeps its cabinet layout boxes: they stand
+				//for its paste from now on, a step of this command
+			if (m_move && project) {
+				for (CabinetLayoutReferenceItem *box
+					 : CabinetLayoutReferenceItem::boxesFor(project, former_uuid))
+					new QPropertyUndoCommand(box, "sourceElementUuid",
+											 former_uuid, e->uuid(), this);
+			}
 
 			// PLC slaves carry master-specific data (type, address,
 			// function, cross-ref, etc.) in their elementInformations.

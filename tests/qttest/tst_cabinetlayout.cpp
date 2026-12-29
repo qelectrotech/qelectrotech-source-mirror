@@ -17,6 +17,7 @@
 */
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "diagram.h"
+#include "diagramcommands.h"
 #include "diagramcontent.h"
 #include "elementsmover.h"
 #include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
@@ -25,6 +26,7 @@
 #include "ui/cabinetlayoutreferencepropertieswidget.h"
 #include "undocommand/addgraphicsobjectcommand.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
+#include "undocommand/removediagramcommand.h"
 
 #include <QDomDocument>
 #include <QtTest>
@@ -339,6 +341,100 @@ private slots:
 		box->setBrush(Qt::NoBrush);
 		QCOMPARE(m_layout->undoStack().count(), steps);
 		panel.setLiveEdit(false);
+	}
+
+		//Review of #2337: the panel follows a rotation, so its next
+		//change does not turn the box back; a rotation stays in [0, 360[
+	void panelKeepsTheRotation()
+	{
+		auto *box = place(m_device, false);
+		CabinetLayoutReferencePropertiesWidget panel(box);
+		box->setRotation(box->rotation() + 90);
+		QVERIFY(!panel.associatedUndo());
+		for (int i = 0 ; i < 4 ; ++i)
+			box->setRotation(box->rotation() + 90);
+		QCOMPARE(box->rotation(), 90.0);
+		box->setRotation(-90);
+		QCOMPARE(box->rotation(), 270.0);
+		QVERIFY(!panel.associatedUndo());
+	}
+
+		//Review of #2337: deleting the sheet of the device makes the box
+		//an orphan, undoing it links it again
+	void deletingTheDeviceSheetOrphansTheBox()
+	{
+		auto *box = place(m_device, false);
+		Diagram *folio = m_device->diagram();
+		m_project->undoStack()->push(new RemoveDiagramCommand(m_project, folio));
+		QVERIFY(box->isOrphaned());
+		m_project->undoStack()->undo();
+		QVERIFY(!box->isOrphaned());
+	}
+
+		//Review of #2337: the label of a small box is inside its bounding
+		//rectangle, so moving it leaves nothing behind
+	void labelIsInsideTheBoundingRect()
+	{
+		m_layout->setCabinetLayoutScale(10.0);
+		setSize(m_device, QStringLiteral("18"), QStringLiteral("90"), QStringLiteral("70"));
+		DiagramContext info = m_device->elementInformations();
+		info.addValue(QStringLiteral("comment"), QStringLiteral("A rather long comment"));
+		m_device->setElementInformations(info);
+		auto *box = place(m_device, false);
+		box->setDisplayedInfoKey(QStringLiteral("comment"));
+		QVERIFY(box->boxRect().width() < 5);
+		const qreal text = QFontMetricsF(box->font()).horizontalAdvance(
+							   QStringLiteral("A rather long comment"));
+		QVERIFY(box->boundingRect().width() >= text);
+		box->setTextRotation(90);
+		QVERIFY(box->boundingRect().height() >= text);
+	}
+
+		//Review of #2337: a device cut and pasted keeps its box, and undoing
+		//the paste gives the box back to the device it stood for
+	void cutAndPasteKeepsTheBox()
+	{
+		auto *box = place(m_device, false);
+		Diagram *folio = m_device->diagram();
+		const QUuid former = m_device->uuid();
+		folio->clearSelection();
+		m_device->setSelected(true);
+		QDomDocument copy = folio->toXml(false, true);
+		folio->undoStack().push(new DeleteQGraphicsItemCommand(folio, DiagramContent(folio)));
+		QVERIFY(box->isOrphaned());
+
+		QDomElement root = copy.documentElement();
+		DiagramContent pasted;
+		folio->fromXml(root, QPointF(200, 200), false, &pasted);
+		QCOMPARE(pasted.m_elements.size(), 1);
+		auto *paste = new PasteDiagramCommand(folio, pasted);
+		paste->setMove(true);
+		folio->undoStack().push(paste);
+		Element *moved = pasted.m_elements.first();
+		QVERIFY(moved->uuid() != former);
+		QCOMPARE(box->sourceElementUuid(), moved->uuid());
+		QVERIFY(!box->isOrphaned());
+
+		folio->undoStack().undo();
+		QCOMPARE(box->sourceElementUuid(), former);
+		folio->undoStack().undo();
+		QVERIFY(!box->isOrphaned());
+	}
+
+		//A plain copy and paste leaves the box to the device copied
+	void copyAndPasteLeavesTheBox()
+	{
+		auto *box = place(m_device, false);
+		Diagram *folio = m_device->diagram();
+		folio->clearSelection();
+		m_device->setSelected(true);
+		QDomDocument copy = folio->toXml(false, true);
+		QDomElement root = copy.documentElement();
+		DiagramContent pasted;
+		folio->fromXml(root, QPointF(200, 200), false, &pasted);
+		folio->undoStack().push(new PasteDiagramCommand(folio, pasted));
+		QCOMPARE(box->sourceElementUuid(), m_device->uuid());
+		QVERIFY(!box->isOrphaned());
 	}
 };
 
