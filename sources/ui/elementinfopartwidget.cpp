@@ -116,11 +116,13 @@ QString ElementInfoPartWidget::text() const
 
 /**
 	@brief ElementInfoPartWidget::hasAcceptableInput
-	@return whether the line edit's current text satisfies its validator
+	@return whether the line edit's current text satisfies its validator.
+	An empty field is acceptable: it clears the information, a number
+	(width, unit price...) as well as a text
 */
 bool ElementInfoPartWidget::hasAcceptableInput() const
 {
-	return ui->line_edit->hasAcceptableInput();
+	return ui->line_edit->text().isEmpty() || ui->line_edit->hasAcceptableInput();
 }
 
 /**
