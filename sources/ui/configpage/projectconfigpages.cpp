@@ -35,6 +35,7 @@
 #include <projectcheck/titleblockcheck.h>
 #include <undocommand/keepwireroutescommand.h>
 #include <undocommand/reportlinkkeycommand.h>
+#include <undocommand/wiresturnatterminalscommand.h>
 #include <wiringrules.h>
 #include <ui/wiringruleswarning.h>
 #include <qetgraphicsitem/conductor.h>
@@ -331,7 +332,8 @@ void ProjectMainConfigPage::applyProjectConf()
 	}
 
 	if (m_project -> wiresTurnAtTerminals() != m_wires_turn_at_terminals_cb -> isChecked()) {
-		m_project -> setWiresTurnAtTerminals(m_wires_turn_at_terminals_cb -> isChecked());
+		m_project -> undoStack() -> push(new WiresTurnAtTerminalsCommand(
+				m_project, m_wires_turn_at_terminals_cb -> isChecked()));
 		modified_project = true;
 	}
 

@@ -24,14 +24,17 @@
 #include "diagram.h"
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/conductortextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "qetresult.h"
 #include "ui/configpage/projectconfigpages.h"
+#include "undocommand/wiresturnatterminalscommand.h"
 
 #include <QCheckBox>
 #include <QTemporaryDir>
+#include <QUndoStack>
 
 /**
 	A wire routed automatically runs one grid step straight out of each
@@ -370,6 +373,125 @@ class tst_wireends : public QObject
 		box->setChecked(true);
 		page.applyProjectConf();
 		QVERIFY(project.wiresTurnAtTerminals());
+	}
+
+		/// Ticked or unticked in the project properties, between two other
+		/// steps: undo and redo give back the setting and the wires
+	void switchingIsAnUndoStep()
+	{
+		for (const bool turn : {true, false}) {
+			QETProject project;
+			project.setWiresTurnAtTerminals(!turn);
+			Diagram *diagram = project.addNewDiagram();
+			Conductor *automatic = wire(project, diagram, QPointF(200, 100));
+			Conductor *reshaped = wire(project, diagram, QPointF(300, 200));
+			QVERIFY(automatic && reshaped);
+			QUndoStack *stack = project.undoStack();
+			QVERIFY(reshaped->moveSegment(1, 0, -30));
+			const QList<QPointF> before = drawn(automatic);
+			const QList<QPointF> shape = drawn(reshaped);
+			ProjectMainConfigPage page(&project);
+			page.findChild<QCheckBox *>(QStringLiteral("wiresTurnAtTerminals"))->setChecked(turn);
+			const int steps = stack->count();
+			page.applyProjectConf();
+			QCOMPARE(stack->count(), steps + 1);
+			const QList<QPointF> after = drawn(automatic);
+			QVERIFY(after != before);
+			QVERIFY(automatic->moveSegment(1, 0, -50));
+			const QList<QPointF> last = drawn(automatic);
+			for (int i = 0; i < 2; ++i) {
+				stack->undo();
+				QCOMPARE(drawn(automatic), after);
+				stack->undo();
+				QCOMPARE(project.wiresTurnAtTerminals(), !turn);
+				QCOMPARE(drawn(automatic), before);
+				QCOMPARE(drawn(reshaped), shape);
+				stack->redo();
+				QCOMPARE(project.wiresTurnAtTerminals(), turn);
+				QCOMPARE(drawn(automatic), after);
+				QCOMPARE(drawn(reshaped), shape);
+				stack->redo();
+				QCOMPARE(drawn(automatic), last);
+			}
+		}
+	}
+
+		/// A text moved by hand that the wire goes away from follows it.
+		/// Undo puts it back where it was, still as moved by hand
+	void undoGivesBackAMovedText()
+	{
+		QETProject project;
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *conductor = wire(project, diagram, QPointF(200, 100));
+		QVERIFY(conductor);
+		const QPainterPath near_before = conductor->nearShape();
+		project.setWiresTurnAtTerminals(true);
+		const QPainterPath near_after = conductor->nearShape();
+		project.setWiresTurnAtTerminals(false);
+		const QRectF bounds = near_before.boundingRect();
+		QPointF place(bounds.center().x(), bounds.top());
+		while (place.y() < bounds.bottom()
+			   && (!near_before.contains(place) || near_after.contains(place)))
+			place.ry() += 0.5;
+		QVERIFY(place.y() < bounds.bottom());
+		ConductorTextItem *text = conductor->textItem();
+		text->setPos(place);
+		text->forceMovedByUser(true);
+		QUndoStack *stack = project.undoStack();
+		stack->push(new WiresTurnAtTerminalsCommand(&project, true));
+		const QPointF followed = text->pos();
+		QVERIFY(followed != place);
+		stack->undo();
+		QCOMPARE(text->pos(), place);
+		QVERIFY(text->wasMovedByUser());
+		stack->redo();
+		QCOMPARE(text->pos(), followed);
+	}
+
+	void undoGivesBackASavedPath_data()
+	{
+		QTest::addColumn<QString>("file");
+		for (const char *ext : {"qet", "qetz", "qetdb"})
+			QTest::newRow(ext) << QStringLiteral("path.") + QLatin1String(ext);
+	}
+		/// A project that keeps wire shapes draws a wire as an earlier
+		/// version saved it. Undo gives that path back, and either is what
+		/// a save writes
+	void undoGivesBackASavedPath()
+	{
+		QFETCH(QString, file);
+		QTemporaryDir dir;
+		const QString path = dir.filePath(file);
+		QETProject project;
+		project.setKeepsWireShapes(true);
+		Diagram *diagram = project.addNewDiagram();
+		Conductor *conductor = wire(project, diagram, QPointF(200, 100));
+		QVERIFY(conductor);
+		const QPointF a = conductor->terminal1->dockConductor();
+		const QPointF b = conductor->terminal2->dockConductor();
+		const QList<QPointF> saved {a, a + QPointF(0, -70), b + QPointF(0, -70), b};
+		conductor->restoreSavedRoute({saved, a, b, conductor->terminal1->orientation(),
+									  conductor->terminal2->orientation()});
+		QCOMPARE(drawn(conductor), saved);
+		project.setFilePath(path);
+		const auto reopened = [&path] {
+			QETProject again(path);
+			again.buildFolios(again.diagrams());
+			const QList<Conductor *> wires = again.diagrams().first()->conductors();
+			return wires.size() == 1 ? drawn(wires.first()) : QList<QPointF>();
+		};
+		QUndoStack *stack = project.undoStack();
+		stack->push(new WiresTurnAtTerminalsCommand(&project, true));
+		for (int i = 0; i < 2; ++i) {
+			QCOMPARE(drawn(conductor), QList<QPointF>({a, b}));
+			QVERIFY(project.write().isOk());
+			QCOMPARE(reopened(), QList<QPointF>({a, b}));
+			stack->undo();
+			QCOMPARE(drawn(conductor), saved);
+			QVERIFY(project.write().isOk());
+			QCOMPARE(reopened(), saved);
+			stack->redo();
+		}
 	}
 };
 
