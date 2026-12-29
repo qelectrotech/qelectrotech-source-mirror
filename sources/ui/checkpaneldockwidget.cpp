@@ -571,9 +571,8 @@ void CheckPanelDockWidget::showMenu(const QPoint &pos)
 		}
 		menu.addSeparator();
 	}
-	const int fixes = int(fixable(kind).size());
-	if (fixes > 1) {
-		QAction *action = menu.addAction(tr("Fix all findings of this check that have a fix (%n)", "", fixes));
+	if (fixable(kind).size() > 1) {
+		QAction *action = menu.addAction(tr("Fix all findings of this check that have a fix"));
 		action->setObjectName(QStringLiteral("checkPanelFixAll"));
 		connect(action, &QAction::triggered, this, [this, kind]() { applyAllFixes(kind); });
 		menu.addSeparator();
@@ -760,11 +759,12 @@ QVector<ProjectCheck::Finding> CheckPanelDockWidget::fixable(ProjectCheck::Kind 
 int CheckPanelDockWidget::applyAllFixes(ProjectCheck::Kind kind)
 {
 	if (m_building || !m_project || m_project->isReadOnly()) return 0;
-	const auto findings = fixable(kind);
-	const int done = CheckFixes::applyAll(m_project, kind, findings);
+	const int done = CheckFixes::applyAll(m_project, kind, fixable(kind));
 	if (!done) return 0;
 	run();
-	//: %1 of %2 findings; %3 is the summary of the new run
-	m_summary->setText(tr("Fixed: %1 of %2. %3").arg(done).arg(findings.size()).arg(m_summary->text()));
+		// The corrections, not the findings: linking two reports puts
+		// the findings of both right
+	//: %1 is the summary of the new run
+	m_summary->setText(tr("%n correction(s) made. %1", "", done).arg(m_summary->text()));
 	return done;
 }

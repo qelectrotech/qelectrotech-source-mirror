@@ -58,7 +58,7 @@ namespace CheckFixes
 		/// Fix every finding of @p findings that has a correction, one undo
 		/// step for all. Folio reports which would be linked to the same
 		/// report are left alone.
-		/// @return how many were fixed
+		/// @return how many corrections were made
 	int applyAll(QETProject *project, ProjectCheck::Kind kind,
 				 const QVector<ProjectCheck::Finding> &findings);
 }
