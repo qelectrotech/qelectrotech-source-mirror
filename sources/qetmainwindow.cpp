@@ -99,7 +99,7 @@ void QETMainWindow::initCommonActions()
 
 	workflow_action_ = new QAction(tr("&Workflow..."), this);
 	ShortcutManager::instance().registerAction(workflow_action_, "mainwindow.workflow", tr("General"), QKeySequence());
-	workflow_action_ -> setStatusTip(tr("Sets the options that belong together for the way you like to work", "status bar tip"));
+	workflow_action_ -> setStatusTip(tr("Lists saved settings, ready-made or your own, to pick from", "status bar tip"));
 	connect(workflow_action_, &QAction::triggered, this, [qet_app, show_settings]()
 	{
 		qet_app->chooseWorkflow();

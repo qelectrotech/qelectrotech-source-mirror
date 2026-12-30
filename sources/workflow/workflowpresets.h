@@ -19,22 +19,24 @@
 #ifndef WORKFLOWPRESETS_H
 #define WORKFLOWPRESETS_H
 
-#include "qetproject.h"
+#include "utils/configprofile.h"
 
 #include <QList>
 #include <QString>
-
-class QSettings;
+#include <QStringList>
 
 /**
-	Ways of working (discussion #2351): each gives a value to the settings
-	that belong together. Applying one changes those settings and no other.
-	The options kept in a project are set for new projects only.
+	Workflows (discussion #2351): saved settings to pick from a list.
+
+	Three come with QElectroTech. Each sets what matters for its way of
+	working and leaves every other setting alone. The others are the
+	user's: settings files as "Save settings as..." writes them, kept in
+	folder(). Once one is used, every setting can be changed as usual;
+	a workflow only changes when it is saved again.
 */
 namespace WorkflowPresets
 {
 	enum class Kind {
-		Standard,	///< QElectroTech as installed
 		FreeDrawing,	///< draw first, nothing automatic
 		Structured,	///< plants, locations and references first
 		PartsDriven	///< pick the part, the symbol follows
@@ -43,26 +45,21 @@ namespace WorkflowPresets
 	QList<Kind> kinds();
 	QString name(Kind kind);
 	QString description(Kind kind);
-
-		/// One setting a way of working gives another value than it has
-	struct Change {
-		QString key;		///< the settings key
-		QString label;		///< as the settings name it
-		QString before;		///< its value now, as shown
-		QString after;		///< its value after, as shown
-		bool new_projects = false; ///< only new projects follow it
-	};
-
-	QList<Change> changes(Kind kind, QETProject::DrawingStandard standard);
-	QETProject::DrawingStandard drawingStandard();
-	QETProject::DrawingStandard suggestedStandard(Kind kind);
-
-	void apply(Kind kind, QETProject::DrawingStandard standard);
-	bool canUndo();
-	void undo();
-
-		/// Every setting a way of working gives a value, for the tests
+		/// The settings each kind gives a value, besides the defaults
+		/// for new projects
 	QStringList keys();
+	void use(Kind kind);
+
+	QString mine();
+	QString folder();
+	QStringList saved();
+	QString file(const QString &name);
+	bool isValidName(const QString &name);
+	bool save(const QString &name, const QList<ConfigProfile::Part> &parts);
+	bool remove(const QString &name);
+
+	bool needsRestart(const QString &path);
+	void use(const QString &path);
 }
 
 #endif // WORKFLOWPRESETS_H

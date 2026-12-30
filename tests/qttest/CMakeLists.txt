@@ -873,7 +873,7 @@ qet_add_app_test(tst_terminalsides tst_terminalsides.cpp)
 # The options a new project starts with, chosen in Configure QElectroTech >
 # New project > Options (discussion #2351).
 qet_add_app_test(tst_newprojectdefaults tst_newprojectdefaults.cpp)
-# Settings > Workflow: a way of working changes what it lists, and is undone.
+# Settings > Workflow: saved settings change what they hold, and are undone.
 qet_add_app_test(tst_workflowpresets tst_workflowpresets.cpp)
 qet_add_app_test(tst_jointerminaldialog tst_jointerminaldialog.cpp)
 # A copy of a conductor definition keeps the point its right-aligned texts

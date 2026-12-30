@@ -27,11 +27,12 @@
 	Configuration profiles (discussion #610): the settings of QElectroTech
 	saved to a file, and loaded back from one.
 
-	Two kinds of keys stay out of a profile, because they describe this
-	computer rather than how the user wants QElectroTech to behave: window
-	sizes, positions and dock layouts (".../geometry", ".../state",
-	"dialoggeometry/..."), and the recent-files lists ("...-recentfiles/..."). They are not written to
-	the file, and loading a profile keeps the current ones.
+	Some keys stay out of a profile, because they describe this computer
+	rather than how the user wants QElectroTech to behave: window sizes,
+	positions and dock layouts (".../geometry", ".../state",
+	"dialoggeometry/..."), the recent-files lists ("...-recentfiles/..."),
+	the projects open at the last quit and the last folders used. They are
+	not written to the file, and loading a profile keeps the current ones.
 
 	A file can hold every other setting (a complete profile), or only some
 	parts of them (discussion #1405), for example the defaults for new
@@ -73,8 +74,10 @@ namespace ConfigProfile
 			|| key.endsWith(QLatin1String("/state"))
 			|| key.startsWith(QLatin1String("dialoggeometry/"))
 			|| key.contains(QLatin1String("-recentfiles/"))
-				//What Settings > Workflow puts back on this computer
-			|| key.startsWith(QLatin1String("workflow/undo/"))
+				//Where the user is, not how QElectroTech behaves
+			|| key == QLatin1String("projects/open_at_quit")
+			|| key.startsWith(QLatin1String("projects/folio_at_quit"))
+			|| key.startsWith(QLatin1String("filedialogs/last_"))
 			|| key == marker_key
 			|| key == parts_key;
 	}
@@ -205,8 +208,6 @@ namespace ConfigProfile
 				live.remove(key);
 			}
 		}
-			//It would put back over the values of the file
-		live.remove(QStringLiteral("workflow/undo"));
 		const QStringList file_keys = file.allKeys();
 		for (const QString &key : file_keys) {
 			if (!isLocalKey(key) && parts.contains(partOf(key))) {

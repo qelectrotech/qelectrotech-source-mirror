@@ -17,8 +17,9 @@
 */
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
-	Settings > Workflow (discussion #2351): a way of working changes the
-	settings it lists and no other, and can be undone.
+	Settings > Workflow (discussion #2351): saved settings to pick from.
+	Using one changes what it holds and no other setting, and the settings
+	from before can always be had back.
 */
 #include "qetapptest.h"
 
@@ -30,16 +31,15 @@
 #include "qetproject.h"
 #include "ui/configpage/generalconfigurationpage.h"
 #include "ui/workflowdialog.h"
-#include "utils/configprofile.h"
+#include "utils/qetsettings.h"
 #include "workflow/workflowpresets.h"
 
 #include <QCheckBox>
-#include <QComboBox>
+#include <QDir>
+#include <QListWidget>
 #include <QPushButton>
-#include <QRadioButton>
-#include <QTemporaryDir>
-#include <QTreeWidget>
 
+using ConfigProfile::Part;
 using WorkflowPresets::Kind;
 using Standard = QETProject::DrawingStandard;
 
@@ -51,18 +51,45 @@ class tst_workflowpresets : public QObject
 	static QMap<QString, QString> all()
 	{
 		QMap<QString, QString> map;
-		QSettings settings;
+		const QSettings settings;
 		for (const QString &key : settings.allKeys())
-			if (!key.startsWith(QLatin1String("workflow/undo")))
-				map.insert(key, settings.value(key).toString());
+		{
+			const QVariant value = settings.value(key);
+			map.insert(key, value.typeId() == QMetaType::QStringList
+				   ? value.toStringList().join(QLatin1Char('|'))
+				   : value.toString());
+		}
 		return map;
 	}
 
-	static QRadioButton *button(WorkflowDialog &dialog, Kind kind)
+	static void set(const char *key, const QVariant &value)
 	{
-		for (auto *b : dialog.findChildren<QRadioButton *>())
-			if (b->text() == WorkflowPresets::name(kind)) return b;
-		return nullptr;
+		QSettings().setValue(QLatin1String(key), value);
+	}
+
+	static QVariant get(const char *key)
+	{
+		return QSettings().value(QLatin1String(key));
+	}
+
+	static void useOwn(const QString &name)
+	{
+		WorkflowPresets::use(WorkflowPresets::file(name));
+	}
+
+	static void goBack()
+	{
+		useOwn(WorkflowPresets::mine());
+	}
+
+	static bool pick(WorkflowDialog &dialog, const QString &name)
+	{
+		auto *list = dialog.findChild<QListWidget *>(
+				QStringLiteral("workflowList"));
+		const auto found = list->findItems(name, Qt::MatchExactly);
+		if (found.size() != 1) return false;
+		list->setCurrentItem(found.first());
+		return true;
 	}
 
 private slots:
@@ -71,205 +98,189 @@ private slots:
 		QSettings().clear();
 		DiagramView::setTerminalHelpLinesShown(true);
 		QSettings().clear();
+		QDir(WorkflowPresets::folder()).removeRecursively();
+		QVERIFY(QDir().mkpath(QETApp::configDir()));
 	}
 
-	/// The Standard column is what the program does without any setting:
-	/// the General page shows the same on clean settings
-	void standardIsAsInstalled()
-	{
-		QVERIFY(WorkflowPresets::changes(Kind::Standard, Standard::AsBefore).isEmpty());
-
-		GeneralConfigurationPage page;
-		QHash<QString, QCheckBox *> boxes;
-		for (auto *box : page.findChildren<QCheckBox *>()) boxes.insert(box->text(), box);
-		int found = 0;
-		for (Kind kind : WorkflowPresets::kinds())
-			for (const auto &change : WorkflowPresets::changes(kind, Standard::AsBefore)) {
-				QCheckBox *box = boxes.value(change.label);
-				if (!box) continue;
-				++found;
-				QVERIFY2((change.before == QLatin1String("On")) == box->isChecked(),
-					 qPrintable(change.key));
-			}
-		QVERIFY(found > 20);
-	}
-
-	/// Each setting is named as the General page names it, so that the
-	/// user finds it there and its translation is found
-	void generalSettingsHaveTheWordsOfThePage()
+	/// What the table takes a setting to be when it was never set is
+	/// what the program does then
+	void neverSetIsAsInstalled()
 	{
 		GeneralConfigurationPage page;
-		QStringList texts;
-		for (auto *box : page.findChildren<QCheckBox *>()) texts << box->text();
-		const QStringList elsewhere{QStringLiteral("duplicate_labels/by_designation"),
-				QStringLiteral("diagrameditor/auto_break_conductor"),
-				QStringLiteral("project/bridges-join-potential")};
-		int checked = 0;
-		for (Kind kind : {Kind::FreeDrawing, Kind::Structured, Kind::PartsDriven})
-			for (const auto &change : WorkflowPresets::changes(kind, Standard::AsBefore)) {
-				if (!WorkflowPresets::keys().contains(change.key)
-				    || elsewhere.contains(change.key)) continue;
-				++checked;
-				QVERIFY2(texts.contains(change.label), qPrintable(change.label));
-			}
-		QVERIFY(checked > 20);
+			//Free drawing turns off what is on as installed
+		for (const char *box : {"m_context_toolbar_cb", "m_mouse_gestures_cb",
+				"m_terminal_help_lines_cb", "m_autonumber_pasted"})
+			QVERIFY2(page.findChild<QCheckBox *>(QLatin1String(box))->isChecked(), box);
+		WorkflowPresets::use(Kind::FreeDrawing);
+		QStringList changed;
+		for (const QString &key : WorkflowPresets::keys())
+			if (QSettings().contains(key)) changed << key;
+		QCOMPARE(changed.size(), 4);
 	}
 
-	void theNumberOfChanges_data()
+	/// The settings page shows what was used, with nothing in between
+	void thePageFollows()
 	{
-		QTest::addColumn<int>("kind");
-		QTest::addColumn<int>("count");
-		QTest::newRow("free") << int(Kind::FreeDrawing) << 5;
-		QTest::newRow("structured") << int(Kind::Structured) << 15;
-		QTest::newRow("parts") << int(Kind::PartsDriven) << 15;
-	}
-	void theNumberOfChanges()
-	{
-		QFETCH(int, kind);
-		QFETCH(int, count);
-		QCOMPARE(WorkflowPresets::changes(Kind(kind), Standard::AsBefore).size(), count);
+		WorkflowPresets::use(Kind::PartsDriven);
+		GeneralConfigurationPage page;
+		for (const char *box : {"m_symbol_ask_label_part_cb", "m_ask_parts_after_head_cb",
+				"m_sync_panel_footprints_cb", "m_check_while_drawing_cb",
+				"m_folios_by_group_cb", "m_context_toolbar_cb"})
+			QVERIFY2(page.findChild<QCheckBox *>(QLatin1String(box))->isChecked(), box);
+		QVERIFY(!page.findChild<QCheckBox *>(QStringLiteral("m_new_folio_group_cb"))->isChecked());
+		QVERIFY(QetSettings::checkWhileDrawing());
+		QVERIFY(QetSettings::foliosListedByGroup());
 	}
 
-	void appliedThenUndone_data()
+	void usedThenBack_data()
 	{
 		QTest::addColumn<int>("kind");
-		QTest::addColumn<bool>("iec");
 		for (Kind kind : WorkflowPresets::kinds())
-			for (bool iec : {false, true})
-				QTest::addRow("%d %d", int(kind), iec) << int(kind) << iec;
+			QTest::addRow("%d", int(kind)) << int(kind);
 	}
 
-	/// What it lists is what changes, the rest stays, undo gives all back
-	void appliedThenUndone()
+	/// A ready-made one leaves the user's own settings alone, and going
+	/// back gives everything back
+	void usedThenBack()
 	{
 		QFETCH(int, kind);
-		QFETCH(bool, iec);
-		const Kind way = Kind(kind);
-		const Standard standard = iec ? Standard::Iec : Standard::AsBefore;
-		QSettings settings;
-			//Of the user, none of the table's; one of the table's, set
-		settings.setValue(QStringLiteral("lang"), QStringLiteral("de"));
-		settings.setValue(QStringLiteral("diagrameditor/Xgrid"), 7);
-		settings.setValue(QStringLiteral("diagrameditor/defaultxrefcoilmaster_label"),
-				  QStringLiteral("mine %f"));
-		settings.setValue(QStringLiteral("cable/cores_by_role"), true);
+		set("lang", QStringLiteral("de"));
+		set("diagrameditor/Xgrid", 7);
+		set("shortcuts/some.action", QStringLiteral("Ctrl+9"));
+		set("diagrameditor/defaultxrefcoilmaster_label", QStringLiteral("mine %f"));
+		set("cable/cores_by_role", true);
 		const auto before = all();
 
-		const auto listed = WorkflowPresets::changes(way, standard);
-		QVERIFY(!listed.isEmpty());
-		WorkflowPresets::apply(way, standard);
-		QVERIFY(WorkflowPresets::changes(way, standard).isEmpty());
-
+		WorkflowPresets::use(Kind(kind));
+		QVERIFY(all() != before);
+		QCOMPARE(DiagramView::terminalHelpLinesShown(), Kind(kind) != Kind::FreeDrawing);
 		const auto after = all();
-		QStringList allowed;
-		for (const auto &change : listed) allowed << change.key;
-		for (auto it = after.cbegin() ; it != after.cend() ; ++it) {
-			if (before.value(it.key()) == it.value()) continue;
-			QVERIFY2(allowed.contains(it.key())
-				 || ConfigProfile::partOf(it.key()) == ConfigProfile::Part::NewProject,
+		for (auto it = after.cbegin() ; it != after.cend() ; ++it)
+			QVERIFY2(before.value(it.key()) == it.value()
+				 || WorkflowPresets::keys().contains(it.key())
+				 || ConfigProfile::partOf(it.key()) == Part::NewProject,
 				 qPrintable(it.key()));
-		}
-		QCOMPARE(after.value(QStringLiteral("lang")), QStringLiteral("de"));
-		QCOMPARE(after.value(QStringLiteral("diagrameditor/Xgrid")), QStringLiteral("7"));
+		QCOMPARE(get("lang").toString(), QStringLiteral("de"));
 		QCOMPARE(XRefProperties::defaultProperties().value(QStringLiteral("coil")).masterLabel(),
 			 QStringLiteral("mine %f"));
-		QCOMPARE(DiagramView::terminalHelpLinesShown(), way != Kind::FreeDrawing);
 
-		QVERIFY(WorkflowPresets::canUndo());
-		WorkflowPresets::undo();
+		QCOMPARE(WorkflowPresets::saved(), QStringList{WorkflowPresets::mine()});
+		QVERIFY(!WorkflowPresets::needsRestart(WorkflowPresets::file(WorkflowPresets::mine())));
+		goBack();
 		QCOMPARE(all(), before);
 		QVERIFY(DiagramView::terminalHelpLinesShown());
-		QVERIFY(!WorkflowPresets::canUndo());
+	}
+
+	/// Trying them all in turn keeps the settings of before the first
+	void triedOneAfterTheOther()
+	{
+		set("diagrameditor/ask_labels_placing_macro", true);
+		const auto before = all();
+		for (Kind kind : WorkflowPresets::kinds()) WorkflowPresets::use(kind);
+		WorkflowPresets::use(Kind::FreeDrawing);
+		goBack();
+		QCOMPARE(all(), before);
+	}
+
+	/// It is made once: what the user saved under that name stays
+	void mineIsNotReplaced()
+	{
+		WorkflowPresets::use(Kind::Structured);
+		set("lang", QStringLiteral("fr"));
+		QVERIFY(WorkflowPresets::save(WorkflowPresets::mine(), ConfigProfile::choosableParts()));
+		const auto mine = all();
+		WorkflowPresets::use(Kind::FreeDrawing);
+		goBack();
+		QCOMPARE(all(), mine);
+	}
+
+	/// A workflow of the user is every setting, as it was saved
+	void ownRoundTrip()
+	{
+		const auto before = all();
+		WorkflowPresets::use(Kind::Structured);
+		set("lang", QStringLiteral("de"));
+		set("diagrameditor/Xgrid", 7);
+		set("some/list", QStringList{QStringLiteral("a"), QStringLiteral("b")});
+		const auto saved = all();
+		QVERIFY(WorkflowPresets::save(QStringLiteral("Atelier \u00e9t\u00e9"),
+				ConfigProfile::choosableParts()));
+		QVERIFY(WorkflowPresets::saved().contains(QStringLiteral("Atelier \u00e9t\u00e9")));
+
+		set("lang", QStringLiteral("fr"));
+		set("new/key", 1);
+		QSettings().remove(QStringLiteral("some/list"));
+		useOwn(QStringLiteral("Atelier \u00e9t\u00e9"));
+		QCOMPARE(all(), saved);
+		goBack();
+		QCOMPARE(all(), before);
+	}
+
+	/// A ready-made one, then an own one: back is before the first
+	void ownAfterReadyMade()
+	{
+		QVERIFY(WorkflowPresets::save(QStringLiteral("Mine"), ConfigProfile::choosableParts()));
+		set("lang", QStringLiteral("de"));
+		const auto before = all();
+		WorkflowPresets::use(Kind::FreeDrawing);
+		useOwn(QStringLiteral("Mine"));
+		QVERIFY(!get("lang").isValid());
+		goBack();
+		QCOMPARE(all(), before);
+	}
+
+	/// Only settings read at start ask for one
+	void restart()
+	{
+		const QString file = WorkflowPresets::file(QStringLiteral("Mine"));
+		WorkflowPresets::use(Kind::Structured);
+		QVERIFY(WorkflowPresets::save(QStringLiteral("Mine"), ConfigProfile::choosableParts()));
+		QVERIFY(!WorkflowPresets::needsRestart(file));
+		WorkflowPresets::use(Kind::FreeDrawing);
+		QVERIFY(!WorkflowPresets::needsRestart(file));
+		set("shortcuts/some.action", QStringLiteral("Ctrl+9"));
+		QVERIFY(WorkflowPresets::needsRestart(file));
+	}
+
+	/// The projects open and the folders used last are not a workflow's
+	void whereTheUserIsStays()
+	{
+		set("projects/open_at_quit", QStringList{QStringLiteral("old.qet")});
+		set("filedialogs/last_file_dir", QStringLiteral("/old"));
+		QVERIFY(WorkflowPresets::save(QStringLiteral("Mine"), ConfigProfile::choosableParts()));
+		set("projects/open_at_quit", QStringList{QStringLiteral("new.qet")});
+		set("filedialogs/last_file_dir", QStringLiteral("/new"));
+		QVERIFY(!WorkflowPresets::needsRestart(WorkflowPresets::file(QStringLiteral("Mine"))));
+		useOwn(QStringLiteral("Mine"));
+		QCOMPARE(get("projects/open_at_quit").toStringList(), QStringList{QStringLiteral("new.qet")});
+		QCOMPARE(get("filedialogs/last_file_dir").toString(), QStringLiteral("/new"));
+	}
+
+	void names()
+	{
+		for (const char *good : {"Mine", "Client A - 2027", "v1.2"})
+			QVERIFY2(WorkflowPresets::isValidName(QLatin1String(good)), good);
+		for (const char *bad : {"", "../x", "a/b", "a\\b", "a:b", ".x", "x.", "x ", "a?"})
+			QVERIFY2(!WorkflowPresets::isValidName(QLatin1String(bad)), bad);
+		QVERIFY(!WorkflowPresets::save(QStringLiteral("../x"), ConfigProfile::choosableParts()));
+			//A file that is no saved settings is not listed
+		QVERIFY(QDir().mkpath(WorkflowPresets::folder()));
+		QFile other(WorkflowPresets::file(QStringLiteral("other")));
+		QVERIFY(other.open(QIODevice::WriteOnly));
+		other.write("[a]\nb=1\n");
+		other.close();
+		QVERIFY(WorkflowPresets::saved().isEmpty());
 	}
 
 	/// IEC here does what picking it on the New project page does
-	void iecChangesTheLabelsToo()
+	void structuredIsIec()
 	{
-		const QString report = ReportProperties::defaultProperties();
-		const auto side = ConductorProperties::defaultProperties().m_horizontal_alignment;
-		WorkflowPresets::apply(Kind::Structured, Standard::Iec);
+		WorkflowPresets::use(Kind::Structured);
+		QCOMPARE(NewProjectDefaults::fromSettings(QSettings()).drawing_standard, Standard::Iec);
 		QCOMPARE(ReportProperties::defaultProperties(), ReportProperties::iecLabel());
 		QCOMPARE(XRefProperties::defaultProperties().value(QStringLiteral("coil")).masterLabel(),
 			 XRefProperties::iecMasterLabel());
 		QCOMPARE(ConductorProperties::defaultProperties().m_horizontal_alignment, Qt::AlignTop);
-		QCOMPARE(ConductorProperties::defaultProperties().m_vertical_alignment, Qt::AlignLeft);
-
-		WorkflowPresets::apply(Kind::Standard, Standard::AsBefore);
-		QCOMPARE(ReportProperties::defaultProperties(), report);
-		QCOMPARE(ConductorProperties::defaultProperties().m_horizontal_alignment, side);
-	}
-
-	/// Every key IEC writes besides the standard's own is told of
-	void whatIecChangesIsListed()
-	{
-		const auto listed = [](const char *key) {
-			for (const auto &change : WorkflowPresets::changes(Kind::Standard, Standard::Iec))
-				if (change.key == QLatin1String(key)) return true;
-			return false;
-		};
-		QVERIFY(listed("xrefs"));
-		QVERIFY(listed("reports"));
-		QVERIFY(listed("wiretexts-horizontal"));
-		QVERIFY(listed("wiretexts-vertical"));
-			//Of the user's own: not changed, and not listed
-		QSettings settings;
-		settings.setValue(QStringLiteral("diagrameditor/defaultreportlabel"), QStringLiteral("mine"));
-		QVERIFY(!listed("reports"));
-		settings.setValue(QStringLiteral("diagrameditor/defaultconductorhorizontal-alignment"),
-				  QStringLiteral("AlignTop"));
-		QVERIFY(!listed("wiretexts-horizontal"));
-		QVERIFY(listed("wiretexts-vertical"));
-		WorkflowPresets::apply(Kind::Standard, Standard::Iec);
-		QCOMPARE(ReportProperties::defaultProperties(), QStringLiteral("mine"));
-	}
-
-	/// Only the drawing standard differs: not shown as already chosen, and
-	/// picking it proposes its standard
-	void anotherStandardIsNoMatch()
-	{
-		WorkflowPresets::apply(Kind::Standard, Standard::Iec);
-		WorkflowDialog dialog;
-		QVERIFY(!button(dialog, Kind::Standard)->isChecked());
-		button(dialog, Kind::Standard)->click();
-		QCOMPARE(dialog.findChild<QComboBox *>(QStringLiteral("workflowStandard"))->currentText(),
-			 QStringLiteral("As before"));
-		QVERIFY(dialog.findChild<QPushButton *>(QStringLiteral("workflowApply"))->isEnabled());
-	}
-
-	/// The standard chosen by hand stays when another way is picked
-	void aChosenStandardIsKept()
-	{
-		WorkflowDialog dialog;
-		auto *standard = dialog.findChild<QComboBox *>(QStringLiteral("workflowStandard"));
-		button(dialog, Kind::Structured)->click();
-		standard->setCurrentIndex(0);
-		emit standard->activated(0);
-		button(dialog, Kind::PartsDriven)->click();
-		button(dialog, Kind::Structured)->click();
-		QCOMPARE(standard->currentText(), QStringLiteral("As before"));
-	}
-
-	/// Settings loaded from a file are not this computer's to undo
-	void loadingSettingsForgetsTheUndo()
-	{
-		QTemporaryDir dir;
-		QSettings file(dir.filePath(QStringLiteral("p.conf")), QSettings::IniFormat);
-		QSettings live;
-		ConfigProfile::exportTo(live, file);
-		WorkflowPresets::apply(Kind::Structured, Standard::AsBefore);
-		QVERIFY(WorkflowPresets::canUndo());
-		ConfigProfile::importFrom(file, live);
-		QVERIFY(!WorkflowPresets::canUndo());
-	}
-
-	void aSettingChangedSinceStays()
-	{
-		WorkflowPresets::apply(Kind::Structured, Standard::AsBefore);
-		QSettings().setValue(QStringLiteral("check_panel/while_drawing"), false);
-		WorkflowPresets::undo();
-		QVERIFY(QSettings().contains(QStringLiteral("check_panel/while_drawing")));
-		QVERIFY(!QSettings().value(QStringLiteral("check_panel/while_drawing")).toBool());
-		QVERIFY(!QSettings().contains(QStringLiteral("cable/cores_by_role")));
 	}
 
 	/// New projects follow, those open do not
@@ -277,7 +288,7 @@ private slots:
 	{
 		QETProject old;
 		const QByteArray before = old.toXml().toByteArray();
-		WorkflowPresets::apply(Kind::Structured, Standard::Iec);
+		WorkflowPresets::use(Kind::Structured);
 		QCOMPARE(old.toXml().toByteArray(), before);
 		QETProject fresh;
 		QVERIFY(fresh.chainedReports());
@@ -287,53 +298,29 @@ private slots:
 		QCOMPARE(fresh.drawingStandard(), Standard::Iec);
 	}
 
-	/// The undo of this computer goes in no saved configuration
-	void theUndoIsLocal()
-	{
-		WorkflowPresets::apply(Kind::Structured, Standard::AsBefore);
-		int undo_keys = 0;
-		for (const QString &key : QSettings().allKeys())
-			if (key.startsWith(QLatin1String("workflow/"))) {
-				++undo_keys;
-				QVERIFY2(ConfigProfile::isLocalKey(key), qPrintable(key));
-			}
-		QVERIFY(undo_keys > 0);
-	}
-
 	void theWindow()
 	{
 		const auto before = all();
 		{
 			WorkflowDialog dialog;
-			QVERIFY(button(dialog, Kind::Standard)->isChecked());
-			auto *apply = dialog.findChild<QPushButton *>(QStringLiteral("workflowApply"));
-			auto *undo = dialog.findChild<QPushButton *>(QStringLiteral("workflowUndo"));
-			auto *standard = dialog.findChild<QComboBox *>(QStringLiteral("workflowStandard"));
-			auto *list = dialog.findChild<QTreeWidget *>(QStringLiteral("workflowChanges"));
-			QVERIFY(!apply->isEnabled());
-			QVERIFY(!undo->isEnabled());
-
-			button(dialog, Kind::Structured)->click();
-			QCOMPARE(standard->currentText(), QStringLiteral("IEC"));
-			QCOMPARE(list->topLevelItemCount(), 2);
-			QCOMPARE(list->topLevelItem(0)->childCount()
-				 + list->topLevelItem(1)->childCount(), 20);
-			button(dialog, Kind::FreeDrawing)->click();
-			QCOMPARE(standard->currentText(), QStringLiteral("As before"));
-			QCOMPARE(all(), before);
-			dialog.reject();
+			auto *list = dialog.findChild<QListWidget *>(QStringLiteral("workflowList"));
+			QCOMPARE(list->count(), 3);
+			QVERIFY(pick(dialog, WorkflowPresets::name(Kind::PartsDriven)));
+			QVERIFY(dialog.path().isEmpty());
+			QCOMPARE(dialog.kind(), Kind::PartsDriven);
+			QVERIFY(!dialog.findChild<QPushButton *>(QStringLiteral("workflowDelete"))->isEnabled());
 			QCOMPARE(all(), before);
 		}
-		{
-			WorkflowDialog dialog;
-			button(dialog, Kind::PartsDriven)->click();
-			dialog.findChild<QPushButton *>(QStringLiteral("workflowApply"))->click();
-			QCOMPARE(dialog.result(), int(QDialog::Accepted));
-		}
-		WorkflowDialog again;
-		QVERIFY(button(again, Kind::PartsDriven)->isChecked());
-		again.findChild<QPushButton *>(QStringLiteral("workflowUndo"))->click();
-		QCOMPARE(all(), before);
+		WorkflowPresets::use(Kind::PartsDriven);
+		QVERIFY(WorkflowPresets::save(QStringLiteral("Mine"), ConfigProfile::choosableParts()));
+		WorkflowDialog dialog;
+		QCOMPARE(dialog.findChild<QListWidget *>(QStringLiteral("workflowList"))->count(), 5);
+		QVERIFY(pick(dialog, WorkflowPresets::mine()));
+		QVERIFY(pick(dialog, QStringLiteral("Mine")));
+		QCOMPARE(dialog.path(), WorkflowPresets::file(QStringLiteral("Mine")));
+		QVERIFY(dialog.findChild<QPushButton *>(QStringLiteral("workflowDelete"))->isEnabled());
+		QVERIFY(WorkflowPresets::remove(QStringLiteral("Mine")));
+		QCOMPARE(WorkflowPresets::saved(), QStringList{WorkflowPresets::mine()});
 	}
 };
 

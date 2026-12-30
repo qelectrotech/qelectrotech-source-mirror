@@ -23,16 +23,14 @@
 
 #include <QDialog>
 
-class QButtonGroup;
-class QComboBox;
 class QLabel;
+class QListWidget;
 class QPushButton;
-class QTreeWidget;
 
 /**
 	@brief The WorkflowDialog class
-	Settings > Workflow: choose a way of working, see each setting it
-	changes, then apply it or not.
+	Settings > Workflow: the list of saved settings, to use one, save the
+	current settings as one, or delete one of the user's.
 */
 class WorkflowDialog : public QDialog
 {
@@ -41,20 +39,22 @@ class WorkflowDialog : public QDialog
 	public:
 		explicit WorkflowDialog(QWidget *parent = nullptr);
 
-	private:
-		void pick();
-		void showChanges();
-		bool picked() const;
+			/// What was picked: the settings file, empty for one that
+			/// comes with QElectroTech, which is then kind()
+		QString path() const;
 		WorkflowPresets::Kind kind() const;
-		QETProject::DrawingStandard standard() const;
+		QString name() const;
 
-		QButtonGroup *m_kinds;
-		QComboBox *m_standard;
-		QLabel *m_summary;
-		QTreeWidget *m_changes;
-		QPushButton *m_apply;
-		int m_last_kind = -1;
-		bool m_standard_chosen = false;
+	private:
+		void fill(const QString &select = QString());
+		void showPicked();
+		void saveCurrent();
+		void deletePicked();
+		bool isOwn() const;
+
+		QListWidget *m_list;
+		QLabel *m_about;
+		QPushButton *m_use, *m_delete;
 };
 
 #endif // WORKFLOWDIALOG_H

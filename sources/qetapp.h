@@ -108,6 +108,7 @@ class QETApp : public QObject
 		static QETProject *project(const uint &);
 		static int projectId(const QETProject *);
 		static QString configDir();
+		static QString saveWorkflow(QWidget *parent, QString name);
 			/// The user's name for revisions (#2069): the User name
 			/// setting, else systemUserName()
 		static QString userName();
