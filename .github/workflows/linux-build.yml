@@ -134,3 +134,46 @@ jobs:
             *) echo "::error::IPC gate failed -- forwarded files are being opened inside the socket handler again"
                exit 1 ;;
           esac
+
+  without-kf:
+    # The job above and the Windows builds use KDE Frameworks. BUILD_WITH_KF=OFF
+    # takes the classes of sources/ui/nokde instead: a call they lack, as after
+    # #2337, breaks only this build. The program and the tests of those classes
+    # are built; every other test runs in the job above.
+    name: Build without KDE Frameworks
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates build-essential cmake ninja-build git pkg-config \
+            qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools \
+            qt6-pdf-dev libqt6svg6-dev libqt6sql6-sqlite libcups2-dev \
+            libsqlite3-dev fonts-dejavu-core
+
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Configure
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS_DEBUG=-g1 -DCMAKE_CXX_FLAGS_DEBUG=-g1 \
+            -DQT_VERSION_MAJOR=6 \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DBUILD_WITH_KF=OFF
+
+      - name: Build
+        run: |
+          cmake --build build --parallel $(nproc) --target \
+            qelectrotech tst_nokdecolorbutton tst_nokdecolorcombo C_unittests
+
+      - name: Tests of the classes used instead
+        run: |
+          ctest --test-dir build --output-on-failure --no-tests=error \
+            -R '^(tst_nokde|C_unittests)'
