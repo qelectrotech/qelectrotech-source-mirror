@@ -408,17 +408,35 @@ QString CableTypeList::designation(const CableTypeRecord &record)
 	Return the cable type name for a record. In unified material-list
 	mode, "description" holds the cable designation/description (avoiding
 	duplication with the article number in "designation"), falling back
-	to "designation" when "description" is empty.
+	to "designation" when "description" is empty. With the setting
+	typeIsPartNumber() the maker's part number goes
+	first, when the line has one.
 */
 QString CableTypeList::typeName(const CableTypeRecord &record, bool unified)
 {
 	if (unified) {
+		if (typeIsPartNumber()) {
+			const QString part = manufacturerReference(record).trimmed();
+			if (!part.isEmpty()) {
+				return part;
+			}
+		}
 		const QString desc = record.value(QStringLiteral("description")).trimmed();
 		if (!desc.isEmpty()) {
 			return desc;
 		}
 	}
 	return record.value(QStringLiteral("designation")).trimmed();
+}
+
+bool CableTypeList::typeIsPartNumber()
+{
+	return QSettings().value(QStringLiteral("cable/type_is_part_number"), false).toBool();
+}
+
+void CableTypeList::setTypeIsPartNumber(bool part_number)
+{
+	QSettings().setValue(QStringLiteral("cable/type_is_part_number"), part_number);
 }
 
 /**

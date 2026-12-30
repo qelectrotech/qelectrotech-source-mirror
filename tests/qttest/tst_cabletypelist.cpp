@@ -336,6 +336,19 @@ class tst_cabletypelist : public QObject
 		QCOMPARE(CableTypeList::typeName(rec, true), QStringLiteral("OLFLEX 110 CY 7G2,5"));
 		QCOMPARE(CableTypeList::typeName(rec, false), QStringLiteral("LAPP.1121346"));
 
+			//By its part number with the setting, when it has one
+		rec.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("1121346"));
+		QCOMPARE(CableTypeList::typeName(rec, true), QStringLiteral("OLFLEX 110 CY 7G2,5"));
+		CableTypeList::setTypeIsPartNumber(true);
+		const auto part_name = CableTypeList::typeName(rec, true);
+		const auto own_file = CableTypeList::typeName(rec, false);
+		rec.setValue(QStringLiteral("manufacturer_reference"), QString());
+		const auto no_part = CableTypeList::typeName(rec, true);
+		CableTypeList::setTypeIsPartNumber(false);
+		QCOMPARE(part_name, QStringLiteral("1121346"));
+		QCOMPARE(own_file, QStringLiteral("LAPP.1121346"));
+		QCOMPARE(no_part, QStringLiteral("OLFLEX 110 CY 7G2,5"));
+
 		QTemporaryDir dir;
 		QVERIFY(dir.isValid());
 		const QString cable_path = dir.filePath(QStringLiteral("cables.csv"));

@@ -30,6 +30,7 @@ namespace {
 	const QString plant_key          = QStringLiteral("diagrameditor/defaultplantlocationinherited");
 	const QString sides_key          = QStringLiteral("diagrameditor/defaultterminalsides");
 	const QString wires_key          = QStringLiteral("diagrameditor/defaultnumberwires");
+	const QString cables_key         = QStringLiteral("diagrameditor/defaultnumbercables");
 	const QString designation_key    = QStringLiteral("diagrameditor/defaultdesignationdisplay");
 	const QString standard_key       = QStringLiteral("diagrameditor/defaultdrawingstandard");
 
@@ -74,6 +75,7 @@ NewProjectDefaults NewProjectDefaults::fromSettings(const QSettings &settings)
 	d.plant_and_location_inherited = settings.value(plant_key, d.plant_and_location_inherited).toBool();
 	d.terminal_sides = settings.value(sides_key, d.terminal_sides).toBool();
 	d.number_wires = settings.value(wires_key, d.number_wires).toBool();
+	d.number_cables = settings.value(cables_key, d.number_cables).toBool();
 	d.designation_display = designationFromName(settings.value(designation_key).toString());
 	d.drawing_standard = QETProject::drawingStandardFromName(settings.value(standard_key).toString());
 	return d;
@@ -92,6 +94,7 @@ void NewProjectDefaults::toSettings(QSettings &settings) const
 	write(settings, plant_key, plant_and_location_inherited, built.plant_and_location_inherited);
 	write(settings, sides_key, terminal_sides, built.terminal_sides);
 	write(settings, wires_key, number_wires, built.number_wires);
+	write(settings, cables_key, number_cables, built.number_cables);
 	write(settings, designation_key, designationName(designation_display),
 		  designationName(built.designation_display));
 	write(settings, standard_key, QETProject::drawingStandardName(drawing_standard),

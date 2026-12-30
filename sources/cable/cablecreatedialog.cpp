@@ -567,7 +567,10 @@ void CableCreateDialog::loadTypeFile()
 				}
 			}
 			else if (unified && legacy_row < 0
-				&& CableTypeList::designation(record).trimmed() == m_change->type()) {
+				&& (CableTypeList::designation(record).trimmed() == m_change->type()
+						//Named the other way (typeIsPartNumber())
+					|| record.value(QStringLiteral("description")).trimmed() == m_change->type()
+					|| CableTypeList::manufacturerReference(record).trimmed() == m_change->type())) {
 				// Cables placed before switching to unified mode may still hold
 				// the old designation (article number) as their type text.
 				legacy_row = row;

@@ -40,6 +40,8 @@ struct NewProjectDefaults
 	bool terminal_sides = false;
 		///New wires are numbered 1, 2, 3... (WireNumberPattern::oneCount())
 	bool number_wires = false;
+		///New cables are numbered W1, W2, W3...
+	bool number_cables = false;
 	QETProject::DesignationDisplay designation_display = QETProject::DesignationDisplay::Label;
 	QETProject::DrawingStandard drawing_standard = QETProject::DrawingStandard::AsBefore;
 

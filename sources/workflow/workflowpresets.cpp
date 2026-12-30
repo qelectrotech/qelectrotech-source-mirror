@@ -109,6 +109,8 @@ namespace {
 			false, false, true, true},
 		{"cable/cores_by_role",
 			false, false, true, true},
+		{"cable/type_is_part_number",
+			false, false, false, true},
 		{"cable-management/use-material-list",
 			false, false, false, true},
 		{"diagrameditor/conductor_properties_panel",
@@ -180,6 +182,7 @@ namespace {
 				d.plant_and_location_inherited = true;
 				d.terminal_sides = true;
 				d.number_wires = true;
+				d.number_cables = true;
 				break;
 		}
 		return d;
