@@ -128,6 +128,8 @@ class PlaceLabelPartDialog : public QDialog
 			/// @p given is the part @p symbol was placed as and has already
 		static void askFor(Element *symbol, QWidget *parent = nullptr,
 						   const MaterialRecord &given = MaterialRecord());
+		static void askForRow(const QList<QPointer<Element>> &symbols, QWidget *parent = nullptr,
+							  const MaterialRecord &given = MaterialRecord());
 
 	private:
 		static void giveSides(Element *symbol);

@@ -1000,6 +1000,40 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 }
 
 /**
+	Ask the label and the part of the first of @p symbols, placed together
+	in a row: the others are given the same part, and each the next free
+	label. One undo step for all. Cancel leaves them as they were placed.
+*/
+void PlaceLabelPartDialog::askForRow(const QList<QPointer<Element>> &symbols, QWidget *parent,
+									 const MaterialRecord &given)
+{
+	Element *first = symbols.value(0);
+	if (!first || !first->diagram()) return;
+	if (symbols.size() == 1) {
+		askFor(first, parent, given);
+		return;
+	}
+	QPointer<Diagram> diagram = first->diagram();
+	PlaceLabelPartDialog dialog(first, parent);
+	if (!given.values.isEmpty()) dialog.setRecord(given);
+	if (dialog.exec() != QDialog::Accepted || !diagram) return;
+		//A part the symbols have already is not given twice
+	const MaterialRecord part = !given.values.isEmpty() && dialog.record() == given
+			? MaterialRecord() : dialog.record();
+	diagram->undoStack().beginMacro(QObject::tr("Set the label and the part"));
+	QList<QPointer<Element>> placed;
+	for (const QPointer<Element> &symbol : symbols) {
+		if (!symbol || symbol->diagram() != diagram) continue;
+		const QString label = placed.isEmpty() && symbol == symbols.first()
+				? dialog.label() : proposedLabel(symbol);
+		placed << applyAndPush(symbol, label, part, nullptr, dialog.moreParts());
+	}
+	diagram->undoStack().endMacro();
+	for (const QPointer<Element> &symbol : std::as_const(placed))
+		if (symbol && asksDeviceType(symbol)) DeviceTypeChooser::askFor(symbol, parent);
+}
+
+/**
 	@return whether the device type question is still to be asked for
 	@p symbol: its project follows the device types, it is a master and
 	has no type yet (a part may have brought one)

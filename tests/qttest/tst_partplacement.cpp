@@ -110,6 +110,7 @@ class tst_partplacement : public QObject
 		void takenTerminalIsAsked();
 		void unknownPartIsAsked();
 		void placedTerminalHasItsSides();
+		void aRowIsAskedOnce();
 		void contactReadsTheOtherWayRound();
 		void ordersAddUpTheParts();
 		void partOnThePanel();
@@ -1231,6 +1232,71 @@ void tst_partplacement::placedTerminalHasItsSides()
 
 	project.setTerminalSides(false);
 	QCOMPARE(sides(place(4)), none);
+}
+
+	/// Three terminals dragged across three lines: one window, one part,
+	/// three labels, and a wire to each
+void tst_partplacement::aRowIsAskedOnce()
+{
+	Diagram *folio = QetAppTest::diagram();
+	QETProject *project = folio->project();
+	QVERIFY(project->autoConductor());
+	QList<Element *> above;
+	for (int i = 0 ; i < 3 ; ++i) {
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://pp_one.elmt")), QPointF(100, 100));
+		click(folio, QPointF(200 + 100 * i, 100));
+		folio->clearEventInterface();
+	}
+	above = placed(folio);
+	QCOMPARE(above.size(), 3);
+
+	AutoConnect::setDragPlacesWithAutoConductor(true);
+	QetSettings::setAskLabelAndPartPlacingSymbol(true);
+	const auto off = qScopeGuard([]() {
+		AutoConnect::setDragPlacesWithAutoConductor(false);
+		QetSettings::setAskLabelAndPartPlacingSymbol(false);
+	});
+	int asked = 0;
+	QTimer timer;
+	QObject::connect(&timer, &QTimer::timeout, &timer, [&asked]() {
+		if (auto *dialog = qobject_cast<PlaceLabelPartDialog *>(QApplication::activeModalWidget())) {
+			++asked;
+			dialog->setLabel(QStringLiteral("X5:1"));
+			dialog->setPart(QStringLiteral("NOTYPE"));
+			dialog->accept();
+		}
+	});
+	timer.start(10);
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_through.elmt")), QPointF(100, 100));
+	auto *event = qobject_cast<DiagramEventAddElement *>(folio->eventInterface());
+	QVERIFY(event && event->isRunning());
+	const auto mouse = [event](QEvent::Type type, const QPointF &pos) {
+		QGraphicsSceneMouseEvent m(type);
+		m.setScenePos(pos);
+		m.setButton(type == QEvent::GraphicsSceneMouseMove ? Qt::NoButton : Qt::LeftButton);
+		m.setButtons(type == QEvent::GraphicsSceneMouseRelease ? Qt::NoButton : Qt::LeftButton);
+		if (type == QEvent::GraphicsSceneMousePress) event->mousePressEvent(&m);
+		else if (type == QEvent::GraphicsSceneMouseMove) event->mouseMoveEvent(&m);
+		else event->mouseReleaseEvent(&m);
+	};
+	mouse(QEvent::GraphicsSceneMousePress, QPointF(180, 300));
+	mouse(QEvent::GraphicsSceneMouseMove, QPointF(500, 300));
+	mouse(QEvent::GraphicsSceneMouseRelease, QPointF(500, 300));
+	folio->clearEventInterface();
+	QTRY_COMPARE(asked, 1);
+	QTest::qWait(50);
+	QCOMPARE(asked, 1);
+	QStringList labels;
+	for (Element *element : placed(folio)) {
+		if (above.contains(element)) continue;
+		labels << info(element, QETInformation::ELMT_LABEL);
+		QCOMPARE(info(element, QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("NOTYPE"));
+	}
+	labels.sort();
+	QCOMPARE(labels, QStringList({QStringLiteral("X5:1"), QStringLiteral("X5:2"), QStringLiteral("X5:3")}));
+	QCOMPARE(folio->conductors().size(), 3);
 }
 
 	/// The numbers of a contact swapped by hand: 14 13 is still the

@@ -80,6 +80,8 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/ask_unknown_part",
 			false, false, false, true},
+		{"diagrameditor/drag_places_auto_conductor",
+			false, false, false, true},
 		{"diagrameditor/terminals_placed_with_sides",
 			false, false, false, true},
 		{"diagrameditor/terminals_join_strip_of_label",
