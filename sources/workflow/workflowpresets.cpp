@@ -30,6 +30,7 @@
 #include <QDir>
 #include <QMetaEnum>
 #include <QRegularExpression>
+#include <QTemporaryDir>
 #include <QSettings>
 
 #include <algorithm>
@@ -194,6 +195,20 @@ namespace {
 		if (!stored) settings.remove(help_lines_key);
 	}
 
+	/// False for a file that is damaged: loading it would remove settings
+	/// it no longer lists. Read from a copy: QSettings keeps a file it has
+	/// read, and only tells the first time that it is damaged.
+	bool isUsable(const QString &path)
+	{
+		const QTemporaryDir dir;
+		const QString copy = dir.filePath(QStringLiteral("copy.conf"));
+		if (!QFile::copy(path, copy)) return false;
+		const QSettings file(copy, QSettings::IniFormat);
+		return file.status() == QSettings::NoError
+			&& ConfigProfile::isProfile(file)
+			&& !ConfigProfile::partsOf(file).isEmpty();
+	}
+
 	/// The first time a workflow is used, the user's settings become one
 	/// too, to go back to. An ordinary one: it can be replaced or deleted.
 	bool keepMine()
@@ -308,8 +323,7 @@ QStringList WorkflowPresets::saved()
 			//The filter takes .CONF too, which file() would not find
 		if (info.suffix() == QLatin1String("conf")
 			&& isValidName(info.completeBaseName())
-			&& ConfigProfile::isProfile(QSettings(info.filePath(),
-						       QSettings::IniFormat)))
+			&& isUsable(info.filePath()))
 			names << info.completeBaseName();
 	return names;
 }
@@ -372,6 +386,17 @@ bool WorkflowPresets::needsRestart(const QString &path)
 }
 
 /**
+	@brief WorkflowPresets::canUse
+	Save the user's settings if they are not yet
+	@return true when use(@p path) will work, to know before closing
+	anything
+*/
+bool WorkflowPresets::canUse(const QString &path)
+{
+	return isUsable(path) && keepMine();
+}
+
+/**
 	@brief WorkflowPresets::use
 	Load the settings file @p path, a workflow of the user
 	@return false, with nothing changed, when it cannot be read or the
@@ -379,8 +404,8 @@ bool WorkflowPresets::needsRestart(const QString &path)
 */
 bool WorkflowPresets::use(const QString &path)
 {
+	if (!canUse(path)) return false;
 	const QSettings source(path, QSettings::IniFormat);
-	if (!ConfigProfile::isProfile(source) || !keepMine()) return false;
 	QSettings live;
 	ConfigProfile::importFrom(source, live);
 	refreshHelpLines(live);

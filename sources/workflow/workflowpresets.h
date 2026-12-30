@@ -60,6 +60,7 @@ namespace WorkflowPresets
 	bool remove(const QString &name);
 
 	bool needsRestart(const QString &path);
+	bool canUse(const QString &path);
 	bool use(const QString &path);
 }
 

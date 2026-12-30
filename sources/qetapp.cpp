@@ -2801,6 +2801,8 @@ void QETApp::chooseWorkflow()
 			: tr("Your current settings are first saved as “%1”, so "
 			     "that you can go back.")
 			  .arg(WorkflowPresets::mine()));
+	question << tr("Options kept in a project, such as automatic wires, "
+		       "change for new projects only.");
 	if (restart)
 		question << tr("QElectroTech will then close. Start it again to "
 			       "use the new settings.");
@@ -2808,21 +2810,23 @@ void QETApp::chooseWorkflow()
 	if (QET::QetMessageBox::question(parent_widget, title,
 			question.join(QStringLiteral("\n\n")),
 			QMessageBox::Yes | QMessageBox::No,
-			QMessageBox::Yes) != QMessageBox::Yes) return;
+			QMessageBox::No) != QMessageBox::Yes) return;
 
+	bool used = path.isEmpty() || WorkflowPresets::canUse(path);
 		//As in importConfiguration(): once every editor is closed, so
 		//that none saves its settings over the new ones
-	if (restart && !closeEveryEditor()) return;
-	const bool used = path.isEmpty() ? WorkflowPresets::use(dialog.kind())
-					 : WorkflowPresets::use(path);
-	if (!used)
-		QET::QetMessageBox::critical(restart ? nullptr : parent_widget,
-				title, tr("“%1” could not be used. Your settings "
-				"are unchanged.").arg(dialog.name()));
-	if (restart) {
+	if (used && restart && !closeEveryEditor()) return;
+	if (used)
+		used = path.isEmpty() ? WorkflowPresets::use(dialog.kind())
+				      : WorkflowPresets::use(path);
+	if (!used) {
+		QET::QetMessageBox::critical(parent_widget, title,
+				tr("“%1” could not be used. Your settings are "
+				   "unchanged.").arg(dialog.name()));
+	} else if (restart) {
 		QET::loadCustomColors();
 		qApp->quit();
-	} else if (used) {
+	} else {
 		settingsChosen();
 	}
 }
@@ -2884,7 +2888,8 @@ QString partLabel(ConfigProfile::Part part)
 	with.
 	@return the parts chosen, or an empty list if the user cancelled
 */
-QList<ConfigProfile::Part> choosePartsToSave(QWidget *parent, QString *name = nullptr)
+QList<ConfigProfile::Part> choosePartsToSave(QWidget *parent,
+		QString *name = nullptr)
 {
 	QDialog dialog(parent);
 	dialog.setWindowTitle(QETApp::tr("Save settings as...", "dialog title"));
@@ -2900,10 +2905,17 @@ QList<ConfigProfile::Part> choosePartsToSave(QWidget *parent, QString *name = nu
 	}
 	layout->addWidget(new QLabel(QETApp::tr("Settings to save:"), &dialog));
 
+		//A workflow saved again keeps the parts it was saved with
+	QList<ConfigProfile::Part> ticked = ConfigProfile::choosableParts();
+	if (name && QFile::exists(WorkflowPresets::file(*name)))
+		ticked = ConfigProfile::partsOf(QSettings(
+				WorkflowPresets::file(*name),
+				QSettings::IniFormat));
+
 	QMap<ConfigProfile::Part, QCheckBox *> boxes;
 	for (ConfigProfile::Part part : ConfigProfile::choosableParts()) {
 		auto *box = new QCheckBox(partLabel(part), &dialog);
-		box->setChecked(true);
+		box->setChecked(ticked.contains(part));
 		layout->addWidget(box);
 		boxes.insert(part, box);
 	}
@@ -2932,7 +2944,8 @@ QList<ConfigProfile::Part> choosePartsToSave(QWidget *parent, QString *name = nu
 						name_edit->text().trimmed())));
 	};
 	if (name_edit) {
-		QObject::connect(name_edit, &QLineEdit::textChanged, &dialog, update_ok);
+		QObject::connect(name_edit, &QLineEdit::textChanged,
+				&dialog, update_ok);
 		update_ok();
 	}
 	for (QCheckBox *box : std::as_const(boxes)) {

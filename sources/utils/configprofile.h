@@ -78,6 +78,7 @@ namespace ConfigProfile
 			|| key == QLatin1String("projects/open_at_quit")
 			|| key.startsWith(QLatin1String("projects/folio_at_quit"))
 			|| key.startsWith(QLatin1String("filedialogs/last_"))
+			|| key == QLatin1String("elementeditor/image_dir")
 			|| key == marker_key
 			|| key == parts_key;
 	}

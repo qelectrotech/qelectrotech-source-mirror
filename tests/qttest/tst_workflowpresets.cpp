@@ -198,6 +198,43 @@ private slots:
 		QVERIFY(!WorkflowPresets::use(QStringLiteral("/nowhere.conf")));
 	}
 
+	/// A damaged file is not listed, and does not touch the settings
+	void damagedFiles()
+	{
+		QVERIFY(QDir().mkpath(WorkflowPresets::folder()));
+		set("lang", QStringLiteral("de"));
+		const auto before = all();
+		const auto write = [](const QString &name, const QByteArray &text) {
+			QFile file(WorkflowPresets::file(name));
+			return file.open(QIODevice::WriteOnly) && file.write(text) > 0;
+		};
+		QVERIFY(write(QStringLiteral("broken"),
+			"[qelectrotech-configuration]\nformat=1\n[diagrameditor\nXgr"));
+		QVERIFY(write(QStringLiteral("unknown"),
+			"[qelectrotech-configuration]\nformat=2\nparts=nothing\n"));
+			//Twice: QSettings tells of the damage once only
+		QVERIFY(WorkflowPresets::saved().isEmpty());
+		QVERIFY(WorkflowPresets::saved().isEmpty());
+		for (const char *name : {"broken", "unknown"}) {
+			QVERIFY2(!WorkflowPresets::canUse(WorkflowPresets::file(QLatin1String(name))), name);
+			QVERIFY2(!WorkflowPresets::use(WorkflowPresets::file(QLatin1String(name))), name);
+		}
+		QCOMPARE(all(), before);
+	}
+
+	/// Some parts only: the others stay
+	void ownOfSomeParts()
+	{
+		set("diagrameditor/defaultcols", 9);
+		QVERIFY(WorkflowPresets::save(QStringLiteral("Company"), {Part::NewProject}));
+		set("diagrameditor/defaultcols", 12);
+		set("lang", QStringLiteral("fr"));
+		QVERIFY(!WorkflowPresets::needsRestart(WorkflowPresets::file(QStringLiteral("Company"))));
+		useOwn(QStringLiteral("Company"));
+		QCOMPARE(get("diagrameditor/defaultcols").toInt(), 9);
+		QCOMPARE(get("lang").toString(), QStringLiteral("fr"));
+	}
+
 	/// It is made once: what the user saved under that name stays
 	void mineIsNotReplaced()
 	{
