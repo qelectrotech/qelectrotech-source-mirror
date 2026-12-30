@@ -249,11 +249,24 @@ private slots:
 		QVERIFY(QFile::copy(WorkflowPresets::file(QStringLiteral("Keys")),
 				    WorkflowPresets::file(WorkflowPresets::mine())));
 		QVERIFY(!WorkflowPresets::hasMine());
+		QCOMPARE(WorkflowPresets::saved(), QStringList{QStringLiteral("Keys")});
+		QVERIFY(!WorkflowPresets::use(WorkflowPresets::file(WorkflowPresets::mine())));
 		set("cable/cores_by_role", true);
 		const auto before = all();
 		QVERIFY(WorkflowPresets::use(Kind::FreeDrawing));
 		goBack();
 		QCOMPARE(all(), before);
+	}
+
+	/// One file whatever the language, shown under its translated name
+	void mineIsOneFile()
+	{
+		WorkflowPresets::use(Kind::Structured);
+		QCOMPARE(QDir(WorkflowPresets::folder()).entryList(QDir::Files),
+			 QStringList{QStringLiteral("my-settings.conf")});
+		QCOMPARE(WorkflowPresets::saved(), QStringList{WorkflowPresets::mine()});
+		QVERIFY(WorkflowPresets::remove(WorkflowPresets::mine()));
+		QVERIFY(WorkflowPresets::saved().isEmpty());
 	}
 
 	/// What windows note while they are used asks for no restart

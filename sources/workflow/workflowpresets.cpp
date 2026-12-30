@@ -40,6 +40,8 @@ using LabelShows = QETProject::DesignationDisplay;
 using Standard = QETProject::DrawingStandard;
 
 namespace {
+	/// The file of mine(), the same in every language
+	const QString mine_file = QStringLiteral("my-settings");
 	const QString help_lines_key =
 			QStringLiteral("diagrameditor/terminal_help_lines");
 
@@ -300,7 +302,8 @@ QString WorkflowPresets::mine()
 
 bool WorkflowPresets::isMine(const QString &name)
 {
-	return !name.compare(mine(), Qt::CaseInsensitive);
+	return !name.compare(mine(), Qt::CaseInsensitive)
+		|| !name.compare(mine_file, Qt::CaseInsensitive);
 }
 
 bool WorkflowPresets::hasMine()
@@ -332,12 +335,15 @@ QStringList WorkflowPresets::saved()
 			&& isValidName(info.completeBaseName())
 			&& isUsable(info.filePath()))
 			names << info.completeBaseName();
+		//One of some parts only is no way back: see hasMine()
+	if (names.removeAll(mine_file) && hasMine()) names.prepend(mine());
 	return names;
 }
 
 QString WorkflowPresets::file(const QString &name)
 {
-	return folder() + QLatin1Char('/') + name + QStringLiteral(".conf");
+	return folder() + QLatin1Char('/') + (isMine(name) ? mine_file : name)
+			+ QStringLiteral(".conf");
 }
 
 /**
@@ -350,7 +356,7 @@ bool WorkflowPresets::isValidName(const QString &name)
 			"[\\\\/:*?\"<>|\\x00-\\x1f]|^[. ]|[. ]$"
 			"|^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\\.|$)"),
 			QRegularExpression::CaseInsensitiveOption);
-	return !name.isEmpty() && name.size() <= 100
+	return !name.isEmpty() && name.toUtf8().size() <= 200
 			&& !name.contains(refused);
 }
 
@@ -434,6 +440,8 @@ bool WorkflowPresets::needsRestart(const QString &path)
 */
 bool WorkflowPresets::canUse(const QString &path)
 {
+		//keepMine() would save over it
+	if (path == file(mine()) && !hasMine()) return false;
 	return isUsable(path) && keepMine();
 }
 
