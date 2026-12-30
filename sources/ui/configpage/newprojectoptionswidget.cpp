@@ -19,6 +19,7 @@
 #include "newprojectoptionswidget.h"
 
 #include "projectconfigpages.h"
+#include "qetdiagrameditor.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -37,7 +38,8 @@ NewProjectOptionsWidget::NewProjectOptionsWidget(const NewProjectDefaults &defau
 	QWidget(parent)
 {
 	auto *intro = new QLabel(tr("New projects start with these options. Projects you already have "
-								"do not change: each keeps its own, in its Project properties."));
+								"do not change, and a project made from a template takes those of "
+								"the template."));
 	intro->setWordWrap(true);
 
 	m_drawing_standard_cb = new QComboBox();
@@ -83,10 +85,11 @@ NewProjectOptionsWidget::NewProjectOptionsWidget(const NewProjectDefaults &defau
 	m_designation_display_cb->setCurrentIndex(qMax(0, m_designation_display_cb->findData(
 			static_cast<int>(defaults.designation_display))));
 
-	m_auto_conductor_cb = new QCheckBox(tr("Create conductors automatically"));
+	m_auto_conductor_cb = new QCheckBox(QETDiagramEditor::tr(
+			"Automatic creation conductor (s)", "Tool tip of auto conductor"));
 	m_auto_conductor_cb->setObjectName(QStringLiteral("autoConductor"));
-	m_auto_conductor_cb->setToolTip(tr("Terminals placed in line are joined by a wire. In an open project, "
-			"the Project menu switches it on and off."));
+	m_auto_conductor_cb->setToolTip(tr("Terminals placed in line are joined by a wire. "
+			"In an open project, the Project menu switches it on and off."));
 	m_auto_conductor_cb->setChecked(defaults.auto_conductor);
 
 	m_plant_location_cb = new QCheckBox(ProjectMainConfigPage::tr(
