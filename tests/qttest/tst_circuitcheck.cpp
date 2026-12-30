@@ -843,6 +843,19 @@ class tst_circuitcheck : public QObject
 			QVERIFY(fixOf(next).isEmpty());
 			QVERIFY(!fixOf(one).isEmpty());
 			QVERIFY(!fixOf(other).isEmpty());
+				// a star which has one already still takes the other
+			ProjectCheck::Finding finding;
+			ProjectCheck::Place place;
+			place.item = one;
+			finding.places << place;
+			QVERIFY(!CheckFixes::apply(&project, ProjectCheck::Kind::OpenWireEnds, finding).isEmpty());
+			QVERIFY(!next->isFree());
+			QVERIFY(!fixOf(other).isEmpty());
+			finding.places.first().item = other;
+			QVERIFY(!CheckFixes::apply(&project, ProjectCheck::Kind::OpenWireEnds, finding).isEmpty());
+			QCOMPARE(next->linkedElements().size(), 2);
+			QVERIFY(next->linkedElements().contains(one));
+			QVERIFY(next->linkedElements().contains(other));
 		}
 
 		/// A coil with no label that follows an element numbering is given
