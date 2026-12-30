@@ -522,6 +522,7 @@ void ProjectMainConfigPage::initWidgets()
 	m_plant_location_cb = new QCheckBox(tr("Elements without their own plant or location show those of "
 										   "their structure box or folio",
 										   "checkbox label"));
+	m_plant_location_cb -> setObjectName(QStringLiteral("plantAndLocationInherited"));
 	m_plant_location_cb -> setToolTip(tr("The variables %{plant} and %{location} of an element that has none of "
 										 "its own give the plant and location of the structure box around it, "
 										 "else of its folio, as %{structure_id_full} does. Uncheck to show only "

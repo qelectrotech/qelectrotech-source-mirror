@@ -34,6 +34,7 @@
 #include <ui/titleblockpropertieswidget.h>
 #include <ui/xrefpropertieswidget.h>
 #include "guidespropertieswidget.h"
+#include "newprojectoptionswidget.h"
 #include <autoNum/numerotationcontext.h>
 #include <autoNum/ui/selectautonumw.h>
 #include <QFont>
@@ -272,6 +273,15 @@ NewDiagramPage::NewDiagramPage(QETProject *project,
 	tab_widget -> addTab (m_gpw,          tr("Guides"));
 	tab_widget -> addTab (m_ptw,          tr("Potential types"));
 
+		//The options of a new project, for the application's defaults only:
+		//a project has them in its properties (General page)
+	if (!m_project) {
+		m_options_widget = new NewProjectOptionsWidget(NewProjectDefaults::fromSettings(settings));
+		connect(m_options_widget, &NewProjectOptionsWidget::drawingStandardChosen,
+				this, &NewDiagramPage::setDrawingStandard);
+		tab_widget -> addTab (m_options_widget, tr("Options"));
+	}
+
 	// add auto-numbering tab only for global settings (not per project)
 	if (!m_project) {
 		QWidget *autonum_widget = new QWidget();
@@ -413,6 +423,9 @@ void NewDiagramPage::applyConf()
 		// configuration profile, see ConfigProfile::partOf())
 		settings.setValue(QStringLiteral("diagrameditor/defaultterminallabelling"),
 						  m_terminal_label_split_rb -> isChecked());
+
+		// The options a new project starts with (Options tab)
+		m_options_widget -> defaults().toSettings(settings);
 
 		// The potential types every new project starts with, kept as the
 		// project keeps them, one key holding the whole XML. Written only

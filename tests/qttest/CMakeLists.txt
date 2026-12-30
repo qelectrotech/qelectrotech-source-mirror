@@ -870,6 +870,9 @@ qet_add_app_test(tst_terminaljoin tst_terminaljoin.cpp)
 # The internal and the external side of a terminal, a project option off by
 # default: the Side column, the terminal list and both plans.
 qet_add_app_test(tst_terminalsides tst_terminalsides.cpp)
+# The options a new project starts with, chosen in Configure QElectroTech >
+# New project > Options (discussion #2351).
+qet_add_app_test(tst_newprojectdefaults tst_newprojectdefaults.cpp)
 qet_add_app_test(tst_jointerminaldialog tst_jointerminaldialog.cpp)
 # A copy of a conductor definition keeps the point its right-aligned texts
 # stand on, as a copy of a folio report does.

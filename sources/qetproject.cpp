@@ -63,6 +63,7 @@
 #include "qetinformation.h"
 #include "qetversion.h"
 #include "undocommand/adddiagramcommand.h"
+#include "project/newprojectdefaults.h"
 #include "utils/previousversions.h"
 #include "utils/qetsettings.h"
 
@@ -141,6 +142,24 @@ m_project_properties_handler{this}
 	m_bridges_join_potential = settings.value(
 				QStringLiteral("project/bridges-join-potential"),
 				false).toBool();
+
+		//The other options the settings chose for new projects (Configure
+		//QElectroTech > New project > Options), as they always were when
+		//the settings say nothing. A project read keeps what its file says
+	const NewProjectDefaults defaults = NewProjectDefaults::fromSettings(settings);
+	m_auto_conductor = defaults.auto_conductor;
+	m_follow_device_types = defaults.follow_device_types;
+	m_contacts_follow_id = defaults.contacts_follow_id;
+		//Made in init(), with the option still off
+	m_waiting_contacts->readDevices();
+	m_plant_location_inherited = defaults.plant_and_location_inherited;
+	m_terminal_sides = defaults.terminal_sides;
+	m_designation_display = defaults.designation_display;
+	if (defaults.drawing_standard != DrawingStandard::AsBefore) {
+		m_project_properties.addValue(drawingStandardKey(),
+				drawingStandardName(defaults.drawing_standard));
+		refreshScaleCache();
+	}
 
 		//A new project draws its definition marks the way the last
 		//customized drawing chose it for new projects (the "Use for
@@ -7397,11 +7416,16 @@ namespace {
 		/// The project property holding the drawing standard: in the
 		/// project's properties so that an older QElectroTech keeps it when
 		/// it saves the project (#1289 rule 4)
-	const QString drawing_standard_key = QStringLiteral("drawing_standard");
+	const QString drawing_standard_key = QETProject::drawingStandardKey();
 		/// The project property holding the drawing scale, kept the same way
 	const QString scale_key = QETProject::drawingScaleKey();
 		/// The project property holding the module M, kept the same way
 	const QString module_key = QETProject::drawingModuleKey();
+}
+
+QString QETProject::drawingStandardKey()
+{
+	return QStringLiteral("drawing_standard");
 }
 
 QString QETProject::drawingScaleKey()
