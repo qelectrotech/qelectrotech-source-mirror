@@ -23,6 +23,7 @@
 */
 #include "qetapptest.h"
 
+#include "autoNum/wirenumberpattern.h"
 #include "conductorproperties.h"
 #include "diagramview.h"
 #include "project/newprojectdefaults.h"
@@ -435,6 +436,20 @@ private slots:
 		QVERIFY(fresh.autoBreakConductor());
 		QVERIFY(fresh.terminalSides());
 		QCOMPARE(fresh.drawingStandard(), Standard::Iec);
+	}
+
+	/// The terminals have sides and the wires one count
+	void partsDrivenNumbersTheWires()
+	{
+		WorkflowPresets::use(Kind::PartsDriven);
+		QETProject fresh;
+		QVERIFY(fresh.terminalSides());
+		QCOMPARE(WireNumberPattern::settings(&fresh), WireNumberPattern::oneCount());
+		QCOMPARE(QetSettings::splitWireNumbers(), QetSettings::SplitWireNumbers::FirstKeeps);
+		WorkflowPresets::use(Kind::Structured);
+		QCOMPARE(QetSettings::splitWireNumbers(), QetSettings::SplitWireNumbers::Keep);
+		QETProject other;
+		QCOMPARE(WireNumberPattern::settings(&other), WireNumberPattern::Settings());
 	}
 
 	void theWindow()

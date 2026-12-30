@@ -25,6 +25,7 @@
 #include "properties/xrefproperties.h"
 #include "qetapp.h"
 #include "qetproject.h"
+#include "utils/qetsettings.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -105,6 +106,18 @@ namespace {
 			false, false, true, true},
 	};
 
+	const QString split_key =
+			QStringLiteral("diagrameditor/split_wire_numbers");
+
+	/// The numbers of a wire cut by a symbol: two potentials, so two
+	/// numbers where the wires are numbered by themselves
+	QetSettings::SplitWireNumbers splitNumbers(Kind kind)
+	{
+		return kind == Kind::PartsDriven
+			? QetSettings::SplitWireNumbers::FirstKeeps
+			: QetSettings::SplitWireNumbers::Keep;
+	}
+
 	/// The options of new projects. Only Structured asks for a drawing
 	/// standard: the others keep the @p current one.
 	NewProjectDefaults projectOptions(Kind kind, Standard current)
@@ -126,6 +139,8 @@ namespace {
 				d.follow_device_types = true;
 				d.contacts_follow_id = true;
 				d.plant_and_location_inherited = true;
+				d.terminal_sides = true;
+				d.number_wires = true;
 				break;
 		}
 		return d;
@@ -265,6 +280,7 @@ QStringList WorkflowPresets::keys()
 {
 	QStringList keys;
 	for (const Row &row : rows) keys << QLatin1String(row.key);
+	keys << split_key;
 	return keys;
 }
 
@@ -283,6 +299,8 @@ bool WorkflowPresets::use(Kind kind)
 		if (live.value(key, row.standard).toBool() != row.value(kind))
 			live.setValue(key, row.value(kind));
 	}
+	if (QetSettings::splitWireNumbers() != splitNumbers(kind))
+		QetSettings::setSplitWireNumbers(splitNumbers(kind));
 	const Standard before =
 			NewProjectDefaults::fromSettings(live).drawing_standard;
 	const NewProjectDefaults then = projectOptions(kind, before);

@@ -23,6 +23,7 @@
 #include <QString>
 
 class Conductor;
+class DiagramContext;
 class QETProject;
 class QUndoCommand;
 
@@ -89,6 +90,8 @@ namespace WireNumberPattern
 
 	Settings settings(QETProject *project);
 	void setSettings(QETProject *project, const Settings &settings);
+	void write(DiagramContext &properties, const Settings &settings);
+	Settings oneCount();
 	bool isKey(const QString &key);
 
 		/// What is written where the fields of a pattern stand
