@@ -156,6 +156,9 @@ void WorkflowDialog::deletePicked()
 			tr("Delete the workflow “%1”?").arg(name()),
 			QMessageBox::Yes | QMessageBox::No,
 			QMessageBox::No) != QMessageBox::Yes) return;
-	WorkflowPresets::remove(name());
+	if (!WorkflowPresets::remove(name()))
+		QET::QetMessageBox::critical(this,
+				tr("Workflow", "window title"),
+				tr("Cannot delete “%1”.").arg(path()));
 	fill();
 }

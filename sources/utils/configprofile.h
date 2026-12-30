@@ -72,6 +72,7 @@ namespace ConfigProfile
 	{
 		return key.endsWith(QLatin1String("/geometry"))
 			|| key.endsWith(QLatin1String("/state"))
+			|| key.endsWith(QLatin1String("splitter_state"))
 			|| key.startsWith(QLatin1String("dialoggeometry/"))
 			|| key.contains(QLatin1String("-recentfiles/"))
 				//Where the user is, not how QElectroTech behaves

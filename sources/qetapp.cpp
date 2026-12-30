@@ -2939,19 +2939,24 @@ QList<ConfigProfile::Part> choosePartsToSave(QWidget *parent,
 					&& !WorkflowPresets::isReadyMade(
 						name_edit->text().trimmed()))));
 	};
-		//A workflow saved again keeps the parts it was saved with
-	auto name_changed = [&boxes, name_edit, update_ok]() {
-		const auto parts = WorkflowPresets::savedParts(
+		//A workflow saved again keeps the parts it was saved with. With
+		//another name typed after, every part is proposed again.
+	auto name_changed = [&boxes, name_edit, update_ok,
+			     from_saved = false]() mutable {
+		auto parts = WorkflowPresets::savedParts(
 				name_edit->text().trimmed());
-		for (auto it = boxes.cbegin() ;
-				!parts.isEmpty() && it != boxes.cend() ; ++it)
-			it.value()->setChecked(parts.contains(it.key()));
+		const bool saved = !parts.isEmpty();
+		if (!saved) parts = ConfigProfile::choosableParts();
+		if (saved || from_saved)
+			for (auto it = boxes.cbegin() ; it != boxes.cend() ; ++it)
+				it.value()->setChecked(parts.contains(it.key()));
+		from_saved = saved;
 		update_ok();
 	};
 	if (name_edit) {
 		QObject::connect(name_edit, &QLineEdit::textChanged,
 				&dialog, name_changed);
-		name_changed();
+		emit name_edit->textChanged(name_edit->text());
 	}
 	for (QCheckBox *box : std::as_const(boxes)) {
 		QObject::connect(box, &QCheckBox::toggled, &dialog, update_ok);
