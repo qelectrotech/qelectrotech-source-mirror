@@ -144,6 +144,7 @@ namespace DuplicateLabels
 	// linked folio reports; terminal-type symbols (terminal blocks, splices,
 	// earth symbols) drawn on one potential are one component. Components
 	// only clash within one place; a linked device is at its master's.
+	// Symbols each drawing another part of one device type are one.
 	// With ComponentRule::SameDesignation, symbols of one label in one place
 	// which nothing links are one component unless their part numbers
 	// differ; terminal blocks still follow their potentials. With

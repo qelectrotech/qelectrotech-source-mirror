@@ -620,6 +620,16 @@ void tst_partplacement::secondSymbolJoinsTheDevice()
 	};
 	QVERIFY(!listed(lamp));
 	QVERIFY(listed(next));
+
+		//One device, until its lamp is drawn twice
+	const auto clashes = [folio]() {
+		return ProjectCheck::run(folio->project(), ProjectCheck::Kind::DuplicateLabels).findings.size();
+	};
+	QCOMPARE(clashes(), 0);
+	PlaceLabelPartDialog::applyAndPush(next, QStringLiteral("S7"), MaterialRecord());
+	QCOMPARE(clashes(), 1);
+	folio->undoStack().undo();
+	QCOMPARE(clashes(), 0);
 	DiagramContext info = button->elementInformations();
 	info.addValue(QETInformation::ELMT_MANUFACTURER_REF, QString());
 	button->setElementInformations(info);
