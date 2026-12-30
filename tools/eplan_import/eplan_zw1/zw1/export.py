@@ -65,7 +65,7 @@ for cid in sorted(C):
     rows.append(row)
 
 with open(f'{OUT}/Verbindungen_aufgeloest.csv', 'w', newline='', encoding='utf-8-sig') as f:
-    w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), delimiter=';'); w.writeheader(); w.writerows(rows)
+    w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ["leer"], delimiter=';'); w.writeheader(); w.writerows(rows)
 
 # Functions
 frows = []
