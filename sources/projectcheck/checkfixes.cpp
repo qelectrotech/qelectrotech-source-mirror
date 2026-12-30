@@ -76,31 +76,64 @@ QString reportKey(Element *report)
 	return wire ? wire->properties().m_function.trimmed() : QString();
 }
 
-	/// A folio report linked to no other: the one free report of the
-	/// other direction, on another folio, with its key
+	/// The number of the wire on @p report, empty when the wire has none:
+	/// "_" is what a new wire says before it is numbered
+QString reportNumber(Element *report)
+{
+	const QList<Terminal *> terminals = report->terminals();
+	if (terminals.isEmpty()) return QString();
+	const Conductor *wire = Conductor::firstWire(terminals.first()->conductors());
+	const QString number = wire ? wire->properties().text.trimmed() : QString();
+	return number == QLatin1String("_") ? QString() : number;
+}
+
+	/// The free reports which @p report can be linked to: of the other
+	/// direction, on another folio, with its key. When none has it, those
+	/// with the number of its wire, unless the keys of the two say
+	/// otherwise; @p by_number says which of the two it was
+QList<Element *> reportPartners(QETProject *project, Element *report, bool *by_number = nullptr)
+{
+	const QString key = reportKey(report), number = reportNumber(report);
+	QList<Element *> of_key, of_number;
+	if (key.isEmpty() && number.isEmpty()) return of_key;
+	const int other_type = report->linkType() == Element::NextReport
+			? Element::PreviousReport : Element::NextReport;
+	for (Diagram *d : project->diagrams()) {
+		if (d == report->diagram()) continue;
+		for (Element *e : d->elements()) {
+			if (e->linkType() != other_type || !e->isFree()
+				|| !LinkElementCommand::reportsShareMedium(report, e)) continue;
+			const QString other_key = reportKey(e);
+			if (!key.isEmpty() && other_key == key) of_key << e;
+			else if ((key.isEmpty() || other_key.isEmpty())
+					 && !number.isEmpty() && reportNumber(e) == number) of_number << e;
+		}
+	}
+	if (by_number) *by_number = of_key.isEmpty();
+	return of_key.isEmpty() ? of_number : of_key;
+}
+
+	/// A folio report linked to no other: the one report it can be linked
+	/// to, when that one can be linked to no other either. A star takes
+	/// several (@sa Element::isReportStar()): others may fit it too
 Plan reportPlan(QETProject *project, Element *report)
 {
 	Plan plan;
 	if (!(report->linkType() & Element::AllReport) || !report->isFree()) return plan;
-	const QString key = reportKey(report);
-	if (key.isEmpty()) return plan;
-	const int other_type = report->linkType() == Element::NextReport
-			? Element::PreviousReport : Element::NextReport;
-	Element *partner = nullptr;
-	int count = 0;
-	for (Diagram *d : project->diagrams()) {
-		if (d == report->diagram()) continue;
-		for (Element *e : d->elements()) {
-			if (e->linkType() != other_type || !e->isFree() || reportKey(e) != key
-				|| !LinkElementCommand::reportsShareMedium(report, e)) continue;
-			partner = e;
-			++count;
-		}
-	}
-	if (count != 1 || !LinkElementCommand::isLinkable(report, partner)) return plan;
-	//: %1 is the key of the reports (a label or a wire function), %2 a folio
-	plan.label = QCoreApplication::translate("CheckFixes", "Link it to the report %1 on folio %2")
-			.arg(key, folioName(partner->diagram()));
+	bool by_number = false;
+	const QList<Element *> partners = reportPartners(project, report, &by_number);
+	if (partners.size() != 1) return plan;
+	Element *partner = partners.first();
+	const QList<Element *> back = reportPartners(project, partner);
+	if (!back.contains(report) || (back.size() > 1 && !partner->isReportStar())) return plan;
+	if (!LinkElementCommand::isLinkable(report, partner)) return plan;
+	plan.label = by_number
+			//: %1 is a wire number, %2 a folio
+			? QCoreApplication::translate("CheckFixes", "Link it to the report of wire %1 on folio %2")
+				.arg(reportNumber(report), folioName(partner->diagram()))
+			//: %1 is the key of the reports (a label or a wire function), %2 a folio
+			: QCoreApplication::translate("CheckFixes", "Link it to the report %1 on folio %2")
+				.arg(reportKey(report), folioName(partner->diagram()));
 	plan.make = [report, partner]() -> QUndoCommand * {
 		auto *command = new LinkElementCommand(report);
 		command->setLink(partner);
