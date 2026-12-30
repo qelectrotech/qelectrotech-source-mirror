@@ -34,6 +34,7 @@ class QHBoxLayout;
 class QListWidget;
 class QListWidgetItem;
 class QSizeGrip;
+class QTimer;
 class QToolButton;
 class QVBoxLayout;
 
@@ -93,6 +94,7 @@ class ElementPickerPopup : public QFrame
 
 		ElementsCollectionWidget *m_source = nullptr;
 		QLineEdit *m_search = nullptr;
+		QTimer *m_search_timer = nullptr;
 		QListView *m_view = nullptr;
 		QStandardItemModel *m_model = nullptr;
 		QLabel *m_hint = nullptr;

@@ -269,12 +269,13 @@ ElementPickerPopup::ElementPickerPopup(ElementsCollectionWidget *source,
 		//Search as you type, after a short idle: shorter than the dock's
 		//500 ms, since the popup is opened and closed in a few seconds, but
 		//the collection is large enough that every keystroke would show.
-	auto *timer = new QTimer(this);
-	timer->setSingleShot(true);
-	timer->setInterval(300);
+	m_search_timer = new QTimer(this);
+	m_search_timer->setSingleShot(true);
+	m_search_timer->setInterval(300);
 	connect(m_search, &QLineEdit::textChanged, this,
-		[timer]() { timer->start(); });
-	connect(timer, &QTimer::timeout, this, &ElementPickerPopup::runSearch);
+		[this]() { m_search_timer->start(); });
+	connect(m_search_timer, &QTimer::timeout,
+		this, &ElementPickerPopup::runSearch);
 
 	connect(m_view, &QListView::doubleClicked, this,
 		[this](const QModelIndex &) { chooseCurrent(); });
@@ -850,6 +851,12 @@ void ElementPickerPopup::keyPressEvent(QKeyEvent *event)
 			return;
 		case Qt::Key_Return:
 		case Qt::Key_Enter:
+				//Pressed before the search caught up: what is typed is
+				//what is meant, not what was found before
+			if (m_search_timer->isActive()) {
+				m_search_timer->stop();
+				runSearch();
+			}
 			if (m_customising && m_edit_symbols_search->hasFocus()) {
 					//Enter in the element search pins the best hit rather
 					//than closing the window. Searched now, not on the

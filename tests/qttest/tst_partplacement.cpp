@@ -537,7 +537,8 @@ void tst_partplacement::contactsComeWithThePart()
 }
 
 	/// Of symbols found equally well, one a device type draws is offered
-	/// first when the part is asked at placing
+	/// first when the part is asked at placing; and Enter takes what is
+	/// typed, not what was found before
 void tst_partplacement::drawnSymbolsAreFoundFirst()
 {
 	writeSymbol(QStringLiteral("pp_aa"), QStringLiteral("simple"), QString(), 2);
@@ -560,6 +561,14 @@ void tst_partplacement::drawnSymbolsAreFoundFirst()
 	QCOMPARE(hits.first().path, QStringLiteral("custom://pp_nc.elmt"));
 	QetSettings::setAskLabelAndPartPlacingSymbol(asked);
 
+	ElementPickerPopup popup(&collection);
+	QSignalSpy chosen(&popup, &ElementPickerPopup::elementChosen);
+	popup.popUpAt(QPoint(10, 10));
+	auto *search = popup.findChild<QLineEdit *>();
+	QVERIFY(search);
+	search->setText(QStringLiteral("pp_aa"));
+	QTest::keyClick(&popup, Qt::Key_Return);
+	QCOMPARE(chosen.size(), 1);
 	QVERIFY(QFile::remove(QETApp::customElementsDir() + QStringLiteral("/pp_aa.elmt")));
 }
 
