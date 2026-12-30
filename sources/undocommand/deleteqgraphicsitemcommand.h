@@ -29,7 +29,6 @@ class Diagram;
 class ElementTextItemGroup;
 class Terminal;
 class QetGraphicsTableItem;
-class QGraphicsScene;
 class TerminalStrip;
 class TerminalStripBridge;
 class RealTerminal;
@@ -95,7 +94,10 @@ class DeleteQGraphicsItemCommand : public QUndoCommand
 		QHash <DynamicElementTextItem *, Element *> m_elmt_text_hash; /// Keep the parent element of each deleted dynamic element text item
 		QHash <DynamicElementTextItem *, ElementTextItemGroup *> m_grp_texts_hash; ///Keep the parent group of each deleted element text item
 		QList <std::pair<Terminal *, Terminal *>> m_connected_terminals;
-		QHash <QetGraphicsTableItem *, QPointer<QGraphicsScene>> m_table_scene_hash;
+			/// The folio of each removed table. A Diagram, not a QGraphicsScene:
+			/// addItem() and removeItem() are not virtual there, and only
+			/// Diagram's keep the project database up to date
+		QHash <QetGraphicsTableItem *, QPointer<Diagram>> m_table_scene_hash;
 		bool m_remove_linked_table = false;
 };
 

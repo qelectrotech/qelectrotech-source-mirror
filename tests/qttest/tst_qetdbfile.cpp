@@ -803,6 +803,57 @@ private slots:
 		QVERIFY(f.readAll().contains("QETDB1"));
 	}
 
+	// A text and a table deleted right after opening, before anything read
+	// the database, are not in the .qetdb saved next; undone, they are
+	void deletedItemsAreNotSaved()
+	{
+#ifndef QET_HAS_SCRIPTING
+		QSKIP("needs --run: this QElectroTech is built without Qt Qml");
+#endif
+		const auto script = [this](const QString &name, const QString &text) {
+			QFile js(m_dir.filePath(name));
+			if (js.open(QIODevice::WriteOnly)) js.write(text.toUtf8());
+			return js.fileName();
+		};
+			//Each alone on a new folio: a table reads the database when its
+			//folio is built, which writes the rows of what waits
+		const QString start = m_dir.filePath(QStringLiteral("deleted.qetdb"));
+		QString log = run({QStringLiteral("--run"), script(QStringLiteral("deleted-make.js"), QStringLiteral(
+				"var a = qet.addFolio(), b = qet.addFolio();\n"
+				"qet.log('FOLIOS ' + a + ' ' + b);\n"
+				"qet.addText(a, 'GONETEXT', 40, 40);\n"
+				"qet.addTable(b, 'summary', 'GONETABLE', 'SELECT title FROM project_summary_view');\n"
+				"qet.log('SAVED ' + qet.save('%1'));\n").arg(start)),
+				QStringLiteral(QET_EXAMPLES_DIR "/industrial.qet")});
+		const QRegularExpressionMatch folios =
+				QRegularExpression(QStringLiteral("FOLIOS (\\d+) (\\d+)")).match(log);
+		QVERIFY2(folios.hasMatch() && log.contains(QStringLiteral("SAVED true")), qPrintable(log.right(800)));
+
+		const QString gone = m_dir.filePath(QStringLiteral("deleted-gone.qetdb"));
+		const QString undone = m_dir.filePath(QStringLiteral("deleted-undone.qetdb"));
+		log = run({QStringLiteral("--run"), script(QStringLiteral("deleted.js"), QStringLiteral(
+				"qet.log('TEXT ' + qet.deleteText(%1, 0));\n"
+				"qet.log('TABLE ' + qet.deleteTable(%2, 0));\n"
+				"qet.log('GONE ' + qet.save('%3'));\n"
+				"qet.log('UNDO ' + (qet.undo() && qet.undo()));\n"
+				"qet.log('UNDONE ' + qet.save('%4'));\n")
+				.arg(folios.captured(1), folios.captured(2), gone, undone)), start});
+		for (const char *step : {"TEXT true", "TABLE true", "GONE true", "UNDO true", "UNDONE true"})
+			QVERIFY2(log.contains(QLatin1String(step)), qPrintable(log.right(800)));
+
+		for (const QString &item : {QStringLiteral("GONETEXT"), QStringLiteral("GONETABLE")}) {
+			const QString count = QStringLiteral(
+					"SELECT count(DISTINCT item_uuid) FROM drawing_item WHERE value LIKE '%%1%'").arg(item);
+			QCOMPARE(pragma(start, count).toInt(), 1);
+			QVERIFY2(pragma(gone, count).toInt() == 0, qPrintable(item));
+			QVERIFY2(pragma(undone, count).toInt() == 1, qPrintable(item));
+		}
+		const QString row = QStringLiteral("SELECT count(*) FROM independent_text WHERE text = 'GONETEXT'");
+		QCOMPARE(pragma(start, row).toInt(), 1);
+		QCOMPARE(pragma(gone, row).toInt(), 0);
+		QCOMPARE(pragma(undone, row).toInt(), 1);
+	}
+
 	// A file from a newer QElectroTech, or a damaged one, is refused
 	void unreadableRefused()
 	{
