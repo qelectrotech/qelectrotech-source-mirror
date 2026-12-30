@@ -122,6 +122,25 @@ class tst_companyprefixes : public QObject
 		QVERIFY(QetLabelsFile::prefixForFolder(QDir(dir.path()).filePath("none.xml"), {"fuses"}).isNull());
 	}
 
+	void symbolHasAPrefixOfItsOwn()
+	{
+		QTemporaryDir dir;
+		const QString file = QDir(dir.path()).filePath("qet_labels.xml");
+		writeFile(file,
+				  "<labels><category name=\"operators\">"
+				  "<category name=\"lamp.elmt\"><prefix>P</prefix></category>"
+				  "<category name=\"bare.elmt\"/>"
+				  "<prefix>S</prefix></category></labels>");
+
+		QCOMPARE(QetLabelsFile::prefixForPath(file, {"lamp.elmt", "operators"}, 1), QString("P"));
+		QCOMPARE(QetLabelsFile::prefixForPath(file, {"button.elmt", "operators"}, 1), QString("S"));
+		QCOMPARE(QetLabelsFile::prefixForPath(file, {"bare.elmt", "operators"}, 1), QString("S"));
+			//of another folder
+		QVERIFY(QetLabelsFile::prefixForPath(file, {"lamp.elmt", "power"}, 1).isNull());
+			//the dialog asks for folders
+		QCOMPARE(QetLabelsFile::prefixForFolder(file, {"operators"}), QString("S"));
+	}
+
 	void companyDialogShowsUserPrefixes()
 	{
 		QTemporaryDir user_dir;
