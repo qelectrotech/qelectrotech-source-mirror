@@ -429,8 +429,9 @@ class QETProject : public QObject
 			/// 0 for Scale::Px. A caller tests it for > 0 and keeps its
 			/// own pixel fallback.
 		qreal paperPxPerMm() const;
-			/// The project properties that hold the drawing scale and the
-			/// module M, as they are stored in the file
+			/// The project properties that hold the drawing standard, the
+			/// drawing scale and the module M, as they are stored in the file
+		static QString drawingStandardKey();
 		static QString drawingScaleKey();
 		static QString drawingModuleKey();
 		static QString wireTextsClearKey();

@@ -824,6 +824,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/print/projectprintwindow.h
   ${QET_DIR}/sources/print/printdrawing.h
 
+  ${QET_DIR}/sources/project/newprojectdefaults.cpp
+  ${QET_DIR}/sources/project/newprojectdefaults.h
   ${QET_DIR}/sources/project/projectpropertieshandler.cpp
   ${QET_DIR}/sources/project/projectpropertieshandler.h
   ${QET_DIR}/sources/project/projectusagetracker.cpp
@@ -1255,6 +1257,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/configpage/configpages.h
   ${QET_DIR}/sources/ui/configpage/generalconfigurationpage.cpp
   ${QET_DIR}/sources/ui/configpage/generalconfigurationpage.h
+  ${QET_DIR}/sources/ui/configpage/newprojectoptionswidget.cpp
+  ${QET_DIR}/sources/ui/configpage/newprojectoptionswidget.h
   ${QET_DIR}/sources/ui/configpage/projectconfigpages.cpp
   ${QET_DIR}/sources/ui/configpage/projectconfigpages.h
   ${QET_DIR}/sources/ui/configpage/revisionsconfigpage.cpp

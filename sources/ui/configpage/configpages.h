@@ -33,6 +33,7 @@ class ExportPropertiesWidget;
 class ReportPropertieWidget;
 class XRefPropertiesWidget;
 class GuidesPropertiesWidget;
+class NewProjectOptionsWidget;
 class PotentialTypesWidget;
 class QETProject;
 class TitleBlockProperties;
@@ -91,6 +92,9 @@ public slots:
 	QRadioButton              *m_terminal_label_combined_rb = nullptr;
 	QRadioButton              *m_terminal_label_split_rb = nullptr;
 	QLabel                    *m_terminal_label_help = nullptr;
+		/// The options a new project starts with, built like them for the
+		/// application's defaults only
+	NewProjectOptionsWidget   *m_options_widget = nullptr;
 	TitleBlockProperties       savedTbp;   ///< Used to save current TBP and retrieve later
 	QTabWidget                *m_tab_widget;     ///< Main tab widget (stored for later access)
 
