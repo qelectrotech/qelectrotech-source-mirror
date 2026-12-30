@@ -56,6 +56,7 @@ class CommandSearchPopup;
 class AutoNumberingDockWidget;
 class DeviceNavigatorDockWidget;
 class CheckPanelDockWidget;
+class CabinetLayoutDockWidget;
 class TerminalNumberingDialog;
 
 class KAutoSaveFile;
@@ -126,6 +127,8 @@ class QETDiagramEditor : public QETMainWindow
 		void setUpAutonumberingWidget();
 		void setUpDeviceNavigatorDock();
 		void setUpCheckPanelDock();
+		void setUpCabinetLayoutDock();
+		void updateCabinetLayoutDock();
 		void fillLiveCheckMenu();
 		void setUpActions       ();
 		void setUpToolBar       ();
@@ -509,6 +512,7 @@ class QETDiagramEditor : public QETMainWindow
 		AutoNumberingDockWidget *m_autonumbering_dock;
 		DeviceNavigatorDockWidget *m_device_navigator_dock = nullptr;
 		CheckPanelDockWidget *m_check_panel_dock = nullptr;
+		CabinetLayoutDockWidget *m_cabinet_layout_dock = nullptr;
 		int activeSubWindowIndex;
 		SearchAndReplaceWidget m_search_and_replace_widget;
 };

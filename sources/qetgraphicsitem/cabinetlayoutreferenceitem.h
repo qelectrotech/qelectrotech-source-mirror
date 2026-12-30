@@ -111,6 +111,7 @@ class CabinetLayoutReferenceItem : public QetGraphicsItem
 		void linkToSource(QETProject *project);
 		void jumpToSource() const;
 
+		static Element *sourceElement(QETProject *project, const QUuid &source_element_uuid);
 		static bool hasSize(const Element *element, bool is_side_view);
 		static bool existsReferenceFor(QETProject *project,
 									   const QUuid &source_element_uuid,

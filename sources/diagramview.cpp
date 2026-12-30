@@ -30,6 +30,7 @@
 #include "lastusedstyle.h"
 #include "utils/colordialogdoubleclick.h"
 #include "qetproject.h"
+#include "ui/cabinetlayoutdockwidget.h"
 #include "dataBase/projectdatabase.h"
 #include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
@@ -47,6 +48,7 @@
 #include "cable/cablepart.h"
 #include "cable/editcablecommand.h"
 #include "diagramevent/diagrameventadddimension.h"
+#include "diagramevent/diagrameventaddcabinetlayoutreference.h"
 #include "diagramevent/diagrameventaddelement.h"
 #include "diagramevent/diagrameventaddmacro.h"
 #include "dvevent/dveventinterface.h"
@@ -85,6 +87,7 @@
 #include "elementdialog.h"
 #include "genericdevice/genericdevicewizard.h"
 #include "qetapp.h"
+#include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetinformation.h"
@@ -311,6 +314,9 @@ void DiagramView::dragEnterEvent(QDragEnterEvent *e) {
 		e -> acceptProposedAction();
 	} else if (e -> mimeData() -> hasFormat("application/x-qet-titleblock-uri")) {
 		e -> acceptProposedAction();
+	} else if (e -> mimeData() -> hasFormat(CabinetLayoutDeviceModel::MimeType)) {
+		if (acceptsCabinetLayoutDrop()) e -> acceptProposedAction();
+		else e -> ignore();
 	} else if (e -> mimeData() -> hasText()) {
 		e -> acceptProposedAction();
 	} else {
@@ -325,8 +331,23 @@ void DiagramView::dragEnterEvent(QDragEnterEvent *e) {
 void DiagramView::dragMoveEvent(QDragMoveEvent *e) {
 	if (!ImageDrop::imageFiles(e -> mimeData()).isEmpty()) e -> acceptProposedAction();
 	else if (ImageDrop::hasOnlyOtherUrls(e -> mimeData())) e -> ignore();
+	else if (e -> mimeData() -> hasFormat(CabinetLayoutDeviceModel::MimeType)) {
+		if (acceptsCabinetLayoutDrop()) e -> acceptProposedAction();
+		else e -> ignore();
+	}
 	else if (e -> mimeData() -> hasFormat("text/plain")) e -> acceptProposedAction();
 	else e-> ignore();
+}
+
+/**
+	@brief DiagramView::acceptsCabinetLayoutDrop
+	@return true if a device of the Cabinet layout dock may be dropped on
+	this folio: it is a cabinet layout, and not read only
+*/
+bool DiagramView::acceptsCabinetLayoutDrop()
+{
+	return diagram() && diagram()->cabinetLayoutEnabled()
+			&& !diagram()->isReadOnly() && diagram()->project();
 }
 
 /**
@@ -343,9 +364,43 @@ void DiagramView::dropEvent(QDropEvent *e) {
 		handleElementDrop(e);
 	} else if (e -> mimeData() -> hasFormat("application/x-qet-titleblock-uri")) {
 		handleTitleBlockDrop(e);
+	} else if (e -> mimeData() -> hasFormat(CabinetLayoutDeviceModel::MimeType)) {
+		handleCabinetLayoutDrop(e);
 	} else if (e -> mimeData() -> hasText()) {
 		handleTextDrop(e);
 	}
+}
+
+/**
+	@brief DiagramView::handleCabinetLayoutDrop
+	A device dragged from the Cabinet layout dock: its box appears where
+	it is dropped and follows the mouse until a click puts it down, as a
+	symbol dropped from the collections does. Nothing happens if the
+	device has no size for the folio's view or already has a box in it.
+	@param event the QDropEvent describing the current drag'n drop
+*/
+void DiagramView::handleCabinetLayoutDrop(QDropEvent *event)
+{
+	if (!acceptsCabinetLayoutDrop()) return;
+	QETProject *project = diagram()->project();
+	const QUuid uuid = CabinetLayoutDeviceModel::device(event->mimeData());
+	const bool side = diagram()->cabinetLayoutView() == Diagram::CabinetLayoutSide;
+	Element *device = CabinetLayoutReferenceItem::sourceElement(project, uuid);
+	if (!device || !CabinetLayoutReferenceItem::hasSize(device, side)
+		|| CabinetLayoutReferenceItem::existsReferenceFor(project, uuid, side))
+		return;
+
+	auto *placement = new DiagramEventAddCabinetLayoutReference(
+						  diagram(), uuid, side,
+						  mapToScene(event->position().toPoint()));
+	if (!placement->isRunning()) {
+		delete placement;
+		return;
+	}
+	diagram()->setEventInterface(placement);
+	event->acceptProposedAction();
+		//The keys (Escape) and the clicks go to the folio, not the dock
+	QTimer::singleShot(0, this, [this]() { setFocus(); });
 }
 
 /**

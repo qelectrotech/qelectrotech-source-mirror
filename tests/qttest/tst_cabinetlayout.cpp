@@ -19,16 +19,21 @@
 #include "diagram.h"
 #include "diagramcommands.h"
 #include "diagramcontent.h"
+#include "diagramview.h"
+#include "dataBase/projectdatabase.h"
 #include "elementsmover.h"
 #include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetproject.h"
+#include "ui/cabinetlayoutdockwidget.h"
 #include "ui/cabinetlayoutreferencepropertieswidget.h"
 #include "undocommand/addgraphicsobjectcommand.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
 #include "undocommand/removediagramcommand.h"
 
 #include <QDomDocument>
+#include <QMimeData>
+#include <memory>
 #include <QtTest>
 
 /**
@@ -67,6 +72,38 @@ class tst_cabinetlayout : public QObject
 	{
 		m_layout->removeItem(box);
 		delete box;
+	}
+
+		//The row of @p uuid in the dock's list, an invalid index if the
+		//device is not listed
+	static QModelIndex rowOf(const CabinetLayoutDeviceModel &model, const QUuid &uuid)
+	{
+		for (int f = 0 ; f < model.rowCount() ; ++f) {
+			const QModelIndex folio = model.index(f, 0);
+			for (int r = 0 ; r < model.rowCount(folio) ; ++r) {
+				const QModelIndex row = model.index(r, 0, folio);
+				if (row.data(CabinetLayoutDeviceModel::UuidRole).toUuid() == uuid)
+					return row;
+			}
+		}
+		return QModelIndex();
+	}
+
+	CabinetLayoutDeviceModel *listFor(Diagram *active)
+	{
+		m_project->dataBase()->updateDB();
+		auto *model = new CabinetLayoutDeviceModel(this);
+		model->setProject(m_project);
+		model->setActiveFolio(active);
+		model->reload();
+		return model;
+	}
+
+	static QMimeData *dragOf(const QUuid &uuid)
+	{
+		auto *data = new QMimeData();
+		data->setData(CabinetLayoutDeviceModel::MimeType, uuid.toString().toLatin1());
+		return data;
 	}
 
 	QList<CabinetLayoutReferenceItem *> boxes() const
@@ -435,6 +472,103 @@ private slots:
 		folio->undoStack().push(new PasteDiagramCommand(folio, pasted));
 		QCOMPARE(box->sourceElementUuid(), m_device->uuid());
 		QVERIFY(!box->isOrphaned());
+	}
+
+		//Part 3: the dock lists the devices with a size, a placed one grey
+	void dockListsTheDevicesWithASize()
+	{
+		CabinetLayoutDeviceModel *model = listFor(m_layout);
+		const QModelIndex row = rowOf(*model, m_device->uuid());
+		QVERIFY(row.isValid());
+		QVERIFY(row.data(CabinetLayoutDeviceModel::PlaceableRole).toBool());
+		QVERIFY(model->flags(row) & Qt::ItemIsDragEnabled);
+		QVERIFY(row.data().toString().startsWith(m_device->actualLabel()));
+		std::unique_ptr<QMimeData> data(model->mimeData({row}));
+		QVERIFY(data);
+		QCOMPARE(CabinetLayoutDeviceModel::device(data.get()), m_device->uuid());
+
+			//Without a size it is not listed
+		setSize(m_device, QString(), QString(), QString());
+		model = listFor(m_layout);
+		QVERIFY(!rowOf(*model, m_device->uuid()).isValid());
+	}
+
+	void dockGreysAPlacedDevice()
+	{
+		m_layout->undoStack().push(new AddGraphicsObjectCommand(
+			new CabinetLayoutReferenceItem(m_device->uuid(), false), m_layout, QPointF(0, 0)));
+		CabinetLayoutDeviceModel *model = listFor(m_layout);
+		QModelIndex row = rowOf(*model, m_device->uuid());
+		QVERIFY(row.isValid());
+		QVERIFY(!row.data(CabinetLayoutDeviceModel::PlaceableRole).toBool());
+		QVERIFY(!(model->flags(row) & Qt::ItemIsDragEnabled));
+		QVERIFY(!model->mimeData({row}));
+
+			//Free again in side view
+		m_layout->setCabinetLayoutView(Diagram::CabinetLayoutSide);
+		model = listFor(m_layout);
+		row = rowOf(*model, m_device->uuid());
+		QVERIFY(row.data(CabinetLayoutDeviceModel::PlaceableRole).toBool());
+	}
+
+	void dockGreysADeviceWithoutTheViewsSize()
+	{
+		setSize(m_device, QString(), QStringLiteral("90"), QStringLiteral("70"));
+		CabinetLayoutDeviceModel *model = listFor(m_layout);
+		QVERIFY(!rowOf(*model, m_device->uuid()).data(CabinetLayoutDeviceModel::PlaceableRole).toBool());
+		m_layout->setCabinetLayoutView(Diagram::CabinetLayoutSide);
+		model = listFor(m_layout);
+		QVERIFY(rowOf(*model, m_device->uuid()).data(CabinetLayoutDeviceModel::PlaceableRole).toBool());
+	}
+
+		//A drop on a cabinet layout folio starts the placement of the box;
+		//a click puts it down, as one undo step
+	void dropPlacesTheBox()
+	{
+		DiagramView view(m_layout);
+		view.resize(800, 600);
+		QApplication::processEvents();
+		std::unique_ptr<QMimeData> data(dragOf(m_device->uuid()));
+		const QPoint at = view.viewport()->rect().center();
+
+		QDragEnterEvent enter(at, Qt::CopyAction, data.get(), Qt::LeftButton, Qt::NoModifier);
+		QApplication::sendEvent(view.viewport(), &enter);
+		QVERIFY(enter.isAccepted());
+		QDropEvent drop(at, Qt::CopyAction, data.get(), Qt::LeftButton, Qt::NoModifier);
+		QApplication::sendEvent(view.viewport(), &drop);
+		QVERIFY(m_layout->eventInterfaceIsRunning());
+		QCOMPARE(boxes().size(), 1);
+
+		const int steps = m_layout->undoStack().count();
+		QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, at);
+		QVERIFY(!m_layout->eventInterfaceIsRunning());
+		QCOMPARE(m_layout->undoStack().count(), steps + 1);
+		QCOMPARE(boxes().size(), 1);
+		QVERIFY(!boxes().first()->isOrphaned());
+
+			//A second drop of the same device does nothing
+		QDropEvent again(at, Qt::CopyAction, data.get(), Qt::LeftButton, Qt::NoModifier);
+		QApplication::sendEvent(view.viewport(), &again);
+		QVERIFY(!m_layout->eventInterfaceIsRunning());
+		QCOMPARE(boxes().size(), 1);
+
+		m_layout->undoStack().undo();
+		QCOMPARE(boxes().size(), 0);
+	}
+
+	void plainFolioRefusesTheDrop()
+	{
+		Diagram *plain = m_device->diagram();
+		DiagramView view(plain);
+		view.resize(800, 600);
+		std::unique_ptr<QMimeData> data(dragOf(m_device->uuid()));
+		const QPoint at = view.viewport()->rect().center();
+		QDragEnterEvent enter(at, Qt::CopyAction, data.get(), Qt::LeftButton, Qt::NoModifier);
+		QApplication::sendEvent(view.viewport(), &enter);
+		QVERIFY(!enter.isAccepted());
+		QDropEvent drop(at, Qt::CopyAction, data.get(), Qt::LeftButton, Qt::NoModifier);
+		QApplication::sendEvent(view.viewport(), &drop);
+		QVERIFY(!plain->eventInterfaceIsRunning());
 	}
 };
 
