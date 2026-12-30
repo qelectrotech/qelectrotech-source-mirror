@@ -73,6 +73,23 @@ class PanelBuilder
 			/// nullptr when nothing changes
 		static QUndoCommand *changeData(QetShapeItem *shape, const PanelData &data, double mm_per_unit);
 
+			/// the sizes of a device from one of its two places
+		struct Sizes {
+			double width_mm = 0, height_mm = 0, depth_mm = 0, rail_axis_mm = 0;
+				/// no width, height nor depth: a rail axis alone is no size
+			bool isNull() const {
+				return width_mm <= 0 && height_mm <= 0 && depth_mm <= 0;
+			}
+				/// width, height, depth, rail axis: 0 to 3
+			double at(int i) const {
+				return i == 0 ? width_mm : i == 1 ? height_mm : i == 2 ? depth_mm : rail_axis_mm;
+			}
+			bool operator==(const Sizes &o) const {
+				return width_mm == o.width_mm && height_mm == o.height_mm
+						&& depth_mm == o.depth_mm && rail_axis_mm == o.rail_axis_mm;
+			}
+			bool operator!=(const Sizes &o) const {return !(*this == o);}
+		};
 			/// a device of the schematic that can go on a layout
 		struct Candidate {
 			Element *element = nullptr;
@@ -82,10 +99,39 @@ class PanelBuilder
 				/// clip; 0 when unknown, the device is then centred on the rail
 			double rail_axis_mm = 0;
 			bool placed = false;    ///< a layout of the project has it already
+				/// the two places the sizes above can come from: the
+				/// informations width_mm, height_mm... of the symbol and
+				/// its main article (Parts tab)
+			Sizes information, parts;
+			bool from_parts = false;    ///< they come from the main article
+				/// a size in one of the two is no plain number ("57,5 mm")
+			bool unreadable = false;
+
+			Sizes sizes() const {return {width_mm, height_mm, depth_mm, rail_axis_mm};}
+				/// size @p i, in the order of Sizes, is in both places with
+				/// two values. A place with a rail axis alone holds no
+				/// sizes, so there is nothing to choose from
+			bool sizeDiffers(int i) const {
+				if (information.isNull() || parts.isNull()) return false;
+				const double a = information.at(i), b = parts.at(i);
+				return a > 0 && b > 0 && a != b;
+			}
+			bool sizesDiffer() const {
+				return sizeDiffers(0) || sizeDiffers(1) || sizeDiffers(2) || sizeDiffers(3);
+			}
 		};
 			/// the devices of the project (folios without a mounting
 			/// surface), one per label, sorted by label
 		static QList<Candidate> candidates(Diagram *diagram);
+			/// the sizes of @p devices written into their main article (Parts
+			/// tab) and their informations width_mm, height_mm, depth_mm and
+			/// rail_axis_mm taken away, one undo step on @p diagram. A size
+			/// that is 0 leaves the one of the article as it is, and where
+			/// the article has none the information is moved: no size is
+			/// lost. A device without such informations is left alone, and so
+			/// is one with a size that is no plain number.
+			/// @return the devices changed
+		static int moveSizesToParts(Diagram *diagram, const QList<Candidate> &devices);
 			/// the devices as rectangles of their size onto the DIN rails of
 			/// @p surface from left to right, what does not fit in rows on
 			/// the free surface. Devices without a size are left out.
