@@ -434,6 +434,7 @@ void DiagramEventAddElement::addElement()
 			//what the separation lets through from its other side (@see
 			//Conductor::applySeparatedNodePropertiesIfEmpty)
 		conductor->applySeparatedNodePropertiesIfEmpty();
+		conductor->applyNextPotentialType();
 
 			//Autonum the new conductor, the undo command associated for this, have for parent undo_object
 		ConductorAutoNumerotation can  (conductor, m_diagram, undo_object);

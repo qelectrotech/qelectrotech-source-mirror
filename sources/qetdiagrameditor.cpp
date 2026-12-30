@@ -131,6 +131,7 @@
 #include "terminallist/terminalexportdialog.h"
 #include "ui/bomexportdialog.h"
 #include "ui/conductorcolortoolbutton.h"
+#include "ui/potentialtypetoolbutton.h"
 #include "ui/diagrambgcolorbutton.h"
 #include "ui/duplicatelabelsdialog.h"
 #include "ui/devicetypecheckdialog.h"
@@ -2713,6 +2714,8 @@ void QETDiagramEditor::setUpToolBar()
 		//the selected conductors and sets the colour of the next one drawn.
 	m_conductor_color_button = new ConductorColorToolButton(this, this);
 	add_widget(QStringLiteral("widget:conductor_color"), m_conductor_color_button);
+	m_potential_type_button = new PotentialTypeToolButton(this, this);
+	add_widget(QStringLiteral("widget:potential_type"), m_potential_type_button);
 
 	addToolBar(Qt::TopToolBarArea, main_tool_bar);
 	addToolBar(Qt::TopToolBarArea, view_tool_bar);
@@ -5496,6 +5499,9 @@ void QETDiagramEditor::slot_updateModeActions()
 
 	if (m_conductor_color_button) {
 		m_conductor_color_button->updateEnabledState();
+	}
+	if (m_potential_type_button) {
+		m_potential_type_button->updateState();
 	}
 }
 

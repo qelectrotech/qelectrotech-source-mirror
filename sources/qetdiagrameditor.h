@@ -41,6 +41,7 @@ class QETProject;
 class QETResult;
 class ProjectView;
 class ConductorColorToolButton;
+class PotentialTypeToolButton;
 class CustomElement;
 class DiagramBgColorToolButton;
 class Diagram;
@@ -427,6 +428,8 @@ class QETDiagramEditor : public QETMainWindow
 
 		///< One-click conductor colour, in the "Schéma" toolbar
 		ConductorColorToolButton *m_conductor_color_button = nullptr;
+		///< Potential type of the next conductors, beside their colour
+		PotentialTypeToolButton *m_potential_type_button = nullptr;
 		///< Diagram background color picker, in the "Affichage" toolbar
 		DiagramBgColorToolButton *m_background_color_button = nullptr;
 		QMenu *m_text_grid_menu = nullptr;		///< Snap step used when dragging texts

@@ -479,6 +479,11 @@ class QETProject : public QObject
 			/// QUuid::toString(); none without an open revision (#2069)
 		const QSet<QString> &openRevisionItems() const {return m_open_revision_items;}
 		void setPotentialTypes(const PotentialTypes &potential_types);
+			/// The type new wires are drawn with, chosen on the toolbar.
+			/// Kept while the project is open, never saved
+		QString nextPotentialType() const;
+		void setNextPotentialType(const QString &name);
+		bool applyNextPotentialType(ConductorProperties &properties) const;
 			/// How the definition marks of this project's conductors
 			/// are drawn; carried by the project, so it looks the
 			/// same wherever it is opened
@@ -988,6 +993,8 @@ class QETProject : public QObject
 		ProjectLanguages m_languages;
 			/// The potential types and whether conductors are drawn from them
 		PotentialTypes m_potential_types;
+			/// See nextPotentialType()
+		QString m_next_potential_type;
 		RevisionList m_revisions;
 			/// The folio that last asked for the undo stack, until the
 			/// event loop runs again (folioAboutToBeEdited())

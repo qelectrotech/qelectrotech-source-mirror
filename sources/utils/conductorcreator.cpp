@@ -296,6 +296,12 @@ bool ConductorCreator::setUpPropertieToUse()
 		return true;
 	}
 
+		//A new potential: the type chosen on the toolbar, before the
+		//number, which may show the colour of the wire
+	if (QETProject *project = m_terminals_list.first()->diagram()->project()) {
+		project->applyNextPotentialType(m_properties);
+	}
+
 		//get a new properties
 	ConductorAutoNumerotation::newProperties(m_terminals_list.first()->diagram(), m_properties, m_sequential_number);
 	return true;

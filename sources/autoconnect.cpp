@@ -275,6 +275,10 @@ void makeWire(State &s, Terminal *a, Terminal *b, QUndoCommand *parent)
 			//what the separation lets through from its other side (@see
 			//Conductor::applySeparatedNodePropertiesIfEmpty)
 		conductor->applySeparatedNodePropertiesIfEmpty();
+			//An automatic wire is made anew when its symbols move: it
+			//would change type with the toolbar, long after it was drawn
+		if (!conductor->isAutomatic())
+			conductor->applyNextPotentialType();
 		ConductorAutoNumerotation can(conductor, diagram, parent);
 		can.numerate();
 	}

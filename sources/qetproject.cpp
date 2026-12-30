@@ -6329,6 +6329,58 @@ void QETProject::setPotentialTypes(const PotentialTypes &potential_types)
 	scheduleDerivedPotentialTypes();
 }
 
+/**
+	@brief QETProject::nextPotentialType
+	@return the name of the type new wires are drawn with; empty for none,
+	in a project whose conductors do not choose their own type, and when
+	the project does not list the chosen type any more
+*/
+QString QETProject::nextPotentialType() const
+{
+	if (m_potential_types.mode() != PotentialTypes::Mode::PerWire
+			|| !m_potential_types.find(m_next_potential_type)) {
+		return QString();
+	}
+	return m_next_potential_type;
+}
+
+/**
+	@brief QETProject::setNextPotentialType
+	Choose the type of the wires drawn from now on. This is a choice of
+	the drawing tool, not a change to the project: nothing is saved, and
+	there is nothing to undo.
+	@param name : a type of potentialTypes(), or empty for none
+*/
+void QETProject::setNextPotentialType(const QString &name)
+{
+	m_next_potential_type = name;
+}
+
+/**
+	@brief QETProject::applyNextPotentialType
+	Give @p properties the type new wires are drawn with and, when the
+	project keeps them (@see PotentialTypes::showCores()), its conductor
+	colour, section and type, as choosing it in the properties of a
+	conductor does.
+	@param properties : the properties of a wire being created
+	@return false, with @p properties unchanged, when no type is chosen
+*/
+bool QETProject::applyNextPotentialType(ConductorProperties &properties) const
+{
+	const QString name = nextPotentialType();
+	PotentialType type;
+	if (name.isEmpty() || !m_potential_types.find(name, &type)) {
+		return false;
+	}
+	properties.m_potential_type = type.name;
+	if (m_potential_types.showCores()) {
+		properties.m_wire_color = type.wire_color;
+		properties.m_wire_section = type.wire_section;
+		properties.m_conductor_type = type.conductor_type;
+	}
+	return true;
+}
+
 QString QETProject::derivedPotentialType(const QUuid &wire)
 {
 	if (m_potential_types.mode() != PotentialTypes::Mode::AtSource)
