@@ -104,7 +104,12 @@ WorkflowDialog::WorkflowDialog(QWidget *parent) :
 			break;
 		}
 
+	m_last_kind = m_kinds->checkedId();
+
 	connect(m_kinds, &QButtonGroup::idClicked, this, &WorkflowDialog::pick);
+		//A standard the user chose is kept whatever way of working follows
+	connect(m_standard, QOverload<int>::of(&QComboBox::activated),
+			this, [this]() { m_standard_chosen = true; });
 	connect(m_standard, QOverload<int>::of(&QComboBox::currentIndexChanged),
 			this, &WorkflowDialog::showChanges);
 	connect(buttons, &QDialogButtonBox::accepted, this, [this]() {
@@ -138,12 +143,16 @@ Standard WorkflowDialog::standard() const
 
 /**
 	@brief WorkflowDialog::pick
-	A way of working was picked: propose its drawing standard
+	A way of working was picked: propose its drawing standard, unless the
+	user chose one, or picked again the one already shown
 */
 void WorkflowDialog::pick()
 {
-	m_standard->setCurrentIndex(m_standard->findData(static_cast<int>(
-			WorkflowPresets::suggestedStandard(kind()))));
+	if (m_kinds->checkedId() == m_last_kind) return;
+	m_last_kind = m_kinds->checkedId();
+	if (!m_standard_chosen)
+		m_standard->setCurrentIndex(m_standard->findData(static_cast<int>(
+				WorkflowPresets::suggestedStandard(kind()))));
 	showChanges();
 }
 

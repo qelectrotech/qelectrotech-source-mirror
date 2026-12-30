@@ -205,6 +205,8 @@ namespace ConfigProfile
 				live.remove(key);
 			}
 		}
+			//It would put back over the values of the file
+		live.remove(QStringLiteral("workflow/undo"));
 		const QStringList file_keys = file.allKeys();
 		for (const QString &key : file_keys) {
 			if (!isLocalKey(key) && parts.contains(partOf(key))) {

@@ -37,6 +37,7 @@
 #include <QComboBox>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QTemporaryDir>
 #include <QTreeWidget>
 
 using WorkflowPresets::Kind;
@@ -198,6 +199,51 @@ private slots:
 		QCOMPARE(ConductorProperties::defaultProperties().m_horizontal_alignment, side);
 	}
 
+	/// Every key IEC writes besides the standard's own is told of
+	void whatIecChangesIsListed()
+	{
+		const auto listed = [](const char *key) {
+			for (const auto &change : WorkflowPresets::changes(Kind::Standard, Standard::Iec))
+				if (change.key == QLatin1String(key)) return true;
+			return false;
+		};
+		QVERIFY(listed("xrefs"));
+		QVERIFY(listed("reports"));
+		QVERIFY(listed("wiretexts"));
+			//Of the user's own: not changed, and not listed
+		QSettings settings;
+		settings.setValue(QStringLiteral("diagrameditor/defaultreportlabel"), QStringLiteral("mine"));
+		QVERIFY(!listed("reports"));
+		WorkflowPresets::apply(Kind::Standard, Standard::Iec);
+		QCOMPARE(ReportProperties::defaultProperties(), QStringLiteral("mine"));
+	}
+
+	/// The standard chosen by hand stays when another way is picked
+	void aChosenStandardIsKept()
+	{
+		WorkflowDialog dialog;
+		auto *standard = dialog.findChild<QComboBox *>(QStringLiteral("workflowStandard"));
+		button(dialog, Kind::Structured)->click();
+		standard->setCurrentIndex(0);
+		emit standard->activated(0);
+		button(dialog, Kind::PartsDriven)->click();
+		button(dialog, Kind::Structured)->click();
+		QCOMPARE(standard->currentText(), QStringLiteral("As before"));
+	}
+
+	/// Settings loaded from a file are not this computer's to undo
+	void loadingSettingsForgetsTheUndo()
+	{
+		QTemporaryDir dir;
+		QSettings file(dir.filePath(QStringLiteral("p.conf")), QSettings::IniFormat);
+		QSettings live;
+		ConfigProfile::exportTo(live, file);
+		WorkflowPresets::apply(Kind::Structured, Standard::AsBefore);
+		QVERIFY(WorkflowPresets::canUndo());
+		ConfigProfile::importFrom(file, live);
+		QVERIFY(!WorkflowPresets::canUndo());
+	}
+
 	void aSettingChangedSinceStays()
 	{
 		WorkflowPresets::apply(Kind::Structured, Standard::AsBefore);
@@ -253,7 +299,7 @@ private slots:
 			QCOMPARE(standard->currentText(), QStringLiteral("IEC"));
 			QCOMPARE(list->topLevelItemCount(), 2);
 			QCOMPARE(list->topLevelItem(0)->childCount()
-				 + list->topLevelItem(1)->childCount(), 16);
+				 + list->topLevelItem(1)->childCount(), 19);
 			button(dialog, Kind::FreeDrawing)->click();
 			QCOMPARE(standard->currentText(), QStringLiteral("As before"));
 			QCOMPARE(all(), before);

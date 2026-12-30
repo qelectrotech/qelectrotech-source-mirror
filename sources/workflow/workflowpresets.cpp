@@ -32,6 +32,7 @@
 #include <QMetaEnum>
 #include <QSettings>
 
+#include <algorithm>
 #include <functional>
 
 using WorkflowPresets::Kind;
@@ -229,6 +230,38 @@ namespace {
 		}
 	}
 
+	/// What followStandard() would change, as the user knows it
+	void addFollowing(QList<WorkflowPresets::Change> &list, bool iec)
+	{
+		const auto add = [&list, iec](const char *key, const QString &label,
+				const QString &as_before, const QString &as_iec) {
+			list << WorkflowPresets::Change{QLatin1String(key), label,
+					iec ? as_before : as_iec,
+					iec ? as_iec : as_before, true};
+		};
+		const QString before = QStringLiteral("3-B2");
+		const QString in_iec = QStringLiteral("/3.B2");
+
+		const auto xrefs = XRefProperties::defaultProperties();
+		if (std::any_of(xrefs.cbegin(), xrefs.cend(), [iec](XRefProperties p) {
+				return p.followDrawingStandard(iec); }))
+			add("xrefs", QCoreApplication::translate("WorkflowPresets",
+				"Cross-references are written"), before, in_iec);
+
+		const QString report = ReportProperties::defaultProperties();
+		if (ReportProperties::followDrawingStandard(report, iec) != report)
+			add("reports", QCoreApplication::translate("WorkflowPresets",
+				"Sheet references are written"), before, in_iec);
+
+		if (ConductorProperties::defaultProperties().followDrawingStandard(iec))
+			add("wiretexts", QCoreApplication::translate("WorkflowPresets",
+				"Wire texts are placed"),
+			    QCoreApplication::translate("WorkflowPresets",
+				"below, right"),
+			    QCoreApplication::translate("WorkflowPresets",
+				"above, left"));
+	}
+
 	QMap<QString, QVariant> snapshot(const QSettings &settings)
 	{
 		QMap<QString, QVariant> all;
@@ -362,6 +395,8 @@ QList<WorkflowPresets::Change> WorkflowPresets::changes(Kind kind, Standard stan
 	add("drawingStandard", ProjectMainConfigPage::tr(
 			"Drawing standard:", "label when configuring"),
 	    now.drawing_standard, then.drawing_standard);
+	if (now.drawing_standard != then.drawing_standard)
+		addFollowing(list, then.drawing_standard == Standard::Iec);
 	return list;
 }
 

@@ -53,6 +53,8 @@ class WorkflowDialog : public QDialog
 		QLabel *m_summary;
 		QTreeWidget *m_changes;
 		QPushButton *m_apply;
+		int m_last_kind = -1;
+		bool m_standard_chosen = false;
 };
 
 #endif // WORKFLOWDIALOG_H
