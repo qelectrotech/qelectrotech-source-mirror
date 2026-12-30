@@ -132,15 +132,16 @@ QList<Rail> railsOf(const PanelLayout &layout)
 bool railSpot(QList<Rail> &rails, double ws, double hs, double k, QPointF *pos,
 			   double axis = 0, bool *centred = nullptr)
 {
-	for (Rail &rail : rails)
-		if (rail.cursor + ws <= rail.r.right() - 2 / k && hs <= rail.room) {
-			const bool fits = axis > 0 && axis < hs && axis <= rail.up
-					&& hs - axis <= rail.down;
+	for (Rail &rail : rails) {
+		const bool fits = axis > 0 && axis < hs && axis <= rail.up
+				&& hs - axis <= rail.down;
+		if (rail.cursor + ws <= rail.r.right() - 2 / k && (fits || hs <= rail.room)) {
 			if (centred) *centred = !fits;
 			*pos = QPointF(rail.cursor, rail.r.center().y() - (fits ? axis : hs / 2));
 			rail.cursor += ws;
 			return true;
 		}
+	}
 	return false;
 }
 }
