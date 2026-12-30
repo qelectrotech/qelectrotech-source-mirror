@@ -2837,12 +2837,12 @@ void QETApp::chooseWorkflow()
 		QET::QetMessageBox::critical(parent_widget, title,
 				tr("“%1” could not be used. Your settings are "
 				   "unchanged.").arg(dialog.name()));
-	} else if (restart) {
-		QET::loadCustomColors();
-		qApp->quit();
-	} else {
-		settingsChosen();
+		return;
 	}
+		//Saved again on exit: the new ones, not those of before
+	QET::loadCustomColors();
+	if (restart) qApp->quit();
+	else settingsChosen();
 }
 
 /**

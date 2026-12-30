@@ -265,6 +265,10 @@ private slots:
 		QCOMPARE(QDir(WorkflowPresets::folder()).entryList(QDir::Files),
 			 QStringList{QStringLiteral("my-settings.conf")});
 		QCOMPARE(WorkflowPresets::saved(), QStringList{WorkflowPresets::mine()});
+			//Saved in another language, where the name was free
+		QVERIFY(QFile::copy(WorkflowPresets::file(WorkflowPresets::mine()),
+				    WorkflowPresets::folder() + QStringLiteral("/My settings.conf")));
+		QCOMPARE(WorkflowPresets::saved(), QStringList{WorkflowPresets::mine()});
 		QVERIFY(WorkflowPresets::remove(WorkflowPresets::mine()));
 		QVERIFY(WorkflowPresets::saved().isEmpty());
 	}
@@ -280,6 +284,8 @@ private slots:
 			QStringLiteral("elements-collections/material-list-width"),
 			QStringLiteral("elementarticleswidget/splitter_state"),
 			QStringLiteral("macropackage/path"),
+			QStringLiteral("color/customColors"),
+			QStringLiteral("link-element-widget/report-state"),
 			QStringLiteral("masterpropertieswidget/plc-table-header-state"),
 			QStringLiteral("print/default/fullpage")};
 		for (const QString &key : usage) QSettings().setValue(key, 1);

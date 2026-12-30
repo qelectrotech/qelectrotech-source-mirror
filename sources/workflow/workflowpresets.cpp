@@ -336,7 +336,10 @@ QStringList WorkflowPresets::saved()
 			&& isUsable(info.filePath()))
 			names << info.completeBaseName();
 		//One of some parts only is no way back: see hasMine()
-	if (names.removeAll(mine_file) && hasMine()) names.prepend(mine());
+	const bool has_mine = names.contains(mine_file) && hasMine();
+		//file() would take another file of that name for it
+	names.removeIf([](const QString &name) { return isMine(name); });
+	if (has_mine) names.prepend(mine());
 	return names;
 }
 
@@ -422,11 +425,14 @@ bool WorkflowPresets::needsRestart(const QString &path)
 	const QStringList differing = differences(source, QSettings());
 	return std::any_of(differing.cbegin(), differing.cend(),
 			   [&live_keys](const QString &key) {
-			//These are read by the dialogs they belong to
+			//These are read by the dialogs they belong to, and the
+			//colors by QETApp::chooseWorkflow()
 		return !live_keys.contains(key)
 			&& !key.startsWith(QLatin1String("print/"))
 			&& !key.startsWith(QLatin1String("export/"))
 			&& !key.startsWith(QLatin1String("masterpropertieswidget/"))
+			&& !key.startsWith(QLatin1String("link-element-widget/"))
+			&& key != QLatin1String("color/customColors")
 			&& ConfigProfile::partOf(key)
 				!= ConfigProfile::Part::NewProject;
 	});
