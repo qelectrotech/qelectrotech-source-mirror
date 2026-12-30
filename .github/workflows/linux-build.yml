@@ -152,7 +152,7 @@ jobs:
             ca-certificates build-essential cmake ninja-build git pkg-config \
             qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools \
             qt6-pdf-dev libqt6svg6-dev libqt6sql6-sqlite libcups2-dev \
-            libsqlite3-dev
+            libsqlite3-dev fonts-dejavu-core
 
       - uses: actions/checkout@v7
         with:
