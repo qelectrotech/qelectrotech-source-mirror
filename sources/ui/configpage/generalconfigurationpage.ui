@@ -703,6 +703,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_snap_panel_devices_cb">
+            <property name="text">
+             <string>Snap a device dragged on a cabinet layout to its neighbours and to the DIN rail</string>
+            </property>
+            <property name="toolTip">
+             <string>The left or right edge stops at the edge of the next device, and the rail axis on the middle of the rail, on the grid or not. Hold Ctrl to move freely.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_ask_parts_after_head_cb">
             <property name="text">
              <string>After placing a device's head, ask how to place the parts of its device type</string>

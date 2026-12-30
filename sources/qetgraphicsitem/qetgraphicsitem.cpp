@@ -17,6 +17,8 @@
 */
 #include "qetgraphicsitem.h"
 
+#include "../panel/panelsnap.h"
+
 #include <diagram.h>
 #include <drawinglayers/drawinglayers.h>
 #include "element.h"
@@ -194,9 +196,16 @@ void QetGraphicsItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 		QPointF old_pos = pos();
 		if (m_first_move) {
 			m_mouse_to_origin_movement = old_pos - event -> buttonDownScenePos(Qt::LeftButton);
+			PanelSnap::begin(this);
 		}
 		QPointF expected_pos = event->scenePos() + m_mouse_to_origin_movement;
-		setPos(expected_pos); // setPos() will snap the expected position to the grid
+			//A device of a cabinet layout may stop at its neighbour or on
+			//a rail, off the grid
+		QPointF snapped_pos;
+		if (is_movable_ && PanelSnap::snap(expected_pos, &snapped_pos))
+			QGraphicsItem::setPos(snapped_pos);
+		else
+			setPos(expected_pos); // setPos() will snap the expected position to the grid
 
 			//we calculate the real movement applied by setPos()
 		QPointF effective_movement = pos() - old_pos;
@@ -226,6 +235,7 @@ void QetGraphicsItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 	if (m_deselect_on_release && m_first_move)
 		setSelected(false);
 	m_deselect_on_release = false;
+	PanelSnap::end();
 	if (diagram()) {
 		diagram()->elementsMover().endMovement();
 		event->accept();

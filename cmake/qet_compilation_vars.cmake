@@ -152,6 +152,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/panel/panelbuilder.h
   ${QET_DIR}/sources/panel/panelfootprint.cpp
   ${QET_DIR}/sources/panel/panelfootprint.h
+  ${QET_DIR}/sources/panel/panelsnap.cpp
+  ${QET_DIR}/sources/panel/panelsnap.h
   ${QET_DIR}/sources/panel/panelcheck.cpp
   ${QET_DIR}/sources/panel/panelcheck.h
   ${QET_DIR}/sources/panel/panelclimate.cpp

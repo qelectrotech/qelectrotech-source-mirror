@@ -36,6 +36,7 @@
 #include <elementprovider.h>
 #include <factory/elementpicturefactory.h>
 #include <panel/panelfootprint.h>
+#include <panel/panelsnap.h>
 #include <properties/terminaldata.h>
 #include <properties/xrefproperties.h>
 #include <qetinformation.h>
@@ -3955,6 +3956,7 @@ QVariant Element::itemChange(GraphicsItemChange change, const QVariant &value)
 	{
 		if (scene())
 			updateThinWeight();
+		PanelSnap::left(this);
 		updateSymbolPictures();
 			//Off a folio the label field shows the bare label: the project
 			//says whether it is a reference designation (-T1). A symbol

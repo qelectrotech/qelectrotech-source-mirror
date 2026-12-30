@@ -36,6 +36,7 @@
 #include "panel/panellayout.h"
 #include "panel/panelmenu.h"
 #include "panel/panelshapewidget.h"
+#include "panel/panelsnap.h"
 #include "panel/panelwiring.h"
 #include "conductorproperties.h"
 #include "diagramcontext.h"
@@ -57,6 +58,7 @@
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QFileInfo>
+#include <QGraphicsSceneMouseEvent>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -2080,6 +2082,202 @@ private slots:
 		QCOMPARE(plate->panelData().climate.ambient_c, 31.0);
 		QCOMPARE(plate->panelData().climate.k, 0.05);
 		QCOMPARE(plate->panelData().climate.simultaneity, 0.875);
+	}
+
+	void dragSnapsToNeighboursAndRail()
+	{
+		const bool previous = PanelSnap::enabled(), previous_sync = PanelFootprint::enabled();
+		const auto restore = qScopeGuard([&] {
+			PanelSnap::setEnabled(previous);
+			PanelFootprint::setEnabled(previous_sync);
+		});
+		QVERIFY(!previous);    // off by default
+		PanelFootprint::setEnabled(false);
+		auto *plate = surface();
+		const QRectF p = plate->mapToScene(plate->rect()).boundingRect();
+		auto *rail = PanelBuilder::addProfile(plate, PanelData::defaults(PanelData::DinRail), true, 500, 35, 403);
+		QVERIFY(rail);
+		const double middle = rail->mapToScene(rail->rect()).boundingRect().center().y();
+		auto *schematic = m_folio->project()->addNewDiagram();
+		auto *source = symbol(schematic, "SN2", {20, 20});
+		auto info = source->elementInformations();
+		info.addValue(QETInformation::ELMT_WIDTH, "45");
+		info.addValue(QETInformation::ELMT_HEIGHT, "90");
+		info.addValue(QETInformation::ELMT_RAIL_AXIS, "30");
+		source->setElementInformations(info);
+
+		const auto put = [&](const QString &label, double w, double h, const QPointF &pos) {
+			QDomDocument doc;
+			return PanelBuilder::addDevice(m_folio, PanelBuilder::deviceDefinition(
+				doc, label, label, w, h, 0, 1, label), label, pos);
+		};
+			// 17.6 mm wide, centred on the rail: its right edge off the grid
+		auto *fixed = put("SN1", 17.6, 80, QPointF(p.left() + 100, middle - 40));
+		auto *moved = put("SN2", 45, 90, QPointF(p.left() + 300, p.top() + 100));
+		QVERIFY(fixed && moved);
+		const QPointF start = moved->pos();
+		const double edge = fixed->pos().x() + 17.6;
+
+			// dragged with the mouse until its corner should be at @p to;
+			// the lines shown just before the release, and gone after it
+		QList<QLineF> guides;
+		bool gone = false;
+		const auto drag = [&](const QPointF &to) {
+			m_folio->clearSelection();
+			moved->setSelected(true);
+			const QPointF grip = moved->pos() + QPointF(5, 5);
+			const auto send = [&](QEvent::Type type, const QPointF &at, Qt::MouseButton button, Qt::MouseButtons held) {
+				QGraphicsSceneMouseEvent event(type);
+				event.setScenePos(at);
+				event.setPos(moved->mapFromScene(at));
+				event.setButtonDownScenePos(Qt::LeftButton, grip);
+				event.setButton(button);
+				event.setButtons(held);
+				m_folio->sendEvent(moved, &event);
+			};
+			send(QEvent::GraphicsSceneMousePress, grip, Qt::LeftButton, Qt::LeftButton);
+			send(QEvent::GraphicsSceneMouseMove, grip + (to - moved->pos()) / 2, Qt::NoButton, Qt::LeftButton);
+			send(QEvent::GraphicsSceneMouseMove, to + QPointF(5, 5), Qt::NoButton, Qt::LeftButton);
+			guides = PanelSnap::guides();
+			send(QEvent::GraphicsSceneMouseRelease, to + QPointF(5, 5), Qt::LeftButton, Qt::NoButton);
+			gone = PanelSnap::guides().isEmpty();
+		};
+		const auto undo = [&] {
+			m_folio->undoStack().undo();
+			QTRY_VERIFY(near(moved->pos().x(), start.x()) && near(moved->pos().y(), start.y()));
+		};
+
+			// setting off: the grid, as before
+		const QPointF aim(edge + 3, middle - 30 + 4);
+		drag(aim);
+		QCOMPARE(moved->pos(), Diagram::snapToGrid(aim));
+		QVERIFY(guides.isEmpty());
+		undo();
+
+			// edge to edge, 30 mm below its top on the middle of the rail
+		PanelSnap::setEnabled(true);
+		drag(aim);
+		QVERIFY(near(moved->pos().x(), edge));
+		QVERIFY(near(moved->pos().y(), middle - 30));
+			// one line on the rail, one between the two devices
+		QCOMPARE(guides.size(), 2);
+		QVERIFY(near(guides.at(0).y1(), middle) && near(guides.at(0).y2(), middle));
+		QVERIFY(near(guides.at(1).x1(), edge) && near(guides.at(1).x2(), edge));
+		QVERIFY(gone);
+		undo();
+		m_folio->undoStack().redo();
+		QTRY_VERIFY(near(moved->pos().x(), edge) && near(moved->pos().y(), middle - 30));
+		undo();
+
+			// the same with the sizes in its informations
+		info.addValue("width_mm", "45");
+		info.addValue("height_mm", "90");
+		source->setElementInformations(info);
+		drag(aim);
+		QVERIFY(near(moved->pos().y(), middle - 30));
+		undo();
+
+			// its right edge at the left one of the neighbour
+		drag(QPointF(fixed->pos().x() - 45 - 9, middle - 30));
+		QVERIFY(near(moved->pos().x(), fixed->pos().x() - 45));
+		undo();
+
+			// out of reach of the neighbour: still on the rail, else the grid
+		drag(QPointF(edge + 42, middle - 28));
+		QVERIFY(near(moved->pos().x(), Diagram::snapToGrid(QPointF(edge + 42, 0)).x()));
+		QVERIFY(near(moved->pos().y(), middle - 30));
+		undo();
+		const QPointF far(edge + 142, p.top() + 151);
+		drag(far);
+		QCOMPARE(moved->pos(), Diagram::snapToGrid(far));
+		undo();
+
+			// anywhere on the rail holds it, beside it no longer does
+		drag(QPointF(edge + 3, middle - 30 + 25));
+		QVERIFY(near(moved->pos().y(), middle - 30));
+		undo();
+		drag(QPointF(edge + 3, middle - 30 - 25));
+		QVERIFY(near(moved->pos().y(), middle - 30));
+		undo();
+		const QPointF beside(edge + 42, middle - 30 + 33);
+		drag(beside);
+		QCOMPARE(moved->pos(), Diagram::snapToGrid(beside));
+		QVERIFY(guides.isEmpty());
+		undo();
+
+			// no rail axis: its middle on the rail
+		info.remove(QETInformation::ELMT_RAIL_AXIS);
+		source->setElementInformations(info);
+		drag(QPointF(edge + 3, middle - 45 + 4));
+		QVERIFY(near(moved->pos().y(), middle - 45));
+		undo();
+
+			// deleted with the button still down: no release comes, the
+			// lines go with the device
+		PanelSnap::begin(moved);
+		QPointF at;
+		QVERIFY(PanelSnap::snap(QPointF(edge + 3, middle - 45 + 4), &at));
+		QVERIFY(!PanelSnap::guides().isEmpty());
+		m_folio->removeItem(moved);
+		QVERIFY(PanelSnap::guides().isEmpty());
+		QVERIFY(!PanelSnap::snap(QPointF(edge + 3, middle - 45 + 4), &at));
+		m_folio->addItem(moved);
+	}
+
+		/// The first drag builds the folio of the device dragged, if it is
+		/// not built yet, and no other: with its uuid and with its label
+	void dragBuildsOneFolio()
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("lazy.qet"));
+		QUuid by_uuid, by_label;
+		{
+			QETProject project;
+			m_folio = project.addNewDiagram();
+			auto *plate = surface();
+			QVERIFY(plate);
+			const auto put = [&](const QString &label, const QUuid &source, double x) {
+				QDomDocument doc;
+				auto *e = PanelBuilder::addDevice(m_folio, PanelBuilder::deviceDefinition(
+					doc, label, label, 45, 90, 0, 1, label), label, QPointF(x, 100));
+				if (!e) return QUuid();
+				auto info = e->elementInformations();
+				if (!source.isNull()) info.addValue("panel_source_uuid", source.toString());
+				e->setElementInformations(info);
+				return e->uuid();
+			};
+			for (int i = 0; i < 4; ++i) {
+				auto *device = symbol(project.addNewDiagram(), QStringLiteral("LZ%1").arg(i), {20, 20});
+				QVERIFY(device);
+				auto info = device->elementInformations();
+				info.addValue(QETInformation::ELMT_WIDTH, "45");
+				info.addValue(QETInformation::ELMT_HEIGHT, "90");
+				info.addValue(QETInformation::ELMT_RAIL_AXIS, QString::number(20 + i));
+				device->setElementInformations(info);
+				if (i == 1) by_uuid = put(QStringLiteral("LZ1"), device->uuid(), 100);
+				if (i == 2) by_label = put(QStringLiteral("LZ2"), QUuid(), 200);
+			}
+			QVERIFY(!by_uuid.isNull() && !by_label.isNull());
+			project.setFilePath(path);
+			QVERIFY(project.write().isOk());
+		}
+		m_folio = nullptr;
+		const QByteArray eager = qgetenv("QET_EAGER_FOLIOS");
+		const auto restore = qScopeGuard([&] { if (!eager.isNull()) qputenv("QET_EAGER_FOLIOS", eager); });
+		qunsetenv("QET_EAGER_FOLIOS");
+		QETProject project(path);
+		Element *first = project.buildSymbol(by_uuid), *second = project.buildSymbol(by_label);
+		QVERIFY(first && second);
+		const int unbuilt = project.unloadedFolioCount();
+		QVERIFY(unbuilt >= 3);
+		const auto axis = [](Element *e) {
+			const auto surfaces = PanelSnap::surfacesFor(e);
+			return surfaces.isEmpty() ? 0. : surfaces.first().axis - surfaces.first().device.top();
+		};
+		QCOMPARE(axis(first), 21.);
+		QCOMPARE(project.unloadedFolioCount(), unbuilt - 1);
+		QCOMPARE(axis(second), 22.);
+		QCOMPARE(project.unloadedFolioCount(), unbuilt - 2);
 	}
 
 	void menu()
