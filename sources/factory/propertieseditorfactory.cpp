@@ -37,7 +37,9 @@
 #include <qetgraphicsitem/independenttextitem.h>
 #include <qetgraphicsitem/qetshapeitem.h>
 #include <qetgraphicsitem/dimensionitem.h>
+#include <qetgraphicsitem/cabinetlayoutreferenceitem.h>
 #include <ui/dimensionpropertieswidget.h>
+#include <ui/cabinetlayoutreferencepropertieswidget.h>
 #include <itemgroups.h>
 #include <shield/shieldshapeitem.h>
 #include <ui/shieldpropertieswidget.h>
@@ -310,6 +312,18 @@ PropertiesEditorWidget *PropertiesEditorFactory::propertiesEditor(
 			}
 
 			return new DimensionPropertiesWidget(dim_list, parent);
+		}
+		case CabinetLayoutReferenceItem::Type: //1026
+		{
+				//A box stands for one device: one at a time
+			if (count_ > 1) return nullptr;
+			auto *box = static_cast<CabinetLayoutReferenceItem *>(item);
+			if (class_name == CabinetLayoutReferencePropertiesWidget::staticMetaObject.className())
+			{
+				static_cast<CabinetLayoutReferencePropertiesWidget *>(editor)->setItem(box);
+				return editor;
+			}
+			return new CabinetLayoutReferencePropertiesWidget(box, parent);
 		}
 		case StructureBoxItem::Type: //1015
 		{

@@ -23,11 +23,15 @@
 #include <qetgraphicsitem/conductor.h>
 #include <qetgraphicsitem/conductortextitem.h>
 #include <undocommand/changetitleblockcommand.h>
+#include <QPropertyUndoCommand/qpropertyundocommand.h>
 #include "borderpropertieswidget.h"
 #include "conductorpropertieswidget.h"
 #include "projectpropertiesdialog.h"
 #include "titleblockpropertieswidget.h"
 
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QFormLayout>
 #include <QGroupBox>
 #include <QGuiApplication>
 #include <QListWidget>
@@ -128,18 +132,40 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 		box_layout -> addWidget(revision_list);
 	}
 
+		//A cabinet layout: the boxes of the devices are drawn on this
+		//folio at a scale 1:n, in front or side view
+	auto *layout_box = new QGroupBox(tr("Cabinet layout"), this);
+	layout_box->setCheckable(true);
+	layout_box->setChecked(diagram->cabinetLayoutEnabled());
+	layout_box->setToolTip(tr("The devices are placed on this sheet as boxes of their size, "
+							  "from their width, height and depth"));
+	auto *layout_scale_sb = new QDoubleSpinBox(layout_box);
+	layout_scale_sb->setPrefix(tr("1 : "));
+	layout_scale_sb->setDecimals(1);
+	layout_scale_sb->setRange(0.1, 10000);
+	layout_scale_sb->setValue(diagram->cabinetLayoutScale());
+	auto *layout_view_cb = new QComboBox(layout_box);
+	layout_view_cb->addItem(tr("Front (width × height)"), int(Diagram::CabinetLayoutFront));
+	layout_view_cb->addItem(tr("Side (depth × height)"), int(Diagram::CabinetLayoutSide));
+	layout_view_cb->setCurrentIndex(diagram->cabinetLayoutView() == Diagram::CabinetLayoutSide ? 1 : 0);
+	auto *layout_form = new QFormLayout(layout_box);
+	layout_form->addRow(tr("Scale:"), layout_scale_sb);
+	layout_form->addRow(tr("View of new boxes:"), layout_view_cb);
+	layout_box->setEnabled(!diagram_is_read_only);
+
 	QGridLayout *glayout = new QGridLayout;
 	glayout->addWidget(border_infos,0,0);
 	glayout->addWidget(titleblock_infos, 1, 0);
+	glayout->addWidget(layout_box, 2, 0);
 	if (revision_box)
 	{
 		auto *right = new QVBoxLayout;
 		right -> addWidget(m_cpw);
 		right -> addWidget(revision_box);
-		glayout -> addLayout(right, 0, 1, 2, 1);
+		glayout -> addLayout(right, 0, 1, 3, 1);
 	}
 	else
-		glayout->addWidget(m_cpw, 0, 1, 0, 1);
+		glayout->addWidget(m_cpw, 0, 1, 3, 1);
 
 		//The content goes in a scroll area: with the revisions box and
 		//the paper size options it can be taller than a laptop screen
@@ -191,6 +217,25 @@ DiagramPropertiesDialog::DiagramPropertiesDialog(Diagram *diagram, QWidget *pare
 		if (new_border != border) {
 			diagram -> undoStack().push(new ChangeBorderCommand(diagram, border, new_border));
 		}
+
+			// The cabinet layout settings: one step of the undo stack
+		const Diagram::CabinetLayoutView new_view =
+				Diagram::CabinetLayoutView(layout_view_cb->currentData().toInt());
+		auto *layout_undo = new QUndoCommand(tr("Change the cabinet layout of the sheet"));
+		if (layout_box->isChecked() != diagram->cabinetLayoutEnabled())
+			new QPropertyUndoCommand(diagram, "cabinetLayoutEnabled",
+									 diagram->cabinetLayoutEnabled(), layout_box->isChecked(), layout_undo);
+		if (!qFuzzyCompare(layout_scale_sb->value(), diagram->cabinetLayoutScale()))
+			new QPropertyUndoCommand(diagram, "cabinetLayoutScale",
+									 diagram->cabinetLayoutScale(), layout_scale_sb->value(), layout_undo);
+		if (new_view != diagram->cabinetLayoutView())
+			new QPropertyUndoCommand(diagram, "cabinetLayoutView",
+									 QVariant::fromValue(diagram->cabinetLayoutView()),
+									 QVariant::fromValue(new_view), layout_undo);
+		if (layout_undo->childCount())
+			diagram->undoStack().push(layout_undo);
+		else
+			delete layout_undo;
 
 		// Conducteur have change
 		if (new_conductors != conductors) {

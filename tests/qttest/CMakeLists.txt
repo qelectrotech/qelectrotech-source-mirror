@@ -3396,3 +3396,9 @@ target_link_libraries(tst_wirelanes PRIVATE Qt::Test Qt::Gui)
 
 # Edit > Align > Separate overlapping wires, on a folio.
 qet_add_app_test(tst_separatewires tst_separatewires.cpp)
+
+# The boxes of a cabinet layout (part 2 of #1400): a box has the size of
+# its device at the folio's scale, follows the device, is an orphan once
+# the device is gone, and is saved, pasted, moved and undone like any
+# other drawing.
+qet_add_app_test(tst_cabinetlayout tst_cabinetlayout.cpp)

@@ -29,6 +29,7 @@
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
+#include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
 #include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
@@ -87,6 +88,7 @@ DiagramContent::DiagramContent(Diagram *diagram, bool selected) :
 			case DiagramImageItem::Type:       { m_images        << qgraphicsitem_cast<DiagramImageItem *>(item);       break;}
 			case QetShapeItem::Type:           { m_shapes        << qgraphicsitem_cast<QetShapeItem *>(item);           break;}
 			case DimensionItem::Type:          { m_dimensions    << qgraphicsitem_cast<DimensionItem *>(item);          break;}
+			case CabinetLayoutReferenceItem::Type: { m_layout_boxes << qgraphicsitem_cast<CabinetLayoutReferenceItem *>(item); break;}
 				//StructureBoxItem is a QetShapeItem subclass but reports its own
 				//type(), so it needs its own case here -- otherwise it falls
 				//through into no bucket and becomes impossible to cut, copy,
@@ -212,6 +214,7 @@ bool DiagramContent::hasDeletableItems() const
 			|| qgi->type() == IndependentTextItem::Type
 			|| qgi->type() == QetShapeItem::Type
 			|| qgi->type() == DimensionItem::Type
+			|| qgi->type() == CabinetLayoutReferenceItem::Type
 			|| qgi->type() == StructureBoxItem::Type
 			|| qgi->type() == DiagramImageItem::Type
 			|| qgi->type() == DynamicElementTextItem::Type
@@ -234,6 +237,7 @@ bool DiagramContent::hasCopiableItems() const
 	if(!m_images.isEmpty())      return true;
 	if(!m_shapes.isEmpty())      return true;
 	if(!m_dimensions.isEmpty())  return true;
+	if(!m_layout_boxes.isEmpty()) return true;
 	if(!m_elements.isEmpty())    return true;
 	if(!m_text_fields.isEmpty()) return true;
 	
@@ -251,6 +255,7 @@ void DiagramContent::clear()
 	m_images.clear();
 	m_shapes.clear();
 	m_dimensions.clear();
+	m_layout_boxes.clear();
 	m_conductors_to_update.clear();
 	m_conductors_to_move.clear();
 	m_other_conductors.clear();
@@ -372,6 +377,10 @@ DiagramContent &DiagramContent::operator+=(const DiagramContent &other)
 	for(DimensionItem *di : other.m_dimensions)
 		if(!m_dimensions.contains(di))
 			m_dimensions << di;
+
+	for(CabinetLayoutReferenceItem *box : other.m_layout_boxes)
+		if(!m_layout_boxes.contains(box))
+			m_layout_boxes << box;
 	
 	for(Conductor *c : other.m_conductors_to_update)
 		if(!m_conductors_to_update.contains(c))
@@ -491,6 +500,7 @@ QList<QGraphicsItem *> DiagramContent::items(int filter) const
 	if (filter & Tables)            for(auto qgi : m_tables)        items_list << qgi;
 	if (filter & TerminalStrip)     for(const auto qgi : std::as_const(m_terminal_strip)) items_list << qgi;
 	if (filter & Dimensions)        for(const auto qgi : std::as_const(m_dimensions))     items_list << qgi;
+	if (filter & LayoutBoxes)       for(const auto qgi : std::as_const(m_layout_boxes))   items_list << qgi;
 
 	if (filter & SelectedOnly) {
 		for(const auto &qgi : std::as_const(items_list)) {
@@ -521,6 +531,7 @@ int DiagramContent::count(int filter) const
 		if (filter & Tables)             for(auto table     : m_tables)               { if (table     -> isSelected()) ++ count;  }
 		if (filter & TerminalStrip)      for(const auto &strip : std::as_const(m_terminal_strip)) {if (strip->isSelected()) ++ count;}
 		if (filter & Dimensions)         for(const auto &dim   : std::as_const(m_dimensions))     {if (dim->isSelected())   ++ count;}
+		if (filter & LayoutBoxes)        for(const auto &box   : std::as_const(m_layout_boxes))   {if (box->isSelected())   ++ count;}
 	}
 	else {
 		if (filter & Elements)           count += m_elements.count();
@@ -535,6 +546,7 @@ int DiagramContent::count(int filter) const
 		if (filter & Tables)             count += m_tables.count();
 		if (filter & TerminalStrip)      count += m_terminal_strip.count();
 		if (filter & Dimensions)         count += m_dimensions.count();
+		if (filter & LayoutBoxes)        count += m_layout_boxes.count();
 	}
 	return(count);
 }

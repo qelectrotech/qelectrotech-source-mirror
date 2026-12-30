@@ -21,6 +21,7 @@
 #include "waitingcontacts.h"
 #include "qetunits.h"
 #include "qetgraphicsitem/dimensionitem.h"
+#include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
 #include "ElementsCollection/terminaluuids.h"
 #include "TerminalStrip/terminalstriplabels.h"
 #include "container/qetcontainer.h"
@@ -4993,6 +4994,7 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 										 std::pair{QStringLiteral("images"), QStringLiteral("image")},
 										 std::pair{QStringLiteral("shapes"), QStringLiteral("shape")},
 										 std::pair{QStringLiteral("dimensions"), QStringLiteral("dimension")},
+										 std::pair{QStringLiteral("layout_boxes"), QStringLiteral("layout_box")},
 										 std::pair{QStringLiteral("terminal_strip_items"), QStringLiteral("terminal_strip_item")}}) {
 			int index = 0;
 			for (QDomElement xml : QET::findInDomElement(folio, list, item)) {
@@ -7292,6 +7294,7 @@ void QETProject::addDiagram(Diagram *diagram, int pos)
 	m_folios_shown.clear();
 
 	updateDiagramsFolioData();
+	CabinetLayoutReferenceItem::foliosChanged(this);
 	emit diagramAdded(this, diagram);
 }
 
@@ -7333,6 +7336,7 @@ void QETProject::detachDiagram(Diagram *diagram)
 
 	m_diagrams_list.removeAll(diagram);
 	updateDiagramsFolioData();
+	CabinetLayoutReferenceItem::foliosChanged(this);
 	emit diagramRemoved(this, diagram);
 }
 
@@ -7757,10 +7761,14 @@ void QETProject::replaceProperties(const DiagramContext &context)
 		{
 			for (Element *element : diagram->elements())
 				element->updateThinWeight();
-			if (scale_changed)
+			if (scale_changed) {
 				for (QGraphicsItem *item : diagram->items())
 					if (auto *dimension = dynamic_cast<DimensionItem *>(item))
 						dimension->projectScaleChanged();
+					//The boxes of a cabinet layout are in mm of paper too
+				if (diagram->cabinetLayoutEnabled())
+					diagram->resizeCabinetLayoutBoxes();
+			}
 		}
 	}
 		//IEC rows have no I and no O (BorderTitleBlock::rowLabel()): the
