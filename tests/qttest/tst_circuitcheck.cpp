@@ -757,8 +757,8 @@ class tst_circuitcheck : public QObject
 		}
 
 		/// Every open report with a correction is linked in one undo step.
-		/// Two that would be linked to the same one are left alone, and so
-		/// is an accepted finding
+		/// Two that go to the same one have none and are left alone, and
+		/// so is an accepted finding
 		void panelFixesAllFindingsOfACheck()
 		{
 			QETProject project;
@@ -776,11 +776,11 @@ class tst_circuitcheck : public QObject
 				return e;
 			};
 			const QString next = QStringLiteral("next"), previous = QStringLiteral("previous");
-				// a chain over three folios
+				// two pairs, over three folios
 			Element *a1 = report(first, next, QStringLiteral("A"));
 			Element *a2 = report(second, previous, QStringLiteral("A"));
-			Element *a3 = report(second, next, QStringLiteral("A"));
-			Element *a4 = report(third, previous, QStringLiteral("A"));
+			Element *a3 = report(second, next, QStringLiteral("D"));
+			Element *a4 = report(third, previous, QStringLiteral("D"));
 				// two that go to one
 			Element *b1 = report(first, next, QStringLiteral("B"));
 			Element *b2 = report(second, next, QStringLiteral("B"));

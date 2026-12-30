@@ -40,9 +40,6 @@ namespace {
 struct Plan {
 	QString label;
 	std::function<QUndoCommand *()> make;
-		/// What the correction takes and only one finding can have: the
-		/// other report of a folio report
-	Element *taken = nullptr;
 };
 
 QString folioName(Diagram *diagram)
@@ -137,7 +134,6 @@ Plan reportPlan(QETProject *project, Element *report)
 			//: %1 is the key of the reports (a label or a wire function), %2 a folio
 			: QCoreApplication::translate("CheckFixes", "Link it to the report %1 on folio %2")
 				.arg(reportKey(report), folioName(partner->diagram()));
-	plan.taken = partner;
 	plan.make = [report, partner]() -> QUndoCommand * {
 		auto *command = new LinkElementCommand(report);
 		command->setLink(partner);
@@ -250,17 +246,11 @@ QString CheckFixes::apply(QETProject *project, ProjectCheck::Kind kind,
 int CheckFixes::applyAll(QETProject *project, ProjectCheck::Kind kind,
 						 const QVector<ProjectCheck::Finding> &findings)
 {
-		//Two reports which would each be linked to the same one: which of
-		//them is right is not plain any more
-	QHash<Element *, int> takers;
-	for (const auto &finding : findings)
-		if (Element *taken = planOf(project, kind, finding).taken) ++takers[taken];
-
 	int done = 0;
 	for (const auto &finding : findings) {
 			//Looked for again: the ones before it took a number, or a report
 		const Plan plan = planOf(project, kind, finding);
-		if (plan.label.isEmpty() || !plan.make || takers.value(plan.taken) > 1) continue;
+		if (plan.label.isEmpty() || !plan.make) continue;
 		QUndoCommand *command = plan.make();
 		if (!command) continue;
 		if (command->text().isEmpty()) command->setText(plan.label);
