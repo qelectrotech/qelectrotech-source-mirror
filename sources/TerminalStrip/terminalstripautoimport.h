@@ -21,6 +21,7 @@
 #include <QString>
 
 class QETProject;
+class TerminalElement;
 
 /**
  * The TerminalStripAutoImport namespace works out the terminal strips of a
@@ -106,6 +107,16 @@ namespace TerminalStripAutoImport
 	 */
 	ImportResult importFreeTerminals(QETProject *project, bool move_placed = false,
 									 bool resort_existing = false);
+
+	/**
+	 * @brief addToStripOfLabel
+	 * Put @a element, a terminal in no strip yet whose label names one
+	 * ("X1:2", not "2"), at the end of that strip, creating the strip
+	 * when it does not exist. For a terminal just labelled: the steps go
+	 * on the undo stack one by one, the caller opens the macro.
+	 * @return true if it is in a strip now which it was not in before
+	 */
+	bool addToStripOfLabel(TerminalElement *element);
 }
 
 #endif // TERMINALSTRIPAUTOIMPORT_H

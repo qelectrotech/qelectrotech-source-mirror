@@ -31,6 +31,9 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qfilenameedit.h"
+#include "qetgraphicsitem/terminalelement.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
 #include "qetinformation.h"
 #include "qetproject.h"
 #include "shortcutbarsettings.h"
@@ -96,6 +99,7 @@ class tst_partplacement : public QObject
 		void severalPartsForOneDevice();
 		void anotherPartReplacesTheFirst();
 		void suggestionIsTheLineChosen();
+		void terminalsJoinTheirStrip();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelFollowsTheLists();
@@ -162,6 +166,9 @@ void tst_partplacement::initTestCase()
 	writeSymbol(QStringLiteral("pp_contact"), QStringLiteral("slave"),
 				QStringLiteral("<kindInformations><kindInformation name=\"type\">simple</kindInformation>"
 							   "<kindInformation name=\"state\">NO</kindInformation></kindInformations>"), 2);
+	writeSymbol(QStringLiteral("pp_term"), QStringLiteral("terminal"),
+				QStringLiteral("<kindInformations><kindInformation name=\"type\">generic</kindInformation>"
+							   "<kindInformation name=\"function\">generic</kindInformation></kindInformations>"), 2);
 	writeSymbol(QStringLiteral("pp_box"), QStringLiteral("simple"), QString(), 4);
 		//The contact is listed before the coil, with as many pins
 	saveType(QStringLiteral("PP-CONTACTOR"),
@@ -955,6 +962,54 @@ void tst_partplacement::lampOfAPlacedPart()
 	infos.addValue(QETInformation::ELMT_PLANT, QStringLiteral("A"));
 	lamp->setElementInformations(infos);
 	QVERIFY(PlaceLabelPartDialog::proposedLabel(lamp).isEmpty());
+}
+
+	/// A terminal placed as X1:1 is in the strip X1, made for the first one;
+	/// one undo takes both away. Only when the setting says so.
+void tst_partplacement::terminalsJoinTheirStrip()
+{
+	Diagram *folio = QetAppTest::diagram();
+	QETProject *project = folio->project();
+	const auto place = [folio](qreal x, const QString &label) {
+		const QList<Element *> before = placed(folio);
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://pp_term.elmt")), QPointF(100, 100));
+		click(folio, QPointF(x, 200));
+		folio->clearEventInterface();
+		for (Element *element : placed(folio))
+			if (!before.contains(element))
+				return qobject_cast<TerminalElement *>(
+							PlaceLabelPartDialog::applyAndPush(element, label, MaterialRecord()));
+		return static_cast<TerminalElement *>(nullptr);
+	};
+	const int strips = project->terminalStrip().size();
+	TerminalElement *alone = place(200, QStringLiteral("X7:1"));
+	QVERIFY(alone && !alone->realTerminal()->parentStrip());
+
+	QetSettings::setTerminalsJoinStripOfLabel(true);
+	TerminalElement *first = place(300, QStringLiteral("X8:1"));
+	QVERIFY(first);
+	TerminalStrip *strip = first->realTerminal()->parentStrip();
+	QVERIFY(strip);
+	QCOMPARE(strip->name(), QStringLiteral("X8"));
+	QCOMPARE(project->terminalStrip().size(), strips + 1);
+	TerminalElement *second = place(400, QStringLiteral("X8:2"));
+	QCOMPARE(second->realTerminal()->parentStrip(), strip);
+	QCOMPARE(strip->realTerminals().size(), 2);
+		//A label that names no strip
+	TerminalElement *plain = place(500, QStringLiteral("9"));
+	const bool joined = plain->realTerminal()->parentStrip();
+	QetSettings::setTerminalsJoinStripOfLabel(false);
+	QVERIFY(!joined);
+	folio->undoStack().undo();	//the label of the plain one
+	folio->undoStack().undo();	//its placing
+	folio->undoStack().undo();	//the label of the second, and its strip
+	QCOMPARE(strip->realTerminals().size(), 1);
+	folio->undoStack().undo();
+	folio->undoStack().undo();
+	QCOMPARE(project->terminalStrip().size(), strips);
+	folio->undoStack().redo();
+	QCOMPARE(project->terminalStrip().size(), strips + 1);
 }
 
 	/// A device made of three parts: each has its line in the parts list,

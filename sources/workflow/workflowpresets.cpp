@@ -76,6 +76,8 @@ namespace {
 			true, false, true, true},
 		{"diagrameditor/ask_label_and_part_placing_symbol",
 			false, false, false, true},
+		{"diagrameditor/terminals_join_strip_of_label",
+			false, false, false, true},
 		{"diagrameditor/ask_labels_placing_macro",
 			false, false, true, true},
 		{"diagrameditor/ask_parts_after_head",

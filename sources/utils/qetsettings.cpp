@@ -359,6 +359,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_labels_placing_macro", ask);
 	}
 
+	bool terminalsJoinStripOfLabel()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/terminals_join_strip_of_label", false).toBool();
+	}
+
+	void setTerminalsJoinStripOfLabel(bool join)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/terminals_join_strip_of_label", join);
+	}
+
 	SplitWireNumbers splitWireNumbers()
 	{
 		QSettings settings;

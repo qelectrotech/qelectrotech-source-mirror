@@ -18,6 +18,7 @@
 #include "terminalstripautoimport.h"
 #include <TerminalStrip/UndoCommand/jointerminalscommand.h>
 
+#include <diagram.h>
 #include <elementprovider.h>
 #include <qetgraphicsitem/terminalelement.h>
 #include <qetinformation.h>
@@ -623,4 +624,35 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 	result_.strips = created_strips_;
 	result_.sorted = sorted_;
 	return result_;
+}
+
+bool TerminalStripAutoImport::addToStripOfLabel(TerminalElement *element)
+{
+	if (!element || !element->diagram()) {
+		return false;
+	}
+	const auto real_ = element->realTerminal();
+	if (!real_ || real_->parentStrip()
+		|| !real_->label().contains(QLatin1Char(':'))) {
+		return false;
+	}
+	const auto name_ = stripNameForLabel(real_->label());
+	if (name_.isEmpty()) {
+		return false;
+	}
+
+	auto project_ = element->diagram()->project();
+	const auto place_ = RealTerminal::placeOf(element);
+	const auto plant_ = normalizedPlant(place_.first);
+	const auto location_ = normalizedLocation(place_.second);
+	auto undo_ = project_->undoStack();
+	auto strip_ = stripOf(project_, name_, plant_, location_);
+	if (!strip_) {
+		strip_ = project_->newTerminalStrip(plant_, location_, name_);
+		undo_->push(new AddTerminalStripCommand(strip_, project_));
+	}
+	auto add_ = new AddTerminalToStripCommand(real_, strip_);
+	add_->setJoinByLabel(project_->terminalsJoinByLabel());
+	undo_->push(add_);
+	return true;
 }

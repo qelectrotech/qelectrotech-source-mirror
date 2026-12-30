@@ -25,10 +25,12 @@
 #include "../diagram.h"
 #include "../diagramevent/macrolabels.h"
 #include "../duplicatelabels.h"
+#include "../TerminalStrip/terminalstripautoimport.h"
 #include "../materiallist/findpartdialog.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/structureboxitem.h"
 #include "../qetgraphicsitem/terminal.h"
+#include "../qetgraphicsitem/terminalelement.h"
 #include "../qetinformation.h"
 #include "../qetproject.h"
 #include "../undocommand/changeelementinformationcommand.h"
@@ -921,6 +923,9 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 			break;
 		}
 	}
+		//In the same step: one undo takes the strip away too
+	if (QetSettings::terminalsJoinStripOfLabel())
+		TerminalStripAutoImport::addToStripOfLabel(qobject_cast<TerminalElement *>(result));
 	diagram->undoStack().endMacro();
 	remember(result);
 	return result;

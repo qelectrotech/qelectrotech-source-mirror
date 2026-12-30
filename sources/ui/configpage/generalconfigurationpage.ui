@@ -1039,6 +1039,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_terminals_join_strip_cb">
+            <property name="text">
+             <string>Put a terminal in the strip its label names when it is placed</string>
+            </property>
+            <property name="toolTip">
+             <string>A terminal given the label X1:2 in the Label and part window goes at the end of the terminal strip X1, which is made when there is none. Unchecked, terminals are put in their strips in the terminal strip window.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_check_while_drawing_cb">
             <property name="text">
              <string>Check the project while drawing</string>
@@ -2904,6 +2914,7 @@
   <tabstop>m_folios_by_group_cb</tabstop>
   <tabstop>m_macro_ask_labels_cb</tabstop>
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
+  <tabstop>m_terminals_join_strip_cb</tabstop>
   <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
