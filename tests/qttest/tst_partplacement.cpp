@@ -20,6 +20,7 @@
 #include "devicetype/devicetypeplacement.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "ElementsCollection/elementscollectionwidget.h"
+#include "bomexport.h"
 #include "materiallist/materiallist.h"
 #include "materiallist/materialselectiondialog.h"
 #include "materiallist/partplacement.h"
@@ -40,6 +41,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMenu>
 #include <QMessageBox>
 #include <QMimeData>
@@ -78,6 +80,7 @@ class tst_partplacement : public QObject
 		void contactsComeWithThePart();
 		void drawnSymbolsAreFoundFirst();
 		void secondSymbolJoinsTheDevice();
+		void severalPartsForOneDevice();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelDrag();
@@ -621,6 +624,56 @@ void tst_partplacement::secondSymbolJoinsTheDevice()
 	info.addValue(QETInformation::ELMT_MANUFACTURER_REF, QString());
 	button->setElementInformations(info);
 	QVERIFY(listed(lamp));
+}
+
+	/// A device made of three parts: each has its line in the parts list,
+	/// and its number in the device list
+void tst_partplacement::severalPartsForOneDevice()
+{
+	Diagram *folio = QetAppTest::diagram();
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_coil.elmt")), QPointF(100, 100));
+	click(folio, QPointF(200, 200));
+	folio->clearEventInterface();
+	Element *coil = placed(folio).first();
+	PlaceLabelPartDialog dialog(coil);
+	auto *list = dialog.findChild<QListWidget *>(QStringLiteral("placeMoreParts"));
+	auto *remove = dialog.findChild<QPushButton *>(QStringLiteral("placePartRemove"));
+	auto *add = dialog.findChild<QPushButton *>(QStringLiteral("placePartAdd"));
+	QVERIFY(list && remove && add && add->isEnabled() && list->isHidden());
+	dialog.setPart(QStringLiteral("CON-9"));
+	dialog.addPart(part(QStringLiteral("UNKNOWN")));
+	dialog.addPart(part(QStringLiteral("NOTYPE")));
+	dialog.addPart(part(QStringLiteral("MISSING")));
+	QCOMPARE(list->count(), 3);
+	list->setCurrentRow(0);
+	remove->click();
+	QCOMPARE(dialog.moreParts().size(), 2);
+	dialog.addPart(part(QStringLiteral("UNKNOWN")));
+	dialog.addPart(part(QStringLiteral("UNKNOWN")));
+	QVERIFY(!add->isEnabled());
+	dialog.addPart(part(QStringLiteral("UNKNOWN")));
+	QCOMPARE(dialog.moreParts().size(), 4);
+
+	const int before = folio->undoStack().index();
+	coil = PlaceLabelPartDialog::applyAndPush(coil, QStringLiteral("K1"), dialog.record(),
+			nullptr, {part(QStringLiteral("NOTYPE")), part(QStringLiteral("MISSING"))});
+	QCOMPARE(folio->undoStack().index(), before + 1);
+	QCOMPARE(info(coil, QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("CON-9"));
+	QCOMPARE(info(coil, QETInformation::ELMT_MANUFACTURER_REF_AUX1), QStringLiteral("NOTYPE"));
+	QCOMPARE(info(coil, QETInformation::ELMT_MANUFACTURER_REF_AUX2), QStringLiteral("MISSING"));
+	QCOMPARE(info(coil, QETInformation::ELMT_DEVICE_TYPE), QStringLiteral("PP-CONTACTOR"));
+
+	folio->project()->dataBase()->updateDB();
+	QSqlQuery query = folio->project()->dataBase()->newQuery(
+				QStringLiteral("SELECT articles FROM qet_device_list WHERE label = 'K1'"));
+	QVERIFY(query.next());
+	QCOMPARE(query.value(0).toString(), QStringLiteral("CON-9,NOTYPE,MISSING"));
+	query = folio->project()->dataBase()->newQuery(BomExport::groupedQuery());
+	QStringList lines;
+	while (query.next()) lines << query.value(QStringLiteral("part_number")).toString();
+	for (const char *number : {"CON-9", "NOTYPE", "MISSING"})
+		QCOMPARE(lines.count(QLatin1String(number)), 1);
 }
 
 void tst_partplacement::shortcutBar()

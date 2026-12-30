@@ -28,7 +28,9 @@ class Element;
 class QCheckBox;
 class QCompleter;
 class QLabel;
+class QListWidget;
 class QModelIndex;
+class QPushButton;
 class QStandardItemModel;
 class QLineEdit;
 class QUndoCommand;
@@ -48,7 +50,8 @@ class DeviceType;
 	(=plant+location). A symbol the device placed last still lacks (the
 	lamp of a lit button) is proposed that device's label. The part number
 	is completed from the material list, which can also be opened to choose
-	a part.
+	a part. A device made of several parts (head, body, contact blocks)
+	takes the others as its auxiliary articles.
 */
 class PlaceLabelPartDialog : public QDialog
 {
@@ -60,6 +63,9 @@ class PlaceLabelPartDialog : public QDialog
 		QString label() const;
 		QString part() const;
 		MaterialRecord record() const;
+			/// The parts of the device besides record(), in their order
+		QList<MaterialRecord> moreParts() const {return m_more;}
+		void addPart(const MaterialRecord &record);
 		void setLabel(const QString &label);
 		void setPart(const QString &part);
 		void setRecord(const MaterialRecord &record);
@@ -78,9 +84,11 @@ class PlaceLabelPartDialog : public QDialog
 		static QString nextFreeTerminal(Element *symbol, const QString &strip);
 		static bool terminalExists(Element *symbol, const QString &label);
 			/// The undo step giving @p symbol @p label, the values of @p part
-			/// and its device type; nullptr if nothing changes
+			/// and its device type, and @p more in its free auxiliary
+			/// articles; nullptr if nothing changes
 		static QUndoCommand *apply(Element *symbol, const QString &label,
-								   const MaterialRecord &part);
+								   const MaterialRecord &part,
+								   const QList<MaterialRecord> &more = {});
 			/// The place (=plant+location) @p symbol takes by joining the
 			/// device its label names, when it is not the one it has:
 			/// empty if the label names no device or the place is the same
@@ -105,7 +113,8 @@ class PlaceLabelPartDialog : public QDialog
 			/// folio is returned (@p symbol when it is not). @p none_free
 			/// tells that a type was given but no part could be
 		static Element *applyAndPush(Element *symbol, const QString &label,
-									 const MaterialRecord &part, bool *none_free = nullptr);
+									 const MaterialRecord &part, bool *none_free = nullptr,
+									 const QList<MaterialRecord> &more = {});
 			/// Whether the device type question (DeviceTypeChooser) is still
 			/// to be asked for @p symbol, which a part may have answered
 		static bool asksDeviceType(Element *symbol);
@@ -120,6 +129,8 @@ class PlaceLabelPartDialog : public QDialog
 		void suggestionChosen(const QModelIndex &index);
 		void choosePart();
 		void showPart();
+		void chooseMore();
+		void showMore();
 		static QString partNumberOf(const MaterialRecord &record);
 
 		QPointer<Element> m_symbol;
@@ -134,6 +145,10 @@ class PlaceLabelPartDialog : public QDialog
 		QSet<int> m_suitable;
 		QCheckBox *m_suits = nullptr;
 		MaterialRecord m_record;
+		QList<MaterialRecord> m_more;
+		QListWidget *m_more_list = nullptr;
+		QPushButton *m_more_add = nullptr;
+		QPushButton *m_more_remove = nullptr;
 };
 
 #endif // PLACELABELPARTDIALOG_H
