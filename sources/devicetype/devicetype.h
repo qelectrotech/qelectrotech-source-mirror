@@ -22,6 +22,7 @@
 #include <QList>
 #include <QMap>
 #include <QPair>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -102,6 +103,7 @@ namespace DeviceTypeLibrary
 	DeviceType load(const QString &type_name, const QString &folder = QString());
 	bool save(const DeviceType &type, const QString &folder = QString());
 	bool remove(const QString &type_name, const QString &folder = QString());
+	QSet<QString> drawnSymbols();
 }
 
 #endif // DEVICETYPE_H

@@ -19,6 +19,7 @@
 #include "devicetype/devicetype.h"
 #include "devicetype/devicetypeplacement.h"
 #include "ElementsCollection/elementpickerpopup.h"
+#include "ElementsCollection/elementscollectionwidget.h"
 #include "materiallist/materiallist.h"
 #include "materiallist/materialselectiondialog.h"
 #include "materiallist/partplacement.h"
@@ -30,6 +31,7 @@
 #include "shortcutbarsettings.h"
 #include "ui/partspaneldockwidget.h"
 #include "ui/placelabelpartdialog.h"
+#include "utils/qetsettings.h"
 #include "qetapptest.h"
 
 #include <QCheckBox>
@@ -46,6 +48,7 @@
 #include <QStandardItemModel>
 #include <QTimer>
 #include <QToolButton>
+#include <QTreeView>
 #include <QTreeWidget>
 #include <QUndoStack>
 #include <QUuid>
@@ -73,6 +76,7 @@ class tst_partplacement : public QObject
 		void symbolFirst();
 		void symbolOnThePointerIsNotSaved();
 		void contactsComeWithThePart();
+		void drawnSymbolsAreFoundFirst();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelDrag();
@@ -530,6 +534,33 @@ void tst_partplacement::contactsComeWithThePart()
 	QVERIFY(!listed.contains(contact->uuid()));
 	QVERIFY(!listed.contains(coil->uuid()));
 	contact->unlinkAllElements();
+}
+
+	/// Of symbols found equally well, one a device type draws is offered
+	/// first when the part is asked at placing
+void tst_partplacement::drawnSymbolsAreFoundFirst()
+{
+	writeSymbol(QStringLiteral("pp_aa"), QStringLiteral("simple"), QString(), 2);
+	ElementsCollectionWidget collection;
+	collection.reload();
+	QTreeView *tree = nullptr;
+	for (QTreeView *view : collection.findChildren<QTreeView *>())
+		if (!view->isEnabled()) tree = view;
+	QVERIFY(tree);
+	QTRY_VERIFY_WITH_TIMEOUT(tree->isEnabled(), 60000);
+
+	const QString aside = QStringLiteral("custom://pp_aa.elmt");
+	const bool asked = QetSettings::askLabelAndPartPlacingSymbol();
+	QetSettings::setAskLabelAndPartPlacingSymbol(false);
+	auto hits = collection.rankedSearch(QStringLiteral("pp_"));
+	QVERIFY(hits.size() > 2);
+	QCOMPARE(hits.first().path, aside);
+	QetSettings::setAskLabelAndPartPlacingSymbol(true);
+	hits = collection.rankedSearch(QStringLiteral("pp_"));
+	QCOMPARE(hits.first().path, QStringLiteral("custom://pp_nc.elmt"));
+	QetSettings::setAskLabelAndPartPlacingSymbol(asked);
+
+	QVERIFY(QFile::remove(QETApp::customElementsDir() + QStringLiteral("/pp_aa.elmt")));
 }
 
 void tst_partplacement::shortcutBar()
