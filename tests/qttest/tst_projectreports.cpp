@@ -474,6 +474,27 @@ class tst_projectreports : public QObject
 										  m_dir.filePath(QStringLiteral("empty.pdf"))), 1);
 	}
 
+		/// A long description leaves the columns after it in sight
+	void longTextsStartNarrow()
+	{
+		QETProject project;
+		build(project);
+		const QString text = QStringLiteral("Motor, 3-phase, foot mounted ").repeated(12).trimmed();
+		auto *element = project.diagrams().first()->elements().first();
+		auto info = element->elementInformations();
+		info.addValue(QStringLiteral("description"), text);
+		element->setElementInformations(info);
+		ReportsDialog dialog(&project);
+		auto *table = dialog.findChild<QTableWidget *>(QStringLiteral("reportTable"));
+		QVERIFY(table);
+		const auto found = table->findItems(text, Qt::MatchExactly);
+		QCOMPARE(found.size(), 1);
+		QCOMPARE(found.first()->toolTip(), text);
+		const int column = found.first()->column();
+		QVERIFY(table->columnWidth(column) <= 40 * table->fontMetrics().averageCharWidth());
+		QVERIFY(table->columnViewportPosition(column + 2) < dialog.width() * 2 / 3);
+	}
+
 	void dialogShowsAndExports()
 	{
 		QETProject project;
