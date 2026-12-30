@@ -17,10 +17,12 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QSignalSpy>
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolButton>
 #include <QUndoStack>
 
 /**
@@ -93,6 +95,16 @@ class tst_folionumbering : public QObject
 		if (!button->isEnabled()) return false;
 		button->click();
 		return true;
+	}
+
+		/// Type @p text in the folio field of the folio @p index
+	void setFolio(int index, const QString &text)
+	{
+		BorderTitleBlock &block = m_project->folios().at(index)->border_and_titleblock;
+		TitleBlockProperties properties = block.exportTitleBlock();
+		properties.folio = text;
+		block.importTitleBlock(properties);
+		QCOMPARE(numbers().at(index), text);
 	}
 
 private slots:
@@ -232,6 +244,104 @@ private slots:
 		for (int i = 0 ; i < 4 ; ++i) wanted << QStringLiteral("PID-%1").arg(value + i);
 		QCOMPARE(numbers(), wanted);
 		QCOMPARE(nextValue(), QString::number(value + 4));
+	}
+
+		/// Going back to 1 for a part of the folios: the numbering goes on
+		/// after the numbers the other ones have
+	void goingBackForAPartOfTheFolios()
+	{
+		const QStringList wanted({"PID-1", "PID-2", "PID-3", "PID-4"});
+		QVERIFY(apply(0, 3));
+		m_project->addFolioAutoNum(QStringLiteral("Rule"), rule(1));
+		for (int again = 0 ; again < 3 ; ++again) {
+			QVERIFY(apply(0, 1));
+			QCOMPARE(numbers(), wanted);
+			QCOMPARE(nextValue(), QStringLiteral("5"));
+		}
+	}
+
+		/// Starting over for other folios, one series for each part of a
+		/// project, is obeyed, and applying it again changes nothing
+	void aSecondSeriesCanStartOver()
+	{
+		QVERIFY(apply(0, 1));
+		m_project->addFolioAutoNum(QStringLiteral("Rule"), rule(1));
+		for (int again = 0 ; again < 2 ; ++again) {
+			QVERIFY(apply(2, 3));
+			QCOMPARE(numbers(), QStringList({"PID-1", "PID-2", "PID-1", "PID-2"}));
+			QCOMPARE(nextValue(), QStringLiteral("3"));
+		}
+	}
+
+	void aNumberSetByHandIsNotGivenTwice_data()
+	{
+		QTest::addColumn<QString>("by_hand");
+		QTest::addColumn<QStringList>("wanted");
+		QTest::addColumn<QString>("next");
+		QTest::newRow("among those to give") << "PID-2" << QStringList({"PID-1", "PID-3", "PID-4", "PID-2"}) << "5";
+		QTest::newRow("the one to give next") << "PID-4" << QStringList({"PID-1", "PID-2", "PID-3", "PID-4"}) << "5";
+		QTest::newRow("further on") << "PID-9" << QStringList({"PID-1", "PID-2", "PID-3", "PID-9"}) << "4";
+	}
+
+	void aNumberSetByHandIsNotGivenTwice()
+	{
+		QFETCH(QString, by_hand);
+		QFETCH(QStringList, wanted);
+		QFETCH(QString, next);
+		setFolio(3, by_hand);
+		for (int again = 0 ; again < 3 ; ++again) {
+			QVERIFY(apply(0, 2));
+			QCOMPARE(numbers(), wanted);
+			QCOMPARE(nextValue(), next);
+		}
+	}
+
+		/// Set by hand once the numbering has reached it
+	void aNumberSetByHandLaterDoesNotMoveTheOthers()
+	{
+		QVERIFY(apply(0, 2));
+		setFolio(3, QStringLiteral("PID-4"));
+		for (int again = 0 ; again < 2 ; ++again) {
+			QVERIFY(apply(0, 2));
+			QCOMPARE(numbers(), QStringList({"PID-1", "PID-2", "PID-3", "PID-4"}));
+			QCOMPARE(nextValue(), QStringLiteral("5"));
+		}
+	}
+
+		/// A rule which only has a text gives one number: no other to look for
+	void aRuleWithOneNumberEnds()
+	{
+		NumerotationContext text;
+		text.addValue(QStringLiteral("string"), QStringLiteral("X"), 1);
+		m_project->addFolioAutoNum(QStringLiteral("Rule"), text);
+		setFolio(3, QStringLiteral("X"));
+		QVERIFY(apply(0, 1));
+		QCOMPARE(numbers(), QStringList({"X", "X", "3/4", "X"}));
+	}
+
+		/// Taking a part away or moving one is an edit as any other: applying
+		/// the numbering to the folios does not lose it
+	void aPartTakenAwayOrMovedIsAnEdit_data()
+	{
+		QTest::addColumn<QString>("button");
+		QTest::newRow("taken away") << "Delete this variable";
+		QTest::newRow("moved") << "Move this variable down";
+	}
+
+	void aPartTakenAwayOrMovedIsAnEdit()
+	{
+		QFETCH(QString, button);
+		SelectAutonumW editor(2);
+		editor.setContext(rule(1));
+		QVERIFY(!editor.isModified());
+		QSignalSpy edited(&editor, &SelectAutonumW::contextEdited);
+		for (QToolButton *b : editor.findChildren<QToolButton *>())
+			if (b->toolTip() == button && b->isEnabled()) {
+				b->click();
+				break;
+			}
+		QVERIFY(edited.count() > 0);
+		QVERIFY(editor.isModified());
 	}
 
 	void withoutARuleNothingIsNumbered()

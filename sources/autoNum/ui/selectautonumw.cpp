@@ -290,8 +290,10 @@ void SelectAutonumW::removePartRow(QWidget *row)
 			break;
 		}
 	}
+	m_dirty = true;
 	updatePartButtons();
 	applyEnable();
+	emit contextEdited();
 }
 
 /// Move the part shown in @p row up (-1) or down (+1)
@@ -311,8 +313,10 @@ void SelectAutonumW::movePartRow(QWidget *row, int step)
 		ui->editor_layout->insertWidget(1 + to, row);   //after the header of the columns
 		break;
 	}
+	m_dirty = true;
 	updatePartButtons();
 	applyEnable();
+	emit contextEdited();
 }
 
 /**

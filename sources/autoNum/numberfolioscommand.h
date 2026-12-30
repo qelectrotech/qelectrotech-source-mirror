@@ -36,8 +36,11 @@ class QETProject;
 	A numbering only holds the number it gives next. Folios which have the
 	numbers it gave before are numbered over from the first of those, so that
 	numbering them again gives the same ones; a number a folio left alone has
-	is skipped. A next number typed in the numbering since is obeyed: it is
-	either one a folio has, or does not follow one.
+	is skipped, and is not the one given next.
+
+	A next number typed in the numbering since is obeyed: it is one of the
+	folios to number, or does not follow a number a folio has. When a folio
+	left alone has it, the numbers start over, the same ones a second time.
 */
 class NumberFoliosCommand : public QUndoCommand
 {

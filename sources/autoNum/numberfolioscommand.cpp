@@ -72,8 +72,10 @@ NumberFoliosCommand *NumberFoliosCommand::create(QETProject *project,
 	};
 
 	NumerotationContext number = next;
-	int before_next = 0;   //how many numbers from number up to next
-	if (!given(next) && given(NumerotationContextCommands(next).previous()))
+	int ahead = 0;   //of the next number: below 0 among those given before
+	const QString next_number = numberOf(next);
+	const bool follows = given(NumerotationContextCommands(next).previous());
+	if (follows && !theirs.contains(next_number))
 	{
 		const int furthest = int(project->folios().size()) + gaps_allowed;
 		QSet<QString> looked_for = theirs;
@@ -82,27 +84,47 @@ NumberFoliosCommand *NumberFoliosCommand::create(QETProject *project,
 			earlier = NumerotationContextCommands(earlier).previous();
 			if (looked_for.remove(numberOf(earlier))) {
 				number = earlier;
-				before_next = back;
+				ahead = -back;
 			}
 		}
 	}
 
+	const auto step = [&number, &ahead]() {
+		number = NumerotationContextCommands(number).next();
+		++ahead;
+	};
+		//Another folio has the next number and none the one before: the
+		//numbering was made to start over, with the same numbers
+	const bool starts_over = !follows && others.contains(next_number);
+	const auto skipTaken = [&]() {
+		if (starts_over) return;
+		const NumerotationContext from = number;
+		const int from_ahead = ahead;
+			//A rule with few numbers, a text only, may have none left
+		for (int tried = 0 ; tried <= others.size() ; ++tried) {
+			const QString text = numberOf(number);
+			if (!others.contains(text) || theirs.contains(text)) return;
+			step();
+		}
+		number = from;
+		ahead = from_ahead;
+	};
+
 	auto *command = new NumberFoliosCommand(project, title);
 	bool changed = false;
-	const auto step = [&number, &before_next]() {
-		number = NumerotationContextCommands(number).next();
-		if (before_next) --before_next;
-	};
 	for (Diagram *folio : folios)
 	{
-		while (before_next && others.contains(numberOf(number))) step();
+		skipTaken();
 		const Change change{folio, folio->border_and_titleblock.folio(), numberOf(number)};
 		changed = changed || change.before != change.after;
 		command->m_changes << change;
 		step();
 	}
+	if (ahead < 0) number = next;
+	theirs.clear();   //they have the new ones from here on
+	skipTaken();
 	command->m_before = next;
-	command->m_after = before_next ? next : number;
+	command->m_after = number;
 	if (!changed && same(command->m_before, command->m_after)) {
 		delete command;
 		return nullptr;
