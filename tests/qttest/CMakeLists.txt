@@ -799,6 +799,10 @@ qet_add_app_test(tst_placecopy tst_placecopy.cpp)
 qet_add_app_test(tst_readonlyfolios tst_readonlyfolios.cpp)
 target_compile_definitions(tst_readonlyfolios PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples")
+# A double click on a cross-reference goes to the symbol it names.
+qet_add_app_test(tst_crossreferencejump tst_crossreferencejump.cpp)
+target_compile_definitions(tst_crossreferencejump PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # The link tab lists are filled without building folios (#1842).
 qet_add_app_test(tst_linklists tst_linklists.cpp)
 target_compile_definitions(tst_linklists PRIVATE
