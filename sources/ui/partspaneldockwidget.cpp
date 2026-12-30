@@ -218,13 +218,8 @@ void PartsPanelDockWidget::refresh()
 	m_stamp = stamp;
 
 	m_categories.clear();
-	for (const MaterialRecord &record : PartPlacement::parts().records) {
-			//The list's own word, as in its manager; else a guess
-		const QString own = record.value(QStringLiteral("category")).trimmed();
-		const QString known = PartCategory::keyOf(own);
-		m_categories << (!known.isEmpty() ? known : !own.isEmpty() ? own
-						 : PartCategory::categoryOf(record));
-	}
+	for (const MaterialRecord &record : PartPlacement::parts().records)
+		m_categories << PartCategory::categoryOf(record);
 	fillCategories();
 	search();
 }

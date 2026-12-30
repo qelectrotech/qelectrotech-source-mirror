@@ -204,6 +204,9 @@ class tst_findpart : public QObject
 		QCOMPARE(category(QString(), QString(), QStringLiteral("relay")), QStringLiteral("relay"));
 		QCOMPARE(category(QString(), QString(), QStringLiteral("Circuit Breaker")), QStringLiteral("circuit_breaker"));
 		QCOMPARE(category(QStringLiteral("CONTR10"), QString(), QStringLiteral("PLC")), QStringLiteral("plc"));
+			//Another word of the list, not a guess from its description
+		QCOMPARE(category(QString(), QStringLiteral("Contactor, 1 NO auxiliary"), QStringLiteral(" Contactors ")),
+				 QStringLiteral("Contactors"));
 			//Else the keywords
 		QCOMPARE(category(QStringLiteral("CONTR10"), QString()), QStringLiteral("contactor"));
 		QCOMPARE(category(QString(), QStringLiteral("3P contactor 24V")), QStringLiteral("contactor"));
