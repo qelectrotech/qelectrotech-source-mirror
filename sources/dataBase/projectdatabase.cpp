@@ -3051,6 +3051,30 @@ QSet<QUuid> projectDataBase::folioUuidsOfElements(const QSet<QUuid> &elements) c
 }
 
 /**
+	@brief projectDataBase::folioUuidsOfItems
+	@return the uuids of the folios the items @p items are on, whatever they
+	are: symbols (see folioUuidsOfElements()), wires or drawn items.
+*/
+QSet<QUuid> projectDataBase::folioUuidsOfItems(const QSet<QUuid> &items) const
+{
+	QSet<QUuid> folios = folioUuidsOfElements(items);
+	QSqlQuery query(m_data_base);
+	query.prepare(QStringLiteral("SELECT diagram_uuid FROM conductor WHERE uuid = :uuid"));
+	for (const QUuid &uuid : items) {
+		const auto drawn = m_drawn_items.constFind(uuid);
+		if (drawn != m_drawn_items.constEnd()) {
+			folios.insert(drawn->folio);
+			continue;
+		}
+		query.bindValue(QStringLiteral(":uuid"), uuid.toString());
+		if (query.exec() && query.next()) {
+			folios.insert(QUuid(query.value(0).toString()));
+		}
+	}
+	return folios;
+}
+
+/**
 	@brief projectDataBase::setUpdateBlocked
 	@param blocked : whether updateDB() should skip the full rebuild
 */

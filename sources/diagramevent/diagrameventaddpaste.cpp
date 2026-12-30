@@ -83,6 +83,10 @@
 	QDomDocument document_xml;
 	if (!document_xml.setContent(clipboard_text)) return;
 
+		//Before the copies take the uuids of the originals
+	if (m_diagram->project())
+		m_diagram->project()->buildFoliosCopiedIn(document_xml.documentElement());
+
 		//Batch the database work the same way project loading does
 		//(QETProject::readProjectXml): without this, every addItem()
 		//below emits dataBaseUpdated(), which makes each connected

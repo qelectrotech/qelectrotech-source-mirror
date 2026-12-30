@@ -766,6 +766,10 @@ qet_add_app_test(tst_cutpastelinks tst_cutpastelinks.cpp)
 qet_add_app_test(tst_pastetabchange tst_pastetabchange.cpp)
 target_compile_definitions(tst_pastetabchange PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples")
+# A paste leaves the originals alone when their folio is not built yet.
+qet_add_app_test(tst_pasteunbuiltsource tst_pasteunbuiltsource.cpp)
+target_compile_definitions(tst_pasteunbuiltsource PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
 # The picture of a device for a cabinet layout, on its symbol, and its
