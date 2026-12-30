@@ -30,6 +30,7 @@
 using WorkflowPresets::Kind;
 
 namespace {
+	/// Plain enum: Qt takes roles as int
 	enum Role {
 		PathRole = Qt::UserRole,	///< settings file, or empty
 		KindRole,
@@ -129,7 +130,10 @@ void WorkflowDialog::fill(const QString &select)
 				"the same name."));
 		item->setData(PathRole, WorkflowPresets::file(name));
 		item->setData(OwnRole, true);
-		if (name == select) row = m_list->row(item);
+			//Windows and macOS keep the case of the file replaced
+		if (name == select || (!row
+				&& !name.compare(select, Qt::CaseInsensitive)))
+			row = m_list->row(item);
 	}
 	m_list->setCurrentRow(row);
 }
