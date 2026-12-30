@@ -60,10 +60,13 @@ namespace CheckFixes
 	QString apply(QETProject *project, ProjectCheck::Kind kind,
 				  const ProjectCheck::Finding &finding);
 		/// Fix every finding of @p findings that has a correction, one undo
-		/// step for all.
+		/// step for all. Two reports are left to apply() when only the
+		/// number of their wires says they go together, or when their wires
+		/// differ and the user must say which to keep: @p left is how many
+		/// findings those are.
 		/// @return how many corrections were made
 	int applyAll(QETProject *project, ProjectCheck::Kind kind,
-				 const QVector<ProjectCheck::Finding> &findings);
+				 const QVector<ProjectCheck::Finding> &findings, int *left = nullptr);
 }
 
 #endif // CHECKFIXES_H
