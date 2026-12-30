@@ -45,8 +45,8 @@ WorkflowDialog::WorkflowDialog(QWidget *parent) :
 
 	auto *layout = new QVBoxLayout(this);
 	auto *question = new QLabel(tr("How do you like to work? QElectroTech sets "
-			"the options that belong together. Your existing projects do not "
-			"change."), this);
+			"the options that belong together. Your project files are not changed: "
+			"what is kept in a project is set for new projects only."), this);
 	question->setWordWrap(true);
 	layout->addWidget(question);
 
@@ -97,9 +97,11 @@ WorkflowDialog::WorkflowDialog(QWidget *parent) :
 	undo->setEnabled(WorkflowPresets::canUndo());
 	layout->addWidget(buttons);
 
-		//The way of working the settings already match, if one does
+		//The way of working the settings already match, its drawing standard
+		//too: with another one, picking it has something to propose
 	for (Kind kind : WorkflowPresets::kinds())
-		if (WorkflowPresets::changes(kind, WorkflowPresets::drawingStandard()).isEmpty()) {
+		if (WorkflowPresets::changes(kind,
+				WorkflowPresets::suggestedStandard(kind)).isEmpty()) {
 			m_kinds->button(static_cast<int>(kind))->setChecked(true);
 			break;
 		}
@@ -181,7 +183,7 @@ void WorkflowDialog::showChanges()
 		QTreeWidgetItem *&group = change.new_projects ? projects : program;
 		if (!group) {
 			group = new QTreeWidgetItem(m_changes, {change.new_projects
-					? tr("New projects only") : tr("QElectroTech")});
+					? tr("New projects only") : tr("Every project you open")});
 			group->setFirstColumnSpanned(true);
 			group->setExpanded(true);
 		}

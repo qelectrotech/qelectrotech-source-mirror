@@ -253,13 +253,20 @@ namespace {
 			add("reports", QCoreApplication::translate("WorkflowPresets",
 				"Sheet references are written"), before, in_iec);
 
-		if (ConductorProperties::defaultProperties().followDrawingStandard(iec))
-			add("wiretexts", QCoreApplication::translate("WorkflowPresets",
-				"Wire texts are placed"),
-			    QCoreApplication::translate("WorkflowPresets",
-				"below, right"),
-			    QCoreApplication::translate("WorkflowPresets",
-				"above, left"));
+			//Each side follows alone: one the user chose stays
+		const ConductorProperties wire = ConductorProperties::defaultProperties();
+		ConductorProperties followed = wire;
+		followed.followDrawingStandard(iec);
+		if (followed.m_horizontal_alignment != wire.m_horizontal_alignment)
+			add("wiretexts-horizontal", QCoreApplication::translate(
+				"WorkflowPresets", "Text of a horizontal wire"),
+			    QCoreApplication::translate("WorkflowPresets", "Below"),
+			    QCoreApplication::translate("WorkflowPresets", "Above"));
+		if (followed.m_vertical_alignment != wire.m_vertical_alignment)
+			add("wiretexts-vertical", QCoreApplication::translate(
+				"WorkflowPresets", "Text of a vertical wire"),
+			    QCoreApplication::translate("WorkflowPresets", "Right"),
+			    QCoreApplication::translate("WorkflowPresets", "Left"));
 	}
 
 	QMap<QString, QVariant> snapshot(const QSettings &settings)

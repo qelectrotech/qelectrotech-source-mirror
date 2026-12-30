@@ -209,13 +209,31 @@ private slots:
 		};
 		QVERIFY(listed("xrefs"));
 		QVERIFY(listed("reports"));
-		QVERIFY(listed("wiretexts"));
+		QVERIFY(listed("wiretexts-horizontal"));
+		QVERIFY(listed("wiretexts-vertical"));
 			//Of the user's own: not changed, and not listed
 		QSettings settings;
 		settings.setValue(QStringLiteral("diagrameditor/defaultreportlabel"), QStringLiteral("mine"));
 		QVERIFY(!listed("reports"));
+		settings.setValue(QStringLiteral("diagrameditor/defaultconductorhorizontal-alignment"),
+				  QStringLiteral("AlignTop"));
+		QVERIFY(!listed("wiretexts-horizontal"));
+		QVERIFY(listed("wiretexts-vertical"));
 		WorkflowPresets::apply(Kind::Standard, Standard::Iec);
 		QCOMPARE(ReportProperties::defaultProperties(), QStringLiteral("mine"));
+	}
+
+	/// Only the drawing standard differs: not shown as already chosen, and
+	/// picking it proposes its standard
+	void anotherStandardIsNoMatch()
+	{
+		WorkflowPresets::apply(Kind::Standard, Standard::Iec);
+		WorkflowDialog dialog;
+		QVERIFY(!button(dialog, Kind::Standard)->isChecked());
+		button(dialog, Kind::Standard)->click();
+		QCOMPARE(dialog.findChild<QComboBox *>(QStringLiteral("workflowStandard"))->currentText(),
+			 QStringLiteral("As before"));
+		QVERIFY(dialog.findChild<QPushButton *>(QStringLiteral("workflowApply"))->isEnabled());
 	}
 
 	/// The standard chosen by hand stays when another way is picked
@@ -299,7 +317,7 @@ private slots:
 			QCOMPARE(standard->currentText(), QStringLiteral("IEC"));
 			QCOMPARE(list->topLevelItemCount(), 2);
 			QCOMPARE(list->topLevelItem(0)->childCount()
-				 + list->topLevelItem(1)->childCount(), 19);
+				 + list->topLevelItem(1)->childCount(), 20);
 			button(dialog, Kind::FreeDrawing)->click();
 			QCOMPARE(standard->currentText(), QStringLiteral("As before"));
 			QCOMPARE(all(), before);
