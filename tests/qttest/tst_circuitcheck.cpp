@@ -820,7 +820,69 @@ class tst_circuitcheck : public QObject
 			QCOMPARE(project.undoStack()->count(), after);
 		}
 
-		/// Two free reports of one label on other folios: no correction
+		/// Reports without a label or a wire function are linked by the
+		/// number of their wire, when one report only has it
+		void openReportIsFixedByWireNumber()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *first = project.addNewDiagram();
+			Diagram *second = project.addNewDiagram();
+			Diagram *third = project.addNewDiagram();
+			int sockets = 0;
+			const auto report = [&](Diagram *folio, const QString &type,
+									const QString &label, const QString &number) -> Element * {
+				Element *e = place(folio, type, label);
+				Element *socket = place(folio, QStringLiteral("socket"),
+										QStringLiteral("-X%1").arg(++sockets));
+				if (!e || !socket) return nullptr;
+				wire(pin(socket, QStringLiteral("L")), pin(e, QStringLiteral("1")));
+				Conductor *conductor = pin(e, QStringLiteral("1"))->conductors().value(0);
+				if (!conductor) return nullptr;
+				ConductorProperties properties = conductor->properties();
+				properties.text = number;
+				conductor->setProperties(properties);
+				return e;
+			};
+			const QString next = QStringLiteral("next"), previous = QStringLiteral("previous");
+			Element *from = report(first, next, QString(), QStringLiteral("101"));
+			Element *to = report(second, previous, QString(), QStringLiteral("101"));
+				// the same number under labels that differ
+			Element *named = report(first, next, QStringLiteral("R1"), QStringLiteral("102"));
+			Element *renamed = report(second, previous, QStringLiteral("R2"), QStringLiteral("102"));
+				// two reports with the number, and wires not numbered
+			Element *twice = report(first, next, QString(), QStringLiteral("103"));
+			Element *blank = report(first, next, QString(), QStringLiteral("_"));
+			QVERIFY(from && to && named && renamed && twice && blank);
+			Element *one_of_two = report(second, previous, QString(), QStringLiteral("103"));
+			Element *other_of_two = report(third, previous, QString(), QStringLiteral("103"));
+			QVERIFY(one_of_two && other_of_two);
+			QVERIFY(report(second, previous, QString(), QStringLiteral("_")));
+
+			const auto kind = ProjectCheck::Kind::OpenWireEnds;
+			const auto findingOf = [](Element *element) {
+				ProjectCheck::Finding finding;
+				ProjectCheck::Place place;
+				place.item = element;
+				finding.places << place;
+				return finding;
+			};
+				// from the two as well: each sees one report, which fits both
+			for (Element *e : {named, renamed, twice, one_of_two, other_of_two, blank})
+				QVERIFY(CheckFixes::label(&project, kind, findingOf(e)).isEmpty());
+			const QString fix = CheckFixes::label(&project, kind, findingOf(from));
+			QVERIFY2(fix.contains(QStringLiteral("101")), qPrintable(fix));
+			const int steps = project.undoStack()->count();
+			QCOMPARE(CheckFixes::apply(&project, kind, findingOf(from)), fix);
+			QCOMPARE(project.undoStack()->count(), steps + 1);
+			QCOMPARE(from->linkedElements(), QList<Element *>{to});
+			project.undoStack()->undo();
+			QVERIFY(from->isFree());
+			QVERIFY(to->isFree());
+		}
+
+		/// Two free reports of one label on other folios: no correction,
+		/// from neither side. A star takes them both: each is offered it
 		void ambiguousReportHasNoFix()
 		{
 			QETProject project;
@@ -829,14 +891,22 @@ class tst_circuitcheck : public QObject
 			Diagram *second = project.addNewDiagram();
 			Diagram *third = project.addNewDiagram();
 			Element *next = place(first, QStringLiteral("next"), QStringLiteral("R1"));
-			QVERIFY(next);
-			QVERIFY(place(second, QStringLiteral("previous"), QStringLiteral("R1")));
-			QVERIFY(place(third, QStringLiteral("previous"), QStringLiteral("R1")));
-			ProjectCheck::Finding finding;
-			ProjectCheck::Place place;
-			place.item = next;
-			finding.places << place;
-			QVERIFY(CheckFixes::label(&project, ProjectCheck::Kind::OpenWireEnds, finding).isEmpty());
+			Element *one = place(second, QStringLiteral("previous"), QStringLiteral("R1"));
+			Element *other = place(third, QStringLiteral("previous"), QStringLiteral("R1"));
+			QVERIFY(next && one && other);
+			const auto fixOf = [&project](Element *element) {
+				ProjectCheck::Finding finding;
+				ProjectCheck::Place place;
+				place.item = element;
+				finding.places << place;
+				return CheckFixes::label(&project, ProjectCheck::Kind::OpenWireEnds, finding);
+			};
+			for (Element *e : {next, one, other})
+				QVERIFY2(fixOf(e).isEmpty(), qPrintable(fixOf(e)));
+			next->setReportStar(true);
+			QVERIFY(fixOf(next).isEmpty());
+			QVERIFY(!fixOf(one).isEmpty());
+			QVERIFY(!fixOf(other).isEmpty());
 		}
 
 		/// A coil with no label that follows an element numbering is given

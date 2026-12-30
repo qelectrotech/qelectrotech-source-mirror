@@ -510,6 +510,16 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QCheckBox" name="m_middle_double_click_zoom_fit_cb">
+            <property name="toolTip">
+             <string>Double-clicking the middle mouse button (mouse wheel) zooms the view to fit the whole folio.</string>
+            </property>
+            <property name="text">
+             <string>Fit folio to view on middle mouse button double-click</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
@@ -689,6 +699,16 @@
             </property>
             <property name="toolTip">
              <string>Rename a linked device in either drawing. Changing its schematic article selects the matching 2D footprint in the project.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_snap_panel_devices_cb">
+            <property name="text">
+             <string>Snap a device dragged on a cabinet layout to its neighbours and to the DIN rail</string>
+            </property>
+            <property name="toolTip">
+             <string>The left or right edge stops at the edge of the next device, and the rail axis on the middle of the rail, on the grid or not. Hold Ctrl to move freely.</string>
             </property>
            </widget>
           </item>
@@ -1212,6 +1232,13 @@
         </widget>
        </item>
        <item row="18" column="0">
+        <widget class="QCheckBox" name="m_enable_join_potential">
+         <property name="text">
+          <string notr="true"/>
+         </property>
+        </widget>
+       </item>
+       <item row="19" column="0">
         <spacer name="verticalSpacer_2">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
@@ -2765,6 +2792,7 @@
   <tabstop>m_strip_header_fits</tabstop>
   <tabstop>m_zoom_out_beyond_folio</tabstop>
   <tabstop>m_use_gesture_trackpad</tabstop>
+  <tabstop>m_middle_double_click_zoom_fit_cb</tabstop>
   <tabstop>m_selection_rectangle_cb</tabstop>
   <tabstop>m_conductor_properties_panel</tabstop>
   <tabstop>m_use_folio_label</tabstop>

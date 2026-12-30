@@ -85,6 +85,27 @@ class tst_titleblockcheck : public QObject
 		return diagram;
 	}
 
+		/// A folio by Rossi whose title block shows @p value in one cell
+	static Diagram *rows(QETProject &project, const QString &value)
+	{
+		QDomDocument xml;
+		xml.setContent(QStringLiteral(R"(<titleblocktemplate name="rows"><information/>
+<logos/><grid rows="25;" cols="100;">
+<field row="0" col="0" name="a"><value><translation lang="en">%1</translation></value></field>
+</grid></titleblocktemplate>)").arg(value));
+		if (!project.embeddedTitleBlockTemplatesCollection()
+				->setTemplateXmlDescription(QStringLiteral("rows"), xml.documentElement()))
+			return nullptr;
+		Diagram *diagram = project.addNewDiagram();
+		TitleBlockProperties block = diagram->border_and_titleblock.exportTitleBlock();
+		block.author = QStringLiteral("Rossi");
+		block.template_name = QStringLiteral("rows");
+		block.collection = QET::QetCollection::Embedded;
+		diagram->border_and_titleblock.importTitleBlock(block);
+		diagram->setTitleBlockTemplate(QStringLiteral("rows"));
+		return diagram;
+	}
+
 	static QStringList texts(QETProject &project, Kind kind)
 	{
 		QStringList out;
@@ -191,7 +212,7 @@ private slots:
 		QCOMPARE(TitleBlockCheck::fields(again.projectProperties(), Fields::Filled), QStringList({"client"}));
 
 		choose(project, Fields::Filled, {});
-		choose(project, Fields::Same, {"filename", "author"});
+		choose(project, Fields::Same, {"author"});
 		QCOMPARE(project.projectProperties().contains(TitleBlockCheck::key(Fields::Filled)), false);
 		QCOMPARE(project.projectProperties().contains(TitleBlockCheck::key(Fields::Same)), false);
 	}
@@ -278,6 +299,71 @@ private slots:
 		menu.close();
 	}
 
+		/// The rows for the revisions are listed, but not ticked until the
+		/// user does; both that and "every field" are stored
+	void revisionRowsAreLeftOut()
+	{
+		for (const char *name : {"a-modif", "k-date", "g-verifie", "12-rev1", "13-desr1",
+								 "14-dater1", "15-initr1", "11-desc-rev", "22-rev-construct"})
+			QVERIFY2(TitleBlockCheck::isRevisionField(QLatin1String(name)), name);
+		for (const char *name : {"author", "rev", "indexrev", "revision", "08-rev-finale",
+								 "09-dessin", "nom-client", "document-n", "0cart-client"})
+			QVERIFY2(!TitleBlockCheck::isRevisionField(QLatin1String(name)), name);
+
+		QETProject project;
+		QVERIFY(rows(project, QStringLiteral("%{client}%{a-modif}%{a-date}")));
+		QCOMPARE(texts(project, Kind::TitleFieldsEmpty), QStringList({"Title block: client is empty"}));
+		TitleFieldsMenu menu(Fields::Filled);
+		menu.fill(&project);
+		QCOMPARE(menu.actions().size(), 3);
+		QVERIFY(menu.fields().isEmpty());
+		QCOMPARE(menu.summary(), QStringLiteral("Every field but the revision rows"));
+		for (QAction *action : menu.actions()) action->setChecked(true);
+		QCOMPARE(menu.fields(), QStringList({"client", "a-modif", "a-date"}));
+		choose(project, Fields::Filled, menu.fields());
+		QCOMPARE(texts(project, Kind::TitleFieldsEmpty).size(), 3);
+	}
+
+		/// Every field unticked: nothing is checked, and it stays so
+	void noFieldIsAChoice()
+	{
+		QETProject project;
+		QVERIFY(folio(project, QStringLiteral("Rossi"), QString()));
+		QVERIFY(folio(project, QStringLiteral("Bianchi"), QString()));
+		for (Fields which : {Fields::Filled, Fields::Same}) {
+			const Kind kind = which == Fields::Filled ? Kind::TitleFieldsEmpty : Kind::TitleFieldsDiffer;
+			QVERIFY(!texts(project, kind).isEmpty());
+			TitleFieldsMenu menu(which);
+			menu.fill(&project);
+			for (QAction *action : menu.actions()) action->setChecked(false);
+			QCOMPARE(menu.summary(), QStringLiteral("No field"));
+			choose(project, which, menu.fields());
+			QVERIFY(project.projectProperties().contains(TitleBlockCheck::key(which)));
+			QVERIFY(texts(project, kind).isEmpty());
+
+			TitleFieldsMenu again(which);
+			again.fill(&project);
+			QCOMPARE(again.actions().size(), menu.actions().size());
+			for (QAction *action : again.actions()) QVERIFY(!action->isChecked());
+				// ticked as at first, nothing is stored again
+			for (QAction *action : again.actions())
+				action->setChecked(which == Fields::Filled || action->data().toString() == QLatin1String("author"));
+			choose(project, which, again.fields());
+			QVERIFY(!project.projectProperties().contains(TitleBlockCheck::key(which)));
+		}
+	}
+
+		/// "%{authorphone}" is one field, whatever Author says; a bare
+		/// "%authorphone" is drawn as the author and "phone"
+	void aFieldNamedAfterAnotherIsReported()
+	{
+		QETProject braced, bare;
+		QVERIFY(rows(braced, QStringLiteral("%{authorphone}")));
+		QCOMPARE(texts(braced, Kind::TitleFieldsEmpty), QStringList({"Title block: authorphone is empty"}));
+		QVERIFY(rows(bare, QStringLiteral("%authorphone")));
+		QVERIFY(texts(bare, Kind::TitleFieldsEmpty).isEmpty());
+	}
+
 		/// From the right-click menu of the check in the panel, which then
 		/// lists its findings again
 	void theCheckPanelChoosesTheFields()
@@ -330,7 +416,7 @@ private slots:
 		auto *same = page.findChild<QToolButton *>(QStringLiteral("checkTitleSame"));
 		QVERIFY(filled && same);
 		QCOMPARE(filled->text(), QStringLiteral("Every field shown"));
-		QCOMPARE(same->text(), QStringLiteral("Author, File"));
+		QCOMPARE(same->text(), QStringLiteral("Author"));
 			// applied untouched, it stores nothing
 		page.applyProjectConf();
 		for (Fields which : {Fields::Filled, Fields::Same})

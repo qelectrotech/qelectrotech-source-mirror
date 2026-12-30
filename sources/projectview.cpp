@@ -42,6 +42,11 @@
 #include "undocommand/removediagramcommand.h"
 #include "undocommand/removeunreconnectedwirescommand.h"
 
+#include <QEventLoop>
+#include <QProgressDialog>
+#include <QTimer>
+
+#include <memory>
 #include <utility>
 
 /**
@@ -365,6 +370,37 @@ bool browserNameKept(QWidget *parent, const QString &chosen, QString *wanted)
 						 wanted->section(QLatin1Char('.'), -1).prepend(QLatin1Char('.'))));
 	return false;
 }
+
+/**
+	In the browser a save keeps the page busy, 30 seconds and more on a
+	phone, and the page stays grey: it looks like a crash. This shows a
+	message for as long as it lives. Nothing for a @p path which is not a
+	file the browser handed over: the desktop is unchanged.
+*/
+class BrowserSaveNotice
+{
+	public:
+		BrowserSaveNotice(const QString &path, QWidget *parent)
+		{
+			if (!BrowserFile::isBrowserPath(path)) return;
+			m_dialog = std::make_unique<QProgressDialog>(
+						ProjectView::tr("Saving the project, please wait…"),
+						QString(), 0, 0, parent);
+			m_dialog->setWindowTitle(ProjectView::tr("Save", "dialog title"));
+			m_dialog->setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint);
+			m_dialog->setWindowModality(Qt::ApplicationModal);
+			m_dialog->setMinimumDuration(0);
+			m_dialog->show();
+				//The browser draws the page only once it has the hand back:
+				//processEvents() does not give it, an event loop does
+			QEventLoop loop;
+			QTimer::singleShot(300, &loop, &QEventLoop::quit);
+			loop.exec(QEventLoop::ExcludeUserInputEvents);
+		}
+
+	private:
+		std::unique_ptr<QProgressDialog> m_dialog;
+};
 }
 
 /**
@@ -889,6 +925,7 @@ QETResult ProjectView::saveCopyForOlderVersions()
 	const QString chosen = path;
 	if (!path.endsWith(".qet", Qt::CaseInsensitive)) path += ".qet";
 	if (!browserNameKept(this, chosen, &path)) return(QETResult());
+	const BrowserSaveNotice notice(path, this);
 	return(m_project->writeCopyForOlderVersions(path));
 }
 
@@ -906,6 +943,7 @@ QETResult ProjectView::writeProject(bool *cancelled)
 	*cancelled = false;
 	QDateTime when;
 	if (!m_project -> changedOnDisk(&when)) {
+		const BrowserSaveNotice notice(m_project -> filePath(), this);
 		return(m_project -> write());
 	}
 
@@ -924,6 +962,7 @@ QETResult ProjectView::writeProject(bool *cancelled)
 	box.exec();
 
 	if (box.clickedButton() == overwrite_button) {
+		const BrowserSaveNotice notice(m_project -> filePath(), this);
 		return(m_project -> write(true));
 	}
 	if (box.clickedButton() == copy_button) {

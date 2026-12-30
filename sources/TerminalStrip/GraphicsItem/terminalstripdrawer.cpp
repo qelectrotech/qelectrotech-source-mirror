@@ -1136,6 +1136,27 @@ QRectF terminalRect(const TerminalStripLayoutPattern &pattern,
 }
 
 /**
+ * @brief levelSlot
+ * The slot the level at @p index of a block of @p count levels stands
+ * in: counted from the foot of the block, so that the foot keeps its
+ * height whichever end of the block is drawn first -- the project may
+ * ask for the levels to be handed over highest first, from the left
+ * (AbstractTerminalStripInterface::levelsReversed()).
+ * @param strip the strip being drawn, which says in which order its
+ * levels are handed over
+ * @param count how many levels the block has
+ * @param index where this level stands in the order they come in
+ * @return the slot, 0 to 3
+ */
+int levelSlot(const AbstractTerminalStripInterface &strip,
+			  int count,
+			  int index)
+{
+	const int offset_{4 - count};
+	return offset_ + (strip.levelsReversed() ? count - 1 - index : index);
+}
+
+/**
  * @brief cableCells
  * The cells the cables are drawn from : one per real terminal of the
  * strip, in the order they stand. The paint loop and the depth the
@@ -1159,11 +1180,10 @@ QVector<CableCell> cableCells(const AbstractTerminalStripInterface &strip,
 	{
 		const QVector<QSharedPointer<AbstractRealTerminalInterface>> real_terminal_vector{physical_t->realTerminals()};
 		const auto real_t_count{real_terminal_vector.size()};
-		const auto offset_{4 - real_t_count};
 
 		for (auto i=0 ; i<real_t_count ; ++i)
 		{
-			const auto index_ = offset_ + i;
+			const auto index_ = levelSlot(strip, real_t_count, i);
 			if (index_ >= 4) {
 				break;
 			}
@@ -1204,11 +1224,10 @@ QVector<Helpers::WireCell> wireCells(const AbstractTerminalStripInterface &strip
 	{
 		const QVector<QSharedPointer<AbstractRealTerminalInterface>> real_terminal_vector{physical_t->realTerminals()};
 		const auto real_t_count{real_terminal_vector.size()};
-		const auto offset_{4 - real_t_count};
 
 		for (auto i=0 ; i<real_t_count ; ++i)
 		{
-			const auto index_ = offset_ + i;
+			const auto index_ = levelSlot(strip, real_t_count, i);
 			if (index_ >= 4) {
 				break;
 			}
@@ -2210,9 +2229,9 @@ void TerminalStripDrawer::paint(QPainter *painter)
 			const QFontMetricsF xref_metrics_{painter->font()};
 			for (const auto &physical_t : m_strip->physicalTerminal()) {
 				const auto real_terminals_{physical_t->realTerminals()};
-				auto index_{4 - real_terminals_.size()};
+				int index_{0};
 				for (const auto &real_t : real_terminals_) {
-					const auto level_{index_++};
+					const auto level_{levelSlot(*m_strip, real_terminals_.size(), index_++)};
 					if (!real_t || real_t->xref().isEmpty()) {
 						continue;
 					}
@@ -2279,7 +2298,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 				//Loop over real terminals
 			for (auto i=0 ; i<real_t_count ; ++i)
 			{
-				const auto index_ = offset_ + i;
+				const auto index_ = levelSlot(*m_strip, real_t_count, i);
 				if (index_ >= 4) {
 					break;
 				}
@@ -2395,7 +2414,8 @@ void TerminalStripDrawer::paint(QPainter *painter)
 									!lower_stub && !have_lower_cable);
 				}
                     //Draw a stronger line if the current terminal have level
-                    //and the current level is the first
+                    //and the current level is the first, on the height of the
+                    //foot of the block, which may be drawn at the other end
                 if (real_t_count > 1 && i == 0)
                 {
                     painter->save();
@@ -2403,11 +2423,12 @@ void TerminalStripDrawer::paint(QPainter *painter)
                     pen_.setWidth(4);
                     pen_.setCapStyle(Qt::FlatCap);
                     painter->setPen(pen_);
-                    const auto p1 { terminal_rect.topLeft() };
-                        //We can't use terminal_rect.bottomLeft for p2 because
+                    const auto &foot_rect { m_pattern->m_terminal_rect.at(qBound(qsizetype(0), offset_, qsizetype(3))) };
+                    const QPointF p1 { terminal_rect.x(), foot_rect.y() };
+                        //We can't use foot_rect.bottomLeft for p2 because
                         //the returned value deviate from the true value
                         //(see Qt documentation about QRect)
-                    const QPointF p2 { p1.x(), p1.y() + terminal_rect.height() };
+                    const QPointF p2 { p1.x(), p1.y() + foot_rect.height() };
                     painter->drawLine(p1, p2);
                     painter->restore();
                 }
@@ -2853,12 +2874,11 @@ qreal TerminalStripDrawer::width() const
 				//Get the good offset according to how many level have the current physical terminal
 				const QVector<QSharedPointer<AbstractRealTerminalInterface>> real_terminal_vector{physical_t->realTerminals()};
 				const auto real_t_count{real_terminal_vector.size()};
-				const auto offset_{4 - real_t_count};
 
 				//Loop over real terminals
 				for (auto i=0 ; i<real_t_count ; ++i)
 				{
-					const auto index_ = offset_ + i;
+					const auto index_ = levelSlot(*m_strip, real_t_count, i);
 					if (index_ >= 4) {
 						break;
 					}
@@ -2918,6 +2938,16 @@ bool SectionStrip::cableAbove(const QString &key) const
 ShieldedCables SectionStrip::shieldsOf() const
 {
 	return m_strip ? m_strip->shieldsOf() : ShieldedCables();
+}
+
+/**
+ * @brief SectionStrip::levelsReversed
+ * @return whether the strip this part is cut from asks for the levels
+ * of a multi-level terminal to be drawn highest first, from the left
+ */
+bool SectionStrip::levelsReversed() const
+{
+	return m_strip && m_strip->levelsReversed();
 }
 
 /**

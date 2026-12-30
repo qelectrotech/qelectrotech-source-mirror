@@ -25,6 +25,7 @@
 #include <qetgraphicsitem/qetshapeitem.h>
 #include <qetgraphicsitem/structureboxitem.h>
 #include <qetgraphicsitem/dimensionitem.h>
+#include <qetgraphicsitem/cabinetlayoutreferenceitem.h>
 
 #include <QSet>
 
@@ -95,6 +96,7 @@ bool GroupItemsCommand::isGroupable(const QGraphicsItem *item)
 		case QetShapeItem::Type:
 		case StructureBoxItem::Type:
 		case DimensionItem::Type:
+		case CabinetLayoutReferenceItem::Type:
 		case DiagramImageItem::Type:
 			return true;
 		default:

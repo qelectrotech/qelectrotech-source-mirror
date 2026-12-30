@@ -108,6 +108,15 @@ class BridgeManager
 				would say about the wire itself.
 			*/
 		static Conductor *wireOfBridgeAt(QETProject *project, Element *element);
+			/**
+				The wire one of the *other* symbols a bridge
+				lands on is wired to, or nullptr when there
+				is none. The own wire is left out: its texts
+				read that one first, so asking it again could
+				only give back what they already say.
+			*/
+		static Conductor *wireBehindBridgeAt(
+				QETProject *project, Element *element);
 		static QString locationOf(QETProject *project, Bridge *bridge);
 
 			/**

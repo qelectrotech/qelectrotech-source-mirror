@@ -85,6 +85,10 @@ class PanelLayout
 		static QList<QetShapeItem *> surfaces(Diagram *diagram);
 			/// the drilling patterns in the definition of @p element
 		static QList<PanelPattern> patternsOf(Element *element);
+			/// the scene rectangle of a device: its informations width_mm
+			/// and height_mm at @p mm_per_unit from its insertion point,
+			/// turned with it, else its drawing
+		static QRectF deviceRect(Element *element, double mm_per_unit);
 			/// a number of an element information ("12,5" or "12.5"), 0 if none
 		static double infoNumber(Element *element, const QString &key);
 

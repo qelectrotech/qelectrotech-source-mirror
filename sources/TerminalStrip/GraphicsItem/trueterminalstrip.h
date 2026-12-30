@@ -39,6 +39,7 @@ namespace TerminalStripDrawer
 			QString name() const override;
 			bool cableAbove(const QString &key) const override;
 			ShieldedCables shieldsOf() const override;
+			bool levelsReversed() const override;
 			QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const override;
 
 		private:
@@ -71,7 +72,8 @@ namespace TerminalStripDrawer
 	class TruePhysicalTerminal : public AbstractPhysicalTerminalInterface
 	{
 		public:
-			TruePhysicalTerminal(QSharedPointer<PhysicalTerminal> physical);
+			TruePhysicalTerminal(QSharedPointer<PhysicalTerminal> physical,
+								 bool reverse_levels = false);
 			QVector<QSharedPointer<AbstractRealTerminalInterface>> realTerminals() const override;
 				///The physical terminal this stands for: the one an
 				///xref or a wire of it leads to
@@ -79,6 +81,8 @@ namespace TerminalStripDrawer
 
 		private:
 			QSharedPointer<PhysicalTerminal> m_physical;
+				///Hand the levels of this block over highest first
+			bool m_reverse_levels{false};
 	};
 
     class TrueRealTerminal : public AbstractRealTerminalInterface

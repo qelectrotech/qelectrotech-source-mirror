@@ -269,13 +269,22 @@ BridgeInformation BridgeCreateDialog::askForInformation(const QList<BridgeInform
 	}
 
 		//What is worth keeping: a candidate saying nothing at all is no
-		//candidate, it only ever stands for "nothing to take"
+		//candidate, it only ever stands for "nothing to take". One which
+		//says how the wires are drawn is worth it, even where they carry
+		//no voltage at all -- and where two say the same of the voltage,
+		//the one which says something of the drawing is the one kept:
+		//it is the one the answer can be taken from
 	QList<BridgeInformation> real;
 	for (const BridgeInformation &set : sets) {
-		if (set.tension.isEmpty() || real.contains(set)) {
+		if (set.tension.isEmpty() && !set.carries_drawing) {
 			continue;
 		}
-		real << set;
+		const int at = real.indexOf(set);
+		if (at < 0) {
+			real << set;
+		} else if (set.carries_drawing && !real.at(at).carries_drawing) {
+			real[at] = set;
+		}
 	}
 
 	if (real.isEmpty()) {
@@ -293,7 +302,7 @@ BridgeInformation BridgeCreateDialog::askForInformation(const QList<BridgeInform
 
 	QStringList items;
 	for (const BridgeInformation &set : real) {
-		items << set.tension;
+		items << set.shown();
 	}
 
 	bool accepted = false;

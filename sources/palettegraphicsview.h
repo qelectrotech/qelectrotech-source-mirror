@@ -111,6 +111,7 @@ class PaletteGraphicsView : public QGraphicsView
 	protected:
 		bool eventFilter(QObject *watched, QEvent *event) override;
 		void paintEvent(QPaintEvent *event) override;
+		void hideEvent(QHideEvent *event) override;
 		void drawBackground(QPainter *painter, const QRectF &rect) override;
 		void drawItems(QPainter *painter, int count, QGraphicsItem *items[],
 		               const QStyleOptionGraphicsItem options[]) override;
@@ -147,7 +148,8 @@ class PaletteGraphicsView : public QGraphicsView
 
 		/// The off-screen image the hooks paint into while m_inverting:
 		/// the viewport's size, in its coordinates. Kept between paints,
-		/// dropped when the view paints on a light palette again.
+		/// dropped when the view is hidden or paints on a light palette
+		/// again.
 		QImage m_buffer;
 		QImage m_composite;
 		QRect m_exposed;

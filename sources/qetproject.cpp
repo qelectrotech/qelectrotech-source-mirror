@@ -21,6 +21,7 @@
 #include "waitingcontacts.h"
 #include "qetunits.h"
 #include "qetgraphicsitem/dimensionitem.h"
+#include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
 #include "ElementsCollection/terminaluuids.h"
 #include "TerminalStrip/terminalstriplabels.h"
 #include "container/qetcontainer.h"
@@ -132,6 +133,14 @@ m_project_properties_handler{this}
 	m_chained_reports_key = reportLinkKeyFromString(settings.value(
 				QStringLiteral("project/chained-reports-key"),
 				QStringLiteral("label")).toString());
+
+		//A new project has its bridges join the circuit when the
+		//settings chose it for new projects (Configure QElectroTech >
+		//General). A project read keeps what its file says
+		//(readDefaultPropertiesXml())
+	m_bridges_join_potential = settings.value(
+				QStringLiteral("project/bridges-join-potential"),
+				false).toBool();
 
 		//A new project draws its definition marks the way the last
 		//customized drawing chose it for new projects (the "Use for
@@ -2769,6 +2778,45 @@ void QETProject::setKeepsWireShapes(bool keep)
 }
 
 /**
+	@brief QETProject::wiresTurnAtTerminals
+	@return true if a wire routed automatically may turn right at a
+	terminal (Conductor::generateConductorPath()). Off unless the project
+	says otherwise: such a wire first runs one grid step straight out of
+	each terminal, as it always did.
+*/
+bool QETProject::wiresTurnAtTerminals() const {
+	return m_wires_turn_at_terminals;
+}
+
+/**
+	@brief QETProject::setWiresTurnAtTerminals
+	Set whether wires routed automatically may turn right at a terminal,
+	and route those of the project again. A wire reshaped by hand keeps its
+	shape. A folio not built yet reads the setting when its wires are made.
+	@param turn
+*/
+void QETProject::setWiresTurnAtTerminals(bool turn)
+{
+	if (turn == m_wires_turn_at_terminals) {
+		return;
+	}
+	m_wires_turn_at_terminals = turn;
+	storeSettings();
+		//A project that keeps wire shapes has the path of each wire as it
+		//was drawn before, on the folios not built too: build them all, so
+		//that every wire is routed again and saved with its new path.
+	if (m_keep_wire_shapes) {
+		markKeptFoliosStale();
+		buildFolios(diagrams());
+	}
+	for (Diagram *diagram : builtFolios()) {
+		for (Conductor *conductor : diagram->conductors()) {
+			conductor->routeAgain();
+		}
+	}
+}
+
+/**
 	@brief QETProject::keepsWireRoutes
 	@return true if a wire someone shaped keeps its corners when one of its
 	symbols moves: only the part next to the symbol changes
@@ -3342,6 +3390,7 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeContactDirectionXml(project_root);
 	writePlantLocationXml(project_root);
 	writeWireShapesXml(project_root);
+	writeWireEndsXml(project_root);
 	writeWireRoutesXml(project_root);
 	writeDesignationDisplayXml(project_root);
 	writeDeviceTypeRulesXml(project_root);
@@ -4694,6 +4743,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readContactDirectionXml(xml_project);
 	readPlantLocationXml(xml_project);
 	readWireShapesXml(xml_project);
+	readWireEndsXml(xml_project);
 	readWireRoutesXml(xml_project);
 	readDesignationDisplayXml(xml_project);
 	readDeviceTypeRulesXml(xml_project);
@@ -4944,6 +4994,7 @@ void QETProject::fillDerivedUuids(QDomDocument &xml_project)
 										 std::pair{QStringLiteral("images"), QStringLiteral("image")},
 										 std::pair{QStringLiteral("shapes"), QStringLiteral("shape")},
 										 std::pair{QStringLiteral("dimensions"), QStringLiteral("dimension")},
+										 std::pair{QStringLiteral("layout_boxes"), QStringLiteral("layout_box")},
 										 std::pair{QStringLiteral("terminal_strip_items"), QStringLiteral("terminal_strip_item")}}) {
 			int index = 0;
 			for (QDomElement xml : QET::findInDomElement(folio, list, item)) {
@@ -5467,6 +5518,21 @@ void QETProject::readWireShapesXml(QDomDocument &xml_project)
 			.firstChildElement(QStringLiteral("wire_shapes"));
 	m_keep_wire_shapes = !shapes.isNull()
 			&& shapes.attribute(QStringLiteral("kept")) == QLatin1String("true");
+}
+
+/**
+	@brief QETProject::readWireEndsXml
+	Read the <wire_ends> element of the project, if any. A project without
+	it was saved before the setting existed, or with it off: its wires
+	routed automatically run straight out of each terminal first.
+	@param xml_project : the xml description of the project
+*/
+void QETProject::readWireEndsXml(QDomDocument &xml_project)
+{
+	const QDomElement ends = xml_project.documentElement()
+			.firstChildElement(QStringLiteral("wire_ends"));
+	m_wires_turn_at_terminals = !ends.isNull()
+			&& ends.attribute(QStringLiteral("turn_at_terminal")) == QLatin1String("true");
 }
 
 /**
@@ -6428,6 +6494,23 @@ void QETProject::writeWireShapesXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::writeWireEndsXml
+	Export whether wires routed automatically may turn right at a terminal,
+	as a <wire_ends> child of \a xml_element. Written only when on, so a
+	project with it off saves exactly as before.
+*/
+void QETProject::writeWireEndsXml(QDomElement &xml_element)
+{
+	if (!m_wires_turn_at_terminals) {
+		return;
+	}
+	QDomElement ends = xml_element.ownerDocument()
+			.createElement(QStringLiteral("wire_ends"));
+	ends.setAttribute(QStringLiteral("turn_at_terminal"), QStringLiteral("true"));
+	xml_element.appendChild(ends);
+}
+
+/**
 	@brief QETProject::writeWireRoutesXml
 	Export whether wires keep their corners when a symbol moves, as a
 	<wire_routes> child of \a xml_element. Written only when on, so a
@@ -7030,6 +7113,7 @@ void QETProject::storeSettings()
 	writeContactDirectionXml(root);
 	writePlantLocationXml(root);
 	writeWireShapesXml(root);
+	writeWireEndsXml(root);
 	writeWireRoutesXml(root);
 	writeDesignationDisplayXml(root);
 	writeDeviceTypeRulesXml(root);
@@ -7210,6 +7294,7 @@ void QETProject::addDiagram(Diagram *diagram, int pos)
 	m_folios_shown.clear();
 
 	updateDiagramsFolioData();
+	CabinetLayoutReferenceItem::foliosChanged(this);
 	emit diagramAdded(this, diagram);
 }
 
@@ -7251,6 +7336,7 @@ void QETProject::detachDiagram(Diagram *diagram)
 
 	m_diagrams_list.removeAll(diagram);
 	updateDiagramsFolioData();
+	CabinetLayoutReferenceItem::foliosChanged(this);
 	emit diagramRemoved(this, diagram);
 }
 
@@ -7675,10 +7761,14 @@ void QETProject::replaceProperties(const DiagramContext &context)
 		{
 			for (Element *element : diagram->elements())
 				element->updateThinWeight();
-			if (scale_changed)
+			if (scale_changed) {
 				for (QGraphicsItem *item : diagram->items())
 					if (auto *dimension = dynamic_cast<DimensionItem *>(item))
 						dimension->projectScaleChanged();
+					//The boxes of a cabinet layout are in mm of paper too
+				if (diagram->cabinetLayoutEnabled())
+					diagram->resizeCabinetLayoutBoxes();
+			}
 		}
 	}
 		//IEC rows have no I and no O (BorderTitleBlock::rowLabel()): the

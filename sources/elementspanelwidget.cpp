@@ -37,6 +37,8 @@
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
+#include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
+#include "qetmessagebox.h"
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "itemgroups.h"
@@ -693,6 +695,7 @@ void ElementsPanelWidget::duplicateDiagram()
 	if (!project || project->isReadOnly()) return;
 
 	QList<QetGraphicsTableItem *> copied_tables;
+	bool layout_boxes_left = false;
 	for (Diagram *source_diagram : diagrams_to_duplicate) {
 
 		Diagram *new_diagram = project->addNewDiagram();
@@ -878,6 +881,9 @@ void ElementsPanelWidget::duplicateDiagram()
 			else if (auto dimension = dynamic_cast<DimensionItem *>(item)) {
 				dimension->newUuid();
 			}
+			else if (auto box = dynamic_cast<CabinetLayoutReferenceItem *>(item)) {
+				box->newUuid();
+			}
 			else if (auto plan = dynamic_cast<TerminalStripItem *>(item)) {
 				plan->newUuid();
 			}
@@ -942,9 +948,28 @@ void ElementsPanelWidget::duplicateDiagram()
 			// so their commands are run once and thrown away, the way its
 			// numbering already is.
 		CopyFragment::commit(new_diagram, lines, folio_content);
+
+			// A cabinet layout is copied as one, without its boxes: a
+			// device has one box per view, which stays on the source
+		if (source_diagram->cabinetLayoutEnabled()) {
+			new_diagram->setCabinetLayoutEnabled(true);
+			new_diagram->setCabinetLayoutScale(source_diagram->cabinetLayoutScale());
+			new_diagram->setCabinetLayoutView(source_diagram->cabinetLayoutView());
+			for (QGraphicsItem *item : source_diagram->items())
+				if (item->type() == CabinetLayoutReferenceItem::Type) {
+					layout_boxes_left = true;
+					break;
+				}
+		}
 	}
 		// A list which runs over several of the folios runs over their copies
 	QetGraphicsTableItem::chainCopies(copied_tables);
+	if (layout_boxes_left)
+		QET::QetMessageBox::information(
+					this, tr("Duplicate a sheet"),
+					tr("The copy is a cabinet layout too, without its boxes: a device has "
+					   "one box per view. Place the devices on it with "
+					   "\"Place on cabinet layout...\"."));
 
 	elements_panel->reload();
 }

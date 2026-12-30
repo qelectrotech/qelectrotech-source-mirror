@@ -27,6 +27,8 @@
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "qetgraphicsitem/diagramimageitem.h"
 #include "qetgraphicsitem/dimensionitem.h"
+#include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
+#include "QPropertyUndoCommand/qpropertyundocommand.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/elementtextitemgroup.h"
@@ -61,7 +63,7 @@ PasteDiagramCommand::PasteDiagramCommand( Diagram *dia, const DiagramContent &c,
 	QUndoCommand(parent),
 	content(c),
 	diagram(dia),
-	filter(DiagramContent::Elements|DiagramContent::TextFields|DiagramContent::Images|DiagramContent::ConductorsToMove | DiagramContent::Shapes | DiagramContent::Dimensions),
+	filter(DiagramContent::Elements|DiagramContent::TextFields|DiagramContent::Images|DiagramContent::ConductorsToMove | DiagramContent::Shapes | DiagramContent::Dimensions | DiagramContent::LayoutBoxes),
 	first_redo(true)
 {
 	setText(QObject::tr("paste %1", "undo caption - %1 is a sentence listing the content to paste").arg(content.sentence(filter)));
@@ -258,6 +260,9 @@ void PasteDiagramCommand::redo()
 		for (DimensionItem *d : std::as_const(content.m_dimensions)) {
 			d -> newUuid();
 		}
+		for (CabinetLayoutReferenceItem *b : std::as_const(content.m_layout_boxes)) {
+			b -> newUuid();
+		}
 		for (TerminalStripItem *p : std::as_const(content.m_terminal_strip)) {
 			p -> newUuid();
 		}
@@ -266,7 +271,16 @@ void PasteDiagramCommand::redo()
 		for (Element *e : elmts_list)
 		{
 			//make new uuid, because old uuid are the uuid of the copied element
+			const QUuid former_uuid = e->uuid();
 			e -> newUuid();
+				//A cut device keeps its cabinet layout boxes: they stand
+				//for its paste from now on, a step of this command
+			if (m_move && project) {
+				for (CabinetLayoutReferenceItem *box
+					 : CabinetLayoutReferenceItem::boxesFor(project, former_uuid))
+					new QPropertyUndoCommand(box, "sourceElementUuid",
+											 former_uuid, e->uuid(), this);
+			}
 
 			// PLC slaves carry master-specific data (type, address,
 			// function, cross-ref, etc.) in their elementInformations.

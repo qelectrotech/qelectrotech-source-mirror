@@ -176,6 +176,28 @@ QSharedPointer<PhysicalTerminal> TerminalStripItem::terminalAt(int drawer_index)
 }
 
 /**
+ * @brief TerminalStripItem::realTerminalAt
+ * @param drawer_index : index of a terminal as the drawer counts them,
+ * see terminalAt()
+ * @param level : index of a level of this terminal as the drawer counts
+ * them, in the order they are drawn: highest first when the project asks
+ * for it, while the terminal always holds them foot first
+ * @return the real terminal the answer stands for, null if there is none
+ */
+QSharedPointer<RealTerminal> TerminalStripItem::realTerminalAt(int drawer_index, int level) const
+{
+	const auto physical_terminal{terminalAt(drawer_index)};
+	if (physical_terminal.isNull()) {
+		return QSharedPointer<RealTerminal>();
+	}
+	const auto real_terminals{physical_terminal->realTerminals()};
+	const bool reversed{m_strip->project()
+				&& m_strip->project()->projectPropertiesHandler()
+				.terminalStripLayoutHandler().reverseLevels()};
+	return real_terminals.value(reversed ? real_terminals.size() - 1 - level : level);
+}
+
+/**
  * @brief TerminalStripItem::planRect
  * @return the drawing of the strip itself -- the header and the
  * terminals -- without the room around it for the wires and the cables
@@ -244,11 +266,7 @@ QList<TerminalStripItem::PdfRef> TerminalStripItem::pdfRefs() const
 	const auto xref_rects = m_drawer.xrefRects();
 	for (const auto &xref_rect : xref_rects)
 	{
-		const auto physical_terminal = terminalAt(xref_rect.physical);
-		if (physical_terminal.isNull()) {
-			continue;
-		}
-		const auto real_terminal = physical_terminal->realTerminal(xref_rect.real);
+		const auto real_terminal = realTerminalAt(xref_rect.physical, xref_rect.real);
 		if (real_terminal.isNull() || !real_terminal->isElement()) {
 			continue;
 		}
@@ -300,11 +318,7 @@ QString TerminalStripItem::xrefToolTip(const TerminalStripDrawer::hoverTerminal 
 	if (!m_strip || terminal.physical < 0 || terminal.real < 0) {
 		return QString();
 	}
-	const auto physical_terminal{terminalAt(terminal.physical)};
-	if (physical_terminal.isNull()) {
-		return QString();
-	}
-	const auto real_terminal{physical_terminal->realTerminal(terminal.real)};
+	const auto real_terminal{realTerminalAt(terminal.physical, terminal.real)};
 	if (real_terminal.isNull() || real_terminal->Xref().isEmpty()) {
 		return QString();
 	}
@@ -322,22 +336,18 @@ void TerminalStripItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
 		if (hovered.physical >= 0 &&
 			hovered.real >= 0)
 		{
-			if (const auto physical_terminal = terminalAt(hovered.physical);
-				!physical_terminal.isNull())
+			if (const auto real_terminal = realTerminalAt(hovered.physical, hovered.real);
+				!real_terminal.isNull() &&
+				real_terminal->isElement())
 			{
-				if (const auto real_terminal = physical_terminal->realTerminal(hovered.real);
-					!real_terminal.isNull() &&
-					real_terminal->isElement())
+				if (QPointer<Element> element = real_terminal->element();
+					!element.isNull())
 				{
-					if (QPointer<Element> element = real_terminal->element();
-						!element.isNull())
-					{
-						//Unselect and ungrab mouse to prevent unwanted
-						//move when element is in the same scene of this.
-						setSelected(false);
-						ungrabMouse();
-						QetGraphicsItem::showItem(element);
-					}
+					//Unselect and ungrab mouse to prevent unwanted
+					//move when element is in the same scene of this.
+					setSelected(false);
+					ungrabMouse();
+					QetGraphicsItem::showItem(element);
 				}
 			}
 		} else {
@@ -479,6 +489,12 @@ void TerminalStripItem::connectStrip(TerminalStrip *strip)
 						stripChanged();
 					}
 				}, Qt::QueuedConnection);
+				//The settings of the project's terminal plan -- the
+				//layout, the order of the levels -- redraw this plan
+			m_strip_connections << connect(
+				&project->projectPropertiesHandler().terminalStripLayoutHandler(),
+				&TerminalStripLayoutsHandler::changed,
+				this, &TerminalStripItem::stripChanged);
 		}
 	}
 }

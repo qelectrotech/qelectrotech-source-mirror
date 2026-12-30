@@ -97,6 +97,7 @@ set(QET_RES_FILES
   ${QET_DIR}/sources/ui/alignmenttextdialog.ui
   ${QET_DIR}/sources/ui/bomexportdialog.ui
   ${QET_DIR}/sources/ui/borderpropertieswidget.ui
+  ${QET_DIR}/sources/ui/cabinetlayoutreferencepropertieswidget.ui
   ${QET_DIR}/sources/ui/compositetexteditdialog.ui
   ${QET_DIR}/sources/ui/conductorpropertiesdialog.ui
   ${QET_DIR}/sources/ui/conductorpropertieswidget.ui
@@ -152,6 +153,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/panel/panelbuilder.h
   ${QET_DIR}/sources/panel/panelfootprint.cpp
   ${QET_DIR}/sources/panel/panelfootprint.h
+  ${QET_DIR}/sources/panel/panelsnap.cpp
+  ${QET_DIR}/sources/panel/panelsnap.h
   ${QET_DIR}/sources/panel/panelcheck.cpp
   ${QET_DIR}/sources/panel/panelcheck.h
   ${QET_DIR}/sources/panel/panelclimate.cpp
@@ -289,6 +292,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/layersdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.cpp
+  ${QET_DIR}/sources/ui/resourceusagelabel.cpp
+  ${QET_DIR}/sources/ui/resourceusagelabel.h
   ${QET_DIR}/sources/ui/plantslocationsdialog.h
   ${QET_DIR}/sources/ui/plantslocationsdialog.cpp
   ${QET_DIR}/sources/reports/projectreports.h
@@ -616,6 +621,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/diagramevent/diagrameventaddshape.h
   ${QET_DIR}/sources/diagramevent/diagrameventadddimension.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventadddimension.h
+  ${QET_DIR}/sources/diagramevent/diagrameventaddcabinetlayoutreference.cpp
+  ${QET_DIR}/sources/diagramevent/diagrameventaddcabinetlayoutreference.h
   ${QET_DIR}/sources/diagramevent/diagrameventfillet.cpp
   ${QET_DIR}/sources/diagramevent/diagrameventfillet.h
   ${QET_DIR}/sources/diagramevent/diagrameventaddpath.cpp
@@ -884,6 +891,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/qetgraphicsitem/qetshapeitem.h
   ${QET_DIR}/sources/qetgraphicsitem/dimensionitem.cpp
   ${QET_DIR}/sources/qetgraphicsitem/dimensionitem.h
+  ${QET_DIR}/sources/qetgraphicsitem/cabinetlayoutreferenceitem.cpp
+  ${QET_DIR}/sources/qetgraphicsitem/cabinetlayoutreferenceitem.h
   ${QET_DIR}/sources/qetgraphicsitem/shapetransform.cpp
   ${QET_DIR}/sources/qetgraphicsitem/shapetransform.h
   ${QET_DIR}/sources/qetgraphicsitem/structureboxitem.cpp
@@ -1083,6 +1092,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/bomexportdialog.h
   ${QET_DIR}/sources/ui/borderpropertieswidget.cpp
   ${QET_DIR}/sources/ui/borderpropertieswidget.h
+  ${QET_DIR}/sources/ui/cabinetlayoutreferencepropertieswidget.cpp
+  ${QET_DIR}/sources/ui/cabinetlayoutreferencepropertieswidget.h
   ${QET_DIR}/sources/ui/compositetexteditdialog.cpp
   ${QET_DIR}/sources/ui/compositetexteditdialog.h
   ${QET_DIR}/sources/ui/conductorpropertieseditorwidget.cpp
@@ -1295,6 +1306,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/removediagramcommand.h
   ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.cpp
   ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.h
+  ${QET_DIR}/sources/undocommand/wiresturnatterminalscommand.cpp
+  ${QET_DIR}/sources/undocommand/wiresturnatterminalscommand.h
   ${QET_DIR}/sources/undocommand/reportlinkkeycommand.cpp
   ${QET_DIR}/sources/undocommand/reportlinkkeycommand.h
   ${QET_DIR}/sources/undocommand/setautonumcontextcommand.cpp

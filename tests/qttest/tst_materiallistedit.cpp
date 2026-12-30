@@ -21,6 +21,7 @@
 #include "qetapptest.h"
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
 #include <QCryptographicHash>
@@ -76,6 +77,11 @@ class tst_materiallistedit : public QObject
 		void testDoubledColumnsAreMerged();
 		void testDoubledColumnsInConflictAreKept();
 		void testFilterValuesOrderAndSearch();
+		void testFitsMainArticle_data();
+		void testFitsMainArticle();
+		void testAccessoriesOfMainArticle();
+		void testAccessoriesByOrderNumber();
+		void testNoAccessoriesNoBox();
 		void testGtinAndEanUnified();
 };
 
@@ -865,6 +871,181 @@ void tst_materiallistedit::testFilterValuesOrderAndSearch()
 	QCOMPARE(tree->topLevelItemCount(), 0);
 	search->clear();
 	QCOMPARE(value->currentIndex(), 3);
+	QCOMPARE(tree->topLevelItemCount(), 2);
+}
+
+void tst_materiallistedit::testFitsMainArticle_data()
+{
+	QTest::addColumn<QString>("main_articles");
+	QTest::addColumn<QString>("article");
+	QTest::addColumn<bool>("fits");
+
+	QTest::newRow("family") << "3RV2*" << "3RV2011-1AA10" << true;
+	QTest::newRow("another family") << "3RV2*" << "3RT2015-1BB41" << false;
+	QTest::newRow("whole number") << "3RV2011-1AA10" << "3RV2011-1AA10" << true;
+	QTest::newRow("start only") << "3RV2011" << "3RV2011-1AA10" << false;
+	QTest::newRow("second of a list") << "3RV2*, 3RT20*" << "3RT2015-1BB41" << true;
+	QTest::newRow("case and spaces") << " 3rv2* " << " 3RV2011-1AA10 " << true;
+	QTest::newRow("slash") << "SMC*" << "SMC/4009 C" << true;
+	QTest::newRow("dot is a dot") << "40.52" << "40x52" << false;
+	QTest::newRow("brackets") << "A[1]*" << "A[1]-B" << true;
+	QTest::newRow("no main article named") << "" << "3RV2011-1AA10" << false;
+	QTest::newRow("only commas") << " , ," << "3RV2011-1AA10" << false;
+	QTest::newRow("no article") << "*" << "" << false;
+}
+
+void tst_materiallistedit::testFitsMainArticle()
+{
+	QFETCH(QString, main_articles);
+	QFETCH(QString, article);
+	QFETCH(bool, fits);
+	QCOMPARE(MaterialList::fitsMainArticle(main_articles, article), fits);
+}
+
+void tst_materiallistedit::testAccessoriesOfMainArticle()
+{
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString path = dir.filePath(QStringLiteral("accessories.csv"));
+	{
+		QFile f(path);
+		QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+		f.write("designation;description;Main article\n"
+				"3RV2011-1AA10;Motor protection;\n"
+				"3RV2901-1E;Auxiliary switch;3RV2*\n"
+				"3RT2015-1BB41;Contactor;\n"
+				"3RH2911-1HA22;Auxiliary switch;3RT20*\n"
+				"3RA1921-1DA00;Link module;3RV2*, 3RT20*\n");
+	}
+
+	MaterialSelectionDialog dialog(path);
+	auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	auto *group = dialog.findChild<QComboBox *>(QStringLiteral("m_group_combo"));
+	auto *check = dialog.findChild<QCheckBox *>(QStringLiteral("m_accessories_check"));
+	QVERIFY(tree && group && check);
+	group->setCurrentIndex(0);
+	const auto listed = [tree]() {
+		QStringList articles;
+		for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+			articles << tree->topLevelItem(i)->text(0);
+		}
+		articles.sort();
+		return articles;
+	};
+
+		//Picking a main article: nothing new
+	QVERIFY(check->isHidden());
+	QCOMPARE(listed().size(), 5);
+
+	dialog.setMainArticle(QStringLiteral("3RV2011-1AA10"));
+	QVERIFY(!check->isHidden());
+	QVERIFY(check->isChecked());
+	QVERIFY(check->text().contains(QStringLiteral("3RV2011-1AA10")));
+	QCOMPARE(listed(), QStringList({QStringLiteral("3RA1921-1DA00"),
+									QStringLiteral("3RV2901-1E")}));
+
+		//An accessory leaves the box, another article clears it
+	QVERIFY(dialog.selectByArticleNumber(QStringLiteral("3RV2901-1E")));
+	QVERIFY(check->isChecked());
+	QVERIFY(!dialog.selectByArticleNumber(QStringLiteral("not in the list")));
+	QVERIFY(check->isChecked());
+	QVERIFY(dialog.selectByArticleNumber(QStringLiteral("3RH2911-1HA22")));
+	QVERIFY(!check->isChecked());
+	QCOMPARE(dialog.selectedRecord().value(QStringLiteral("designation")),
+			 QStringLiteral("3RH2911-1HA22"));
+	QCOMPARE(listed().size(), 5);
+
+		//A new entry that is no accessory is not hidden
+	check->setChecked(true);
+	QCOMPARE(listed().size(), 2);
+	dialog.findChild<QPushButton *>(QStringLiteral("m_new_entry_btn"))->click();
+	QVERIFY(!check->isEnabled());
+	auto *details = dialog.findChild<QTableWidget *>(QStringLiteral("m_details_table"));
+	QVERIFY(details);
+	details->item(0, 1)->setText(QStringLiteral("NEW-1"));
+	dialog.findChild<QPushButton *>(QStringLiteral("m_save_entry_btn"))->click();
+	QVERIFY(check->isEnabled());
+	QCOMPARE(dialog.selectedRecord().value(QStringLiteral("designation")),
+			 QStringLiteral("NEW-1"));
+	QCOMPARE(listed().size(), 6);
+
+		//The column is kept in the file, and stays out of the symbol
+	MaterialListData reloaded;
+	QVERIFY(MaterialList::load(path, &reloaded));
+	QCOMPARE(reloaded.records.at(1).value(QStringLiteral("main_article")),
+			 QStringLiteral("3RV2*"));
+	QVERIFY(!MaterialList::elementInfoFor(reloaded.records.at(1), 1).values()
+				.contains(QStringLiteral("3RV2*")));
+}
+
+	//The online catalogue puts a prefix before the article number, and the
+	//number of the manufacturer in the order number
+void tst_materiallistedit::testAccessoriesByOrderNumber()
+{
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString path = dir.filePath(QStringLiteral("prefix.csv"));
+	{
+		QFile f(path);
+		QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+		f.write("designation;manufacturer_reference;main_article\n"
+				"SIE.3RV2011-1AA10;3RV2011-1AA10;\n"
+				"SIE.3RV2901-1E;3RV2901-1E;3RV2*\n"
+				"SIE.3RV2901-1A;3RV2901-1A;SIE.3RV2*\n"
+				"SIE.3RH2911-1HA22;3RH2911-1HA22;3RT20*\n");
+	}
+
+	MaterialSelectionDialog dialog(path);
+	auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	auto *group = dialog.findChild<QComboBox *>(QStringLiteral("m_group_combo"));
+	auto *check = dialog.findChild<QCheckBox *>(QStringLiteral("m_accessories_check"));
+	QVERIFY(tree && group && check);
+	group->setCurrentIndex(0);
+
+		//Both ways of writing it fit, the other family does not
+	dialog.setMainArticle(QStringLiteral("SIE.3RV2011-1AA10"),
+						  QStringLiteral("3RV2011-1AA10"));
+	QVERIFY(check->isChecked());
+	QVERIFY(check->text().contains(QStringLiteral("SIE.3RV2011-1AA10")));
+	QCOMPARE(tree->topLevelItemCount(), 2);
+
+		//Only the article number is known
+	dialog.setMainArticle(QStringLiteral("SIE.3RV2011-1AA10"));
+	QCOMPARE(tree->topLevelItemCount(), 1);
+
+		//Only the order number is known: the box names it
+	dialog.setMainArticle(QString(), QStringLiteral(" 3RV2011-1AA10 "));
+	QVERIFY(check->text().endsWith(QStringLiteral(" 3RV2011-1AA10")));
+	QCOMPARE(tree->topLevelItemCount(), 1);
+}
+
+void tst_materiallistedit::testNoAccessoriesNoBox()
+{
+	QTemporaryDir dir;
+	QVERIFY(dir.isValid());
+	const QString path = dir.filePath(QStringLiteral("plain.csv"));
+	{
+		QFile f(path);
+		QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+		f.write("designation;description\n"
+				"3RV2011-1AA10;Motor protection\n"
+				"3RV2901-1E;Auxiliary switch\n");
+	}
+
+	MaterialSelectionDialog dialog(path);
+	auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	auto *group = dialog.findChild<QComboBox *>(QStringLiteral("m_group_combo"));
+	auto *check = dialog.findChild<QCheckBox *>(QStringLiteral("m_accessories_check"));
+	QVERIFY(tree && group && check);
+	group->setCurrentIndex(0);
+
+	dialog.setMainArticle(QStringLiteral("3RV2011-1AA10"));
+	QVERIFY(check->isHidden());
+	QVERIFY(!check->isChecked());
+	QCOMPARE(tree->topLevelItemCount(), 2);
+
+	dialog.setMainArticle(QString());
+	QVERIFY(check->isHidden());
 	QCOMPARE(tree->topLevelItemCount(), 2);
 }
 

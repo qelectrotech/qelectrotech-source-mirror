@@ -31,6 +31,7 @@
 #include <qetproject.h>
 #include <projectcheck/contactdirection.h>
 #include <qetgraphicsitem/independenttextitem.h>
+#include <qetgraphicsitem/cabinetlayoutreferenceitem.h>
 
 #include <QGraphicsItem>
 #include <QtMath>
@@ -167,6 +168,12 @@ m_diagram(diagram)
 					if (rotate_as_group)
 						addGroupPositionUndo(item, pivot, angle, image->mapToScene(image->pivot()) - image->pos());
 				}
+					break;
+				case CabinetLayoutReferenceItem::Type:
+						//Turned about its centre, the origin of the box
+					m_undo << new QPropertyUndoCommand(item->toGraphicsObject(), "rotation", QVariant(item->rotation()), QVariant(item->rotation()+angle), this);
+					if (rotate_as_group)
+						addGroupPositionUndo(item, pivot, angle);
 					break;
 				default:
 					break;

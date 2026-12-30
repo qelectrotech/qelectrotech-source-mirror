@@ -36,6 +36,7 @@ class Diagram;
 class DiagramTextItem;
 class QetGraphicsTableItem;
 class TerminalStripItem;
+class CabinetLayoutReferenceItem;
 class DimensionItem;
 
 /**
@@ -69,8 +70,9 @@ class DiagramContent
 			Tables = 512,
 			TerminalStrip = 1024,
 			Dimensions = 2048,
-			All = 4095,
-			SelectedOnly = 4096
+			LayoutBoxes = 4096,
+			All = 8191,
+			SelectedOnly = 8192
 		};
 		
 		QList<Element *> m_elements;
@@ -78,6 +80,7 @@ class DiagramContent
 		QSet<DiagramImageItem *> m_images;
 		QSet<QetShapeItem *> m_shapes;
 		QSet<DimensionItem *> m_dimensions;
+		QSet<CabinetLayoutReferenceItem *> m_layout_boxes;
 		QList<Conductor *> m_conductors_to_update;
 		QList<Conductor *> m_conductors_to_move;
 		QList<Conductor *> m_other_conductors;

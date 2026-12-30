@@ -191,13 +191,50 @@ void MaterialList::saveDialogSize(const QSize &size)
 	@return the columns of a brand new material file, in writing order.
 	It is every information of the main article (everything but label and
 	formula, which QElectroTech computes itself) plus the one column that
-	describes an auxiliary block.
+	describes an auxiliary block and the one that names the main articles
+	an accessory goes with (main_article, see fitsMainArticle()).
 */
 QStringList MaterialList::defaultColumns()
 {
 	QStringList columns = columnsForBlock(0);
-	columns << QStringLiteral("auxiliary");
+	columns << QStringLiteral("auxiliary") << QStringLiteral("main_article");
 	return columns;
+}
+
+/**
+	@brief MaterialList::fitsMainArticle
+	Tell whether an accessory goes with a main article.
+	@param main_articles the main_article cell of the accessory: article
+	numbers separated by commas, each one may hold * for any characters
+	("3RV2*, 3RT201*")
+	@param article_number the article number (designation) or the order
+	number (manufacturer_reference) of the main article
+	@return true when one of @p main_articles matches @p article_number,
+	case ignored; false when either is empty
+*/
+bool MaterialList::fitsMainArticle(const QString &main_articles, const QString &article_number)
+{
+	const QString article = article_number.trimmed();
+	if (article.isEmpty()) {
+		return false;
+	}
+	for (const QString &item : main_articles.split(QLatin1Char(','), Qt::SkipEmptyParts)) {
+		const QString pattern = item.trimmed();
+		if (pattern.isEmpty()) {
+			continue;
+		}
+			//Not wildcardToRegularExpression(): its * stops at a slash,
+			//which article numbers may hold
+		const QRegularExpression expression(
+			QRegularExpression::anchoredPattern(
+				QRegularExpression::escape(pattern)
+					.replace(QLatin1String("\\*"), QLatin1String(".*"))),
+			QRegularExpression::CaseInsensitiveOption);
+		if (expression.match(article).hasMatch()) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -395,6 +432,9 @@ QString MaterialList::translatedColumn(const QString &column)
 	if (column == QLatin1String("auxiliary")) {
 		return QCoreApplication::translate("MaterialList", "Auxiliary block");
 	}
+	if (column == QLatin1String("main_article")) {
+		return QCoreApplication::translate("MaterialList", "Main article");
+	}
 	if (column == QLatin1String("cores")) {
 		return QCoreApplication::translate("CableTypeList", "Number of cores");
 	}
@@ -455,6 +495,9 @@ QMap<QString, QString> MaterialList::headerAliasMap()
 	map.insert(QStringLiteral("auxiliary"), QStringLiteral("auxiliary"));
 	const QString auxiliary_label = QCoreApplication::translate("MaterialList", "Auxiliary block").toLower();
 	map.insert(auxiliary_label, QStringLiteral("auxiliary"));
+	map.insert(QStringLiteral("main_article"), QStringLiteral("main_article"));
+	map.insert(QCoreApplication::translate("MaterialList", "Main article").toLower(),
+			   QStringLiteral("main_article"));
 
 	map.insert(QStringLiteral("cores"), QStringLiteral("cores"));
 	map.insert(QCoreApplication::translate("CableTypeList", "Number of cores").toLower(), QStringLiteral("cores"));
@@ -481,6 +524,7 @@ QMap<QString, QString> MaterialList::headerAliasMap()
 		{QStringLiteral("unit price"),          QStringLiteral("unit_price")},
 		{QStringLiteral("labour time [h]"),     QStringLiteral("labour_time")},
 		{QStringLiteral("auxiliary block"),     QStringLiteral("auxiliary")},
+		{QStringLiteral("main article"),        QStringLiteral("main_article")},
 		{QStringLiteral("number of cores"),     QStringLiteral("cores")},
 		{QStringLiteral("core colors"),         QStringLiteral("core_colors")}
 	};

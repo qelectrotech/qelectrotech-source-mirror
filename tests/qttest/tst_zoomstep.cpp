@@ -22,6 +22,7 @@
 */
 #include "qetapptest.h"
 
+#include <QMouseEvent>
 #include <QWheelEvent>
 
 class tst_zoomstep : public QObject
@@ -135,6 +136,38 @@ class tst_zoomstep : public QObject
 			in->trigger();
 			QVERIFY2(qAbs(percent() - 105) < 1e-6, qPrintable(QString::number(percent())));
 			DiagramView::setZoomStep(0);
+		}
+
+			//Middle mouse button double-click fits the folio to the view when enabled
+		void middleDoubleClickZoomFit()
+		{
+			QCOMPARE(DiagramView::middleDoubleClickZoomFit(), false);
+			m_view->zoomFit();
+			const qreal fit_percent = percent();
+
+			auto middleDoubleClick = [this]() {
+				const QPointF pt(50, 50);
+				QMouseEvent event(QEvent::MouseButtonDblClick, pt,
+								  m_view->viewport()->mapToGlobal(pt),
+								  Qt::MiddleButton, Qt::MiddleButton, Qt::NoModifier);
+				QApplication::sendEvent(m_view->viewport(), &event);
+			};
+
+				//Off by default: double-clicking the middle button keeps the current zoom
+			setPercent(fit_percent * 2.5);
+			const qreal zoomed_percent = percent();
+			middleDoubleClick();
+			QVERIFY2(qAbs(percent() - zoomed_percent) < 1e-6,
+					 qPrintable(QString::number(percent())));
+
+				//Enabled: double-clicking the middle button fits the whole folio
+			DiagramView::setMiddleDoubleClickZoomFit(true);
+			QCOMPARE(DiagramView::middleDoubleClickZoomFit(), true);
+			middleDoubleClick();
+			QVERIFY2(qAbs(percent() - fit_percent) < 1e-3,
+					 qPrintable(QStringLiteral("%1 vs %2").arg(percent()).arg(fit_percent)));
+
+			DiagramView::setMiddleDoubleClickZoomFit(false);
 		}
 };
 

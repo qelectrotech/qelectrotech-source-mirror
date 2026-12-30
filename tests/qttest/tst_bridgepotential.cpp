@@ -25,6 +25,7 @@
 #include "qetgraphicsitem/terminalelement.h"
 #include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
 #include "bridge/bridgemanager.h"
+#include "bridge/bridgecreatedialog.h"
 #include "bridge/bridge.h"
 #include "dataBase/projectdatabase.h"
 #include "diagram.h"
@@ -38,8 +39,10 @@
 #include "qetresult.h"
 
 #include <QApplication>
+#include <QColor>
 #include <QDialog>
 #include <QDomDocument>
+#include <QGraphicsSceneMouseEvent>
 #include <QPointer>
 #include <QSharedPointer>
 #include <QTimer>
@@ -111,11 +114,18 @@ class tst_bridgepotential : public QObject
 
 		//Answer the next modal dialog, OK or Cancel, and say whether one
 		//came at all: a dialog nobody answers would hang the test. The
-		//flag is shared, so a retry still pending when the test is over
-		//writes to nothing that is gone
-	static void answerNextDialog(bool accept, QSharedPointer<bool> asked, int tries = 40)
+		//flag it hands back is set to true when the test is over, and
+		//the helper touches nothing after that -- one still running when
+		//the next test starts would eat that test's dialog
+	static QSharedPointer<bool> answerNextDialog(bool accept,
+												 QSharedPointer<bool> asked,
+												 int tries = 5)
 	{
-		QTimer::singleShot(25, qApp, [accept, asked, tries]() {
+		auto stop = QSharedPointer<bool>::create(false);
+		QTimer::singleShot(25, qApp, [accept, asked, stop, tries]() {
+			if (*stop) {
+				return;
+			}
 			auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
 			if (!dialog) {
 				if (tries > 0) answerNextDialog(accept, asked, tries - 1);
@@ -124,6 +134,7 @@ class tst_bridgepotential : public QObject
 			*asked = true;
 			accept ? dialog->accept() : dialog->reject();
 		});
+		return stop;
 	}
 
 	static void number(Conductor *wire, const QString &text)
@@ -166,6 +177,20 @@ class tst_bridgepotential : public QObject
 			}
 		}
 		return {};
+	}
+
+	/// The terminals of the two blocks as a bridge names them
+	static QList<BridgeTerminal> landings(const Fixture &f)
+	{
+		QList<BridgeTerminal> list;
+		for (const auto &real : {f.first, f.second}) {
+			BridgeTerminal landing;
+			landing.element = real->element()->uuid();
+			landing.terminal =
+					real->element()->terminals().first()->stableUuid().toString();
+			list << landing;
+		}
+		return list;
 	}
 
 private slots:
@@ -380,6 +405,251 @@ private slots:
 			QVERIFY(fresh->properties().text != QStringLiteral("101"));
 	}
 
+		//The drawing crosses a bridge the way the number does: a wire
+		//drawn from another symbol onto a terminal a bridge joins takes
+		//the colour, the line style and the function of the wires behind
+		//it, not only their number
+	void newWireTakesTheBridgedColour()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+			//Only the first block keeps a wire: the second one is about
+			//to get its first, drawn there by hand
+		Terminal *second_pin = f.second_wire->terminal1;
+		Terminal *contactor_pin = f.second_wire->terminal2;
+		f.folio->removeItem(f.second_wire);
+		delete f.second_wire;
+		f.second_wire = nullptr;
+
+		ConductorProperties coloured = f.first_wire->properties();
+		coloured.color = QColor(Qt::blue);
+		coloured.m_function = QStringLiteral("L1");
+		coloured.m_tension_protocol = QStringLiteral("24V");
+		f.first_wire->setProperties(coloured);
+
+			//The way a bridge is drawn over the two blocks
+		Bridge *bridge = project.newBridge();
+		for (const auto &real : {f.first, f.second}) {
+			BridgeTerminal landing;
+			landing.element = real->element()->uuid();
+			landing.terminal =
+					real->element()->terminals().first()->stableUuid().toString();
+			bridge->addTerminal(landing);
+		}
+		bridge->addPart(BridgePartData{
+			QUuid::createUuid(), f.folio->uuid(),
+			f.first->element()->scenePos(), f.second->element()->scenePos()});
+		project.setBridgesJoinPotential(true);
+
+			//A wire drawn from another symbol to the bridged terminal:
+			//the terminal of the contactor the wire would start on ends
+			//the drag of the wire tool onto the block
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setButton(Qt::LeftButton);
+		release.setButtons(Qt::LeftButton);
+		release.setScenePos(second_pin->dockConductor());
+		f.folio->sendEvent(contactor_pin, &release);
+
+		Conductor *fresh = nullptr;
+		for (Conductor *wire : second_pin->conductors()) {
+			if (wire->terminal1 == contactor_pin || wire->terminal2 == contactor_pin) {
+				fresh = wire;
+			}
+		}
+		QVERIFY2(fresh, "the drag made a wire to the bridged terminal");
+		QCOMPARE(fresh->properties().m_tension_protocol, QStringLiteral("24V"));
+		QCOMPARE(fresh->properties().m_function, QStringLiteral("L1"));
+		QCOMPARE(fresh->properties().color, QColor(Qt::blue));
+	}
+
+		//A wire drawn onto a block a bridge joins, where the block says
+		//"function separation": with the box ticked the node's drawing
+		//reaches it the way its voltage does, so a new line is not born
+		//black. Without the box a bridge is documentation only and gives
+		//nothing to anybody
+	void newWireTakesTheBridgedColourWithoutAPotential_data()
+	{
+		QTest::addColumn<bool>("join");
+		QTest::newRow("bridges join the circuit") << true;
+		QTest::newRow("a bridge is documentation only") << false;
+	}
+	void newWireTakesTheBridgedColourWithoutAPotential()
+	{
+		QFETCH(bool, join);
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		Terminal *second_pin = f.second_wire->terminal1;
+		Terminal *contactor_pin = f.second_wire->terminal2;
+		f.folio->removeItem(f.second_wire);
+		delete f.second_wire;
+		f.second_wire = nullptr;
+
+			//A symbol built with a function separation: the wires it
+			//holds are nobody's potential, and only what the node
+			//describes crosses it
+		for (const auto &real : {f.first, f.second}) {
+			DiagramContext info = real->element()->elementInformations();
+			info.addValue(QStringLiteral("potential_isolating"),
+						  QStringLiteral("true"));
+			real->element()->setElementInformations(info);
+		}
+
+		ConductorProperties coloured = f.first_wire->properties();
+		coloured.color = QColor(Qt::blue);
+		coloured.m_function = QStringLiteral("L1");
+		f.first_wire->setProperties(coloured);
+
+		Bridge *bridge = project.newBridge();
+		for (const auto &real : {f.first, f.second}) {
+			BridgeTerminal landing;
+			landing.element = real->element()->uuid();
+			landing.terminal =
+					real->element()->terminals().first()->stableUuid().toString();
+			bridge->addTerminal(landing);
+		}
+		bridge->addPart(BridgePartData{
+			QUuid::createUuid(), f.folio->uuid(),
+			f.first->element()->scenePos(), f.second->element()->scenePos()});
+		project.setBridgesJoinPotential(join);
+
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setButton(Qt::LeftButton);
+		release.setButtons(Qt::LeftButton);
+		release.setScenePos(second_pin->dockConductor());
+		f.folio->sendEvent(contactor_pin, &release);
+
+		Conductor *fresh = nullptr;
+		for (Conductor *wire : second_pin->conductors()) {
+			if (wire->terminal1 == contactor_pin || wire->terminal2 == contactor_pin) {
+				fresh = wire;
+			}
+		}
+		QVERIFY2(fresh, "the drag made a wire to the bridged terminal");
+		if (join) {
+			QCOMPARE(fresh->properties().color, QColor(Qt::blue));
+		} else {
+			QVERIFY2(fresh->properties().color != QColor(Qt::blue),
+					 "without the box a bridge gives nothing to anybody");
+		}
+			//The function stays with the wire it is written on: what a
+			//bridge and a function separation let through is what the
+			//node describes, and the function describes one wire
+		QCOMPARE(fresh->properties().m_function, QString());
+	}
+
+		//Wires drawn differently: where the project has bridges join the
+		//circuit the user is asked which one the bridge takes, and the
+		//answer is written onto all of them. Without the box a bridge is
+		//documentation only: nobody is asked, and nothing is written
+	void differentDrawingsAskWhichTheBridgeTakes_data()
+	{
+		QTest::addColumn<bool>("join");
+		QTest::newRow("bridges join the circuit") << true;
+		QTest::newRow("a bridge is documentation only") << false;
+	}
+	void differentDrawingsAskWhichTheBridgeTakes()
+	{
+		QFETCH(bool, join);
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+
+		ConductorProperties blue = f.first_wire->properties();
+		blue.color = QColor(Qt::blue);
+		blue.m_tension_protocol = QStringLiteral("24V");
+		f.first_wire->setProperties(blue);
+		ConductorProperties red = f.second_wire->properties();
+		red.color = QColor(Qt::red);
+		red.m_tension_protocol = QStringLiteral("24V");
+		f.second_wire->setProperties(red);
+
+		const QList<BridgeTerminal> pins = landings(f);
+		project.setBridgesJoinPotential(join);
+		const QList<BridgeInformation> candidates =
+				BridgeManager::informationSets(&project, pins);
+
+		const QSharedPointer<bool> asked(new bool(false));
+		auto stop = answerNextDialog(true, asked);
+		bool take = false;
+		const BridgeInformation chosen =
+				BridgeCreateDialog::askForInformation(candidates, &take);
+			//Stopped before the wait, so that no retry of the helper
+			//runs on after this test and eats the next test's dialog
+		*stop = true;
+		QTest::qWait(150);
+
+		if (!join) {
+				//Without the box nothing says how the wires are drawn:
+				//the sets carry the voltage alone and agree on it, so
+				//there is nothing to ask about and nothing to write
+			QCOMPARE(candidates.size(), 1);
+			QVERIFY2(!*asked, "without the box nobody is asked");
+			QCOMPARE(f.first_wire->properties().color, QColor(Qt::blue));
+			QCOMPARE(f.second_wire->properties().color, QColor(Qt::red));
+			return;
+		}
+		QCOMPARE(candidates.size(), 2);
+		QVERIFY2(*asked, "two drawings: the user is asked");
+		QVERIFY(take);
+		QVERIFY(chosen.carries_drawing);
+
+		auto *command = new QUndoCommand();
+		BridgeManager::writeInformation(&project, pins, chosen, command);
+		f.folio->undoStack().push(command);
+
+		QCOMPARE(f.first_wire->properties().color, chosen.drawing.color);
+		QCOMPARE(f.second_wire->properties().color, chosen.drawing.color);
+	}
+
+		//Wires which carry no voltage at all, on blocks a function
+		//separation is ticked on: where the project has bridges join
+		//the circuit, how the node draws itself is still what the
+		//bridge carries, and it reaches the wires it sits on
+	void theDrawingTravelsWithoutAVoltage()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+			//A symbol built with a function separation, the way a
+			//terminal block built for it carries itself
+		for (const auto &real : {f.first, f.second}) {
+			DiagramContext info = real->element()->elementInformations();
+			info.addValue(QStringLiteral("potential_isolating"),
+						  QStringLiteral("true"));
+			real->element()->setElementInformations(info);
+		}
+
+		ConductorProperties coloured = f.first_wire->properties();
+		coloured.color = QColor(Qt::blue);
+		f.first_wire->setProperties(coloured);
+		QVERIFY(f.first_wire->properties().m_tension_protocol.isEmpty());
+
+		const QList<BridgeTerminal> pins = landings(f);
+		project.setBridgesJoinPotential(true);
+		const QList<BridgeInformation> candidates =
+				BridgeManager::informationSets(&project, pins);
+		QCOMPARE(candidates.size(), 2);
+
+		BridgeInformation chosen;
+		for (const BridgeInformation &set : candidates) {
+			if (set.carries_drawing && set.drawing.color == QColor(Qt::blue)) {
+				chosen = set;
+			}
+		}
+		QVERIFY2(chosen.carries_drawing,
+				 "a wire drawn in blue is what the bridge takes over");
+		QVERIFY2(chosen.tension.isEmpty(),
+				 "and it says nothing of the voltage: there is none");
+
+		auto *command = new QUndoCommand();
+		BridgeManager::writeInformation(&project, pins, chosen, command);
+		f.folio->undoStack().push(command);
+
+		QCOMPARE(f.second_wire->properties().color, QColor(Qt::blue));
+	}
+
 		//Two numbers meeting over a new bridge: asked once, one number for
 		//all, and one undo puts the bridge and both numbers back
 	void numbersMeetingAreAsked()
@@ -393,10 +663,12 @@ private slots:
 		TerminalStrip *strip = project.terminalStrip().first();
 
 		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(true, asked);
+		auto stop = answerNextDialog(true, asked);
 		BridgeManager::JoinedNumber answer;
-		QVERIFY(BridgeManager::chooseJoinedNumber(
-					&project, {f.first->element(), f.second->element()}, &answer));
+		const bool returned = BridgeManager::chooseJoinedNumber(
+					&project, {f.first->element(), f.second->element()}, &answer);
+		*stop = true;
+		QVERIFY(returned);
 		QVERIFY2(*asked, "two numbers meet: the user is asked");
 		QVERIFY(!answer.isEmpty());
 
@@ -427,10 +699,12 @@ private slots:
 		project.setBridgesJoinPotential(true);
 
 		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(false, asked);
+		auto stop = answerNextDialog(false, asked);
 		BridgeManager::JoinedNumber answer;
-		QVERIFY(!BridgeManager::chooseJoinedNumber(
-					&project, {f.first->element(), f.second->element()}, &answer));
+		const bool returned = BridgeManager::chooseJoinedNumber(
+					&project, {f.first->element(), f.second->element()}, &answer);
+		*stop = true;
+		QVERIFY(!returned);
 		QVERIFY(*asked);
 		QVERIFY(answer.isEmpty());
 	}
@@ -465,10 +739,11 @@ private slots:
 		project.setBridgesJoinPotential(join);
 
 		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(false, asked, 8);
+		auto stop = answerNextDialog(false, asked, 8);
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {f.first->element(), f.second->element()}, &answer));
+		*stop = true;
 		QTest::qWait(300);	//every retry of the answer has run
 		QVERIFY2(!*asked, "nothing clashes: nobody is asked");
 		QVERIFY(answer.isEmpty());
@@ -497,10 +772,11 @@ private slots:
 		QVERIFY(f.first_wire->relatedPotentialConductors(true).contains(mixed));
 
 		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(false, asked, 8);
+		auto stop = answerNextDialog(false, asked, 8);
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {f.first->element(), f.second->element()}, &answer));
+		*stop = true;
 		QTest::qWait(300);	//every retry of the answer has run
 		QVERIFY2(!*asked, "one potential only: nothing to choose between");
 		QVERIFY(answer.isEmpty());

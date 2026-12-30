@@ -217,7 +217,22 @@ void PaletteGraphicsView::paintEvent(QPaintEvent *event)
 	}
 	m_buffer = QImage();
 	m_composite = QImage();
+	m_tint_layer = QImage();
 	QGraphicsView::paintEvent(event);
+}
+
+/**
+	@brief PaletteGraphicsView::hideEvent
+	Drop the off-screen images: each is as large as the screen the view
+	fills, about 30 MB on a 4K one, and every folio looked at once kept
+	its own. They hold nothing to keep, a paint draws anew all it shows.
+*/
+void PaletteGraphicsView::hideEvent(QHideEvent *event)
+{
+	m_buffer = QImage();
+	m_composite = QImage();
+	m_tint_layer = QImage();
+	QGraphicsView::hideEvent(event);
 }
 
 /**

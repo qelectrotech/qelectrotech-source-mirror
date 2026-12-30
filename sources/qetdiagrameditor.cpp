@@ -84,6 +84,8 @@
 #endif
 #include "diagramevent/diagrameventaddshape.h"
 #include "diagramevent/diagrameventadddimension.h"
+#include "diagramevent/diagrameventaddcabinetlayoutreference.h"
+#include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
 #include "diagramevent/diagrameventaddpath.h"
 #include "diagramevent/diagrameventaddcable.h"
 #include "diagramevent/diagrameventaddbridge.h"
@@ -140,6 +142,7 @@
 #include "materiallist/materialselectiondialog.h"
 #include "ui/parttypesdialog.h"
 #include "ui/reportsdialog.h"
+#include "ui/resourceusagelabel.h"
 #include "ui/plantslocationsdialog.h"
 #include "ui/potentialcheckdialog.h"
 #include "ui/openwireendsdialog.h"
@@ -437,10 +440,18 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	ShortcutManager::instance().registerAction(
 		fold_left->action(), "diagrameditor.fold_left_docks",
 		tr("Diagram editors"), Qt::CTRL | Qt::SHIFT | Qt::Key_F5);
+		//The processor and the memory QElectroTech uses, hidden by default
+	auto *resource_usage = new ResourceUsageLabel(this);
+	statusBar()->addPermanentWidget(resource_usage);
+	resource_usage->setVisible(resource_usage->action()->isChecked());
+	ShortcutManager::instance().registerAction(
+		resource_usage->action(), "diagrameditor.resource_usage",
+		tr("Diagram editors"), QKeySequence());
 	if (auto *display_menu = findChild<QMenu *>(QStringLiteral("display_menu"))) {
 		display_menu->addSeparator();
 		display_menu->addAction(fold_left->action());
 		display_menu->addAction(fold_right->action());
+		display_menu->addAction(resource_usage->action());
 	}
 #ifdef Q_OS_WASM
 		//A tablet or a phone: the panels of the right side one behind the
@@ -1852,6 +1863,11 @@ void QETDiagramEditor::setUpActions()
 	m_add_pin_table = new QAction(QET::Icons::TableOfContent, tr("Add a pin table"), this);
 	m_add_pin_table->setStatusTip(tr("Adds a table of the wires on the selected symbol's terminals and where each goes", "status bar tip"));
 	ShortcutManager::instance().registerAction(m_add_pin_table, "diagrameditor.add_pin_table", tr("Diagram editors"), QKeySequence());
+	m_place_on_cabinet_layout = new QAction(tr("Place on cabinet layout..."), this);
+	m_place_on_cabinet_layout->setStatusTip(tr("Places a box of the selected device, of its size, on a cabinet layout sheet", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_place_on_cabinet_layout, "diagrameditor.place_on_cabinet_layout", tr("Diagram editors"), QKeySequence());
+	connect(m_place_on_cabinet_layout, &QAction::triggered, this, &QETDiagramEditor::placeOnCabinetLayout);
+
 	connect(m_add_pin_table, &QAction::triggered, this, [this]() {
 		DiagramView *view = this->currentDiagramView();
 		if (!view) {
@@ -3011,6 +3027,7 @@ void QETDiagramEditor::setUpMenu()
 	texts_menu -> addAction(m_apply_text_format);
 	QMenu *symbols_menu = menu_edition -> addMenu(QET::Icons::Element, tr("Symbols"));
 	symbols_menu -> addAction(m_replace_symbols);
+	symbols_menu -> addAction(m_place_on_cabinet_layout);
 	symbols_menu -> addAction(m_join_terminal);
 	symbols_menu -> addAction(m_show_as_dot);
 	symbols_menu -> addAction(m_find_element);
@@ -5179,7 +5196,8 @@ void QETDiagramEditor::slot_updateComplexActions()
 			    << m_insert_circuit_instance
 			    << m_edit_circuit_types
 			    << m_detach_circuit_instance
-			    << m_add_pin_table;
+			    << m_add_pin_table
+			    << m_place_on_cabinet_layout;
 		for(QAction *action : action_list)
 			action->setEnabled(false);
 		m_align_actions_group.setEnabled(false);
@@ -5245,6 +5263,7 @@ void QETDiagramEditor::slot_updateComplexActions()
 	}
 	m_select_same_symbols->setEnabled(selected_elements_count >= 1);
 	m_add_pin_table->setEnabled(!ro && selected_elements_count == 1);
+	m_place_on_cabinet_layout->setEnabled(!ro && selected_elements_count == 1);
 	{
 		bool any = false, all = true;
 		for (Element *element : dc.m_elements)
@@ -7642,6 +7661,75 @@ void QETDiagramEditor::joinSelectedTerminal()
  * @brief QETDiagramEditor::applyTextFormat
  * Applies the stored text formatting template to all selected elements in the active diagram.
  */
+/**
+	@brief QETDiagramEditor::placeOnCabinetLayout
+	Places a box of the one selected device on a cabinet layout sheet of
+	its project: the sheet is shown and the box follows the mouse until a
+	click puts it down. A device has one box per view; it needs a width
+	(front view) or a depth (side view), and a height. Part 2 of the
+	cabinet layout of pull request #1400.
+*/
+void QETDiagramEditor::placeOnCabinetLayout()
+{
+	DiagramView *dv = currentDiagramView();
+	if (!dv || !dv->diagram() || !dv->diagram()->project()) return;
+	const QList<Element *> elements = DiagramContent(dv->diagram()).m_elements;
+	if (elements.size() != 1) return;
+	Element *element = elements.first();
+	QETProject *project = dv->diagram()->project();
+	const QString title = tr("Place on cabinet layout");
+
+	QList<Diagram *> layouts;
+		//folios(), not diagrams(): that would build every folio
+	for (Diagram *folio : project->folios())
+		if (folio->cabinetLayoutEnabled() && !folio->isReadOnly())
+			layouts << folio;
+	if (layouts.isEmpty()) {
+		QET::QetMessageBox::information(this, title,
+			tr("No sheet of this project is a cabinet layout. "
+			   "Make one in the properties of a sheet."));
+		return;
+	}
+	Diagram *layout = layouts.first();
+	if (layouts.size() > 1) {
+		QStringList names;
+		for (Diagram *folio : std::as_const(layouts))
+			names << QStringLiteral("%1 - %2").arg(project->folioIndex(folio) + 1).arg(folio->title());
+		bool ok = false;
+		const QString name = QInputDialog::getItem(this, title, tr("Cabinet layout sheet:"),
+												   names, 0, false, &ok);
+		if (!ok) return;
+		layout = layouts.at(names.indexOf(name));
+	}
+
+	const bool side = layout->cabinetLayoutView() == Diagram::CabinetLayoutSide;
+	if (!CabinetLayoutReferenceItem::hasSize(element, side)) {
+		QET::QetMessageBox::information(this, title, side
+			? tr("%1 has no depth and height. Enter them in its properties, in mm.").arg(element->actualLabel())
+			: tr("%1 has no width and height. Enter them in its properties, in mm.").arg(element->actualLabel()));
+		return;
+	}
+	if (CabinetLayoutReferenceItem::existsReferenceFor(project, element->uuid(), side)) {
+		QET::QetMessageBox::information(this, title, side
+			? tr("%1 is already placed in side view.").arg(element->actualLabel())
+			: tr("%1 is already placed in front view.").arg(element->actualLabel()));
+		return;
+	}
+
+	layout->showMe();
+	const QRectF visible = layout->views().isEmpty()
+			? layout->sceneRect()
+			: layout->views().first()->mapToScene(
+				  layout->views().first()->viewport()->rect()).boundingRect();
+	auto *event = new DiagramEventAddCabinetLayoutReference(
+					  layout, element->uuid(), side, visible.center());
+	if (!event->isRunning()) {
+		delete event;
+		return;
+	}
+	layout->setEventInterface(event);
+}
+
 /**
 	@brief QETDiagramEditor::replaceSelectedSymbols
 	Ask for a symbol in the collections and put it in place of each

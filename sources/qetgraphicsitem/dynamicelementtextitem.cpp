@@ -67,6 +67,55 @@ namespace {
 			|| composite_text.contains(
 				QStringLiteral("%{") + QETInformation::ELMT_TERMINAL_NUMBER + QLatin1String("}"));
 	}
+
+	/**
+		Whether @p info_name is one of the fields a text of a folio
+		report reads off a wire -- not one of the fields it reads off
+		the element itself, which no wire has anything to say about.
+	*/
+	bool isConductorField(const QString &info_name)
+	{
+		return info_name == QETInformation::COND_FUNCTION
+			|| info_name == QETInformation::COND_TENSION_PROTOCOL
+			|| info_name == QETInformation::COND_COLOR
+			|| info_name == QETInformation::COND_SECTION
+			|| info_name == QETInformation::COND_TYPE;
+	}
+
+	/**
+		What the wire @p conductor says of the field @p info_name: an
+		empty string when there is no wire, or when that wire says
+		nothing of this field.
+	*/
+	QString conductorValue(const Conductor *conductor,
+						   const QString &info_name)
+	{
+		if (!conductor) return QString();
+		const ConductorProperties properties = conductor->properties();
+		if (info_name == QETInformation::COND_FUNCTION) {
+			return properties.m_function;
+		}
+		if (info_name == QETInformation::COND_TENSION_PROTOCOL) {
+			return properties.m_tension_protocol;
+		}
+		if (info_name == QETInformation::COND_COLOR) {
+			return properties.m_wire_color;
+		}
+		if (info_name == QETInformation::COND_SECTION) {
+			return properties.m_wire_section;
+		}
+		if (info_name == QETInformation::COND_TYPE) {
+			return properties.m_conductor_type;
+		}
+		return QString();
+	}
+
+	/// The project the text's own element stands on, if any
+	QETProject *projectOf(const QPointer<Element> &element)
+	{
+		if (!element || !element.data()->diagram()) return nullptr;
+		return element.data()->diagram()->project();
+	}
 }
 
 void DynamicElementTextItem::keyPressEvent(QKeyEvent *event)
@@ -2185,6 +2234,7 @@ void DynamicElementTextItem::setPotentialConductor()
 						   this, &DynamicElementTextItem::conductorPropertiesChanged);
 			}
 			m_watched_conductor.clear();
+			watchBridgeSource();
 			conductorPropertiesChanged();
 			return;
 		}
@@ -2195,8 +2245,12 @@ void DynamicElementTextItem::setPotentialConductor()
 			//already stays, unless it is no wire and there is one now
 		Conductor *wire = Conductor::firstWire(c_list);
 		if(!c_list.isEmpty() && c_list.contains(m_watched_conductor.data())
-				&& (!wire || m_watched_conductor->medium() == TerminalData::Electrical))
+				&& (!wire || m_watched_conductor->medium() == TerminalData::Electrical)) {
+				//What is watched stays watched, but a bridge may have
+				//come or gone meanwhile
+			watchBridgeSource();
 			return;
+		}
 		else if(!c_list.isEmpty())
 		{
 			if(!m_watched_conductor.isNull())
@@ -2235,6 +2289,11 @@ void DynamicElementTextItem::setPotentialConductor()
 						this, &DynamicElementTextItem::conductorPropertiesChanged);
 			}
 		}
+			//What is watched is settled by now, so the wire behind a
+			//bridge is the right one to compare against: asked for
+			//before the watched wire is chosen, the same wire would be
+			//connected twice
+		watchBridgeSource();
 		conductorPropertiesChanged();
 	}
 	else //This text haven't got a parent element, then ther isn't a conductor in the potential
@@ -2243,6 +2302,74 @@ void DynamicElementTextItem::setPotentialConductor()
 			disconnect(m_watched_conductor.data(), &Conductor::propertiesChange, this, &DynamicElementTextItem::conductorPropertiesChanged);
 		
 		m_watched_conductor.clear();
+		watchBridgeSource();
+	}
+}
+
+/**
+	@brief DynamicElementTextItem::valueOf
+	@param info_name the field to read, one of the QETInformation::COND_...
+	@return what this text shows in that field: what the wire it watches
+	says, or -- for the function, when that wire says nothing of it --
+	what the wire behind a bridge landed on the report says.
+
+	The function is the one field a bridge may add to: it never crossed
+	a bridge at all before, so a report whose own wire and whose
+	partner's wire were silent about it stayed empty however much the
+	bridge carried. The voltage, colour, section and type keep the rule
+	they had -- they are read from the wire this text watches alone
+	(@sa tst_bridgetool), since the bridge writes them onto that very
+	wire anyway. What the project says about chaining its reports has
+	nothing to do with any of it: the chaining only decides whether
+	there is a partner to read at all.
+*/
+QString DynamicElementTextItem::valueOf(const QString &info_name) const
+{
+	const QString own = conductorValue(m_watched_conductor.data(),
+	                                   info_name);
+	if (!own.isEmpty() || info_name != QETInformation::COND_FUNCTION) {
+		return own;
+	}
+		//The wire behind the bridge was found when what hangs on the
+		//symbol was last read (@see watchBridgeSource): asking for it
+		//again here would go through every element of the project on
+		//every draw of the text
+	return conductorValue(m_bridge_source.data(), info_name);
+}
+
+/**
+	@brief DynamicElementTextItem::watchBridgeSource
+	Read again which wire behind a bridge this text may take the
+	function from, and follow it while it is one: what a bridge carries
+	is edited where the bridge sits, and a field taking its value from
+	there has to follow that edit the way it follows the wire it
+	watches.
+*/
+void DynamicElementTextItem::watchBridgeSource()
+{
+	Conductor *source = nullptr;
+	Element *report = m_parent_element.data();
+	if (report && (report->linkType() & Element::AllReport)) {
+		source = BridgeManager::wireBehindBridgeAt(
+					projectOf(m_parent_element), report);
+	}
+		//The wire watched is followed already: one connection for one
+		//wire, or the field would be filled twice over on every edit
+	const bool follow = source && source != m_watched_conductor.data();
+	const bool connected =
+			m_bridge_source_con != QMetaObject::Connection();
+	if (source == m_bridge_source.data() && follow == connected) {
+		return;
+	}
+	if (m_bridge_source_con) {
+		disconnect(m_bridge_source_con);
+		m_bridge_source_con = QMetaObject::Connection();
+	}
+	m_bridge_source = source;
+	if (follow) {
+		m_bridge_source_con = connect(
+			source, &Conductor::propertiesChange, this,
+			&DynamicElementTextItem::conductorPropertiesChanged);
 	}
 }
 
@@ -2258,16 +2385,11 @@ void DynamicElementTextItem::conductorPropertiesChanged()
 	{
 		if(m_text_from == ElementInfo)
 		{
-			if(m_info_name == QETInformation::COND_FUNCTION)
-				setPlainText(m_watched_conductor? m_watched_conductor.data()->properties().m_function : "");
-			else if (m_info_name == QETInformation::COND_TENSION_PROTOCOL)
-				setPlainText(m_watched_conductor? m_watched_conductor.data()->properties().m_tension_protocol : "");
-			else if (m_info_name == QETInformation::COND_COLOR)
-				setPlainText(m_watched_conductor? m_watched_conductor.data()->properties().m_wire_color : "");
-			else if (m_info_name == QETInformation::COND_SECTION)
-				setPlainText(m_watched_conductor? m_watched_conductor.data()->properties().m_wire_section : "");
-			else if (m_info_name == QETInformation::COND_TYPE)
-				setPlainText(m_watched_conductor? m_watched_conductor.data()->properties().m_conductor_type : "");
+			//Only the fields a wire has anything to say about:
+			//the others belong to the element itself
+			if (isConductorField(m_info_name)) {
+				setPlainText(valueOf(m_info_name));
+			}
 		}
 		else if (m_text_from == CompositeText) {
 			setPlainText(reportReplacedCompositeText());
@@ -2457,29 +2579,19 @@ QString DynamicElementTextItem::reportReplacedCompositeText() const
 			string.replace("%{label}", "");
 		}
 
-		if (m_watched_conductor)
-		{
-			if(string.contains("%{function}"))
-				string.replace("%{function}", m_watched_conductor.data()->properties().m_function);
-			if(string.contains("%{tension_protocol}"))
-				string.replace("%{tension_protocol}", m_watched_conductor.data()->properties().m_tension_protocol);
-			if(string.contains("%{conductor_color}"))
-				string.replace("%{conductor_color}", m_watched_conductor.data()->properties().m_wire_color);
-			if(string.contains("%{conductor_section}"))
-				string.replace("%{conductor_section}", m_watched_conductor.data()->properties().m_wire_section);
-		}
-			// if no conductor is connected, replace an empty String
-		else
-		{
-			if(string.contains("%{function}"))
-				string.replace("%{function}", "");
-			if(string.contains("%{tension_protocol}"))
-				string.replace("%{tension_protocol}", "");
-			if(string.contains("%{conductor_color}"))
-				string.replace("%{conductor_color}", "");
-			if(string.contains("%{conductor_section}"))
-				string.replace("%{conductor_section}", "");
-		}
+			//What a wire says of each field: from the wire this
+			//text watches, and, for the function where that
+			//says nothing of it, from the wire behind a bridge
+			//(@sa valueOf)
+		if(string.contains("%{function}"))
+			string.replace("%{function}", valueOf(QETInformation::COND_FUNCTION));
+		if(string.contains("%{tension_protocol}"))
+			string.replace("%{tension_protocol}",
+						   valueOf(QETInformation::COND_TENSION_PROTOCOL));
+		if(string.contains("%{conductor_color}"))
+			string.replace("%{conductor_color}", valueOf(QETInformation::COND_COLOR));
+		if(string.contains("%{conductor_section}"))
+			string.replace("%{conductor_section}", valueOf(QETInformation::COND_SECTION));
 
 			//What is left is the report's own information, as in the
 			//composite text of any other element: a report can then say

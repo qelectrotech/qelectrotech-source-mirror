@@ -1078,7 +1078,8 @@ void DiagramView::duplicateBy(const QPointF &offset, bool learns)
 	const int movable = DiagramContent::Elements | DiagramContent::TextFields
 					   | DiagramContent::Images | DiagramContent::Shapes
 					   | DiagramContent::Tables | DiagramContent::TerminalStrip
-					   | DiagramContent::Dimensions;
+					   | DiagramContent::Dimensions
+					   | DiagramContent::LayoutBoxes;
 		//Still on its source here: where the source stands
 	QGraphicsObject *moving = nullptr;
 	QPointF source;
@@ -2665,6 +2666,7 @@ namespace {
 	int s_grid_only_placing = -1;
 	int s_terminal_help_lines = -1;
 	int s_zoom_step = -1;
+	int s_middle_double_click_zoom_fit = -1;
 	int s_selection_rectangle = -1;
 }
 
@@ -2867,6 +2869,32 @@ void DiagramView::setZoomStep(int percent)
 	s_zoom_step = qBound(0, percent, 100);
 	QSettings settings;
 	settings.setValue(QStringLiteral("diagrameditor/zoom_step"), s_zoom_step);
+}
+
+/**
+	@brief DiagramView::middleDoubleClickZoomFit
+	@return true when double-clicking the middle mouse button fits the whole
+	folio into the view (off by default)
+*/
+bool DiagramView::middleDoubleClickZoomFit()
+{
+	if (s_middle_double_click_zoom_fit < 0) {
+		QSettings settings;
+		s_middle_double_click_zoom_fit = settings.value(
+			QStringLiteral("diagrameditor/middle_double_click_zoom_fit"), false).toBool() ? 1 : 0;
+	}
+	return s_middle_double_click_zoom_fit != 0;
+}
+
+/**
+	@brief DiagramView::setMiddleDoubleClickZoomFit
+	@param enabled : see middleDoubleClickZoomFit(); kept in the settings
+*/
+void DiagramView::setMiddleDoubleClickZoomFit(bool enabled)
+{
+	s_middle_double_click_zoom_fit = enabled ? 1 : 0;
+	QSettings settings;
+	settings.setValue(QStringLiteral("diagrameditor/middle_double_click_zoom_fit"), enabled);
 }
 
 /**
@@ -3655,6 +3683,7 @@ QList<QAction *> DiagramView::contextMenuActions() const
 			list << qde->m_make_circuit_type;
 			list << qde->m_detach_circuit_instance;
 			list << qde->m_add_pin_table;
+			list << qde->m_place_on_cabinet_layout;
 			list << m_separators.at(1);
 			list << qde->m_selection_actions_group.actions();
 			list << qde->m_align_menu->menuAction();
@@ -4572,6 +4601,14 @@ QETDiagramEditor *DiagramView::diagramEditor() const
 */
 void DiagramView::mouseDoubleClickEvent(QMouseEvent *e)
 {
+	if (e->button() == Qt::MiddleButton && middleDoubleClickZoomFit()) {
+		m_panning = false;
+		viewport()->setCursor(Qt::ArrowCursor);
+		zoomFit();
+		e->accept();
+		return;
+	}
+
 	if (m_event_interface && m_event_interface -> mouseDoubleClickEvent(e)) return;
 
 		//A drawing tool on the folio has this double-click (see

@@ -344,8 +344,9 @@ QString ProjectCheck::toolTip(Kind kind)
 		case Kind::TitleFieldsEmpty:
 			return tr("Fields the title block of a folio shows and that have no "
 					  "value, such as the author. Which fields must be filled in "
-					  "is chosen in Project properties. Off until it is switched "
-					  "on there.");
+					  "is chosen in Project properties; the revision rows are "
+					  "left out until ticked there. Off until it is switched on "
+					  "there.");
 		case Kind::TitleFieldsDiffer:
 			return tr("Title block fields that should say the same on every folio "
 					  "and do not, such as the author. Which fields is chosen in "
