@@ -14,6 +14,7 @@
 #include <QDialogButtonBox>
 #include <QInputDialog>
 #include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QTabWidget>
@@ -256,8 +257,54 @@ private slots:
 		QCOMPARE(m_project->folioAutoNum().size(), 2);
 		QCOMPARE(list->count(), 2);
 		QVERIFY(list->findText(QStringLiteral("Another")) >= 0);
-			//The one chosen stays chosen
+			//It is the one being set up
+		QCOMPARE(list->currentText(), QStringLiteral("Another"));
+	}
+
+		/// The rule set up in the "Sheets" tab is the one offered to number
+		/// the folios with, whatever comes first in the list
+	void theRuleSetUpIsTheOneApplied()
+	{
+		NumerotationContext first;
+		first.addValue(QStringLiteral("unit"), 1, 1);
+		m_project->addFolioAutoNum(QStringLiteral("A first one"), first);
+		ProjectAutoNumConfigPage page(m_project);
+		auto *w = page.findChild<FolioAutonumberingW *>();
+		auto *list = w->findChild<QComboBox *>("m_autonums_cb");
+		SelectAutonumW *rules = nullptr;
+		for (SelectAutonumW *editor : page.findChildren<SelectAutonumW *>())
+			if (editor->contextComboBox()->findText(QStringLiteral("Rule")) >= 0) rules = editor;
+		QVERIFY(rules);
+		QCOMPARE(list->currentText(), QStringLiteral("A first one"));
+
+			//Chosen, then edited: 10 is the next number
+		rules->contextComboBox()->setCurrentText(QStringLiteral("Rule"));
+		emit rules->contextComboBox()->textActivated(QStringLiteral("Rule"));
 		QCOMPARE(list->currentText(), QStringLiteral("Rule"));
+		const auto fields = rules->findChildren<QLineEdit *>("value_field");
+		QCOMPARE(fields.size(), 2);
+		QLineEdit *value = fields.at(0)->text() == QLatin1String("1") ? fields.at(0) : fields.at(1);
+		value->selectAll();
+		QTest::keyClicks(value, QStringLiteral("10"));
+		rules->findChild<QDialogButtonBox *>("buttonBox")->button(QDialogButtonBox::Apply)->click();
+		QCOMPARE(nextValue(), QStringLiteral("10"));
+		QCOMPARE(list->currentText(), QStringLiteral("Rule"));
+
+		const auto number = [w] {
+			w->findChild<QRadioButton *>("m_autonumber_tabs_rb")->click();
+			w->findChild<QComboBox *>("m_from_cb")->setCurrentIndex(2);
+			w->findChild<QComboBox *>("m_to_cb")->setCurrentIndex(1);
+			w->findChild<QDialogButtonBox *>("buttonBox")->button(QDialogButtonBox::Apply)->click();
+		};
+		number();
+		QCOMPARE(numbers(), QStringList({"1/4", "PID-10", "PID-11", "PID-12"}));
+
+			//Another one chosen by hand is obeyed, and stays chosen
+		list->setCurrentText(QStringLiteral("A first one"));
+		number();
+		QCOMPARE(numbers(), QStringList({"1/4", "1", "2", "3"}));
+		QCOMPARE(list->currentText(), QStringLiteral("A first one"));
+		QCOMPARE(rules->contextComboBox()->currentText(), QStringLiteral("Rule"));
 	}
 
 	void eachColumnHasItsTitle()

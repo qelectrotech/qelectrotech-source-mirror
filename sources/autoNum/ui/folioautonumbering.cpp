@@ -51,18 +51,23 @@ FolioAutonumberingW::~FolioAutonumberingW()
 /**
 	@brief FolioAutonumberingW::setContext
 	construct autonums in the comboBox selected in the autonum_chooser QcomboBox
+	@param autonums the numberings offered
+	@param chosen the one to select
 */
-void FolioAutonumberingW::setContext(QList <QString> autonums)
+void FolioAutonumberingW::setContext(QList <QString> autonums, const QString &chosen)
 {
 		// Replace the list rather than append to it: this is called again
 		// whenever the project's numberings change (import, for instance),
 		// and appending gave a second copy of every name.
-		// The one chosen stays chosen.
-	const QString chosen = ui->m_autonums_cb->currentText();
 	ui->m_autonums_cb->clear();
 	foreach (QString str, autonums) { ui->m_autonums_cb->addItem(str);}
-	if (const int index = ui->m_autonums_cb->findText(chosen); index > 0)
-		ui->m_autonums_cb->setCurrentIndex(index);
+	setAutoNumSelected(chosen);
+}
+
+/// Select the numbering @p title, if it is offered
+void FolioAutonumberingW::setAutoNumSelected(const QString &title)
+{
+	ui->m_autonums_cb->setCurrentText(title);
 }
 
 /**
