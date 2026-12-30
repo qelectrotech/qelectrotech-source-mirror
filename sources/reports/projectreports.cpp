@@ -54,16 +54,15 @@ namespace ProjectReports
 		QString pin(const QString &device, const QString &terminal, const QString &element)
 		{
 				//A strip terminal's designation already ends with its number.
-				//With the setting it is left out only when the terminal has
-				//one name for its pins: X1:2 with the pins 1 and 2 is
-				//X1:2:1 on one side and X1:2:2 on the other
-			const QString one_name = QetSettings::terminalSidesInReports()
-					? QStringLiteral(" AND (SELECT COUNT(DISTINCT pins.name) FROM terminal pins "
-									 "WHERE pins.element_uuid = %1 AND pins.name <> '') < 2").arg(element)
+				//With the setting it is named by that alone, whatever the
+				//connection point: X1:2 on both sides
+			const QString named = QetSettings::terminalsWithoutPinInReports()
+					? QStringLiteral(" OR (instr(%1, ':') > 0 AND (SELECT e.type FROM element e "
+									 "WHERE e.uuid = %2) = 'terminal')").arg(device, element)
 					: QString();
 			return QStringLiteral("%1 || CASE WHEN COALESCE(%2, '') = '' "
-								  "OR (substr(%1, -length(%2) - 1) = ':' || %2%3) THEN '' ELSE ':' || %2 END")
-					.arg(device, terminal, one_name);
+								  "OR substr(%1, -length(%2) - 1) = ':' || %2%3 THEN '' ELSE ':' || %2 END")
+					.arg(device, terminal, named);
 		}
 
 			/// The symbol at an end of the wire of a cable core: 1 from, 2 to

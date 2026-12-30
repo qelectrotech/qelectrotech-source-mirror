@@ -264,7 +264,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_ask_label_in_use_cb->setChecked(QetSettings::askLabelInUse());
 	ui->m_ask_unknown_part_cb->setChecked(QetSettings::askUnknownPart());
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
-	ui->m_terminal_sides_in_reports_cb->setChecked(QetSettings::terminalSidesInReports());
+	ui->m_terminals_without_pin_cb->setChecked(QetSettings::terminalsWithoutPinInReports());
 	ui->m_terminals_join_strip_cb->setChecked(QetSettings::terminalsJoinStripOfLabel());
 	ui->m_check_while_drawing_cb->setChecked(QetSettings::checkWhileDrawing());
 	ui->m_list_unfinished_cb->setChecked(QetSettings::listUnfinishedWhileDrawing());
@@ -753,7 +753,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setAskLabelInUse(ui->m_ask_label_in_use_cb->isChecked());
 	QetSettings::setAskUnknownPart(ui->m_ask_unknown_part_cb->isChecked());
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());
-	QetSettings::setTerminalSidesInReports(ui->m_terminal_sides_in_reports_cb->isChecked());
+	QetSettings::setTerminalsWithoutPinInReports(ui->m_terminals_without_pin_cb->isChecked());
 	QetSettings::setTerminalsJoinStripOfLabel(ui->m_terminals_join_strip_cb->isChecked());
 	QetSettings::setCheckWhileDrawing(ui->m_check_while_drawing_cb->isChecked());
 	QetSettings::setListUnfinishedWhileDrawing(ui->m_list_unfinished_cb->isChecked());

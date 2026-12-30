@@ -85,7 +85,7 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/terminals_placed_with_sides",
 			false, false, false, true},
-		{"reports/terminal_sides_shown",
+		{"reports/terminals_without_pin",
 			false, false, false, true},
 		{"diagrameditor/terminals_join_strip_of_label",
 			false, false, false, true},

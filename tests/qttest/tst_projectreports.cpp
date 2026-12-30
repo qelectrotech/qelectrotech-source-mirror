@@ -178,35 +178,41 @@ class tst_projectreports : public QObject
 		QVERIFY(column(again, 4).contains(QStringLiteral("=FACTORY+CP1-X5:1")));
 	}
 
-		/// With the setting both sides of X5:1 are told apart, in each list
-	void bothSidesOfATerminal()
+		/// With the setting a terminal is X5:1 on both sides, in each list
+	void terminalsWithoutTheirPin()
 	{
-		const auto clean = qScopeGuard([]() {QetSettings::setTerminalSidesInReports(false);});
+		const auto clean = qScopeGuard([]() {QetSettings::setTerminalsWithoutPinInReports(false);});
 		QETProject project;
 		build(project);
 		Diagram *folio = project.folios().first();
-		Element *x = symbol(folio, QStringLiteral("X5:1"));
+		Element *x = symbol(folio, QStringLiteral("X5:1"), QStringLiteral("terminal"));
+		Element *loose = symbol(folio, QStringLiteral("T7"), QStringLiteral("terminal"));
 		Element *k = symbol(folio, QStringLiteral("K3"));
 		Element *m = symbol(folio, QStringLiteral("M3"));
-		QVERIFY(x && k && m);
+		QVERIFY(x && loose && k && m);
 		wire(folio, k, x, QStringLiteral("201"));
 		wire(folio, x, m, QStringLiteral("202"));
+		wire(folio, m, loose, QStringLiteral("203"));
 		const auto ends = [&project](const char *id, int from, int to) {
 			const auto table = ProjectReports::read(&project, ProjectReports::report(QLatin1String(id)));
 			QStringList all{table.error};
-			for (const QStringList &row : table.rows) all << row.at(from) << row.at(to);
-			return all.join(QStringLiteral(", "));
+			for (const QStringList &row : table.rows)
+				all << row.at(from).split(QStringLiteral(", ")) << row.at(to).split(QStringLiteral(", "));
+			return all;
 		};
-		const QString one = QStringLiteral("=FACTORY+CP1-X5:1:1");
-		const QString two = QStringLiteral("=FACTORY+CP1-X5:1:2");
-		QVERIFY(!ends("wires", 3, 4).contains(one));
-		QVERIFY(ends("wires", 3, 4).contains(two));
-		QetSettings::setTerminalSidesInReports(true);
-		QVERIFY(ends("wires", 3, 4).contains(one));
-		QVERIFY(ends("wires", 3, 4).contains(two));
-		QVERIFY(ends("potentials", 3, 3).contains(one));
-			//Another device's pin is as before, and every list still reads
-		QVERIFY(ends("wires", 3, 4).contains(QStringLiteral("=FACTORY+CP1-K1:2")));
+		const QString name = QStringLiteral("=FACTORY+CP1-X5:1");
+		const QString second = QStringLiteral("=FACTORY+CP1-X5:1:2");
+			//As before: the second pin is added
+		QCOMPARE(ends("wires", 3, 4).count(name), 1);
+		QCOMPARE(ends("wires", 3, 4).count(second), 1);
+		QetSettings::setTerminalsWithoutPinInReports(true);
+		QCOMPARE(ends("wires", 3, 4).count(name), 2);
+		QCOMPARE(ends("wires", 3, 4).count(second), 0);
+		QVERIFY(ends("potentials", 3, 3).contains(name));
+		QVERIFY(!ends("potentials", 3, 3).contains(second));
+			//A device keeps its pin, and so does a terminal of no strip
+		QVERIFY(ends("wires", 3, 4).contains(QStringLiteral("=FACTORY+CP1-K3:2")));
+		QVERIFY(ends("wires", 3, 4).contains(QStringLiteral("=FACTORY+CP1-T7:1")));
 		for (const auto &report : ProjectReports::all())
 			QCOMPARE(ProjectReports::read(&project, report).error, QString());
 	}

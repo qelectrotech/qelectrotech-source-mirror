@@ -119,10 +119,10 @@ namespace QetSettings
 		// first point internal and its second external. Off by default.
 	bool terminalsPlacedWithSides();
 	void setTerminalsPlacedWithSides(bool sides);
-		// Whether Reports name the pin of a terminal with several pins also
-		// when it is the terminal's own number, X1:2:2. Off by default.
-	bool terminalSidesInReports();
-	void setTerminalSidesInReports(bool shown);
+		// Whether Reports name a terminal X1:2 by that alone, without the
+		// pin a wire is on (X1:2:1). Off by default.
+	bool terminalsWithoutPinInReports();
+	void setTerminalsWithoutPinInReports(bool without);
 		// Whether a terminal given the label X1:2 when it is placed goes in
 		// the terminal strip X1, made when there is none. Off by default.
 	bool terminalsJoinStripOfLabel();

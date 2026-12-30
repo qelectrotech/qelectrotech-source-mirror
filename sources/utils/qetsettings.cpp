@@ -407,16 +407,16 @@ namespace QetSettings
 		settings.setValue("diagrameditor/terminals_placed_with_sides", sides);
 	}
 
-	bool terminalSidesInReports()
+	bool terminalsWithoutPinInReports()
 	{
 		QSettings settings;
-		return settings.value("reports/terminal_sides_shown", false).toBool();
+		return settings.value("reports/terminals_without_pin", false).toBool();
 	}
 
-	void setTerminalSidesInReports(bool shown)
+	void setTerminalsWithoutPinInReports(bool without)
 	{
 		QSettings settings;
-		settings.setValue("reports/terminal_sides_shown", shown);
+		settings.setValue("reports/terminals_without_pin", without);
 	}
 
 	bool terminalsJoinStripOfLabel()
