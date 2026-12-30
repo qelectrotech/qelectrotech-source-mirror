@@ -273,6 +273,47 @@ private slots:
 		}
 	}
 
+		/// As above, on a number the first series has gone past
+	void aShorterSecondSeriesCanStartOver()
+	{
+		QVERIFY(apply(0, 2));
+		m_project->addFolioAutoNum(QStringLiteral("Rule"), rule(1));
+		for (int again = 0 ; again < 2 ; ++again) {
+			m_project->autoFolioNumberingSelectedFolios(3, 3, QStringLiteral("Rule"));
+			QCOMPARE(numbers(), QStringList({"PID-1", "PID-2", "PID-3", "PID-1"}));
+			QCOMPARE(nextValue(), QStringLiteral("4"));
+			QCOMPARE(m_project->undoStack()->count(), 2);
+		}
+	}
+
+		/// "a" is the first letter: there is none before it
+	void aSecondSeriesOfLettersCanStartOver()
+	{
+		NumerotationContext letters;
+		letters.addValue(QStringLiteral("alpha"), QStringLiteral("a"), 1);
+		m_project->addFolioAutoNum(QStringLiteral("Rule"), letters);
+		QVERIFY(apply(0, 1));
+		QCOMPARE(numbers(), QStringList({"a", "b", "3/4", "4/4"}));
+		m_project->addFolioAutoNum(QStringLiteral("Rule"), letters);
+		for (int again = 0 ; again < 2 ; ++again) {
+			QVERIFY(apply(2, 3));
+			QCOMPARE(numbers(), QStringList({"a", "b", "a", "b"}));
+		}
+	}
+
+		/// The gap a deleted folio leaves is closed, once and for all
+	void theGapOfADeletedFolioIsClosed()
+	{
+		QVERIFY(apply(0, 3));
+		m_project->removeDiagram(m_project->folios().at(1));
+		QCOMPARE(numbers(), QStringList({"PID-1", "PID-3", "PID-4"}));
+		for (int again = 0 ; again < 3 ; ++again) {
+			QVERIFY(apply(0, 2));
+			QCOMPARE(numbers(), QStringList({"PID-1", "PID-2", "PID-3"}));
+			QCOMPARE(nextValue(), QStringLiteral("4"));
+		}
+	}
+
 	void aNumberSetByHandIsNotGivenTwice_data()
 	{
 		QTest::addColumn<QString>("by_hand");

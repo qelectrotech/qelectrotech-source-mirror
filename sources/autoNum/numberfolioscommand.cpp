@@ -74,7 +74,10 @@ NumberFoliosCommand *NumberFoliosCommand::create(QETProject *project,
 	NumerotationContext number = next;
 	int ahead = 0;   //of the next number: below 0 among those given before
 	const QString next_number = numberOf(next);
-	const bool follows = given(NumerotationContextCommands(next).previous());
+	const NumerotationContext previous = NumerotationContextCommands(next).previous();
+	const QString previous_number = numberOf(previous);
+		//"a" is the letter before "a": nothing comes before it
+	const bool follows = previous_number != next_number && given(previous);
 	if (follows && !theirs.contains(next_number))
 	{
 		const int furthest = int(project->folios().size()) + gaps_allowed;
@@ -97,7 +100,6 @@ NumberFoliosCommand *NumberFoliosCommand::create(QETProject *project,
 		//numbering was made to start over, with the same numbers
 	const bool starts_over = !follows && others.contains(next_number);
 	const auto skipTaken = [&]() {
-		if (starts_over) return;
 		const NumerotationContext from = number;
 		const int from_ahead = ahead;
 			//A rule with few numbers, a text only, may have none left
@@ -114,14 +116,19 @@ NumberFoliosCommand *NumberFoliosCommand::create(QETProject *project,
 	bool changed = false;
 	for (Diagram *folio : folios)
 	{
-		skipTaken();
+		if (!starts_over) skipTaken();
 		const Change change{folio, folio->border_and_titleblock.folio(), numberOf(number)};
 		changed = changed || change.before != change.after;
 		command->m_changes << change;
 		step();
 	}
-	if (ahead < 0) number = next;
-	theirs.clear();   //they have the new ones from here on
+		//The next number stays, unless the folios left none before it: they
+		//closed a gap, and the numbering goes on after them
+	theirs.clear();
+	for (const Change &change : std::as_const(command->m_changes))
+		theirs << change.after;
+	if (ahead < 0 && given(previous)) number = next;
+	theirs.clear();
 	skipTaken();
 	command->m_before = next;
 	command->m_after = number;
