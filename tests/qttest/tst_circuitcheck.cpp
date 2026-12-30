@@ -34,6 +34,7 @@
 #include "ui/checkpaneldockwidget.h"
 
 #include <QDomDocument>
+#include <QLabel>
 #include <QTreeWidget>
 #include <QUndoStack>
 #include <QtTest>
@@ -818,6 +819,100 @@ class tst_circuitcheck : public QObject
 			const int after = project.undoStack()->count();
 			QCOMPARE(panel.applyAllFixes(kind), 0);
 			QCOMPARE(project.undoStack()->count(), after);
+		}
+
+		/// A star takes every report of its label, not only the first, in
+		/// one undo step
+		void fixAllLinksEveryReportOfAStar()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Element *star = place(project.addNewDiagram(), QStringLiteral("next"), QStringLiteral("24V"));
+			QList<Element *> reports;
+			for (int i = 0 ; i < 3 ; ++i)
+				reports << place(project.addNewDiagram(), QStringLiteral("previous"), QStringLiteral("24V"));
+			QVERIFY(star && !reports.contains(nullptr));
+			star->setReportStar(true);
+			QVector<ProjectCheck::Finding> findings;
+			for (Element *e : QList<Element *>{star} + reports) {
+				ProjectCheck::Finding finding;
+				ProjectCheck::Place place;
+				place.item = e;
+				finding.places << place;
+				findings << finding;
+			}
+			const auto kind = ProjectCheck::Kind::OpenWireEnds;
+			const int steps = project.undoStack()->count();
+			int left = -1;
+			QCOMPARE(CheckFixes::applyAll(&project, kind, findings, &left), 3);
+			QCOMPARE(left, 0);
+			QCOMPARE(project.undoStack()->count(), steps + 1);
+			QCOMPARE(star->linkedElements().size(), 3);
+			for (Element *e : reports) QCOMPARE(e->linkedElements(), QList<Element *>{star});
+			project.undoStack()->undo();
+			QVERIFY(star->isFree());
+			for (Element *e : reports) QVERIFY(e->isFree());
+			project.undoStack()->redo();
+			QCOMPARE(star->linkedElements().size(), 3);
+		}
+
+		/// Reports whose wires differ would open a dialog, and a wire number
+		/// may be the same by chance: neither is fixed with the others, the
+		/// panel says how many are left, and each keeps its own correction
+		void fixAllLeavesWhatTheUserMustLookAt()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			Diagram *first = project.addNewDiagram();
+			Diagram *second = project.addNewDiagram();
+			int sockets = 0;
+			const auto report = [&](Diagram *folio, const QString &type,
+									const QString &label, const QString &number) -> Element * {
+				Element *e = place(folio, type, label);
+				Element *socket = place(folio, QStringLiteral("socket"),
+										QStringLiteral("-X%1").arg(++sockets));
+				if (!e || !socket) return nullptr;
+				wire(pin(socket, QStringLiteral("L")), pin(e, QStringLiteral("1")));
+				Conductor *conductor = pin(e, QStringLiteral("1"))->conductors().value(0);
+				if (!conductor) return nullptr;
+				ConductorProperties properties = conductor->properties();
+				properties.text = number;
+				conductor->setProperties(properties);
+				return e;
+			};
+			const QString next = QStringLiteral("next"), previous = QStringLiteral("previous");
+			Element *same_1 = report(first, next, QStringLiteral("A"), QStringLiteral("1"));
+			Element *same_2 = report(second, previous, QStringLiteral("A"), QStringLiteral("1"));
+			Element *differ_1 = report(first, next, QStringLiteral("B"), QStringLiteral("2"));
+			Element *differ_2 = report(second, previous, QStringLiteral("B"), QStringLiteral("3"));
+			Element *number_1 = report(first, next, QString(), QStringLiteral("4"));
+			Element *number_2 = report(second, previous, QString(), QStringLiteral("4"));
+			QVERIFY(same_1 && same_2 && differ_1 && differ_2 && number_1 && number_2);
+			project.dataBase()->updateDB();
+
+			const auto kind = ProjectCheck::Kind::OpenWireEnds;
+			CheckPanelDockWidget panel;
+			panel.setProject(&project);
+			panel.run();
+			QCOMPARE(int(panel.fixable(kind).size()), 6);
+			int left = 0;
+			QCOMPARE(CheckFixes::applyAll(&project, kind, panel.fixable(kind), &left), 1);
+			QCOMPARE(left, 4);
+			QCOMPARE(same_1->linkedElements(), QList<Element *>{same_2});
+			for (Element *e : {differ_1, differ_2, number_1, number_2}) QVERIFY(e->isFree());
+			project.undoStack()->undo();
+			panel.run();
+			QCOMPARE(panel.applyAllFixes(kind), 1);
+			for (Element *e : {differ_1, differ_2, number_1, number_2}) QVERIFY(e->isFree());
+			QCOMPARE(int(panel.fixable(kind).size()), 4);
+			const auto *summary = panel.findChild<QLabel *>(QStringLiteral("checkPanelSummary"));
+			QVERIFY(summary);
+			QVERIFY2(summary->text().startsWith(QStringLiteral("4 finding")), qPrintable(summary->text()));
+				// only those: no undo step
+			const int steps = project.undoStack()->count();
+			QCOMPARE(panel.applyAllFixes(kind), 0);
+			QCOMPARE(project.undoStack()->count(), steps);
+			QVERIFY2(summary->text().startsWith(QStringLiteral("4 finding")), qPrintable(summary->text()));
 		}
 
 		/// Reports without a label or a wire function are linked by the

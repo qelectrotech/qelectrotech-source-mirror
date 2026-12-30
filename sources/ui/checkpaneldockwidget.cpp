@@ -106,6 +106,7 @@ CheckPanelDockWidget::CheckPanelDockWidget(QWidget *parent) :
 	options->setMenu(m_options);
 	top->addWidget(options);
 	m_summary = new QLabel(body);
+	m_summary->setObjectName(QStringLiteral("checkPanelSummary"));
 	m_summary->setWordWrap(true);
 	top->addWidget(m_summary, 1);
 	layout->addLayout(top);
@@ -759,15 +760,20 @@ QVector<ProjectCheck::Finding> CheckPanelDockWidget::fixable(ProjectCheck::Kind 
 int CheckPanelDockWidget::applyAllFixes(ProjectCheck::Kind kind)
 {
 	if (m_building || !m_project || m_project->isReadOnly()) return 0;
-	const int done = CheckFixes::applyAll(m_project, kind, fixable(kind));
+	int left = 0;
+	const int done = CheckFixes::applyAll(m_project, kind, fixable(kind), &left);
+	const QString one_by_one = left
+			? tr("%n finding(s) left to fix one at a time.", "", left) : QString();
 	if (!done) {
-		m_summary->setText(tr("No correction made: what is left can be put right in more than one way."));
+		m_summary->setText(left ? one_by_one
+			: tr("No correction made: what is left can be put right in more than one way."));
 		return 0;
 	}
 	run();
 		// The corrections, not the findings: linking two reports puts
 		// the findings of both right
 	//: %1 is the summary of the new run
-	m_summary->setText(tr("%n correction(s) made. %1", "", done).arg(m_summary->text()));
+	const QString made = tr("%n correction(s) made. %1", "", done).arg(m_summary->text());
+	m_summary->setText(left ? one_by_one + QLatin1Char(' ') + made : made);
 	return done;
 }

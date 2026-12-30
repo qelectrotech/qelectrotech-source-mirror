@@ -40,6 +40,9 @@ namespace {
 struct Plan {
 	QString label;
 	std::function<QUndoCommand *()> make;
+		/// Whether it is for the user to look at, not to make with others.
+		/// Not set: it never is
+	std::function<bool()> one_by_one;
 };
 
 QString folioName(Diagram *diagram)
@@ -139,6 +142,11 @@ Plan reportPlan(QETProject *project, Element *report)
 		auto *command = new LinkElementCommand(report);
 		command->setLink(partner);
 		return command;
+	};
+		//The same number may be on wires that have nothing to do with each
+		//other, and wires that differ open a dialog
+	plan.one_by_one = [report, partner, by_number]() {
+		return by_number || LinkElementCommand::reportLinkNeedsPotentialChoice(report, partner);
 	};
 	return plan;
 }
@@ -245,15 +253,22 @@ QString CheckFixes::apply(QETProject *project, ProjectCheck::Kind kind,
 }
 
 int CheckFixes::applyAll(QETProject *project, ProjectCheck::Kind kind,
-						 const QVector<ProjectCheck::Finding> &findings)
+						 const QVector<ProjectCheck::Finding> &findings, int *left)
 {
 	int done = 0;
+	if (left) *left = 0;
 	for (const auto &finding : findings) {
 			//Looked for again: the ones before it took a number, or a report
 		const Plan plan = planOf(project, kind, finding);
 		if (plan.label.isEmpty() || !plan.make) continue;
+		if (plan.one_by_one && plan.one_by_one()) {
+			if (left) ++*left;
+			continue;
+		}
 		QUndoCommand *command = plan.make();
 		if (!command) continue;
+			//The view stays where it is
+		if (auto *link = dynamic_cast<LinkElementCommand *>(command)) link->setQuiet(true);
 		if (command->text().isEmpty()) command->setText(plan.label);
 		if (!done)
 			//: %1 is the name of a check, such as "Open wire ends"
