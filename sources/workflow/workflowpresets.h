@@ -56,6 +56,8 @@ namespace WorkflowPresets
 	QStringList saved();
 	QString file(const QString &name);
 	bool isValidName(const QString &name);
+	bool isReadyMade(const QString &name);
+	QList<ConfigProfile::Part> savedParts(const QString &name);
 	bool save(const QString &name, const QList<ConfigProfile::Part> &parts);
 	bool remove(const QString &name);
 

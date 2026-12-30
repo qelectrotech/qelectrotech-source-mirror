@@ -2905,17 +2905,10 @@ QList<ConfigProfile::Part> choosePartsToSave(QWidget *parent,
 	}
 	layout->addWidget(new QLabel(QETApp::tr("Settings to save:"), &dialog));
 
-		//A workflow saved again keeps the parts it was saved with
-	QList<ConfigProfile::Part> ticked = ConfigProfile::choosableParts();
-	if (name && QFile::exists(WorkflowPresets::file(*name)))
-		ticked = ConfigProfile::partsOf(QSettings(
-				WorkflowPresets::file(*name),
-				QSettings::IniFormat));
-
 	QMap<ConfigProfile::Part, QCheckBox *> boxes;
 	for (ConfigProfile::Part part : ConfigProfile::choosableParts()) {
 		auto *box = new QCheckBox(partLabel(part), &dialog);
-		box->setChecked(ticked.contains(part));
+		box->setChecked(true);
 		layout->addWidget(box);
 		boxes.insert(part, box);
 	}
@@ -2940,13 +2933,25 @@ QList<ConfigProfile::Part> choosePartsToSave(QWidget *parent,
 			any = any || box->isChecked();
 		}
 		buttons->button(QDialogButtonBox::Ok)->setEnabled(any
-				&& (!name_edit || WorkflowPresets::isValidName(
-						name_edit->text().trimmed())));
+				&& (!name_edit
+				    || (WorkflowPresets::isValidName(
+						name_edit->text().trimmed())
+					&& !WorkflowPresets::isReadyMade(
+						name_edit->text().trimmed()))));
+	};
+		//A workflow saved again keeps the parts it was saved with
+	auto name_changed = [&boxes, name_edit, update_ok]() {
+		const auto parts = WorkflowPresets::savedParts(
+				name_edit->text().trimmed());
+		for (auto it = boxes.cbegin() ;
+				!parts.isEmpty() && it != boxes.cend() ; ++it)
+			it.value()->setChecked(parts.contains(it.key()));
+		update_ok();
 	};
 	if (name_edit) {
 		QObject::connect(name_edit, &QLineEdit::textChanged,
-				&dialog, update_ok);
-		update_ok();
+				&dialog, name_changed);
+		name_changed();
 	}
 	for (QCheckBox *box : std::as_const(boxes)) {
 		QObject::connect(box, &QCheckBox::toggled, &dialog, update_ok);

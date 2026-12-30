@@ -222,11 +222,31 @@ private slots:
 		QCOMPARE(all(), before);
 	}
 
+	/// A damaged copy of the user's settings is no way back: a new one is
+	/// made
+	void damagedMineIsMadeAgain()
+	{
+		WorkflowPresets::use(Kind::Structured);
+		QFile file(WorkflowPresets::file(WorkflowPresets::mine()));
+		QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+		file.write("[qelectrotech-configuration]\nformat=1\n[diagrameditor\nXgr");
+		file.close();
+		QVERIFY(!WorkflowPresets::hasMine());
+		set("lang", QStringLiteral("de"));
+		const auto before = all();
+		QVERIFY(WorkflowPresets::use(Kind::FreeDrawing));
+		QVERIFY(WorkflowPresets::hasMine());
+		goBack();
+		QCOMPARE(all(), before);
+	}
+
 	/// Some parts only: the others stay
 	void ownOfSomeParts()
 	{
 		set("diagrameditor/defaultcols", 9);
 		QVERIFY(WorkflowPresets::save(QStringLiteral("Company"), {Part::NewProject}));
+		QCOMPARE(WorkflowPresets::savedParts(QStringLiteral("Company")), QList<Part>{Part::NewProject});
+		QVERIFY(WorkflowPresets::savedParts(QStringLiteral("Other")).isEmpty());
 		set("diagrameditor/defaultcols", 12);
 		set("lang", QStringLiteral("fr"));
 		QVERIFY(!WorkflowPresets::needsRestart(WorkflowPresets::file(QStringLiteral("Company"))));
@@ -300,13 +320,16 @@ private slots:
 	{
 		set("projects/open_at_quit", QStringList{QStringLiteral("old.qet")});
 		set("filedialogs/last_file_dir", QStringLiteral("/old"));
+		set("eplanimport/lastdir", QStringLiteral("/old"));
 		QVERIFY(WorkflowPresets::save(QStringLiteral("Mine"), ConfigProfile::choosableParts()));
 		set("projects/open_at_quit", QStringList{QStringLiteral("new.qet")});
 		set("filedialogs/last_file_dir", QStringLiteral("/new"));
+		set("eplanimport/lastdir", QStringLiteral("/new"));
 		QVERIFY(!WorkflowPresets::needsRestart(WorkflowPresets::file(QStringLiteral("Mine"))));
 		useOwn(QStringLiteral("Mine"));
 		QCOMPARE(get("projects/open_at_quit").toStringList(), QStringList{QStringLiteral("new.qet")});
 		QCOMPARE(get("filedialogs/last_file_dir").toString(), QStringLiteral("/new"));
+		QCOMPARE(get("eplanimport/lastdir").toString(), QStringLiteral("/new"));
 	}
 
 	void names()
@@ -315,6 +338,8 @@ private slots:
 			QVERIFY2(WorkflowPresets::isValidName(QLatin1String(good)), good);
 		for (const char *bad : {"", "../x", "a/b", "a\\b", "a:b", ".x", "x.", "x ", "a?", "CON", "nul", "com1.x"})
 			QVERIFY2(!WorkflowPresets::isValidName(QLatin1String(bad)), bad);
+		QVERIFY(WorkflowPresets::isReadyMade(QStringLiteral("structured")));
+		QVERIFY(!WorkflowPresets::isReadyMade(QStringLiteral("Structured 2")));
 		QVERIFY(!WorkflowPresets::save(QStringLiteral("../x"), ConfigProfile::choosableParts()));
 			//Nor is a file that could not be used or deleted listed,
 			//or one that is no saved settings

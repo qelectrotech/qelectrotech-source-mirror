@@ -300,7 +300,8 @@ QString WorkflowPresets::mine()
 
 bool WorkflowPresets::hasMine()
 {
-	return QFile::exists(file(mine()));
+		//A damaged one is no way back: another is made in its place
+	return isUsable(file(mine()));
 }
 
 QString WorkflowPresets::folder()
@@ -348,6 +349,30 @@ bool WorkflowPresets::isValidName(const QString &name)
 }
 
 /**
+	@brief WorkflowPresets::isReadyMade
+	@return true when @p name is one that comes with QElectroTech
+*/
+bool WorkflowPresets::isReadyMade(const QString &name)
+{
+	const auto all = kinds();
+	return std::any_of(all.cbegin(), all.cend(), [&name](Kind kind) {
+		return !name.compare(WorkflowPresets::name(kind),
+				     Qt::CaseInsensitive);
+	});
+}
+
+/**
+	@brief WorkflowPresets::savedParts
+	@return the parts the workflow @p name holds, none if there is none
+*/
+QList<ConfigProfile::Part> WorkflowPresets::savedParts(const QString &name)
+{
+	if (!isValidName(name) || !isUsable(file(name))) return {};
+	return ConfigProfile::partsOf(QSettings(file(name),
+						QSettings::IniFormat));
+}
+
+/**
 	@brief WorkflowPresets::save
 	Save @p parts of the settings as the workflow @p name, in place of
 	the one of that name if there is one
@@ -358,6 +383,9 @@ bool WorkflowPresets::save(const QString &name,
 {
 	if (!isValidName(name) || parts.isEmpty()
 		|| !QDir().mkpath(folder())) return false;
+		//QSettings would stay in error over a damaged file
+	if (QFile::exists(file(name)) && !isUsable(file(name)))
+		QFile::remove(file(name));
 	QSettings target(file(name), QSettings::IniFormat);
 	ConfigProfile::exportTo(QSettings(), target, parts);
 	return target.status() == QSettings::NoError;
