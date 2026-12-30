@@ -298,10 +298,16 @@ QString WorkflowPresets::mine()
 	return QCoreApplication::translate("WorkflowPresets", "My settings");
 }
 
+bool WorkflowPresets::isMine(const QString &name)
+{
+	return !name.compare(mine(), Qt::CaseInsensitive);
+}
+
 bool WorkflowPresets::hasMine()
 {
-		//A damaged one is no way back: another is made in its place
-	return isUsable(file(mine()));
+		//One that is damaged or holds some parts only is no way back:
+		//another is made in its place
+	return savedParts(mine()).contains(ConfigProfile::Part::Folders);
 }
 
 QString WorkflowPresets::folder()
@@ -382,6 +388,8 @@ bool WorkflowPresets::save(const QString &name,
 			   const QList<ConfigProfile::Part> &parts)
 {
 	if (!isValidName(name) || parts.isEmpty()
+		|| (isMine(name) && parts.size()
+				< ConfigProfile::choosableParts().size())
 		|| !QDir().mkpath(folder())) return false;
 		//QSettings would stay in error over a damaged file
 	if (QFile::exists(file(name)) && !isUsable(file(name)))
@@ -408,7 +416,12 @@ bool WorkflowPresets::needsRestart(const QString &path)
 	const QStringList differing = differences(source, QSettings());
 	return std::any_of(differing.cbegin(), differing.cend(),
 			   [&live_keys](const QString &key) {
-		return !live_keys.contains(key) && ConfigProfile::partOf(key)
+			//These are read by the dialogs they belong to
+		return !live_keys.contains(key)
+			&& !key.startsWith(QLatin1String("print/"))
+			&& !key.startsWith(QLatin1String("export/"))
+			&& !key.startsWith(QLatin1String("masterpropertieswidget/"))
+			&& ConfigProfile::partOf(key)
 				!= ConfigProfile::Part::NewProject;
 	});
 }

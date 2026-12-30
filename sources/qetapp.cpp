@@ -2766,6 +2766,10 @@ void QETApp::settingsChosen()
 #endif
 }
 
+namespace {
+QString partLabel(ConfigProfile::Part part);
+}
+
 /**
 	@brief QETApp::chooseWorkflow
 	Open the Workflow window, a list of saved settings, and use the one
@@ -2790,11 +2794,21 @@ void QETApp::chooseWorkflow()
 	const bool restart = !path.isEmpty()
 			&& WorkflowPresets::needsRestart(path);
 
-	QStringList question{path.isEmpty()
-			? tr("“%1” will replace some of your settings.")
-			  .arg(dialog.name())
-			: tr("Your settings will be replaced with those saved "
-			     "in “%1”.").arg(dialog.name())};
+	const auto parts = WorkflowPresets::savedParts(dialog.name());
+	QStringList question;
+	if (path.isEmpty()) {
+		question << tr("“%1” will replace some of your settings.")
+			    .arg(dialog.name());
+	} else if (parts.contains(ConfigProfile::Part::Folders)) {
+		question << tr("Your settings will be replaced with those saved "
+			       "in “%1”.").arg(dialog.name());
+	} else {
+		QStringList labels{tr("“%1” will replace your settings for:")
+				   .arg(dialog.name())};
+		for (ConfigProfile::Part part : parts)
+			labels << QStringLiteral("• ") + partLabel(part);
+		question << labels.join(QLatin1Char('\n'));
+	}
 	question << (WorkflowPresets::hasMine()
 			? tr("Changes you have not saved as a workflow will be "
 			     "lost.")
@@ -2896,12 +2910,16 @@ QList<ConfigProfile::Part> choosePartsToSave(QWidget *parent,
 
 	auto *layout = new QVBoxLayout(&dialog);
 	QLineEdit *name_edit = nullptr;
+	QLabel *refused = nullptr;	//why the name cannot be used
 	if (name) {
 		name_edit = new QLineEdit(*name, &dialog);
 		name_edit->selectAll();
 		auto *form = new QFormLayout();
 		form->addRow(QETApp::tr("Name of the workflow:"), name_edit);
 		layout->addLayout(form);
+		refused = new QLabel(&dialog);
+		refused->setWordWrap(true);
+		layout->addWidget(refused);
 	}
 	layout->addWidget(new QLabel(QETApp::tr("Settings to save:"), &dialog));
 
@@ -2927,17 +2945,32 @@ QList<ConfigProfile::Part> choosePartsToSave(QWidget *parent,
 	QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
 		//Nothing ticked, nothing to save
-	auto update_ok = [&boxes, buttons, name_edit]() {
+	auto update_ok = [&boxes, buttons, name_edit, refused]() {
 		bool any = false;
+		bool every = true;
 		for (QCheckBox *box : std::as_const(boxes)) {
 			any = any || box->isChecked();
+			every = every && box->isChecked();
 		}
-		buttons->button(QDialogButtonBox::Ok)->setEnabled(any
-				&& (!name_edit
-				    || (WorkflowPresets::isValidName(
-						name_edit->text().trimmed())
-					&& !WorkflowPresets::isReadyMade(
-						name_edit->text().trimmed()))));
+		bool named = true;
+		if (name_edit) {
+			const QString text = name_edit->text().trimmed();
+			QString why;
+			if (WorkflowPresets::isReadyMade(text))
+				why = QETApp::tr("This name is taken by a workflow "
+						 "of QElectroTech.");
+			else if (WorkflowPresets::isMine(text) && !every)
+				why = QETApp::tr("“%1” is the copy to go back to: "
+						 "it needs every part.").arg(text);
+			else if (!text.isEmpty()
+					&& !WorkflowPresets::isValidName(text))
+				why = QETApp::tr("A file cannot have this name.");
+			refused->setText(why);
+			refused->setVisible(!why.isEmpty());
+			refused->window()->adjustSize();
+			named = !text.isEmpty() && why.isEmpty();
+		}
+		buttons->button(QDialogButtonBox::Ok)->setEnabled(any && named);
 	};
 		//A workflow saved again keeps the parts it was saved with. With
 		//another name typed after, every part is proposed again.
@@ -3091,7 +3124,8 @@ void QETApp::importConfiguration()
 	QString question;
 	if (complete) {
 		question = tr("These settings will replace your current ones, except the "
-					  "window layout and the list of recent files.\n"
+					  "window layout, the recent files and the last folders "
+					  "used.\n"
 					  "\n"
 					  "QElectroTech will then close. Start it again to use the new "
 					  "settings.\n"

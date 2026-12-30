@@ -52,6 +52,7 @@ namespace WorkflowPresets
 
 	QString mine();
 	bool hasMine();
+	bool isMine(const QString &name);
 	QString folder();
 	QStringList saved();
 	QString file(const QString &name);

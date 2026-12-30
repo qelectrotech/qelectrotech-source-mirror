@@ -67,21 +67,43 @@ namespace ConfigProfile
 		return {Part::Controls, Part::NewProject, Part::Other};
 	}
 
+		/// True for what windows and dialogs note by themselves while they
+		/// are used: sizes, columns, folded panels, the last thing picked.
+	inline bool isUsageKey(const QString &key)
+	{
+		static const QStringList keys{
+			QStringLiteral("cable-management/cable-type-list-header"),
+			QStringLiteral("cable-management/cable-type-list-height"),
+			QStringLiteral("cable-management/cable-type-list-width"),
+			QStringLiteral("elements-collections/material-list-header"),
+			QStringLiteral("elements-collections/material-list-height"),
+			QStringLiteral("elements-collections/material-list-width"),
+			QStringLiteral("titleblocktemplateeditor/preview_width"),
+			QStringLiteral("diagrameditor/sheet_background_recent"),
+			QStringLiteral("elementeditor/image_dir"),
+			QStringLiteral("edzimport/category"),
+			QStringLiteral("macropackage/path"),
+			QStringLiteral("macropackage/target")};
+		return keys.contains(key)
+			|| key.endsWith(QLatin1String("splitter_state"))
+			|| key.endsWith(QLatin1String("/selection_filter"))
+			|| key.startsWith(QLatin1String("diagrameditor/folded_"))
+			|| key.startsWith(QLatin1String("filedialogs/last_"))
+			|| (key.contains(QLatin1String("import/"))
+				&& key.endsWith(QLatin1String("dir")));
+	}
+
 		/// True for a key that stays out of a profile (see above).
 	inline bool isLocalKey(const QString &key)
 	{
 		return key.endsWith(QLatin1String("/geometry"))
 			|| key.endsWith(QLatin1String("/state"))
-			|| key.endsWith(QLatin1String("splitter_state"))
 			|| key.startsWith(QLatin1String("dialoggeometry/"))
+			|| isUsageKey(key)
 			|| key.contains(QLatin1String("-recentfiles/"))
 				//Where the user is, not how QElectroTech behaves
 			|| key == QLatin1String("projects/open_at_quit")
 			|| key.startsWith(QLatin1String("projects/folio_at_quit"))
-			|| key.startsWith(QLatin1String("filedialogs/last_"))
-			|| key == QLatin1String("elementeditor/image_dir")
-			|| (key.contains(QLatin1String("import/"))
-				&& key.endsWith(QLatin1String("dir")))
 			|| key == marker_key
 			|| key == parts_key;
 	}

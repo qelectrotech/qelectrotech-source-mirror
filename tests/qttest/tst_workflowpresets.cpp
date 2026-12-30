@@ -240,6 +240,44 @@ private slots:
 		QCOMPARE(all(), before);
 	}
 
+	/// Nor is one of some parts: it is not saved so, and one copied in is
+	/// not taken for a way back
+	void mineIsEverything()
+	{
+		QVERIFY(!WorkflowPresets::save(WorkflowPresets::mine(), {Part::Controls}));
+		QVERIFY(WorkflowPresets::save(QStringLiteral("Keys"), {Part::Controls}));
+		QVERIFY(QFile::copy(WorkflowPresets::file(QStringLiteral("Keys")),
+				    WorkflowPresets::file(WorkflowPresets::mine())));
+		QVERIFY(!WorkflowPresets::hasMine());
+		set("cable/cores_by_role", true);
+		const auto before = all();
+		QVERIFY(WorkflowPresets::use(Kind::FreeDrawing));
+		goBack();
+		QCOMPARE(all(), before);
+	}
+
+	/// What windows note while they are used asks for no restart
+	void usageIsNoSetting()
+	{
+		QVERIFY(WorkflowPresets::save(QStringLiteral("Mine"), ConfigProfile::choosableParts()));
+		const QString file = WorkflowPresets::file(QStringLiteral("Mine"));
+		const QStringList usage{
+			QStringLiteral("diagrameditor/selection_filter"),
+			QStringLiteral("diagrameditor/folded_left"),
+			QStringLiteral("elements-collections/material-list-width"),
+			QStringLiteral("elementarticleswidget/splitter_state"),
+			QStringLiteral("macropackage/path"),
+			QStringLiteral("masterpropertieswidget/plc-table-header-state"),
+			QStringLiteral("print/default/fullpage")};
+		for (const QString &key : usage) QSettings().setValue(key, 1);
+		QVERIFY(!WorkflowPresets::needsRestart(file));
+		QVERIFY(WorkflowPresets::use(file));
+		QCOMPARE(get("diagrameditor/selection_filter").toInt(), 1);
+		QCOMPARE(get("macropackage/path").toInt(), 1);
+		set("lang", QStringLiteral("de"));
+		QVERIFY(WorkflowPresets::needsRestart(file));
+	}
+
 	/// Some parts only: the others stay
 	void ownOfSomeParts()
 	{
