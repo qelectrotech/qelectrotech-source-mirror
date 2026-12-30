@@ -69,6 +69,7 @@
 #include "ui/devicenavigatordockwidget.h"
 #include "projectcheck/livecheck.h"
 #include "ui/checkpaneldockwidget.h"
+#include "ui/cabinetlayoutdockwidget.h"
 #include "ui/wirenumberpatterndialog.h"
 #include "ui/toolmenu.h"
 #include "conductornumexport.h"
@@ -397,6 +398,7 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	setUpAutonumberingWidget();
 	setUpDeviceNavigatorDock();
 	setUpCheckPanelDock();
+	setUpCabinetLayoutDock();
 
 	setUpActions();
 	setUpToolBar();
@@ -654,6 +656,36 @@ void QETDiagramEditor::setUpCheckPanelDock()
 			m_check_panel_dock->setProject(currentProject());
 		}
 	});
+}
+
+/**
+	@brief QETDiagramEditor::setUpCabinetLayoutDock
+	The Cabinet layout dock: the devices of the project, to drag onto a
+	cabinet layout folio (part 3 of pull request #1400). Hidden until it
+	is asked for from the Display menu; hidden, it reads nothing.
+*/
+void QETDiagramEditor::setUpCabinetLayoutDock()
+{
+	m_cabinet_layout_dock = new CabinetLayoutDockWidget(this);
+	m_cabinet_layout_dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+	m_cabinet_layout_dock->setFeatures(
+		QDockWidget::DockWidgetClosable |
+		QDockWidget::DockWidgetMovable |
+		QDockWidget::DockWidgetFloatable);
+	addDockWidget(Qt::RightDockWidgetArea, m_cabinet_layout_dock);
+	m_cabinet_layout_dock->hide();
+}
+
+/**
+	@brief QETDiagramEditor::updateCabinetLayoutDock
+	Tells the Cabinet layout dock the project and the folio shown
+*/
+void QETDiagramEditor::updateCabinetLayoutDock()
+{
+	if (!m_cabinet_layout_dock) return;
+	m_cabinet_layout_dock->setProject(currentProject());
+	DiagramView *dv = currentDiagramView();
+	m_cabinet_layout_dock->setActiveFolio(dv ? dv->diagram() : nullptr);
 }
 
 /**
@@ -3177,6 +3209,10 @@ void QETDiagramEditor::setUpMenu()
 	if (m_check_panel_dock) {
 		m_check_panel_dock->toggleViewAction()->setStatusTip(tr("Show or hide the Check panel"));
 	}
+	if (m_cabinet_layout_dock) {
+		m_cabinet_layout_dock->toggleViewAction()->setStatusTip(
+			tr("Show or hide the devices to drag onto a cabinet layout"));
+	}
 
 
 	// menu Affichage
@@ -3206,6 +3242,9 @@ void QETDiagramEditor::setUpMenu()
 	}
 	if (m_check_panel_dock) {
 		menu_affichage -> addAction(m_check_panel_dock->toggleViewAction());
+	}
+	if (m_cabinet_layout_dock) {
+		menu_affichage -> addAction(m_cabinet_layout_dock->toggleViewAction());
 	}
 	menu_affichage -> addSeparator();
 	menu_affichage -> addActions(m_zoom_actions_group.actions());
@@ -5644,6 +5683,10 @@ void QETDiagramEditor::addProjectView(ProjectView *project_view)
 	// display error messages sent by the project view
 	connect(project_view, &ProjectView::errorEncountered, this, qOverload<const QString&>(&QETDiagramEditor::showError));
 
+		//The folio the Cabinet layout dock's devices are dragged onto
+	connect(project_view, &ProjectView::diagramActivated,
+			this, &QETDiagramEditor::updateCabinetLayoutDock);
+
 	//Highlight the current page
 	connect(project_view, &ProjectView::diagramActivated, this, [this](DiagramView *dv) {
 		if (dv && dv->diagram() && pa) {
@@ -6393,6 +6436,7 @@ void QETDiagramEditor::subWindowActivated(QMdiSubWindow *subWindows)
 	if (m_check_panel_dock && m_check_panel_dock->isVisible()) {
 		m_check_panel_dock->setProject(currentProject());
 	}
+	updateCabinetLayoutDock();
 	updateLiveCheck();
 }
 

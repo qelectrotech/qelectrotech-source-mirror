@@ -418,19 +418,7 @@ void CabinetLayoutReferenceItem::linkToSource(QETProject *project)
 		disconnect(m_source_element.data(), nullptr, this, nullptr);
 	m_source_element.clear();
 
-	if (project && !m_source_element_uuid.isNull()) {
-		if (project->symbolsOnUnbuiltFolios().contains(m_source_element_uuid))
-			project->buildFoliosHoldingSymbols({m_source_element_uuid});
-		for (Diagram *folio : project->builtFolios()) {
-			for (Element *element : folio->elements()) {
-				if (element->uuid() == m_source_element_uuid) {
-					m_source_element = element;
-					break;
-				}
-			}
-			if (m_source_element) break;
-		}
-	}
+	m_source_element = sourceElement(project, m_source_element_uuid);
 
 	if (m_source_element) {
 		connect(m_source_element.data(), &Element::elementInfoChange,
@@ -541,6 +529,24 @@ void CabinetLayoutReferenceItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent 
 {
 	Q_UNUSED(event)
 	jumpToSource();
+}
+
+/**
+	@brief CabinetLayoutReferenceItem::sourceElement
+	@return the device @p source_element_uuid of @p project, its folio
+	built if it was not yet (lazy folios); nullptr if there is none
+*/
+Element *CabinetLayoutReferenceItem::sourceElement(QETProject *project,
+												   const QUuid &source_element_uuid)
+{
+	if (!project || source_element_uuid.isNull()) return nullptr;
+	if (project->symbolsOnUnbuiltFolios().contains(source_element_uuid))
+		project->buildFoliosHoldingSymbols({source_element_uuid});
+	for (Diagram *folio : project->builtFolios())
+		for (Element *element : folio->elements())
+			if (element->uuid() == source_element_uuid)
+				return element;
+	return nullptr;
 }
 
 /**

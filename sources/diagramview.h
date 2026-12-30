@@ -309,6 +309,8 @@ class DiagramView : public PaletteGraphicsView
 			*/
 		bool cableCoreMenu(const QPoint &menu_pos, const QPoint &global_pos);
 		void handleTitleBlockDrop(QDropEvent *);
+		void handleCabinetLayoutDrop(QDropEvent *);
+		bool acceptsCabinetLayoutDrop();
 		void handleTextDrop(QDropEvent *);
 		void handleImageFilesDrop(QDropEvent *);
 		void scrollOnMovement(QKeyEvent *);
