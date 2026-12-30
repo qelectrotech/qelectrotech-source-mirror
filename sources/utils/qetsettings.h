@@ -106,6 +106,10 @@ namespace QetSettings
 		// number no materials list has. Off by default.
 	bool askUnknownPart();
 	void setAskUnknownPart(bool ask);
+		// Whether a two-point terminal given its label when placed has its
+		// first point internal and its second external. Off by default.
+	bool terminalsPlacedWithSides();
+	void setTerminalsPlacedWithSides(bool sides);
 		// Whether a terminal given the label X1:2 when it is placed goes in
 		// the terminal strip X1, made when there is none. Off by default.
 	bool terminalsJoinStripOfLabel();

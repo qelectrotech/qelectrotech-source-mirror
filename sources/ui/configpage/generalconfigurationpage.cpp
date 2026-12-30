@@ -258,6 +258,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_symbol_ask_label_part_cb->setChecked(QetSettings::askLabelAndPartPlacingSymbol());
 	ui->m_ask_label_in_use_cb->setChecked(QetSettings::askLabelInUse());
 	ui->m_ask_unknown_part_cb->setChecked(QetSettings::askUnknownPart());
+	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
 	ui->m_terminals_join_strip_cb->setChecked(QetSettings::terminalsJoinStripOfLabel());
 	ui->m_check_while_drawing_cb->setChecked(QetSettings::checkWhileDrawing());
 	{
@@ -740,6 +741,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
 	QetSettings::setAskLabelInUse(ui->m_ask_label_in_use_cb->isChecked());
 	QetSettings::setAskUnknownPart(ui->m_ask_unknown_part_cb->isChecked());
+	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());
 	QetSettings::setTerminalsJoinStripOfLabel(ui->m_terminals_join_strip_cb->isChecked());
 	QetSettings::setCheckWhileDrawing(ui->m_check_while_drawing_cb->isChecked());
 	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(

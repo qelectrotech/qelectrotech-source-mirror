@@ -109,6 +109,7 @@ class tst_partplacement : public QObject
 		void labelOfAnotherDeviceIsAsked();
 		void takenTerminalIsAsked();
 		void unknownPartIsAsked();
+		void placedTerminalHasItsSides();
 		void contactReadsTheOtherWayRound();
 		void ordersAddUpTheParts();
 		void partOnThePanel();
@@ -1189,6 +1190,47 @@ void tst_partplacement::unknownPartIsAsked()
 	QCOMPARE(asked, 1);
 	box = PlaceLabelPartDialog::applyAndPush(box, QStringLiteral("B1"), record);
 	QCOMPARE(info(box, QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("NEW-1"));
+}
+
+	/// With the setting, the first point is internal and the second
+	/// external; a side given before stays, and so does a project
+	/// without sides
+void tst_partplacement::placedTerminalHasItsSides()
+{
+	using Side = RealTerminal::Side;
+	const auto sides = [](Element *terminal) {
+		return QList<Side>({RealTerminal::sideOf(terminal->terminals().first()),
+							RealTerminal::sideOf(terminal->terminals().last())});
+	};
+	const QList<Side> none({Side::Automatic, Side::Automatic});
+	QETProject project;
+	project.setTerminalSides(true);
+	Diagram *folio = project.addNewDiagram();
+	const auto place = [folio](int i) {
+		return PlaceLabelPartDialog::applyAndPush(drawnOn(folio, QStringLiteral("pp_term"), 100 * i),
+				QStringLiteral("X1:%1").arg(i), MaterialRecord());
+	};
+	QCOMPARE(sides(place(1)), none);
+
+	QetSettings::setTerminalsPlacedWithSides(true);
+	const auto off = qScopeGuard([]() {QetSettings::setTerminalsPlacedWithSides(false);});
+	const int before = folio->undoStack().index();
+	Element *second = place(2);
+	QCOMPARE(sides(second), QList<Side>({Side::Internal, Side::External}));
+	QCOMPARE(folio->undoStack().index(), before + 1);
+	folio->undoStack().undo();
+	QCOMPARE(sides(second), none);
+
+	Element *given = drawnOn(folio, QStringLiteral("pp_term"), 300);
+	DiagramContext infos = given->elementInformations();
+	infos.addValue(RealTerminal::sidesInfoKey(), RealTerminal::sidesText(
+			{{given->terminals().first()->stableUuid(), Side::External}}));
+	given->setElementInformations(infos);
+	PlaceLabelPartDialog::applyAndPush(given, QStringLiteral("X1:3"), MaterialRecord());
+	QCOMPARE(sides(given), QList<Side>({Side::External, Side::Automatic}));
+
+	project.setTerminalSides(false);
+	QCOMPARE(sides(place(4)), none);
 }
 
 	/// The numbers of a contact swapped by hand: 14 13 is still the

@@ -25,6 +25,7 @@
 #include "../diagram.h"
 #include "../diagramevent/macrolabels.h"
 #include "../duplicatelabels.h"
+#include "../TerminalStrip/realterminal.h"
 #include "../TerminalStrip/terminalstripautoimport.h"
 #include "../materiallist/findpartdialog.h"
 #include "../qetgraphicsitem/element.h"
@@ -925,6 +926,28 @@ PlaceLabelPartDialog::Pins PlaceLabelPartDialog::pinsFor(Element *symbol, const 
 }
 
 /**
+	Make the first point of a terminal with two points internal and the
+	second external, in a project using the sides of its terminals. A
+	terminal with a side of its own, or of its symbol, is left as it is.
+*/
+void PlaceLabelPartDialog::giveSides(Element *symbol)
+{
+	const QETProject *project = projectOf(symbol);
+	if (!project || !project->terminalSides() || !(symbol->linkType() & Element::Terminale)) return;
+	const QList<Terminal *> points = symbol->terminals();
+	if (points.size() != 2) return;
+	for (const Terminal *point : points)
+		if (RealTerminal::sideOf(point) != RealTerminal::Side::Automatic) return;
+	const DiagramContext old_info = symbol->elementInformations();
+	DiagramContext new_info = old_info;
+	new_info.addValue(RealTerminal::sidesInfoKey(), RealTerminal::sidesText({
+		{points.first()->stableUuid(), RealTerminal::Side::Internal},
+		{points.last()->stableUuid(), RealTerminal::Side::External}}));
+	symbol->diagram()->undoStack().push(
+				new ChangeElementInformationCommand(symbol, old_info, new_info));
+}
+
+/**
 	@brief PlaceLabelPartDialog::applyAndPush
 	The undo step of apply(), and the replacement of @p symbol by the
 	drawing with its part's pin names (DeviceTypeAssign), in one step of
@@ -966,6 +989,8 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 			break;
 		}
 	}
+	if (QetSettings::terminalsPlacedWithSides())
+		giveSides(result);
 		//In the same step: one undo takes the strip away too
 	if (QetSettings::terminalsJoinStripOfLabel())
 		TerminalStripAutoImport::addToStripOfLabel(qobject_cast<TerminalElement *>(result));

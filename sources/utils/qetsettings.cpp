@@ -383,6 +383,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_unknown_part", ask);
 	}
 
+	bool terminalsPlacedWithSides()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/terminals_placed_with_sides", false).toBool();
+	}
+
+	void setTerminalsPlacedWithSides(bool sides)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/terminals_placed_with_sides", sides);
+	}
+
 	bool terminalsJoinStripOfLabel()
 	{
 		QSettings settings;

@@ -1059,6 +1059,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_terminals_placed_with_sides_cb">
+            <property name="text">
+             <string>Make the first point of a placed terminal internal and the second external</string>
+            </property>
+            <property name="toolTip">
+             <string>For a terminal with two connection points given its label in the Label and part window, in a project using the sides of its terminals. The sides can be changed in the Terminals tab of its properties. Unchecked, its wires are internal and its cable cores external.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_terminals_join_strip_cb">
             <property name="text">
              <string>Put a terminal in the strip its label names when it is placed</string>
@@ -2936,6 +2946,7 @@
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
   <tabstop>m_ask_label_in_use_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
+  <tabstop>m_terminals_placed_with_sides_cb</tabstop>
   <tabstop>m_terminals_join_strip_cb</tabstop>
   <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>

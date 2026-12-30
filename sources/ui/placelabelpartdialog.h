@@ -130,6 +130,7 @@ class PlaceLabelPartDialog : public QDialog
 						   const MaterialRecord &given = MaterialRecord());
 
 	private:
+		static void giveSides(Element *symbol);
 		void partEdited(const QString &text);
 		void suggest(const QString &text);
 		void suggestionChosen(const QModelIndex &index);
