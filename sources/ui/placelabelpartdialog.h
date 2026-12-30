@@ -45,8 +45,10 @@ class DeviceType;
 	for a terminal, the next free terminal of the strip of the last one
 	placed in the project (X1:3, then X1:4), and a strip name alone (X2)
 	means its next free terminal. A strip is the one at the symbol's place
-	(=plant+location). The part number is completed from the
-	material list, which can also be opened to choose a part.
+	(=plant+location). A symbol the device placed last still lacks (the
+	lamp of a lit button) is proposed that device's label. The part number
+	is completed from the material list, which can also be opened to choose
+	a part.
 */
 class PlaceLabelPartDialog : public QDialog
 {

@@ -929,14 +929,15 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 	strip has no part number of its own, so its terminals are each checked.
 	A contact is left out when its device has a part number and a device
 	type: the type draws it, so it comes with that part. Without a type it
-	may be a contact block ordered apart (discussion #847).
+	may be a contact block ordered apart (discussion #847). So is another
+	symbol of such a device: the lamp of a lit button.
 */
 ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 {
 	Result result;
 	result.kind = Kind::NoPartNumber;
 	QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
-		"SELECT e.uuid, e.diagram_uuid, e.pos, e.definition, ei.label "
+		"SELECT e.uuid, e.diagram_uuid, e.pos, e.definition, ei.label, ei.device_type "
 		"FROM element e JOIN element_info ei ON ei.element_uuid = e.uuid "
 		"WHERE e.type IN ('simple', 'master', 'slave', 'terminal') "
 		"AND TRIM(COALESCE(ei.manufacturer_reference, '')) = '' "
@@ -955,13 +956,34 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 		"ORDER BY (SELECT pos FROM diagram WHERE uuid = e.diagram_uuid), e.pos"));
 	QHash<QString, QString> names;
 	FolioTexts folios(project);
+		//The device of each symbol with a type, and the devices with a
+		//part: read when a symbol of a type is met, most projects have none
+	QHash<QString, QString> device_of;
+	QSet<QString> supplied;
+	bool read = false;
 	while (query.next()) {
+		const QString label = query.value(4).toString().trimmed();
+		if (!label.isEmpty() && !query.value(5).toString().trimmed().isEmpty()) {
+			if (!read) {
+				read = true;
+				QSqlQuery devices = project->dataBase()->newQuery(QStringLiteral(
+					"SELECT d.device_uuid, d.structure_id || char(31) || TRIM(ei.device_type), "
+					"TRIM(COALESCE(ei.manufacturer_reference, '')) <> '' "
+					"FROM qet_devices d JOIN element_info ei ON ei.element_uuid = d.device_uuid "
+					"WHERE TRIM(COALESCE(ei.device_type, '')) <> '' AND TRIM(COALESCE(d.label, '')) <> ''"));
+				while (devices.next()) {
+					const QString device = devices.value(1).toString();
+					device_of.insert(devices.value(0).toString(), device);
+					if (devices.value(2).toBool()) supplied << device;
+				}
+			}
+			if (supplied.contains(device_of.value(query.value(0).toString()))) continue;
+		}
 		const QString definition = query.value(3).toString();
 		auto name = names.constFind(definition);
 		if (name == names.constEnd())
 			name = names.insert(definition,
 								DeviceTypeCheck::symbolLocation(definition, project).name());
-		const QString label = query.value(4).toString().trimmed();
 		Finding finding;
 		finding.text = label.isEmpty()
 			? name.value()

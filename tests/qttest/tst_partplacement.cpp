@@ -77,6 +77,7 @@ class tst_partplacement : public QObject
 		void symbolOnThePointerIsNotSaved();
 		void contactsComeWithThePart();
 		void drawnSymbolsAreFoundFirst();
+		void secondSymbolJoinsTheDevice();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelDrag();
@@ -161,6 +162,11 @@ void tst_partplacement::initTestCase()
 			 {contact(QStringLiteral("pp_nc"), QStringLiteral("11"), QStringLiteral("12")),
 			  contact(QStringLiteral("pp_nc"), QStringLiteral("21"), QStringLiteral("22")),
 			  contact(QStringLiteral("pp_no"), QStringLiteral("33"), QStringLiteral("34"))});
+	writeSymbol(QStringLiteral("pp_lamp"), QStringLiteral("simple"), QString(), 2);
+	saveType(QStringLiteral("PP-LIT"),
+			 {contact(QStringLiteral("pp_no"), QStringLiteral("13"), QStringLiteral("14")),
+			  contact(QStringLiteral("pp_no"), QStringLiteral("23"), QStringLiteral("24")),
+			  contact(QStringLiteral("pp_lamp"), QStringLiteral("X1"), QStringLiteral("X2"))});
 	saveType(QStringLiteral("PP-MISSING"),
 			 {drawn(QStringLiteral("simple"), QStringLiteral("simple"), QStringLiteral("pp_nowhere"),
 					{QStringLiteral("1")})});
@@ -570,6 +576,51 @@ void tst_partplacement::drawnSymbolsAreFoundFirst()
 	QTest::keyClick(&popup, Qt::Key_Return);
 	QCOMPARE(chosen.size(), 1);
 	QVERIFY(QFile::remove(QETApp::customElementsDir() + QStringLiteral("/pp_aa.elmt")));
+}
+
+	/// The lamp of a lit button takes the button's label and needs no part
+	/// of its own; a second contact begins another device
+void tst_partplacement::secondSymbolJoinsTheDevice()
+{
+	Diagram *folio = QetAppTest::diagram();
+	const auto place = [folio](const QString &name, qreal x) {
+		const QList<Element *> before = placed(folio);
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://") + name), QPointF(100, 100));
+		click(folio, QPointF(x, 200));
+		folio->clearEventInterface();
+		for (Element *element : placed(folio))
+			if (!before.contains(element)) return element;
+		return static_cast<Element *>(nullptr);
+	};
+	MaterialRecord lit = part(QStringLiteral("SWITCH"));
+	lit.values.insert(QStringLiteral("device_type"), QStringLiteral("PP-LIT"));
+	Element *button = PlaceLabelPartDialog::applyAndPush(
+				place(QStringLiteral("pp_no.elmt"), 200), QStringLiteral("S7"), lit);
+	QCOMPARE(pins(button), QStringList({QStringLiteral("13"), QStringLiteral("14")}));
+
+	QVERIFY(PlaceLabelPartDialog::proposedLabel(place(QStringLiteral("pp_no.elmt"), 300)).isEmpty());
+	Element *lamp = place(QStringLiteral("pp_lamp.elmt"), 400);
+	QCOMPARE(PlaceLabelPartDialog::proposedLabel(lamp), QStringLiteral("S7"));
+	lamp = PlaceLabelPartDialog::applyAndPush(lamp, QStringLiteral("S7"), MaterialRecord());
+	QCOMPARE(pins(lamp), QStringList({QStringLiteral("X1"), QStringLiteral("X2")}));
+	Element *next = place(QStringLiteral("pp_lamp.elmt"), 500);
+	QVERIFY(PlaceLabelPartDialog::proposedLabel(next).isEmpty());
+
+	const auto listed = [folio](Element *element) {
+		folio->project()->dataBase()->updateDB();
+		for (const auto &finding : ProjectCheck::run(folio->project(),
+				ProjectCheck::Kind::NoPartNumber).findings)
+			for (const auto &place : finding.places)
+				if (place.element == element->uuid()) return true;
+		return false;
+	};
+	QVERIFY(!listed(lamp));
+	QVERIFY(listed(next));
+	DiagramContext info = button->elementInformations();
+	info.addValue(QETInformation::ELMT_MANUFACTURER_REF, QString());
+	button->setElementInformations(info);
+	QVERIFY(listed(lamp));
 }
 
 void tst_partplacement::shortcutBar()

@@ -69,6 +69,8 @@ namespace
 		/// end: kept on the project itself, so they go with it
 	const char *LastStrip = "placeLabelPartLastStrip";
 	const char *LastNumbers = "placeLabelPartLastNumbers";
+		/// The label of the last device given a type here, kept the same way
+	const char *LastDevice = "placeLabelPartLastDevice";
 
 	QString stripKey(const QString &strip, const QString &place)
 	{
@@ -219,6 +221,32 @@ namespace
 			}
 		}
 		return best;
+	}
+
+		/// The label of the device placed last, when @p symbol draws a part
+		/// it still lacks: the lamp of a lit button. Not for a second symbol
+		/// of a drawing the device has already, which more often begins
+		/// another device
+	QString deviceToComplete(Element *symbol)
+	{
+		QETProject *project = projectOf(symbol);
+		const QString label = project ? project->property(LastDevice).toString() : QString();
+		Element *other = nullptr;
+		if (label.isEmpty() || typeOfDevice(symbol, label, &other).isEmpty()) return QString();
+		const QString file = QFileInfo(symbol->location().toString()).fileName();
+		const DeviceTypeCheck::Device device = DeviceTypeCheck::checkDevice(other);
+		if (file.isEmpty() || !device.known()) return QString();
+		const auto draws = [&file](const DeviceType::Part &part) {
+			return std::any_of(part.symbols.cbegin(), part.symbols.cend(), [&file](const DeviceType::Symbol &way) {
+				return QFileInfo(way.location).fileName() == file;
+			});
+		};
+		for (int drawn : device.drawn)
+			if (drawn >= 0 && draws(device.type.parts.at(drawn))) return QString();
+		for (int missing : device.missing)
+			if (device.type.parts.at(missing).role != QLatin1String("slave")
+				&& draws(device.type.parts.at(missing))) return label;
+		return QString();
 	}
 
 	QString bare(QString text)
@@ -571,6 +599,8 @@ QString PlaceLabelPartDialog::proposedLabel(Element *symbol)
 	}
 	const QString own = ownLabel(symbol);
 	if (!own.isEmpty()) return own;
+	const QString device = deviceToComplete(symbol);
+	if (!device.isEmpty()) return device;
 	QString prefix = withoutSign(symbol->getPrefix());
 	if (prefix.isEmpty() || !symbol->diagram()) return QString();
 	QSet<QString> typed;
@@ -768,6 +798,7 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 		}
 	}
 	diagram->undoStack().endMacro();
+	if (!pins.type.isEmpty()) project->setProperty(LastDevice, ownLabel(result));
 	return result;
 }
 
