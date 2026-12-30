@@ -1089,6 +1089,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_list_unfinished_cb">
+            <property name="text">
+             <string>While drawing, count what is still to finish</string>
+            </property>
+            <property name="toolTip">
+             <string>With the checks while drawing: the status bar also counts the symbols with no wire or no part number, the open wire ends, the question marks left in texts, the branches between strip terminals and the wires joined with two numbers. A click lists them.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_cell_from_drawn_headers_cb">
             <property name="text">
              <string>Count the cell of a position from the drawn headers when the row or column header is hidden</string>
@@ -2949,6 +2959,7 @@
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>
   <tabstop>m_terminals_join_strip_cb</tabstop>
   <tabstop>m_check_while_drawing_cb</tabstop>
+  <tabstop>m_list_unfinished_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
   <tabstop>m_wiring_rules_cb</tabstop>

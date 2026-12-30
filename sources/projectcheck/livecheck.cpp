@@ -112,6 +112,60 @@ QList<ProjectCheck::Kind> LiveCheck::kinds()
 			Kind::CableCoreColors};
 }
 
+QList<ProjectCheck::Kind> LiveCheck::unfinishedKinds()
+{
+	using Kind = ProjectCheck::Kind;
+	return {Kind::UnansweredPrompts, Kind::NoPartNumber,
+			Kind::UnwiredSymbols, Kind::OpenWireEnds,
+			Kind::TerminalBranches, Kind::SeveralNumbers};
+}
+
+void LiveCheck::setListsUnfinished(bool list)
+{
+	if (list == m_lists_unfinished) return;
+	m_lists_unfinished = list;
+	m_next_unfinished = -1;
+	m_unfinished_pass.clear();
+	if (!list) takeUnfinished({});
+	else restart();
+}
+
+/**
+	@brief LiveCheck::stepUnfinished
+	One check of what the drawing still lacks, after those of a pass
+*/
+void LiveCheck::stepUnfinished()
+{
+	const auto checks = unfinishedKinds();
+	if (m_next_unfinished < checks.size()) {
+		const auto kind = checks.at(m_next_unfinished++);
+		if (CheckSettings::ruleEnabled(m_project, kind)) {
+			const auto accepted = CheckSettings::acceptedFindings(m_project);
+			for (const auto &finding : ProjectCheck::run(m_project, kind).findings)
+				if (!accepted.contains(CheckSettings::findingId(kind, finding, accepted)))
+					m_unfinished_pass.append({kind, finding});
+		}
+		m_timer.start(0);
+		return;
+	}
+	const QVector<News> found = m_unfinished_pass;
+	m_next_unfinished = -1;
+	m_unfinished_pass.clear();
+	takeUnfinished(found);
+}
+
+void LiveCheck::takeUnfinished(const QVector<News> &found)
+{
+	const bool same = std::equal(found.begin(), found.end(),
+								 m_unfinished.begin(), m_unfinished.end(),
+								 [](const News &a, const News &b) {
+		return a.kind == b.kind && a.finding.text == b.finding.text
+				&& about(a.finding) == about(b.finding);
+	});
+	m_unfinished = found;
+	if (!same) emit unfinishedChanged();
+}
+
 /**
 	@brief LiveCheck::setActive
 	Switched on, it first notes the findings the project has now.
@@ -126,11 +180,14 @@ void LiveCheck::setActive(bool active)
 	m_before.clear();
 	m_pass.clear();
 	m_next = 0;
+	m_next_unfinished = -1;
+	m_unfinished_pass.clear();
 	if (active) {
 		m_timer.start(0);
 		return;
 	}
 	m_timer.stop();
+	takeUnfinished({});
 	if (m_news.isEmpty()) return;
 	m_news.clear();
 	m_news_about.clear();
@@ -155,6 +212,8 @@ void LiveCheck::restart()
 	if (!m_active || !m_ready) return;
 	m_next = 0;
 	m_pass.clear();
+	m_next_unfinished = -1;
+	m_unfinished_pass.clear();
 	m_timer.start(m_quiet_time);
 }
 
@@ -192,6 +251,10 @@ void LiveCheck::step()
 		return;
 	}
 
+	if (m_next_unfinished >= 0) {
+		stepUnfinished();
+		return;
+	}
 	const auto checks = kinds();
 	if (m_next < checks.size()) {
 		runCheck(checks.at(m_next++));
@@ -259,6 +322,11 @@ void LiveCheck::finish()
 	m_pass.clear();
 	m_next = 0;
 	m_ready = true;
+	if (m_lists_unfinished) {
+			//Not urgent, and slow in a large project: in a longer pause
+		m_next_unfinished = 0;
+		m_timer.start(2 * m_quiet_time);
+	}
 	if (changed) emit newsChanged();
 }
 

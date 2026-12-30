@@ -66,8 +66,10 @@ class LiveCheck : public QObject
 
 			/// The checks it runs. What a drawing not finished yet always
 			/// has (open wire ends, symbols with no wire) is left to the
-			/// Check panel
+			/// Check panel, or to unfinished()
 		static QList<ProjectCheck::Kind> kinds();
+			/// The checks of unfinished()
+		static QList<ProjectCheck::Kind> unfinishedKinds();
 
 		void setActive(bool active);
 		bool isActive() const {return m_active;}
@@ -77,11 +79,18 @@ class LiveCheck : public QObject
 		const QVector<News> &news() const {return m_news;}
 			/// Take the findings reported so far as known
 		void dismiss();
+			/// List as well what the drawing still lacks (open wire ends,
+			/// symbols with no part number): all of it, not only what
+			/// the last edits brought in. Off by default
+		void setListsUnfinished(bool list);
+			/// What is still to do, by check
+		const QVector<News> &unfinished() const {return m_unfinished;}
 			/// How long after the last edit a pass starts, in ms
 		void setQuietTime(int ms) {m_quiet_time = ms;}
 
 	signals:
 		void newsChanged();
+		void unfinishedChanged();
 
 	private:
 			/// What a finding is about, @sa isIn()
@@ -110,6 +119,8 @@ class LiveCheck : public QObject
 		void step();
 		void runCheck(ProjectCheck::Kind kind);
 		void finish();
+		void stepUnfinished();
+		void takeUnfinished(const QVector<News> &found);
 		bool optionsChanged();
 
 		QPointer<QETProject> m_project;
@@ -131,6 +142,10 @@ class LiveCheck : public QObject
 		PotentialTypes m_types;
 		QVector<News> m_news;
 		QList<About> m_news_about;
+		bool m_lists_unfinished = false;
+			/// The next check of unfinishedKinds(), -1 when none is due
+		int m_next_unfinished = -1;
+		QVector<News> m_unfinished_pass, m_unfinished;
 };
 
 #endif // LIVECHECK_H

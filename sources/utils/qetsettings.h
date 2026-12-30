@@ -84,6 +84,11 @@ namespace QetSettings
 		// tells what it brought in (LiveCheck). Off by default.
 	bool checkWhileDrawing();
 	void setCheckWhileDrawing(bool check);
+		// Whether the status bar then counts what the drawing still lacks
+		// as well: open wire ends, symbols with no wire or no part number.
+		// Off by default.
+	bool listUnfinishedWhileDrawing();
+	void setListUnfinishedWhileDrawing(bool list);
 
 		// Whether a new folio takes the group and sub-group of the folio
 		// before it. Off by default.

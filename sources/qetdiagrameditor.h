@@ -135,6 +135,7 @@ class QETDiagramEditor : public QETMainWindow
 		void updateCabinetLayoutDock();
 		void setUpPartsPanelDock();
 		void fillLiveCheckMenu();
+		void fillUnfinishedMenu();
 		void setUpActions       ();
 		void setUpToolBar       ();
 		void setUpMenu          ();
@@ -448,6 +449,7 @@ class QETDiagramEditor : public QETMainWindow
 		QToolButton *m_grid_step_button = nullptr;
 		QMenu *m_layers_status_menu = nullptr;		///< Status bar: quick layer visibility toggles and settings
 		QToolButton *m_layers_status_button = nullptr;	///< Status bar: Layers button beside the selection filter
+		QToolButton *m_unfinished_button = nullptr;	///< Status bar: what the drawing still lacks (LiveCheck::unfinished()), hidden when nothing
 		QToolButton *m_live_check_button = nullptr;	///< Status bar: what the last edits brought in (LiveCheck), hidden when nothing
 		QMenu *m_selection_filter_menu = nullptr;	///< What a click, a selection rectangle and Select All pick
 		QToolButton *m_selection_filter_button = nullptr;	///< Status bar: the selection filter, with the same menu

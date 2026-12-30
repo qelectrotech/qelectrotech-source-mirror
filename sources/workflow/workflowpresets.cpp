@@ -94,6 +94,8 @@ namespace {
 			false, false, false, true},
 		{"check_panel/while_drawing",
 			false, false, true, true},
+		{"check_panel/list_unfinished",
+			false, false, false, true},
 		{"duplicate_labels/by_designation",
 			false, false, true, false},
 		{"diagrameditor/folios_listed_by_group",

@@ -863,6 +863,18 @@ namespace QetSettings
 		settings.setValue("check_panel/while_drawing", check);
 	}
 
+	bool listUnfinishedWhileDrawing()
+	{
+		QSettings settings;
+		return settings.value("check_panel/list_unfinished", false).toBool();
+	}
+
+	void setListUnfinishedWhileDrawing(bool list)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/list_unfinished", list);
+	}
+
 	/**
 	* @brief newFolioTakesPreviousGroup
 	* @return whether a new folio starts with the group and sub-group of the

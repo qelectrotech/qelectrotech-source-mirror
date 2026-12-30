@@ -261,6 +261,10 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
 	ui->m_terminals_join_strip_cb->setChecked(QetSettings::terminalsJoinStripOfLabel());
 	ui->m_check_while_drawing_cb->setChecked(QetSettings::checkWhileDrawing());
+	ui->m_list_unfinished_cb->setChecked(QetSettings::listUnfinishedWhileDrawing());
+	ui->m_list_unfinished_cb->setEnabled(ui->m_check_while_drawing_cb->isChecked());
+	connect(ui->m_check_while_drawing_cb, &QCheckBox::toggled,
+			ui->m_list_unfinished_cb, &QWidget::setEnabled);
 	{
 		using Numbers = QetSettings::SplitWireNumbers;
 		QComboBox *cb = ui->m_split_wire_numbers_cb;
@@ -744,6 +748,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());
 	QetSettings::setTerminalsJoinStripOfLabel(ui->m_terminals_join_strip_cb->isChecked());
 	QetSettings::setCheckWhileDrawing(ui->m_check_while_drawing_cb->isChecked());
+	QetSettings::setListUnfinishedWhileDrawing(ui->m_list_unfinished_cb->isChecked());
 	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(
 		ui->m_split_wire_numbers_cb->currentData().toInt()));
 	QetSettings::setCellFromDrawnHeaders(ui->m_cell_from_drawn_headers_cb->isChecked());

@@ -732,12 +732,67 @@ void QETDiagramEditor::updateLiveCheck()
 	if (check) {
 		connect(check, &LiveCheck::newsChanged, this,
 				&QETDiagramEditor::updateLiveCheck, Qt::UniqueConnection);
+		connect(check, &LiveCheck::unfinishedChanged, this,
+				&QETDiagramEditor::updateLiveCheck, Qt::UniqueConnection);
+		check->setListsUnfinished(QetSettings::listUnfinishedWhileDrawing());
 		check->setActive(on);
 	}
 	if (!m_live_check_button) return;
 	const int count = check ? int(check->news().size()) : 0;
 	m_live_check_button->setVisible(count > 0);
 	m_live_check_button->setText(tr("%n new finding(s)", nullptr, count));
+	const int left = check ? int(check->unfinished().size()) : 0;
+	m_unfinished_button->setVisible(left > 0);
+	m_unfinished_button->setText(tr("%n to finish", nullptr, left));
+}
+
+/**
+	@brief QETDiagramEditor::fillUnfinishedMenu
+	What the drawing still lacks, a submenu for each check; a click shows
+	the place on its folio
+*/
+void QETDiagramEditor::fillUnfinishedMenu()
+{
+	QMenu *menu = m_unfinished_button->menu();
+		//clear() keeps the menus inside it
+	qDeleteAll(menu->findChildren<QMenu *>(QString(), Qt::FindDirectChildrenOnly));
+	menu->clear();
+	QPointer<QETProject> project = currentProject();
+	auto *check = project
+			? project->findChild<LiveCheck *>(QString(), Qt::FindDirectChildrenOnly)
+			: nullptr;
+	if (!check) return;
+	constexpr int listed = 15;
+	for (const auto kind : LiveCheck::unfinishedKinds()) {
+		QMenu *sub = nullptr;
+		int count = 0;
+		for (const auto &one : check->unfinished()) {
+			if (one.kind != kind) continue;
+			if (!sub) sub = menu->addMenu(QString());
+			if (++count > listed) continue;
+			ProjectCheck::Place place;
+			for (const auto &p : one.finding.places)
+				if (p.canShow()) {
+					place = p;
+					break;
+				}
+			QStringList parts {one.finding.text};
+			for (const QString &part : {place.folio, place.cell})
+				if (!part.isEmpty() && !one.finding.text.contains(part)) parts << part;
+			QString text = parts.join(QStringLiteral(", "));
+			text.replace(QLatin1Char('&'), QLatin1String("&&"));
+			connect(sub->addAction(text), &QAction::triggered, this, [this, project, place]() {
+				if (project) CheckPanelDockWidget::showPlace(project, place, this);
+			});
+		}
+		if (!sub) continue;
+			//: %1 is a check, such as "Symbols with no wire", %2 how many
+		sub->setTitle(tr("%1: %2").arg(ProjectCheck::title(kind)).arg(count));
+		if (count > listed)
+			sub->addAction(tr("%n more", nullptr, count - listed))->setEnabled(false);
+	}
+	menu->addSeparator();
+	menu->addAction(m_check_project);
 }
 
 /**
@@ -1549,6 +1604,17 @@ void QETDiagramEditor::setUpActions()
 			this, &QETDiagramEditor::fillLiveCheckMenu);
 	statusBar()->addPermanentWidget(m_live_check_button);
 	m_live_check_button->hide();
+	m_unfinished_button = new QToolButton(this);
+	m_unfinished_button->setObjectName(QStringLiteral("unfinished_button"));
+	m_unfinished_button->setMenu(new QMenu(m_unfinished_button));
+	m_unfinished_button->setPopupMode(QToolButton::InstantPopup);
+	m_unfinished_button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+	m_unfinished_button->setAutoRaise(true);
+	m_unfinished_button->setToolTip(tr("What this drawing still lacks; a click lists it"));
+	connect(m_unfinished_button->menu(), &QMenu::aboutToShow,
+			this, &QETDiagramEditor::fillUnfinishedMenu);
+	statusBar()->addPermanentWidget(m_unfinished_button);
+	m_unfinished_button->hide();
 
 	m_selection_filter_button = new QToolButton(this);
 	m_selection_filter_button->setMenu(m_selection_filter_menu);
