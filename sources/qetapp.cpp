@@ -2787,31 +2787,44 @@ void QETApp::chooseWorkflow()
 
 	const QString title = tr("Workflow", "message box title");
 	const QString path = dialog.path();
-	if (!path.isEmpty() && WorkflowPresets::needsRestart(path)) {
-		if (QET::QetMessageBox::question(parent_widget, title,
-				tr("“%1” changes settings that are read when "
-				   "QElectroTech starts.\n\nQElectroTech will "
-				   "close. Start it again to use them.\n\n"
-				   "Do you want to continue?")
-				.arg(dialog.name()),
-				QMessageBox::Yes | QMessageBox::No,
-				QMessageBox::No) != QMessageBox::Yes) return;
-			//As in importConfiguration(): once every editor is closed,
-			//so that none saves its settings over the new ones
-		if (!closeEveryEditor()) return;
-		WorkflowPresets::use(path);
+	const bool restart = !path.isEmpty()
+			&& WorkflowPresets::needsRestart(path);
+
+	QStringList question{path.isEmpty()
+			? tr("“%1” will replace some of your settings.")
+			  .arg(dialog.name())
+			: tr("Your settings will be replaced with those saved "
+			     "in “%1”.").arg(dialog.name())};
+	question << (WorkflowPresets::hasMine()
+			? tr("Changes you have not saved as a workflow will be "
+			     "lost.")
+			: tr("Your current settings are first saved as “%1”, so "
+			     "that you can go back.")
+			  .arg(WorkflowPresets::mine()));
+	if (restart)
+		question << tr("QElectroTech will then close. Start it again to "
+			       "use the new settings.");
+	question << tr("Do you want to continue?");
+	if (QET::QetMessageBox::question(parent_widget, title,
+			question.join(QStringLiteral("\n\n")),
+			QMessageBox::Yes | QMessageBox::No,
+			QMessageBox::Yes) != QMessageBox::Yes) return;
+
+		//As in importConfiguration(): once every editor is closed, so
+		//that none saves its settings over the new ones
+	if (restart && !closeEveryEditor()) return;
+	const bool used = path.isEmpty() ? WorkflowPresets::use(dialog.kind())
+					 : WorkflowPresets::use(path);
+	if (!used)
+		QET::QetMessageBox::critical(restart ? nullptr : parent_widget,
+				title, tr("“%1” could not be used. Your settings "
+				"are unchanged.").arg(dialog.name()));
+	if (restart) {
 		QET::loadCustomColors();
 		qApp->quit();
-		return;
+	} else if (used) {
+		settingsChosen();
 	}
-
-	if (path.isEmpty()) WorkflowPresets::use(dialog.kind());
-	else WorkflowPresets::use(path);
-	settingsChosen();
-	QET::QetMessageBox::information(parent_widget, title,
-			tr("QElectroTech now uses “%1”.\n\nYou can still change "
-			   "any setting. Projects already open keep their own "
-			   "options.").arg(dialog.name()));
 }
 
 /**

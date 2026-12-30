@@ -182,6 +182,22 @@ private slots:
 		QCOMPARE(all(), before);
 	}
 
+	/// No copy of the user's settings, no change
+	void nothingChangesWithoutACopy()
+	{
+		QFile blocker(WorkflowPresets::folder());
+		QVERIFY(blocker.open(QIODevice::WriteOnly));
+		blocker.close();
+		set("lang", QStringLiteral("de"));
+		const auto before = all();
+		const bool used = WorkflowPresets::use(Kind::Structured);
+		const auto after = all();
+		QVERIFY(blocker.remove());
+		QVERIFY(!used);
+		QCOMPARE(after, before);
+		QVERIFY(!WorkflowPresets::use(QStringLiteral("/nowhere.conf")));
+	}
+
 	/// It is made once: what the user saved under that name stays
 	void mineIsNotReplaced()
 	{
@@ -258,18 +274,22 @@ private slots:
 
 	void names()
 	{
-		for (const char *good : {"Mine", "Client A - 2027", "v1.2"})
+		for (const char *good : {"Mine", "Client A - 2027", "v1.2", "Console"})
 			QVERIFY2(WorkflowPresets::isValidName(QLatin1String(good)), good);
-		for (const char *bad : {"", "../x", "a/b", "a\\b", "a:b", ".x", "x.", "x ", "a?"})
+		for (const char *bad : {"", "../x", "a/b", "a\\b", "a:b", ".x", "x.", "x ", "a?", "CON", "nul", "com1.x"})
 			QVERIFY2(!WorkflowPresets::isValidName(QLatin1String(bad)), bad);
 		QVERIFY(!WorkflowPresets::save(QStringLiteral("../x"), ConfigProfile::choosableParts()));
-			//A file that is no saved settings is not listed
+			//Nor is a file that could not be used or deleted listed,
+			//or one that is no saved settings
 		QVERIFY(QDir().mkpath(WorkflowPresets::folder()));
 		QFile other(WorkflowPresets::file(QStringLiteral("other")));
 		QVERIFY(other.open(QIODevice::WriteOnly));
 		other.write("[a]\nb=1\n");
 		other.close();
-		QVERIFY(WorkflowPresets::saved().isEmpty());
+		QVERIFY(WorkflowPresets::save(QStringLiteral("Good"), ConfigProfile::choosableParts()));
+		QVERIFY(QFile::copy(WorkflowPresets::file(QStringLiteral("Good")),
+				    WorkflowPresets::file(QStringLiteral("a."))));
+		QCOMPARE(WorkflowPresets::saved(), QStringList{QStringLiteral("Good")});
 	}
 
 	/// IEC here does what picking it on the New project page does

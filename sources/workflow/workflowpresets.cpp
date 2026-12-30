@@ -196,11 +196,11 @@ namespace {
 
 	/// The first time a workflow is used, the user's settings become one
 	/// too, to go back to. An ordinary one: it can be replaced or deleted.
-	void keepMine()
+	bool keepMine()
 	{
-		const QString mine = WorkflowPresets::mine();
-		if (!QFile::exists(WorkflowPresets::file(mine)))
-			WorkflowPresets::save(mine, ConfigProfile::choosableParts());
+		return WorkflowPresets::hasMine()
+			|| WorkflowPresets::save(WorkflowPresets::mine(),
+					ConfigProfile::choosableParts());
 	}
 }
 
@@ -252,10 +252,12 @@ QStringList WorkflowPresets::keys()
 /**
 	@brief WorkflowPresets::use
 	Give the settings the values of @p kind and leave all others alone
+	@return false, with nothing changed, when the user's settings cannot
+	be saved first
 */
-void WorkflowPresets::use(Kind kind)
+bool WorkflowPresets::use(Kind kind)
 {
-	keepMine();
+	if (!keepMine()) return false;
 	QSettings live;
 	for (const Row &row : rows) {
 		const QString key = QLatin1String(row.key);
@@ -269,6 +271,7 @@ void WorkflowPresets::use(Kind kind)
 	if (then.drawing_standard != before)
 		followStandard(live, then.drawing_standard == Standard::Iec);
 	refreshHelpLines(live);
+	return true;
 }
 
 /**
@@ -278,6 +281,11 @@ void WorkflowPresets::use(Kind kind)
 QString WorkflowPresets::mine()
 {
 	return QCoreApplication::translate("WorkflowPresets", "My settings");
+}
+
+bool WorkflowPresets::hasMine()
+{
+	return QFile::exists(file(mine()));
 }
 
 QString WorkflowPresets::folder()
@@ -297,7 +305,10 @@ QStringList WorkflowPresets::saved()
 			{QStringLiteral("*.conf")}, QDir::Files,
 			QDir::Name | QDir::IgnoreCase);
 	for (const QFileInfo &info : files)
-		if (ConfigProfile::isProfile(QSettings(info.filePath(),
+			//The filter takes .CONF too, which file() would not find
+		if (info.suffix() == QLatin1String("conf")
+			&& isValidName(info.completeBaseName())
+			&& ConfigProfile::isProfile(QSettings(info.filePath(),
 						       QSettings::IniFormat)))
 			names << info.completeBaseName();
 	return names;
@@ -314,8 +325,10 @@ QString WorkflowPresets::file(const QString &name)
 */
 bool WorkflowPresets::isValidName(const QString &name)
 {
-	static const QRegularExpression refused(
-			QStringLiteral("[\\\\/:*?\"<>|\\x00-\\x1f]|^[. ]|[. ]$"));
+	static const QRegularExpression refused(QStringLiteral(
+			"[\\\\/:*?\"<>|\\x00-\\x1f]|^[. ]|[. ]$"
+			"|^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\\.|$)"),
+			QRegularExpression::CaseInsensitiveOption);
 	return !name.isEmpty() && name.size() <= 100
 			&& !name.contains(refused);
 }
@@ -361,13 +374,15 @@ bool WorkflowPresets::needsRestart(const QString &path)
 /**
 	@brief WorkflowPresets::use
 	Load the settings file @p path, a workflow of the user
+	@return false, with nothing changed, when it cannot be read or the
+	user's settings cannot be saved first
 */
-void WorkflowPresets::use(const QString &path)
+bool WorkflowPresets::use(const QString &path)
 {
 	const QSettings source(path, QSettings::IniFormat);
-	if (!ConfigProfile::isProfile(source)) return;
-	keepMine();
+	if (!ConfigProfile::isProfile(source) || !keepMine()) return false;
 	QSettings live;
 	ConfigProfile::importFrom(source, live);
 	refreshHelpLines(live);
+	return true;
 }

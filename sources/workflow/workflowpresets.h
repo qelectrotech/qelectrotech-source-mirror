@@ -48,9 +48,10 @@ namespace WorkflowPresets
 		/// The settings each kind gives a value, besides the defaults
 		/// for new projects
 	QStringList keys();
-	void use(Kind kind);
+	bool use(Kind kind);
 
 	QString mine();
+	bool hasMine();
 	QString folder();
 	QStringList saved();
 	QString file(const QString &name);
@@ -59,7 +60,7 @@ namespace WorkflowPresets
 	bool remove(const QString &name);
 
 	bool needsRestart(const QString &path);
-	void use(const QString &path);
+	bool use(const QString &path);
 }
 
 #endif // WORKFLOWPRESETS_H
