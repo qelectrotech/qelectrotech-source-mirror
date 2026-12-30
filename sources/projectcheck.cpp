@@ -233,8 +233,9 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "cable: the cable core list would show it twice.");
 		case Kind::NoPartNumber:
 			return tr("Symbols the parts list holds that have no part number. Folio "
-					  "reports, junctions and symbols set to be left out of the bill "
-					  "of materials are not listed.");
+					  "reports, junctions, symbols set to be left out of the bill of "
+					  "materials and the contacts a device type brings with its part "
+					  "are not listed.");
 		case Kind::UnansweredPrompts:
 			return tr("Labels and texts of symbols, wires and folios that still hold a "
 					  "question mark or a ?name: what a macro asks for when it is placed, "
@@ -926,6 +927,9 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 	junctions drawn as terminals (BomExport::junctionFilter()) and the
 	symbols set to be excluded from the bill of materials (#785). A terminal
 	strip has no part number of its own, so its terminals are each checked.
+	A contact is left out when its device has a part number and a device
+	type: the type draws it, so it comes with that part. Without a type it
+	may be a contact block ordered apart (discussion #847).
 */
 ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 {
@@ -942,6 +946,12 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 		"AND NOT (e.type = 'terminal' AND IFNULL(ei.label, '') = '' "
 		"AND IFNULL(ei.designation, '') = '' AND IFNULL(ei.manufacturer, '') = '' "
 		"AND IFNULL(ei.ean, '') = '') "
+		"AND NOT (e.type = 'slave' AND EXISTS (SELECT 1 FROM link l "
+		"JOIN element m ON m.uuid = l.linked_uuid AND m.type = 'master' "
+		"JOIN element_info mi ON mi.element_uuid = m.uuid "
+		"WHERE l.element_uuid = e.uuid "
+		"AND TRIM(COALESCE(mi.manufacturer_reference, '')) <> '' "
+		"AND TRIM(COALESCE(mi.device_type, '')) <> '')) "
 		"ORDER BY (SELECT pos FROM diagram WHERE uuid = e.diagram_uuid), e.pos"));
 	QHash<QString, QString> names;
 	FolioTexts folios(project);

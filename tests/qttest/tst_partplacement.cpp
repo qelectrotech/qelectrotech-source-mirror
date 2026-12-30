@@ -22,6 +22,7 @@
 #include "materiallist/materiallist.h"
 #include "materiallist/materialselectiondialog.h"
 #include "materiallist/partplacement.h"
+#include "projectcheck.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetinformation.h"
@@ -71,6 +72,7 @@ class tst_partplacement : public QObject
 		void doubleClickStillEdits();
 		void symbolFirst();
 		void symbolOnThePointerIsNotSaved();
+		void contactsComeWithThePart();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelDrag();
@@ -489,6 +491,45 @@ void tst_partplacement::symbolOnThePointerIsNotSaved()
 	QCOMPARE(saved(), before + 1);
 	folio->clearEventInterface();
 	QCOMPARE(saved(), before + 1);
+}
+
+	/// The contacts a device type brings need no part number of their own;
+	/// those of a device without a type or a part are still listed (#847)
+void tst_partplacement::contactsComeWithThePart()
+{
+	Diagram *folio = QetAppTest::diagram();
+	const auto place = [folio](const QString &name, qreal x) {
+		const QList<Element *> before = placed(folio);
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://") + name), QPointF(100, 100));
+		click(folio, QPointF(x, 200));
+		folio->clearEventInterface();
+		for (Element *element : placed(folio))
+			if (!before.contains(element)) return element;
+		return static_cast<Element *>(nullptr);
+	};
+	Element *contact = place(QStringLiteral("pp_contact.elmt"), 300);
+	Element *coil = place(QStringLiteral("pp_coil.elmt"), 200);
+	QVERIFY(contact && coil);
+	contact->linkToElement(coil);
+	const auto give = [folio, coil](const QString &number, const QString &type) {
+		DiagramContext info = coil->elementInformations();
+		info.addValue(QETInformation::ELMT_MANUFACTURER_REF, number);
+		info.addValue(QETInformation::ELMT_DEVICE_TYPE, type);
+		coil->setElementInformations(info);
+		folio->project()->dataBase()->updateDB();
+		QSet<QUuid> listed;
+		for (const auto &finding : ProjectCheck::run(folio->project(),
+				ProjectCheck::Kind::NoPartNumber).findings)
+			for (const auto &place : finding.places) listed << place.element;
+		return listed;
+	};
+	QVERIFY(give(QString(), QStringLiteral("PP-CONTACTOR")).contains(contact->uuid()));
+	QVERIFY(give(QStringLiteral("CON-9"), QString()).contains(contact->uuid()));
+	const QSet<QUuid> listed = give(QStringLiteral("CON-9"), QStringLiteral("PP-CONTACTOR"));
+	QVERIFY(!listed.contains(contact->uuid()));
+	QVERIFY(!listed.contains(coil->uuid()));
+	contact->unlinkAllElements();
 }
 
 void tst_partplacement::shortcutBar()
