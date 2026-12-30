@@ -78,6 +78,8 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/ask_label_in_use",
 			false, false, false, true},
+		{"diagrameditor/ask_unknown_part",
+			false, false, false, true},
 		{"diagrameditor/terminals_join_strip_of_label",
 			false, false, false, true},
 		{"diagrameditor/ask_labels_placing_macro",

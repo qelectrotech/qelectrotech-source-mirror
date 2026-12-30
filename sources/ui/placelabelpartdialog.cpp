@@ -633,6 +633,18 @@ void PlaceLabelPartDialog::accept()
 			return;
 		}
 	}
+		//Without a line of the lists the number typed would be lost
+	if (!part().isEmpty() && m_record.values.isEmpty() && QetSettings::askUnknownPart()) {
+		if (QMessageBox::question(this, windowTitle(),
+				//: %1 is a part number
+				tr("%1 is not in the materials lists. Use this part number anyway?").arg(part()),
+				QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+			m_part->selectAll();
+			m_part->setFocus();
+			return;
+		}
+		m_record.setValue(QStringLiteral("manufacturer_reference"), part());
+	}
 	QDialog::accept();
 }
 

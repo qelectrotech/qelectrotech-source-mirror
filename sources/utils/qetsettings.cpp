@@ -371,6 +371,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_label_in_use", ask);
 	}
 
+	bool askUnknownPart()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/ask_unknown_part", false).toBool();
+	}
+
+	void setAskUnknownPart(bool ask)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/ask_unknown_part", ask);
+	}
+
 	bool terminalsJoinStripOfLabel()
 	{
 		QSettings settings;

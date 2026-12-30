@@ -22,6 +22,7 @@
 #include "ElementsCollection/elementcollectionhandler.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "ElementsCollection/elementscollectionwidget.h"
+#include "autoconnect.h"
 #include "bomexport.h"
 #include "elementdialog.h"
 #include "materiallist/materiallist.h"
@@ -107,6 +108,7 @@ class tst_partplacement : public QObject
 		void terminalsJoinTheirStrip();
 		void labelOfAnotherDeviceIsAsked();
 		void takenTerminalIsAsked();
+		void unknownPartIsAsked();
 		void contactReadsTheOtherWayRound();
 		void ordersAddUpTheParts();
 		void partOnThePanel();
@@ -128,12 +130,16 @@ class tst_partplacement : public QObject
 
 namespace
 {
-	void writeSymbol(const QString &name, const QString &link, const QString &kinds, int terminals)
+	void writeSymbol(const QString &name, const QString &link, const QString &kinds, int terminals,
+					 bool top = false)
 	{
 		QString drawn;
 		for (int i = 0 ; i < terminals ; ++i)
 			drawn += QStringLiteral("<terminal x=\"%1\" y=\"20\" orientation=\"s\" uuid=\"%2\" name=\"t%3\"/>")
 					.arg(i * 10).arg(QUuid::createUuid().toString()).arg(i);
+		if (top)
+			drawn += QStringLiteral("<terminal x=\"0\" y=\"-20\" orientation=\"n\" uuid=\"%1\" name=\"top\"/>")
+					.arg(QUuid::createUuid().toString());
 		QFile file(QETApp::customElementsDir() + QLatin1Char('/') + name + QStringLiteral(".elmt"));
 		QVERIFY(file.open(QIODevice::WriteOnly));
 		file.write(QStringLiteral(
@@ -191,6 +197,10 @@ void tst_partplacement::initTestCase()
 	writeSymbol(QStringLiteral("pp_term"), QStringLiteral("terminal"),
 				QStringLiteral("<kindInformations><kindInformation name=\"type\">generic</kindInformation>"
 							   "<kindInformation name=\"function\">generic</kindInformation></kindInformations>"), 2);
+	writeSymbol(QStringLiteral("pp_one"), QStringLiteral("simple"), QString(), 1);
+	writeSymbol(QStringLiteral("pp_through"), QStringLiteral("terminal"),
+				QStringLiteral("<kindInformations><kindInformation name=\"type\">generic</kindInformation>"
+							   "<kindInformation name=\"function\">generic</kindInformation></kindInformations>"), 1, true);
 	writeSymbol(QStringLiteral("pp_box"), QStringLiteral("simple"), QString(), 4);
 		//The contact is listed before the coil, with as many pins
 	saveType(QStringLiteral("PP-CONTACTOR"),
@@ -1135,6 +1145,50 @@ void tst_partplacement::takenTerminalIsAsked()
 		QCOMPARE(dialog.label(), answer == QMessageBox::Yes ? QStringLiteral("X1:1")
 															: QStringLiteral("X1:2"));
 	}
+}
+
+	/// A part number of no list: lost without the setting; with it No
+	/// goes back to the window, Yes gives the symbol the number
+void tst_partplacement::unknownPartIsAsked()
+{
+	QETProject project;
+	Element *box = drawnOn(project.addNewDiagram(), QStringLiteral("pp_box"), 100);
+	QVERIFY(box);
+	int asked = 0;
+	const auto ok = [&asked, box](const QString &number, QMessageBox::StandardButton answer,
+								  MaterialRecord *record) {
+		PlaceLabelPartDialog dialog(box);
+		dialog.setPart(number);
+		asked = 0;
+		QTimer timer;
+		QObject::connect(&timer, &QTimer::timeout, &timer, [&asked, answer]() {
+			if (auto *message = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+				++asked;
+				message->button(answer)->click();
+			}
+		});
+		timer.start(10);
+		dialog.accept();
+		*record = dialog.record();
+		return dialog.result() == int(QDialog::Accepted);
+	};
+	MaterialRecord record;
+	QVERIFY(ok(QStringLiteral("NEW-1"), QMessageBox::No, &record));
+	QCOMPARE(asked, 0);
+	QVERIFY(record.values.isEmpty());
+
+	QetSettings::setAskUnknownPart(true);
+	const auto off = qScopeGuard([]() {QetSettings::setAskUnknownPart(false);});
+	QVERIFY(!ok(QStringLiteral("NEW-1"), QMessageBox::No, &record));
+	QCOMPARE(asked, 1);
+	QVERIFY(ok(QStringLiteral("NOTYPE"), QMessageBox::No, &record));
+	QCOMPARE(asked, 0);
+	QVERIFY(ok(QString(), QMessageBox::No, &record));
+	QCOMPARE(asked, 0);
+	QVERIFY(ok(QStringLiteral("NEW-1"), QMessageBox::Yes, &record));
+	QCOMPARE(asked, 1);
+	box = PlaceLabelPartDialog::applyAndPush(box, QStringLiteral("B1"), record);
+	QCOMPARE(info(box, QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("NEW-1"));
 }
 
 	/// The numbers of a contact swapped by hand: 14 13 is still the

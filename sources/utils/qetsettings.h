@@ -102,6 +102,10 @@ namespace QetSettings
 		// label of another device. Off by default.
 	bool askLabelInUse();
 	void setAskLabelInUse(bool ask);
+		// Whether the Label and part window asks before it takes a part
+		// number no materials list has. Off by default.
+	bool askUnknownPart();
+	void setAskUnknownPart(bool ask);
 		// Whether a terminal given the label X1:2 when it is placed goes in
 		// the terminal strip X1, made when there is none. Off by default.
 	bool terminalsJoinStripOfLabel();
