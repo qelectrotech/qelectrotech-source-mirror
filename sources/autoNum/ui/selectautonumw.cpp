@@ -25,7 +25,9 @@
 
 #include <qeticons.h>
 
+#include <QEvent>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QToolButton>
@@ -43,6 +45,7 @@ SelectAutonumW::SelectAutonumW(int type, QWidget *parent) :
 {
 	ui->setupUi(this);
 	ui->m_comboBox->lineEdit()->setClearButtonEnabled(true);
+	ui->titles->setFixedHeight(ui->type_label->sizeHint().height());
 
 		//The add button goes under the last part, at the left; each part
 		//has its own remove and move buttons at its right. The one remove
@@ -200,9 +203,53 @@ void SelectAutonumW::insertPartRow(NumPartEditorW *part)
 
 	m_rows << r;
 	num_part_list_ << part;
+		//No field is narrower than its title, whatever the language
+	const QList<QLabel *> titles = columnTitles();
+	const QList<QWidget *> fields = part->fields();
+	for (int i = 0 ; i < fields.size() ; ++i) {
+		fields.at(i)->setMinimumWidth(qMax(fields.at(i)->minimumWidth(),
+										   titles.at(i)->sizeHint().width()));
+		fields.at(i)->installEventFilter(this);
+	}
 		//Before the add button, which stays under the last part
 	ui->editor_layout->insertWidget(ui->editor_layout->count() - 1, r.row);
 	updatePartButtons();
+}
+
+/// @return the titles of the columns, in the order of NumPartEditorW::fields()
+QList<QLabel *> SelectAutonumW::columnTitles() const
+{
+	return {ui->type_label, ui->value_label, ui->increase_label,
+			ui->modulus_label, ui->format_label};
+}
+
+/// The titles follow the fields they are over
+bool SelectAutonumW::eventFilter(QObject *object, QEvent *event)
+{
+	if (event->type() == QEvent::Move || event->type() == QEvent::Resize) {
+		placeTitles();
+	}
+	return QWidget::eventFilter(object, event);
+}
+
+/**
+	@brief SelectAutonumW::placeTitles
+	Put the title of each column over its field in the first part: the
+	widths are shared out by the layout of the part, which the titles are
+	not in.
+*/
+void SelectAutonumW::placeTitles()
+{
+	if (m_rows.isEmpty()) {
+		return;
+	}
+	const QList<QLabel *> titles = columnTitles();
+	const QList<QWidget *> fields = m_rows.first().part->fields();
+	const int left = ui->titles->mapTo(this, QPoint()).x();
+	for (int i = 0 ; i < titles.size() ; ++i) {
+		titles.at(i)->setGeometry(fields.at(i)->mapTo(this, QPoint()).x() - left, 0,
+								  fields.at(i)->width(), ui->titles->height());
+	}
 }
 
 /// Take away every part of the definition shown

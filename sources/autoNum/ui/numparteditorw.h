@@ -55,6 +55,7 @@ class NumPartEditorW : public QWidget
 				  };
 		NumerotationContext toNumContext();
 		bool isValid ();
+		QList<QWidget *> fields() const;
 		type type_;
 
 	private:

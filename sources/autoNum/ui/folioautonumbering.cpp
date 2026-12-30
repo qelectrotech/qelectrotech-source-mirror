@@ -57,8 +57,12 @@ void FolioAutonumberingW::setContext(QList <QString> autonums)
 		// Replace the list rather than append to it: this is called again
 		// whenever the project's numberings change (import, for instance),
 		// and appending gave a second copy of every name.
+		// The one chosen stays chosen.
+	const QString chosen = ui->m_autonums_cb->currentText();
 	ui->m_autonums_cb->clear();
 	foreach (QString str, autonums) { ui->m_autonums_cb->addItem(str);}
+	if (const int index = ui->m_autonums_cb->findText(chosen); index > 0)
+		ui->m_autonums_cb->setCurrentIndex(index);
 }
 
 /**

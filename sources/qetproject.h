@@ -109,6 +109,7 @@ struct GuideProperties {
 class QETProject : public QObject
 {
 		friend class AddDiagramCommand;
+		friend class NumberFoliosCommand;
 		friend class RemoveDiagramCommand;
 		Q_OBJECT
 	public :

@@ -19839,6 +19839,14 @@ Ignorées : %3</translation>
     </message>
 </context>
 <context>
+    <name>NumberFoliosCommand</name>
+    <message>
+        <location filename="../sources/autoNum/numberfolioscommand.cpp" line="110"/>
+        <source>Number sheets with %1</source>
+        <translation>Numéroter les folios avec %1</translation>
+    </message>
+</context>
+<context>
     <name>OpenWireEndsDialog</name>
     <message>
         <location filename="../sources/ui/openwireendsdialog.cpp" line="45"/>
@@ -38687,6 +38695,16 @@ qet.addText(f, &quot;Texte&quot;, 40, 40);
         <location filename="../sources/autoNum/ui/selectautonumw.ui" line="224"/>
         <source>Incrementing</source>
         <translation>Incrémentation</translation>
+    </message>
+    <message>
+        <location filename="../sources/autoNum/ui/selectautonumw.ui" line="212"/>
+        <source>Modulus</source>
+        <translation>Modulo</translation>
+    </message>
+    <message>
+        <location filename="../sources/autoNum/ui/selectautonumw.ui" line="220"/>
+        <source>Format</source>
+        <translation>Format</translation>
     </message>
     <message>
         <location filename="../sources/autoNum/ui/selectautonumw.cpp" line="62"/>
