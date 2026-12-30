@@ -192,7 +192,7 @@ class TitleBlockTemplate : public QObject {
 	void applyCellSpan(TitleBlockCell *);
 	void applyRowColNums();
 	void rowColsChanged();
-	QStringList listOfVariables() const;
+	QStringList listOfVariables(bool braced_only = false) const;
 	
 	protected:
 	void loadInformation(const QDomElement &);

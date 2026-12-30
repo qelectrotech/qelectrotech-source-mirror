@@ -30,7 +30,8 @@ namespace TitleBlockCheck
 {
 	enum class Fields {
 		Filled,  ///< the fields that must not be empty; default: every one shown
-		Same     ///< the fields with one value on every folio; default: author, file
+		         ///< but those of the revision rows
+		Same     ///< the fields with one value on every folio; default: author
 	};
 
 		/// The fields the title blocks of @p project show, in the order
@@ -40,14 +41,23 @@ namespace TitleBlockCheck
 		/// field itself when it is one of the user's own
 	QString fieldName(const QString &field);
 
+		/// Whether @p field belongs to the rows for the revisions, which
+		/// stay empty until there is one: "a-modif", "b-date", "12-rev1".
+		/// Told by the names the title blocks of QElectroTech use
+	bool isRevisionField(const QString &field);
+
 		/// The project property @p which is stored as
 	QString key(Fields which);
 		/// What @p which is until the project says otherwise; for Filled
-		/// an empty list, which stands for every field shown
+		/// an empty list, which stands for every field shown but those of
+		/// the revision rows
 	QStringList defaultFields(Fields which);
+		/// What stands in the list of fields for "check none of them", an
+		/// empty list being the default. No field has this name
+	QString noField();
 	QStringList fields(const DiagramContext &properties, Fields which);
 		/// @p properties with @p fields stored, or nothing stored when they
-		/// are the default or none
+		/// are the default or an empty list
 	DiagramContext withFields(DiagramContext properties, Fields which,
 							  const QStringList &fields);
 

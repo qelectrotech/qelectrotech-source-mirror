@@ -1942,9 +1942,12 @@ QString TitleBlockTemplate::interpreteVariables(
 /**
 	@brief TitleBlockTemplate::listOfVariables
 	Get list of variables
+	@param braced_only :
+	only those written "%{name}", whose name is certain; a bare "%name2"
+	may also be the variable "name" and a 2
 	@return The list of string with variables
 */
-QStringList TitleBlockTemplate::listOfVariables() const
+QStringList TitleBlockTemplate::listOfVariables(bool braced_only) const
 {
 	QStringList list;
 	// Match both the braced "%{name}" form and the bare "%name" form
@@ -1967,6 +1970,7 @@ QStringList TitleBlockTemplate::listOfVariables() const
 				const QRegularExpressionMatch m = it.next();
 				const QString name = m.captured(1).isEmpty()
 						? m.captured(2) : m.captured(1);
+				if (braced_only && m.captured(1).isEmpty()) continue;
 				if (!name.isEmpty() && !list.contains(name))
 					list << name;
 			}
