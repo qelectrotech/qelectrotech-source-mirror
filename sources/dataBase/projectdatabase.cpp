@@ -4350,6 +4350,13 @@ void projectDataBase::removeDrawingItem(QGraphicsItem *item)
 		disconnect(text->document(), nullptr, this, nullptr);
 	}
 
+		//Still queued since its folio was built, it wrote no row yet, but the
+		//rows read from the file are there under its uuid. Written now, they
+		//are its own and go with it; left, they put it back in a .qetdb.
+	if (!m_drawing_item_row.contains(object) && m_dirty_drawing_items.contains(object)) {
+		writeDrawingItem(object);
+	}
+
 	const QUuid row = m_drawing_item_row.value(object);
 	if (!row.isNull() && m_drawing_row_owner.value(row) == object
 		&& !drawingItemTable(object).isEmpty())

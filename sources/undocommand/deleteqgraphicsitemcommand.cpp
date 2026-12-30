@@ -146,11 +146,11 @@ DeleteQGraphicsItemCommand::DeleteQGraphicsItemCommand(
 			first_table = first_table->previousTable();
 		auto current_table = first_table;
 
-		m_table_scene_hash.insert(first_table, first_table->scene());
+		m_table_scene_hash.insert(first_table, qobject_cast<Diagram *>(first_table->scene()));
 		while (current_table->nextTable())
 		{
 			current_table = current_table->nextTable();
-			m_table_scene_hash.insert(current_table, current_table->scene());
+			m_table_scene_hash.insert(current_table, qobject_cast<Diagram *>(current_table->scene()));
 		}
 	}
 
