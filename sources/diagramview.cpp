@@ -855,6 +855,10 @@ void DiagramView::paste(const QPointF &pos, QClipboard::Mode clipboard_mode) {
 	QDomDocument document_xml;
 	if (!document_xml.setContent(text_clipboard)) return;
 
+		//Before the copies take the uuids of the originals
+	if (m_diagram->project())
+		m_diagram->project()->buildFoliosCopiedIn(document_xml.documentElement());
+
 	const bool move = CutPaste::isMove(m_diagram->project(), document_xml);
 	DiagramContent content_pasted;
 		//A cable line is not part of a DiagramContent: it comes back

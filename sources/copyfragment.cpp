@@ -21,6 +21,7 @@
 #include "cable/editcablecommand.h"
 #include "diagram.h"
 #include "diagramcontent.h"
+#include "qetproject.h"
 
 #include <QCoreApplication>
 #include <QDomElement>
@@ -45,6 +46,10 @@ CopyFragment::Lines CopyFragment::read(Diagram *diagram, QDomElement fragment,
 {
 	Lines lines;
 	if (!diagram) return lines;
+
+		//Before the copies take the uuids of the originals
+	if (diagram->project())
+		diagram->project()->buildFoliosCopiedIn(fragment);
 
 		//A copy answers to the symbols it was made of for as long as it
 		//is being read and put down, so no end of a bridge follows them

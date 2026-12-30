@@ -470,6 +470,8 @@ class projectDataBase : public QObject
 		QString prefillReport() const;
 		QSet<QUuid> foliosWithUnjoinedWires() const;
 		QSet<QUuid> folioUuidsOfElements(const QSet<QUuid> &elements) const;
+		QSet<QUuid> folioUuidsOfItems(const QSet<QUuid> &items) const;
+		void flushDrawingItems();
 		bool canEditUnbuilt(const QUuid &element) const;
 		void editUnbuiltElementInformation(const QUuid &element, DiagramContext information);
 		std::optional<DiagramContext> takeUnbuiltEdit(const QUuid &element);
@@ -721,7 +723,6 @@ class projectDataBase : public QObject
 		bool populateFromDocument(const QDomDocument &document, QString *why = nullptr);
 		bool writeDrawingItem(QObject *object);
 		void writeDrawnItem(QObject *object, const QUuid &uuid, Diagram *diagram);
-		void flushDrawingItems();
 		void forgetDrawingItem(QObject *object);
 		void bindConductorValues(QSqlQuery &query, Conductor *conductor, Diagram *diagram);
 		void watchConductor(Conductor *conductor);

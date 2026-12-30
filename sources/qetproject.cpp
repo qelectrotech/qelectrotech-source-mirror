@@ -1234,6 +1234,42 @@ void QETProject::buildFoliosHoldingSymbols(const QSet<QUuid> &symbols)
 }
 
 /**
+	@brief QETProject::buildFoliosCopiedIn
+	Build the folios not built yet (lazy folios) holding an original of
+	something in @p fragment, a copy as Diagram::toXml() writes it. To be
+	called before Diagram::fromXml() reads it: until the paste is done the
+	copies have the uuids of the originals, and the rows the project database
+	keeps under a uuid are left to the original only if it is built. Renaming
+	or removing the copy would take them, and the next .qetdb would be saved
+	without the original.
+*/
+void QETProject::buildFoliosCopiedIn(const QDomElement &fragment)
+{
+	if (!unloadedFolioCount()) {
+		return;
+	}
+	QSet<QUuid> copied;
+	for (QDomElement list = fragment.firstChildElement() ; !list.isNull() ;
+		 list = list.nextSiblingElement())
+		for (QDomElement item = list.firstChildElement() ; !item.isNull() ;
+			 item = item.nextSiblingElement()) {
+			const QUuid uuid(item.attribute(QStringLiteral("uuid")));
+			if (!uuid.isNull()) copied.insert(uuid);
+		}
+	const QSet<QUuid> folios = m_data_base.folioUuidsOfItems(copied);
+	QList<Diagram *> to_build;
+	for (Diagram *d : std::as_const(m_diagrams_list))
+		if (!d->isLoaded() && folios.contains(d->uuid()))
+			to_build << d;
+	if (!to_build.isEmpty()) {
+		buildFolios(to_build);
+			//The rows of its drawn items are queued: written now, they
+			//belong to the originals, not to whichever is written first
+		m_data_base.flushDrawingItems();
+	}
+}
+
+/**
 	@brief QETProject::symbolsOnUnbuiltFolios
 	@return the uuids of the symbols on the folios not built yet
 	(lazy folios) that building them places
