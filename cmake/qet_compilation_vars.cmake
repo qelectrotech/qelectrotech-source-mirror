@@ -824,6 +824,9 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/print/projectprintwindow.h
   ${QET_DIR}/sources/print/printdrawing.h
 
+  ${QET_DIR}/sources/workflow/workflowpresets.cpp
+  ${QET_DIR}/sources/workflow/workflowpresets.h
+
   ${QET_DIR}/sources/project/newprojectdefaults.cpp
   ${QET_DIR}/sources/project/newprojectdefaults.h
   ${QET_DIR}/sources/project/projectpropertieshandler.cpp
@@ -1269,6 +1272,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/configpage/shortcutsconfigpage.h
   ${QET_DIR}/sources/ui/configpage/shortcutbarconfigpage.cpp
   ${QET_DIR}/sources/ui/configpage/shortcutbarconfigpage.h
+  ${QET_DIR}/sources/ui/workflowdialog.cpp
+  ${QET_DIR}/sources/ui/workflowdialog.h
   ${QET_DIR}/sources/ui/customizedialog.cpp
   ${QET_DIR}/sources/ui/customizedialog.h
   ${QET_DIR}/sources/ui/configpage/toolbarcommandsconfigpage.cpp

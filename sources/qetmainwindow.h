@@ -58,6 +58,7 @@ class QETMainWindow : public QMainWindow {
 	protected:
 	QAction *configure_action_;              ///< Launch the QElectroTech configuration dialog
 	QAction *customize_action_;              ///< Launch the Customise window (toolbars, keys, gestures)
+	QAction *workflow_action_;               ///< Launch the Workflow window
 	QAction *export_config_action_;          ///< Save the settings to a file
 	QAction *import_config_action_;          ///< Replace the settings with a saved file
 	QAction *fullscreen_action_;             ///< Toggle full screen

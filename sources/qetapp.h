@@ -370,6 +370,8 @@ class QETApp : public QObject
 		void configureQET();
 		void configureQETMaterialsList();
 		void customizeQET(int tab = 0);
+			/// Settings > Workflow (discussion #2351)
+		void chooseWorkflow();
 			/// Save the settings to a file (discussion #610)
 		void exportConfiguration();
 			/// Replace the settings with a saved file, then close QElectroTech
@@ -410,6 +412,7 @@ class QETApp : public QObject
 		);
 		template <class T> void addWindowsListToMenu(QMenu *, const QList<T *> &);
 		void openConfigDialog(bool focus_materials_list);
+		void settingsChosen();
 		static int projectIdFromString(const QString &);
 		static QETProject *projectFromString(const QString &);
 };

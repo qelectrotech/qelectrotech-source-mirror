@@ -71,9 +71,8 @@ void QETMainWindow::initCommonActions()
 	configure_action_ = new QAction(QET::Icons::Configure, tr("&Configure QElectroTech"), this);
 	ShortcutManager::instance().registerAction(configure_action_, "mainwindow.configure", tr("General"), QKeySequence());
 	configure_action_ -> setStatusTip(tr("Allows to specify various parameters for QElectroTech", "status bar tip"));
-	connect(configure_action_, &QAction::triggered, [qet_app]()
+	const auto show_settings = [qet_app]()
 	{
-		qet_app->configureQET();
 #if TODO_LIST
 #	pragma message("@TODO we use reloadOldElementPanel only to keep up to ")
 #	pragma message("datethe string of the folio in the old element panel.")
@@ -91,6 +90,20 @@ void QETMainWindow::initCommonActions()
 				pv->updateAllTabsTitle();
 			}
 		}
+	};
+	connect(configure_action_, &QAction::triggered, this, [qet_app, show_settings]()
+	{
+		qet_app->configureQET();
+		show_settings();
+	});
+
+	workflow_action_ = new QAction(tr("&Workflow..."), this);
+	ShortcutManager::instance().registerAction(workflow_action_, "mainwindow.workflow", tr("General"), QKeySequence());
+	workflow_action_ -> setStatusTip(tr("Sets the options that belong together for the way you like to work", "status bar tip"));
+	connect(workflow_action_, &QAction::triggered, this, [qet_app, show_settings]()
+	{
+		qet_app->chooseWorkflow();
+		show_settings();
 	});
 
 	customize_action_ = new QAction(QET::Icons::ConfigureToolbars, tr("&Customize..."), this);
@@ -196,6 +209,7 @@ void QETMainWindow::initCommonMenus()
 	settings_menu_ -> addAction(fullscreen_action_);
 	settings_menu_ -> addAction(configure_action_);
 	settings_menu_ -> addAction(customize_action_);
+	settings_menu_ -> addAction(workflow_action_);
 	settings_menu_ -> addSeparator();
 	settings_menu_ -> addAction(export_config_action_);
 	settings_menu_ -> addAction(import_config_action_);

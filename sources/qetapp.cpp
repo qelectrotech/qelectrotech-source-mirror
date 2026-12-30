@@ -49,6 +49,7 @@
 #include "ui/configpage/toolbarsconfigpage.h"
 #include "ui/configpage/toolbarcommandsconfigpage.h"
 #include "ui/customizedialog.h"
+#include "ui/workflowdialog.h"
 #include <QTabWidget>
 #include "machine_info.h"
 #include "TerminalStrip/ui/terminalstripeditorwindow.h"
@@ -2739,6 +2740,15 @@ void QETApp::openConfigDialog(bool focus_materials_list)
 	// affiche le dialogue puis evite de le lier a un quelconque widget parent
 	cd.exec();
 	cd.setParent(nullptr, cd.windowFlags());
+	settingsChosen();
+}
+
+/**
+	@brief QETApp::settingsChosen
+	A window changed the settings: what is open follows them
+*/
+void QETApp::settingsChosen()
+{
 	emit textGridChanged();
 	for (QETDiagramEditor *editor : diagramEditors())
 		editor->updateLiveCheck();
@@ -2751,6 +2761,25 @@ void QETApp::openConfigDialog(bool focus_materials_list)
 		m_space_mouse_listener->reloadSettings();
 	}
 #endif
+}
+
+/**
+	@brief QETApp::chooseWorkflow
+	Open the Workflow window: pick a way of working, and see what it
+	changes before it is applied (discussion #2351).
+*/
+void QETApp::chooseWorkflow()
+{
+	QWidget *parent_widget = qApp->activeWindow();
+	WorkflowDialog dialog;
+		//Same reason as the configuration dialog (#527)
+	dialog.setWindowModality(Qt::ApplicationModal);
+	if (parent_widget) {
+		dialog.setParent(parent_widget, dialog.windowFlags());
+	}
+	const bool changed = dialog.exec() == QDialog::Accepted;
+	dialog.setParent(nullptr, dialog.windowFlags());
+	if (changed) settingsChosen();
 }
 
 /**

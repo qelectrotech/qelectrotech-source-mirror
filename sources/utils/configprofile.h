@@ -73,6 +73,8 @@ namespace ConfigProfile
 			|| key.endsWith(QLatin1String("/state"))
 			|| key.startsWith(QLatin1String("dialoggeometry/"))
 			|| key.contains(QLatin1String("-recentfiles/"))
+				//What Settings > Workflow puts back on this computer
+			|| key.startsWith(QLatin1String("workflow/undo/"))
 			|| key == marker_key
 			|| key == parts_key;
 	}
