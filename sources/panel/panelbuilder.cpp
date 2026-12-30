@@ -76,11 +76,15 @@ struct Rail
 	QRectF r;          ///< scene
 	double cursor = 0; ///< scene x where the next device goes
 	double room = 0;   ///< scene height a device centred on it may have
+	double up = 0;     ///< how far above its middle an off-centre one may reach
+	double down = 0;   ///< and how far below
 };
 
 	/// the horizontal DIN rails of @p layout, top to bottom, each with the
 	/// free run after what lies on it already and the room between the
-	/// parts above and below it
+	/// parts above and below it. An off-centre device may reach the next
+	/// part too, but only half way to another rail, which has devices of
+	/// its own
 QList<Rail> railsOf(const PanelLayout &layout)
 {
 	const double k = layout.mmPerUnit();
@@ -91,16 +95,25 @@ QList<Rail> railsOf(const PanelLayout &layout)
 		const QRectF r = sceneRectOf(p.shape);
 		if (r.width() < r.height()) continue;
 		double above = r.top() - plate.top(), below = plate.bottom() - r.bottom();
+		double up = above, down = below;
 		for (const PanelProfile &o : layout.profiles()) {
 			if (!o.shape || o.shape == p.shape) continue;
 			const QRectF q = sceneRectOf(o.shape);
 			if (q.right() <= r.left() || q.left() >= r.right()) continue;
-			if (q.bottom() <= r.top()) above = qMin(above, r.top() - q.bottom());
-			else if (q.top() >= r.bottom()) below = qMin(below, q.top() - r.bottom());
+			const double share = o.data.role == PanelData::DinRail && q.width() >= q.height() ? 0.5 : 1;
+			if (q.bottom() <= r.top()) {
+				above = qMin(above, r.top() - q.bottom());
+				up = qMin(up, share * (r.top() - q.bottom()));
+			} else if (q.top() >= r.bottom()) {
+				below = qMin(below, q.top() - r.bottom());
+				down = qMin(down, share * (q.top() - r.bottom()));
+			}
 		}
 		Rail rail;
 		rail.r = r;
 		rail.room = r.height() + 2 * qMin(above, below);
+		rail.up = r.height() / 2 + up;
+		rail.down = r.height() / 2 + down;
 		rail.cursor = r.left() + 5 / k;
 		for (const PanelDevice &d : layout.devices()) {
 			const QRectF dr = layout.toSceneRect(d.rect_mm);
@@ -114,14 +127,16 @@ QList<Rail> railsOf(const PanelLayout &layout)
 
 	/// the place of a device of ws x hs scene units on the first rail
 	/// with room for it: its rail axis @p axis (scene units from its top)
-	/// on the middle of the rail, else centred on the rail
+	/// on the middle of the rail, else centred on the rail, which
+	/// @p centred tells
 bool railSpot(QList<Rail> &rails, double ws, double hs, double k, QPointF *pos,
-			   double axis = 0)
+			   double axis = 0, bool *centred = nullptr)
 {
 	for (Rail &rail : rails)
 		if (rail.cursor + ws <= rail.r.right() - 2 / k && hs <= rail.room) {
-			const bool fits = axis > 0 && axis < hs && axis <= rail.room / 2
-					&& hs - axis <= rail.room / 2;
+			const bool fits = axis > 0 && axis < hs && axis <= rail.up
+					&& hs - axis <= rail.down;
+			if (centred) *centred = !fits;
 			*pos = QPointF(rail.cursor, rail.r.center().y() - (fits ? axis : hs / 2));
 			rail.cursor += ws;
 			return true;
@@ -369,7 +384,7 @@ int PanelBuilder::placeDevices(QetShapeItem *surface, const QList<Candidate> &de
 
 	auto *macro = new QUndoCommand(tr("place devices on %1").arg(layout.name()));
 	int created = 0;
-	QStringList no_size, too_big;
+	QStringList no_size, too_big, axis_unused;
 	for (const Candidate &c : devices)
 	{
 		if (c.width_mm <= 0 || c.height_mm <= 0) {no_size << c.label; continue;}
@@ -392,7 +407,8 @@ int PanelBuilder::placeDevices(QetShapeItem *surface, const QList<Candidate> &de
 		}
 		const double ws = c.width_mm / k, hs = c.height_mm / k;
 		QPointF pos;
-		if (!railSpot(rails, ws, hs, k, &pos, c.rail_axis_mm / k)) {
+		bool centred = false;
+		if (!railSpot(rails, ws, hs, k, &pos, c.rail_axis_mm / k, &centred)) {
 			if (free_pos.x() + ws > plate.right() - 20 / k) {
 				free_pos = QPointF(plate.left() + 20 / k, free_pos.y() + free_row_h + 10 / k);
 				free_row_h = 0;
@@ -400,6 +416,8 @@ int PanelBuilder::placeDevices(QetShapeItem *surface, const QList<Candidate> &de
 			pos = free_pos;
 			free_pos.rx() += ws + 10 / k;
 			free_row_h = qMax(free_row_h, hs);
+		} else if (centred && c.rail_axis_mm > 0) {
+			axis_unused << c.label;
 		}
 		if (auto *view = addDevice(d, def, c.label, pos, macro)) {
 			if (sync) PanelFootprint::bind(view, c.element);
@@ -413,6 +431,8 @@ int PanelBuilder::placeDevices(QetShapeItem *surface, const QList<Candidate> &de
 			*report << tr("Without a size, not placed: %1").arg(no_size.join(QStringLiteral(", ")));
 		if (!too_big.isEmpty())
 			*report << tr("Larger than the mounting surface, not placed: %1").arg(too_big.join(QStringLiteral(", ")));
+		if (!axis_unused.isEmpty())
+			*report << tr("Rail axis does not fit, centred on the rail: %1").arg(axis_unused.join(QStringLiteral(", ")));
 	}
 	return created;
 }

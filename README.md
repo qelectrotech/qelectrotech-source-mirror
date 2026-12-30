@@ -219,7 +219,7 @@ Cabinet layout (2D and 3D)
 The menu "Cabinet layout" draws the mounting layout of a control cabinet on an ordinary folio, to scale:
 - a mounting surface (plate, door or wall) of its real size, with its zero point and sheet thickness;
 - DIN rails (35 mm, EN 60715) and cable ducts, each with its row of fixing holes (tapped or through holes, spacing, end distance, one or two rows), or a grid of ducts and rails in one step;
-- the devices of the schematic as rectangles of their size, taken from their informations `width_mm`, `height_mm` and `depth_mm` (custom informations of the symbol) or typed in the placing dialog, put side by side on the DIN rails;
+- the devices of the schematic as rectangles of their size, taken from their informations `width_mm`, `height_mm` and `depth_mm` (custom informations of the symbol) or typed in the placing dialog, put side by side on the DIN rails, centred or, with a `rail_axis_mm` (from the top of the device to the middle of its rail clip), hung by their clip;
 - the terminal strips of the project, as long as the widths of their terminals in the terminal strip editor add up to;
 - cut-outs (round, tapped, rectangular, slot) and keep-out areas where no hole may be drilled.
 
