@@ -562,6 +562,47 @@ private slots:
 		QCOMPARE(at(bottom, 0), QStringList(QStringLiteral("P2")));
 	}
 
+		//The wires one symbol makes at once are not on the folio yet when
+		//they are numbered: each still gets a number of its own
+	void severalWiresAtOnce()
+	{
+		WireNumberPattern::setSettings(m_project, WireNumberPattern::oneCount());
+		QetSettings::setSplitWireNumbers(Numbers::FirstKeeps);
+		m_project->setAutoConductor(true);
+			//Away from the wires of the other tests
+		const qreal x = 3000;
+		Element *top = put(QStringLiteral("breaker"), {x, 100});
+		QVERIFY(top);
+		const auto numbers = [](Element *element, int first) {
+			QStringList out;
+			for (int i = 0 ; i < 3 ; ++i) out << at(element, first + i);
+			return out;
+		};
+		place(QStringLiteral("breaker"), {x, 300});
+		const QStringList given = numbers(top, 3);
+		QCOMPARE(given.size(), 3);
+		QCOMPARE(QSet<QString>(given.cbegin(), given.cend()).size(), 3);
+		QVERIFY(!given.contains(QString()) && !given.contains(QStringLiteral("_")));
+		m_diagram->undoStack().undo();
+		QCOMPARE(numbers(top, 3), QStringList());
+		m_diagram->undoStack().redo();
+		QCOMPARE(numbers(top, 3), given);
+
+			//Cut between the two: the upper halves keep their numbers
+		place(QStringLiteral("breaker"), {x, 200});
+		m_project->setAutoConductor(false);
+		QCOMPARE(numbers(top, 3), given);
+		QSet<QString> all;
+		int wires = 0;
+		for (const Conductor *c : m_diagram->conductors())
+			if (c->terminal1->scenePos().x() >= x) {
+				all << c->properties().text;
+				++wires;
+			}
+		QCOMPARE(wires, 6);
+		QCOMPARE(all.size(), 6);
+	}
+
 		//The settings page shows the choice and stores it
 	void settingsPage()
 	{

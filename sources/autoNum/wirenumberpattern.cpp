@@ -25,6 +25,7 @@
 #include "../diagramposition.h"
 #include "../qet.h"
 #include "../qetgraphicsitem/conductor.h"
+#include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/terminal.h"
 #include "../qetproject.h"
 
@@ -602,6 +603,15 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		for (Conductor *wire : drawn)
 			if (!wires.contains(wire) && folioOf(wire) == folio)
 				wires << wire;
+			//The other wires of the step being made are not on the
+			//folio yet, but hang on its terminals: their numbers
+			//are taken
+		if (!drawn_set.isEmpty())
+			for (const Element *element : folio->elements())
+				for (const Terminal *terminal : element->terminals())
+					for (Conductor *wire : terminal->conductors())
+						if (!wire->diagram() && !wires.contains(wire))
+							wires << wire;
 		std::sort(wires.begin(), wires.end(),
 			  [&s](Conductor *a, Conductor *b) {
 			return before(startOf(a, s.order), startOf(b, s.order),
