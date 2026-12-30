@@ -22,6 +22,7 @@
 #include "../projectcheck.h"
 
 #include <QString>
+#include <QVector>
 
 class QETProject;
 
@@ -58,6 +59,11 @@ namespace CheckFixes
 		/// @return what was done, empty when it could not be fixed
 	QString apply(QETProject *project, ProjectCheck::Kind kind,
 				  const ProjectCheck::Finding &finding);
+		/// Fix every finding of @p findings that has a correction, one undo
+		/// step for all.
+		/// @return how many corrections were made
+	int applyAll(QETProject *project, ProjectCheck::Kind kind,
+				 const QVector<ProjectCheck::Finding> &findings);
 }
 
 #endif // CHECKFIXES_H

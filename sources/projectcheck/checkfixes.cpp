@@ -243,3 +243,25 @@ QString CheckFixes::apply(QETProject *project, ProjectCheck::Kind kind,
 	project->undoStack()->push(command);
 	return plan.label;
 }
+
+int CheckFixes::applyAll(QETProject *project, ProjectCheck::Kind kind,
+						 const QVector<ProjectCheck::Finding> &findings)
+{
+	int done = 0;
+	for (const auto &finding : findings) {
+			//Looked for again: the ones before it took a number, or a report
+		const Plan plan = planOf(project, kind, finding);
+		if (plan.label.isEmpty() || !plan.make) continue;
+		QUndoCommand *command = plan.make();
+		if (!command) continue;
+		if (command->text().isEmpty()) command->setText(plan.label);
+		if (!done)
+			//: %1 is the name of a check, such as "Open wire ends"
+			project->undoStack()->beginMacro(QCoreApplication::translate("CheckFixes", "Fix all: %1")
+					.arg(ProjectCheck::title(kind)));
+		project->undoStack()->push(command);
+		++done;
+	}
+	if (done) project->undoStack()->endMacro();
+	return done;
+}
