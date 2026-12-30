@@ -30,6 +30,9 @@ class KColorButton : public QPushButton
 
 		QColor color() const;
 
+		bool isAlphaChannelEnabled() const;
+		void setAlphaChannelEnabled(bool enabled);
+
 	public slots:
 		void setColor(const QColor &color);
 
@@ -46,6 +49,7 @@ class KColorButton : public QPushButton
 		void updateButton();
 
 		QColor m_color;
+		bool m_alpha_channel_enabled = false;
 };
 
 #endif // QET_KCOLORBUTTON_H

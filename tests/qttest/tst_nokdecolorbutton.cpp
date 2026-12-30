@@ -17,11 +17,13 @@
 */
 #include "kcolorbutton.h"
 
+#include <QColorDialog>
 #include <QHBoxLayout>
 #include <QImage>
 #include <QPushButton>
 #include <QStyle>
 #include <QStyleFactory>
+#include <QTimer>
 #include <QtTest>
 
 #include <cmath>
@@ -32,6 +34,7 @@
 	own (sources/ui/nokde). In every style it shows its colour as it is,
 	with the name of the colour readable on it: black on a black
 	conductor's button too. Reached with Tab, it shows the keyboard focus.
+	The transparency of the colour can be chosen only where it is asked for.
 */
 class tst_nokdecolorbutton : public QObject
 {
@@ -178,6 +181,62 @@ class tst_nokdecolorbutton : public QObject
 			QVERIFY(focused != unfocused);
 			QCOMPARE(mostCommon(
 				focused.convertToFormat(QImage::Format_RGB32)), color);
+		}
+
+			//A transparent colour shows the button through it, and its
+			//name is still readable
+		void transparentColourIsReadable_data() { addRows(); }
+		void transparentColourIsReadable()
+		{
+			QFETCH(QString, style);
+			QFETCH(QColor, color);
+			for (int alpha : {0, 128}) {
+				color.setAlpha(alpha);
+				std::unique_ptr<QStyle> owner;
+				const QImage image = drawn(style, color, true, owner);
+				const QColor fill = mostCommon(image);
+				QVERIFY2(textContrast(image, fill) >= 4.5,
+					 qPrintable(QString::number(textContrast(image, fill))));
+			}
+		}
+
+			//The dialog of the button offers the transparency only when
+			//it is enabled, and the button keeps the one chosen
+		void choosesTheTransparency_data()
+		{
+			QTest::addColumn<bool>("enabled");
+			QTest::newRow("without") << false;
+			QTest::newRow("with") << true;
+		}
+		void choosesTheTransparency()
+		{
+			QFETCH(bool, enabled);
+			KColorButton button;
+			QVERIFY(!button.isAlphaChannelEnabled());
+			button.setAlphaChannelEnabled(enabled);
+			QCOMPARE(button.isAlphaChannelEnabled(), enabled);
+			button.setColor(Qt::red);
+			const QColor chosen(0, 0, 255, enabled ? 128 : 255);
+			QSignalSpy changed(&button, &KColorButton::changed);
+			bool shown = false;
+			bool offered = !enabled;
+			QTimer::singleShot(0, &button, [&] {
+				auto *dialog = qobject_cast<QColorDialog *>(
+					QApplication::activeModalWidget());
+				if (!dialog)
+					return;
+				shown = true;
+				offered = dialog->testOption(QColorDialog::ShowAlphaChannel);
+				dialog->setCurrentColor(chosen);
+				dialog->accept();
+			});
+			button.click();
+			QVERIFY(shown);
+			QCOMPARE(offered, enabled);
+			QCOMPARE(changed.count(), 1);
+			QCOMPARE(button.color(), chosen);
+			QCOMPARE(button.text(), chosen.name(
+				enabled ? QColor::HexArgb : QColor::HexRgb));
 		}
 };
 

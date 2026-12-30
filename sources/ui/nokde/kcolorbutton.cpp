@@ -81,10 +81,25 @@ void KColorButton::setColor(const QColor &color)
 	updateButton();
 }
 
+bool KColorButton::isAlphaChannelEnabled() const
+{
+	return m_alpha_channel_enabled;
+}
+
+/**
+	@brief KColorButton::setAlphaChannelEnabled
+	@param enabled : true to let the user choose how transparent the colour is
+*/
+void KColorButton::setAlphaChannelEnabled(bool enabled)
+{
+	m_alpha_channel_enabled = enabled;
+}
+
 void KColorButton::chooseColor()
 {
-	const auto selected = QColorDialog::getColor(m_color, this, QString(),
-											 QColorDialog::DontUseNativeDialog);
+	QColorDialog::ColorDialogOptions options = QColorDialog::DontUseNativeDialog;
+	options.setFlag(QColorDialog::ShowAlphaChannel, m_alpha_channel_enabled);
+	const auto selected = QColorDialog::getColor(m_color, this, QString(), options);
 	if (!selected.isValid() || selected == m_color) {
 		return;
 	}
@@ -98,7 +113,8 @@ void KColorButton::updateButton()
 {
 		//The text gives the button its size and its name for screen
 		//readers; paintEvent() draws it on the colour
-	setText(m_color.name());
+	setText(m_color.name(m_color.alpha() < 255 ? QColor::HexArgb
+						   : QColor::HexRgb));
 	update();
 }
 
@@ -127,9 +143,12 @@ void KColorButton::paintEvent(QPaintEvent *event)
 		.intersected(style()->subElementRect(
 			QStyle::SE_PushButtonFocusRect, &option, this)
 			.adjusted(1, 1, -1, -1));
+		//A transparent colour shows the button through it
+	const QColor shown = mixedColor(
+		palette().color(QPalette::Button), m_color, m_color.alphaF());
 	const QColor fill = isEnabled()
-		? m_color
-		: mixedColor(m_color,
+		? shown
+		: mixedColor(shown,
 			palette().color(QPalette::Disabled, QPalette::Button), 0.6);
 	const QColor ink = readableTextColor(fill);
 	painter.fillRect(swatch, fill);
