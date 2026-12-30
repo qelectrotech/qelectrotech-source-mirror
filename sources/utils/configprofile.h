@@ -27,11 +27,12 @@
 	Configuration profiles (discussion #610): the settings of QElectroTech
 	saved to a file, and loaded back from one.
 
-	Two kinds of keys stay out of a profile, because they describe this
-	computer rather than how the user wants QElectroTech to behave: window
-	sizes, positions and dock layouts (".../geometry", ".../state",
-	"dialoggeometry/..."), and the recent-files lists ("...-recentfiles/..."). They are not written to
-	the file, and loading a profile keeps the current ones.
+	Some keys stay out of a profile, because they describe this computer
+	rather than how the user wants QElectroTech to behave: window sizes,
+	positions and dock layouts (".../geometry", ".../state",
+	"dialoggeometry/..."), the recent-files lists ("...-recentfiles/..."),
+	the projects open at the last quit and the last folders used. They are
+	not written to the file, and loading a profile keeps the current ones.
 
 	A file can hold every other setting (a complete profile), or only some
 	parts of them (discussion #1405), for example the defaults for new
@@ -66,13 +67,43 @@ namespace ConfigProfile
 		return {Part::Controls, Part::NewProject, Part::Other};
 	}
 
+		/// True for what windows and dialogs note by themselves while they
+		/// are used: sizes, columns, folded panels, the last thing picked.
+	inline bool isUsageKey(const QString &key)
+	{
+		static const QStringList keys{
+			QStringLiteral("cable-management/cable-type-list-header"),
+			QStringLiteral("cable-management/cable-type-list-height"),
+			QStringLiteral("cable-management/cable-type-list-width"),
+			QStringLiteral("elements-collections/material-list-header"),
+			QStringLiteral("elements-collections/material-list-height"),
+			QStringLiteral("elements-collections/material-list-width"),
+			QStringLiteral("titleblocktemplateeditor/preview_width"),
+			QStringLiteral("diagrameditor/sheet_background_recent"),
+			QStringLiteral("elementeditor/image_dir"),
+			QStringLiteral("edzimport/category"),
+			QStringLiteral("macropackage/path"),
+			QStringLiteral("macropackage/target")};
+		return keys.contains(key)
+			|| key.endsWith(QLatin1String("splitter_state"))
+			|| key.endsWith(QLatin1String("/selection_filter"))
+			|| key.startsWith(QLatin1String("diagrameditor/folded_"))
+			|| key.startsWith(QLatin1String("filedialogs/last_"))
+			|| (key.contains(QLatin1String("import/"))
+				&& key.endsWith(QLatin1String("dir")));
+	}
+
 		/// True for a key that stays out of a profile (see above).
 	inline bool isLocalKey(const QString &key)
 	{
 		return key.endsWith(QLatin1String("/geometry"))
 			|| key.endsWith(QLatin1String("/state"))
 			|| key.startsWith(QLatin1String("dialoggeometry/"))
+			|| isUsageKey(key)
 			|| key.contains(QLatin1String("-recentfiles/"))
+				//Where the user is, not how QElectroTech behaves
+			|| key == QLatin1String("projects/open_at_quit")
+			|| key.startsWith(QLatin1String("projects/folio_at_quit"))
 			|| key == marker_key
 			|| key == parts_key;
 	}

@@ -108,6 +108,7 @@ class QETApp : public QObject
 		static QETProject *project(const uint &);
 		static int projectId(const QETProject *);
 		static QString configDir();
+		static QString saveWorkflow(QWidget *parent, QString name);
 			/// The user's name for revisions (#2069): the User name
 			/// setting, else systemUserName()
 		static QString userName();
@@ -370,6 +371,8 @@ class QETApp : public QObject
 		void configureQET();
 		void configureQETMaterialsList();
 		void customizeQET(int tab = 0);
+			/// Settings > Workflow (discussion #2351)
+		void chooseWorkflow();
 			/// Save the settings to a file (discussion #610)
 		void exportConfiguration();
 			/// Replace the settings with a saved file, then close QElectroTech
@@ -410,6 +413,7 @@ class QETApp : public QObject
 		);
 		template <class T> void addWindowsListToMenu(QMenu *, const QList<T *> &);
 		void openConfigDialog(bool focus_materials_list);
+		void settingsChosen();
 		static int projectIdFromString(const QString &);
 		static QETProject *projectFromString(const QString &);
 };

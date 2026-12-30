@@ -56,7 +56,11 @@ NewProjectOptionsWidget::NewProjectOptionsWidget(const NewProjectDefaults &defau
 			QETProject::drawingStandardName(defaults.drawing_standard))));
 		//Picked by the user only, not when the page shows the settings:
 		//the labels on the other tabs follow a choice, not a load
-	connect(m_drawing_standard_cb, QOverload<int>::of(&QComboBox::activated), this, [this]() {
+	connect(m_drawing_standard_cb, QOverload<int>::of(&QComboBox::activated), this,
+			[this, last = m_drawing_standard_cb->currentIndex()](int index) mutable {
+			//The one already shown, picked again, is no change
+		if (index == last) return;
+		last = index;
 		emit drawingStandardChosen(m_drawing_standard_cb->currentData().toString());
 	});
 
