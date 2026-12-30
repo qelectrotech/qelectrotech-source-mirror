@@ -442,6 +442,14 @@ void ElementsPanel::projectWasClosed(QETProject *project) {
 	if (QTreeWidgetItem *item_to_remove = itemForProject(project)) {
 		for (QTreeWidgetItem *sheet : childItems(item_to_remove, QET::Diagram, true))
 			disconnect(valueForItem<Diagram *>(sheet), nullptr, this, nullptr);
+			//Opened before the first reload of the panel, the row is not in
+			//the tree: addProject() inserts it before a title block
+			//collection which is not there yet. One of its folios can be
+			//the current item all the same, and the tree would not hear
+			//that it is freed: it would read it when the next project is
+			//added
+		if (!item_to_remove->treeWidget())
+			setCurrentItem(nullptr);
 		GenericPanel::deleteItem(item_to_remove);
 	}
 	projects_to_display_.remove(project);
