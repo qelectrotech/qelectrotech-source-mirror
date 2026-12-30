@@ -307,7 +307,8 @@ private slots:
 								 "14-dater1", "15-initr1", "11-desc-rev", "22-rev-construct"})
 			QVERIFY2(TitleBlockCheck::isRevisionField(QLatin1String(name)), name);
 		for (const char *name : {"author", "rev", "indexrev", "revision", "08-rev-finale",
-								 "09-dessin", "nom-client", "document-n", "0cart-client"})
+								 "09-dessin", "nom-client", "document-n", "0cart-client",
+								 "n-affaire", "a-modification"})
 			QVERIFY2(!TitleBlockCheck::isRevisionField(QLatin1String(name)), name);
 
 		QETProject project;

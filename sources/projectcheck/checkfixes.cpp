@@ -87,7 +87,8 @@ QString reportNumber(Element *report)
 	return number == QLatin1String("_") ? QString() : number;
 }
 
-	/// The free reports which @p report can be linked to: of the other
+	/// The reports which @p report can be linked to: free, or a star, which
+	/// takes several (@sa Element::isReportStar()), of the other
 	/// direction, on another folio, with its key. When none has it, those
 	/// with the number of its wire, unless the keys of the two say
 	/// otherwise; @p by_number says which of the two it was
@@ -101,7 +102,7 @@ QList<Element *> reportPartners(QETProject *project, Element *report, bool *by_n
 	for (Diagram *d : project->diagrams()) {
 		if (d == report->diagram()) continue;
 		for (Element *e : d->elements()) {
-			if (e->linkType() != other_type || !e->isFree()
+			if (e->linkType() != other_type || (!e->isFree() && !e->isReportStar())
 				|| !LinkElementCommand::reportsShareMedium(report, e)) continue;
 			const QString other_key = reportKey(e);
 			if (!key.isEmpty() && other_key == key) of_key << e;

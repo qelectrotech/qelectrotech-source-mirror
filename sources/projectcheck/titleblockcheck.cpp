@@ -97,7 +97,7 @@ QString TitleBlockCheck::fieldName(const QString &field)
 bool TitleBlockCheck::isRevisionField(const QString &field)
 {
 	static const QRegularExpression names(QStringLiteral(
-			"^(?:[a-z]-.+|\\d+-(?:rev\\d+|rev-construct|desc-rev|(?:des|date|init)r\\d+))$"));
+			"^(?:[a-z]-(?:date|dessine|modif|verifie)|\\d+-(?:rev\\d+|rev-construct|desc-rev|(?:des|date|init)r\\d+))$"));
 	return names.match(field).hasMatch();
 }
 

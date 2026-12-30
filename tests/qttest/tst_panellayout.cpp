@@ -1068,6 +1068,37 @@ private slots:
 			QCOMPARE(d.rect_mm.bottom(), d.designation == QStringLiteral("-K1") ? 445.0 : 460.0);
 	}
 
+		/// A device too tall to be centred on the rail is hung by its rail
+		/// axis when that fits; without one the rail has no room for it
+	void railAxisFitsWhereCentringDoesNot()
+	{
+		QetShapeItem *plate = surface();
+		profile(plate, PanelData::defaults(PanelData::DinRail), 50, 550, 400, 35);
+		const PanelData duct = PanelData::defaults(PanelData::Duct);
+		profile(plate, duct, 50, 550, 457.5, 40);   // 20 mm above the rail
+		profile(plate, duct, 50, 550, 262.5, 40);   // 100 mm below it
+
+		QList<PanelBuilder::Candidate> devices(2);
+		devices[0].label = QStringLiteral("-K1");
+		devices[0].rail_axis_mm = 30;
+		devices[1].label = QStringLiteral("-K2");
+		for (auto &device : devices) {
+			device.width_mm = 45;
+			device.height_mm = 90;
+		}
+		QStringList report;
+		PanelBuilder::placeDevices(plate, devices, &report);
+		QVERIFY2(!report.join(QString()).contains(QStringLiteral("-K1")), qPrintable(report.join(QLatin1Char('\n'))));
+		int hung = 0;
+		for (const PanelDevice &d : PanelLayout(plate).devices()) {
+			if (d.designation != QStringLiteral("-K1")) continue;
+			QCOMPARE(d.rect_mm.bottom(), 430.0);
+			QVERIFY(d.on_rail);
+			++hung;
+		}
+		QCOMPARE(hung, 1);
+	}
+
 	void screwedDeviceDrillingPattern()
 	{
 		QetShapeItem *plate = surface();
