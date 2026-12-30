@@ -23,7 +23,7 @@
 	Something copied from a folio is pasted after the project was opened
 	again, that folio not built yet (lazy folios). The copy is read under the
 	uuids of the originals: the originals must still be in the .qetdb saved
-	next, whatever becomes of the copy.
+	next, whatever becomes of the copy. The same with that folio built.
 */
 class tst_pasteunbuiltsource : public QObject
 {
@@ -135,18 +135,26 @@ private slots:
 		QTest::addColumn<QString>("format");
 		QTest::addColumn<QString>("kind");
 		QTest::addColumn<QString>("gesture");
+		QTest::addColumn<QString>("before");
 		for (const char *kind : {"text", "shape", "image", "symbol", "wire"}) {
 			for (const char *gesture : {"cancelled", "dropped", "undone", "paste here", "fragment"})
-				QTest::addRow("qetdb, %s, %s", kind, gesture) << "qetdb" << kind << gesture;
+				QTest::addRow("qetdb, %s, %s", kind, gesture) << "qetdb" << kind << gesture << "";
 		}
 			//Saved with the copy still on the mouse, as an autosave does. Not
 			//a symbol nor a wire: saved so, one of a folio built is lost too
 		for (const char *kind : {"text", "shape", "image"})
-			QTest::addRow("qetdb, %s, carried", kind) << "qetdb" << kind << "carried";
+			QTest::addRow("qetdb, %s, carried", kind) << "qetdb" << kind << "carried" << "";
 			//Whatever the project was opened from
 		for (const char *kind : {"text", "wire"})
 			for (const char *format : {"qet", "qetz"})
-				QTest::addRow("%s, %s, dropped", format, kind) << format << kind << "dropped";
+				QTest::addRow("%s, %s, dropped", format, kind) << format << kind << "dropped" << "";
+			//The folio copied from built, or shown, since the opening: its
+			//drawn items may still wait to be written
+		for (const char *before : {"built", "shown"})
+			for (const char *kind : {"text", "shape", "image"})
+				for (const char *gesture : {"cancelled", "dropped", "carried"})
+					QTest::addRow("qetdb, %s, %s, %s", kind, gesture, before)
+							<< "qetdb" << kind << gesture << before;
 	}
 
 	void theOriginalsAreSaved()
@@ -154,6 +162,7 @@ private slots:
 		QFETCH(QString, format);
 		QFETCH(QString, kind);
 		QFETCH(QString, gesture);
+		QFETCH(QString, before);
 
 		ProjectView *project_view = open(format);
 		QVERIFY(project_view);
@@ -163,6 +172,15 @@ private slots:
 		DiagramView *view = project_view->currentDiagram();
 		QVERIFY(view && view->diagram()->uuid() == m_empty);
 		QVERIFY(!source->isLoaded());
+		if (before == QLatin1String("built")) {
+			source->ensureLoaded();
+		} else if (before == QLatin1String("shown")) {
+			project_view->showDiagram(source);
+			QCoreApplication::processEvents();
+			project_view->showDiagram(view->diagram());
+			QCoreApplication::processEvents();
+			QCOMPARE(project_view->currentDiagram(), view);
+		}
 		const int unbuilt = project->unloadedFolioCount();
 		const int step = project->undoStack()->index();
 
@@ -213,7 +231,7 @@ private slots:
 
 		QCOMPARE(sourceXml(saved), m_source_xml);
 			//No other folio was built for it
-		QCOMPARE(built, 1);
+		QCOMPARE(built, before.isEmpty() ? 1 : 0);
 	}
 };
 
