@@ -29,6 +29,7 @@
 #include "reports/projectreports.h"
 #include "ui/plantslocationsdialog.h"
 #include "ui/reportsdialog.h"
+#include "utils/qetsettings.h"
 
 #include <QComboBox>
 #include <QDomDocument>
@@ -175,6 +176,39 @@ class tst_projectreports : public QObject
 		folio->addItem(conductor);
 		const auto again = ProjectReports::read(&project, ProjectReports::report(QStringLiteral("wires")));
 		QVERIFY(column(again, 4).contains(QStringLiteral("=FACTORY+CP1-X5:1")));
+	}
+
+		/// With the setting both sides of X5:1 are told apart, in each list
+	void bothSidesOfATerminal()
+	{
+		const auto clean = qScopeGuard([]() {QetSettings::setTerminalSidesInReports(false);});
+		QETProject project;
+		build(project);
+		Diagram *folio = project.folios().first();
+		Element *x = symbol(folio, QStringLiteral("X5:1"));
+		Element *k = symbol(folio, QStringLiteral("K3"));
+		Element *m = symbol(folio, QStringLiteral("M3"));
+		QVERIFY(x && k && m);
+		wire(folio, k, x, QStringLiteral("201"));
+		wire(folio, x, m, QStringLiteral("202"));
+		const auto ends = [&project](const char *id, int from, int to) {
+			const auto table = ProjectReports::read(&project, ProjectReports::report(QLatin1String(id)));
+			QStringList all{table.error};
+			for (const QStringList &row : table.rows) all << row.at(from) << row.at(to);
+			return all.join(QStringLiteral(", "));
+		};
+		const QString one = QStringLiteral("=FACTORY+CP1-X5:1:1");
+		const QString two = QStringLiteral("=FACTORY+CP1-X5:1:2");
+		QVERIFY(!ends("wires", 3, 4).contains(one));
+		QVERIFY(ends("wires", 3, 4).contains(two));
+		QetSettings::setTerminalSidesInReports(true);
+		QVERIFY(ends("wires", 3, 4).contains(one));
+		QVERIFY(ends("wires", 3, 4).contains(two));
+		QVERIFY(ends("potentials", 3, 3).contains(one));
+			//Another device's pin is as before, and every list still reads
+		QVERIFY(ends("wires", 3, 4).contains(QStringLiteral("=FACTORY+CP1-K1:2")));
+		for (const auto &report : ProjectReports::all())
+			QCOMPARE(ProjectReports::read(&project, report).error, QString());
 	}
 
 	void limitedToAPlace()

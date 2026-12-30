@@ -85,6 +85,8 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/terminals_placed_with_sides",
 			false, false, false, true},
+		{"reports/terminal_sides_shown",
+			false, false, false, true},
 		{"diagrameditor/terminals_join_strip_of_label",
 			false, false, false, true},
 		{"diagrameditor/ask_labels_placing_macro",

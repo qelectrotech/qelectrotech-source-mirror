@@ -20,6 +20,7 @@
 #include "../autoNum/assignvariables.h"
 #include "../dataBase/projectdatabase.h"
 #include "../qetproject.h"
+#include "../utils/qetsettings.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -48,13 +49,28 @@ namespace ProjectReports
 			Q_DECLARE_TR_FUNCTIONS(ProjectReports)
 		};
 
-			/// A device and its pin: =P+L-K1:13
-		QString pin(const QString &device, const QString &terminal)
+			/// A device and its pin: =P+L-K1:13. @p element is the uuid of
+			/// the symbol the pin is on
+		QString pin(const QString &device, const QString &terminal, const QString &element)
 		{
-				//A strip terminal's designation already ends with its number
+				//A strip terminal's designation already ends with its number.
+				//With the setting it is left out only when the terminal has
+				//one name for its pins: X1:2 with the pins 1 and 2 is
+				//X1:2:1 on one side and X1:2:2 on the other
+			const QString one_name = QetSettings::terminalSidesInReports()
+					? QStringLiteral(" AND (SELECT COUNT(DISTINCT pins.name) FROM terminal pins "
+									 "WHERE pins.element_uuid = %1 AND pins.name <> '') < 2").arg(element)
+					: QString();
 			return QStringLiteral("%1 || CASE WHEN COALESCE(%2, '') = '' "
-								  "OR substr(%1, -length(%2) - 1) = ':' || %2 THEN '' ELSE ':' || %2 END")
-					.arg(device, terminal);
+								  "OR (substr(%1, -length(%2) - 1) = ':' || %2%3) THEN '' ELSE ':' || %2 END")
+					.arg(device, terminal, one_name);
+		}
+
+			/// The symbol at an end of the wire of a cable core: 1 from, 2 to
+		QString coreEnd(int end)
+		{
+			return QStringLiteral("(SELECT c.terminal%1_element_uuid FROM conductor c "
+								  "WHERE c.uuid = qet_cable_cores.wire_uuid)").arg(end);
 		}
 
 		QString quoted(QString text)
@@ -195,8 +211,10 @@ namespace ProjectReports
 			r.columns = {{QStringLiteral("wire_number"), Text::tr("Wire")},
 						 {QStringLiteral("section"), Text::tr("Section")},
 						 {QStringLiteral("colour"), Text::tr("Colour")},
-						 {pin(QStringLiteral("from_structure_id"), QStringLiteral("from_terminal")), Text::tr("From")},
-						 {pin(QStringLiteral("to_structure_id"), QStringLiteral("to_terminal")), Text::tr("To")},
+						 {pin(QStringLiteral("from_structure_id"), QStringLiteral("from_terminal"),
+							  QStringLiteral("from_device_uuid")), Text::tr("From")},
+						 {pin(QStringLiteral("to_structure_id"), QStringLiteral("to_terminal"),
+							  QStringLiteral("to_device_uuid")), Text::tr("To")},
 						 {QStringLiteral("cable"), Text::tr("Cable")},
 						 {sheet(QStringLiteral("qet_wires")), Text::tr("Sheet")}};
 			list << r;
@@ -221,8 +239,10 @@ namespace ProjectReports
 				"SELECT v.wire_numbers, v.names, v.wires, v.first_folio_number, v.folios, "
 				"p.pins, COALESCE(p.count, 0) AS count "
 				"FROM temp.potential_view v LEFT JOIN pins p ON p.id = v.potential_id)")
-					.arg(pin(QStringLiteral("w.from_structure_id"), QStringLiteral("w.from_terminal")),
-						 pin(QStringLiteral("w.to_structure_id"), QStringLiteral("w.to_terminal")));
+					.arg(pin(QStringLiteral("w.from_structure_id"), QStringLiteral("w.from_terminal"),
+							 QStringLiteral("w.from_device_uuid")),
+						 pin(QStringLiteral("w.to_structure_id"), QStringLiteral("w.to_terminal"),
+							 QStringLiteral("w.to_device_uuid")));
 			r.places = {QStringLiteral("pins")};
 			r.places_inside = true;
 			r.order = QStringLiteral("first_folio_number, wire_numbers");
@@ -276,8 +296,8 @@ namespace ProjectReports
 						 {QStringLiteral("core"), Text::tr("Core")},
 						 {QStringLiteral("wire_number"), Text::tr("Wire")},
 						 {QStringLiteral("section"), Text::tr("Section")},
-						 {pin(QStringLiteral("from_structure_id"), QStringLiteral("from_terminal")), Text::tr("From")},
-						 {pin(QStringLiteral("to_structure_id"), QStringLiteral("to_terminal")), Text::tr("To")},
+						 {pin(QStringLiteral("from_structure_id"), QStringLiteral("from_terminal"), coreEnd(1)), Text::tr("From")},
+						 {pin(QStringLiteral("to_structure_id"), QStringLiteral("to_terminal"), coreEnd(2)), Text::tr("To")},
 						 {sheet(r.source), Text::tr("Sheet")},
 							//A core marked as a spare (#2043); the column is
 							//left out while the project marks none

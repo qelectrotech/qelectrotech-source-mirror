@@ -1079,6 +1079,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_terminal_sides_in_reports_cb">
+            <property name="text">
+             <string>Always show the connection point of a terminal in Reports</string>
+            </property>
+            <property name="toolTip">
+             <string>For a terminal with several named connection points, in the wire, potential and cable core lists: X1:2 is listed as X1:2:1 on one side and X1:2:2 on the other. Unchecked, the connection point is left out when it has the number of the terminal.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_terminals_join_strip_cb">
             <property name="text">
              <string>Put a terminal in the strip its label names when it is placed</string>
@@ -2968,6 +2978,7 @@
   <tabstop>m_ask_label_in_use_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>
+  <tabstop>m_terminal_sides_in_reports_cb</tabstop>
   <tabstop>m_terminals_join_strip_cb</tabstop>
   <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_list_unfinished_cb</tabstop>

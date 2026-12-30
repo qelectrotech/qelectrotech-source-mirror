@@ -407,6 +407,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/terminals_placed_with_sides", sides);
 	}
 
+	bool terminalSidesInReports()
+	{
+		QSettings settings;
+		return settings.value("reports/terminal_sides_shown", false).toBool();
+	}
+
+	void setTerminalSidesInReports(bool shown)
+	{
+		QSettings settings;
+		settings.setValue("reports/terminal_sides_shown", shown);
+	}
+
 	bool terminalsJoinStripOfLabel()
 	{
 		QSettings settings;
