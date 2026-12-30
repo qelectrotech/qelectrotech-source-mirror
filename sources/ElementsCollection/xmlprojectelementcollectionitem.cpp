@@ -250,14 +250,23 @@ void XmlProjectElementCollectionItem::setUpIcon()
 	if (!icon().isNull())
 		return;
 
+	QIcon item_icon;
 	if (isCollectionRoot())
-		setIcon(QET::Icons::ProjectFileGP);
+		item_icon = QET::Icons::ProjectFileGP;
 	else if (isDir())
-		setIcon(QET::Icons::Folder);
+		item_icon = QET::Icons::Folder;
 	else {
 		ElementsLocation loc(embeddedPath(), m_project);
-		setIcon(loc.icon());
+		item_icon = loc.icon();
 	}
+
+		// A null icon (no SVG plugin, no picture for the element) is not
+		// set: setIcon() emits dataChanged(), the tree view asks for this
+		// same icon again, and as it is still null we would come back here
+		// until the stack overflows. Same recursion as the one described in
+		// FileElementCollectionItem::setUpIcon().
+	if (!item_icon.isNull())
+		setIcon(item_icon);
 }
 
 /**
