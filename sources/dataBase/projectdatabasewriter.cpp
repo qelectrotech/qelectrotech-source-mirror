@@ -565,7 +565,8 @@ void writeDrawnItems(QDomDocument &document, QDomElement &folio, const QSqlDatab
 	flush();
 	for (const QString &tag : {QStringLiteral("inputs"), QStringLiteral("images"),
 							   QStringLiteral("shapes"), QStringLiteral("tables"),
-							   QStringLiteral("dimensions"), QStringLiteral("terminal_strip_items")})
+							   QStringLiteral("dimensions"), QStringLiteral("layout_boxes"),
+							   QStringLiteral("terminal_strip_items")})
 		if (parents.contains(tag)) folio.appendChild(parents.take(tag));
 	for (const QDomElement &other : std::as_const(parents)) folio.appendChild(other);
 }

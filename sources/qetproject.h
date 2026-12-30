@@ -379,6 +379,8 @@ class QETProject : public QObject
 		void setPlantAndLocationInherited(bool inherited);
 		bool keepsWireShapes() const;
 		void setKeepsWireShapes(bool keep);
+		bool wiresTurnAtTerminals() const;
+		void setWiresTurnAtTerminals(bool turn);
 		bool keepsWireRoutes() const;
 		void setKeepsWireRoutes(bool keep);
 			/// What the label field of a symbol shows: its label only, or
@@ -774,6 +776,7 @@ class QETProject : public QObject
 		void readContactDirectionXml(QDomDocument &xml_project);
 		void readPlantLocationXml(QDomDocument &xml_project);
 		void readWireShapesXml(QDomDocument &xml_project);
+		void readWireEndsXml(QDomDocument &xml_project);
 		void readWireRoutesXml(QDomDocument &xml_project);
 		void readDesignationDisplayXml(QDomDocument &xml_project);
 		void readDeviceTypeRulesXml(QDomDocument &xml_project);
@@ -806,6 +809,7 @@ class QETProject : public QObject
 		void writeContactDirectionXml(QDomElement &);
 		void writePlantLocationXml(QDomElement &);
 		void writeWireShapesXml(QDomElement &);
+		void writeWireEndsXml(QDomElement &);
 		void writeWireRoutesXml(QDomElement &);
 		void writeDesignationDisplayXml(QDomElement &);
 		void writeDeviceTypeRulesXml(QDomElement &);
@@ -963,6 +967,9 @@ class QETProject : public QObject
 			/// Wires routed automatically are saved with their path, see
 			/// keepsWireShapes()
 		bool m_keep_wire_shapes = false;
+			/// Wires routed automatically may turn right at a terminal, see
+			/// wiresTurnAtTerminals()
+		bool m_wires_turn_at_terminals = false;
 			/// Whether a wire someone shaped keeps its corners when one of
 			/// its symbols moves, see keepsWireRoutes()
 		bool m_keep_wire_routes = false;

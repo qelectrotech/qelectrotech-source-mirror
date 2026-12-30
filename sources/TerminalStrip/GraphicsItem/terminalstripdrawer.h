@@ -229,6 +229,17 @@ namespace TerminalStripDrawer
 			//those which go to the earth because their shield lands on
 			//no terminal at all
 		virtual ShieldedCables shieldsOf() const { return {}; }
+			/**
+				Whether the levels of a multi-level terminal are drawn
+				highest first, from the left, rather than foot first:
+				a setting of the project (Project properties > Terminal
+				plan), read at every drawing. The levels of a block are
+				then handed over in that order, and the slot a level
+				stands in is worked out from the foot of the block
+				anyway, so the foot keeps its height whatever the order
+				is.
+			*/
+		virtual bool levelsReversed() const { return false; }
 			virtual QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const = 0;
 	};
 
@@ -258,6 +269,7 @@ namespace TerminalStripDrawer
 			QString name() const override;
 			bool cableAbove(const QString &key) const override;
 			ShieldedCables shieldsOf() const override;
+			bool levelsReversed() const override;
 			QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const override;
 
 		private:

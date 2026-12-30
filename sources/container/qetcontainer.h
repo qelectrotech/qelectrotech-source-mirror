@@ -89,7 +89,10 @@ namespace QetContainer
 	void inlinePicture(QDomElement image, const QByteArray &bytes);
 
 		/// Take what QElectroTech computes out of a folio (format 4)
-	void dropComputed(QDomElement diagram, bool terminal_lists, const QSet<QString> &defined);
+	void dropComputed(QDomElement diagram, bool terminal_lists, const QSet<QString> &defined,
+					  const QSet<QString> &needed_lists);
+		/// The symbols, by uuid, whose terminal list a wire finds its ends by
+	QSet<QString> neededTerminalLists(const QDomElement &project);
 		/// The symbol definitions a project holds, by path after embed://
 	QSet<QString> embeddedDefinitions(const QDomElement &project);
 		/// true if every folio, symbol and wire has a uuid of its own

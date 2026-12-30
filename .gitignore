@@ -10,5 +10,7 @@ doc/*
 QElectroTech.tag
 !doc/doc-utils
 ui_*.h
+# CMake build folder
+/build/
 # WebAssembly build (build-aux/wasm/build_qet_wasm.sh)
 /build-wasm/

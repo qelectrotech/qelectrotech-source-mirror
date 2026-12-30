@@ -206,6 +206,19 @@ class DynamicElementTextItem : public DiagramTextItem
 		void conductorWasRemoved(Conductor *conductor);
 		void setPotentialConductor();
 		void conductorPropertiesChanged();
+			/**
+				What the field @p info_name shows: what the wire
+				this text watches says, or -- for the function,
+				when that wire says nothing of it -- what the
+				wire behind a bridge landed on the report says.
+				The other fields are read from the watched wire
+				alone, as they always were.
+			*/
+		QString valueOf(const QString &info_name) const;
+			/// Keep watching the wire behind a bridge, if any,
+			/// so the function it gives follows the drawing
+			/// (@sa valueOf)
+		void watchBridgeSource();
 		QString reportReplacedCompositeText() const;
 		QString otherReportText() const;
 		void watchStarReports();
@@ -232,6 +245,10 @@ class DynamicElementTextItem : public DiagramTextItem
 		m_master_element,
 		m_other_report;
 		QPointer <Conductor> m_watched_conductor;
+			/// The wire behind a bridge landed on the report,
+			/// for the function the watched wire leaves empty
+		QPointer <Conductor> m_bridge_source;
+		QMetaObject::Connection m_bridge_source_con;
 		QString
 		m_text,
 		m_info_name,
