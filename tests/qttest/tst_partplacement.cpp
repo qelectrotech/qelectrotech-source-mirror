@@ -70,6 +70,7 @@ class tst_partplacement : public QObject
 		void managerPlaces();
 		void doubleClickStillEdits();
 		void symbolFirst();
+		void symbolOnThePointerIsNotSaved();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelDrag();
@@ -470,6 +471,24 @@ void tst_partplacement::symbolFirst()
 	Element *nc2 = PlaceLabelPartDialog::applyAndPush(place(QStringLiteral("pp_nc.elmt")),
 			QStringLiteral("S1"), part(QStringLiteral("SWITCH")));
 	QCOMPARE(pins(nc2), QStringList({QStringLiteral("21"), QStringLiteral("22")}));
+}
+
+void tst_partplacement::symbolOnThePointerIsNotSaved()
+{
+	Diagram *folio = QetAppTest::diagram();
+	const auto saved = [folio]() {
+		return folio->toXml().documentElement().firstChildElement(QStringLiteral("elements"))
+				.childNodes().size();
+	};
+	const int before = saved();
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_no.elmt")), QPointF(300, 300));
+	QVERIFY(folio->pendingElement());
+	QCOMPARE(saved(), before);
+	click(folio, QPointF(300, 300));
+	QCOMPARE(saved(), before + 1);
+	folio->clearEventInterface();
+	QCOMPARE(saved(), before + 1);
 }
 
 void tst_partplacement::shortcutBar()
