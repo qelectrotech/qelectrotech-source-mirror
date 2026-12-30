@@ -98,6 +98,10 @@ namespace QetSettings
 		// Whether placing a master, simple or terminal symbol asks its
 		// label and its part number. Off by default.
 	bool askLabelAndPartPlacingSymbol();
+		// Whether the Label and part window asks before a symbol takes the
+		// label of another device. Off by default.
+	bool askLabelInUse();
+	void setAskLabelInUse(bool ask);
 		// Whether a terminal given the label X1:2 when it is placed goes in
 		// the terminal strip X1, made when there is none. Off by default.
 	bool terminalsJoinStripOfLabel();

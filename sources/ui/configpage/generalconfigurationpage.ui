@@ -1039,6 +1039,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_ask_label_in_use_cb">
+            <property name="text">
+             <string>Ask before a symbol takes the label of another device</string>
+            </property>
+            <property name="toolTip">
+             <string>In the Label and part window. Not asked for a symbol that belongs to the device, such as the lamp of an illuminated pushbutton. Unchecked, the label is used and the Check panel reports it.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_terminals_join_strip_cb">
             <property name="text">
              <string>Put a terminal in the strip its label names when it is placed</string>
@@ -2914,6 +2924,7 @@
   <tabstop>m_folios_by_group_cb</tabstop>
   <tabstop>m_macro_ask_labels_cb</tabstop>
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
+  <tabstop>m_ask_label_in_use_cb</tabstop>
   <tabstop>m_terminals_join_strip_cb</tabstop>
   <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>

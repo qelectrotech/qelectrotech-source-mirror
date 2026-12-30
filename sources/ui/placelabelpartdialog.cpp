@@ -598,8 +598,9 @@ void PlaceLabelPartDialog::showPart()
 }
 
 /**
-	OK: a terminal number already held in its strip is asked about; Yes
-	keeps it, No puts the next free one in the field and stays here
+	OK: a terminal number already held in its strip is asked about, and,
+	when the settings say so, a label another device has; Yes keeps it, No
+	puts the next free one in the field and stays here
 */
 void PlaceLabelPartDialog::accept()
 {
@@ -613,6 +614,21 @@ void PlaceLabelPartDialog::accept()
 				tr("Terminal %1 already exists. Use it again?").arg(text),
 				QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
 			m_label->setText(strip + QLatin1Char(':') + nextFreeTerminal(m_symbol, strip));
+			m_label->setFocus();
+			return;
+		}
+	}
+	else if (QetSettings::askLabelInUse() && labelInUse(m_symbol, text, m_record)) {
+		if (QMessageBox::question(this, windowTitle(),
+				//: %1 is a device's label, such as "K1"
+				tr("%1 is the label of another device. Use it again?").arg(text),
+				QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+			QString prefix = text;
+			while (!prefix.isEmpty() && prefix.back().isDigit()) prefix.chop(1);
+			Diagram *folio = m_symbol->diagram();
+			m_label->setText(MacroLabels::nextFree(prefix + QLatin1Char('?'),
+					MacroLabels::placeOf(folio), MacroLabels::taken(folio)));
+			m_label->selectAll();
 			m_label->setFocus();
 			return;
 		}
@@ -674,6 +690,21 @@ bool PlaceLabelPartDialog::terminalExists(Element *symbol, const QString &label)
 {
 	QString strip, number;
 	return splitTerminal(label, &strip, &number) && numbersOf(symbol, strip).contains(number);
+}
+
+/**
+	@return true if @p label is another device's: @p symbol, given
+	@p part, does not draw a part which that device still lacks. The lamp
+	of a lit button is the button's device, a second coil K1 is not.
+*/
+bool PlaceLabelPartDialog::labelInUse(Element *symbol, const QString &label,
+									  const MaterialRecord &part)
+{
+	const Element *head = deviceHead(symbol, label);
+	if (!head) return false;
+	const QString type = DeviceTypeCheck::typeNameOf(head->elementInformations());
+	const Pins pins = pinsFor(symbol, label, part);
+	return type.isEmpty() || pins.type != type || pins.part < 0;
 }
 
 /**

@@ -83,6 +83,8 @@ class PlaceLabelPartDialog : public QDialog
 		static QString resolvedLabel(Element *symbol, const QString &text);
 		static QString nextFreeTerminal(Element *symbol, const QString &strip);
 		static bool terminalExists(Element *symbol, const QString &label);
+		static bool labelInUse(Element *symbol, const QString &label,
+							   const MaterialRecord &part);
 			/// The undo step giving @p symbol @p label, the values of @p part
 			/// and its device type, and @p more in its free auxiliary
 			/// articles; nullptr if nothing changes

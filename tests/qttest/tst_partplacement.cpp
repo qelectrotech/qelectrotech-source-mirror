@@ -100,6 +100,7 @@ class tst_partplacement : public QObject
 		void anotherPartReplacesTheFirst();
 		void suggestionIsTheLineChosen();
 		void terminalsJoinTheirStrip();
+		void labelOfAnotherDeviceIsAsked();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelFollowsTheLists();
@@ -1010,6 +1011,79 @@ void tst_partplacement::terminalsJoinTheirStrip()
 	QCOMPARE(project->terminalStrip().size(), strips);
 	folio->undoStack().redo();
 	QCOMPARE(project->terminalStrip().size(), strips + 1);
+}
+
+	/// A second coil named K1 is asked about, only with the setting; No
+	/// gives the next free label. The lamp of a lit button is not asked.
+void tst_partplacement::labelOfAnotherDeviceIsAsked()
+{
+	Diagram *folio = QetAppTest::diagram();
+	const auto place = [folio](const QString &symbol, qreal x) {
+		const QList<Element *> before = placed(folio);
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://") + symbol), QPointF(100, 100));
+		click(folio, QPointF(x, 200));
+		folio->clearEventInterface();
+		for (Element *element : placed(folio))
+			if (!before.contains(element)) return element;
+		return static_cast<Element *>(nullptr);
+	};
+		//OK pressed with this label; how often it asked, and what is left
+	int asked = 0;
+	const auto ok = [&asked](Element *symbol, const QString &label, const MaterialRecord &part,
+							 QMessageBox::StandardButton answer, QString *left) {
+		PlaceLabelPartDialog dialog(symbol);
+		if (!part.values.isEmpty()) dialog.setRecord(part);
+		dialog.setLabel(label);
+		asked = 0;
+		QTimer timer;
+		QObject::connect(&timer, &QTimer::timeout, &timer, [&asked, answer]() {
+			if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+				++asked;
+				box->button(answer)->click();
+			}
+		});
+		timer.start(10);
+		dialog.accept();
+		*left = dialog.label();
+		return dialog.result() == int(QDialog::Accepted);
+	};
+	QString left;
+	Element *coil = PlaceLabelPartDialog::applyAndPush(place(QStringLiteral("pp_coil.elmt"), 200),
+			QStringLiteral("K1"), part(QStringLiteral("CON-9")));
+	QVERIFY(coil);
+	Element *second = place(QStringLiteral("pp_coil.elmt"), 300);
+	QVERIFY(ok(second, QStringLiteral("K1"), MaterialRecord(), QMessageBox::No, &left));
+	QCOMPARE(asked, 0);
+
+	QetSettings::setAskLabelInUse(true);
+	const bool taken = ok(second, QStringLiteral("K1"), MaterialRecord(), QMessageBox::No, &left);
+	const int asked_no = asked;
+	const QString offered = left;
+		//The same part again is another contactor
+	const bool meant = ok(second, QStringLiteral("K1"), part(QStringLiteral("CON-9")), QMessageBox::Yes, &left);
+	const int asked_yes = asked;
+	const bool free = ok(second, QStringLiteral("K7"), MaterialRecord(), QMessageBox::No, &left);
+	const int asked_free = asked;
+
+	MaterialRecord lit;
+	lit.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("LIT"));
+	lit.setValue(QStringLiteral("device_type"), QStringLiteral("PP-LIT"));
+	PlaceLabelPartDialog::applyAndPush(place(QStringLiteral("pp_no.elmt"), 400), QStringLiteral("S1"), lit);
+	const bool lamp = ok(place(QStringLiteral("pp_lamp.elmt"), 500), QStringLiteral("S1"),
+						 MaterialRecord(), QMessageBox::No, &left);
+	const int asked_lamp = asked;
+	QetSettings::setAskLabelInUse(false);
+
+	QCOMPARE(asked_no, 1);
+	QVERIFY(!taken);
+	QCOMPARE(offered, QStringLiteral("K2"));
+	QCOMPARE(asked_yes, 1);
+	QVERIFY(meant);
+	QCOMPARE(asked_free, 0);
+	QVERIFY(free);
+	QCOMPARE(asked_lamp, 0);
+	QVERIFY(lamp);
 }
 
 	/// A device made of three parts: each has its line in the parts list,

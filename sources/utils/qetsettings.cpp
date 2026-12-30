@@ -359,6 +359,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_labels_placing_macro", ask);
 	}
 
+	bool askLabelInUse()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/ask_label_in_use", false).toBool();
+	}
+
+	void setAskLabelInUse(bool ask)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/ask_label_in_use", ask);
+	}
+
 	bool terminalsJoinStripOfLabel()
 	{
 		QSettings settings;
