@@ -27,7 +27,12 @@
 #include "materiallist/materiallist.h"
 #include "materiallist/materialselectiondialog.h"
 #include "materiallist/partplacement.h"
+#include "panel/panelbuilder.h"
+#include "panel/panellayout.h"
 #include "projectcheck.h"
+#include "devicetype/devicetypecheck.h"
+#include "factory/elementfactory.h"
+#include "properties/terminallabel.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qfilenameedit.h"
@@ -101,6 +106,10 @@ class tst_partplacement : public QObject
 		void suggestionIsTheLineChosen();
 		void terminalsJoinTheirStrip();
 		void labelOfAnotherDeviceIsAsked();
+		void takenTerminalIsAsked();
+		void contactReadsTheOtherWayRound();
+		void ordersAddUpTheParts();
+		void partOnThePanel();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelFollowsTheLists();
@@ -132,6 +141,18 @@ namespace
 			"hotspot_x=\"10\" hotspot_y=\"20\"><uuid uuid=\"%2\"/><names><name lang=\"en\">%3</name></names>"
 			"%4<description><line x1=\"0\" y1=\"-10\" x2=\"0\" y2=\"10\"/>%5</description></definition>")
 			.arg(link, QUuid::createUuid().toString(), name, kinds, drawn).toUtf8());
+	}
+
+		/// The symbol @p name put on @p folio, of any project
+	Element *drawnOn(Diagram *folio, const QString &name, qreal x)
+	{
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("custom://%1.elmt").arg(name)), nullptr, &state);
+		if (state || !element) return nullptr;
+		folio->addItem(element);
+		element->setPos(x, 200);
+		return element;
 	}
 
 	DeviceType::Part drawn(const QString &role, const QString &kind, const QString &symbol,
@@ -1084,6 +1105,114 @@ void tst_partplacement::labelOfAnotherDeviceIsAsked()
 	QVERIFY(free);
 	QCOMPARE(asked_lamp, 0);
 	QVERIFY(lamp);
+}
+
+	/// A terminal number already used is asked about: No gives the next
+	/// free one, Yes uses it again
+void tst_partplacement::takenTerminalIsAsked()
+{
+	QETProject project;
+	Diagram *folio = project.addNewDiagram();
+	Element *first = drawnOn(folio, QStringLiteral("pp_term"), 100);
+	Element *second = drawnOn(folio, QStringLiteral("pp_term"), 200);
+	QVERIFY(first && second);
+	PlaceLabelPartDialog::applyAndPush(first, QStringLiteral("X1:1"), MaterialRecord());
+	for (const auto answer : {QMessageBox::No, QMessageBox::Yes}) {
+		PlaceLabelPartDialog dialog(second);
+		dialog.setLabel(QStringLiteral("X1:1"));
+		int asked = 0;
+		QTimer timer;
+		QObject::connect(&timer, &QTimer::timeout, &timer, [&asked, answer]() {
+			if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+				++asked;
+				box->button(answer)->click();
+			}
+		});
+		timer.start(10);
+		dialog.accept();
+		QCOMPARE(asked, 1);
+		QCOMPARE(dialog.result() == int(QDialog::Accepted), answer == QMessageBox::Yes);
+		QCOMPARE(dialog.label(), answer == QMessageBox::Yes ? QStringLiteral("X1:1")
+															: QStringLiteral("X1:2"));
+	}
+}
+
+	/// The numbers of a contact swapped by hand: 14 13 is still the
+	/// contact 13 14 of its device type
+void tst_partplacement::contactReadsTheOtherWayRound()
+{
+	QETProject project;
+	project.setFollowDeviceTypes(true);
+	project.setContactsFollowId(true);
+	Diagram *folio = project.addNewDiagram();
+	Element *coil = drawnOn(folio, QStringLiteral("pp_coil"), 100);
+	Element *contact = drawnOn(folio, QStringLiteral("pp_contact"), 200);
+	QVERIFY(coil && contact);
+	coil = PlaceLabelPartDialog::applyAndPush(coil, QStringLiteral("K1"), part(QStringLiteral("CON-9")));
+	contact = PlaceLabelPartDialog::applyAndPush(contact, QStringLiteral("K1"), MaterialRecord());
+	QCOMPARE(pins(contact), QStringList({QStringLiteral("13"), QStringLiteral("14")}));
+	QVERIFY(DeviceTypeCheck::checkDevice(coil).complete());
+
+	Terminal *one = contact->terminals().at(0), *two = contact->terminals().at(1);
+	const QString first = one->name(), second = two->name();
+	TerminalLabel label = one->label();
+	label.m_name = second;
+	contact->setTerminalLabel(one->stableUuid(), label);
+	label = two->label();
+	label.m_name = first;
+	contact->setTerminalLabel(two->stableUuid(), label);
+	QCOMPARE(one->name(), second);
+	QCOMPARE(two->name(), first);
+	QVERIFY(DeviceTypeCheck::checkDevice(coil).complete());
+}
+
+	/// Two contactors with the same accessory: two lines, two of each
+void tst_partplacement::ordersAddUpTheParts()
+{
+	QETProject project;
+	Diagram *folio = project.addNewDiagram();
+	for (int i = 1 ; i < 3 ; ++i) {
+		Element *coil = drawnOn(folio, QStringLiteral("pp_coil"), 100 * i);
+		QVERIFY(coil);
+		PlaceLabelPartDialog::applyAndPush(coil, QStringLiteral("K%1").arg(i),
+				part(QStringLiteral("CON-9")), nullptr, {part(QStringLiteral("NOTYPE"))});
+	}
+	project.dataBase()->updateDB();
+	QSqlQuery query = project.dataBase()->newQuery(BomExport::groupedQuery());
+	QStringList lines;
+	while (query.next())
+		lines << query.value(QStringLiteral("part_number")).toString() + QLatin1Char('|')
+				+ query.value(QStringLiteral("quantity")).toString();
+	lines.sort();
+	QCOMPARE(lines, QStringList({QStringLiteral("CON-9|2"), QStringLiteral("NOTYPE|2")}));
+}
+
+	/// A device of the schematic, given a part with a size, is offered for
+	/// the panel until it is there, as a box of that size
+void tst_partplacement::partOnThePanel()
+{
+	QETProject project;
+	Diagram *folio = project.addNewDiagram();
+	Diagram *panel = project.addNewDiagram();
+	MaterialRecord sized = part(QStringLiteral("CON-9"));
+	sized.setValue(QStringLiteral("width"), QStringLiteral("45"));
+	sized.setValue(QStringLiteral("height"), QStringLiteral("80"));
+	Element *coil = drawnOn(folio, QStringLiteral("pp_coil"), 100);
+	QVERIFY(coil);
+	PlaceLabelPartDialog::applyAndPush(coil, QStringLiteral("K1"), sized);
+	PanelData data = PanelData::defaults(PanelData::Surface);
+	data.mm_per_unit = 1;
+	QetShapeItem *plate = PanelBuilder::addSurface(panel, 600, 800, data);
+	QVERIFY(plate);
+	const auto devices = PanelBuilder::candidates(panel);
+	QCOMPARE(devices.size(), 1);
+	QCOMPARE(devices.first().label, QStringLiteral("K1"));
+	QVERIFY(!devices.first().placed);
+	QCOMPARE(PanelBuilder::placeDevices(plate, devices), 1);
+	QVERIFY(PanelBuilder::candidates(panel).first().placed);
+	const auto on_panel = PanelLayout(plate).devices();
+	QCOMPARE(on_panel.size(), 1);
+	QCOMPARE(on_panel.first().rect_mm.size(), QSizeF(45, 80));
 }
 
 	/// A device made of three parts: each has its line in the parts list,
