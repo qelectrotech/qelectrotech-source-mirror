@@ -35,6 +35,7 @@
 #include <projectcheck/titleblockcheck.h>
 #include <undocommand/keepwireroutescommand.h>
 #include <undocommand/reportlinkkeycommand.h>
+#include <undocommand/wiresturnatterminalscommand.h>
 #include <wiringrules.h>
 #include <ui/wiringruleswarning.h>
 #include <qetgraphicsitem/conductor.h>
@@ -330,6 +331,12 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> wiresTurnAtTerminals() != m_wires_turn_at_terminals_cb -> isChecked()) {
+		m_project -> undoStack() -> push(new WiresTurnAtTerminalsCommand(
+				m_project, m_wires_turn_at_terminals_cb -> isChecked()));
+		modified_project = true;
+	}
+
 	if (m_project -> keepsWireRoutes() != m_keep_wire_routes_cb -> isChecked()) {
 		m_project -> undoStack() -> push(new KeepWireRoutesCommand(
 				m_project, m_keep_wire_routes_cb -> isChecked()));
@@ -530,6 +537,18 @@ void ProjectMainConfigPage::initWidgets()
 										   "conductors draws the selected wires again with this version. Uncheck to save such wires as their two ends only, as "
 										   "before: each version then draws them its own way.",
 										   "tooltip"));
+
+		//Wires routed automatically without the step out of a terminal
+	m_wires_turn_at_terminals_cb = new QCheckBox(tr("Disable wires automatically extending from terminals",
+													"checkbox label"));
+	m_wires_turn_at_terminals_cb -> setObjectName(QStringLiteral("wiresTurnAtTerminals"));
+	m_wires_turn_at_terminals_cb -> setToolTip(tr("A wire drawn automatically can turn at the terminal itself, "
+												  "instead of first running one grid step straight out of it. "
+												  "Two terminals side by side are then joined by a straight line. "
+												  "A wire that would cross its own symbol still goes round it. "
+												  "Changing this setting redraws the wires of the project, except "
+												  "those you reshaped.",
+												  "tooltip"));
 
 		//Wires someone shaped, when one of their symbols moves
 	m_keep_wire_routes_cb = new QCheckBox(tr("Keep the route of a wire when a symbol moves",
@@ -919,6 +938,7 @@ void ProjectMainConfigPage::initLayout()
 	wire_hops_layout0 -> addStretch();
 	main_layout0 -> addLayout(wire_hops_layout0);
 	main_layout0 -> addWidget(m_keep_wire_shapes_cb);
+	main_layout0 -> addWidget(m_wires_turn_at_terminals_cb);
 	main_layout0 -> addWidget(m_keep_wire_routes_cb);
 	main_layout0 -> addSpacing(10);
 
@@ -1141,6 +1161,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_contacts_iec_cb -> setChecked(m_project -> contactsIecWay());
 	m_plant_location_cb -> setChecked(m_project -> plantAndLocationInherited());
 	m_keep_wire_shapes_cb -> setChecked(m_project -> keepsWireShapes());
+	m_wires_turn_at_terminals_cb -> setChecked(m_project -> wiresTurnAtTerminals());
 	m_keep_wire_routes_cb -> setChecked(m_project -> keepsWireRoutes());
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
@@ -1281,6 +1302,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_contacts_iec_cb -> setDisabled(is_read_only);
 	m_plant_location_cb -> setDisabled(is_read_only);
 	m_keep_wire_shapes_cb -> setDisabled(is_read_only);
+	m_wires_turn_at_terminals_cb -> setDisabled(is_read_only);
 	m_keep_wire_routes_cb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);

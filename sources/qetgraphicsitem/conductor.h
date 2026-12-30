@@ -99,6 +99,7 @@ class Conductor : public QGraphicsObject
 		void newUuid();	//create new uuid for this conductor
 		void setUuid(const QUuid &uuid);	//saved from now on
 		void updatePath(const QRectF & = QRectF());
+		void routeAgain();
 		void translateRoute(const QPointF &movement);
 		void takeRoute();
 		void restoreProfiles(const ConductorProfilesGroup &profiles);
@@ -382,7 +383,8 @@ class Conductor : public QGraphicsObject
 		const ConductorProfile *keptRoute() const;
 		void applyKeptRoute();
 		void followRoute(const ConductorProfile &route);
-		void generateConductorPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation);
+		void generateConductorPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation, bool go_round = false);
+		bool turnsAtTerminals() const;
 		void updateConductorPath(const QPointF &, Qet::Orientation, const QPointF &, Qet::Orientation);
 		uint segmentsCount(QET::ConductorSegmentType = QET::Both) const;
 		QList<QPointF> segmentsToPoints() const;

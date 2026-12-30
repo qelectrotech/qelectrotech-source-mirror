@@ -266,6 +266,48 @@ QSet<QString> QetContainer::embeddedDefinitions(const QDomElement &project)
 }
 
 /**
+	@brief QetContainer::neededTerminalLists
+	A wire names each of its ends by the uuids of the symbol and of the
+	terminal, but an end on a terminal without a uuid by the number this
+	terminal has in the symbol's list of terminals (Conductor::toXml()).
+	Such a terminal is one of a symbol drawn before terminals had uuids and
+	placed since the project was opened: opening gives them all one.
+	Without the list the wire finds no terminal and is lost.
+	To be asked before QetContainerDb::extract(), which takes the ends of
+	the wires out of the folios.
+	@return the uuids of the symbols of @p project a wire names a terminal
+	of by its number
+*/
+QSet<QString> QetContainer::neededTerminalLists(const QDomElement &project)
+{
+	QSet<QString> symbols;
+	for (const QDomElement &diagram : childElements(project, QStringLiteral("diagram")))
+	{
+			//Each folio numbers its terminals from 0
+		QSet<int> numbers;
+		for (const QDomElement &list : childElements(diagram, QStringLiteral("conductors")))
+			for (const QDomElement &wire : childElements(list, QStringLiteral("conductor")))
+				for (const char *end : {"1", "2"}) {
+					if (wire.hasAttribute(QStringLiteral("element") + QLatin1String(end)))
+						continue;
+					bool ok = false;
+					const int number = wire.attribute(QStringLiteral("terminal")
+													  + QLatin1String(end)).toInt(&ok);
+					if (ok) numbers.insert(number);
+				}
+		if (numbers.isEmpty())
+			continue;
+		for (const QDomElement &list : childElements(diagram, QStringLiteral("elements")))
+			for (const QDomElement &element : childElements(list, QStringLiteral("element")))
+				for (const QDomElement &terminals : childElements(element, QStringLiteral("terminals")))
+					for (const QDomElement &terminal : childElements(terminals, QStringLiteral("terminal")))
+						if (numbers.contains(terminal.attribute(QStringLiteral("id")).toInt()))
+							symbols.insert(element.attribute(QStringLiteral("uuid")));
+	}
+	return symbols;
+}
+
+/**
 	@brief QetContainer::dropComputed
 	Take out of the folio @p diagram what QElectroTech computes when it
 	builds the folio (stage D3c): a wire's description of
@@ -275,14 +317,17 @@ QSet<QString> QetContainer::embeddedDefinitions(const QDomElement &project)
 	@p terminal_lists, when every symbol has a uuid of its own -- a symbol's
 	list of its terminals. Checked on 342 projects: opened and saved, each
 	comes back as it was, but the terminal lists of a file whose symbols
-	share a uuid (F100), where wires find their ends by them.
+	share a uuid (F100), where wires find their ends by them. So do the
+	wires on the symbols @p needed_lists (neededTerminalLists()), which
+	keep their list.
 	Nothing is taken from a symbol whose definition is not among
 	@p defined (embeddedDefinitions()), nor from a wire ending on one:
 	QElectroTech cannot build that symbol, keeps it as read and saves it
 	back (F127), so nothing of it would be computed again.
 */
 void QetContainer::dropComputed(QDomElement diagram, bool terminal_lists,
-								const QSet<QString> &defined)
+								const QSet<QString> &defined,
+								const QSet<QString> &needed_lists)
 {
 	QSet<QString> undefined;
 	for (const QDomElement &list : childElements(diagram, QStringLiteral("elements")))
@@ -307,9 +352,10 @@ void QetContainer::dropComputed(QDomElement diagram, bool terminal_lists,
 	{
 		for (QDomElement element : childElements(list, QStringLiteral("element")))
 		{
-			if (undefined.contains(element.attribute(QStringLiteral("uuid"))))
+			const QString uuid = element.attribute(QStringLiteral("uuid"));
+			if (undefined.contains(uuid))
 				continue;
-			if (terminal_lists)
+			if (terminal_lists && !needed_lists.contains(uuid))
 				for (QDomElement terminals : childElements(element, QStringLiteral("terminals")))
 					removeElement(terminals);
 			for (QDomElement texts : childElements(element, QStringLiteral("dynamic_texts")))
@@ -372,6 +418,8 @@ QList<QetZip::Entry> QetContainer::split(const QDomDocument &project, const QStr
 				return {};
 			}
 	}
+		//Before the ends of the wires go into the database
+	const QSet<QString> needed_lists = neededTerminalLists(root);
 	const QByteArray database = QetContainerDb::extract(
 				root, error, kept_from.value(QStringLiteral("project.sqlite")));
 	if (database.isEmpty())
@@ -386,7 +434,7 @@ QList<QetZip::Entry> QetContainer::split(const QDomDocument &project, const QStr
 	const bool own_uuids = ownUuids(root);
 	const QSet<QString> defined = embeddedDefinitions(root);
 	for (QDomElement diagram : childElements(root, QStringLiteral("diagram")))
-		dropComputed(diagram, own_uuids, defined);
+		dropComputed(diagram, own_uuids, defined, needed_lists);
 
 		//The parts of the folios, in the order of the folios whether they
 		//were kept as they were or built: which folios were built must not

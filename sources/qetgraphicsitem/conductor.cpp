@@ -255,6 +255,23 @@ void Conductor::updatePath(const QRectF &rect) {
 }
 
 /**
+	@brief Conductor::routeAgain
+	Route this wire again, as when the way the project routes its wires
+	changes: a path saved with the project was routed the former way and is
+	forgotten. A wire reshaped by hand is left as it is.
+*/
+void Conductor::routeAgain()
+{
+		//As updatePath() routes it: a shape for its symbols standing another
+		//way does not count, except in a project whose wires keep their route
+	if (modified_path
+			&& (keepsRoute() || !conductor_profiles[currentPathType()].isNull()))
+		return;
+	forgetRoutedPath();
+	updatePath();
+}
+
+/**
 	@brief Conductor::keepsRoute
 	@return true in a project whose wires keep their route when a symbol
 	moves (QETProject::keepsWireRoutes())
@@ -558,13 +575,45 @@ QHash<ConductorSegmentProfile *, qreal> Conductor::shareOffsetBetweenSegments(
 }
 
 /**
+	@brief Conductor::turnsAtTerminals
+	@return true if the project lets a wire turn right at a terminal
+	(QETProject::wiresTurnAtTerminals()). A wire is routed as soon as it is
+	made, before it is on a folio: its terminals then tell the project.
+*/
+bool Conductor::turnsAtTerminals() const
+{
+	Diagram *dia = diagram();
+	if (!dia) dia = terminal1 -> diagram();
+	if (!dia) dia = terminal2 -> diagram();
+	return dia && dia -> project() && dia -> project() -> wiresTurnAtTerminals();
+}
+
+namespace {
+		/// Whether a wire that leaves a terminal by @p inward goes against
+		/// the way the terminal faces: back through its symbol. Less than a
+		/// pixel does not show.
+	bool goesBackwards(const QPointF &inward, Qet::Orientation facing)
+	{
+		switch (facing) {
+			case Qet::North: return inward.y() > 1;
+			case Qet::East:  return inward.x() < -1;
+			case Qet::South: return inward.y() < -1;
+			case Qet::West:  return inward.x() > 1;
+		}
+		return false;
+	}
+}
+
+/**
 	Calcule un trajet "par defaut" pour le conducteur
 	@param p1 Coordonnees du point d'amarrage de la borne 1
 	@param o1 Orientation de la borne 1
 	@param p2 Coordonnees du point d'amarrage de la borne 2
 	@param o2 Orientation de la borne 2
+	@param go_round true to run straight out of each terminal even if the
+	project lets wires turn right there
 */
-void Conductor::generateConductorPath(const QPointF &p1, Qet::Orientation o1, const QPointF &p2, Qet::Orientation o2) {
+void Conductor::generateConductorPath(const QPointF &p1, Qet::Orientation o1, const QPointF &p2, Qet::Orientation o2, bool go_round) {
 	if (useRoutedPath(p1, o1, p2, o2)) return;
 	m_routed_path = false;
 	QPointF sp1, sp2, depart, newp1, newp2, arrivee, depart0, arrivee0;
@@ -578,8 +627,10 @@ void Conductor::generateConductorPath(const QPointF &p1, Qet::Orientation o1, co
 	sp2 = mapFromScene(p2);
 
 	// prolonge les bornes
-	newp1 = extendTerminal(sp1, o1);
-	newp2 = extendTerminal(sp2, o2);
+	// extend the terminals, unless the project lets wires turn right there
+	const bool turns_at_terminals = !go_round && turnsAtTerminals();
+	newp1 = turns_at_terminals ? sp1 : extendTerminal(sp1, o1);
+	newp2 = turns_at_terminals ? sp2 : extendTerminal(sp2, o2);
 
 	const bool vertical = o1 == Qet::North || o1 == Qet::South;
 	const bool aligned = vertical ? sp1.x() == sp2.x() : sp1.y() == sp2.y();
@@ -721,6 +772,38 @@ void Conductor::generateConductorPath(const QPointF &p1, Qet::Orientation o1, co
 		QList<QPointF> points2;
 		for (int i = points.size() - 1 ; i >= 0 ; -- i) points2 << points.at(i);
 		points = points2;
+	}
+
+	if (turns_at_terminals) {
+		// The first and last segments, which a drag holds fixed, have no
+		// length here. Keep only the corners between them: a point in line
+		// with the ones beside it would give an editing handle that moves
+		// nothing, or two handles on the same straight run.
+		for (int i = points.size() - 3 ; i > 1 ; -- i) {
+			const QPointF before = points.at(i - 1);
+			const QPointF at     = points.at(i);
+			const QPointF after  = points.at(i + 1);
+			if ((before.x() == at.x() && at.x() == after.x()) ||
+				(before.y() == at.y() && at.y() == after.y()))
+				points.removeAt(i);
+		}
+		// No bridge was made for two terminals less than a pixel out of
+		// line: a corner keeps every segment horizontal or vertical.
+		if (points.size() == 4 &&
+			points.at(1).x() != points.at(2).x() &&
+			points.at(1).y() != points.at(2).y())
+			points.insert(2, QPointF(points.at(2).x(), points.at(1).y()));
+
+		// A wire that would go back through the symbol of one of its
+		// terminals runs straight out of them first, to go round it.
+		QPointF end, inward;
+		if ((ConductorEndLabels::endOf(points, true, &end, &inward) &&
+			 goesBackwards(inward, o1)) ||
+			(ConductorEndLabels::endOf(points, false, &end, &inward) &&
+			 goesBackwards(inward, o2))) {
+			generateConductorPath(p1, o1, p2, o2, true);
+			return;
+		}
 	}
 
 	pointsToSegments(points);

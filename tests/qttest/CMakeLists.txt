@@ -3362,12 +3362,20 @@ endif()
 # sticking out of the terminal it was dragged level with or past.
 qet_add_app_test(tst_conductorstub tst_conductorstub.cpp)
 
+# The project setting that lets a wire turn right at a terminal, without the
+# straight piece out of it: routing, editing, saving, the project page.
+qet_add_app_test(tst_wireends tst_wireends.cpp)
+
 # Roadmap item 8: a wire routed automatically saved with its path (<routed>),
 # drawn as saved while its ends are the same, routed again on a move or reset.
 qet_add_app_test(tst_routedwirepath tst_routedwirepath.cpp)
 # The project setting that keeps the corners of a shaped wire when a symbol
 # moves (WireRoute): drag, undo, cancel, reopen, switch on and off.
 qet_add_app_test(tst_wireroutes tst_wireroutes.cpp)
+
+# A wire on terminals without a uuid, saved by their number, comes back from a
+# .qetz as from a .qet: the lists of terminals it needs stay in the folio.
+qet_add_app_test(tst_terminalswithoutuuid tst_terminalswithoutuuid.cpp)
 
 # Distribute horizontally / vertically (#1069 stage 3) on a real folio.
 qet_add_app_test(tst_aligndistribute tst_aligndistribute.cpp)
