@@ -482,8 +482,7 @@ class tst_projectcheck : public QObject
 			CheckPanelDockWidget panel;
 			panel.setProject(&project);
 			panel.run();
-			const int check = int(ProjectCheck::kinds().indexOf(ProjectCheck::Kind::OpenWireEnds));
-			QTreeWidgetItem *finding = panel.tree()->topLevelItem(check)->child(row);
+			QTreeWidgetItem *finding = panel.checkRow(ProjectCheck::Kind::OpenWireEnds)->child(row);
 			QVERIFY(finding);
 			for (Diagram *diagram : project.diagrams()) diagram->clearSelection();
 			QVERIFY(panel.showRow(finding));
@@ -582,8 +581,7 @@ class tst_projectcheck : public QObject
 			CheckPanelDockWidget panel;
 			panel.setProject(&project);
 			panel.run();
-			const int check = int(ProjectCheck::kinds().indexOf(ProjectCheck::Kind::UnwiredSymbols));
-			QTreeWidgetItem *finding = panel.tree()->topLevelItem(check)->child(row);
+			QTreeWidgetItem *finding = panel.checkRow(ProjectCheck::Kind::UnwiredSymbols)->child(row);
 			QVERIFY(finding);
 			QVERIFY(!finding->text(1).isEmpty());
 			QVERIFY(panel.showRow(finding));
@@ -654,11 +652,10 @@ class tst_projectcheck : public QObject
 			panel.setProject(&project);
 			QCOMPARE(panel.tree()->topLevelItemCount(), 0);
 			panel.run();
-			QCOMPARE(panel.tree()->topLevelItemCount(), int(ProjectCheck::kinds().size()));
+			for (auto kind : ProjectCheck::kinds()) QVERIFY(panel.checkRow(kind));
 			QVERIFY(panel.findingCount() >= overLimit(project, 1));
 
-			const int wires_row = int(ProjectCheck::kinds().indexOf(ProjectCheck::Kind::WiresPerTerminal));
-			QTreeWidgetItem *check = panel.tree()->topLevelItem(wires_row);
+			QTreeWidgetItem *check = panel.checkRow(ProjectCheck::Kind::WiresPerTerminal);
 			QVERIFY(check->childCount() > 0);
 			QTreeWidgetItem *finding = check->child(0);
 			QVERIFY(!finding->text(1).isEmpty());
@@ -673,6 +670,89 @@ class tst_projectcheck : public QObject
 			panel.setProject(nullptr);
 			QCOMPARE(panel.tree()->topLevelItemCount(), 0);
 			QCOMPARE(panel.findingCount(), 0);
+		}
+
+		/// Only the checks with something to say are in the list, closed,
+		/// those with findings first; the others are in one closed row at the end.
+		/// A check moves when its findings are accepted, listed again or
+		/// switched off, and a group opened stays open in the next run
+		void panelListsWhatHasFindings()
+		{
+			const QString path = copy(QStringLiteral("every_feature.qet"));
+			QVERIFY(!path.isEmpty());
+			QETProject project(path);
+			CheckPanelDockWidget panel;
+			panel.setProject(&project);
+			panel.run();
+			QTreeWidget *tree = panel.tree();
+			const auto openRows = [](QTreeWidgetItem *root) {
+				int open = 0;
+				for (int i = 0 ; i < root->childCount() ; ++i)
+					if (!root->child(i)->isHidden()) ++open;
+				return open;
+			};
+			const auto kindOf = [&panel](QTreeWidgetItem *root) {
+				for (auto kind : ProjectCheck::kinds())
+					if (panel.checkRow(kind) == root) return kind;
+				return ProjectCheck::Kind::EmptyFolios;
+			};
+			QVERIFY(tree->topLevelItemCount() > 2);
+			QTreeWidgetItem *others = tree->topLevelItem(tree->topLevelItemCount() - 1);
+			QCOMPARE(tree->topLevelItemCount() - 1 + others->childCount(),
+					 int(ProjectCheck::kinds().size()));
+			QVERIFY(!others->isExpanded());
+			for (int i = 0 ; i < others->childCount() ; ++i)
+				QCOMPARE(openRows(others->child(i)), 0);
+			int last = -1;
+			for (int i = 0 ; i < tree->topLevelItemCount() - 1 ; ++i) {
+				QTreeWidgetItem *root = tree->topLevelItem(i);
+				QVERIFY(openRows(root) > 0);
+				QVERIFY(!root->isExpanded());
+				QVERIFY(!root->icon(0).isNull());
+				bool finding = false;
+				for (const auto &f : ProjectCheck::run(&project, kindOf(root)).findings)
+					finding = finding || !f.text.isEmpty();
+				const int rank = finding ? 0 : 1;
+				QVERIFY2(rank >= last, qPrintable(root->text(0)));
+				last = rank;
+			}
+
+				// Every finding accepted: with the others, until shown
+			QTreeWidgetItem *root = tree->topLevelItem(0);
+			const auto kind = kindOf(root);
+			const int count = int(ProjectCheck::run(&project, kind).findings.size());
+			QVERIFY(count > 0);
+			for (int i = 0 ; i < count ; ++i) QVERIFY(panel.setAccepted(root->child(i), true));
+			QCOMPARE(root->parent(), others);
+			QCOMPARE(openRows(root), 0);
+			QAction *show = panel.optionsMenu()->findChild<QAction *>(QStringLiteral("checkPanelShowAccepted"));
+			QVERIFY(show);
+			show->setChecked(true);
+			QVERIFY(!root->parent());
+			QCOMPARE(openRows(root), count);
+			show->setChecked(false);
+			QCOMPARE(root->parent(), others);
+			for (int i = 0 ; i < count ; ++i) QVERIFY(panel.setAccepted(root->child(i), false));
+			QCOMPARE(tree->indexOfTopLevelItem(root), 0);
+			QCOMPARE(openRows(root), count);
+
+			root->setExpanded(true);
+			panel.run();
+			QVERIFY(panel.checkRow(kind)->isExpanded());
+			QVERIFY(!tree->topLevelItem(1)->isExpanded());
+
+			QVERIFY(panel.setCheckEnabled(kind, false));
+			QVERIFY(panel.checkRow(kind)->parent());
+			QVERIFY(panel.setCheckEnabled(kind, true));
+			QCOMPARE(tree->indexOfTopLevelItem(panel.checkRow(kind)), 0);
+
+				// Picture of the panel, on request
+			const QString picture = qEnvironmentVariable("QET_PANEL_PNG");
+			if (!picture.isEmpty()) {
+				panel.resize(620, 420);
+				panel.show();
+				QVERIFY(panel.grab().save(picture));
+			}
 		}
 
 		/// Another project made current while the folios are built (the
@@ -730,8 +810,7 @@ class tst_projectcheck : public QObject
 			CheckPanelDockWidget panel;
 			panel.setProject(&project);
 			panel.run();
-			const int row = int(ProjectCheck::kinds().indexOf(ProjectCheck::Kind::PotentialTypes));
-			QTreeWidgetItem *check = panel.tree()->topLevelItem(row);
+			QTreeWidgetItem *check = panel.checkRow(ProjectCheck::Kind::PotentialTypes);
 			QCOMPARE(check->childCount(), 1);
 			for (Diagram *diagram : project.diagrams()) diagram->clearSelection();
 			QVERIFY(panel.showRow(check->child(0)));
