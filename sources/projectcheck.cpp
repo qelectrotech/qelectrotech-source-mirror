@@ -364,6 +364,53 @@ bool ProjectCheck::onlyForScale(Kind kind)
 		|| kind == Kind::LineWidths;
 }
 
+/**
+	@brief ProjectCheck::severity
+	No default: a new check has to choose.
+*/
+ProjectCheck::Severity ProjectCheck::severity(Kind kind)
+{
+	switch (kind) {
+		case Kind::DuplicateLabels:
+		case Kind::PotentialTypes:
+		case Kind::WireInTwoCables:
+		case Kind::ControlCircuit:
+		case Kind::WireProtection:
+		case Kind::ResidualCurrent:
+		case Kind::PlcAddressTwice:
+			return Severity::Error;
+		case Kind::OpenWireEnds:
+		case Kind::UnwiredSymbols:
+		case Kind::TerminalBranches:
+		case Kind::DeviceTypes:
+		case Kind::WiresPerTerminal:
+		case Kind::TerminalNames:
+		case Kind::PlcLooseEnds:
+		case Kind::UnlinkedContacts:
+		case Kind::UnlabelledDevices:
+		case Kind::PlcChannels:
+		case Kind::ClampingPoints:
+		case Kind::CableTargets:
+		case Kind::UnconnectedTerminals:
+		case Kind::CableCoreColors:
+		case Kind::SeveralNumbers:
+			return Severity::Warning;
+		case Kind::NoPartNumber:
+		case Kind::UnansweredPrompts:
+		case Kind::ConductorClearance:
+		case Kind::TextOnLines:
+		case Kind::LineWidths:
+		case Kind::DesignationSide:
+		case Kind::ContactDirection:
+		case Kind::LooseTerminals:
+		case Kind::TitleFieldsEmpty:
+		case Kind::TitleFieldsDiffer:
+		case Kind::EmptyFolios:
+			return Severity::Notice;
+	}
+	return Severity::Warning;
+}
+
 bool ProjectCheck::offByDefault(Kind kind)
 {
 	return kind == Kind::DesignationSide || kind == Kind::ContactDirection

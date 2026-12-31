@@ -673,10 +673,10 @@ class tst_projectcheck : public QObject
 		}
 
 		/// Only the checks with something to say are in the list, closed,
-		/// those with findings first; the others are in one closed row at the end.
+		/// the gravest first; the others are in one closed row at the end.
 		/// A check moves when its findings are accepted, listed again or
 		/// switched off, and a group opened stays open in the next run
-		void panelListsWhatHasFindings()
+		void panelListsTheGravestFirst()
 		{
 			const QString path = copy(QStringLiteral("every_feature.qet"));
 			QVERIFY(!path.isEmpty());
@@ -712,7 +712,7 @@ class tst_projectcheck : public QObject
 				bool finding = false;
 				for (const auto &f : ProjectCheck::run(&project, kindOf(root)).findings)
 					finding = finding || !f.text.isEmpty();
-				const int rank = finding ? 0 : 1;
+				const int rank = finding ? int(ProjectCheck::severity(kindOf(root))) : 3;
 				QVERIFY2(rank >= last, qPrintable(root->text(0)));
 				last = rank;
 			}

@@ -38,7 +38,7 @@ class QTreeWidgetItem;
 	@brief The CheckPanelDockWidget class
 	The Check panel (#1878 B1): runs every check of ProjectCheck on the
 	current project when asked and lists the findings, grouped by check,
-	each group closed. The
+	the gravest first (ProjectCheck::severity()), each group closed. The
 	checks with nothing to say share one closed row at the end; what a
 	check could not evaluate stays in the list.
 	Double-clicking a finding shows it on its folio. A check can be
@@ -103,7 +103,7 @@ class CheckPanelDockWidget : public QDockWidget
 		QTreeWidgetItem *checkOf(QTreeWidgetItem *row) const;
 		QTreeWidgetItem *findingRow(QTreeWidgetItem *row) const;
 			/// What a check's row says, in the order of the list
-		enum class State {Open, Unchecked, Clear, Idle, Off};
+		enum class State {Error, Warning, Notice, Unchecked, Clear, Idle, Off};
 		State stateOf(QTreeWidgetItem *root) const;
 		QIcon stateIcon(State state) const;
 		void showMenu(const QPoint &pos);

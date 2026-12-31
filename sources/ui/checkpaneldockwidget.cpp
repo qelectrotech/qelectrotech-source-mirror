@@ -38,6 +38,9 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenu>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPixmap>
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QScopeGuard>
@@ -344,7 +347,11 @@ CheckPanelDockWidget::State CheckPanelDockWidget::stateOf(QTreeWidgetItem *root)
 		if (row->data(0, unchecked_role).toBool()) {
 			unchecked = true;
 		} else if (!row->data(0, accepted_role).toBool()) {
-			return State::Open;
+			switch (ProjectCheck::severity(kind)) {
+				case ProjectCheck::Severity::Error:   return State::Error;
+				case ProjectCheck::Severity::Warning: return State::Warning;
+				case ProjectCheck::Severity::Notice:  return State::Notice;
+			}
 		}
 	}
 	if (unchecked) return State::Unchecked;
@@ -352,19 +359,73 @@ CheckPanelDockWidget::State CheckPanelDockWidget::stateOf(QTreeWidgetItem *root)
 	return State::Clear;
 }
 
+/// A coloured disc with a sign of its own for each state: the colour
+/// alone would not tell red from green to everybody
 QIcon CheckPanelDockWidget::stateIcon(State state) const
 {
+	QColor disc(0x75, 0x75, 0x75), ink(Qt::white);
 	switch (state) {
-		case State::Open:  return style()->standardIcon(QStyle::SP_MessageBoxWarning);
-		case State::Clear: return style()->standardIcon(QStyle::SP_DialogApplyButton);
-		default:           return style()->standardIcon(QStyle::SP_MessageBoxInformation);
+		case State::Error:     disc = QColor(0xc6, 0x28, 0x28); break;
+		case State::Warning:   disc = QColor(0xef, 0x6c, 0x00); break;
+		case State::Notice:    disc = QColor(0xfd, 0xd8, 0x35); ink = Qt::black; break;
+		case State::Unchecked: disc = QColor(0x8e, 0x24, 0xaa); break;
+		case State::Clear:     disc = QColor(0x2e, 0x7d, 0x32); break;
+		case State::Idle:
+		case State::Off:       break;
 	}
+	QIcon icon;
+	const int size = style()->pixelMetric(QStyle::PM_SmallIconSize, nullptr, m_tree);
+	for (int scale : {1, 2, 3}) {
+		QPixmap pixmap(size * scale, size * scale);
+		pixmap.fill(Qt::transparent);
+		QPainter painter(&pixmap);
+		painter.setRenderHint(QPainter::Antialiasing);
+		painter.scale(size * scale / 16.0, size * scale / 16.0);
+		painter.setPen(Qt::NoPen);
+		painter.setBrush(disc);
+		painter.drawEllipse(QRectF(1, 1, 14, 14));
+		painter.setPen(QPen(ink, 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+		painter.setBrush(Qt::NoBrush);
+		switch (state) {
+			case State::Error:
+				painter.drawLine(QPointF(5.5, 5.5), QPointF(10.5, 10.5));
+				painter.drawLine(QPointF(10.5, 5.5), QPointF(5.5, 10.5));
+				break;
+			case State::Warning:
+				painter.drawLine(QPointF(8, 4.5), QPointF(8, 8.5));
+				painter.drawPoint(QPointF(8, 11.5));
+				break;
+			case State::Notice:
+				painter.drawPoint(QPointF(8, 4.5));
+				painter.drawLine(QPointF(8, 7.5), QPointF(8, 11.5));
+				break;
+			case State::Unchecked: {
+				QPainterPath hook(QPointF(5.8, 6.2));
+				hook.cubicTo(QPointF(5.8, 3.2), QPointF(10.4, 3.2), QPointF(10.4, 6));
+				hook.cubicTo(QPointF(10.4, 7.6), QPointF(8, 7.4), QPointF(8, 9));
+				painter.drawPath(hook);
+				painter.drawPoint(QPointF(8, 11.8));
+				break;
+			}
+			case State::Clear:
+				painter.drawPolyline(QPolygonF({QPointF(4.8, 8.3), QPointF(7.1, 10.6),
+												QPointF(11.2, 5.8)}));
+				break;
+			case State::Idle:
+			case State::Off:
+				painter.drawLine(QPointF(5.2, 8), QPointF(10.8, 8));
+				break;
+		}
+		painter.end();
+		icon.addPixmap(pixmap);
+	}
+	return icon;
 }
 
 /**
 	@brief CheckPanelDockWidget::placeCheck
 	Put the check's row @p root where its state wants it: in the list,
-	or with the others when it has nothing to say.
+	the gravest first, or with the others when it has nothing to say.
 */
 void CheckPanelDockWidget::placeCheck(QTreeWidgetItem *root)
 {
