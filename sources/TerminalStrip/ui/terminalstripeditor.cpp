@@ -2221,7 +2221,8 @@ void TerminalStripEditor::on_m_move_to_pb_clicked()
 			return;
 		}
 
-		auto *command_ = new MoveTerminalCommand(phy_vector, m_current_strip, receiver_strip);
+		auto *command_ = new MoveTerminalCommand(phy_vector, m_current_strip,
+												 receiver_strip);
 		command_->askForNumbers(this);
 		m_project->undoStack()->push(command_);
 	}

@@ -395,7 +395,8 @@ void MoveTerminalCommand::askForNumbers(QWidget *widget)
 	m_join_by_label = true;
 }
 
-QVector<QSharedPointer<RealTerminal>> MoveTerminalCommand::movedTerminals() const
+QVector<QSharedPointer<RealTerminal>>
+MoveTerminalCommand::movedTerminals() const
 {
 	QVector<QSharedPointer<RealTerminal>> moved_;
 	for (const auto &physical_ : m_terminal) {

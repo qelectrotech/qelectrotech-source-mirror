@@ -610,6 +610,9 @@ class QETProject : public QObject
 			/// Show again one wire text per potential on the folios that ask
 			/// for it: what is one potential changed without a wire doing so
 		void refreshPotentialTexts();
+			/// The same soon, once for a run of changes to the strips;
+			/// nothing unless joined terminals are one circuit
+		void queuePotentialTexts();
 		void setAutoElement (bool ae);
 		void autoFolioNumberingNewFolios ();
 		void autoFolioNumberingSelectedFolios(int, int, const QString&);

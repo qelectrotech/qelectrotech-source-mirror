@@ -1949,8 +1949,13 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 		choices << number;
 	}
 	bool cancelled = false;
+		//Several terminals may be joined in one go
+	const QString about = joined_terminals && !symbols.isEmpty()
+			? QObject::tr("Terminal %1").arg(symbols.first()->actualLabel())
+			: QString();
 	const ConductorProperties chosen =
-			PotentialSelectorDialog::chosenProperties(choices, widget, &cancelled);
+			PotentialSelectorDialog::chosenProperties(choices, widget,
+				&cancelled, about);
 	if (cancelled) {
 		return false;
 	}

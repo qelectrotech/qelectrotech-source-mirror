@@ -76,6 +76,8 @@ namespace Ui {
 	to true and an empty ConductorProperties() is returned; callers that
 	care about a real cancellation (as opposed to "no properties to choose
 	from") should check it rather than relying on the returned value alone.
+	@a about, when given, is shown above the question: what it is about,
+	when several are asked in a row.
 */
 class PotentialSelectorDialog : public QDialog
 {
@@ -85,7 +87,8 @@ class PotentialSelectorDialog : public QDialog
 		static ConductorProperties chosenProperties(
 				QList<ConductorProperties> list,
 				QWidget *parent = nullptr,
-				bool *cancelled = nullptr);
+				bool *cancelled = nullptr,
+				const QString &about = QString());
 
 	public:
 		explicit PotentialSelectorDialog(

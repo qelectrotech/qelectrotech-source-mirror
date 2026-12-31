@@ -3238,6 +3238,15 @@ void QETProject::setJoinedTerminalsOneCircuit(bool one)
 	setModified(true);
 }
 
+void QETProject::queuePotentialTexts()
+{
+	if (!m_joined_terminals_one_circuit || m_potential_texts_waiting
+		|| m_state == ProjectParsingRunning)
+		return;
+	m_potential_texts_waiting = true;
+	QTimer::singleShot(0, this, [this] {refreshPotentialTexts();});
+}
+
 void QETProject::refreshPotentialTexts()
 {
 	m_potential_texts_waiting = false;
@@ -4943,6 +4952,12 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 
 	if (m_chained_reports) {
 		autoLinkReportElements();
+	}
+
+		//The wires placed their texts with the folios, before the strips
+		//told which symbols are one terminal
+	if (m_joined_terminals_one_circuit) {
+		refreshPotentialTexts();
 	}
 
 	m_data_base.blockSignals(false);
@@ -8036,13 +8051,9 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeColorChanged, &m_data_base, store);
 			//The symbols joined as one terminal may have changed, and with
-			//them what is one potential; once for a run of changes
-		connect(strip, &TerminalStrip::orderChanged, &m_data_base, [this] {
-			if (!m_joined_terminals_one_circuit || m_potential_texts_waiting
-				|| m_state == ProjectParsingRunning) return;
-			m_potential_texts_waiting = true;
-			QTimer::singleShot(0, this, [this] {refreshPotentialTexts();});
-		});
+			//them what is one potential
+		connect(strip, &TerminalStrip::orderChanged, &m_data_base,
+				[this] {queuePotentialTexts();});
 			//After it: this tells the parts tables to read the database
 		connect(strip, &TerminalStrip::orderChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
@@ -8051,6 +8062,9 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 	if (!watch) {
 		m_data_base.forgetTerminalStrip(strip->uuid());
 	}
+		//Its joins come and go with it: an undo brings a strip back with
+		//the joins made already
+	queuePotentialTexts();
 		//The layout is saved only while there are strips: the first one
 		//added and the last one removed change the settings
 	if (m_terminal_strip_vector.count() == (watch ? 1 : 0)) {

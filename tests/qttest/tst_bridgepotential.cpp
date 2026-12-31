@@ -25,6 +25,7 @@
 #include "duplicatelabels.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "TerminalStrip/UndoCommand/addterminaltostripcommand.h"
+#include "TerminalStrip/UndoCommand/addterminalstripcommand.h"
 #include "TerminalStrip/UndoCommand/bridgeterminalscommand.h"
 #include "TerminalStrip/UndoCommand/jointerminalscommand.h"
 #include "bridge/bridgemanager.h"
@@ -142,6 +143,26 @@ class tst_bridgepotential : public QObject
 		});
 		return stop;
 	}
+
+		//Answers every number question while it lives, however slow the
+		//machine is, and none after: no retry is left for the next one
+	struct Answers
+	{
+		int asked = 0;
+		bool accept = true;
+		QTimer timer;
+		explicit Answers(bool accept_ = true) : accept(accept_)
+		{
+			QObject::connect(&timer, &QTimer::timeout, &timer, [this] {
+				if (auto *dialog = qobject_cast<QDialog *>(
+							QApplication::activeModalWidget())) {
+					++asked;
+					accept ? dialog->accept() : dialog->reject();
+				}
+			});
+			timer.start(20);
+		}
+	};
 
 	static void number(Conductor *wire, const QString &text)
 	{
@@ -287,13 +308,11 @@ private slots:
 		const QList<Element *> symbols {f.first->element(), f.second->element()};
 		for (const bool on : {false, true}) {
 			project.setJoinedTerminalsOneCircuit(on);
-			auto asked = QSharedPointer<bool>::create(false);
-			answerNextDialog(true, asked, 8);
+			Answers answers;
 			BridgeManager::JoinedNumber answer;
 			QVERIFY(BridgeManager::chooseJoinedNumber(
 						&project, symbols, &answer, nullptr, true));
-			QTest::qWait(300);	//every retry of the answer has run
-			QCOMPARE(*asked, on);
+			QCOMPARE(answers.asked, on ? 1 : 0);
 			QCOMPARE(answer.isEmpty(), !on);
 		}
 	}
@@ -317,14 +336,12 @@ private slots:
 			}
 		QVERIFY(project.terminalStrip().first()->joinTerminals(level, {f.first}));
 
-		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(true, asked, 8);
+		Answers answers;
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {level->element(), f.second->element()},
 					&answer, nullptr, true));
-		QTest::qWait(300);
-		QVERIFY(*asked);
+		QCOMPARE(answers.asked, 1);
 		QVERIFY(answer.wires.contains(f.first_wire));
 		QVERIFY(answer.wires.contains(f.second_wire));
 	}
@@ -461,14 +478,12 @@ private slots:
 		level->element()->setElementInformations(info);
 		QVERIFY(project.terminalStrip().first()->joinTerminals(level, {f.first}));
 
-		auto asked = QSharedPointer<bool>::create(false);
-		answerNextDialog(true, asked, 8);
+		Answers answers;
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {level->element(), f.second->element()},
 					&answer, nullptr, true));
-		QTest::qWait(300);
-		QVERIFY(*asked);
+		QCOMPARE(answers.asked, 1);
 		QVERIFY(answer.wires.contains(f.first_wire));
 		QVERIFY(answer.wires.contains(f.second_wire));
 	}
@@ -498,14 +513,12 @@ private slots:
 			project.setBridgesJoinPotential(true);
 			if (bridged) QVERIFY(strip->setBridge({f.first, f.second}));
 
-			auto asked = QSharedPointer<bool>::create(false);
-			answerNextDialog(true, asked, 8);
+			Answers answers;
 			BridgeManager::JoinedNumber answer;
 			QVERIFY(BridgeManager::chooseJoinedNumber(
 						&project, {f.first->element(), level->element()},
 						&answer, nullptr, true));
-			QTest::qWait(300);
-			QCOMPARE(*asked, bridged);
+			QCOMPARE(answers.asked, bridged ? 1 : 0);
 				//What was asked about is what the join does
 			QVERIFY(strip->joinTerminals(f.first, {level}));
 			QCOMPARE(f.first_wire->relatedPotentialConductors(true).contains(wire),
@@ -572,12 +585,10 @@ private slots:
 		const QStringList before = numbers();
 
 		for (const bool accept : {false, true}) {
-			auto asked = QSharedPointer<bool>::create(false);
-			auto stop = answerNextDialog(accept, asked, 8);
+			Answers answers(accept);
 			auto *command = new AddTerminalToStripCommand(f.second, strip);
 			command->askForNumbers(nullptr);
-			*stop = true;
-			QVERIFY(*asked);
+			QCOMPARE(answers.asked, 1);
 				//Asking alone changes nothing
 			QVERIFY(!f.second->parentStrip());
 			QCOMPARE(numbers(), before);
@@ -592,21 +603,17 @@ private slots:
 			project.undoStack()->redo();
 			QCOMPARE(numbers().first() == numbers().last(), accept);
 			project.undoStack()->undo();
-			QTest::qWait(150);
 		}
 
 			//Joined where they are, as ticking the option in the menu does
 		QVERIFY(strip->addTerminal(f.second->element()));
 		for (const bool accept : {false, true}) {
-			auto asked = QSharedPointer<bool>::create(false);
-			auto stop = answerNextDialog(accept, asked, 8);
+			Answers answers(accept);
 			QCOMPARE(JoinTerminalsCommand::pushSameLabelJoins(
 						 strip, project.undoStack()), accept ? 1 : 0);
-			*stop = true;
-			QVERIFY(*asked);
+			QCOMPARE(answers.asked, 1);
 			QCOMPARE(f.second->isJoinedDrawing(), accept);
 			QCOMPARE(numbers().first() == numbers().last(), accept);
-			QTest::qWait(150);
 		}
 	}
 
@@ -639,6 +646,34 @@ private slots:
 		QTRY_COMPARE(shown(), 2);
 		QVERIFY(strip->joinTerminals(f.first, {f.second}));
 		QTRY_COMPARE(shown(), 1);
+
+			//Saved and opened again: at once, an export waits for nothing
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("joined.qet"));
+		project.setFilePath(path);
+		QVERIFY(project.write().isOk());
+		{
+			QETProject again(path);
+			QCOMPARE(again.state(), QETProject::Ok);
+			int visible = 0;
+			for (const QString &uuid : {QStringLiteral("{a1111111"),
+										QStringLiteral("{a2222222")}) {
+				Element *symbol = elementOf(again, uuid);
+				QVERIFY(symbol);
+				for (Conductor *wire
+					 : symbol->terminals().first()->conductors())
+					visible += wire->textItem()->isVisible();
+			}
+			QCOMPARE(visible, 1);
+		}
+
+			//The strip deleted, and back
+		project.undoStack()->push(
+					new RemoveTerminalStripCommand(strip, &project));
+		QTRY_COMPARE(shown(), 2);
+		project.undoStack()->undo();
+		QTRY_COMPARE(shown(), 1);
+
 		project.setJoinedTerminalsOneCircuit(false);
 		QCOMPARE(shown(), 2);
 	}
@@ -1158,7 +1193,6 @@ private slots:
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {f.first->element(), f.second->element()}, &answer));
 		*stop = true;
-		QTest::qWait(300);	//every retry of the answer has run
 		QVERIFY2(!*asked, "nothing clashes: nobody is asked");
 		QVERIFY(answer.isEmpty());
 	}
@@ -1191,7 +1225,6 @@ private slots:
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {f.first->element(), f.second->element()}, &answer));
 		*stop = true;
-		QTest::qWait(300);	//every retry of the answer has run
 		QVERIFY2(!*asked, "one potential only: nothing to choose between");
 		QVERIFY(answer.isEmpty());
 	}
