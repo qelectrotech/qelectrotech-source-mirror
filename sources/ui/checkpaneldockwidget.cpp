@@ -95,6 +95,12 @@ CheckPanelDockWidget::CheckPanelDockWidget(QWidget *parent) :
 		   CheckSettings::Option::UnwiredSkipStripTerminals);
 	option(QStringLiteral("unwiredSkipContacts"), tr("Leave out auxiliary contacts"),
 		   CheckSettings::Option::UnwiredSkipContacts);
+	m_options->addSection(tr("Symbols with no part number"));
+	option(QStringLiteral("partNumberSkipContacts"),
+		   tr("Leave out contacts linked to their device"),
+		   CheckSettings::Option::PartNumberSkipContacts);
+	option(QStringLiteral("partNumberOrArticle"), tr("An article number is enough"),
+		   CheckSettings::Option::PartNumberOrArticle);
 	m_options->addSection(tr("Accepted findings"));
 	m_show_accepted = m_options->addAction(tr("Show accepted findings"));
 	m_show_accepted->setObjectName(QStringLiteral("checkPanelShowAccepted"));

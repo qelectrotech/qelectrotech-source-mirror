@@ -799,6 +799,11 @@ void ProjectMainConfigPage::initWidgets()
 				 tr("Symbols with no wire: leave out strip terminals", "checkbox label"));
 	check_option(CheckSettings::Option::UnwiredSkipContacts,
 				 tr("Symbols with no wire: leave out auxiliary contacts", "checkbox label"));
+	check_option(CheckSettings::Option::PartNumberSkipContacts,
+				 tr("Symbols with no part number: leave out contacts linked to their device",
+					"checkbox label"));
+	check_option(CheckSettings::Option::PartNumberOrArticle,
+				 tr("Symbols with no part number: an article number is enough", "checkbox label"));
 		//Each check of the Check panel, on or off for this project (#1878 B8)
 	m_check_rules_label = new QLabel(tr("Checks the Check panel runs on this project:",
 										"label when configuring"));

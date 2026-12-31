@@ -1213,6 +1213,67 @@ class tst_duplicatelabels : public QObject
 		QCOMPARE(count(), 1);
 	}
 
+	// Symbols with no part number: one line for a device and its contacts,
+	// for a strip and for one label; the two options; a symbol accepted on
+	// its own stays accepted.
+	void noPartNumberIsOneLinePerDevice()
+	{
+		using CheckSettings::Option;
+		QETProject project;
+		const bool skip		 = QetSettings::partNumberSkipContacts();
+		const bool article	 = QetSettings::partNumberOrArticle();
+		const auto restore	 = qScopeGuard(
+			  [skip, article]()
+			  {
+				  QetSettings::setPartNumberSkipContacts(skip);
+				  QetSettings::setPartNumberOrArticle(article);
+			  });
+		QetSettings::setPartNumberSkipContacts(false);
+		QetSettings::setPartNumberOrArticle(false);
+		auto* folio	  = project.addNewDiagram();
+		auto* coil	  = symbol(folio, "master", "K1");
+		auto* contact = symbol(folio, "slave");
+		auto* loose	  = symbol(folio, "slave", "K9");
+		coil->linkToElement(contact);
+		auto* one = symbol(folio, "terminal", "X1:1");
+		symbol(folio, "terminal", "X1:2");
+		symbol(folio, "terminal", "X2:1");
+		const auto lines = [&project]()
+		{
+			QList<int> places;
+			for (const auto& finding :
+				 ProjectCheck::run(&project, ProjectCheck::Kind::NoPartNumber)
+					 .findings)
+				places << int(finding.places.size());
+			return places;
+		};
+		// K1 with its contact, K9, X1 with two terminals, X2
+		QCOMPARE(lines(), QList<int>({2, 1, 2, 1}));
+
+		// The article number counts only when the option says so
+		auto info = coil->elementInformations();
+		info.addValue(QStringLiteral("designation"), QStringLiteral("A9"));
+		coil->setElementInformations(info);
+		QCOMPARE(lines(), QList<int>({2, 1, 2, 1}));
+		CheckSettings::setValue(&project, Option::PartNumberOrArticle, true);
+		QCOMPARE(lines(), QList<int>({1, 1, 2, 1}));
+		// Linked contacts left out: not the one linked to nothing
+		CheckSettings::setValue(&project, Option::PartNumberSkipContacts, true);
+		QCOMPARE(lines(), QList<int>({1, 2, 1}));
+		QVERIFY(loose->isFree());
+
+		// Accepted before the terminals of a strip were one line
+		ProjectCheck::Finding alone;
+		ProjectCheck::Place	  place;
+		place.element = one->uuid();
+		alone.places << place;
+		CheckSettings::acceptFinding(
+			&project,
+			CheckSettings::findingId(ProjectCheck::Kind::NoPartNumber, alone),
+			"spare");
+		QCOMPARE(lines(), QList<int>({1, 1, 1, 1}));
+	}
+
 	// One designation, one device: two unlinked symbols with one label in
 	// one place agree to be one -- a socket drawn on two sheets -- and clash
 	// only when they name different part numbers. Terminal blocks still go

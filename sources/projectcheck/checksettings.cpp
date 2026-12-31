@@ -55,7 +55,8 @@ QList<CheckSettings::Option> CheckSettings::options()
 {
 	return {Option::DuplicatesCaseSensitive, Option::DuplicatesByDesignation,
 			Option::DuplicatesSignalsByPlant, Option::UnwiredSkipWirelessFolios,
-			Option::UnwiredSkipStripTerminals, Option::UnwiredSkipContacts};
+			Option::UnwiredSkipStripTerminals, Option::UnwiredSkipContacts,
+			Option::PartNumberSkipContacts, Option::PartNumberOrArticle};
 }
 
 QString CheckSettings::key(Option option)
@@ -73,6 +74,10 @@ QString CheckSettings::key(Option option)
 			return key_prefix + QStringLiteral("unwired_skip_strip_terminals");
 		case Option::UnwiredSkipContacts:
 			return key_prefix + QStringLiteral("unwired_skip_contacts");
+		case Option::PartNumberSkipContacts:
+			return key_prefix + QStringLiteral("part_number_skip_contacts");
+		case Option::PartNumberOrArticle:
+			return key_prefix + QStringLiteral("part_number_or_article");
 	}
 	return QString();
 }
@@ -97,6 +102,8 @@ bool CheckSettings::applicationValue(Option option)
 		case Option::UnwiredSkipWirelessFolios: return QetSettings::unwiredSymbolsSkipWirelessFolios();
 		case Option::UnwiredSkipStripTerminals: return QetSettings::unwiredSymbolsSkipStripTerminals();
 		case Option::UnwiredSkipContacts: return QetSettings::unwiredSymbolsSkipContacts();
+		case Option::PartNumberSkipContacts: return QetSettings::partNumberSkipContacts();
+		case Option::PartNumberOrArticle: return QetSettings::partNumberOrArticle();
 	}
 	return false;
 }
@@ -110,6 +117,8 @@ void CheckSettings::setApplicationValue(Option option, bool value)
 		case Option::UnwiredSkipWirelessFolios: QetSettings::setUnwiredSymbolsSkipWirelessFolios(value); break;
 		case Option::UnwiredSkipStripTerminals: QetSettings::setUnwiredSymbolsSkipStripTerminals(value); break;
 		case Option::UnwiredSkipContacts: QetSettings::setUnwiredSymbolsSkipContacts(value); break;
+		case Option::PartNumberSkipContacts: QetSettings::setPartNumberSkipContacts(value); break;
+		case Option::PartNumberOrArticle: QetSettings::setPartNumberOrArticle(value); break;
 	}
 }
 

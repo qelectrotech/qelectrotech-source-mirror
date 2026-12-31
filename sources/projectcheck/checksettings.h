@@ -55,7 +55,9 @@ namespace CheckSettings
 		DuplicatesSignalsByPlant,   ///< QetSettings::duplicateLabelsSignalsByPlant()
 		UnwiredSkipWirelessFolios,  ///< QetSettings::unwiredSymbolsSkipWirelessFolios()
 		UnwiredSkipStripTerminals,  ///< QetSettings::unwiredSymbolsSkipStripTerminals()
-		UnwiredSkipContacts         ///< QetSettings::unwiredSymbolsSkipContacts()
+		UnwiredSkipContacts,        ///< QetSettings::unwiredSymbolsSkipContacts()
+		PartNumberSkipContacts,     ///< QetSettings::partNumberSkipContacts()
+		PartNumberOrArticle         ///< QetSettings::partNumberOrArticle()
 	};
 
 		/// Every option, in the order the project properties list them
