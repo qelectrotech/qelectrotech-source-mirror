@@ -83,7 +83,8 @@ int JoinTerminalsCommand::pushSameLabelJoins(TerminalStrip *strip,
 		}
 		BridgeManager::JoinedNumber number_;
 		if (!BridgeManager::chooseJoinedNumber(strip->project(), symbols_,
-				&number_, widget, true)) {
+				&number_, widget,
+				BridgeManager::Joint::OneTerminal)) {
 			continue;
 		}
 		auto *command_ = new QUndoCommand(

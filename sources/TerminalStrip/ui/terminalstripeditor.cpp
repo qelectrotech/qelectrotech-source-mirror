@@ -1278,7 +1278,7 @@ void TerminalStripEditor::joinTerminals()
 		}
 		BridgeManager::JoinedNumber number_;
 		if (!BridgeManager::chooseJoinedNumber(m_project, symbols_, &number_,
-				this, true)) {
+				this, BridgeManager::Joint::OneTerminal)) {
 			return;
 		}
 		auto *command_ = new QUndoCommand(tr("Join as one terminal block"));
@@ -1323,7 +1323,8 @@ void TerminalStripEditor::joinSameLabels()
 		return;
 	}
 		//Each join is done before the next is asked about: two of them may
-		//meet on one circuit, whose number the first question settled
+		//meet on one circuit, whose number the first question settled.
+		//A question cancelled leaves that terminal out, the others join
 	auto *command_ = new QUndoCommand(tr("Join terminals with the same label"));
 	for (const auto &join_ : joins_)
 	{
@@ -1333,16 +1334,18 @@ void TerminalStripEditor::joinSameLabels()
 		}
 		BridgeManager::JoinedNumber number_;
 		if (!BridgeManager::chooseJoinedNumber(m_project, symbols_, &number_,
-				this, true)) {
-			command_->undo();
-			delete command_;
-			return;
+				this, BridgeManager::Joint::OneTerminal)) {
+			continue;
 		}
 		auto *step_ = new QUndoCommand(command_);
 		new JoinTerminalsCommand(m_current_strip, join_.first, join_.second,
 								 step_);
 		BridgeManager::giveJoinedNumber(number_, step_);
 		step_->redo();
+	}
+	if (!command_->childCount()) {
+		delete command_;
+		return;
 	}
 		//Pushing does it all again
 	command_->undo();

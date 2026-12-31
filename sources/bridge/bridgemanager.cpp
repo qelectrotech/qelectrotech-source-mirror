@@ -1862,7 +1862,7 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 									   const QList<Element *> &blocks,
 									   JoinedNumber *answer,
 									   QWidget *widget,
-									   bool joined_terminals)
+									   Joint joint)
 {
 	if (!project || !answer) {
 		return true;
@@ -1870,6 +1870,8 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 		//A terminal's bridges and its other symbols join the circuit as
 		//one: all the symbols of each terminal count, also of one whose
 		//first symbol is kept out by its function separation (#2136)
+	const bool joined_terminals = joint == Joint::OneTerminal;
+	const bool one_circuit = project->joinedTerminalsOneCircuit();
 	QList<Element *> symbols;
 	bool bridged = !joined_terminals;
 	for (Element *block : blocks) {
@@ -1877,14 +1879,19 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 		symbols << block;
 		const auto *terminal = qobject_cast<TerminalElement *>(block);
 		if (!terminal) continue;
-		for (TerminalElement *other : terminal->otherDrawings())
-			if (!symbols.contains(other)) symbols << other;
 		const auto real = terminal->realTerminal();
 		const auto head = real ? real->blockHead() : real;
-		bridged = bridged || (head && head->isBridged());
+		const bool in_bridge = head && head->isBridged();
+		bridged = bridged || in_bridge;
+			//A bridge drawn on a folio joins the symbol it lands on: the
+			//others are on that circuit only over something else
+		if (joint == Joint::DrawnBridge && !one_circuit && !in_bridge)
+			continue;
+		for (TerminalElement *other : terminal->otherDrawings())
+			if (!symbols.contains(other)) symbols << other;
 	}
 	if (!(bridged && project->bridgesJoinPotential())
-		&& !(joined_terminals && project->joinedTerminalsOneCircuit())) {
+		&& !(joined_terminals && one_circuit)) {
 		return true;
 	}
 
@@ -1950,9 +1957,10 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 	}
 	bool cancelled = false;
 		//Several terminals may be joined in one go
-	const QString about = joined_terminals && !symbols.isEmpty()
-			? QObject::tr("Terminal %1").arg(symbols.first()->actualLabel())
-			: QString();
+	const QString label = joined_terminals && !symbols.isEmpty()
+			? symbols.first()->actualLabel() : QString();
+	const QString about = label.isEmpty()
+			? QString() : QObject::tr("Terminal %1").arg(label);
 	const ConductorProperties chosen =
 			PotentialSelectorDialog::chosenProperties(choices, widget,
 				&cancelled, about);

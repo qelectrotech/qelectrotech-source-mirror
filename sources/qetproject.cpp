@@ -3240,8 +3240,8 @@ void QETProject::setJoinedTerminalsOneCircuit(bool one)
 
 void QETProject::queuePotentialTexts()
 {
-	if (!m_joined_terminals_one_circuit || m_potential_texts_waiting
-		|| m_state == ProjectParsingRunning)
+	if (!(m_joined_terminals_one_circuit || m_bridges_join_potential)
+		|| m_potential_texts_waiting || m_state == ProjectParsingRunning)
 		return;
 	m_potential_texts_waiting = true;
 	QTimer::singleShot(0, this, [this] {refreshPotentialTexts();});
@@ -3276,9 +3276,7 @@ void QETProject::setBridgesJoinPotential(bool join)
 	storeSettings();
 		//What is worked out from a potential and shown already follows:
 		//the wire texts shown once per folio and per potential
-	for (Diagram *diagram : builtFolios())
-		for (Conductor *wire : diagram->conductors())
-			wire->calculateTextItemPosition();
+	refreshPotentialTexts();
 	setModified(true);
 }
 
@@ -4955,8 +4953,8 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	}
 
 		//The wires placed their texts with the folios, before the strips
-		//told which symbols are one terminal
-	if (m_joined_terminals_one_circuit) {
+		//told which symbols are one terminal, and the bridges what they join
+	if (m_joined_terminals_one_circuit || m_bridges_join_potential) {
 		refreshPotentialTexts();
 	}
 
@@ -8050,10 +8048,12 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeColorChanged, &m_data_base, store);
-			//The symbols joined as one terminal may have changed, and with
-			//them what is one potential
-		connect(strip, &TerminalStrip::orderChanged, &m_data_base,
-				[this] {queuePotentialTexts();});
+			//The symbols joined as one terminal, the bridges or a function
+			//separation may have changed: with them what is one potential
+		auto texts = [this] {queuePotentialTexts();};
+		connect(strip, &TerminalStrip::orderChanged, &m_data_base, texts);
+		connect(strip, &TerminalStrip::dataChanged, &m_data_base, texts);
+		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, texts);
 			//After it: this tells the parts tables to read the database
 		connect(strip, &TerminalStrip::orderChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
@@ -8231,8 +8231,10 @@ bool QETProject::addBridge(Bridge *bridge)
 	m_data_base.queueBridges();
 	connect(bridge, &Bridge::changed, this, [this]() {
 		m_data_base.queueBridges();
+		queuePotentialTexts();
 		setModified(true);
 	});
+	queuePotentialTexts();
 	emit bridgeAdded(bridge);
 	return true;
 }
@@ -8251,6 +8253,7 @@ bool QETProject::removeBridge(Bridge *bridge)
 
 	disconnect(bridge, nullptr, this, nullptr);
 	m_data_base.queueBridges();
+	queuePotentialTexts();
 	setModified(true);
 	emit bridgeRemoved(bridge);
 	return true;

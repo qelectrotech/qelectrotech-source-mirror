@@ -144,6 +144,38 @@ class tst_bridgepotential : public QObject
 		return stop;
 	}
 
+	static void showOneTextPerPotential(const Fixture &f)
+	{
+		for (Conductor *wire : {f.first_wire, f.second_wire}) {
+			ConductorProperties properties = wire->properties();
+			properties.text = QStringLiteral("101");
+			properties.type = ConductorProperties::Multi;
+			properties.m_show_text = true;
+			wire->setProperties(properties);
+		}
+		f.folio->defaultConductorProperties.m_one_text_per_folio = true;
+	}
+
+		//The wire texts shown at the two terminals once the project is
+		//saved and opened again: at once, an export waits for nothing
+	static int shownAfterReopening(QETProject &project)
+	{
+		QTemporaryDir dir;
+		const QString path = dir.filePath(QStringLiteral("again.qet"));
+		project.setFilePath(path);
+		if (!project.write().isOk()) return -1;
+		QETProject again(path);
+		int visible = 0;
+		for (const QString &uuid : {QStringLiteral("{a1111111"),
+									QStringLiteral("{a2222222")}) {
+			Element *symbol = elementOf(again, uuid);
+			if (!symbol) return -1;
+			for (Conductor *wire : symbol->terminals().first()->conductors())
+				visible += wire->textItem()->isVisible();
+		}
+		return visible;
+	}
+
 		//Answers every number question while it lives, however slow the
 		//machine is, and none after: no retry is left for the next one
 	struct Answers
@@ -311,7 +343,8 @@ private slots:
 			Answers answers;
 			BridgeManager::JoinedNumber answer;
 			QVERIFY(BridgeManager::chooseJoinedNumber(
-						&project, symbols, &answer, nullptr, true));
+						&project, symbols, &answer, nullptr,
+						BridgeManager::Joint::OneTerminal));
 			QCOMPARE(answers.asked, on ? 1 : 0);
 			QCOMPARE(answer.isEmpty(), !on);
 		}
@@ -340,7 +373,8 @@ private slots:
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {level->element(), f.second->element()},
-					&answer, nullptr, true));
+					&answer, nullptr,
+						BridgeManager::Joint::OneTerminal));
 		QCOMPARE(answers.asked, 1);
 		QVERIFY(answer.wires.contains(f.first_wire));
 		QVERIFY(answer.wires.contains(f.second_wire));
@@ -430,8 +464,18 @@ private slots:
 		answers.start(20);
 		const int steps = project.undoStack()->count();
 		button->click();
+			//The terminal cancelled is left out, the other joined: one step
 		QCOMPARE(questions, 2);
-		QCOMPARE(project.undoStack()->count(), steps);
+		QCOMPARE(project.undoStack()->count(), steps + 1);
+		QCOMPARE(strip->sameLabelJoins().size(), 1);
+			//The middle wire is on both terminals: it took the number of
+			//the one joined, the wire at the other end kept its own
+		const QStringList partly = numbers();
+		const bool first_joined = partly.at(0) == partly.at(1);
+		QVERIFY(first_joined != (partly.at(1) == partly.at(2)));
+		QCOMPARE(partly.at(first_joined ? 2 : 0),
+				 before.at(first_joined ? 2 : 0));
+		project.undoStack()->undo();
 		QCOMPARE(numbers(), before);
 		QCOMPARE(strip->sameLabelJoins().size(), 2);
 
@@ -482,7 +526,8 @@ private slots:
 		BridgeManager::JoinedNumber answer;
 		QVERIFY(BridgeManager::chooseJoinedNumber(
 					&project, {level->element(), f.second->element()},
-					&answer, nullptr, true));
+					&answer, nullptr,
+						BridgeManager::Joint::OneTerminal));
 		QCOMPARE(answers.asked, 1);
 		QVERIFY(answer.wires.contains(f.first_wire));
 		QVERIFY(answer.wires.contains(f.second_wire));
@@ -517,7 +562,8 @@ private slots:
 			BridgeManager::JoinedNumber answer;
 			QVERIFY(BridgeManager::chooseJoinedNumber(
 						&project, {f.first->element(), level->element()},
-						&answer, nullptr, true));
+						&answer, nullptr,
+						BridgeManager::Joint::OneTerminal));
 			QCOMPARE(answers.asked, bridged ? 1 : 0);
 				//What was asked about is what the join does
 			QVERIFY(strip->joinTerminals(f.first, {level}));
@@ -625,14 +671,7 @@ private slots:
 		const Fixture f = wire(project);
 		QVERIFY(f.first_wire && f.second_wire);
 		QCOMPARE(f.first->element()->diagram(), f.second->element()->diagram());
-		for (Conductor *wire : {f.first_wire, f.second_wire}) {
-			ConductorProperties properties = wire->properties();
-			properties.text = QStringLiteral("101");
-			properties.type = ConductorProperties::Multi;
-			properties.m_show_text = true;
-			wire->setProperties(properties);
-		}
-		f.folio->defaultConductorProperties.m_one_text_per_folio = true;
+		showOneTextPerPotential(f);
 		project.setJoinedTerminalsOneCircuit(true);
 		const auto shown = [&f] {
 			return int(f.first_wire->textItem()->isVisible())
@@ -647,24 +686,16 @@ private slots:
 		QVERIFY(strip->joinTerminals(f.first, {f.second}));
 		QTRY_COMPARE(shown(), 1);
 
-			//Saved and opened again: at once, an export waits for nothing
-		QTemporaryDir dir;
-		const QString path = dir.filePath(QStringLiteral("joined.qet"));
-		project.setFilePath(path);
-		QVERIFY(project.write().isOk());
-		{
-			QETProject again(path);
-			QCOMPARE(again.state(), QETProject::Ok);
-			int visible = 0;
-			for (const QString &uuid : {QStringLiteral("{a1111111"),
-										QStringLiteral("{a2222222")}) {
-				Element *symbol = elementOf(again, uuid);
-				QVERIFY(symbol);
-				for (Conductor *wire
-					 : symbol->terminals().first()->conductors())
-					visible += wire->textItem()->isVisible();
-			}
-			QCOMPARE(visible, 1);
+		QCOMPARE(shownAfterReopening(project), 1);
+
+			//Function separation: two circuits again, both numbered
+		for (const bool apart : {true, false}) {
+			DiagramContext info = f.second->element()->elementInformations();
+			info.addValue(QStringLiteral("potential_isolating"),
+						  apart ? QStringLiteral("true")
+								: QStringLiteral("false"));
+			f.second->element()->setElementInformations(info);
+			QTRY_COMPARE(shown(), apart ? 2 : 1);
 		}
 
 			//The strip deleted, and back
@@ -676,6 +707,53 @@ private slots:
 
 		project.setJoinedTerminalsOneCircuit(false);
 		QCOMPARE(shown(), 2);
+	}
+
+		//The same over a bridge of the strip
+	void oneTextFollowsTheBridge()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		showOneTextPerPotential(f);
+		const auto shown = [&f] {
+			return int(f.first_wire->textItem()->isVisible())
+					+ int(f.second_wire->textItem()->isVisible());
+		};
+		project.setBridgesJoinPotential(true);
+		QCOMPARE(shown(), 2);
+		TerminalStrip *strip = project.terminalStrip().first();
+		QVERIFY(strip->setBridge({f.first, f.second}));
+		QTRY_COMPARE(shown(), 1);
+		QCOMPARE(shownAfterReopening(project), 1);
+		project.setBridgesJoinPotential(false);
+		QCOMPARE(shown(), 2);
+	}
+
+		//A bridge drawn on a folio holds the symbol it lands on: another
+		//symbol of that terminal is on its circuit only when the project
+		//says so, one of a strip bridge always
+	void aDrawnBridgeAsksForItsOwnSymbolOnly()
+	{
+		QETProject project(QFINDTESTDATA("fixtures/bridge_tracks.qet"));
+		const Fixture f = wire(project);
+		QVERIFY(f.first_wire && f.second_wire);
+		number(f.first_wire, QStringLiteral("101"));
+		number(f.second_wire, QStringLiteral("102"));
+		project.setBridgesJoinPotential(true);
+		QVERIFY(project.terminalStrip().first()
+				->joinTerminals(f.first, {f.second}));
+		using Joint = BridgeManager::Joint;
+		const auto asked = [&project, &f](Joint joint) {
+			Answers answers;
+			BridgeManager::JoinedNumber answer;
+			BridgeManager::chooseJoinedNumber(
+						&project, {f.first->element()}, &answer, nullptr,
+						joint);
+			return answers.asked;
+		};
+		QCOMPARE(asked(Joint::DrawnBridge), 0);
+		QCOMPARE(asked(Joint::StripBridge), 1);
 	}
 
 		//Joined, two symbols wired apart are one terminal: no duplicate

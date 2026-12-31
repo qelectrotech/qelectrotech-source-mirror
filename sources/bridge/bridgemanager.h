@@ -313,18 +313,21 @@ class BridgeManager
 				carrying different numbers, ask which number it takes --
 				the question a new wire joining two potentials asks -- and
 				say it in @p answer, for giveJoinedNumber().
-				@p joined_terminals: @p blocks are to be joined as one
-				terminal (#2136), not bridged. They make one potential when
-				the project says joined terminals are one circuit, or over
-				the bridge one of them is in.
+				@p joint: what is about to join @p blocks. Joined as one
+				terminal (#2136) they make one potential when the project
+				says joined terminals are one circuit, or over the bridge
+				one of them is in. A bridge drawn on a folio holds the
+				symbol it lands on, a bridge of a strip every symbol of the
+				terminal.
 				@return false when the user cancelled: then nothing is to
 				be built at all
 			*/
+		enum class Joint {DrawnBridge, StripBridge, OneTerminal};
 		static bool chooseJoinedNumber(QETProject *project,
 									   const QList<Element *> &blocks,
 									   JoinedNumber *answer,
 									   QWidget *widget = nullptr,
-									   bool joined_terminals = false);
+									   Joint joint = Joint::StripBridge);
 			///Give every wire of @p answer its number, as children of
 			///@p parent: the bridge and the numbers are one undo step
 		static void giveJoinedNumber(const JoinedNumber &answer, QUndoCommand *parent);

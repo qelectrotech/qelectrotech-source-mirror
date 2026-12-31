@@ -79,7 +79,8 @@ void LabelJoin::ask(TerminalStrip *strip,
 		}
 		BridgeManager::JoinedNumber number_;
 		if (!BridgeManager::chooseJoinedNumber(strip->project(), symbols_,
-				&number_, widget, true)) {
+				&number_, widget,
+				BridgeManager::Joint::OneTerminal)) {
 			m_refused.append(join_.second);
 			continue;
 		}

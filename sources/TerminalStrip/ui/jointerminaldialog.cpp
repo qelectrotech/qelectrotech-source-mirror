@@ -490,7 +490,7 @@ QUndoCommand *JoinTerminalDialog::command() const
 	BridgeManager::JoinedNumber number_;
 	if (head_ && !BridgeManager::chooseJoinedNumber(project_,
 			{head_->element(), m_symbol.data()}, &number_, parentWidget(),
-			true)) {
+			BridgeManager::Joint::OneTerminal)) {
 		return nullptr;
 	}
 	QUndoCommand *undo_ = join(m_symbol.data(), head_, m_points->text(),

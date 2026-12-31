@@ -18,6 +18,7 @@
 #include <container/qetcontainer.h>
 #include "projectconfigpages.h"
 
+#include "../../QPropertyUndoCommand/qpropertyundocommand.h"
 #include <autoNum/autonumschemecommand.h>
 #include <autoNum/elementautonumschemecommand.h>
 #include <autoNum/ui/counterwarning.h>
@@ -388,7 +389,13 @@ void ProjectMainConfigPage::applyProjectConf()
 
 	const bool one_circuit = m_joined_one_circuit_cb -> isChecked();
 	if (m_project -> joinedTerminalsOneCircuit() != one_circuit) {
-		m_project -> setJoinedTerminalsOneCircuit(one_circuit);
+			//One undo step, as from the Project menu
+		auto *undo = new QPropertyUndoCommand(m_project,
+				"joinedTerminalsOneCircuit", !one_circuit, one_circuit);
+		undo -> setText(one_circuit
+				? tr("Make joined terminals one circuit")
+				: tr("Keep the circuits of joined terminals apart"));
+		m_project -> undoStack() -> push(undo);
 		modified_project = true;
 	}
 
