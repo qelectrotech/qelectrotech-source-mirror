@@ -819,6 +819,8 @@ qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
 qet_add_app_test(tst_terminallabelstrip tst_terminallabelstrip.cpp)
 # What is copied gets the next free labels and wire numbers, with the setting.
 qet_add_app_test(tst_copiedids tst_copiedids.cpp)
+# A folio deleted from the project takes its terminals out of their strips.
+qet_add_app_test(tst_folioremovalstrips tst_folioremovalstrips.cpp)
 qet_add_app_test(tst_outsidebox tst_outsidebox.cpp)
 # qet_device_list: one row per reference designation, a contact with its coil.
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)

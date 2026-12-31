@@ -25,6 +25,7 @@
 #include <QUndoCommand>
 #include <QVector>
 
+class Diagram;
 class QETProject;
 class RealTerminal;
 class TerminalStripBridge;
@@ -35,6 +36,8 @@ class TerminalStripBridge;
  * block at a time: the other levels of the block, and the further drawings
  * joined to it, stay. A strip made for them comes and goes with the command.
  * The undo puts the order, the blocks and the bridges back as they were.
+ *
+ * It also takes the terminals of a removed folio out of their strips.
  */
 class TerminalsFollowLabelCommand : public QUndoCommand
 {
@@ -42,6 +45,10 @@ class TerminalsFollowLabelCommand : public QUndoCommand
 		explicit TerminalsFollowLabelCommand(QETProject *project,
 											 QUndoCommand *parent = nullptr);
 		~TerminalsFollowLabelCommand() override;
+
+			///The terminals drawn on @p folio leave their strips
+		static void forRemovedFolio(QETProject *project, Diagram *folio,
+									QUndoCommand *parent);
 
 		TerminalStrip *madeStrip(const QString &plant, const QString &location,
 								 const QString &name);
@@ -57,6 +64,8 @@ class TerminalsFollowLabelCommand : public QUndoCommand
 		{
 			QSharedPointer<RealTerminal> terminal;
 			QPointer<TerminalStrip> strip;
+				///It leaves its strip and goes in none
+			bool leaves = false;
 		};
 		struct Bridge
 		{

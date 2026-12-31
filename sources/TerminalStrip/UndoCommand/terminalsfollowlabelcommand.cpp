@@ -17,6 +17,8 @@
 */
 #include "terminalsfollowlabelcommand.h"
 
+#include "../../diagram.h"
+#include "../../qetgraphicsitem/element.h"
 #include "../../qetproject.h"
 #include "../realterminal.h"
 #include "../terminalstripbridge.h"
@@ -44,6 +46,35 @@ TerminalsFollowLabelCommand::~TerminalsFollowLabelCommand()
 }
 
 /**
+ * @brief TerminalsFollowLabelCommand::forRemovedFolio
+ * A child of @a parent takes the terminals drawn on @a folio out of their
+ * strips, as deleting the symbols does. None is made when there are none.
+ */
+void TerminalsFollowLabelCommand::forRemovedFolio(QETProject *project,
+												  Diagram *folio,
+												  QUndoCommand *parent)
+{
+	QVector<Move> leaving;
+	const auto leaves = [&](const QSharedPointer<RealTerminal> &terminal) {
+		if (terminal->element() && terminal->element()->diagram() == folio) {
+			leaving.append({terminal, nullptr, true});
+		}
+	};
+	for (TerminalStrip *strip : project->terminalStrip()) {
+		for (const auto &terminal : strip->realTerminals()) {
+			leaves(terminal);
+			for (const auto &drawing : terminal->joinedDrawings()) {
+				leaves(drawing);
+			}
+		}
+	}
+	if (!leaving.isEmpty()) {
+		auto command = new TerminalsFollowLabelCommand(project, parent);
+		command->m_moves = leaving;
+	}
+}
+
+/**
  * @brief TerminalsFollowLabelCommand::madeStrip
  * @return the strip this command makes for @a name at that place: the
  * project has it as soon as the command is done
@@ -66,7 +97,7 @@ TerminalStrip *TerminalsFollowLabelCommand::madeStrip(const QString &plant,
 void TerminalsFollowLabelCommand::append(
 		const QSharedPointer<RealTerminal> &terminal, TerminalStrip *strip)
 {
-	m_moves.append({terminal, strip});
+	m_moves.append({terminal, strip, false});
 }
 
 /**
@@ -113,7 +144,7 @@ void TerminalsFollowLabelCommand::redo()
 	}
 	for (const auto &move : std::as_const(m_moves))
 	{
-		if (!move.strip) {
+		if (!move.strip && !move.leaves) {
 			continue;
 		}
 		TerminalStrip *old_strip = move.terminal->parentStrip();
@@ -131,6 +162,9 @@ void TerminalsFollowLabelCommand::redo()
 					old_strip->removeBridge(bridge);
 				}
 			}
+		}
+		if (move.leaves) {
+			continue;
 		}
 		remember(move.strip);
 		move.strip->addTerminals(
