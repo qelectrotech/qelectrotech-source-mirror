@@ -115,6 +115,11 @@ namespace QetSettings
 		// placed along a drag as well. Off by default.
 	bool askLabelAndPartForRow();
 	void setAskLabelAndPartForRow(bool ask);
+		// Whether an ID typed for a device or a terminal is refused when it
+		// holds a sign that separates the parts of a full ID (= + - / : and
+		// others). Off by default.
+	bool refuseReservedSigns();
+	void setRefuseReservedSigns(bool refuse);
 		// Whether the Numbering menu has Renumber devices..., which numbers
 		// the devices again by their labels alone. Off by default.
 	bool renumberDevicesByLabel();

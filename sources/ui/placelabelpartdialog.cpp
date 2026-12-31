@@ -35,6 +35,7 @@
 #include "../qetgraphicsitem/terminalelement.h"
 #include "../qetinformation.h"
 #include "../qetproject.h"
+#include "../reservedsigns.h"
 #include "../undocommand/changeelementinformationcommand.h"
 #include "../utils/qetsettings.h"
 #include "devicetypechooser.h"
@@ -649,6 +650,13 @@ void PlaceLabelPartDialog::accept()
 {
 	const QString text = resolvedLabel(m_symbol, m_label->text());
 	m_label->setText(text);
+		//A label proposed is one the project has already
+	if (m_symbol && text != proposedLabel(m_symbol)
+		&& !ReservedSigns::accepts(text, m_symbol->linkType() & Element::Terminale, this)) {
+		m_label->selectAll();
+		m_label->setFocus();
+		return;
+	}
 	QString strip;
 	if (m_symbol && (m_symbol->linkType() & Element::Terminale) && splitTerminal(text, &strip, nullptr)
 		&& terminalExists(m_symbol, text)) {

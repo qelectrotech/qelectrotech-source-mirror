@@ -17,6 +17,8 @@
 */
 #include "macrolabelsdialog.h"
 
+#include "../reservedsigns.h"
+
 #include <QDialogButtonBox>
 #include <QHeaderView>
 #include <QLabel>
@@ -62,7 +64,7 @@ MacroLabelsDialog::MacroLabelsDialog(const QList<MacroLabels::Field> &fields, QW
 	auto *accept_all = buttons->addButton(tr("Accept All"), QDialogButtonBox::ActionRole);
 	accept_all->setObjectName(QStringLiteral("macroAcceptAll"));
 	connect(accept_all, &QPushButton::clicked, this, &MacroLabelsDialog::acceptAll);
-	connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::accepted, this, &MacroLabelsDialog::accept);
 	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 	layout->addWidget(buttons);
 }
@@ -76,6 +78,26 @@ QList<MacroLabels::Field> MacroLabelsDialog::fields() const
 	for (int row = 0 ; row < list.size() ; ++row)
 		list[row].value = m_table->item(row, 2)->text().trimmed();
 	return list;
+}
+
+/**
+	A label typed with a reserved sign is refused; one proposed is what the
+	macro holds
+*/
+void MacroLabelsDialog::accept()
+{
+	const auto typed = fields();
+	for (int row = 0 ; row < typed.size() ; ++row) {
+		const auto &field = typed.at(row);
+		if (field.kind != MacroLabels::Field::Label
+			|| field.value == m_fields.at(row).value) continue;
+		if (!ReservedSigns::accepts(field.value,
+									field.saved.contains(QLatin1Char(':')), this)) {
+			m_table->setCurrentCell(row, 2);
+			return;
+		}
+	}
+	QDialog::accept();
 }
 
 void MacroLabelsDialog::acceptAll()

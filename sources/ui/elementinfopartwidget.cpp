@@ -20,6 +20,7 @@
 #include <SearchAndReplace/searchandreplaceworker.h>
 #include <autoNum/ui/formulavariablepicker.h>
 #include <qeticons.h>
+#include <reservedsigns.h>
 #include <qetinformation.h>
 #include "ui_elementinfopartwidget.h"
 #include <QKeyEvent>
@@ -34,6 +35,7 @@
 #include <QRegularExpressionValidator>
 #include <QStringListModel>
 #include <QToolButton>
+#include <QToolTip>
 
 #include <utility>
 
@@ -83,6 +85,13 @@ ElementInfoPartWidget::ElementInfoPartWidget(
 		FormulaVariablePicker::attach(ui->line_edit, autonum::FormulaUse::ElementLabel);
 	}
 
+		//Said while it is typed: the label stays as it was meanwhile
+	connect(ui->line_edit, &QLineEdit::textEdited, this, [this]() {
+		const QString why = refusal();
+		if (why.isEmpty()) QToolTip::hideText();
+		else QToolTip::showText(ui->line_edit->mapToGlobal(
+						QPoint(0, ui->line_edit->height())), why, ui->line_edit);
+	});
 	connect(ui->line_edit, &QLineEdit::textEdited,
 		this, &ElementInfoPartWidget::textEdited);
 	connect(ui->line_edit, &QLineEdit::textChanged,
@@ -122,7 +131,26 @@ QString ElementInfoPartWidget::text() const
 */
 bool ElementInfoPartWidget::hasAcceptableInput() const
 {
-	return ui->line_edit->text().isEmpty() || ui->line_edit->hasAcceptableInput();
+	return ui->line_edit->text().isEmpty()
+			|| (ui->line_edit->hasAcceptableInput() && refusal().isEmpty());
+}
+
+void ElementInfoPartWidget::setIsId(bool is_id, bool terminal)
+{
+	m_is_id = is_id;
+	m_is_terminal = terminal;
+	m_id_before = ui->line_edit->text();
+}
+
+/**
+	@brief ElementInfoPartWidget::refusal
+	@return why the text cannot be the ID of the device, empty if it can
+*/
+QString ElementInfoPartWidget::refusal() const
+{
+	const QString text = ui->line_edit->text();
+	return m_is_id && text != m_id_before
+			? ReservedSigns::refusal(text, m_is_terminal) : QString();
 }
 
 /**

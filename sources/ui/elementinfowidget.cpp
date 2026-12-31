@@ -810,6 +810,8 @@ void ElementInfoWidget::updateUi()
 					break;
 				}
 			}
+			if (key == QETInformation::ELMT_LABEL)
+				eipw->setIsId(false, false);
 			if (mixed) {
 				m_multi_mixed_keys.insert(key);
 				eipw->setText(kMultiValuePlaceholder);
@@ -892,6 +894,11 @@ void ElementInfoWidget::updateUi()
 	for (ElementInfoPartWidget *eipw : m_eipw_list) {
 		eipw -> setText (element_info[eipw->key()].toString());
 	}
+		//A contact may name the place of its device: +CP1-K1
+	const auto type = m_element->linkType();
+	if (auto *label = infoPartWidgetForKey(QETInformation::ELMT_LABEL))
+		label->setIsId(type & (Element::Master | Element::Simple | Element::Terminale),
+					   type & Element::Terminale);
 	refreshSchemeRow();
 	if (m_freeze_cb) {
 		m_freeze_cb->setChecked(m_element->isFreezeLabel());

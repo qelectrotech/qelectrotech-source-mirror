@@ -371,6 +371,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_label_and_part_for_row", ask);
 	}
 
+	bool refuseReservedSigns()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/refuse_reserved_signs", false).toBool();
+	}
+
+	void setRefuseReservedSigns(bool refuse)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/refuse_reserved_signs", refuse);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

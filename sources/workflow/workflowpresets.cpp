@@ -83,6 +83,8 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/ask_label_in_use",
 			false, false, false, true},
+		{"diagrameditor/refuse_reserved_signs",
+			false, false, false, true},
 		{"diagrameditor/renumber_devices_by_label",
 			false, false, false, true},
 		{"diagrameditor/ask_unknown_part",

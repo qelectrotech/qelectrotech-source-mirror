@@ -49,6 +49,10 @@ class ElementInfoPartWidget : public QWidget
 		QString key () const {return key_;}
 		QString text () const;
 		bool hasAcceptableInput() const;
+			/// The text is the ID of a device or a @p terminal: one with a
+			/// reserved sign (ReservedSigns) is no acceptable input, unless
+			/// it is the one there was
+		void setIsId(bool is_id, bool terminal);
 		void setText (const QString &);
 		void setPlaceHolderText (const QString &text);
 		QStringList suggestions () const;
@@ -76,6 +80,8 @@ class ElementInfoPartWidget : public QWidget
 		void editOnSeveralLines();
 		
 	private:
+		QString refusal() const;
+
 		Ui::ElementInfoPartWidget *ui;
 		QString key_;
 		bool m_show_erase = false;
@@ -83,6 +89,9 @@ class ElementInfoPartWidget : public QWidget
 		QStringListModel *m_suggestions_model = nullptr;
 			/// Whether undo is that of the project once the text is entered
 		std::function<bool ()> m_undone_by_project;
+		bool m_is_id = false; ///< @sa setIsId()
+		bool m_is_terminal = false;
+		QString m_id_before;
 };
 
 #endif // ELEMENTINFOPARTWIDGET_H

@@ -1089,6 +1089,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_refuse_signs_cb">
+            <property name="text">
+             <string>Refuse a label with a space or a reserved sign</string>
+            </property>
+            <property name="toolTip">
+             <string>The signs # = + - ^ / : ~ . @ separate the plant, the location, the device and its terminals. Checked for devices and terminals in the Label and part window, when placing a macro and in the properties. The : of a terminal such as X1:3 stays.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3047,6 +3057,7 @@
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
   <tabstop>m_ask_label_part_row_cb</tabstop>
   <tabstop>m_ask_label_in_use_cb</tabstop>
+  <tabstop>m_refuse_signs_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>
