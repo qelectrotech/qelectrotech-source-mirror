@@ -6447,6 +6447,19 @@ class Protocol(unittest.TestCase):
                               env=dict(os.environ, PYTHONIOENCODING="cp1252"))
         self.assertIn("\u00e9t\u00e9", (proc.stderr + proc.stdout).decode("utf-8"))
 
+    def test_replies_hold_no_half_characters(self):
+        out = io.StringIO()
+        with mock.patch.object(m, "handle", return_value={"file": "/me/Sch\udce9mas/a.elmt"}):
+            m.serve(io.StringIO("{}\n"), out)
+        self.assertEqual(json.loads(out.getvalue()), {"file": "/me/Sch\ufffdmas/a.elmt"})
+
+    def test_piped_arguments_may_be_in_the_code_page(self):
+        text = '{"path": "Sch\u00e9ma.qet"}'
+        for data in (text.encode(), text.encode("utf-8-sig"), text.encode("cp1252")):
+            with self.subTest(data), mock.patch.object(
+                    m.locale, "getpreferredencoding", return_value="cp1252"):
+                self.assertEqual(m._read_arguments(io.TextIOWrapper(io.BytesIO(data))), text)
+
     def test_params_of_the_wrong_kind_do_not_end_the_server(self):
         for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),
                                ("tools/call", {"name": ["qet_about"]})):

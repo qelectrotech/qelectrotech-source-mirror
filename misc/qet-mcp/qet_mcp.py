@@ -59,6 +59,7 @@ from __future__ import annotations
 import atexit
 import datetime
 import json
+import locale
 import math
 import re
 import os
@@ -8608,9 +8609,24 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             mid = msg.get("id") if isinstance(msg, dict) else None
             if not isinstance(mid, (str, int, float)):
                 mid = None  # lists nested too deep to write are one way here
-            line = json.dumps(_err(mid, -32603, f"{type(exc).__name__}: {exc}"))
+            line = json.dumps(_err(mid, -32603, f"{type(exc).__name__}: {exc}"), ensure_ascii=False)
         if line is not None:
-            print(line, file=stdout, flush=True)
+            # Half a character, as in a file name that is not UTF-8: strict
+            # clients reject the whole line, also when it is escaped.
+            print(re.sub("[\ud800-\udfff]", "\ufffd", line), file=stdout, flush=True)
+
+
+def _read_arguments(stdin) -> str:
+    """What was piped to --call: UTF-8, or else the code page of the
+    computer, which is what older Windows tools write."""
+    raw = getattr(stdin, "buffer", None)
+    if raw is None:
+        return stdin.read()
+    data = raw.read()
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode(locale.getpreferredencoding(False), "replace")
 
 
 def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
@@ -8627,7 +8643,7 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
         return 2
     name, raw = argv[0], (argv[1] if len(argv) == 2 else "{}")
     if raw == "-":
-        raw = stdin.read()
+        raw = _read_arguments(stdin)
     try:
         arguments = json.loads(raw) if raw.strip() else {}
     except (ValueError, RecursionError) as exc:
