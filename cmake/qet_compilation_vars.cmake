@@ -543,6 +543,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/autoNum/renumberelementscommand.h
   ${QET_DIR}/sources/autoNum/autonumschemecommand.cpp
   ${QET_DIR}/sources/autoNum/autonumschemecommand.h
+  ${QET_DIR}/sources/autoNum/numberfolioscommand.cpp
+  ${QET_DIR}/sources/autoNum/numberfolioscommand.h
   ${QET_DIR}/sources/autoNum/elementautonumschemecommand.cpp
   ${QET_DIR}/sources/autoNum/elementautonumschemecommand.h
   ${QET_DIR}/sources/autoNum/ui/counterwarning.cpp

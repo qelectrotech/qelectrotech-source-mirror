@@ -30,6 +30,7 @@ class QComboBox;
 class QPushButton;
 class QToolButton;
 class QHBoxLayout;
+class QLabel;
 
 namespace Ui {
 	class SelectAutonumW;
@@ -126,6 +127,9 @@ class SelectAutonumW : public QWidget
 		//ATTRIBUTES
 		void on_m_remove_pb_clicked();
 
+	protected:
+		bool eventFilter(QObject *object, QEvent *event) override;
+
 	private:
 			/// A part of the definition, with the buttons at its right
 		struct PartRow
@@ -137,6 +141,8 @@ class SelectAutonumW : public QWidget
 			QToolButton *remove = nullptr;
 		};
 		void insertPartRow(NumPartEditorW *part);
+		QList<QLabel *> columnTitles() const;
+		void placeTitles();
 		void removePartRow(QWidget *row);
 		void movePartRow(QWidget *row, int step);
 		void updatePartButtons();

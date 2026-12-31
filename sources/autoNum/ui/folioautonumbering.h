@@ -39,7 +39,8 @@ class FolioAutonumberingW : public QWidget
 		explicit FolioAutonumberingW(QETProject *project, QWidget *parent = nullptr);
 		~FolioAutonumberingW() override;
 
-		void setContext (QList <QString> autonums);
+		void setContext (QList <QString> autonums, const QString &chosen);
+		void setAutoNumSelected(const QString &title);
 		NumerotationContext toNumContext() const;
 		QString autoNumSelected();
 		int newFoliosNumber();

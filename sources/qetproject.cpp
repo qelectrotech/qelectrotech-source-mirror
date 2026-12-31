@@ -31,6 +31,7 @@
 
 #include "ElementsCollection/xmlelementcollection.h"
 #include "autoNum/assignvariables.h"
+#include "autoNum/numberfolioscommand.h"
 #include "autoNum/numerotationcontext.h"
 #include "autoNum/numerotationcontextcommands.h"
 #include "autoNum/renumberelementscommand.h"
@@ -3235,31 +3236,17 @@ void QETProject::autoFolioNumberingNewFolios()
 }
 
 /**
-	@brief QETProject::autoFolioNumberingNewFolios
-	@param from
-	@param to
-	@param autonum : used, index from selected tabs "from" and "to"
-	rename folios with selected autonum
+	@brief QETProject::autoFolioNumberingSelectedFolios
+	Number the folios at @p from up to @p to with the folio numbering
+	@p autonum, as one step which can be undone (@sa NumberFoliosCommand)
 */
 void QETProject::autoFolioNumberingSelectedFolios(int from,
 						  int to,
 						  const QString& autonum){
-	int total_folio = m_diagrams_list.count();
-	DiagramContext project_wide_properties = m_project_properties;
-
-	for (int i=from; i<=to; i++)
-	{
-		NumerotationContext nC = folioAutoNum(autonum);
-		NumerotationContextCommands nCC = NumerotationContextCommands(nC);
-		m_diagrams_list[i] -> border_and_titleblock.setFolio("%autonum");
-		m_diagrams_list[i] -> border_and_titleblock.setFolioData(
-					i + 1,
-					total_folio,
-					nCC.toRepresentedString(),
-					project_wide_properties);
-		m_diagrams_list[i] -> project() -> addFolioAutoNum(
-					autonum,nCC.next());
-		m_diagrams_list[i] -> update();
+	if (from < 0 || to < from) return;
+	if (auto *command = NumberFoliosCommand::create(
+				this, m_diagrams_list.mid(from, to - from + 1), autonum)) {
+		m_undo_stack->push(command);
 	}
 }
 

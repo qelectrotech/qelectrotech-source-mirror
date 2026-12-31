@@ -131,6 +131,12 @@ NumPartEditorW::~NumPartEditorW()
 	delete ui;
 }
 
+/// @return the fields, from left to right: each is a column with a title
+QList<QWidget *> NumPartEditorW::fields() const
+{
+	return {ui->type_cb, ui->value_field, ui->increase_spinBox, ui->modulus_spinBox, ui->format_le};
+}
+
 void NumPartEditorW::setVisibleItems()
 {
 	ui->type_cb->setInsertPolicy(QComboBox::InsertAtBottom);

@@ -1518,7 +1518,7 @@ void ProjectAutoNumConfigPage::readValuesFromProject()
 	refreshElementSchemes(m_project->elementCurrentAutoNum());
 	
 		//Folio Tab
-	refreshSchemes(SchemeKind::Folio, QString());
+	refreshSchemes(SchemeKind::Folio, QString());   //and the folio autonumbering tab
 
 		//Cable tab: the rule goes straight into the editor, since with the
 		//row of available numberings hidden he can never pick it out of
@@ -1538,9 +1538,6 @@ void ProjectAutoNumConfigPage::readValuesFromProject()
 		//The button which takes the rule away is only worth showing when
 		//there is one, and only clickable when the project allows changes.
 	m_saw_cable->setRuleRemovable(cable_rule_ok && !m_project->isReadOnly());
-	
-		//Folio AutoNumbering Tab
-	m_faw->setContext(m_project->folioAutoNum().keys());
 }
 
 /**
@@ -1617,6 +1614,7 @@ void ProjectAutoNumConfigPage::updateContextConductor(const QString& str) {
 void ProjectAutoNumConfigPage::updateContextFolio(const QString& str) {
 	m_saw_folio->setContext(AutoNumSchemeCommand::contextOf(m_project, SchemeKind::Folio, str));
 	refreshSchemeUsers(SchemeKind::Folio);
+	m_faw->setAutoNumSelected(str);
 }
 
 /**
@@ -2355,6 +2353,14 @@ void ProjectAutoNumConfigPage::applyAutoNum()
 		int toFolio   = m_faw->toFolio();
 		m_project->autoFolioNumberingSelectedFolios(fromFolio,toFolio,autoNum);
 	}
+		//The numbering shown has gone on, unless it is being edited. The one
+		//chosen to number the folios with stays chosen
+	if (!m_saw_folio->isModified()) {
+		m_saw_folio->setContext(AutoNumSchemeCommand::contextOf(
+						m_project, SchemeKind::Folio,
+						m_saw_folio->contextComboBox()->currentText()));
+		refreshSchemeUsers(SchemeKind::Folio);
+	}
 }
 
 /**
@@ -2498,6 +2504,11 @@ void ProjectAutoNumConfigPage::refreshSchemes(SchemeKind kind, const QString &se
 	}
 	sawFor(kind)->setContext(AutoNumSchemeCommand::contextOf(m_project, kind, cb->currentText()));
 	refreshSchemeUsers(kind);
+		//The numberings offered to number the folios with are the same, and
+		//the one being set up here is the one to number them with
+	if (kind == SchemeKind::Folio) {
+		m_faw->setContext(AutoNumSchemeCommand::titles(m_project, kind), cb->currentText());
+	}
 }
 
 /**
