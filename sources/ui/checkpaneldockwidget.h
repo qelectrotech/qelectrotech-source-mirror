@@ -122,8 +122,10 @@ class CheckPanelDockWidget : public QDockWidget
 		QTreeWidget *m_tree = nullptr;
 			/// The row of each check, by kind, after run()
 		QHash<int, QTreeWidgetItem *> m_checks;
-			/// The row holding the checks with nothing to say, if any
-		QTreeWidgetItem *m_others = nullptr;
+			/// The rows holding the checks which found nothing, and those
+			/// not run: null when there are none
+		QTreeWidgetItem *m_clear = nullptr;
+		QTreeWidgetItem *m_not_run = nullptr;
 		QHash<QTreeWidgetItem *, ProjectCheck::Place> m_places;
 			/// The findings of the last run, by check, for their corrections
 		QHash<int, QVector<ProjectCheck::Finding>> m_findings;
