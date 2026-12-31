@@ -5613,9 +5613,14 @@ class ElementIndexCache(unittest.TestCase):
                 (root / "a.elmt").write_text(
                     f'<definition><names><name lang="en">{name}</name></names></definition>')
                 os.utime(root / "a.elmt", (1000, 1000))
-                with mock.patch.dict(os.environ, dict(env, APPDIR=str(tmp / mount))), \
-                        mock.patch.dict(m._ELEMENT_INDEX, clear=True):
-                    self.assertEqual(m._index_collection(root)[0]["name"], name)
+                with mock.patch.dict(os.environ, dict(env, APPDIR=str(tmp / mount))):
+                    stamp = m._appimage_stamp()
+                    if name == "Relay":   # replaced while its server still runs
+                        image.write_text("mount_b" + "Motor" * len("mount_b" + "Motor"))
+                        os.utime(image, (len("Motor") + ord("M"),) * 2)
+                    with mock.patch.object(m, "_APPIMAGE_STAMP", stamp), \
+                            mock.patch.dict(m._ELEMENT_INDEX, clear=True):
+                        self.assertEqual(m._index_collection(root)[0]["name"], name)
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "names that are not UTF-8")
     def test_appimage_in_a_folder_whose_name_is_not_utf8(self):

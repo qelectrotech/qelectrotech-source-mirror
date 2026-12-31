@@ -3111,16 +3111,24 @@ def _index_cache_root(root: Path) -> str:
     return str(root)
 
 
-def _index_cache_image(root: Path) -> list:
-    """Size and time of the AppImage a cache is named after: a new version
-    under the same name may hold as many symbols, with the same dates."""
-    if _index_cache_root(root) == str(root):
-        return []
+def _appimage_stamp() -> list:
+    """Size and time of the AppImage file, [] when there is none."""
     try:
         st = os.stat(os.environ["APPIMAGE"])
-    except (OSError, ValueError):
+    except (KeyError, OSError, ValueError):
         return []
     return [st.st_size, st.st_mtime_ns]
+
+
+# Taken at the start: the file may be replaced while this server still reads
+# the old one's mount.
+_APPIMAGE_STAMP = _appimage_stamp()
+
+
+def _index_cache_image(root: Path) -> list:
+    """Which version of the AppImage a cache named after it was made from: a
+    new one under the same name may hold as many symbols, dated the same."""
+    return [] if _index_cache_root(root) == str(root) else _APPIMAGE_STAMP
 
 
 def _index_cache_file(root: Path) -> Path:
