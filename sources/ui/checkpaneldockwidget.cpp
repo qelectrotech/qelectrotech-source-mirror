@@ -639,15 +639,12 @@ bool CheckPanelDockWidget::setAccepted(QTreeWidgetItem *row, bool accept, const 
 	row = findingRow(row);
 	if (!row || !m_project || m_project->isReadOnly()) return false;
 	const QString id = row->data(0, id_role).toString();
+	const auto kind = ProjectCheck::Kind(row->parent()->data(0, kind_role).toInt());
+	const auto finding = m_findings.value(int(kind)).value(row->data(0, finding_role).toInt());
 	if (accept)
-		CheckSettings::acceptFinding(m_project, id, note);
+		CheckSettings::acceptFinding(m_project, kind, finding, note);
 	else
-		CheckSettings::unacceptFinding(
-			m_project,
-			ProjectCheck::Kind(
-				row->parent()->data(0, kind_role).toInt()),
-			m_findings.value(row->parent()->data(0, kind_role).toInt())
-				.value(row->data(0, finding_role).toInt()));
+		CheckSettings::unacceptFinding(m_project, kind, finding);
 		// Every row of that finding: one finding may be listed twice
 		// (two places of one id)
 	const auto accepted = CheckSettings::acceptedFindings(m_project);

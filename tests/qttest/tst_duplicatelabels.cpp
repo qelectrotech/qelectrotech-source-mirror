@@ -1329,6 +1329,53 @@ class tst_duplicatelabels : public QObject
 				 QStringList({"+A1-K1 2", "+A2-K1 1", "=P2+A1-K1 1"}));
 	}
 
+	// An accepted strip stays accepted when a terminal is added to it: only
+	// the new one is listed, and taking it back takes back all of them.
+	void noPartNumberAcceptedStripGrows()
+	{
+		const auto kind = ProjectCheck::Kind::NoPartNumber;
+		QETProject project;
+		auto*	   folio = project.addNewDiagram();
+		symbol(folio, "terminal", "X1:1");
+		symbol(folio, "terminal", "X1:2");
+		const auto findings = [&project, kind]()
+		{ return ProjectCheck::run(&project, kind).findings; };
+		// The terminals of the lines accepted, or not
+		const auto count = [&](bool wanted)
+		{
+			const auto accepted = CheckSettings::acceptedFindings(&project);
+			QList<int> places;
+			for (const auto& finding : findings())
+				if (accepted.contains(CheckSettings::findingId(
+						kind, finding, accepted)) == wanted)
+					places << int(finding.places.size());
+			return places;
+		};
+		QCOMPARE(count(false), QList<int>({2}));
+		CheckSettings::acceptFinding(&project, kind, findings().first(), "spare");
+		QCOMPARE(count(false), QList<int>());
+		QCOMPARE(count(true), QList<int>({2}));
+
+		auto* added = symbol(folio, "terminal", "X1:9");
+		QCOMPARE(count(false), QList<int>({1}));
+		QCOMPARE(count(true), QList<int>({2}));
+		for (const auto& finding : findings())
+			if (finding.places.size() == 1)
+				QCOMPARE(finding.places.first().element, added->uuid());
+
+		// Accepted for another reason: its own line keeps its own note
+		for (const auto& finding : findings())
+			if (finding.places.size() == 1)
+				CheckSettings::acceptFinding(&project, kind, finding, "later");
+		QCOMPARE(count(false), QList<int>());
+		QCOMPARE(count(true).size(), 2);
+
+		for (const auto& finding : findings())
+			CheckSettings::unacceptFinding(&project, kind, finding);
+		QCOMPARE(count(false), QList<int>({3}));
+		QVERIFY(CheckSettings::acceptedFindings(&project).isEmpty());
+	}
+
 	// One designation, one device: two unlinked symbols with one label in
 	// one place agree to be one -- a socket drawn on two sheets -- and clash
 	// only when they name different part numbers. Terminal blocks still go

@@ -32,6 +32,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+#include <algorithm>
+
 namespace {
 		/// Every property of the checks starts so
 	const QString key_prefix = QStringLiteral("check_");
@@ -316,8 +318,29 @@ QStringList CheckSettings::findingParts(const ProjectCheck::Finding &finding)
 	return parts;
 }
 
+namespace {
+		/// @p finding as one finding for each of its places
+	QList<ProjectCheck::Finding> placeByPlace(const ProjectCheck::Finding &finding)
+	{
+		QList<ProjectCheck::Finding> each;
+		for (const ProjectCheck::Place &place : finding.places) {
+			each << finding;
+			each.last().places = {place};
+		}
+		return each;
+	}
+}
+
 QString CheckSettings::findingId(ProjectCheck::Kind kind, const ProjectCheck::Finding &finding)
 {
+		// Its places are accepted together or not at all: any one tells, the
+		// first by id, as their order may change when the file is read again
+	if (finding.each_place && finding.places.size() > 1) {
+		QStringList ids;
+		for (const ProjectCheck::Finding &one : placeByPlace(finding))
+			ids << findingId(kind, one);
+		return *std::min_element(ids.cbegin(), ids.cend());
+	}
 	const QByteArray what = findingParts(finding).join(QLatin1Char(' ')).toUtf8();
 		// A potential may have hundreds of wires: the id stays short
 	return ProjectCheck::id(kind) + QLatin1Char(':')
@@ -376,6 +399,21 @@ void CheckSettings::acceptFinding(QETProject *project, const QString &id, const 
 	setAccepted(project, accepted);
 }
 
+void CheckSettings::acceptFinding(QETProject *project,
+								  ProjectCheck::Kind kind,
+								  const ProjectCheck::Finding &finding,
+								  const QString &note)
+{
+	if (!project) return;
+	auto accepted = acceptedFindings(project);
+	if (finding.each_place)
+		for (const ProjectCheck::Finding &one : placeByPlace(finding))
+			accepted.insert(findingId(kind, one), note);
+	else
+		accepted.insert(findingId(kind, finding, accepted), note);
+	setAccepted(project, accepted);
+}
+
 void CheckSettings::unacceptFinding(QETProject *project, const QString &id)
 {
 	if (!project) return;
@@ -390,6 +428,9 @@ void CheckSettings::unacceptFinding(QETProject *project,
 	if (!project) return;
 	auto accepted = acceptedFindings(project);
 	const auto before = accepted.size();
+	if (finding.each_place)
+		for (const ProjectCheck::Finding &one : placeByPlace(finding))
+			accepted.remove(findingId(kind, one));
 	while (accepted.remove(findingId(kind, finding, accepted))) {}
 	if (accepted.size() != before) setAccepted(project, accepted);
 }

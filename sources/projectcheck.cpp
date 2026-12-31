@@ -976,7 +976,8 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 	One finding for the symbols of one label and one kind in one plant and
 	location, for the terminals of a strip, and for a device with its
 	contacts, which are where it is: each symbol is a place of it. Symbols
-	with no label go by their kind alone. A project may leave out the linked contacts, and take an article
+	with no label go by their kind alone. They are accepted symbol by symbol:
+	one added later to an accepted strip is listed. A project may leave out the linked contacts, and take an article
 	number for a part number (CheckSettings).
 */
 ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
@@ -1045,6 +1046,7 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 		const QString place = label.isEmpty()
 			? QString() : place_of.value(query.value(contact ? 8 : 0).toString());
 		Finding one;
+		one.each_place = true;
 		one.text = label.isEmpty()
 			? name.value()
 			//: %1 is the symbol's label, %2 its name, such as "QF1: Circuit breaker"
@@ -1054,9 +1056,9 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 								  query.value(2).toString(), own);
 		const QString device = label + QChar(0x1F) + definition;
 		QString key = device + QChar(0x1F) + place;
-			// A symbol accepted on its own keeps its line, and its note
-		if (accepted.contains(CheckSettings::findingId(result.kind, one)))
-			key += QChar(0x1F) + query.value(0).toString();
+			// The accepted ones are apart, those of one note together
+		const auto note = accepted.constFind(CheckSettings::findingId(result.kind, one));
+		if (note != accepted.constEnd()) key += QChar(0x1F) + note.value();
 		const auto known = finding_of.constFind(key);
 		if (known == finding_of.constEnd()) {
 			finding_of.insert(key, int(result.findings.size()));

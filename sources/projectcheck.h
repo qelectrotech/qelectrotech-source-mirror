@@ -145,6 +145,10 @@ class ProjectCheck
 				/// sorted: accepted by the first, it stays accepted while
 				/// that wire is there, whichever others come or go
 			QList<QUuid> one_of;
+				/// Whether it is accepted place by place, under the id each
+				/// would have alone: what joins the group later is not.
+				/// The check keeps the accepted places apart from the others
+			bool each_place = false;
 		};
 
 		struct Result {
