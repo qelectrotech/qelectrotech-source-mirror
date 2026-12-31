@@ -23,6 +23,7 @@
 #include <QStringList>
 #include <optional>
 #include <qetgraphicsitem/element.h>
+#include <qetinformation.h>
 #include <TerminalStrip/realterminal.h>
 
 struct modelRealTerminalData
@@ -96,6 +97,8 @@ struct modelRealTerminalData
 				mrtd.form_ = real_t->form();
 				mrtd.element_ = real_t->element();
 				mrtd.real_terminal = real_t.toWeakRef();
+				mrtd.part_number_ = real_t->terminalData().m_informations
+						.value(QETInformation::ELMT_MANUFACTURER_REF).toString();
 				mrtd.bridged_ = real_t->isBridged();
 				mrtd.spare_ = real_t->isSpare();
 			}
@@ -127,6 +130,7 @@ struct modelRealTerminalData
 		qreal section_ = 0;	//In mm2, 0 = no section set by the user
 		qreal width_mm_ = 0;	//In mm, 0 = no width set by the user
 		QString catalog_entry_;	//Terminal chosen in the catalog, empty if the width was typed
+		QString part_number_;	//The part number, read only
 		bool bridged_ = false;
 		bool spare_ = false;	//Spare terminal, on no folio (RealTerminal::isSpare())
 

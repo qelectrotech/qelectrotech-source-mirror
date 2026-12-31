@@ -17,6 +17,7 @@
 */
 #include "qetapptest.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "TerminalStrip/UndoCommand/addterminaltostripcommand.h"
 #include "TerminalStrip/UndoCommand/groupterminalscommand.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
@@ -25,6 +26,9 @@
 #include "TerminalStrip/ui/terminalstripmodel.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
+#include "materiallist/findpartdialog.h"
+#include "materiallist/materiallist.h"
+#include "qetinformation.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
 #include "qetresult.h"
@@ -42,7 +46,7 @@
 
 /**
 	What the terminal block manager offers with its own settings: the
-	terminals of a strip moved by hand.
+	terminals of a strip moved by hand, and given a part number.
 */
 class tst_stripwindow : public QObject
 {
@@ -143,20 +147,53 @@ class tst_stripwindow : public QObject
 		}
 	};
 
+		/// The part number of terminal @p real
+	static QString partOf(const QSharedPointer<RealTerminal> &real)
+	{
+		return real->terminalData().m_informations
+				.value(QETInformation::ELMT_MANUFACTURER_REF).toString();
+	}
+
+		/// Click "Part number..." and take the part @p number
+	static void givePart(Strip &s, const QString &number)
+	{
+		QTimer::singleShot(0, &s.project, [number]() {
+			auto *dialog = qobject_cast<FindPartDialog *>(
+						QApplication::activeModalWidget());
+			if (!dialog) return;
+			dialog->setSuits(false);
+			dialog->setSearchText(number);
+			dialog->partNumber() == number ? dialog->accept()
+										   : dialog->reject();
+		});
+		s.button("stripPart")->click();
+	}
+
+	QTemporaryDir m_dir;
+
 private slots:
 	void initTestCase()
 	{
 		QETProject::setBackupEnabled(false);
+		QFile file(m_dir.filePath(QStringLiteral("parts.csv")));
+		QVERIFY(file.open(QIODevice::WriteOnly));
+		file.write("manufacturer;manufacturer_reference;description\n"
+				   "Acme;T-25;Terminal 2.5 mm2\n"
+				   "Acme;T-40;Terminal 4 mm2\n");
+		file.close();
+		MaterialList::setConfiguredPath(file.fileName());
 	}
 
 	void init()
 	{
 		QetSettings::setStripTerminalsMovedByHand(true);
+		QetSettings::setStripTerminalsGivenPart(true);
 	}
 
 	void cleanup()
 	{
 		QetSettings::setStripTerminalsMovedByHand(false);
+		QetSettings::setStripTerminalsGivenPart(false);
 	}
 
 	void offThereAreNoMoveButtons()
@@ -268,6 +305,76 @@ private slots:
 		for (const auto &real : again.terminalStrip().first()->realTerminals())
 			labels << real->label().section(QLatin1Char(':'), 1);
 		QCOMPARE(labels.join(QString()), QStringLiteral("12354"));
+	}
+
+	void offThereIsNoPartNumber()
+	{
+		QetSettings::setStripTerminalsGivenPart(false);
+		Strip s;
+		QVERIFY(s.button("stripPart")->isHidden());
+		QCOMPARE(s.table()->model()->columnCount(),
+				 int(TerminalStripModel::PartNumber));
+	}
+
+		/// One part for all the selected, one undo step; the others and
+		/// the labels stay as they are
+	void onePartForSeveral()
+	{
+		Strip s;
+		QVERIFY(!s.button("stripPart")->isEnabled());
+		s.select(QStringLiteral("135"));
+		const int steps = s.project.undoStack()->index();
+		givePart(s, QStringLiteral("T-25"));
+		QStringList parts;
+		for (auto *element : std::as_const(s.terminals))
+			parts << partOf(element->realTerminal());
+		QCOMPARE(parts.join(QLatin1Char(',')), QStringLiteral("T-25,,T-25,,T-25"));
+		QCOMPARE(s.order(), QStringLiteral("12345"));
+		QCOMPARE(s.selected(), QStringLiteral("135"));
+		QCOMPARE(s.table()->model()->index(2, TerminalStripModel::PartNumber)
+				 .data().toString(), QStringLiteral("T-25"));
+		QCOMPARE(s.project.undoStack()->index(), steps + 1);
+			//The same part again changes nothing
+		givePart(s, QStringLiteral("T-25"));
+		QCOMPARE(s.project.undoStack()->index(), steps + 1);
+		s.project.undoStack()->undo();
+		QCOMPARE(partOf(s.terminals.first()->realTerminal()), QString());
+	}
+
+		/// A terminal on no folio takes the part too
+	void aSpareTakesThePart()
+	{
+		Strip s;
+		ElementData data;
+		data.m_informations.addValue(QStringLiteral("label"), QStringLiteral("X1:8"));
+		const auto spare = RealTerminal::createSpare(data);
+		s.project.undoStack()->push(new AddSpareTerminalsCommand(
+				s.strip, 5, {spare}));
+		s.window->reload();
+		s.select(QStringLiteral("58"));
+		givePart(s, QStringLiteral("T-40"));
+		QCOMPARE(partOf(s.strip->physicalTerminal(5)->realTerminals().first()),
+				 QStringLiteral("T-40"));
+		QCOMPARE(partOf(s.terminals.at(4)->realTerminal()), QStringLiteral("T-40"));
+		s.project.undoStack()->undo();
+		QCOMPARE(partOf(s.strip->physicalTerminal(5)->realTerminals().first()),
+				 QString());
+	}
+
+		/// Two levels are one part to order
+	void aTerminalOfTwoLevelsTakesOnePart()
+	{
+		Strip s;
+		s.project.undoStack()->push(new GroupTerminalsCommand(
+				s.strip, s.strip->physicalTerminal(1),
+				{s.terminals.at(2)->realTerminal()}));
+		s.window->reload();
+		s.select(QStringLiteral("23"));
+		givePart(s, QStringLiteral("T-25"));
+		const auto levels = s.strip->physicalTerminal(1)->realTerminals();
+		QCOMPARE(levels.size(), 2);
+		QCOMPARE(partOf(levels.at(0)), QStringLiteral("T-25"));
+		QCOMPARE(partOf(levels.at(1)), QString());
 	}
 };
 

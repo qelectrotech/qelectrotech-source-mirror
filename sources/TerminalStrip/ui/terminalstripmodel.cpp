@@ -67,8 +67,9 @@ const int WIDTH_CELL = 19;
 const int SEPARATOR_CELL = 20;
 const int END_STOP_CELL = 21;
 const int CLAMPING_CELL = 22;
+const int PART_CELL = 23;
 
-const int COLUMN_COUNT = 23;
+const int COLUMN_COUNT = 24;
 
 static QVector<bool> UNMODIFIED_CELL_VECTOR(COLUMN_COUNT, false);
 
@@ -155,6 +156,7 @@ TerminalStripModel::Column TerminalStripModel::columnTypeForIndex(const QModelIn
 			case 20 : return Separator;
 			case 21 : return EndStop;
 			case 22 : return ClampingPoints;
+			case 23 : return PartNumber;
 			default : return Invalid;
 		}
 	}
@@ -228,7 +230,7 @@ int TerminalStripModel::rowCount(const QModelIndex &parent) const
 int TerminalStripModel::columnCount(const QModelIndex &parent) const
 {
 	Q_UNUSED(parent)
-	return COLUMN_COUNT;
+	return m_part_column ? COLUMN_COUNT : PART_CELL;
 }
 
 QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
@@ -286,6 +288,7 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 				return mrtd.catalog_entry_.isEmpty() ? QLocale().toString(mrtd.width_mm_, 'g', 6)
 													 : QLocale().toString(mrtd.width_mm_, 'g', 6) + QStringLiteral(" - ") + mrtd.catalog_entry_;
 			case CLAMPING_CELL :   return mrtd.clamping_points_;
+			case PART_CELL :       return mrtd.part_number_;
 			default :              return QVariant();
 		}
 	}
@@ -614,6 +617,7 @@ QVariant TerminalStripModel::headerData(int section, Qt::Orientation orientation
 				case SEPARATOR_CELL:  return tr("Separator plate after");
 				case END_STOP_CELL:   return tr("End stop after");
 				case CLAMPING_CELL:   return tr("Clamping points");
+				case PART_CELL:       return tr("Part number");
 				default : return QVariant();
 			}
 		}

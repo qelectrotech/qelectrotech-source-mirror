@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether the terminal block manager shows the part number of
+		// the terminals and gives one to those selected. Off by default.
+	bool stripTerminalsGivenPart();
+	void setStripTerminalsGivenPart(bool give);
 		// Whether the terminal block manager has buttons that move the
 		// selected terminals within their strip. Off by default.
 	bool stripTerminalsMovedByHand();

@@ -39,7 +39,10 @@
 #include <TerminalStrip/GraphicsItem/terminalstripdrawer.h>
 #include <qetinformation.h>
 #include <cable/cable.h>
+#include <materiallist/findpartdialog.h>
+#include <materiallist/materiallist.h>
 #include <ui/devicetypechooser.h>
+#include <ui/placelabelpartdialog.h>
 #include <utils/qetsettings.h>
 
 #include <QApplication>
@@ -148,6 +151,16 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 			[this]() {moveSelected(false);});
 	connect(m_after_pb, &QPushButton::clicked, this,
 			&TerminalStripEditor::moveSelectedAfter);
+	m_part_pb = new QPushButton(tr("Part number..."), this);
+	m_part_pb->setObjectName(QStringLiteral("stripPart"));
+	m_part_pb->setToolTip(tr(
+			"Give the selected terminals one part of the parts lists. A "
+			"terminal of several levels is one part: its first level takes "
+			"it."));
+	m_part_pb->setVisible(QetSettings::stripTerminalsGivenPart());
+	m_part_pb->setDisabled(true);
+	connect(m_part_pb, &QPushButton::clicked, this,
+			&TerminalStripEditor::choosePart);
 	if (
 			auto *grid_ =
 			qobject_cast<QGridLayout *>(
@@ -162,6 +175,7 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 		moves_->addWidget(m_down_pb, 1);
 		grid_->addLayout(moves_, row_ + 3, 1, 1, 2);
 		grid_->addWidget(m_after_pb, row_ + 4, 1, 1, 2);
+		grid_->addWidget(m_part_pb, row_ + 5, 1, 1, 2);
 	}
 	connect(m_join_labels_pb, &QPushButton::clicked, this,
 			&TerminalStripEditor::joinSameLabels);
@@ -680,6 +694,7 @@ void TerminalStripEditor::selectionChanged()
 		m_up_pb                 ->setDisabled(true);
 		m_down_pb               ->setDisabled(true);
 		m_after_pb              ->setDisabled(true);
+		m_part_pb               ->setDisabled(true);
 		ui->m_level_sb          ->setDisabled(true);
 		ui->m_type_cb           ->setDisabled(true);
 		ui->m_function_cb       ->setDisabled(true);
@@ -779,6 +794,8 @@ void TerminalStripEditor::selectionChanged()
 		m_up_pb->setEnabled(editable_ && !top_);
 		m_down_pb->setEnabled(editable_ && !bottom_);
 		m_after_pb->setEnabled(editable_);
+		m_part_pb->setEnabled(m_current_strip && m_project
+				&& !m_project->isReadOnly() && !chosen_.isEmpty());
 	}
 
 		//Enable/disable level spinbox
@@ -955,9 +972,13 @@ void TerminalStripEditor::fillFilterColumns()
 			TerminalStripModel::Led,
 			TerminalStripModel::Color,
 			TerminalStripModel::Section,
-			TerminalStripModel::Width};
+			TerminalStripModel::Width,
+			TerminalStripModel::PartNumber};
 		for (const auto column_ : columns_)
 		{
+			if (column_ >= m_model->columnCount()) {
+				continue;
+			}
 			const auto title_ = m_model->headerData(column_, Qt::Horizontal).toString();
 			m_filter_column_cb->addItem(title_.isEmpty() ? QString::number(column_) : title_,
 										static_cast<int>(column_));
@@ -1199,13 +1220,21 @@ void TerminalStripEditor::orderTerminals(
 		m_project->undoStack()->push(
 					new SortTerminalStripCommand(m_current_strip, order));
 	}
+	selectTerminals(moved);
+}
 
+/**
+ * @brief TerminalStripEditor::selectTerminals
+ * Select the rows of the terminals @a uuids of the strip
+ */
+void TerminalStripEditor::selectTerminals(const QList<QUuid> &uuids)
+{
 	QItemSelection selection_;
 	int first_row_ = -1, row_ = 0;
 	for (const auto &phy_ : m_current_strip->physicalTerminal())
 	{
 		const int levels_ = phy_->realTerminalCount();
-		if (moved.contains(phy_->uuid())) {
+		if (uuids.contains(phy_->uuid())) {
 			selection_.select(m_model->index(row_, 0),
 							  m_model->index(row_ + levels_ - 1,
 											 m_model->columnCount() - 1));
@@ -1306,6 +1335,101 @@ void TerminalStripEditor::moveSelectedAfter()
 		order_.insert(at_++, phy_);
 	}
 	orderTerminals(order_, moved_);
+}
+
+/**
+ * @brief TerminalStripEditor::choosePart
+ * Ask for a part of the parts lists and give it to the selected terminals
+ */
+void TerminalStripEditor::choosePart()
+{
+	if (!m_current_strip || !m_project || m_project->isReadOnly()) {
+		return;
+	}
+		//One part for a terminal, whatever its number of levels: a parts
+		//list would count one per level
+	const auto selected_ = selectedTerminals();
+	QVector<QSharedPointer<RealTerminal>> terminals_;
+	for (const auto &uuid_ : selected_) {
+		const auto levels_ =
+				m_current_strip->physicalTerminal(uuid_)->realTerminals();
+		if (!levels_.isEmpty()) {
+			terminals_ << levels_.first();
+		}
+	}
+	if (terminals_.isEmpty()) {
+		return;
+	}
+
+	QString path_ = MaterialList::configuredPath();
+	if (path_.isEmpty()) {
+		path_ = MaterialList::defaultPath();
+	}
+	MaterialListData data_;
+	MaterialList::loadAll(path_, &data_);
+	Element *symbol_ = nullptr;
+	for (const auto &real_ : std::as_const(terminals_)) {
+		if (!symbol_) {
+			symbol_ = real_->element();
+		}
+	}
+	FindPartDialog dialog(data_, symbol_, terminals_.first()->label(),
+						  PlaceLabelPartDialog::usedParts(symbol_), this);
+	if (dialog.exec() == QDialog::Accepted) {
+		givePart(terminals_, dialog.selectedRecord());
+	}
+}
+
+/**
+ * @brief TerminalStripEditor::givePart
+ * Give @a part to each of @a terminals, in one undo step: the values the
+ * articles tab writes and the device type. A spare terminal, on no folio,
+ * takes the values.
+ */
+void TerminalStripEditor::givePart(
+		const QVector<QSharedPointer<RealTerminal>> &terminals,
+		const MaterialRecord &part)
+{
+	if (part.values.isEmpty()) {
+		return;
+	}
+	const auto selected_ = selectedTerminals();
+	applyPendingEdits();
+
+	auto *stack_ = m_project->undoStack();
+	bool open_ = false;
+	const auto push_ = [&](QUndoCommand *command) {
+		if (!open_) {
+			stack_->beginMacro(tr("Give a part number to terminals of %1")
+							   .arg(m_current_strip->name()));
+			open_ = true;
+		}
+		stack_->push(command);
+	};
+	for (const auto &real_ : terminals)
+	{
+		if (Element *element_ = real_->element()) {
+			if (auto *undo_ = PlaceLabelPartDialog::apply(
+						element_, QString(), part)) {
+				push_(undo_);
+			}
+		} else if (real_->isSpare()) {
+			const auto old_ = real_->spareData();
+			auto data_ = old_;
+			const auto values_ = MaterialList::elementInfoFor(part, 0);
+			for (auto it = values_.cbegin() ; it != values_.cend() ; ++it) {
+				data_.m_informations.addValue(it.key(), it.value());
+			}
+			if (data_ != old_) {
+				push_(new ChangeSpareTerminalDataCommand(real_, data_));
+			}
+		}
+	}
+	if (open_) {
+		stack_->endMacro();
+	}
+	reload();
+	selectTerminals(selected_);
 }
 
 /**

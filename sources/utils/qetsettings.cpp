@@ -431,6 +431,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/strip_terminals_moved_by_hand", move);
 	}
 
+	bool stripTerminalsGivenPart()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_terminals_given_part", false).toBool();
+	}
+
+	void setStripTerminalsGivenPart(bool give)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_terminals_given_part", give);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

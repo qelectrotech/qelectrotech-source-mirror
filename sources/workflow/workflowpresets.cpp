@@ -93,6 +93,8 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/strip_terminals_moved_by_hand",
 			false, false, false, true},
+		{"diagrameditor/strip_terminals_given_part",
+			false, false, false, true},
 		{"diagrameditor/renumber_devices_by_label",
 			false, false, false, true},
 		{"diagrameditor/ask_unknown_part",

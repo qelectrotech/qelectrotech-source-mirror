@@ -1139,6 +1139,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_part_cb">
+            <property name="text">
+             <string>Give the terminals of a strip their part number in the terminal block manager</string>
+            </property>
+            <property name="toolTip">
+             <string>A part number column in the table, and a button that gives one part of the parts lists to every selected terminal at once.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3102,6 +3112,7 @@
   <tabstop>m_symbol_turns_cb</tabstop>
   <tabstop>m_drawn_wire_cut_cb</tabstop>
   <tabstop>m_strip_move_cb</tabstop>
+  <tabstop>m_strip_part_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>
