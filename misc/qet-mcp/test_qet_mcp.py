@@ -23,6 +23,7 @@ away: a check that has never been seen to fail is not evidence.
 from __future__ import annotations
 
 import csv
+import io
 import json
 import os
 import re
@@ -6293,6 +6294,20 @@ class Protocol(unittest.TestCase):
                                  {"jsonrpc": "2.0", "id": 2, "method": "ping"})
         self.assertEqual(replies[2]["result"], {})
         self.assertEqual(proc.stdout.count("-32600"), 3)
+
+    def test_modern_request_naming_an_old_notification(self):
+        for method in ("notifications/initialized", "initialized"):
+            with self.subTest(method):
+                self.assertEqual(m.handle(self.modern(1, method))["error"]["code"], -32601)
+
+    def test_an_error_nobody_foresaw_does_not_end_the_server(self):
+        lines = "".join(json.dumps({"jsonrpc": "2.0", "id": i, "method": "ping"}) + "\n" for i in (1, 2))
+        out = io.StringIO()
+        with mock.patch.object(m, "handle", side_effect=[RuntimeError("boom"), m._ok(2, {})]):
+            m.serve(io.StringIO(lines), out)
+        first, second = (json.loads(x) for x in out.getvalue().splitlines())
+        self.assertEqual((first["id"], first["error"]["code"]), (1, -32603))
+        self.assertEqual(second, {"jsonrpc": "2.0", "id": 2, "result": {}})
 
     def test_params_of_the_wrong_kind_do_not_end_the_server(self):
         for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),

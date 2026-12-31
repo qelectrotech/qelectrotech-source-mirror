@@ -8473,7 +8473,8 @@ def handle(msg: dict) -> dict | None:
                           "capabilities": {"tools": {}},
                           "instructions": SERVER_INSTRUCTIONS})
     else:
-        reply = _handle(msg)
+        # None: a notification of the older protocols, sent with an id
+        reply = _handle(msg) or _err(mid, -32601, f"method not found: {method}")
     result = reply.get("result")
     if result is not None:
         result["resultType"] = "complete"
@@ -8560,9 +8561,16 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             print(json.dumps(_err(None, -32700, f"parse error: {exc}")),
                   file=stdout, flush=True)
             continue
-        reply = handle(msg)
-        if reply is not None:
-            print(json.dumps(reply, ensure_ascii=False), file=stdout, flush=True)
+        # No message may end the server: the requests after it would go
+        # unanswered.
+        try:
+            reply = handle(msg)
+            line = None if reply is None else json.dumps(reply, ensure_ascii=False)
+        except Exception as exc:
+            mid = msg.get("id") if isinstance(msg, dict) else None
+            line = json.dumps(_err(mid, -32603, f"{type(exc).__name__}: {exc}"))
+        if line is not None:
+            print(line, file=stdout, flush=True)
 
 
 def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
