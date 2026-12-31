@@ -1086,14 +1086,13 @@ def _launch_executable(src: Path, sandbox: Path, copy: bool) -> Path:
 
 
 def _title_block_args(src: Path) -> list:
-    """The option that names the title blocks of the AppImage this server
-    runs from, when it launches the QElectroTech in it: that one is built
-    for /usr/share and would look there. No other install needs it."""
-    install = _installation()
-    src = src.resolve()
-    if install is None or src.parent != install[0] or _appimage_root(src) is None:
+    """The option that names the title blocks of the AppImage the program
+    @p src is in, mounted or unpacked: that QElectroTech is built for
+    /usr/share and would look there. No other install needs it."""
+    root = _appimage_root(src)
+    if root is None:
         return []
-    folder = install[1].parent / "titleblocks"
+    folder = root / "usr" / "share" / "qelectrotech" / "titleblocks"
     return [f"--common-tbt-dir={folder}/"] if folder.is_dir() else []
 
 
@@ -1255,8 +1254,7 @@ def _run_qet(binary: str, args: list[str], timeout: int = 180,
         if script is not None:
             script_path = sandbox / "qet-mcp-edit.js"
             script_path.write_text(script, encoding="utf-8")
-            args = ["--run", str(script_path), *args]
-        args = [*args, *_title_block_args(src)]
+            args = ["--run", str(script_path), *args, *_title_block_args(src)]
         env = _launch_env(dict(os.environ), home, os.name == "nt")
         env.update(extra_env or {})
         try:

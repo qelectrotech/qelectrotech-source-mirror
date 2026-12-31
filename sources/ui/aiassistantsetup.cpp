@@ -53,6 +53,8 @@ QJsonObject environment(const AiAssistantSetup::Paths &paths,
 	// Without FUSE an AppImage unpacks itself instead of being mounted, and
 	// has to be told so at each start. Every run shares that folder:
 	// NO_CLEANUP has the server leave it to a QElectroTech still open.
+	// (The runtimes of November and December 2026 keep it either way,
+	// also when the QElectroTech that made it closes first.)
 	else if (paths.appimage_extracted) {
 		env.insert(QStringLiteral("APPIMAGE_EXTRACT_AND_RUN"), QStringLiteral("1"));
 		env.insert(QStringLiteral("NO_CLEANUP"), QStringLiteral("1"));
@@ -146,7 +148,8 @@ AiAssistantSetup::Paths AiAssistantSetup::detect(const QString &application_dir,
 	@param appdir : the APPDIR variable, the folder it is mounted in
 	@return the AppImage this QElectroTech runs from, or an empty string.
 	Both variables are inherited by what an AppImage starts, so another
-	program's are told apart by the folder.
+	program's are told apart by the folder. The file may have been moved or
+	renamed since: the caller checks that it is still there.
 */
 QString AiAssistantSetup::appImage(const QString &application_dir,
 				   const QString &appimage,
@@ -157,7 +160,7 @@ QString AiAssistantSetup::appImage(const QString &application_dir,
 	if (appimage.isEmpty() || dir.isEmpty() || root.isEmpty()
 	    || !dir.startsWith(root + QLatin1Char('/')))
 		return QString();
-	return firstFile({appimage});
+	return QDir::cleanPath(appimage);
 }
 
 /**

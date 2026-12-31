@@ -128,6 +128,9 @@ From an AppImage, the server runs with your own `python3`:
 "args": ["mcp"]
 ```
 
+Where AppImages only start with `--appimage-extract-and-run` (no FUSE), add
+`"APPIMAGE_EXTRACT_AND_RUN": "1"` and `"NO_CLEANUP": "1"` to `env`.
+
 Snap and flatpak install it too. Their QElectroTech is built to run inside
 the package's sandbox, and starting it from the server has not been tested:
 the tools that read a file work, exports and edits may not. If they fail,

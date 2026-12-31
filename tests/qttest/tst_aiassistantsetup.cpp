@@ -124,7 +124,9 @@ class TestAiAssistantSetup : public QObject
 			// an unpacked AppImage, and no AppImage at all
 			QVERIFY(AiAssistantSetup::appImage(bin, QString(), mount).isEmpty());
 			QVERIFY(AiAssistantSetup::appImage(bin, file, QString()).isEmpty());
-			QVERIFY(AiAssistantSetup::appImage(bin, tmp.filePath(QStringLiteral("gone")), mount).isEmpty());
+			// moved since: still named, so the caller can tell it from no AppImage
+			const QString gone = tmp.filePath(QStringLiteral("gone.AppImage"));
+			QCOMPARE(AiAssistantSetup::appImage(bin, gone, mount), QDir::cleanPath(gone));
 		}
 
 		void appImageConfigurationNamesNoMountedPath()

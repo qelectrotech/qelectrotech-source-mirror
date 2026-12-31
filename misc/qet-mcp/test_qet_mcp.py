@@ -6310,15 +6310,12 @@ class Protocol(unittest.TestCase):
             for d in (data / "elements", data / "titleblocks", exe.parent):
                 d.mkdir(parents=True)
             exe.touch()
-            install = (exe.parent, data / "elements")
-            with mock.patch.object(m, "_installation", return_value=install):
-                self.assertEqual(m._title_block_args(exe), [], "a plain /usr install")
-                (app / "AppRun").touch()
-                self.assertEqual(m._title_block_args(exe),
-                                 [f"--common-tbt-dir={data / 'titleblocks'}/"])
-                self.assertEqual(m._title_block_args(Path("/usr/bin/other")), [])
-            with mock.patch.object(m, "_installation", return_value=None):
-                self.assertEqual(m._title_block_args(exe), [])
+            self.assertEqual(m._title_block_args(exe), [], "a plain /usr install")
+            (app / "AppRun").touch()
+            self.assertEqual(m._title_block_args(exe),
+                             [f"--common-tbt-dir={data / 'titleblocks'}/"])
+            (data / "titleblocks").rmdir()
+            self.assertEqual(m._title_block_args(exe), [])
 
     def test_modern_notification_gets_no_reply(self):
         msg = self.modern(1, "notifications/cancelled", requestId=3)

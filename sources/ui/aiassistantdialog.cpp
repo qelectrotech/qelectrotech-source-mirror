@@ -27,6 +27,7 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QFontDatabase>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -65,7 +66,9 @@ AiAssistantDialog::AiAssistantDialog(QWidget *parent) :
 	const bool translocated = AiAssistantSetup::isTranslocated(
 				QCoreApplication::applicationDirPath());
 	// Nothing to copy: the paths would not outlive this run
-	if (translocated)
+	const bool appimage_gone = !m_paths.appimage.isEmpty()
+			&& !QFileInfo(m_paths.appimage).isFile();
+	if (translocated || appimage_gone)
 		m_paths.server.clear();
 
 	auto *layout = new QVBoxLayout(this);
@@ -85,6 +88,10 @@ AiAssistantDialog::AiAssistantDialog(QWidget *parent) :
 			? tr("<b>macOS is running QElectroTech from a temporary "
 			     "place.</b> Quit it, move it to the Applications folder "
 			     "with the Finder, then start it from there.")
+			: appimage_gone
+			? tr("<b>The AppImage file was moved or renamed since "
+			     "QElectroTech started.</b> Quit QElectroTech, then "
+			     "start it again.")
 			: tr("<b>The MCP server is not installed with this version of "
 			   "QElectroTech.</b> The guide explains how to get it."),
 			this);
