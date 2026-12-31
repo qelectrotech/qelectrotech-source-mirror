@@ -144,7 +144,8 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::ControlCircuit, Kind::WireProtection, Kind::ResidualCurrent,
 			Kind::CableCoreColors, Kind::SeveralNumbers,
 			Kind::PlcAddressTwice, Kind::TitleFieldsEmpty,
-			Kind::TitleFieldsDiffer, Kind::EmptyFolios};
+			Kind::TitleFieldsDiffer, Kind::EmptyFolios,
+			Kind::MotorCircuits};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -183,6 +184,7 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::TitleFieldsEmpty: return tr("Empty title block fields");
 		case Kind::TitleFieldsDiffer: return tr("Title block fields that differ");
 		case Kind::EmptyFolios: return tr("Empty folios");
+		case Kind::MotorCircuits: return tr("Motors without protection or control");
 	}
 	return QString();
 }
@@ -354,6 +356,13 @@ QString ProjectCheck::toolTip(Kind kind)
 		case Kind::EmptyFolios:
 			return tr("Folios with no symbol, wire, text, shape, picture or table. "
 					  "Off until it is switched on in Project properties.");
+		case Kind::MotorCircuits:
+			return tr("Motors with no fuse or circuit-breaker between them and the "
+					  "supply, or with nothing to switch them: no contactor, no drive "
+					  "and no switch of their own. The wires "
+					  "are followed through strip terminals and linked folio reports. "
+					  "Read from the names of the symbols and their folder in the "
+					  "collection. Off until it is switched on in Project properties.");
 	}
 	return QString();
 }
@@ -378,6 +387,7 @@ ProjectCheck::Severity ProjectCheck::severity(Kind kind)
 		case Kind::WireProtection:
 		case Kind::ResidualCurrent:
 		case Kind::PlcAddressTwice:
+		case Kind::MotorCircuits:
 			return Severity::Error;
 		case Kind::OpenWireEnds:
 		case Kind::UnwiredSymbols:
@@ -419,7 +429,8 @@ bool ProjectCheck::offByDefault(Kind kind)
 			|| kind == Kind::WireProtection || kind == Kind::ResidualCurrent
 			|| kind == Kind::CableCoreColors || kind == Kind::SeveralNumbers
 			|| kind == Kind::PlcAddressTwice || kind == Kind::TitleFieldsEmpty
-			|| kind == Kind::TitleFieldsDiffer || kind == Kind::EmptyFolios;
+			|| kind == Kind::TitleFieldsDiffer || kind == Kind::EmptyFolios
+			|| kind == Kind::MotorCircuits;
 }
 
 ProjectCheck::Place ProjectCheck::itemPlace(QETProject *project, QGraphicsObject *item,
@@ -469,6 +480,7 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::TitleFieldsEmpty: return TitleBlockCheck::emptyFields(project);
 		case Kind::TitleFieldsDiffer: return TitleBlockCheck::differentFields(project);
 		case Kind::EmptyFolios: return TitleBlockCheck::emptyFolios(project);
+		case Kind::MotorCircuits: return CircuitCheck::motors(project);
 	}
 	return Result();
 }

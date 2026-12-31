@@ -87,7 +87,8 @@ class ProjectCheck
 			PlcAddressTwice,   ///< one PLC address on several channels
 			TitleFieldsEmpty,  ///< title block fields left empty (TitleBlockCheck)
 			TitleFieldsDiffer, ///< title block fields that say different things
-			EmptyFolios        ///< folios with nothing drawn on them
+			EmptyFolios,       ///< folios with nothing drawn on them
+			MotorCircuits      ///< motors with no protective device, or nothing to switch them
 		};
 		Q_ENUM(Kind)
 

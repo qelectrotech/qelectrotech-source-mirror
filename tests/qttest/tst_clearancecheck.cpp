@@ -758,7 +758,8 @@ private slots:
 			 Kind::UnconnectedTerminals, Kind::WireProtection, Kind::ResidualCurrent,
 			 Kind::CableCoreColors, Kind::SeveralNumbers,
 			 Kind::PlcAddressTwice, Kind::TitleFieldsEmpty,
-			 Kind::TitleFieldsDiffer, Kind::EmptyFolios}));
+			 Kind::TitleFieldsDiffer, Kind::EmptyFolios,
+			 Kind::MotorCircuits}));
 		QCOMPARE(project.toXml().toString(), before);
 
 		CheckSettings::setRuleEnabled(&project, Kind::TextOnLines, true);

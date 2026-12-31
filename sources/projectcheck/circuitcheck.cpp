@@ -663,16 +663,22 @@ class Circuit
 
 /* ---- the direction of the power flow --------------------------------- */
 
+	/// an earth or frame symbol
+bool isEarth(Element *e)
+{
+	static const QRegularExpression earth(QStringLiteral(
+		"\\b(earth|ground|terre|masse|erde)\\b|/(terre|masse|ground)\\w*\\.elmt"),
+		QRegularExpression::CaseInsensitiveOption);
+	return e->name().contains(earth) || e->location().toString().contains(earth);
+}
+
 	/// a source of the installation, by its name or its folder in the
 	/// collection (10_allpole/110_network_supplies); the earth and frame
 	/// symbols kept there are none
 bool isSource(Element *e)
 {
-	static const QRegularExpression earth(QStringLiteral(
-		"\\b(earth|ground|terre|masse|erde)\\b|/(terre|masse|ground)\\w*\\.elmt"),
-		QRegularExpression::CaseInsensitiveOption);
+	if (isEarth(e)) return false;
 	const QString name = e->name(), path = e->location().toString();
-	if (name.contains(earth) || path.contains(earth)) return false;
 	static const QRegularExpression source(QStringLiteral(
 		"network_suppl|\\bsource\\b|einspeisung|netzanschluss|hausanschluss|infeed|"
 		"alimentation r[ée]seau|/src_"),
@@ -1610,5 +1616,525 @@ ProjectCheck::Result CircuitCheck::residualCurrent(QETProject *project)
 		result.unchecked << notes.last();
 	}
 	result.note = notes.join(QLatin1Char(' '));
+	return result;
+}
+
+/* ---- motors ----------------------------------------------------------- */
+
+namespace {
+		/// by its name or its file; its folders name other things too
+		/// (391_consumers_actuators/10_engines, 340_converters_inverters)
+	bool named(Element *e, const QRegularExpression &re)
+	{
+		return e->name().contains(re)
+			|| e->location().toString().section(QLatin1Char('/'), -1).contains(re);
+	}
+
+		/// an electric motor, by its name or its folder in the collection;
+		/// what protects, switches or drives one is none
+	bool isMotor(Element *e)
+	{
+		if (e->terminals().isEmpty() || (e->elementData().m_type & ElementData::Slave)) return false;
+		static const QRegularExpression other(QStringLiteral(
+			"starter|driver|control|relay|relais|rel[èeé]\\b|breaker|disjonct|interruttore|salvamotor|"
+			"guardamotor|protect|schutz|switch|choke|valve|vanne|hydr|pneum|mechanism|actuator|modul|spoustec|"
+			"schaltger|generator|diesel|combust|variad|variat"),
+			QRegularExpression::CaseInsensitiveOption);
+		if (named(e, other)) return false;
+		static const QRegularExpression name(QStringLiteral(
+			"\\b(servo)?(motor|motors|moteur|motore|silnik)\\b|drehstrommotor|wechselstrommotor"),
+			QRegularExpression::CaseInsensitiveOption);
+		static const QRegularExpression folder(QStringLiteral("/(10_engines|\\d+_\\w+_motors)/"));
+		return named(e, name) || e->location().toString().contains(folder);
+	}
+
+		/// protects against overload only: a fuse or a circuit-breaker
+		/// still has to be in front of it
+	bool isThermalRelay(Element *e)
+	{
+		static const QRegularExpression re(QStringLiteral(
+			"thermal relay|relais_therm|overload relay|relais thermique|rel[èe] termic|rel[ée] t[ée]rmic|"
+			"motorschutzrelais|thermorelais|[üu]berlastrelais"),
+			QRegularExpression::CaseInsensitiveOption);
+		return named(e, re) || e->location().toString().contains(QLatin1String("_thermal_relays/"));
+	}
+
+		/// a circuit-breaker made for one motor, with a lever: by its
+		/// name, or its adjustable current ("2.2-3.2 A")
+	bool isMotorBreaker(Element *e)
+	{
+		static const QRegularExpression name(QStringLiteral(
+			"motorschutz|disjoncteur[ _]moteur|motor[ _-](circuit|protect)|salvamotor|guardamotor"),
+			QRegularExpression::CaseInsensitiveOption);
+		static const QRegularExpression range(QStringLiteral(
+			"\\d\\s*(-|–|\\.{2,3}|…|÷)\\s*\\d+([.,]\\d+)?\\s*A\\b"));
+		return named(e, name) || describedOf(e).contains(name) || describedOf(e).contains(range);
+	}
+
+		/// a circuit-breaker, whatever else its name says ("disjoncteur
+		/// sectionneur"). Names are read in the language of the program
+	bool isBreaker(Element *e)
+	{
+		static const QRegularExpression re(QStringLiteral(
+			"disjonct|circuit.?breaker|leitungsschutz|motorschutz(?!relais)|magn[ée]to.?th?erm|"
+			"interruttore automatico|\\bint\\. aut|salvamotor|guardamotor|disyuntor"),
+			QRegularExpression::CaseInsensitiveOption);
+		return named(e, re) && !isThermalRelay(e);
+	}
+
+		/// a strip terminal isPlainTerminal() does not know: by its file,
+		/// or its name in other languages
+	bool isStripTerminal(Element *e)
+	{
+		static const QRegularExpression re(QStringLiteral(
+			"^borne|^terminale\\b|^morsett|^borna\\b|^borne\\b|^klemme|^zacisk|^svorka"),
+			QRegularExpression::CaseInsensitiveOption);
+		return named(e, re);
+	}
+
+		/// opens the circuit and protects nothing
+	bool isDisconnector(Element *e)
+	{
+		static const QRegularExpression re(QStringLiteral(
+			"hauptschalter|lasttrenn|trennschalter|not-aus|disconnector|main switch|sezionator|sectionneur|seccionador"),
+			QRegularExpression::CaseInsensitiveOption);
+		return !isFuse(e) && !isBreaker(e) && (named(e, re) || describedOf(e).contains(re));
+	}
+
+	bool isHandSwitch(Element *e)
+	{
+		static const QRegularExpression re(QStringLiteral(
+			"\\bswitch\\b|interrupteur|schalter|interruttore|commutat"),
+			QRegularExpression::CaseInsensitiveOption);
+		return isDisconnector(e) || named(e, re);
+	}
+
+		/// a frequency converter, a soft starter, a servo drive
+	bool isDrive(Element *e)
+	{
+		static const QRegularExpression re(QStringLiteral(
+			"inverter|frequen|freq_conv|fr[ée]quence|variateur|umrichter|\\bvfd\\b|\\bdrives?\\b|soft.?start|"
+			"sanftanl|d[ée]marreur progressif|servo.?(driver|amplif)|motor driver|"
+			"altivar|\\bATV ?\\d|digidrive|sinamics|micromaster|powerflex|movitrac|movidrive"),
+			QRegularExpression::CaseInsensitiveOption);
+		return named(e, re) || describedOf(e).contains(re)
+			|| e->location().toString().contains(QLatin1String("_drives/"));
+	}
+
+	/**
+		What is in front of a motor. The same potentials and switching
+		paths as the other checks, plus the devices they do not follow:
+		fuses and switches of several poles drawn as plain symbols, and
+		drives.
+
+		A motor has no protective device when it still reaches a source
+		with every protective device taken out; it has nothing to switch
+		it when it still does with every contactor and drive taken out. So
+		two contactors side by side (reversing, star-delta) count as one
+		would. Whatever is not known to be so is Unknown.
+	*/
+	class MotorFeed
+	{
+		public:
+			enum State {Neutral, Unknown, Missing, Present};
+
+			MotorFeed(Nets &nets, const Circuit &c) : m_nets(nets)
+			{
+				for (const Branch &b : c.m_branches) {
+					Edge edge{b.a, b.b, Pass, b.e};
+					const ElementData data = b.e->elementData();
+					Element *master = b.e;
+					if (data.m_type == ElementData::Slave && !b.e->linkedElements().isEmpty())
+						master = b.e->linkedElements().first();
+					const ElementData of = master->elementData();
+					const bool protects = (of.m_type == ElementData::Master
+										   && of.m_master_type == ElementData::Protection)
+										  || isPlainProtection(master);
+					if (b.var >= 0 && c.m_vars.at(b.var).coil) edge.role = Contactor;
+					else if (isDrive(master)) edge.role = Contactor;
+					else if (isDisconnector(master)) edge.role = Hand;
+					else if (protects && isThermalRelay(master)) edge.role = Pass;
+					else if (protects && master != b.e && !b.main) edge.role = Pass;
+					else if (protects || b.var < 0) edge.role = Protection;
+					else edge.role = Hand;
+					add(edge);
+				}
+				for (const auto &de : std::as_const(nets.m_devices)) {
+					Element *e = de.second;
+					for (Terminal *t : e->terminals()) m_at[nets.of(t)] << e;
+					if (isSource(e))
+						for (Terminal *t : e->terminals())
+							if (!isEarthName(t->name())) m_sources << nets.of(t);
+					if (!m_followed.contains(e)) addPlain(e);
+				}
+				for (Terminal *t : std::as_const(nets.m_open_reports)) m_open << nets.of(t);
+				findInfeeds();
+				findBuses();
+			}
+
+				/// the potentials of the terminals that feed @p motor: not
+				/// its earth, nor its thermistor and brake when the
+				/// windings are named
+			QSet<int> supplyOf(Element *motor)
+			{
+				static const QRegularExpression winding(QStringLiteral("^[UVW][1-4]?$"),
+														QRegularExpression::CaseInsensitiveOption);
+				QList<Terminal *> own = motor->terminals(), windings;
+				for (Terminal *t : std::as_const(own))
+					if (t->name().trimmed().contains(winding)) windings << t;
+				if (!windings.isEmpty()) own = windings;
+				QSet<int> found;
+				for (Terminal *t : std::as_const(own)) {
+					const int n = m_nets.of(t);
+					if (!m_nets.m_net_wires.contains(n) || isEarthName(t->name())) continue;
+					bool earthed = false;
+					for (const QString &name : m_nets.m_names.value(n)) earthed |= isEarthName(name);
+					for (Element *e : m_at.value(n)) earthed |= isEarth(e);
+					if (!earthed) found << n;
+				}
+				return found;
+			}
+
+			State protection(int net, const QSet<Element *> &motor) const
+			{
+				const QSet<int> near = flood({net}, {Protection});
+				if (near.intersects(m_sources) || near.intersects(m_buses)) return Missing;
+				const QSet<Element *> next = devices(near, Protection);
+				for (int i : edgesAt(near)) {
+					const Edge &edge = m_edges.at(i);
+					if (edge.role != Protection || (near.contains(edge.a) && near.contains(edge.b))) continue;
+						// its other side must lead to the supply: a device
+						// beside the motor on the same bus protects another
+					const QSet<int> far = flood({near.contains(edge.a) ? edge.b : edge.a}, {}, edge.e);
+					if (far.contains(net)) continue;
+					if (supplied(far) || far.intersects(m_open)) return Present;
+						// a bus with no source drawn: the other protective
+						// devices are on the far side only
+					QSet<Element *> beyond = devices(far, Protection);
+					beyond.remove(edge.e);
+					if (next.size() == 1 && !beyond.isEmpty()) return Present;
+				}
+				return alone(near, motor) ? Neutral : Unknown;
+			}
+
+			State control(int net, const QSet<Element *> &motor, bool is_protected) const
+			{
+					// switched by hand, by a device that switches nothing else
+				const QSet<int> by_hand = flood({net}, {Contactor, Hand});
+				if (!supplied(by_hand) && onlyMotor(by_hand, motor)
+					&& !devices(by_hand, Hand).isEmpty())
+					return Present;
+
+				const QSet<int> near = flood({net}, {Contactor});
+				if (supplied(near)) return Missing;
+				if (near.intersects(m_open)) return Unknown;
+				const bool switched = !devices(near, Contactor).isEmpty();
+				if (supplied(flood({net}, {})))
+					return switched ? Present : Unknown;
+					// no supply drawn: on a bus the contactor met may be the
+					// one of another motor
+				if (switched) return devices(near, Protection).size() <= 1 ? Present : Unknown;
+				if (alone(near, motor)) return Neutral;
+				return is_protected && !stopped(near, motor) ? Missing : Unknown;
+			}
+
+				/// the motor circuit-breaker which feeds @p motor alone, if any
+			Element *motorBreaker(int net, const QSet<Element *> &motor) const
+			{
+				const QSet<int> near = flood({net}, {Contactor, Hand, Protection});
+				if (!supplied(near) && onlyMotor(near, motor))
+					for (Element *e : devices(near, Protection))
+						if (isMotorBreaker(e)) return e;
+				return nullptr;
+			}
+
+				/// what the terminals of a motor say together: one phase is
+				/// enough, since a neutral is seldom protected or switched
+			static State together(const QList<State> &states)
+			{
+				if (states.contains(Present)) return Present;
+				if (states.contains(Unknown)) return Unknown;
+				const auto missing = states.count(Missing);
+				return missing && missing >= qMin<qsizetype>(2, states.size()) ? Missing : Unknown;
+			}
+
+		private:
+			static bool isEarthName(const QString &name)
+			{
+				static const QRegularExpression earth(QStringLiteral("^(PE|PEN|GND|⏚)$"),
+													  QRegularExpression::CaseInsensitiveOption);
+				return name.trimmed().contains(earth);
+			}
+
+			enum Role {Pass, Protection, Contactor, Hand};
+			struct Edge { int a; int b; Role role; Element *e; };
+
+			void add(const Edge &edge)
+			{
+				if (edge.a < 0 || edge.b < 0 || edge.a == edge.b) return;
+				m_adj[edge.a] << int(m_edges.size());
+				m_adj[edge.b] << int(m_edges.size());
+				m_edges << edge;
+				m_followed << edge.e;
+			}
+
+			void addPlain(Element *e)
+			{
+				const ElementData data = e->elementData();
+				Role role = Pass;
+				if (data.m_type == ElementData::Slave) {
+						// a main contact not linked to its contactor
+					if (data.m_slave_type != ElementData::Power || !e->linkedElements().isEmpty()) return;
+					role = Contactor;
+				}
+				else if (data.m_type != ElementData::Simple || isSource(e) || isMotor(e)) return;
+				else if (isStripTerminal(e)) role = Pass;
+				else if (isFuse(e) || isBreaker(e)) role = Protection;
+				else if (isDrive(e)) {
+					addDrive(e);
+					return;
+				}
+				else if (isHandSwitch(e)) role = Hand;
+				else return;
+				for (const Pair &p : pairsOf(e))
+					add({m_nets.of(p.a), m_nets.of(p.b), role, e});
+			}
+
+				/// every supply terminal of a drive to every motor terminal:
+				/// by their names, else those at the top to those at the bottom
+			void addDrive(Element *e)
+			{
+				static const QRegularExpression in(QStringLiteral("^([123]?L[123]?|[RSTN]|[135])$"),
+												   QRegularExpression::CaseInsensitiveOption);
+				static const QRegularExpression out(QStringLiteral("^([UVW][12]?|T[123]|[246])$"),
+													QRegularExpression::CaseInsensitiveOption);
+				QList<Terminal *> ins, outs, top, bottom;
+				for (Terminal *t : e->terminals()) {
+					const QString name = t->name().trimmed();
+					if (name.contains(in)) ins << t;
+					else if (name.contains(out)) outs << t;
+					if (t->orientation() == Qet::North) top << t;
+					else if (t->orientation() == Qet::South) bottom << t;
+				}
+				if (ins.isEmpty() || outs.isEmpty()) {
+					ins = top;
+					outs = bottom;
+				}
+				for (Terminal *a : std::as_const(ins))
+					for (Terminal *b : std::as_const(outs))
+						add({m_nets.of(a), m_nets.of(b), Contactor, e});
+			}
+
+				/// the side of a protective device, a contactor, a drive or
+				/// a switch that has wires and no other symbol, as an infeed
+				/// is drawn
+			void findInfeeds()
+			{
+				for (const Edge &edge : std::as_const(m_edges)) {
+					if (edge.role == Pass) continue;
+					for (int side : {edge.a, edge.b}) {
+						const QSet<int> nets = flood({side}, {}, edge.e);
+						bool wired = false;
+						for (int n : nets) wired |= m_nets.m_net_wires.contains(n);
+						if (wired && alone(nets, {edge.e})) m_infeeds += nets;
+					}
+				}
+			}
+
+				/// a bus with no source drawn: whatever is on it leads to
+				/// loads only, and two protective devices or more do, one of
+				/// them to a motor. So the bus is what feeds them. With
+				/// anything else on it (a drive, a transformer) the supply
+				/// may come through that, and nothing is concluded
+			void findBuses()
+			{
+				QSet<int> done;
+				for (const Edge &first : std::as_const(m_edges)) {
+					if (first.role != Protection) continue;
+					for (int side : {first.a, first.b}) {
+						if (done.contains(side)) continue;
+						const QSet<int> bus = flood({side}, {Protection, Contactor, Hand});
+						done += bus;
+						if (isBus(bus)) m_buses += bus;
+					}
+				}
+			}
+
+			bool isBus(const QSet<int> &bus) const
+			{
+				for (int n : bus)
+					for (Element *e : m_at.value(n))
+						if (!m_followed.contains(e) && !isMotor(e) && !isEarth(e)) return false;
+				QSet<Element *> feeding;
+				bool motor = false;
+				for (int i : edgesAt(bus)) {
+					const Edge &edge = m_edges.at(i);
+					if (bus.contains(edge.a) && bus.contains(edge.b)) continue;
+					const QSet<int> far = flood({bus.contains(edge.a) ? edge.b : edge.a}, {}, edge.e);
+					QSet<Element *> others = devices(far, Protection);
+					others.remove(edge.e);
+					if (far.intersects(bus) || supplied(far) || far.intersects(m_open) || !others.isEmpty())
+						return false;
+					bool load = false, to_motor = false;
+					for (int n : far)
+						for (Element *e : m_at.value(n)) {
+							load |= !m_followed.contains(e);
+							to_motor |= isMotor(e);
+						}
+					if (!load || (edge.role != Protection && !to_motor)) return false;
+					if (edge.role != Protection) continue;
+					feeding << edge.e;
+					motor |= to_motor;
+				}
+				return motor && feeding.size() >= 2;
+			}
+
+			bool supplied(const QSet<int> &nets) const
+			{
+				return nets.intersects(m_sources) || nets.intersects(m_infeeds) || nets.intersects(m_buses);
+			}
+
+				/// the nets reached from @p start, not through the devices
+				/// of the roles @p cut nor through @p skip
+			QSet<int> flood(const QSet<int> &start, const QSet<int> &cut, Element *skip = nullptr) const
+			{
+				QSet<int> seen = start;
+				QList<int> todo(start.cbegin(), start.cend());
+				while (!todo.isEmpty()) {
+					const int n = todo.takeLast();
+					for (int i : m_adj.value(n)) {
+						const Edge &edge = m_edges.at(i);
+						if (edge.e == skip || cut.contains(edge.role)) continue;
+						const int m = edge.a == n ? edge.b : edge.a;
+						if (!seen.contains(m)) {seen << m; todo << m;}
+					}
+				}
+				return seen;
+			}
+
+			QSet<int> edgesAt(const QSet<int> &nets) const
+			{
+				QSet<int> found;
+				for (int n : nets)
+					for (int i : m_adj.value(n)) found << i;
+				return found;
+			}
+
+			QSet<Element *> devices(const QSet<int> &nets, Role role) const
+			{
+				QSet<Element *> found;
+				for (int i : edgesAt(nets))
+					if (m_edges.at(i).role == role) found << m_edges.at(i).e;
+				return found;
+			}
+
+				/// no symbol on @p nets but @p own
+			bool alone(const QSet<int> &nets, const QSet<Element *> &own) const
+			{
+				for (int n : nets)
+					for (Element *e : m_at.value(n)) if (!own.contains(e)) return false;
+				return true;
+			}
+
+				/// no load on @p nets but @p motor, nor a contactor, which
+				/// may lead to another one
+			bool onlyMotor(const QSet<int> &nets, const QSet<Element *> &motor) const
+			{
+				return !stopped(nets, motor) && devices(nets, Contactor).isEmpty();
+			}
+
+				/// a symbol on @p nets the circuit is not followed through:
+				/// a load, or a device not recognised
+			bool stopped(const QSet<int> &nets, const QSet<Element *> &motor) const
+			{
+				for (int n : nets)
+					for (Element *e : m_at.value(n))
+						if (!motor.contains(e) && !m_followed.contains(e) && !isEarth(e)) return true;
+				return false;
+			}
+
+			Nets &m_nets;
+			QVector<Edge> m_edges;
+			QHash<int, QVector<int>> m_adj;       ///< net -> edges
+			QHash<int, QSet<Element *>> m_at;     ///< net -> devices
+			QSet<Element *> m_followed;           ///< devices with an edge
+			QSet<int> m_sources, m_infeeds, m_buses, m_open;
+	};
+}
+
+/**
+	@brief CircuitCheck::motors
+	The motors, found by their names and folders, with no fuse or
+	circuit-breaker in front, or with nothing to switch them: no
+	contactor, no drive, and no switch or motor circuit-breaker of their
+	own. A motor drawn as several symbols of one label is one motor. One
+	with no wire is left to the check of the symbols with no wire; one
+	whose supply is not followed back is counted in the note.
+*/
+ProjectCheck::Result CircuitCheck::motors(QETProject *project)
+{
+	ProjectCheck::Result result;
+	result.kind = ProjectCheck::Kind::MotorCircuits;
+	if (!project) return result;
+	Nets nets(project);
+
+	QList<QList<Element *>> motors;
+	QHash<QString, int> by_label;
+	for (const auto &de : std::as_const(nets.m_devices)) {
+		if (!isMotor(de.second)) continue;
+		const QString label = labelOf(de.second);
+		if (!label.isEmpty() && by_label.contains(label)) {
+			motors[by_label.value(label)] << de.second;
+			continue;
+		}
+		if (!label.isEmpty()) by_label.insert(label, int(motors.size()));
+		motors << QList<Element *>{de.second};
+	}
+	if (motors.isEmpty()) return result;
+
+	const Circuit c(nets);
+	MotorFeed feed(nets, c);
+
+	int not_followed = 0;
+	for (const QList<Element *> &motor : std::as_const(motors)) {
+		const QSet<Element *> symbols(motor.cbegin(), motor.cend());
+		QList<MotorFeed::State> protections, controls;
+		Element *breaker = nullptr;
+		for (Element *e : motor)
+			for (int net : feed.supplyOf(e)) {
+				protections << feed.protection(net, symbols);
+				controls << feed.control(net, symbols, protections.last() == MotorFeed::Present);
+				if (!breaker) breaker = feed.motorBreaker(net, symbols);
+			}
+		if (protections.isEmpty()) continue;
+		const auto protection = MotorFeed::together(protections);
+		const auto control = MotorFeed::together(controls);
+		const QString name = shownOf(motor.first());
+		if (protection == MotorFeed::Missing && control == MotorFeed::Missing)
+			result.findings << finding(project, "motor-both",
+				//: %1 is a motor
+				ProjectCheck::tr("%1: no protective device and no contactor or drive in front").arg(name), motor);
+		else if (protection == MotorFeed::Missing)
+			result.findings << finding(project, "motor-protection",
+				//: %1 is a motor
+				ProjectCheck::tr("%1: no fuse or circuit-breaker in front").arg(name), motor);
+		else if (control == MotorFeed::Missing && breaker) {
+			result.findings << finding(project, "motor-breaker-only",
+				//: %1 is a motor, %2 its motor circuit-breaker
+				ProjectCheck::tr("%1: protected by %2, but no contactor, drive or switch of its own in front")
+					.arg(name, shownOf(breaker)), motor);
+		} else if (control == MotorFeed::Missing)
+			result.findings << finding(project, "motor-control",
+				//: %1 is a motor
+				ProjectCheck::tr("%1: no contactor, drive or switch of its own in front").arg(name), motor);
+		else if (protection == MotorFeed::Unknown || control == MotorFeed::Unknown)
+			++not_followed;
+	}
+	if (not_followed) {
+		result.note = ProjectCheck::tr("%n motor(s) not checked: the supply was not followed back "
+									   "(link the folio reports, or add a source symbol at the infeed)",
+									   nullptr, not_followed);
+		result.unchecked << result.note;
+	}
 	return result;
 }
