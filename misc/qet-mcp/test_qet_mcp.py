@@ -6236,6 +6236,92 @@ class Protocol(unittest.TestCase):
         self.assertEqual(replies[4]["result"], {})
         self.assertEqual(len(replies), 4, "a notification must not get a reply")
 
+    @staticmethod
+    def modern(mid, method, version="2026-07-28", drop=None, **params):
+        """A request as protocol 2026-07-28 sends it: no handshake, the
+        version and the client's capabilities in every _meta."""
+        meta = {"io.modelcontextprotocol/protocolVersion": version,
+                "io.modelcontextprotocol/clientInfo": {"name": "t", "version": "1"},
+                "io.modelcontextprotocol/clientCapabilities": {}}
+        meta.pop("io.modelcontextprotocol/" + str(drop), None)
+        return {"jsonrpc": "2.0", "id": mid, "method": method,
+                "params": dict(params, _meta=meta)}
+
+    def test_client_without_a_handshake_over_real_stdio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "a.qet"
+            p.write_text('<project title="Via stdio"><diagram title="D"/></project>')
+            replies, _ = self.rpc(
+                self.modern(1, "server/discover"),
+                self.modern(2, "tools/list"),
+                self.modern(3, "tools/call", name="qet_project_info", arguments={"path": str(p)}),
+                self.modern(4, "tools/call", name="qet_project_info", arguments={"path": "/no/such.qet"}),
+                self.modern(5, "tools/call", name="nope"),
+                workspace=tmp)
+        found = replies[1]["result"]
+        self.assertEqual(found["supportedVersions"], ["2026-07-28"])
+        self.assertEqual(found["capabilities"], {"tools": {}})
+        self.assertIn("qet_about", found["instructions"])
+        self.assertEqual(len(replies[2]["result"]["tools"]), len(m.TOOLS))
+        self.assertEqual(json.loads(replies[3]["result"]["content"][0]["text"])["title"], "Via stdio")
+        self.assertTrue(replies[4]["result"]["isError"])
+        self.assertEqual(replies[5]["error"]["code"], -32602)
+        for mid in (1, 2, 3, 4):
+            result = replies[mid]["result"]
+            self.assertEqual(result["resultType"], "complete")
+            self.assertEqual(result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"], "qet-mcp")
+            # only what a client may keep says for how long
+            self.assertEqual("ttlMs" in result and "cacheScope" in result, mid in (1, 2))
+
+    def test_modern_request_is_refused_when_malformed(self):
+        for label, msg, code in (
+                ("version unknown", self.modern(1, "tools/list", version="2099-01-01"), -32022),
+                ("version older", self.modern(1, "tools/list", version="2025-11-25"), -32022),
+                ("version no text", self.modern(1, "tools/list", version=7), -32602),
+                ("no version", self.modern(1, "server/discover", drop="protocolVersion"), -32602),
+                ("no capabilities", self.modern(1, "tools/list", drop="clientCapabilities"), -32602),
+                ("bare discover", {"jsonrpc": "2.0", "id": 1, "method": "server/discover"}, -32602),
+                ("params a list", {"jsonrpc": "2.0", "id": 1, "method": "server/discover",
+                                   "params": []}, -32602)):
+            with self.subTest(label):
+                self.assertEqual(m.handle(msg)["error"]["code"], code)
+        refused = m.handle(self.modern(1, "tools/list", version="2099-01-01"))["error"]
+        self.assertEqual(refused["data"], {"supported": ["2026-07-28"], "requested": "2099-01-01"})
+
+    def test_a_line_that_is_no_object_does_not_end_the_server(self):
+        replies, proc = self.rpc([{"jsonrpc": "2.0", "id": 1, "method": "ping"}], 7, None,
+                                 {"jsonrpc": "2.0", "id": 2, "method": "ping"})
+        self.assertEqual(replies[2]["result"], {})
+        self.assertEqual(proc.stdout.count("-32600"), 3)
+
+    def test_params_of_the_wrong_kind_do_not_end_the_server(self):
+        for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),
+                               ("tools/call", {"name": ["qet_about"]})):
+            with self.subTest(method=method, params=params):
+                reply = m.handle({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+                self.assertEqual(reply["error"]["code"], -32602)
+        self.assertIsNone(m.handle({"jsonrpc": "2.0", "method": "tools/call", "params": [1]}))
+
+    def test_modern_notification_gets_no_reply(self):
+        msg = self.modern(1, "notifications/cancelled", requestId=3)
+        del msg["id"]
+        self.assertIsNone(m.handle(msg))
+
+    def test_older_clients_are_answered_as_before(self):
+        """No field of the newer protocol, also when _meta holds something
+        else, and never its version through initialize."""
+        for msg in ({"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                    {"jsonrpc": "2.0", "id": 1, "method": "tools/list",
+                     "params": {"_meta": {"progressToken": 5}}}):
+            self.assertEqual(set(m.handle(msg)["result"]), {"tools"})
+        for asked, answered in (("2025-11-25", "2025-11-25"), ("2024-11-05", "2024-11-05"),
+                                ("2026-07-28", m.DEFAULT_PROTOCOL), (None, m.DEFAULT_PROTOCOL)):
+            with self.subTest(asked):
+                reply = m.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                                  "params": {"protocolVersion": asked}})["result"]
+                self.assertEqual(reply["protocolVersion"], answered)
+                self.assertNotIn("resultType", reply)
+
     def test_stdout_carries_only_protocol(self):
         _, proc = self.rpc({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         for line in proc.stdout.splitlines():

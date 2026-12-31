@@ -75,6 +75,12 @@ from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 SERVER_NAME = "qet-mcp"
 SERVER_VERSION = "0.1.0"
 DEFAULT_PROTOCOL = "2025-06-18"
+# From this revision on there is no initialize: every request names its
+# version in _meta and server/discover says what the server can do. Clients
+# of both kinds are served, told apart request by request.
+MODERN_PROTOCOLS = ["2026-07-28"]
+_META = "io.modelcontextprotocol/"
+_MODERN_TTL_MS = 3600000  # the tools never change while the server runs
 
 EXPORT_FORMATS = {
     "pdf": "--export-pdf",
@@ -8419,12 +8425,66 @@ def _public(tool: dict) -> dict:
     return {k: v for k, v in tool.items() if k != "handler"}
 
 
+def _request_meta(msg: dict) -> dict:
+    params = msg.get("params")
+    meta = params.get("_meta") if isinstance(params, dict) else None
+    return meta if isinstance(meta, dict) else {}
+
+
 def handle(msg: dict) -> dict | None:
+    """The reply to one message, None for a notification.
+
+    A request that names its protocol version in _meta is answered by the
+    rules of that revision (2026-07-28 on), any other by the older ones."""
+    if not isinstance(msg, dict):
+        return _err(None, -32600, "a message must be one JSON object")
+    if not isinstance(msg.get("params") or {}, dict):
+        return (None if msg.get("id") is None
+                else _err(msg["id"], -32602, "params must be an object"))
+    meta = _request_meta(msg)
+    method = msg.get("method")
+    modern = method != "initialize" and (
+        method == "server/discover" or _META + "protocolVersion" in meta)
+    if not modern or msg.get("id") is None:
+        return _handle(msg)
+
+    mid = msg["id"]
+    version = meta.get(_META + "protocolVersion")
+    if not isinstance(version, str):
+        return _err(mid, -32602, f"_meta has no {_META}protocolVersion")
+    if version not in MODERN_PROTOCOLS:
+        reply = _err(mid, -32022, "Unsupported protocol version")
+        reply["error"]["data"] = {"supported": MODERN_PROTOCOLS, "requested": version}
+        return reply
+    if not isinstance(meta.get(_META + "clientCapabilities"), dict):
+        return _err(mid, -32602, f"_meta has no {_META}clientCapabilities")
+
+    if method == "server/discover":
+        reply = _ok(mid, {"supportedVersions": MODERN_PROTOCOLS,
+                          "capabilities": {"tools": {}},
+                          "instructions": SERVER_INSTRUCTIONS})
+    else:
+        reply = _handle(msg)
+    result = reply.get("result")
+    if result is not None:
+        result["resultType"] = "complete"
+        result["_meta"] = {_META + "serverInfo": {"name": SERVER_NAME,
+                                                  "version": SERVER_VERSION}}
+        if method in ("server/discover", "tools/list"):
+            result["ttlMs"] = _MODERN_TTL_MS
+            result["cacheScope"] = "public"
+    return reply
+
+
+def _handle(msg: dict) -> dict | None:
     method = msg.get("method")
     mid = msg.get("id")
 
     if method == "initialize":
         want = (msg.get("params") or {}).get("protocolVersion")
+        # A revision without initialize cannot be agreed on through it
+        if want and str(want) >= MODERN_PROTOCOLS[0]:
+            want = None
         return _ok(mid, {
             "protocolVersion": want or DEFAULT_PROTOCOL,
             "capabilities": {"tools": {}},
@@ -8444,7 +8504,7 @@ def handle(msg: dict) -> dict | None:
     if method == "tools/call":
         params = msg.get("params") or {}
         name = params.get("name")
-        tool = _BY_NAME.get(name)
+        tool = _BY_NAME.get(name) if isinstance(name, str) else None
         if tool is None:
             return _err(mid, -32602, f"unknown tool: {name}")
         try:
