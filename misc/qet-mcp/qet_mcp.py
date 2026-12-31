@@ -1259,7 +1259,7 @@ def _run_qet(binary: str, args: list[str], timeout: int = 180,
         env.update(extra_env or {})
         try:
             p = subprocess.run([str(exe), *args], env=env, timeout=timeout,
-                               capture_output=True, text=True)
+                               capture_output=True, encoding="utf-8", errors="replace")
         except subprocess.TimeoutExpired:
             return {"ok": False, "timed_out": True, "timeout_s": timeout,
                     "hint": "a modal dialog during load will hang a headless "

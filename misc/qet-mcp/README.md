@@ -75,6 +75,8 @@ misc/qet-mcp/qet_mcp.py
 misc/qet-mcp/qet_mcp.py --call qet_project_info '{"path": "drawing.qet"}'
 ```
 
+It reads and writes UTF-8, also with `--call` and on Windows.
+
 Register it with an MCP client, for example:
 
 ```json

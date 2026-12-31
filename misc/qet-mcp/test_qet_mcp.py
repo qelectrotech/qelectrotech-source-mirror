@@ -6354,6 +6354,19 @@ class Protocol(unittest.TestCase):
                         self.assertIn("\u03a9", out[0]["error"]["message"])
 
     @unittest.skipIf(os.name == "nt", "runs shell scripts")
+    def test_output_of_qelectrotech_is_utf8_whatever_the_locale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "qelectrotech"
+            exe.write_text("#!/bin/sh\nprintf '\\305\\201\\303\\251 \\377'\n")
+            exe.chmod(0o755)
+            code = ("import sys; sys.path.insert(0, sys.argv[1]); import qet_mcp as m; "
+                    "print(ascii(m._run_qet(sys.argv[2], [])['stdout']))")
+            out = subprocess.run([sys.executable, "-X", "utf8=0", "-c", code, str(HERE), str(exe)],
+                                 capture_output=True, text=True, timeout=30,
+                                 env=dict(os.environ, LC_ALL="C", PYTHONCOERCECLOCALE="0"))
+            self.assertEqual(out.stdout.strip(), ascii("\u0141\u00e9 \ufffd"), out.stderr[-300:])
+
+    @unittest.skipIf(os.name == "nt", "runs shell scripts")
     def test_apprun_drops_the_variables_of_another_appimage(self):
         apprun = HERE.parents[1] / "build-aux/linux/appimage/data/AppRun"
         if not apprun.is_file():
