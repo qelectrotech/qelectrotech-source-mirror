@@ -1085,6 +1085,18 @@ def _launch_executable(src: Path, sandbox: Path, copy: bool) -> Path:
     return exe
 
 
+def _title_block_args(src: Path) -> list:
+    """The option that names the title blocks of the AppImage this server
+    runs from, when it launches the QElectroTech in it: that one is built
+    for /usr/share and would look there. No other install needs it."""
+    install = _installation()
+    src = src.resolve()
+    if install is None or src.parent != install[0] or _appimage_root(src) is None:
+        return []
+    folder = install[1].parent / "titleblocks"
+    return [f"--common-tbt-dir={folder}/"] if folder.is_dir() else []
+
+
 def _launch_env(env: dict, home: Path, windows: bool) -> dict:
     """The environment _run_qet() starts QElectroTech in.
 
@@ -1244,6 +1256,7 @@ def _run_qet(binary: str, args: list[str], timeout: int = 180,
             script_path = sandbox / "qet-mcp-edit.js"
             script_path.write_text(script, encoding="utf-8")
             args = ["--run", str(script_path), *args]
+        args = [*args, *_title_block_args(src)]
         env = _launch_env(dict(os.environ), home, os.name == "nt")
         env.update(extra_env or {})
         try:
@@ -7222,12 +7235,10 @@ TOOLS = [
                         "-1 sets the project's defaults that each folio added later copies. "
                         "Not on the undo stack. "
                         "embed_title_block_template copies a template into the project from "
-                        "the common/company/custom collection that has it (only reachable if "
-                        "the binary's compiled-in template path resolves to something real -- "
-                        "typically a make install'd QET; there is no per-run override for this "
-                        "one the way elements_dir is for elements, since QElectroTech reads "
-                        "--common-tbt-dir before --run's own argument handling ever sees it, "
-                        "so this tool cannot pass it through). set_folio's \"template\" property "
+                        "the common/company/custom collection that has it (the common one is "
+                        "that of an installed QElectroTech or AppImage; a build that was never "
+                        "installed has none, and there is no argument for it the way "
+                        "elements_dir is for elements). set_folio's \"template\" property "
                         "then embeds-if-needed and applies it in one call; a template literally "
                         "named \"default\" reads back as \"\" afterwards, since QElectroTech "
                         "treats the two as the same thing. "

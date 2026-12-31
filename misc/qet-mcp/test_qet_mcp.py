@@ -6302,6 +6302,24 @@ class Protocol(unittest.TestCase):
                 self.assertEqual(reply["error"]["code"], -32602)
         self.assertIsNone(m.handle({"jsonrpc": "2.0", "method": "tools/call", "params": [1]}))
 
+    def test_appimage_is_told_its_own_title_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp).resolve() / "AppDir"
+            data = app / "usr/share/qelectrotech"
+            exe = app / "usr/bin/qelectrotech"
+            for d in (data / "elements", data / "titleblocks", exe.parent):
+                d.mkdir(parents=True)
+            exe.touch()
+            install = (exe.parent, data / "elements")
+            with mock.patch.object(m, "_installation", return_value=install):
+                self.assertEqual(m._title_block_args(exe), [], "a plain /usr install")
+                (app / "AppRun").touch()
+                self.assertEqual(m._title_block_args(exe),
+                                 [f"--common-tbt-dir={data / 'titleblocks'}/"])
+                self.assertEqual(m._title_block_args(Path("/usr/bin/other")), [])
+            with mock.patch.object(m, "_installation", return_value=None):
+                self.assertEqual(m._title_block_args(exe), [])
+
     def test_modern_notification_gets_no_reply(self):
         msg = self.modern(1, "notifications/cancelled", requestId=3)
         del msg["id"]
