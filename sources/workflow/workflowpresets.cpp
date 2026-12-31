@@ -105,6 +105,8 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/strip_plan_kept_on_sheet",
 			false, false, false, true},
+		{"diagrameditor/strip_plan_split_to_sheet",
+			false, false, false, true},
 		{"diagrameditor/renumber_devices_by_label",
 			false, false, false, true},
 		{"diagrameditor/ask_unknown_part",

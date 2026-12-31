@@ -1300,6 +1300,62 @@ class tst_terminalstripbreak : public QObject
 		QCOMPARE(shown_.topLeft(), room_.topLeft() + QPointF(25, 25));
 	}
 
+		//With the setting, a strip wider than the sheet is in parts that
+		//fit it, all of its terminals once; the width of the project,
+		//when it has one, comes first
+	void aStripIsSplitToTheSheet()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *strip_ = stripOf(project, QStringLiteral("X1"), 120);
+		stripOf(project, QStringLiteral("X2"), 3);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QCOMPARE(tableOf(dialog)->rowCount(), 2);
+		}
+
+		QetSettings::setStripPlanSplitToSheet(true);
+		QetSettings::setStripPlanKeptOnSheet(true);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QVERIFY(tableOf(dialog)->rowCount() > 3);
+				//The new sheets are narrower than this one
+			auto border_ = project.defaultBorderProperties();
+			border_.columns_count /= 2;
+			project.setDefaultBorderProperties(border_);
+			const int parts_ = tableOf(dialog)->rowCount();
+			dialog.findChild<QCheckBox *>(QStringLiteral("m_place_all_cb"))
+					->setChecked(true);
+			QVERIFY(tableOf(dialog)->rowCount() > parts_);
+			dialog.place();
+		}
+		QMap<int, int> parts_;
+		for (auto *item_ : itemsOf(project)) {
+			const QRectF room_ = item_->diagram()->border_and_titleblock
+					.insideBorderRect();
+			QVERIFY(room_.contains(item_->boundingRect()
+								   .translated(item_->pos())));
+			if (item_->terminalStrip() == strip_) {
+				parts_.insert(item_->sectionFirst(), item_->sectionCount());
+			}
+		}
+		int next_ = 0;
+		for (auto it = parts_.cbegin() ; it != parts_.cend() ; ++it) {
+			QCOMPARE(it.key(), next_);
+			next_ += it.value();
+		}
+		QCOMPARE(next_, 120);
+
+		project.projectPropertiesHandler().terminalStripLayoutHandler()
+				.setStripBreak(true, widthFor(strip_, 60));
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QCOMPARE(tableOf(dialog)->rowCount(), 3);
+		}
+		QetSettings::setStripPlanSplitToSheet(false);
+		QetSettings::setStripPlanKeptOnSheet(false);
+	}
+
 		//Pressing OK in the project settings with the break off is no
 		//change: the width shown there is not the width stored (found
 		//in the review of the break)

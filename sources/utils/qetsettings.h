@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether a strip too long for the sheet is placed in parts that fit,
+		// in a project without a break width of its own. Off by default.
+	bool stripPlanSplitToSheet();
+	void setStripPlanSplitToSheet(bool split);
 		// Whether a terminal plan is placed with its wires and cables
 		// inside the sheet, not its terminals alone. Off by default.
 	bool stripPlanKeptOnSheet();

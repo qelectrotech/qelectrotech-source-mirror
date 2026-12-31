@@ -467,6 +467,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/strip_plan_kept_on_sheet", keep);
 	}
 
+	bool stripPlanSplitToSheet()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_plan_split_to_sheet", false).toBool();
+	}
+
+	void setStripPlanSplitToSheet(bool split)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_plan_split_to_sheet", split);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

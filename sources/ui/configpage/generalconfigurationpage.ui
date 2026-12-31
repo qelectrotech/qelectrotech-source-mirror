@@ -1169,6 +1169,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_plan_split_cb">
+            <property name="text">
+             <string>Split a terminal strip wider than the sheet into several terminal plans</string>
+            </property>
+            <property name="toolTip">
+             <string>For a project which does not break its terminal strips at a width of its own (Project properties &gt; Terminal plan). Each part fits the current sheet, or the new sheets of &quot;Place all unplaced terminal strips&quot;.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3135,6 +3145,7 @@
   <tabstop>m_strip_part_cb</tabstop>
   <tabstop>m_strip_filter_cb</tabstop>
   <tabstop>m_strip_plan_on_sheet_cb</tabstop>
+  <tabstop>m_strip_plan_split_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>
