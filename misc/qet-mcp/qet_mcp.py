@@ -8597,6 +8597,13 @@ def _use_utf8(*streams) -> None:
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
 
 
+def _whole_characters(text: str) -> str:
+    """text without half characters, which is how Python holds the bytes of a
+    file name that is not UTF-8. Strict JSON readers reject everything around
+    one, also escaped; JSON has no way to name such a file."""
+    return re.sub("[\ud800-\udfff]", "\ufffd", text)
+
+
 def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
     for line in stdin:
         line = line.strip()
@@ -8618,10 +8625,16 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             if not isinstance(mid, (str, int, float)):
                 mid = None  # lists nested too deep to write are one way here
             line = json.dumps(_err(mid, -32603, f"{type(exc).__name__}: {exc}"), ensure_ascii=False)
+        if isinstance(msg, dict) and "id" not in msg and isinstance(msg.get("method"), str):
+            continue  # a notification, whatever its method: never answered
         if line is not None:
-            # Half a character, as in a file name that is not UTF-8: strict
-            # clients reject the whole line, also when it is escaped.
-            print(re.sub("[\ud800-\udfff]", "\ufffd", line), file=stdout, flush=True)
+            print(_whole_characters(line), file=stdout, flush=True)
+
+
+def _code_page(windows: bool = os.name == "nt") -> str:
+    """The encoding of the computer. Asked of Windows itself: in Python's
+    UTF-8 mode, the default from 3.15, locale only says UTF-8."""
+    return "mbcs" if windows else locale.getpreferredencoding(False)
 
 
 def _read_arguments(stdin) -> str:
@@ -8634,7 +8647,7 @@ def _read_arguments(stdin) -> str:
     try:
         return data.decode("utf-8-sig")
     except UnicodeDecodeError:
-        return data.decode(locale.getpreferredencoding(False), "replace")
+        return data.decode(_code_page(), "replace")
 
 
 def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
@@ -8673,7 +8686,7 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
             # browser or a script can use, rather than drop it.
             print(f"data:{part['mimeType']};base64,{part['data']}", file=stdout)
         else:
-            print(part["text"], file=stdout)
+            print(_whole_characters(part["text"]), file=stdout)
     return 1 if result.get("isError") else 0
 
 

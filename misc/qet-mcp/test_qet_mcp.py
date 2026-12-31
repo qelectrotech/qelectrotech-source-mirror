@@ -6457,13 +6457,37 @@ class Protocol(unittest.TestCase):
         with mock.patch.object(m, "handle", return_value={"file": "/me/Sch\udce9mas/a.elmt"}):
             m.serve(io.StringIO("{}\n"), out)
         self.assertEqual(json.loads(out.getvalue()), {"file": "/me/Sch\ufffdmas/a.elmt"})
+        out = io.StringIO()
+        reply = {"result": {"content": [{"type": "text", "text": "Sch\udce9mas"}]}}
+        with mock.patch.object(m, "handle", return_value=reply):
+            self.assertEqual(m.call_once(["qet_about"], stdout=out), 0)
+        self.assertEqual(out.getvalue(), "Sch\ufffdmas\n")
 
     def test_piped_arguments_may_be_in_the_code_page(self):
         text = '{"path": "Sch\u00e9ma.qet"}'
         for data in (text.encode(), text.encode("utf-8-sig"), text.encode("cp1252")):
             with self.subTest(data), mock.patch.object(
-                    m.locale, "getpreferredencoding", return_value="cp1252"):
+                    m, "_code_page", return_value="cp1252"):
                 self.assertEqual(m._read_arguments(io.TextIOWrapper(io.BytesIO(data))), text)
+        # not what locale says: that is UTF-8 in Python's UTF-8 mode
+        self.assertEqual(m._code_page(windows=True), "mbcs")
+
+    @unittest.skipUnless(os.name == "nt", "the Windows code page")
+    def test_code_page_is_read_in_utf8_mode_too(self):
+        data = b'{"path": "Sch\xe9ma.qet"}'
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import qet_mcp as m; "
+                "print(ascii(m._read_arguments(sys.stdin)))")
+        out = subprocess.run([sys.executable, "-X", "utf8", "-c", code, str(HERE)],
+                             input=data, capture_output=True, timeout=30)
+        self.assertEqual(out.stdout.decode().strip(), ascii(data.decode("mbcs")))
+
+    def test_notifications_are_never_answered(self):
+        out = io.StringIO()
+        m.serve(io.StringIO("".join(json.dumps(dict(x, jsonrpc="2.0")) + "\n" for x in (
+            {"method": "ping"}, {"method": "tools/list"}, {"method": "nonsense"},
+            {"method": "tools/call", "params": {"name": "nonsense"}},
+            {"id": 7, "method": "ping"}))), out)
+        self.assertEqual([json.loads(x)["id"] for x in out.getvalue().splitlines()], [7])
 
     def test_params_of_the_wrong_kind_do_not_end_the_server(self):
         for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),
