@@ -51,10 +51,12 @@ QJsonObject environment(const AiAssistantSetup::Paths &paths,
 	if (paths.appimage.isEmpty())
 		env.insert(QStringLiteral("QET_BINARY"), QDir::toNativeSeparators(paths.qet_binary));
 	// Without FUSE an AppImage unpacks itself instead of being mounted, and
-	// has to be told so at each start. Its runtime leaves the folder there
-	// at exit, so a server that stops takes nothing from an open QET.
-	else if (paths.appimage_extracted)
+	// has to be told so at each start. Every run shares that folder:
+	// NO_CLEANUP has the server leave it to a QElectroTech still open.
+	else if (paths.appimage_extracted) {
 		env.insert(QStringLiteral("APPIMAGE_EXTRACT_AND_RUN"), QStringLiteral("1"));
+		env.insert(QStringLiteral("NO_CLEANUP"), QStringLiteral("1"));
+	}
 	if (allow_edit)
 		env.insert(QStringLiteral("QET_ENABLE_SCRIPTING"), QStringLiteral("1"));
 	return env;

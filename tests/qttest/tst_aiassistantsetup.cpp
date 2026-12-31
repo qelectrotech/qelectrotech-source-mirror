@@ -159,6 +159,8 @@ class TestAiAssistantSetup : public QObject
 			const QString name = QStringLiteral("APPIMAGE_EXTRACT_AND_RUN");
 			QVERIFY(!AiAssistantSetup::configuration(Client::Cursor, p, QStringLiteral("/d"), false).contains(name));
 			p.appimage_extracted = true;
+			QCOMPARE(entry(Client::Cursor, p, false).value(QStringLiteral("env")).toObject()
+				 .value(QStringLiteral("NO_CLEANUP")).toString(), QStringLiteral("1"));
 			QVERIFY(AiAssistantSetup::configuration(Client::Cursor, p, QStringLiteral("/d"), false).contains(name));
 			// not for an install that is no AppImage
 			p.appimage.clear();
