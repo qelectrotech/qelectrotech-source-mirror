@@ -1274,6 +1274,61 @@ class tst_duplicatelabels : public QObject
 		QCOMPARE(lines(), QList<int>({1, 1, 1, 1}));
 	}
 
+	// K1 in +A1 and K1 in +A2 are two devices, so two lines, whether the
+	// symbol, its structure box or its folio says the place. A contact is
+	// where its device is.
+	void noPartNumberIsOneLinePerPlace()
+	{
+		const bool skip	   = QetSettings::partNumberSkipContacts();
+		const auto restore = qScopeGuard(
+			[skip]() { QetSettings::setPartNumberSkipContacts(skip); });
+		QetSettings::setPartNumberSkipContacts(false);
+		QETProject project;
+		auto*	   first  = project.addNewDiagram();
+		auto*	   second = project.addNewDiagram();
+		auto*	   a	  = symbol(first, "master", "K1");
+		auto*	   b	  = symbol(first, "master", "K1");
+		const auto lines  = [&project]()
+		{
+			QStringList texts;
+			for (const auto& finding :
+				 ProjectCheck::run(&project, ProjectCheck::Kind::NoPartNumber)
+					 .findings)
+				texts << finding.text.section(':', 0, 0)
+						+ QString(" %1").arg(finding.places.size());
+			texts.sort();
+			return texts;
+		};
+		const auto set = [](Element* element, const QString& name,
+							const QString& value)
+		{
+			auto info = element->elementInformations();
+			info.addValue(name, value);
+			element->setElementInformations(info);
+		};
+		QCOMPARE(lines(), QStringList({"K1 2"}));
+		set(a, "location", "A1");
+		set(b, "location", "A2");
+		QCOMPARE(lines(), QStringList({"+A1-K1 1", "+A2-K1 1"}));
+		// One place typed with its sign and without is one place
+		set(b, "location", "+A1");
+		QCOMPARE(lines(), QStringList({"K1 2"}));
+		// So do two plants
+		set(b, "plant", "P2");
+		QCOMPARE(lines(), QStringList({"+A1-K1 1", "=P2+A1-K1 1"}));
+		// The contact is on another folio, with a place of its own
+		auto block	  = second->border_and_titleblock.exportTitleBlock();
+		block.locmach = "A2";
+		second->border_and_titleblock.importTitleBlock(block);
+		auto* contact = symbol(second, "slave");
+		a->linkToElement(contact);
+		QCOMPARE(lines(), QStringList({"+A1-K1 2", "=P2+A1-K1 1"}));
+		// The place of the folio
+		symbol(second, "master", "K1");
+		QCOMPARE(lines(),
+				 QStringList({"+A1-K1 2", "+A2-K1 1", "=P2+A1-K1 1"}));
+	}
+
 	// One designation, one device: two unlinked symbols with one label in
 	// one place agree to be one -- a socket drawn on two sheets -- and clash
 	// only when they name different part numbers. Terminal blocks still go

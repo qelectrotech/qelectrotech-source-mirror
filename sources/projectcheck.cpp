@@ -973,9 +973,10 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 	junctions drawn as terminals (BomExport::junctionFilter()) and the
 	symbols set to be excluded from the bill of materials (#785). A terminal
 	strip has no part number of its own, so its terminals are each checked.
-	One finding for the symbols of one label and one kind, for the terminals
-	of a strip, and for a device with its contacts: each symbol is a place
-	of it. A project may leave out the linked contacts, and take an article
+	One finding for the symbols of one label and one kind in one plant and
+	location, for the terminals of a strip, and for a device with its
+	contacts, which are where it is: each symbol is a place of it. Symbols
+	with no label go by their kind alone. A project may leave out the linked contacts, and take an article
 	number for a part number (CheckSettings).
 */
 ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
@@ -990,7 +991,7 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 		skipped += QStringLiteral("AND TRIM(COALESCE(ei.designation, '')) = '' ");
 	QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
 		"SELECT e.uuid, e.diagram_uuid, e.pos, e.definition, ei.label, e.type, "
-		"m.definition, mi.label "
+		"m.definition, mi.label, m.uuid "
 		"FROM element e JOIN element_info ei ON ei.element_uuid = e.uuid "
 		//The device of a contact, one row even for an odd second link
 		"LEFT JOIN element m ON e.type = 'slave' AND m.uuid = ("
@@ -1009,7 +1010,25 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 	QHash<QString, QString> names;
 	FolioTexts folios(project);
 	const auto accepted = CheckSettings::acceptedFindings(project);
+		// Where each symbol is, as its full ID has it: its own plant and
+		// location, else its structure box's, else its folio's
+	QHash<QString, QString> place_of;
+	QSqlQuery devices = project->dataBase()->newQuery(QStringLiteral(
+		"SELECT device_uuid, structure_id, label FROM qet_devices"));
+	while (devices.next()) {
+		QString place = devices.value(1).toString();
+		const QString label = devices.value(2).toString();
+		if (!label.isEmpty() && place.endsWith(label)) {
+			place.chop(label.size());
+			if (!label.startsWith(QLatin1Char('-')) && place.endsWith(QLatin1Char('-')))
+				place.chop(1);
+		}
+		place_of.insert(devices.value(0).toString(), place);
+	}
 	QHash<QString, int> finding_of;
+		// The places of one label and kind, and the texts with the place
+	QHash<QString, QSet<QString>> places_of;
+	QVector<std::pair<QString, QString>> placed;
 	while (query.next()) {
 			// The contacts of a device go under it
 		const bool contact = !query.value(6).toString().isEmpty();
@@ -1023,6 +1042,8 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 			// The terminals of a strip are one line: "X1:1" and "X1:2"
 		if (query.value(5).toString() == QLatin1String("terminal"))
 			label = label.section(QLatin1Char(':'), 0, 0);
+		const QString place = label.isEmpty()
+			? QString() : place_of.value(query.value(contact ? 8 : 0).toString());
 		Finding one;
 		one.text = label.isEmpty()
 			? name.value()
@@ -1031,24 +1052,33 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 		one.places << symbolPlace(folios, QUuid(query.value(0).toString()),
 								  QUuid(query.value(1).toString()),
 								  query.value(2).toString(), own);
+		const QString device = label + QChar(0x1F) + definition;
+		QString key = device + QChar(0x1F) + place;
 			// A symbol accepted on its own keeps its line, and its note
-		if (!accepted.isEmpty() && accepted.contains(CheckSettings::findingId(result.kind, one))) {
-			result.findings << one;
-			continue;
-		}
-		const QString key = label + QChar(0x1F) + definition;
+		if (accepted.contains(CheckSettings::findingId(result.kind, one)))
+			key += QChar(0x1F) + query.value(0).toString();
 		const auto known = finding_of.constFind(key);
 		if (known == finding_of.constEnd()) {
 			finding_of.insert(key, int(result.findings.size()));
 			result.findings << one;
+			places_of[device].insert(place);
+			placed.append({device, place.isEmpty() ? one.text
+				//: %1 is where a device is, %2 its label, %3 its symbol's name,
+				//: such as "=P1+A1-K1: Contactor"
+				: tr("%1-%2: %3").arg(place, label.startsWith(QLatin1Char('-'))
+									  ? label.mid(1) : label, name.value())});
 		} else
 			result.findings[known.value()].places << one.places;
 	}
-	for (Finding &finding : result.findings)
+	for (int i = 0 ; i < result.findings.size() ; ++i) {
+		Finding &finding = result.findings[i];
+			// One label in two places: the lines say which is which
+		if (places_of.value(placed.at(i).first).size() > 1) finding.text = placed.at(i).second;
 		if (finding.places.size() > 1)
 			//: %1 is a device or a kind of symbol, such as "X1: Terminal"
 			finding.text = tr("%1 (%n symbols)", nullptr, int(finding.places.size()))
 						   .arg(finding.text);
+	}
 	return result;
 }
 
