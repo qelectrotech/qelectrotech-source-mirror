@@ -139,7 +139,8 @@ def ecken_px(weg, px, von, nach):
     return ";".join(f"{x:g},{y:g}" for x, y in aus[1:-1])
 
 
-NUMMER = re.compile(r"^(?:[A-Z]{0,3}\d{2,5}[A-Z]{0,2})$")
+# digits followed by V or A are a voltage or a rating (24V, 16A), not a wire number
+NUMMER = re.compile(r"^[A-Z]{0,3}\d{2,5}(?![VA])[A-Z]{0,2}$")
 
 
 def nummern_zuordnen(texte, wege, breite):

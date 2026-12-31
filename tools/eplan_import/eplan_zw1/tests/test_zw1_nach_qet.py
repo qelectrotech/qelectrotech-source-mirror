@@ -389,6 +389,19 @@ class Wege(unittest.TestCase):
             hoehen.append(max(q[1] for q in weg))
         self.assertEqual(hoehen, [80, 90])
 
+    def test_voltages_and_ratings_are_no_wire_numbers(self):
+        import wege
+
+        def zuordnen(text):
+            t = {"t": text, "x": 50, "y": 51, "h": 2.5, "ang": 0.0, "ausr": 4}
+            return wege.nummern_zuordnen([t], {0: ("net", [(0, 50), (100, 50)])}, lambda s, h: len(s) * h * 0.6)
+        for text in ("24V", "230V", "400V", "10A", "16A", "DC24V", "24VA", "C16A"):
+            with self.subTest(text):
+                self.assertEqual(zuordnen(text), ({}, [], []))
+        for text in ("24", "101", "W101", "101B", "L11"):
+            with self.subTest(text):
+                self.assertEqual(zuordnen(text), ({"net": text}, [], []))
+
     def test_leftover_bytes_behind_the_padding_are_not_read(self):
         import eod_symbole
         satz = b"\x61\xea" + bytes(40) + b"\x19\xd4" * 36
