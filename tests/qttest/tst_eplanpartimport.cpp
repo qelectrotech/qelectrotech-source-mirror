@@ -1309,7 +1309,7 @@ class TstEplanPartImport : public QObject
 			QAction *action = editor->findChild<QAction *>(QStringLiteral("import_part"));
 			QVERIFY(action);
 			QVERIFY(action->isEnabled());
-			QMenu *menu = editor->findChild<QMenu *>(QStringLiteral("part_import_menu"));
+			QMenu *menu = editor->findChild<QMenu *>(QStringLiteral("import_menu"));	// File > Import
 			QVERIFY(menu);
 			QVERIFY(menu->actions().contains(action));
 		}

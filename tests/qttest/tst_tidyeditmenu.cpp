@@ -62,6 +62,45 @@ class tst_tidyeditmenu : public QObject
 			QVERIFY2(entries <= 30, qPrintable(QString::number(entries)));
 		}
 
+		/*
+			Every menu of the menu bar fits a laptop screen in one
+			column: 1366x768, or 1920x1080 at 150 %, leaves about 700
+			pixels below the menu bar. Past that Qt either splits the
+			menu into columns that cover the drawing (Fusion) or scrolls
+			it (Windows), and a submenu opened from the bottom rows has
+			nowhere left to go.
+		*/
+		void everyMenuFits_data()
+		{
+			QTest::addColumn<QString>("title");
+			QETDiagramEditor *e = QetAppTest::editor();
+			QVERIFY(e);
+			for (QAction *a : e->menuBar()->actions())
+				if (a->menu())
+					QTest::newRow(qPrintable(a->text())) << a->text();
+		}
+
+		void everyMenuFits()
+		{
+			QFETCH(QString, title);
+			QMenu *menu = nullptr;
+			for (QAction *a : QetAppTest::editor()->menuBar()->actions())
+				if (a->menu() && a->text() == title) menu = a->menu();
+			QVERIFY(menu);
+				//Filled when opened (the windows list, the cabinet menu)
+			emit menu->aboutToShow();
+			int entries = 0, separators = 0;
+			for (QAction *a : menu->actions()) {
+				if (!a->isVisible()) continue;
+				a->isSeparator() ? ++separators : ++entries;
+			}
+			qInfo("%s: %d entries, %d separators",
+			      qPrintable(title), entries, separators);
+			QVERIFY2(entries <= 22,
+				 qPrintable(QStringLiteral("%1: %2 entries")
+					    .arg(title).arg(entries)));
+		}
+
 		void movedActionsStillThere()
 		{
 			QList<QAction *> all;
