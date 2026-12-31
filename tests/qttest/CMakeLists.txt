@@ -532,7 +532,7 @@ set_tests_properties(tst_handlersize PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=off
 target_include_directories(tst_handlersize PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_handlersize PRIVATE Qt::Test Qt::Widgets)
 
-# The Add and Tape measure menus draw no radio button in front of their
+# The Add menus draw no radio button in front of their
 # tools; the toolbar buttons still show the tool in use.
 add_executable(tst_toolmenu tst_toolmenu.cpp)
 add_test(NAME tst_toolmenu COMMAND tst_toolmenu)

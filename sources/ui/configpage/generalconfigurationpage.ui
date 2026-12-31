@@ -142,7 +142,7 @@
           <item>
            <widget class="QCheckBox" name="m_dock_fold_cb">
             <property name="toolTip">
-             <string>A bar at each side of the drawing folds the panels of that side away, as in LibreOffice's sidebar, and a second click shows them again as they were. Unticked by default; the Display menu does the same with or without the bars.</string>
+             <string>A bar at each side of the drawing folds the panels of that side away, as in LibreOffice's sidebar, and a second click shows them again as they were. Unticked by default; Display &gt; Panels does the same with or without the bars.</string>
             </property>
             <property name="text">
              <string>Bars beside the drawing to fold the side panels away</string>
@@ -825,7 +825,7 @@
        <item row="4" column="0">
         <widget class="QCheckBox" name="m_enable_scripting">
          <property name="text">
-          <string>Allow running JavaScript scripts (Project &gt; Run a script, and --run)</string>
+          <string>Allow running JavaScript scripts (Project &gt; Scripts &gt; Run a script, and --run)</string>
          </property>
          <property name="toolTip">
           <string>A script runs with your permissions: it can read and modify the open project and write files. Disabled by default; only run scripts whose origin you know.</string>

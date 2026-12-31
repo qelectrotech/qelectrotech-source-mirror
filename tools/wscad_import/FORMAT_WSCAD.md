@@ -41,7 +41,7 @@ files and their databases.
 python wscad_to_qet.py <WSCAD project folder> [<target.qet>] [--pdf] [--collection]
 ```
 
-In QElectroTech: **File > Import WSCAD project…**. Without a target the
+In QElectroTech: **File > Import > Import WSCAD project…**. Without a target the
 project goes to `<project folder>/QET/<folder name>.qet`; next to it
 `<name>_open_questions.txt`, `<name>_devices.csv` and
 `<name>_connections.csv`.

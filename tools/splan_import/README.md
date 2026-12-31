@@ -2,7 +2,7 @@
 
 Reads a schematic of sPlan 8 (Abacom) and draws it anew as a QElectroTech
 project: the same devices and the same connections, but on the grid, with
-straight wires and standard symbols. In QElectroTech: **File > Import sPlan
+straight wires and standard symbols. In QElectroTech: **File > Import > Import sPlan
 schematic (.spl8)…**, or directly:
 
 ```

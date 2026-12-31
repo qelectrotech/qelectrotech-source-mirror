@@ -432,7 +432,7 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	if (m_script_actions.isEmpty()) m_scripts_tool_bar->hide();
 #endif
 		//A bar at each side of the drawing folds its docks away, also
-		//from the Display menu
+		//from Display > Panels
 	auto *fold_right = new DockFold(this, Qt::RightDockWidgetArea);
 	auto *fold_left = new DockFold(this, Qt::LeftDockWidgetArea);
 	fold_right->action()->setData(QStringLiteral("fold_right_docks"));
@@ -639,7 +639,7 @@ void QETDiagramEditor::setUpDeviceNavigatorDock()
 /**
 	@brief QETDiagramEditor::setUpCheckPanelDock
 	The Check panel (#1878 B1), below the folios, hidden until it is asked
-	for: Project > Check project, or the Display menu.
+	for: Project > Check > Check project, or Display > Panels.
 */
 void QETDiagramEditor::setUpCheckPanelDock()
 {

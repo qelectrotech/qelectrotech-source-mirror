@@ -93,7 +93,7 @@ NewProjectOptionsWidget::NewProjectOptionsWidget(const NewProjectDefaults &defau
 			"Automatic creation conductor (s)", "Tool tip of auto conductor"));
 	m_auto_conductor_cb->setObjectName(QStringLiteral("autoConductor"));
 	m_auto_conductor_cb->setToolTip(tr("Terminals placed in line are joined by a wire. "
-			"In an open project, the Project menu switches it on and off."));
+			"In an open project, Project > Wiring rules switches it on and off."));
 	m_auto_conductor_cb->setChecked(defaults.auto_conductor);
 
 	m_plant_location_cb = new QCheckBox(ProjectMainConfigPage::tr(

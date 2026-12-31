@@ -34,7 +34,7 @@ class QPushButton;
 class QTemporaryDir;
 
 /**
-	@brief Dialog of "File > Import EPLAN project": turns an EPLAN project
+	@brief Dialog of "File > Import > Import EPLAN project": turns an EPLAN project
 	archive (.zw1) or export archive (.epdz) into a QElectroTech project.
 
 	The dialog unpacks the archive itself (bundled LZMA SDK). The

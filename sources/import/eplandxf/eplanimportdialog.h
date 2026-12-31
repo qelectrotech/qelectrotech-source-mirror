@@ -30,7 +30,7 @@ class QLineEdit;
 class QPushButton;
 
 /**
-	@brief Dialog of the "Part import" menu: imports manufacturer data in
+	@brief Dialog of File > Import > Import part: imports manufacturer data in
 	EPLAN and other formats (DXF package from the EPLAN Data Portal as ZIP
 	or folder, single DXF, .edz part, DWG drawing, Asset Administration
 	Shell package) into an element collection, sorted into
