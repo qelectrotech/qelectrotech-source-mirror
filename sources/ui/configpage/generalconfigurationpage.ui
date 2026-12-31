@@ -1109,6 +1109,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_symbol_turns_cb">
+            <property name="text">
+             <string>Turn a symbol to the wire it is placed on</string>
+            </property>
+            <property name="toolTip">
+             <string>While a symbol is placed: on a wire its terminals cannot reach as it stands, it turns by itself, as the Space key does, and turns back off the wire. Space on the wire turns it by hand. Unchecked, only Space turns it.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3069,6 +3079,7 @@
   <tabstop>m_ask_label_in_use_cb</tabstop>
   <tabstop>m_refuse_signs_cb</tabstop>
   <tabstop>m_wires_below_first_cb</tabstop>
+  <tabstop>m_symbol_turns_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

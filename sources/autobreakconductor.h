@@ -25,6 +25,7 @@ class Diagram;
 class Element;
 class Terminal;
 class Conductor;
+class QPointF;
 class QUndoCommand;
 
 /**
@@ -36,6 +37,15 @@ struct BrokenConductor
 	Conductor *side_1 = nullptr;
 	Conductor *side_2 = nullptr;
 };
+
+/**
+	@brief wirePassesBoth
+	@param wire
+	@param p1 , @param p2 two points of the folio
+	@return true if one straight stretch of @a wire goes over both, as
+	near as autoBreakConductors() asks for
+*/
+bool wirePassesBoth(const Conductor *wire, const QPointF &p1, const QPointF &p2);
 
 /**
 	@brief autoBreakConductors

@@ -260,6 +260,34 @@ QetSettings::SplitWireNumbers askSplitNumbers(
 
 } // anonymous namespace
 
+bool wirePassesBoth(const Conductor *wire, const QPointF &p1, const QPointF &p2)
+{
+	const QPointF a = wire->mapFromScene(p1);
+	const QPointF b = wire->mapFromScene(p2);
+	const QPainterPath path = wire->path();
+	const auto point = [&path](int i) {return QPointF(path.elementAt(i));};
+	for (int i = 0; i < path.elementCount() - 1; )
+	{
+			//The path of a straight wire has points in between
+		const QPointF start = point(i);
+		QPointF end = point(++i);
+		while (i < path.elementCount() - 1)
+		{
+			const QPointF so_far = end - start;
+			const QPointF next = point(i + 1) - end;
+			if (qAbs(so_far.x() * next.y() - so_far.y() * next.x()) > 0.01
+			    || QPointF::dotProduct(so_far, next) < 0)
+				break;
+			end = point(++i);
+		}
+		const QLineF stretch(start, end);
+		if (distanceToSegment(a, stretch) < 5.0
+		    && distanceToSegment(b, stretch) < 5.0)
+			return true;
+	}
+	return false;
+}
+
 /**
 	@brief autoBreakConductors
 	For each terminal of @a element, check if its dock point lies on an

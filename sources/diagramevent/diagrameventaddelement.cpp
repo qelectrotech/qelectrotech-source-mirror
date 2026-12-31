@@ -69,6 +69,7 @@ DiagramEventAddElement::DiagramEventAddElement(ElementsLocation &location, Diagr
 			m_element -> displayHelpLine(true);
 			m_element -> setFlag(QGraphicsItem::ItemIsSelectable, false);
 			m_diagram -> addItem(m_element);
+			turnToWire();
 			m_running = true;
 
 			if (!diagram->views().isEmpty()) {
@@ -129,7 +130,10 @@ void DiagramEventAddElement::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 	if (m_element)
 	{
 		const auto pos_{Diagram::snapToGrid(event->scenePos())};
-		m_element->setPos(pos_);
+		if (pos_ != m_element->pos()) {
+			m_element->setPos(pos_);
+			turnToWire();
+		}
 
 		if (m_status_bar) {
 			m_status_bar->showMessage(QString("x %1 : y %2").arg(QString::number(pos_.x()), QString::number(pos_.y())));
@@ -224,15 +228,12 @@ void DiagramEventAddElement::keyPressEvent(QKeyEvent *event)
 {
 	if (m_element && event->key() == Qt::Key_Space)
 	{
-			//IEC 61082-1 7.4.4.4, when the project asks for it: a
-			//contact goes from operating left to right on a vertical line
-			//to operating upwards on a horizontal one, and back
-		if (m_diagram->project() && m_diagram->project()->contactsIecWay()
-			&& ContactDirection::isContact(m_element))
-			m_element->setRotation(ContactDirection::nextIecRotation(
-									   m_element, m_element->rotation()));
-		else
-			m_element->setRotation(m_element->rotation() + 90);
+		const qreal before = m_element->rotation();
+		const qreal after = turned(before);
+		m_keep_rotation = QetSettings::symbolTurnsToWire()
+				&& (fitsWire(before) || fitsWire(after));
+		m_turned = false;
+		m_element->setRotation(after);
 		if (m_dragging && m_drag_line)
 			updateDrag(m_drag_line->line().p2());
 		event->setAccepted(true);
@@ -247,6 +248,91 @@ void DiagramEventAddElement::keyPressEvent(QKeyEvent *event)
 	else {
 		DiagramEventInterface::keyPressEvent(event);
 	}
+}
+
+/**
+	@brief DiagramEventAddElement::turned
+	@return @a rotation as one press of Space changes it
+*/
+qreal DiagramEventAddElement::turned(qreal rotation) const
+{
+		//IEC 61082-1 7.4.4.4, when the project asks for it: a
+		//contact goes from operating left to right on a vertical line
+		//to operating upwards on a horizontal one, and back
+	if (m_diagram->project() && m_diagram->project()->contactsIecWay()
+		&& ContactDirection::isContact(m_element))
+		return ContactDirection::nextIecRotation(m_element, rotation);
+	return rotation + 90;
+}
+
+/**
+	@brief DiagramEventAddElement::fitsWire
+	@return true if the symbol, where it is now and at @a rotation, has two
+	terminals facing away from each other on one straight stretch of a wire
+*/
+bool DiagramEventAddElement::fitsWire(qreal rotation) const
+{
+	const QList<Terminal *> terminals = m_element->terminals();
+	const QPointF pos = m_element->pos();
+	const QTransform turn =
+			QTransform().rotate(rotation - m_element->rotation());
+	const auto at = [&](const Terminal *terminal) {
+		return pos + turn.map(terminal->dockConductor() - pos);
+	};
+	for (const Conductor *wire : m_diagram->conductors())
+	{
+		const QRectF around = wire->mapRectToScene(
+				wire->path().controlPointRect()).adjusted(-5, -5, 5, 5);
+		for (int i = 0; i < terminals.size(); ++i)
+		{
+			const Terminal *one = terminals.at(i);
+			const QPointF p1 = at(one);
+			if (one->medium() != wire->medium() || !around.contains(p1))
+				continue;
+			for (int j = i + 1; j < terminals.size(); ++j)
+			{
+				const Terminal *other = terminals.at(j);
+				if (other->medium() == wire->medium()
+					&& Qet::isOpposed(one->orientation(),
+									  other->orientation())
+					&& wirePassesBoth(wire, p1, at(other)))
+					return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+	@brief DiagramEventAddElement::turnToWire
+	With QetSettings::symbolTurnsToWire(): turn the symbol where only that
+	puts it on the wire under it, and back to the rotation the user chose
+	where there is none. A press of Space on the wire has the last word.
+*/
+void DiagramEventAddElement::turnToWire()
+{
+	if (!QetSettings::symbolTurnsToWire()
+		|| ConnectionSymbols::isJunction(m_element->location()))
+		return;
+
+	const qreal chosen = m_turned ? m_chosen_rotation : m_element->rotation();
+		//A symbol already turned goes back to how it was drawn, not on to
+		//upside down
+	const bool lies = qRound(chosen) % 180 != 0;
+	const qreal other = lies ? 0 : turned(chosen);
+
+	bool turn = false;
+	if (!fitsWire(chosen)) {
+		const bool fits = fitsWire(other);
+		turn = fits && !m_keep_rotation;
+		if (!fits)
+			m_keep_rotation = false;
+	}
+	if (turn == m_turned)
+		return;
+	m_turned = turn;
+	m_chosen_rotation = chosen;
+	m_element->setRotation(turn ? other : chosen);
 }
 
 /**

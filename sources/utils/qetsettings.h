@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether a symbol being placed turns by itself where that puts its
+		// terminals on the wire under it. Off by default.
+	bool symbolTurnsToWire();
+	void setSymbolTurnsToWire(bool turn);
 		// Whether numbering the wires anew by a pattern also takes those
 		// numbered from 1 up to the first number chosen. Off by default.
 	bool renumberWiresBelowFirst();

@@ -395,6 +395,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/wires_below_first_number", renumber);
 	}
 
+	bool symbolTurnsToWire()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/symbol_turns_to_wire", false).toBool();
+	}
+
+	void setSymbolTurnsToWire(bool turn)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/symbol_turns_to_wire", turn);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;
