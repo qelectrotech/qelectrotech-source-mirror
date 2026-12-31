@@ -27,6 +27,7 @@
 #include <QHash>
 
 #include <algorithm>
+#include <optional>
 
 namespace TerminalStripDrawer {
 
@@ -2973,6 +2974,163 @@ QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> SectionStrip::physica
 	return vector_;
 }
 
+namespace {
+
+/**
+ * @brief The KnownTerminal class
+ * A terminal which answers each question about its wires and cables once
+ * from the project and then from memory: they are looked for through the
+ * drawing, and finding where a long strip breaks asks for them again for
+ * every number of terminals tried.
+ */
+class KnownTerminal : public AbstractRealTerminalInterface
+{
+	public:
+		explicit KnownTerminal(
+				const QSharedPointer<AbstractRealTerminalInterface> &real) :
+			m_real{real}
+		{}
+
+		QString label() const override {return m_real->label();}
+		bool isBridged() const override {return m_real->isBridged();}
+		AbstractBridgeInterface *bridge() const override
+		{return m_real->bridge();}
+		QVector<AbstractBridgeInterface *> bridges() const override
+		{return m_real->bridges();}
+		ElementData::TerminalType type() const override
+		{return m_real->type();}
+		ElementData::TerminalForm form() const override
+		{return m_real->form();}
+		bool isLed() const override {return m_real->isLed();}
+		bool isShield() const override {return m_real->isShield();}
+		QColor color() const override {return m_real->color();}
+		QColor stripeColor() const override {return m_real->stripeColor();}
+		qreal widthMm() const override {return m_real->widthMm();}
+		QString catalogEntry() const override {return m_real->catalogEntry();}
+		bool hasSeparatorAfter() const override
+		{return m_real->hasSeparatorAfter();}
+		bool hasEndStopAfter() const override
+		{return m_real->hasEndStopAfter();}
+		int stage() const override {return m_real->stage();}
+
+		QString xref() const override
+		{return once(m_xref, [this] {return m_real->xref();});}
+		QString cable() const override
+		{return once(m_cable, [this] {return m_real->cable();});}
+		QString cableWire() const override
+		{return once(m_cable_wire, [this] {return m_real->cableWire();});}
+		QVector<CableConnection> cableConnections() const override
+		{
+			return once(m_connections,
+						[this] {return m_real->cableConnections();});
+		}
+		QVector<QString> cableTarget() const override
+		{return once(m_target, [this] {return m_real->cableTarget();});}
+		QVector<QString> cableTarget(const QUuid &uuid) const override
+		{
+			return once(m_targets[uuid],
+						[&] {return m_real->cableTarget(uuid);});
+		}
+		QStringList cableCoreTargets(const QString &name, const QUuid &uuid,
+									 int slot) const override
+		{
+			return once(m_core_targets[{{name, uuid}, slot}], [&] {
+				return m_real->cableCoreTargets(name, uuid, slot);
+			});
+		}
+		QVector<Wire> wires() const override
+		{return once(m_wires, [this] {return m_real->wires();});}
+		int clampingPointCount() const override
+		{return once(m_points, [this] {return m_real->clampingPointCount();});}
+		bool hasWire() const override
+		{return once(m_has_wire, [this] {return m_real->hasWire();});}
+		bool usesEdges() const override
+		{return once(m_uses_edges, [this] {return m_real->usesEdges();});}
+
+	private:
+		template<typename T, typename Ask>
+		static T once(std::optional<T> &known, const Ask &ask)
+		{
+			if (!known) {
+				known = ask();
+			}
+			return *known;
+		}
+
+		QSharedPointer<AbstractRealTerminalInterface> m_real;
+		mutable std::optional<QString> m_xref, m_cable, m_cable_wire;
+		mutable std::optional<QVector<CableConnection>> m_connections;
+		mutable std::optional<QVector<QString>> m_target;
+		mutable QHash<QUuid, std::optional<QVector<QString>>> m_targets;
+		mutable QHash<QPair<QPair<QString, QUuid>, int>,
+					  std::optional<QStringList>> m_core_targets;
+		mutable std::optional<QVector<Wire>> m_wires;
+		mutable std::optional<int> m_points;
+		mutable std::optional<bool> m_has_wire, m_uses_edges;
+};
+
+///A block of KnownTerminal
+class KnownPhysicalTerminal : public AbstractPhysicalTerminalInterface
+{
+	public:
+		explicit KnownPhysicalTerminal(
+				const QSharedPointer<AbstractPhysicalTerminalInterface> &block)
+		{
+			for (const auto &real_ : block->realTerminals()) {
+				m_terminals << (real_
+						? QSharedPointer<AbstractRealTerminalInterface>(
+							new KnownTerminal(real_))
+						: real_);
+			}
+		}
+		QVector<QSharedPointer<AbstractRealTerminalInterface>>
+		realTerminals() const override {return m_terminals;}
+
+	private:
+		QVector<QSharedPointer<AbstractRealTerminalInterface>> m_terminals;
+};
+
+///The strip as it is now, made of KnownTerminal: for one piece of work,
+///never kept
+class KnownStrip : public AbstractTerminalStripInterface
+{
+	public:
+		explicit KnownStrip(
+				const QSharedPointer<AbstractTerminalStripInterface> &strip) :
+			m_strip{strip},
+			m_shields{strip->shieldsOf()},
+			m_reversed{strip->levelsReversed()}
+		{
+			for (const auto &block_ : strip->physicalTerminal()) {
+				m_blocks << QSharedPointer<AbstractPhysicalTerminalInterface>(
+								new KnownPhysicalTerminal(block_));
+			}
+		}
+		QString installation() const override
+		{return m_strip->installation();}
+		QString location() const override {return m_strip->location();}
+		QString name() const override {return m_strip->name();}
+		bool cableAbove(const QString &key) const override
+		{
+			const auto it_ = m_above.constFind(key);
+			return it_ != m_above.constEnd()
+					? *it_ : *m_above.insert(key, m_strip->cableAbove(key));
+		}
+		ShieldedCables shieldsOf() const override {return m_shields;}
+		bool levelsReversed() const override {return m_reversed;}
+		QVector<QSharedPointer<AbstractPhysicalTerminalInterface>>
+		physicalTerminal() const override {return m_blocks;}
+
+	private:
+		QSharedPointer<AbstractTerminalStripInterface> m_strip;
+		ShieldedCables m_shields;
+		bool m_reversed;
+		mutable QHash<QString, bool> m_above;
+		QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> m_blocks;
+};
+
+} //End anonymous namespace
+
 /**
  * @brief widthOfPart
  * The width the drawing of the terminals [@p first, @p first + @p count)
@@ -3021,12 +3179,14 @@ QVector<StripSection> calculateSections(
 		return sections_;
 	}
 
+	const QSharedPointer<AbstractTerminalStripInterface> known_{
+		new KnownStrip(strip)};
 	int first_{0};
 	while (first_ < total_)
 	{
 		int count_{1};
 		while (first_ + count_ < total_
-			   && widthOfPart(strip, pattern, style, first_, count_ + 1) <= max_width) {
+			   && widthOfPart(known_, pattern, style, first_, count_ + 1) <= max_width) {
 			++count_;
 		}
 		sections_ << StripSection{first_, count_};

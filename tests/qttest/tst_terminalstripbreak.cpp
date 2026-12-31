@@ -299,6 +299,75 @@ class tst_terminalstripbreak : public QObject
 
 		//A part of a strip is saved with the folio and read back as the
 		//same part
+	void breakingAsksForTheWiresOfATerminalOnce()
+	{
+		int asked_ = 0;
+		struct Real : TerminalStripDrawer::AbstractRealTerminalInterface
+		{
+			int *asked;
+			QString label() const override {return QStringLiteral("X1:1");}
+			bool isBridged() const override {return false;}
+			TerminalStripDrawer::AbstractBridgeInterface *bridge() const override
+			{return nullptr;}
+			QString xref() const override {return QString();}
+			QVector<Wire> wires() const override
+			{
+				++*asked;
+				return {Wire{QStringLiteral("K1:A1"), {}}};
+			}
+			bool hasWire() const override {return true;}
+		};
+		struct Block : TerminalStripDrawer::AbstractPhysicalTerminalInterface
+		{
+			QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface> real;
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface>>
+			realTerminals() const override {return {real};}
+		};
+		struct Strip : TerminalStripDrawer::AbstractTerminalStripInterface
+		{
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>> blocks;
+			QString installation() const override {return QString();}
+			QString location() const override {return QString();}
+			QString name() const override {return QStringLiteral("X1");}
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>>
+			physicalTerminal() const override {return blocks;}
+		};
+		auto strip_ = QSharedPointer<Strip>::create();
+		for (int i = 0 ; i < 40 ; ++i) {
+			auto real_ = QSharedPointer<Real>::create();
+			real_->asked = &asked_;
+			auto block_ = QSharedPointer<Block>::create();
+			block_->real = real_;
+			strip_->blocks << block_;
+		}
+		QETProject project;
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		const auto style_ = TerminalStripLayoutPattern::DrawStyle::Schematic;
+		const auto width_ = [&](int first, int count) {
+			TerminalStripDrawer::TerminalStripDrawer drawer_{
+				QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+							strip_, first, count), pattern_};
+			return drawer_.boundingRect().width();
+		};
+		const qreal max_ = width_(0, 15) + 1;
+		asked_ = 0;
+		const auto sections_ = TerminalStripDrawer::calculateSections(
+					strip_, pattern_, style_, max_);
+		QVERIFY(asked_ <= 40);
+		QCOMPARE(sections_.size(), 3);
+			//Each part is as long as fits, and no longer
+		int next_ = 0;
+		for (const auto &section_ : sections_) {
+			QCOMPARE(section_.first, next_);
+			next_ += section_.count;
+			QVERIFY(width_(section_.first, section_.count) <= max_);
+			QVERIFY(next_ == 40
+					|| width_(section_.first, section_.count + 1) > max_);
+		}
+		QCOMPARE(next_, 40);
+	}
+
 	void thePartsRoundTripInTheProjectFile()
 	{
 		const QString path_ = m_dir.filePath(QStringLiteral("parts.qet"));
