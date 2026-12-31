@@ -14,6 +14,7 @@
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetgraphicsitem/terminalelement.h"
@@ -1149,6 +1150,67 @@ class tst_duplicatelabels : public QObject
 		QVERIFY(alone->isSelected());
 		dialog.showOccurrence(joined->child(1));
 		QVERIFY(a->isSelected() != b->isSelected());
+	}
+
+	// A device drawn again on a cabinet layout, a folio marked as one or a
+	// plate, is the one of the schematic; what may be two devices clashes.
+	void aLayoutViewIsTheWiredDevice()
+	{
+		QETProject project;
+		auto* first	 = project.addNewDiagram();
+		auto* second = project.addNewDiagram();
+		auto* layout = project.addNewDiagram();
+		auto* wired	 = symbol(first, "simple", "K1");
+		auto* view	 = symbol(layout, "simple", "K1");
+		const auto count = [&project]()
+		{ return DuplicateLabels::find(&project).size(); };
+		// Neither has a wire: nothing says which is the device
+		QCOMPARE(count(), 1);
+		wire(wired, symbol(first), "1");
+		// A folio with no wire is not a cabinet layout for that
+		QCOMPARE(count(), 1);
+		// A plate under the symbol makes one, a plate elsewhere does not
+		auto* plate = new QetShapeItem(
+			QPointF(2000, 2000), QPointF(2400, 2400), QetShapeItem::Rectangle);
+		layout->addItem(plate);
+		plate->setPanelData(PanelData::defaults(PanelData::Surface));
+		QCOMPARE(count(), 1);
+		plate->setPos(view->sceneBoundingRect().center() - QPointF(2200, 2200));
+		QCOMPARE(count(), 0);
+		delete plate;
+		QCOMPARE(count(), 1);
+		// So does the folio marked as a cabinet layout
+		layout->setCabinetLayoutEnabled(true);
+		QCOMPARE(count(), 0);
+		// Two part numbers are two devices
+		const auto part = [](Element* element, const QString& number)
+		{
+			auto info = element->elementInformations();
+			info.addValue(QStringLiteral("manufacturer_reference"), number);
+			element->setElementInformations(info);
+		};
+		part(wired, "A9");
+		QCOMPARE(count(), 0);
+		part(view, "B1");
+		QCOMPARE(count(), 1);
+		part(view, "A9");
+		QCOMPARE(count(), 0);
+		// Twice on one layout: two devices
+		auto* again = symbol(layout, "simple", "K1");
+		QCOMPARE(count(), 1);
+		setLabel(again, "K2");
+		QCOMPARE(count(), 0);
+		// Another on the schematic, with a wire or without: two devices
+		auto* other = symbol(second, "simple", "K1");
+		wire(symbol(second), symbol(second), "2");
+		QCOMPARE(count(), 1);
+		wire(other, symbol(second), "3");
+		QCOMPARE(count(), 1);
+		setLabel(other, "K3");
+		QCOMPARE(count(), 0);
+		// Its symbol wired on the layout: it is one more device
+		wire(view, symbol(layout), "4");
+		QCOMPARE(count(), 1);
 	}
 
 	// One designation, one device: two unlinked symbols with one label in
