@@ -194,7 +194,8 @@ void TerminalStripLabels::refresh(Diagram *diagram)
 	for (TerminalElement *te : std::as_const(terminals))
 	{
 		TerminalStrip *strip = te->parentTerminalStrip();
-		te->setStripLabel(strip && first.value(strip) == te ? text(strip) : QString(), color);
+		te->setStripLabel(strip && first.value(strip) == te ? text(strip)
+															: QString(), color);
 		te->setBridgeLine(bridges && strip ? bridgeLine(te, strip, rows.value(strip)) : QLineF());
 	}
 }

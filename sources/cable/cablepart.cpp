@@ -1347,8 +1347,10 @@ void CablePart::drawLabel(QPainter *painter, const QColor &ink) const
 		//The colors the project chose, but for a picked line, which is
 		//drawn whole in the color of what is picked
 	const TextColors colors = isSelected() ? TextColors() : textColors();
-	const QColor texts_ink = colors.cable_texts.isValid() ? colors.cable_texts : ink;
-	const QColor name_ink = colors.cable_designation.isValid() ? colors.cable_designation : ink;
+	const QColor texts_ink = colors.cable_texts.isValid()
+			? colors.cable_texts : ink;
+	const QColor name_ink = colors.cable_designation.isValid()
+			? colors.cable_designation : ink;
 
 	painter->save();
 
@@ -1357,7 +1359,8 @@ void CablePart::drawLabel(QPainter *painter, const QColor &ink) const
 		//one either.
 	for (const LabelLine &line : lines)
 	{
-		painter->setPen(line.key == QLatin1String("designation") ? name_ink : texts_ink);
+		painter->setPen(line.key == QLatin1String("designation")
+						? name_ink : texts_ink);
 		painter->setFont(line.font);
 		painter->drawText(line.rect, line.align | Qt::AlignVCenter, line.text);
 	}
