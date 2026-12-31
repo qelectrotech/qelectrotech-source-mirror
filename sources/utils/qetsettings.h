@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether a terminal plan is placed with its wires and cables
+		// inside the sheet, not its terminals alone. Off by default.
+	bool stripPlanKeptOnSheet();
+	void setStripPlanKeptOnSheet(bool keep);
 		// Whether the list of the terminal block manager can be narrowed
 		// by plant, location and name. Off by default.
 	bool stripListFiltered();

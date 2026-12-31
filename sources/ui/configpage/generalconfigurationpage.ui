@@ -1159,6 +1159,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_plan_on_sheet_cb">
+            <property name="text">
+             <string>Keep a terminal plan placed on a sheet within the sheet, wires and cables included</string>
+            </property>
+            <property name="toolTip">
+             <string>The point chosen for the plan is the point of its terminals; what is drawn above and below them can go past the edge of the sheet. Checked, the plan is moved until all of it is inside, when it is not too big for the sheet.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3124,6 +3134,7 @@
   <tabstop>m_strip_move_cb</tabstop>
   <tabstop>m_strip_part_cb</tabstop>
   <tabstop>m_strip_filter_cb</tabstop>
+  <tabstop>m_strip_plan_on_sheet_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

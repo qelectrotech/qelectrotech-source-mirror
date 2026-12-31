@@ -59,6 +59,7 @@
 #include <algorithm>
 
 #include "ui/alignmenttextdialog.h"
+#include "utils/qetsettings.h"
 
 /**
 	The break of a terminal strip: a strip wider than the width the
@@ -1259,6 +1260,44 @@ class tst_terminalstripbreak : public QObject
 			below_ = 0;
 		}
 		QCOMPARE(bottom_right_.bottom(), floor_ - below_);
+	}
+
+		//With the setting, the wires above the terminals and the cables
+		//under them are inside the sheet too, whatever the point chosen;
+		//a plan which has the room stays at that point
+	void thePlanIsKeptOnTheSheet()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		const QRectF room_ = folio_->border_and_titleblock.insideBorderRect();
+		AddTerminalStripItemDialog dialog(folio_);
+		const QRectF body_(0, 0, 300, 150);
+		const QRectF drawn_(-40, -120, 400, 420);
+
+		dialog.m_placement = Qt::AlignTop | Qt::AlignLeft;
+		QVERIFY(!room_.contains(drawn_.translated(
+				dialog.placementPos(folio_, body_, drawn_))));
+
+		QetSettings::setStripPlanKeptOnSheet(true);
+		for (const auto vertical_ : {Qt::AlignTop, Qt::AlignVCenter, Qt::AlignBottom}) {
+			for (const auto horizontal_ : {Qt::AlignLeft, Qt::AlignHCenter, Qt::AlignRight}) {
+				dialog.m_placement = vertical_ | horizontal_;
+				const QRectF placed_ = drawn_.translated(
+						dialog.placementPos(folio_, body_, drawn_));
+				QVERIFY(room_.contains(placed_));
+				QVERIFY(!placed_.intersects(
+						folio_->border_and_titleblock.titleBlockRect()));
+			}
+		}
+		dialog.m_placement = Qt::AlignCenter;
+		const QPointF at_ = dialog.placementPos(folio_, body_, body_);
+			//Too big: its top left shows
+		const QRectF big_(-10, -10, 5000, 5000);
+		const QRectF shown_ = big_.translated(
+				dialog.placementPos(folio_, body_, big_));
+		QetSettings::setStripPlanKeptOnSheet(false);
+		QCOMPARE(at_, dialog.placementPos(folio_, body_, body_));
+		QCOMPARE(shown_.topLeft(), room_.topLeft() + QPointF(25, 25));
 	}
 
 		//Pressing OK in the project settings with the break off is no

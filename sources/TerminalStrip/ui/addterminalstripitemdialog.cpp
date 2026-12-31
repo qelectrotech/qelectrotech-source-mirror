@@ -30,6 +30,7 @@
 #include <TerminalStrip/connectorpinplan.h>
 #include <project/projectpropertieshandler.h>
 #include <ui/alignmenttextdialog.h>
+#include <utils/qetsettings.h>
 #include <diagram.h>
 #include <qetgraphicsitem/element.h>
 
@@ -489,6 +490,21 @@ QPointF AddTerminalStripItemDialog::placementPos(Diagram *folio, const QRectF &b
 		y_ = bottom_ - body.bottom();
 	} else if (m_placement & Qt::AlignVCenter) {
 		y_ = room_.center().y() - body.center().y();
+	}
+
+	if (QetSettings::stripPlanKeptOnSheet())
+	{
+		QRectF sheet_{room_.adjusted(placement_gap, placement_gap,
+									 -placement_gap, -placement_gap)};
+		if (title_below_) {
+			sheet_.setBottom(qMin(sheet_.bottom(),
+								  title_.top() - placement_gap));
+		}
+			//What is too big for the sheet starts at its top left
+		x_ = qMax(qMin(x_, sheet_.right() - bounding.right()),
+				  sheet_.left() - bounding.left());
+		y_ = qMax(qMin(y_, sheet_.bottom() - bounding.bottom()),
+				  sheet_.top() - bounding.top());
 	}
 
 	return QPointF(x_, y_);
