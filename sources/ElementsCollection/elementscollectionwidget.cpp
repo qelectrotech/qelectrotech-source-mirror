@@ -294,7 +294,7 @@ void ElementsCollectionWidget::setUpWidget()
 	m_tab_widget->setTabPosition(QTabWidget::North);
 	m_tab_widget->addTab(m_tree_view, tr("Collections"));
 	m_tab_widget->addTab(m_macros_tree_view, tr("Templates"));
-		//The macro package of a manufacturer, as chosen in Part import >
+		//The macro package of a manufacturer, as chosen in File > Import >
 		//From a manufacturer macro package (ZIP): listed from its index, a
 		//type is only converted into the company collection when it is
 		//asked for. The collection is read again then, and the new folder
@@ -1088,7 +1088,7 @@ void ElementsCollectionWidget::dirProperties()
 /**
 	@brief ElementsCollectionWidget::updatePackageTab
 	Show the "Manufacturer packages" tab only when a macro package was
-	chosen in Part import > From a manufacturer macro package (the setting
+	chosen in File > Import > From a manufacturer macro package (the setting
 	macropackage/path); without one it would be an empty tab for everyone.
 */
 void ElementsCollectionWidget::updatePackageTab()

@@ -1706,7 +1706,7 @@ void QETDiagramEditor::setUpActions()
 			statusBar()->showMessage(skipped > 0
 				? tr("%n PLC channel(s) placed; the other free entries of the card "
 					 "have no symbol for their type: place them from Project > "
-					 "Place a PLC channel...", "", placed)
+					 "Devices and parts > Place a PLC channel...", "", placed)
 				: tr("%n PLC channel(s) placed.", "", placed), 8000);
 		});
 		if (!sequence->start()) {

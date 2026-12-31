@@ -31,7 +31,7 @@ Right-click a writable collection folder in the elements panel →
   that can be saved as a text file. The report says that the elements are
   for the user's own projects, not for the QElectroTech collection.
 
-The menu entry *Part import* and the command line
+The menu entry *File > Import > Import part* and the command line
 (`--import-eplan <file.edz> <dir> --manufacturer M --type T`) use the same
 importer, `EplanPartImporter::importEdz()`. On the command line:
 `--manufacturer-graphics`, `--overview`, `--single-line`,

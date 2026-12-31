@@ -1,6 +1,6 @@
 # Part import (manufacturer data in EPLAN formats)
 
-**Part import > Import part…** and `qelectrotech --import-eplan` build
+**File > Import > Import part…** and `qelectrotech --import-eplan` build
 QElectroTech elements from manufacturer data that the user has obtained
 himself in EPLAN formats:
 

@@ -677,7 +677,7 @@ void ProjectMainConfigPage::initWidgets()
 	m_cable_cores_color_kpb -> setObjectName(QStringLiteral("cableCoresColor"));
 	m_strip_label_color_kpb = new KColorButton();
 	m_strip_label_color_kpb -> setObjectName(QStringLiteral("stripLabelColor"));
-	m_strip_label_color_kpb -> setToolTip(tr("Drawn with Project > Show terminal strip labels at their first terminal", "tooltip"));
+	m_strip_label_color_kpb -> setToolTip(tr("Drawn with Project > Wiring rules > Show terminal strip labels at their first terminal", "tooltip"));
 
 		//Placing and linking follow the device types
 	m_follow_device_types_cb = new QCheckBox(tr("Follow device types when placing and linking",

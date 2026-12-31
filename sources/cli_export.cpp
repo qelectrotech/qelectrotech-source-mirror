@@ -1610,7 +1610,7 @@ int run(const QStringList &args)
 	}
 
 	// --import-eplan turns manufacturer data in EPLAN formats into elements
-	// of a collection folder, as Part import > Import part... does: by
+	// of a collection folder, as File > Import > Import part... does: by
 	// default the technical data with a generic symbol, the manufacturer's
 	// own drawing only with --manufacturer-graphics.
 	if (format == "importeplan") {

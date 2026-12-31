@@ -204,14 +204,14 @@ QString ProjectCheck::toolTip(Kind kind)
 {
 	switch (kind) {
 		case Kind::DuplicateLabels:
-			return tr("Project > Find duplicate signals and components... has the options of this check.");
+			return tr("Project > Check > Find duplicate signals and components... has the options of this check.");
 		case Kind::PotentialTypes:
 			return tr("Wires of different potential types joined on one potential. "
-					  "Project > Check potential types... lists them too.");
+					  "Project > Check > Check potential types... lists them too.");
 		case Kind::OpenWireEnds:
 			return tr("Wires that run to an unlinked folio report, into a junction "
 					  "on one side only, or reach one symbol terminal. "
-					  "Project > Check open wire ends... lists them too.");
+					  "Project > Check > Check open wire ends... lists them too.");
 		case Kind::UnwiredSymbols:
 			return tr("Symbols none of whose terminals has a wire. Folio reports "
 					  "are never listed; Options chooses what else is left out.");
@@ -221,7 +221,7 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "cannot be split between two terminals: make the branch on a terminal.");
 		case Kind::DeviceTypes:
 			return tr("Devices not drawn the way their device type says. "
-					  "Project > Check device types... can place the missing parts.");
+					  "Project > Check > Check device types... can place the missing parts.");
 		case Kind::WiresPerTerminal:
 			return tr("Terminals with more wires than the limit set in "
 					  "Project properties > Wiring.");
