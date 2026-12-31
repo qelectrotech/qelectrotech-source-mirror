@@ -5599,6 +5599,22 @@ class ElementIndexCache(unittest.TestCase):
                 self.assertEqual(found[-1][0]["file"], str(root / "a.elmt"))
             self.assertEqual(len(list((tmp / "cache").iterdir())), 1)
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "names that are not UTF-8")
+    def test_appimage_in_a_folder_whose_name_is_not_utf8(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp).resolve()
+            root = tmp / "mount/elements"
+            root.mkdir(parents=True)
+            (root / "a.elmt").write_text('<definition><names><name lang="en">Relay</name></names></definition>')
+            env = {"QET_MCP_CACHE_DIR": str(tmp / "cache"), "APPDIR": str(tmp / "mount"),
+                   "APPIMAGE": os.fsdecode(b"/me/Sch\xe9mas/Q.AppImage"),
+                   "QET_MCP_INFO_FILE": str(tmp / "none.json")}
+            with mock.patch.dict(os.environ, env):
+                for parse in (m.ET.parse, AssertionError("parsed again")):
+                    with mock.patch.dict(m._ELEMENT_INDEX, clear=True), \
+                            mock.patch.object(m.ET, "parse", side_effect=parse):
+                        self.assertEqual(m._index_collection(root)[0]["name"], "Relay")
+
     def test_second_process_reads_the_cache_and_a_change_rebuilds(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "elements"

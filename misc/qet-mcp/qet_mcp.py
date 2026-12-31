@@ -3115,7 +3115,7 @@ def _index_cache_file(root: Path) -> Path:
     base = os.environ.get("QET_MCP_CACHE_DIR") or os.path.join(
         os.environ.get("XDG_CACHE_HOME") or os.path.join(str(Path.home()), ".cache"), "qet-mcp")
     import hashlib
-    digest = hashlib.sha1(_index_cache_root(root).encode("utf-8")).hexdigest()[:16]
+    digest = hashlib.sha1(_index_cache_root(root).encode("utf-8", "surrogateescape")).hexdigest()[:16]
     return Path(base) / f"element-index-{digest}.json"
 
 
@@ -3160,8 +3160,8 @@ def _load_index_cache(root: Path, sig, prefix: str) -> list | None:
 def _save_index_cache(root: Path, sig, prefix: str, items: list) -> None:
     """Best effort: a cache that cannot be written only costs the next
     start its 6 s; it never fails a search."""
-    path = _index_cache_file(root)
     try:
+        path = _index_cache_file(root)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps({
@@ -3170,7 +3170,7 @@ def _save_index_cache(root: Path, sig, prefix: str, items: list) -> None:
             "items": [dict(it, haystack=sorted(it["haystack"])) for it in items]}),
             encoding="utf-8")
         os.replace(tmp, path)
-    except OSError:
+    except (OSError, ValueError):
         pass
 
 
