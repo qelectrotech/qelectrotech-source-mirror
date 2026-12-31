@@ -542,6 +542,10 @@ class QETProject : public QObject
 			/// function of the wire each of them holds: what is new in
 			/// this change happens only then
 		bool chainsByWireFunction() const;
+			/// While held, a wire put on a folio or taken off it says
+			/// nothing about the chained folio reports: the wire of a copy
+			/// set aside for a save (DiagramEventInterface::setAside())
+		void holdReportKeys(bool hold) {m_report_keys_held = hold;}
 			/// Take away the folio report links of the potential
 			/// @p conductor is in, when this project chains by the wire
 			/// function: a name written over the potential stays on its
@@ -1057,6 +1061,7 @@ class QETProject : public QObject
 		int m_next_backup_slot = 0;
 		QUuid m_uuid = QUuid::createUuid();
 		QUuid m_pending_cut;	///< see pendingCut()
+		bool m_report_keys_held = false;	///< see holdReportKeys()
 		QHash<QString, int> m_derived_uuid_keys;
 		QSet<QUuid> m_saved_item_uuids;
 			/// While opening: per uuid carried by several symbols, the copy
