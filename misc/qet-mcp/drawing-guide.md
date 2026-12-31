@@ -131,10 +131,11 @@ Coordinates are pixels, from the top left; x grows right and y down.
 - Numbers: `set_conductor` property `num`, or `add_autonum` and
   `use_conductor_autonum` before wiring. Colours: `conductor_color` with the
   code, and `formula` `%wc` to show it. `set_conductor` changes the whole
-  potential.
-- Where a cable prints its core names, keep the wires' own texts: hiding one
-  (`displaytext` `false`) hides it on its whole potential, through the
-  terminals, inside the panel too.
+  potential; with `"scope": "wire"` it changes only the wire named.
+- Where a cable prints its core names, hide the texts of just the wires it
+  crosses: `displaytext` `false` with `"scope": "wire"`. Without the scope the
+  text goes on the whole potential, through the terminals, inside the panel
+  too.
 - Use the table of the installation's region if it is known, else IEC 60445.
   Put the one used on the notes page. These are summaries: check the edition
   in force, and never guess a colour on an existing installation.
@@ -195,11 +196,11 @@ green-yellow.
   takes the next core. The line must cross every core of that cable.
 - Draw field devices below their terminals, in the same columns, so the
   cables run straight.
-- Put a location frame round what is mounted together: `add_shape` rectangle,
-  then `set_shape` `line-style` `dashdot`. Write its designation (`+CB` for
-  the control box) inside the top right corner, at least 10 px clear of both
-  lines. Keep the frame's lines off wire texts and symbols; only wires that
-  really leave the location cross it.
+- Put a location frame round what is mounted together: `add_location_frame`
+  with its `designation` (`+CB` for the control box) and, if useful, a
+  `description`. It draws the dash-dot box and writes both inside the top right
+  corner, clear of the lines. Keep the frame's lines off wire texts and
+  symbols; only wires that really leave the location cross it.
 
 ## Notes page
 
@@ -214,8 +215,9 @@ One folio, the first or the last, with:
 - anything assumed or not verified on site, said plainly
 
 Use ruled tables with a header row, not loose lines of text. `add_table` makes
-one from the project database; draw others with `add_shape` lines and
-`add_text`. Never invent a rating or a part number: write `to be confirmed`.
+one from the project database, `add_text_table` one from the `rows` you give
+it. Write headings with `add_text`, `bold` `true` and a larger `size`. Never
+invent a rating or a part number: write `to be confirmed`.
 
 ## Title block
 
@@ -223,10 +225,12 @@ one from the project database; draw others with `add_shape` lines and
   `template` value `ISO7200_A4_V1`. If this QElectroTech cannot find it, keep
   the default block and say so.
 - `ISO7200_A4_V1` prints QElectroTech's own logo, `qet@lists.tuxfamily.org`
-  and `Qelectrotech.org` on every sheet, and no operation here can change
-  them. Tell the user, and how to put their own there: right-click the
-  template under the project in the project panel, "Edit this template". If
-  they do not want them at all, use `template` value `default`: it has no
+  and `Qelectrotech.org` on every sheet. Tell the user, and offer to put their
+  own there: `set_title_block_template` takes a whole template as `xml`, with
+  the logo inside it, under a name of its own. Or they do it themselves:
+  right-click the template under the project in the project panel, "Edit this
+  template". Never draw a logo the user did not give. If they do not want them
+  at all, use `template` value `default`: it has no
   logo, but no owner, drawing number, status or approval either.
 - It should state: title, owner, drawing number, drawn / checked / approved,
   revision, status, date, and sheet n of m. Repeat it on every sheet.
@@ -238,8 +242,9 @@ one from the project database; draw others with `add_shape` lines and
     "Document type", "Document status" and "Approved by";
   - the date: Sheet properties, on every sheet.
 - `ISO7200_A4_V1` has no field for checked: put it on the notes page. Its
-  revision cell shows a custom property `rev` (Sheet properties > Custom),
-  not the revision index: ask the user to add it.
+  revision cell shows a custom property `rev`, not the revision index: set it
+  on every sheet with `set_folio` `custom` `{"rev": "0"}`. The fields of a
+  template of the user's own are filled the same way.
 - Never put a name under checked or approved that the user did not give.
 - Keep a revision history: revision, date, what changed, by whom. If the
   block has no room for it, put it on the notes page. A first issue is

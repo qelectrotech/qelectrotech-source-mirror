@@ -5911,6 +5911,22 @@ class DrawingGuide(unittest.TestCase):
             self.assertIn(f"`{text}`", guide)
         self.assertRegex(guide, "Tell the user, .*Edit this template")
 
+    def test_it_uses_the_operations_that_do_the_job(self):
+        """Frames, tables of text, one wire's text and the title block each
+        have an operation: the guide sends nobody round it by hand."""
+        def section(name):
+            return " ".join(self.call({"section": name})["guide"].split())
+        self.assertIn("`add_location_frame`", section("Field wiring"))
+        self.assertNotIn("`add_shape`", section("Field wiring"))
+        self.assertIn("`add_text_table`", section("Notes page"))
+        self.assertNotIn("`add_shape`", section("Notes page"))
+        self.assertIn('`"scope": "wire"`', section("Wires"))
+        self.assertIn("wire", m.CONDUCTOR_SCOPES)
+        block = section("Title block")
+        self.assertIn("`set_title_block_template`", block)
+        self.assertIn('`custom` `{"rev": "0"}`', block)
+        self.assertNotIn("no operation here can change", block)
+
     def test_a_notes_page_is_not_a_left_over_folio(self):
         guide = " ".join(self.call({"section": "Finish"})["guide"].split())
         self.assertRegex(guide, "`empty_folios` .*notes page.*do not delete")
@@ -8762,6 +8778,22 @@ class DrawingGuideIntegration(unittest.TestCase):
                       + block + "</titleblocktemplates>", text, count=1)
         project.write_text(text, encoding="utf-8")
         return str(project)
+
+    def test_the_revision_cell_shows_what_the_guide_sets(self):
+        project = self.with_iso_block()
+        ops = [{"op": "set_folio", "folio": 0, "property": "template",
+                "value": "ISO7200_A4_V1"},
+               {"op": "set_folio", "folio": 0, "custom": {"rev": "REV7"}}]
+        for name, wanted, some in (("without", ops[:1], False), ("with", ops, True)):
+            with self.subTest(rev=name):
+                r = self.sb.edit(project, wanted, out=f"rev{name}.qet")
+                self.assertTrue(r["ok"], r.get("hint"))
+                out = Path(r["output"]).parent / f"svg{name}"
+                out.mkdir()
+                e = m.tool_export(BINARY, r["output"], "svg", str(out))
+                self.assertTrue(e["ok"], e)
+                drawn = "".join(f.read_text(encoding="utf-8") for f in out.rglob("*.svg"))
+                self.assertEqual("REV7" in drawn, some)
 
     def test_the_drawing_area_ends_where_the_guide_says(self):
         rows = re.findall(r"^\| (.+?) \| \((\d+), (\d+)\) \| \((\d+), (\d+)\) \|$",
