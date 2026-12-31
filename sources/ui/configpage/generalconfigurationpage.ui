@@ -1089,6 +1089,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_renumber_devices_cb">
+            <property name="text">
+             <string>Show Numbering &gt; Renumber devices...</string>
+            </property>
+            <property name="toolTip">
+             <string>Numbers the devices of the project again by the letters of their labels, in the order they are drawn, also those no numbering scheme gave a label. Frozen labels stay.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_ask_unknown_part_cb">
             <property name="text">
              <string>Ask before a part number that is in no materials list is used</string>
@@ -3037,6 +3047,7 @@
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
   <tabstop>m_ask_label_part_row_cb</tabstop>
   <tabstop>m_ask_label_in_use_cb</tabstop>
+  <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>
   <tabstop>m_terminals_without_pin_cb</tabstop>

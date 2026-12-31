@@ -231,6 +231,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/splan/splanimportdialog.h
   ${QET_DIR}/sources/diagramevent/macrolabels.cpp
   ${QET_DIR}/sources/diagramevent/macrolabels.h
+  ${QET_DIR}/sources/autoNum/devicerenumber.cpp
+  ${QET_DIR}/sources/autoNum/devicerenumber.h
+  ${QET_DIR}/sources/ui/devicerenumberdialog.cpp
+  ${QET_DIR}/sources/ui/devicerenumberdialog.h
   ${QET_DIR}/sources/ui/macrolabelsdialog.cpp
   ${QET_DIR}/sources/ui/macrolabelsdialog.h
   ${QET_DIR}/sources/drawinglayers/drawinglayers.cpp

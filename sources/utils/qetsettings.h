@@ -115,6 +115,10 @@ namespace QetSettings
 		// placed along a drag as well. Off by default.
 	bool askLabelAndPartForRow();
 	void setAskLabelAndPartForRow(bool ask);
+		// Whether the Numbering menu has Renumber devices..., which numbers
+		// the devices again by their labels alone. Off by default.
+	bool renumberDevicesByLabel();
+	void setRenumberDevicesByLabel(bool renumber);
 		// Whether the Label and part window asks before a symbol takes the
 		// label of another device. Off by default.
 	bool askLabelInUse();

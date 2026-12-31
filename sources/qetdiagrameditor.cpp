@@ -184,6 +184,7 @@
 #include "ui/wiringlistdialog.h"
 #include "ui/terminalnumberingdialog.h"
 #include "ui/cablenumberingdialog.h"
+#include "ui/devicerenumberdialog.h"
 #include "toolbarsettings.h"
 #include <QDateTime>
 #include <QDebug>
@@ -2140,6 +2141,16 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_terminal_numbering, "diagrameditor.terminal_numbering", tr("Diagram editors"), QKeySequence());
 	connect(m_terminal_numbering, &QAction::triggered, this, &QETDiagramEditor::slot_terminalNumbering);
 
+	// Devices numbered again by their labels, with no numbering scheme
+	m_device_renumbering = new QAction(QET::Icons::AutoNum, tr("Renumber devices..."), this);
+	m_device_renumbering->setStatusTip(
+		tr("Numbers the devices of the project again by the letters of "
+		   "their labels, in the order they are drawn"));
+	ShortcutManager::instance().registerAction(m_device_renumbering, "diagrameditor.device_renumbering", tr("Diagram editors"), QKeySequence());
+	connect(m_device_renumbering, &QAction::triggered, this, [this]() {
+		DeviceRenumberDialog::run(currentProject(), this);
+	});
+
 	// Cable numbering: the rule the project numbers its cables with, and
 	// the numbering of every cable of that project at once
 	m_cable_numbering = new QAction(QET::Icons::AutoNum, tr("Cable numbering"), this);
@@ -3333,7 +3344,13 @@ void QETDiagramEditor::setUpMenu()
 		//the new one, and the wires by a pattern
 	WireNumberPatternDialog::addMenu(this, menu_numbering);
 	menu_numbering -> addAction(m_terminal_numbering);
+	menu_numbering -> addAction(m_device_renumbering);
 	menu_numbering -> addAction(m_cable_numbering);
+	const auto show_renumbering = [this]() {
+		m_device_renumbering->setVisible(QetSettings::renumberDevicesByLabel());
+	};
+	show_renumbering();
+	connect(menu_numbering, &QMenu::aboutToShow, this, show_renumbering);
 
 	// menu Listes
 		//Everything which drops a table or a list onto the sheets has
@@ -5300,6 +5317,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_project_wiring_list_view    -> setEnabled(opened_project);
 	m_terminal_numbering          -> setEnabled(editable_project);
 	m_cable_numbering             -> setEnabled(editable_project);
+	m_device_renumbering          -> setEnabled(editable_project);
 	m_add_cable_list              -> setEnabled(editable_project);
 	m_add_terminal_list            -> setEnabled(editable_project);
 	m_add_revision_table          -> setEnabled(editable_project);

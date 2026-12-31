@@ -263,6 +263,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	connect(ui->m_symbol_ask_label_part_cb, &QCheckBox::toggled,
 			ui->m_ask_label_part_row_cb, &QWidget::setEnabled);
 	ui->m_ask_label_in_use_cb->setChecked(QetSettings::askLabelInUse());
+	ui->m_renumber_devices_cb->setChecked(QetSettings::renumberDevicesByLabel());
 	ui->m_ask_unknown_part_cb->setChecked(QetSettings::askUnknownPart());
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
 	ui->m_terminals_without_pin_cb->setChecked(QetSettings::terminalsWithoutPinInReports());
@@ -756,6 +757,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
 	QetSettings::setAskLabelAndPartForRow(ui->m_ask_label_part_row_cb->isChecked());
 	QetSettings::setAskLabelInUse(ui->m_ask_label_in_use_cb->isChecked());
+	QetSettings::setRenumberDevicesByLabel(ui->m_renumber_devices_cb->isChecked());
 	QetSettings::setAskUnknownPart(ui->m_ask_unknown_part_cb->isChecked());
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());
 	QetSettings::setTerminalsWithoutPinInReports(ui->m_terminals_without_pin_cb->isChecked());

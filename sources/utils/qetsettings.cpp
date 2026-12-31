@@ -371,6 +371,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_label_and_part_for_row", ask);
 	}
 
+	bool renumberDevicesByLabel()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/renumber_devices_by_label", false).toBool();
+	}
+
+	void setRenumberDevicesByLabel(bool renumber)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/renumber_devices_by_label", renumber);
+	}
+
 	bool askLabelInUse()
 	{
 		QSettings settings;
