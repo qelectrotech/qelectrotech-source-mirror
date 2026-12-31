@@ -1275,6 +1275,9 @@ qet_add_app_test(tst_cablecopy tst_cablecopy.cpp)
 # mark it stands under, without the cable being moved first.
 qet_add_app_test(tst_cableorphan tst_cableorphan.cpp)
 
+# The colors a project gives its cable texts and terminal strip labels.
+qet_add_app_test(tst_textcolors tst_textcolors.cpp)
+
 # The default font of one text of a cable, each of the five having one of its
 # own on the "Texte" page; what an installation picked before they were set
 # apart still reaches all five.

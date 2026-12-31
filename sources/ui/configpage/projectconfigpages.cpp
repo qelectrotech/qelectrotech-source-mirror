@@ -33,6 +33,7 @@
 #include <qeticons.h>
 #include <qetproject.h>
 #include <projectcheck/titleblockcheck.h>
+#include <undocommand/changetextcolorscommand.h>
 #include <undocommand/keepwireroutescommand.h>
 #include <undocommand/reportlinkkeycommand.h>
 #include <undocommand/wiresturnatterminalscommand.h>
@@ -55,6 +56,11 @@
 //#include "ui_autonumberingmanagementw.h"
 
 #include <QtWidgets>
+#ifdef BUILD_WITHOUT_KF
+#	include <ui/nokde/kcolorbutton.h>
+#else
+#	include <KColorButton>
+#endif
 #include <optional>
 
 /**
@@ -340,6 +346,16 @@ void ProjectMainConfigPage::applyProjectConf()
 	if (m_project -> keepsWireRoutes() != m_keep_wire_routes_cb -> isChecked()) {
 		m_project -> undoStack() -> push(new KeepWireRoutesCommand(
 				m_project, m_keep_wire_routes_cb -> isChecked()));
+		modified_project = true;
+	}
+
+	TextColors text_colors;
+	text_colors.cable_designation = TextColors::chosen(m_cable_designation_color_kpb -> color());
+	text_colors.cable_texts = TextColors::chosen(m_cable_texts_color_kpb -> color());
+	text_colors.cable_cores = TextColors::chosen(m_cable_cores_color_kpb -> color());
+	text_colors.strip_label = TextColors::chosen(m_strip_label_color_kpb -> color());
+	if (m_project -> textColors() != text_colors) {
+		m_project -> undoStack() -> push(new ChangeTextColorsCommand(m_project, text_colors));
 		modified_project = true;
 	}
 
@@ -648,6 +664,20 @@ void ProjectMainConfigPage::initWidgets()
 											  "label stays as typed, and a text written with %{label} "
 											  "still shows the label only.",
 											  "tooltip"));
+
+		//The texts that have no color of their own
+	m_text_colors_gb = new QGroupBox(tr("Text colors", "group box title"));
+	m_text_colors_gb -> setToolTip(tr("The color of these texts on every folio of the project. Black draws them as before.", "tooltip"));
+	m_cable_designation_color_kpb = new KColorButton();
+	m_cable_designation_color_kpb -> setObjectName(QStringLiteral("cableDesignationColor"));
+	m_cable_texts_color_kpb = new KColorButton();
+	m_cable_texts_color_kpb -> setObjectName(QStringLiteral("cableTextsColor"));
+	m_cable_texts_color_kpb -> setToolTip(tr("Installation, location, type, length and the references to other folios", "tooltip"));
+	m_cable_cores_color_kpb = new KColorButton();
+	m_cable_cores_color_kpb -> setObjectName(QStringLiteral("cableCoresColor"));
+	m_strip_label_color_kpb = new KColorButton();
+	m_strip_label_color_kpb -> setObjectName(QStringLiteral("stripLabelColor"));
+	m_strip_label_color_kpb -> setToolTip(tr("Drawn with Project > Show terminal strip labels at their first terminal", "tooltip"));
 
 		//Placing and linking follow the device types
 	m_follow_device_types_cb = new QCheckBox(tr("Follow device types when placing and linking",
@@ -978,6 +1008,15 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addLayout(designation_display_layout);
 	main_layout0 -> addSpacing(10);
 
+	QFormLayout *text_colors_layout = new QFormLayout(m_text_colors_gb);
+	text_colors_layout -> setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+	text_colors_layout -> addRow(tr("Cable designation:"), m_cable_designation_color_kpb);
+	text_colors_layout -> addRow(tr("Other cable texts:"), m_cable_texts_color_kpb);
+	text_colors_layout -> addRow(tr("Cable core names:"), m_cable_cores_color_kpb);
+	text_colors_layout -> addRow(tr("Terminal strip label:"), m_strip_label_color_kpb);
+	main_layout0 -> addWidget(m_text_colors_gb);
+	main_layout0 -> addSpacing(10);
+
 	main_layout0 -> addWidget(m_follow_device_types_cb);
 	main_layout0 -> addWidget(m_contacts_follow_id_cb);
 	main_layout0 -> addSpacing(10);
@@ -1164,6 +1203,11 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_keep_wire_shapes_cb -> setChecked(m_project -> keepsWireShapes());
 	m_wires_turn_at_terminals_cb -> setChecked(m_project -> wiresTurnAtTerminals());
 	m_keep_wire_routes_cb -> setChecked(m_project -> keepsWireRoutes());
+	const TextColors text_colors = m_project -> textColors();
+	m_cable_designation_color_kpb -> setColor(TextColors::shown(text_colors.cable_designation));
+	m_cable_texts_color_kpb -> setColor(TextColors::shown(text_colors.cable_texts));
+	m_cable_cores_color_kpb -> setColor(TextColors::shown(text_colors.cable_cores));
+	m_strip_label_color_kpb -> setColor(TextColors::shown(text_colors.strip_label));
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
 	m_follow_device_types_cb -> setChecked(m_project -> followDeviceTypes());
@@ -1305,6 +1349,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_keep_wire_shapes_cb -> setDisabled(is_read_only);
 	m_wires_turn_at_terminals_cb -> setDisabled(is_read_only);
 	m_keep_wire_routes_cb -> setDisabled(is_read_only);
+	m_text_colors_gb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);
 	m_wire_texts_clear_cb -> setDisabled(is_read_only);

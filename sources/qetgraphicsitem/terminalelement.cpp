@@ -250,10 +250,10 @@ void TerminalElement::updateOtherDrawings()
 
 /**
 	@brief TerminalElement::setStripLabel
-	Show @a text, the label of the terminal strip, beside this terminal;
-	an empty text takes it away.
+	Show @a text, the label of the terminal strip, beside this terminal in
+	@a color; an empty text takes it away.
 */
-void TerminalElement::setStripLabel(const QString &text)
+void TerminalElement::setStripLabel(const QString &text, const QColor &color)
 {
 	if (text.isEmpty()) {
 		delete m_strip_label;
@@ -272,6 +272,8 @@ void TerminalElement::setStripLabel(const QString &text)
 	}
 	if (m_strip_label->text() != text)
 		m_strip_label->setText(text);
+	if (m_strip_label->brush().color() != color)
+		m_strip_label->setBrush(color);
 	placeStripLabel();
 }
 
