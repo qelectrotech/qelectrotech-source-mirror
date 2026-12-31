@@ -6353,6 +6353,28 @@ class Protocol(unittest.TestCase):
                     if label == "Greek":
                         self.assertIn("\u03a9", out[0]["error"]["message"])
 
+    @unittest.skipIf(os.name == "nt", "runs shell scripts")
+    def test_apprun_drops_the_variables_of_another_appimage(self):
+        apprun = HERE.parents[1] / "build-aux/linux/appimage/data/AppRun"
+        if not apprun.is_file():
+            self.skipTest("no source tree")
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp).resolve() / "app"
+            exe = app / "usr/bin/qelectrotech"
+            exe.parent.mkdir(parents=True)
+            exe.write_text('#!/bin/sh\necho "$APPIMAGE|$APPDIR"\n')
+            exe.chmod(0o755)
+            shutil.copy2(apprun, app / "AppRun")
+            for appdir, kept in ((str(app), "/me/X.AppImage"), (tmp, ""), (None, "")):
+                with self.subTest(appdir=appdir):
+                    env = dict(os.environ, APPIMAGE="/me/X.AppImage")
+                    env.pop("APPDIR", None)
+                    if appdir:
+                        env["APPDIR"] = appdir
+                    out = subprocess.run(["bash", str(app / "AppRun")], env=env, timeout=30,
+                                         capture_output=True, text=True)
+                    self.assertEqual(out.stdout.strip(), f"{kept}|{app}")
+
     def test_params_of_the_wrong_kind_do_not_end_the_server(self):
         for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),
                                ("tools/call", {"name": ["qet_about"]})):

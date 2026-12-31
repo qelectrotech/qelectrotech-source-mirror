@@ -116,6 +116,8 @@ DIR="$(dirname "$(readlink -f "$0")")"
 QET_DATA="$DIR/usr/share/qelectrotech"
 # The MCP server for AI assistants (Help > Connect an AI assistant)
 if [ "$1" = "mcp" ]; then
+    # Another AppImage's, when this one is unpacked and started from it
+    [ "$(readlink -f "$APPDIR")" = "$DIR" ] || unset APPIMAGE
     export APPDIR="$DIR"
     exec python3 "$QET_DATA/mcp/qet_mcp.py" "${@:2}"
 fi

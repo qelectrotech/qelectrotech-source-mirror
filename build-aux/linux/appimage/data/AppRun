@@ -13,6 +13,10 @@
 # starts (xdg-open, browser, PDF viewer) use the host libraries.
 
 DIR="$(dirname "$(readlink -f "$0")")"
+
+# Unpacked and started from inside another AppImage (a terminal in one, say),
+# APPIMAGE is that program's: only the runtime that started this one sets both.
+[[ "$(readlink -f "$APPDIR")" == "$DIR" ]] || unset APPIMAGE
 export APPDIR="$DIR"
 
 QET_DATA="$DIR/usr/share/qelectrotech"
