@@ -27,6 +27,7 @@
 #include "projectcheck/circuitcheck.h"
 #include "projectcheck/clearancecheck.h"
 #include "ElementsCollection/elementslocation.h"
+#include "materiallist/partplacement.h"
 #include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
@@ -43,6 +44,7 @@
 #include "shownkinds.h"
 #include "panel/paneldata.h"
 #include "panel/panellayout.h"
+#include "qetinformation.h"
 #include "qetproject.h"
 #include "qetinformation.h"
 #include "qetunits.h"
@@ -223,8 +225,12 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "symbol, on a wire between two terminal strip terminals. A wire "
 					  "cannot be split between two terminals: make the branch on a terminal.");
 		case Kind::DeviceTypes:
-			return tr("Devices not drawn the way their device type says. "
-					  "Project > Check > Check device types... can place the missing parts.");
+			return QetSettings::checkPartsFitDeviceTypes()
+				? tr("Devices not drawn the way their device type says, and those with "
+					 "a part number the materials lists give another device type. "
+					 "Project > Check > Check device types... can place the missing parts.")
+				: tr("Devices not drawn the way their device type says. "
+					 "Project > Check > Check device types... can place the missing parts.");
 		case Kind::WiresPerTerminal:
 			return tr("Terminals with more wires than the limit set in "
 					  "Project properties > Wiring.");
@@ -720,11 +726,29 @@ ProjectCheck::Result ProjectCheck::terminalBranches(QETProject *project)
 	return result;
 }
 
+namespace
+{
+		/// The device types the materials lists give each part number, for
+		/// a part number in lower case; those without a type are left out
+	QHash<QString, QStringList> typesOfParts()
+	{
+		QHash<QString, QStringList> types;
+		for (const MaterialRecord &record : PartPlacement::parts().records) {
+			const QString number = record.value(QStringLiteral("manufacturer_reference")).trimmed();
+			const QString type = record.value(QStringLiteral("device_type")).trimmed();
+			if (!number.isEmpty() && !type.isEmpty()) types[number.toLower()] << type;
+		}
+		return types;
+	}
+}
+
 /**
 	@brief ProjectCheck::deviceTypes
 	DeviceTypeCheck::check(): the devices not drawn the way their type
 	says, those with more contacts than it has, and the contacts linked to
-	no master. A complete device is not a finding.
+	no master. A complete device is not a finding. With
+	QetSettings::checkPartsFitDeviceTypes(), also the devices with a part
+	number the materials lists give another device type.
 */
 ProjectCheck::Result ProjectCheck::deviceTypes(QETProject *project)
 {
@@ -736,7 +760,27 @@ ProjectCheck::Result ProjectCheck::deviceTypes(QETProject *project)
 		result.note = tr("No device of the project has a device type.");
 		return result;
 	}
+	const QHash<QString, QStringList> types_of_parts =
+			QetSettings::checkPartsFitDeviceTypes() ? typesOfParts()
+													: QHash<QString, QStringList>();
 	for (const auto &device : devices) {
+		QStringList numbers;
+		for (const auto &symbol : device.symbols) {
+			if (types_of_parts.isEmpty() || !symbol) continue;
+			const QString number = symbol->elementInformations()
+					.value(QETInformation::ELMT_MANUFACTURER_REF).toString().trimmed();
+			const QStringList types = types_of_parts.value(number.toLower());
+			if (types.isEmpty() || numbers.contains(number)
+				|| types.contains(device.typeName.trimmed(), Qt::CaseInsensitive)) continue;
+			numbers << number;
+			Finding finding;
+			//: %1 is the device, such as "=P1+CP1-K12"; %2 its part number;
+			//: %3 the device type of that part, %4 the one the device has
+			finding.text = tr("%1: part %2 has the device type %3, the device has %4")
+						   .arg(device.designation, number, types.first(), device.typeName);
+			finding.places << itemPlace(project, symbol.data(), device.designation);
+			result.findings << finding;
+		}
 		const int extra = DeviceTypeCheck::extraContacts(device);
 		if (device.complete() && !extra) continue;
 		Finding finding;

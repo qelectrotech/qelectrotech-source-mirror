@@ -1159,6 +1159,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_parts_fit_types_cb">
+            <property name="text">
+             <string>Check that part numbers fit the device types</string>
+            </property>
+            <property name="toolTip">
+             <string>Project &gt; Check project... also lists, under Device types, a device whose part number has another device type in the materials lists: a contactor with the part number of a circuit breaker.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_cell_from_drawn_headers_cb">
             <property name="text">
              <string>Count the cell of a position from the drawn headers when the row or column header is hidden</string>
@@ -3024,6 +3034,7 @@
   <tabstop>m_terminal_label_names_strip_cb</tabstop>
   <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_list_unfinished_cb</tabstop>
+  <tabstop>m_parts_fit_types_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
   <tabstop>m_wiring_rules_cb</tabstop>

@@ -267,6 +267,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
 	ui->m_terminals_without_pin_cb->setChecked(QetSettings::terminalsWithoutPinInReports());
 	ui->m_terminals_join_strip_cb->setChecked(QetSettings::terminalsJoinStripOfLabel());
+	ui->m_parts_fit_types_cb->setChecked(QetSettings::checkPartsFitDeviceTypes());
 	ui->m_copies_get_next_ids_cb->setChecked(QetSettings::copiesGetNextIds());
 	ui->m_terminal_label_names_strip_cb->setChecked(QetSettings::terminalLabelNamesStrip());
 	ui->m_check_while_drawing_cb->setChecked(QetSettings::checkWhileDrawing());
@@ -758,6 +759,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());
 	QetSettings::setTerminalsWithoutPinInReports(ui->m_terminals_without_pin_cb->isChecked());
 	QetSettings::setTerminalsJoinStripOfLabel(ui->m_terminals_join_strip_cb->isChecked());
+	QetSettings::setCheckPartsFitDeviceTypes(ui->m_parts_fit_types_cb->isChecked());
 	QetSettings::setCopiesGetNextIds(ui->m_copies_get_next_ids_cb->isChecked());
 	QetSettings::setTerminalLabelNamesStrip(ui->m_terminal_label_names_strip_cb->isChecked());
 	QetSettings::setCheckWhileDrawing(ui->m_check_while_drawing_cb->isChecked());

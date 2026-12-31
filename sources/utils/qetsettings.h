@@ -88,6 +88,10 @@ namespace QetSettings
 		// as well: open wire ends, symbols with no wire or no part number.
 		// Off by default.
 	bool listUnfinishedWhileDrawing();
+		// Whether the device type check also lists a part number which the
+		// materials lists give another device type. Off by default.
+	bool checkPartsFitDeviceTypes();
+	void setCheckPartsFitDeviceTypes(bool check);
 	void setListUnfinishedWhileDrawing(bool list);
 
 		// Whether a new folio takes the group and sub-group of the folio

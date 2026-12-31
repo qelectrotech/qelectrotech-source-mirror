@@ -921,6 +921,18 @@ namespace QetSettings
 		settings.setValue("check_panel/while_drawing", check);
 	}
 
+	bool checkPartsFitDeviceTypes()
+	{
+		QSettings settings;
+		return settings.value("check_panel/parts_fit_device_types", false).toBool();
+	}
+
+	void setCheckPartsFitDeviceTypes(bool check)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/parts_fit_device_types", check);
+	}
+
 	bool listUnfinishedWhileDrawing()
 	{
 		QSettings settings;

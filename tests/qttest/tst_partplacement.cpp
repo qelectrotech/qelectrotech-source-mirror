@@ -113,6 +113,7 @@ class tst_partplacement : public QObject
 		void anotherPartReplacesTheFirst();
 		void suggestionIsTheLineChosen();
 		void terminalsJoinTheirStrip();
+		void partOfAnotherTypeIsFound();
 		void labelOfAnotherDeviceIsAsked();
 		void takenTerminalIsAsked();
 		void unknownPartIsAsked();
@@ -1065,6 +1066,54 @@ void tst_partplacement::terminalsJoinTheirStrip()
 	QCOMPARE(project->terminalStrip().size(), strips);
 	folio->undoStack().redo();
 	QCOMPARE(project->terminalStrip().size(), strips + 1);
+}
+
+	/// A contactor with the part number of a switch is a finding of the
+	/// device type check, only with the setting
+void tst_partplacement::partOfAnotherTypeIsFound()
+{
+	Diagram *folio = QetAppTest::diagram();
+	const QList<Element *> before = placed(folio);
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_coil.elmt")), QPointF(100, 100));
+	click(folio, QPointF(700, 200));
+	folio->clearEventInterface();
+	Element *coil = nullptr;
+	for (Element *element : placed(folio))
+		if (!before.contains(element)) coil = element;
+	QVERIFY(coil);
+	coil = PlaceLabelPartDialog::applyAndPush(coil, QStringLiteral("K70"), part(QStringLiteral("CON-9")));
+	QCOMPARE(info(coil, QETInformation::ELMT_DEVICE_TYPE), QStringLiteral("PP-CONTACTOR"));
+	const auto found = [folio]() {
+		QStringList texts;
+		for (const auto &finding : ProjectCheck::run(folio->project(),
+				ProjectCheck::Kind::DeviceTypes).findings)
+			if (finding.text.contains(QLatin1String("K70"))
+				&& finding.text.contains(QLatin1String("PP-SWITCH"))) texts << finding.text;
+		return texts;
+	};
+	const auto give = [coil](const QString &number) {
+		DiagramContext information = coil->elementInformations();
+		information.addValue(QETInformation::ELMT_MANUFACTURER_REF, number);
+		coil->setElementInformations(information);
+	};
+	QetSettings::setCheckPartsFitDeviceTypes(true);
+	const QStringList right = found();
+	give(QStringLiteral("switch"));
+	const QStringList wrong = found();
+		//Nothing is known of a part no list has, or has without a type
+	give(QStringLiteral("NOT-LISTED"));
+	const QStringList unlisted = found();
+	give(QStringLiteral("NOTYPE"));
+	const QStringList untyped = found();
+	give(QStringLiteral("SWITCH"));
+	QetSettings::setCheckPartsFitDeviceTypes(false);
+	QVERIFY(right.isEmpty());
+	QCOMPARE(wrong.size(), 1);
+	QVERIFY(wrong.first().contains(QLatin1String("PP-CONTACTOR")));
+	QVERIFY(unlisted.isEmpty());
+	QVERIFY(untyped.isEmpty());
+	QVERIFY(found().isEmpty());
 }
 
 	/// A second coil named K1 is asked about, only with the setting; No
