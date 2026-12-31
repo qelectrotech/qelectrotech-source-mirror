@@ -28,6 +28,8 @@
 #include <qetapp.h>
 #include <qetproject.h>
 #include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/diagramtextitem.h>
+#include <utils/qetsettings.h>
 #include <utils/qetutils.h>
 
 #include <QApplication>
@@ -46,6 +48,7 @@
 #include <QTimer>
 #include <QUndoStack>
 
+#include <algorithm>
 #include <cmath>
 
 #include <utility>
@@ -909,7 +912,9 @@ QRectF CablePart::boundingRect() const
 		{
 			if (core.part != m_part_uuid || !coreDrawn(core)) continue;
 			const QPointF at = (core.core == m_dragged_core) ? m_drag_scene : coreDrawPosition(core);
-			unite(coreLabelRect(at, m_cable->colorOfCore(core.core)));
+				//Both sides of the line: the colours may change over
+			unite(coreLabelRect(at, m_cable->colorOfCore(core.core), false));
+			unite(coreLabelRect(at, m_cable->colorOfCore(core.core), true));
 				//It may reach out further than the line: see shape()
 			rect = rect.united(slashGrabRect(at));
 		}
@@ -919,8 +924,9 @@ QRectF CablePart::boundingRect() const
 			//already stands at the line or still has to come there
 		if (m_pending_core >= 0)
 		{
-			unite(coreLabelRect(m_drag_scene,
-								m_cable->colorOfCore(m_pending_core)));
+			for (const bool below : {false, true})
+				unite(coreLabelRect(m_drag_scene,
+									m_cable->colorOfCore(m_pending_core), below));
 		}
 	}
 	return rect;
@@ -939,19 +945,63 @@ QRectF CablePart::boundingRect() const
 	distance kept here has to clear.
 	@param at where the slash stands, in scene coordinates
 	@param color the colour being written, e.g. "br"
+	@param below under the line instead, as far from it
 	@return the centre of the text, in scene coordinates -- nudged by
 	whatever the form offers as "Position des couleurs", which moves the
 	colours and never the slash: the slash marks where the wire starts,
 	and that is not for a distance to decide.
 */
-QPointF CablePart::coreLabelPivot(const QPointF &at, const QString &color) const
+QPointF CablePart::coreLabelPivot(const QPointF &at, const QString &color, bool below) const
 {
 	const QFontMetricsF metrics(coreFont());
 	const qreal length = metrics.horizontalAdvance(color);
 	const qreal thickness = metrics.height();
 
+	const qreal away = core_label_gap + length * 0.5;
 	return QPointF(at.x() - core_label_side - thickness * 0.5,
-				   at.y() - core_label_gap - length * 0.5) + coreOffset();
+				   at.y() + (below ? away : -away)) + coreOffset();
+}
+
+/**
+	@brief CablePart::updateCoreSide
+	With the setting, the colours of all cores of this line are written
+	under it when fewer of them run into a text there than above it: a
+	line drawn close under terminals has their numbers above it. A
+	distance chosen by hand is left alone. What is found is kept, so that
+	the mouse finds the colours where they were drawn.
+	@return true when the colours change over to the other side
+*/
+bool CablePart::updateCoreSide() const
+{
+	bool to_below = false;
+	if (m_cable && scene() && coreOffset().isNull() && QetSettings::cableCoresClearOfTexts())
+	{
+			//By the bounding rectangles: shape() of this item asks where
+			//its colours stand
+		const auto on_text = [this](const QRectF &rect) {
+			if (rect.isEmpty()) return false;
+			const QList<QGraphicsItem *> items =
+				scene()->items(rect, Qt::IntersectsItemBoundingRect);
+			return std::any_of(items.cbegin(), items.cend(), [](QGraphicsItem *item) {
+				const auto *text = dynamic_cast<DiagramTextItem *>(item);
+				return text && text->isVisible() && text->effectiveOpacity() > 0
+					   && !text->toPlainText().trimmed().isEmpty();
+			});
+		};
+		int above = 0, below = 0;
+		for (const CableCore &core : m_cable->usedCores())
+		{
+			if (core.part != m_part_uuid || core.core == m_dragged_core || !coreDrawn(core)) continue;
+			const QPointF at = coreDrawPosition(core);
+			const QString color = m_cable->colorOfCore(core.core);
+			above += on_text(coreLabelRect(at, color, false));
+			below += on_text(coreLabelRect(at, color, true));
+		}
+		to_below = below < above;
+	}
+	if (to_below == m_cores_below) return false;
+	m_cores_below = to_below;
+	return true;
 }
 
 /**
@@ -966,6 +1016,11 @@ QPointF CablePart::coreLabelPivot(const QPointF &at, const QString &color) const
 */
 QRectF CablePart::coreLabelRect(const QPointF &at, const QString &color) const
 {
+	return coreLabelRect(at, color, m_cores_below);
+}
+
+QRectF CablePart::coreLabelRect(const QPointF &at, const QString &color, bool below) const
+{
 	if (color.isEmpty() || (m_cable && !m_cable->properties().show_core_names)) return QRectF();
 
 	const QFontMetricsF metrics(coreFont());
@@ -974,7 +1029,7 @@ QRectF CablePart::coreLabelRect(const QPointF &at, const QString &color) const
 
 		//The text is drawn around this point and then turned by -90°, so
 		//its screen rectangle is height wide and text length tall.
-	const QPointF pivot = coreLabelPivot(at, color);
+	const QPointF pivot = coreLabelPivot(at, color, below);
 	return QRectF(pivot.x() - height * 0.5, pivot.y() - width * 0.5, height, width);
 }
 
@@ -991,6 +1046,7 @@ QList<CablePart::DrawnText> CablePart::drawnTexts() const
 {
 	QList<DrawnText> out;
 	if (!m_cable) return out;
+	updateCoreSide();
 	const auto add = [this, &out](const QString &what, const QRectF &rect) {
 		if (!rect.isEmpty()) out.append({what, mapRectToScene(rect)});
 	};
@@ -1034,7 +1090,7 @@ QList<CablePart::DrawnText> CablePart::drawnTexts() const
 								Qt::AlignHCenter, coreFont(), color);
 		add(QStringLiteral("core"),
 			QRectF(QPointF(flat.top(), -flat.right()), QPointF(flat.bottom(), -flat.left()))
-				.translated(coreLabelPivot(coreDrawPosition(core), color)));
+				.translated(coreLabelPivot(coreDrawPosition(core), color, m_cores_below)));
 	}
 	return out;
 }
@@ -1452,7 +1508,7 @@ void CablePart::drawCoreMark(QPainter *painter, const QColor &ink,
 	{
 		const qreal width = metrics.horizontalAdvance(color);
 		const qreal height = metrics.height();
-		const QPointF pivot = coreLabelPivot(at, color);
+		const QPointF pivot = coreLabelPivot(at, color, m_cores_below);
 
 		painter->save();
 		const QColor chosen = isSelected() ? QColor() : textColors().cable_cores;
@@ -1475,6 +1531,10 @@ void CablePart::drawCoreMark(QPainter *painter, const QColor &ink,
 void CablePart::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
 	Q_UNUSED(option)
+
+		//Only a part of this line may be asked for now: the rest follows
+	if (updateCoreSide())
+		QTimer::singleShot(0, this, [this]() {update();});
 
 	painter->setRenderHint(QPainter::Antialiasing, true);
 	painter->setFont(textFont());

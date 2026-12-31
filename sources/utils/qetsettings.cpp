@@ -705,6 +705,16 @@ namespace QetSettings
 		QSettings().setValue("cable/cores_by_role", by_role);
 	}
 
+	bool cableCoresClearOfTexts()
+	{
+		return QSettings().value("cable/cores_clear_of_texts", false).toBool();
+	}
+
+	void setCableCoresClearOfTexts(bool clear)
+	{
+		QSettings().setValue("cable/cores_clear_of_texts", clear);
+	}
+
 	/**
 	* @brief stripSortedByLabel
 	* @return whether a terminal strip is sorted by the label of its

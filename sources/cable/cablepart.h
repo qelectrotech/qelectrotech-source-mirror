@@ -347,7 +347,10 @@ class CablePart : public QetGraphicsItem
 		QRectF typeRect() const;
 		QRectF lengthRect() const;
 		QRectF coreLabelRect(const QPointF &at, const QString &color) const;
-		QPointF coreLabelPivot(const QPointF &at, const QString &color) const;
+		QRectF coreLabelRect(const QPointF &at, const QString &color, bool below) const;
+		QPointF coreLabelPivot(const QPointF &at, const QString &color, bool below) const;
+			///Look again on which side of the line the colours are written
+		bool updateCoreSide() const;
 		QPointF coreDrawPosition(const CableCore &core) const;
 		bool coreDrawn(const CableCore &core) const;
 		QPointF dragPosition(const QPointF &scene_pos) const;
@@ -445,6 +448,8 @@ class CablePart : public QetGraphicsItem
 
 			///Core being dragged by its slash, -1 when none
 		int m_dragged_core = -1;
+			///Whether the colours stand under the line, see updateCoreSide()
+		mutable bool m_cores_below = false;
 			///Core waiting to be put down by the next click, -1 when none
 		int m_pending_core = -1;
 			///True while the mouse stands close enough to this line for

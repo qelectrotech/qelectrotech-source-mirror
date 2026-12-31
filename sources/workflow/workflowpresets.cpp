@@ -109,6 +109,8 @@ namespace {
 			false, false, true, true},
 		{"cable/cores_by_role",
 			false, false, true, true},
+		{"cable/cores_clear_of_texts",
+			false, false, false, true},
 		{"cable/type_is_part_number",
 			false, false, false, true},
 		{"cable-management/use-material-list",

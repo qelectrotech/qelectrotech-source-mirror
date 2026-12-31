@@ -27,12 +27,16 @@
 #include "qetapptest.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/independenttextitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "undocommand/addgraphicsobjectcommand.h"
 #include "undocommand/deleteqgraphicsitemcommand.h"
+#include "utils/qetsettings.h"
 
 #include <QDomDocument>
+#include <QImage>
+#include <QPainter>
 #include <QtTest>
 #include "ui/conductorpropertieswidget.h"
 
@@ -291,6 +295,68 @@ class tst_cableorphan : public QObject
 		QCOMPARE(ConductorColorCodes::findCoreColor(QStringLiteral(" sw "))->code,
 				 QStringLiteral("BK"));
 		Conductor::setDrawsCoreColors(was);
+	}
+
+	/// Core colours and the numbers of terminals above the line
+	void coresGoUnderTheLineWhenATextIsInTheWay()
+	{
+		const auto clean = qScopeGuard([]() {QetSettings::setCableCoresClearOfTexts(false);});
+		Cable *cable = cableAcross(twoWires());
+		QVERIFY(cable);
+		cable->setCoreColors({QStringLiteral("BU"), QStringLiteral("RD")});
+		CablePart *part = nullptr;
+		for (QGraphicsItem *item : m_diagram->items())
+			if (item->type() == CablePart::Type) part = static_cast<CablePart *>(item);
+		QVERIFY(part);
+			//Where the core colours stand: all above, all under, or mixed
+		const auto side = [part]() {
+			int above = 0, under = 0;
+			for (const auto &text : part->drawnTexts())
+				if (text.what == QLatin1String("core"))
+					(text.rect.bottom() < 200 ? above : under)++;
+			return QStringLiteral("%1/%2").arg(above).arg(under);
+		};
+		QCOMPARE(side(), QStringLiteral("2/0"));
+		auto *number = new IndependentTextItem(QStringLiteral("X1:1"));
+		m_diagram->addItem(number);
+		number->setPos(85, 180);
+			//Off: they stay, as before
+		QCOMPARE(side(), QStringLiteral("2/0"));
+		QetSettings::setCableCoresClearOfTexts(true);
+			//One is in the way: the whole row goes, and is drawn there
+		QCOMPARE(side(), QStringLiteral("0/2"));
+		QVERIFY(part->boundingRect().contains(part->shape().boundingRect()));
+			//A text in the way on both sides: back above
+		auto *second = new IndependentTextItem(QStringLiteral("X1:1"));
+		m_diagram->addItem(second);
+		second->setPos(85, 200);
+		QCOMPARE(side(), QStringLiteral("2/0"));
+		second->setPos(400, 400);
+		QCOMPARE(side(), QStringLiteral("0/2"));
+			//A distance chosen by hand is kept
+		CableProperties properties = cable->properties();
+		properties.core_offset = QPointF(0, -1);
+		cable->setProperties(properties);
+		QCOMPARE(side(), QStringLiteral("2/0"));
+		properties.core_offset = QPointF();
+		cable->setProperties(properties);
+		QCOMPARE(side(), QStringLiteral("0/2"));
+			//The text gone, painting alone brings them back, and the mouse
+			//finds them there
+		const auto place = [part]() {
+			for (const auto &text : part->drawnTexts())
+				if (text.what == QLatin1String("core")) return text.rect.center();
+			return QPointF();
+		};
+		const QPointF under = place();
+		number->setPos(400, 300);
+		QVERIFY(part->shape().contains(under));
+		QImage image(500, 500, QImage::Format_ARGB32);
+		QPainter painter(&image);
+		m_diagram->render(&painter);
+		QVERIFY(!part->shape().contains(under));
+		QVERIFY(part->shape().contains(place()));
+		QCOMPARE(side(), QStringLiteral("2/0"));
 	}
 
 		//Deleting the symbols takes their wires away, but the marks of

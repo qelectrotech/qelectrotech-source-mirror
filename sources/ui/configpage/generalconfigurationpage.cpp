@@ -252,6 +252,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		QetSettings::stripHeaderFitsItsBox());
 	ui->m_strip_sort_by_label->setChecked(QetSettings::stripSortedByLabel());
 	ui->m_cable_cores_by_role_cb->setChecked(QetSettings::cableCoresByRole());
+	ui->m_cable_cores_clear_cb->setChecked(QetSettings::cableCoresClearOfTexts());
 	ui->m_cable_type_part_number_cb->setChecked(CableTypeList::typeIsPartNumber());
 	ui->m_new_folio_group_cb->setChecked(QetSettings::newFolioTakesPreviousGroup());
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
@@ -815,6 +816,7 @@ void GeneralConfigurationPage::applyConf()
 	}
 	QetSettings::setStripSortedByLabel(ui->m_strip_sort_by_label->isChecked());
 	QetSettings::setCableCoresByRole(ui->m_cable_cores_by_role_cb->isChecked());
+	QetSettings::setCableCoresClearOfTexts(ui->m_cable_cores_clear_cb->isChecked());
 	CableTypeList::setTypeIsPartNumber(ui->m_cable_type_part_number_cb->isChecked());
 	WiringRules::setMasterEnabled(ui->m_wiring_rules_cb->isChecked());
 	{

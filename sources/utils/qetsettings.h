@@ -208,6 +208,11 @@ namespace QetSettings
 	bool cableCoresByRole();
 	void setCableCoresByRole(bool by_role);
 
+		// Whether the core colours of a cable go under its line when texts
+		// are in the way above it. Off by default.
+	bool cableCoresClearOfTexts();
+	void setCableCoresClearOfTexts(bool clear);
+
 	/**
 		Whether a terminal strip is sorted by the label of its terminals
 		("X1:2" before "X1:10") instead of the way the plan is drawn

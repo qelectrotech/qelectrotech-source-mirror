@@ -324,6 +324,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_cable_cores_clear_cb">
+            <property name="text">
+             <string>Write cable core colors under the line when texts are in the way</string>
+            </property>
+            <property name="toolTip">
+             <string>The core colors of a cable are written above its line. Checked: when a text stands there, such as the numbers of terminals, and there is room under the line, they are written under it. Core colors placed by hand stay where they are.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_cable_type_part_number_cb">
             <property name="text">
              <string>Name the type of a cable by its part number</string>
