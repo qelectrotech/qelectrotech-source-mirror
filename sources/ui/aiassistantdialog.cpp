@@ -27,6 +27,7 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QFontDatabase>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -56,6 +57,19 @@ AiAssistantDialog::AiAssistantDialog(QWidget *parent) :
 	m_paths = AiAssistantSetup::detect(QCoreApplication::applicationDirPath(),
 					   QCoreApplication::applicationFilePath(),
 					   windows);
+	m_paths.appimage = AiAssistantSetup::appImage(
+				QCoreApplication::applicationDirPath(),
+				qEnvironmentVariable("APPIMAGE"),
+				qEnvironmentVariable("APPDIR"));
+	m_paths.appimage_extracted = AiAssistantSetup::isExtractedAppImage(
+				qEnvironmentVariable("APPDIR"));
+	const bool translocated = AiAssistantSetup::isTranslocated(
+				QCoreApplication::applicationDirPath());
+	// Nothing to copy: the paths would not outlive this run
+	const bool appimage_gone = !m_paths.appimage.isEmpty()
+			&& !QFileInfo(m_paths.appimage).isFile();
+	if (translocated || appimage_gone)
+		m_paths.server.clear();
 
 	auto *layout = new QVBoxLayout(this);
 
@@ -70,8 +84,15 @@ AiAssistantDialog::AiAssistantDialog(QWidget *parent) :
 	layout->addWidget(intro);
 
 	if (m_paths.server.isEmpty()) {
-		auto *missing = new QLabel(
-			tr("<b>The MCP server is not installed with this version of "
+		auto *missing = new QLabel(translocated
+			? tr("<b>macOS is running QElectroTech from a temporary "
+			     "place.</b> Quit it, move it to the Applications folder "
+			     "with the Finder, then start it from there.")
+			: appimage_gone
+			? tr("<b>The AppImage file was moved or renamed since "
+			     "QElectroTech started.</b> Quit QElectroTech, then "
+			     "start it again.")
+			: tr("<b>The MCP server is not installed with this version of "
 			   "QElectroTech.</b> The guide explains how to get it."),
 			this);
 		missing->setWordWrap(true);
@@ -98,6 +119,15 @@ AiAssistantDialog::AiAssistantDialog(QWidget *parent) :
 		auto *python = new QLabel(text, this);
 		python->setWordWrap(true);
 		layout->addWidget(python);
+	}
+
+	if (!m_paths.server.isEmpty() && !m_paths.appimage.isEmpty()) {
+		auto *renamed = new QLabel(
+			tr("The text names this AppImage file. Copy it again if you "
+			   "rename the file or update QElectroTech."),
+			this);
+		renamed->setWordWrap(true);
+		layout->addWidget(renamed);
 	}
 
 	auto *form = new QFormLayout();

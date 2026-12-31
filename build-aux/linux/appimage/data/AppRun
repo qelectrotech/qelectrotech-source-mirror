@@ -13,6 +13,10 @@
 # starts (xdg-open, browser, PDF viewer) use the host libraries.
 
 DIR="$(dirname "$(readlink -f "$0")")"
+
+# Unpacked and started from inside another AppImage (a terminal in one, say),
+# APPIMAGE is that program's: only the runtime that started this one sets both.
+[[ "$(readlink -f "$APPDIR")" == "$DIR" ]] || unset APPIMAGE
 export APPDIR="$DIR"
 
 QET_DATA="$DIR/usr/share/qelectrotech"
@@ -32,11 +36,18 @@ if [[ $1 == "debug" ]] ; then
     echo "Use 'q' command to quit debugger session."
     exec gdb -ex=r --args "$DIR/usr/bin/qelectrotech" "${QET_OPTIONS[@]}" "${@:2}"
 
+elif [[ $1 == "mcp" ]] ; then
+
+    # The MCP server for AI assistants. It finds the QElectroTech and the
+    # collections of this AppImage by itself, from APPDIR and its own place.
+    exec python3 "$QET_DATA/mcp/qet_mcp.py" "${@:2}"
+
 elif [[ $1 == "help" ]] ; then
 
     echo "QElectroTech AppImage bundle CLI options:"
     echo " without option : run QElectroTech."
     echo " <debug>        : run QElectroTech into GDB (gdb must be installed)."
+    echo " <mcp>          : run the MCP server for AI assistants (python3 must be installed)."
     echo " <help>         : show these information."
     echo "Other arguments (files, --help...) are passed to QElectroTech."
 
