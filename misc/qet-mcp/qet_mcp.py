@@ -8593,6 +8593,8 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             line = None if reply is None else json.dumps(reply, ensure_ascii=False)
         except Exception as exc:
             mid = msg.get("id") if isinstance(msg, dict) else None
+            if not isinstance(mid, (str, int, float)):
+                mid = None  # lists nested too deep to write are one way here
             line = json.dumps(_err(mid, -32603, f"{type(exc).__name__}: {exc}"))
         if line is not None:
             print(line, file=stdout, flush=True)
@@ -8615,7 +8617,7 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
         raw = stdin.read()
     try:
         arguments = json.loads(raw) if raw.strip() else {}
-    except json.JSONDecodeError as exc:
+    except (ValueError, RecursionError) as exc:
         print(f"arguments are not valid JSON: {exc}", file=stderr)
         return 2
     if not isinstance(arguments, dict):
@@ -8639,7 +8641,7 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
 
 
 def main() -> int:
-    _use_utf8(sys.stdin, sys.stdout)
+    _use_utf8(sys.stdin, sys.stdout, sys.stderr)
     if len(sys.argv) > 1 and sys.argv[1] in ("--list", "-l"):
         for t in TOOLS:
             print(f"{t['name']}\n    {t['description']}\n")

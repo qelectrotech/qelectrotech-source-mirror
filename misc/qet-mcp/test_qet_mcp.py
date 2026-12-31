@@ -6404,6 +6404,31 @@ class Protocol(unittest.TestCase):
                                          capture_output=True, text=True)
                     self.assertEqual(out.stdout.strip(), f"{kept}|{app}")
 
+    def test_an_id_too_deep_to_write_does_not_end_the_server(self):
+        real = json.dumps
+
+        def dumps(obj, **kw):
+            if isinstance(obj, dict) and isinstance(obj.get("id"), list):
+                raise RecursionError("too deep")
+            return real(obj, **kw)
+        out = io.StringIO()
+        with mock.patch.object(m.json, "dumps", dumps):
+            m.serve(io.StringIO('{"jsonrpc":"2.0","id":[[1]],"method":"ping"}\n'
+                                '{"jsonrpc":"2.0","id":2,"method":"ping"}\n'), out)
+        first, last = [json.loads(x) for x in out.getvalue().splitlines()]
+        self.assertEqual((first["id"], first["error"]["code"]), (None, -32603))
+        self.assertEqual(last["id"], 2)
+
+    def test_errors_of_a_call_are_utf8_whatever_the_code_page(self):
+        proc = subprocess.run([sys.executable, str(HERE / "qet_mcp.py"), "--call", "qet_about", "-"],
+                              input='{"\u03a9": "\u0141"} \u0141'.encode(), capture_output=True, timeout=30,
+                              env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+        self.assertEqual(proc.returncode, 2)
+        proc = subprocess.run([sys.executable, str(HERE / "qet_mcp.py"), "--call", "\u00e9t\u00e9"],
+                              capture_output=True, timeout=30,
+                              env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+        self.assertIn("\u00e9t\u00e9", (proc.stderr + proc.stdout).decode("utf-8"))
+
     def test_params_of_the_wrong_kind_do_not_end_the_server(self):
         for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),
                                ("tools/call", {"name": ["qet_about"]})):
