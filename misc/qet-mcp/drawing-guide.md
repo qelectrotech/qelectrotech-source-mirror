@@ -244,9 +244,10 @@ invent a rating or a part number: write `to be confirmed`.
   sheet: `{"owner": "...", "code": "...", "type": "...", "status": "...",
   "approval": "..."}`. `code` is the drawing number. It also has cells for
   `name` (of the drawing), `department`, `ref` and `country`. Only fill in what
-  the user told you. To set these once for all sheets, the user has Project properties >
-  General > Document (ISO 7200), as "Legal owner", "Document number", "Document
-  type", "Document status" and "Approved by"; a value on a sheet wins over it.
+  the user told you. To set the first five once for all sheets, the user has
+  Project properties > General > Document (ISO 7200), as "Legal owner",
+  "Document number", "Document type", "Document status" and "Approved by"; a
+  value on a sheet wins over it.
 - `set_folio` cannot set the date. Ask the user to fill it in under Sheet
   properties, on every sheet.
 - `ISO7200_A4_V1` has no field for checked: put it on the notes page. Its
