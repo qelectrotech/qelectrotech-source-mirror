@@ -443,6 +443,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/strip_terminals_given_part", give);
 	}
 
+	bool stripListFiltered()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_list_filtered", false).toBool();
+	}
+
+	void setStripListFiltered(bool filter)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_list_filtered", filter);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

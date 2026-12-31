@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether the list of the terminal block manager can be narrowed
+		// by plant, location and name. Off by default.
+	bool stripListFiltered();
+	void setStripListFiltered(bool filter);
 		// Whether the terminal block manager shows the part number of
 		// the terminals and gives one to those selected. Off by default.
 	bool stripTerminalsGivenPart();

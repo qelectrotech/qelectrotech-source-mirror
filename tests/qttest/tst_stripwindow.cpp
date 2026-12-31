@@ -24,6 +24,7 @@
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/ui/terminalstripeditor.h"
 #include "TerminalStrip/ui/terminalstripmodel.h"
+#include "TerminalStrip/ui/terminalstriptreedockwidget.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
 #include "materiallist/findpartdialog.h"
@@ -37,16 +38,19 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDomDocument>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QTableView>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QTreeWidgetItemIterator>
 #include <QUndoStack>
 #include <QUuid>
 
 /**
 	What the terminal block manager offers with its own settings: the
-	terminals of a strip moved by hand, and given a part number.
+	terminals of a strip moved by hand, and given a part number; the list
+	of the strips narrowed.
 */
 class tst_stripwindow : public QObject
 {
@@ -169,6 +173,18 @@ class tst_stripwindow : public QObject
 		s.button("stripPart")->click();
 	}
 
+		/// The names of the items listed in @p dock, without the project
+		/// and the independent terminals
+	static QString listed(TerminalStripTreeDockWidget &dock)
+	{
+		QStringList names;
+		auto *tree = dock.findChild<QTreeWidget *>(QStringLiteral("m_tree_view"));
+		for (QTreeWidgetItemIterator it(tree, QTreeWidgetItemIterator::NotHidden) ;
+			 *it ; ++it)
+			if ((*it)->parent()) names << (*it)->text(0);
+		return names.join(QLatin1Char(' '));
+	}
+
 	QTemporaryDir m_dir;
 
 private slots:
@@ -188,10 +204,12 @@ private slots:
 	{
 		QetSettings::setStripTerminalsMovedByHand(true);
 		QetSettings::setStripTerminalsGivenPart(true);
+		QetSettings::setStripListFiltered(true);
 	}
 
 	void cleanup()
 	{
+		QetSettings::setStripListFiltered(false);
 		QetSettings::setStripTerminalsMovedByHand(false);
 		QetSettings::setStripTerminalsGivenPart(false);
 	}
@@ -375,6 +393,47 @@ private slots:
 		QCOMPARE(levels.size(), 2);
 		QCOMPARE(partOf(levels.at(0)), QStringLiteral("T-25"));
 		QCOMPARE(partOf(levels.at(1)), QString());
+	}
+
+	void theStripsListedAreNarrowed()
+	{
+		QETProject project;
+		const auto strip = [&project](const char *plant, const char *location,
+									  const char *name) {
+			return project.newTerminalStrip(QLatin1String(plant),
+					QLatin1String(location), QLatin1String(name));
+		};
+		TerminalStrip *x1 = strip("A1", "C1", "X1");
+		strip("A1", "C2", "X12");
+		strip("B1", "C1", "X20");
+		TerminalStripTreeDockWidget dock(&project);
+		const QString all = listed(dock);
+		dock.setSelectedStrip(x1);
+		const auto type = [&dock](const char *field, const char *text) {
+			dock.findChild<QLineEdit *>(QLatin1String(field))
+					->setText(QLatin1String(text));
+		};
+		type("stripPlantFilter", "a1");
+		QCOMPARE(listed(dock), QStringLiteral("A1 C1 X1 C2 X12"));
+		type("stripNameFilter", "x*2");
+		QCOMPARE(listed(dock), QStringLiteral("A1 C2 X12"));
+			//The strip being edited is still the current one
+		QCOMPARE(dock.currentStrip(), x1);
+		dock.reload();
+		QCOMPARE(listed(dock), QStringLiteral("A1 C2 X12"));
+		QCOMPARE(dock.currentStrip(), x1);
+		type("stripPlantFilter", "");
+		type("stripLocationFilter", "C1");
+		QCOMPARE(listed(dock), QStringLiteral("B1 C1 X20"));
+		type("stripNameFilter", "(");
+		QCOMPARE(listed(dock), QString());
+			//A strip chosen elsewhere shows
+		dock.setSelectedStrip(x1);
+		QCOMPARE(listed(dock), all);
+
+		QetSettings::setStripListFiltered(false);
+		TerminalStripTreeDockWidget off(&project);
+		QVERIFY(!off.findChild<QLineEdit *>(QStringLiteral("stripNameFilter")));
 	}
 };
 

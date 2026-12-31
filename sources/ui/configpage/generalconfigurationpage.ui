@@ -1149,6 +1149,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_filter_cb">
+            <property name="text">
+             <string>Filter the terminal blocks of the terminal block manager by plant, location and name</string>
+            </property>
+            <property name="toolTip">
+             <string>Three fields above the list of terminal blocks: only those that match are listed. * stands for any text.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3113,6 +3123,7 @@
   <tabstop>m_drawn_wire_cut_cb</tabstop>
   <tabstop>m_strip_move_cb</tabstop>
   <tabstop>m_strip_part_cb</tabstop>
+  <tabstop>m_strip_filter_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

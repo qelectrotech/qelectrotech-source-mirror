@@ -27,6 +27,7 @@
 #include <qetgraphicsitem/terminalelement.h>
 #include <TerminalStrip/terminalstrip.h>
 #include <qetinformation.h>
+#include <utils/qetsettings.h>
 #include <utils/qetutils.h>
 #include "freeterminalmodel.h"
 
@@ -35,7 +36,9 @@
 #include <QDropEvent>
 #include "../../diagram.h"
 #include <QBoxLayout>
+#include <QLineEdit>
 #include <QMimeData>
+#include <QRegularExpression>
 #include <QToolButton>
 #include <QMouseEvent>
 #include <QUuid>
@@ -76,6 +79,45 @@ TerminalStripTreeDockWidget::TerminalStripTreeDockWidget(QETProject *project, QW
 	buttons_->addStretch();
 	if (auto box = qobject_cast<QBoxLayout *>(ui->dockWidgetContents->layout()))
 		box->insertLayout(0, buttons_);
+
+	if (QetSettings::stripListFiltered())
+	{
+		auto filters_ = new QHBoxLayout();
+		const auto addFilter = [this, filters_](const QString &name,
+												const QString &text) {
+			auto field_ = new QLineEdit(ui->dockWidgetContents);
+			field_->setObjectName(name);
+			field_->setPlaceholderText(text);
+			field_->setAccessibleName(text);
+			field_->setClearButtonEnabled(true);
+			field_->setToolTip(tr("List only the terminal blocks with this "
+								  "text; * stands for any text"));
+			connect(field_, &QLineEdit::textChanged, this, [this]() {
+				applyFilter();
+					//What was found is shown, even in a folded plant
+				for (auto it = m_item_strip_H.cbegin() ;
+					 it != m_item_strip_H.cend() ; ++it) {
+					if (it.key()->isHidden()) {
+						continue;
+					}
+					for (auto item_ = it.key()->parent() ; item_ ;
+						 item_ = item_->parent()) {
+						item_->setExpanded(true);
+					}
+				}
+			});
+			filters_->addWidget(field_);
+			return field_;
+		};
+		m_plant_filter = addFilter(QStringLiteral("stripPlantFilter"),
+								   tr("Plant"));
+		m_location_filter = addFilter(QStringLiteral("stripLocationFilter"),
+									  tr("Location"));
+		m_name_filter = addFilter(QStringLiteral("stripNameFilter"),
+								  tr("Name"));
+		if (auto box = qobject_cast<QBoxLayout *>(ui->dockWidgetContents->layout()))
+			box->insertLayout(1, filters_);
+	}
 
 		//Free terminals are dragged from this tree or from the free terminal
 		//table and dropped on a strip. The tree items themselves never move,
@@ -168,6 +210,7 @@ void TerminalStripTreeDockWidget::reload()
 				stack << item->child(i);
 		}
 	}
+	applyFilter();
 
 		//Reselect the tree widget item of the current edited strip, or the
 		//independent terminals
@@ -177,6 +220,56 @@ void TerminalStripTreeDockWidget::reload()
    } else if (free_current && ui->m_tree_view->topLevelItemCount() > 1) {
 	   ui->m_tree_view->setCurrentItem(ui->m_tree_view->topLevelItem(1));
    }
+}
+
+/**
+ * @brief TerminalStripTreeDockWidget::applyFilter
+ * List only the strips whose plant, location and name match the fields
+ * above the tree, and the plants and locations with such a strip. The
+ * strip being edited stays the current one, listed or not.
+ */
+void TerminalStripTreeDockWidget::applyFilter()
+{
+	if (!m_name_filter) {
+		return;
+	}
+	const auto expression_ = [](const QLineEdit *field) {
+		QStringList parts_ = field->text().trimmed().split(QLatin1Char('*'));
+		for (QString &part_ : parts_) {
+			part_ = QRegularExpression::escape(part_);
+		}
+		return QRegularExpression(parts_.join(QStringLiteral(".*")),
+								  QRegularExpression::CaseInsensitiveOption);
+	};
+	const auto plant_ = expression_(m_plant_filter);
+	const auto location_ = expression_(m_location_filter);
+	const auto name_ = expression_(m_name_filter);
+	const bool filtering_ = !m_plant_filter->text().trimmed().isEmpty()
+			|| !m_location_filter->text().trimmed().isEmpty()
+			|| !m_name_filter->text().trimmed().isEmpty();
+
+	QSet<QTreeWidgetItem *> kept_;
+	for (auto it = m_item_strip_H.cbegin() ; it != m_item_strip_H.cend() ; ++it)
+	{
+		const auto strip_ = it.value();
+		const bool found_ = !filtering_ || (strip_
+				&& plant_.match(strip_->installation()).hasMatch()
+				&& location_.match(strip_->location()).hasMatch()
+				&& name_.match(strip_->name()).hasMatch());
+		it.key()->setHidden(!found_);
+		for (auto item_ = it.key()->parent() ; item_ ; item_ = item_->parent()) {
+			if (found_) {
+				kept_ << item_;
+			}
+		}
+	}
+	for (auto it = m_item_strip_H.cbegin() ; it != m_item_strip_H.cend() ; ++it) {
+			//Up to the project, which always stays
+		for (auto item_ = it.key()->parent() ; item_ && item_->parent() ;
+			 item_ = item_->parent()) {
+			item_->setHidden(!kept_.contains(item_));
+		}
+	}
 }
 
 /**
@@ -281,7 +374,14 @@ QString TerminalStripTreeDockWidget::currentLocation() const
  * @param strip
  */
 void TerminalStripTreeDockWidget::setSelectedStrip(TerminalStrip *strip) {
-	ui->m_tree_view->setCurrentItem(m_item_strip_H.key(strip));
+	auto item_ = m_item_strip_H.key(strip);
+		//A strip just created, say, is shown whatever the filter
+	if (item_ && item_->isHidden()) {
+		for (auto field_ : {m_plant_filter, m_location_filter, m_name_filter}) {
+			field_->clear();
+		}
+	}
+	ui->m_tree_view->setCurrentItem(item_);
 }
 
 /**
