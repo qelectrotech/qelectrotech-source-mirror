@@ -15,6 +15,7 @@ TitleBlockCell::TitleBlockCell()
 	alignment = Qt::AlignCenter | Qt::AlignVCenter;
 	font_size = 9;
 	hadjust = false;
+	wrap = false;
 	logo_reference = QString("");
 }
 
@@ -84,6 +85,8 @@ void TitleBlockCell::setAttribute(const QString &attribute, const QVariant &attr
 		font_size = attr_value.toInt();
 	} else if (attribute == "horizontal_adjust") {
 		hadjust = attr_value.toBool();
+	} else if (attribute == "wrap") {
+		wrap = attr_value.toBool();
 	}
 }
 
@@ -118,6 +121,8 @@ QVariant TitleBlockCell::attribute(const QString &attribute) {
 		return(TitleBlockTemplate::fontForCell(*this).pointSizeF());
 	} else if (attribute == "horizontal_adjust") {
 		return(hadjust);
+	} else if (attribute == "wrap") {
+		return(wrap);
 	}
 	return(QVariant());
 }
@@ -145,6 +150,8 @@ QString TitleBlockCell::attributeName(const QString &attribute) {
 		return(QObject::tr("font size", "title block cell property human name"));
 	} else if (attribute == "horizontal_adjust") {
 		return(QObject::tr("horizontal adjustment", "title block cell property human name"));
+	} else if (attribute == "wrap") {
+		return(QObject::tr("text wrapping", "title block cell property human name"));
 	} else if (attribute == "label_font") {
 		return(QObject::tr("label font", "title block cell property human name"));
 	} else if (attribute == "value_font") {
@@ -179,6 +186,7 @@ void TitleBlockCell::loadContentFromCell(const TitleBlockCell &other_cell) {
 	font_size = other_cell.font_size;
 	alignment = other_cell.alignment;
 	hadjust = other_cell.hadjust;
+	wrap = other_cell.wrap;
 	label_font = other_cell.label_font;
 	value_font = other_cell.value_font;
 	label_color = other_cell.label_color;
@@ -258,6 +266,9 @@ void TitleBlockCell::loadContentFromXml(const QDomElement &cell_element) {
 		// horizontal text adjustment
 		hadjust = cell_element.attribute("hadjust", "true") == "true";
 
+		// a long text goes on to the next line: absent, it does not
+		wrap = cell_element.attribute("wrap") == "true";
+
 		// optional text style of the label and of the value
 		label_font = cell_element.attribute("label-font");
 		value_font = cell_element.attribute("value-font");
@@ -324,5 +335,7 @@ void TitleBlockCell::saveContentToXml(QDomElement &cell_elmt) {
 		}
 		
 		if (hadjust) cell_elmt.setAttribute("hadjust", "true");
+		// written only when set: other templates are saved as before
+		if (wrap) cell_elmt.setAttribute("wrap", "true");
 	}
 }

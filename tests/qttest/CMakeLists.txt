@@ -947,6 +947,9 @@ qet_add_app_test(tst_assistantinfopaths tst_assistantinfopaths.cpp)
 # checked changes, one undo step, saved with the cell and drawn.
 qet_add_app_test(tst_titleblockbulkformat tst_titleblockbulkformat.cpp)
 
+# A title block cell can wrap a long text instead of shrinking it (#2347).
+qet_add_app_test(tst_titleblockwrap tst_titleblockwrap.cpp)
+
 # %T in a report or cross reference formula is the target folio's title.
 qet_add_app_test(tst_reportfoliotitle tst_reportfoliotitle.cpp)
 qet_add_app_test(tst_reportendpoint tst_reportendpoint.cpp)
