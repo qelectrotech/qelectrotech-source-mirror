@@ -18,10 +18,19 @@
 #ifndef TERMINALSTRIPAUTOIMPORT_H
 #define TERMINALSTRIPAUTOIMPORT_H
 
+#include <QHash>
+#include <QSharedPointer>
 #include <QString>
+#include <QVector>
 
+#include <memory>
+
+class Element;
 class QETProject;
+class QUndoCommand;
+class RealTerminal;
 class TerminalElement;
+class TerminalStrip;
 
 /**
  * The TerminalStripAutoImport namespace works out the terminal strips of a
@@ -125,6 +134,30 @@ namespace TerminalStripAutoImport
 	 * @return true if it is in a strip now which it was not in before
 	 */
 	bool addToStripOfLabel(TerminalElement *element);
+
+	/**
+	 * @brief followLabels
+	 * With QetSettings::terminalLabelNamesStrip(), the terminals whose
+	 * label now names another strip ("X1:2" became "X2:2") go there.
+	 * @param old_labels : the label each symbol had; what is no terminal
+	 * is passed over
+	 * @return the command to do it, not done yet; null when none moves
+	 */
+	std::unique_ptr<QUndoCommand> followLabels(
+			const QHash<Element *, QString> &old_labels);
+
+	/**
+	 * @brief labelsFollowStrip
+	 * With QetSettings::terminalLabelNamesStrip(), @a terminals get labels
+	 * naming @a strip, where they are now: "X1:2" becomes "X2:2". A label
+	 * keeps its number, even one the strip has already, and a label without
+	 * a colon stays.
+	 * @param old_name : only the labels naming this strip; all when empty
+	 * @param parent : gets the commands, not done yet
+	 */
+	void labelsFollowStrip(const QVector<QSharedPointer<RealTerminal>> &terminals,
+						   TerminalStrip *strip, const QString &old_name,
+						   QUndoCommand *parent);
 }
 
 #endif // TERMINALSTRIPAUTOIMPORT_H

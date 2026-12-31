@@ -127,6 +127,11 @@ namespace QetSettings
 		// the terminal strip X1, made when there is none. Off by default.
 	bool terminalsJoinStripOfLabel();
 	void setTerminalsJoinStripOfLabel(bool join);
+		// Whether the label of a terminal says which strip it is in: X1:2
+		// relabelled X2:2 goes in X2, and moved to X2, or its strip renamed
+		// X2, is relabelled X2:2. Off by default.
+	bool terminalLabelNamesStrip();
+	void setTerminalLabelNamesStrip(bool names);
 	void setAskLabelAndPartPlacingSymbol(bool ask);
 
 	/**

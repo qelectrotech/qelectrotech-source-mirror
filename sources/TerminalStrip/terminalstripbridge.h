@@ -32,6 +32,7 @@ class TerminalStripBridge
 {
 		friend class TerminalStrip;
 		friend class DeleteQGraphicsItemCommand;
+		friend class TerminalsFollowLabelCommand;
 
 	public:
 		static QVector<QColor> bridgeColor() {return QVector<QColor>{Qt::red, Qt::blue, Qt::white, Qt::darkGray, Qt::black};}

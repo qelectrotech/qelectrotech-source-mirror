@@ -17,7 +17,9 @@
 */
 #include "changeelementdatacommand.h"
 #include "changeelementinformationcommand.h"
+#include "../TerminalStrip/terminalstripautoimport.h"
 #include "../panel/panelfootprint.h"
+#include "../qetinformation.h"
 #include <qetgraphicsitem/element.h>
 
 ChangeElementDataCommand::ChangeElementDataCommand(Element *element, ElementData new_data, QUndoCommand *parent) :
@@ -31,6 +33,7 @@ ChangeElementDataCommand::ChangeElementDataCommand(Element *element, ElementData
 
 void ChangeElementDataCommand::undo() {
 	if (m_element) {
+		if (m_strips) m_strips->undo();
 		m_element.data()->setElementData(m_old_data);
 		QUndoCommand::undo();
 	}
@@ -38,6 +41,7 @@ void ChangeElementDataCommand::undo() {
 
 void ChangeElementDataCommand::redo() {
 	if (m_element) {
+		const bool first_redo = m_first_redo;
 		if (m_first_redo && PanelFootprint::enabled()
 				&& PanelFootprint::relevant(m_old_data.m_informations, m_new_data.m_informations)) {
 			new ChangeElementInformationCommand(m_element, m_old_data.m_informations,
@@ -54,5 +58,11 @@ void ChangeElementDataCommand::redo() {
 		} else {
 			m_element->setElementData(m_new_data);
 		}
+		if (first_redo) {
+			m_strips = TerminalStripAutoImport::followLabels(
+				{{m_element.data(), m_old_data.m_informations.value(
+						QETInformation::ELMT_LABEL).toString()}});
+		}
+		if (m_strips) m_strips->redo();
 	}
 }

@@ -1066,6 +1066,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.h
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/terminalsfollowlabelcommand.cpp
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/terminalsfollowlabelcommand.h
   ${QET_DIR}/sources/TerminalStrip/GraphicsItem/demoterminalstrip.cpp
   ${QET_DIR}/sources/TerminalStrip/GraphicsItem/demoterminalstrip.h
   ${QET_DIR}/sources/TerminalStrip/GraphicsItem/terminalstripitem.cpp

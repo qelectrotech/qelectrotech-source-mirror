@@ -1119,6 +1119,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_terminal_label_names_strip_cb">
+            <property name="text">
+             <string>Keep a terminal's label and its strip the same</string>
+            </property>
+            <property name="toolTip">
+             <string>A terminal X1:2 relabelled X2:2 goes in the terminal strip X2, which is made when there is none. A terminal moved to the strip X2, or whose strip is renamed X2, is relabelled X2:2: it keeps its number. Unchecked, labels and strips change on their own.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_check_while_drawing_cb">
             <property name="text">
              <string>Check the project while drawing</string>
@@ -3000,6 +3010,7 @@
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>
   <tabstop>m_terminals_without_pin_cb</tabstop>
   <tabstop>m_terminals_join_strip_cb</tabstop>
+  <tabstop>m_terminal_label_names_strip_cb</tabstop>
   <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_list_unfinished_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>

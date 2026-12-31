@@ -431,6 +431,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/terminals_join_strip_of_label", join);
 	}
 
+	bool terminalLabelNamesStrip()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/terminal_label_names_strip", false).toBool();
+	}
+
+	void setTerminalLabelNamesStrip(bool names)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/terminal_label_names_strip", names);
+	}
+
 	SplitWireNumbers splitWireNumbers()
 	{
 		QSettings settings;

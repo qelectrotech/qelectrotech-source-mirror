@@ -21,6 +21,8 @@
 #include <properties/elementdata.h>
 #include <QUndoCommand>
 
+#include <memory>
+
 class Element;
 
 class ChangeElementDataCommand : public QUndoCommand
@@ -34,6 +36,8 @@ class ChangeElementDataCommand : public QUndoCommand
 		QPointer<Element> m_element;
 		ElementData m_old_data, m_new_data;
 		bool m_first_redo = true;
+			///The terminal gone to the strip of its new label
+		std::unique_ptr<QUndoCommand> m_strips;
 };
 
 #endif // CHANGEELEMENTDATACOMMAND_H

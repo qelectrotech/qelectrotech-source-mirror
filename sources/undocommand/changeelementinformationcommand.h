@@ -24,6 +24,8 @@
 #include <QUuid>
 #include <QPointer>
 
+#include <memory>
+
 class Element;
 class QETProject;
 
@@ -50,12 +52,16 @@ class ChangeElementInformationCommand : public QUndoCommand
 
 	private:
 		void updateProjectDB();
+		std::unique_ptr<QUndoCommand> followLabels() const;
 
 	private:
 		QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> m_map;
 		QMap<QPointer<Element>, QPointer<Element>> m_unlinked_reports;
 		bool m_first_redo = true;
 		bool m_linked_footprints = false;
+			///The terminals gone to the strips of their new labels: not a
+			///child, which mergeWith() could not replace
+		std::unique_ptr<QUndoCommand> m_strips;
 };
 
 /**

@@ -22,6 +22,7 @@
 #include <TerminalStrip/terminalstrip.h>
 #include <bridge/bridgemanager.h>
 #include <qetproject.h>
+#include "../terminalstripautoimport.h"
 
 /**
  * @brief labelJoins
@@ -193,6 +194,7 @@ AddTerminalToStripCommand::~AddTerminalToStripCommand()
  */
 void AddTerminalToStripCommand::undo()
 {
+	QUndoCommand::undo();
 	if (m_new_strip) {
 		m_label_join.undo(m_new_strip);
 		m_new_strip->removeTerminals(m_terminal);
@@ -211,6 +213,12 @@ void AddTerminalToStripCommand::redo()
 		} else {
 			m_new_strip->addTerminals(m_terminal);
 		}
+		if (m_first_redo) {
+			m_first_redo = false;
+			TerminalStripAutoImport::labelsFollowStrip(m_terminal, m_new_strip,
+													   QString(), this);
+		}
+		QUndoCommand::redo();
 		if (m_join_by_label) {
 			m_label_join.join(m_new_strip, m_terminal);
 		}
@@ -365,6 +373,7 @@ MoveTerminalCommand::MoveTerminalCommand(QVector<QSharedPointer<PhysicalTerminal
 
 void MoveTerminalCommand::undo()
 {
+	QUndoCommand::undo();
 	if (m_new_strip) {
 		m_label_join.undo(m_new_strip);
 		m_new_strip->removeTerminals(m_terminal);
@@ -385,6 +394,18 @@ void MoveTerminalCommand::redo()
 		} else {
 			m_new_strip->addTerminals(m_terminal);
 		}
+		if (m_first_redo) {
+			m_first_redo = false;
+			auto labelled_ = movedTerminals();
+			for (const auto &physical_ : m_terminal) {
+				for (const auto &joined_ : physical_->joinedDrawings()) {
+					labelled_.append(joined_.drawing);
+				}
+			}
+			TerminalStripAutoImport::labelsFollowStrip(labelled_, m_new_strip,
+													   QString(), this);
+		}
+		QUndoCommand::redo();
 		if (m_join_by_label) {
 			m_label_join.join(m_new_strip, movedTerminals());
 		}

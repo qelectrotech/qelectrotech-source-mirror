@@ -16,7 +16,9 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "changeelementinformationcommand.h"
+#include "../TerminalStrip/terminalstripautoimport.h"
 #include "../panel/panelfootprint.h"
+#include "../qetinformation.h"
 #include <qetproject.h>
 #include <diagram.h>
 #include <qetgraphicsitem/element.h>
@@ -78,6 +80,16 @@ bool ChangeElementInformationCommand::mergeWith(const QUndoCommand *other)
 							 m_map.value(key).first,
 							 other_undo->m_map.value(key).second));
 		}
+			//From the first label to the last one: a label typed letter by
+			//letter names strips on the way nobody asked for
+		if (m_strips || other_undo->m_strips)
+		{
+			if (other_undo->m_strips) other_undo->m_strips->undo();
+			if (m_strips) m_strips->undo();
+			m_strips = followLabels();
+			if (m_strips) m_strips->redo();
+			updateProjectDB();
+		}
 		return true;
 	}
 	else {
@@ -90,6 +102,7 @@ bool ChangeElementInformationCommand::mergeWith(const QUndoCommand *other)
 */
 void ChangeElementInformationCommand::undo()
 {
+	if (m_strips) m_strips->undo();
 	QUndoCommand::undo();
 	for (auto element : m_map.keys()) {
 		if (element) {
@@ -110,6 +123,7 @@ void ChangeElementInformationCommand::undo()
 */
 void ChangeElementInformationCommand::redo()
 {
+	const bool first_redo = m_first_redo;
 	if (m_first_redo) {
 		m_first_redo = false;
 		m_linked_footprints = PanelFootprint::prepare(m_map, this);
@@ -134,7 +148,26 @@ void ChangeElementInformationCommand::redo()
 		}
 	}
 	QUndoCommand::redo();
+	if (first_redo) m_strips = followLabels();
+	if (m_strips) m_strips->redo();
 	updateProjectDB();
+}
+
+/**
+	@brief ChangeElementInformationCommand::followLabels
+	@return what moves the terminals to the strips their new labels name,
+	null when none is to move
+*/
+std::unique_ptr<QUndoCommand> ChangeElementInformationCommand::followLabels() const
+{
+	QHash<Element *, QString> labels;
+	for (auto it = m_map.cbegin() ; it != m_map.cend() ; ++it) {
+		if (it.key() && it.key()->linkType() == Element::Terminale) {
+			labels.insert(it.key(), it.value().first.value(
+							  QETInformation::ELMT_LABEL).toString());
+		}
+	}
+	return TerminalStripAutoImport::followLabels(labels);
 }
 
 void ChangeElementInformationCommand::updateProjectDB()

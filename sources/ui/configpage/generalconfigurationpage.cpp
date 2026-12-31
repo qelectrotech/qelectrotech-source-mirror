@@ -267,6 +267,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
 	ui->m_terminals_without_pin_cb->setChecked(QetSettings::terminalsWithoutPinInReports());
 	ui->m_terminals_join_strip_cb->setChecked(QetSettings::terminalsJoinStripOfLabel());
+	ui->m_terminal_label_names_strip_cb->setChecked(QetSettings::terminalLabelNamesStrip());
 	ui->m_check_while_drawing_cb->setChecked(QetSettings::checkWhileDrawing());
 	ui->m_list_unfinished_cb->setChecked(QetSettings::listUnfinishedWhileDrawing());
 	ui->m_list_unfinished_cb->setEnabled(ui->m_check_while_drawing_cb->isChecked());
@@ -756,6 +757,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());
 	QetSettings::setTerminalsWithoutPinInReports(ui->m_terminals_without_pin_cb->isChecked());
 	QetSettings::setTerminalsJoinStripOfLabel(ui->m_terminals_join_strip_cb->isChecked());
+	QetSettings::setTerminalLabelNamesStrip(ui->m_terminal_label_names_strip_cb->isChecked());
 	QetSettings::setCheckWhileDrawing(ui->m_check_while_drawing_cb->isChecked());
 	QetSettings::setListUnfinishedWhileDrawing(ui->m_list_unfinished_cb->isChecked());
 	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(

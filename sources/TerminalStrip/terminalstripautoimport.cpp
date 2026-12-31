@@ -32,15 +32,20 @@
 #include "UndoCommand/changeterminallevel.h"
 #include "UndoCommand/groupterminalscommand.h"
 #include "UndoCommand/sortterminalstripcommand.h"
+#include "UndoCommand/terminalsfollowlabelcommand.h"
+#include "../undocommand/changeelementinformationcommand.h"
 #include "physicalterminal.h"
 #include "realterminal.h"
 #include "terminalstrip.h"
 
 #include <QApplication>
+#include <QCollator>
 #include <QHash>
 #include <QMap>
 #include <QSet>
 #include <QUndoStack>
+
+#include <algorithm>
 
 namespace
 {
@@ -776,4 +781,121 @@ bool TerminalStripAutoImport::addToStripOfLabel(TerminalElement *element)
 	add_->askForNumbers(QApplication::activeWindow());
 	undo_->push(add_);
 	return true;
+}
+
+std::unique_ptr<QUndoCommand> TerminalStripAutoImport::followLabels(
+		const QHash<Element *, QString> &old_labels)
+{
+	if (!QetSettings::terminalLabelNamesStrip()) {
+		return nullptr;
+	}
+	QList<TerminalElement *> elements_;
+	for (auto it = old_labels.cbegin() ; it != old_labels.cend() ; ++it)
+	{
+		auto element_ = qobject_cast<TerminalElement *>(it.key());
+		if (!element_ || !element_->diagram() || !element_->realTerminal()) {
+			continue;
+		}
+		const auto label_ = element_->realTerminal()->label();
+		if (!label_.contains(QLatin1Char(':'))
+			|| stripNameForLabel(label_).isEmpty()) {
+			continue;
+		}
+			//A terminal put by hand in a strip its label does not name
+			//stays there while the label goes on naming the same one
+		if (it.value().contains(QLatin1Char(':'))
+			&& stripNameForLabel(it.value()) == stripNameForLabel(label_)) {
+			continue;
+		}
+		elements_.append(element_);
+	}
+	if (elements_.isEmpty()) {
+		return nullptr;
+	}
+		//The order they come in at the end of a strip
+	std::sort(elements_.begin(), elements_.end(),
+			  [](TerminalElement *a_, TerminalElement *b_) {
+		static const QCollator collator_ = []() {
+			QCollator c_;
+			c_.setNumericMode(true);
+			return c_;
+		}();
+		const int order_ = collator_.compare(a_->realTerminal()->label(),
+											 b_->realTerminal()->label());
+		return order_ ? order_ < 0 : a_->uuid() < b_->uuid();
+	});
+
+	auto project_ = elements_.first()->diagram()->project();
+	auto command_ = std::make_unique<TerminalsFollowLabelCommand>(project_);
+	for (auto element_ : std::as_const(elements_))
+	{
+		const auto real_ = element_->realTerminal();
+		const auto name_ = stripNameForLabel(real_->label());
+		const auto old_strip_ = real_->parentStrip();
+		if (old_strip_ && old_strip_->name() == name_) {
+			continue;
+		}
+			//A terminal without a place of its own keeps that of its strip,
+			//as long as no strip of the name is elsewhere only
+		const auto place_ = RealTerminal::placeOf(element_);
+		auto plant_ = normalizedPlant(place_.first);
+		auto location_ = normalizedLocation(place_.second);
+		auto strip_ = stripOf(project_, name_, plant_, location_);
+		if (plant_.isEmpty() && location_.isEmpty() && old_strip_)
+		{
+			plant_ = normalizedPlant(old_strip_->installation());
+			location_ = normalizedLocation(old_strip_->location());
+			if (auto near_ = stripOf(project_, name_, plant_, location_)) {
+				strip_ = near_;
+			}
+		}
+		if (!strip_) {
+			strip_ = command_->madeStrip(plant_, location_, name_);
+		}
+		command_->append(real_, strip_);
+	}
+	if (command_->isEmpty()) {
+		return nullptr;
+	}
+	return command_;
+}
+
+void TerminalStripAutoImport::labelsFollowStrip(
+		const QVector<QSharedPointer<RealTerminal>> &terminals,
+		TerminalStrip *strip, const QString &old_name, QUndoCommand *parent)
+{
+	if (!strip || strip->name().isEmpty()
+		|| !QetSettings::terminalLabelNamesStrip()) {
+		return;
+	}
+	const auto label_key_ = QETInformation::ELMT_LABEL;
+	for (const auto &terminal_ : terminals)
+	{
+		const auto label_ = terminal_->label().trimmed();
+		const auto name_ = stripNameForLabel(label_);
+		if (!label_.contains(QLatin1Char(':')) || name_.isEmpty()
+			|| name_ == strip->name()
+			|| (!old_name.isEmpty() && name_ != old_name)) {
+			continue;
+		}
+		const QString new_label_ = strip->name()
+				+ label_.mid(label_.indexOf(QLatin1Char(':')));
+		if (terminal_->isSpare())
+		{
+			auto data_ = terminal_->spareData();
+			data_.m_informations.addValue(label_key_, new_label_);
+			new ChangeSpareTerminalDataCommand(terminal_, data_, parent);
+		}
+		else if (auto element_ = terminal_->element())
+		{
+			const auto old_info_ = element_->elementInformations();
+			auto new_info_ = old_info_;
+				//A formula would put its own label back
+			new_info_.remove(QETInformation::ELMT_FORMULA);
+			new_info_.addValue(label_key_, new_label_,
+							   old_info_.keyMustShow(label_key_));
+			new ChangeElementInformationCommand(element_, old_info_,
+												new_info_, parent);
+		}
+	}
 }

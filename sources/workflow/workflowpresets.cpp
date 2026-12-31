@@ -89,6 +89,8 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/terminals_join_strip_of_label",
 			false, false, false, true},
+		{"diagrameditor/terminal_label_names_strip",
+			false, false, false, true},
 		{"diagrameditor/ask_labels_placing_macro",
 			false, false, true, true},
 		{"diagrameditor/ask_parts_after_head",

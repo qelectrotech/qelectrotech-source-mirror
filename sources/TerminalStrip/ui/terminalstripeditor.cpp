@@ -467,6 +467,12 @@ void TerminalStripEditor::apply()
 			else delete copy;
 		}
 
+			//The labels as the table shows them: those not edited there
+			//may follow the new name of the strip
+		QHash<RealTerminal *, QString> labels;
+		for (const auto &real_t : m_current_strip->realTerminals()) {
+			labels.insert(real_t.data(), real_t->label());
+		}
 		m_project->undoStack()->push(new ChangeTerminalStripData(m_current_strip, data, nullptr));
 
 		if (m_model)
@@ -486,7 +492,10 @@ void TerminalStripEditor::apply()
 				current_data.setTerminalFunction(data_.function_);
 				current_data.setTerminalForm(data_.form_);
 				current_data.setTerminalLED(data_.led_);
-				current_data.m_informations.addValue(QStringLiteral("label"), data_.label_);
+				const bool renamed = labels.value(real_t.data(), real_t->label()) != real_t->label();
+				if (!renamed || data_.label_ != labels.value(real_t.data())) {
+					current_data.m_informations.addValue(QStringLiteral("label"), data_.label_);
+				}
 				//The cable data are only stored when they are used
 				const auto set_info = [&current_data](const QString &key, const QString &value) {
 					if (!value.isEmpty() || current_data.m_informations.contains(key)) {

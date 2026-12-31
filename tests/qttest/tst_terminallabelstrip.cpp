@@ -1,0 +1,278 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+/*
+	QetSettings::terminalLabelNamesStrip(): the label of a terminal and the
+	strip it is in stay the same. X1:2 relabelled X2:2 goes in X2; moved to
+	X2, or its strip renamed X2, it is relabelled X2:2. Each is one undo
+	step. Without the setting nothing follows, as before.
+*/
+#include "ElementsCollection/elementslocation.h"
+#include "ElementsCollection/xmlelementcollection.h"
+#include "TerminalStrip/UndoCommand/addterminaltostripcommand.h"
+#include "TerminalStrip/UndoCommand/changeterminalstripdata.h"
+#include "TerminalStrip/physicalterminal.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/terminalstripautoimport.h"
+#include "TerminalStrip/terminalstripbridge.h"
+#include "TerminalStrip/ui/terminalstripeditor.h"
+#include "diagram.h"
+#include "factory/elementfactory.h"
+#include "qetapptest.h"
+#include "qetgraphicsitem/terminalelement.h"
+#include "qetproject.h"
+#include "undocommand/changeelementdatacommand.h"
+#include "undocommand/changeelementinformationcommand.h"
+#include "utils/qetsettings.h"
+
+#include <QDomDocument>
+#include <QLineEdit>
+#include <QUndoStack>
+#include <QUuid>
+
+class tst_terminallabelstrip : public QObject
+{
+	Q_OBJECT
+
+	static TerminalElement *terminal(Diagram *diagram, const QString &label, qreal x)
+	{
+		auto *collection = diagram->project()->embeddedElementCollection();
+		if (!collection->exist(QStringLiteral("import/terminal.elmt")))
+		{
+			QDomDocument definition;
+			definition.setContent(
+				QString(R"(<definition type="element" link_type="terminal" uuid="%1" width="20" height="20" hotspot_x="10" hotspot_y="10">
+<names><name lang="en">Terminal</name></names>
+<description><ellipse x="-2.5" y="-2.5" width="5" height="5"/>
+<terminal x="0" y="-10" orientation="n" uuid="%2"/><terminal x="0" y="10" orientation="s" uuid="%3"/>
+</description></definition>)")
+					.arg(QUuid::createUuid().toString(),
+						 QUuid::createUuid().toString(),
+						 QUuid::createUuid().toString()));
+			if (!collection->addElementDefinition(
+					QStringLiteral("import"), QStringLiteral("terminal"),
+					definition.documentElement()))
+				return nullptr;
+		}
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("embed://import/terminal.elmt"),
+							 diagram->project()),
+			nullptr, &state);
+		if (state || !element) return nullptr;
+		diagram->addItem(element);
+		element->setPos(x, 200);
+		DiagramContext info = element->elementInformations();
+		info.addValue(QStringLiteral("label"), label);
+		element->setElementInformations(info);
+		return qobject_cast<TerminalElement *>(element);
+	}
+
+		/// "X1: X1:1 X1:2" for every strip, sorted by name
+	static QStringList strips(const QETProject &project)
+	{
+		QStringList result;
+		for (TerminalStrip *strip : project.terminalStrip()) {
+			QString line = strip->name() + QLatin1Char('|');
+			for (const auto &real : strip->realTerminals())
+				line += QLatin1Char(' ') + real->label();
+			result << line;
+		}
+		result.sort();
+		return result;
+	}
+
+	static void relabel(Element *element, const QString &label)
+	{
+		const DiagramContext before = element->elementInformations();
+		DiagramContext after = before;
+		after.addValue(QStringLiteral("label"), label);
+		element->diagram()->project()->undoStack()->push(
+					new ChangeElementInformationCommand(element, before, after));
+	}
+
+	static TerminalStrip *strip(const QETProject &project, const QString &name)
+	{
+		for (TerminalStrip *strip : project.terminalStrip())
+			if (strip->name() == name) return strip;
+		return nullptr;
+	}
+
+		/// X1 with X1:1, X1:2, X1:3
+	struct Drawing
+	{
+		QETProject project;
+		QList<TerminalElement *> terminals;
+		Drawing()
+		{
+			Diagram *folio = project.addNewDiagram();
+			for (int i = 1 ; i < 4 ; ++i)
+				terminals << terminal(folio, QStringLiteral("X1:%1").arg(i), 100 * i);
+			TerminalStripAutoImport::importFreeTerminals(&project);
+			project.undoStack()->clear();
+		}
+	};
+	const QString m_x1 = QStringLiteral("X1| X1:1 X1:2 X1:3");
+
+	private slots:
+		void init() {QetSettings::setTerminalLabelNamesStrip(true);}
+		void cleanup() {QetSettings::setTerminalLabelNamesStrip(false);}
+
+		void nothingFollowsWithoutTheSetting()
+		{
+			QSettings().remove(QStringLiteral("diagrameditor/terminal_label_names_strip"));
+			QVERIFY(!QetSettings::terminalLabelNamesStrip());
+			Drawing d;
+			QCOMPARE(strips(d.project), QStringList(m_x1));
+			relabel(d.terminals.at(1), QStringLiteral("X2:2"));
+			QCOMPARE(strips(d.project), QStringList(QStringLiteral("X1| X1:1 X2:2 X1:3")));
+			d.project.undoStack()->undo();
+			TerminalStrip *x1 = strip(d.project, QStringLiteral("X1"));
+			TerminalStrip *x5 = d.project.newTerminalStrip(QString(), QString(), QStringLiteral("X5"));
+			d.project.undoStack()->push(new MoveTerminalCommand(
+					d.terminals.at(0)->realTerminal()->physicalTerminal(), x1, x5));
+			QCOMPARE(d.terminals.at(0)->actualLabel(), QStringLiteral("X1:1"));
+		}
+
+		void relabelledTerminalGoesToItsStrip()
+		{
+			Drawing d;
+			relabel(d.terminals.at(1), QStringLiteral("X2:2"));
+			const QStringList moved{QStringLiteral("X1| X1:1 X1:3"), QStringLiteral("X2| X2:2")};
+			QCOMPARE(strips(d.project), moved);
+			QCOMPARE(d.project.undoStack()->count(), 1);
+				//Back in its place, and the strip made for it gone
+			d.project.undoStack()->undo();
+			QCOMPARE(strips(d.project), QStringList(m_x1));
+			d.project.undoStack()->redo();
+			QCOMPARE(strips(d.project), moved);
+
+				//The strip is there now; a new number alone moves nothing
+			relabel(d.terminals.at(2), QStringLiteral("X2:2"));
+			QCOMPARE(strips(d.project), QStringList({QStringLiteral("X1| X1:1"), QStringLiteral("X2| X2:2 X2:2")}));
+			relabel(d.terminals.at(0), QStringLiteral("X1:9"));
+			QCOMPARE(strips(d.project).first(), QStringLiteral("X1| X1:9"));
+				//No strip is named: it stays where it is
+			relabel(d.terminals.at(0), QStringLiteral("9"));
+			QCOMPARE(strips(d.project).first(), QStringLiteral("X1| 9"));
+		}
+
+			/// The properties panel changes the label at every letter
+		void typedLetterByLetter()
+		{
+			Drawing d;
+			for (const char *text : {"X:2", "X4:2", "X42:2"})
+				relabel(d.terminals.at(1), QString::fromLatin1(text));
+			QCOMPARE(d.project.undoStack()->count(), 1);
+			QCOMPARE(strips(d.project), QStringList({QStringLiteral("X1| X1:1 X1:3"), QStringLiteral("X42| X42:2")}));
+			d.project.undoStack()->undo();
+			QCOMPARE(strips(d.project), QStringList(m_x1));
+			d.project.undoStack()->redo();
+			for (const char *text : {"X4:2", "X:2", "X1:2"})
+				relabel(d.terminals.at(1), QString::fromLatin1(text));
+				//Typed back: in its strip, in its place
+			QCOMPARE(strips(d.project), QStringList(m_x1));
+		}
+
+		void labelFromTheStripEditorsTable()
+		{
+			Drawing d;
+			ElementData data = d.terminals.at(0)->elementData();
+			data.m_informations.addValue(QStringLiteral("label"), QStringLiteral("X3:1"));
+			d.project.undoStack()->push(new ChangeElementDataCommand(d.terminals.at(0), data));
+			QCOMPARE(strips(d.project), QStringList({QStringLiteral("X1| X1:2 X1:3"), QStringLiteral("X3| X3:1")}));
+			d.project.undoStack()->undo();
+			QCOMPARE(strips(d.project), QStringList(m_x1));
+		}
+
+		void movedTerminalIsRelabelled()
+		{
+			Drawing d;
+			TerminalStrip *x1 = strip(d.project, QStringLiteral("X1"));
+			TerminalStrip *x5 = d.project.newTerminalStrip(QString(), QString(), QStringLiteral("X5"));
+			d.project.undoStack()->push(new MoveTerminalCommand(
+					d.terminals.at(2)->realTerminal()->physicalTerminal(), x1, x5));
+			QCOMPARE(strips(d.project), QStringList({QStringLiteral("X1| X1:1 X1:2"), QStringLiteral("X5| X5:3")}));
+			d.project.undoStack()->undo();
+			QCOMPARE(strips(d.project), QStringList({m_x1, QStringLiteral("X5|")}));
+			d.project.undoStack()->redo();
+			QCOMPARE(d.terminals.at(2)->actualLabel(), QStringLiteral("X5:3"));
+
+				//Taken out of its strip it keeps its label; put in another
+				//one it gets that one's name
+			d.project.undoStack()->push(new RemoveTerminalFromStripCommand(
+					d.terminals.at(2)->realTerminal()->physicalTerminal(), x5));
+			QCOMPARE(d.terminals.at(2)->actualLabel(), QStringLiteral("X5:3"));
+			d.project.undoStack()->push(new AddTerminalToStripCommand(
+					d.terminals.at(2)->realTerminal(), x1));
+			QCOMPARE(strips(d.project), QStringList({m_x1, QStringLiteral("X5|")}));
+		}
+
+		void renamedStripRelabelsItsTerminals()
+		{
+			Drawing d;
+				//Put there by hand, not named after the strip
+			relabel(d.terminals.at(0), QStringLiteral("PE"));
+			TerminalStrip *x1 = strip(d.project, QStringLiteral("X1"));
+			TerminalStrip renamed(QString(), QString(), QStringLiteral("X7"), &d.project);
+			d.project.undoStack()->push(new ChangeTerminalStripData(x1, renamed.data()));
+			QCOMPARE(strips(d.project), QStringList(QStringLiteral("X7| PE X7:2 X7:3")));
+			d.project.undoStack()->undo();
+			QCOMPARE(strips(d.project), QStringList(QStringLiteral("X1| PE X1:2 X1:3")));
+		}
+
+			/// The strip's name typed in its editor, with a label of the
+			/// table edited in the same go: the others follow the name
+		void editorRenamesTheStrip()
+		{
+			Drawing d;
+			TerminalStripEditor editor(&d.project);
+			editor.setCurrentStrip(strip(d.project, QStringLiteral("X1")));
+			auto *name = editor.findChild<QLineEdit *>(QStringLiteral("m_name_le"));
+			QVERIFY(name);
+			name->setText(QStringLiteral("X8"));
+			editor.apply();
+			QCOMPARE(strips(d.project), QStringList(QStringLiteral("X8| X8:1 X8:2 X8:3")));
+			QCOMPARE(d.project.undoStack()->count(), 1);
+			d.project.undoStack()->undo();
+			QCOMPARE(strips(d.project), QStringList(m_x1));
+		}
+
+			/// A bridge loses the terminal which leaves; left with one it
+			/// goes, and the undo brings it back
+		void bridgesComeBack()
+		{
+			Drawing d;
+			TerminalStrip *x1 = strip(d.project, QStringLiteral("X1"));
+			const auto first = d.terminals.at(0)->realTerminal();
+			const auto second = d.terminals.at(1)->realTerminal();
+			QVERIFY(x1->setBridge({first, second}));
+			const auto bridge = x1->isBridged(first);
+			QVERIFY(bridge);
+			relabel(d.terminals.at(1), QStringLiteral("X2:2"));
+			QVERIFY(!x1->isBridged(first));
+			QCOMPARE(strips(d.project).size(), 2);
+			d.project.undoStack()->undo();
+			QCOMPARE(x1->isBridged(first), bridge);
+			QCOMPARE(bridge->realTerminals(), QVector<QSharedPointer<RealTerminal>>({first, second}));
+			QCOMPARE(strips(d.project), QStringList(m_x1));
+		}
+};
+
+QET_APP_TEST_MAIN(tst_terminallabelstrip)
+#include "tst_terminallabelstrip.moc"

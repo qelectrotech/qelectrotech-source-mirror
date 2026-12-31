@@ -90,6 +90,7 @@ class AddTerminalToStripCommand : public QUndoCommand
 		QPointer<TerminalStrip> m_new_strip;
 		LabelJoin m_label_join;
 		bool m_join_by_label = true;
+		bool m_first_redo = true;
 };
 
 /**
@@ -149,6 +150,7 @@ class MoveTerminalCommand : public QUndoCommand
 		QVector<QSharedPointer<RealTerminal>> movedTerminals() const;
 		LabelJoin m_label_join;
 		bool m_join_by_label = true;
+		bool m_first_redo = true;
 
 };
 
