@@ -221,7 +221,7 @@ void TerminalStripEditorWindow::importFreeTerminals(bool move_placed)
 			 "moved to the right strip.\n\n"
 			 "Terminals you placed by hand in a strip whose name does "
 			 "not match their label will be moved too. Existing strips "
-			 "are never re-sorted.")
+			 "keep their order unless you tick the box below.")
 		: tr("Every free terminal will be added to the terminal strip "
 			 "named after its label (\"X1:2\" goes to the strip \"X1\"), "
 			 "creating the strips when needed.\n\n"
@@ -260,10 +260,16 @@ void TerminalStripEditorWindow::importFreeTerminals(bool move_placed)
 			   "", result_.sorted).arg(result_.sorted),
 			10000);
 	} else if (move_placed) {
-		statusBar()->showMessage(
-			tr("%1 terminal(s) assigned or moved to a terminal strip.",
-			   "", result_.terminals).arg(result_.terminals),
-			10000);
+		QString message_ = tr("%1 terminal(s) assigned or moved to a terminal strip.",
+							  "", result_.terminals).arg(result_.terminals);
+			//A terminal which changed its strip may have left a bridge
+			//of that strip behind: the drawing still holds the bridge,
+			//so setting the bridges again brings the terminal back
+		if (result_.terminals > 0) {
+			message_ += QLatin1Char(' ');
+			message_ += tr("If a bridge lost one of them, use Set the bridges again.");
+		}
+		statusBar()->showMessage(message_, 15000);
 	} else {
 		statusBar()->showMessage(
 			tr("%1 free terminal(s) added to the terminal strips.",

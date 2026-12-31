@@ -47,12 +47,15 @@ class AddTerminalToStripCommand : public QUndoCommand
 			///false: the terminals added are not joined to those with
 			///their label; the caller joins them itself, later
 		void setJoinByLabel(bool join) {m_join_by_label = join;}
+			///The place the terminals go in the strip; -1 (default) at its end
+		void setPosition(int pos) {m_pos = pos;}
 
 		void undo() override;
 		void redo() override;
 
 	private:
 		QVector<QSharedPointer<RealTerminal>> m_terminal;
+		int m_pos = -1;
 		QPointer<TerminalStrip> m_new_strip;
 			//The strip before the added terminals were joined by label
 		TerminalStrip::Layout m_join_layout;
@@ -99,12 +102,15 @@ class MoveTerminalCommand : public QUndoCommand
 			///false: the terminals added are not joined to those with
 			///their label; the caller joins them itself, later
 		void setJoinByLabel(bool join) {m_join_by_label = join;}
+			///The place the terminals go in the strip; -1 (default) at its end
+		void setPosition(int pos) {m_pos = pos;}
 
 		void undo() override;
 		void redo() override;
 
 	private:
 		const QVector<QSharedPointer<PhysicalTerminal>> m_terminal;
+		int m_pos = -1;
 		QPointer<TerminalStrip> m_old_strip, m_new_strip;
 			//The new strip before the moved terminals were joined by label
 		TerminalStrip::Layout m_join_layout;

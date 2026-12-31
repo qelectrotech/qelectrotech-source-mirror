@@ -46,12 +46,13 @@ class QETProject;
  * - "re-group all terminals" also moves a placed terminal whose label
  *   prefix or plant and location no longer match its strip, for the case
  *   where the user corrects a terminal afterwards. Existing strips are
- *   never re-sorted.
+ *   re-sorted only when the user asks for it.
  *
  * The import is idempotent : a second run adds nothing, the terminals
  * of a strip the user ordered or completed by hand are never re-ordered,
- * only new terminals are added (at the end of the strip). Only a strip
- * created by the import itself is sorted. When nothing has to change,
+ * only new terminals are added (each at its place in the order). Only a
+ * strip created by the import itself is sorted, unless the user asks for
+ * the others to be sorted too. When nothing has to change,
  * nothing is pushed to the undo stack : the project stays untouched.
  */
 namespace TerminalStripAutoImport
@@ -94,9 +95,9 @@ namespace TerminalStripAutoImport
 	 * action) only places free terminals, placed ones are never touched.
 	 * True (the "re-group all terminals" action) also moves a placed
 	 * terminal whose label prefix or plant and location no longer match
-	 * its strip. Existing strips are never re-sorted.
-	 * @param resort_existing : false (default) keeps that promise for
-	 * every strip which already exists. True sorts the strips of the
+	 * its strip.
+	 * @param resort_existing : false (default) never re-sorts a
+	 * strip which already exists. True sorts the strips of the
 	 * project as well, the way a strip this action creates is sorted,
 	 * so that a terminal moved into a strip which already existed ends
 	 * up where its place in the drawing says.

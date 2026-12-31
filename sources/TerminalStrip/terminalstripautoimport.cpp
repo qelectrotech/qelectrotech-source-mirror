@@ -124,8 +124,10 @@ namespace
  * placed ones are never touched. True also moves a placed terminal
  * whose label prefix or plant and location no longer match its strip.
  *
- * In both cases the order the user gave to a strip is never changed,
- * only a strip created by the run itself is sorted -- the way the plan
+ * A terminal added to a strip which exists goes to its place in the
+ * order, the terminals already there keep theirs. Only a strip created
+ * by the run itself is sorted, and with @a resort_existing the others
+ * too -- the way the plan
  * is drawn : folio by folio, then left to right (see
  * SortTerminalStripCommand::planOrderLessThan), or by label when
  * QetSettings::stripSortedByLabel() is on (see
@@ -166,6 +168,10 @@ static int groupByStages(QETProject *project)
 		}
 		QSharedPointer<PhysicalTerminal> open_;
 		int min_ = 0, max_ = 0;
+			//The stage of the terminal before, in the strip: a level
+			//joins only the one standing next to it -- a foot after a
+			//block which ends with its highest level is no level of it
+		int last_ = 0;
 
 		for (const auto &real_ : strip_->realTerminals())
 		{
@@ -185,20 +191,24 @@ static int groupByStages(QETProject *project)
 					//Walking through a block which is one already
 				min_ = qMin(min_, stage_);
 				max_ = qMax(max_, stage_);
+				last_ = stage_;
 				continue;
 			}
 			if (open_) {
 				const bool within_ = stage_ >= min_ && stage_ <= max_;
-				if (!within_ && (stage_ == min_ - 1 || stage_ == max_ + 1)) {
+				if (!within_ && qAbs(stage_ - last_) == 1
+					&& (stage_ == min_ - 1 || stage_ == max_ + 1)) {
 					joins.append({strip_, open_, {real_}});
 					min_ = qMin(min_, stage_);
 					max_ = qMax(max_, stage_);
+					last_ = stage_;
 					continue;
 				}
 			}
 				//This terminal starts the block of its own
 			open_ = real_->physicalTerminal();
 			min_ = max_ = stage_;
+			last_ = stage_;
 		}
 	}
 
@@ -219,6 +229,108 @@ static int groupByStages(QETProject *project)
 	}
 	undo_->endMacro();
 	return joins.size();
+}
+
+namespace {
+		//Where a terminal goes in a strip which exists: before the first
+		//block which comes after it in the order chosen in the settings.
+		//The blocks already there keep their order -- only the terminal
+		//which comes in is placed.
+	int orderedIndexIn(TerminalStrip *strip, const QSharedPointer<RealTerminal> &real_)
+	{
+		const auto less_than_ = QetSettings::stripSortedByLabel()
+				? &SortTerminalStripCommand::labelOrderLessThan
+				: &SortTerminalStripCommand::planOrderLessThan;
+		int index_ = 0;
+		for (const auto &physical_ : strip->physicalTerminal())
+		{
+				//The block holding the terminal itself is not a place
+				//for it to go to: it is the one it is leaving, and
+				//counting it would put the terminal behind itself
+			if (physical_->realTerminals().contains(real_)) {
+				continue;
+			}
+			QSharedPointer<RealTerminal> first_;
+			for (const auto &level_ : physical_->realTerminals()) {
+				if (level_ && level_->element()) {
+					first_ = level_;
+					break;
+				}
+			}
+			if (!first_ && physical_->realTerminalCount()) {
+				first_ = physical_->realTerminals().constFirst();
+			}
+			if (less_than_(real_, first_)) {
+				return index_;
+			}
+			++index_;
+		}
+		return index_;
+	}
+}
+
+namespace {
+	bool isMultiLevel(const QSharedPointer<RealTerminal> &real_)
+	{
+		return real_ && real_->element()
+				&& real_->element()->elementData().terminalForm()
+						== ElementData::TFormMultiLevel;
+	}
+
+		//The multi-level terminals of reals_ grouped into blocks by the
+		//rule of groupByStages(), whatever block they stand in now. Any
+		//other terminal ends a block and is in none of those returned.
+	QVector<QVector<QSharedPointer<RealTerminal>>> blocksByStages(
+			const QVector<QSharedPointer<RealTerminal>> &reals_)
+	{
+		QVector<QVector<QSharedPointer<RealTerminal>>> blocks_;
+		QVector<QSharedPointer<RealTerminal>> open_;
+		int min_ = 0, max_ = 0, last_ = 0;
+		bool have_ = false;
+		for (const auto &real_ : reals_)
+		{
+			if (!isMultiLevel(real_)) {
+				if (!open_.isEmpty()) {
+					blocks_.append(open_);
+					open_.clear();
+				}
+				have_ = false;
+				continue;
+			}
+			const int stage_ = real_->stage();
+			if (have_) {
+				const bool within_ = stage_ >= min_ && stage_ <= max_;
+				if (!within_ && qAbs(stage_ - last_) == 1
+					&& (stage_ == min_ - 1 || stage_ == max_ + 1)) {
+					open_.append(real_);
+					min_ = qMin(min_, stage_);
+					max_ = qMax(max_, stage_);
+					last_ = stage_;
+					continue;
+				}
+			}
+			if (!open_.isEmpty()) {
+				blocks_.append(open_);
+			}
+			open_ = {real_};
+			min_ = max_ = last_ = stage_;
+			have_ = true;
+		}
+		if (!open_.isEmpty()) {
+			blocks_.append(open_);
+		}
+			//The levels of a block stand foot first -- the order a
+			//strip this action creates gets them in (see
+			//PhysicalTerminal::sortByStage)
+		for (auto &block_ : blocks_) {
+			std::stable_sort(block_.begin(), block_.end(),
+					[](const QSharedPointer<RealTerminal> &a_,
+					   const QSharedPointer<RealTerminal> &b_) {
+				return a_->stage() < b_->stage();
+			});
+		}
+		return blocks_;
+	}
 }
 
 TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTerminals(
@@ -343,6 +455,7 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 
 		//Second phase : the changes, as one undoable step
 	int added_ = 0, moved_ = 0, created_strips_ = 0;
+	int sorted_ = 0;
 	QVector<TerminalStrip *> touched_strips_;
 	auto undo_ = project->undoStack();
 	undo_->beginMacro(move_placed
@@ -367,10 +480,22 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 
 		if (!group_.free_terminals.isEmpty()) {
 				//Joined by label below, once sorted
-			auto add_ = new AddTerminalToStripCommand(
-						group_.free_terminals, strip_);
-			add_->setJoinByLabel(false);
-			undo_->push(add_);
+			if (created_) {
+				auto add_ = new AddTerminalToStripCommand(
+							group_.free_terminals, strip_);
+				add_->setJoinByLabel(false);
+				undo_->push(add_);
+			} else {
+					//A strip which exists: each terminal goes to its place
+					//in the drawing, computed as it is put in so that the
+					//ones put in before it are already there
+				for (const auto &real_ : std::as_const(group_.free_terminals)) {
+					auto add_ = new AddTerminalToStripCommand(real_, strip_);
+					add_->setJoinByLabel(false);
+					add_->setPosition(orderedIndexIn(strip_, real_));
+					undo_->push(add_);
+				}
+			}
 			added_ += group_.free_terminals.size();
 			if (!touched_strips_.contains(strip_)) {
 				touched_strips_.append(strip_);
@@ -389,6 +514,7 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 				auto move_ = new MoveTerminalCommand(
 					entry_.first->physicalTerminal(), entry_.second, strip_);
 				move_->setJoinByLabel(false);
+				move_->setPosition(orderedIndexIn(strip_, entry_.first));
 				undo_->push(move_);
 				++moved_;
 				if (!touched_strips_.contains(strip_)) {
@@ -408,14 +534,69 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		//is what puts a terminal moved into such a strip where its
 		//place in the drawing says. Sorted before the stages are
 		//grouped, so that the grouping works on the sorted order.
-	int sorted_ = 0;
 	if (resort_existing)
 	{
+		const bool by_label_ = QetSettings::stripSortedByLabel();
+		auto by_plan_ = [by_label_](const QSharedPointer<RealTerminal> &a_,
+									const QSharedPointer<RealTerminal> &b_) {
+			return by_label_ ? SortTerminalStripCommand::labelOrderLessThan(a_, b_)
+							 : SortTerminalStripCommand::planOrderLessThan(a_, b_);
+		};
 		for (auto strip_ : project->terminalStrip())
 		{
-			if (strip_ && strip_->physicalTerminalCount() > 1) {
-				undo_->push(new SortTerminalStripCommand(strip_));
-				++sorted_;
+			if (!strip_ || strip_->realTerminals().isEmpty()) {
+				continue;
+			}
+			auto reals_ = strip_->realTerminals();
+			std::sort(reals_.begin(), reals_.end(), by_plan_);
+
+				//The stages are read while the levels still stand in the
+				//blocks the user has: they say which levels belong
+				//together
+			QVector<QPair<QSharedPointer<RealTerminal>, int>> stages_;
+			for (const auto &real_ : std::as_const(reals_)) {
+				if (isMultiLevel(real_)) {
+					stages_.append({real_, real_->stage()});
+				}
+			}
+
+				//A block without a multi-level terminal stays the block
+				//its user made. One with such a terminal is taken apart:
+				//its levels are grouped by their stages, the others
+				//stand alone
+			auto blocks_ = blocksByStages(reals_);
+			for (const auto &physical_ : strip_->physicalTerminal())
+			{
+				const auto levels_ = physical_->realTerminals();
+				if (std::none_of(levels_.cbegin(), levels_.cend(),
+								 isMultiLevel)) {
+					blocks_.append(levels_);
+					continue;
+				}
+				for (const auto &real_ : levels_) {
+					if (!isMultiLevel(real_)) {
+						blocks_.append({real_});
+					}
+				}
+			}
+
+				//A block stands where its first terminal in the order is
+			const auto first_of_ = [&by_plan_](
+					const QVector<QSharedPointer<RealTerminal>> &block_) {
+				return *std::min_element(block_.cbegin(), block_.cend(),
+										 by_plan_);
+			};
+			blocks_.removeIf([](const auto &block_) {
+				return block_.isEmpty();
+			});
+			std::stable_sort(blocks_.begin(), blocks_.end(),
+					[&by_plan_, &first_of_](const auto &a_, const auto &b_) {
+				return by_plan_(first_of_(a_), first_of_(b_));
+			});
+			undo_->push(new ResortStripCommand(strip_, blocks_, stages_));
+			++sorted_;
+			if (!touched_strips_.contains(strip_)) {
+				touched_strips_.append(strip_);
 			}
 		}
 	}

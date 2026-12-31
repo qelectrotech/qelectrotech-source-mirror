@@ -125,7 +125,11 @@ void AddTerminalToStripCommand::undo()
 void AddTerminalToStripCommand::redo()
 {
 	if (m_new_strip) {
-		m_new_strip->addTerminals(m_terminal);
+		if (m_pos >= 0) {
+			m_new_strip->insertRealTerminals(m_pos, m_terminal);
+		} else {
+			m_new_strip->addTerminals(m_terminal);
+		}
 		m_joined = m_join_by_label
 				&& joinAddedByLabel(m_new_strip, m_terminal, m_join_layout);
 	}
@@ -283,7 +287,11 @@ void MoveTerminalCommand::redo()
 		m_old_strip->removeTerminals(m_terminal);
 	}
 	if (m_new_strip) {
-		m_new_strip->addTerminals(m_terminal);
+		if (m_pos >= 0) {
+			m_new_strip->insertTerminals(m_pos, m_terminal);
+		} else {
+			m_new_strip->addTerminals(m_terminal);
+		}
 		QVector<QSharedPointer<RealTerminal>> moved_;
 		for (const auto &physical_ : m_terminal) {
 			moved_.append(physical_->realTerminals());
