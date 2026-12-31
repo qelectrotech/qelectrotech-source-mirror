@@ -344,7 +344,9 @@ void FreeTerminalEditor::on_m_move_pb_clicked()
 		return;
 	}
 
-	m_project->undoStack()->push(new AddTerminalToStripCommand(real_t_vector, terminal_strip));
+	auto *command = new AddTerminalToStripCommand(real_t_vector, terminal_strip);
+	command->askForNumbers(this);
+	m_project->undoStack()->push(command);
 
 	reload();
 }

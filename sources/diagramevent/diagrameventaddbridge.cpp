@@ -512,7 +512,8 @@ void DiagramEventAddBridge::finishLine(const QPointF &end)
 	}
 	BridgeManager::JoinedNumber number;
 	if (!BridgeManager::chooseJoinedNumber(m_diagram->project(), blocks, &number,
-										   m_diagram->views().value(0))) {
+										   m_diagram->views().value(0),
+										   BridgeManager::Joint::DrawnBridge)) {
 		if (own_bridge) {
 			m_diagram->project()->removeBridge(bridge);
 			delete bridge;

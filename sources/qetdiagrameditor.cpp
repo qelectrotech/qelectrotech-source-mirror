@@ -1218,6 +1218,31 @@ void QETDiagramEditor::setUpActions()
 		}
 	});
 
+		//The symbols joined as one terminal as one circuit (issue #2136)
+	m_joined_terminals_one_circuit =
+			new QAction(QET::Icons::TerminalStrip,
+			tr("Joined terminals are one circuit"), this);
+	m_joined_terminals_one_circuit->setStatusTip(tr(
+			"Symbols joined as one terminal share one potential: one wire "
+			"number, and potential-wide edits cross from one to the other"));
+	m_joined_terminals_one_circuit->setCheckable(true);
+	ShortcutManager::instance().registerAction(m_joined_terminals_one_circuit,
+			"diagrameditor.joined_terminals_one_circuit",
+			tr("Diagram editors"), QKeySequence());
+	connect(m_joined_terminals_one_circuit, &QAction::triggered,
+			[this](bool on) {
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->joinedTerminalsOneCircuit() == on) return;
+			auto *undo = new QPropertyUndoCommand(project,
+					"joinedTerminalsOneCircuit", !on, on);
+			undo->setText(on ? tr("Make joined terminals one circuit")
+							 : tr("Keep the circuits of joined terminals "
+								  "apart"));
+			project->undoStack()->push(undo);
+		}
+	});
+
 		//Terminals with the same label as one terminal block drawn on
 		//several folios (issue #2136): off by default, joins by hand
 	m_terminals_join_by_label =
@@ -1246,7 +1271,8 @@ void QETDiagramEditor::setUpActions()
 					!on, on));
 			if (on) {
 				for (TerminalStrip *strip : project->terminalStrip()) {
-					JoinTerminalsCommand::pushSameLabelJoins(strip, stack);
+					JoinTerminalsCommand::pushSameLabelJoins(strip, stack,
+							this);
 				}
 			}
 			stack->endMacro();
@@ -3147,6 +3173,7 @@ void QETDiagramEditor::setUpMenu()
 	wiring_menu -> addAction(m_terminal_strip_bridges);
 	wiring_menu -> addAction(m_bridges_join_potential);
 	wiring_menu -> addAction(m_terminals_join_by_label);
+	wiring_menu -> addAction(m_joined_terminals_one_circuit);
 		//Every check at once in the Check panel, then each on its own
 	QMenu *check_menu = menu_project -> addMenu(tr("Check"));
 	check_menu -> addAction(m_check_project);
@@ -5558,6 +5585,9 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminals_join_by_label -> setEnabled (true);
 		m_terminals_join_by_label -> setChecked (
 				pv -> project() -> terminalsJoinByLabel());
+		m_joined_terminals_one_circuit -> setEnabled (true);
+		m_joined_terminals_one_circuit -> setChecked (
+				pv -> project() -> joinedTerminalsOneCircuit());
 	}
 	else
 	{
@@ -5566,6 +5596,7 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_bridges -> setDisabled(true);
 		m_bridges_join_potential -> setDisabled(true);
 		m_terminals_join_by_label -> setDisabled(true);
+		m_joined_terminals_one_circuit -> setDisabled(true);
 		m_auto_break_conductor -> setDisabled(true);
 		m_live_auto_connect -> setChecked(false);
 		m_connect_aligned -> setDisabled(true);

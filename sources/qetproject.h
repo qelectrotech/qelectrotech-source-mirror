@@ -130,6 +130,8 @@ class QETProject : public QObject
 	Q_PROPERTY(bool terminalsJoinByLabel READ terminalsJoinByLabel
 			WRITE setTerminalsJoinByLabel)
 	Q_PROPERTY(bool terminalSides READ terminalSides WRITE setTerminalSides)
+	Q_PROPERTY(bool joinedTerminalsOneCircuit READ joinedTerminalsOneCircuit
+			WRITE setJoinedTerminalsOneCircuit)
 
 		// constructors, destructor
 	public:
@@ -599,6 +601,18 @@ class QETProject : public QObject
 			/// then, and lists and plans are what they always were.
 		bool terminalSides() const { return m_terminal_sides; }
 		void setTerminalSides(bool sides);
+			/// Whether the symbols joined as one terminal are one potential
+			/// (issue #2136), without a wire or a bridge between them; off
+			/// by default
+		bool joinedTerminalsOneCircuit() const {
+			return m_joined_terminals_one_circuit; }
+		void setJoinedTerminalsOneCircuit(bool one);
+			/// Show again one wire text per potential on the folios that ask
+			/// for it: what is one potential changed without a wire doing so
+		void refreshPotentialTexts();
+			/// The same soon, once for a run of changes to the strips;
+			/// nothing unless joined terminals or bridges join the circuit
+		void queuePotentialTexts();
 		void setAutoElement (bool ae);
 		void autoFolioNumberingNewFolios ();
 		void autoFolioNumberingSelectedFolios(int, int, const QString&);
@@ -1042,6 +1056,8 @@ class QETProject : public QObject
 	bool m_bridges_join_potential = false;
 	bool m_terminals_join_by_label = false;
 	bool m_terminal_sides = false;
+	bool m_joined_terminals_one_circuit = false;
+	bool m_potential_texts_waiting = false;
 		XmlElementCollection *m_elements_collection = nullptr;
 		QTimer m_save_backup_timer,
 			   m_autosave_timer;
