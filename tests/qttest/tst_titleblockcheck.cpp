@@ -285,6 +285,10 @@ private slots:
 		for (QAction *action : menu.actions()) QVERIFY(action->isChecked());
 		QVERIFY(menu.fields().isEmpty());    // the default: nothing to store
 		QCOMPARE(menu.summary(), QStringLiteral("Every field shown"));
+			//The mouse is seen somewhere first: a press closes a menu if the mouse
+			//has not moved since it opened, which Qt 6.8 believes when no mouse
+			//was seen yet
+		QTest::mouseMove(QetAppTest::editor(), QPoint(400, 300));
 		menu.popup(QPoint(50, 50));
 		QVERIFY(QTest::qWaitForWindowExposed(&menu));
 		for (int i : {0, 2}) {
