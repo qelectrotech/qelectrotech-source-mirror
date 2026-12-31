@@ -25,6 +25,7 @@
 #include <QHeaderView>
 #include <QLineEdit>
 #include <QMimeData>
+#include <QScrollBar>
 #include <QSet>
 #include <QSortFilterProxyModel>
 #include <QSqlQuery>
@@ -131,6 +132,7 @@ void CabinetLayoutDeviceModel::reload()
 			folio_item->setEditable(false);
 			folio_item->setSelectable(false);
 			folio_item->setDragEnabled(false);
+			folio_item->setData(QUuid(folio_uuid), FolioRole);
 			appendRow(folio_item);
 		}
 
@@ -223,7 +225,7 @@ CabinetLayoutDockWidget::CabinetLayoutDockWidget(QWidget *parent) :
 	m_filter->setClearButtonEnabled(true);
 	connect(m_filter, &QLineEdit::textChanged, this, [this](const QString &text) {
 		m_proxy->setFilterFixedString(text);
-		m_tree->expandAll();
+		applyExpansion();
 	});
 
 	m_tree = new QTreeView;
@@ -233,6 +235,12 @@ CabinetLayoutDockWidget::CabinetLayoutDockWidget(QWidget *parent) :
 	m_tree->setDragDropMode(QAbstractItemView::DragOnly);
 	m_tree->setSelectionMode(QAbstractItemView::SingleSelection);
 	m_tree->setToolTip(tr("Drag a device onto a cabinet layout folio"));
+	connect(m_tree, &QTreeView::collapsed, this, [this](const QModelIndex &index) {
+		if (!m_restoring) m_collapsed.insert(index.data(CabinetLayoutDeviceModel::FolioRole).toUuid());
+	});
+	connect(m_tree, &QTreeView::expanded, this, [this](const QModelIndex &index) {
+		if (!m_restoring) m_collapsed.remove(index.data(CabinetLayoutDeviceModel::FolioRole).toUuid());
+	});
 
 	auto *content = new QWidget;
 	auto *layout = new QVBoxLayout(content);
@@ -304,6 +312,48 @@ void CabinetLayoutDockWidget::reloadNow()
 {
 	if (!isVisible()) return;
 	m_dirty = false;
+		//The list is rebuilt: keep the selection and the scroll position
+	const QUuid selected = m_tree->currentIndex().data(CabinetLayoutDeviceModel::UuidRole).toUuid();
+	const int scroll = m_tree->verticalScrollBar()->value();
 	m_model->reload();
-	m_tree->expandAll();
+	applyExpansion();
+	if (!selected.isNull()) {
+		const QModelIndex index = proxyIndexOf(selected, CabinetLayoutDeviceModel::UuidRole);
+		if (index.isValid()) {
+				//Scrolling to it would open its folio again
+			const bool scrolls = m_tree->hasAutoScroll();
+			m_tree->setAutoScroll(false);
+			m_tree->selectionModel()->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect);
+			m_tree->setAutoScroll(scrolls);
+		}
+	}
+	m_tree->verticalScrollBar()->setValue(scroll);
+}
+
+/**
+	@brief CabinetLayoutDockWidget::applyExpansion
+	Opens the folios, except those the user collapsed. While the list is
+	filtered every folio is open, to show what matches.
+*/
+void CabinetLayoutDockWidget::applyExpansion()
+{
+	m_restoring = true;
+	const bool filtered = !m_filter->text().isEmpty();
+	for (int row = 0 ; row < m_proxy->rowCount() ; ++row) {
+		const QModelIndex index = m_proxy->index(row, 0);
+		const QUuid folio = index.data(CabinetLayoutDeviceModel::FolioRole).toUuid();
+		m_tree->setExpanded(index, filtered || !m_collapsed.contains(folio));
+	}
+	m_restoring = false;
+}
+
+/**
+	@brief CabinetLayoutDockWidget::proxyIndexOf
+	@return the row of the list holding @p uuid in @p role
+*/
+QModelIndex CabinetLayoutDockWidget::proxyIndexOf(const QUuid &uuid, int role) const
+{
+	const QModelIndexList found = m_proxy->match(m_proxy->index(0, 0), role, uuid, 1,
+		Qt::MatchExactly | Qt::MatchRecursive);
+	return found.isEmpty() ? QModelIndex() : found.first();
 }
