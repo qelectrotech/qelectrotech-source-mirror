@@ -46,7 +46,7 @@
 #include <QRegularExpression>
 
 /**
-	The part import of manufacturer EPLAN data (Part import > Import
+	The part import of manufacturer EPLAN data (File > Import > Import
 	part...): an EPLAN Data Portal DXF package, zipped or unpacked, a
 	single DXF with black-box frames, the part data of an .edz, and the
 	element fingerprint that keeps elements edited since their import.
@@ -1309,7 +1309,7 @@ class TstEplanPartImport : public QObject
 			QAction *action = editor->findChild<QAction *>(QStringLiteral("import_part"));
 			QVERIFY(action);
 			QVERIFY(action->isEnabled());
-			QMenu *menu = editor->findChild<QMenu *>(QStringLiteral("part_import_menu"));
+			QMenu *menu = editor->findChild<QMenu *>(QStringLiteral("import_menu"));	// File > Import
 			QVERIFY(menu);
 			QVERIFY(menu->actions().contains(action));
 		}

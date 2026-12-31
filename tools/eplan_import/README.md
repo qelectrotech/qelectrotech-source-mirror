@@ -8,7 +8,7 @@ contacts as linked masters and slaves, and the page frame and the other graphics
 The same dialog also reads EPLAN project archives (`.zw1`, the archive EPLAN writes when it backs up
 a project): see [EPLAN project archives (.zw1)](#eplan-project-archives-zw1) below.
 
-In QElectroTech: **File > Import EPLAN project (.zw1, .epdz)…**. Without Python 3, or in a build without
+In QElectroTech: **File > Import > Import EPLAN project (.zw1, .epdz)…**. Without Python 3, or in a build without
 scripting, the dialog still imports an export archive, with each page as a picture (`EpdzImport`); a
 project archive needs the import program.
 

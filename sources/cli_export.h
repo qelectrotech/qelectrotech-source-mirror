@@ -107,7 +107,7 @@ namespace CLIExport {
 		cables: wiring list (one row per conductor) as CSV.
 		wires: list of distinct wire numbers as CSV.
 		labels: one label per line, no header, for label printer software
-		      (the same lists as Project > Export labels for printing).
+		      (the same lists as Project > Export lists > Export labels for printing).
 		      devices: one tag per device (terminals left
 		      out), in folio order; terminals: the
 		      terminal markers strip by strip in strip order, then the

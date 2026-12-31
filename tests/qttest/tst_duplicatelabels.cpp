@@ -1359,18 +1359,16 @@ class tst_duplicatelabels : public QObject
 		auto* editor = QetAppTest::editor();
 		auto* action = editor->findChild<QAction*>("findDuplicateLabels");
 		QVERIFY(action);
-		// In the Project menu, right below Clean project
-		QAction* above = nullptr;
+		// In Project > Check, with the other checks
+		QMenu* holder = nullptr;
 		for (QMenu* menu : editor->findChildren<QMenu*>())
 		{
-			const auto actions = menu->actions();
-			const auto at	   = actions.indexOf(action);
-			if (at > 0) above = actions.at(at - 1);
+			if (menu->actions().contains(action)) holder = menu;
 		}
-		QVERIFY(above);
+		QVERIFY(holder);
 		QCOMPARE(
-			above->text(),
-			QCoreApplication::translate("QETDiagramEditor", "Clean project"));
+			holder->title(),
+			QCoreApplication::translate("QETDiagramEditor", "Check"));
 		diagram->project()->setReadOnly(true);
 		QCoreApplication::processEvents();
 		QVERIFY(action->isEnabled());

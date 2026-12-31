@@ -37,7 +37,7 @@ class QETProject;
 
 /**
 	@brief The WireNumberPatternDialog class
-	Project > Wire numbers by pattern: the pattern of the project
+	Numbering > Wire numbers by pattern: the pattern of the project
 	(WireNumberPattern), a preview of what it changes, and numbering now.
 */
 class WireNumberPatternDialog : public QDialog
@@ -48,7 +48,7 @@ class WireNumberPatternDialog : public QDialog
 		explicit WireNumberPatternDialog(QETProject *project,
 						 QWidget *parent = nullptr);
 		static void addMenu(QETDiagramEditor *editor,
-				    QMenu *project_menu);
+				    QMenu *menu);
 
 	private:
 		WireNumberPattern::Settings chosen() const;

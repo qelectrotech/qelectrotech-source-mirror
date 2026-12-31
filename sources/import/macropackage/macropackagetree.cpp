@@ -83,7 +83,7 @@ void MacroPackageTree::fill()
 	m_tree->clear();
 	m_path = QSettings().value(QStringLiteral("macropackage/path")).toString();
 	if (m_path.isEmpty() || !QFileInfo::exists(m_path)) {
-		m_hint->setText(tr("No macro package chosen yet: Part import > From a manufacturer macro package (ZIP)…"));
+		m_hint->setText(tr("No macro package chosen yet: File > Import > From a manufacturer macro package (ZIP)…"));
 		return;
 	}
 	QGuiApplication::setOverrideCursor(Qt::WaitCursor);

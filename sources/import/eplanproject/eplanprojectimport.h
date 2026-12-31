@@ -22,7 +22,7 @@
 #include <QStringList>
 
 /**
-	@brief The parts of "File > Import EPLAN project" that need no
+	@brief The parts of "File > Import > Import EPLAN project" that need no
 	window: where the import programs are, how they are called and what
 	their output means. tools/eplan_import/eplan_zw1/epdz_nach_qet.py turns
 	an EPLAN export archive (.epdz) into an editable project,

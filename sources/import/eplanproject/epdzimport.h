@@ -24,7 +24,7 @@
 /**
 	@brief Reads an EPLAN export archive (.epdz, as EPLAN eVIEW and the
 	"export for viewing" write it) into a QElectroTech project with the
-	pages as pictures: the part of "File > Import EPLAN project" that
+	pages as pictures: the part of "File > Import > Import EPLAN project" that
 	needs no Python. With the import program
 	(tools/eplan_import/eplan_zw1/epdz_nach_qet.py) the same archive
 	becomes an editable project instead.
