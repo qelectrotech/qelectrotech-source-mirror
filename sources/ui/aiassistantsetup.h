@@ -60,6 +60,8 @@ namespace AiAssistantSetup
 		QString server;     ///< qet_mcp.py
 		QString python;     ///< the Python to run it with
 		QString qet_binary; ///< this QElectroTech
+		QString appimage;   ///< the AppImage it runs from, empty when none
+		bool appimage_extracted = false; ///< it runs unpacked, without FUSE
 		PythonStatus python_status = PythonStatus::Missing;
 	};
 
@@ -70,6 +72,12 @@ namespace AiAssistantSetup
 		     const QString &application_file,
 		     bool windows,
 		     const ExecutableFinder &find_executable = ExecutableFinder());
+
+	QString appImage(const QString &application_dir,
+			 const QString &appimage,
+			 const QString &appdir);
+	bool isExtractedAppImage(const QString &appdir);
+	bool isTranslocated(const QString &application_dir);
 
 	QString configuration(Client client,
 			      const Paths &paths,

@@ -46,7 +46,15 @@ QJsonObject environment(const AiAssistantSetup::Paths &paths,
 {
 	QJsonObject env;
 	env.insert(QStringLiteral("QET_MCP_WORKSPACE"), QDir::toNativeSeparators(workspace));
-	env.insert(QStringLiteral("QET_BINARY"), QDir::toNativeSeparators(paths.qet_binary));
+	// The server in an AppImage finds the QElectroTech beside it. The path
+	// of this one is in the mounted AppImage and ends with this run.
+	if (paths.appimage.isEmpty())
+		env.insert(QStringLiteral("QET_BINARY"), QDir::toNativeSeparators(paths.qet_binary));
+	// Without FUSE an AppImage unpacks itself instead of being mounted, and
+	// has to be told so at each start. Its runtime leaves the folder there
+	// at exit, so a server that stops takes nothing from an open QET.
+	else if (paths.appimage_extracted)
+		env.insert(QStringLiteral("APPIMAGE_EXTRACT_AND_RUN"), QStringLiteral("1"));
 	if (allow_edit)
 		env.insert(QStringLiteral("QET_ENABLE_SCRIPTING"), QStringLiteral("1"));
 	return env;
@@ -72,11 +80,12 @@ QList<AiAssistantSetup::Client> AiAssistantSetup::clients()
 
 /**
 	@brief AiAssistantSetup::detect
-	Finds the server beside this QElectroTech, in the two places its
+	Finds the server beside this QElectroTech, in the three places its
 	packages put it: <root>/mcp/ beside <root>/bin/ (the Windows installers
-	and portable folder) and <prefix>/share/qelectrotech/mcp/ beside
-	<prefix>/bin/ (make install). On Windows the Python the installer can
-	add is preferred to one on PATH.
+	and portable folder), <prefix>/share/qelectrotech/mcp/ beside
+	<prefix>/bin/ (make install) and Contents/Resources/mcp/ beside
+	Contents/MacOS/ (the macOS application bundle). On Windows the Python
+	the installer can add is preferred to one on PATH.
 	@param application_dir : QCoreApplication::applicationDirPath()
 	@param application_file : QCoreApplication::applicationFilePath()
 	@param windows : true on Windows, where Python is "python", not "python3"
@@ -93,7 +102,8 @@ AiAssistantSetup::Paths AiAssistantSetup::detect(const QString &application_dir,
 	paths.qet_binary = QDir::cleanPath(application_file);
 	paths.server = firstFile({
 		bin.filePath(QStringLiteral("../mcp/qet_mcp.py")),
-		bin.filePath(QStringLiteral("../share/qelectrotech/mcp/qet_mcp.py"))});
+		bin.filePath(QStringLiteral("../share/qelectrotech/mcp/qet_mcp.py")),
+		bin.filePath(QStringLiteral("../Resources/mcp/qet_mcp.py"))});
 
 	paths.python = windows ? QStringLiteral("python") : QStringLiteral("python3");
 	if (windows) {
@@ -125,24 +135,75 @@ AiAssistantSetup::Paths AiAssistantSetup::detect(const QString &application_dir,
 }
 
 /**
+	@brief AiAssistantSetup::appImage
+	An AppImage is mounted in a folder of its own at each start and
+	unmounted at exit, so a path inside it is no use in a configuration:
+	only the AppImage file stays.
+	@param application_dir : QCoreApplication::applicationDirPath()
+	@param appimage : the APPIMAGE variable, the AppImage file
+	@param appdir : the APPDIR variable, the folder it is mounted in
+	@return the AppImage this QElectroTech runs from, or an empty string.
+	Both variables are inherited by what an AppImage starts, so another
+	program's are told apart by the folder.
+*/
+QString AiAssistantSetup::appImage(const QString &application_dir,
+				   const QString &appimage,
+				   const QString &appdir)
+{
+	const QString dir = QFileInfo(application_dir).canonicalFilePath();
+	const QString root = QFileInfo(appdir).canonicalFilePath();
+	if (appimage.isEmpty() || dir.isEmpty() || root.isEmpty()
+	    || !dir.startsWith(root + QLatin1Char('/')))
+		return QString();
+	return firstFile({appimage});
+}
+
+/**
+	@brief AiAssistantSetup::isExtractedAppImage
+	@param appdir : the APPDIR variable
+	@return whether the AppImage was started with --appimage-extract-and-run,
+	which unpacks it in a folder of that name instead of mounting it.
+*/
+bool AiAssistantSetup::isExtractedAppImage(const QString &appdir)
+{
+	return QFileInfo(QDir::cleanPath(appdir)).fileName()
+			.startsWith(QLatin1String("appimage_extracted_"));
+}
+
+/**
+	@brief AiAssistantSetup::isTranslocated
+	macOS starts a downloaded application that was not moved since from a
+	temporary read-only copy, so its paths end with this run.
+	@param application_dir : QCoreApplication::applicationDirPath()
+*/
+bool AiAssistantSetup::isTranslocated(const QString &application_dir)
+{
+	return application_dir.contains(QLatin1String("/AppTranslocation/"));
+}
+
+/**
 	@brief AiAssistantSetup::configuration
 	@return the text to paste into \a client's configuration: JSON for all
 	but Codex CLI, which reads TOML. Windows paths come out with native
-	separators, escaped as each format requires.
+	separators, escaped as each format requires. From an AppImage, the
+	server is started through the AppImage file ("mcp", see its AppRun).
 */
 QString AiAssistantSetup::configuration(Client client,
 					const Paths &paths,
 					const QString &workspace,
 					bool allow_edit)
 {
-	const QString python = QDir::toNativeSeparators(paths.python);
-	const QString server = QDir::toNativeSeparators(paths.server);
+	const bool in_appimage = !paths.appimage.isEmpty();
+	const QString command = QDir::toNativeSeparators(
+				in_appimage ? paths.appimage : paths.python);
+	const QString argument = in_appimage ? QStringLiteral("mcp")
+					     : QDir::toNativeSeparators(paths.server);
 	const QJsonObject env = environment(paths, workspace, allow_edit);
 
 	if (client == Client::CodexCli) {
 		QString text = QStringLiteral("[mcp_servers.qet]\n");
-		text += QStringLiteral("command = ") + toml(python) + QLatin1Char('\n');
-		text += QStringLiteral("args = [") + toml(server) + QStringLiteral("]\n\n");
+		text += QStringLiteral("command = ") + toml(command) + QLatin1Char('\n');
+		text += QStringLiteral("args = [") + toml(argument) + QStringLiteral("]\n\n");
 		text += QStringLiteral("[mcp_servers.qet.env]\n");
 		for (auto it = env.constBegin(); it != env.constEnd(); ++it)
 			text += it.key() + QStringLiteral(" = ") + toml(it.value().toString()) + QLatin1Char('\n');
@@ -152,8 +213,8 @@ QString AiAssistantSetup::configuration(Client client,
 	QJsonObject server_entry;
 	if (client == Client::VsCode || client == Client::Cursor)
 		server_entry.insert(QStringLiteral("type"), QStringLiteral("stdio"));
-	server_entry.insert(QStringLiteral("command"), python);
-	server_entry.insert(QStringLiteral("args"), QJsonArray{server});
+	server_entry.insert(QStringLiteral("command"), command);
+	server_entry.insert(QStringLiteral("args"), QJsonArray{argument});
 	server_entry.insert(QStringLiteral("env"), env);
 
 	// VS Code names the list "servers"; every other client, "mcpServers".

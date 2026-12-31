@@ -56,6 +56,17 @@ AiAssistantDialog::AiAssistantDialog(QWidget *parent) :
 	m_paths = AiAssistantSetup::detect(QCoreApplication::applicationDirPath(),
 					   QCoreApplication::applicationFilePath(),
 					   windows);
+	m_paths.appimage = AiAssistantSetup::appImage(
+				QCoreApplication::applicationDirPath(),
+				qEnvironmentVariable("APPIMAGE"),
+				qEnvironmentVariable("APPDIR"));
+	m_paths.appimage_extracted = AiAssistantSetup::isExtractedAppImage(
+				qEnvironmentVariable("APPDIR"));
+	const bool translocated = AiAssistantSetup::isTranslocated(
+				QCoreApplication::applicationDirPath());
+	// Nothing to copy: the paths would not outlive this run
+	if (translocated)
+		m_paths.server.clear();
 
 	auto *layout = new QVBoxLayout(this);
 
@@ -70,8 +81,11 @@ AiAssistantDialog::AiAssistantDialog(QWidget *parent) :
 	layout->addWidget(intro);
 
 	if (m_paths.server.isEmpty()) {
-		auto *missing = new QLabel(
-			tr("<b>The MCP server is not installed with this version of "
+		auto *missing = new QLabel(translocated
+			? tr("<b>macOS is running QElectroTech from a temporary "
+			     "place.</b> Quit it, move it to the Applications folder "
+			     "with the Finder, then start it from there.")
+			: tr("<b>The MCP server is not installed with this version of "
 			   "QElectroTech.</b> The guide explains how to get it."),
 			this);
 		missing->setWordWrap(true);

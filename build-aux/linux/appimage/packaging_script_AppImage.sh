@@ -114,6 +114,11 @@ cat > "$TOOLS_DIR/AppRun" << 'EOF'
 #!/bin/bash
 DIR="$(dirname "$(readlink -f "$0")")"
 QET_DATA="$DIR/usr/share/qelectrotech"
+# The MCP server for AI assistants (Help > Connect an AI assistant)
+if [ "$1" = "mcp" ]; then
+    export APPDIR="$DIR"
+    exec python3 "$QET_DATA/mcp/qet_mcp.py" "${@:2}"
+fi
 exec "$DIR/usr/bin/qelectrotech" \
      "--common-elements-dir=$QET_DATA/elements/" \
      "--common-tbt-dir=$QET_DATA/titleblocks/" \
@@ -135,7 +140,8 @@ chmod +x linuxdeploy-x86_64.AppImage linuxdeploy-plugin-qt-x86_64.AppImage appim
 export QMAKE
 export LD_LIBRARY_PATH="$QT_LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export APPIMAGE_EXTRACT_AND_RUN=1                    # tools run without FUSE
-export EXTRA_PLATFORM_PLUGINS="libqwayland-generic.so;libqwayland-egl.so"
+# offscreen: the MCP server runs QET without a display
+export EXTRA_PLATFORM_PLUGINS="libqwayland-generic.so;libqwayland-egl.so;libqoffscreen.so"
 
 ./linuxdeploy-x86_64.AppImage \
     --appdir "$APPDIR" \

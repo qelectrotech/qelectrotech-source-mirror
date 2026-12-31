@@ -107,6 +107,7 @@ there it finds that QElectroTech and its element collection by itself:
 |---|---|---|
 | `make install`, Linux distributions | `<prefix>/share/qelectrotech/mcp/qet_mcp.py` | `<prefix>/bin/qelectrotech`, `<prefix>/share/qelectrotech/elements` |
 | Windows installer, MSI, portable folder | `<folder>\mcp\qet_mcp.py` (the "AI assistant (MCP)" component) | `<folder>\bin\QElectroTech.exe`, `<folder>\elements` |
+| AppImage | inside the AppImage: start it with `<file>.AppImage mcp` | the QElectroTech and collection in the AppImage |
 | macOS application bundle | `QElectroTech.app/Contents/Resources/mcp/qet_mcp.py` | `Contents/MacOS/qelectrotech`, `Contents/Resources/elements` |
 
 So a client configuration needs only the path to the server and the
@@ -118,6 +119,13 @@ a Python of their own. Then:
 ```json
 "command": "C:\\Program Files\\QElectroTech\\mcp\\python\\python.exe",
 "args": ["C:\\Program Files\\QElectroTech\\mcp\\qet_mcp.py"]
+```
+
+From an AppImage, the server runs with your own `python3`:
+
+```json
+"command": "/home/me/QElectroTech.AppImage",
+"args": ["mcp"]
 ```
 
 Snap and flatpak install it too. Their QElectroTech is built to run inside

@@ -97,6 +97,82 @@ class TestAiAssistantSetup : public QObject
 			QCOMPARE(p.python, QStringLiteral("python3"));
 		}
 
+		void macBundleIsFound()
+		{
+			QTemporaryDir app;
+			touch(app.filePath(QStringLiteral("Contents/Resources/mcp/qet_mcp.py")));
+			QDir().mkpath(app.filePath(QStringLiteral("Contents/MacOS")));
+			const auto p = AiAssistantSetup::detect(app.filePath(QStringLiteral("Contents/MacOS")),
+				app.filePath(QStringLiteral("Contents/MacOS/qelectrotech")), false);
+			QCOMPARE(p.server, QDir::cleanPath(app.filePath(QStringLiteral("Contents/Resources/mcp/qet_mcp.py"))));
+		}
+
+		void appImageIsItsOwnOnly()
+		{
+			QTemporaryDir tmp;
+			const QString file = tmp.filePath(QStringLiteral("QElectroTech.AppImage"));
+			const QString mount = tmp.filePath(QStringLiteral(".mount_QEl"));
+			const QString bin = mount + QStringLiteral("/usr/bin");
+			touch(file);
+			QDir().mkpath(bin);
+			QDir().mkpath(tmp.filePath(QStringLiteral(".mount_QElOther/usr/bin")));
+			QCOMPARE(AiAssistantSetup::appImage(bin, file, mount), QDir::cleanPath(file));
+			// started from another AppImage's terminal, whose variables it inherits
+			QVERIFY(AiAssistantSetup::appImage(QStringLiteral("/usr/bin"), file, mount).isEmpty());
+			QVERIFY(AiAssistantSetup::appImage(
+				tmp.filePath(QStringLiteral(".mount_QElOther/usr/bin")), file, mount).isEmpty());
+			// an unpacked AppImage, and no AppImage at all
+			QVERIFY(AiAssistantSetup::appImage(bin, QString(), mount).isEmpty());
+			QVERIFY(AiAssistantSetup::appImage(bin, file, QString()).isEmpty());
+			QVERIFY(AiAssistantSetup::appImage(bin, tmp.filePath(QStringLiteral("gone")), mount).isEmpty());
+		}
+
+		void appImageConfigurationNamesNoMountedPath()
+		{
+			AiAssistantSetup::Paths p;
+			p.server = QStringLiteral("/tmp/.mount_QEl/usr/share/qelectrotech/mcp/qet_mcp.py");
+			p.python = QStringLiteral("python3");
+			p.qet_binary = QStringLiteral("/tmp/.mount_QEl/usr/bin/qelectrotech");
+			p.appimage = QStringLiteral("/home/me/QElectroTech.AppImage");
+			for (Client c : AiAssistantSetup::clients()) {
+				const QString text = AiAssistantSetup::configuration(c, p, QStringLiteral("/home/me/d"), true);
+				QVERIFY2(!text.contains(QStringLiteral(".mount_")), qPrintable(text));
+				QVERIFY(text.contains(QStringLiteral("QET_MCP_WORKSPACE")));
+				QVERIFY(text.contains(QStringLiteral("QET_ENABLE_SCRIPTING")));
+			}
+			const QJsonObject e = entry(Client::ClaudeCode, p, false);
+			QCOMPARE(e.value(QStringLiteral("command")).toString(), p.appimage);
+			QCOMPARE(e.value(QStringLiteral("args")).toArray(), QJsonArray{QStringLiteral("mcp")});
+			const QString t = AiAssistantSetup::configuration(Client::CodexCli, p, QStringLiteral("/d"), false);
+			QVERIFY(t.contains(QStringLiteral("command = \"/home/me/QElectroTech.AppImage\"\nargs = [\"mcp\"]")));
+		}
+
+		void extractedAppImageSaysSo()
+		{
+			QVERIFY(AiAssistantSetup::isExtractedAppImage(QStringLiteral("/tmp/appimage_extracted_caef4a")));
+			QVERIFY(AiAssistantSetup::isExtractedAppImage(QStringLiteral("/tmp/appimage_extracted_caef4a/")));
+			QVERIFY(!AiAssistantSetup::isExtractedAppImage(QStringLiteral("/tmp/.mount_QElabc")));
+			QVERIFY(!AiAssistantSetup::isExtractedAppImage(QString()));
+			AiAssistantSetup::Paths p;
+			p.server = p.python = p.qet_binary = QStringLiteral("x");
+			p.appimage = QStringLiteral("/home/me/QElectroTech.AppImage");
+			const QString name = QStringLiteral("APPIMAGE_EXTRACT_AND_RUN");
+			QVERIFY(!AiAssistantSetup::configuration(Client::Cursor, p, QStringLiteral("/d"), false).contains(name));
+			p.appimage_extracted = true;
+			QVERIFY(AiAssistantSetup::configuration(Client::Cursor, p, QStringLiteral("/d"), false).contains(name));
+			// not for an install that is no AppImage
+			p.appimage.clear();
+			QVERIFY(!AiAssistantSetup::configuration(Client::Cursor, p, QStringLiteral("/d"), false).contains(name));
+		}
+
+		void translocatedAppIsRecognised()
+		{
+			QVERIFY(AiAssistantSetup::isTranslocated(QStringLiteral(
+				"/private/var/folders/ab/c/T/AppTranslocation/1234-5678/d/QElectroTech.app/Contents/MacOS")));
+			QVERIFY(!AiAssistantSetup::isTranslocated(QStringLiteral(
+				"/Applications/QElectroTech.app/Contents/MacOS")));
+		}
+
 		void bundledPythonIsFoundWithoutLookingOnPath()
 		{
 			QTemporaryDir root;
