@@ -486,6 +486,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/shortcutbarsettings.h
   ${QET_DIR}/sources/connectionsymbols.cpp
   ${QET_DIR}/sources/connectionsymbols.h
+  ${QET_DIR}/sources/copiedids.cpp
+  ${QET_DIR}/sources/copiedids.h
   ${QET_DIR}/sources/diagramtoolbarsettings.cpp
   ${QET_DIR}/sources/diagramtoolbarsettings.h
   ${QET_DIR}/sources/toolbarsettings.cpp

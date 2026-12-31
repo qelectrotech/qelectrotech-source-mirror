@@ -24,6 +24,7 @@
 #include <QSet>
 #include <QString>
 #include <QStringList>
+#include <QUuid>
 
 class Diagram;
 
@@ -53,7 +54,9 @@ namespace MacroLabels
 	QString withValues(const QString &text,
 					   const QHash<QString, QString> &values);
 	QString placeOf(Diagram *folio);
-	QSet<QString> taken(Diagram *folio, QSet<QString> *typed_with_sign = nullptr);
+	QString placeOf(const QString &plant, const QString &location);
+	QSet<QString> taken(Diagram *folio, QSet<QString> *typed_with_sign = nullptr,
+						const QSet<QUuid> &except = {});
 	QString nextFree(const QString &label, const QString &place, const QSet<QString> &taken);
 	void propose(QList<Field> &fields, Diagram *folio);
 	void apply(QDomElement &diagram, const QList<Field> &fields);

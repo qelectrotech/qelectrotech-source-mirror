@@ -190,6 +190,63 @@ namespace
 		}
 		return best_;
 	}
+
+	/**
+	 * @brief toStripsOfLabels
+	 * @return the command, not done yet, putting each of @a elements_ in
+	 * the strip its label names, made when there is none; null when each
+	 * is in a strip of that name
+	 */
+	std::unique_ptr<QUndoCommand> toStripsOfLabels(
+			QList<TerminalElement *> elements_, QUndoCommand *parent)
+	{
+			//The order they come in at the end of a strip
+		std::sort(elements_.begin(), elements_.end(),
+				  [](TerminalElement *a_, TerminalElement *b_) {
+			static const QCollator collator_ = []() {
+				QCollator c_;
+				c_.setNumericMode(true);
+				return c_;
+			}();
+			const int order_ = collator_.compare(a_->realTerminal()->label(),
+												 b_->realTerminal()->label());
+			return order_ ? order_ < 0 : a_->uuid() < b_->uuid();
+		});
+
+		auto project_ = elements_.first()->diagram()->project();
+		auto command_ = std::make_unique<TerminalsFollowLabelCommand>(project_, parent);
+		for (auto element_ : std::as_const(elements_))
+		{
+			const auto real_ = element_->realTerminal();
+			const auto name_ = TerminalStripAutoImport::stripNameForLabel(real_->label());
+			const auto old_strip_ = real_->parentStrip();
+			if (old_strip_ && old_strip_->name() == name_) {
+				continue;
+			}
+				//A terminal without a place of its own keeps that of its strip,
+				//as long as no strip of the name is elsewhere only
+			const auto place_ = RealTerminal::placeOf(element_);
+			auto plant_ = normalizedPlant(place_.first);
+			auto location_ = normalizedLocation(place_.second);
+			auto strip_ = stripOf(project_, name_, plant_, location_);
+			if (plant_.isEmpty() && location_.isEmpty() && old_strip_)
+			{
+				plant_ = normalizedPlant(old_strip_->installation());
+				location_ = normalizedLocation(old_strip_->location());
+				if (auto near_ = stripOf(project_, name_, plant_, location_)) {
+					strip_ = near_;
+				}
+			}
+			if (!strip_) {
+				strip_ = command_->madeStrip(plant_, location_, name_);
+			}
+			command_->append(real_, strip_);
+		}
+		if (command_->isEmpty()) {
+			return nullptr;
+		}
+		return command_;
+	}
 }
 
 /**
@@ -812,52 +869,30 @@ std::unique_ptr<QUndoCommand> TerminalStripAutoImport::followLabels(
 	if (elements_.isEmpty()) {
 		return nullptr;
 	}
-		//The order they come in at the end of a strip
-	std::sort(elements_.begin(), elements_.end(),
-			  [](TerminalElement *a_, TerminalElement *b_) {
-		static const QCollator collator_ = []() {
-			QCollator c_;
-			c_.setNumericMode(true);
-			return c_;
-		}();
-		const int order_ = collator_.compare(a_->realTerminal()->label(),
-											 b_->realTerminal()->label());
-		return order_ ? order_ < 0 : a_->uuid() < b_->uuid();
-	});
+	return toStripsOfLabels(elements_, nullptr);
+}
 
-	auto project_ = elements_.first()->diagram()->project();
-	auto command_ = std::make_unique<TerminalsFollowLabelCommand>(project_);
-	for (auto element_ : std::as_const(elements_))
+void TerminalStripAutoImport::addToStripsOfLabels(
+		const QList<Element *> &elements, QUndoCommand *parent)
+{
+	QList<TerminalElement *> elements_;
+	for (auto element_ : elements)
 	{
-		const auto real_ = element_->realTerminal();
-		const auto name_ = stripNameForLabel(real_->label());
-		const auto old_strip_ = real_->parentStrip();
-		if (old_strip_ && old_strip_->name() == name_) {
+		auto terminal_ = qobject_cast<TerminalElement *>(element_);
+		if (!terminal_ || !terminal_->diagram() || !terminal_->realTerminal()
+			|| terminal_->realTerminal()->parentStrip()) {
 			continue;
 		}
-			//A terminal without a place of its own keeps that of its strip,
-			//as long as no strip of the name is elsewhere only
-		const auto place_ = RealTerminal::placeOf(element_);
-		auto plant_ = normalizedPlant(place_.first);
-		auto location_ = normalizedLocation(place_.second);
-		auto strip_ = stripOf(project_, name_, plant_, location_);
-		if (plant_.isEmpty() && location_.isEmpty() && old_strip_)
-		{
-			plant_ = normalizedPlant(old_strip_->installation());
-			location_ = normalizedLocation(old_strip_->location());
-			if (auto near_ = stripOf(project_, name_, plant_, location_)) {
-				strip_ = near_;
-			}
+		const auto label_ = terminal_->realTerminal()->label();
+		if (label_.contains(QLatin1Char(':'))
+			&& !stripNameForLabel(label_).isEmpty()) {
+			elements_.append(terminal_);
 		}
-		if (!strip_) {
-			strip_ = command_->madeStrip(plant_, location_, name_);
-		}
-		command_->append(real_, strip_);
 	}
-	if (command_->isEmpty()) {
-		return nullptr;
+	if (!elements_.isEmpty()) {
+			//Its parent has it
+		toStripsOfLabels(elements_, parent).release();
 	}
-	return command_;
 }
 
 void TerminalStripAutoImport::labelsFollowStrip(

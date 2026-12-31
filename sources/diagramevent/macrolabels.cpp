@@ -129,15 +129,17 @@ namespace MacroLabels
 			}
 			return changed ? document.toHtml() : html;
 		}
+	}
 
-			/// The place of a folio or device: =plant+location
-		QString placeOf(const QString &plant, const QString &location)
-		{
-			QString place;
-			if (!plant.isEmpty()) place += QLatin1Char('=') + plant;
-			if (!location.isEmpty()) place += QLatin1Char('+') + location;
-			return place;
-		}
+	/**
+		@return the place of a folio or device: =plant+location
+	*/
+	QString placeOf(const QString &plant, const QString &location)
+	{
+		QString place;
+		if (!plant.isEmpty()) place += QLatin1Char('=') + plant;
+		if (!location.isEmpty()) place += QLatin1Char('+') + location;
+		return place;
 	}
 
 	/**
@@ -293,9 +295,11 @@ namespace MacroLabels
 		@return the designations (=plant+location-label) the devices of
 		@p folio's project hold. A label typed with its sign ("-K1") is
 		the same designation as "K1"; the ones typed so are also put in
-		@p typed_with_sign, without it, when given.
+		@p typed_with_sign, without it, when given. The devices @p except
+		hold none.
 	*/
-	QSet<QString> taken(Diagram *folio, QSet<QString> *typed_with_sign)
+	QSet<QString> taken(Diagram *folio, QSet<QString> *typed_with_sign,
+						const QSet<QUuid> &except)
 	{
 		QSet<QString> taken;
 		if (!folio || !folio->project()) return taken;
@@ -305,7 +309,8 @@ namespace MacroLabels
 			//The ID a contact waits for is free: the device may be this one
 		const QSet<QUuid> waiting = DeviceById::waitingContacts(project);
 		while (query.next()) {
-			if (waiting.contains(QUuid(query.value(3).toString()))) continue;
+			const QUuid uuid(query.value(3).toString());
+			if (waiting.contains(uuid) || except.contains(uuid)) continue;
 			QString label = query.value(0).toString().trimmed();
 			if (label.startsWith(QLatin1Char('-'))) {
 				label.remove(0, 1);

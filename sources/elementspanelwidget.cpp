@@ -17,6 +17,7 @@
 */
 #include "elementspanelwidget.h"
 #include "autoNum/elementautonumschemecommand.h"
+#include "copiedids.h"
 #include "copyfragment.h"
 #include "devicebyid.h"
 #include "diagram.h"
@@ -32,6 +33,10 @@
 #include "ui/foliogroupdialog.h"
 #include <QFileInfo>
 #include <QMessageBox>
+#include <QScopeGuard>
+#include <QUndoStack>
+
+#include <algorithm>
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/dynamicelementtextitem.h"
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
@@ -43,6 +48,7 @@
 #include "qetgraphicsitem/qetshapeitem.h"
 #include "itemgroups.h"
 #include "qetinformation.h"
+#include "utils/qetsettings.h"
 
 /*
 	When the ENABLE_PANEL_WIDGET_DND_CHECKS flag is set, the panel
@@ -698,6 +704,14 @@ void ElementsPanelWidget::duplicateDiagram()
 	bool layout_boxes_left = false;
 	for (Diagram *source_diagram : diagrams_to_duplicate) {
 
+			// The new folio and the terminals of the copy which go in their
+			// strips are one step: undone, the strips let go of them
+		const bool next_ids = QetSettings::copiesGetNextIds();
+		if (next_ids) project->undoStack()->beginMacro(tr("Duplicate a sheet"));
+		const auto end_step = qScopeGuard([project, next_ids]() {
+			if (next_ids) project->undoStack()->endMacro();
+		});
+
 		Diagram *new_diagram = project->addNewDiagram();
 		if (!new_diagram) continue;
 
@@ -758,6 +772,16 @@ void ElementsPanelWidget::duplicateDiagram()
 		const QMap<QString, QVector<Element *>> copy_schemes = autonumber
 				? ElementAutoNumSchemeCommand::pastedSchemes(project, new_elements)
 				: QMap<QString, QVector<Element *>>();
+
+			// The copies which get IDs of their own below, and the wires
+		QList<Element *> renumbered;
+		QList<Conductor *> copied_wires;
+		const auto follows_scheme = [&copy_schemes](Element *elmt) {
+			return std::any_of(copy_schemes.cbegin(), copy_schemes.cend(),
+							   [elmt](const QVector<Element *> &followers) {
+				return followers.contains(elmt);
+			});
+		};
 
 		for (QGraphicsItem *item : new_diagram->items()) {
 			if (Element *elmt = dynamic_cast<Element *>(item)) {
@@ -822,6 +846,9 @@ void ElementsPanelWidget::duplicateDiagram()
 							changed = true;
 						}
 					}
+				}
+				else if (CopiedIds::keepsInformation(elmt) && !follows_scheme(elmt)) {
+					renumbered << elmt;
 				}
 				// Non-slaves: honour the "erase-label-on-copy" preference.
 				else if (erase_labels) {
@@ -893,6 +920,7 @@ void ElementsPanelWidget::duplicateDiagram()
 				// so a duplicated uuid fails and the wire silently disappears
 				// from the wiring list and the per-element wire count.
 				cond->newUuid();
+				copied_wires << cond;
 
 				// Reset conductor labels when "erase-label-on-copy" is
 				// active, matching PasteDiagramCommand::redo() —
@@ -926,6 +954,12 @@ void ElementsPanelWidget::duplicateDiagram()
 					project, copy_schemes, &numbering, source_diagram)) {
 				numbering.redo();
 			}
+		}
+		if (next_ids) {
+			auto *strips = new QUndoCommand();
+			CopiedIds::renumber(new_diagram, renumbered, copied_wires, strips);
+			if (strips->childCount()) project->undoStack()->push(strips);
+			else delete strips;
 		}
 
 			// Groups too: a group of the copy is its own, so selecting it

@@ -431,6 +431,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/terminals_join_strip_of_label", join);
 	}
 
+	bool copiesGetNextIds()
+	{
+		QSettings settings;
+		return settings.value("diagramcommands/copies_get_next_ids", false).toBool();
+	}
+
+	void setCopiesGetNextIds(bool next)
+	{
+		QSettings settings;
+		settings.setValue("diagramcommands/copies_get_next_ids", next);
+	}
+
 	bool terminalLabelNamesStrip()
 	{
 		QSettings settings;

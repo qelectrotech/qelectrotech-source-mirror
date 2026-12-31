@@ -19,6 +19,7 @@
 
 #include "autoconnect.h"
 #include "autoNum/elementautonumschemecommand.h"
+#include "copiedids.h"
 #include "devicebyid.h"
 #include "diagram.h"
 #include "itemgroups.h"
@@ -38,6 +39,7 @@
 #include "textanchor.h"
 #include "qgimanager.h"
 #include "undocommand/linkelementcommand.h"
+#include "utils/qetsettings.h"
 
 namespace {
 /// Is @p element among those the numberings in @p schemes are given to?
@@ -267,6 +269,11 @@ void PasteDiagramCommand::redo()
 			p -> newUuid();
 		}
 
+			//Copies which get IDs of their own, once they have their uuid
+		QList<Element *> renumbered;
+		const bool next_ids = m_autonumber && !m_move && project
+				&& QetSettings::copiesGetNextIds();
+
 		//this is the first paste, we do some actions for the new element
 		for (Element *e : elmts_list)
 		{
@@ -342,10 +349,14 @@ void PasteDiagramCommand::redo()
 				}
 			}
 
+			if (next_ids && CopiedIds::keepsInformation(e)
+				&& !pasted_schemes_has(pasted_schemes, e)) {
+				renumbered << e;
+			}
 			if (!m_move
 				&& settings.value("diagramcommands/erase-label-on-copy", true).toBool())
 			{
-				eraseInformation(diagram, e);
+				if (!renumbered.contains(e)) eraseInformation(diagram, e);
 
 				//Reset the text of conductors, the same way the label/comment/
 				//location above are reset to "" rather than to some other
@@ -405,6 +416,9 @@ void PasteDiagramCommand::redo()
 			}
 			if (!pasted_schemes.isEmpty()) {
 				ElementAutoNumSchemeCommand::numberPasted(project, pasted_schemes, this);
+			}
+			if (next_ids) {
+				CopiedIds::renumber(diagram, renumbered, all_pasted_conductors, this);
 			}
 		}
 

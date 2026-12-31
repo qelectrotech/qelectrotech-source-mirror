@@ -19,6 +19,7 @@
 #define TERMINALSTRIPAUTOIMPORT_H
 
 #include <QHash>
+#include <QList>
 #include <QSharedPointer>
 #include <QString>
 #include <QVector>
@@ -145,6 +146,14 @@ namespace TerminalStripAutoImport
 	 */
 	std::unique_ptr<QUndoCommand> followLabels(
 			const QHash<Element *, QString> &old_labels);
+
+	/**
+	 * @brief addToStripsOfLabels
+	 * As addToStripOfLabel(), for several symbols in one command.
+	 * @param parent : gets the command, not done yet
+	 */
+	void addToStripsOfLabels(const QList<Element *> &elements,
+							 QUndoCommand *parent);
 
 	/**
 	 * @brief labelsFollowStrip

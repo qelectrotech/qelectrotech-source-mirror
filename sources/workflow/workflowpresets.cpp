@@ -75,6 +75,8 @@ namespace {
 			true, false, true, true},
 		{"diagramcommands/autonumber-pasted-elements",
 			true, false, true, true},
+		{"diagramcommands/copies_get_next_ids",
+			false, false, false, true},
 		{"diagrameditor/ask_label_and_part_placing_symbol",
 			false, false, false, true},
 		{"diagrameditor/ask_label_and_part_for_row",

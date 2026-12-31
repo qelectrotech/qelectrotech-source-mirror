@@ -817,6 +817,8 @@ qet_add_app_test(tst_convertposition tst_convertposition.cpp)
 qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
 # A terminal's label and the strip it is in stay the same, with the setting.
 qet_add_app_test(tst_terminallabelstrip tst_terminallabelstrip.cpp)
+# What is copied gets the next free labels and wire numbers, with the setting.
+qet_add_app_test(tst_copiedids tst_copiedids.cpp)
 qet_add_app_test(tst_outsidebox tst_outsidebox.cpp)
 # qet_device_list: one row per reference designation, a contact with its coil.
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)

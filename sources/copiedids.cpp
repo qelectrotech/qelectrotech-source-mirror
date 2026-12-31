@@ -1,0 +1,138 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#include "copiedids.h"
+
+#include "TerminalStrip/terminalstripautoimport.h"
+#include "autoNum/wirenumberpattern.h"
+#include "diagram.h"
+#include "diagramcommands.h"
+#include "diagramevent/macrolabels.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/structureboxitem.h"
+#include "qetinformation.h"
+#include "utils/qetsettings.h"
+
+#include <QCollator>
+#include <QHash>
+#include <QSet>
+#include <QUuid>
+
+#include <algorithm>
+
+namespace
+{
+	QString labelOf(const Element *element)
+	{
+		return element->elementInformations()
+				.value(QETInformation::ELMT_LABEL).toString().trimmed();
+	}
+
+		/// A label worked out from where the symbol is (%F, %l...) is
+		/// right on the copy by itself
+	bool followsItsPlace(const Element *element)
+	{
+		const QString formula = element->elementInformations()
+				.value(QETInformation::ELMT_FORMULA).toString();
+		return formula.contains(QLatin1Char('%'))
+				&& !formula.contains(QLatin1String("%seq"))
+				&& !element->isFreezeLabel();
+	}
+
+	void numberWires(Diagram *folio, const QList<Conductor *> &wires)
+	{
+		const auto pattern = WireNumberPattern::settings(folio->project());
+		if (!pattern.active || wires.isEmpty()) return;
+		for (Conductor *wire : wires) {
+			ConductorProperties properties = wire->properties();
+			properties.text.clear();
+			properties.m_formula.clear();
+			wire->setProperties(properties);
+		}
+		const auto plan = WireNumberPattern::plan(folio->project(), pattern, wires);
+		for (const auto &change : plan.changes) {
+			for (Conductor *wire : change.wires) {
+				ConductorProperties properties = wire->properties();
+				properties.text = change.new_text;
+				properties.m_formula.clear();
+				wire->setProperties(properties);
+			}
+		}
+	}
+}
+
+bool CopiedIds::keepsInformation(const Element *element)
+{
+	if (!QetSettings::copiesGetNextIds()) return false;
+	const QString label = labelOf(element);
+	return (element->linkType() & (Element::Master | Element::Simple | Element::Terminale))
+			&& element->elementData().m_type != ElementData::Thumbnail
+			&& !label.isEmpty() && label != QLatin1String("_");
+}
+
+/**
+	@brief CopiedIds::renumber
+	@param folio : where the copies are
+	@param copies : those which kept their information (keepsInformation()),
+	with their own uuids
+	@param wires : the copied wires
+	@param parent : gets the command, not done yet, which puts the terminals
+	in their strips (QetSettings::terminalsJoinStripOfLabel()); the IDs are
+	given at once, as the copies have never had others
+*/
+void CopiedIds::renumber(Diagram *folio, QList<Element *> copies,
+						 const QList<Conductor *> &wires, QUndoCommand *parent)
+{
+	if (!QetSettings::copiesGetNextIds() || !folio || !folio->project()) return;
+	numberWires(folio, wires);
+	if (copies.isEmpty()) return;
+
+	QCollator collator;
+	collator.setNumericMode(true);
+	std::sort(copies.begin(), copies.end(), [&collator](Element *a, Element *b) {
+		return collator.compare(labelOf(a), labelOf(b)) < 0;
+	});
+	QSet<QUuid> own;
+	for (const Element *copy : std::as_const(copies)) own << copy->uuid();
+	QSet<QString> taken = MacroLabels::taken(folio, nullptr, own);
+
+	QHash<QString, QString> given;
+	for (Element *copy : std::as_const(copies))
+	{
+		if (followsItsPlace(copy)) continue;
+		QString label = labelOf(copy);
+			//The sign is not part of the ID, as for MacroLabels::taken()
+		const QString sign = label.startsWith(QLatin1Char('-'))
+				? QStringLiteral("-") : QString();
+		label.remove(0, sign.size());
+		const auto at = StructureBoxItem::placeOf(copy);
+		const QString place = MacroLabels::placeOf(at.plant.trimmed(), at.location.trimmed());
+		const QString id = place + QLatin1Char('-') + label;
+		if (!given.contains(id)) {
+			given.insert(id, MacroLabels::nextFree(label, place, taken));
+			taken << place + QLatin1Char('-') + given.value(id);
+		}
+		DiagramContext info = copy->elementInformations();
+		info.remove(QETInformation::ELMT_FORMULA);
+		info.addValue(QETInformation::ELMT_LABEL, sign + given.value(id),
+					  info.keyMustShow(QETInformation::ELMT_LABEL));
+		PasteDiagramCommand::setInformation(copy, info);
+	}
+	if (QetSettings::terminalsJoinStripOfLabel())
+		TerminalStripAutoImport::addToStripsOfLabels(copies, parent);
+}
