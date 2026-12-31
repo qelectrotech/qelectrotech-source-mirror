@@ -2902,6 +2902,24 @@ void QETProject::setKeepsWireRoutes(bool keep)
 }
 
 /**
+	@brief QETProject::setTextColors
+	Draw the cable texts and terminal strip labels with @p colors; the
+	folios built so far show them at once.
+*/
+void QETProject::setTextColors(const TextColors &colors)
+{
+	if (colors == m_text_colors)
+		return;
+	m_text_colors = colors;
+	storeSettings();
+	for (Diagram *diagram : builtFolios()) {
+		TerminalStripLabels::refresh(diagram);
+		diagram->update();
+	}
+	setModified(true);
+}
+
+/**
 	@brief QETProject::designationDisplay
 	@return what the label field of a symbol shows: its label only, as
 	before the setting existed; or its IEC 81346 reference designation,
@@ -3433,6 +3451,7 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeWireShapesXml(project_root);
 	writeWireEndsXml(project_root);
 	writeWireRoutesXml(project_root);
+	m_text_colors.toXml(project_root);
 	writeDesignationDisplayXml(project_root);
 	writeDeviceTypeRulesXml(project_root);
 	writeContactIdsXml(project_root);
@@ -4786,6 +4805,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readWireShapesXml(xml_project);
 	readWireEndsXml(xml_project);
 	readWireRoutesXml(xml_project);
+	m_text_colors = TextColors::fromXml(xml_project.documentElement());
 	readDesignationDisplayXml(xml_project);
 	readDeviceTypeRulesXml(xml_project);
 	readContactIdsXml(xml_project);
@@ -7208,6 +7228,7 @@ void QETProject::storeSettings()
 	writeWireShapesXml(root);
 	writeWireEndsXml(root);
 	writeWireRoutesXml(root);
+	m_text_colors.toXml(root);
 	writeDesignationDisplayXml(root);
 	writeDeviceTypeRulesXml(root);
 	writeContactIdsXml(root);

@@ -837,6 +837,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/project/projectpropertieshandler.h
   ${QET_DIR}/sources/project/projectusagetracker.cpp
   ${QET_DIR}/sources/project/projectusagetracker.h
+  ${QET_DIR}/sources/project/textcolors.cpp
+  ${QET_DIR}/sources/project/textcolors.h
 
   ${QET_DIR}/sources/properties/definitionmarkstyle.cpp
   ${QET_DIR}/sources/properties/definitionmarkstyle.h
@@ -1321,6 +1323,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/undocommand/removediagramcommand.h
   ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.cpp
   ${QET_DIR}/sources/undocommand/removeunreconnectedwirescommand.h
+  ${QET_DIR}/sources/undocommand/changetextcolorscommand.cpp
+  ${QET_DIR}/sources/undocommand/changetextcolorscommand.h
   ${QET_DIR}/sources/undocommand/wiresturnatterminalscommand.cpp
   ${QET_DIR}/sources/undocommand/wiresturnatterminalscommand.h
   ${QET_DIR}/sources/undocommand/reportlinkkeycommand.cpp

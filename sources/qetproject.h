@@ -24,6 +24,7 @@
 #include "ElementsCollection/elementslocation.h"
 #include "NameList/nameslist.h"
 #include "project/projectpropertieshandler.h"
+#include "project/textcolors.h"
 #include "borderproperties.h"
 #include "conductorproperties.h"
 #include "dataBase/projectdatabase.h"
@@ -385,6 +386,10 @@ class QETProject : public QObject
 		void setWiresTurnAtTerminals(bool turn);
 		bool keepsWireRoutes() const;
 		void setKeepsWireRoutes(bool keep);
+			/// The colors of the cable texts and terminal strip labels,
+			/// black unless chosen
+		const TextColors &textColors() const { return m_text_colors; }
+		void setTextColors(const TextColors &colors);
 			/// What the label field of a symbol shows: its label only, or
 			/// its IEC 81346 reference designation, short or full
 		enum class DesignationDisplay {Label, Short, Full};
@@ -981,6 +986,7 @@ class QETProject : public QObject
 			/// Whether a wire someone shaped keeps its corners when one of
 			/// its symbols moves, see keepsWireRoutes()
 		bool m_keep_wire_routes = false;
+		TextColors m_text_colors;
 			/// What the label field of a symbol shows (the label only for
 			/// a project saved without it), see designationDisplay()
 		DesignationDisplay m_designation_display = DesignationDisplay::Label;

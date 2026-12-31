@@ -188,10 +188,13 @@ void TerminalStripLabels::refresh(Diagram *diagram)
 			current = te;
 	}
 
+	const QColor color = diagram->project()
+			? TextColors::shown(diagram->project()->textColors().strip_label)
+			: QColor(Qt::black);
 	for (TerminalElement *te : std::as_const(terminals))
 	{
 		TerminalStrip *strip = te->parentTerminalStrip();
-		te->setStripLabel(strip && first.value(strip) == te ? text(strip) : QString());
+		te->setStripLabel(strip && first.value(strip) == te ? text(strip) : QString(), color);
 		te->setBridgeLine(bridges && strip ? bridgeLine(te, strip, rows.value(strip)) : QLineF());
 	}
 }
