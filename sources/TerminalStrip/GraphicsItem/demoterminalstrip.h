@@ -37,12 +37,17 @@ class DemoTerminalStrip : public AbstractTerminalStripInterface
 			return QStringLiteral("X1");
 		}
 		QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> physicalTerminal() const override;
+			/// Write the example cross-references with @p label, as
+			/// RealTerminal::planXref() does; empty for the usual example
+		void setXrefLabel(const QString &label);
 
 	private:
 		void build();
+		QString xref(int folio, unsigned int column) const;
 
 	private:
 		QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> m_physical_terminal;
+		QString m_xref_label;
 };
 
 } //End namespace TerminalStripDrawer

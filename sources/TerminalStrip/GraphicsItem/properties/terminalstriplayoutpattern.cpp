@@ -241,6 +241,11 @@ QDomElement TerminalStripLayoutPattern::toXml(QDomDocument &document) const
 	element.setAttribute(QStringLiteral("xref_text_y"), m_xref_text_y);
 	element.setAttribute(QStringLiteral("xref_text_orientation"), orientationToString(m_xref_text_orientation));
 	element.setAttribute(QStringLiteral("xref_text_alignment"), static_cast<int>(m_xref_text_alignment));
+		//Only written when it is set, so a project which has none saves
+		//exactly as it did before
+	if (!m_xref_label.isEmpty()) {
+		element.setAttribute(QStringLiteral("xref_label"), m_xref_label);
+	}
 
 	element.setAttribute(QStringLiteral("type_symbol_y"), m_type_symbol_y);
 	element.setAttribute(QStringLiteral("type_symbol_height"), m_type_symbol_height);
@@ -309,6 +314,7 @@ void TerminalStripLayoutPattern::fromXml(const QDomElement &layout_element)
 	m_xref_text_y = realFromXml(layout_element, QStringLiteral("xref_text_y"), m_xref_text_y);
 	m_xref_text_orientation = orientationFromXml(layout_element, QStringLiteral("xref_text_orientation"), m_xref_text_orientation);
 	setXrefTextAlignment(alignmentFromXml(layout_element, QStringLiteral("xref_text_alignment"), m_xref_text_alignment));
+	m_xref_label = layout_element.attribute(QStringLiteral("xref_label"));
 
 	m_type_symbol_y = realFromXml(layout_element, QStringLiteral("type_symbol_y"), m_type_symbol_y);
 	m_type_symbol_height = realFromXml(layout_element, QStringLiteral("type_symbol_height"), m_type_symbol_height);

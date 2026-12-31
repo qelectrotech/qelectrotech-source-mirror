@@ -22,6 +22,13 @@
 #include "terminalstriplayouteditor.h"
 #include "ui_terminalstriplayouteditor.h"
 #include <TerminalStrip/GraphicsItem/properties/terminalstriplayoutpattern.h>
+#include <autoNum/assignvariables.h>
+#include <ui/reportpropertiewidget.h>
+
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QVBoxLayout>
 
 TerminalStripLayoutEditor::TerminalStripLayoutEditor(QSharedPointer<TerminalStripLayoutPattern> layout,
 													 QWidget *parent) :
@@ -292,6 +299,7 @@ void TerminalStripLayoutEditor::updateUi()
 
 	ui->m_xref_y_sb->setValue(data->m_xref_text_y);
 	ui->m_xref_height_sb->setValue(data->m_xref_text_height);
+	m_preview_strip_item.m_strip->setXrefLabel(data->m_xref_label);
 
 	ui->m_type_symbol_y_sb->setValue(data->m_type_symbol_y);
 	ui->m_type_symbol_height_sb->setValue(data->m_type_symbol_height);
@@ -320,4 +328,57 @@ void TerminalStripLayoutEditor::on_m_display_preview_help_clicked(bool checked)
 {
 	m_preview_strip_item.m_drawer.setPreviewDraw(checked);
 	m_preview_strip_item.update();
+}
+
+/**
+ * @brief TerminalStripLayoutEditor::on_m_xref_label_pb_clicked
+ * Ask how the cross-references of the plan are written, the way it is
+ * asked for the sheet references
+ */
+void TerminalStripLayoutEditor::on_m_xref_label_pb_clicked()
+{
+	if (!m_layout) {
+		return;
+	}
+
+	QDialog dialog{this};
+	dialog.setObjectName(QStringLiteral("m_xref_label_dialog"));
+	dialog.setWindowTitle(tr("Cross-reference"));
+
+	auto note = new QLabel{tr("The cross-reference of each terminal, on the "
+							  "terminal plans and in the terminal strip "
+							  "editor. Empty it to get the usual form back, "
+							  "such as 3-B2."), &dialog};
+	note->setWordWrap(true);
+		//Without a label of its own the project follows the usual form:
+		//that is what is shown, and what stays when it is left as it is
+	const QString usual = autonum::AssignVariables::genericXrefLabel();
+	auto label_widget = new ReportPropertieWidget{
+			m_layout->m_xref_label.isEmpty() ? usual : m_layout->m_xref_label,
+			&dialog};
+	label_widget->setTitle(tr("Cross-reference"));
+	auto buttons = new QDialogButtonBox{
+			QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog};
+	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+	auto layout = new QVBoxLayout{&dialog};
+	layout->addWidget(note);
+	layout->addWidget(label_widget);
+	layout->addWidget(buttons);
+
+	if (dialog.exec() != QDialog::Accepted) {
+		return;
+	}
+	QString label = label_widget->ReportProperties().trimmed();
+	if (label == usual) {
+		label.clear();
+	}
+	if (label == m_layout->m_xref_label) {
+		return;
+	}
+	m_layout->m_xref_label = label;
+	updateUi();
+	m_preview_strip_item.update();
+	emit layoutEdited();
 }

@@ -21,11 +21,13 @@
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "TerminalStrip/connectorpinplan.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
+#include "autoNum/assignvariables.h"
 #include "devicetype/devicetypecheck.h"
 #include "diagram.h"
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
 #include "factory/elementfactory.h"
+#include "project/projectpropertieshandler.h"
 #include "qetapp.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
@@ -251,6 +253,38 @@ private slots:
 		item->setDevice(head);
 		QVERIFY(item->boundingRect().width() > 0);
 		QCOMPARE(item->device().data(), head);
+	}
+
+		//The label set for the terminal plans is for these plans too, and
+		//the folio is left out of it on the folio of the pin only
+	void theCrossReferencesFollowTheLabelOfTheProject()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		Diagram *other = project.addNewDiagram();
+		QVERIFY(defineAll(&project));
+		project.setDeviceType(plugType());
+		Element *head = plug(folio, QStringLiteral("PLUG-6"), {QStringLiteral("C1")});
+		QVERIFY(head);
+		auto *here = new TerminalStripItem();
+		auto *there = new TerminalStripItem();
+		folio->addItem(here);
+		other->addItem(there);
+		const TerminalStripDrawer::DevicePinPlanStrip on_folio(head, here);
+		const TerminalStripDrawer::DevicePinPlanStrip on_other(head, there);
+		const auto xref = [](const TerminalStripDrawer::DevicePinPlanStrip &plan, int row) {
+			return plan.physicalTerminal().at(row)->realTerminals().first()->xref();
+		};
+		const QString cell = folio->convertPosition(head->scenePos()).toString();
+		QCOMPARE(xref(on_folio, 0), autonum::AssignVariables::genericXref(head));
+
+		project.projectPropertiesHandler().terminalStripLayoutHandler()
+				.defaultLayout()->m_xref_label = QStringLiteral("/%sf.%l%c");
+		QCOMPARE(xref(on_folio, 0), QStringLiteral("/.") + cell);
+		QCOMPARE(xref(on_other, 0), QStringLiteral("/%1.%2")
+				 .arg(folio->folioIndex() + 1).arg(cell));
+			//C2 is drawn nowhere
+		QCOMPARE(xref(on_folio, 5), QStringLiteral("Spare"));
 	}
 
 	void aDeviceWithAnOrdinaryTypeIsNoConnector()
