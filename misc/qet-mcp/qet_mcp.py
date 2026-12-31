@@ -3110,6 +3110,18 @@ def _index_cache_root(root: Path) -> str:
     return str(root)
 
 
+def _index_cache_image(root: Path) -> list:
+    """Size and time of the AppImage a cache is named after: a new version
+    under the same name may hold as many symbols, with the same dates."""
+    if _index_cache_root(root) == str(root):
+        return []
+    try:
+        st = os.stat(os.environ["APPIMAGE"])
+    except (OSError, ValueError):
+        return []
+    return [st.st_size, st.st_mtime_ns]
+
+
 def _index_cache_file(root: Path) -> Path:
     """Where the parsed index of one collection is kept between runs."""
     base = os.environ.get("QET_MCP_CACHE_DIR") or os.path.join(
@@ -3147,7 +3159,8 @@ def _load_index_cache(root: Path, sig, prefix: str) -> list | None:
     except (OSError, ValueError):
         return None
     if (data.get("format") != _INDEX_CACHE_FORMAT or data.get("root") != _index_cache_root(root)
-            or data.get("prefix") != prefix or tuple(data.get("sig") or ()) != tuple(sig)):
+            or data.get("prefix") != prefix or tuple(data.get("sig") or ()) != tuple(sig)
+            or (data.get("image") or []) != _index_cache_image(root)):
         return None
     items = data.get("items") or []
     for it in items:
@@ -3166,7 +3179,7 @@ def _save_index_cache(root: Path, sig, prefix: str, items: list) -> None:
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps({
             "format": _INDEX_CACHE_FORMAT, "root": _index_cache_root(root), "prefix": prefix,
-            "sig": list(sig),
+            "sig": list(sig), "image": _index_cache_image(root),
             "items": [dict(it, haystack=sorted(it["haystack"])) for it in items]}),
             encoding="utf-8")
         os.replace(tmp, path)

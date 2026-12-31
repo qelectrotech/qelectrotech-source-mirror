@@ -5599,6 +5599,24 @@ class ElementIndexCache(unittest.TestCase):
                 self.assertEqual(found[-1][0]["file"], str(root / "a.elmt"))
             self.assertEqual(len(list((tmp / "cache").iterdir())), 1)
 
+    def test_new_appimage_under_the_old_name_makes_a_new_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp).resolve()
+            image = tmp / "Q.AppImage"
+            env = {"QET_MCP_CACHE_DIR": str(tmp / "cache"), "APPIMAGE": str(image),
+                   "QET_MCP_INFO_FILE": str(tmp / "none.json")}
+            for mount, name in (("mount_a", "Relay"), ("mount_b", "Motor")):
+                image.write_text(mount + name * len(mount + name))
+                os.utime(image, (len(name) + ord(name[0]),) * 2)
+                root = tmp / mount / "elements"
+                root.mkdir(parents=True)
+                (root / "a.elmt").write_text(
+                    f'<definition><names><name lang="en">{name}</name></names></definition>')
+                os.utime(root / "a.elmt", (1000, 1000))
+                with mock.patch.dict(os.environ, dict(env, APPDIR=str(tmp / mount))), \
+                        mock.patch.dict(m._ELEMENT_INDEX, clear=True):
+                    self.assertEqual(m._index_collection(root)[0]["name"], name)
+
     @unittest.skipUnless(sys.platform.startswith("linux"), "names that are not UTF-8")
     def test_appimage_in_a_folder_whose_name_is_not_utf8(self):
         with tempfile.TemporaryDirectory() as tmp:
