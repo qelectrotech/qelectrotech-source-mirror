@@ -529,12 +529,18 @@ QPointF AddTerminalStripItemDialog::placementPos(Diagram *folio, const QRectF &b
 
 	if (QetSettings::stripPlanKeptOnSheet())
 	{
-		QRectF sheet_{room_.adjusted(placement_gap, placement_gap,
-									 -placement_gap, -placement_gap)};
+		QRectF sheet_{room_};
 		if (title_below_) {
-			sheet_.setBottom(qMin(sheet_.bottom(),
-								  title_.top() - placement_gap));
+			sheet_.setBottom(title_.top());
 		}
+			//The margin gives way before the plan goes past the edge
+		const auto margin_ = [](qreal left_over) {
+			return left_over < 0 ? placement_gap
+								 : qMin<qreal>(placement_gap, left_over / 2);
+		};
+		const qreal margin_x_{margin_(sheet_.width() - bounding.width())};
+		const qreal margin_y_{margin_(sheet_.height() - bounding.height())};
+		sheet_.adjust(margin_x_, margin_y_, -margin_x_, -margin_y_);
 			//What is too big for the sheet starts at its top left
 		x_ = qMax(qMin(x_, sheet_.right() - bounding.right()),
 				  sheet_.left() - bounding.left());

@@ -1291,6 +1291,10 @@ class tst_terminalstripbreak : public QObject
 		}
 		dialog.m_placement = Qt::AlignCenter;
 		const QPointF at_ = dialog.placementPos(folio_, body_, body_);
+			//Nearly as big as the sheet: the margin gives way
+		const QRectF tight_(-10, -10, room_.width() - 8, room_.height() - 20);
+		QVERIFY(room_.contains(tight_.translated(
+				dialog.placementPos(folio_, body_, tight_))));
 			//Too big: its top left shows
 		const QRectF big_(-10, -10, 5000, 5000);
 		const QRectF shown_ = big_.translated(
