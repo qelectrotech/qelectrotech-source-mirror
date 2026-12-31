@@ -92,6 +92,10 @@ namespace QetSettings
 		// materials lists give another device type. Off by default.
 	bool checkPartsFitDeviceTypes();
 	void setCheckPartsFitDeviceTypes(bool check);
+		// Whether folios of one plant with the same number are looked for in
+		// every project that does not say otherwise. Off by default.
+	bool checkFolioNumbers();
+	void setCheckFolioNumbers(bool check);
 	void setListUnfinishedWhileDrawing(bool list);
 
 		// Whether a new folio takes the group and sub-group of the folio

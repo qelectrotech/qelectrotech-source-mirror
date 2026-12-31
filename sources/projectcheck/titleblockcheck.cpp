@@ -8,6 +8,7 @@
 #include "../qetproject.h"
 #include "../titleblocktemplate.h"
 
+#include <QHash>
 #include <QMap>
 #include <QRegularExpression>
 #include <QSet>
@@ -237,6 +238,46 @@ ProjectCheck::Result TitleBlockCheck::emptyFolios(QETProject *project)
 									   : ProjectCheck::tr("Nothing is drawn on this folio: %1").arg(title);
 		finding.ids << QStringLiteral("folio:") + diagram->uuid().toString(QUuid::WithoutBraces);
 		finding.places << folioPlace(project, diagram, title);
+		result.findings << finding;
+	}
+	return result;
+}
+
+ProjectCheck::Result TitleBlockCheck::sameNumbers(QETProject *project)
+{
+	ProjectCheck::Result result;
+	result.kind = ProjectCheck::Kind::FolioNumbers;
+		// By plant and number, in the order they are met
+	QList<QPair<QString, QString>> order;
+	QHash<QPair<QString, QString>, QList<Diagram *>> folios;
+	for (Diagram *diagram : project->diagrams()) {
+		const BorderTitleBlock &block = diagram->border_and_titleblock;
+		const QString number = block.finalfolio().trimmed();
+		if (number.isEmpty()) continue;
+		const auto key = qMakePair(block.plant().trimmed(), number);
+		if (!folios.contains(key)) order << key;
+		folios[key] << diagram;
+	}
+	for (const auto &key : std::as_const(order)) {
+		const auto same = folios.value(key);
+		if (same.size() < 2) continue;
+		ProjectCheck::Finding finding;
+		finding.text = key.first.isEmpty()
+				//: %1 is the number of a folio
+				? ProjectCheck::tr("%n folio(s) have the number %1", nullptr,
+								   int(same.size())).arg(key.second)
+				//: %1 is the number of a folio, %2 its plant
+				: ProjectCheck::tr("%n folio(s) of the plant %2 have the number %1",
+								   nullptr, int(same.size()))
+						.arg(key.second, key.first);
+		finding.count = int(same.size());
+		finding.ids << QStringLiteral("plant:") + key.first
+					<< QStringLiteral("number:") + key.second;
+		for (Diagram *diagram : same) {
+			finding.ids << QStringLiteral("folio:")
+					+ diagram->uuid().toString(QUuid::WithoutBraces);
+			finding.places << folioPlace(project, diagram, key.second);
+		}
 		result.findings << finding;
 	}
 	return result;

@@ -933,6 +933,18 @@ namespace QetSettings
 		settings.setValue("check_panel/parts_fit_device_types", check);
 	}
 
+	bool checkFolioNumbers()
+	{
+		QSettings settings;
+		return settings.value("check_panel/folio_numbers", false).toBool();
+	}
+
+	void setCheckFolioNumbers(bool check)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/folio_numbers", check);
+	}
+
 	bool listUnfinishedWhileDrawing()
 	{
 		QSettings settings;

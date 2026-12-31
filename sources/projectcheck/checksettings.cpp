@@ -256,9 +256,11 @@ DiagramContext CheckSettings::withRulesOff(DiagramContext properties,
 			// The default of a check of the millimetre scale changes with
 			// the scale: a choice already stored for it stays while it
 			// holds, so a check switched off in millimetres is still off
-			// after a visit to pixels
+			// after a visit to pixels. So does that of the folio numbers,
+			// with the setting
 		const QString id = ProjectCheck::id(kind);
-		const bool kept = ProjectCheck::onlyForScale(kind)
+		const bool kept = (ProjectCheck::onlyForScale(kind)
+						   || kind == ProjectCheck::Kind::FolioNumbers)
 				&& (enabled ? stored_on : stored_off).contains(id);
 		if (enabled == ruleDefaultOn(properties, kind) && !kept) continue;
 		(enabled ? on_ids : off_ids) << id;

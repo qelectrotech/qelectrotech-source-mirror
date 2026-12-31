@@ -105,6 +105,8 @@ namespace {
 			false, false, false, true},
 		{"check_panel/parts_fit_device_types",
 			false, false, false, true},
+		{"check_panel/folio_numbers",
+			false, false, false, true},
 		{"duplicate_labels/by_designation",
 			false, false, true, false},
 		{"diagrameditor/folios_listed_by_group",

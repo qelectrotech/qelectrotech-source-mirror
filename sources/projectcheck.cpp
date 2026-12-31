@@ -148,7 +148,8 @@ QList<ProjectCheck::Kind> ProjectCheck::kinds()
 			Kind::CableCoreColors, Kind::SeveralNumbers,
 			Kind::PlcAddressTwice, Kind::TitleFieldsEmpty,
 			Kind::TitleFieldsDiffer, Kind::EmptyFolios,
-			Kind::MotorCircuits};
+			Kind::MotorCircuits,
+			Kind::FolioNumbers};
 }
 
 QString ProjectCheck::title(Kind kind)
@@ -188,6 +189,7 @@ QString ProjectCheck::title(Kind kind)
 		case Kind::TitleFieldsDiffer: return tr("Title block fields that differ");
 		case Kind::EmptyFolios: return tr("Empty folios");
 		case Kind::MotorCircuits: return tr("Motors without protection or control");
+		case Kind::FolioNumbers: return tr("Folio numbers used twice");
 	}
 	return QString();
 }
@@ -372,6 +374,12 @@ QString ProjectCheck::toolTip(Kind kind)
 					  "are followed through strip terminals and linked folio reports. "
 					  "Read from the names of the symbols and their folder in the "
 					  "collection. Off until it is switched on in Project properties.");
+		case Kind::FolioNumbers:
+			return tr("Several folios of one plant (=) with the same number in "
+					  "their title blocks, even in different locations. Folios "
+					  "with no number are not listed. Off until it is switched "
+					  "on in Project properties, or for every project in the "
+					  "settings.");
 	}
 	return QString();
 }
@@ -439,7 +447,9 @@ bool ProjectCheck::offByDefault(Kind kind)
 			|| kind == Kind::CableCoreColors || kind == Kind::SeveralNumbers
 			|| kind == Kind::PlcAddressTwice || kind == Kind::TitleFieldsEmpty
 			|| kind == Kind::TitleFieldsDiffer || kind == Kind::EmptyFolios
-			|| kind == Kind::MotorCircuits;
+			|| kind == Kind::MotorCircuits
+			|| (kind == Kind::FolioNumbers
+				&& !QetSettings::checkFolioNumbers());
 }
 
 ProjectCheck::Place ProjectCheck::itemPlace(QETProject *project, QGraphicsObject *item,
@@ -490,6 +500,7 @@ ProjectCheck::Result ProjectCheck::run(QETProject *project, Kind kind)
 		case Kind::TitleFieldsDiffer: return TitleBlockCheck::differentFields(project);
 		case Kind::EmptyFolios: return TitleBlockCheck::emptyFolios(project);
 		case Kind::MotorCircuits: return CircuitCheck::motors(project);
+		case Kind::FolioNumbers: return TitleBlockCheck::sameNumbers(project);
 	}
 	return Result();
 }

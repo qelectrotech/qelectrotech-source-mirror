@@ -90,7 +90,8 @@ class ProjectCheck
 			TitleFieldsEmpty,  ///< title block fields left empty (TitleBlockCheck)
 			TitleFieldsDiffer, ///< title block fields that say different things
 			EmptyFolios,       ///< folios with nothing drawn on them
-			MotorCircuits      ///< motors with no protective device, or nothing to switch them
+			MotorCircuits,     ///< motors with no protective device, or nothing to switch them
+			FolioNumbers       ///< several folios with one number
 		};
 		Q_ENUM(Kind)
 

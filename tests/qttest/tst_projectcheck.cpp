@@ -622,7 +622,8 @@ class tst_projectcheck : public QObject
 					// These show a folio, not something on it
 				const bool of_folios = kind == ProjectCheck::Kind::TitleFieldsEmpty
 						|| kind == ProjectCheck::Kind::TitleFieldsDiffer
-						|| kind == ProjectCheck::Kind::EmptyFolios;
+						|| kind == ProjectCheck::Kind::EmptyFolios
+						|| kind == ProjectCheck::Kind::FolioNumbers;
 				for (const auto &finding : result.findings) {
 					QVERIFY(!finding.text.isEmpty());
 					for (const auto &place : finding.places)

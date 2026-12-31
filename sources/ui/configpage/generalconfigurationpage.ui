@@ -1169,6 +1169,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_folio_numbers_cb">
+            <property name="text">
+             <string>Check that no two folios of a plant have the same number</string>
+            </property>
+            <property name="toolTip">
+             <string>Project &gt; Check project..., and the check while drawing, list folios of one plant (=) with the same number in their title blocks. A project can still switch the check on or off for itself in Project properties.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_cell_from_drawn_headers_cb">
             <property name="text">
              <string>Count the cell of a position from the drawn headers when the row or column header is hidden</string>
@@ -3035,6 +3045,7 @@
   <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_list_unfinished_cb</tabstop>
   <tabstop>m_parts_fit_types_cb</tabstop>
+  <tabstop>m_folio_numbers_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
   <tabstop>m_wiring_rules_cb</tabstop>

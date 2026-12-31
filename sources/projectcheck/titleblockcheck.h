@@ -72,6 +72,8 @@ namespace TitleBlockCheck
 	ProjectCheck::Result differentFields(QETProject *project);
 		/// The folios with nothing drawn on them. Reads the built folios
 	ProjectCheck::Result emptyFolios(QETProject *project);
+		/// One finding for each number several folios of one plant have
+	ProjectCheck::Result sameNumbers(QETProject *project);
 }
 
 #endif // TITLEBLOCKCHECK_H

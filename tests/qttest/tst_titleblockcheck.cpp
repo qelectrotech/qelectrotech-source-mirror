@@ -25,6 +25,9 @@
 #include "qetgraphicsitem/independenttextitem.h"
 #include "qetproject.h"
 #include "qetresult.h"
+#include "projectcheck/livecheck.h"
+#include "undocommand/changetitleblockcommand.h"
+#include "utils/qetsettings.h"
 #include "titleblock/templatescollection.h"
 #include "titleblockproperties.h"
 #include "ui/checkpaneldockwidget.h"
@@ -43,9 +46,9 @@
 #include <functional>
 
 /**
-	The checks of the title blocks and of empty folios, all three off until
+	The checks of the title blocks and of empty folios, all off until
 	switched on: fields left empty, fields that are not the same on every
-	folio, folios with nothing drawn on them.
+	folio, folios with nothing drawn on them, folios with the same number.
 */
 class tst_titleblockcheck : public QObject
 {
@@ -256,6 +259,79 @@ private slots:
 		QCOMPARE(found.size(), 1);
 		QCOMPARE(found.first().text, QStringLiteral("Nothing is drawn on this folio: Spare"));
 		QCOMPARE(found.first().places.first().diagram, empty->uuid());
+	}
+
+		/// RSWire's rule: a page number is unique within its installation,
+		/// whatever the location. Off without the setting
+	void sameFolioNumbersAreListed()
+	{
+		QETProject project;
+		const auto numbered = [&project](const QString &number, const QString &plant,
+										 const QString &location) {
+			auto *diagram = folio(project, QString(), QString());
+			auto properties = diagram->border_and_titleblock.exportTitleBlock();
+			properties.folio = number;
+			properties.plant = plant;
+			properties.locmach = location;
+			diagram->border_and_titleblock.importTitleBlock(properties);
+			return diagram;
+		};
+		auto *one = numbered(QStringLiteral("5"), QStringLiteral("P1"), QStringLiteral("A"));
+		auto *two = numbered(QStringLiteral("5 "), QStringLiteral("P1"), QStringLiteral("B"));
+		numbered(QStringLiteral("5"), QStringLiteral("P2"), QString());
+		numbered(QStringLiteral("5"), QString(), QString());
+		numbered(QString(), QString(), QString());   // no number is none twice
+		numbered(QString(), QString(), QString());
+		numbered(QStringLiteral("%id"), QString(), QString());
+		auto found = ProjectCheck::run(&project, Kind::FolioNumbers).findings;
+		QCOMPARE(found.size(), 1);
+		QVERIFY2(found.first().text.contains(QStringLiteral("P1"))
+				 && found.first().text.contains(QStringLiteral("5")), qPrintable(found.first().text));
+		QCOMPARE(found.first().places.size(), 2);
+		QCOMPARE(found.first().places.at(0).diagram, one->uuid());
+		QCOMPARE(found.first().places.at(1).diagram, two->uuid());
+			// the number worked out counts, not what was typed: 7 is taken
+		numbered(QStringLiteral("7"), QString(), QString());
+		QCOMPARE(ProjectCheck::run(&project, Kind::FolioNumbers).findings.size(), 2);
+
+		QetSettings::setCheckFolioNumbers(false);
+		QVERIFY(!CheckSettings::ruleEnabled(&project, Kind::FolioNumbers));
+		QetSettings::setCheckFolioNumbers(true);
+		QVERIFY(CheckSettings::ruleEnabled(&project, Kind::FolioNumbers));
+			// a project switched off for itself stays off, whoever edits it
+		CheckSettings::setRuleEnabled(&project, Kind::FolioNumbers, false);
+		QetSettings::setCheckFolioNumbers(false);
+		CheckSettings::setRuleEnabled(&project, Kind::EmptyFolios, true);
+		QetSettings::setCheckFolioNumbers(true);
+		QVERIFY(!CheckSettings::ruleEnabled(&project, Kind::FolioNumbers));
+		QetSettings::setCheckFolioNumbers(false);
+	}
+
+		/// A second folio 5 is told while drawing, and gone when put right
+	void sameFolioNumberIsToldWhileDrawing()
+	{
+		QetSettings::setCheckFolioNumbers(true);
+		QETProject project;
+		auto *one = folio(project, QString(), QString());
+		auto *two = folio(project, QString(), QString());
+		one->border_and_titleblock.setFolio(QStringLiteral("5"));
+		two->border_and_titleblock.setFolio(QStringLiteral("6"));
+		LiveCheck check(&project);
+		check.setQuietTime(10);
+		check.setActive(true);
+		QTRY_VERIFY(check.isReady());
+		const auto renumber = [two, &project](const QString &number) {
+			const TitleBlockProperties before = two->border_and_titleblock.exportTitleBlock();
+			TitleBlockProperties after = before;
+			after.folio = number;
+			project.undoStack()->push(new ChangeTitleBlockCommand(two, before, after));
+		};
+		renumber(QStringLiteral("5"));
+		QTRY_COMPARE(check.news().size(), 1);
+		QCOMPARE(check.news().first().kind, Kind::FolioNumbers);
+		renumber(QStringLiteral("8"));
+		QTRY_COMPARE(check.news().size(), 0);
+		QetSettings::setCheckFolioNumbers(false);
 	}
 
 		/// The Check panel opens the folio itself
