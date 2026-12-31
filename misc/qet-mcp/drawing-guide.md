@@ -134,8 +134,10 @@ Coordinates are pixels, from the top left; x grows right and y down.
   potential; with `"scope": "wire"` it changes only the wire named.
 - Where a cable prints its core names, hide the texts of just the wires it
   crosses: `displaytext` `false` with `"scope": "wire"`. Without the scope the
-  text goes on the whole potential, through the terminals, inside the panel
-  too.
+  text is hidden on the whole potential, through the terminals, inside the
+  panel too. On a folio with `onetextperfolio` `true` this does nothing: the
+  longest wire of the potential shows the text whatever its own setting. Set
+  it to `false` there, and hide the repeats wire by wire as well.
 - Use the table of the installation's region if it is known, else IEC 60445.
   Put the one used on the notes page. These are summaries: check the edition
   in force, and never guess a colour on an existing installation.
@@ -226,25 +228,30 @@ invent a rating or a part number: write `to be confirmed`.
   the default block and say so.
 - `ISO7200_A4_V1` prints QElectroTech's own logo, `qet@lists.tuxfamily.org`
   and `Qelectrotech.org` on every sheet. Tell the user, and offer to put their
-  own there: `set_title_block_template` takes a whole template as `xml`, with
-  the logo inside it, under a name of its own. Or they do it themselves:
-  right-click the template under the project in the project panel, "Edit this
-  template". Never draw a logo the user did not give. If they do not want them
-  at all, use `template` value `default`: it has no
+  own there. Start from the block itself: once a sheet uses it, the saved
+  project has its XML under `<titleblocktemplates>`. Give it another name,
+  replace the logo and both texts, pass it to `set_title_block_template` as
+  `xml`, then set `template` to the new name on every sheet. Or they do it
+  themselves: right-click the template under the project in the project panel,
+  "Edit this template". Never make up a logo. If they do not want them at all,
+  use `template` value `default`: it has no
   logo, but no owner, drawing number, status or approval either.
 - It should state: title, owner, drawing number, drawn / checked / approved,
   revision, status, date, and sheet n of m. Repeat it on every sheet.
 - `set_folio` sets title, author, file name, plant, location, revision index
-  and folio. It cannot set the fields below. Tell the user which are open and
-  where to fill them in:
-  - owner, drawing number, type, status and approved by: Project properties >
-    General > Document (ISO 7200), as "Legal owner", "Document number",
-    "Document type", "Document status" and "Approved by";
-  - the date: Sheet properties, on every sheet.
+  and folio as `property`, and the block's other fields as `custom`, on each
+  sheet: `{"owner": "...", "code": "...", "type": "...", "status": "...",
+  "approval": "..."}`. `code` is the drawing number. Only fill in what the user
+  told you. To set these once for all sheets, the user has Project properties >
+  General > Document (ISO 7200), as "Legal owner", "Document number", "Document
+  type", "Document status" and "Approved by"; a value on a sheet wins over it.
+- `set_folio` cannot set the date. Ask the user to fill it in under Sheet
+  properties, on every sheet.
 - `ISO7200_A4_V1` has no field for checked: put it on the notes page. Its
   revision cell shows a custom property `rev`, not the revision index: set it
-  on every sheet with `set_folio` `custom` `{"rev": "0"}`. The fields of a
-  template of the user's own are filled the same way.
+  on every sheet with `custom` `{"rev": "0"}` for a first issue. On an existing
+  drawing keep the revision that is there. The fields of a template of the
+  user's own are filled the same way.
 - Never put a name under checked or approved that the user did not give.
 - Keep a revision history: revision, date, what changed, by whom. If the
   block has no room for it, put it on the notes page. A first issue is

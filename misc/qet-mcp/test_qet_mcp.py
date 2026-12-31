@@ -8779,21 +8779,54 @@ class DrawingGuideIntegration(unittest.TestCase):
         project.write_text(text, encoding="utf-8")
         return str(project)
 
-    def test_the_revision_cell_shows_what_the_guide_sets(self):
+    def drawn(self, project, name):
+        """The folios as QElectroTech draws them, as SVG text."""
+        out = Path(project).parent / f"svg-{name}"
+        out.mkdir()
+        r = m.tool_export(BINARY, project, "svg", str(out))
+        self.assertTrue(r["ok"], r)
+        return "".join(f.read_text(encoding="utf-8") for f in out.rglob("*.svg"))
+
+    def test_the_block_shows_the_fields_the_guide_sets(self):
+        guide = m.tool_drawing_guide("Title block")["guide"]
+        fields = {key: f"QX{n}" for n, key in enumerate(
+            ("owner", "code", "type", "status", "approval", "rev"))}
+        for key in fields:
+            self.assertIn(f'"{key}": "', guide)
+        use = {"op": "set_folio", "folio": 0, "property": "template", "value": "ISO7200_A4_V1"}
+        fill = {"op": "set_folio", "folio": 0, "custom": fields}
         project = self.with_iso_block()
-        ops = [{"op": "set_folio", "folio": 0, "property": "template",
-                "value": "ISO7200_A4_V1"},
-               {"op": "set_folio", "folio": 0, "custom": {"rev": "REV7"}}]
-        for name, wanted, some in (("without", ops[:1], False), ("with", ops, True)):
-            with self.subTest(rev=name):
-                r = self.sb.edit(project, wanted, out=f"rev{name}.qet")
+        for name, ops, some in (("without", [use], False), ("with", [use, fill], True)):
+            r = self.sb.edit(project, ops, out=f"{name}.qet")
+            self.assertTrue(r["ok"], r.get("hint"))
+            svg = self.drawn(r["output"], name)
+            for key, value in fields.items():
+                with self.subTest(field=key, set=some):
+                    self.assertEqual(value in svg, some)
+
+    def test_hiding_one_wires_text_needs_a_text_on_every_wire(self):
+        """With one text per potential the longest wire shows it whatever its
+        displaytext says, so the guide has that switched off first."""
+        self.assertRegex(" ".join(m.tool_drawing_guide("Wires")["guide"].split()),
+                         "with `onetextperfolio` `true` this does nothing")
+        for one, left in (("true", 1), ("false", 0)):
+            with self.subTest(onetextperfolio=one):
+                ops = [{"op": "set_conductor_default", "folio": 0,
+                        "property": "onetextperfolio", "value": one}]
+                ops += [{"op": "add_element", "id": f"f{k}", "folio": 0, "path": self.FUSE,
+                         "x": 200, "y": y} for k, y in enumerate((100, 200, 500))]
+                ops += [{"op": "add_conductor", "folio": 0, "from": "$f0", "from_terminal": 1,
+                         "to": f"$f{k}", "to_terminal": 0} for k in (1, 2)]
+                r = self.sb.edit(self.sb.new(), ops, out=f"wired-{one}.qet")
                 self.assertTrue(r["ok"], r.get("hint"))
-                out = Path(r["output"]).parent / f"svg{name}"
-                out.mkdir()
-                e = m.tool_export(BINARY, r["output"], "svg", str(out))
-                self.assertTrue(e["ok"], e)
-                drawn = "".join(f.read_text(encoding="utf-8") for f in out.rglob("*.svg"))
-                self.assertEqual("REV7" in drawn, some)
+                wires = [w["uuid"] for w in m.tool_conductors(r["output"])["conductors"]]
+                ops = [{"op": "set_conductor", "folio": 0, "conductor": wires[0],
+                        "property": "num", "value": "QX7"}]
+                ops += [{"op": "set_conductor", "folio": 0, "conductor": w, "scope": "wire",
+                         "property": "displaytext", "value": "false"} for w in wires]
+                r = self.sb.edit(r["output"], ops, out=f"hidden-{one}.qet")
+                self.assertTrue(r["ok"], r.get("hint"))
+                self.assertEqual(self.drawn(r["output"], one).count("QX7"), left)
 
     def test_the_drawing_area_ends_where_the_guide_says(self):
         rows = re.findall(r"^\| (.+?) \| \((\d+), (\d+)\) \| \((\d+), (\d+)\) \|$",
