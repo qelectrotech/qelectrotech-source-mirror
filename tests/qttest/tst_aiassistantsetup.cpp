@@ -143,10 +143,12 @@ class TestAiAssistantSetup : public QObject
 				QVERIFY(text.contains(QStringLiteral("QET_ENABLE_SCRIPTING")));
 			}
 			const QJsonObject e = entry(Client::ClaudeCode, p, false);
-			QCOMPARE(e.value(QStringLiteral("command")).toString(), p.appimage);
+			const QString file = QDir::toNativeSeparators(p.appimage);
+			QCOMPARE(e.value(QStringLiteral("command")).toString(), file);
 			QCOMPARE(e.value(QStringLiteral("args")).toArray(), QJsonArray{QStringLiteral("mcp")});
 			const QString t = AiAssistantSetup::configuration(Client::CodexCli, p, QStringLiteral("/d"), false);
-			QVERIFY(t.contains(QStringLiteral("command = \"/home/me/QElectroTech.AppImage\"\nargs = [\"mcp\"]")));
+			QVERIFY(t.contains(QStringLiteral("command = \"%1\"\nargs = [\"mcp\"]")
+				.arg(QString(file).replace(QLatin1Char('\\'), QLatin1String("\\\\")))));
 		}
 
 		void extractedAppImageSaysSo()
