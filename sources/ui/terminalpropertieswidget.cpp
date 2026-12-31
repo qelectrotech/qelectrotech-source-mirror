@@ -334,8 +334,12 @@ QUndoCommand *TerminalPropertiesWidget::associatedUndo() const
 			if (strip) {
 					//Its stage first: joining the terminals with the same
 					//label (issue #2136) joins those of one stage only
-				new ChangeTerminalLevel(nullptr, real_terminal, wanted_, macro);
-				new AddTerminalToStripCommand(real_terminal, strip, macro);
+				auto *level = new ChangeTerminalLevel(nullptr, real_terminal, wanted_, macro);
+				auto *add = new AddTerminalToStripCommand(real_terminal, strip, macro);
+					//Asked at the stage it is about to have
+				level->redo();
+				add->askForNumbers(const_cast<TerminalPropertiesWidget *>(this));
+				level->undo();
 			}
 		}
 

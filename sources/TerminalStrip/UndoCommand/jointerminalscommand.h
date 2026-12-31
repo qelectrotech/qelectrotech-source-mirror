@@ -51,9 +51,12 @@ class JoinTerminalsCommand : public QUndoCommand
 		void redo() override;
 
 			///Push onto @p stack one join for every label two or more
-			///terminals of @p strip share (TerminalStrip::sameLabelJoins())
+			///terminals of @p strip share (TerminalStrip::sameLabelJoins()).
+			///When joined terminals are one circuit, ask which wire number
+			///each keeps; one whose question is cancelled is not joined
 			///@return the number of terminals joined
-		static int pushSameLabelJoins(TerminalStrip *strip, QUndoStack *stack);
+		static int pushSameLabelJoins(TerminalStrip *strip, QUndoStack *stack,
+									  QWidget *widget = nullptr);
 
 	private:
 		QPointer<TerminalStrip> m_strip;

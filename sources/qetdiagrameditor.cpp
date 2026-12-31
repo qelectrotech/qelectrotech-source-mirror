@@ -1270,7 +1270,8 @@ void QETDiagramEditor::setUpActions()
 					!on, on));
 			if (on) {
 				for (TerminalStrip *strip : project->terminalStrip()) {
-					JoinTerminalsCommand::pushSameLabelJoins(strip, stack);
+					JoinTerminalsCommand::pushSameLabelJoins(strip, stack,
+							this);
 				}
 			}
 			stack->endMacro();

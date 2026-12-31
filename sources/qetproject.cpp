@@ -3234,10 +3234,22 @@ void QETProject::setJoinedTerminalsOneCircuit(bool one)
 		return;
 	m_joined_terminals_one_circuit = one;
 	storeSettings();
-	for (Diagram *diagram : builtFolios())
-		for (Conductor *wire : diagram->conductors())
-			wire->calculateTextItemPosition();
+	refreshPotentialTexts();
 	setModified(true);
+}
+
+void QETProject::refreshPotentialTexts()
+{
+	m_potential_texts_waiting = false;
+	for (Diagram *diagram : builtFolios()) {
+		if (!diagram->defaultConductorProperties.m_one_text_per_folio)
+			continue;
+		const QList<Conductor *> wires = diagram->conductors();
+		for (Conductor *wire : wires)
+			wire->updateTextVisibility();
+		for (Conductor *wire : wires)
+			wire->calculateTextItemPosition();
+	}
 }
 
 /**
@@ -8023,6 +8035,14 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeColorChanged, &m_data_base, store);
+			//The symbols joined as one terminal may have changed, and with
+			//them what is one potential; once for a run of changes
+		connect(strip, &TerminalStrip::orderChanged, &m_data_base, [this] {
+			if (!m_joined_terminals_one_circuit || m_potential_texts_waiting
+				|| m_state == ProjectParsingRunning) return;
+			m_potential_texts_waiting = true;
+			QTimer::singleShot(0, this, [this] {refreshPotentialTexts();});
+		});
 			//After it: this tells the parts tables to read the database
 		connect(strip, &TerminalStrip::orderChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);

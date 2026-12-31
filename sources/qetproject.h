@@ -607,6 +607,9 @@ class QETProject : public QObject
 		bool joinedTerminalsOneCircuit() const {
 			return m_joined_terminals_one_circuit; }
 		void setJoinedTerminalsOneCircuit(bool one);
+			/// Show again one wire text per potential on the folios that ask
+			/// for it: what is one potential changed without a wire doing so
+		void refreshPotentialTexts();
 		void setAutoElement (bool ae);
 		void autoFolioNumberingNewFolios ();
 		void autoFolioNumberingSelectedFolios(int, int, const QString&);
@@ -1051,6 +1054,7 @@ class QETProject : public QObject
 	bool m_terminals_join_by_label = false;
 	bool m_terminal_sides = false;
 	bool m_joined_terminals_one_circuit = false;
+	bool m_potential_texts_waiting = false;
 		XmlElementCollection *m_elements_collection = nullptr;
 		QTimer m_save_backup_timer,
 			   m_autosave_timer;

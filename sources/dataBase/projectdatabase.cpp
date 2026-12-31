@@ -2253,10 +2253,12 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 			int first = -1;
 			for (const QString &block : blocks) {
 				if (isolating.contains(block)) continue;
-				const auto own = nodes_of.constFind(block);
-				if (own == nodes_of.constEnd()) continue;
-				if (first < 0) first = own->first();
-				for (int a : *own)
+					//One with no wire of its own too: two of these lists
+					//may meet at it
+				if (!nodes_of.contains(block)) node_id({block, QString()});
+				const QList<int> own = nodes_of.value(block);
+				if (first < 0) first = own.first();
+				for (int a : own)
 					join(first, a);
 			}
 		}

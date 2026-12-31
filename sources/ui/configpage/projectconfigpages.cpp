@@ -386,6 +386,11 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	if (m_project -> joinedTerminalsOneCircuit() != m_joined_one_circuit_cb -> isChecked()) {
+		m_project -> setJoinedTerminalsOneCircuit(m_joined_one_circuit_cb -> isChecked());
+		modified_project = true;
+	}
+
 	if (m_project -> terminalSides() != m_terminal_sides_cb -> isChecked()) {
 		m_project -> setTerminalSides(m_terminal_sides_cb -> isChecked());
 		modified_project = true;
@@ -700,6 +705,10 @@ void ProjectMainConfigPage::initWidgets()
 
 	m_bridges_join_cb = new QCheckBox(tr("Bridges join the circuit", "checkbox label"));
 	m_bridges_join_cb -> setToolTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.", "tooltip"));
+
+	m_joined_one_circuit_cb = new QCheckBox(tr("Joined terminals are one circuit", "checkbox label"));
+	m_joined_one_circuit_cb -> setObjectName(QStringLiteral("joinedTerminalsOneCircuit"));
+	m_joined_one_circuit_cb -> setToolTip(tr("Symbols joined as one terminal share one potential: one wire number, and potential-wide edits cross from one to the other.", "tooltip"));
 
 	m_terminal_sides_cb = new QCheckBox(tr("Terminals have an internal and an external side", "checkbox label"));
 	m_terminal_sides_cb -> setObjectName(QStringLiteral("terminalSides"));
@@ -1022,6 +1031,7 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_bridges_join_cb);
+	main_layout0 -> addWidget(m_joined_one_circuit_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_terminal_sides_cb);
@@ -1214,6 +1224,7 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_contacts_follow_id_cb -> setChecked(m_project -> contactsFollowId());
 	chained_reports_cb_ -> setChecked(m_project -> chainedReports());
 	m_bridges_join_cb -> setChecked(m_project -> bridgesJoinPotential());
+	m_joined_one_circuit_cb -> setChecked(m_project -> joinedTerminalsOneCircuit());
 	m_terminal_sides_cb -> setChecked(m_project -> terminalSides());
 	if (m_project -> chainedReportsKey() == QETProject::ReportLinkKey::Function) {
 		chained_key_function_rb_ -> setChecked(true);
@@ -1360,6 +1371,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_contacts_follow_id_cb -> setDisabled(is_read_only);
 	chained_reports_cb_ -> setDisabled(is_read_only);
 	m_bridges_join_cb -> setDisabled(is_read_only);
+	m_joined_one_circuit_cb -> setDisabled(is_read_only);
 	m_terminal_sides_cb -> setDisabled(is_read_only);
 	chained_key_gb_ -> setDisabled(is_read_only || !(chained_reports_cb_ -> isChecked()));
 	terminal_label_gb_ -> setDisabled(is_read_only);

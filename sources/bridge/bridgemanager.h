@@ -314,8 +314,9 @@ class BridgeManager
 				the question a new wire joining two potentials asks -- and
 				say it in @p answer, for giveJoinedNumber().
 				@p joined_terminals: @p blocks are to be joined as one
-				terminal (#2136), not bridged, and the project setting that
-				counts is that joined terminals are one circuit.
+				terminal (#2136), not bridged. They make one potential when
+				the project says joined terminals are one circuit, or over
+				the bridge one of them is in.
 				@return false when the user cancelled: then nothing is to
 				be built at all
 			*/

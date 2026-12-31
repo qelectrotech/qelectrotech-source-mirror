@@ -20,43 +20,125 @@
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/physicalterminal.h>
 #include <TerminalStrip/terminalstrip.h>
+#include <bridge/bridgemanager.h>
 #include <qetproject.h>
 
 /**
- * @brief joinAddedByLabel
+ * @brief labelJoins
+ * @return the terminal of @p strip each of the terminals @p added joins,
+ * and the ones that join it
+ */
+static QVector<QPair<QSharedPointer<RealTerminal>,
+		QVector<QSharedPointer<RealTerminal>>>> labelJoins(
+		const TerminalStrip *strip,
+		const QVector<QSharedPointer<RealTerminal>> &added)
+{
+	auto joins_ = strip->sameLabelJoins();
+	for (auto &join_ : joins_) {
+		join_.second.removeIf([&added](const auto &drawing) {
+			return !added.contains(drawing);
+		});
+	}
+	joins_.removeIf([](const auto &join) {return join.second.isEmpty();});
+	return joins_;
+}
+
+/**
+ * @brief LabelJoin::asksForNumbers
+ * @return true when joining terminals of @p strip by label happens at all
+ * and may make one circuit of wires with different numbers
+ */
+bool LabelJoin::asksForNumbers(const TerminalStrip *strip)
+{
+	const QETProject *project_ = strip ? strip->project() : nullptr;
+	return project_ && project_->terminalsJoinByLabel()
+			&& (project_->joinedTerminalsOneCircuit()
+				|| project_->bridgesJoinPotential());
+}
+
+/**
+ * @brief LabelJoin::ask
+ * Ask which wire number each terminal of @p strip keeps that some of the
+ * terminals @p added, in the strip already, are about to join. One whose
+ * question is cancelled is left out of join(). Each join is done before
+ * the next is asked about, as two of them may meet on one circuit, and
+ * all are undone at the end.
+ */
+void LabelJoin::ask(TerminalStrip *strip,
+					const QVector<QSharedPointer<RealTerminal>> &added,
+					QWidget *widget)
+{
+	const auto before_ = strip->layout();
+	m_refused.clear();
+	m_numbers = QSharedPointer<QUndoCommand>::create();
+	for (const auto &join_ : labelJoins(strip, added))
+	{
+		QList<Element *> symbols_ {join_.first->element()};
+		for (const auto &drawing_ : join_.second) {
+			symbols_ << drawing_->element();
+		}
+		BridgeManager::JoinedNumber number_;
+		if (!BridgeManager::chooseJoinedNumber(strip->project(), symbols_,
+				&number_, widget, true)) {
+			m_refused.append(join_.second);
+			continue;
+		}
+		strip->joinTerminals(join_.first, join_.second);
+		auto *step_ = new QUndoCommand(m_numbers.data());
+		BridgeManager::giveJoinedNumber(number_, step_);
+		step_->redo();
+	}
+	m_numbers->undo();
+	strip->restoreLayout(before_);
+}
+
+/**
+ * @brief LabelJoin::join
  * With "Join terminals with the same label" set for the project, the
  * terminals @p added to @p strip join the terminal of the strip that has
- * their label (issue #2136)
- * @param before : the layout of @p strip before the joins, for the undo
- * @return true when a terminal was joined
+ * their label
  */
-static bool joinAddedByLabel(TerminalStrip *strip,
-							 const QVector<QSharedPointer<RealTerminal>> &added,
-							 TerminalStrip::Layout &before)
+void LabelJoin::join(TerminalStrip *strip,
+					 const QVector<QSharedPointer<RealTerminal>> &added)
 {
+	m_joined = false;
 	if (!strip || !strip->project()
 		|| !strip->project()->terminalsJoinByLabel()) {
-		return false;
+		return;
 	}
 	const auto layout_ = strip->layout();
-	bool joined_ = false;
-	for (const auto &join_ : strip->sameLabelJoins())
+	for (auto &join_ : labelJoins(strip, added))
 	{
-		QVector<QSharedPointer<RealTerminal>> drawings_;
-		for (const auto &drawing_ : join_.second) {
-			if (added.contains(drawing_)) {
-				drawings_.append(drawing_);
-			}
-		}
-		if (!drawings_.isEmpty()
-			&& strip->joinTerminals(join_.first, drawings_)) {
-			joined_ = true;
+		join_.second.removeIf([this](const auto &drawing) {
+			return m_refused.contains(drawing);
+		});
+		if (!join_.second.isEmpty()
+			&& strip->joinTerminals(join_.first, join_.second)) {
+			m_joined = true;
 		}
 	}
-	if (joined_) {
-		before = layout_;
+	if (m_joined) {
+		m_layout = layout_;
+		if (m_numbers) {
+			m_numbers->redo();
+		}
 	}
-	return joined_;
+}
+
+/**
+ * @brief LabelJoin::undo
+ * Undo what join() did
+ */
+void LabelJoin::undo(TerminalStrip *strip)
+{
+	if (!m_joined) {
+		return;
+	}
+	if (m_numbers) {
+		m_numbers->undo();
+	}
+	strip->restoreLayout(m_layout);
+	m_joined = false;
 }
 
 /**
@@ -111,9 +193,7 @@ AddTerminalToStripCommand::~AddTerminalToStripCommand()
 void AddTerminalToStripCommand::undo()
 {
 	if (m_new_strip) {
-		if (m_joined) {
-			m_new_strip->restoreLayout(m_join_layout);
-		}
+		m_label_join.undo(m_new_strip);
 		m_new_strip->removeTerminals(m_terminal);
 	}
 }
@@ -126,9 +206,23 @@ void AddTerminalToStripCommand::redo()
 {
 	if (m_new_strip) {
 		m_new_strip->addTerminals(m_terminal);
-		m_joined = m_join_by_label
-				&& joinAddedByLabel(m_new_strip, m_terminal, m_join_layout);
+		if (m_join_by_label) {
+			m_label_join.join(m_new_strip, m_terminal);
+		}
 	}
+}
+
+void AddTerminalToStripCommand::askForNumbers(QWidget *widget)
+{
+	if (!m_join_by_label || !LabelJoin::asksForNumbers(m_new_strip)) {
+		return;
+	}
+		//In the strip for the time of the question only
+	m_join_by_label = false;
+	redo();
+	m_label_join.ask(m_new_strip, m_terminal, widget);
+	undo();
+	m_join_by_label = true;
 }
 
 /**
@@ -267,9 +361,7 @@ MoveTerminalCommand::MoveTerminalCommand(QVector<QSharedPointer<PhysicalTerminal
 void MoveTerminalCommand::undo()
 {
 	if (m_new_strip) {
-		if (m_joined) {
-			m_new_strip->restoreLayout(m_join_layout);
-		}
+		m_label_join.undo(m_new_strip);
 		m_new_strip->removeTerminals(m_terminal);
 	}
 	if (m_old_strip) {
@@ -284,13 +376,32 @@ void MoveTerminalCommand::redo()
 	}
 	if (m_new_strip) {
 		m_new_strip->addTerminals(m_terminal);
-		QVector<QSharedPointer<RealTerminal>> moved_;
-		for (const auto &physical_ : m_terminal) {
-			moved_.append(physical_->realTerminals());
+		if (m_join_by_label) {
+			m_label_join.join(m_new_strip, movedTerminals());
 		}
-		m_joined = m_join_by_label
-				&& joinAddedByLabel(m_new_strip, moved_, m_join_layout);
 	}
+}
+
+void MoveTerminalCommand::askForNumbers(QWidget *widget)
+{
+	if (!m_join_by_label || !LabelJoin::asksForNumbers(m_new_strip)) {
+		return;
+	}
+		//In the new strip for the time of the question only
+	m_join_by_label = false;
+	redo();
+	m_label_join.ask(m_new_strip, movedTerminals(), widget);
+	undo();
+	m_join_by_label = true;
+}
+
+QVector<QSharedPointer<RealTerminal>> MoveTerminalCommand::movedTerminals() const
+{
+	QVector<QSharedPointer<RealTerminal>> moved_;
+	for (const auto &physical_ : m_terminal) {
+		moved_.append(physical_->realTerminals());
+	}
+	return moved_;
 }
 
 /**
