@@ -137,9 +137,11 @@ Coordinates are pixels, from the top left; x grows right and y down.
   text is hidden on the whole potential, through the terminals, inside the
   panel too. Hide them last: a later `set_conductor` on the whole potential
   gives every wire the look of the wire named, hidden text included.
-- On a folio with `onetextperfolio` `true`, hiding the text of one wire of a
-  potential with several does nothing: the longest wire shows it whatever its
-  own setting. Set it to `false` there, and hide the repeats wire by wire.
+- On a folio with `onetextperfolio` `true`, `displaytext` `false` does nothing
+  to a potential of several wires, with or without the scope: the longest wire
+  shows the text whatever its own setting. Set it to `false` there, and hide
+  the repeats wire by wire in the same edit. It changes the whole sheet: ask
+  first on one you did not draw.
 - Use the table of the installation's region if it is known, else IEC 60445.
   Put the one used on the notes page. These are summaries: check the edition
   in force, and never guess a colour on an existing installation.
@@ -203,7 +205,8 @@ green-yellow.
 - Put a location frame round what is mounted together: `add_location_frame`
   with its `designation` (`+CB` for the control box) and, if useful, a
   `description`. It draws the dash-dot box and writes both inside the top right
-  corner, clear of the lines. Keep the frame's lines off wire texts and
+  corner, clear of the lines, but does not look for symbols there: leave that
+  corner free. Keep the frame's lines off wire texts and
   symbols; only wires that really leave the location cross it.
 
 ## Notes page
@@ -247,7 +250,9 @@ invent a rating or a part number: write `to be confirmed`.
   the user told you. To set the first five once for all sheets, the user has
   Project properties > General > Document (ISO 7200), as "Legal owner",
   "Document number", "Document type", "Document status" and "Approved by"; a
-  value on a sheet wins over it.
+  value on a sheet wins over it. Tell the user which cells are still empty.
+- If an older QElectroTech refuses `custom`, tell the user what to fill in:
+  Sheet properties > Custom, or Project properties as above.
 - `set_folio` cannot set the date. Ask the user to fill it in under Sheet
   properties, on every sheet.
 - `ISO7200_A4_V1` has no field for checked: put it on the notes page. Its

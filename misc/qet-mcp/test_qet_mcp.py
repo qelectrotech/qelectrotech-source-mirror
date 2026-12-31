@@ -8809,7 +8809,7 @@ class DrawingGuideIntegration(unittest.TestCase):
         """With one text per potential the longest wire shows it whatever its
         displaytext says, so the guide has that switched off first."""
         self.assertRegex(" ".join(m.tool_drawing_guide("Wires")["guide"].split()),
-                         "`onetextperfolio` `true`, hiding the text of one wire .* does nothing")
+                         "`onetextperfolio` `true`, `displaytext` `false` does nothing")
         for one, left in (("true", 1), ("false", 0)):
             with self.subTest(onetextperfolio=one):
                 ops = [{"op": "set_conductor_default", "folio": 0,
