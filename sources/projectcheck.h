@@ -150,6 +150,10 @@ class ProjectCheck
 			QList<QUuid> one_of;
 				/// When it matters less or more than severity() of its check
 			std::optional<Severity> severity;
+				/// Whether it is accepted place by place, under the id each
+				/// would have alone: what joins the group later is not.
+				/// The check keeps the accepted places apart from the others
+			bool each_place = false;
 		};
 
 		struct Result {

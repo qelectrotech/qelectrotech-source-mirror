@@ -1274,6 +1274,108 @@ class tst_duplicatelabels : public QObject
 		QCOMPARE(lines(), QList<int>({1, 1, 1, 1}));
 	}
 
+	// K1 in +A1 and K1 in +A2 are two devices, so two lines, whether the
+	// symbol, its structure box or its folio says the place. A contact is
+	// where its device is.
+	void noPartNumberIsOneLinePerPlace()
+	{
+		const bool skip	   = QetSettings::partNumberSkipContacts();
+		const auto restore = qScopeGuard(
+			[skip]() { QetSettings::setPartNumberSkipContacts(skip); });
+		QetSettings::setPartNumberSkipContacts(false);
+		QETProject project;
+		auto*	   first  = project.addNewDiagram();
+		auto*	   second = project.addNewDiagram();
+		auto*	   a	  = symbol(first, "master", "K1");
+		auto*	   b	  = symbol(first, "master", "K1");
+		const auto lines  = [&project]()
+		{
+			QStringList texts;
+			for (const auto& finding :
+				 ProjectCheck::run(&project, ProjectCheck::Kind::NoPartNumber)
+					 .findings)
+				texts << finding.text.section(':', 0, 0)
+						+ QString(" %1").arg(finding.places.size());
+			texts.sort();
+			return texts;
+		};
+		const auto set = [](Element* element, const QString& name,
+							const QString& value)
+		{
+			auto info = element->elementInformations();
+			info.addValue(name, value);
+			element->setElementInformations(info);
+		};
+		QCOMPARE(lines(), QStringList({"K1 2"}));
+		set(a, "location", "A1");
+		set(b, "location", "A2");
+		QCOMPARE(lines(), QStringList({"+A1-K1 1", "+A2-K1 1"}));
+		// One place typed with its sign and without is one place
+		set(b, "location", "+A1");
+		QCOMPARE(lines(), QStringList({"K1 2"}));
+		// So do two plants
+		set(b, "plant", "P2");
+		QCOMPARE(lines(), QStringList({"+A1-K1 1", "=P2+A1-K1 1"}));
+		// The contact is on another folio, with a place of its own
+		auto block	  = second->border_and_titleblock.exportTitleBlock();
+		block.locmach = "A2";
+		second->border_and_titleblock.importTitleBlock(block);
+		auto* contact = symbol(second, "slave");
+		a->linkToElement(contact);
+		QCOMPARE(lines(), QStringList({"+A1-K1 2", "=P2+A1-K1 1"}));
+		// The place of the folio
+		symbol(second, "master", "K1");
+		QCOMPARE(lines(),
+				 QStringList({"+A1-K1 2", "+A2-K1 1", "=P2+A1-K1 1"}));
+	}
+
+	// An accepted strip stays accepted when a terminal is added to it: only
+	// the new one is listed, and taking it back takes back all of them.
+	void noPartNumberAcceptedStripGrows()
+	{
+		const auto kind = ProjectCheck::Kind::NoPartNumber;
+		QETProject project;
+		auto*	   folio = project.addNewDiagram();
+		symbol(folio, "terminal", "X1:1");
+		symbol(folio, "terminal", "X1:2");
+		const auto findings = [&project, kind]()
+		{ return ProjectCheck::run(&project, kind).findings; };
+		// The terminals of the lines accepted, or not
+		const auto count = [&](bool wanted)
+		{
+			const auto accepted = CheckSettings::acceptedFindings(&project);
+			QList<int> places;
+			for (const auto& finding : findings())
+				if (accepted.contains(CheckSettings::findingId(
+						kind, finding, accepted)) == wanted)
+					places << int(finding.places.size());
+			return places;
+		};
+		QCOMPARE(count(false), QList<int>({2}));
+		CheckSettings::acceptFinding(&project, kind, findings().first(), "spare");
+		QCOMPARE(count(false), QList<int>());
+		QCOMPARE(count(true), QList<int>({2}));
+
+		auto* added = symbol(folio, "terminal", "X1:9");
+		QCOMPARE(count(false), QList<int>({1}));
+		QCOMPARE(count(true), QList<int>({2}));
+		for (const auto& finding : findings())
+			if (finding.places.size() == 1)
+				QCOMPARE(finding.places.first().element, added->uuid());
+
+		// Accepted for another reason: its own line keeps its own note
+		for (const auto& finding : findings())
+			if (finding.places.size() == 1)
+				CheckSettings::acceptFinding(&project, kind, finding, "later");
+		QCOMPARE(count(false), QList<int>());
+		QCOMPARE(count(true).size(), 2);
+
+		for (const auto& finding : findings())
+			CheckSettings::unacceptFinding(&project, kind, finding);
+		QCOMPARE(count(false), QList<int>({3}));
+		QVERIFY(CheckSettings::acceptedFindings(&project).isEmpty());
+	}
+
 	// One designation, one device: two unlinked symbols with one label in
 	// one place agree to be one -- a socket drawn on two sheets -- and clash
 	// only when they name different part numbers. Terminal blocks still go

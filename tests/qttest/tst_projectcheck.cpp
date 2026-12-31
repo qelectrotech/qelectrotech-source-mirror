@@ -696,15 +696,31 @@ class tst_projectcheck : public QObject
 					if (panel.checkRow(kind) == root) return kind;
 				return ProjectCheck::Kind::EmptyFolios;
 			};
-			QVERIFY(tree->topLevelItemCount() > 2);
-			QTreeWidgetItem *others = tree->topLevelItem(tree->topLevelItemCount() - 1);
-			QCOMPARE(tree->topLevelItemCount() - 1 + others->childCount(),
+				// One check switched off: there is a row of those not run
+			const auto off = ProjectCheck::Kind::EmptyFolios;
+			QVERIFY(panel.setCheckEnabled(off, false));
+			QVERIFY(tree->topLevelItemCount() > 3);
+			const int listed = tree->topLevelItemCount() - 2;
+				// Last, the checks which found nothing, then those not run
+			QTreeWidgetItem *clear = tree->topLevelItem(listed);
+			QTreeWidgetItem *not_run = tree->topLevelItem(listed + 1);
+			QCOMPARE(listed + clear->childCount() + not_run->childCount(),
 					 int(ProjectCheck::kinds().size()));
-			QVERIFY(!others->isExpanded());
-			for (int i = 0 ; i < others->childCount() ; ++i)
-				QCOMPARE(openRows(others->child(i)), 0);
+			for (QTreeWidgetItem *closed : {clear, not_run}) {
+				QVERIFY(!closed->isExpanded());
+				QVERIFY(closed->childCount() > 0);
+				QVERIFY(closed->text(0).endsWith(QString::number(closed->childCount())));
+				for (int i = 0 ; i < closed->childCount() ; ++i) {
+					QCOMPARE(openRows(closed->child(i)), 0);
+					const auto kind = kindOf(closed->child(i));
+					const bool run = CheckSettings::ruleEnabled(&project, kind)
+							&& ProjectCheck::run(&project, kind).note.isEmpty();
+					QCOMPARE(run, closed == clear);
+				}
+			}
+			QCOMPARE(panel.checkRow(off)->parent(), not_run);
 			int last = -1;
-			for (int i = 0 ; i < tree->topLevelItemCount() - 1 ; ++i) {
+			for (int i = 0 ; i < listed ; ++i) {
 				QTreeWidgetItem *root = tree->topLevelItem(i);
 				QVERIFY(openRows(root) > 0);
 				QVERIFY(!root->isExpanded());
@@ -723,7 +739,7 @@ class tst_projectcheck : public QObject
 			const int count = int(ProjectCheck::run(&project, kind).findings.size());
 			QVERIFY(count > 0);
 			for (int i = 0 ; i < count ; ++i) QVERIFY(panel.setAccepted(root->child(i), true));
-			QCOMPARE(root->parent(), others);
+			QCOMPARE(root->parent(), clear);
 			QCOMPARE(openRows(root), 0);
 			QAction *show = panel.optionsMenu()->findChild<QAction *>(QStringLiteral("checkPanelShowAccepted"));
 			QVERIFY(show);
@@ -731,7 +747,7 @@ class tst_projectcheck : public QObject
 			QVERIFY(!root->parent());
 			QCOMPARE(openRows(root), count);
 			show->setChecked(false);
-			QCOMPARE(root->parent(), others);
+			QCOMPARE(root->parent(), clear);
 			for (int i = 0 ; i < count ; ++i) QVERIFY(panel.setAccepted(root->child(i), false));
 			QCOMPARE(tree->indexOfTopLevelItem(root), 0);
 			QCOMPARE(openRows(root), count);
@@ -743,6 +759,7 @@ class tst_projectcheck : public QObject
 
 			QVERIFY(panel.setCheckEnabled(kind, false));
 			QVERIFY(panel.checkRow(kind)->parent());
+			QCOMPARE(panel.checkRow(kind)->parent(), panel.checkRow(off)->parent());
 			QVERIFY(panel.setCheckEnabled(kind, true));
 			QCOMPARE(tree->indexOfTopLevelItem(panel.checkRow(kind)), 0);
 
