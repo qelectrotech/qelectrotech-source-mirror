@@ -419,6 +419,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/drawn_wire_cut_by_symbols", cut);
 	}
 
+	bool stripTerminalsMovedByHand()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_terminals_moved_by_hand", false).toBool();
+	}
+
+	void setStripTerminalsMovedByHand(bool move)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_terminals_moved_by_hand", move);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

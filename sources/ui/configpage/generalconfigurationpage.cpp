@@ -267,6 +267,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_wires_below_first_cb->setChecked(QetSettings::renumberWiresBelowFirst());
 	ui->m_symbol_turns_cb->setChecked(QetSettings::symbolTurnsToWire());
 	ui->m_drawn_wire_cut_cb->setChecked(QetSettings::drawnWireCutBySymbols());
+	ui->m_strip_move_cb->setChecked(QetSettings::stripTerminalsMovedByHand());
 	ui->m_renumber_devices_cb->setChecked(QetSettings::renumberDevicesByLabel());
 	ui->m_ask_unknown_part_cb->setChecked(QetSettings::askUnknownPart());
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
@@ -765,6 +766,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setRenumberWiresBelowFirst(ui->m_wires_below_first_cb->isChecked());
 	QetSettings::setSymbolTurnsToWire(ui->m_symbol_turns_cb->isChecked());
 	QetSettings::setDrawnWireCutBySymbols(ui->m_drawn_wire_cut_cb->isChecked());
+	QetSettings::setStripTerminalsMovedByHand(ui->m_strip_move_cb->isChecked());
 	QetSettings::setRenumberDevicesByLabel(ui->m_renumber_devices_cb->isChecked());
 	QetSettings::setAskUnknownPart(ui->m_ask_unknown_part_cb->isChecked());
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());

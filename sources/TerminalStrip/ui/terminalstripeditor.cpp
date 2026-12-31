@@ -40,6 +40,7 @@
 #include <qetinformation.h>
 #include <cable/cable.h>
 #include <ui/devicetypechooser.h>
+#include <utils/qetsettings.h>
 
 #include <QApplication>
 #include <QCheckBox>
@@ -128,6 +129,25 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 	m_join_labels_pb->setToolTip(tr(
 			"Proposes to join, in this strip, the terminals that have the same "
 			"label."));
+	m_up_pb = new QPushButton(tr("Move up"), this);
+	m_up_pb->setObjectName(QStringLiteral("stripMoveUp"));
+	m_down_pb = new QPushButton(tr("Move down"), this);
+	m_down_pb->setObjectName(QStringLiteral("stripMoveDown"));
+	m_after_pb = new QPushButton(tr("Move after..."), this);
+	m_after_pb->setObjectName(QStringLiteral("stripMoveAfter"));
+	m_after_pb->setToolTip(tr(
+			"Put the selected terminals together after another terminal of "
+			"the strip."));
+	for (auto *button_ : {m_up_pb, m_down_pb, m_after_pb}) {
+		button_->setVisible(QetSettings::stripTerminalsMovedByHand());
+		button_->setDisabled(true);
+	}
+	connect(m_up_pb, &QPushButton::clicked, this,
+			[this]() {moveSelected(true);});
+	connect(m_down_pb, &QPushButton::clicked, this,
+			[this]() {moveSelected(false);});
+	connect(m_after_pb, &QPushButton::clicked, this,
+			&TerminalStripEditor::moveSelectedAfter);
 	if (
 			auto *grid_ =
 			qobject_cast<QGridLayout *>(
@@ -137,6 +157,11 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 		grid_->addWidget(m_join_pb, row_, 1, 1, 2);
 		grid_->addWidget(m_unjoin_pb, row_ + 1, 1, 1, 2);
 		grid_->addWidget(m_join_labels_pb, row_ + 2, 1, 1, 2);
+		auto *moves_ = new QHBoxLayout();
+		moves_->addWidget(m_up_pb, 1);
+		moves_->addWidget(m_down_pb, 1);
+		grid_->addLayout(moves_, row_ + 3, 1, 1, 2);
+		grid_->addWidget(m_after_pb, row_ + 4, 1, 1, 2);
 	}
 	connect(m_join_labels_pb, &QPushButton::clicked, this,
 			&TerminalStripEditor::joinSameLabels);
@@ -652,6 +677,9 @@ void TerminalStripEditor::selectionChanged()
 		m_join_pb               ->setDisabled(true);
 		m_unjoin_pb             ->setDisabled(true);
 		m_join_labels_pb        ->setDisabled(true);
+		m_up_pb                 ->setDisabled(true);
+		m_down_pb               ->setDisabled(true);
+		m_after_pb              ->setDisabled(true);
 		ui->m_level_sb          ->setDisabled(true);
 		ui->m_type_cb           ->setDisabled(true);
 		ui->m_function_cb       ->setDisabled(true);
@@ -728,6 +756,29 @@ void TerminalStripEditor::selectionChanged()
 						selected_.mid(1)));
 		m_unjoin_pb->setEnabled(editable_ && has_joined_);
 		m_join_labels_pb->setEnabled(editable_);
+	}
+
+		//Enable/disable the moves: there is room that way
+	{
+		const auto chosen_ = selectedTerminals();
+		const auto count_ = m_current_strip
+				? m_current_strip->physicalTerminalCount() : 0;
+		const bool editable_ = m_current_strip && m_project
+				&& !m_project->isReadOnly() && !chosen_.isEmpty()
+				&& chosen_.size() < count_;
+		const auto at_ = [&](int pos) {
+			return chosen_.contains(
+						m_current_strip->physicalTerminal(pos)->uuid());
+		};
+			//All at the end they move to already: nothing to do
+		bool top_ = editable_, bottom_ = editable_;
+		for (int i = 0 ; editable_ && i < chosen_.size() ; ++i) {
+			top_ = top_ && at_(i);
+			bottom_ = bottom_ && at_(count_ - 1 - i);
+		}
+		m_up_pb->setEnabled(editable_ && !top_);
+		m_down_pb->setEnabled(editable_ && !bottom_);
+		m_after_pb->setEnabled(editable_);
 	}
 
 		//Enable/disable level spinbox
@@ -1098,6 +1149,163 @@ void TerminalStripEditor::dropHiddenRowsFromSelection()
 	m_dropping_hidden_rows = true;
 	ui->m_table_widget->selectionModel()->select(hidden_, QItemSelectionModel::Deselect);
 	m_dropping_hidden_rows = false;
+}
+
+/**
+ * @brief TerminalStripEditor::selectedTerminals
+ * @return the uuids of the terminals selected, whole ones with all their
+ * levels, in the order of the strip
+ */
+QList<QUuid> TerminalStripEditor::selectedTerminals() const
+{
+	QList<QUuid> selected_;
+	if (!m_model || !m_current_strip || !ui->m_table_widget->selectionModel()) {
+		return selected_;
+	}
+	const auto data_ = m_model->modelPhysicalTerminalDataForIndex(
+				ui->m_table_widget->selectionModel()->selectedIndexes());
+	for (const auto &phy_ : m_current_strip->physicalTerminal()) {
+		for (const auto &one_ : data_) {
+			if (one_.uuid_ == phy_->uuid() && !selected_.contains(one_.uuid_)) {
+				selected_ << one_.uuid_;
+			}
+		}
+	}
+	return selected_;
+}
+
+/**
+ * @brief TerminalStripEditor::applyPendingEdits
+ * Apply the cells edited in the table and not applied yet: the table is
+ * read again when the order changes, which would drop them.
+ */
+void TerminalStripEditor::applyPendingEdits()
+{
+	if (m_model && !m_model->modifiedmodelRealTerminalData().isEmpty()) {
+		apply();
+	}
+}
+
+/**
+ * @brief TerminalStripEditor::orderTerminals
+ * Put the terminals of the strip in the order @a order, one undo step,
+ * and select @a moved again
+ */
+void TerminalStripEditor::orderTerminals(
+		const QVector<QSharedPointer<PhysicalTerminal>> &order,
+		const QList<QUuid> &moved)
+{
+	if (order != m_current_strip->physicalTerminal()) {
+		m_project->undoStack()->push(
+					new SortTerminalStripCommand(m_current_strip, order));
+	}
+
+	QItemSelection selection_;
+	int first_row_ = -1, row_ = 0;
+	for (const auto &phy_ : m_current_strip->physicalTerminal())
+	{
+		const int levels_ = phy_->realTerminalCount();
+		if (moved.contains(phy_->uuid())) {
+			selection_.select(m_model->index(row_, 0),
+							  m_model->index(row_ + levels_ - 1,
+											 m_model->columnCount() - 1));
+			if (first_row_ < 0) {
+				first_row_ = row_;
+			}
+		}
+		row_ += levels_;
+	}
+	ui->m_table_widget->selectionModel()->select(
+				selection_, QItemSelectionModel::ClearAndSelect);
+	if (first_row_ >= 0) {
+		ui->m_table_widget->scrollTo(
+					m_model->index(first_row_, TerminalStripModel::Label));
+	}
+}
+
+/**
+ * @brief TerminalStripEditor::moveSelected
+ * Move the selected terminals one place up or down in the strip. Those
+ * already at that end stay there and the others close up to them.
+ */
+void TerminalStripEditor::moveSelected(bool up)
+{
+	if (!m_current_strip || !m_project || m_project->isReadOnly()) {
+		return;
+	}
+	const auto moved_ = selectedTerminals();
+	applyPendingEdits();
+	auto order_ = m_current_strip->physicalTerminal();
+	const auto chosen_ = [&](int pos) {
+		return moved_.contains(order_.at(pos)->uuid());
+	};
+	if (up) {
+		for (int i = 1 ; i < order_.size() ; ++i) {
+			if (chosen_(i) && !chosen_(i - 1)) {
+				order_.swapItemsAt(i, i - 1);
+			}
+		}
+	} else {
+		for (int i = int(order_.size()) - 2 ; i >= 0 ; --i) {
+			if (chosen_(i) && !chosen_(i + 1)) {
+				order_.swapItemsAt(i, i + 1);
+			}
+		}
+	}
+	orderTerminals(order_, moved_);
+}
+
+/**
+ * @brief TerminalStripEditor::moveSelectedAfter
+ * Ask for a terminal and put the selected ones after it, together
+ */
+void TerminalStripEditor::moveSelectedAfter()
+{
+	if (!m_current_strip || !m_project || m_project->isReadOnly()) {
+		return;
+	}
+	const auto moved_ = selectedTerminals();
+	applyPendingEdits();
+	QVector<QSharedPointer<PhysicalTerminal>> taken_, order_;
+	for (const auto &phy_ : m_current_strip->physicalTerminal()) {
+		(moved_.contains(phy_->uuid()) ? taken_ : order_) << phy_;
+	}
+	if (taken_.isEmpty() || order_.isEmpty()) {
+		return;
+	}
+
+	QDialog dialog(this);
+	dialog.setWindowTitle(tr("Move terminals"));
+	auto *layout_ = new QFormLayout(&dialog);
+	auto *after_cb = new QComboBox(&dialog);
+	after_cb->setObjectName(QStringLiteral("stripMoveTarget"));
+	after_cb->addItem(tr("(start of the strip)"));
+	for (const auto &phy_ : std::as_const(order_))
+	{
+		QStringList labels_;
+		for (const auto &real_ : phy_->realTerminals()) {
+			labels_ << real_->label();
+		}
+		labels_.removeAll(QString());
+		after_cb->addItem(tr("%1 (position %2)", "label and place of a terminal")
+						  .arg(labels_.join(QStringLiteral(", ")))
+						  .arg(m_current_strip->pos(phy_)));
+	}
+	layout_->addRow(tr("After the terminal:"), after_cb);
+	auto *buttons_ = new QDialogButtonBox(
+				QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+	connect(buttons_, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+	connect(buttons_, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	layout_->addRow(buttons_);
+	if (dialog.exec() != QDialog::Accepted) {
+		return;
+	}
+
+	int at_ = after_cb->currentIndex();
+	for (const auto &phy_ : std::as_const(taken_)) {
+		order_.insert(at_++, phy_);
+	}
+	orderTerminals(order_, moved_);
 }
 
 /**

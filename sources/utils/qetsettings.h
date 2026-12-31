@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether the terminal block manager has buttons that move the
+		// selected terminals within their strip. Off by default.
+	bool stripTerminalsMovedByHand();
+	void setStripTerminalsMovedByHand(bool move);
 		// Whether a wire drawn by hand over a symbol without wires is cut by
 		// it, as one a symbol is placed on. Off by default.
 	bool drawnWireCutBySymbols();

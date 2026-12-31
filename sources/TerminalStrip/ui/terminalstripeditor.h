@@ -22,6 +22,7 @@
 
 #include "terminalstripmodel.h"
 
+class PhysicalTerminal;
 class QPushButton;
 
 namespace Ui {
@@ -79,6 +80,12 @@ class TerminalStripEditor : public QWidget
 		void applyRowFilter();
 		void selectFilteredRows();
 		void dropHiddenRowsFromSelection();
+		QList<QUuid> selectedTerminals() const;
+		void applyPendingEdits();
+		void orderTerminals(const QVector<QSharedPointer<PhysicalTerminal>> &order,
+							const QList<QUuid> &moved);
+		void moveSelected(bool up);
+		void moveSelectedAfter();
 		TerminalStripModel::Column isSingleColumnSelected() const;
 		QPair<TerminalStripModel::Column, QVector<modelRealTerminalData>> singleColumnData() const;
 
@@ -112,6 +119,11 @@ class TerminalStripEditor : public QWidget
 		QPushButton *m_join_pb = nullptr;
 		QPushButton *m_unjoin_pb = nullptr;
 		QPushButton *m_join_labels_pb = nullptr;
+			///Move the selected terminals within the strip
+			///(QetSettings::stripTerminalsMovedByHand())
+		QPushButton *m_up_pb = nullptr;
+		QPushButton *m_down_pb = nullptr;
+		QPushButton *m_after_pb = nullptr;
         QPointer<QETProject> m_project;
 			//The project whose cables this editor follows, which is not
 			//always m_project yet when watchCableChanges() runs again

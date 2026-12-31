@@ -1129,6 +1129,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_move_cb">
+            <property name="text">
+             <string>Move the terminals of a strip by hand in the terminal block manager</string>
+            </property>
+            <property name="toolTip">
+             <string>Move up, Move down and Move after... for the selected terminals. The order is kept with the project and followed by the terminal plan; Automatic position sorts the strip again.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3091,6 +3101,7 @@
   <tabstop>m_wires_below_first_cb</tabstop>
   <tabstop>m_symbol_turns_cb</tabstop>
   <tabstop>m_drawn_wire_cut_cb</tabstop>
+  <tabstop>m_strip_move_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>
