@@ -53,7 +53,6 @@ PotentialTypeToolButton::PotentialTypeToolButton(QETDiagramEditor *editor,
 {
 	setPopupMode(QToolButton::InstantPopup);
 	setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	setToolTip(tr("Potential type of the next conductors drawn"));
 	setStatusTip(tr("Used when the project draws conductors from their "
 		"potential type, chosen on each conductor", "status bar tip"));
 	setMenu(new QMenu(this));
@@ -89,29 +88,55 @@ void PotentialTypeToolButton::updateState()
 		&& project->potentialTypes().mode()
 			== PotentialTypes::Mode::PerWire);
 
-		//As wide as its widest choice, or the buttons after this one
-		//would move each time another is made
-	setIcon(QIcon());
-	setText(tr("None"));
-	int width = sizeHint().width();
-	if (project) {
-		for (const PotentialType &type : project->potentialTypes().types()) {
-			setIcon(swatch(type));
-			setText(type.name);
-			width = qMax(width, sizeHint().width());
-		}
-	}
-	setMinimumWidth(width);
+		//Always as wide as a colour and "None", whatever the types are
+		//called, or a long name would take the room of other buttons and
+		//those after this one would move. The short names (24V, 230V)
+		//fit, a longer one is cut and stands whole in the tooltip
+	const QString none = tr("None");
+	setIcon(swatch(PotentialType()));
+	setText(none);
+	setFixedWidth(sizeHint().width());
 
-	const QString name = project ? project->nextPotentialType() : QString();
 	PotentialType type;
-	if (!name.isEmpty() && project->potentialTypes().find(name, &type)) {
+	if (project && project->potentialTypes().find(
+			project->nextPotentialType(), &type)) {
 		setIcon(swatch(type));
-		setText(type.name);
+		setText(fontMetrics().elidedText(type.name, Qt::ElideRight,
+			fontMetrics().horizontalAdvance(none)));
 	} else {
 		setIcon(QIcon());
-		setText(tr("None"));
 	}
+	setToolTip(tr("Potential type of the next conductors drawn") + QLatin1Char('\n')
+		+ nextConductorText(project));
+}
+
+/**
+	@brief PotentialTypeToolButton::nextConductorText
+	@param project : may be null
+	@return the type the next conductors of @p project are drawn with and,
+	when the project keeps them (@see PotentialTypes::showCores()), the
+	conductor colour, section and type it gives them; one line for each
+*/
+QString PotentialTypeToolButton::nextConductorText(const QETProject *project)
+{
+	PotentialType type;
+	if (!project || !project->potentialTypes().find(
+			project->nextPotentialType(), &type)) {
+		return tr("Potential type: None");
+	}
+	QStringList lines{tr("Potential type: %1").arg(type.name)};
+	if (project->potentialTypes().showCores()) {
+		if (!type.wire_color.isEmpty()) {
+			lines << tr("Conductor colour: %1").arg(type.wire_color);
+		}
+		if (!type.wire_section.isEmpty()) {
+			lines << tr("Conductor section: %1").arg(type.wire_section);
+		}
+		if (!type.conductor_type.isEmpty()) {
+			lines << tr("Conductor type: %1").arg(type.conductor_type);
+		}
+	}
+	return lines.join(QLatin1Char('\n'));
 }
 
 /**

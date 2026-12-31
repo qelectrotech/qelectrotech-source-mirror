@@ -279,6 +279,37 @@ private slots:
 		QCOMPARE(ids.indexOf(QStringLiteral("widget:potential_type")),
 			ids.indexOf(QStringLiteral("widget:conductor_color")) + 1);
 	}
+
+		/// A long name takes no more room, and stands whole in the tooltip
+	void oneWidthWhateverTheName()
+	{
+		PotentialTypeToolButton button(QetAppTest::editor());
+		const int width = button.width();
+		QCOMPARE(button.minimumWidth(), button.maximumWidth());
+
+		const QString name =
+			QStringLiteral("Supply of the doors of the cabin");
+		PotentialTypes longer = types(PotentialTypes::Mode::PerWire, true);
+		QList<PotentialType> list = longer.types();
+		list.first().name = name;
+		longer.setTypes(list);
+		m_project->setPotentialTypes(longer);
+		m_project->setNextPotentialType(name);
+		button.updateState();
+		QCOMPARE(button.minimumWidth(), width);
+		QCOMPARE(button.maximumWidth(), width);
+		QVERIFY(button.text() != name);
+		for (const QString &text : {name, QStringLiteral("RD"),
+				QStringLiteral("0.5"), QStringLiteral("H05V-K")}) {
+			QVERIFY2(button.toolTip().contains(text), qPrintable(text));
+		}
+
+			//Without the three columns the conductor gets the type alone
+		longer.setShowCores(false);
+		m_project->setPotentialTypes(longer);
+		QVERIFY(button.toolTip().contains(name));
+		QVERIFY(!button.toolTip().contains(QStringLiteral("H05V-K")));
+	}
 };
 
 QET_APP_TEST_MAIN(tst_nextpotentialtype)

@@ -48,6 +48,7 @@ class PotentialTypeToolButton : public QToolButton
 		void updateState();
 
 	private:
+		static QString nextConductorText(const QETProject *project);
 		void rebuildMenu();
 		void choose(const QString &name);
 
