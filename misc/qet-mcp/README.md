@@ -128,6 +128,9 @@ From an AppImage, the server runs with your own `python3`:
 "args": ["mcp"]
 ```
 
+The file name carries the version: rename it to a fixed one, or change
+`command` when you update.
+
 Where AppImages only start with `--appimage-extract-and-run` (no FUSE), add
 `"APPIMAGE_EXTRACT_AND_RUN": "1"` and `"NO_CLEANUP": "1"` to `env`.
 

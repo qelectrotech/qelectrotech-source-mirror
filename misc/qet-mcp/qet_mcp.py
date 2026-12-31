@@ -3095,12 +3095,27 @@ def _collection_signature(root: Path):
     return count, newest
 
 
+def _index_cache_root(root: Path) -> str:
+    """The name a collection's cache goes by: its path, or for one in the
+    AppImage this server runs from, the AppImage file and the path inside.
+    Each start mounts the image in another folder, so by path the index
+    would be made anew, and another file left, every time."""
+    image = os.environ.get("APPIMAGE", "")
+    appdir = os.environ.get("APPDIR", "")
+    if image and appdir:
+        try:
+            return f"{image}!/{root.relative_to(Path(appdir).resolve()).as_posix()}"
+        except (OSError, ValueError):
+            pass
+    return str(root)
+
+
 def _index_cache_file(root: Path) -> Path:
     """Where the parsed index of one collection is kept between runs."""
     base = os.environ.get("QET_MCP_CACHE_DIR") or os.path.join(
         os.environ.get("XDG_CACHE_HOME") or os.path.join(str(Path.home()), ".cache"), "qet-mcp")
     import hashlib
-    digest = hashlib.sha1(str(root).encode("utf-8")).hexdigest()[:16]
+    digest = hashlib.sha1(_index_cache_root(root).encode("utf-8")).hexdigest()[:16]
     return Path(base) / f"element-index-{digest}.json"
 
 
@@ -3131,12 +3146,14 @@ def _load_index_cache(root: Path, sig, prefix: str) -> list | None:
         data = json.loads(_index_cache_file(root).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    if (data.get("format") != _INDEX_CACHE_FORMAT or data.get("root") != str(root)
+    if (data.get("format") != _INDEX_CACHE_FORMAT or data.get("root") != _index_cache_root(root)
             or data.get("prefix") != prefix or tuple(data.get("sig") or ()) != tuple(sig)):
         return None
     items = data.get("items") or []
     for it in items:
         it["haystack"] = frozenset(it.get("haystack") or ())
+        if data["root"] != str(root):
+            it["file"] = str(root / it["path"][len(prefix):])
     return items
 
 
@@ -3148,7 +3165,7 @@ def _save_index_cache(root: Path, sig, prefix: str, items: list) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps({
-            "format": _INDEX_CACHE_FORMAT, "root": str(root), "prefix": prefix,
+            "format": _INDEX_CACHE_FORMAT, "root": _index_cache_root(root), "prefix": prefix,
             "sig": list(sig),
             "items": [dict(it, haystack=sorted(it["haystack"])) for it in items]}),
             encoding="utf-8")
@@ -8550,6 +8567,14 @@ def _err(mid, code, message):
     return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message}}
 
 
+def _use_utf8(*streams) -> None:
+    """MCP is UTF-8 on every system; Windows gives Python's streams the
+    computer's code page, which cannot write every symbol name."""
+    for stream in streams:
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
+
 def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
     for line in stdin:
         line = line.strip()
@@ -8557,7 +8582,7 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             continue
         try:
             msg = json.loads(line)
-        except json.JSONDecodeError as exc:
+        except (ValueError, RecursionError) as exc:  # also a number too long
             print(json.dumps(_err(None, -32700, f"parse error: {exc}")),
                   file=stdout, flush=True)
             continue
@@ -8614,6 +8639,7 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
 
 
 def main() -> int:
+    _use_utf8(sys.stdin, sys.stdout)
     if len(sys.argv) > 1 and sys.argv[1] in ("--list", "-l"):
         for t in TOOLS:
             print(f"{t['name']}\n    {t['description']}\n")

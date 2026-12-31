@@ -121,6 +121,15 @@ AiAssistantDialog::AiAssistantDialog(QWidget *parent) :
 		layout->addWidget(python);
 	}
 
+	if (!m_paths.server.isEmpty() && !m_paths.appimage.isEmpty()) {
+		auto *renamed = new QLabel(
+			tr("The text names this AppImage file. Copy it again if you "
+			   "rename the file or update QElectroTech."),
+			this);
+		renamed->setWordWrap(true);
+		layout->addWidget(renamed);
+	}
+
 	auto *form = new QFormLayout();
 	m_client = new QComboBox(this);
 	m_client->addItem(QStringLiteral("Claude Desktop"), int(Client::ClaudeDesktop));

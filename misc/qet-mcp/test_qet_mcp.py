@@ -5578,6 +5578,27 @@ class StandardSymbols(unittest.TestCase):
 
 
 class ElementIndexCache(unittest.TestCase):
+    def test_index_of_an_appimage_outlives_its_mount(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp).resolve()
+            env = {"QET_MCP_CACHE_DIR": str(tmp / "cache"), "APPIMAGE": str(tmp / "Q.AppImage"),
+                   "QET_MCP_INFO_FILE": str(tmp / "none.json")}
+            found = []
+            for mount in ("mount_a", "mount_b"):
+                root = tmp / mount / "usr/share/qelectrotech/elements"
+                root.mkdir(parents=True)
+                (root / "a.elmt").write_text('<definition><names><name lang="en">Relay</name></names></definition>')
+                os.utime(root / "a.elmt", (1000, 1000))
+                with mock.patch.dict(os.environ, dict(env, APPDIR=str(tmp / mount))), \
+                        mock.patch.dict(m._ELEMENT_INDEX, clear=True):
+                    if found:
+                        with mock.patch.object(m.ET, "parse", side_effect=AssertionError("parsed again")):
+                            found.append(m._index_collection(root))
+                    else:
+                        found.append(m._index_collection(root))
+                self.assertEqual(found[-1][0]["file"], str(root / "a.elmt"))
+            self.assertEqual(len(list((tmp / "cache").iterdir())), 1)
+
     def test_second_process_reads_the_cache_and_a_change_rebuilds(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "elements"
@@ -6308,6 +6329,29 @@ class Protocol(unittest.TestCase):
         first, second = (json.loads(x) for x in out.getvalue().splitlines())
         self.assertEqual((first["id"], first["error"]["code"]), (1, -32603))
         self.assertEqual(second, {"jsonrpc": "2.0", "id": 2, "result": {}})
+
+    def test_what_cannot_be_read_or_written_does_not_end_the_server(self):
+        """Half a character, a number past Python's limit, lists too deep,
+        bytes that are no UTF-8 -- also where the streams start out in a
+        Windows code page."""
+        last = json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"}).encode()
+        for encoding in ("utf-8", "cp1252"):
+            for label, line in (
+                    ("half a character", b'{"jsonrpc":"2.0","id":"\\ud800","method":"ping"}'),
+                    ("long number", b'{"id":' + b"9" * 5000 + b"}"),
+                    ("deep", b"[" * 200000),
+                    ("no UTF-8", b'{"id":"\xff\xfe","method":"ping"}'),
+                    ("Greek", '{"id":1,"method":"\u03a9"}'.encode())):
+                with self.subTest(label, encoding=encoding):
+                    proc = subprocess.run(
+                        [sys.executable, str(HERE / "qet_mcp.py")], input=line + b"\n" + last + b"\n",
+                        capture_output=True, timeout=30, env=dict(os.environ, PYTHONIOENCODING=encoding))
+                    self.assertEqual(proc.returncode, 0, proc.stderr[-300:])
+                    out = [json.loads(x) for x in proc.stdout.decode("utf-8").splitlines()]
+                    self.assertEqual(out[-1], {"jsonrpc": "2.0", "id": 2, "result": {}})
+                    self.assertEqual(len(out), 2)
+                    if label == "Greek":
+                        self.assertIn("\u03a9", out[0]["error"]["message"])
 
     def test_params_of_the_wrong_kind_do_not_end_the_server(self):
         for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),
