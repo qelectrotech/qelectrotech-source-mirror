@@ -35,6 +35,7 @@
 #include "elementspanelwidget.h"
 #include "factory/elementfactory.h"
 #include "projectview.h"
+#include "qetgraphicsitem/ViewItem/projectdbmodel.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
@@ -219,6 +220,55 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			m_project->undoStack()->redo();
 			QCOMPARE(m_project->folios().size(), folios);
 			QCOMPARE(strip->realTerminals().size(), 4);
+		}
+
+			/// A list on a folio is told of the new labels, and of their undo
+		void openListShowsTheNewLabels()
+		{
+			Diagram *source = draw();
+			ProjectDBModel model(m_project);
+			model.setQuery(QStringLiteral("SELECT label FROM element_nomenclature_view"));
+			const auto listed = [&model] {
+				QStringList list;
+				for (int row = 0 ; row < model.rowCount() ; ++row) {
+					const QString label = model.index(row, 0).data().toString();
+					if (!label.isEmpty()) list << label;
+				}
+				list.sort();
+				return list;
+			};
+			const QStringList drawn({"K1", "S2", "S2", "X1:1", "X1:2"});
+			const QStringList both({"K1", "K2", "S2", "S2", "S3", "S3", "X1:1", "X1:2", "X1:3", "X1:4"});
+			QCOMPARE(listed(), drawn);
+			for (QGraphicsItem *item : source->items()) item->setSelected(true);
+			QDomDocument clipboard = source->toXml(false, true);
+			source->clearSelection();
+			Diagram *target = m_project->addNewDiagram();
+			DiagramContent content;
+			target->fromXml(clipboard, QPointF(300, 300), false, &content);
+			m_project->undoStack()->push(new PasteDiagramCommand(target, content));
+			QCoreApplication::processEvents();
+			QCOMPARE(listed(), both);
+			m_project->undoStack()->undo();
+			QCoreApplication::processEvents();
+			QCOMPARE(listed(), drawn);
+
+				// One device alone: no wire and no terminal brings an update
+			for (Element *element : source->elements())
+				if (element->actualLabel() == QLatin1String("K1")) element->setSelected(true);
+			clipboard = source->toXml(false, true);
+			source->clearSelection();
+			DiagramContent one;
+			target->fromXml(clipboard, QPointF(300, 300), false, &one);
+			m_project->undoStack()->push(new PasteDiagramCommand(target, one));
+			QCOMPARE(labels(target->elements()), QStringList(QStringLiteral("K2")));
+			QCoreApplication::processEvents();
+			QCOMPARE(listed(), QStringList({"K1", "K2", "S2", "S2", "X1:1", "X1:2"}));
+			m_project->undoStack()->undo();
+
+			QVERIFY(duplicated(source));
+			QCoreApplication::processEvents();
+			QCOMPARE(listed(), both);
 		}
 
 			/// A label worked out from the place is right by itself
