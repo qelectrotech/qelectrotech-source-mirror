@@ -18,6 +18,7 @@
 #include "autobreakconductor.h"
 
 #include "diagram.h"
+#include "qet.h"
 #include "qetproject.h"
 #include "conductorautonumerotation.h"
 #include "qetgraphicsitem/element.h"
@@ -302,7 +303,8 @@ QSet<Terminal *> autoBreakConductors(
 	QUndoCommand *parent,
 	QList<Conductor *> &conductors_handled,
 	QSet<Terminal *> &used_terminals,
-	QList<BrokenConductor> *broken)
+	QList<BrokenConductor> *broken,
+	const QSet<Conductor *> *only)
 {
 	QSet<Terminal *> broken_endpoints;
 
@@ -328,6 +330,8 @@ QSet<Terminal *> autoBreakConductors(
 
 		foreach (Conductor *c, diagram->conductors())
 		{
+			if (only && !only->contains(c))
+				continue;
 			if (conductors_handled.contains(c) ||
 			    c->terminal1->parentElement() == element ||
 			    c->terminal2->parentElement() == element)
@@ -534,5 +538,58 @@ void numberBrokenConductors(
 		for (Conductor *side : sides)
 			ConductorAutoNumerotation(side, diagram, parent)
 				.numerateAnew(step, conductors_handled);
+	}
+}
+
+void breakDrawnConductor(Conductor *wire)
+{
+	Diagram *diagram = wire->diagram();
+	if (!QetSettings::drawnWireCutBySymbols() || !diagram
+	    || !diagram->project()->autoBreakConductor())
+		return;
+
+		//Two free terminals facing away from each other: the wire goes in
+		//at one and out at the other
+	const auto crossed = [wire](const Element *element) {
+		QList<Terminal *> free;
+		for (Terminal *t : element->terminals())
+			if (t->conductors().isEmpty()
+			    && t->canBeLinkedTo(wire->terminal1)
+			    && t->canBeLinkedTo(wire->terminal2))
+				free << t;
+		for (int i = 0; i < free.size(); ++i)
+			for (int j = i + 1; j < free.size(); ++j)
+				if (Qet::isOpposed(free.at(i)->orientation(),
+						   free.at(j)->orientation())
+				    && wirePassesBoth(wire, free.at(i)->dockConductor(),
+						      free.at(j)->dockConductor()))
+					return true;
+		return false;
+	};
+	QList<Element *> symbols;
+	for (Element *element : diagram->elements())
+		if (element != wire->terminal1->parentElement()
+		    && element != wire->terminal2->parentElement()
+		    && crossed(element))
+			symbols << element;
+
+	const QList<Conductor *> drawn_before = diagram->conductors();
+	QSet<Conductor *> before(drawn_before.cbegin(), drawn_before.cend());
+	before.remove(wire);
+	for (Element *symbol : std::as_const(symbols))
+	{
+			//What is left of the wire after the symbols before this one
+		const QList<Conductor *> now = diagram->conductors();
+		const QSet<Conductor *> pieces =
+			QSet<Conductor *>(now.cbegin(), now.cend()) - before;
+		auto *undo = new QUndoCommand();
+		QList<Conductor *> handled;
+		QSet<Terminal *> used;
+		QList<BrokenConductor> broken;
+		autoBreakConductors(diagram, symbol, undo, handled, used,
+				    &broken, &pieces);
+		numberBrokenConductors(diagram, symbol->name(), broken, handled,
+				       undo);
+		diagram->undoStack().push(undo);
 	}
 }

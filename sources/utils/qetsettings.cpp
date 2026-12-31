@@ -407,6 +407,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/symbol_turns_to_wire", turn);
 	}
 
+	bool drawnWireCutBySymbols()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/drawn_wire_cut_by_symbols", false).toBool();
+	}
+
+	void setDrawnWireCutBySymbols(bool cut)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/drawn_wire_cut_by_symbols", cut);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

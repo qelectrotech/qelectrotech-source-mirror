@@ -1119,6 +1119,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_drawn_wire_cut_cb">
+            <property name="text">
+             <string>Connect a symbol when a wire is drawn over it</string>
+            </property>
+            <property name="toolTip">
+             <string>A wire drawn straight over two terminals of a symbol is cut there and goes to both, as when the symbol is placed on the wire. Only in a project which cuts wires by itself, and only a symbol whose two terminals have no wire yet. Unchecked, the wire runs past the symbol.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3080,6 +3090,7 @@
   <tabstop>m_refuse_signs_cb</tabstop>
   <tabstop>m_wires_below_first_cb</tabstop>
   <tabstop>m_symbol_turns_cb</tabstop>
+  <tabstop>m_drawn_wire_cut_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

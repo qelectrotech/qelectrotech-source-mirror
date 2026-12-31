@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether a wire drawn by hand over a symbol without wires is cut by
+		// it, as one a symbol is placed on. Off by default.
+	bool drawnWireCutBySymbols();
+	void setDrawnWireCutBySymbols(bool cut);
 		// Whether a symbol being placed turns by itself where that puts its
 		// terminals on the wire under it. Off by default.
 	bool symbolTurnsToWire();

@@ -34,7 +34,7 @@
 
 /**
 	A symbol and a wire that meet: the symbol being placed turns to the
-	wire under it.
+	wire under it, and a wire drawn over a symbol is cut by it.
 */
 class tst_symbolonwire : public QObject
 {
@@ -86,6 +86,28 @@ class tst_symbolonwire : public QObject
 								right->terminals().at(0));
 		m_diagram->addItem(c);
 		return c;
+	}
+
+		/// Draw a wire with the mouse, from pin to pin
+	void draw(Terminal *from, Terminal *to)
+	{
+		QGraphicsSceneMouseEvent press(QEvent::GraphicsSceneMousePress);
+		press.setButton(Qt::LeftButton);
+		press.setScenePos(from->dockConductor());
+		m_diagram->sendEvent(from, &press);
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setButton(Qt::LeftButton);
+		release.setScenePos(to->dockConductor());
+		m_diagram->sendEvent(from, &release);
+	}
+
+		/// What a pin is wired to
+	static QList<Terminal *> across(Terminal *pin)
+	{
+		QList<Terminal *> ends;
+		for (const Conductor *c : pin->conductors())
+			ends << (c->terminal1 == pin ? c->terminal2 : c->terminal1);
+		return ends;
 	}
 
 		/// The placing tool in the hand of the user
@@ -145,11 +167,14 @@ private slots:
 	{
 		m_y += 150;
 		QetSettings::setSymbolTurnsToWire(true);
+		QetSettings::setDrawnWireCutBySymbols(true);
+		m_project->setAutoBreakConductor(true);
 	}
 
 	void cleanup()
 	{
 		QetSettings::setSymbolTurnsToWire(false);
+		QetSettings::setDrawnWireCutBySymbols(false);
 	}
 
 	void offItStaysAsItIs()
@@ -253,6 +278,89 @@ private slots:
 						: wires.first()->terminal1)->parentElement();
 		}
 		QCOMPARE(reached.size(), 1);
+	}
+
+		/// Off, or in a project that cuts no wires, it runs past
+	void offTheWireRunsPast()
+	{
+		for (const bool setting : {true, false}) {
+			QetSettings::setDrawnWireCutBySymbols(setting);
+			m_project->setAutoBreakConductor(!setting);
+			Element *left = put(QStringLiteral("lying"), {100, m_y});
+			Element *middle = put(QStringLiteral("lying"), {300, m_y});
+			Element *right = put(QStringLiteral("lying"), {500, m_y});
+			draw(left->terminals().at(1), right->terminals().at(0));
+			QCOMPARE(across(left->terminals().at(1)),
+					 QList<Terminal *>{right->terminals().at(0)});
+			QVERIFY(middle->terminals().at(0)->conductors().isEmpty());
+			m_y += 50;
+		}
+	}
+
+		/// Two symbols on the way: three wires, one undo step
+	void aDrawnWireIsCutByTheSymbolsUnderIt()
+	{
+		Element *left = put(QStringLiteral("lying"), {100, m_y});
+		Element *one = put(QStringLiteral("lying"), {200, m_y});
+		Element *two = put(QStringLiteral("lying"), {350, m_y});
+		Element *right = put(QStringLiteral("lying"), {500, m_y});
+		const auto pin = [](Element *e, int i) {return e->terminals().at(i);};
+		const auto before = m_diagram->conductors();
+		const int steps = m_diagram->undoStack().index();
+			//From the right to the left: the way it is drawn is no matter
+		draw(pin(right, 0), pin(left, 1));
+		QCOMPARE(m_diagram->undoStack().index(), steps + 1);
+		QCOMPARE(across(pin(left, 1)), QList<Terminal *>{pin(one, 0)});
+		QCOMPARE(across(pin(one, 1)), QList<Terminal *>{pin(two, 0)});
+		QCOMPARE(across(pin(two, 1)), QList<Terminal *>{pin(right, 0)});
+		QCOMPARE(m_diagram->conductors().size(), before.size() + 3);
+		m_diagram->undoStack().undo();
+		QCOMPARE(m_diagram->conductors().size(), before.size());
+		QVERIFY(pin(one, 0)->conductors().isEmpty());
+		m_diagram->undoStack().redo();
+		QCOMPARE(across(pin(one, 1)), QList<Terminal *>{pin(two, 0)});
+		QCOMPARE(m_diagram->conductors().size(), before.size() + 3);
+	}
+
+		/// A device already wired is left as it is, and so is another
+		/// wire over the same symbol
+	void whatIsWiredStays()
+	{
+		Element *left = put(QStringLiteral("lying"), {100, m_y});
+		Element *middle = put(QStringLiteral("lying"), {300, m_y});
+		Element *right = put(QStringLiteral("lying"), {500, m_y});
+		Element *load = put(QStringLiteral("end"), {310, m_y - 60});
+		auto *c = new Conductor(load->terminals().first(),
+								middle->terminals().at(1));
+		m_diagram->addItem(c);
+		draw(left->terminals().at(1), right->terminals().at(0));
+		QCOMPARE(across(left->terminals().at(1)),
+				 QList<Terminal *>{right->terminals().at(0)});
+		QCOMPARE(middle->terminals().at(1)->conductors(), QList<Conductor *>{c});
+
+		m_y += 50;
+		Element *a = put(QStringLiteral("lying"), {100, m_y});
+		Element *b = put(QStringLiteral("lying"), {500, m_y});
+		Conductor *old = wire(a, b);
+		Element *from = put(QStringLiteral("lying"), {150, m_y});
+		Element *under = put(QStringLiteral("lying"), {300, m_y});
+		Element *to = put(QStringLiteral("lying"), {450, m_y});
+		draw(from->terminals().at(1), to->terminals().at(0));
+		QCOMPARE(across(from->terminals().at(1)),
+				 QList<Terminal *>{under->terminals().at(0)});
+		QVERIFY(a->terminals().at(1)->conductors().contains(old));
+	}
+
+		/// A wire across a symbol, not along its pins, is not cut
+	void aWireAcrossIsNotCut()
+	{
+		Element *top = put(QStringLiteral("upright"), {300, m_y});
+		Element *middle = put(QStringLiteral("lying"), {300, m_y + 50});
+		Element *bottom = put(QStringLiteral("upright"), {300, m_y + 100});
+		draw(top->terminals().at(1), bottom->terminals().at(0));
+		QCOMPARE(across(top->terminals().at(1)),
+				 QList<Terminal *>{bottom->terminals().at(0)});
+		QVERIFY(middle->terminals().at(0)->conductors().isEmpty());
 	}
 };
 

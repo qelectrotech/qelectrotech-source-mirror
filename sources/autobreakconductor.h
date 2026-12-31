@@ -66,6 +66,7 @@ bool wirePassesBoth(const Conductor *wire, const QPointF &p1, const QPointF &p2)
 	                          connect_to or other_terminal in the same batch
 	@param broken             if given, the wires cut in two are added to
 	                          it, for numberBrokenConductors()
+	@param only               if given, no other wire is cut
 	@return set of terminals that were connected to a broken conductor's
 	        far-end (useful for preventing duplicate auto-connect)
 */
@@ -75,7 +76,17 @@ QSet<Terminal *> autoBreakConductors(
 	QUndoCommand *parent,
 	QList<Conductor *> &conductors_handled,
 	QSet<Terminal *> &used_terminals,
-	QList<BrokenConductor> *broken = nullptr);
+	QList<BrokenConductor> *broken = nullptr,
+	const QSet<Conductor *> *only = nullptr);
+
+/**
+	@brief breakDrawnConductor
+	With QetSettings::drawnWireCutBySymbols(): cut @a wire, just drawn and
+	on its folio, at every symbol it runs straight over whose two terminals
+	there have no wire yet, and join it to them. Pushes one step per symbol
+	on the undo stack of the folio: the caller puts them in one macro.
+*/
+void breakDrawnConductor(Conductor *wire);
 
 /**
 	@brief numberBrokenConductors
