@@ -8790,9 +8790,10 @@ class DrawingGuideIntegration(unittest.TestCase):
     def test_the_block_shows_the_fields_the_guide_sets(self):
         guide = m.tool_drawing_guide("Title block")["guide"]
         fields = {key: f"QX{n}" for n, key in enumerate(
-            ("owner", "code", "type", "status", "approval", "rev"))}
+            ("owner", "code", "type", "status", "approval", "rev",
+             "name", "department", "ref", "country"))}
         for key in fields:
-            self.assertIn(f'"{key}": "', guide)
+            self.assertRegex(guide, f'"{key}": "|`{key}`')
         use = {"op": "set_folio", "folio": 0, "property": "template", "value": "ISO7200_A4_V1"}
         fill = {"op": "set_folio", "folio": 0, "custom": fields}
         project = self.with_iso_block()
@@ -8808,7 +8809,7 @@ class DrawingGuideIntegration(unittest.TestCase):
         """With one text per potential the longest wire shows it whatever its
         displaytext says, so the guide has that switched off first."""
         self.assertRegex(" ".join(m.tool_drawing_guide("Wires")["guide"].split()),
-                         "with `onetextperfolio` `true` this does nothing")
+                         "`onetextperfolio` `true`, hiding the text of one wire .* does nothing")
         for one, left in (("true", 1), ("false", 0)):
             with self.subTest(onetextperfolio=one):
                 ops = [{"op": "set_conductor_default", "folio": 0,
@@ -8827,6 +8828,26 @@ class DrawingGuideIntegration(unittest.TestCase):
                 r = self.sb.edit(r["output"], ops, out=f"hidden-{one}.qet")
                 self.assertTrue(r["ok"], r.get("hint"))
                 self.assertEqual(self.drawn(r["output"], one).count("QX7"), left)
+
+    def test_a_later_change_of_the_potential_undoes_a_hidden_text(self):
+        """Why the guide has wire texts hidden last."""
+        self.assertIn("Hide them last", m.tool_drawing_guide("Wires")["guide"])
+        ops = [{"op": "add_element", "id": f"f{k}", "folio": 0, "path": self.FUSE,
+                "x": 200, "y": y} for k, y in enumerate((100, 200, 500))]
+        ops += [{"op": "add_conductor", "folio": 0, "from": "$f0", "from_terminal": 1,
+                 "to": f"$f{k}", "to_terminal": 0} for k in (1, 2)]
+        r = self.sb.edit(self.sb.new(), ops, out="wired.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+        hidden, shown = [w["uuid"] for w in m.tool_conductors(r["output"])["conductors"]]
+        number = {"op": "set_conductor", "folio": 0, "conductor": shown,
+                  "property": "num", "value": "QX7"}
+        hide = {"op": "set_conductor", "folio": 0, "conductor": hidden, "scope": "wire",
+                "property": "displaytext", "value": "false"}
+        for name, order, left in (("last", [number, hide], 1), ("first", [hide, number], 2)):
+            with self.subTest(hidden=name):
+                done = self.sb.edit(r["output"], order, out=f"{name}.qet")
+                self.assertTrue(done["ok"], done.get("hint"))
+                self.assertEqual(self.drawn(done["output"], name).count("QX7"), left)
 
     def test_the_drawing_area_ends_where_the_guide_says(self):
         rows = re.findall(r"^\| (.+?) \| \((\d+), (\d+)\) \| \((\d+), (\d+)\) \|$",

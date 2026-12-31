@@ -135,9 +135,11 @@ Coordinates are pixels, from the top left; x grows right and y down.
 - Where a cable prints its core names, hide the texts of just the wires it
   crosses: `displaytext` `false` with `"scope": "wire"`. Without the scope the
   text is hidden on the whole potential, through the terminals, inside the
-  panel too. On a folio with `onetextperfolio` `true` this does nothing: the
-  longest wire of the potential shows the text whatever its own setting. Set
-  it to `false` there, and hide the repeats wire by wire as well.
+  panel too. Hide them last: a later `set_conductor` on the whole potential
+  gives every wire the look of the wire named, hidden text included.
+- On a folio with `onetextperfolio` `true`, hiding the text of one wire of a
+  potential with several does nothing: the longest wire shows it whatever its
+  own setting. Set it to `false` there, and hide the repeats wire by wire.
 - Use the table of the installation's region if it is known, else IEC 60445.
   Put the one used on the notes page. These are summaries: check the edition
   in force, and never guess a colour on an existing installation.
@@ -227,22 +229,22 @@ invent a rating or a part number: write `to be confirmed`.
   `template` value `ISO7200_A4_V1`. If this QElectroTech cannot find it, keep
   the default block and say so.
 - `ISO7200_A4_V1` prints QElectroTech's own logo, `qet@lists.tuxfamily.org`
-  and `Qelectrotech.org` on every sheet. Tell the user, and offer to put their
-  own there. Start from the block itself: once a sheet uses it, the saved
-  project has its XML under `<titleblocktemplates>`. Give it another name,
-  replace the logo and both texts, pass it to `set_title_block_template` as
-  `xml`, then set `template` to the new name on every sheet. Or they do it
-  themselves: right-click the template under the project in the project panel,
-  "Edit this template". Never make up a logo. If they do not want them at all,
-  use `template` value `default`: it has no
-  logo, but no owner, drawing number, status or approval either.
+  and `Qelectrotech.org` on every sheet. Tell the user, and how to put
+  their own there: right-click the template under the project in the project
+  panel, "Edit this template". If they give you a finished template
+  (`.titleblock`, XML), `set_title_block_template` puts it in the project; then
+  set `template` to its name on every sheet. Do not send the ISO block back
+  through it: with its logos it is over 400 KB. If they do not want them at
+  all, use `template` value `default`: it has no logo, but no owner,
+  drawing number, status or approval either.
 - It should state: title, owner, drawing number, drawn / checked / approved,
   revision, status, date, and sheet n of m. Repeat it on every sheet.
 - `set_folio` sets title, author, file name, plant, location, revision index
   and folio as `property`, and the block's other fields as `custom`, on each
   sheet: `{"owner": "...", "code": "...", "type": "...", "status": "...",
-  "approval": "..."}`. `code` is the drawing number. Only fill in what the user
-  told you. To set these once for all sheets, the user has Project properties >
+  "approval": "..."}`. `code` is the drawing number. It also has cells for
+  `name` (of the drawing), `department`, `ref` and `country`. Only fill in what
+  the user told you. To set these once for all sheets, the user has Project properties >
   General > Document (ISO 7200), as "Legal owner", "Document number", "Document
   type", "Document status" and "Approved by"; a value on a sheet wins over it.
 - `set_folio` cannot set the date. Ask the user to fill it in under Sheet
