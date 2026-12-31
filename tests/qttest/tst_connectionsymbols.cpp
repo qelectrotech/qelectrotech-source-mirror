@@ -32,6 +32,8 @@
 #include "qetgraphicsitem/terminal.h"
 #include "qetgraphicsitem/terminalelement.h"
 #include "qetproject.h"
+#include "ui/placelabelpartdialog.h"
+#include "utils/qetsettings.h"
 
 #include <QDomDocument>
 #include <QGraphicsSceneMouseEvent>
@@ -155,6 +157,22 @@ class TstConnectionSymbols : public QObject
 			QVERIFY(!ConnectionSymbols::location(ConnectionSymbols::Interruption).exist());
 			button(ConnectionSymbols::Interruption)->trigger();
 			QVERIFY(!diagram->eventInterfaceIsRunning());
+		}
+
+			//The corner is drawn as a terminal, but is no device
+		void cornerIsNotAsked()
+		{
+			Diagram *diagram = QetAppTest::diagram();
+			const QPointF at(520, 420);
+			placeCorner(diagram, at);
+			Element *corner = cornersAt(diagram, at).value(0);
+			QVERIFY(corner);
+			QCOMPARE(corner->linkType(), Element::Terminale);
+			QetSettings::setAskLabelAndPartPlacingSymbol(true);
+			const bool asked = PlaceLabelPartDialog::asksFor(corner);
+			QetSettings::setAskLabelAndPartPlacingSymbol(false);
+			QVERIFY(!asked);
+			diagram->undoStack().undo();
 		}
 
 			//Off, as before: a second corner on the first one, both stay

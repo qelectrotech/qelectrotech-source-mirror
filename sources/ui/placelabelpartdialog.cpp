@@ -21,6 +21,7 @@
 #include "../devicetype/devicetypeassign.h"
 #include "../devicetype/devicetypecheck.h"
 #include "../devicetype/devicetypeplacement.h"
+#include "../connectionsymbols.h"
 #include "../devicebyid.h"
 #include "../diagram.h"
 #include "../diagramevent/macrolabels.h"
@@ -714,11 +715,14 @@ QStringList PlaceLabelPartDialog::usedParts(Element *symbol)
 }
 
 /**
-	@return whether placing @p symbol asks for its label and its part
+	@return whether placing @p symbol asks for its label and its part. The
+	corner and the tees of the wires are no device, though the corner is
+	drawn as a terminal.
 */
 bool PlaceLabelPartDialog::asksFor(Element *symbol)
 {
 	return symbol && QetSettings::askLabelAndPartPlacingSymbol()
+			&& !ConnectionSymbols::isJunction(symbol->location())
 			&& (symbol->linkType() & (Element::Master | Element::Simple | Element::Terminale))
 			&& !(symbol->linkType() & (Element::Slave | Element::AllReport));
 }
