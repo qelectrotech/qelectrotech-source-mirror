@@ -479,6 +479,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/strip_plan_split_to_sheet", split);
 	}
 
+	bool stripCableDetailsShown()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_cable_details_shown", false).toBool();
+	}
+
+	void setStripCableDetailsShown(bool show)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_cable_details_shown", show);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

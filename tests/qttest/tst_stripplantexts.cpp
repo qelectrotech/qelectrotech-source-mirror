@@ -29,8 +29,11 @@
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "autoNum/assignvariables.h"
+#include "cable/cable.h"
 #include "diagram.h"
+#include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "ui/configpage/generalconfigurationpage.h"
 #include "utils/qetsettings.h"
@@ -105,6 +108,9 @@ private slots:
 	void headerFitsItsBox_data();
 	void headerFitsItsBox();
 	void headerFitsItsBoxIsKept();
+	void detailsOfACable();
+	void detailsOfACableOnThePlan_data();
+	void detailsOfACableOnThePlan();
 };
 
 void tst_stripplantexts::init()
@@ -418,6 +424,123 @@ void tst_stripplantexts::headerFitsItsBoxIsKept()
 		tick->setChecked(wanted);
 		page.applyConf();
 		QCOMPARE(QetSettings::stripHeaderFitsItsBox(), wanted);
+	}
+}
+
+	//Only what the cable has a value for, and a type which is the part
+	//number once
+void tst_stripplantexts::detailsOfACable()
+{
+	Cable cable;
+	QVERIFY(cable.details().isEmpty());
+	cable.setType(QStringLiteral("TPS 3C+E 1.5"));
+	cable.setManufacturerReference(QStringLiteral("TPS 3C+E 1.5"));
+	QCOMPARE(cable.details(), QStringList{QStringLiteral("TPS 3C+E 1.5")});
+	cable.setManufacturerReference(QStringLiteral("4711"));
+	cable.setLength(QStringLiteral("12 m"));
+	cable.setCoreCount(4);
+	cable.setCoreColors({QStringLiteral("RD"), QStringLiteral("WH")});
+	CableCore core;
+	core.core = 0;
+	core.conductor = QUuid::createUuid();
+	cable.setCore(core);
+	QCOMPARE(cable.details(), (QStringList{
+		QStringLiteral("TPS 3C+E 1.5"), QStringLiteral("4711"),
+		QStringLiteral("Length: 12 m"),
+		QStringLiteral("Free cores: WH, 3, 4")}));
+	cable.setCoreCount(49);
+	QCOMPARE(cable.details().last(), QStringLiteral("48 of 49 cores free"));
+}
+
+void tst_stripplantexts::detailsOfACableOnThePlan_data()
+{
+	using Style = TerminalStripLayoutPattern::DrawStyle;
+	QTest::addColumn<int>("style");
+	QTest::newRow("schematic") << int(Style::Schematic);
+	QTest::newRow("realistic") << int(Style::RealisticScrew);
+}
+
+	//The details are under the plan, once for the cable, broken between
+	//the words and inside the room the plan takes, whatever its style
+void tst_stripplantexts::detailsOfACableOnThePlan()
+{
+	QFETCH(int, style);
+	auto *strip = m_project->terminalStrip().first();
+	const auto terminal = [&](const QString &uuid) {
+		for (const auto &real : strip->realTerminals()) {
+			if (real && real->element()
+				&& real->element()->uuid() == QUuid(uuid)) {
+				return real->element();
+			}
+		}
+		return static_cast<Element *>(nullptr);
+	};
+	Element *a = terminal("{891b70f2-2822-41c3-9f94-28efb448b5c4}");
+	Element *b = terminal("{4861e268-d344-413e-a86f-034ea5ada16c}");
+	Element *coil = nullptr;
+	for (Diagram *diagram : m_project->diagrams()) {
+		for (Element *element : diagram->elements()) {
+			if (element->uuid()
+				== QUuid("{844f41db-a9b6-4abe-a6bf-a99debe64791}")) {
+				coil = element;
+			}
+		}
+	}
+	QVERIFY(a && b && coil);
+	auto *cable = m_project->newCable();
+	cable->setDesignation(QStringLiteral("W1"));
+	cable->setCoreCount(3);
+	cable->setType(QStringLiteral("CONTROL, 6C+E, 0.6/1kV, PVC/PVC 1.5mm2, "
+								  "for use in the ground and in the air"));
+	cable->setLength(QStringLiteral("12 m"));
+	int slot = 0;
+	for (Element *element : {a, b}) {
+		auto *wire = new Conductor(element->terminals().first(),
+								   coil->terminals().at(slot));
+		coil->diagram()->addItem(wire);
+		CableCore core;
+		core.core = slot;
+		core.conductor = wire->uuid();
+		cable->setCore(core);
+		wire->setCableReference(QStringLiteral("W1"), cable->uuid(), slot++);
+	}
+
+	TerminalStripDrawer::TerminalStripDrawer drawer(
+		QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>::create(strip),
+		QSharedPointer<TerminalStripLayoutPattern>::create());
+	drawer.setDrawStyle(TerminalStripLayoutPattern::DrawStyle(style));
+	const auto written = [&]() {
+		Recording device;
+		QPainter painter(&device);
+		drawer.paint(&painter);
+		painter.end();
+		return device.m_engine.texts;
+	};
+	const auto all = [](const QList<Text> &texts) {
+		QStringList words;
+		for (const auto &text : texts) {
+			words << text.text.trimmed();
+		}
+		return words.join(' ');
+	};
+	const QString wanted[]{cable->type(), QStringLiteral("Length: 12 m"),
+						   QStringLiteral("Free cores: 3")};
+	QVERIFY(!QetSettings::stripCableDetailsShown());
+	const auto off = written();
+	const QRectF room_off = drawer.boundingRect();
+	QetSettings::setStripCableDetailsShown(true);
+	const auto on = written();
+	const QRectF room_on = drawer.boundingRect();
+	QetSettings::setStripCableDetailsShown(false);
+
+	for (const QString &text : wanted) {
+		QCOMPARE(all(off).count(text), 0);
+		QCOMPARE(all(on).count(text), 1);
+	}
+	QVERIFY(on.size() > off.size() + 1);
+	for (int i = off.size(); i < on.size(); ++i) {
+		QVERIFY(room_on.adjusted(-0.5, -0.5, 0.5, 0.5).contains(on.at(i).place));
+		QVERIFY(on.at(i).place.top() > room_off.top());
 	}
 }
 

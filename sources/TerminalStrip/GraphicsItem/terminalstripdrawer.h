@@ -128,6 +128,8 @@ namespace TerminalStripDrawer
 			virtual QString cableWire() const { return QString(); }
 			virtual QStringList cableCoreTargets(const QString &, const QUuid &,
 												 int) const { return {}; }
+			//Type, part number, length and free cores of that cable
+			virtual QStringList cableDetails(const QUuid &) const { return {}; }
 			virtual QVector<CableConnection> cableConnections() const
 			{
 				const QString name = cable();
@@ -322,6 +324,10 @@ namespace TerminalStripDrawer
 			QVector<XrefRect> xrefRects() const;
 
         private:
+				///boundingRect() without the list of the cables
+			QRectF drawingRect() const;
+			QStringList cableDetails(qreal width) const;
+			void paintCableDetails(QPainter *painter) const;
             qreal height() const;
             qreal width() const;
 

@@ -1009,6 +1009,16 @@ QString RealTerminal::cableWire() const
 	return QString();
 }
 
+QStringList RealTerminal::cableDetails(const QUuid &cable_uuid) const
+{
+	auto *strip = parentStrip();
+	if (cable_uuid.isNull() || !strip || !strip->project()) {
+		return {};
+	}
+	const auto *cable = CableManager::cableByUuid(strip->project(), cable_uuid);
+	return cable ? cable->details() : QStringList();
+}
+
 QStringList RealTerminal::cableCoreTargets(const QString &cable_name,
 										  const QUuid &cable_uuid,
 										  int slot) const

@@ -352,6 +352,8 @@ class Cable : public QObject
 		int freeCoreCount() const;
 		///The lowest core number which is free, -1 when none is
 		int firstFreeCore() const;
+			///What to know to fit this cable, a line each
+		QStringList details() const;
 		///The colour of a core, as written in the cable type file
 		QString colorOfCore(int core) const;
 		///The text a conductor of this core shows, e.g. "15W1:br"

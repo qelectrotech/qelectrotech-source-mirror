@@ -663,6 +663,44 @@ int Cable::firstFreeCore() const
 }
 
 /**
+	@brief Cable::details
+	@return the type of the cable, its part number, its length and its
+	free cores, a line each. The free cores are named while they are few,
+	and counted in a cable which has many. What isn't known has no line,
+	and a part number which is the type too is there once.
+*/
+QStringList Cable::details() const
+{
+	QStringList lines;
+	const QString type_ = type().trimmed();
+	const QString reference = manufacturerReference().trimmed();
+	if (!type_.isEmpty()) {
+		lines << type_;
+	}
+	if (!reference.isEmpty() && reference != type_) {
+		lines << reference;
+	}
+	if (!length().trimmed().isEmpty()) {
+		lines << tr("Length: %1").arg(length().trimmed());
+	}
+	QStringList free_cores;
+	for (int i = 0; i < m_core_count; ++i) {
+		if (!hasCore(i)) {
+			const QString color = colorOfCore(i);
+			free_cores << (color.isEmpty() ? QString::number(i + 1) : color);
+		}
+	}
+	constexpr int named_at_most = 6;
+	if (free_cores.size() > named_at_most) {
+		lines << tr("%1 of %2 cores free").arg(free_cores.size())
+										  .arg(m_core_count);
+	} else if (!free_cores.isEmpty()) {
+		lines << tr("Free cores: %1").arg(free_cores.join(QStringLiteral(", ")));
+	}
+	return lines;
+}
+
+/**
 	@brief Cable::colorOfCore
 	@param core
 	@return the colour this core has in the cable type file, an empty

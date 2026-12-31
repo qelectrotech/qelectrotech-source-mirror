@@ -280,6 +280,11 @@ namespace TerminalStripDrawer
 		return m_real ? m_real->cableCoreTargets(name, uuid, slot) : QStringList();
 	}
 
+	QStringList TrueRealTerminal::cableDetails(const QUuid &uuid) const
+	{
+		return m_real ? m_real->cableDetails(uuid) : QStringList();
+	}
+
 	bool TrueRealTerminal::isShield() const
 	{
 		return m_real ? m_real->isShield() : false;

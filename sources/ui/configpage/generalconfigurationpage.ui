@@ -1179,6 +1179,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_cable_details_cb">
+            <property name="text">
+             <string>Write the type, part number, length and free cores of a cable on the terminal plan</string>
+            </property>
+            <property name="toolTip">
+             <string>Under the plan, a line for each of its cables. What a cable has no value for is left out. The boxes at the end of the cables are written smaller, so that the plan takes about the same room.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3146,6 +3156,7 @@
   <tabstop>m_strip_filter_cb</tabstop>
   <tabstop>m_strip_plan_on_sheet_cb</tabstop>
   <tabstop>m_strip_plan_split_cb</tabstop>
+  <tabstop>m_strip_cable_details_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

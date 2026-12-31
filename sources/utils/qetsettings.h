@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether a terminal plan writes the type, the part number, the
+		// length and the free cores of its cables. Off by default.
+	bool stripCableDetailsShown();
+	void setStripCableDetailsShown(bool show);
 		// Whether a strip too long for the sheet is placed in parts that fit,
 		// in a project without a break width of its own. Off by default.
 	bool stripPlanSplitToSheet();

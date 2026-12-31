@@ -272,6 +272,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_strip_filter_cb->setChecked(QetSettings::stripListFiltered());
 	ui->m_strip_plan_on_sheet_cb->setChecked(QetSettings::stripPlanKeptOnSheet());
 	ui->m_strip_plan_split_cb->setChecked(QetSettings::stripPlanSplitToSheet());
+	ui->m_strip_cable_details_cb->setChecked(QetSettings::stripCableDetailsShown());
 	ui->m_renumber_devices_cb->setChecked(QetSettings::renumberDevicesByLabel());
 	ui->m_ask_unknown_part_cb->setChecked(QetSettings::askUnknownPart());
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
@@ -775,6 +776,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setStripListFiltered(ui->m_strip_filter_cb->isChecked());
 	QetSettings::setStripPlanKeptOnSheet(ui->m_strip_plan_on_sheet_cb->isChecked());
 	QetSettings::setStripPlanSplitToSheet(ui->m_strip_plan_split_cb->isChecked());
+	QetSettings::setStripCableDetailsShown(ui->m_strip_cable_details_cb->isChecked());
 	QetSettings::setRenumberDevicesByLabel(ui->m_renumber_devices_cb->isChecked());
 	QetSettings::setAskUnknownPart(ui->m_ask_unknown_part_cb->isChecked());
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());

@@ -25,6 +25,7 @@
 #include <QPainterPath>
 #include <QFontMetricsF>
 #include <QHash>
+#include <QSet>
 
 #include <algorithm>
 #include <optional>
@@ -310,6 +311,7 @@ struct TargetBox
 	int first{-1};          ///<First terminal of the cable, in the cells
 	QVector<QString> lines; ///<One line per field, empty when there is no box
 	bool core_targets{false};
+	bool small{false};      ///<All of it written in detailsFont()
 	qreal bar_2_y{0};       ///<Cross bar the cable ends on
 	qreal end_zone{0};      ///<Where the settings alone would put that bar
 	qreal cable_x{0};       ///<Middle of the cable the box hangs on
@@ -353,6 +355,51 @@ QFont boxFont(const QFont &font, const QVector<QString> &lines, qreal room)
 		box_font.setPixelSize(box_font.pixelSize() - 1);
 	}
 	return box_font;
+}
+
+/**
+ * @brief detailsFont
+ * The font of the list of the cables under a plan, and of the boxes at the
+ * end of the cables with it : smaller than the names of the drawing, so
+ * that the plan is about as high with the list as without
+ */
+QFont detailsFont(const QFont &font)
+{
+	QFont small{font};
+	if (small.pixelSize() <= 0 && small.pointSizeF() > 0) {
+		small.setPixelSize(qMax(4, qRound(small.pointSizeF() * 96.0 / 72.0)));
+	}
+	small.setPixelSize(qMax(4, qRound(small.pixelSize() * 0.65)));
+	return small;
+}
+
+/**
+ * @brief brokenToWidth
+ * @return @a lines broken between their words to be at most @a width wide ;
+ * a word wider than that is left whole
+ */
+QStringList brokenToWidth(const QStringList &lines, const QFontMetricsF &metrics,
+						  qreal width)
+{
+	QStringList broken;
+	for (const QString &line : lines)
+	{
+		QString current;
+		const auto words = line.simplified().split(QLatin1Char(' '));
+		for (const QString &word : words)
+		{
+			const QString longer = current.isEmpty()
+				? word : current + QLatin1Char(' ') + word;
+			if (!current.isEmpty() && metrics.horizontalAdvance(longer) > width) {
+				broken << current;
+				current = word;
+			} else {
+				current = longer;
+			}
+		}
+		broken << current;
+	}
+	return broken;
 }
 
 /**
@@ -488,9 +535,11 @@ QVector<TargetBox> targetBoxes(const QVector<CableCell> &cells,
 			box.lines = first_wire.terminal->cableTarget(first_wire.cable_uuid);
 		}
 
+		box.small = QetSettings::stripCableDetailsShown();
 		if (!box.lines.isEmpty())
 		{
-			const QFontMetricsF metrics{box.core_targets ? font
+			const QFontMetricsF metrics{box.small ? detailsFont(font)
+				: box.core_targets ? font
 				: boxFont(font, box.lines, end_length - stub)};
 			box.width = qMax<qreal>(box.max_x - box.min_x, 16);
 			for (const QString &line_ : std::as_const(box.lines)) {
@@ -710,7 +759,8 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 
 				//The font of the drawing, shrunk only while the lines do not
 				//fit the height the settings leave for the box
-			const QFont box_font{box.core_targets ? painter->font()
+			const QFont box_font{box.small ? detailsFont(painter->font())
+				: box.core_targets ? painter->font()
 				: boxFont(painter->font(), box.lines, end_length - stub)};
 			const QFontMetricsF box_metrics{box_font};
 			const QRectF box_rect{cable_x - box.width / 2,
@@ -2080,11 +2130,12 @@ QRectF Helpers::coreTargetBoxBounds(const QVector<CableCell> &cells,
 	QRectF bounds;
 	const bool sides = std::any_of(cells.cbegin(), cells.cend(),
 			[](const auto &cell) { return cell.name_past_wires; });
-	if (!sides && !QetSettings::stripCableCoreTargetsShown()) return bounds;
+	if (!sides && !QetSettings::stripCableCoreTargetsShown()
+		&& !QetSettings::stripCableDetailsShown()) return bounds;
 	for (const auto &box : ::TerminalStripDrawer::targetBoxes(
 			 cells, pattern, pattern.font(), minimum_box_depth)) {
 			//A box is wider than its terminal when its text is
-		if (box.core_targets || sides) {
+		if (box.core_targets || sides || box.small) {
 			bounds = bounds.united(QRectF{box.cable_x - box.width / 2,
 										 box.top, box.width, box.height});
 		}
@@ -2118,6 +2169,7 @@ void TerminalStripDrawer::paint(QPainter *painter)
 				m_hovered_xref.real = xref_rect.real;
 			}
 		}
+		paintCableDetails(painter);
 		return;
 	}
 
@@ -2638,10 +2690,101 @@ void TerminalStripDrawer::paint(QPainter *painter)
 			//the same pen the cables are drawn with below it
 		Helpers::drawWires(painter, wire_cells, *m_pattern);
 		painter->restore();
+		paintCableDetails(painter);
 	}
 }
 
+/**
+ * @brief TerminalStripDrawer::cableDetails
+ * @param width : the width of the drawing the lines stand under
+ * @return the lines written under the plan about its cables, one cable
+ * after the other in the order of the terminals and each of them once ;
+ * nothing unless the user wants them
+ */
+QStringList TerminalStripDrawer::cableDetails(qreal width) const
+{
+	QStringList lines;
+	if (!m_strip || !m_pattern || m_pattern->m_cable_wire_length <= 0
+		|| !QetSettings::stripCableDetailsShown()) {
+		return lines;
+	}
+	QSet<QString> known;
+	for (const auto &physical_t : m_strip->physicalTerminal())
+	{
+		for (const auto &real_t : physical_t->realTerminals())
+		{
+			if (!real_t) {
+				continue;
+			}
+			for (const auto &cable : real_t->cableConnections())
+			{
+				if (known.contains(cable.key())) {
+					continue;
+				}
+				known.insert(cable.key());
+				const auto details = real_t->cableDetails(cable.uuid);
+				if (!details.isEmpty()) {
+					lines << QStringLiteral("%1: %2").arg(
+						cable.name, details.join(QStringLiteral(", ")));
+				}
+			}
+		}
+	}
+		//Wide enough to read under a strip of a few terminals
+	constexpr qreal readable{350};
+	return brokenToWidth(lines, QFontMetricsF{detailsFont(m_pattern->font())},
+						 qMax(width, readable));
+}
+
+///Room between a plan and the list of its cables
+constexpr qreal cable_details_gap{8};
+
+void TerminalStripDrawer::paintCableDetails(QPainter *painter) const
+{
+	const QRectF drawing{drawingRect()};
+	const auto lines = cableDetails(drawing.width());
+	if (lines.isEmpty()) {
+		return;
+	}
+	const QFont font{detailsFont(m_pattern->font())};
+	const QFontMetricsF metrics{font};
+	painter->save();
+	painter->setFont(font);
+	painter->setPen(Qt::black);
+	QRectF line_rect{drawing.left(), drawing.bottom() + cable_details_gap,
+					 0, metrics.height()};
+	for (const QString &line : lines)
+	{
+		line_rect.setWidth(metrics.horizontalAdvance(line) + 2);
+		painter->drawText(line_rect, Qt::AlignLeft | Qt::AlignVCenter, line);
+		line_rect.translate(0, metrics.height());
+	}
+	painter->restore();
+}
+
+/**
+ * @brief TerminalStripDrawer::boundingRect
+ * @return the room of the plan, the list of its cables included
+ */
 QRectF TerminalStripDrawer::boundingRect() const
+{
+	QRectF rect{drawingRect()};
+	const auto lines = cableDetails(rect.width());
+	if (!lines.isEmpty())
+	{
+		const QFontMetricsF metrics{detailsFont(m_pattern->font())};
+		qreal width{rect.width()};
+		for (const QString &line : lines) {
+			width = qMax(width, metrics.horizontalAdvance(line) + 2);
+		}
+		rect.setWidth(width);
+		rect.setHeight(rect.height() + cable_details_gap
+					   + lines.size() * metrics.height());
+	}
+	return rect;
+}
+
+QRectF TerminalStripDrawer::drawingRect() const
 {
 	if (m_pattern && m_draw_style != TerminalStripLayoutPattern::DrawStyle::Schematic) {
 		return Realistic::boundingRect(m_strip.data(), *m_pattern);
@@ -3038,6 +3181,11 @@ class KnownTerminal : public AbstractRealTerminalInterface
 				return m_real->cableCoreTargets(name, uuid, slot);
 			});
 		}
+		QStringList cableDetails(const QUuid &uuid) const override
+		{
+			return once(m_details[uuid],
+						[&] {return m_real->cableDetails(uuid);});
+		}
 		QVector<Wire> wires() const override
 		{return once(m_wires, [this] {return m_real->wires();});}
 		int clampingPointCount() const override
@@ -3064,6 +3212,7 @@ class KnownTerminal : public AbstractRealTerminalInterface
 		mutable QHash<QUuid, std::optional<QVector<QString>>> m_targets;
 		mutable QHash<QPair<QPair<QString, QUuid>, int>,
 					  std::optional<QStringList>> m_core_targets;
+		mutable QHash<QUuid, std::optional<QStringList>> m_details;
 		mutable std::optional<QVector<Wire>> m_wires;
 		mutable std::optional<int> m_points;
 		mutable std::optional<bool> m_has_wire, m_uses_edges;
