@@ -1270,10 +1270,22 @@ void TerminalStripEditor::joinTerminals()
 	if (selected_.size() > 1
 		&& m_current_strip->canJoinTerminals(selected_.first(),
 				selected_.mid(1))) {
-		m_project->undoStack()->push(new JoinTerminalsCommand(m_current_strip,
-															  selected_.first(),
-															  selected_.mid(
-																	1)));
+			//Joined terminals being one circuit, their wires may carry
+			//different numbers: asked about, and given in the same step
+		QList<Element *> symbols_;
+		for (const auto &real_ : selected_) {
+			if (real_->element()) symbols_ << real_->element();
+		}
+		BridgeManager::JoinedNumber number_;
+		if (!BridgeManager::chooseJoinedNumber(m_project, symbols_, &number_,
+				this, BridgeManager::Joint::OneTerminal)) {
+			return;
+		}
+		auto *command_ = new QUndoCommand(tr("Join as one terminal block"));
+		new JoinTerminalsCommand(m_current_strip, selected_.first(),
+								 selected_.mid(1), command_);
+		BridgeManager::giveJoinedNumber(number_, command_);
+		m_project->undoStack()->push(command_);
 	}
 }
 
@@ -1310,10 +1322,34 @@ void TerminalStripEditor::joinSameLabels()
 		!= QMessageBox::Yes) {
 		return;
 	}
-	auto *stack_ = m_project->undoStack();
-	stack_->beginMacro(tr("Join terminals with the same label"));
-	JoinTerminalsCommand::pushSameLabelJoins(m_current_strip, stack_);
-	stack_->endMacro();
+		//Each join is done before the next is asked about: two of them may
+		//meet on one circuit, whose number the first question settled.
+		//A question cancelled leaves that terminal out, the others join
+	auto *command_ = new QUndoCommand(tr("Join terminals with the same label"));
+	for (const auto &join_ : joins_)
+	{
+		QList<Element *> symbols_ {join_.first->element()};
+		for (const auto &drawing_ : join_.second) {
+			symbols_ << drawing_->element();
+		}
+		BridgeManager::JoinedNumber number_;
+		if (!BridgeManager::chooseJoinedNumber(m_project, symbols_, &number_,
+				this, BridgeManager::Joint::OneTerminal)) {
+			continue;
+		}
+		auto *step_ = new QUndoCommand(command_);
+		new JoinTerminalsCommand(m_current_strip, join_.first, join_.second,
+								 step_);
+		BridgeManager::giveJoinedNumber(number_, step_);
+		step_->redo();
+	}
+	if (!command_->childCount()) {
+		delete command_;
+		return;
+	}
+		//Pushing does it all again
+	command_->undo();
+	m_project->undoStack()->push(command_);
 }
 
 /**
@@ -2188,7 +2224,10 @@ void TerminalStripEditor::on_m_move_to_pb_clicked()
 			return;
 		}
 
-		m_current_strip->project()->undoStack()->push(new MoveTerminalCommand(phy_vector, m_current_strip, receiver_strip));
+		auto *command_ = new MoveTerminalCommand(phy_vector, m_current_strip,
+												 receiver_strip);
+		command_->askForNumbers(this);
+		m_project->undoStack()->push(command_);
 	}
 }
 

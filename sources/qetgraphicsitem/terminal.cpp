@@ -1426,25 +1426,46 @@ namespace {
 		return blocks;
 	}
 
+		/// The other symbols drawing the same terminal as @p element
+		/// (issue #2136), on its folio only unless @p all_diagram
+	QList<Element *> otherDrawings(Element *element, bool all_diagram)
+	{
+		QList<Element *> others;
+		if (const auto *block = qobject_cast<TerminalElement *>(element))
+			for (TerminalElement *other : block->otherDrawings())
+				if (all_diagram || other->diagram() == element->diagram())
+					others << other;
+		return others;
+	}
+
 		/**
 			As directlyBridgedBlocks(), and on over the blocks reached
 			(@p all_diagram false: on the element's own folio only):
 			two bridges meeting at a block with no wire of its own still
 			make one potential, though no wire leads the walk on from it.
+			The symbols joined as one terminal count the same way when the
+			project says they are one circuit (issue #2136).
 		*/
 	QList<Element *> bridgedBlocks(Element *element, bool all_diagram)
 	{
 		QList<Element *> joined;
 		Diagram *diagram = element ? element->diagram() : nullptr;
 		QETProject *project = diagram ? diagram->project() : nullptr;
-		if (!project || !project->bridgesJoinPotential()
-			|| isolatesItsTerminals(element)) {
+		const bool bridges = project && project->bridgesJoinPotential();
+		const bool drawings = project && project->joinedTerminalsOneCircuit();
+		if ((!bridges && !drawings) || isolatesItsTerminals(element)) {
 			return joined;
 		}
 		QList<Element *> pending {element};
 		QSet<Element *> seen {element};
 		while (!pending.isEmpty()) {
-			for (Element *block : directlyBridgedBlocks(pending.takeLast(), project, all_diagram)) {
+			Element *reached = pending.takeLast();
+			QList<Element *> next;
+			if (bridges)
+				next << directlyBridgedBlocks(reached, project, all_diagram);
+			if (drawings)
+				next << otherDrawings(reached, all_diagram);
+			for (Element *block : std::as_const(next)) {
 				if (seen.contains(block) || isolatesItsTerminals(block)) continue;
 				seen.insert(block);
 				joined << block;

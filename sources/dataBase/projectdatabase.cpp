@@ -2167,9 +2167,13 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 		//terminal blocks one lies across are one potential, as
 		//relatedPotentialTerminal() follows them. A block whose function
 		//separation is ticked is never joined
-	if (bridgesJoinPotentialOf(db)) {
+		//The symbols joined as one terminal, when the project says they are
+		//one circuit (#2136), are followed the same way
+	const bool bridges_join = bridgesJoinPotentialOf(db);
+	const bool drawings_join = joinedTerminalsOneCircuitOf(db);
+	if (bridges_join || drawings_join) {
 		QList<QStringList> bridges;
-		{
+		if (bridges_join) {
 				//Bridges of the terminal strip editor: one per strip and
 				//section, the bridge's own [n] in the section when a strip
 				//holds several
@@ -2188,7 +2192,7 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 				bridges[known.value()] << query.value(2).toString();
 			}
 		}
-		{
+		if (bridges_join) {
 				//Bridges drawn on the folios, sheet references left out:
 				//they carry the bridge to the next folio, they are no block
 			QSqlQuery query(db);
@@ -2240,16 +2244,21 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 				if (!row.first.isEmpty() && !row.second.isEmpty())
 					drawings_of[row.second] << row.first;
 		}
+		if (drawings_join)
+			for (auto it = drawings_of.cbegin() ; it != drawings_of.cend() ; ++it)
+				bridges << QStringList {it.key()};
 		for (QStringList blocks : std::as_const(bridges)) {
 			for (const QString &block : QStringList(blocks))
 				blocks << drawings_of.value(block);
 			int first = -1;
 			for (const QString &block : blocks) {
 				if (isolating.contains(block)) continue;
-				const auto own = nodes_of.constFind(block);
-				if (own == nodes_of.constEnd()) continue;
-				if (first < 0) first = own->first();
-				for (int a : *own)
+					//One with no wire of its own too: two of these lists
+					//may meet at it
+				if (!nodes_of.contains(block)) node_id({block, QString()});
+				const QList<int> own = nodes_of.value(block);
+				if (first < 0) first = own.first();
+				for (int a : own)
 					join(first, a);
 			}
 		}
@@ -2447,6 +2456,24 @@ bool projectDataBase::bridgesJoinPotentialOf(const QSqlDatabase &db)
 	query.exec(QStringLiteral("SELECT value FROM project_setting "
 							  "WHERE section = 'newdiagrams/bridge_potential' AND name = 'join'"));
 	return query.next() && query.value(0).toString() == QLatin1String("true");
+}
+
+/**
+	@brief projectDataBase::joinedTerminalsOneCircuitOf
+	@return true when the project whose project_setting rows @p db holds
+	says that the symbols joined as one terminal are one circuit
+	(<terminal_join one_circuit="true"/> in its defaults for new folios,
+	issue #2136). False when there is none.
+*/
+bool projectDataBase::joinedTerminalsOneCircuitOf(const QSqlDatabase &db)
+{
+	QSqlQuery query(db);
+	query.exec(QStringLiteral(
+			"SELECT value FROM project_setting "
+			"WHERE section = 'newdiagrams/terminal_join' "
+			"AND name = 'one_circuit'"));
+	return query.next()
+			&& query.value(0).toString() == QLatin1String("true");
 }
 
 /**

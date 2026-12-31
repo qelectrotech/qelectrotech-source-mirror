@@ -189,6 +189,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QCheckBox *m_contacts_follow_id_cb;
 	QCheckBox *chained_reports_cb_;
 	QCheckBox *m_bridges_join_cb = nullptr;
+	QCheckBox *m_joined_one_circuit_cb = nullptr;
 	QCheckBox *m_terminal_sides_cb = nullptr;
 	QGroupBox *chained_key_gb_;
 	QRadioButton *chained_key_label_rb_;

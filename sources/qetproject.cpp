@@ -3223,6 +3223,45 @@ void QETProject::setTerminalSides(bool sides)
 }
 
 /**
+	@brief QETProject::setJoinedTerminalsOneCircuit
+	Make the symbols joined as one terminal one potential, or not (issue
+	#2136). As setBridgesJoinPotential(): what is worked out from the
+	potential changes, no wire already drawn is renamed.
+*/
+void QETProject::setJoinedTerminalsOneCircuit(bool one)
+{
+	if (one == m_joined_terminals_one_circuit)
+		return;
+	m_joined_terminals_one_circuit = one;
+	storeSettings();
+	refreshPotentialTexts();
+	setModified(true);
+}
+
+void QETProject::queuePotentialTexts()
+{
+	if (!(m_joined_terminals_one_circuit || m_bridges_join_potential)
+		|| m_potential_texts_waiting || m_state == ProjectParsingRunning)
+		return;
+	m_potential_texts_waiting = true;
+	QTimer::singleShot(0, this, [this] {refreshPotentialTexts();});
+}
+
+void QETProject::refreshPotentialTexts()
+{
+	m_potential_texts_waiting = false;
+	for (Diagram *diagram : builtFolios()) {
+		if (!diagram->defaultConductorProperties.m_one_text_per_folio)
+			continue;
+		const QList<Conductor *> wires = diagram->conductors();
+		for (Conductor *wire : wires)
+			wire->updateTextVisibility();
+		for (Conductor *wire : wires)
+			wire->calculateTextItemPosition();
+	}
+}
+
+/**
 	@brief QETProject::setBridgesJoinPotential
 	Make the terminals a bridge joins one potential, or not (#2048). Only
 	what is worked out from the potential changes -- the numbers and the
@@ -3237,9 +3276,7 @@ void QETProject::setBridgesJoinPotential(bool join)
 	storeSettings();
 		//What is worked out from a potential and shown already follows:
 		//the wire texts shown once per folio and per potential
-	for (Diagram *diagram : builtFolios())
-		for (Conductor *wire : diagram->conductors())
-			wire->calculateTextItemPosition();
+	refreshPotentialTexts();
 	setModified(true);
 }
 
@@ -4915,6 +4952,12 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 		autoLinkReportElements();
 	}
 
+		//The wires placed their texts with the folios, before the strips
+		//told which symbols are one terminal, and the bridges what they join
+	if (m_joined_terminals_one_circuit || m_bridges_join_potential) {
+		refreshPotentialTexts();
+	}
+
 	m_data_base.blockSignals(false);
 	m_data_base.setUpdateBlocked(false);
 	m_data_base.updateDB(xml_project);
@@ -5711,6 +5754,9 @@ void QETProject::readDefaultPropertiesXml(QDomDocument &xml_project)
 	m_terminal_sides =
 			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_sides"))
 			.attribute(QStringLiteral("used")) == QLatin1String("true");
+	m_joined_terminals_one_circuit =
+			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_join"))
+			.attribute(QStringLiteral("one_circuit")) == QLatin1String("true");
 
 		// By default, use value find in the global conf of QElectroTech
 	default_border_properties_	   = BorderProperties::    defaultProperties();
@@ -7169,11 +7215,19 @@ void QETProject::writeDefaultPropertiesXml(QDomElement &xml_element)
 		join.setAttribute(QStringLiteral("join"), QStringLiteral("true"));
 		xml_element.appendChild(join);
 	}
-		//The same for joining terminals by their label (issue #2136)
-	if (m_terminals_join_by_label) {
+		//The same for joining terminals by their label, and for joined
+		//terminals being one circuit (issue #2136)
+	if (m_terminals_join_by_label || m_joined_terminals_one_circuit) {
 		QDomElement join =
 				xml_document.createElement(QStringLiteral("terminal_join"));
-		join.setAttribute(QStringLiteral("by_label"), QStringLiteral("true"));
+		if (m_terminals_join_by_label) {
+			join.setAttribute(QStringLiteral("by_label"),
+							  QStringLiteral("true"));
+		}
+		if (m_joined_terminals_one_circuit) {
+			join.setAttribute(QStringLiteral("one_circuit"),
+							  QStringLiteral("true"));
+		}
 		xml_element.appendChild(join);
 	}
 		//The same for the internal and external sides of the terminals
@@ -7994,6 +8048,12 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeColorChanged, &m_data_base, store);
+			//The symbols joined as one terminal, the bridges or a function
+			//separation may have changed: with them what is one potential
+		auto texts = [this] {queuePotentialTexts();};
+		connect(strip, &TerminalStrip::orderChanged, &m_data_base, texts);
+		connect(strip, &TerminalStrip::dataChanged, &m_data_base, texts);
+		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, texts);
 			//After it: this tells the parts tables to read the database
 		connect(strip, &TerminalStrip::orderChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
@@ -8002,6 +8062,9 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 	if (!watch) {
 		m_data_base.forgetTerminalStrip(strip->uuid());
 	}
+		//Its joins come and go with it: an undo brings a strip back with
+		//the joins made already
+	queuePotentialTexts();
 		//The layout is saved only while there are strips: the first one
 		//added and the last one removed change the settings
 	if (m_terminal_strip_vector.count() == (watch ? 1 : 0)) {
@@ -8168,8 +8231,10 @@ bool QETProject::addBridge(Bridge *bridge)
 	m_data_base.queueBridges();
 	connect(bridge, &Bridge::changed, this, [this]() {
 		m_data_base.queueBridges();
+		queuePotentialTexts();
 		setModified(true);
 	});
+	queuePotentialTexts();
 	emit bridgeAdded(bridge);
 	return true;
 }
@@ -8188,6 +8253,7 @@ bool QETProject::removeBridge(Bridge *bridge)
 
 	disconnect(bridge, nullptr, this, nullptr);
 	m_data_base.queueBridges();
+	queuePotentialTexts();
 	setModified(true);
 	emit bridgeRemoved(bridge);
 	return true;
