@@ -359,7 +359,8 @@ QString ProjectCheck::toolTip(Kind kind)
 		case Kind::MotorCircuits:
 			return tr("Motors with no fuse or circuit-breaker between them and the "
 					  "supply, or with nothing to switch them: no contactor, no drive "
-					  "and no switch of their own. The wires "
+					  "and no switch of their own. Behind a motor circuit-breaker the "
+					  "latter is only a notice. The wires "
 					  "are followed through strip terminals and linked folio reports. "
 					  "Read from the names of the symbols and their folder in the "
 					  "collection. Off until it is switched on in Project properties.");

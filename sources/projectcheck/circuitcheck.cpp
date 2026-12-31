@@ -2123,6 +2123,7 @@ ProjectCheck::Result CircuitCheck::motors(QETProject *project)
 				//: %1 is a motor, %2 its motor circuit-breaker
 				ProjectCheck::tr("%1: protected by %2, but no contactor, drive or switch of its own in front")
 					.arg(name, shownOf(breaker)), motor);
+			result.findings.last().severity = ProjectCheck::Severity::Notice;
 		} else if (control == MotorFeed::Missing)
 			result.findings << finding(project, "motor-control",
 				//: %1 is a motor

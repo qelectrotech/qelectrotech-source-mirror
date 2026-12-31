@@ -102,7 +102,8 @@ class CheckPanelDockWidget : public QDockWidget
 		void removeFindings(QTreeWidgetItem *root);
 		QTreeWidgetItem *checkOf(QTreeWidgetItem *row) const;
 		QTreeWidgetItem *findingRow(QTreeWidgetItem *row) const;
-			/// What a check's row says, in the order of the list
+			/// What a check's row says, in the order of the list; the
+			/// first three are those of ProjectCheck::Severity
 		enum class State {Error, Warning, Notice, Unchecked, Clear, Idle, Off};
 		State stateOf(QTreeWidgetItem *root) const;
 		QIcon stateIcon(State state) const;

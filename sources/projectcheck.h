@@ -27,6 +27,8 @@
 #include <QUuid>
 #include <QVector>
 
+#include <optional>
+
 class QETProject;
 
 /**
@@ -146,6 +148,8 @@ class ProjectCheck
 				/// sorted: accepted by the first, it stays accepted while
 				/// that wire is there, whichever others come or go
 			QList<QUuid> one_of;
+				/// When it matters less or more than severity() of its check
+			std::optional<Severity> severity;
 		};
 
 		struct Result {

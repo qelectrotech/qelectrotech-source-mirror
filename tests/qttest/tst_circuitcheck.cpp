@@ -1291,6 +1291,11 @@ class tst_circuitcheck : public QObject
 			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::MotorCircuits);
 			QCOMPARE(texts(result), expected.isEmpty() ? QStringList() : QStringList{expected});
 			QCOMPARE(result.unchecked.size(), unchecked ? 1 : 0);
+				// behind a motor circuit-breaker it is only a notice
+			if (!result.findings.isEmpty())
+				QCOMPARE(result.findings.first().severity.value_or(ProjectCheck::severity(result.kind)),
+						 expected.contains(QStringLiteral("protected by"))
+							 ? ProjectCheck::Severity::Notice : ProjectCheck::Severity::Error);
 			if (unchecked)
 				QVERIFY2(result.unchecked.first().startsWith(QStringLiteral("%1 motor").arg(unchecked)),
 						 qPrintable(result.unchecked.first()));
