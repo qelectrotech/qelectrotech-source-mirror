@@ -1189,6 +1189,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_plan_height_cb">
+            <property name="text">
+             <string>Place a terminal plan too high for the sheet in parts of fewer terminals</string>
+            </property>
+            <property name="toolTip">
+             <string>The boxes of the cables stand one under the other where they are close together, and a plan can be higher than the sheet. Checked, it is offered in parts which fit the height, unless they would have a few terminals only.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3157,6 +3167,7 @@
   <tabstop>m_strip_plan_on_sheet_cb</tabstop>
   <tabstop>m_strip_plan_split_cb</tabstop>
   <tabstop>m_strip_cable_details_cb</tabstop>
+  <tabstop>m_strip_plan_height_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

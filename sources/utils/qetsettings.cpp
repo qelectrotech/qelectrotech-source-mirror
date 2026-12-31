@@ -491,6 +491,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/strip_cable_details_shown", show);
 	}
 
+	bool stripPlanSplitByHeight()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_plan_split_by_height", false).toBool();
+	}
+
+	void setStripPlanSplitByHeight(bool split)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_plan_split_by_height", split);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

@@ -103,7 +103,8 @@ AddTerminalStripItemDialog::AddTerminalStripItemDialog(Diagram *diagram, QWidget
 	});
 	connect(ui->m_place_all_cb, &QCheckBox::toggled, this, [this](bool checked_) {
 			//The new sheets may have another size than this one
-		if (QetSettings::stripPlanSplitToSheet()) {
+		if (QetSettings::stripPlanSplitToSheet()
+			|| QetSettings::stripPlanSplitByHeight()) {
 			fillTable();
 			updatePlacedStates();
 			applyFilters();
@@ -209,6 +210,39 @@ qreal AddTerminalStripItemDialog::breakWidth() const
 }
 
 /**
+ * @brief AddTerminalStripItemDialog::breakHeight
+ * @return the height a part of a strip should not exceed, the room of the
+ * sheet the plans go on ; 0 without the setting
+ */
+qreal AddTerminalStripItemDialog::breakHeight() const
+{
+	if (!QetSettings::stripPlanSplitByHeight()) {
+		return 0;
+	}
+	const auto &sheet_{m_diagram->border_and_titleblock};
+	const QRectF room_{sheet_.insideBorderRect()};
+	qreal height_{room_.height()};
+	if (ui->m_place_all_cb->isChecked())
+	{
+			//New sheets, of the size the project gives them
+		const auto border_{m_diagram->project()->defaultBorderProperties()};
+		height_ = border_.rows_count * border_.rows_height
+				  + (border_.display_columns ? 0
+											 : border_.columns_header_height);
+	}
+		//A title block can stand inside the drawing area: the one of a new
+		//sheet is taken to be as this one
+	const QRectF title_{sheet_.titleBlockEdge() == Qt::BottomEdge
+						? sheet_.titleBlockRect() : QRectF()};
+	if (title_.isValid()) {
+		height_ -= qMax<qreal>(0, room_.bottom() - title_.top());
+	}
+		//Kept on the sheet, a plan can use the margin too (placementPos())
+	return qMax<qreal>(1, QetSettings::stripPlanKeptOnSheet()
+						  ? height_ : height_ - 2 * placement_gap);
+}
+
+/**
  * @brief AddTerminalStripItemDialog::fillTable
  * Fill m_rows and the table with the terminal plans of the project: the
  * strips in the order of the terminal strip manager, one line per part
@@ -227,17 +261,18 @@ void AddTerminalStripItemDialog::fillTable()
 		auto &handler_ = project_->projectPropertiesHandler().terminalStripLayoutHandler();
 		const auto style_{static_cast<TerminalStripLayoutPattern::DrawStyle>(selectedDrawStyle())};
 		const qreal break_width_{breakWidth()};
+		const qreal break_height_{breakHeight()};
 
 		for (auto *strip_ : project_->terminalStrip())
 		{
 			QVector<TerminalStripDrawer::StripSection> sections_;
-			if (break_width_ > 0)
+			if (break_width_ > 0 || break_height_ > 0)
 			{
 				const auto pattern_{strip_->isConnector() ? handler_.connectorLayout()
 														 : handler_.defaultLayout()};
 				const auto interface_ = QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>::create(strip_);
 				sections_ = TerminalStripDrawer::calculateSections(interface_, pattern_, style_,
-																  break_width_);
+																  break_width_, break_height_);
 			}
 			if (sections_.isEmpty()) {
 					//One line for the whole strip, the way every strip

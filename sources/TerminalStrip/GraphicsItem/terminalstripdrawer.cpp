@@ -3281,11 +3281,11 @@ class KnownStrip : public AbstractTerminalStripInterface
 } //End anonymous namespace
 
 /**
- * @brief widthOfPart
- * The width the drawing of the terminals [@p first, @p first + @p count)
+ * @brief sizeOfPart
+ * The size the drawing of the terminals [@p first, @p first + @p count)
  * of @p strip takes in the given style, header and texts included.
  */
-static qreal widthOfPart(const QSharedPointer<AbstractTerminalStripInterface> &strip,
+static QSizeF sizeOfPart(const QSharedPointer<AbstractTerminalStripInterface> &strip,
 						 const QSharedPointer<TerminalStripLayoutPattern> &pattern,
 						 TerminalStripLayoutPattern::DrawStyle style,
 						 int first, int count)
@@ -3293,7 +3293,47 @@ static qreal widthOfPart(const QSharedPointer<AbstractTerminalStripInterface> &s
 	const auto part_{QSharedPointer<SectionStrip>::create(strip, first, count)};
 	TerminalStripDrawer drawer_{part_, pattern};
 	drawer_.setDrawStyle(style);
-	return drawer_.boundingRect().width();
+	return drawer_.boundingRect().size();
+}
+
+/**
+ * @brief countForHeight
+ * @return how many of the @p count terminals from @p first on are drawn
+ * together to be at most @p max_height high. Cut as near the middle as
+ * both halves fit, else as late as the first part fits. Neither has less
+ * than a third of the terminals: cables close together can be too high
+ * however few they are, and then all of @p count stay together.
+ */
+static int countForHeight(const QSharedPointer<AbstractTerminalStripInterface> &strip,
+						  const QSharedPointer<TerminalStripLayoutPattern> &pattern,
+						  TerminalStripLayoutPattern::DrawStyle style,
+						  int first, int count, qreal max_height)
+{
+	const auto fits_ = [&](int from_, int size_) {
+		return sizeOfPart(strip, pattern, style, from_, size_).height()
+				<= max_height;
+	};
+	if (count < 2 || fits_(first, count)) {
+		return count;
+	}
+	const int least_{qMax(1, (count + 2) / 3)};
+	const int middle_{(count + 1) / 2};
+	for (int away_{0} ; middle_ - away_ >= least_ ; ++away_)
+	{
+		for (const int size_ : {middle_ - away_, middle_ + away_})
+		{
+			if (count - size_ >= least_ && fits_(first, size_)
+				&& fits_(first + size_, count - size_)) {
+				return size_;
+			}
+		}
+	}
+	for (int size_{count - least_} ; size_ >= least_ ; --size_) {
+		if (fits_(first, size_)) {
+			return size_;
+		}
+	}
+	return count;
 }
 
 /**
@@ -3302,6 +3342,8 @@ static qreal widthOfPart(const QSharedPointer<AbstractTerminalStripInterface> &s
  * @param pattern : the layout the parts are drawn with
  * @param style : the drawing style the width is worked out for
  * @param max_width : the width a part does not exceed, in pixels
+ * @param max_height : the height a part does not exceed when fewer
+ * terminals help (countForHeight()), 0 when the height does not count
  * @return how the terminals of @a strip fall into parts: the break
  * falls after the last whole terminal which fits, and a terminal wider
  * than @a max_width gets a part of its own. A strip which fits is one
@@ -3311,7 +3353,7 @@ QVector<StripSection> calculateSections(
 		const QSharedPointer<AbstractTerminalStripInterface> &strip,
 		const QSharedPointer<TerminalStripLayoutPattern> &pattern,
 		TerminalStripLayoutPattern::DrawStyle style,
-		qreal max_width)
+		qreal max_width, qreal max_height)
 {
 	QVector<StripSection> sections_;
 	if (!strip || !pattern) {
@@ -3322,7 +3364,7 @@ QVector<StripSection> calculateSections(
 	if (total_ <= 0) {
 		return sections_;
 	}
-	if (max_width <= 0) {
+	if (max_width <= 0 && max_height <= 0) {
 			//No break asked for: one part of the whole strip
 		sections_ << StripSection{0, total_};
 		return sections_;
@@ -3333,10 +3375,15 @@ QVector<StripSection> calculateSections(
 	int first_{0};
 	while (first_ < total_)
 	{
-		int count_{1};
+		int count_{max_width > 0 ? 1 : total_ - first_};
 		while (first_ + count_ < total_
-			   && widthOfPart(known_, pattern, style, first_, count_ + 1) <= max_width) {
+			   && sizeOfPart(known_, pattern, style, first_, count_ + 1).width()
+				  <= max_width) {
 			++count_;
+		}
+		if (max_height > 0) {
+			count_ = countForHeight(known_, pattern, style, first_, count_,
+									max_height);
 		}
 		sections_ << StripSection{first_, count_};
 		first_ += count_;

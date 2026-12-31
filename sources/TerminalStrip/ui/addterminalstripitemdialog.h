@@ -86,6 +86,7 @@ class AddTerminalStripItemDialog : public QDialog
 
 		int selectedRow() const;
 		qreal breakWidth() const;
+		qreal breakHeight() const;
 		void fillTable();
 		void applyFilters();
 		void updatePlacedStates();

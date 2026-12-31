@@ -1360,6 +1360,75 @@ class tst_terminalstripbreak : public QObject
 		QetSettings::setStripPlanKeptOnSheet(false);
 	}
 
+		//With the setting, a plan higher than the sheet is in parts that
+		//fit it, all of its terminals once. Where no part would fit, the
+		//strip stays whole
+	void aStripTooHighForTheSheetIsSplit()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *strip_ = project.newTerminalStrip(QString(), QString(),
+												QStringLiteral("X1"));
+			//A cable each, its box so wide that it stands under the last
+		for (int i = 0 ; i < 12 ; ++i) {
+			ElementData data_;
+			auto &info_ = data_.m_informations;
+			info_.addValue(QStringLiteral("label"), QString::number(i + 1));
+			info_.addValue(RealTerminal::cableInfoKey(),
+						   QStringLiteral("W%1").arg(i + 1));
+			info_.addValue(RealTerminal::cableTargetInfoKey(),
+						   QString(60, QLatin1Char('M')));
+			strip_->addTerminal(RealTerminal::createSpare(data_));
+		}
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		const auto height_ = [&](int first, int count) {
+			return TerminalStripDrawer::TerminalStripDrawer(
+				QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+					interfaceOf(strip_), first, count), pattern_)
+					.boundingRect().height();
+		};
+		QVERIFY(height_(0, 12) > height_(0, 6) + 20);
+		const auto split_ = [&](qreal max_height) {
+			return TerminalStripDrawer::calculateSections(
+				interfaceOf(strip_), pattern_,
+				TerminalStripLayoutPattern::DrawStyle::Schematic, 0, max_height);
+		};
+		QCOMPARE(split_(height_(0, 12)).size(), 1);
+		const auto halves_ = split_(height_(0, 12) - 1);
+		QCOMPARE(halves_.size(), 2);
+		QCOMPARE(halves_.at(0).count, 6);
+		QCOMPARE(halves_.at(1).first, 6);
+		QCOMPARE(halves_.at(1).count, 6);
+		QCOMPARE(split_(height_(0, 1) - 1).size(), 1);
+
+			//A sheet with room for eight of them
+		auto border_ = folio_->border_and_titleblock.exportBorder();
+		border_.rows_count = 3;
+		border_.rows_height = (height_(0, 8) + 3) / 3;
+		folio_->border_and_titleblock.importBorder(border_);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QCOMPARE(tableOf(dialog)->rowCount(), 1);
+		}
+		QetSettings::setStripPlanSplitByHeight(true);
+		QetSettings::setStripPlanKeptOnSheet(true);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QCOMPARE(tableOf(dialog)->rowCount(), 2);
+			tableOf(dialog)->selectRow(1);
+			dialog.place();
+		}
+		QetSettings::setStripPlanSplitByHeight(false);
+		QetSettings::setStripPlanKeptOnSheet(false);
+		const auto items_ = itemsOf(folio_);
+		QCOMPARE(items_.size(), 1);
+		QCOMPARE(items_.first()->sectionFirst(), 6);
+		QVERIFY(folio_->border_and_titleblock.insideBorderRect().contains(
+				items_.first()->boundingRect().translated(
+					items_.first()->pos())));
+	}
+
 		//Pressing OK in the project settings with the break off is no
 		//change: the width shown there is not the width stored (found
 		//in the review of the break)

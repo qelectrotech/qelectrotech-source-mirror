@@ -286,12 +286,13 @@ namespace TerminalStripDrawer
 		/// terminal wider than @a max_width gets a part of its own. A
 		/// strip which fits is one part of all its terminals. The width
 		/// of a part is the width of the drawing of it, header and
-		/// terminals included.
+		/// terminals included. With a @a max_height, a part drawn
+		/// higher than it gets fewer terminals when that helps.
 	QVector<StripSection> calculateSections(
 			const QSharedPointer<AbstractTerminalStripInterface> &strip,
 			const QSharedPointer<TerminalStripLayoutPattern> &pattern,
 			TerminalStripLayoutPattern::DrawStyle style,
-			qreal max_width);
+			qreal max_width, qreal max_height = 0);
 
 	class TerminalStripDrawer
 	{
