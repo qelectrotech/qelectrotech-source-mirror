@@ -28,6 +28,7 @@
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/terminal.h"
 #include "../qetproject.h"
+#include "../utils/qetsettings.h"
 
 #include <QCoreApplication>
 #include <QDomElement>
@@ -657,6 +658,10 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		//+24V, PE) and stays.
 	const bool recalculate = s.mode == Mode::Recalculate
 		&& drawn_set.isEmpty();
+		//With the setting, also what it gave from a lower first number;
+		//0 is the name of a potential
+	const int lowest = QetSettings::renumberWiresBelowFirst()
+		? qMin(s.start, 1) : s.start;
 	QRegularExpression matcher;
 	const QString option = counterOption(s.pattern);
 	if (recalculate) {
@@ -692,7 +697,7 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		else {
 			const auto m = matcher.match(p.text);
 			p.keep = !m.hasMatch()
-				|| counterValue(m.captured(1), option) < s.start;
+				|| counterValue(m.captured(1), option) < lowest;
 		}
 	}
 

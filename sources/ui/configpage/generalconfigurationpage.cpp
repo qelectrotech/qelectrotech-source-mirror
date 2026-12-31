@@ -264,6 +264,7 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 			ui->m_ask_label_part_row_cb, &QWidget::setEnabled);
 	ui->m_ask_label_in_use_cb->setChecked(QetSettings::askLabelInUse());
 	ui->m_refuse_signs_cb->setChecked(QetSettings::refuseReservedSigns());
+	ui->m_wires_below_first_cb->setChecked(QetSettings::renumberWiresBelowFirst());
 	ui->m_renumber_devices_cb->setChecked(QetSettings::renumberDevicesByLabel());
 	ui->m_ask_unknown_part_cb->setChecked(QetSettings::askUnknownPart());
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
@@ -759,6 +760,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setAskLabelAndPartForRow(ui->m_ask_label_part_row_cb->isChecked());
 	QetSettings::setAskLabelInUse(ui->m_ask_label_in_use_cb->isChecked());
 	QetSettings::setRefuseReservedSigns(ui->m_refuse_signs_cb->isChecked());
+	QetSettings::setRenumberWiresBelowFirst(ui->m_wires_below_first_cb->isChecked());
 	QetSettings::setRenumberDevicesByLabel(ui->m_renumber_devices_cb->isChecked());
 	QetSettings::setAskUnknownPart(ui->m_ask_unknown_part_cb->isChecked());
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());

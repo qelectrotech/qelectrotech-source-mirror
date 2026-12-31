@@ -85,6 +85,8 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/refuse_reserved_signs",
 			false, false, false, true},
+		{"diagrameditor/wires_below_first_number",
+			false, false, false, true},
 		{"diagrameditor/renumber_devices_by_label",
 			false, false, false, true},
 		{"diagrameditor/ask_unknown_part",

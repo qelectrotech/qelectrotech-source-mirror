@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether numbering the wires anew by a pattern also takes those
+		// numbered from 1 up to the first number chosen. Off by default.
+	bool renumberWiresBelowFirst();
+	void setRenumberWiresBelowFirst(bool renumber);
 		// Whether the Numbering menu has Renumber devices..., which numbers
 		// the devices again by their labels alone. Off by default.
 	bool renumberDevicesByLabel();

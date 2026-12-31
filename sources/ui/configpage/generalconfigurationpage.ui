@@ -1099,6 +1099,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_wires_below_first_cb">
+            <property name="text">
+             <string>Number wires below a new first number as well</string>
+            </property>
+            <property name="toolTip">
+             <string>Numbering &gt; Wire numbers by pattern..., with Recalculate: when the first number goes from 1 to 100, the wires numbered 1, 2, 3 are numbered from 100. Frozen wires, names such as L1 and the number 0 stay. Unchecked, a number below the first one counts as typed by hand and stays.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3058,6 +3068,7 @@
   <tabstop>m_ask_label_part_row_cb</tabstop>
   <tabstop>m_ask_label_in_use_cb</tabstop>
   <tabstop>m_refuse_signs_cb</tabstop>
+  <tabstop>m_wires_below_first_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

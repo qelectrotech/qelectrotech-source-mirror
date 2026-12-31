@@ -383,6 +383,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/refuse_reserved_signs", refuse);
 	}
 
+	bool renumberWiresBelowFirst()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/wires_below_first_number", false).toBool();
+	}
+
+	void setRenumberWiresBelowFirst(bool renumber)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/wires_below_first_number", renumber);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;
