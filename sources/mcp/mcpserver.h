@@ -7,6 +7,7 @@
 #ifndef MCPSERVER_H
 #define MCPSERVER_H
 
+#include "mcpcommon.h"
 #include "mcpproject.h"
 #include "mcpsymbols.h"
 
@@ -104,13 +105,14 @@ class McpServer
 				const QProcessEnvironment &environment, int timeout_s) const;
 		QJsonObject runScript(const QString &project, const QString &script,
 				const QJsonObject &arguments, QJsonValue &value,
-				bool keep = true);
+				bool keep = true, int messages_kept = McpCommon::kMessagesKept);
 		QJsonObject askWorker(const QJsonObject &question,
 				const QString &elements_dir, int timeout_s,
 				bool may_retry = true);
 		void stopWorker();
 		/// Folder of each element collection, by scheme
 		using Collections = QMap<QString, QString>;
+		QStringList collectionRoots() const;
 		static Collections collections(const QString &elements_dir);
 		static bool prepareHome(
 				const QString &home, const Collections &folders);

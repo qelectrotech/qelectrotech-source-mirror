@@ -1,5 +1,10 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-//
+/*
+	Copyright 2006-2027 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
 // The operations of the MCP tool qet_edit, run inside QElectroTech on the
 // project "qet". What each operation calls and takes is the table the Python
 // server uses, in misc/qet-mcp/tools.json ("edit").
@@ -80,7 +85,8 @@ function qetMcpEdit(table, operations, output)
 			}
 		}
 		note('conductor ' + uuid + ' shares both of its terminals with other ' +
-				'conductors; the conductor calls address one by a terminal carrying ' +
+				'conductors; the conductor calls address one by a terminal ' +
+						'carrying ' +
 				'only it');
 		return null;
 	}
@@ -224,7 +230,8 @@ function qetMcpEdit(table, operations, output)
 		if (mine.facing !== back[side])
 			note('terminal ' + term + ' of the new symbol faces ' +
 					mine.facing + ', not ' + back[side] +
-					': the wire to it will bend. Rotate the symbol (rotate_element) ' +
+					': the wire to it will bend. Rotate the symbol ' +
+							'(rotate_element) ' +
 					'or name another terminal');
 		return el;
 	};
@@ -388,7 +395,8 @@ function qetMcpEdit(table, operations, output)
 		});
 		if (!op.designation.trim())
 			refuse(i,
-					'"designation" is empty; give the location\'s name, e.g. "+CB"');
+					'"designation" is empty; give the location\'s name, ' +
+							'e.g. "+CB"');
 		var gap = limits.frame_text_gap, high = limits.frame_text_height;
 		var pitch = limits.frame_line_pitch;
 		var least = 2 * gap + high + (lines.length - 1) * pitch;
@@ -427,7 +435,8 @@ function qetMcpEdit(table, operations, output)
 				return Array.isArray(r) && r.length;
 			}))
 			refuse(i,
-					'"rows" must be a non-empty list of rows, each a non-empty list of ' +
+					'"rows" must be a non-empty list of rows, each a ' +
+							'non-empty list of ' +
 							'strings, got ' + show(rows));
 		var columns = rows[0].length;
 		rows.forEach(function(row, r) {
@@ -435,7 +444,8 @@ function qetMcpEdit(table, operations, output)
 				refuse(i,
 						'row ' + r + ' has ' + row.length +
 								' cell(s) and row 0 has ' + columns +
-								'; give every row the same number ("" for an empty cell)');
+								'; give every row the same number ("" for ' +
+										'an empty cell)');
 			row.forEach(function(cell, c) {
 				if (typeof cell !== 'string')
 					refuse(i, 'row ' + r + ', column ' + c +
@@ -514,8 +524,10 @@ function qetMcpEdit(table, operations, output)
 		if (kinds[name] === 'box')
 			refuse(i,
 					show(value) +
-							' names a frame or table, whose result is its box, not an item; ' +
-							'name its shapes and texts by uuid (the diff of this run lists them)');
+							' names a frame or table, whose result is its ' +
+									'box, not an item; ' +
+							'name its shapes and texts by uuid (the diff of ' +
+									'this run lists them)');
 		if (indexed)
 			return function() {
 				return made[name][Number(indexed[2])];
@@ -551,7 +563,8 @@ function qetMcpEdit(table, operations, output)
 					!value.every(function(v) {
 						return typeof v === 'string';
 					}))
-				wrong('a non-empty list of elements (uuids or "$id" references)');
+				wrong('a non-empty list of elements (uuids or "$id" ' +
+						'references)');
 			var each = value.map(function(v) {
 				return argument(i, key, 'elmt', v);
 			});
@@ -590,8 +603,10 @@ function qetMcpEdit(table, operations, output)
 			if (value === '')
 				refuse(i,
 						'"' + key +
-								'" is empty -- a folio saved without a uuid has none in the ' +
-								'file until the project is saved once; give its index instead');
+								'" is empty -- a folio saved without a uuid ' +
+										'has none in the ' +
+								'file until the project is saved once; give ' +
+										'its index instead');
 			return indexOr('a folio', function() {
 				return qet.folioIndex(value);
 			});
@@ -647,7 +662,8 @@ function qetMcpEdit(table, operations, output)
 			if (!isPoint(p))
 				refuse(i,
 						'"' + key +
-								'" entries must be {"x": num, "y": num, ...}, got ' +
+								'" entries must be {"x": num, "y": num, ' +
+										'...}, got ' +
 								show(p));
 			if (kind === 'points') return;
 			if (has(p, 'kind') &&
@@ -675,10 +691,12 @@ function qetMcpEdit(table, operations, output)
 	{
 		if (has(op, 'property') || has(op, 'value'))
 			refuse(i,
-					'(set_folio) give either "custom" or "property" + "value", not both');
+					'(set_folio) give either "custom" or "property" + ' +
+							'"value", not both');
 		if (!isObject(op.custom) || !Object.keys(op.custom).length)
 			refuse(i,
-					'"custom" must be a non-empty object of name -> value, got ' +
+					'"custom" must be a non-empty object of name -> value, ' +
+							'got ' +
 							show(op.custom));
 		Object.keys(op.custom).forEach(function(key) {
 			var value = op.custom[key];
@@ -690,7 +708,8 @@ function qetMcpEdit(table, operations, output)
 					lists.standard_folio_variables.indexOf(key) >= 0)
 				refuse(i,
 						show(key) +
-								' is a field of every title block, not a custom one' +
+								' is a field of every title block, not a ' +
+										'custom one' +
 								(lists.folio_properties.indexOf(key) >= 0
 												? '; set it as "property": ' +
 														  show(key)
@@ -739,7 +758,8 @@ function qetMcpEdit(table, operations, output)
 				oneOf(i, 'align', op.align, lists.text_aligns);
 				if (isNumber(op.size) && !(op.size >= 0 && op.size <= 1000))
 					refuse(i,
-							'"size" must be from 0 (the usual size) to 1000 points, got ' +
+							'"size" must be from 0 (the usual size) to 1000 ' +
+									'points, got ' +
 									op.size);
 				method = 'addFormattedText';
 				spec = spec.concat([
@@ -759,7 +779,8 @@ function qetMcpEdit(table, operations, output)
 		case 'set_title_block_template':
 			if (typeof op.xml !== 'string')
 				refuse(i,
-						'(set_title_block_template) "xml" must be the template\'s XML as a ' +
+						'(set_title_block_template) "xml" must be the ' +
+								'template\'s XML as a ' +
 								'string, got ' + show(op.xml));
 			if (!has(op, 'folio')) spec = spec.slice(0, 1);
 			break;
@@ -771,20 +792,23 @@ function qetMcpEdit(table, operations, output)
 					// The wire exists either way: no failure of the op
 					if (v === true && qet.routeConductorBetween.apply(
 											  qet, args) !== 'routed')
-						note('no route around the symbols was found; the conductor keeps the default path');
+						note('no route around the symbols was found; the ' +
+								'conductor keeps the default path');
 				};
 			break;
 		case 'route_conductor':
 			after = function(v) {
 				if (v === 'no-route')
-					note('no route around the symbols was found; the conductor keeps its path');
+					note('no route around the symbols was found; the ' +
+							'conductor keeps its path');
 			};
 			break;
 		case 'route_conductors':
 			if (!Array.isArray(op.conductors) || !op.conductors.length ||
 					!op.conductors.every(isUuid))
 				refuse(i,
-						'"conductors" must be a non-empty list of conductor uuids ' +
+						'"conductors" must be a non-empty list of conductor ' +
+								'uuids ' +
 								'(qet_conductors), got ' + show(op.conductors));
 			if (op.conductors.length > limits.route_group)
 				refuse(i, 'route_conductors takes at most ' +
@@ -793,14 +817,16 @@ function qetMcpEdit(table, operations, output)
 								  '); route the rest in another op');
 			after = function(v) {
 				if (v === 'no-route')
-					note('no order of the wires could be routed around the symbols; the wires keep ' +
+					note('no order of the wires could be routed around the ' +
+							'symbols; the wires keep ' +
 							'their paths');
 			};
 			break;
 		case 'set_conductor_path':
 			after = function(v) {
 				if (v === 'kept')
-					note('the corners do not make horizontal and vertical segments; the conductor ' +
+					note('the corners do not make horizontal and vertical ' +
+							'segments; the conductor ' +
 							'keeps its path');
 			};
 			break;
@@ -816,7 +842,8 @@ function qetMcpEdit(table, operations, output)
 						lists.conductor_properties);
 			if (op.kind === 'element_info' && !op.field)
 				refuse(i,
-						'element_info needs a non-empty "field" (information key)');
+						'element_info needs a non-empty "field" ' +
+								'(information key)');
 			break;
 		case 'set_conductor_default':
 			oneOf(i, 'conductor default', op.property,
@@ -886,12 +913,15 @@ function qetMcpEdit(table, operations, output)
 			if (has(op, 'element') || has(op, 'terminal'))
 				refuse(i,
 						'(' + name +
-								') give either "conductor" (its uuid) or "element" + ' +
+								') give either "conductor" (its uuid) or ' +
+										'"element" + ' +
 								'"terminal", not both');
 			if (op.conductor === '')
 				refuse(i,
-						'"conductor" is empty -- a conductor from a project saved before ' +
-								'conductors carried a uuid has none in the file; name it by "element" + ' +
+						'"conductor" is empty -- a conductor from a project ' +
+								'saved before ' +
+								'conductors carried a uuid has none in the ' +
+										'file; name it by "element" + ' +
 								'"terminal" instead');
 			if (!isUuid(op.conductor))
 				refuse(i, '"conductor" must be a conductor uuid, got ' +
@@ -912,7 +942,8 @@ function qetMcpEdit(table, operations, output)
 		if (id !== null) {
 			if (typeof id !== 'string' || !id || id[0] === '$')
 				refuse(i,
-						'"id" must be a non-empty name without a leading $, got ' +
+						'"id" must be a non-empty name without a leading $, ' +
+								'got ' +
 								show(id));
 			if (has(kinds, id))
 				refuse(i, '"id" ' + show(id) + ' is already used');

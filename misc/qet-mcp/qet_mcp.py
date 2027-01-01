@@ -924,7 +924,7 @@ def tool_scan(directory: str, tag: str = "conductor",
     roots = workspace_roots()
     for f in files:
         # A link in the folder can lead out of the workspace
-        if roots and not _within_workspace(f.resolve(), roots):
+        if roots and f.is_symlink() and not _within_workspace(f.resolve(), roots):
             unreadable.append({"file": f.name, "error": "a link that leads out of the workspace"})
             continue
         if _is_qetz(f):
@@ -3223,7 +3223,14 @@ def _index_collection(root: Path) -> list:
         return items
 
     items = []
+    # A link in a folder can lead out of the workspace. An installed
+    # collection may be made of links: those are followed.
+    allowed = workspace_roots()
+    if _within_workspace(root.resolve(), _collection_roots()):
+        allowed = []
     for f in sorted(root.rglob("*.elmt")):
+        if allowed and f.is_symlink() and not _within_workspace(f.resolve(), allowed):
+            continue
         try:
             d = ET.parse(f).getroot()
         except (ET.ParseError, OSError):

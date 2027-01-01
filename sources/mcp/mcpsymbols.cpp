@@ -73,14 +73,17 @@ bool matches(const QString &word, const QSet<QString> &words)
 }
 } // namespace
 
-const McpSymbols::Folder &McpSymbols::folder(const QString &path)
+const McpSymbols::Folder &McpSymbols::folder(const QString &path,
+		const std::function<bool(const QString &)> &skipped)
 {
 	QStringList files;
 	qint64 newest = 0;
 	QDirIterator it(path, {"*.elmt"}, QDir::Files | QDir::Hidden,
 			QDirIterator::Subdirectories);
 	while (it.hasNext()) {
-		files << it.next();
+		const QString file = it.next();
+		if (it.fileInfo().isSymLink() && skipped && skipped(file)) continue;
+		files << file;
 		newest = qMax(newest, it.fileInfo().lastModified().toMSecsSinceEpoch());
 	}
 	files.sort();
@@ -130,8 +133,9 @@ const McpSymbols::Folder &McpSymbols::folder(const QString &path)
 	return folder;
 }
 
-QJsonObject McpSymbols::search(
-		const QJsonObject &arguments, const QMap<QString, QString> &collections)
+QJsonObject McpSymbols::search(const QJsonObject &arguments,
+		const QMap<QString, QString> &collections,
+		const std::function<bool(const QString &)> &leads_out)
 {
 	const QString directory = arguments["directory"].toString();
 	if (!QFileInfo(directory).isDir())
@@ -172,7 +176,7 @@ QJsonObject McpSymbols::search(
 						   "miscellaneous_unsorted)/"));
 	using Rank = std::tuple<bool, bool, bool, qsizetype, QString>;
 	QList<QPair<Rank, const Symbol *>> found;
-	const Folder &all = folder(here);
+	const Folder &all = folder(here, leads_out);
 	for (const Symbol &s : all.symbols) {
 		if ((!link_type.isEmpty() && s.link_type != link_type) ||
 				!fold(s.kind).contains(kind) || s.terminals.size() < fewest ||

@@ -1,5 +1,10 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
-//
+/*
+	Copyright 2006-2027 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
 // The MCP tool qet_layout_check: how well a folio's drawing reads, and the
 // moves that mend it. It works on what the "script" of "layout" in
 // misc/qet-mcp/tools.json read from a project, without QElectroTech, so that
@@ -1668,7 +1673,8 @@ function qetMcpLayout(layout)
 			out.unread_wires = unread.slice(0, limit);
 			out.note =
 					unread.length +
-					' wire(s) could not be read. They are left out of the score.';
+					' wire(s) could not be read. They are left out of the ' +
+							'score.';
 		}
 		return out;
 	}

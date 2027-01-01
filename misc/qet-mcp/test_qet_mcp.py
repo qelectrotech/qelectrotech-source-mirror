@@ -9808,6 +9808,34 @@ class TestLayoutFixture(unittest.TestCase):
         self.assertEqual(rules, set(m.LAYOUT_RULES))     # each rule is tried
 
 
+@unittest.skipIf(os.name == "nt", "making a link needs rights there")
+class TestLinksThatLeadOut(unittest.TestCase):
+    """A folder in the workspace is allowed; what a link in it leads to is not"""
+
+    def test_scan_and_search(self):
+        with tempfile.TemporaryDirectory() as d:
+            ws, other = Path(d, "ws").resolve(), Path(d, "other").resolve()
+            ws.mkdir()
+            other.mkdir()
+            (other / "p.qet").write_text("<project><conductor cable='private'/></project>")
+            (other / "s.elmt").write_text("<definition><names><name lang='en'>Hidden</name>"
+                                          "</names></definition>")
+            (ws / "p.qet").symlink_to(other / "p.qet")
+            (ws / "s.elmt").symlink_to(other / "s.elmt")
+            env = {"QET_MCP_WORKSPACE": str(ws), "QET_MCP_CACHE_DIR": str(Path(d, "cache")),
+                   "QET_MCP_ALLOW_ANY_PATH": "", "QET_MCP_ELEMENTS": ""}
+            with mock.patch.dict(os.environ, env):
+                scan = m.tool_scan(str(ws))
+                self.assertEqual((scan["total"], len(scan["unreadable"])), (0, 1))
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 0)
+            m._ELEMENT_INDEX.clear()
+            env["QET_MCP_ELEMENTS"] = str(ws)       # an installed collection, made of links
+            env["QET_MCP_CACHE_DIR"] = str(Path(d, "cache2"))
+            with mock.patch.dict(os.environ, env):
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 1)
+            m._ELEMENT_INDEX.clear()
+
+
 class TestKeepTail(unittest.TestCase):
     """A large edit logs more than the kept tail; the script's own report
     lines must survive the cut, or qet_edit says the script never ran."""

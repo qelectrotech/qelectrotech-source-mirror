@@ -798,6 +798,25 @@ JSON.parse(cases).map(function (c, i) {
 			QCOMPARE(answer(r)["non_empty"].toInt(), 1);
 			QVERIFY(text(r).contains("leads out"));
 			QVERIFY(!text(r).contains("private"));
+
+			// Symbols too, except in an installed collection
+			const QByteArray symbol =
+					"<definition><names><name lang='en'>Hidden</name></names>"
+					"</definition>";
+			write(m_ws + "-other/hidden.elmt", symbol);
+			QVERIFY(QFile::link(
+					m_ws + "-other/hidden.elmt", folder + "/hidden.elmt"));
+			QCOMPARE(answer(call(s, "qet_element_search",
+							 {{ "directory",
+								 folder }}))["indexed"]
+							 .toInt(-1),
+					0);
+			McpServer t({QCoreApplication::applicationFilePath(), {}, folder});
+			QCOMPARE(answer(call(t, "qet_element_search",
+							 {{ "directory",
+								 folder }}))["indexed"]
+							 .toInt(-1),
+					1);
 		}
 #endif
 

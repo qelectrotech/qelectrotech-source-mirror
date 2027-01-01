@@ -33,7 +33,16 @@ constexpr int kZippedKept = 4;
 constexpr int kZippedTimeoutS = 900; // saving builds every folio
 constexpr int kScriptMaxKb = 256;
 constexpr int kIconMaxKb = 64;
+constexpr int kScriptLogKept = 400000;
 constexpr int kLogLinesKept = 60;
+
+/// A link in an allowed folder can lead out of the workspace
+bool leadsOut(const QString &file)
+{
+	return !McpWorkspace::isUnlimited() &&
+		   !McpWorkspace::isWithin(
+				   McpWorkspace::resolve(file), McpWorkspace::roots());
+}
 
 QString textOf(const QString &path)
 {
@@ -166,10 +175,15 @@ Json removeScript(const Json &arguments)
 	// script's text: nothing outside this folder.
 	static const QRegularExpression elsewhere(QStringLiteral("[:/\\\\]"));
 	bool used = icon.isEmpty() || icon.contains(elsewhere);
-	for (const QFileInfo &other : storedScripts(folder))
-		used = used ||
-			   ScriptHeader::parse(textOf(other.filePath()), QString()).icon ==
-					   icon;
+	for (const QFileInfo &other : storedScripts(folder)) {
+		if (used) break;
+		try {
+			used = ScriptHeader::parse(textOf(other.filePath()), QString())
+						   .icon == icon;
+		} catch (const McpFailure &) {
+			used = true; // it may be: the icon stays
+		}
+	}
 	const QString icon_path = QDir(folder).filePath(icon);
 	if (!used && QFileInfo(icon_path).isFile() && QFile::remove(icon_path))
 		removed << icon_path;
@@ -362,17 +376,20 @@ QJsonObject McpServer::otherTool(const QString &name, const Json &arguments)
 	if (name == QLatin1String("qet_element_info"))
 		return McpProject::elementInfo(
 				McpProject::read(path).documentElement(), path);
-	if (name == QLatin1String("qet_element_search"))
-		return m_symbols.search(arguments, collections(QString()));
+	if (name == QLatin1String("qet_element_search")) {
+		// Some systems install a collection as links: those are followed
+		const bool installed = McpWorkspace::isWithin(
+				McpWorkspace::resolve(arguments["directory"].toString()),
+				collectionRoots());
+		return m_symbols.search(arguments, collections(QString()),
+				installed ? nullptr : leadsOut);
+	}
 	if (name == QLatin1String("qet_diff"))
 		return difference(document(arguments["before"].toString()),
 				document(arguments["after"].toString()));
 	if (name == QLatin1String("qet_scan"))
 		return McpProject::scan(arguments, [this](const QString &file) {
-			// A link in the folder can lead out of the workspace
-			if (!McpWorkspace::isUnlimited() &&
-					!McpWorkspace::isWithin(
-							McpWorkspace::resolve(file), McpWorkspace::roots()))
+			if (leadsOut(file))
 				throw Failure{QStringLiteral(
 						"a link that leads out of the workspace")};
 			return document(file);
@@ -615,7 +632,7 @@ QJsonObject McpServer::runOnCopy(
 			before + arguments["source"].toString() +
 					QStringLiteral("\nJSON.stringify(qet.save(%1));\n")
 							.arg(quoted(copy)),
-			arguments, saved, false);
+			arguments, saved, false, kScriptLogKept);
 	QJsonArray errors;
 	QStringList log;
 	for (const QString &line :

@@ -500,10 +500,7 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 				"part of %1 and runs no other. Leave it out.")
 						.arg(m_options.program)};
 
-	QStringList collections =
-			McpWorkspace::foldersFromEnvironment("QET_MCP_ELEMENTS");
-	if (!m_options.collection.isEmpty())
-		collections << McpWorkspace::resolve(m_options.collection);
+	const QStringList collections = collectionRoots();
 	const QString elements = arguments["elements_dir"].toString();
 	if (!elements.isEmpty()) {
 		const QStringList allowed = roots + collections;
@@ -703,6 +700,16 @@ QProcessEnvironment McpServer::childEnvironment(const QString &home) const
 	env.insert("QT_QPA_PLATFORM", "offscreen");
 #endif
 	return env;
+}
+
+/// The collections a call may read outside the workspace
+QStringList McpServer::collectionRoots() const
+{
+	QStringList roots =
+			McpWorkspace::foldersFromEnvironment("QET_MCP_ELEMENTS");
+	if (!m_options.collection.isEmpty())
+		roots << McpWorkspace::resolve(m_options.collection);
+	return roots;
 }
 
 /// The settings a started QElectroTech is given: where the collections are
@@ -954,9 +961,10 @@ Json McpServer::askWorker(const Json &question, const QString &elements_dir,
 	started QElectroTech. What the script ends with is JSON and comes back in
 	@p value, undefined if it did not get that far.
 	@param keep : the project may stay open for the next call
+	@param messages_kept : how much of the end of the log "stderr" gives
 */
 Json McpServer::runScript(const QString &project, const QString &script,
-		const Json &arguments, QJsonValue &value, bool keep)
+		const Json &arguments, QJsonValue &value, bool keep, int messages_kept)
 {
 	value = QJsonValue(QJsonValue::Undefined);
 	if (!QFileInfo(project).isFile())
@@ -993,7 +1001,7 @@ Json McpServer::runScript(const QString &project, const QString &script,
 					.array()
 					.at(0);
 	return {{"ok", !failed}, {"exit_code", failed ? 1 : 0}, {"stdout", ""},
-			{"stderr", messages.join(QLatin1Char('\n')).right(kMessagesKept)}};
+			{"stderr", messages.join(QLatin1Char('\n')).right(messages_kept)}};
 }
 
 Json McpServer::query(const Json &arguments)

@@ -48,7 +48,7 @@ void collectMessage(
 	{
 		std::lock_guard<std::mutex> lock(s_messages_mutex);
 		// The script runs on the main thread; others may not touch its log
-		if (s_script_log && QThread::isMainThread())
+		if (s_script_log && QThread::currentThread() == qApp->thread())
 			s_messages += std::exchange(*s_script_log, {});
 		s_messages << qFormatLogMessage(type, context, text);
 	}

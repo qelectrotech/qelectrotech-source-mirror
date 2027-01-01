@@ -15,6 +15,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <functional>
+
 /**
 	@brief Finds symbols in an element collection, by name in any language.
 
@@ -26,7 +28,8 @@ class McpSymbols
 	public:
 		/// @p collections: folder of each element collection, by scheme
 		QJsonObject search(const QJsonObject &arguments,
-				const QMap<QString, QString> &collections);
+				const QMap<QString, QString> &collections,
+				const std::function<bool(const QString &)> &leads_out);
 
 	private:
 		struct Symbol {
@@ -42,7 +45,8 @@ class McpSymbols
 				qint64 newest = -1;
 				QList<Symbol> symbols;
 		};
-		const Folder &folder(const QString &path);
+		const Folder &folder(const QString &path,
+				const std::function<bool(const QString &)> &skipped);
 
 		QHash<QString, Folder> m_folders;
 };
