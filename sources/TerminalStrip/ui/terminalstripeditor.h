@@ -21,6 +21,7 @@
 #include <QWidget>
 
 #include "terminalstripmodel.h"
+#include "../terminalstripdata.h"
 
 #include <functional>
 
@@ -85,6 +86,7 @@ class TerminalStripEditor : public QWidget
 		void dropHiddenRowsFromSelection();
 		QList<QUuid> selectedTerminals() const;
 		void selectTerminals(const QList<QUuid> &uuids);
+		void showData(bool keep_typed);
 		TerminalStripData editedData() const;
 		bool hasPendingEdits() const;
 		void followSettings();
@@ -138,6 +140,9 @@ class TerminalStripEditor : public QWidget
 		QPushButton *m_down_pb = nullptr;
 		QPushButton *m_after_pb = nullptr;
 		QMetaObject::Connection m_undo_connection;
+		QMetaObject::Connection m_data_connection;
+			///What the fields above the table were last filled with
+		TerminalStripData m_shown_data;
 			///Give the selected terminals one part number
 			///(QetSettings::stripTerminalsGivenPart())
 		QPushButton *m_part_pb = nullptr;

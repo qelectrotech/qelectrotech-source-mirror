@@ -410,6 +410,7 @@ void TerminalStripEditor::setCurrentStrip(TerminalStrip *strip_)
 	if (m_current_strip) {
 		disconnect(m_current_strip, &TerminalStrip::orderChanged, this, &TerminalStripEditor::reload);
 		disconnect(m_current_strip, &TerminalStrip::bridgeChanged, this, &TerminalStripEditor::reload);
+		disconnect(m_data_connection);
         disconnect(m_current_strip, &QObject::destroyed, this, &TerminalStripEditor::clear);
 	}
 
@@ -419,13 +420,8 @@ void TerminalStripEditor::setCurrentStrip(TerminalStrip *strip_)
         clear();
 	}
     else {
-		ui->m_installation_le ->setText(strip_->installation());
-		ui->m_location_le     ->setText(strip_->location());
-		ui->m_name_le         ->setText(strip_->name());
-		ui->m_comment_le      ->setText(strip_->comment());
-		ui->m_description_te  ->setPlainText(strip_->description());
-		setKindCombo(strip_->kind());
-		ui->m_device_type_le  ->setText(strip_->deviceType());
+		m_current_strip = strip_;
+		showData(false);
 		setManufacturerFilter(strip_->manufacturer());
 		ui->m_move_to_cb->addItem(tr("Independent terminals"), QUuid());
 
@@ -443,8 +439,6 @@ void TerminalStripEditor::setCurrentStrip(TerminalStrip *strip_)
 										  strip->uuid());
 			}
 		}
-
-		m_current_strip = strip_;
 
 		if (m_model) {
 			m_model->setTerminalStrip(strip_);
@@ -477,6 +471,8 @@ void TerminalStripEditor::setCurrentStrip(TerminalStrip *strip_)
 
 		connect(m_current_strip, &TerminalStrip::orderChanged, this, &TerminalStripEditor::reload);
 		connect(m_current_strip, &TerminalStrip::bridgeChanged, this, &TerminalStripEditor::reload);
+		m_data_connection = connect(m_current_strip, &TerminalStrip::dataChanged,
+									this, [this]() {showData(true);});
         connect(m_current_strip, &QObject::destroyed, this, &TerminalStripEditor::clear);
 	}
 }
@@ -488,15 +484,8 @@ void TerminalStripEditor::setCurrentStrip(TerminalStrip *strip_)
  */
 void TerminalStripEditor::reload()
 {
-	if (m_current_strip)
-	{
-		ui->m_installation_le ->setText(m_current_strip->installation());
-		ui->m_location_le     ->setText(m_current_strip->location());
-		ui->m_name_le         ->setText(m_current_strip->name());
-		ui->m_comment_le      ->setText(m_current_strip->comment());
-		ui->m_description_te  ->setPlainText(m_current_strip->description());
-		setKindCombo(m_current_strip->kind());
-		ui->m_device_type_le  ->setText(m_current_strip->deviceType());
+	if (m_current_strip) {
+		showData(false);
 	}
 	if (m_model)
 	{
@@ -506,6 +495,45 @@ void TerminalStripEditor::reload()
 			//The reset of the model drops the selection without a
 			//selectionChanged signal: the buttons follow it all the same
 		selectionChanged();
+	}
+}
+
+/**
+ * @brief TerminalStripEditor::showData
+ * Show the data of the strip in the fields above the table
+ * @param keep_typed : leave the fields the user changed since. The
+ * others follow an undo, which would else look like something typed.
+ */
+void TerminalStripEditor::showData(bool keep_typed)
+{
+	const TerminalStripData before_ = m_shown_data;
+	const TerminalStripData edited_ = editedData();
+	m_shown_data = m_current_strip->data();
+	const auto &now_ = m_shown_data;
+	const auto follows_ = [keep_typed](const auto &edited, const auto &before,
+									   const auto &now) {
+		return !keep_typed || (edited == before && before != now);
+	};
+	if (follows_(edited_.m_installation, before_.m_installation, now_.m_installation)) {
+		ui->m_installation_le->setText(now_.m_installation);
+	}
+	if (follows_(edited_.m_location, before_.m_location, now_.m_location)) {
+		ui->m_location_le->setText(now_.m_location);
+	}
+	if (follows_(edited_.m_name, before_.m_name, now_.m_name)) {
+		ui->m_name_le->setText(now_.m_name);
+	}
+	if (follows_(edited_.m_comment, before_.m_comment, now_.m_comment)) {
+		ui->m_comment_le->setText(now_.m_comment);
+	}
+	if (follows_(edited_.m_description, before_.m_description, now_.m_description)) {
+		ui->m_description_te->setPlainText(now_.m_description);
+	}
+	if (follows_(edited_.m_kind, before_.m_kind, now_.m_kind)) {
+		setKindCombo(now_.m_kind);
+	}
+	if (follows_(ui->m_device_type_le->text(), before_.m_device_type, now_.m_device_type)) {
+		ui->m_device_type_le->setText(now_.m_device_type);
 	}
 }
 
@@ -544,7 +572,7 @@ bool TerminalStripEditor::hasPendingEdits() const
 	if (m_model && !m_model->modifiedmodelRealTerminalData().isEmpty()) {
 		return true;
 	}
-	const auto now_ = m_current_strip->data();
+	const auto &now_ = m_shown_data;
 	const auto edited_ = editedData();
 	return edited_.m_installation != now_.m_installation
 			|| edited_.m_location != now_.m_location
@@ -1543,11 +1571,19 @@ void TerminalStripEditor::givePart(
 				continue;
 			}
 			const auto old_ = level_->terminalData();
-			if (old_.m_informations.value(QETInformation::ELMT_MANUFACTURER_REF)
-					.toString().isEmpty()) {
+			const auto filled_ = [&old_](const QString &key) {
+				return !old_.m_informations.value(key).toString().trimmed().isEmpty();
+			};
+			if (!filled_(QETInformation::ELMT_MANUFACTURER_REF)
+				&& !filled_(QETInformation::ELMT_DESIGNATION)
+				&& !filled_(RealTerminal::catalogEntryInfoKey())) {
 				continue;
 			}
 			auto data_ = old_;
+				//Nor does the terminal chosen in the Width column, or the
+				//device type of the part, bring it back
+			data_.m_informations.remove(RealTerminal::catalogEntryInfoKey());
+			data_.m_informations.remove(QETInformation::ELMT_DEVICE_TYPE);
 			for (const auto &column_ : MaterialList::columnsForBlock(0)) {
 				if (MaterialList::isArticleBound(column_)) {
 					data_.m_informations.remove(

@@ -39,6 +39,7 @@
 #include <QLineEdit>
 #include <QMimeData>
 #include <QRegularExpression>
+#include <QSignalBlocker>
 #include <QToolButton>
 #include <QTreeWidgetItemIterator>
 #include <QMouseEvent>
@@ -160,6 +161,18 @@ void TerminalStripTreeDockWidget::setProject(QETProject *project)
     if(m_project && m_project_destroy_connection) {
         disconnect(m_project_destroy_connection);
     }
+	if (project != m_project)
+	{
+			//What was looked for, and was folded, is of the other project
+		for (auto field_ : {m_plant_filter, m_location_filter, m_name_filter}) {
+			if (field_) {
+				const QSignalBlocker blocker_(field_);
+				field_->clear();
+			}
+		}
+		m_was_filtering = false;
+		m_unfolded_before.clear();
+	}
     m_project = project;
     if (m_project) {
             //`this` as context: this dock can be deleted before the project

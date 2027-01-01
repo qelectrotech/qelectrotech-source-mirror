@@ -328,6 +328,36 @@ private slots:
 		QCOMPARE(s.project.undoStack()->index(), steps + 2);
 	}
 
+		/// What was applied and undone is not taken for typed: the next move
+		/// leaves it undone. What is being typed stays over an undo.
+	void whatWasUndoneStaysUndone()
+	{
+		Strip s;
+		auto *comment = s.window->findChild<QLineEdit *>(QStringLiteral("m_comment_le"));
+		auto *name = s.window->findChild<QLineEdit *>(QStringLiteral("m_name_le"));
+		comment->setText(QStringLiteral("one"));
+		s.window->apply();
+		QCOMPARE(s.strip->comment(), QStringLiteral("one"));
+		name->setText(QStringLiteral("X7"));
+		s.project.undoStack()->undo();
+		QCOMPARE(comment->text(), QString());
+		QCOMPARE(name->text(), QStringLiteral("X7"));
+		name->setText(QStringLiteral("X1"));
+		const int steps = s.project.undoStack()->index();
+		s.select(QStringLiteral("1"));
+		s.button("stripMoveDown")->click();
+		QCOMPARE(s.strip->comment(), QString());
+		QCOMPARE(s.project.undoStack()->index(), steps + 1);
+
+			//A comment that went along with a move, undone with it
+		comment->setText(QStringLiteral("two"));
+		s.select(QStringLiteral("1"));
+		s.button("stripMoveDown")->click();
+		QCOMPARE(s.strip->comment(), QStringLiteral("two"));
+		s.project.undoStack()->undo();
+		QCOMPARE(comment->text(), QString());
+	}
+
 		/// "Move after..." closed with Cancel changes nothing
 	void cancelAppliesNothing()
 	{
@@ -480,6 +510,39 @@ private slots:
 		QCOMPARE(partOf(s.terminals.at(2)->realTerminal()), QStringLiteral("T-40"));
 	}
 
+		/// A part known by its article number only goes too, with the
+		/// terminal of the Width column and the device type; a description
+		/// typed for a level without a part stays
+	void allOfThePartOfASecondLevelGoes()
+	{
+		const auto has = [](TerminalElement *e, const QString &key) {
+			return !e->elementInformations().value(key).toString().isEmpty();
+		};
+		for (const bool part : {true, false})
+		{
+			Strip s;
+			TerminalElement *second = s.terminals.at(2);
+			DiagramContext info = second->elementInformations();
+			info.addValue(QETInformation::ELMT_DESCRIPTION, QStringLiteral("spare"));
+			if (part) {
+				info.addValue(QETInformation::ELMT_DESIGNATION, QStringLiteral("123"));
+				info.addValue(RealTerminal::catalogEntryInfoKey(), QStringLiteral("some"));
+				info.addValue(QETInformation::ELMT_DEVICE_TYPE, QStringLiteral("old"));
+			}
+			second->setElementInformations(info);
+			s.project.undoStack()->push(new GroupTerminalsCommand(
+					s.strip, s.strip->physicalTerminal(1),
+					{second->realTerminal()}));
+			s.window->reload();
+			s.select(QStringLiteral("2"));
+			givePart(s, QStringLiteral("T-25"));
+			QVERIFY(!has(second, QETInformation::ELMT_DESIGNATION));
+			QVERIFY(!has(second, RealTerminal::catalogEntryInfoKey()));
+			QVERIFY(!has(second, QETInformation::ELMT_DEVICE_TYPE));
+			QCOMPARE(has(second, QETInformation::ELMT_DESCRIPTION), !part);
+		}
+	}
+
 	void theStripsListedAreNarrowed()
 	{
 		QETProject project;
@@ -544,6 +607,25 @@ private slots:
 		name->clear();
 		QVERIFY(!plant("A1")->isExpanded());
 		QVERIFY(plant("B1")->isExpanded());
+	}
+
+		/// Another project does not take over the search of the one before
+	void aSearchIsOfOneProject()
+	{
+		QETProject one, two;
+		for (QETProject *project : {&one, &two})
+			project->newTerminalStrip(QStringLiteral("A1"), QStringLiteral("C1"),
+									  QStringLiteral("X1"));
+		TerminalStripTreeDockWidget dock(&one);
+		auto *name = dock.findChild<QLineEdit *>(QStringLiteral("stripNameFilter"));
+		name->setText(QStringLiteral("x9"));
+		dock.setProject(&two);
+		QCOMPARE(name->text(), QString());
+		QCOMPARE(listed(dock), QStringLiteral("A1 C1 X1"));
+		auto *tree = dock.findChild<QTreeWidget *>(QStringLiteral("m_tree_view"));
+		name->setText(QStringLiteral("x"));
+		name->clear();
+		QVERIFY(tree->topLevelItem(0)->isExpanded());
 	}
 
 		/// The window is kept: the settings changed meanwhile count when it
