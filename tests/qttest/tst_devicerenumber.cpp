@@ -244,6 +244,21 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(QStringList({of(relay), of(part), of(pin)}), QStringList({"K2", "K2.1", "K2.1:2"}));
 		}
 
+			/// A pin goes with the device when its part is not drawn; a part
+			/// with the name of a strip stays, and its device with it
+		void partsAreNotLeftBehind()
+		{
+			Diagram *one = folio();
+			m_project->newTerminalStrip(QString(), QString(), QStringLiteral("X5.1"));
+			auto at = [&, x = 0](const char *label) mutable {
+				return symbol(one, QStringLiteral("simple"), QLatin1String(label), {qreal(x += 50), 100});
+			};
+			Element *relay = at("K5"), *pin = at("K5.1:2"), *plug = at("X5"), *socket = at("X5.1");
+			renumber();
+			QCOMPARE(QStringList({of(relay), of(pin)}), QStringList({"K1", "K1.1:2"}));
+			QCOMPARE(QStringList({of(plug), of(socket)}), QStringList({"X5", "X5.1"}));
+		}
+
 			/// In the Numbering menu only with the setting; its windows
 			/// number the project
 		void theMenuEntry()

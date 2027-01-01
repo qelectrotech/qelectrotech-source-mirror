@@ -154,19 +154,24 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 	};
 	const auto partOf = [&devices, &cutOf](const QString &id, const Device &device) {
 		const QString label = withoutSign(labelOf(device.first));
+		const QString place = device.place + QLatin1Char('-');
+			// K5.1:2 goes with K5 when there is no K5.1
+		for (int cut = cutOf(label) ; cut > 0 ; cut = cutOf(label.left(cut)))
+			if (devices.contains(place + label.left(cut)))
+				return Part{id, place + label.left(cut), label.mid(cut)};
 		const int cut = cutOf(label);
-		if (cut <= 0) return Part();
-		const QString whole = device.place + QLatin1Char('-') + label.left(cut);
-		return label.at(cut) == QLatin1Char(':') || devices.contains(whole)
-				? Part{id, whole, label.mid(cut)} : Part();
+		return cut > 0 && label.at(cut) == QLatin1Char(':')
+				? Part{id, place + label.left(cut), label.mid(cut)} : Part();
 	};
 		// A part that keeps its label keeps that of its device, and a
 		// device that is not drawn has its label from its parts
 	QSet<QString> held;
-	for (const Device &device : std::as_const(devices)) {
-		const bool stays = std::any_of(device.symbols.cbegin(), device.symbols.cend(),
-				[](const Element *e) {return e->isFreezeLabel() || hasFormula(e);});
+	for (auto it = devices.cbegin() ; it != devices.cend() ; ++it) {
+		const Device &device = it.value();
 		QString label = withoutSign(labelOf(device.first));
+		const bool stays = strips.contains(it.key()) || strips.contains(label)
+				|| std::any_of(device.symbols.cbegin(), device.symbols.cend(),
+				[](const Element *e) {return e->isFreezeLabel() || hasFormula(e);});
 		for (int cut = cutOf(label) ; cut > 0 ; cut = cutOf(label)) {
 			label.truncate(cut);
 			const QString whole = device.place + QLatin1Char('-') + label;
