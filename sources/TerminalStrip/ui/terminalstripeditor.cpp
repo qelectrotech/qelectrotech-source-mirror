@@ -142,7 +142,6 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 			"Put the selected terminals together after another terminal of "
 			"the strip."));
 	for (auto *button_ : {m_up_pb, m_down_pb, m_after_pb}) {
-		button_->setVisible(QetSettings::stripTerminalsMovedByHand());
 		button_->setDisabled(true);
 	}
 	connect(m_up_pb, &QPushButton::clicked, this,
@@ -157,7 +156,6 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 			"Give the selected terminals one part of the parts lists. A "
 			"terminal of several levels is one part: its first level takes "
 			"it."));
-	m_part_pb->setVisible(QetSettings::stripTerminalsGivenPart());
 	m_part_pb->setDisabled(true);
 	connect(m_part_pb, &QPushButton::clicked, this,
 			&TerminalStripEditor::choosePart);
@@ -266,6 +264,8 @@ TerminalStripEditor::TerminalStripEditor(QETProject *project, QWidget *parent) :
 		//The cable cells are worked out from the cables of the project,
 		//so the table follows them while the user wires the drawing
 	watchCableChanges();
+	followSettings();
+	followUndoStack();
 }
 
 /**
@@ -280,6 +280,40 @@ void TerminalStripEditor::setProject(QETProject *project)
     m_project = project;
 	watchCableChanges();
     setCurrentStrip(nullptr);
+	followSettings();
+	followUndoStack();
+}
+
+/**
+ * @brief TerminalStripEditor::followSettings
+ * Show the buttons the settings ask for now: the window is kept from one
+ * opening to the next
+ */
+void TerminalStripEditor::followSettings()
+{
+	for (auto *button_ : {m_up_pb, m_down_pb, m_after_pb}) {
+		button_->setVisible(QetSettings::stripTerminalsMovedByHand());
+	}
+	m_part_pb->setVisible(QetSettings::stripTerminalsGivenPart());
+}
+
+/**
+ * @brief TerminalStripEditor::followUndoStack
+ * A part given to a terminal, here or on its folio, undone or done again,
+ * changes the part number column
+ */
+void TerminalStripEditor::followUndoStack()
+{
+	disconnect(m_undo_connection);
+	if (!m_project) {
+		return;
+	}
+	m_undo_connection = connect(m_project->undoStack(), &QUndoStack::indexChanged,
+								this, [this]() {
+		if (m_model && m_current_strip) {
+			m_model->reloadPartNumbers();
+		}
+	});
 }
 
 /**
@@ -476,6 +510,53 @@ void TerminalStripEditor::reload()
 }
 
 /**
+ * @brief TerminalStripEditor::editedData
+ * @return the data of the strip as the fields above the table show them
+ */
+TerminalStripData TerminalStripEditor::editedData() const
+{
+		//Start from the current data : keep the uuid of the strip
+	TerminalStripData data = m_current_strip->data();
+	data.m_installation = ui->m_installation_le->text();
+	data.m_location     = ui->m_location_le->text();
+	data.m_name         = ui->m_name_le->text();
+	data.m_comment      = ui->m_comment_le->text();
+	data.m_description  = ui->m_description_te->toPlainText();
+	data.m_kind         = static_cast<TerminalStripData::Kind>(ui->m_kind_cb->currentData().toInt());
+	data.m_manufacturer = ui->m_manufacturer_cb->currentData().toString();
+		//Only a connector has a device type
+	data.m_device_type  = data.m_kind == TerminalStripData::Kind::Terminals
+			? QString() : ui->m_device_type_le->text();
+	return data;
+}
+
+/**
+ * @brief TerminalStripEditor::hasPendingEdits
+ * @return true if something typed in the table or above it is not applied
+ * yet and would be lost by reload(). The manufacturer is not: reload()
+ * leaves it alone.
+ */
+bool TerminalStripEditor::hasPendingEdits() const
+{
+	if (!m_current_strip) {
+		return false;
+	}
+	if (m_model && !m_model->modifiedmodelRealTerminalData().isEmpty()) {
+		return true;
+	}
+	const auto now_ = m_current_strip->data();
+	const auto edited_ = editedData();
+	return edited_.m_installation != now_.m_installation
+			|| edited_.m_location != now_.m_location
+			|| edited_.m_name != now_.m_name
+			|| edited_.m_comment != now_.m_comment
+			|| edited_.m_description != now_.m_description
+			|| edited_.m_kind != now_.m_kind
+			|| (edited_.m_kind != TerminalStripData::Kind::Terminals
+				&& edited_.m_device_type != now_.m_device_type);
+}
+
+/**
  * @brief TerminalStripEditor::apply
  * Apply current edited values.
  */
@@ -486,18 +567,7 @@ void TerminalStripEditor::apply()
 	{
 		m_project->undoStack()->beginMacro(tr("Modify terminal strip properties"));
 
-			//Start from the current data : keep the uuid of the strip
-		TerminalStripData data = m_current_strip->data();
-		data.m_installation = ui->m_installation_le->text();
-		data.m_location     = ui->m_location_le->text();
-		data.m_name         = ui->m_name_le->text();
-		data.m_comment      = ui->m_comment_le->text();
-		data.m_description  = ui->m_description_te->toPlainText();
-		data.m_kind         = static_cast<TerminalStripData::Kind>(ui->m_kind_cb->currentData().toInt());
-		data.m_manufacturer = ui->m_manufacturer_cb->currentData().toString();
-			//Only a connector has a device type
-		data.m_device_type  = data.m_kind == TerminalStripData::Kind::Terminals
-				? QString() : ui->m_device_type_le->text();
+		const TerminalStripData data = editedData();
 		if (data.m_device_type != m_current_strip->deviceType()) {
 				//A type of the user's library becomes a type of the project
 			auto *copy = new QUndoCommand(tr("Add a device type"));
@@ -773,30 +843,7 @@ void TerminalStripEditor::selectionChanged()
 		m_join_labels_pb->setEnabled(editable_);
 	}
 
-		//Enable/disable the moves: there is room that way
-	{
-		const auto chosen_ = selectedTerminals();
-		const auto count_ = m_current_strip
-				? m_current_strip->physicalTerminalCount() : 0;
-		const bool editable_ = m_current_strip && m_project
-				&& !m_project->isReadOnly() && !chosen_.isEmpty()
-				&& chosen_.size() < count_;
-		const auto at_ = [&](int pos) {
-			return chosen_.contains(
-						m_current_strip->physicalTerminal(pos)->uuid());
-		};
-			//All at the end they move to already: nothing to do
-		bool top_ = editable_, bottom_ = editable_;
-		for (int i = 0 ; editable_ && i < chosen_.size() ; ++i) {
-			top_ = top_ && at_(i);
-			bottom_ = bottom_ && at_(count_ - 1 - i);
-		}
-		m_up_pb->setEnabled(editable_ && !top_);
-		m_down_pb->setEnabled(editable_ && !bottom_);
-		m_after_pb->setEnabled(editable_);
-		m_part_pb->setEnabled(m_current_strip && m_project
-				&& !m_project->isReadOnly() && !chosen_.isEmpty());
-	}
+	updateHandButtons();
 
 		//Enable/disable level spinbox
 	bool enable_ = false;
@@ -1101,6 +1148,7 @@ void TerminalStripEditor::applyRowFilter()
 	}
 
 	dropHiddenRowsFromSelection();
+	updateHandButtons();
 }
 
 /**
@@ -1196,29 +1244,76 @@ QList<QUuid> TerminalStripEditor::selectedTerminals() const
 }
 
 /**
- * @brief TerminalStripEditor::applyPendingEdits
- * Apply the cells edited in the table and not applied yet: the table is
- * read again when the order changes, which would drop them.
+ * @brief TerminalStripEditor::isShown
+ * @return false if the filter bar hides the rows of @a terminal
  */
-void TerminalStripEditor::applyPendingEdits()
+bool TerminalStripEditor::isShown(
+		const QSharedPointer<PhysicalTerminal> &terminal) const
 {
-	if (m_model && !m_model->modifiedmodelRealTerminalData().isEmpty()) {
-		apply();
+	int row_ = 0;
+	for (const auto &phy_ : m_current_strip->physicalTerminal()) {
+		if (phy_ == terminal) {
+			break;
+		}
+		row_ += qMax(1, phy_->realTerminalCount());
 	}
+	return !ui->m_table_widget->isRowHidden(row_);
+}
+
+/**
+ * @brief TerminalStripEditor::updateHandButtons
+ * Enable the buttons that move the selected terminals when there is room
+ * that way, and the one that gives them a part
+ */
+void TerminalStripEditor::updateHandButtons()
+{
+	const auto chosen_ = selectedTerminals();
+	const bool editable_ = m_current_strip && m_project
+			&& !m_project->isReadOnly() && !chosen_.isEmpty();
+		//Only past the terminals in sight, and not when all are at the end
+		//they move to already
+	QList<bool> shown_;
+	if (editable_ && QetSettings::stripTerminalsMovedByHand()) {
+		for (const auto &phy_ : m_current_strip->physicalTerminal()) {
+			if (isShown(phy_)) {
+				shown_ << chosen_.contains(phy_->uuid());
+			}
+		}
+	}
+	const auto count_ = chosen_.size();
+	m_up_pb->setEnabled(shown_.size() > count_
+						&& shown_.mid(0, count_).contains(false));
+	m_down_pb->setEnabled(shown_.size() > count_
+						  && shown_.mid(shown_.size() - count_).contains(false));
+	m_after_pb->setEnabled(editable_
+			&& count_ < m_current_strip->physicalTerminalCount());
+	m_part_pb->setEnabled(editable_);
 }
 
 /**
  * @brief TerminalStripEditor::orderTerminals
- * Put the terminals of the strip in the order @a order, one undo step,
- * and select @a moved again
+ * Put the terminals of the strip in the order @a order makes of theirs,
+ * and select @a moved again. What was typed and not applied yet is
+ * applied first, in the same undo step: the table is read again when the
+ * order changes, which would drop it.
  */
 void TerminalStripEditor::orderTerminals(
-		const QVector<QSharedPointer<PhysicalTerminal>> &order,
+		const std::function<void (QVector<QSharedPointer<PhysicalTerminal>> &)> &order,
 		const QList<QUuid> &moved)
 {
-	if (order != m_current_strip->physicalTerminal()) {
-		m_project->undoStack()->push(
-					new SortTerminalStripCommand(m_current_strip, order));
+	auto *stack_ = m_project->undoStack();
+	const bool edited_ = hasPendingEdits();
+	if (edited_) {
+		stack_->beginMacro(tr("Move terminals in %1").arg(m_current_strip->name()));
+		apply();
+	}
+	auto order_ = m_current_strip->physicalTerminal();
+	order(order_);
+	if (order_ != m_current_strip->physicalTerminal()) {
+		stack_->push(new SortTerminalStripCommand(m_current_strip, order_));
+	}
+	if (edited_) {
+		stack_->endMacro();
 	}
 	selectTerminals(moved);
 }
@@ -1263,25 +1358,30 @@ void TerminalStripEditor::moveSelected(bool up)
 		return;
 	}
 	const auto moved_ = selectedTerminals();
-	applyPendingEdits();
-	auto order_ = m_current_strip->physicalTerminal();
-	const auto chosen_ = [&](int pos) {
-		return moved_.contains(order_.at(pos)->uuid());
-	};
-	if (up) {
-		for (int i = 1 ; i < order_.size() ; ++i) {
-			if (chosen_(i) && !chosen_(i - 1)) {
-				order_.swapItemsAt(i, i - 1);
-			}
-		}
-	} else {
-		for (int i = int(order_.size()) - 2 ; i >= 0 ; --i) {
-			if (chosen_(i) && !chosen_(i + 1)) {
-				order_.swapItemsAt(i, i + 1);
-			}
+		//Past the next terminal in sight, and those hidden before it
+	QSet<QUuid> hidden_;
+	for (const auto &phy_ : m_current_strip->physicalTerminal()) {
+		if (!isShown(phy_)) {
+			hidden_ << phy_->uuid();
 		}
 	}
-	orderTerminals(order_, moved_);
+	orderTerminals([&](QVector<QSharedPointer<PhysicalTerminal>> &order_) {
+		const int step_ = up ? -1 : 1;
+		const auto inside_ = [&](int pos) {return pos >= 0 && pos < order_.size();};
+		for (int i = up ? 0 : int(order_.size()) - 1 ; inside_(i) ; i -= step_)
+		{
+			if (!moved_.contains(order_.at(i)->uuid())) {
+				continue;
+			}
+			int to_ = i + step_;
+			while (inside_(to_) && hidden_.contains(order_.at(to_)->uuid())) {
+				to_ += step_;
+			}
+			if (inside_(to_) && !moved_.contains(order_.at(to_)->uuid())) {
+				order_.move(i, to_);
+			}
+		}
+	}, moved_);
 }
 
 /**
@@ -1294,13 +1394,21 @@ void TerminalStripEditor::moveSelectedAfter()
 		return;
 	}
 	const auto moved_ = selectedTerminals();
-	applyPendingEdits();
-	QVector<QSharedPointer<PhysicalTerminal>> taken_, order_;
+	QVector<QSharedPointer<PhysicalTerminal>> others_;
 	for (const auto &phy_ : m_current_strip->physicalTerminal()) {
-		(moved_.contains(phy_->uuid()) ? taken_ : order_) << phy_;
+		if (!moved_.contains(phy_->uuid())) {
+			others_ << phy_;
+		}
 	}
-	if (taken_.isEmpty() || order_.isEmpty()) {
+	if (moved_.isEmpty() || others_.isEmpty()) {
 		return;
+	}
+		//The labels as the table shows them, applied or not
+	QHash<RealTerminal *, QString> typed_;
+	for (const auto &data_ : m_model->modifiedmodelRealTerminalData()) {
+		if (const auto real_ = data_.real_terminal.toStrongRef()) {
+			typed_.insert(real_.data(), data_.label_);
+		}
 	}
 
 	QDialog dialog(this);
@@ -1309,11 +1417,11 @@ void TerminalStripEditor::moveSelectedAfter()
 	auto *after_cb = new QComboBox(&dialog);
 	after_cb->setObjectName(QStringLiteral("stripMoveTarget"));
 	after_cb->addItem(tr("(start of the strip)"));
-	for (const auto &phy_ : std::as_const(order_))
+	for (const auto &phy_ : std::as_const(others_))
 	{
 		QStringList labels_;
 		for (const auto &real_ : phy_->realTerminals()) {
-			labels_ << real_->label();
+			labels_ << typed_.value(real_.data(), real_->label());
 		}
 		labels_.removeAll(QString());
 		after_cb->addItem(tr("%1 (position %2)", "label and place of a terminal")
@@ -1330,11 +1438,22 @@ void TerminalStripEditor::moveSelectedAfter()
 		return;
 	}
 
-	int at_ = after_cb->currentIndex();
-	for (const auto &phy_ : std::as_const(taken_)) {
-		order_.insert(at_++, phy_);
-	}
-	orderTerminals(order_, moved_);
+	const QUuid after_ = after_cb->currentIndex() > 0
+			? others_.at(after_cb->currentIndex() - 1)->uuid() : QUuid();
+	orderTerminals([&](QVector<QSharedPointer<PhysicalTerminal>> &order_) {
+		QVector<QSharedPointer<PhysicalTerminal>> taken_, rest_;
+		int at_ = 0;
+		for (const auto &phy_ : std::as_const(order_)) {
+			(moved_.contains(phy_->uuid()) ? taken_ : rest_) << phy_;
+			if (phy_->uuid() == after_) {
+				at_ = int(rest_.size());
+			}
+		}
+		for (const auto &phy_ : std::as_const(taken_)) {
+			rest_.insert(at_++, phy_);
+		}
+		order_ = rest_;
+	}, moved_);
 }
 
 /**
@@ -1394,20 +1513,53 @@ void TerminalStripEditor::givePart(
 		return;
 	}
 	const auto selected_ = selectedTerminals();
-	applyPendingEdits();
-
 	auto *stack_ = m_project->undoStack();
 	bool open_ = false;
-	const auto push_ = [&](QUndoCommand *command) {
+	const auto start_ = [&]() {
 		if (!open_) {
 			stack_->beginMacro(tr("Give a part number to terminals of %1")
 							   .arg(m_current_strip->name()));
 			open_ = true;
 		}
+	};
+	const auto push_ = [&](QUndoCommand *command) {
+		start_();
 		stack_->push(command);
 	};
+		//Typed and not applied yet: reload() would drop it
+	if (hasPendingEdits()) {
+		start_();
+		apply();
+	}
 	for (const auto &real_ : terminals)
 	{
+			//A part another level had is not ordered as well
+		const auto physical_ = real_->physicalTerminal();
+		const auto levels_ = physical_ ? physical_->realTerminals()
+									   : QVector<QSharedPointer<RealTerminal>>();
+		for (const auto &level_ : levels_)
+		{
+			if (level_ == real_) {
+				continue;
+			}
+			const auto old_ = level_->terminalData();
+			if (old_.m_informations.value(QETInformation::ELMT_MANUFACTURER_REF)
+					.toString().isEmpty()) {
+				continue;
+			}
+			auto data_ = old_;
+			for (const auto &column_ : MaterialList::columnsForBlock(0)) {
+				if (MaterialList::isArticleBound(column_)) {
+					data_.m_informations.remove(
+								MaterialList::elementInfoKey(column_, 0));
+				}
+			}
+			if (Element *element_ = level_->element()) {
+				push_(new ChangeElementDataCommand(element_, data_));
+			} else if (level_->isSpare()) {
+				push_(new ChangeSpareTerminalDataCommand(level_, data_));
+			}
+		}
 		if (Element *element_ = real_->element()) {
 			if (auto *undo_ = PlaceLabelPartDialog::apply(
 						element_, QString(), part)) {

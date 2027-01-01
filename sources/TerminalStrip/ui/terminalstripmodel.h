@@ -99,6 +99,7 @@ class TerminalStripModel : public QAbstractTableModel
 		virtual QVariant headerData (int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 		virtual Qt::ItemFlags flags (const QModelIndex &index) const override;
 		QVector<modelRealTerminalData> modifiedmodelRealTerminalData() const;
+		void reloadPartNumbers();
 
 		QVector<modelPhysicalTerminalData> modelPhysicalTerminalDataForIndex(QModelIndexList index_list) const;
 		QVector<modelRealTerminalData> modelRealTerminalDataForIndex(QModelIndexList index_list) const;

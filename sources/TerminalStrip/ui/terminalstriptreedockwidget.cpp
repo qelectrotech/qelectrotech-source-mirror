@@ -40,6 +40,7 @@
 #include <QMimeData>
 #include <QRegularExpression>
 #include <QToolButton>
+#include <QTreeWidgetItemIterator>
 #include <QMouseEvent>
 #include <QUuid>
 
@@ -80,7 +81,6 @@ TerminalStripTreeDockWidget::TerminalStripTreeDockWidget(QETProject *project, QW
 	if (auto box = qobject_cast<QBoxLayout *>(ui->dockWidgetContents->layout()))
 		box->insertLayout(0, buttons_);
 
-	if (QetSettings::stripListFiltered())
 	{
 		auto filters_ = new QHBoxLayout();
 		const auto addFilter = [this, filters_](const QString &name,
@@ -93,7 +93,20 @@ TerminalStripTreeDockWidget::TerminalStripTreeDockWidget(QETProject *project, QW
 			field_->setToolTip(tr("List only the terminal blocks with this "
 								  "text; * stands for any text"));
 			connect(field_, &QLineEdit::textChanged, this, [this]() {
+					//What was folded before the search folds again after it
+				const bool filtering_ = isFiltering();
+				if (filtering_ && !m_was_filtering) {
+					m_unfolded_before = expandedItems();
+				}
 				applyFilter();
+				if (!filtering_) {
+					if (m_was_filtering) {
+						expandOnly(m_unfolded_before);
+					}
+					m_was_filtering = false;
+					return;
+				}
+				m_was_filtering = true;
 					//What was found is shown, even in a folded plant
 				for (auto it = m_item_strip_H.cbegin() ;
 					 it != m_item_strip_H.cend() ; ++it) {
@@ -117,6 +130,7 @@ TerminalStripTreeDockWidget::TerminalStripTreeDockWidget(QETProject *project, QW
 								  tr("Name"));
 		if (auto box = qobject_cast<QBoxLayout *>(ui->dockWidgetContents->layout()))
 			box->insertLayout(1, filters_);
+		followSettings();
 	}
 
 		//Free terminals are dragged from this tree or from the free terminal
@@ -155,6 +169,7 @@ void TerminalStripTreeDockWidget::setProject(QETProject *project)
             this->reload();
         });
     }
+	followSettings();
     m_current_strip.clear();
     reload();
 }
@@ -170,17 +185,7 @@ void TerminalStripTreeDockWidget::reload()
 		//What was folded stays folded: a move into a strip does not unfold
 		//every strip again
 	if (m_built_once) {
-		m_expanded.clear();
-		QList<QTreeWidgetItem *> stack;
-		for (int i = 0; i < ui->m_tree_view->topLevelItemCount(); ++i)
-			stack << ui->m_tree_view->topLevelItem(i);
-		while (!stack.isEmpty()) {
-			QTreeWidgetItem *item = stack.takeLast();
-			if (item->isExpanded())
-				m_expanded << itemKey(item);
-			for (int i = 0; i < item->childCount(); ++i)
-				stack << item->child(i);
-		}
+		m_expanded = expandedItems();
 	}
 
 	ui->m_tree_view->clear();
@@ -200,15 +205,7 @@ void TerminalStripTreeDockWidget::reload()
 		ui->m_tree_view->expandRecursively(ui->m_tree_view->rootIndex());
 		m_built_once = m_project;
 	} else {
-		QList<QTreeWidgetItem *> stack;
-		for (int i = 0; i < ui->m_tree_view->topLevelItemCount(); ++i)
-			stack << ui->m_tree_view->topLevelItem(i);
-		while (!stack.isEmpty()) {
-			QTreeWidgetItem *item = stack.takeLast();
-			item->setExpanded(m_expanded.contains(itemKey(item)));
-			for (int i = 0; i < item->childCount(); ++i)
-				stack << item->child(i);
-		}
+		expandOnly(m_expanded);
 	}
 	applyFilter();
 
@@ -220,6 +217,65 @@ void TerminalStripTreeDockWidget::reload()
    } else if (free_current && ui->m_tree_view->topLevelItemCount() > 1) {
 	   ui->m_tree_view->setCurrentItem(ui->m_tree_view->topLevelItem(1));
    }
+}
+
+/**
+ * @brief TerminalStripTreeDockWidget::expandedItems
+ * @return the itemKey() of every unfolded item
+ */
+QSet<QString> TerminalStripTreeDockWidget::expandedItems() const
+{
+	QSet<QString> expanded_;
+	for (QTreeWidgetItemIterator it(ui->m_tree_view) ; *it ; ++it) {
+		if ((*it)->isExpanded()) {
+			expanded_ << itemKey(*it);
+		}
+	}
+	return expanded_;
+}
+
+/**
+ * @brief TerminalStripTreeDockWidget::expandOnly
+ * Unfold the items of the keys @a items and fold the others
+ */
+void TerminalStripTreeDockWidget::expandOnly(const QSet<QString> &items)
+{
+	for (QTreeWidgetItemIterator it(ui->m_tree_view) ; *it ; ++it) {
+		(*it)->setExpanded(items.contains(itemKey(*it)));
+	}
+}
+
+/**
+ * @brief TerminalStripTreeDockWidget::followSettings
+ * Show the filter fields, or clear and hide them, as
+ * QetSettings::stripListFiltered() says now
+ */
+void TerminalStripTreeDockWidget::followSettings()
+{
+	const bool shown_ = QetSettings::stripListFiltered();
+	for (auto field_ : {m_plant_filter, m_location_filter, m_name_filter}) {
+		if (!field_) {
+			continue;
+		}
+		if (!shown_) {
+			field_->clear();
+		}
+		field_->setVisible(shown_);
+	}
+}
+
+/**
+ * @brief TerminalStripTreeDockWidget::isFiltering
+ * @return true if something is typed in a filter field
+ */
+bool TerminalStripTreeDockWidget::isFiltering() const
+{
+	for (auto field_ : {m_plant_filter, m_location_filter, m_name_filter}) {
+		if (field_ && !field_->text().trimmed().isEmpty()) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -244,9 +300,7 @@ void TerminalStripTreeDockWidget::applyFilter()
 	const auto plant_ = expression_(m_plant_filter);
 	const auto location_ = expression_(m_location_filter);
 	const auto name_ = expression_(m_name_filter);
-	const bool filtering_ = !m_plant_filter->text().trimmed().isEmpty()
-			|| !m_location_filter->text().trimmed().isEmpty()
-			|| !m_name_filter->text().trimmed().isEmpty();
+	const bool filtering_ = isFiltering();
 
 	QSet<QTreeWidgetItem *> kept_;
 	for (auto it = m_item_strip_H.cbegin() ; it != m_item_strip_H.cend() ; ++it)

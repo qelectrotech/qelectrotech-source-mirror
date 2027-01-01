@@ -216,6 +216,33 @@ void TerminalStripModel::setTerminalStrip(TerminalStrip *terminal_strip)
 	reload();
 }
 
+/**
+ * @brief TerminalStripModel::reloadPartNumbers
+ * Read the part numbers again, and nothing else: the edits not applied
+ * yet are kept.
+ */
+void TerminalStripModel::reloadPartNumbers()
+{
+	if (!m_part_column) {
+		return;
+	}
+	for (int row_ = 0 ; row_ < m_row_index.size() ; ++row_)
+	{
+		const auto place_ = m_row_index.at(row_);
+		auto &data_ = m_physical_data[place_.physical_].real_data[place_.real_];
+		const auto real_ = data_.real_terminal.toStrongRef();
+		if (!real_) {
+			continue;
+		}
+		const QString part_ = real_->terminalData().m_informations
+				.value(QETInformation::ELMT_MANUFACTURER_REF).toString();
+		if (part_ != data_.part_number_) {
+			data_.part_number_ = part_;
+			emit dataChanged(index(row_, PART_CELL), index(row_, PART_CELL));
+		}
+	}
+}
+
 int TerminalStripModel::rowCount(const QModelIndex &parent) const
 {
 	Q_UNUSED(parent)

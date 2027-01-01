@@ -303,6 +303,66 @@ private slots:
 		s.select(QStringLiteral("1"));
 		s.button("stripMoveDown")->click();
 		QCOMPARE(s.order(), QStringLiteral("21349"));
+			//One undo step, the edit with the move
+		s.project.undoStack()->undo();
+		QCOMPARE(s.order(), QStringLiteral("12345"));
+	}
+
+		/// Nor what was typed above the table, by a move or by a part
+	void editsAboveTheTableAreKept()
+	{
+		Strip s;
+		const int steps = s.project.undoStack()->index();
+		const auto type = [&s](const char *comment) {
+			s.window->findChild<QLineEdit *>(QStringLiteral("m_comment_le"))
+					->setText(QLatin1String(comment));
+		};
+		type("one");
+		s.select(QStringLiteral("1"));
+		s.button("stripMoveDown")->click();
+		QCOMPARE(s.strip->comment(), QStringLiteral("one"));
+		QCOMPARE(s.project.undoStack()->index(), steps + 1);
+		type("two");
+		givePart(s, QStringLiteral("T-25"));
+		QCOMPARE(s.strip->comment(), QStringLiteral("two"));
+		QCOMPARE(s.project.undoStack()->index(), steps + 2);
+	}
+
+		/// "Move after..." closed with Cancel changes nothing
+	void cancelAppliesNothing()
+	{
+		Strip s;
+		auto *model = s.table()->model();
+		model->setData(model->index(4, TerminalStripModel::Label),
+					   QStringLiteral("X1:9"), Qt::EditRole);
+		s.select(QStringLiteral("1"));
+		const int steps = s.project.undoStack()->index();
+		QStringList offered;
+		QTimer::singleShot(0, &s.project, [&offered]() {
+			auto *dialog = qobject_cast<QDialog *>(
+						QApplication::activeModalWidget());
+			if (!dialog) return;
+			auto *box = dialog->findChild<QComboBox *>(QStringLiteral("stripMoveTarget"));
+			for (int i = 0 ; i < box->count() ; ++i) offered << box->itemText(i);
+			dialog->reject();
+		});
+		s.button("stripMoveAfter")->click();
+		QCOMPARE(s.project.undoStack()->index(), steps);
+		QCOMPARE(s.order(), QStringLiteral("12345"));
+		QVERIFY(offered.join(QLatin1Char(' ')).contains(QLatin1String("X1:9")));
+		QCOMPARE(model->index(4, TerminalStripModel::Label).data().toString(),
+				 QStringLiteral("X1:9"));
+	}
+
+		/// Past the next terminal in sight, not one the filter hides
+	void hiddenTerminalsAreMovedPast()
+	{
+		Strip s;
+		auto *table = s.table();
+		for (int row : {1, 2, 3}) table->setRowHidden(row, true);
+		s.select(QStringLiteral("5"));
+		s.button("stripMoveUp")->click();
+		QCOMPARE(s.order(), QStringLiteral("51234"));
 	}
 
 		/// The order is there again when the project is opened
@@ -357,6 +417,12 @@ private slots:
 		QCOMPARE(s.project.undoStack()->index(), steps + 1);
 		s.project.undoStack()->undo();
 		QCOMPARE(partOf(s.terminals.first()->realTerminal()), QString());
+			//The table says so too
+		QCOMPARE(s.table()->model()->index(0, TerminalStripModel::PartNumber)
+				 .data().toString(), QString());
+		s.project.undoStack()->redo();
+		QCOMPARE(s.table()->model()->index(0, TerminalStripModel::PartNumber)
+				 .data().toString(), QStringLiteral("T-25"));
 	}
 
 		/// A terminal on no folio takes the part too
@@ -393,6 +459,25 @@ private slots:
 		QCOMPARE(levels.size(), 2);
 		QCOMPARE(partOf(levels.at(0)), QStringLiteral("T-25"));
 		QCOMPARE(partOf(levels.at(1)), QString());
+	}
+
+		/// The part a second level had goes: it would be ordered as well
+	void thePartOfASecondLevelGoes()
+	{
+		Strip s;
+		s.select(QStringLiteral("3"));
+		givePart(s, QStringLiteral("T-40"));
+		s.project.undoStack()->push(new GroupTerminalsCommand(
+				s.strip, s.strip->physicalTerminal(1),
+				{s.terminals.at(2)->realTerminal()}));
+		s.window->reload();
+		s.select(QStringLiteral("2"));
+		givePart(s, QStringLiteral("T-25"));
+		QCOMPARE(partOf(s.terminals.at(1)->realTerminal()), QStringLiteral("T-25"));
+		QCOMPARE(partOf(s.terminals.at(2)->realTerminal()), QString());
+		QCOMPARE(s.terminals.at(2)->realTerminal()->label(), QStringLiteral("X1:3"));
+		s.project.undoStack()->undo();
+		QCOMPARE(partOf(s.terminals.at(2)->realTerminal()), QStringLiteral("T-40"));
 	}
 
 	void theStripsListedAreNarrowed()
@@ -433,7 +518,55 @@ private slots:
 
 		QetSettings::setStripListFiltered(false);
 		TerminalStripTreeDockWidget off(&project);
-		QVERIFY(!off.findChild<QLineEdit *>(QStringLiteral("stripNameFilter")));
+		QVERIFY(off.findChild<QLineEdit *>(QStringLiteral("stripNameFilter"))->isHidden());
+	}
+
+		/// Clearing the search folds again what was folded before it
+	void aSearchLeavesTheFolding()
+	{
+		QETProject project;
+		for (const char *plant : {"A1", "B1"})
+			project.newTerminalStrip(QLatin1String(plant), QStringLiteral("C1"),
+									 QStringLiteral("X1"));
+		TerminalStripTreeDockWidget dock(&project);
+		auto *tree = dock.findChild<QTreeWidget *>(QStringLiteral("m_tree_view"));
+		const auto plant = [tree](const char *name) {
+			return tree->findItems(QLatin1String(name),
+								   Qt::MatchExactly | Qt::MatchRecursive).value(0);
+		};
+		QVERIFY(plant("A1") && plant("B1"));
+		plant("A1")->setExpanded(false);
+		auto *name = dock.findChild<QLineEdit *>(QStringLiteral("stripNameFilter"));
+		name->setText(QStringLiteral("x"));
+		name->setText(QStringLiteral("x1"));
+		QVERIFY(plant("A1")->isExpanded());
+		dock.reload();
+		name->clear();
+		QVERIFY(!plant("A1")->isExpanded());
+		QVERIFY(plant("B1")->isExpanded());
+	}
+
+		/// The window is kept: the settings changed meanwhile count when it
+		/// is opened again
+	void theSettingsCountWhenOpenedAgain()
+	{
+		QetSettings::setStripTerminalsMovedByHand(false);
+		QetSettings::setStripTerminalsGivenPart(false);
+		QetSettings::setStripListFiltered(false);
+		Strip s;
+		TerminalStripTreeDockWidget dock(&s.project);
+		auto *field = dock.findChild<QLineEdit *>(QStringLiteral("stripNameFilter"));
+		for (const bool on : {true, false}) {
+			QetSettings::setStripTerminalsMovedByHand(on);
+			QetSettings::setStripTerminalsGivenPart(on);
+			QetSettings::setStripListFiltered(on);
+			s.window->setProject(&s.project);
+			dock.setProject(&s.project);
+			for (const char *name : {"stripMoveUp", "stripMoveDown",
+					"stripMoveAfter", "stripPart"})
+				QCOMPARE(s.button(name)->isHidden(), !on);
+			QCOMPARE(field->isHidden(), !on);
+		}
 	}
 };
 

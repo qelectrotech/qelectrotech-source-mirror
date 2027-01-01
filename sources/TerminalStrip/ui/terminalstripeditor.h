@@ -22,6 +22,8 @@
 
 #include "terminalstripmodel.h"
 
+#include <functional>
+
 struct MaterialRecord;
 class PhysicalTerminal;
 class QPushButton;
@@ -83,9 +85,15 @@ class TerminalStripEditor : public QWidget
 		void dropHiddenRowsFromSelection();
 		QList<QUuid> selectedTerminals() const;
 		void selectTerminals(const QList<QUuid> &uuids);
-		void applyPendingEdits();
-		void orderTerminals(const QVector<QSharedPointer<PhysicalTerminal>> &order,
-							const QList<QUuid> &moved);
+		TerminalStripData editedData() const;
+		bool hasPendingEdits() const;
+		void followSettings();
+		void followUndoStack();
+		void updateHandButtons();
+		bool isShown(const QSharedPointer<PhysicalTerminal> &terminal) const;
+		void orderTerminals(
+				const std::function<void (QVector<QSharedPointer<PhysicalTerminal>> &)> &order,
+				const QList<QUuid> &moved);
 		void moveSelected(bool up);
 		void moveSelectedAfter();
 		void choosePart();
@@ -129,6 +137,7 @@ class TerminalStripEditor : public QWidget
 		QPushButton *m_up_pb = nullptr;
 		QPushButton *m_down_pb = nullptr;
 		QPushButton *m_after_pb = nullptr;
+		QMetaObject::Connection m_undo_connection;
 			///Give the selected terminals one part number
 			///(QetSettings::stripTerminalsGivenPart())
 		QPushButton *m_part_pb = nullptr;
