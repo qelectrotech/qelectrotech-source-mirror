@@ -61,11 +61,14 @@ for cid in sorted(C):
     for num, name in DOC.items():
         if num < 31000: continue
         row[f'{num} {name}'] = kv.get((num, 0), '')
-    row['Verbindungs-BMK (eaf6, Bedeutung unbelegt)'] = ('-' + kvb.get((20013, 0), '') + kvb.get((20014, 0), '')) if kvb else ''
+    # cable name; 20017/20018 tell cables of one name apart (IDC50-1 beside IDC50-2)
+    teil = ''.join(kvb.get((n, 0), '') for n in (20017, 20018))
+    row['Verbindungs-BMK (eaf6, Bedeutung unbelegt)'] = ('-' + kvb.get((20013, 0), '') + kvb.get((20014, 0), '') +
+                                                         ('-' + teil if teil else '')) if kvb else ''
     rows.append(row)
 
 with open(f'{OUT}/Verbindungen_aufgeloest.csv', 'w', newline='', encoding='utf-8-sig') as f:
-    w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), delimiter=';'); w.writeheader(); w.writerows(rows)
+    w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ["leer"], delimiter=';'); w.writeheader(); w.writerows(rows)
 
 # Functions
 frows = []

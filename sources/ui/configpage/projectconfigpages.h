@@ -32,6 +32,7 @@ class QCheckBox;
 class QRadioButton;
 class QPushButton;
 class QToolButton;
+class KColorButton;
 class TitleFieldsMenu;
 class QSpinBox;
 class QGroupBox;
@@ -168,6 +169,11 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QCheckBox *m_keep_wire_shapes_cb = nullptr;
 	QCheckBox *m_wires_turn_at_terminals_cb = nullptr;
 	QCheckBox *m_keep_wire_routes_cb = nullptr;
+	QGroupBox *m_text_colors_gb = nullptr;
+	KColorButton *m_cable_designation_color_kpb = nullptr;
+	KColorButton *m_cable_texts_color_kpb = nullptr;
+	KColorButton *m_cable_cores_color_kpb = nullptr;
+	KColorButton *m_strip_label_color_kpb = nullptr;
 	QLabel *m_designation_display_label;
 	QComboBox *m_designation_display_cb;
 	QLabel *m_drawing_standard_label;
@@ -183,6 +189,7 @@ class ProjectMainConfigPage : public ProjectConfigPage {
 	QCheckBox *m_contacts_follow_id_cb;
 	QCheckBox *chained_reports_cb_;
 	QCheckBox *m_bridges_join_cb = nullptr;
+	QCheckBox *m_joined_one_circuit_cb = nullptr;
 	QCheckBox *m_terminal_sides_cb = nullptr;
 	QGroupBox *chained_key_gb_;
 	QRadioButton *chained_key_label_rb_;

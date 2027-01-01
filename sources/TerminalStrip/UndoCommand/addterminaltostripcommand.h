@@ -31,6 +31,32 @@ class RealTerminal;
 class PhysicalTerminal;
 
 /**
+ * @brief The LabelJoin class
+ * What "Join terminals with the same label" (issue #2136) does to the
+ * terminals a command puts in a strip, and its undo
+ */
+class LabelJoin
+{
+	public:
+		static bool asksForNumbers(const TerminalStrip *strip);
+		void ask(TerminalStrip *strip,
+				 const QVector<QSharedPointer<RealTerminal>> &added,
+				 QWidget *widget);
+		void join(TerminalStrip *strip,
+				  const QVector<QSharedPointer<RealTerminal>> &added);
+		void undo(TerminalStrip *strip);
+
+	private:
+			//The strip before the terminals were joined
+		TerminalStrip::Layout m_layout;
+		bool m_joined = false;
+			//Those whose number question was cancelled: not joined
+		QVector<QSharedPointer<RealTerminal>> m_refused;
+			//The wire numbers chosen; null when nothing was asked
+		QSharedPointer<QUndoCommand> m_numbers;
+};
+
+/**
  * @brief The AddTerminalToStripCommand class
  * Add a terminal element to a terminal strip
  * Two cases are handled :
@@ -47,6 +73,11 @@ class AddTerminalToStripCommand : public QUndoCommand
 			///false: the terminals added are not joined to those with
 			///their label; the caller joins them itself, later
 		void setJoinByLabel(bool join) {m_join_by_label = join;}
+			///Ask, before the command is pushed, which wire number each
+			///terminal joined by its label keeps when joined terminals
+			///are one circuit. Not called by a script: it opens no
+			///dialog, and Check project tells of numbers that differ
+		void askForNumbers(QWidget *widget);
 			///The place the terminals go in the strip; -1 (default) at its end
 		void setPosition(int pos) {m_pos = pos;}
 
@@ -57,9 +88,7 @@ class AddTerminalToStripCommand : public QUndoCommand
 		QVector<QSharedPointer<RealTerminal>> m_terminal;
 		int m_pos = -1;
 		QPointer<TerminalStrip> m_new_strip;
-			//The strip before the added terminals were joined by label
-		TerminalStrip::Layout m_join_layout;
-		bool m_joined = false;
+		LabelJoin m_label_join;
 		bool m_join_by_label = true;
 };
 
@@ -102,6 +131,11 @@ class MoveTerminalCommand : public QUndoCommand
 			///false: the terminals added are not joined to those with
 			///their label; the caller joins them itself, later
 		void setJoinByLabel(bool join) {m_join_by_label = join;}
+			///Ask, before the command is pushed, which wire number each
+			///terminal joined by its label keeps when joined terminals
+			///are one circuit. Not called by a script: it opens no
+			///dialog, and Check project tells of numbers that differ
+		void askForNumbers(QWidget *widget);
 			///The place the terminals go in the strip; -1 (default) at its end
 		void setPosition(int pos) {m_pos = pos;}
 
@@ -112,9 +146,8 @@ class MoveTerminalCommand : public QUndoCommand
 		const QVector<QSharedPointer<PhysicalTerminal>> m_terminal;
 		int m_pos = -1;
 		QPointer<TerminalStrip> m_old_strip, m_new_strip;
-			//The new strip before the moved terminals were joined by label
-		TerminalStrip::Layout m_join_layout;
-		bool m_joined = false;
+		QVector<QSharedPointer<RealTerminal>> movedTerminals() const;
+		LabelJoin m_label_join;
 		bool m_join_by_label = true;
 
 };

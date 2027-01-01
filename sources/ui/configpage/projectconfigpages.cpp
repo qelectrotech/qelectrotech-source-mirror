@@ -18,6 +18,7 @@
 #include <container/qetcontainer.h>
 #include "projectconfigpages.h"
 
+#include "../../QPropertyUndoCommand/qpropertyundocommand.h"
 #include <autoNum/autonumschemecommand.h>
 #include <autoNum/elementautonumschemecommand.h>
 #include <autoNum/ui/counterwarning.h>
@@ -33,6 +34,7 @@
 #include <qeticons.h>
 #include <qetproject.h>
 #include <projectcheck/titleblockcheck.h>
+#include <undocommand/changetextcolorscommand.h>
 #include <undocommand/keepwireroutescommand.h>
 #include <undocommand/reportlinkkeycommand.h>
 #include <undocommand/wiresturnatterminalscommand.h>
@@ -55,6 +57,11 @@
 //#include "ui_autonumberingmanagementw.h"
 
 #include <QtWidgets>
+#ifdef BUILD_WITHOUT_KF
+#	include <ui/nokde/kcolorbutton.h>
+#else
+#	include <KColorButton>
+#endif
 #include <optional>
 
 /**
@@ -343,6 +350,16 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	TextColors text_colors;
+	text_colors.cable_designation = TextColors::chosen(m_cable_designation_color_kpb -> color());
+	text_colors.cable_texts = TextColors::chosen(m_cable_texts_color_kpb -> color());
+	text_colors.cable_cores = TextColors::chosen(m_cable_cores_color_kpb -> color());
+	text_colors.strip_label = TextColors::chosen(m_strip_label_color_kpb -> color());
+	if (m_project -> textColors() != text_colors) {
+		m_project -> undoStack() -> push(new ChangeTextColorsCommand(m_project, text_colors));
+		modified_project = true;
+	}
+
 	const auto designation_display = static_cast<QETProject::DesignationDisplay>(
 				m_designation_display_cb -> currentData().toInt());
 	if (m_project -> designationDisplay() != designation_display) {
@@ -367,6 +384,18 @@ void ProjectMainConfigPage::applyProjectConf()
 
 	if (m_project -> bridgesJoinPotential() != m_bridges_join_cb -> isChecked()) {
 		m_project -> setBridgesJoinPotential(m_bridges_join_cb -> isChecked());
+		modified_project = true;
+	}
+
+	const bool one_circuit = m_joined_one_circuit_cb -> isChecked();
+	if (m_project -> joinedTerminalsOneCircuit() != one_circuit) {
+			//One undo step, as from the Project menu
+		auto *undo = new QPropertyUndoCommand(m_project,
+				"joinedTerminalsOneCircuit", !one_circuit, one_circuit);
+		undo -> setText(one_circuit
+				? tr("Make joined terminals one circuit")
+				: tr("Keep the circuits of joined terminals apart"));
+		m_project -> undoStack() -> push(undo);
 		modified_project = true;
 	}
 
@@ -649,6 +678,20 @@ void ProjectMainConfigPage::initWidgets()
 											  "still shows the label only.",
 											  "tooltip"));
 
+		//The texts that have no color of their own
+	m_text_colors_gb = new QGroupBox(tr("Text colors", "group box title"));
+	m_text_colors_gb -> setToolTip(tr("The color of these texts on every folio of the project. Black draws them as before.", "tooltip"));
+	m_cable_designation_color_kpb = new KColorButton();
+	m_cable_designation_color_kpb -> setObjectName(QStringLiteral("cableDesignationColor"));
+	m_cable_texts_color_kpb = new KColorButton();
+	m_cable_texts_color_kpb -> setObjectName(QStringLiteral("cableTextsColor"));
+	m_cable_texts_color_kpb -> setToolTip(tr("Installation, location, type, length and the references to other folios", "tooltip"));
+	m_cable_cores_color_kpb = new KColorButton();
+	m_cable_cores_color_kpb -> setObjectName(QStringLiteral("cableCoresColor"));
+	m_strip_label_color_kpb = new KColorButton();
+	m_strip_label_color_kpb -> setObjectName(QStringLiteral("stripLabelColor"));
+	m_strip_label_color_kpb -> setToolTip(tr("Drawn with Project > Wiring rules > Show terminal strip labels at their first terminal", "tooltip"));
+
 		//Placing and linking follow the device types
 	m_follow_device_types_cb = new QCheckBox(tr("Follow device types when placing and linking",
 												"checkbox label"));
@@ -670,6 +713,15 @@ void ProjectMainConfigPage::initWidgets()
 
 	m_bridges_join_cb = new QCheckBox(tr("Bridges join the circuit", "checkbox label"));
 	m_bridges_join_cb -> setToolTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.", "tooltip"));
+
+	m_joined_one_circuit_cb = new QCheckBox(
+				tr("Joined terminals are one circuit", "checkbox label"));
+	m_joined_one_circuit_cb -> setObjectName(
+				QStringLiteral("joinedTerminalsOneCircuit"));
+	m_joined_one_circuit_cb -> setToolTip(
+				tr("Symbols joined as one terminal share one potential: one "
+				   "wire number, and potential-wide edits cross from one to "
+				   "the other.", "tooltip"));
 
 	m_terminal_sides_cb = new QCheckBox(tr("Terminals have an internal and an external side", "checkbox label"));
 	m_terminal_sides_cb -> setObjectName(QStringLiteral("terminalSides"));
@@ -799,6 +851,11 @@ void ProjectMainConfigPage::initWidgets()
 				 tr("Symbols with no wire: leave out strip terminals", "checkbox label"));
 	check_option(CheckSettings::Option::UnwiredSkipContacts,
 				 tr("Symbols with no wire: leave out auxiliary contacts", "checkbox label"));
+	check_option(CheckSettings::Option::PartNumberSkipContacts,
+				 tr("Symbols with no part number: leave out contacts linked to their device",
+					"checkbox label"));
+	check_option(CheckSettings::Option::PartNumberOrArticle,
+				 tr("Symbols with no part number: an article number is enough", "checkbox label"));
 		//Each check of the Check panel, on or off for this project (#1878 B8)
 	m_check_rules_label = new QLabel(tr("Checks the Check panel runs on this project:",
 										"label when configuring"));
@@ -978,11 +1035,21 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addLayout(designation_display_layout);
 	main_layout0 -> addSpacing(10);
 
+	QFormLayout *text_colors_layout = new QFormLayout(m_text_colors_gb);
+	text_colors_layout -> setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+	text_colors_layout -> addRow(tr("Cable designation:"), m_cable_designation_color_kpb);
+	text_colors_layout -> addRow(tr("Other cable texts:"), m_cable_texts_color_kpb);
+	text_colors_layout -> addRow(tr("Cable core names:"), m_cable_cores_color_kpb);
+	text_colors_layout -> addRow(tr("Terminal strip label:"), m_strip_label_color_kpb);
+	main_layout0 -> addWidget(m_text_colors_gb);
+	main_layout0 -> addSpacing(10);
+
 	main_layout0 -> addWidget(m_follow_device_types_cb);
 	main_layout0 -> addWidget(m_contacts_follow_id_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_bridges_join_cb);
+	main_layout0 -> addWidget(m_joined_one_circuit_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_terminal_sides_cb);
@@ -1164,12 +1231,19 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_keep_wire_shapes_cb -> setChecked(m_project -> keepsWireShapes());
 	m_wires_turn_at_terminals_cb -> setChecked(m_project -> wiresTurnAtTerminals());
 	m_keep_wire_routes_cb -> setChecked(m_project -> keepsWireRoutes());
+	const TextColors text_colors = m_project -> textColors();
+	m_cable_designation_color_kpb -> setColor(TextColors::shown(text_colors.cable_designation));
+	m_cable_texts_color_kpb -> setColor(TextColors::shown(text_colors.cable_texts));
+	m_cable_cores_color_kpb -> setColor(TextColors::shown(text_colors.cable_cores));
+	m_strip_label_color_kpb -> setColor(TextColors::shown(text_colors.strip_label));
 	m_designation_display_cb -> setCurrentIndex(qMax(0, m_designation_display_cb -> findData(
 			static_cast<int>(m_project -> designationDisplay()))));
 	m_follow_device_types_cb -> setChecked(m_project -> followDeviceTypes());
 	m_contacts_follow_id_cb -> setChecked(m_project -> contactsFollowId());
 	chained_reports_cb_ -> setChecked(m_project -> chainedReports());
 	m_bridges_join_cb -> setChecked(m_project -> bridgesJoinPotential());
+	m_joined_one_circuit_cb -> setChecked(
+				m_project -> joinedTerminalsOneCircuit());
 	m_terminal_sides_cb -> setChecked(m_project -> terminalSides());
 	if (m_project -> chainedReportsKey() == QETProject::ReportLinkKey::Function) {
 		chained_key_function_rb_ -> setChecked(true);
@@ -1305,6 +1379,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_keep_wire_shapes_cb -> setDisabled(is_read_only);
 	m_wires_turn_at_terminals_cb -> setDisabled(is_read_only);
 	m_keep_wire_routes_cb -> setDisabled(is_read_only);
+	m_text_colors_gb -> setDisabled(is_read_only);
 	m_designation_display_cb -> setDisabled(is_read_only);
 	m_drawing_standard_cb -> setDisabled(is_read_only);
 	m_wire_texts_clear_cb -> setDisabled(is_read_only);
@@ -1315,6 +1390,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_contacts_follow_id_cb -> setDisabled(is_read_only);
 	chained_reports_cb_ -> setDisabled(is_read_only);
 	m_bridges_join_cb -> setDisabled(is_read_only);
+	m_joined_one_circuit_cb -> setDisabled(is_read_only);
 	m_terminal_sides_cb -> setDisabled(is_read_only);
 	chained_key_gb_ -> setDisabled(is_read_only || !(chained_reports_cb_ -> isChecked()));
 	terminal_label_gb_ -> setDisabled(is_read_only);

@@ -131,7 +131,9 @@ class LinkReportPotentialSelector : public AbstractPotentialSelector
 //### END PRIVATE CLASS ###//
 
 
-ConductorProperties PotentialSelectorDialog::chosenProperties(QList<ConductorProperties> list, QWidget *widget, bool *cancelled)
+ConductorProperties PotentialSelectorDialog::chosenProperties(
+		QList<ConductorProperties> list, QWidget *widget, bool *cancelled,
+		const QString &about)
 {
 	if (cancelled)
 		*cancelled = false;
@@ -147,6 +149,9 @@ ConductorProperties PotentialSelectorDialog::chosenProperties(QList<ConductorPro
 	dialog.setLayout(&layout);
 	QLabel label(tr("Please select an electrical potential from the list \n"
 					"to use for the new potential"));
+	if (!about.isEmpty()) {
+		layout.addWidget(new QLabel(about, &dialog));
+	}
 	layout.addWidget(&label);
 
 	QHash <QRadioButton *, ConductorProperties> H;

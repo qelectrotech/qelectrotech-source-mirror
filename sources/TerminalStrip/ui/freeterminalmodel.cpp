@@ -24,6 +24,7 @@
 #include <qetgraphicsitem/terminalelement.h>
 #include <TerminalStrip/realterminal.h>
 #include <qetinformation.h>
+#include <qetproject.h>
 
 const int LABEL_CELL = 0;
 const int XREF_CELL = 1;
@@ -77,10 +78,21 @@ void FreeTerminalModel::setProject(QETProject *project)
 {
     if(m_project) {
         disconnect(m_project, &QObject::destroyed, this, &FreeTerminalModel::clear);
+        disconnect(m_layout_connection);
     }
     m_project = project;
     if (m_project) {
         connect(m_project, &QObject::destroyed, this, &FreeTerminalModel::clear);
+            //The project may write the cross-references another way: show
+            //them anew, and keep the edits which are not applied yet
+        m_layout_connection = connect(
+            &m_project->projectPropertiesHandler().terminalStripLayoutHandler(),
+            &TerminalStripLayoutsHandler::changed, this, [this] {
+                if (!m_terminal_vector.isEmpty()) {
+                    emit dataChanged(index(0, XREF_CELL),
+                                     index(m_terminal_vector.size() - 1, XREF_CELL));
+                }
+            });
     }
     clear();
 }
@@ -126,7 +138,10 @@ QVariant FreeTerminalModel::data(const QModelIndex &index, int role) const
 		switch (index.column())
 		{
 			case LABEL_CELL: return real_t_data.label_;
-			case XREF_CELL : return real_t_data.Xref_;
+			case XREF_CELL : {
+				const auto real_t = real_t_data.real_terminal.toStrongRef();
+				return real_t ? real_t->Xref() : real_t_data.Xref_;
+			}
 			case TYPE_CELL : return ElementData::translatedTerminalType(real_t_data.type_);
 			case FUNCTION_CELL: return ElementData::translatedTerminalFunction(real_t_data.function_);
 			case FORM_CELL: return ElementData::translatedTerminalForm(real_t_data.form_);

@@ -1318,8 +1318,20 @@ int CablePart::coreAt(const QPointF &local) const
 }
 
 /**
+	@brief CablePart::textColors
+	@return the colors the project of this folio draws cable texts with
+*/
+TextColors CablePart::textColors() const
+{
+	const Diagram *folio = diagram();
+	return folio && folio->project() ? folio->project()->textColors()
+									 : TextColors();
+}
+
+/**
 	@brief CablePart::drawLabel
 	@param painter
+	@param ink the color of the texts the project chose none for
 */
 void CablePart::drawLabel(QPainter *painter, const QColor &ink) const
 {
@@ -1332,17 +1344,27 @@ void CablePart::drawLabel(QPainter *painter, const QColor &ink) const
 	if (lines.isEmpty() && type_rect.isEmpty() && length_rect.isEmpty()
 		&& ref_lines.isEmpty()) return;
 
+		//The colors the project chose, but for a picked line, which is
+		//drawn whole in the color of what is picked
+	const TextColors colors = isSelected() ? TextColors() : textColors();
+	const QColor texts_ink = colors.cable_texts.isValid()
+			? colors.cable_texts : ink;
+	const QColor name_ink = colors.cable_designation.isValid()
+			? colors.cable_designation : ink;
+
 	painter->save();
-	painter->setPen(ink);
 
 		//Every line brings the font it is written with: they are not
 		//measured with the same yard, so they may not be written with
 		//one either.
 	for (const LabelLine &line : lines)
 	{
+		painter->setPen(line.key == QLatin1String("designation")
+						? name_ink : texts_ink);
 		painter->setFont(line.font);
 		painter->drawText(line.rect, line.align | Qt::AlignVCenter, line.text);
 	}
+	painter->setPen(texts_ink);
 	if (!type_rect.isEmpty()) {
 		painter->setFont(fontOf(QStringLiteral("type")));
 		painter->drawText(type_rect, alignOf(QStringLiteral("type")) | Qt::AlignVCenter,
@@ -1433,6 +1455,8 @@ void CablePart::drawCoreMark(QPainter *painter, const QColor &ink,
 		const QPointF pivot = coreLabelPivot(at, color);
 
 		painter->save();
+		const QColor chosen = isSelected() ? QColor() : textColors().cable_cores;
+		if (chosen.isValid()) painter->setPen(chosen);
 		painter->translate(pivot);
 		painter->rotate(-90.0);
 		painter->drawText(QRectF(-width * 0.5, -height * 0.5, width, height),

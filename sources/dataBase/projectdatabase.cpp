@@ -2167,9 +2167,13 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 		//terminal blocks one lies across are one potential, as
 		//relatedPotentialTerminal() follows them. A block whose function
 		//separation is ticked is never joined
-	if (bridgesJoinPotentialOf(db)) {
+		//The symbols joined as one terminal, when the project says they are
+		//one circuit (#2136), are followed the same way
+	const bool bridges_join = bridgesJoinPotentialOf(db);
+	const bool drawings_join = joinedTerminalsOneCircuitOf(db);
+	if (bridges_join || drawings_join) {
 		QList<QStringList> bridges;
-		{
+		if (bridges_join) {
 				//Bridges of the terminal strip editor: one per strip and
 				//section, the bridge's own [n] in the section when a strip
 				//holds several
@@ -2188,7 +2192,7 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 				bridges[known.value()] << query.value(2).toString();
 			}
 		}
-		{
+		if (bridges_join) {
 				//Bridges drawn on the folios, sheet references left out:
 				//they carry the bridge to the next folio, they are no block
 			QSqlQuery query(db);
@@ -2240,16 +2244,21 @@ projectDataBase::PotentialGroups projectDataBase::potentialGroupsOf(const QSqlDa
 				if (!row.first.isEmpty() && !row.second.isEmpty())
 					drawings_of[row.second] << row.first;
 		}
+		if (drawings_join)
+			for (auto it = drawings_of.cbegin() ; it != drawings_of.cend() ; ++it)
+				bridges << QStringList {it.key()};
 		for (QStringList blocks : std::as_const(bridges)) {
 			for (const QString &block : QStringList(blocks))
 				blocks << drawings_of.value(block);
 			int first = -1;
 			for (const QString &block : blocks) {
 				if (isolating.contains(block)) continue;
-				const auto own = nodes_of.constFind(block);
-				if (own == nodes_of.constEnd()) continue;
-				if (first < 0) first = own->first();
-				for (int a : *own)
+					//One with no wire of its own too: two of these lists
+					//may meet at it
+				if (!nodes_of.contains(block)) node_id({block, QString()});
+				const QList<int> own = nodes_of.value(block);
+				if (first < 0) first = own.first();
+				for (int a : own)
 					join(first, a);
 			}
 		}
@@ -2447,6 +2456,24 @@ bool projectDataBase::bridgesJoinPotentialOf(const QSqlDatabase &db)
 	query.exec(QStringLiteral("SELECT value FROM project_setting "
 							  "WHERE section = 'newdiagrams/bridge_potential' AND name = 'join'"));
 	return query.next() && query.value(0).toString() == QLatin1String("true");
+}
+
+/**
+	@brief projectDataBase::joinedTerminalsOneCircuitOf
+	@return true when the project whose project_setting rows @p db holds
+	says that the symbols joined as one terminal are one circuit
+	(<terminal_join one_circuit="true"/> in its defaults for new folios,
+	issue #2136). False when there is none.
+*/
+bool projectDataBase::joinedTerminalsOneCircuitOf(const QSqlDatabase &db)
+{
+	QSqlQuery query(db);
+	query.exec(QStringLiteral(
+			"SELECT value FROM project_setting "
+			"WHERE section = 'newdiagrams/terminal_join' "
+			"AND name = 'one_circuit'"));
+	return query.next()
+			&& query.value(0).toString() == QLatin1String("true");
 }
 
 /**
@@ -3354,12 +3381,15 @@ void projectDataBase::removeElement(Element *element)
 	folioChanged(rowFolio(QStringLiteral("element"), uuid));
 	for (Element *linked : element->linkedElements())
 		folioChanged(linked->diagram());
-	removeElementRows(uuid);
+	Element *other = otherHolder(uuid, element);
+	removeElementRows(uuid, !other);
 	unplaceElement(element, uuid);
 		//Another symbol still holds the uuid (F100): the rows are its own.
-	if (Element *other = otherHolder(uuid, element)) {
+	if (other) {
 		folioChanged(other->diagram());
 		writeElementRows(other);
+		queueLinks(other);
+		queueLinksNaming(uuid);
 	}
 	emit dataBaseUpdated();
 }
@@ -7105,6 +7135,8 @@ void projectDataBase::placeElement(Element *element)
 {
 	if (!m_placed_elements.contains(element->uuid(), element))
 		m_placed_elements.insert(element->uuid(), element);
+		//A copy not dropped yet: the store holds what its original has
+	if (otherHolder(element->uuid(), element)) return;
 		//The label the drawing shows, not the one the file stored under
 		//a sheet numbering it had then: this is the copy the file and
 		//the lists read, and it follows the sheet only when something
@@ -7147,6 +7179,29 @@ void projectDataBase::unplaceElement(Element *element, const QUuid &uuid)
 }
 
 /**
+	@brief projectDataBase::anotherItemHasUuidOf
+	@return true if @p item is not the only placed one with its uuid
+*/
+bool projectDataBase::anotherItemHasUuidOf(QGraphicsItem *item) const
+{
+	QGraphicsObject *object = item ? item->toGraphicsObject() : nullptr;
+	if (!object) return false;
+	if (auto element = qobject_cast<Element *>(object))
+		return placedElementCount(element->uuid()) > 1;
+	if (auto conductor = qobject_cast<Conductor *>(object))
+		return placedConductorCount(conductor->uuid()) > 1;
+
+		//One of them wrote the rows, the others wait to (writeDrawingItem())
+	const QUuid uuid = drawingItemUuid(object);
+	if (uuid.isNull()) return false;
+	QObject *owner = m_drawing_row_owner.value(uuid);
+	if (owner && owner != object) return true;
+	for (QObject *other : m_dirty_drawing_items)
+		if (other != object && drawingItemUuid(other) == uuid) return true;
+	return false;
+}
+
+/**
 	@brief projectDataBase::elementUuidChanged
 	The uuid of the placed symbol @p element changed from @p old_uuid (a
 	paste or a folio copy renews it): its information and its element,
@@ -7161,7 +7216,7 @@ void projectDataBase::elementUuidChanged(Element *element, const QUuid &old_uuid
 	elementFoliosChanged(element);
 	Element *other = otherHolder(old_uuid, element);
 	unplaceElement(element, old_uuid);
-	removeElementRows(old_uuid);
+	removeElementRows(old_uuid, !other);
 	if (other) {
 			//The old uuid's rows may have been written from this symbol
 			//while both held it: write them again from the one keeping it.
@@ -7169,6 +7224,7 @@ void projectDataBase::elementUuidChanged(Element *element, const QUuid &old_uuid
 		queueLinks(other);
 		for (Element *linked : other->linkedElements())
 			queueLinks(linked);
+		queueLinksNaming(old_uuid);
 	}
 	placeElement(element);
 	writeElementRows(element);
@@ -7228,7 +7284,7 @@ void projectDataBase::writeElementRows(Element *element)
 	Remove the element, element_info and link rows of @p uuid; nothing
 	while updates are blocked, as writeElementRows().
 */
-void projectDataBase::removeElementRows(const QUuid &uuid)
+void projectDataBase::removeElementRows(const QUuid &uuid, bool links)
 {
 	if (m_update_blocked) {
 		return;
@@ -7242,6 +7298,9 @@ void projectDataBase::removeElementRows(const QUuid &uuid)
 	if (!m_remove_element_info_query.exec()) {
 		qDebug() << "projectDataBase::removeElementRows remove element_info error : " << m_remove_element_info_query.lastError();
 	}
+		//Those of a symbol which keeps the uuid, and of its partners: one
+		//on a folio not built could not write its own again
+	if (!links) return;
 	m_remove_links_query.bindValue(QStringLiteral(":uuid"), uuid_str);
 	if (!m_remove_links_query.exec()) {
 		qDebug() << "projectDataBase::removeElementRows remove link error : " << m_remove_links_query.lastError();
@@ -8639,6 +8698,8 @@ void projectDataBase::placeConductor(Conductor *conductor)
 {
 	if (!m_placed_conductors.contains(conductor->uuid(), conductor))
 		m_placed_conductors.insert(conductor->uuid(), conductor);
+		//As placeElement()
+	if (otherConductorHolder(conductor->uuid(), conductor)) return;
 	storeConductorProperties(conductor->uuid(), conductor->ownProperties());
 	storeConductorLayout(conductor->uuid(), conductor->ownLayout());
 	storeConductorPath(conductor->uuid(), conductor->ownPath());
@@ -9268,6 +9329,26 @@ void projectDataBase::queueLinks(Element *element)
 	if (element && !m_dirty_link_elements.contains(element)) {
 		m_dirty_link_elements << element;
 	}
+}
+
+/**
+	@brief projectDataBase::queueLinksNaming
+	queueLinks() of the built symbols whose link rows name @p uuid. While a
+	copy shares it, the row of a symbol unlinked from the original is kept
+	(linksLater()): once the copy is gone it is written again without it.
+*/
+void projectDataBase::queueLinksNaming(const QUuid &uuid)
+{
+	QSqlQuery query(m_data_base);
+	query.prepare(QStringLiteral("SELECT DISTINCT element_uuid FROM link WHERE linked_uuid = :uuid"));
+	query.bindValue(QStringLiteral(":uuid"), uuid.toString());
+	if (!query.exec()) {
+		qDebug() << "projectDataBase::queueLinksNaming error : " << query.lastError();
+		return;
+	}
+	while (query.next())
+		for (const QPointer<Element> &element : m_placed_elements.values(QUuid(query.value(0).toString())))
+			if (element) queueLinks(element);
 }
 
 /**
@@ -10578,6 +10659,7 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 		QStringLiteral("plant_location"), QStringLiteral("wire_shapes"), QStringLiteral("designation_display"),
 		QStringLiteral("wire_ends"),
 		QStringLiteral("wire_routes"),
+		QStringLiteral("text_colors"),
 		QStringLiteral("languages"),
 		QStringLiteral("terminal_labelling"), QStringLiteral("wiring_rules"),
 		QStringLiteral("chained_reports"), QStringLiteral("style"),

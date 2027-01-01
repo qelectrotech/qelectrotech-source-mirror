@@ -42,6 +42,7 @@
 #include "bridge/bridgepart.h"
 #include "autoNum/elementautonumschemecommand.h"
 #include "diagram.h"
+#include "diagramevent/diagrameventinterface.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/conductor.h"
@@ -648,6 +649,33 @@ QUuid QETProject::derivedUuid(const QByteArray &content)
 }
 
 static QByteArray diskHash(const QString &path, const QByteArray *content = nullptr);
+
+namespace {
+/**
+	Keeps the copies still on the mouse off the folios while the project is
+	written (DiagramEventInterface::setAside()), and puts them back
+*/
+class CarriedCopiesAside
+{
+	public:
+		explicit CarriedCopiesAside(const QETProject *project)
+		{
+			for (Diagram *diagram : project->builtFolios()) {
+				DiagramEventInterface *tool = diagram->eventInterface();
+				if (tool && tool->setAside()) m_tools << tool;
+			}
+		}
+		~CarriedCopiesAside()
+		{
+			for (const auto &tool : std::as_const(m_tools))
+				if (tool) tool->putBack();
+		}
+		Q_DISABLE_COPY(CarriedCopiesAside)
+
+	private:
+		QList<QPointer<DiagramEventInterface>> m_tools;
+};
+}
 
 /**
 	@brief QETProject::openFile
@@ -2902,6 +2930,24 @@ void QETProject::setKeepsWireRoutes(bool keep)
 }
 
 /**
+	@brief QETProject::setTextColors
+	Draw the cable texts and terminal strip labels with @p colors; the
+	folios built so far show them at once.
+*/
+void QETProject::setTextColors(const TextColors &colors)
+{
+	if (colors == m_text_colors)
+		return;
+	m_text_colors = colors;
+	storeSettings();
+	for (Diagram *diagram : builtFolios()) {
+		TerminalStripLabels::refresh(diagram);
+		diagram->update();
+	}
+	setModified(true);
+}
+
+/**
 	@brief QETProject::designationDisplay
 	@return what the label field of a symbol shows: its label only, as
 	before the setting existed; or its IEC 81346 reference designation,
@@ -3205,6 +3251,45 @@ void QETProject::setTerminalSides(bool sides)
 }
 
 /**
+	@brief QETProject::setJoinedTerminalsOneCircuit
+	Make the symbols joined as one terminal one potential, or not (issue
+	#2136). As setBridgesJoinPotential(): what is worked out from the
+	potential changes, no wire already drawn is renamed.
+*/
+void QETProject::setJoinedTerminalsOneCircuit(bool one)
+{
+	if (one == m_joined_terminals_one_circuit)
+		return;
+	m_joined_terminals_one_circuit = one;
+	storeSettings();
+	refreshPotentialTexts();
+	setModified(true);
+}
+
+void QETProject::queuePotentialTexts()
+{
+	if (!(m_joined_terminals_one_circuit || m_bridges_join_potential)
+		|| m_potential_texts_waiting || m_state == ProjectParsingRunning)
+		return;
+	m_potential_texts_waiting = true;
+	QTimer::singleShot(0, this, [this] {refreshPotentialTexts();});
+}
+
+void QETProject::refreshPotentialTexts()
+{
+	m_potential_texts_waiting = false;
+	for (Diagram *diagram : builtFolios()) {
+		if (!diagram->defaultConductorProperties.m_one_text_per_folio)
+			continue;
+		const QList<Conductor *> wires = diagram->conductors();
+		for (Conductor *wire : wires)
+			wire->updateTextVisibility();
+		for (Conductor *wire : wires)
+			wire->calculateTextItemPosition();
+	}
+}
+
+/**
 	@brief QETProject::setBridgesJoinPotential
 	Make the terminals a bridge joins one potential, or not (#2048). Only
 	what is worked out from the potential changes -- the numbers and the
@@ -3219,9 +3304,7 @@ void QETProject::setBridgesJoinPotential(bool join)
 	storeSettings();
 		//What is worked out from a potential and shown already follows:
 		//the wire texts shown once per folio and per potential
-	for (Diagram *diagram : builtFolios())
-		for (Conductor *wire : diagram->conductors())
-			wire->calculateTextItemPosition();
+	refreshPotentialTexts();
 	setModified(true);
 }
 
@@ -3285,6 +3368,7 @@ void QETProject::setOrigin(ProjectOrigin::Mode mode)
 */
 QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList *kept_parts)
 {
+	const CarriedCopiesAside aside(this);
 		//With @p kept_parts, for a .qetz: a
 		//folio not built is written as <diagram qetz-kept-part="..."/>, its
 		//part and its rows copied by QetContainer::split()
@@ -3433,6 +3517,7 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeWireShapesXml(project_root);
 	writeWireEndsXml(project_root);
 	writeWireRoutesXml(project_root);
+	m_text_colors.toXml(project_root);
 	writeDesignationDisplayXml(project_root);
 	writeDeviceTypeRulesXml(project_root);
 	writeContactIdsXml(project_root);
@@ -3663,6 +3748,7 @@ QString QETProject::openFileFilter()
 */
 bool QETProject::writeDatabaseFile(const QString &path, QString *error)
 {
+	const CarriedCopiesAside aside(this);
 	storeSettings();
 	const QString previous = QetDbFile::isDatabasePath(m_disk_path) ? m_disk_path : QString();
 	return QetDbFile::save(m_data_base, path, error, nullptr,
@@ -3927,6 +4013,9 @@ QETResult QETProject::write(bool overwrite_changed)
 	if (!PreviousVersions::keep(m_file_path, PreviousVersions::count(), &backup_error))
 		qWarning().noquote() << "Previous version of" << m_file_path << "not kept:" << backup_error;
 	save_lap("previous version");
+
+		//A copy not dropped yet is not on its folio
+	const CarriedCopiesAside aside(this);
 
 		//The saved date, time and path go into the file being written, and
 		//only when there is something new to save: an unchanged project
@@ -4786,6 +4875,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readWireShapesXml(xml_project);
 	readWireEndsXml(xml_project);
 	readWireRoutesXml(xml_project);
+	m_text_colors = TextColors::fromXml(xml_project.documentElement());
 	readDesignationDisplayXml(xml_project);
 	readDeviceTypeRulesXml(xml_project);
 	readContactIdsXml(xml_project);
@@ -4893,6 +4983,12 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 
 	if (m_chained_reports) {
 		autoLinkReportElements();
+	}
+
+		//The wires placed their texts with the folios, before the strips
+		//told which symbols are one terminal, and the bridges what they join
+	if (m_joined_terminals_one_circuit || m_bridges_join_potential) {
+		refreshPotentialTexts();
 	}
 
 	m_data_base.blockSignals(false);
@@ -5691,6 +5787,9 @@ void QETProject::readDefaultPropertiesXml(QDomDocument &xml_project)
 	m_terminal_sides =
 			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_sides"))
 			.attribute(QStringLiteral("used")) == QLatin1String("true");
+	m_joined_terminals_one_circuit =
+			newdiagrams_elmt.firstChildElement(QStringLiteral("terminal_join"))
+			.attribute(QStringLiteral("one_circuit")) == QLatin1String("true");
 
 		// By default, use value find in the global conf of QElectroTech
 	default_border_properties_	   = BorderProperties::    defaultProperties();
@@ -7149,11 +7248,19 @@ void QETProject::writeDefaultPropertiesXml(QDomElement &xml_element)
 		join.setAttribute(QStringLiteral("join"), QStringLiteral("true"));
 		xml_element.appendChild(join);
 	}
-		//The same for joining terminals by their label (issue #2136)
-	if (m_terminals_join_by_label) {
+		//The same for joining terminals by their label, and for joined
+		//terminals being one circuit (issue #2136)
+	if (m_terminals_join_by_label || m_joined_terminals_one_circuit) {
 		QDomElement join =
 				xml_document.createElement(QStringLiteral("terminal_join"));
-		join.setAttribute(QStringLiteral("by_label"), QStringLiteral("true"));
+		if (m_terminals_join_by_label) {
+			join.setAttribute(QStringLiteral("by_label"),
+							  QStringLiteral("true"));
+		}
+		if (m_joined_terminals_one_circuit) {
+			join.setAttribute(QStringLiteral("one_circuit"),
+							  QStringLiteral("true"));
+		}
 		xml_element.appendChild(join);
 	}
 		//The same for the internal and external sides of the terminals
@@ -7208,6 +7315,7 @@ void QETProject::storeSettings()
 	writeWireShapesXml(root);
 	writeWireEndsXml(root);
 	writeWireRoutesXml(root);
+	m_text_colors.toXml(root);
 	writeDesignationDisplayXml(root);
 	writeDeviceTypeRulesXml(root);
 	writeContactIdsXml(root);
@@ -7973,6 +8081,12 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, store);
 		connect(strip, &TerminalStrip::bridgeColorChanged, &m_data_base, store);
+			//The symbols joined as one terminal, the bridges or a function
+			//separation may have changed: with them what is one potential
+		auto texts = [this] {queuePotentialTexts();};
+		connect(strip, &TerminalStrip::orderChanged, &m_data_base, texts);
+		connect(strip, &TerminalStrip::dataChanged, &m_data_base, texts);
+		connect(strip, &TerminalStrip::bridgeChanged, &m_data_base, texts);
 			//After it: this tells the parts tables to read the database
 		connect(strip, &TerminalStrip::orderChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
 		connect(strip, &TerminalStrip::dataChanged, &m_data_base, &projectDataBase::spareTerminalsChanged);
@@ -7981,6 +8095,9 @@ void QETProject::watchTerminalStrip(TerminalStrip *strip, bool watch)
 	if (!watch) {
 		m_data_base.forgetTerminalStrip(strip->uuid());
 	}
+		//Its joins come and go with it: an undo brings a strip back with
+		//the joins made already
+	queuePotentialTexts();
 		//The layout is saved only while there are strips: the first one
 		//added and the last one removed change the settings
 	if (m_terminal_strip_vector.count() == (watch ? 1 : 0)) {
@@ -8147,8 +8264,10 @@ bool QETProject::addBridge(Bridge *bridge)
 	m_data_base.queueBridges();
 	connect(bridge, &Bridge::changed, this, [this]() {
 		m_data_base.queueBridges();
+		queuePotentialTexts();
 		setModified(true);
 	});
+	queuePotentialTexts();
 	emit bridgeAdded(bridge);
 	return true;
 }
@@ -8167,6 +8286,7 @@ bool QETProject::removeBridge(Bridge *bridge)
 
 	disconnect(bridge, nullptr, this, nullptr);
 	m_data_base.queueBridges();
+	queuePotentialTexts();
 	setModified(true);
 	emit bridgeRemoved(bridge);
 	return true;
@@ -8469,7 +8589,7 @@ void QETProject::scheduleAutoLink()
 */
 void QETProject::reportKeySourceChanged(Conductor *conductor)
 {
-	if (!chainsByWireFunction()) {
+	if (m_report_keys_held || !chainsByWireFunction()) {
 		return;
 	}
 		//A project opening keeps the links its file has, whoever made

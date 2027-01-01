@@ -355,6 +355,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_terminal_strip_bridges = nullptr,	///< Draw the strips' bridges between their terminals
 		*m_bridges_join_potential = nullptr,	///< Bridged terminals are one potential (#2048)
 		*m_terminals_join_by_label = nullptr,	///< Same-label terminals are one block (#2136)
+		*m_joined_terminals_one_circuit = nullptr,	///< Joined terminals are one potential (#2136)
 		*m_crosshair,			///< Show the folio-wide crosshair
 		*m_live_auto_connect,		///< Keep automatic wires up to date (AutoConnect)
 		*m_connect_aligned,		///< Connect the aligned free terminals of the folio

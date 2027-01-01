@@ -113,6 +113,9 @@ class Blatt:
             {"op": "set_folio_border", "folio": f, "property": "preset", "value": "a3-landscape"},
             {"op": "set_folio_border", "folio": f, "property": "columns", "value": str(SPALTEN)},
             {"op": "set_folio_border", "folio": f, "property": "column-width", "value": str(SPALTE_B)},
+            # 14 rows of 79 = 1106: the A3 page of EPLAN is 297 mm = 1103 high (the preset's 75 cut off the last two
+            # lines of the title block: drawn by, checked by, serial number, page)
+            {"op": "set_folio_border", "folio": f, "property": "row-height", "value": "79"},
             {"op": "set_folio_border", "folio": f, "property": "display-rows", "value": "false"},
             {"op": "set_conductor_default", "folio": f, "property": "displaytext", "value": "false"}]
 
@@ -306,8 +309,10 @@ class Plan:
         for b in self.blaetter:
             b._schienen_fertig(partner)
             b._funktionen_fertig()
-            ops += b.ops
+            ops += [o for o in b.ops if o["op"] != "set_conductor"]
         ops += self._verweise()
+        # wire data after the links: QElectroTech refuses to link two page arrows whose wires differ
+        ops += [o for b in self.blaetter for o in b.ops if o["op"] == "set_conductor"]
         ops += self.lagen
         leer = os.path.join(self.ordner, "_leer_vorlagen.qet")
         out = os.path.join(self.ordner, name)
@@ -320,6 +325,9 @@ class Plan:
         self.ops_anzahl = len(ops)
         self.fehl = [(o["index"], ops[o["index"]]["op"] if 0 <= o["index"] < len(ops) else "?")
                      for o in r.get("operations", []) if not o.get("succeeded")]
+        fehlend = len(ops) - len(r.get("operations", []))
+        if fehlend > 0:                                  # never report a stopped run as "one operation failed"
+            self.fehl.append((len(r.get("operations", [])), f"{fehlend} operations not run"))
         self._schrift(out)
         return out, r
 

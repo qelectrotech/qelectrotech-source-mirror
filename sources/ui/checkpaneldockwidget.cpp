@@ -38,6 +38,9 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenu>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPixmap>
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QScopeGuard>
@@ -95,13 +98,19 @@ CheckPanelDockWidget::CheckPanelDockWidget(QWidget *parent) :
 		   CheckSettings::Option::UnwiredSkipStripTerminals);
 	option(QStringLiteral("unwiredSkipContacts"), tr("Leave out auxiliary contacts"),
 		   CheckSettings::Option::UnwiredSkipContacts);
+	m_options->addSection(tr("Symbols with no part number"));
+	option(QStringLiteral("partNumberSkipContacts"),
+		   tr("Leave out contacts linked to their device"),
+		   CheckSettings::Option::PartNumberSkipContacts);
+	option(QStringLiteral("partNumberOrArticle"), tr("An article number is enough"),
+		   CheckSettings::Option::PartNumberOrArticle);
 	m_options->addSection(tr("Accepted findings"));
 	m_show_accepted = m_options->addAction(tr("Show accepted findings"));
 	m_show_accepted->setObjectName(QStringLiteral("checkPanelShowAccepted"));
 	m_show_accepted->setCheckable(true);
 	connect(m_show_accepted, &QAction::toggled, this, [this]() {
-		for (int i = 0 ; i < m_tree->topLevelItemCount() ; ++i)
-			updateCheck(m_tree->topLevelItem(i));
+		for (QTreeWidgetItem *root : std::as_const(m_checks)) updateCheck(root);
+		updateOthers();
 	});
 	options->setMenu(m_options);
 	top->addWidget(options);
@@ -156,6 +165,8 @@ void CheckPanelDockWidget::clear(const QString &summary)
 {
 	m_places.clear();
 	m_findings.clear();
+	m_checks.clear();
+	m_clear = m_not_run = nullptr;
 	m_tree->clear();
 	m_finding_count = 0;
 	m_summary->setText(summary);
@@ -192,6 +203,12 @@ void CheckPanelDockWidget::buildFolios()
 
 void CheckPanelDockWidget::run()
 {
+		// The groups opened by hand stay open when the checks run again
+	QSet<int> opened;
+	for (auto it = m_checks.constBegin() ; it != m_checks.constEnd() ; ++it)
+		if (it.value()->isExpanded()) opened << it.key();
+	const bool clear_opened = m_clear && m_clear->isExpanded();
+	const bool not_run_opened = m_not_run && m_not_run->isExpanded();
 	clear(QString());
 	if (!m_project) {
 		m_summary->setText(tr("No project is open."));
@@ -217,8 +234,13 @@ void CheckPanelDockWidget::run()
 	QApplication::setOverrideCursor(Qt::WaitCursor);
 	const auto restore = qScopeGuard([]() { QApplication::restoreOverrideCursor(); });
 	for (ProjectCheck::Kind kind : ProjectCheck::kinds())
-		fillCheck(new QTreeWidgetItem(m_tree), kind);
+		fillCheck(new QTreeWidgetItem(), kind);
 	updateSummary();
+	for (int kind : std::as_const(opened))
+		if (QTreeWidgetItem *root = m_checks.value(kind))
+			if (!root->parent()) root->setExpanded(true);
+	if (m_clear) m_clear->setExpanded(clear_opened);
+	if (m_not_run) m_not_run->setExpanded(not_run_opened);
 }
 
 namespace {
@@ -238,6 +260,8 @@ namespace {
 		/// On a row of what the check could not evaluate: true. Such a
 		/// row is information, no finding: not counted, not accepted
 	constexpr int unchecked_role = Qt::UserRole + 6;
+		/// On a check's row: true
+	constexpr int check_role = Qt::UserRole + 7;
 }
 
 /**
@@ -249,6 +273,8 @@ namespace {
 void CheckPanelDockWidget::fillCheck(QTreeWidgetItem *root, ProjectCheck::Kind kind)
 {
 	removeFindings(root);
+	m_checks.insert(int(kind), root);
+	root->setData(0, check_role, true);
 	root->setData(0, kind_role, int(kind));
 	root->setData(0, note_role, QVariant());
 	root->setToolTip(0, ProjectCheck::toolTip(kind));
@@ -306,10 +332,171 @@ void CheckPanelDockWidget::fillCheck(QTreeWidgetItem *root, ProjectCheck::Kind k
 		row->setData(0, unchecked_role, true);
 		row->setText(0, line);
 		row->setToolTip(0, line);
-		row->setIcon(0, style()->standardIcon(QStyle::SP_MessageBoxInformation));
+		row->setIcon(0, stateIcon(State::Unchecked));
 	}
 	updateCheck(root);
-	root->setExpanded(true);
+}
+
+/// What the row @p root of a check says: its findings which are not
+/// accepted, what it could not evaluate, or why it has nothing to say
+CheckPanelDockWidget::State CheckPanelDockWidget::stateOf(QTreeWidgetItem *root) const
+{
+	const auto kind = ProjectCheck::Kind(root->data(0, kind_role).toInt());
+	if (!m_project || !CheckSettings::ruleEnabled(m_project, kind)) return State::Off;
+	bool unchecked = false;
+	for (int i = 0 ; i < root->childCount() ; ++i) {
+		const QTreeWidgetItem *row = root->child(i);
+		if (row->data(0, unchecked_role).toBool()) {
+			unchecked = true;
+		} else if (!row->data(0, accepted_role).toBool()) {
+			switch (ProjectCheck::severity(kind)) {
+				case ProjectCheck::Severity::Error:   return State::Error;
+				case ProjectCheck::Severity::Warning: return State::Warning;
+				case ProjectCheck::Severity::Notice:  return State::Notice;
+			}
+		}
+	}
+	if (unchecked) return State::Unchecked;
+	if (!root->childCount() && !root->data(0, note_role).toString().isEmpty()) return State::Idle;
+	return State::Clear;
+}
+
+/// A coloured disc with a sign of its own for each state: the colour
+/// alone would not tell red from green to everybody
+QIcon CheckPanelDockWidget::stateIcon(State state) const
+{
+	QColor disc(0x75, 0x75, 0x75), ink(Qt::white);
+	switch (state) {
+		case State::Error:     disc = QColor(0xc6, 0x28, 0x28); break;
+		case State::Warning:   disc = QColor(0xef, 0x6c, 0x00); break;
+		case State::Notice:    disc = QColor(0xfd, 0xd8, 0x35); ink = Qt::black; break;
+		case State::Unchecked: disc = QColor(0x8e, 0x24, 0xaa); break;
+		case State::Clear:     disc = QColor(0x2e, 0x7d, 0x32); break;
+		case State::Idle:
+		case State::Off:       break;
+	}
+	QIcon icon;
+	const int size = style()->pixelMetric(QStyle::PM_SmallIconSize, nullptr, m_tree);
+	for (int scale : {1, 2, 3}) {
+		QPixmap pixmap(size * scale, size * scale);
+		pixmap.fill(Qt::transparent);
+		QPainter painter(&pixmap);
+		painter.setRenderHint(QPainter::Antialiasing);
+		painter.scale(size * scale / 16.0, size * scale / 16.0);
+		painter.setPen(Qt::NoPen);
+		painter.setBrush(disc);
+		painter.drawEllipse(QRectF(1, 1, 14, 14));
+		painter.setPen(QPen(ink, 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+		painter.setBrush(Qt::NoBrush);
+		switch (state) {
+			case State::Error:
+				painter.drawLine(QPointF(5.5, 5.5), QPointF(10.5, 10.5));
+				painter.drawLine(QPointF(10.5, 5.5), QPointF(5.5, 10.5));
+				break;
+			case State::Warning:
+				painter.drawLine(QPointF(8, 4.5), QPointF(8, 8.5));
+				painter.drawPoint(QPointF(8, 11.5));
+				break;
+			case State::Notice:
+				painter.drawPoint(QPointF(8, 4.5));
+				painter.drawLine(QPointF(8, 7.5), QPointF(8, 11.5));
+				break;
+			case State::Unchecked: {
+				QPainterPath hook(QPointF(5.8, 6.2));
+				hook.cubicTo(QPointF(5.8, 3.2), QPointF(10.4, 3.2), QPointF(10.4, 6));
+				hook.cubicTo(QPointF(10.4, 7.6), QPointF(8, 7.4), QPointF(8, 9));
+				painter.drawPath(hook);
+				painter.drawPoint(QPointF(8, 11.8));
+				break;
+			}
+			case State::Clear:
+				painter.drawPolyline(QPolygonF({QPointF(4.8, 8.3), QPointF(7.1, 10.6),
+												QPointF(11.2, 5.8)}));
+				break;
+			case State::Idle:
+			case State::Off:
+				painter.drawLine(QPointF(5.2, 8), QPointF(10.8, 8));
+				break;
+		}
+		painter.end();
+		icon.addPixmap(pixmap);
+	}
+	return icon;
+}
+
+/**
+	@brief CheckPanelDockWidget::placeCheck
+	Put the check's row @p root where its state wants it: in the list,
+	the gravest first, else with the checks which found nothing or with
+	those not run (switched off, or nothing to check), last.
+*/
+void CheckPanelDockWidget::placeCheck(QTreeWidgetItem *root)
+{
+	const State state = stateOf(root);
+		// Clear with rows: they are accepted findings
+	const bool listed = state <= State::Unchecked
+			|| (m_show_accepted->isChecked() && root->childCount());
+	QTreeWidgetItem *top = m_tree->invisibleRootItem();
+	QTreeWidgetItem *home = top;
+	if (!listed) {
+		QTreeWidgetItem *&closed = state == State::Clear ? m_clear : m_not_run;
+		if (!closed) {
+			closed = new QTreeWidgetItem();
+			top->insertChild(closed == m_clear && m_not_run ? top->indexOfChild(m_not_run)
+														   : top->childCount(), closed);
+		}
+		home = closed;
+	}
+	const auto before = [this](QTreeWidgetItem *a, QTreeWidgetItem *b) {
+			// The two closed rows stay last, in their order
+		const auto last = [this](QTreeWidgetItem *row) {
+			return row == m_not_run ? 2 : row == m_clear ? 1 : 0;
+		};
+		if (last(a) || last(b)) return last(a) < last(b);
+		const State first = stateOf(a), second = stateOf(b);
+		if (first != second) return first < second;
+		const auto kinds = ProjectCheck::kinds();
+		return kinds.indexOf(ProjectCheck::Kind(a->data(0, kind_role).toInt()))
+				< kinds.indexOf(ProjectCheck::Kind(b->data(0, kind_role).toInt()));
+	};
+	if (root->treeWidget()) {
+		QTreeWidgetItem *from = root->parent() ? root->parent() : top;
+		const int at = from->indexOfChild(root);
+		if (from == home && (at == 0 || before(from->child(at - 1), root))
+			&& (at == from->childCount() - 1 || before(root, from->child(at + 1))))
+			return;
+		from->removeChild(root);
+	}
+	int at = 0;
+	while (at < home->childCount() && before(home->child(at), root)) ++at;
+	home->insertChild(at, root);
+}
+
+/// The texts of the rows holding the checks which found nothing and those
+/// not run; a row goes when it holds none
+void CheckPanelDockWidget::updateOthers()
+{
+	for (QTreeWidgetItem **closed : {&m_clear, &m_not_run}) {
+		if (!*closed) continue;
+		const int count = (*closed)->childCount();
+		if (!count) {
+			delete *closed;
+			*closed = nullptr;
+			continue;
+		}
+		const bool clear = closed == &m_clear;
+		(*closed)->setText(0, clear
+			//: %1 is a number of checks
+			? tr("Checks run, nothing found: %1").arg(count)
+			//: %1 is a number of checks: switched off, or with nothing to check
+			: tr("Checks not run: %1").arg(count));
+		(*closed)->setIcon(0, stateIcon(clear ? State::Clear : State::Off));
+		(*closed)->setToolTip(0, clear
+			? tr("Open it to see them. Right-click a check to switch it "
+				 "on or off for this project.")
+			: tr("Switched off, or with nothing to check in this project. Open it to "
+				 "see them. Right-click a check to switch it on or off for this project."));
+	}
 }
 
 /**
@@ -321,11 +508,13 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 {
 	const auto kind = ProjectCheck::Kind(root->data(0, kind_role).toInt());
 	const QString title = ProjectCheck::title(kind);
+		// First: a row moved shows all its children again
+	placeCheck(root);
+	root->setIcon(0, stateIcon(stateOf(root)));
 	root->setData(0, Qt::ForegroundRole, QVariant());
 	if (!m_project || !CheckSettings::ruleEnabled(m_project, kind)) {
 		//: %1 is the check
 		root->setText(0, tr("%1: switched off for this project").arg(title));
-		root->setIcon(0, style()->standardIcon(QStyle::SP_MessageBoxInformation));
 		root->setForeground(0, palette().brush(QPalette::Disabled, QPalette::Text));
 		return;
 	}
@@ -333,7 +522,6 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 	if (!note.isEmpty() && !root->childCount()) {
 		//: %1 is the check, %2 why it found nothing to check
 		root->setText(0, tr("%1: %2").arg(title, note));
-		root->setIcon(0, style()->standardIcon(QStyle::SP_MessageBoxInformation));
 		root->setForeground(0, palette().brush(QPalette::Disabled, QPalette::Text));
 		return;
 	}
@@ -375,7 +563,6 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 			? tr("%1: nothing found, %n accepted, not everything checked", nullptr, accepted).arg(title)
 			//: %1 is the check
 			: tr("%1: nothing found, not everything checked").arg(title));
-		root->setIcon(0, style()->standardIcon(QStyle::SP_MessageBoxInformation));
 		if (!note.isEmpty())
 			//: %1 is the check's tool tip, %2 what it could not check
 			root->setToolTip(0, tr("%1\n%2").arg(ProjectCheck::toolTip(kind), note));
@@ -387,7 +574,6 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 			? tr("%1: nothing found, %n accepted", nullptr, accepted).arg(title)
 			//: %1 is the check
 			: tr("%1: nothing found").arg(title));
-		root->setIcon(0, style()->standardIcon(QStyle::SP_DialogApplyButton));
 		return;
 	}
 	root->setText(0, accepted
@@ -395,7 +581,6 @@ void CheckPanelDockWidget::updateCheck(QTreeWidgetItem *root)
 		? tr("%1 (%2, %n accepted)", nullptr, accepted).arg(title).arg(open)
 		//: %1 is the check, %2 how many findings it has
 		: tr("%1 (%2)").arg(title).arg(open));
-	root->setIcon(0, style()->standardIcon(QStyle::SP_MessageBoxWarning));
 	if (!note.isEmpty())
 		//: %1 is the check's tool tip, %2 what it could not check
 		root->setToolTip(0, tr("%1\n%2").arg(ProjectCheck::toolTip(kind), note));
@@ -406,8 +591,8 @@ void CheckPanelDockWidget::updateSummary()
 {
 	m_finding_count = 0;
 	bool unchecked = false;
-	for (int i = 0 ; i < m_tree->topLevelItemCount() ; ++i) {
-		QTreeWidgetItem *root = m_tree->topLevelItem(i);
+	updateOthers();
+	for (const QTreeWidgetItem *root : std::as_const(m_checks)) {
 		for (int j = 0 ; j < root->childCount() ; ++j) {
 			const QTreeWidgetItem *row = root->child(j);
 			if (row->data(0, unchecked_role).toBool()) unchecked = true;
@@ -436,19 +621,24 @@ void CheckPanelDockWidget::removeFindings(QTreeWidgetItem *root)
 
 QTreeWidgetItem *CheckPanelDockWidget::checkRow(ProjectCheck::Kind kind) const
 {
-	for (int i = 0 ; i < m_tree->topLevelItemCount() ; ++i) {
-		QTreeWidgetItem *root = m_tree->topLevelItem(i);
-		if (root->data(0, kind_role).toInt() == int(kind)) return root;
-	}
-	return nullptr;
+	return m_checks.value(int(kind));
+}
+
+/// The check's row @p row is or is under; null for the row holding the
+/// checks with nothing to say
+QTreeWidgetItem *CheckPanelDockWidget::checkOf(QTreeWidgetItem *row) const
+{
+	while (row && !row->data(0, check_role).toBool()) row = row->parent();
+	return row;
 }
 
 /// The finding's row @p row is, or is a place of; null for a check's row
 /// and for a row of what a check could not evaluate
 QTreeWidgetItem *CheckPanelDockWidget::findingRow(QTreeWidgetItem *row) const
 {
-	if (!row || !row->parent()) return nullptr;
-	while (row->parent()->parent()) row = row->parent();
+	QTreeWidgetItem *root = checkOf(row);
+	if (!root || row == root) return nullptr;
+	while (row->parent() != root) row = row->parent();
 	return row->data(0, unchecked_role).toBool() ? nullptr : row;
 }
 
@@ -464,15 +654,12 @@ bool CheckPanelDockWidget::setAccepted(QTreeWidgetItem *row, bool accept, const 
 	row = findingRow(row);
 	if (!row || !m_project || m_project->isReadOnly()) return false;
 	const QString id = row->data(0, id_role).toString();
+	const auto kind = ProjectCheck::Kind(row->parent()->data(0, kind_role).toInt());
+	const auto finding = m_findings.value(int(kind)).value(row->data(0, finding_role).toInt());
 	if (accept)
-		CheckSettings::acceptFinding(m_project, id, note);
+		CheckSettings::acceptFinding(m_project, kind, finding, note);
 	else
-		CheckSettings::unacceptFinding(
-			m_project,
-			ProjectCheck::Kind(
-				row->parent()->data(0, kind_role).toInt()),
-			m_findings.value(row->parent()->data(0, kind_role).toInt())
-				.value(row->data(0, finding_role).toInt()));
+		CheckSettings::unacceptFinding(m_project, kind, finding);
 		// Every row of that finding: one finding may be listed twice
 		// (two places of one id)
 	const auto accepted = CheckSettings::acceptedFindings(m_project);
@@ -518,6 +705,8 @@ bool CheckPanelDockWidget::setCheckEnabled(ProjectCheck::Kind kind, bool enabled
 	const auto restore = qScopeGuard([]() { QApplication::restoreOverrideCursor(); });
 	fillCheck(root, kind);
 	updateSummary();
+		// It left the others: show where it went
+	if (enabled && !root->parent()) m_tree->scrollToItem(root);
 	return true;
 }
 
@@ -526,7 +715,8 @@ void CheckPanelDockWidget::showMenu(const QPoint &pos)
 	QTreeWidgetItem *item = m_tree->itemAt(pos);
 	if (!item || !m_project) return;
 	QTreeWidgetItem *row = findingRow(item);
-	QTreeWidgetItem *root = row ? row->parent() : item;
+	QTreeWidgetItem *root = checkOf(item);
+	if (!root) return;
 	const auto kind = ProjectCheck::Kind(root->data(0, kind_role).toInt());
 	const bool read_only = m_project->isReadOnly();
 	QMenu menu(this);

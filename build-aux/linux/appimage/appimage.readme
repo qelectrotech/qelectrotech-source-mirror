@@ -128,6 +128,8 @@ HOW IT WORKS
   QET is built with absolute /usr/share/qelectrotech paths. AppRun gives it
   the paths inside the AppImage with --common-elements-dir,
   --common-tbt-dir and --lang-dir.
+  "<file>.AppImage mcp" starts the MCP server for AI assistants instead: the
+  paths inside a mounted AppImage end with it, the file's own does not.
 
 
 CONTINUOUS INTEGRATION

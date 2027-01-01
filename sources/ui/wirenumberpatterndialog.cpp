@@ -140,12 +140,12 @@ WireNumberPatternDialog::WireNumberPatternDialog(QETProject *project,
 
 /**
 	@brief WireNumberPatternDialog::addMenu
-	Add the entry that opens this dialog to @p project_menu of @p editor
+	Add the entry that opens this dialog to @p menu of @p editor
 */
 void WireNumberPatternDialog::addMenu(QETDiagramEditor *editor,
-				      QMenu *project_menu)
+				      QMenu *menu)
 {
-	QAction *action = project_menu->addAction(
+	QAction *action = menu->addAction(
 		tr("Wire numbers by pattern..."));
 	action->setStatusTip(tr(
 		"Number the wires by a pattern like {page}.{n:2}: counter per "

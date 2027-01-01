@@ -532,7 +532,7 @@ set_tests_properties(tst_handlersize PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=off
 target_include_directories(tst_handlersize PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_handlersize PRIVATE Qt::Test Qt::Widgets)
 
-# The Add and Tape measure menus draw no radio button in front of their
+# The Add menus draw no radio button in front of their
 # tools; the toolbar buttons still show the tool in use.
 add_executable(tst_toolmenu tst_toolmenu.cpp)
 add_test(NAME tst_toolmenu COMMAND tst_toolmenu)
@@ -870,6 +870,9 @@ qet_add_app_test(tst_stripwires tst_stripwires.cpp)
 # The cross-references and the header of a terminal strip plan, shrunk
 # until they fit when the user wants it.
 qet_add_app_test(tst_stripplantexts tst_stripplantexts.cpp)
+# How the terminal plans write their cross-references: a label set for the
+# project, as before without one.
+qet_add_app_test(tst_terminalplanxref tst_terminalplanxref.cpp)
 # The clamping point of each wire of a terminal block (issue #2136): the
 # manager and terminal list columns, and the plans' setting, off by default.
 qet_add_app_test(tst_terminalclamping tst_terminalclamping.cpp)
@@ -946,6 +949,9 @@ qet_add_app_test(tst_assistantinfopaths tst_assistantinfopaths.cpp)
 # Formatting the text of several title block cells at once: only what is
 # checked changes, one undo step, saved with the cell and drawn.
 qet_add_app_test(tst_titleblockbulkformat tst_titleblockbulkformat.cpp)
+
+# A title block cell can wrap a long text instead of shrinking it (#2347).
+qet_add_app_test(tst_titleblockwrap tst_titleblockwrap.cpp)
 
 # %T in a report or cross reference formula is the target folio's title.
 qet_add_app_test(tst_reportfoliotitle tst_reportfoliotitle.cpp)
@@ -1274,6 +1280,9 @@ qet_add_app_test(tst_cablecopy tst_cablecopy.cpp)
 # A wire drawn across the line of an existing cable takes the core whose
 # mark it stands under, without the cable being moved first.
 qet_add_app_test(tst_cableorphan tst_cableorphan.cpp)
+
+# The colors a project gives its cable texts and terminal strip labels.
+qet_add_app_test(tst_textcolors tst_textcolors.cpp)
 
 # The default font of one text of a cable, each of the five having one of its
 # own on the "Texte" page; what an installation picked before they were set

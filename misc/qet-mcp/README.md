@@ -75,6 +75,9 @@ misc/qet-mcp/qet_mcp.py
 misc/qet-mcp/qet_mcp.py --call qet_project_info '{"path": "drawing.qet"}'
 ```
 
+It reads and writes UTF-8, also with `--call` and on Windows. Arguments piped
+to `--call` may also be in the code page of the computer.
+
 Register it with an MCP client, for example:
 
 ```json
@@ -107,6 +110,7 @@ there it finds that QElectroTech and its element collection by itself:
 |---|---|---|
 | `make install`, Linux distributions | `<prefix>/share/qelectrotech/mcp/qet_mcp.py` | `<prefix>/bin/qelectrotech`, `<prefix>/share/qelectrotech/elements` |
 | Windows installer, MSI, portable folder | `<folder>\mcp\qet_mcp.py` (the "AI assistant (MCP)" component) | `<folder>\bin\QElectroTech.exe`, `<folder>\elements` |
+| AppImage (x86_64; the aarch64 one has no server) | inside the AppImage: start it with `<file>.AppImage mcp` | the QElectroTech and collection in the AppImage |
 | macOS application bundle | `QElectroTech.app/Contents/Resources/mcp/qet_mcp.py` | `Contents/MacOS/qelectrotech`, `Contents/Resources/elements` |
 
 So a client configuration needs only the path to the server and the
@@ -119,6 +123,19 @@ a Python of their own. Then:
 "command": "C:\\Program Files\\QElectroTech\\mcp\\python\\python.exe",
 "args": ["C:\\Program Files\\QElectroTech\\mcp\\qet_mcp.py"]
 ```
+
+From an AppImage, the server runs with your own `python3`:
+
+```json
+"command": "/home/me/QElectroTech.AppImage",
+"args": ["mcp"]
+```
+
+The file name carries the version: rename it to a fixed one, or change
+`command` when you update.
+
+Where AppImages only start with `--appimage-extract-and-run` (no FUSE), add
+`"APPIMAGE_EXTRACT_AND_RUN": "1"` and `"NO_CLEANUP": "1"` to `env`.
 
 Snap and flatpak install it too. Their QElectroTech is built to run inside
 the package's sandbox, and starting it from the server has not been tested:

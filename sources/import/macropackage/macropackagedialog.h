@@ -31,7 +31,7 @@ class QPushButton;
 class QTreeWidget;
 
 /**
-	@brief Dialog of the "Part import" menu for a manufacturer's macro
+	@brief Dialog of File > Import for a manufacturer's macro
 	package (all EPLAN macros of a manufacturer in one ZIP, as Beckhoff
 	offers it): choose the package once, search its articles, import the
 	chosen ones into manufacturer / category / type folders.

@@ -74,6 +74,7 @@ class TitleBlockCell {
 	int alignment;                     ///< Where the label+text should be displayed within the visual cell
 	int font_size;                     ///< Font size the text should be rendered with
 	bool hadjust;                      ///< Whether to reduce the font size if the text does not fit in the cell
+	bool wrap;                         ///< Whether a text too long for the cell goes on to the next line, before it is reduced
 	QString logo_reference;            ///< Logo displayed by this cell, it it is a logo cell
 	QString label_font;                ///< QFont description of the label text, empty to use the cell font
 	QString value_font;                ///< QFont description of the value text, empty to use the cell font

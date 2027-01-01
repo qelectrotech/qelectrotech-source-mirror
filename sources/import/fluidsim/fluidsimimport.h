@@ -25,7 +25,7 @@ class QWidget;
 
 /**
 	@brief The FluidSimImport class
-	File > Import FluidSIM circuit: turns FluidSIM 6 circuits (.circ) into a
+	File > Import > Import FluidSIM circuit: turns FluidSIM 6 circuits (.circ) into a
 	QElectroTech project, one folio per circuit, with the parts drawn anew
 	(own graphics after ISO 1219-1 / IEC 60617, never the FluidSIM
 	symbols), the wires, the coil-valve and relay-contact links, the

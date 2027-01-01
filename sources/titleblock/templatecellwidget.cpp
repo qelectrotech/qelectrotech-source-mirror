@@ -103,6 +103,11 @@ void TitleBlockTemplateCellWidget::initWidgets()
 	font_size_label_ = new QLabel(tr("Font:"));
 	font_size_input_ = new QSpinBox();
 	font_adjust_input_ = new QCheckBox(tr("Adjust font size if needed"));
+	wrap_input_ = new QCheckBox(tr("Wrap long text onto several lines"));
+	wrap_input_ -> setToolTip(tr("Keep the font size and break the text between "
+				     "words. If the lines do not fit in the height of "
+				     "the cell, \"Adjust font size if needed\" reduces "
+				     "them. Line breaks already in the text are kept."));
 	
 	// layout
 	QHBoxLayout *label_edition = new QHBoxLayout();
@@ -137,6 +142,7 @@ void TitleBlockTemplateCellWidget::initWidgets()
 	cell_editor_text_layout_ -> addWidget(logo_input_,         5, 1);
 	cell_editor_text_layout_ -> addWidget(add_logo_input_,     5, 2);
 	cell_editor_text_layout_ -> addWidget(empty_label_,        6, 0);
+	cell_editor_text_layout_ -> addWidget(wrap_input_,         7, 2, 1, 2, Qt::AlignLeft);
 	cell_editor_text_layout_ -> setColumnStretch(4, 4000);
 	cell_editor_layout_ = new QVBoxLayout();
 	cell_editor_layout_ -> addLayout(cell_editor_type_and_name_layout_);
@@ -158,6 +164,7 @@ void TitleBlockTemplateCellWidget::initWidgets()
 	connect(vert_align_input_, qOverload<int>(&QComboBox::activated), this, &TitleBlockTemplateCellWidget::editAlignment);
 	connect(font_size_input_, qOverload<int>(&QSpinBox::valueChanged), this, &TitleBlockTemplateCellWidget::editFontSize);
 	connect(font_adjust_input_, &QCheckBox::clicked, this, &TitleBlockTemplateCellWidget::editAdjust);
+	connect(wrap_input_, &QCheckBox::clicked, this, &TitleBlockTemplateCellWidget::editWrap);
 	connect(logo_input_, qOverload<int>(&QComboBox::activated), this, &TitleBlockTemplateCellWidget::editLogo);
 	
 	updateFormType(TitleBlockCell::TextCell);
@@ -194,6 +201,7 @@ void TitleBlockTemplateCellWidget::updateFormType(int cell_type) {
 	font_size_label_   -> setVisible(cell_type == TitleBlockCell::TextCell);
 	font_size_input_   -> setVisible(cell_type == TitleBlockCell::TextCell);
 	font_adjust_input_ -> setVisible(cell_type == TitleBlockCell::TextCell);
+	wrap_input_        -> setVisible(cell_type == TitleBlockCell::TextCell);
 }
 
 /**
@@ -214,6 +222,7 @@ void TitleBlockTemplateCellWidget::edit(TitleBlockCell *cell) {
 	label_input_       -> setText(cell -> label.name());
 	value_input_       -> setText(cell -> value.name());
 	font_adjust_input_ -> setChecked(cell -> hadjust);
+	wrap_input_        -> setChecked(cell -> wrap);
 	horiz_align_input_ -> setCurrentIndex(horiz_align_indexes_[cell -> horizontalAlign()]);
 	vert_align_input_  -> setCurrentIndex(vert_align_indexes_[cell -> verticalAlign()]);
 	
@@ -301,6 +310,16 @@ void TitleBlockTemplateCellWidget::editAdjust()
 }
 
 /**
+	Emit a modification command stating whether a long text should go on to
+	the next line.
+	@see ModifyTitleBlockCellCommand
+*/
+void TitleBlockTemplateCellWidget::editWrap()
+{
+	emitModification("wrap", wrap_input_ -> isChecked());
+}
+
+/**
 	Emit a logo modification command.
 	@see ModifyTitleBlockCellCommand
 */
@@ -352,6 +371,7 @@ void TitleBlockTemplateCellWidget::setReadOnly(bool read_only) {
 	vert_align_input_ -> setEnabled(!read_only_);
 	font_size_input_ -> setReadOnly(read_only_);
 	font_adjust_input_ -> setEnabled(!read_only_);
+	wrap_input_ -> setEnabled(!read_only_);
 }
 
 /**

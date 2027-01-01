@@ -33,7 +33,7 @@
 #include "realterminal.h"
 #include "terminalstrip.h"
 
-#include <QCoreApplication>
+#include <QApplication>
 #include <QMap>
 #include <QUndoStack>
 
@@ -608,7 +608,8 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		//bigger block is no further drawing of another
 	if (project->terminalsJoinByLabel()) {
 		for (TerminalStrip *strip_ : std::as_const(touched_strips_)) {
-			JoinTerminalsCommand::pushSameLabelJoins(strip_, undo_);
+			JoinTerminalsCommand::pushSameLabelJoins(strip_, undo_,
+					QApplication::activeWindow());
 		}
 	}
 

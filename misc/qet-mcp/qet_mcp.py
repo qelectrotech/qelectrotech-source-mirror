@@ -59,6 +59,7 @@ from __future__ import annotations
 import atexit
 import datetime
 import json
+import locale
 import math
 import re
 import os
@@ -75,6 +76,12 @@ from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 SERVER_NAME = "qet-mcp"
 SERVER_VERSION = "0.1.0"
 DEFAULT_PROTOCOL = "2025-06-18"
+# From this revision on there is no initialize: every request names its
+# version in _meta and server/discover says what the server can do. Clients
+# of both kinds are served, told apart request by request.
+MODERN_PROTOCOLS = ["2026-07-28"]
+_META = "io.modelcontextprotocol/"
+_MODERN_TTL_MS = 3600000  # the tools never change while the server runs
 
 EXPORT_FORMATS = {
     "pdf": "--export-pdf",
@@ -1079,6 +1086,17 @@ def _launch_executable(src: Path, sandbox: Path, copy: bool) -> Path:
     return exe
 
 
+def _title_block_args(src: Path) -> list:
+    """The option that names the title blocks of the AppImage the program
+    @p src is in, mounted or unpacked: that QElectroTech is built for
+    /usr/share and would look there. No other install needs it."""
+    root = _appimage_root(src)
+    if root is None:
+        return []
+    folder = root / "usr" / "share" / "qelectrotech" / "titleblocks"
+    return [f"--common-tbt-dir={folder}/"] if folder.is_dir() else []
+
+
 def _launch_env(env: dict, home: Path, windows: bool) -> dict:
     """The environment _run_qet() starts QElectroTech in.
 
@@ -1237,12 +1255,12 @@ def _run_qet(binary: str, args: list[str], timeout: int = 180,
         if script is not None:
             script_path = sandbox / "qet-mcp-edit.js"
             script_path.write_text(script, encoding="utf-8")
-            args = ["--run", str(script_path), *args]
+            args = ["--run", str(script_path), *args, *_title_block_args(src)]
         env = _launch_env(dict(os.environ), home, os.name == "nt")
         env.update(extra_env or {})
         try:
             p = subprocess.run([str(exe), *args], env=env, timeout=timeout,
-                               capture_output=True, text=True)
+                               capture_output=True, encoding="utf-8", errors="replace")
         except subprocess.TimeoutExpired:
             return {"ok": False, "timed_out": True, "timeout_s": timeout,
                     "hint": "a modal dialog during load will hang a headless "
@@ -3078,12 +3096,47 @@ def _collection_signature(root: Path):
     return count, newest
 
 
+def _index_cache_root(root: Path) -> str:
+    """The name a collection's cache goes by: its path, or for one in the
+    AppImage this server runs from, the AppImage file and the path inside.
+    Each start mounts the image in another folder, so by path the index
+    would be made anew, and another file left, every time."""
+    image = os.environ.get("APPIMAGE", "")
+    appdir = os.environ.get("APPDIR", "")
+    if image and appdir:
+        try:
+            return f"{image}!/{root.relative_to(Path(appdir).resolve()).as_posix()}"
+        except (OSError, ValueError):
+            pass
+    return str(root)
+
+
+def _appimage_stamp() -> list:
+    """Size and time of the AppImage file, [] when there is none."""
+    try:
+        st = os.stat(os.environ["APPIMAGE"])
+    except (KeyError, OSError, ValueError):
+        return []
+    return [st.st_size, st.st_mtime_ns]
+
+
+# Taken at the start: the file may be replaced while this server still reads
+# the old one's mount.
+_APPIMAGE_STAMP = _appimage_stamp()
+
+
+def _index_cache_image(root: Path) -> list:
+    """Which version of the AppImage a cache named after it was made from: a
+    new one under the same name may hold as many symbols, dated the same."""
+    return [] if _index_cache_root(root) == str(root) else _APPIMAGE_STAMP
+
+
 def _index_cache_file(root: Path) -> Path:
     """Where the parsed index of one collection is kept between runs."""
     base = os.environ.get("QET_MCP_CACHE_DIR") or os.path.join(
         os.environ.get("XDG_CACHE_HOME") or os.path.join(str(Path.home()), ".cache"), "qet-mcp")
     import hashlib
-    digest = hashlib.sha1(str(root).encode("utf-8")).hexdigest()[:16]
+    digest = hashlib.sha1(_index_cache_root(root).encode("utf-8", "surrogateescape")).hexdigest()[:16]
     return Path(base) / f"element-index-{digest}.json"
 
 
@@ -3114,29 +3167,32 @@ def _load_index_cache(root: Path, sig, prefix: str) -> list | None:
         data = json.loads(_index_cache_file(root).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    if (data.get("format") != _INDEX_CACHE_FORMAT or data.get("root") != str(root)
-            or data.get("prefix") != prefix or tuple(data.get("sig") or ()) != tuple(sig)):
+    if (data.get("format") != _INDEX_CACHE_FORMAT or data.get("root") != _index_cache_root(root)
+            or data.get("prefix") != prefix or tuple(data.get("sig") or ()) != tuple(sig)
+            or (data.get("image") or []) != _index_cache_image(root)):
         return None
     items = data.get("items") or []
     for it in items:
         it["haystack"] = frozenset(it.get("haystack") or ())
+        if data["root"] != str(root):
+            it["file"] = str(root / it["path"][len(prefix):])
     return items
 
 
 def _save_index_cache(root: Path, sig, prefix: str, items: list) -> None:
     """Best effort: a cache that cannot be written only costs the next
     start its 6 s; it never fails a search."""
-    path = _index_cache_file(root)
     try:
+        path = _index_cache_file(root)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps({
-            "format": _INDEX_CACHE_FORMAT, "root": str(root), "prefix": prefix,
-            "sig": list(sig),
+            "format": _INDEX_CACHE_FORMAT, "root": _index_cache_root(root), "prefix": prefix,
+            "sig": list(sig), "image": _index_cache_image(root),
             "items": [dict(it, haystack=sorted(it["haystack"])) for it in items]}),
             encoding="utf-8")
         os.replace(tmp, path)
-    except OSError:
+    except (OSError, ValueError):
         pass
 
 
@@ -7216,12 +7272,10 @@ TOOLS = [
                         "-1 sets the project's defaults that each folio added later copies. "
                         "Not on the undo stack. "
                         "embed_title_block_template copies a template into the project from "
-                        "the common/company/custom collection that has it (only reachable if "
-                        "the binary's compiled-in template path resolves to something real -- "
-                        "typically a make install'd QET; there is no per-run override for this "
-                        "one the way elements_dir is for elements, since QElectroTech reads "
-                        "--common-tbt-dir before --run's own argument handling ever sees it, "
-                        "so this tool cannot pass it through). set_folio's \"template\" property "
+                        "the common/company/custom collection that has it (the common one is "
+                        "that of an installed QElectroTech or AppImage; a build that was never "
+                        "installed has none, and there is no argument for it the way "
+                        "elements_dir is for elements). set_folio's \"template\" property "
                         "then embeds-if-needed and applies it in one call; a template literally "
                         "named \"default\" reads back as \"\" afterwards, since QElectroTech "
                         "treats the two as the same thing. "
@@ -8419,12 +8473,67 @@ def _public(tool: dict) -> dict:
     return {k: v for k, v in tool.items() if k != "handler"}
 
 
+def _request_meta(msg: dict) -> dict:
+    params = msg.get("params")
+    meta = params.get("_meta") if isinstance(params, dict) else None
+    return meta if isinstance(meta, dict) else {}
+
+
 def handle(msg: dict) -> dict | None:
+    """The reply to one message, None for a notification.
+
+    A request that names its protocol version in _meta is answered by the
+    rules of that revision (2026-07-28 on), any other by the older ones."""
+    if not isinstance(msg, dict):
+        return _err(None, -32600, "a message must be one JSON object")
+    if not isinstance(msg.get("params") or {}, dict):
+        return (None if msg.get("id") is None
+                else _err(msg["id"], -32602, "params must be an object"))
+    meta = _request_meta(msg)
+    method = msg.get("method")
+    modern = method != "initialize" and (
+        method == "server/discover" or _META + "protocolVersion" in meta)
+    if not modern or msg.get("id") is None:
+        return _handle(msg)
+
+    mid = msg["id"]
+    version = meta.get(_META + "protocolVersion")
+    if not isinstance(version, str):
+        return _err(mid, -32602, f"_meta has no {_META}protocolVersion")
+    if version not in MODERN_PROTOCOLS:
+        reply = _err(mid, -32022, "Unsupported protocol version")
+        reply["error"]["data"] = {"supported": MODERN_PROTOCOLS, "requested": version}
+        return reply
+    if not isinstance(meta.get(_META + "clientCapabilities"), dict):
+        return _err(mid, -32602, f"_meta has no {_META}clientCapabilities")
+
+    if method == "server/discover":
+        reply = _ok(mid, {"supportedVersions": MODERN_PROTOCOLS,
+                          "capabilities": {"tools": {}},
+                          "instructions": SERVER_INSTRUCTIONS})
+    else:
+        # None: a notification of the older protocols, sent with an id
+        reply = _handle(msg) or _err(mid, -32601, f"method not found: {method}")
+    result = reply.get("result")
+    if result is not None:
+        result["resultType"] = "complete"
+        result["_meta"] = {_META + "serverInfo": {"name": SERVER_NAME,
+                                                  "version": SERVER_VERSION}}
+        if method in ("server/discover", "tools/list"):
+            result["ttlMs"] = _MODERN_TTL_MS
+            result["cacheScope"] = "public"
+    return reply
+
+
+def _handle(msg: dict) -> dict | None:
     method = msg.get("method")
     mid = msg.get("id")
 
     if method == "initialize":
         want = (msg.get("params") or {}).get("protocolVersion")
+        # A revision without initialize cannot be agreed on through it
+        if want and str(want) >= MODERN_PROTOCOLS[0]:
+            want = None
         return _ok(mid, {
             "protocolVersion": want or DEFAULT_PROTOCOL,
             "capabilities": {"tools": {}},
@@ -8444,7 +8553,7 @@ def handle(msg: dict) -> dict | None:
     if method == "tools/call":
         params = msg.get("params") or {}
         name = params.get("name")
-        tool = _BY_NAME.get(name)
+        tool = _BY_NAME.get(name) if isinstance(name, str) else None
         if tool is None:
             return _err(mid, -32602, f"unknown tool: {name}")
         try:
@@ -8480,6 +8589,21 @@ def _err(mid, code, message):
     return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message}}
 
 
+def _use_utf8(*streams) -> None:
+    """MCP is UTF-8 on every system; Windows gives Python's streams the
+    computer's code page, which cannot write every symbol name."""
+    for stream in streams:
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
+
+def _whole_characters(text: str) -> str:
+    """text without half characters, which is how Python holds the bytes of a
+    file name that is not UTF-8. Strict JSON readers reject everything around
+    one, also escaped; JSON has no way to name such a file."""
+    return re.sub("[\ud800-\udfff]", "\ufffd", text)
+
+
 def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
     for line in stdin:
         line = line.strip()
@@ -8487,13 +8611,43 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             continue
         try:
             msg = json.loads(line)
-        except json.JSONDecodeError as exc:
+        except (ValueError, RecursionError) as exc:  # also a number too long
             print(json.dumps(_err(None, -32700, f"parse error: {exc}")),
                   file=stdout, flush=True)
             continue
-        reply = handle(msg)
-        if reply is not None:
-            print(json.dumps(reply, ensure_ascii=False), file=stdout, flush=True)
+        # No message may end the server: the requests after it would go
+        # unanswered.
+        try:
+            reply = handle(msg)
+            line = None if reply is None else json.dumps(reply, ensure_ascii=False)
+        except Exception as exc:
+            mid = msg.get("id") if isinstance(msg, dict) else None
+            if not isinstance(mid, (str, int, float)):
+                mid = None  # lists nested too deep to write are one way here
+            line = json.dumps(_err(mid, -32603, f"{type(exc).__name__}: {exc}"), ensure_ascii=False)
+        if isinstance(msg, dict) and "id" not in msg and isinstance(msg.get("method"), str):
+            continue  # a notification, whatever its method: never answered
+        if line is not None:
+            print(_whole_characters(line), file=stdout, flush=True)
+
+
+def _code_page(windows: bool = os.name == "nt") -> str:
+    """The encoding of the computer. Asked of Windows itself: in Python's
+    UTF-8 mode, the default from 3.15, locale only says UTF-8."""
+    return "mbcs" if windows else locale.getpreferredencoding(False)
+
+
+def _read_arguments(stdin) -> str:
+    """What was piped to --call: UTF-8, or else the code page of the
+    computer, which is what older Windows tools write."""
+    raw = getattr(stdin, "buffer", None)
+    if raw is None:
+        return stdin.read()
+    data = raw.read()
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode(_code_page(), "replace")
 
 
 def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
@@ -8510,10 +8664,10 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
         return 2
     name, raw = argv[0], (argv[1] if len(argv) == 2 else "{}")
     if raw == "-":
-        raw = stdin.read()
+        raw = _read_arguments(stdin)
     try:
         arguments = json.loads(raw) if raw.strip() else {}
-    except json.JSONDecodeError as exc:
+    except (ValueError, RecursionError) as exc:
         print(f"arguments are not valid JSON: {exc}", file=stderr)
         return 2
     if not isinstance(arguments, dict):
@@ -8532,11 +8686,12 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
             # browser or a script can use, rather than drop it.
             print(f"data:{part['mimeType']};base64,{part['data']}", file=stdout)
         else:
-            print(part["text"], file=stdout)
+            print(_whole_characters(part["text"]), file=stdout)
     return 1 if result.get("isError") else 0
 
 
 def main() -> int:
+    _use_utf8(sys.stdin, sys.stdout, sys.stderr)
     if len(sys.argv) > 1 and sys.argv[1] in ("--list", "-l"):
         for t in TOOLS:
             print(f"{t['name']}\n    {t['description']}\n")

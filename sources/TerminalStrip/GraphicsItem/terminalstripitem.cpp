@@ -36,7 +36,7 @@ TerminalStripItem::TerminalStripItem(QPointer<TerminalStrip> strip,
 	QetGraphicsItem { parent },
 	m_strip { strip },
 	m_drawer { QSharedPointer<TerminalStripDrawer::TrueTerminalStrip> {
-			  new TerminalStripDrawer::TrueTerminalStrip { strip }}
+			  new TerminalStripDrawer::TrueTerminalStrip { strip, this }}
 	}
 {
 	setFlags(QGraphicsItem::ItemIsMovable | QGraphicsItem::ItemIsSelectable);
@@ -62,7 +62,7 @@ void TerminalStripItem::setDevice(Element *head)
 {
 	m_device = head;
 	m_pending_device_uuid = QUuid();
-	m_device_plan = QSharedPointer<TerminalStripDrawer::DevicePinPlanStrip>::create(head);
+	m_device_plan = QSharedPointer<TerminalStripDrawer::DevicePinPlanStrip>::create(head, this);
 	m_drawer.setStrip(m_device_plan);
 	connectDevice(head);
 	setDefaultLayout();
@@ -113,7 +113,7 @@ void TerminalStripItem::updateDrawerStrip()
 	}
 
 	const auto strip_ = QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>(
-				new TerminalStripDrawer::TrueTerminalStrip(m_strip));
+				new TerminalStripDrawer::TrueTerminalStrip(m_strip, this));
 	if (!isSection()) {
 		m_drawer.setStrip(strip_);
 	} else {
@@ -319,11 +319,13 @@ QString TerminalStripItem::xrefToolTip(const TerminalStripDrawer::hoverTerminal 
 		return QString();
 	}
 	const auto real_terminal{realTerminalAt(terminal.physical, terminal.real)};
-	if (real_terminal.isNull() || real_terminal->Xref().isEmpty()) {
+	const QString xref{real_terminal ? real_terminal->Xref(diagram())
+									 : QString()};
+	if (xref.isEmpty()) {
 		return QString();
 	}
 	return tr("%1 : %2\nDouble-click to go to the element")
-			.arg(real_terminal->label(), real_terminal->Xref());
+			.arg(real_terminal->label(), xref);
 }
 
 void TerminalStripItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
@@ -552,5 +554,11 @@ void TerminalStripItem::connectDevice(Element *head)
 		m_strip_connections << connect(head->diagram()->project()->dataBase(),
 			&projectDataBase::dataBaseUpdated, this, &TerminalStripItem::stripChanged,
 			Qt::QueuedConnection);
+			//The settings of the project's terminal plan, as in connectStrip()
+		m_strip_connections << connect(
+			&head->diagram()->project()->projectPropertiesHandler()
+				.terminalStripLayoutHandler(),
+			&TerminalStripLayoutsHandler::changed,
+			this, &TerminalStripItem::stripChanged);
 	}
 }

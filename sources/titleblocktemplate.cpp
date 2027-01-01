@@ -30,6 +30,7 @@
 #include <QTextCharFormat>
 #include <QTextCursor>
 #include <QTextDocument>
+#include <QTextLayout>
 #include <QTextOption>
 #include <QRegularExpressionMatch>
 #include <algorithm>
@@ -1780,6 +1781,17 @@ void TitleBlockTemplate::renderDxf(QRectF &title_block_rect,
 				QString final_text =
 						finalTextForCell(*cells_[i][j],
 								 diagram_context);
+				qreal text_ratio = 1.0;
+				if (cells_[i][j] -> wrap) {
+						//the lines the screen shows
+					const WrappedText wrapped = wrappedTextForCell(
+								*cells_[i][j],
+								diagram_context,
+								QSizeF(w / Createdxf::xScale,
+								       h / Createdxf::yScale));
+					final_text = wrapped.label + wrapped.value;
+					text_ratio = wrapped.ratio;
+				}
 				renderTextCellDxf(file_path,
 						  final_text,
 						  *cells_[i][j],
@@ -1788,7 +1800,8 @@ void TitleBlockTemplate::renderDxf(QRectF &title_block_rect,
 						  w,
 						  h,
 						  color,
-						  dxf_transform);
+						  dxf_transform,
+						  text_ratio);
 			}
 		}
 	}
@@ -1842,6 +1855,8 @@ void TitleBlockTemplate::renderCell(QPainter &painter,
 	} else if (cell.type() == TitleBlockCell::TextCell) {
 		if (cell.hasTextStyle()) {
 			renderStyledTextCell(painter, cell, diagram_context, cell_rect);
+		} else if (cell.wrap) {
+			renderWrappedTextCell(painter, cell, diagram_context, cell_rect);
 		} else {
 			QString final_text = finalTextForCell(cell, diagram_context);
 			renderTextCell(painter, final_text, cell, cell_rect);
@@ -2039,6 +2054,202 @@ void TitleBlockTemplate::renderTextCell(QPainter &painter,
 }
 
 /**
+	@brief TitleBlockTemplate::textPartsForCell
+	The text finalTextForCell() gives, cut in two
+	@param cell
+	@param diagram_context
+	@param label : receives the part that belongs to the label
+	@param value : receives the part that belongs to the value
+*/
+void TitleBlockTemplate::textPartsForCell(
+		const TitleBlockCell &cell,
+		const DiagramContext &diagram_context,
+		QString &label,
+		QString &value) const
+{
+	// same text as finalTextForCell(), cut in the part that belongs to the
+	// label and the part that belongs to the value
+	const QChar value_mark(0x1);
+	value = interpreteVariables(cell.value.name(), diagram_context);
+	QString after_value;
+	if (cell.display_label && !cell.label.isEmpty()) {
+		label = tr(" %1: %2", "titleblock content - please let the blank space at the beginning")
+			.arg(interpreteVariables(cell.label.name(), diagram_context))
+			.arg(value_mark);
+	} else {
+		label = tr(" %1").arg(value_mark);
+	}
+	const int mark_position = label.indexOf(value_mark);
+	after_value = label.mid(mark_position + 1);
+	label.truncate(mark_position);
+	value += after_value;
+}
+
+/**
+	@brief TitleBlockTemplate::wrappedTextForCell
+	The text of a \a cell that wraps, with a line break wherever a line is
+	full. The screen, the print and the DXF export all draw these lines, so
+	they break at the same places.
+
+	A line break already in the text, written by hand in the template or
+	given by a variable, always starts a line. Every line starts with the
+	blank space finalTextForCell() puts before the first one, which keeps
+	the text off the border of the cell.
+	@param cell
+	@param diagram_context
+	@param size : the size of the cell, in the unit it is drawn in
+	@return the text and the ratio to draw it at: below 1 only for a cell
+	that adjusts its font size, when the lines are too high for it or a
+	single word is too wide
+*/
+TitleBlockTemplate::WrappedText TitleBlockTemplate::wrappedTextForCell(
+		const TitleBlockCell &cell,
+		const DiagramContext &diagram_context,
+		const QSizeF &size) const
+{
+	WrappedText result;
+	textPartsForCell(cell, diagram_context, result.label, result.value);
+	for (QString *part : {&result.label, &result.value}) {
+		part->replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+		part->replace(QLatin1Char('\r'), QLatin1Char('\n'));
+	}
+	const int label_length = result.label.length();
+	const QString text = result.label + result.value;
+
+	const QFont cell_font = TitleBlockTemplate::fontForCell(cell);
+	const auto font_of = [&cell_font](const QString &description) {
+		QFont font = cell_font;
+		if (!description.isEmpty()) font.fromString(description);
+		return font;
+	};
+	const QFont label_font = font_of(cell.label_font);
+	const QFont value_font = font_of(cell.value_font);
+	const qreal space = QFontMetricsF(cell_font)
+			.horizontalAdvance(QLatin1Char(' '));
+
+		//A part of the text to replace: the blanks where a line is full, or
+		//nothing where a line written by hand has no blank to start with
+	struct Edit {
+		int position;
+		int length;
+		QString by;
+	};
+	QList<Edit> edits;
+	QTextOption option;
+	option.setWrapMode(QTextOption::WordWrap);
+
+		//Lay the text out for a width, and tell the size it takes
+	const auto lay_out = [&](qreal width) {
+		edits.clear();
+		QSizeF taken(0, 0);
+		int start = 0;
+		const QStringList paragraphs = text.split(QLatin1Char('\n'));
+		for (const QString &paragraph : paragraphs) {
+			int blanks = 0;
+			while (blanks < paragraph.length()
+					&& paragraph.at(blanks).isSpace())
+				++blanks;
+			if (blanks == paragraph.length()) {
+				taken.rheight() += QFontMetricsF(cell_font).height();
+				start += paragraph.length() + 1;
+				continue;
+			}
+			if (!blanks)
+				edits << Edit{start, 0, QStringLiteral(" ")};
+
+				//Without its first blanks: a long first word would
+				//leave them alone on a line
+			const int origin = start + blanks;
+			const QString words = paragraph.mid(blanks);
+			QList<QTextLayout::FormatRange> formats;
+			QTextLayout::FormatRange range;
+			range.start = 0;
+			range.length = qBound(0, label_length - origin,
+					      int(words.length()));
+			range.format.setFont(label_font);
+			if (range.length) formats << range;
+			range.start = range.length;
+			range.length = words.length() - range.start;
+			range.format.setFont(value_font);
+			if (range.length) formats << range;
+
+			QTextLayout layout(words, cell_font);
+			layout.setTextOption(option);
+			layout.setFormats(formats);
+			layout.beginLayout();
+			for (QTextLine line = layout.createLine() ; line.isValid() ;
+					line = layout.createLine()) {
+				const int at = line.textStart();
+				const qreal indent = at ? space
+						: qMax(1, blanks) * space;
+				line.setLineWidth(qMax(1.0, width - indent));
+				taken.setWidth(qMax(taken.width(),
+						    indent + line.naturalTextWidth()));
+				taken.rheight() += line.height()
+						+ qMax(0.0, line.leading());
+				if (!at) continue;
+				int end = at;
+				while (end > 0 && words.at(end - 1).isSpace())
+					--end;
+				edits << Edit{origin + end, at - end,
+					      QStringLiteral("\n ")};
+			}
+			layout.endLayout();
+			start += paragraph.length() + 1;
+		}
+		return taken;
+	};
+
+	for (;;) {
+		const QSizeF taken = lay_out(size.width() / result.ratio);
+		if (!cell.hadjust || result.ratio < 0.1
+				|| (taken.height() * result.ratio <= size.height()
+				    && taken.width() * result.ratio <= size.width()))
+			break;
+		result.ratio *= 0.97;
+	}
+
+		//From the last one, so that the others stay where they are
+	for (auto it = edits.crbegin() ; it != edits.crend() ; ++it) {
+		const int in_label = label_length - it->position;
+		if (in_label <= 0) {
+			result.value.replace(-in_label, it->length, it->by);
+			continue;
+		}
+		if (it->length > in_label)
+			result.value.remove(0, it->length - in_label);
+		result.label.replace(it->position,
+				     qMin(it->length, in_label), it->by);
+	}
+	return result;
+}
+
+/**
+	@brief TitleBlockTemplate::renderWrappedTextCell
+	Render a text \a cell that wraps and has a single font and colour
+	@param painter
+	@param cell
+	@param diagram_context
+	@param cell_rect
+*/
+void TitleBlockTemplate::renderWrappedTextCell(QPainter &painter,
+					const TitleBlockCell &cell,
+					const DiagramContext &diagram_context,
+					const QRectF &cell_rect) const
+{
+	const WrappedText wrapped = wrappedTextForCell(
+				cell, diagram_context, cell_rect.size());
+	painter.save();
+	painter.setFont(TitleBlockTemplate::fontForCell(cell));
+	painter.translate(cell_rect.topLeft());
+	painter.scale(wrapped.ratio, wrapped.ratio);
+	painter.drawText(QRectF(QPointF(0, 0), cell_rect.size() / wrapped.ratio),
+			 cell.alignment,
+			 wrapped.label + wrapped.value);
+	painter.restore();
+}
+
+/**
 	@brief TitleBlockTemplate::renderStyledTextCell
 	Render a text \a cell whose label or value has its own font or colour.
 	The text and the alignment are the same as renderTextCell() draws, only
@@ -2057,23 +2268,17 @@ void TitleBlockTemplate::renderStyledTextCell(QPainter &painter,
 					const DiagramContext &diagram_context,
 					const QRectF &cell_rect) const
 {
-	// same text as finalTextForCell(), cut in the part that belongs to the
-	// label and the part that belongs to the value
-	const QChar value_mark(0x1);
-	QString label;
-	QString value = interpreteVariables(cell.value.name(), diagram_context);
-	QString after_value;
-	if (cell.display_label && !cell.label.isEmpty()) {
-		label = tr(" %1: %2", "titleblock content - please let the blank space at the beginning")
-			.arg(interpreteVariables(cell.label.name(), diagram_context))
-			.arg(value_mark);
+	QString label, value;
+	qreal ratio = 1.0;
+	if (cell.wrap) {
+		const WrappedText wrapped = wrappedTextForCell(
+					cell, diagram_context, cell_rect.size());
+		label = wrapped.label;
+		value = wrapped.value;
+		ratio = wrapped.ratio;
 	} else {
-		label = tr(" %1").arg(value_mark);
+		textPartsForCell(cell, diagram_context, label, value);
 	}
-	const int mark_position = label.indexOf(value_mark);
-	after_value = label.mid(mark_position + 1);
-	label.truncate(mark_position);
-	value += after_value;
 	if (label.trimmed().isEmpty() && value.isEmpty()) return;
 
 	const QFont cell_font = TitleBlockTemplate::fontForCell(cell);
@@ -2092,7 +2297,8 @@ void TitleBlockTemplate::renderStyledTextCell(QPainter &painter,
 	QTextDocument document;
 	document.setDocumentMargin(0);
 	document.setDefaultFont(cell_font);
-	// like renderTextCell(), never wrap: a text too wide is shrunk or clipped
+	// like renderTextCell(), never wrap: a text too wide is shrunk or clipped.
+	// The lines of a cell that wraps are broken already
 	QTextOption text_option;
 	text_option.setWrapMode(QTextOption::NoWrap);
 	document.setDefaultTextOption(text_option);
@@ -2105,8 +2311,7 @@ void TitleBlockTemplate::renderStyledTextCell(QPainter &painter,
 
 	// as renderTextCell() does, shrink a text that does not fit the cell
 	document.adjustSize();
-	qreal ratio = 1.0;
-	if (cell.hadjust && document.idealWidth() > cell_rect.width()) {
+	if (!cell.wrap && cell.hadjust && document.idealWidth() > cell_rect.width()) {
 		ratio = cell_rect.width() / document.idealWidth();
 	}
 	document.setTextWidth(cell_rect.width() / ratio);
@@ -2138,6 +2343,8 @@ void TitleBlockTemplate::renderStyledTextCell(QPainter &painter,
 	@param h
 	@param color
 	@param dxf_transform : see renderDxf()
+	@param text_ratio : the ratio of a cell that wraps, see
+	wrappedTextForCell()
 */
 void TitleBlockTemplate::renderTextCellDxf(
 		QString &file_path,
@@ -2148,13 +2355,15 @@ void TitleBlockTemplate::renderTextCellDxf(
 		qreal w,
 		qreal h,
 		int color,
-		const QTransform &dxf_transform) const
+		const QTransform &dxf_transform,
+		qreal text_ratio) const
 {
 	if (text.isEmpty()) return;
 	QFont text_font = TitleBlockTemplate::fontForCell(cell);
 	double textHeight = text_font.pointSizeF();
 	if (textHeight < 0)
 		textHeight = text_font.pixelSize();
+	textHeight *= text_ratio;
 
 	qreal x2 = x + w;
 	qreal y1 = y;
@@ -2212,6 +2421,11 @@ void TitleBlockTemplate::renderTextCellDxf(
 	const int last = lines.size() - 1;
 	const qreal rotation = qRadiansToDegrees(
 				qAtan2(dxf_transform.m12(), dxf_transform.m11()));
+		//The lines of a cell that wraps are one text: they are fitted alike
+	int longest = 0;
+	if (cell.wrap)
+		for (const QString &line : lines)
+			longest = qMax(longest, int(line.length()));
 	for (int i = 0 ; i < lines.size() ; ++i)
 	{
 		const QString &line = lines.at(i);
@@ -2231,7 +2445,7 @@ void TitleBlockTemplate::renderTextCellDxf(
 		{
 		// Scale font width to fit string in cell width w
 		// As DXF font aspect ratio is implementation dependent we add a fudge-factor based on tests with AutoCAD
-			int len = line.length() * textHeight * Createdxf::xScale * 1.2;
+			int len = qMax(longest, int(line.length())) * textHeight * Createdxf::xScale * 1.2;
 
 			if(len > w)
 				ratio = (w/len);

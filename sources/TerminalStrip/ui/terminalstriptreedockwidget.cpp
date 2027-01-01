@@ -594,7 +594,9 @@ bool TerminalStripTreeDockWidget::eventFilter(QObject *watched, QEvent *event)
 			de->acceptProposedAction();
 
 				//The command rebuilds the tree (TerminalStrip::orderChanged)
-			m_project->undoStack()->push(new AddTerminalToStripCommand(terminals, strip));
+			auto *command = new AddTerminalToStripCommand(terminals, strip);
+			command->askForNumbers(this);
+			m_project->undoStack()->push(command);
 			setSelectedStrip(strip);
 			return true;
 		}

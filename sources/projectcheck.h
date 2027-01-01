@@ -91,6 +91,15 @@ class ProjectCheck
 		};
 		Q_ENUM(Kind)
 
+			/// How much a finding of a check matters: the panel lists the
+			/// gravest first
+		enum class Severity {
+			Error,   ///< the circuit is wrong or unsafe, or two things are one
+			Warning, ///< something is likely missing or wrong
+			Notice   ///< how it is drawn, or data still to fill in
+		};
+		Q_ENUM(Severity)
+
 			/// Where a finding is. One of item, element, wires or diagram says what
 			/// to show; a place with none of them is a line of detail only.
 		struct Place {
@@ -136,6 +145,10 @@ class ProjectCheck
 				/// sorted: accepted by the first, it stays accepted while
 				/// that wire is there, whichever others come or go
 			QList<QUuid> one_of;
+				/// Whether it is accepted place by place, under the id each
+				/// would have alone: what joins the group later is not.
+				/// The check keeps the accepted places apart from the others
+			bool each_place = false;
 		};
 
 		struct Result {
@@ -158,6 +171,7 @@ class ProjectCheck
 		static bool kindFromId(const QString &id, Kind *kind);
 			/// Where the check's own window is, with its options
 		static QString toolTip(Kind kind);
+		static Severity severity(Kind kind);
 			/// Whether @p kind is a rule of the millimetre scale: off in
 			/// a project until it is drawn to scale (CheckSettings)
 		static bool onlyForScale(Kind kind);

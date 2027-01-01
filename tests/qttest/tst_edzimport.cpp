@@ -662,7 +662,7 @@ class TstEdzImport : public QObject
 			QCOMPARE(terminalsOf(importer.writtenPaths(), QStringLiteral("PLC-1_Schematic")), 2);
 		}
 
-		/// An .edz chosen in Part import > Import part... is imported in
+		/// An .edz chosen in File > Import > Import part... is imported in
 		/// the dialog of the collection, with its parts and preview
 		void partImportUsesEdzDialog()
 		{

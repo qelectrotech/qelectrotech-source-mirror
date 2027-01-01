@@ -55,7 +55,8 @@ class TerminalElement : public Element
 			/// The label of its terminal strip, shown beside this terminal
 			/// when it is the strip's first on its folio (TerminalStripLabels);
 			/// empty hides it
-		void setStripLabel(const QString &text);
+		void setStripLabel(const QString &text,
+						   const QColor &color = Qt::black);
 		QString stripLabel() const;
 		QGraphicsSimpleTextItem *stripLabelItem() const { return m_strip_label; }
 

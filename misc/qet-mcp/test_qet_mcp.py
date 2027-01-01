@@ -23,6 +23,7 @@ away: a check that has never been seen to fail is not evidence.
 from __future__ import annotations
 
 import csv
+import io
 import json
 import os
 import re
@@ -5577,6 +5578,66 @@ class StandardSymbols(unittest.TestCase):
 
 
 class ElementIndexCache(unittest.TestCase):
+    def test_index_of_an_appimage_outlives_its_mount(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp).resolve()
+            env = {"QET_MCP_CACHE_DIR": str(tmp / "cache"), "APPIMAGE": str(tmp / "Q.AppImage"),
+                   "QET_MCP_INFO_FILE": str(tmp / "none.json")}
+            found = []
+            for mount in ("mount_a", "mount_b"):
+                root = tmp / mount / "usr/share/qelectrotech/elements"
+                root.mkdir(parents=True)
+                (root / "a.elmt").write_text('<definition><names><name lang="en">Relay</name></names></definition>')
+                os.utime(root / "a.elmt", (1000, 1000))
+                with mock.patch.dict(os.environ, dict(env, APPDIR=str(tmp / mount))), \
+                        mock.patch.dict(m._ELEMENT_INDEX, clear=True):
+                    if found:
+                        with mock.patch.object(m.ET, "parse", side_effect=AssertionError("parsed again")):
+                            found.append(m._index_collection(root))
+                    else:
+                        found.append(m._index_collection(root))
+                self.assertEqual(found[-1][0]["file"], str(root / "a.elmt"))
+            self.assertEqual(len(list((tmp / "cache").iterdir())), 1)
+
+    def test_new_appimage_under_the_old_name_makes_a_new_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp).resolve()
+            image = tmp / "Q.AppImage"
+            env = {"QET_MCP_CACHE_DIR": str(tmp / "cache"), "APPIMAGE": str(image),
+                   "QET_MCP_INFO_FILE": str(tmp / "none.json")}
+            for mount, name in (("mount_a", "Relay"), ("mount_b", "Motor")):
+                image.write_text(mount + name * len(mount + name))
+                os.utime(image, (len(name) + ord(name[0]),) * 2)
+                root = tmp / mount / "elements"
+                root.mkdir(parents=True)
+                (root / "a.elmt").write_text(
+                    f'<definition><names><name lang="en">{name}</name></names></definition>')
+                os.utime(root / "a.elmt", (1000, 1000))
+                with mock.patch.dict(os.environ, dict(env, APPDIR=str(tmp / mount))):
+                    stamp = m._appimage_stamp()
+                    if name == "Relay":   # replaced while its server still runs
+                        image.write_text("mount_b" + "Motor" * len("mount_b" + "Motor"))
+                        os.utime(image, (len("Motor") + ord("M"),) * 2)
+                    with mock.patch.object(m, "_APPIMAGE_STAMP", stamp), \
+                            mock.patch.dict(m._ELEMENT_INDEX, clear=True):
+                        self.assertEqual(m._index_collection(root)[0]["name"], name)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "names that are not UTF-8")
+    def test_appimage_in_a_folder_whose_name_is_not_utf8(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp).resolve()
+            root = tmp / "mount/elements"
+            root.mkdir(parents=True)
+            (root / "a.elmt").write_text('<definition><names><name lang="en">Relay</name></names></definition>')
+            env = {"QET_MCP_CACHE_DIR": str(tmp / "cache"), "APPDIR": str(tmp / "mount"),
+                   "APPIMAGE": os.fsdecode(b"/me/Sch\xe9mas/Q.AppImage"),
+                   "QET_MCP_INFO_FILE": str(tmp / "none.json")}
+            with mock.patch.dict(os.environ, env):
+                for parse in (m.ET.parse, AssertionError("parsed again")):
+                    with mock.patch.dict(m._ELEMENT_INDEX, clear=True), \
+                            mock.patch.object(m.ET, "parse", side_effect=parse):
+                        self.assertEqual(m._index_collection(root)[0]["name"], "Relay")
+
     def test_second_process_reads_the_cache_and_a_change_rebuilds(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "elements"
@@ -5849,6 +5910,22 @@ class DrawingGuide(unittest.TestCase):
         for text in fixed:
             self.assertIn(f"`{text}`", guide)
         self.assertRegex(guide, "Tell the user, .*Edit this template")
+
+    def test_it_uses_the_operations_that_do_the_job(self):
+        """Frames, tables of text, one wire's text and the title block each
+        have an operation: the guide sends nobody round it by hand."""
+        def section(name):
+            return " ".join(self.call({"section": name})["guide"].split())
+        self.assertIn("`add_location_frame`", section("Field wiring"))
+        self.assertNotIn("`add_shape`", section("Field wiring"))
+        self.assertIn("`add_text_table`", section("Notes page"))
+        self.assertNotIn("`add_shape`", section("Notes page"))
+        self.assertIn('`"scope": "wire"`', section("Wires"))
+        self.assertIn("wire", m.CONDUCTOR_SCOPES)
+        block = section("Title block")
+        self.assertIn("`set_title_block_template`", block)
+        self.assertIn('`custom` `{"rev": "0"}`', block)
+        self.assertNotIn("no operation here can change", block)
 
     def test_a_notes_page_is_not_a_left_over_folio(self):
         guide = " ".join(self.call({"section": "Finish"})["guide"].split())
@@ -6235,6 +6312,241 @@ class Protocol(unittest.TestCase):
         self.assertEqual(body["title"], "Via stdio")
         self.assertEqual(replies[4]["result"], {})
         self.assertEqual(len(replies), 4, "a notification must not get a reply")
+
+    @staticmethod
+    def modern(mid, method, version="2026-07-28", drop=None, **params):
+        """A request as protocol 2026-07-28 sends it: no handshake, the
+        version and the client's capabilities in every _meta."""
+        meta = {"io.modelcontextprotocol/protocolVersion": version,
+                "io.modelcontextprotocol/clientInfo": {"name": "t", "version": "1"},
+                "io.modelcontextprotocol/clientCapabilities": {}}
+        meta.pop("io.modelcontextprotocol/" + str(drop), None)
+        return {"jsonrpc": "2.0", "id": mid, "method": method,
+                "params": dict(params, _meta=meta)}
+
+    def test_client_without_a_handshake_over_real_stdio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "a.qet"
+            p.write_text('<project title="Via stdio"><diagram title="D"/></project>')
+            replies, _ = self.rpc(
+                self.modern(1, "server/discover"),
+                self.modern(2, "tools/list"),
+                self.modern(3, "tools/call", name="qet_project_info", arguments={"path": str(p)}),
+                self.modern(4, "tools/call", name="qet_project_info", arguments={"path": "/no/such.qet"}),
+                self.modern(5, "tools/call", name="nope"),
+                workspace=tmp)
+        found = replies[1]["result"]
+        self.assertEqual(found["supportedVersions"], ["2026-07-28"])
+        self.assertEqual(found["capabilities"], {"tools": {}})
+        self.assertIn("qet_about", found["instructions"])
+        self.assertEqual(len(replies[2]["result"]["tools"]), len(m.TOOLS))
+        self.assertEqual(json.loads(replies[3]["result"]["content"][0]["text"])["title"], "Via stdio")
+        self.assertTrue(replies[4]["result"]["isError"])
+        self.assertEqual(replies[5]["error"]["code"], -32602)
+        for mid in (1, 2, 3, 4):
+            result = replies[mid]["result"]
+            self.assertEqual(result["resultType"], "complete")
+            self.assertEqual(result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"], "qet-mcp")
+            # only what a client may keep says for how long
+            self.assertEqual("ttlMs" in result and "cacheScope" in result, mid in (1, 2))
+
+    def test_modern_request_is_refused_when_malformed(self):
+        for label, msg, code in (
+                ("version unknown", self.modern(1, "tools/list", version="2099-01-01"), -32022),
+                ("version older", self.modern(1, "tools/list", version="2025-11-25"), -32022),
+                ("version no text", self.modern(1, "tools/list", version=7), -32602),
+                ("no version", self.modern(1, "server/discover", drop="protocolVersion"), -32602),
+                ("no capabilities", self.modern(1, "tools/list", drop="clientCapabilities"), -32602),
+                ("bare discover", {"jsonrpc": "2.0", "id": 1, "method": "server/discover"}, -32602),
+                ("params a list", {"jsonrpc": "2.0", "id": 1, "method": "server/discover",
+                                   "params": []}, -32602)):
+            with self.subTest(label):
+                self.assertEqual(m.handle(msg)["error"]["code"], code)
+        refused = m.handle(self.modern(1, "tools/list", version="2099-01-01"))["error"]
+        self.assertEqual(refused["data"], {"supported": ["2026-07-28"], "requested": "2099-01-01"})
+
+    def test_a_line_that_is_no_object_does_not_end_the_server(self):
+        replies, proc = self.rpc([{"jsonrpc": "2.0", "id": 1, "method": "ping"}], 7, None,
+                                 {"jsonrpc": "2.0", "id": 2, "method": "ping"})
+        self.assertEqual(replies[2]["result"], {})
+        self.assertEqual(proc.stdout.count("-32600"), 3)
+
+    def test_modern_request_naming_an_old_notification(self):
+        for method in ("notifications/initialized", "initialized"):
+            with self.subTest(method):
+                self.assertEqual(m.handle(self.modern(1, method))["error"]["code"], -32601)
+
+    def test_an_error_nobody_foresaw_does_not_end_the_server(self):
+        lines = "".join(json.dumps({"jsonrpc": "2.0", "id": i, "method": "ping"}) + "\n" for i in (1, 2))
+        out = io.StringIO()
+        with mock.patch.object(m, "handle", side_effect=[RuntimeError("boom"), m._ok(2, {})]):
+            m.serve(io.StringIO(lines), out)
+        first, second = (json.loads(x) for x in out.getvalue().splitlines())
+        self.assertEqual((first["id"], first["error"]["code"]), (1, -32603))
+        self.assertEqual(second, {"jsonrpc": "2.0", "id": 2, "result": {}})
+
+    def test_what_cannot_be_read_or_written_does_not_end_the_server(self):
+        """Half a character, a number past Python's limit, lists too deep,
+        bytes that are no UTF-8 -- also where the streams start out in a
+        Windows code page."""
+        last = json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"}).encode()
+        for encoding in ("utf-8", "cp1252"):
+            for label, line in (
+                    ("half a character", b'{"jsonrpc":"2.0","id":"\\ud800","method":"ping"}'),
+                    ("long number", b'{"id":' + b"9" * 5000 + b"}"),
+                    ("deep", b"[" * 200000),
+                    ("no UTF-8", b'{"id":"\xff\xfe","method":"ping"}'),
+                    ("Greek", '{"id":1,"method":"\u03a9"}'.encode())):
+                with self.subTest(label, encoding=encoding):
+                    proc = subprocess.run(
+                        [sys.executable, str(HERE / "qet_mcp.py")], input=line + b"\n" + last + b"\n",
+                        capture_output=True, timeout=30, env=dict(os.environ, PYTHONIOENCODING=encoding))
+                    self.assertEqual(proc.returncode, 0, proc.stderr[-300:])
+                    out = [json.loads(x) for x in proc.stdout.decode("utf-8").splitlines()]
+                    self.assertEqual(out[-1], {"jsonrpc": "2.0", "id": 2, "result": {}})
+                    self.assertEqual(len(out), 2)
+                    if label == "Greek":
+                        self.assertIn("\u03a9", out[0]["error"]["message"])
+
+    @unittest.skipIf(os.name == "nt", "runs shell scripts")
+    def test_output_of_qelectrotech_is_utf8_whatever_the_locale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "qelectrotech"
+            exe.write_text("#!/bin/sh\nprintf '\\305\\201\\303\\251 \\377'\n")
+            exe.chmod(0o755)
+            code = ("import sys; sys.path.insert(0, sys.argv[1]); import qet_mcp as m; "
+                    "print(ascii(m._run_qet(sys.argv[2], [])['stdout']))")
+            out = subprocess.run([sys.executable, "-X", "utf8=0", "-c", code, str(HERE), str(exe)],
+                                 capture_output=True, text=True, timeout=30,
+                                 env=dict(os.environ, LC_ALL="C", PYTHONCOERCECLOCALE="0"))
+            self.assertEqual(out.stdout.strip(), ascii("\u0141\u00e9 \ufffd"), out.stderr[-300:])
+
+    @unittest.skipIf(os.name == "nt", "runs shell scripts")
+    def test_apprun_drops_the_variables_of_another_appimage(self):
+        apprun = HERE.parents[1] / "build-aux/linux/appimage/data/AppRun"
+        if not apprun.is_file():
+            self.skipTest("no source tree")
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp).resolve() / "app"
+            exe = app / "usr/bin/qelectrotech"
+            exe.parent.mkdir(parents=True)
+            exe.write_text('#!/bin/sh\necho "$APPIMAGE|$APPDIR"\n')
+            exe.chmod(0o755)
+            shutil.copy2(apprun, app / "AppRun")
+            for appdir, kept in ((str(app), "/me/X.AppImage"), (tmp, ""), (None, "")):
+                with self.subTest(appdir=appdir):
+                    env = dict(os.environ, APPIMAGE="/me/X.AppImage")
+                    env.pop("APPDIR", None)
+                    if appdir:
+                        env["APPDIR"] = appdir
+                    out = subprocess.run(["bash", str(app / "AppRun")], env=env, timeout=30,
+                                         capture_output=True, text=True)
+                    self.assertEqual(out.stdout.strip(), f"{kept}|{app}")
+
+    def test_an_id_too_deep_to_write_does_not_end_the_server(self):
+        real = json.dumps
+
+        def dumps(obj, **kw):
+            if isinstance(obj, dict) and isinstance(obj.get("id"), list):
+                raise RecursionError("too deep")
+            return real(obj, **kw)
+        out = io.StringIO()
+        with mock.patch.object(m.json, "dumps", dumps):
+            m.serve(io.StringIO('{"jsonrpc":"2.0","id":[[1]],"method":"ping"}\n'
+                                '{"jsonrpc":"2.0","id":2,"method":"ping"}\n'), out)
+        first, last = [json.loads(x) for x in out.getvalue().splitlines()]
+        self.assertEqual((first["id"], first["error"]["code"]), (None, -32603))
+        self.assertEqual(last["id"], 2)
+
+    def test_errors_of_a_call_are_utf8_whatever_the_code_page(self):
+        proc = subprocess.run([sys.executable, str(HERE / "qet_mcp.py"), "--call", "qet_about", "-"],
+                              input='{"\u03a9": "\u0141"} \u0141'.encode(), capture_output=True, timeout=30,
+                              env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+        self.assertEqual(proc.returncode, 2)
+        proc = subprocess.run([sys.executable, str(HERE / "qet_mcp.py"), "--call", "\u00e9t\u00e9"],
+                              capture_output=True, timeout=30,
+                              env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+        self.assertIn("\u00e9t\u00e9", (proc.stderr + proc.stdout).decode("utf-8"))
+
+    def test_replies_hold_no_half_characters(self):
+        out = io.StringIO()
+        with mock.patch.object(m, "handle", return_value={"file": "/me/Sch\udce9mas/a.elmt"}):
+            m.serve(io.StringIO("{}\n"), out)
+        self.assertEqual(json.loads(out.getvalue()), {"file": "/me/Sch\ufffdmas/a.elmt"})
+        out = io.StringIO()
+        reply = {"result": {"content": [{"type": "text", "text": "Sch\udce9mas"}]}}
+        with mock.patch.object(m, "handle", return_value=reply):
+            self.assertEqual(m.call_once(["qet_about"], stdout=out), 0)
+        self.assertEqual(out.getvalue(), "Sch\ufffdmas\n")
+
+    def test_piped_arguments_may_be_in_the_code_page(self):
+        text = '{"path": "Sch\u00e9ma.qet"}'
+        for data in (text.encode(), text.encode("utf-8-sig"), text.encode("cp1252")):
+            with self.subTest(data), mock.patch.object(
+                    m, "_code_page", return_value="cp1252"):
+                self.assertEqual(m._read_arguments(io.TextIOWrapper(io.BytesIO(data))), text)
+        # not what locale says: that is UTF-8 in Python's UTF-8 mode
+        self.assertEqual(m._code_page(windows=True), "mbcs")
+
+    @unittest.skipUnless(os.name == "nt", "the Windows code page")
+    def test_code_page_is_read_in_utf8_mode_too(self):
+        data = b'{"path": "Sch\xe9ma.qet"}'
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import qet_mcp as m; "
+                "print(ascii(m._read_arguments(sys.stdin)))")
+        out = subprocess.run([sys.executable, "-X", "utf8", "-c", code, str(HERE)],
+                             input=data, capture_output=True, timeout=30)
+        self.assertEqual(out.stdout.decode().strip(), ascii(data.decode("mbcs")))
+
+    def test_notifications_are_never_answered(self):
+        out = io.StringIO()
+        m.serve(io.StringIO("".join(json.dumps(dict(x, jsonrpc="2.0")) + "\n" for x in (
+            {"method": "ping"}, {"method": "tools/list"}, {"method": "nonsense"},
+            {"method": "tools/call", "params": {"name": "nonsense"}},
+            {"id": 7, "method": "ping"}))), out)
+        self.assertEqual([json.loads(x)["id"] for x in out.getvalue().splitlines()], [7])
+
+    def test_params_of_the_wrong_kind_do_not_end_the_server(self):
+        for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),
+                               ("tools/call", {"name": ["qet_about"]})):
+            with self.subTest(method=method, params=params):
+                reply = m.handle({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+                self.assertEqual(reply["error"]["code"], -32602)
+        self.assertIsNone(m.handle({"jsonrpc": "2.0", "method": "tools/call", "params": [1]}))
+
+    def test_appimage_is_told_its_own_title_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp).resolve() / "AppDir"
+            data = app / "usr/share/qelectrotech"
+            exe = app / "usr/bin/qelectrotech"
+            for d in (data / "elements", data / "titleblocks", exe.parent):
+                d.mkdir(parents=True)
+            exe.touch()
+            self.assertEqual(m._title_block_args(exe), [], "a plain /usr install")
+            (app / "AppRun").touch()
+            self.assertEqual(m._title_block_args(exe),
+                             [f"--common-tbt-dir={data / 'titleblocks'}/"])
+            (data / "titleblocks").rmdir()
+            self.assertEqual(m._title_block_args(exe), [])
+
+    def test_modern_notification_gets_no_reply(self):
+        msg = self.modern(1, "notifications/cancelled", requestId=3)
+        del msg["id"]
+        self.assertIsNone(m.handle(msg))
+
+    def test_older_clients_are_answered_as_before(self):
+        """No field of the newer protocol, also when _meta holds something
+        else, and never its version through initialize."""
+        for msg in ({"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                    {"jsonrpc": "2.0", "id": 1, "method": "tools/list",
+                     "params": {"_meta": {"progressToken": 5}}}):
+            self.assertEqual(set(m.handle(msg)["result"]), {"tools"})
+        for asked, answered in (("2025-11-25", "2025-11-25"), ("2024-11-05", "2024-11-05"),
+                                ("2026-07-28", m.DEFAULT_PROTOCOL), (None, m.DEFAULT_PROTOCOL)):
+            with self.subTest(asked):
+                reply = m.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                                  "params": {"protocolVersion": asked}})["result"]
+                self.assertEqual(reply["protocolVersion"], answered)
+                self.assertNotIn("resultType", reply)
 
     def test_stdout_carries_only_protocol(self):
         _, proc = self.rpc({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
@@ -8466,6 +8778,76 @@ class DrawingGuideIntegration(unittest.TestCase):
                       + block + "</titleblocktemplates>", text, count=1)
         project.write_text(text, encoding="utf-8")
         return str(project)
+
+    def drawn(self, project, name):
+        """The folios as QElectroTech draws them, as SVG text."""
+        out = Path(project).parent / f"svg-{name}"
+        out.mkdir()
+        r = m.tool_export(BINARY, project, "svg", str(out))
+        self.assertTrue(r["ok"], r)
+        return "".join(f.read_text(encoding="utf-8") for f in out.rglob("*.svg"))
+
+    def test_the_block_shows_the_fields_the_guide_sets(self):
+        guide = m.tool_drawing_guide("Title block")["guide"]
+        fields = {key: f"QX{n}" for n, key in enumerate(
+            ("owner", "code", "type", "status", "approval", "rev",
+             "name", "department", "ref", "country"))}
+        for key in fields:
+            self.assertRegex(guide, f'"{key}": "|`{key}`')
+        use = {"op": "set_folio", "folio": 0, "property": "template", "value": "ISO7200_A4_V1"}
+        fill = {"op": "set_folio", "folio": 0, "custom": fields}
+        project = self.with_iso_block()
+        for name, ops, some in (("without", [use], False), ("with", [use, fill], True)):
+            r = self.sb.edit(project, ops, out=f"{name}.qet")
+            self.assertTrue(r["ok"], r.get("hint"))
+            svg = self.drawn(r["output"], name)
+            for key, value in fields.items():
+                with self.subTest(field=key, set=some):
+                    self.assertEqual(value in svg, some)
+
+    def test_hiding_one_wires_text_needs_a_text_on_every_wire(self):
+        """With one text per potential the longest wire shows it whatever its
+        displaytext says, so the guide has that switched off first."""
+        self.assertRegex(" ".join(m.tool_drawing_guide("Wires")["guide"].split()),
+                         "`onetextperfolio` `true`, `displaytext` `false` does nothing")
+        for one, left in (("true", 1), ("false", 0)):
+            with self.subTest(onetextperfolio=one):
+                ops = [{"op": "set_conductor_default", "folio": 0,
+                        "property": "onetextperfolio", "value": one}]
+                ops += [{"op": "add_element", "id": f"f{k}", "folio": 0, "path": self.FUSE,
+                         "x": 200, "y": y} for k, y in enumerate((100, 200, 500))]
+                ops += [{"op": "add_conductor", "folio": 0, "from": "$f0", "from_terminal": 1,
+                         "to": f"$f{k}", "to_terminal": 0} for k in (1, 2)]
+                r = self.sb.edit(self.sb.new(), ops, out=f"wired-{one}.qet")
+                self.assertTrue(r["ok"], r.get("hint"))
+                wires = [w["uuid"] for w in m.tool_conductors(r["output"])["conductors"]]
+                ops = [{"op": "set_conductor", "folio": 0, "conductor": wires[0],
+                        "property": "num", "value": "QX7"}]
+                ops += [{"op": "set_conductor", "folio": 0, "conductor": w, "scope": "wire",
+                         "property": "displaytext", "value": "false"} for w in wires]
+                r = self.sb.edit(r["output"], ops, out=f"hidden-{one}.qet")
+                self.assertTrue(r["ok"], r.get("hint"))
+                self.assertEqual(self.drawn(r["output"], one).count("QX7"), left)
+
+    def test_a_later_change_of_the_potential_undoes_a_hidden_text(self):
+        """Why the guide has wire texts hidden last."""
+        self.assertIn("Hide them last", m.tool_drawing_guide("Wires")["guide"])
+        ops = [{"op": "add_element", "id": f"f{k}", "folio": 0, "path": self.FUSE,
+                "x": 200, "y": y} for k, y in enumerate((100, 200, 500))]
+        ops += [{"op": "add_conductor", "folio": 0, "from": "$f0", "from_terminal": 1,
+                 "to": f"$f{k}", "to_terminal": 0} for k in (1, 2)]
+        r = self.sb.edit(self.sb.new(), ops, out="wired.qet")
+        self.assertTrue(r["ok"], r.get("hint"))
+        hidden, shown = [w["uuid"] for w in m.tool_conductors(r["output"])["conductors"]]
+        number = {"op": "set_conductor", "folio": 0, "conductor": shown,
+                  "property": "num", "value": "QX7"}
+        hide = {"op": "set_conductor", "folio": 0, "conductor": hidden, "scope": "wire",
+                "property": "displaytext", "value": "false"}
+        for name, order, left in (("last", [number, hide], 1), ("first", [hide, number], 2)):
+            with self.subTest(hidden=name):
+                done = self.sb.edit(r["output"], order, out=f"{name}.qet")
+                self.assertTrue(done["ok"], done.get("hint"))
+                self.assertEqual(self.drawn(done["output"], name).count("QX7"), left)
 
     def test_the_drawing_area_ends_where_the_guide_says(self):
         rows = re.findall(r"^\| (.+?) \| \((\d+), (\d+)\) \| \((\d+), (\d+)\) \|$",
