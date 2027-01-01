@@ -30,7 +30,8 @@ struct McpFailure {
 namespace McpProject
 {
 /// The document in @p xml, a QString or QByteArray; @p error is empty if it
-/// could be read. Without @p namespaces, text made of spaces only is kept.
+/// could be read. Without @p namespaces, text made of spaces only is kept,
+/// from Qt 6.5 on.
 template <typename Text>
 QDomDocument parse(const Text &xml, QString *error, bool namespaces = false)
 {

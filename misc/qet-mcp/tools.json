@@ -2095,7 +2095,7 @@
   },
   {
    "name": "qet_scan",
-   "description": "Sweep every .qet and .qetz in a directory and count how many nodes of a given tag carry a non-empty attribute, with the distinct values found. For corpus questions such as how many conductors in the shipped examples have a cable value. Each .qetz is read through QElectroTech, which can take minutes for a big project: only the first max_qetz are read.",
+   "description": "Sweep every .qet, .qetz and .qetdb in a directory and count how many nodes of a given tag carry a non-empty attribute, with the distinct values found. For corpus questions such as how many conductors in the shipped examples have a cable value. Each .qetz and .qetdb is read through QElectroTech, which can take minutes for a big project: only the first max_qetz are read.",
    "inputSchema": {
     "type": "object",
     "properties": {

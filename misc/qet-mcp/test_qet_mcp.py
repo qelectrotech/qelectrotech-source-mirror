@@ -3231,6 +3231,9 @@ class PathPolicy(unittest.TestCase):
                      "common://..\\a.elmt", "common://.common://./a.elmt"):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "leads out"):
                 edit(path)
+        with mock.patch.object(m, "_leads_out", return_value=False) as asked:
+            edit("common://\\\\host\\share\\a.elmt")     # not another computer, on Windows
+        self.assertEqual(asked.call_args[0][0], lib.resolve() / "host\\share\\a.elmt")
         for path in (str(lib / "a.elmt"), "common://x/a..b.elmt", "embed://import/a.elmt"):
             edit(path)
         if os.name != "nt":
@@ -9744,6 +9747,16 @@ class ZippedProjectWithoutBinary(unittest.TestCase):
         self.assertEqual((scan["total"], scan["non_empty"]), (2, 2))
         self.assertEqual(scan["skipped_qetz"], ["p2.qetz"])
 
+    def test_scan_reads_a_database_project(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m._forget_qetz_copies()
+            Path(tmp, "p.qetdb").write_bytes(b"SQLite")
+            with mock.patch.object(m, "resolve_binary", return_value="qet"), \
+                 mock.patch.object(m, "_run_qet", side_effect=self.fake_resave()):
+                self.assertEqual(m.tool_scan(tmp)["total"], 1)
+                self.assertEqual(m.tool_scan(tmp, max_qetz=0)["skipped_qetz"], ["p.qetdb"])
+            m._forget_qetz_copies()
+
 
 @needs_examples
 class ZippedProjects(unittest.TestCase):
@@ -9892,6 +9905,12 @@ class TestLinksThatLeadOut(unittest.TestCase):
             wide = dict(env, QET_MCP_ELEMENTS=str(ws))   # an installed collection, made of links
             with mock.patch.dict(os.environ, wide):
                 self.assertEqual(m.tool_element_search(str(ws))["indexed"], 1)
+            (other / "deep").mkdir()
+            (other / "deep" / "d.elmt").write_text("<definition/>")
+            (other / "deep" / "back").symlink_to(other / "deep")
+            (ws / "deep").symlink_to(other / "deep")     # a linked folder, and a circle in it
+            with mock.patch.dict(os.environ, wide):
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 2)
             with mock.patch.dict(os.environ, env):   # not from the index kept in memory,
                 self.assertEqual(m.tool_element_search(str(ws))["indexed"], 0)
             with mock.patch.dict(os.environ, wide):

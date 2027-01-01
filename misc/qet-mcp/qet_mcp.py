@@ -137,10 +137,6 @@ def _forget_qetz_copies() -> None:
         _forget_qetz_copy(key)
 
 
-def _is_qetz(path) -> bool:
-    return str(path).lower().endswith(".qetz")
-
-
 def _is_saved_first(path) -> bool:
     """True for a project that is no XML: zipped, or a database (.qetdb)."""
     return str(path).lower().endswith((".qetz", ".qetdb"))
@@ -908,20 +904,20 @@ def _num(v) -> float:
 def tool_scan(directory: str, tag: str = "conductor",
               attribute: str = "cable", recursive: bool = True,
               max_qetz: int = 20) -> dict:
-    """Sweep every .qet and .qetz in a directory, counting how many <tag> carry a
+    """Sweep every project in a directory, counting how many <tag> carry a
     non-empty `attribute`.
 
     This is the corpus question: "3190 conductors, 0 cable values across
     25 projects" is exactly one call to this tool.
 
-    Each .qetz is read by QElectroTech saving it as a .qet, which can take
+    Each .qetz and .qetdb is read by QElectroTech saving it as a .qet, which can take
     minutes for a big project, so only the first `max_qetz` are read; the
     others are listed as skipped.
     """
     d = Path(directory).expanduser()
     if not d.is_dir():
         raise ValueError(f"not a directory: {d}")
-    files = sorted([f for pattern in ("*.qet", "*.qetz")
+    files = sorted([f for pattern in ("*.qet", "*.qetz", "*.qetdb")
                     for f in (d.rglob(pattern) if recursive else d.glob(pattern))])
     total = non_empty = 0
     per_file, values, unreadable, skipped = [], {}, [], []
@@ -932,7 +928,7 @@ def tool_scan(directory: str, tag: str = "conductor",
         if _leads_out(f, d, roots):
             unreadable.append({"file": f.name, "error": "a link that leads out of the workspace"})
             continue
-        if _is_qetz(f):
+        if _is_saved_first(f):
             if qetz_read >= max_qetz:
                 skipped.append(f.name)
                 continue
@@ -955,7 +951,7 @@ def tool_scan(directory: str, tag: str = "conductor",
     return {
         "directory": str(d), "files": len(files), "unreadable": unreadable,
         **({"skipped_qetz": skipped,
-            "note": f"only the first {max_qetz} .qetz were read (max_qetz)"}
+            "note": f"only the first {max_qetz} .qetz and .qetdb were read (max_qetz)"}
            if skipped else {}),
         "tag": tag, "attribute": attribute,
         "total": total, "non_empty": non_empty,
@@ -3107,12 +3103,29 @@ def _word_matches(word: str, words: frozenset) -> bool:
 _SECONDARY_FOLDER = re.compile(r"(?:^|/)\d+_(?:graphics|manufacturers_articles|miscellaneous_unsorted)/")
 
 
-def _collection_signature(root: Path):
+def _symbol_files(root: Path, follow: bool) -> list:
+    """The .elmt files under root; with `follow` in linked folders too, each
+    folder once, as links can go in a circle."""
+    if not follow:
+        return sorted(root.rglob("*.elmt"))
+    found, seen = [], set()
+    for folder, inside, files in os.walk(root, followlinks=True):
+        real = os.path.realpath(folder)
+        if real in seen:
+            inside.clear()
+            continue
+        seen.add(real)
+        found += [Path(folder, f) for f in files if f.endswith(".elmt")]
+    return sorted(found)
+
+
+def _collection_signature(root: Path, follow: bool = False):
     """Cheap change detector: file count and newest mtime, no parsing.
     os.scandir() rather than Path.rglob(): the same answer in about a third
     of the time, which every search pays."""
     count, newest = 0, 0.0
     stack = [str(root)]
+    seen = {os.path.realpath(root)}
     while stack:
         try:
             it = os.scandir(stack.pop())
@@ -3123,6 +3136,11 @@ def _collection_signature(root: Path):
                 try:
                     if entry.is_dir(follow_symlinks=False):
                         stack.append(entry.path)
+                    elif follow and entry.is_dir():
+                        real = os.path.realpath(entry.path)
+                        if real not in seen:
+                            seen.add(real)
+                            stack.append(entry.path)
                     elif entry.name.endswith(".elmt"):
                         count += 1
                         newest = max(newest, entry.stat().st_mtime)
@@ -3253,7 +3271,7 @@ def _index_collection(root: Path) -> list:
     if _within_workspace(root.resolve(), _collection_roots()):
         allowed = []
     # an index made with other folders allowed may hold what is not allowed now
-    sig = (*_collection_signature(root), "|".join(sorted(map(str, allowed))))
+    sig = (*_collection_signature(root, not allowed), "|".join(sorted(map(str, allowed))))
     prefix = _collection_prefix(root)
     cached = _ELEMENT_INDEX.get(key)
     if cached and cached["sig"] == sig and cached["prefix"] == prefix:
@@ -3264,7 +3282,7 @@ def _index_collection(root: Path) -> list:
         return items
 
     items = []
-    for f in sorted(root.rglob("*.elmt")):
+    for f in _symbol_files(root, not allowed):
         if _leads_out(f, root, allowed):
             continue
         try:
@@ -7042,11 +7060,11 @@ TOOLS = [
     },
     {
         "name": "qet_scan",
-        "description": "Sweep every .qet and .qetz in a directory and count how many "
+        "description": "Sweep every .qet, .qetz and .qetdb in a directory and count how many "
                        "nodes of a given tag carry a non-empty attribute, with the "
                        "distinct values found. For corpus questions such as how many "
                        "conductors in the shipped examples have a cable value. Each "
-                       ".qetz is read through QElectroTech, which can take minutes "
+                       ".qetz and .qetdb is read through QElectroTech, which can take minutes "
                        "for a big project: only the first max_qetz are read.",
         "inputSchema": {
             "type": "object",
@@ -8500,7 +8518,8 @@ def _check_symbol(symbol: str, arg: str, elements_dir, roots: list) -> str:
     if not out and scheme[1] == "common" and elements_dir:
         folder = Path(elements_dir).expanduser().resolve()
         if not _within_workspace(folder, _collection_roots()):
-            out = _leads_out(folder / rest.lstrip("/"), folder, roots)
+            # a leading \\ would name another computer, and ask it
+            out = _leads_out(folder / rest.lstrip("/\\"), folder, roots)
     if out:
         raise ValueError(f"{arg!r} leads out of its collection: {symbol}")
     return symbol

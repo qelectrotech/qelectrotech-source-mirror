@@ -912,6 +912,55 @@ JSON.parse(cases).map(function (c, i) {
 		}
 #endif
 
+		/// Of a recording that was moved and linked to, only the link goes
+		void removedLinkKeepsItsFolder()
+		{
+			const QString kept = m_ws + "-other/kept";
+			const QString link = m_ws + "/rec/recordings/moved";
+			QVERIFY(QDir().mkpath(kept));
+			QVERIFY(QDir().mkpath(m_ws + "/rec/recordings"));
+			write(kept + "/recording.json", "{}");
+#ifdef Q_OS_WIN
+			QCOMPARE(QProcess::execute(
+							 "cmd", {"/c", "mklink", "/J",
+											QDir::toNativeSeparators(link),
+											QDir::toNativeSeparators(kept)}),
+					0);
+#else
+			QVERIFY(QFile::link(kept, link));
+#endif
+			qputenv("QET_MCP_SCRIPTS_DIR", (m_ws + "/rec/scripts").toUtf8());
+			const auto reset =
+					qScopeGuard([] { qunsetenv("QET_MCP_SCRIPTS_DIR"); });
+			McpServer s = server();
+			const QJsonObject r =
+					call(s, "qet_recording_remove", {{"id", "moved"}});
+			QVERIFY2(!r["isError"].toBool(), qPrintable(text(r)));
+			QVERIFY(QFile::exists(kept + "/recording.json"));
+			QVERIFY(!QFileInfo::exists(link));
+		}
+
+		/// The user's own collection, as typed in the settings
+		void ownCollection()
+		{
+			const QString folder = m_ws + "/Own";
+			QVERIFY(QDir().mkpath(folder + "/sub"));
+			write(folder + "/sub/lamp.elmt",
+					"<definition><names><name lang='en'>Lamp</name></names>"
+					"</definition>");
+#ifdef Q_OS_WIN
+			qputenv("QET_CUSTOM_ELEMENTS_DIR", folder.toUpper().toUtf8());
+#else
+			qputenv("QET_CUSTOM_ELEMENTS_DIR", folder.toUtf8());
+#endif
+			const auto reset =
+					qScopeGuard([] { qunsetenv("QET_CUSTOM_ELEMENTS_DIR"); });
+			McpServer s = server();
+			QVERIFY(text(call(s, "qet_element_search",
+								 {{"directory", folder}, {"query", "lamp"}}))
+							.contains("custom://sub/lamp.elmt"));
+		}
+
 		/// A collection that cannot be resolved allows nothing
 		void noFolderIsNotEveryFolder()
 		{

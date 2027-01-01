@@ -1062,7 +1062,8 @@ QJsonObject scan(const QJsonObject &arguments,
 	const qint64 most_zipped = arguments["max_qetz"].toInteger(20);
 
 	QList<QStringList> files; // in parts: a folder before what sorts after it
-	QDirIterator it(folder, {"*.qet", "*.qetz"}, QDir::Files | QDir::Hidden,
+	QDirIterator it(folder, {"*.qet", "*.qetz", "*.qetdb"},
+			QDir::Files | QDir::Hidden,
 			arguments["recursive"].toBool(true)
 					? QDirIterator::Subdirectories
 					: QDirIterator::NoIteratorFlags);
@@ -1080,8 +1081,8 @@ QJsonObject scan(const QJsonObject &arguments,
 					{"error", "a link that leads out of the workspace"}};
 			continue;
 		}
-		if (parts.last().endsWith(
-					QLatin1String(".qetz"), Qt::CaseInsensitive) &&
+		if (!parts.last().endsWith(
+					QLatin1String(".qet"), Qt::CaseInsensitive) &&
 				++zipped > most_zipped) {
 			skipped << parts.last();
 			continue;
@@ -1120,9 +1121,9 @@ QJsonObject scan(const QJsonObject &arguments,
 			{"distinct_values", distinct}, {"per_file", per_file}};
 	if (!skipped.isEmpty()) {
 		out["skipped_qetz"] = skipped;
-		out["note"] =
-				QStringLiteral("only the first %1 .qetz were read (max_qetz)")
-						.arg(most_zipped);
+		out["note"] = QStringLiteral(
+				"only the first %1 .qetz and .qetdb were read (max_qetz)")
+							  .arg(most_zipped);
 	}
 	return out;
 }
