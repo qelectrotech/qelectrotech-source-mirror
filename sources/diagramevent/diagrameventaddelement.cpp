@@ -237,6 +237,7 @@ void DiagramEventAddElement::keyPressEvent(QKeyEvent *event)
 		m_keep_rotation = QetSettings::symbolTurnsToWire()
 				&& (fitsWire(before) || fitsWire(after));
 		m_turned = false;
+		m_drag_turned.reset();
 		m_element->setRotation(after);
 		if (m_dragging && m_drag_line)
 			updateDrag(m_drag_line->line().p2());

@@ -658,6 +658,22 @@ QList<Crossing> crossings(const Conductor *wire, const Diagram *diagram)
 	return taken;
 }
 
+/**
+	@brief The WirePart struct
+	The pieces of a drawn wire that are on one potential
+*/
+struct WirePart
+{
+	QList<Conductor *> pieces;
+		/// On wires that were there before, and one of them is frozen
+	bool joined = false;
+	bool frozen = false;
+		/// Has its number, and the part it took it from: itself if it did
+		/// not take it from one beside it
+	bool numbered = false;
+	int source = -1;
+};
+
 	/// Give @a piece what the wire @a other beside it has
 void takeProperties(Conductor *piece, const Conductor *other)
 {
@@ -702,17 +718,38 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 			undo->setText(add->text());
 	}
 
+		//The potentials of the pieces, in the order of the wire. A symbol
+		//that carries the potential on leaves its two sides in one
+	QList<WirePart> parts;
+	QHash<Conductor *, int> part_of;
+	for (Conductor *piece : std::as_const(pieces))
+	{
+		if (part_of.contains(piece))
+			continue;
+		WirePart part;
+		const QSet<Conductor *> potential =
+			piece->relatedPotentialConductors() + QSet<Conductor *> {piece};
+		for (Conductor *c : std::as_const(pieces))
+			if (potential.contains(c)) {
+				part.pieces << c;
+				part_of.insert(c, int(parts.size()));
+			}
+		for (const Conductor *c : potential)
+			if (!pieces.contains(c)) {
+				part.joined = true;
+				part.frozen = part.frozen || c->isFreezeLabel();
+			}
+		parts << part;
+	}
+
 		//A piece on a potential that is there already takes its number.
 		//The pieces without a number yet are off meanwhile: they would
 		//count as wires that say something else
 	QSet<Conductor *> waiting;
-	for (Conductor *piece : std::as_const(pieces)) {
-		const QSet<Conductor *> others = piece->relatedPotentialConductors();
-		if (std::any_of(others.cbegin(), others.cend(),
-				[&pieces](Conductor *c) {return !pieces.contains(c);}))
-			waiting << piece;
-	}
-	QSet<Conductor *> numbered;
+	for (const WirePart &part : std::as_const(parts))
+		if (part.joined)
+			waiting += QSet<Conductor *>(part.pieces.cbegin(),
+						     part.pieces.cend());
 	{
 		QHash<Conductor *, QSharedPointer<WiresOff>> off;
 		for (Conductor *piece : std::as_const(pieces))
@@ -738,43 +775,62 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 				for (int i = known; i < undo->childCount(); ++i)
 					const_cast<QUndoCommand *>(undo->child(i))->redo();
 				waiting.remove(piece);
-				numbered << piece;
+				parts[part_of.value(piece)].numbered = true;
 				more = true;
 			}
 		}
 	}
 
+		//What a function separated terminal lets through says more than
+		//the piece beside it. The pieces without a number yet say nothing
+	const auto setProperties = [&](WirePart &part) {
+		part.numbered = true;
+		QList<Conductor *> silent;
+		for (const WirePart &other : std::as_const(parts))
+			if (!other.numbered)
+				silent << other.pieces;
+		Conductor *first = part.pieces.first();
+		const WiresOff off(silent);
+		ConductorProperties properties = first->properties();
+		first->applySeparatedNodeProperties(properties);
+		first->setProperties(properties);
+	};
+	const auto sameInPart = [](const WirePart &part) {
+		for (Conductor *piece : part.pieces.mid(1))
+			takeProperties(piece, part.pieces.first());
+	};
+
 		//A wire on no potential yet
-	if (numbered.isEmpty())
+	if (std::none_of(parts.cbegin(), parts.cend(),
+			 [](const WirePart &part) {return part.numbered;}))
 	{
-		Conductor *first = pieces.first();
+		WirePart &part = parts.first();
+		setProperties(part);
 		{
 			const WiresOff off(pieces.mid(1));
-			first->applySeparatedNodePropertiesIfEmpty();
-			first->applyNextPotentialType();
-			ConductorAutoNumerotation(first, diagram, undo).numerate();
+			part.pieces.first()->applyNextPotentialType();
+			ConductorAutoNumerotation(part.pieces.first(), diagram,
+						  undo).numerate();
 		}
-		numbered << first;
+		sameInPart(part);
 	}
 
 		//The others take the number of the piece beside them, as the sides
 		//of a wire that is cut: the setting says whether they keep it
-	const QSet<Conductor *> sources = numbered;
-	QHash<Conductor *, Conductor *> source_of;
+	for (int i = 0; i < parts.size(); ++i)
+		if (parts.at(i).numbered)
+			parts[i].source = i;
 	QList<BrokenConductor> broken;
 	const auto take = [&](int i, int beside) {
-		Conductor *piece = pieces.at(i);
-		Conductor *other = pieces.at(beside);
-		if (numbered.contains(piece) || !numbered.contains(other))
+		WirePart &part = parts[part_of.value(pieces.at(i))];
+		const WirePart &other = parts.at(part_of.value(pieces.at(beside)));
+		if (part.numbered || !other.numbered)
 			return;
-		takeProperties(piece, other);
-			//A function separated terminal at its end says more
-		ConductorProperties properties = piece->properties();
-		piece->applySeparatedNodeProperties(properties);
-		piece->setProperties(properties);
-		numbered << piece;
-		source_of.insert(piece, source_of.value(other, other));
-		if (piece->medium() == TerminalData::Electrical)
+		part.source = other.source;
+		takeProperties(part.pieces.first(), pieces.at(beside));
+		setProperties(part);
+		sameInPart(part);
+		if (pieces.at(i)->medium() == TerminalData::Electrical)
 			broken << BrokenConductor {pieces.at(qMin(i, beside)),
 						   pieces.at(qMax(i, beside))};
 	};
@@ -792,42 +848,28 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 		numbers = askSplitNumbers(diagram,
 					  symbols.first().in->parentElement()->name(),
 					  broken, pieces, {});
-	QSet<Conductor *> done;
-	for (Conductor *source : std::as_const(pieces))
+	for (int source = 0; source < parts.size(); ++source)
 	{
-		if (numbers == Numbers::Keep || !sources.contains(source))
-			continue;
-		QList<Conductor *> same;
-		for (Conductor *piece : std::as_const(pieces))
-			if (source_of.value(piece, piece) == source)
-				same << piece;
+		QList<int> same;
+		for (int i = 0; i < parts.size(); ++i)
+			if (parts.at(i).source == source)
+				same << i;
 			//Nothing was cut off this one
-		if (same.size() < 2)
+		if (numbers == Numbers::Keep || same.size() < 2)
 			continue;
 			//Wires that were there keep their number, unless the user
 			//has just said something else
-		bool joined = false, frozen = false;
-		for (Conductor *c : source->relatedPotentialConductors()) {
-			joined = joined || c->diagram();
-			frozen = frozen || (c->diagram() && c->isFreezeLabel());
-		}
-		Conductor *keeps = numbers == Numbers::SecondKeeps
+		int keeps = numbers == Numbers::SecondKeeps
 				? same.last() : same.first();
-		if (frozen || (joined && !asked))
+		if (parts.at(source).frozen || (parts.at(source).joined && !asked))
 			keeps = source;
 		else if (numbers == Numbers::BothNew && asked)
-			keeps = nullptr;
-		if (keeps)
-			done += keeps->relatedPotentialConductors() + QSet<Conductor *> {keeps};
-		for (Conductor *piece : std::as_const(same))
-		{
-			if (done.contains(piece))
-				continue;
-			ConductorAutoNumerotation(piece, diagram, undo)
-				.numerateAnew(pieces, {});
-			done += piece->relatedPotentialConductors()
-				+ QSet<Conductor *> {piece};
-		}
+			keeps = -1;
+		for (int i : std::as_const(same))
+			if (i != keeps)
+				ConductorAutoNumerotation(
+					parts.at(i).pieces.first(), diagram, undo)
+						.numerateAnew(pieces, {});
 	}
 	if (diagram->freezeNewConductors() || diagram->project()->isFreezeNewConductors())
 		for (Conductor *piece : std::as_const(pieces))

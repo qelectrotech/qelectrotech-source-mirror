@@ -748,6 +748,108 @@ private slots:
 				 QList<Terminal *>{bottom->terminals().at(0)});
 		QVERIFY(middle->terminals().at(0)->conductors().isEmpty());
 	}
+		/// "The right side keeps it" over a terminal block on a circuit: no
+		/// two of the parted circuits have one number
+	void theRightSideKeepsItAlone()
+	{
+		const auto lying = [this](int x) {
+			return put(QStringLiteral("lying"), {qreal(x), m_y});
+		};
+		number();
+		QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers::Ask);
+		Element *left = lying(100);
+		lying(200);
+		Element *block = put(QStringLiteral("block"), {300, m_y});
+		lying(400);
+		Element *right = lying(500);
+		Element *load = put(QStringLiteral("upright"), {300, m_y + 60});
+		Conductor *five = new Conductor(block->terminals().at(2), load->terminals().at(0));
+		m_diagram->addItem(five);
+		ConductorProperties p = five->properties();
+		p.text = QStringLiteral("5");
+		five->setProperties(p);
+		QTimer timer;
+		connect(&timer, &QTimer::timeout, this, []() {
+			auto *d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+			if (!d) return;
+			auto b = d->findChildren<QRadioButton *>();
+						if (b.size() > 1) { b.at(1)->setChecked(true); d->accept(); } else d->reject();
+		});
+		timer.start(20);
+		draw(left->terminals().at(1), right->terminals().at(0));
+		const QSet<QString> texts {text(left->terminals().at(1)),
+			five->properties().text, text(right->terminals().at(0))};
+		QCOMPARE(texts.size(), 3);
+		QCOMPARE(text(right->terminals().at(0)), QStringLiteral("5"));
+	}
+
+		/// Space has the last word in a drag too
+	void spaceTurnsARow()
+	{
+		m_project->setLiveAutoConnect(true);
+		for (int i = 0 ; i < 3 ; ++i)
+			wire(put(QStringLiteral("lying"), {100, m_y + 40 * i}),
+				 put(QStringLiteral("lying"), {500, m_y + 40 * i}))->setAutomatic(true);
+		Hand hand(location(QStringLiteral("upright")), m_diagram);
+		QCOMPARE(hand.move({300, m_y}), 90.0);
+		QGraphicsSceneMouseEvent press(QEvent::GraphicsSceneMousePress);
+		press.setButton(Qt::LeftButton);
+		press.setScenePos({300, m_y});
+		hand.tool.mousePressEvent(&press);
+		QGraphicsSceneMouseEvent drag(QEvent::GraphicsSceneMouseMove);
+		drag.setButtons(Qt::LeftButton);
+		drag.setScenePos({300, m_y + 80});
+		hand.tool.mouseMoveEvent(&drag);
+		QList<qreal> r {hand.rotation()};
+		for (int i = 0; i < 4; ++i) { hand.space(); r << hand.rotation(); }
+		QCOMPARE(r.at(1), 180.0);
+	}
+
+		/// A function separated terminal on the way gives nothing of a
+		/// piece that has nothing yet
+	void aSeparatedTerminalOnTheWay()
+	{
+		Element *left = put(QStringLiteral("lying"), {200, m_y});
+		Conductor *live = wire(put(QStringLiteral("lying"), {100, m_y}), left);
+		ConductorProperties p = live->properties();
+		p.m_tension_protocol = QStringLiteral("24 V");
+		p.color = Qt::blue;
+		live->setProperties(p);
+		Element *contact = put(QStringLiteral("lying"), {300, m_y});
+		Element *block = put(QStringLiteral("block"), {400, m_y});
+		DiagramContext info = block->elementInformations();
+		info.addValue(QStringLiteral("potential_isolating"), true);
+		block->setElementInformations(info);
+		Element *right = put(QStringLiteral("lying"), {500, m_y});
+		draw(left->terminals().at(0), right->terminals().at(0));
+		const auto at = [](Terminal *pin) {
+			const auto p = pin->conductors().value(0)->properties();
+			return p.m_tension_protocol + p.color.name();
+		};
+		QCOMPARE(at(contact->terminals().at(1)), QStringLiteral("24 V#0000ff"));
+	}
+
+		/// All pieces of one potential take what it lets through
+	void thePiecesOfAPotentialAreTheSame()
+	{
+		Element *left = put(QStringLiteral("lying"), {100, m_y});
+		put(QStringLiteral("block"), {200, m_y});
+		Element *block = put(QStringLiteral("block"), {300, m_y});
+		DiagramContext info = block->elementInformations();
+		info.addValue(QStringLiteral("potential_isolating"), true);
+		block->setElementInformations(info);
+		Conductor *live = wire(block, put(QStringLiteral("lying"), {400, m_y}));
+		ConductorProperties p = live->properties();
+		p.m_tension_protocol = QStringLiteral("24 V");
+		p.color = Qt::blue;
+		live->setProperties(p);
+		draw(left->terminals().at(1), block->terminals().at(0));
+		const auto at = [](Terminal *pin) {
+			const auto p = pin->conductors().value(0)->properties();
+			return p.m_tension_protocol + p.color.name();
+		};
+		QCOMPARE(at(left->terminals().at(1)), at(block->terminals().at(0)));
+	}
 };
 
 QET_APP_TEST_MAIN(tst_symbolonwire)
