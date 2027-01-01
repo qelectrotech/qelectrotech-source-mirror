@@ -44,6 +44,7 @@
 
 #include <QDomDocument>
 #include <QGraphicsSceneMouseEvent>
+#include <QRegularExpression>
 #include <QtTest>
 
 /**
@@ -487,6 +488,60 @@ class tst_cablecopy : public QObject
 								 cableRuleOneStepFurther(project, target))));
 
 			//Leave the project the way it was found: no rule at all
+		project->setCurrentCableAutoNum(QString());
+		project->removeCableAutoNum(key);
+	}
+
+		///Copies are numbered in the order of the cables copied from,
+		///whatever order the lines stand in on the sheet
+	void copiesKeepTheOrderOfTheirCables()
+	{
+		QETProject *project = m_diagram->project();
+		const QString key = QETProject::cableAutoNumRuleName();
+		project->addCableAutoNum(key, SelectAutonumW::standardCableRule());
+		project->setCurrentCableAutoNum(key);
+
+		for (const bool reverse : {false, true}) {
+			Diagram *source = project->addNewDiagram();
+			QVERIFY(source);
+			QStringList names{QStringLiteral("-W9"), QStringLiteral("-W10")};
+			if (reverse) std::reverse(names.begin(), names.end());
+			for (int i = 0 ; i < names.size() ; ++i) {
+				Cable *cable = project->newCable();
+				cable->setDesignation(names.at(i));
+				cable->setComment(names.at(i));
+				CablePartData line;
+				line.uuid = QUuid::createUuid();
+				line.diagram = source->uuid();
+				line.p1 = QPointF(80, 200 + 100 * i);
+				line.p2 = QPointF(160, 200 + 100 * i);
+				cable->addPart(line);
+				auto *part = new CablePart(line);
+				part->setCable(cable);
+				source->addItem(part);
+				part->setSelected(true);
+			}
+			const QDomDocument fragment = source->selectionFragment();
+			source->clearSelection();
+			Diagram *target = project->addNewDiagram();
+			QVERIFY(target);
+			const QVector<Cable *> before = project->cables();
+			DiagramContent content;
+			CopyFragment::Lines lines = CopyFragment::read(
+						target, fragment.documentElement(), QPointF(300, 600), content);
+			CopyFragment::push(target, lines, content,
+							   new PasteDiagramCommand(target, content));
+			QHash<QString, int> number;
+			for (Cable *cable : project->cables()) {
+				if (before.contains(cable)) continue;
+				QString digits = cable->designation();
+				number.insert(cable->comment(),
+							  digits.remove(QRegularExpression(QStringLiteral("\\D"))).toInt());
+			}
+			QCOMPARE(number.size(), 2);
+			QCOMPARE(number.value(QStringLiteral("-W10")),
+					 number.value(QStringLiteral("-W9")) + 1);
+		}
 		project->setCurrentCableAutoNum(QString());
 		project->removeCableAutoNum(key);
 	}

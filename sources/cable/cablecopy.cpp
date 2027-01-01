@@ -26,10 +26,12 @@
 #include <qetgraphicsitem/conductor.h>
 #include <qetproject.h>
 
+#include <QCollator>
 #include <QDomDocument>
 #include <QHash>
 #include <QSet>
 
+#include <algorithm>
 #include <utility>
 
 namespace
@@ -171,10 +173,27 @@ QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root,
 		//a cable running over two of them stays one cable in the copy.
 	QHash<QUuid, Cable *> own_copies;
 	QHash<QUuid, Cable *> &copies = shared ? *shared : own_copies;
+		//The fragment has the lines in the order the scene gave them. The
+		//copies are numbered in the order of the cables copied from, so
+		//that of two cables the first one stays the first
+	QList<QPair<QString, QDomElement>> elements;
 	for (QDomElement element = block.firstChildElement(QStringLiteral("cable"));
 		 !element.isNull();
 		 element = element.nextSiblingElement(QStringLiteral("cable")))
 	{
+		Cable named;
+		named.fromXml(element);
+		elements.append({named.designation(), element});
+	}
+	QCollator order;
+	order.setNumericMode(true);
+	std::stable_sort(elements.begin(), elements.end(),
+					 [&order](const auto &a, const auto &b) {
+		return order.compare(a.first, b.first) < 0;
+	});
+	for (const auto &entry : std::as_const(elements))
+	{
+		const QDomElement element = entry.second;
 		if (element.attribute(QStringLiteral("x1")).isEmpty()) continue;
 
 			//The section of the copy, standing where the section it was
