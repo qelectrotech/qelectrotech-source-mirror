@@ -3426,3 +3426,7 @@ qet_add_app_test(tst_separatewires tst_separatewires.cpp)
 # the device is gone, and is saved, pasted, moved and undone like any
 # other drawing.
 qet_add_app_test(tst_cabinetlayout tst_cabinetlayout.cpp)
+
+# The DXF paint engine (review of #2380): a fill without outline is kept,
+# an open path stays open, and a drawing layer's colour applies to all.
+qet_add_app_test(tst_dxfpaintengine tst_dxfpaintengine.cpp)
