@@ -5945,6 +5945,15 @@ class DrawingGuide(unittest.TestCase):
                 self.assertIn("misc/qet-mcp/drawing-guide.md", text)
 
 
+class Describe(unittest.TestCase):
+    """tools.json, which "qelectrotech --mcp" is built with."""
+
+    def test_written_file_is_current(self):
+        self.assertEqual((Path(m.__file__).parent / "tools.json").read_text(encoding="utf-8"),
+                         m.describe(),
+                         "run: python3 qet_mcp.py --describe > tools.json")
+
+
 class Recordings(unittest.TestCase):
     """Macro recordings as QElectroTech saves them: recording.json,
     before.qet, after.qet, steps/NNN.xml."""

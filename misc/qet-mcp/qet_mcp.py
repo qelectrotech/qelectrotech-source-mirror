@@ -8690,8 +8690,24 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
     return 1 if result.get("isError") else 0
 
 
+def describe() -> str:
+    """misc/qet-mcp/tools.json: what "qelectrotech --mcp", the server inside
+    QElectroTech, says about itself and its tools. Written from here so that
+    the two cannot differ:
+
+        python3 qet_mcp.py --describe > tools.json
+    """
+    return json.dumps({"version": SERVER_VERSION, "protocol": DEFAULT_PROTOCOL,
+                       "instructions": SERVER_INSTRUCTIONS,
+                       "tools": [_public(t) for t in TOOLS]},
+                      indent=1, ensure_ascii=False) + "\n"
+
+
 def main() -> int:
     _use_utf8(sys.stdin, sys.stdout, sys.stderr)
+    if sys.argv[1:] == ["--describe"]:
+        sys.stdout.write(describe())
+        return 0
     if len(sys.argv) > 1 and sys.argv[1] in ("--list", "-l"):
         for t in TOOLS:
             print(f"{t['name']}\n    {t['description']}\n")
