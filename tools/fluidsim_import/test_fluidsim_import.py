@@ -480,6 +480,17 @@ class WithQElectroTech(unittest.TestCase):
             data = json.loads(report.read_text(encoding="utf-8"))
             self.assertEqual(data["failed_operations"], 0, data.get("failures"))
 
+    def test_wires_through_symbols_are_found(self):
+        """Without them no wire is led around a symbol, and nothing says so"""
+        sys.path.insert(0, str(fi.MCP))
+        import qet_mcp
+        os.environ["QET_ENABLE_SCRIPTING"] = "1"
+        source = HERE.parent.parent
+        found = fi.wires_through_symbols(
+            qet_mcp, QET_BINARY, source / "examples" / "Easysolar-16Sbattery.qet", source / "elements")
+        self.assertGreater(len(found), 0)
+        self.assertTrue(all(0 < len(ends) <= 2 for ends in found))
+
 
 if __name__ == "__main__":
     unittest.main()

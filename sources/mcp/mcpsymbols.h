@@ -13,6 +13,7 @@
 #include <QMap>
 #include <QSet>
 #include <QString>
+#include <QStringList>
 
 /**
 	@brief Finds symbols in an element collection, by name in any language.
@@ -37,7 +38,8 @@ class McpSymbols
 				QSet<QString> words;
 		};
 		struct Folder {
-				qint64 count = -1, newest = 0;
+				QStringList files; ///< when it was read
+				qint64 newest = -1;
 				QList<Symbol> symbols;
 		};
 		const Folder &folder(const QString &path);

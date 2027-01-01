@@ -83,9 +83,10 @@ const McpSymbols::Folder &McpSymbols::folder(const QString &path)
 		files << it.next();
 		newest = qMax(newest, it.fileInfo().lastModified().toMSecsSinceEpoch());
 	}
+	files.sort();
 	Folder &folder = m_folders[path];
-	if (folder.count == files.size() && folder.newest == newest) return folder;
-	folder = {files.size(), newest, {}};
+	if (folder.files == files && folder.newest == newest) return folder;
+	folder = {files, newest, {}};
 	for (const QString &file : std::as_const(files)) {
 		QDomDocument document;
 		try {

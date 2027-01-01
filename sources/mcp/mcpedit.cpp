@@ -350,7 +350,8 @@ QJsonObject McpServer::edit(const Json &arguments)
 		if (!result.contains("hint"))
 			result["hint"] = "the edits were made but save() failed";
 	}
-	if (QFileInfo(output).isFile()) {
+	// not what an earlier call left there
+	if (answer["saved"].toBool() && QFileInfo(output).isFile()) {
 		result["output_bytes"] = QFileInfo(output).size();
 		try {
 			result["diff"] = McpProject::diff(before.documentElement(),
@@ -626,6 +627,7 @@ QJsonObject McpServer::importFluidSim(const Json &arguments)
 	const QString report = folder.filePath(QStringLiteral("report.json"));
 	const int timeout_s = timeoutOf(arguments, kImportTimeoutS);
 
+	QString tried;
 	for (const QString &python : FluidSimImport::pythons()) {
 		QStringList args = FluidSimImport::arguments(
 				program, {circuit}, output, m_options.program);
@@ -648,13 +650,17 @@ QJsonObject McpServer::importFluidSim(const Json &arguments)
 			return {{"ok", false}, {"timed_out", true}};
 		}
 		QString messages = QString::fromUtf8(process.readAllStandardError());
-		// A Python 2, or one without what the program needs
-		if (messages.contains(QLatin1String("SyntaxError")) ||
-				messages.contains(QLatin1String("ModuleNotFoundError")))
-			continue;
-
 		QFile file(report);
 		const bool reported = file.open(QIODevice::ReadOnly);
+		// A Python 2, or one without what the program needs
+		if (!reported && process.exitCode() != 0 &&
+				(messages.contains(QLatin1String("SyntaxError")) ||
+						messages.contains(
+								QLatin1String("ModuleNotFoundError")))) {
+			tried += python + QLatin1String(": ") +
+					 messages.trimmed().section('\n', -1) + '\n';
+			continue;
+		}
 		const Json data = QJsonDocument::fromJson(file.readAll()).object();
 		const bool good = process.exitStatus() == QProcess::NormalExit &&
 						  process.exitCode() == 0 && reported;
@@ -676,6 +682,10 @@ QJsonObject McpServer::importFluidSim(const Json &arguments)
 		}
 		return result;
 	}
+	if (!tried.isEmpty())
+		throw Failure{QStringLiteral("no Python 3 here could run the FluidSIM "
+									 "import program %1:\n%2")
+						.arg(program, tried.trimmed())};
 	throw Failure{QStringLiteral(
 			"the FluidSIM import needs Python 3, and none was found")};
 }

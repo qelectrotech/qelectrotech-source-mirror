@@ -921,7 +921,12 @@ def tool_scan(directory: str, tag: str = "conductor",
     total = non_empty = 0
     per_file, values, unreadable, skipped = [], {}, [], []
     qetz_read = 0
+    roots = workspace_roots()
     for f in files:
+        # A link in the folder can lead out of the workspace
+        if roots and not _within_workspace(f.resolve(), roots):
+            unreadable.append({"file": f.name, "error": "a link that leads out of the workspace"})
+            continue
         if _is_qetz(f):
             if qetz_read >= max_qetz:
                 skipped.append(f.name)
@@ -5526,6 +5531,13 @@ def _drop_unsplit_rows(answer: dict, split: int) -> None:
     summary["rows_split_by_fixes"] = split - removed
 
 
+def _layout_script(folio: int = -1) -> str:
+    """The script that reads the folio with this index, or every folio: one
+    line per folio in the log, _MARKER and its JSON."""
+    return ("function emit(data) { qet.log(%s + JSON.stringify(data)); }\n"
+            % json.dumps(_MARKER) + _LAYOUT_JS.replace("@FOLIO@", str(folio)))
+
+
 def _layout_check(binary: str, project: str, folio: int | None, style: str,
                   max_shift: float, limit: int, elements_dir: str | None,
                   timeout: int) -> dict:
@@ -5544,9 +5556,7 @@ def _layout_check(binary: str, project: str, folio: int | None, style: str,
                               or folio < 1):
         raise ValueError("folio is counted from 1, as qet_elements numbers them")
 
-    script = ("function emit(data) { qet.log(%s + JSON.stringify(data)); }\n"
-              % json.dumps(_MARKER)
-              + _LAYOUT_JS.replace("@FOLIO@", str(folio - 1 if folio else -1)))
+    script = _layout_script(folio - 1 if folio else -1)
     result = _run_qet(binary, [str(proj)], timeout=timeout,
                       elements_dir=elements_dir, script=script, tail=20_000_000)
     folios = []
@@ -5800,7 +5810,8 @@ def tool_edit(binary: str, project: str, operations: list, output: str,
         result["ok"] = False
         result.setdefault("hint", "the edits were made but save() failed")
 
-    if out.is_file():
+    # not what an earlier call left there
+    if result.get("saved") and out.is_file():
         result["output_bytes"] = out.stat().st_size
         try:
             result["diff"] = tool_diff(str(proj), str(out))

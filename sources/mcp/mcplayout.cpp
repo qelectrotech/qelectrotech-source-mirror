@@ -180,11 +180,15 @@ QJsonObject McpServer::scoreLayout(
 			arguments, read, limit > 0);
 	QJsonArray folios = read.toArray();
 	if (folios.isEmpty()) {
-		Json answer{{"ok", false},
-				{"hint", result.contains("hint")
-								 ? result["hint"]
-								 : QJsonValue("no layout came back: the folio "
-											  "does not exist")}};
+		Json answer{{"ok", false}, {"hint", result["hint"]}};
+		if (!result.contains("hint"))
+			answer["hint"] = read.isArray()
+									 ? "no layout came back: the folio does "
+									   "not exist"
+									 : "the folios could not be read: "
+									   "\"stderr\" says why";
+		if (!read.isArray() && result.contains("stderr"))
+			answer["stderr"] = result["stderr"];
 		if (result.contains("exit_code"))
 			answer["exit_code"] = result["exit_code"];
 		return answer;
@@ -232,7 +236,8 @@ QJsonObject McpServer::layoutCheck(const Json &arguments, bool verify)
 	const QString project = arguments["project"].toString();
 	const int limit = arguments["limit"].toInt(50);
 	QStringList styles;
-	for (const QJsonValue &s : m_description.value("layout")["styles"].toArray())
+	for (const QJsonValue &s :
+			m_description.value("layout")["styles"].toArray())
 		styles << s.toString();
 	if (!QFileInfo(project).isFile())
 		throw Failure{QStringLiteral("no such project: ") + project};

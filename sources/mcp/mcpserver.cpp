@@ -500,12 +500,13 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 				"part of %1 and runs no other. Leave it out.")
 						.arg(m_options.program)};
 
+	QStringList collections =
+			McpWorkspace::foldersFromEnvironment("QET_MCP_ELEMENTS");
+	if (!m_options.collection.isEmpty())
+		collections << McpWorkspace::resolve(m_options.collection);
 	const QString elements = arguments["elements_dir"].toString();
 	if (!elements.isEmpty()) {
-		QStringList allowed = roots + McpWorkspace::foldersFromEnvironment(
-											  "QET_MCP_ELEMENTS");
-		if (!m_options.collection.isEmpty())
-			allowed << McpWorkspace::resolve(m_options.collection);
+		const QStringList allowed = roots + collections;
 		const QString folder = follow(elements, allowed);
 		if (folder.isEmpty())
 			throw Failure{
@@ -520,16 +521,17 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		arguments["elements_dir"] = McpWorkspace::onSameDrive(folder, elements);
 	}
 
-	auto check = [&](const QString &argument, const QString &given) {
+	auto check = [&](const QString &argument, const QString &given,
+						 const QStringList &more = {}) {
 		if (given.isEmpty())
 			throw Failure{QStringLiteral("'%1' must be a non-empty path")
 							.arg(argument)};
-		const QString path = follow(given, roots);
+		const QString path = follow(given, roots + more);
 		// The open window trims what it is sent
 		if (path.isEmpty() || (live && path != path.trimmed()))
 			throw Failure{QStringLiteral("'%1' cannot be followed: %2")
 							.arg(argument, given)};
-		if (!unlimited && !McpWorkspace::isWithin(path, roots))
+		if (!unlimited && !McpWorkspace::isWithin(path, roots + more))
 			throw Failure{QStringLiteral(
 					"'%1' is outside the workspace: %2. Allowed: %3. Set "
 					"QET_MCP_WORKSPACE to widen it, or "
@@ -566,7 +568,11 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 	for (const QString &argument : paths.read)
 		if (arguments.contains(argument))
 			arguments[argument] =
-					check(argument, arguments[argument].toString());
+					check(argument, arguments[argument].toString(),
+							// it reads symbols, not projects
+							name == QLatin1String("qet_element_search")
+									? collections
+									: QStringList());
 	for (const QString &argument : paths.write) {
 		if (!arguments.contains(argument)) continue;
 		const QString path = check(argument, arguments[argument].toString());

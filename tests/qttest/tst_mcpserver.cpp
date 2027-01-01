@@ -756,6 +756,51 @@ JSON.parse(cases).map(function (c, i) {
 							.toBool());
 		}
 
+		/// Symbols are also searched in the installed collection, which is
+		/// outside the workspace; projects are not
+		void searchInstalledCollection()
+		{
+			const QString collection = m_ws + "-collection";
+			QVERIFY(QDir().mkpath(collection));
+			write(collection + "/relay.elmt",
+					"<definition width='20' height='20'><names>"
+					"<name lang='en'>Relay</name></names></definition>");
+			McpServer s(
+					{QCoreApplication::applicationFilePath(), {}, collection});
+			auto search = [&](const QString &folder) {
+				return call(s, "qet_element_search",
+						{{"directory", folder}, {"query", "relay"}});
+			};
+			QCOMPARE(answer(search(collection))["total_matches"].toInt(), 1);
+			QVERIFY(text(search(m_ws + "-other")).contains("outside"));
+			QVERIFY(text(call(s, "qet_scan", {{"directory", collection}}))
+							.contains("outside"));
+			// Renamed: as many files as before, and none newer
+			QVERIFY(QFile::rename(
+					collection + "/relay.elmt", collection + "/relay_b.elmt"));
+			QVERIFY(text(search(collection)).contains("relay_b.elmt"));
+		}
+
+#ifndef Q_OS_WIN
+		void scanFollowsNoLinkOut()
+		{
+			const QString folder = m_ws + "/scan";
+			QVERIFY(QDir().mkpath(folder));
+			write(folder + "/in.qet",
+					"<project><conductor cable='W1'/></project>");
+			write(m_ws + "-other/out.qet",
+					"<project><conductor cable='private'/></project>");
+			QVERIFY(QFile::link(m_ws + "-other/out.qet", folder + "/link.qet"));
+			McpServer s = server();
+			const QJsonObject r = call(s, "qet_scan",
+					{{ "directory",
+						folder }});
+			QCOMPARE(answer(r)["non_empty"].toInt(), 1);
+			QVERIFY(text(r).contains("leads out"));
+			QVERIFY(!text(r).contains("private"));
+		}
+#endif
+
 		/// A file an operation names is held to the allowed folders too
 		void editPaths()
 		{

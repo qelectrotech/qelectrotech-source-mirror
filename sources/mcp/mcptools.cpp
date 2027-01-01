@@ -6,6 +6,7 @@
 */
 #include "mcpcommon.h"
 #include "mcpserver.h"
+#include "mcpworkspace.h"
 
 #include <scripting/scriptheader.h>
 
@@ -69,9 +70,10 @@ void requireConsent()
 {
 	if (!scriptingAllowed())
 		throw McpFailure{QStringLiteral(
-				"storing a script needs the same consent as editing a "
-				"project: QET_ENABLE_SCRIPTING=1 in the environment this "
-				"server is started in. A stored script runs with the user's "
+				"storing or removing a script or a recording needs the same "
+				"consent as editing a project: QET_ENABLE_SCRIPTING=1 in the "
+				"environment this server is started in. A stored script runs "
+				"with the user's "
 				"rights when they click it.")};
 }
 
@@ -366,8 +368,15 @@ QJsonObject McpServer::otherTool(const QString &name, const Json &arguments)
 		return difference(document(arguments["before"].toString()),
 				document(arguments["after"].toString()));
 	if (name == QLatin1String("qet_scan"))
-		return McpProject::scan(arguments,
-				[this](const QString &file) { return document(file); });
+		return McpProject::scan(arguments, [this](const QString &file) {
+			// A link in the folder can lead out of the workspace
+			if (!McpWorkspace::isUnlimited() &&
+					!McpWorkspace::isWithin(
+							McpWorkspace::resolve(file), McpWorkspace::roots()))
+				throw Failure{QStringLiteral(
+						"a link that leads out of the workspace")};
+			return document(file);
+		});
 	if (name == QLatin1String("qet_edit")) return edit(arguments);
 	if (name == QLatin1String("qet_project_new")) return newProject(arguments);
 	if (name == QLatin1String("qet_element_build"))
