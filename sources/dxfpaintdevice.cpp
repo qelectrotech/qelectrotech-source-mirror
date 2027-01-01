@@ -78,11 +78,36 @@ QPointF DxfPaintEngine::toDxf(const QPointF &local_point) const
 	return m_world_transform.map(local_point);
 }
 
+/**
+	@brief DxfPaintEngine::draws
+	@return true if a shape drawn now leaves a mark: it has a pen, or a
+	brush (a filled shape without outline is exported as its outline)
+*/
+bool DxfPaintEngine::draws() const
+{
+	return m_pen.style() != Qt::NoPen || m_brush.style() != Qt::NoBrush;
+}
+
+/**
+	@brief DxfPaintEngine::entityColor
+	@return the DXF colour of the next entity: the one set with
+	setColor(), else the pen's, else the brush's for a shape with a fill
+	and no outline
+*/
+int DxfPaintEngine::entityColor() const
+{
+	if (m_color.isValid())
+		return Createdxf::dxfColor(m_color);
+	if (m_pen.style() == Qt::NoPen && m_brush.style() != Qt::NoBrush)
+		return Createdxf::dxfColor(m_brush.color());
+	return Createdxf::dxfColor(m_pen);
+}
+
 void DxfPaintEngine::strokePolygon(const QPolygonF &poly, bool close)
 {
 	if (poly.size() < 2)
 		return;
-	if (m_pen.style() == Qt::NoPen)
+	if (!draws())
 		return;
 
 	QPolygonF mapped;
@@ -93,7 +118,7 @@ void DxfPaintEngine::strokePolygon(const QPolygonF &poly, bool close)
 	if (close && mapped.first() != mapped.last())
 		mapped << mapped.first();
 
-	Createdxf::drawPolyline(m_filepath, mapped, Createdxf::dxfColor(m_pen));
+	Createdxf::drawPolyline(m_filepath, mapped, entityColor());
 }
 
 void DxfPaintEngine::drawLines(const QLineF *lines, int lineCount)
@@ -103,7 +128,7 @@ void DxfPaintEngine::drawLines(const QLineF *lines, int lineCount)
 	for (int i = 0; i < lineCount; ++i)
 	{
 		QLineF mapped(toDxf(lines[i].p1()), toDxf(lines[i].p2()));
-		Createdxf::drawLine(m_filepath, mapped, Createdxf::dxfColor(m_pen));
+		Createdxf::drawLine(m_filepath, mapped, entityColor());
 	}
 }
 
@@ -119,14 +144,13 @@ void DxfPaintEngine::drawRects(const QRectF *rects, int rectCount)
 		// filled rect is emitted as its outline only, same as an unfilled
 		// one. Still emitted (not skipped) when there's no pen but there
 		// is a brush, so a filled-only shape isn't dropped entirely.
-		if (m_pen.style() != Qt::NoPen || m_brush.style() != Qt::NoBrush)
-			strokePolygon(corners, true);
+		strokePolygon(corners, true);
 	}
 }
 
 void DxfPaintEngine::drawEllipse(const QRectF &rect)
 {
-	if (m_pen.style() == Qt::NoPen && m_brush.style() == Qt::NoBrush)
+	if (!draws())
 		return;
 
 	// A non axis-aligned ellipse (rotation baked into m_world_transform)
@@ -140,7 +164,7 @@ void DxfPaintEngine::drawEllipse(const QRectF &rect)
 	if (axis_aligned)
 	{
 		QRectF mapped = m_world_transform.mapRect(rect);
-		Createdxf::drawEllipse(m_filepath, mapped, Createdxf::dxfColor(m_pen));
+		Createdxf::drawEllipse(m_filepath, mapped, entityColor());
 		return;
 	}
 
@@ -161,12 +185,16 @@ void DxfPaintEngine::drawEllipse(const QRectF &rect)
 */
 void DxfPaintEngine::drawPath(const QPainterPath &path)
 {
-	if (m_pen.style() == Qt::NoPen && m_brush.style() == Qt::NoBrush)
+	if (!draws())
 		return;
 
+		//An open subpath stays open: toSubpathPolygons() ends a closed
+		//one on its first point already. Only a fill without outline is
+		//closed, as the fill closes it.
+	const bool fill_only = m_pen.style() == Qt::NoPen;
 	const auto polygons = path.toSubpathPolygons();
 	for (const QPolygonF &poly : polygons)
-		strokePolygon(poly, path.isEmpty() ? false : true);
+		strokePolygon(poly, fill_only);
 }
 
 void DxfPaintEngine::drawPolygon(const QPointF *points, int pointCount, PolygonDrawMode mode)
@@ -195,7 +223,8 @@ void DxfPaintEngine::drawTextItem(const QPointF &p, const QTextItem &textItem)
 	qreal angle = qRadiansToDegrees(qAtan2(-(right.y() - origin.y()), right.x() - origin.x()));
 
 	Createdxf::drawText(m_filepath, textItem.text(), toDxf(p), font_size,
-						 angle, Createdxf::dxfColor(m_pen), 0.72);
+						 angle, m_color.isValid() ? Createdxf::dxfColor(m_color)
+												  : Createdxf::dxfColor(m_pen), 0.72);
 }
 
 /**
@@ -252,6 +281,16 @@ DxfPaintDevice::~DxfPaintDevice()
 QPaintEngine *DxfPaintDevice::paintEngine() const
 {
 	return m_engine;
+}
+
+/**
+	@brief DxfPaintDevice::setColor
+	Draws every entity in @p color, the colour of the item's drawing
+	layer; an invalid colour keeps the colours the item paints with
+*/
+void DxfPaintDevice::setColor(const QColor &color)
+{
+	m_engine->setColor(color);
 }
 
 int DxfPaintDevice::metric(PaintDeviceMetric metric) const

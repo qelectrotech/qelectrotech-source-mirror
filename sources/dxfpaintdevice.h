@@ -22,6 +22,7 @@
 #include <QPaintEngine>
 #include <QPen>
 #include <QBrush>
+#include <QColor>
 #include <QFont>
 #include <QString>
 
@@ -88,8 +89,14 @@ class DxfPaintEngine : public QPaintEngine
 
 		Type type() const override { return QPaintEngine::User; }
 
+			/// A colour for every entity, in place of the pen's: the colour
+			/// of the drawing layer the item is on. Invalid: the pen's.
+		void setColor(const QColor &color) { m_color = color; }
+
 	private:
 		QPointF toDxf(const QPointF &scene_point) const;
+		bool draws() const;
+		int entityColor() const;
 		void strokePolygon(const QPolygonF &poly, bool close);
 
 		QString m_filepath;
@@ -97,6 +104,7 @@ class DxfPaintEngine : public QPaintEngine
 		QPen m_pen;
 		QBrush m_brush;
 		QFont m_font;
+		QColor m_color;
 };
 
 /**
@@ -112,6 +120,7 @@ class DxfPaintDevice : public QPaintDevice
 		~DxfPaintDevice() override;
 
 		QPaintEngine *paintEngine() const override;
+		void setColor(const QColor &color);
 
 	protected:
 		int metric(PaintDeviceMetric metric) const override;
