@@ -249,6 +249,13 @@ void PartsPanelDockWidget::fillCategories()
 void PartsPanelDockWidget::search()
 {
 	m_timer->stop();
+		//A list changed meanwhile: its categories go with its parts
+	QString path = MaterialList::configuredPath();
+	if (path.isEmpty()) path = MaterialList::defaultPath();
+	if (MaterialList::filesStamp(path) != m_stamp) {
+		refresh();
+		return;
+	}
 	const QList<MaterialRecord> &all = PartPlacement::parts().records;
 	const QString category = m_category->currentData().toString();
 	QList<MaterialRecord> found;

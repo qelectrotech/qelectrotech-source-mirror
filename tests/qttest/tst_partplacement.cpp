@@ -83,6 +83,7 @@ class tst_partplacement : public QObject
 		void severalPartsForOneDevice();
 		void shortcutBar();
 		void panelFindsParts();
+		void panelFollowsTheLists();
 		void panelDrag();
 
 	private:
@@ -744,6 +745,35 @@ void tst_partplacement::panelFindsParts()
 	QCOMPARE(model->rowCount(), 2);
 		//A category of the list's own, by its own name
 	QVERIFY(category->findData(QStringLiteral("Flow sensors")) > 0);
+}
+
+	/// A list changed while the panel is in use: the category chosen still
+	/// goes with the right parts
+void tst_partplacement::panelFollowsTheLists()
+{
+	PartsPanelDockWidget panel;
+	panel.refresh();
+	auto *model = qobject_cast<PartsPanelModel *>(panel.findChild<PartsPanelView *>()->model());
+	auto *category = panel.findChild<QComboBox *>(QStringLiteral("partsPanelCategory"));
+	category->setCurrentIndex(category->findData(QStringLiteral("Flow sensors")));
+	emit category->activated(category->currentIndex());
+	QCOMPARE(model->rowCount(), 1);
+
+	QFile file(MaterialList::configuredPath());
+	QVERIFY(file.open(QIODevice::ReadOnly));
+	const QByteArray before = file.readAll();
+	file.close();
+	QVERIFY(file.open(QIODevice::WriteOnly));
+	file.write(before + "Acme;EXTRA;Thing;;;other\n");
+	file.close();
+	emit category->activated(category->currentIndex());
+	const int found = model->rowCount();
+	const QString number = model->index(0, 0).data().toString();
+	QVERIFY(file.open(QIODevice::WriteOnly));
+	file.write(before);
+	file.close();
+	QCOMPARE(found, 1);
+	QCOMPARE(number, QStringLiteral("SM 7/0%1"));
 }
 
 void tst_partplacement::panelDrag()
