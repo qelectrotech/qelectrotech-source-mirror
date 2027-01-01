@@ -74,6 +74,8 @@ class FreeTerminalModel : public QAbstractTableModel
 
 	private:
 		QPointer<QETProject> m_project;
+			//To the terminal plan settings of m_project
+		QMetaObject::Connection m_layout_connection;
 		QVector<QSharedPointer<RealTerminal>> m_terminal_vector;
 		QVector<modelRealTerminalData> m_real_t_data;
 		QHash<QSharedPointer<RealTerminal>, QVector<bool>> m_modified_cell;

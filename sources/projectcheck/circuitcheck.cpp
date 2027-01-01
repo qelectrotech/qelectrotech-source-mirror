@@ -1110,6 +1110,8 @@ ProjectCheck::Result CircuitCheck::controlCircuit(QETProject *project)
 							   "function L+ and M, and no protective device in front): %n coil(s) "
 							   "not checked.", nullptr, coils)
 			: ProjectCheck::tr("No coil of the project has a contact.");
+			// A line of its own: the coils were not looked at
+		if (coils) result.unchecked << result.note;
 		return result;
 	}
 

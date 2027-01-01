@@ -115,6 +115,10 @@ class TerminalStripLayoutPattern
 		qreal m_xref_text_height{60};
 		qreal m_xref_text_y{95};
 		Qt::Orientation m_xref_text_orientation {Qt::Vertical};
+			//How the cross-reference is written, with the variables of a
+			//sheet reference ("/%sf.%l%c"). Empty: as it always was, "3-B2"
+			//(see RealTerminal::planXref())
+		QString m_xref_label;
 
 			//Symbol of the terminal type (fuse, sectional, diode, ground, led).
 			//A height of 0 disable the symbol.

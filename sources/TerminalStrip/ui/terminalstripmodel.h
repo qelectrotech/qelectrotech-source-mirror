@@ -106,6 +106,7 @@ class TerminalStripModel : public QAbstractTableModel
 
 	private:
 		void fillPhysicalTerminalData();
+		void followXrefLabel();
 		modelRealTerminalData dataAtRow(int row) const;
 		void replaceDataAtRow(modelRealTerminalData data, int row);
 		modelPhysicalTerminalData physicalDataAtIndex(int index) const;
@@ -124,6 +125,8 @@ class TerminalStripModel : public QAbstractTableModel
 		};
 
 		QPointer<TerminalStrip> m_terminal_strip;
+			//To the terminal plan settings of the project of the strip
+		QMetaObject::Connection m_layout_connection;
 			//Modified cells of each real terminal (spare terminals have no element)
 		QHash<const RealTerminal *, QVector<bool>> m_modified_cell;
 		QVector<modelPhysicalTerminalData> m_physical_data;

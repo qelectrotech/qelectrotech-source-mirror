@@ -46,6 +46,7 @@ class tst_dxfpaintengine : public QObject
 		{
 			DxfPaintDevice device(path);
 			device.setColor(color);
+			device.setOutlineFills(true);
 			QPainter painter(&device);
 			draw(painter);
 		}

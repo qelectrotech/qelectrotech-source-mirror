@@ -24,9 +24,11 @@
 #include "TerminalStrip/terminalstripbridge.h"
 #include "autoNum/assignvariables.h"
 #include "diagram.h"
+#include "panel/panellayout.h"
 #include "qet.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/qetshapeitem.h"
 #include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetgraphicsitem/terminalelement.h"
@@ -317,6 +319,67 @@ namespace DuplicateLabels
 			}
 		}
 
+		// A device drawn again on a cabinet layout is the device of the
+		// schematic: its drawing there takes the entity of the one wired
+		// device of that label. Not when another
+		// symbol of the label is on a schematic too, nor when one layout
+		// shows the label twice, nor when the part numbers differ.
+		void joinLayoutViews(
+			QVector<Occurrence>& occurrences,
+			const QSet<int>&	 wired_devices,
+			const QSet<int>&	 views)
+		{
+			QSet<int>			 entities;
+			QHash<Diagram*, int> view_on;
+			QString				 part;
+			int					 drawn = 0;
+			for (const Occurrence& occurrence : std::as_const(occurrences))
+			{
+				if (! occurrence.part.isEmpty())
+				{
+					if (! part.isEmpty() && part != occurrence.part) return;
+					part = occurrence.part;
+				}
+				if (views.contains(occurrence.entity))
+				{
+					Diagram* folio = diagramOf(occurrence.item);
+					if (view_on.value(folio, occurrence.entity)
+						!= occurrence.entity)
+						return;
+					view_on.insert(folio, occurrence.entity);
+					continue;
+				}
+				entities.insert(occurrence.entity);
+				drawn = occurrence.entity;
+			}
+			// A terminal block on a potential (negative) is wired
+			if (entities.size() != 1
+				|| (drawn > 0 && ! wired_devices.contains(drawn)))
+				return;
+			for (Occurrence& occurrence : occurrences) occurrence.entity = drawn;
+		}
+
+		// The cabinet layout of a folio: all of it when the folio is marked
+		// as one, else its mounting surfaces.
+		struct Layout
+		{
+			bool				 whole = false;
+			QList<QetShapeItem*> surfaces;
+
+			bool holds(Element* symbol) const
+			{
+				if (whole) return true;
+				for (QetShapeItem* surface : surfaces)
+					if (surface->sceneBoundingRect().contains(
+							PanelLayout::deviceRect(
+								symbol,
+								surface->panelData().mm_per_unit)
+								.center()))
+						return true;
+				return false;
+			}
+		};
+
 	} // namespace
 
 	QVector<Group> find(
@@ -347,6 +410,14 @@ namespace DuplicateLabels
 		QHash<QString, QVector<TerminalSymbol>>	 terminal_symbols;
 		QHash<Diagram*, autonum::FormulaContext> folio_variables;
 		QHash<Diagram*, QList<const StructureBoxItem*>> folio_boxes;
+		// The devices with a wire, and those without, wholly on cabinet layouts
+		QSet<int>				wired_devices, views;
+		QHash<Diagram*, Layout> layouts;
+		for (Diagram* diagram : diagrams)
+			layouts.insert(
+				diagram,
+				{diagram->cabinetLayoutEnabled(),
+				 PanelLayout::surfaces(diagram)});
 		const auto placeOf = [&folio_boxes](Element* symbol)
 		{
 			Diagram* folio = symbol->diagram();
@@ -401,6 +472,7 @@ namespace DuplicateLabels
 			{
 				if (visited_elements.contains(element)) continue;
 				++device;
+				bool wired = false, on_layout = true;
 				// A linked device is where its master is, whichever folio
 				// shows its contacts.
 				QString				device_place = placeOf(element);
@@ -414,6 +486,9 @@ namespace DuplicateLabels
 						continue;
 					visited_elements.insert(part);
 					pending.append(part->linkedElements());
+					on_layout = on_layout
+						&& layouts.value(part->diagram()).holds(part);
+					wired |= ! part->conductors().isEmpty();
 					if (part->linkType() & Element::Master)
 						device_place = placeOf(part);
 					// Traverse even excluded masters: their contacts still
@@ -470,6 +545,8 @@ namespace DuplicateLabels
 							 .toString()
 							 .trimmed()});
 				}
+				if (wired) wired_devices.insert(device);
+				else if (on_layout) views.insert(device);
 				for (Occurrence& occurrence : parts)
 				{
 					occurrence.place = device_place;
@@ -541,6 +618,9 @@ namespace DuplicateLabels
 					if (occurrence.entity >= 0) occurrence.entity = first;
 			}
 		}
+		else
+			for (auto it = components.begin(); it != components.end(); ++it)
+				joinLayoutViews(it.value(), wired_devices, views);
 		appendGroups(result, Kind::Signal, signal_labels, project);
 		appendGroups(result, Kind::Component, components, project, &disagreeing);
 		return result;

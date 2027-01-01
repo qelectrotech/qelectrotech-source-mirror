@@ -76,6 +76,10 @@ namespace QetSettings
 	void setUnwiredSymbolsSkipStripTerminals(bool skip);
 	bool unwiredSymbolsSkipContacts();
 	void setUnwiredSymbolsSkipContacts(bool skip);
+	bool partNumberSkipContacts();
+	void setPartNumberSkipContacts(bool skip);
+	bool partNumberOrArticle();
+	void setPartNumberOrArticle(bool either);
 		// Whether the quick checks run after each edit and the status bar
 		// tells what it brought in (LiveCheck). Off by default.
 	bool checkWhileDrawing();

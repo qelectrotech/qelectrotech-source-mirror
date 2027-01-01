@@ -88,6 +88,16 @@ def saetze(pfad):
             yield rid, cls, _ueberlauf(ordner, rid, r, pz, csz), False
 
 
+def _rest(s, inline):
+    """Bytes at the end of an inline record that are not part of it: the 8 known ones, or everything behind the zero
+    padding - a record shorter than its predecessor in the same place keeps that one's end (the corners and
+    junctions of SPECIAL.sdb: 72 bytes)."""
+    if not inline:
+        return 0
+    n = s.rfind(bytes(16))
+    return max(8, len(s) - n - 16) if n >= 0 else 8
+
+
 def lesen(pfad, typen=None, budget=20000):
     """Parse a table: {id: (class, props | None)}. Two passes with a majority vote on types."""
     basis = dict(typen or load_types())
@@ -97,20 +107,28 @@ def lesen(pfad, typen=None, budget=20000):
         if s is None:
             continue
         try:
-            _, nt = parse_stream(s, basis, learn=True, tail=8 if inl else 0, budget=budget)
+            _, nt = parse_stream(s, basis, learn=True, tail=_rest(s, inl), budget=budget)
             for k, v in nt.items():
                 stimmen[k][v] += 1
         except (Fail, Budget):
             pass
     gelernt = dict(basis)
     gelernt.update({k: c.most_common(1)[0][0] for k, c in stimmen.items()})
+    # types learned from other tables of the project can be wrong here (seen with one archive: thousands
+    # of symbol variants unreadable, corners and junctions among them): then the types this program ships with
+    versuche = [gelernt, basis]
+    if typen:
+        fest = load_types()
+        if any(gelernt.get(k) != v for k, v in fest.items()):
+            versuche.append({**gelernt, **fest})
+        versuche.append(fest)
     aus = {}
     for rid, cls, s, inl in roh:
         p = None
         if s is not None:
-            for tt in (gelernt, basis):
+            for tt in versuche:
                 try:
-                    p = parse_stream(s, tt, learn=True, tail=8 if inl else 0, budget=budget)[0]
+                    p = parse_stream(s, tt, learn=True, tail=_rest(s, inl), budget=budget)[0]
                     break
                 except (Fail, Budget):
                     continue
