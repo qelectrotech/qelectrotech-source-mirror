@@ -27,6 +27,7 @@
 #include "exportproperties.h"
 #include "factory/elementpicturefactory.h"
 #include "qetgraphicsitem/ViewItem/qetgraphicstableitem.h"
+#include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/conductordefinitionmark.h"
 #include "qetgraphicsitem/conductortextitem.h"
@@ -442,6 +443,8 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 	//QList<QRectF *> list_ellipses;
 	QList <QetShapeItem *> list_shapes;
 	QList <QetGraphicsTableItem *> list_tables;
+		//The boxes of a cabinet layout, replayed through DxfPaintEngine
+	QList <CabinetLayoutReferenceItem *> list_cabinet_boxes;
 //	QList <Terminal *> list_terminals;
 
 	// Determine les elements a "XMLiser"
@@ -494,6 +497,8 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 			list_tables << gti;
 		} else if (CrossRefItem *xref = qgraphicsitem_cast<CrossRefItem *>(qgi)) {
 			list_master_xrefs << xref;
+		} else if (auto *box = qgraphicsitem_cast<CabinetLayoutReferenceItem *>(qgi)) {
+			list_cabinet_boxes << box;
 		}
 	}
 
@@ -954,6 +959,16 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 		QPainter painter(&dxf_device);
 		painter.setWorldTransform(image->sceneTransform());
 		image->paintForExport(&painter);
+		painter.end();
+	}
+
+	for (CabinetLayoutReferenceItem *box : std::as_const(list_cabinet_boxes))
+	{
+		Createdxf::layer = dxfLayerForItem(box, QStringLiteral("50"), Layer::Shapes);
+		DxfPaintDevice dxf_device(file_path);
+		QPainter painter(&dxf_device);
+		painter.setWorldTransform(box->sceneTransform());
+		box->paintForExport(&painter);
 		painter.end();
 	}
 

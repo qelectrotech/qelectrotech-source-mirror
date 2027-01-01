@@ -20,6 +20,8 @@
 #include "diagramcommands.h"
 #include "diagramcontent.h"
 #include "diagramview.h"
+#include "dxfexport.h"
+#include "exportproperties.h"
 #include "dataBase/projectdatabase.h"
 #include "elementsmover.h"
 #include "qetgraphicsitem/cabinetlayoutreferenceitem.h"
@@ -32,6 +34,8 @@
 #include "undocommand/removediagramcommand.h"
 
 #include <QDomDocument>
+#include <QFile>
+#include <QTemporaryDir>
 #include <QMimeData>
 #include <memory>
 #include <QtTest>
@@ -472,6 +476,43 @@ private slots:
 		folio->undoStack().push(new PasteDiagramCommand(folio, pasted));
 		QCOMPARE(box->sourceElementUuid(), m_device->uuid());
 		QVERIFY(!box->isOrphaned());
+	}
+
+		//Wiki review of #2337: a size with a decimal comma (imported or
+		//older data) gives the box its size, and the device can be dropped
+	void decimalCommaSizeIsRead()
+	{
+		setSize(m_device, QStringLiteral("17,6"), QStringLiteral(" 90 "), QStringLiteral("70,5"));
+		QVERIFY(CabinetLayoutReferenceItem::hasSize(m_device, false));
+		QVERIFY(CabinetLayoutReferenceItem::hasSize(m_device, true));
+		auto *box = place(m_device, false);
+		QCOMPARE(box->boxRect().size(), QSizeF(35.2, 180));
+	}
+
+		//Wiki review of #2337: the DXF export draws the boxes, as the SVG
+		//export does
+	void dxfExportDrawsTheBoxes()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const auto exportLayout = [&](const QString &name) {
+			ExportProperties properties;
+			properties.dxf_blocks = false;
+			properties.dxf_attributes = false;
+			const QSize folio = DxfExport::folioSize(m_layout, properties);
+			const QString path = dir.filePath(name);
+			DxfExport::write(m_layout, folio.width(), folio.height(), path, properties);
+			QFile file(path);
+			return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+		};
+		const QByteArray without = exportLayout(QStringLiteral("without.dxf"));
+		QVERIFY(!without.isEmpty());
+		place(m_device, false);
+		const QByteArray with = exportLayout(QStringLiteral("with.dxf"));
+		QVERIFY(with.size() > without.size());
+		const QString label = m_device->actualLabel();
+		if (!label.isEmpty())
+			QVERIFY(with.contains(label.toUtf8()));
 	}
 
 		//Part 3: the dock lists the devices with a size, a placed one grey
