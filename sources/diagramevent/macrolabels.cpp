@@ -200,14 +200,24 @@ namespace MacroLabels
 	{
 		QList<Field> list;
 		QSet<QPair<int, QString>> known;
-		const auto add = [&](Field::Kind kind, const QString &value) {
+		const auto add = [&](Field::Kind kind, const QString &value, const QString &link = QString()) {
 			const QString saved = value.trimmed();
-			if (saved.isEmpty() || known.contains({kind, saved})) return;
+			if (saved.isEmpty()) return;
+			if (kind == Field::Label && known.contains({kind, saved})) {
+				for (Field &field : list) {
+					if (field.kind != kind || field.saved != saved) continue;
+					field.is_id = field.is_id || link != QLatin1String("slave");
+					field.terminal = field.terminal || link == QLatin1String("terminal");
+				}
+			}
+			if (known.contains({kind, saved})) return;
 			known.insert({kind, saved});
 			Field field;
 			field.kind = kind;
 			field.saved = saved;
 			field.value = saved;
+			field.is_id = link != QLatin1String("slave");
+			field.terminal = link == QLatin1String("terminal");
 			list << field;
 		};
 		const auto addText = [&](const QString &text) {
@@ -227,7 +237,7 @@ namespace MacroLabels
 					if (report) {
 						addText(info.text());
 					} else {
-						add(Field::Label, info.text());
+						add(Field::Label, info.text(), link);
 					}
 				} else if (name != QLatin1String(FormulaKey)) {
 					addText(info.text());
@@ -277,8 +287,11 @@ namespace MacroLabels
 		}
 		const QString head = label.left(match.capturedStart(1));
 		const QString tail = match.captured(2);
+			//K01 is followed by K02
+		const int width = match.captured(1).startsWith(QLatin1Char('0'))
+				? int(match.capturedLength(1)) : 0;
 		for (qlonglong n = match.captured(1).toLongLong() + 1 ; ; ++n) {
-			const QString candidate = head + QString::number(n) + tail;
+			const QString candidate = head + QStringLiteral("%1").arg(n, width, 10, QLatin1Char('0')) + tail;
 			if (isFree(candidate)) return candidate;
 		}
 	}

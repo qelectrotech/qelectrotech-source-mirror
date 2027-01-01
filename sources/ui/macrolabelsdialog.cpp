@@ -89,10 +89,9 @@ void MacroLabelsDialog::accept()
 	const auto typed = fields();
 	for (int row = 0 ; row < typed.size() ; ++row) {
 		const auto &field = typed.at(row);
-		if (field.kind != MacroLabels::Field::Label
+		if (field.kind != MacroLabels::Field::Label || !field.is_id
 			|| field.value == m_fields.at(row).value) continue;
-		if (!ReservedSigns::accepts(field.value,
-									field.saved.contains(QLatin1Char(':')), this)) {
+		if (!ReservedSigns::accepts(field.value, field.terminal, this)) {
 			m_table->setCurrentCell(row, 2);
 			return;
 		}

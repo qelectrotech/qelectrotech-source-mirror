@@ -46,6 +46,10 @@ namespace MacroLabels
 			/// what the macro holds: a label, a whole text, or ?name
 		QString saved;
 		QString value;      ///< what to put in its place
+			/// Whether a label is the ID of a device or a terminal, not
+			/// the one a contact names its device by
+		bool is_id = true;
+		bool terminal = false;
 	};
 
 	QList<Field> fields(const QDomElement &macro_root);

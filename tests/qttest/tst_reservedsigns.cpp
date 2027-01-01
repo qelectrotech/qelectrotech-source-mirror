@@ -185,6 +185,51 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(dialog.result(), int(QDialog::Accepted));
 		}
 
+			/// A terminal by its symbol, not by a colon; a contact names the
+			/// device of another place
+		void kindsInTheMacroWindow()
+		{
+			QDomDocument macro;
+			macro.setContent(QStringLiteral(
+				"<qetmak><collection>"
+				"<element path='import/t.elmt'><definition link_type='terminal'/></element>"
+				"<element path='import/c.elmt'><definition link_type='slave'/></element>"
+				"<element path='import/k.elmt'><definition link_type='simple'/></element></collection>"
+				"<diagram_content><diagram><elements>"
+				"<element type='embed://import/t.elmt'><elementInformations><elementInformation name='label'>?</elementInformation></elementInformations></element>"
+				"<element type='embed://import/c.elmt'><elementInformations><elementInformation name='label'>+CP1-K1</elementInformation></elementInformations></element>"
+				"<element type='embed://import/k.elmt'><elementInformations><elementInformation name='label'>K7</elementInformation></elementInformations></element>"
+				"</elements></diagram></diagram_content></qetmak>"));
+			const auto fields = MacroLabels::fields(macro.documentElement());
+			QCOMPARE(fields.size(), 3);
+			MacroLabelsDialog dialog(fields);
+			auto *table = dialog.findChild<QTableWidget *>(QStringLiteral("macroLabels"));
+			QVERIFY(table);
+			table->item(2, 2)->setText("K7:1");
+			QCOMPARE(messages([&dialog]() {dialog.accept();}).size(), 1);
+			table->item(2, 2)->setText("K8");
+			table->item(0, 2)->setText("X1:3");
+			table->item(1, 2)->setText("+CP1-K2");
+			QVERIFY(messages([&dialog]() {dialog.accept();}).isEmpty());
+			QCOMPARE(dialog.result(), int(QDialog::Accepted));
+		}
+
+			/// The common label of a button and its lamp is an ID as well
+		void notTakenForSeveral()
+		{
+			const QList<Element *> both {symbol(m_folio, "simple", "S1", {100, 100}),
+										 symbol(m_folio, "simple", "S1", {200, 100})};
+			ElementInfoWidget widget(both);
+			ElementInfoPartWidget *part = nullptr;
+			for (auto *candidate : widget.findChildren<ElementInfoPartWidget *>())
+				if (candidate->key() == QETInformation::ELMT_LABEL) part = candidate;
+			QVERIFY(part && part->hasAcceptableInput());
+			part->setText("S1+A");
+			QVERIFY(!part->hasAcceptableInput());
+			part->setText("S2");
+			QVERIFY(part->hasAcceptableInput());
+		}
+
 			/// The properties do not take it; one the project has already stays
 		void notTakenInTheProperties()
 		{
