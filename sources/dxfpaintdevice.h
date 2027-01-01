@@ -22,7 +22,10 @@
 #include <QPaintEngine>
 #include <QPen>
 #include <QBrush>
+#include <QColor>
 #include <QFont>
+#include <QList>
+#include <QPolygonF>
 #include <QString>
 
 /**
@@ -88,15 +91,32 @@ class DxfPaintEngine : public QPaintEngine
 
 		Type type() const override { return QPaintEngine::User; }
 
+		void setColor(const QColor &color) { m_color = color; }
+		void setOutlineFills(bool outline) { m_outline_fills = outline; }
+
 	private:
 		QPointF toDxf(const QPointF &scene_point) const;
 		void strokePolygon(const QPolygonF &poly, bool close);
+		bool outlinesFill() const;
+		void forgetFill(const QPolygonF &stroked, bool ellipse);
+		int colorCode() const;
 
 		QString m_filepath;
 		QTransform m_world_transform;
 		QPen m_pen;
 		QBrush m_brush;
 		QFont m_font;
+		QColor m_color;
+		bool m_outline_fills = false;
+
+			/// A fill without a pen, in scene coordinates. Written at
+			/// end(), unless a line was drawn around it meanwhile.
+		struct Fill {
+			QPolygonF points;
+			bool ellipse;    ///< the ellipse in the rect of points
+			int color;
+		};
+		QList<Fill> m_fills;
 };
 
 /**
@@ -112,6 +132,14 @@ class DxfPaintDevice : public QPaintDevice
 		~DxfPaintDevice() override;
 
 		QPaintEngine *paintEngine() const override;
+
+			/// Write every entity in @p color; an invalid one (the
+			/// default) keeps the colours of the painter
+		void setColor(const QColor &color);
+			/// Write the outline of what is filled without a pen, in the
+			/// colour of the brush. Off by default: the tables of the
+			/// cross-references paint backgrounds that way.
+		void setOutlineFills(bool outline);
 
 	protected:
 		int metric(PaintDeviceMetric metric) const override;

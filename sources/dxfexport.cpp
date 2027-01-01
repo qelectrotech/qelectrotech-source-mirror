@@ -966,6 +966,10 @@ void DxfExport::write(Diagram *diagram, int width, int height,
 	{
 		Createdxf::layer = dxfLayerForItem(box, QStringLiteral("50"), Layer::Shapes);
 		DxfPaintDevice dxf_device(file_path);
+			//As the shapes: the colour of the layer, if it has one
+		dxf_device.setColor(layerColorForItem(box, QStringLiteral("50")));
+			//The picture of a device is often made of fills without a line
+		dxf_device.setOutlineFills(true);
 		QPainter painter(&dxf_device);
 		painter.setWorldTransform(box->sceneTransform());
 		box->paintForExport(&painter);
