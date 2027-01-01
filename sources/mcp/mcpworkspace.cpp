@@ -24,9 +24,24 @@ namespace fs = std::filesystem;
 namespace
 {
 #ifdef Q_OS_WIN
-const wchar_t *native(const QString &path)
+/// @p path, which is absolute, in the form without a limit on its length
+std::wstring native(const QString &path)
 {
-	return reinterpret_cast<const wchar_t *>(path.utf16());
+	const QString plain = QDir::toNativeSeparators(path);
+	return (plain.startsWith(QLatin1String("\\\\"))
+					? QLatin1String("\\\\?\\UNC\\") + plain.mid(2)
+					: QLatin1String("\\\\?\\") + plain)
+			.toStdWString();
+}
+
+/// True if the system says that there is nothing at @p path. Any other
+/// trouble is not that: what is there cannot be told.
+bool isMissing(const QString &path)
+{
+	if (GetFileAttributesW(native(path).c_str()) != INVALID_FILE_ATTRIBUTES)
+		return false;
+	const DWORD error = GetLastError();
+	return error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND;
 }
 
 /// The folder @p path is in; empty for a drive and a shared network folder
@@ -43,7 +58,7 @@ QString folderOf(const QString &path)
 bool hasLink(const QString &path)
 {
 	for (QString head = path; !head.isEmpty(); head = folderOf(head)) {
-		const DWORD attributes = GetFileAttributesW(native(head));
+		const DWORD attributes = GetFileAttributesW(native(head).c_str());
 		if (attributes == INVALID_FILE_ATTRIBUTES ||
 				(attributes & FILE_ATTRIBUTE_REPARSE_POINT))
 			return true;
@@ -55,7 +70,7 @@ bool hasLink(const QString &path)
 /// and the letter case of the disk; empty if it cannot be opened
 QString finalPath(const QString &path)
 {
-	const HANDLE file = CreateFileW(native(path), 0,
+	const HANDLE file = CreateFileW(native(path).c_str(), 0,
 			FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
 			OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
 	if (file == INVALID_HANDLE_VALUE) return QString();
@@ -131,8 +146,7 @@ QString resolve(const QString &path)
 		if (!real.isEmpty()) return QDir::cleanPath(real + tail);
 		// There, but it cannot be opened: a link to what does not exist,
 		// where writing would create it, or no permission to look
-		if (GetFileAttributesW(native(head)) != INVALID_FILE_ATTRIBUTES)
-			return QString();
+		if (!isMissing(head)) return QString();
 		tail.prepend(QLatin1Char('/') + QFileInfo(head).fileName());
 	}
 	return QString();

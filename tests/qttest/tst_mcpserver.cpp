@@ -599,6 +599,10 @@ class tst_mcpserver : public QObject
 			QCOMPARE(std::as_const(result)["content"][0]["data"].toString(),
 					QString("AAAA"));
 
+			ask("qet_live_status", {}, "not JSON\n");
+			QVERIFY(text(result).contains("could not be read"));
+			QVERIFY(result["isError"].toBool());
+
 			ask("qet_live_status", {}, "half an answer");
 			QVERIFY(text(result).contains("without answering"));
 

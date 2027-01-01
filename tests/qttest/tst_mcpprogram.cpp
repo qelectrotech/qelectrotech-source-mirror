@@ -120,6 +120,16 @@ class tst_mcpprogram : public QObject
 			QCOMPARE(titleOfFolio("a.qet"), QString("other é Ω"));
 		}
 
+		/// A line end to JavaScript, which the query is handed over in
+		void queryWithLineSeparator()
+		{
+			const QString odd = QString("a") + QChar(0x2028) + QChar(0x2029);
+			const QJsonObject a = call("qet_query",
+					{{"project", m_dir.path() + "/a.qet"},
+							{"sql", "SELECT '" + odd + "' AS odd"}});
+			QCOMPARE(a["rows"][0]["odd"].toString(), odd);
+		}
+
 		void notAProject()
 		{
 			QFile f(m_dir.path() + "/broken.qet");

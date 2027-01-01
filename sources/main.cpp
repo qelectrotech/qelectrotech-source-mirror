@@ -260,9 +260,27 @@ int main(int argc, char **argv)
 			QETApp::applyDirectoryArguments(QETArguments(args));
 			McpServer::Options options;
 			options.program = QCoreApplication::applicationFilePath();
-			options.collection = QETApp::commonElementsDir();
+			// Some packages look for these in the working directory first.
+			// Here that is the user's project folder, and an "elements" in it
+			// is not the installed collection: look beside the program, and
+			// tell the programs the server starts what was found.
+			const QString working_dir = QDir::currentPath();
+			QDir::setCurrent(QCoreApplication::applicationDirPath());
+			options.collection =
+					QDir(QETApp::commonElementsDir()).absolutePath();
+			const QString title_blocks =
+					QDir(QETApp::commonTitleBlockTemplatesDir()).absolutePath();
+			QDir::setCurrent(working_dir);
+			const QString elements_option =
+					QStringLiteral("--common-elements-dir=");
+			const QString title_blocks_option =
+					QStringLiteral("--common-tbt-dir=");
+			options.arguments << elements_option + options.collection
+							  << title_blocks_option + title_blocks;
 			for (const QString &arg : args)
-				if (isFolderOption(arg)) options.arguments << arg;
+				if (isFolderOption(arg) && !arg.startsWith(elements_option)
+				    && !arg.startsWith(title_blocks_option))
+					options.arguments << arg;
 			return McpServer(options).exec();
 #endif
 		}

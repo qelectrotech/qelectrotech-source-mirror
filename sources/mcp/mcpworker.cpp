@@ -159,6 +159,7 @@ int exec()
 		const QString path = question[QStringLiteral("project")].toString();
 		QJsonObject answer;
 		{
+			takeMessages(); // logged after the last answer
 			OpenProject &p = open(projects, path);
 			QStringList messages = p.messages;
 			if (p.project->state() != QETProject::Ok) {

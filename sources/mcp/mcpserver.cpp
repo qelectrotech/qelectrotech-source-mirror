@@ -888,13 +888,16 @@ Json McpServer::query(const Json &arguments)
 						 "of its entry in the client configuration."}};
 	}
 
-	const QByteArray quoted =
-			QJsonDocument(QJsonArray{sql}).toJson(QJsonDocument::Compact);
+	QString quoted = QString::fromUtf8(
+			QJsonDocument(QJsonArray{sql}).toJson(QJsonDocument::Compact));
+	// Line ends to a script, not to JSON
+	quoted.replace(QChar(0x2028), QLatin1String("\\u2028"));
+	quoted.replace(QChar(0x2029), QLatin1String("\\u2029"));
 	const QString script = QStringLiteral(
 			"var sql = %1[0];\n"
 			"var out = sql ? qet.query(sql) : qet.tables();\n"
 			"JSON.stringify({rows: out, error: qet.queryError()});\n")
-								   .arg(QString::fromUtf8(quoted));
+								   .arg(quoted);
 	const Json answer = askWorker({{"project", project}, {"script", script}},
 			elements, timeoutOf(arguments, kAnswerTimeoutS));
 	if (answer.contains("ok")) return answer; // it gave none
@@ -1127,7 +1130,13 @@ Json McpServer::liveCall(Json request, int timeout_s) const
 					"QElectroTech closed the live channel without answering")};
 		}
 	}
-	Json answer = QJsonDocument::fromJson(socket.readLine()).object();
+	const QJsonDocument reply = QJsonDocument::fromJson(socket.readLine());
+	if (!reply.isObject())
+		throw Failure{
+				QStringLiteral("QElectroTech's answer could not be read: look "
+							   "with qet_live_status or qet_live_changes "
+							   "whether the request was carried out")};
+	Json answer = reply.object();
 	answer.remove("id");
 	return answer;
 }
