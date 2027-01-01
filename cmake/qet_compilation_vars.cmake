@@ -1536,6 +1536,16 @@ list(APPEND QET_SRC_FILES
   ${QET_DIR}/sources/scripting/assistantinfo.h
 )
 
+# The MCP server for AI assistants, "qelectrotech --mcp"
+list(APPEND QET_SRC_FILES
+  ${QET_DIR}/sources/mcp/mcpserver.cpp
+  ${QET_DIR}/sources/mcp/mcpserver.h
+  ${QET_DIR}/sources/mcp/mcpworker.cpp
+  ${QET_DIR}/sources/mcp/mcpworker.h
+  ${QET_DIR}/sources/mcp/mcpworkspace.cpp
+  ${QET_DIR}/sources/mcp/mcpworkspace.h
+)
+
 if(QET_SPACEMOUSE_ENABLED)
   list(APPEND QET_SRC_FILES
     ${QET_DIR}/sources/spacemouse/spacemousebackend.h

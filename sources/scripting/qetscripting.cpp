@@ -242,6 +242,7 @@ bool runSource(const QString &source, const QString &fileName, const QString &ti
 		}
 		return false;
 	}
+	if (live && result.isString()) live->result = result.toString();
 	return true;
 }
 

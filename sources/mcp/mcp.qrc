@@ -1,0 +1,6 @@
+<RCC>
+	<qresource prefix="/mcp">
+		<file alias="tools.json">../../misc/qet-mcp/tools.json</file>
+		<file alias="drawing-guide.md">../../misc/qet-mcp/drawing-guide.md</file>
+	</qresource>
+</RCC>

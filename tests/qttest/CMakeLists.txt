@@ -1549,6 +1549,28 @@ set_tests_properties(tst_scriptheader PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=of
 target_include_directories(tst_scriptheader PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_scriptheader PRIVATE Qt::Test Qt::Widgets)
 
+# The MCP server, "qelectrotech --mcp": tst_mcpserver plays the QElectroTech
+# it starts itself, tst_mcpprogram runs the real one.
+add_executable(
+  tst_mcpserver
+  tst_mcpserver.cpp
+  ${QET_DIR}/sources/mcp/mcp.qrc
+  ${QET_DIR}/sources/mcp/mcpserver.cpp
+  ${QET_DIR}/sources/mcp/mcpworkspace.cpp)
+add_test(NAME tst_mcpserver COMMAND tst_mcpserver)
+target_include_directories(tst_mcpserver PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_mcpserver PRIVATE Qt::Test Qt::Network)
+
+if(QET_HAS_SCRIPTING)
+  add_executable(tst_mcpprogram tst_mcpprogram.cpp)
+  add_dependencies(tst_mcpprogram qelectrotech)
+  add_test(NAME tst_mcpprogram COMMAND tst_mcpprogram)
+  target_compile_definitions(tst_mcpprogram PRIVATE
+    QET_PROGRAM="$<TARGET_FILE:qelectrotech>"
+    QET_SOURCE="${QET_DIR}")
+  target_link_libraries(tst_mcpprogram PRIVATE Qt::Test)
+endif()
+
 # QETSql::execReadOnly() -- read-only enforcement for every project-database
 # query, including the ones a .qet file carries. Compiles sqlreadonly.cpp
 # alone against its own in-memory QSQLITE connection, so the security

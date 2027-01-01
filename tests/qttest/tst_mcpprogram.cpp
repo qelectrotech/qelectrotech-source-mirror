@@ -1,0 +1,202 @@
+/*
+	Copyright 2006-2027 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	SPDX-License-Identifier: GPL-2.0-or-later
+*/
+#include "qettesttimeout.h"
+
+#include <QDateTime>
+#include <QDir>
+#include <QDirIterator>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTest>
+
+/**
+	@brief "qelectrotech --mcp" itself, as an assistant uses it: over stdin
+	and stdout, on a real project. tst_mcpserver tests the rest without it.
+*/
+class tst_mcpprogram : public QObject
+{
+		Q_OBJECT
+
+	private:
+		QTemporaryDir m_dir;
+		QProcess m_server;
+
+		const QJsonObject send(const QJsonObject &message)
+		{
+			m_server.write(
+					QJsonDocument(message).toJson(QJsonDocument::Compact) +
+					'\n');
+			QElapsedTimer timer;
+			timer.start();
+			while (!m_server.canReadLine() &&
+					timer.elapsed() < QetTest::timeout(60000) &&
+					m_server.state() == QProcess::Running)
+				m_server.waitForReadyRead(200);
+			return QJsonDocument::fromJson(m_server.readLine()).object();
+		}
+		const QJsonObject call(
+				const QString &tool, const QJsonObject &arguments)
+		{
+			const QJsonObject r = send(
+					{{"jsonrpc", "2.0"}, {"id", 1}, {"method", "tools/call"},
+							{"params", QJsonObject{{"name", tool},
+											   {"arguments", arguments}}}});
+			return QJsonDocument::fromJson(r["result"]["content"]
+												   .toArray()
+												   .last()["text"]
+												   .toString()
+												   .toUtf8())
+					.object();
+		}
+		QString titleOfFolio(const QString &project)
+		{
+			const QJsonObject a = call("qet_query",
+					{{"project", project},
+							{"sql", "SELECT title FROM project_summary_view"}});
+			if (!a["ok"].toBool()) qWarning() << a;
+			return a["rows"][0]["title"].toString();
+		}
+		static void writeProject(const QString &path, const QString &title)
+		{
+			QFile f(path);
+			QVERIFY(f.open(QIODevice::WriteOnly));
+			f.write(QStringLiteral(
+					"<project version=\"0.100.0\" title=\"t\">\n<diagram "
+					"title=\"%1\" "
+					"cols=\"17\" colsize=\"60\" rows=\"8\" rowsize=\"80\" "
+					"height=\"660\"/>\n</project>\n")
+							.arg(title)
+							.toUtf8());
+		}
+
+	private slots:
+		void initTestCase()
+		{
+			QVERIFY(m_dir.isValid());
+			QDir(m_dir.path()).mkdir("home");
+			QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+			env.insert("HOME", m_dir.path() + "/home");
+			env.insert("XDG_CONFIG_HOME", m_dir.path() + "/home");
+			env.insert("XDG_DATA_HOME", m_dir.path() + "/home");
+			env.insert("QET_SETTINGS_DIR", m_dir.path() + "/home");
+			env.insert("QET_ENABLE_SCRIPTING", "1");
+			env.remove("QET_MCP_WORKSPACE");
+			m_server.setProcessEnvironment(env);
+			m_server.setWorkingDirectory(m_dir.path());
+			m_server.setProcessChannelMode(QProcess::ForwardedErrorChannel);
+			m_server.start(QET_PROGRAM, {"--mcp"});
+			QVERIFY(m_server.waitForStarted());
+		}
+
+		void answers()
+		{
+			const QJsonObject r = send({{"jsonrpc", "2.0"}, {"id", "é"},
+					{"method", "initialize"}});
+			QCOMPARE(r["id"].toString(), QString("é"));
+			QCOMPARE(r["result"]["serverInfo"]["name"].toString(),
+					QString("qelectrotech"));
+		}
+
+		/// The project stays open, and is read again once it has changed
+		void query()
+		{
+			writeProject(m_dir.path() + "/a.qet", "first é Ω");
+			QCOMPARE(titleOfFolio("a.qet"), QString("first é Ω"));
+			QCOMPARE(titleOfFolio("a.qet"), QString("first é Ω"));
+			// as long as before, and with the time it had before
+			const QString path = m_dir.path() + "/a.qet";
+			const QDateTime time = QFileInfo(path).lastModified();
+			const qint64 size = QFileInfo(path).size();
+			writeProject(path, "other é Ω");
+			QFile f(path);
+			QVERIFY(f.open(QIODevice::ReadWrite));
+			QVERIFY(f.setFileTime(time, QFileDevice::FileModificationTime));
+			f.close();
+			QCOMPARE(QFileInfo(path).lastModified(), time);
+			QCOMPARE(QFileInfo(path).size(), size);
+			QCOMPARE(titleOfFolio("a.qet"), QString("other é Ω"));
+			writeProject(m_dir.path() + "/b.qet", "b");
+			QCOMPARE(titleOfFolio("b.qet"), QString("b"));
+			QCOMPARE(titleOfFolio("a.qet"), QString("other é Ω"));
+		}
+
+		/// A line end to JavaScript, which the query is handed over in
+		void queryWithLineSeparator()
+		{
+			const QString odd = QString("a") + QChar(0x2028) + QChar(0x2029);
+			const QJsonObject a = call("qet_query",
+					{{"project", m_dir.path() + "/a.qet"},
+							{"sql", "SELECT '" + odd + "' AS odd"}});
+			QCOMPARE(a["rows"][0]["odd"].toString(), odd);
+		}
+
+		void notAProject()
+		{
+			QFile f(m_dir.path() + "/broken.qet");
+			QVERIFY(f.open(QIODevice::WriteOnly));
+			f.write("<project");
+			f.close();
+			const QJsonObject a =
+					call("qet_query", {{"project", "broken.qet"}});
+			QCOMPARE(a["ok"].toBool(true), false);
+			QVERIFY(a["stderr"].toString().contains("Failed to open project"));
+			QVERIFY(call("qet_query", {{"project", "a.qet"}})["ok"].toBool());
+		}
+
+		void exportProject()
+		{
+			const QJsonObject a = call("qet_export",
+					{{"project", "a.qet"}, {"format", "pdf"},
+							{"output", "a.pdf"}, {"reproducible", true}});
+			QVERIFY(a["ok"].toBool());
+			QFile pdf(m_dir.path() + "/a.pdf");
+			QVERIFY(pdf.open(QIODevice::ReadOnly));
+			QVERIFY(pdf.readAll().contains(
+					"/CreationDate (D:19700101000000Z)"));
+		}
+
+		/// It ends when the assistant closes stdin, and saved nothing
+		void ends()
+		{
+			m_server.closeWriteChannel();
+			QVERIFY(m_server.waitForFinished(QetTest::timeout(20000)));
+			QCOMPARE(m_server.exitStatus(), QProcess::NormalExit);
+			QCOMPARE(m_server.exitCode(), 0);
+			QDirIterator files(m_dir.path() + "/home",
+					QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+			QVERIFY2(!files.hasNext(), qPrintable(files.next()));
+		}
+
+		/// tools.json is written by the Python server: both say the same
+		void sameDescriptionAsPython()
+		{
+			const QString python = QStandardPaths::findExecutable("python3");
+			if (python.isEmpty()) QSKIP("no python3");
+			QProcess p;
+			p.start(python,
+					{QET_SOURCE "/misc/qet-mcp/qet_mcp.py", "--describe"});
+			QVERIFY(p.waitForFinished(QetTest::timeout(30000)));
+			if (p.exitCode()) QSKIP("python3 did not run");
+			QFile f(QET_SOURCE "/misc/qet-mcp/tools.json");
+			QVERIFY(f.open(QIODevice::ReadOnly));
+			QVERIFY2(QJsonDocument::fromJson(f.readAll()) ==
+							 QJsonDocument::fromJson(p.readAllStandardOutput()),
+					"run: python3 misc/qet-mcp/qet_mcp.py --describe > "
+					"misc/qet-mcp/tools.json");
+		}
+};
+
+QTEST_GUILESS_MAIN(tst_mcpprogram)
+
+#include "tst_mcpprogram.moc"

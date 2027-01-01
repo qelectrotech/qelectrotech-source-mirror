@@ -1,0 +1,1160 @@
+{
+ "version": "0.1.0",
+ "protocol": "2025-06-18",
+ "instructions": "This server works with QElectroTech, a free editor for electrical diagrams. A project (.qet, or .qetz: the same project zipped) holds folios (sheets) of symbols (elements) joined by wires (conductors). Every tool takes either; a .qetz is read through QElectroTech, so the first read of a big one takes a while. Folio indexes count from 0.\nStart with qet_about: where QElectroTech keeps things, what is switched on, the stored scripts, and house_style -- this installation's own drawing conventions if the user set any.\nBefore the first add_element, read how to draw: house_style if one is set, else qet_drawing_guide, and follow it when placing or wiring anything. What the project's existing sheets do comes before the guide. For a new drawing with no house style the default is IEC symbols in vertical current paths, and wire colours of the installation's region if known, else IEC 60445.\nTwo ways of working. HEADLESS (qet_* and qet_script_*): read, check and edit .qet files and store script buttons; nothing the user has open is touched. To make a button: qet_script_api for the calls, qet_script_test on a copy until the diff is right, then qet_script_install with test_project set. LIVE (qet_live_*): act on the project open in the user's QElectroTech while they watch; only when they switched live mode on and accepted its warning at this start, each action one undo step, scripts written on the spot shown to them first.\nMACRO RECORDINGS: the user records something by hand in QElectroTech and pastes you a request naming it; qet_recording_read it, write a general script, qet_recording_check it until it matches, then qet_script_install it.\nVerify edits by reading the result (qet_diff, qet_elements), not by assuming them. After drawing, run qet_layout_check and apply its fixes: a wire is straight only when its two terminals are exactly in line.",
+ "tools": [
+  {
+   "name": "qet_project_info",
+   "description": "Summarise a .qet project: title, format version, folios with their uuids, and element/conductor counts per folio. A folio saved without a uuid shows it empty; QElectroTech gives it one on load and writes it on the next save. Reads the file directly; does not launch QElectroTech.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "path to a .qet file"
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  },
+  {
+   "name": "qet_items",
+   "description": "List the drawn items that are not symbols or wires -- free texts, shapes, pictures, tables and the text fields of symbols -- with each one's uuid, folio (counted from 1) and main fields. Use the uuid to address an item in qet_edit or to find it in qet_diff. Reads the file directly; does not launch QElectroTech.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "folio": {
+      "type": "integer",
+      "description": "folio number counted from 1"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "text",
+       "shape",
+       "image",
+       "table",
+       "element_text"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  },
+  {
+   "name": "qet_elements",
+   "description": "List placed elements with uuid, type, position, label and their elementInformations bag. Optionally filter by folio or by element name substring.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "folio": {
+      "type": "integer",
+      "description": "1-based folio number"
+     },
+     "name_contains": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer",
+      "default": 200
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  },
+  {
+   "name": "qet_conductors",
+   "description": "List conductors with their documentation fields (num, formula, cable, bus, function, colour, section). Set attribute+non_empty to find only conductors that carry a value for one attribute.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "folio": {
+      "type": "integer",
+      "description": "folio number counted from 1, as qet_elements and the application show it"
+     },
+     "attribute": {
+      "type": "string",
+      "description": "an XML attribute of <conductor>, e.g. cable"
+     },
+     "non_empty": {
+      "type": "boolean",
+      "default": false
+     },
+     "limit": {
+      "type": "integer",
+      "default": 200
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  },
+  {
+   "name": "qet_diff",
+   "description": "Structurally diff two .qet files: which elements moved and by what delta, which were rotated (orientation in quarter turns, 0-3), which were added, removed or relabelled, and which conductor fields changed; also folio fields, texts, shapes, pictures, tables, symbol text fields and terminal strips. Items are matched by their uuid when every one of a kind has one (each section says so in \"keyed_by\"), otherwise by position or ends. Use this to verify what an edit actually did, rather than reading a screenshot.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "before": {
+      "type": "string"
+     },
+     "after": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "before",
+     "after"
+    ]
+   }
+  },
+  {
+   "name": "qet_scan",
+   "description": "Sweep every .qet and .qetz in a directory and count how many nodes of a given tag carry a non-empty attribute, with the distinct values found. For corpus questions such as how many conductors in the shipped examples have a cable value. Each .qetz is read through QElectroTech, which can take minutes for a big project: only the first max_qetz are read.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "directory": {
+      "type": "string"
+     },
+     "tag": {
+      "type": "string",
+      "default": "conductor"
+     },
+     "attribute": {
+      "type": "string",
+      "default": "cable"
+     },
+     "recursive": {
+      "type": "boolean",
+      "default": true
+     },
+     "max_qetz": {
+      "type": "integer",
+      "default": 20
+     }
+    },
+    "required": [
+     "directory"
+    ]
+   }
+  },
+  {
+   "name": "qet_element_info",
+   "description": "Introspect a .elmt element definition: translated names, terminals, which dynamic-text info fields it carries, and a count of its drawing parts.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "path to a .elmt file"
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  },
+  {
+   "name": "qet_export",
+   "description": "Run a QElectroTech export headlessly (pdf, png, svg, dxf, bom, cables, wires, wiring, nets, links, info). Launches the binary in an isolated sandbox so it cannot be captured by, or capture, a running QElectroTech.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "project": {
+      "type": "string"
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "bom",
+       "cables",
+       "dxf",
+       "info",
+       "links",
+       "nets",
+       "pdf",
+       "png",
+       "svg",
+       "wires",
+       "wiring"
+      ]
+     },
+     "output": {
+      "type": "string"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "default": false,
+      "description": "replace \"output\" if it already exists; without this an existing file is never clobbered"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     },
+     "reproducible": {
+      "type": "boolean",
+      "default": false,
+      "description": "pdf: write the same bytes for the same project in every run, so two exports can be compared byte for byte. Sets SOURCE_DATE_EPOCH; the result's \"reproducible\" says whether this QElectroTech honoured it"
+     },
+     "source_date_epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "with reproducible: the date the PDF carries, in seconds since 1970 UTC. Default: this server's own SOURCE_DATE_EPOCH, else 0"
+     },
+     "no_slaves": {
+      "type": "boolean",
+      "default": false,
+      "description": "bom: leave out the contact blocks (slave elements), which otherwise get a row of their own with their master's label"
+     },
+     "no_junctions": {
+      "type": "boolean",
+      "default": false,
+      "description": "bom: leave out the junctions: terminal-type elements with no label, designation, manufacturer or manufacturer reference"
+     }
+    },
+    "required": [
+     "project",
+     "format",
+     "output"
+    ]
+   }
+  },
+  {
+   "name": "qet_edit",
+   "description": "Edit a project through QElectroTech's own scripting API and report what actually changed. Places, moves, rotates, labels and deletes elements, wires two terminals together, and adds folios -- each through the same undo command the GUI uses, so the result is undoable and reaches the project database. Writes a new file, never the input, and returns a qet_diff of the two. Needs a build whose scripting API carries the drawing verbs; says so plainly if it does not.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "project": {
+      "type": "string",
+      "description": "the .qet to start from; not modified"
+     },
+     "output": {
+      "type": "string",
+      "description": "where to write the edited project"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "default": false,
+      "description": "replace \"output\" if it already exists; without this an existing file is never clobbered"
+     },
+     "operations": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Operations applied in order. Each is an object with \"op\" and that op's arguments. Ops: add_autonum, add_cable, add_conductor, add_element, add_element_text, add_folio, add_image, add_location_frame, add_path, add_pdf_page, add_plc_io, add_polygon, add_shape, add_table, add_terminal_strip, add_text, add_text_table, add_to_strip, align_elements, align_terminal, assign_element_autonum, assign_element_number, bridge_terminals, delete_conductor, delete_element, delete_element_text, delete_image, delete_shape, delete_table, delete_text, distribute_elements, duplicate_elements, element_geometry, embed_title_block_template, free_element_numbers, group_terminals, insert_folio, link_elements, link_plc_io, mirror_element, move_conductor_segment, move_element, number_element, place_element, place_element_texts, redo, remove_autonum, remove_folio, remove_plc_io, remove_terminal_strip, rename_autonum, rename_location, rename_plant, renumber_element_autonum, rotate_element, rotate_image, rotate_text, route_conductor, route_conductors, scale_image, search_and_replace, set_conductor, set_conductor_default, set_conductor_path, set_element_text, set_folio, set_folio_border, set_folio_title, set_info, set_label, set_plc_io, set_position, set_project_title, set_shape, set_shape_closed, set_shape_path_nodes, set_shape_polygon, set_table_position, set_text, set_text_color, set_title_block_template, sort_terminal_strip, undo, unlink_element, use_conductor_autonum, use_element_autonum. Lining symbols up, so wires come out straight: a wire is straight only when its two terminals are exactly in line. place_element (folio, path, terminal, next_to, next_to_terminal, optional side below|above|right|left -- default the way next_to_terminal faces -- gap, 40 px terminal to terminal, and angle, a rotation applied first, as for a ladder rung) adds a symbol with its terminal in line with next_to's, and notes when that terminal faces the wrong way; align_terminal (folio, element, terminal, to, to_terminal) moves a placed symbol across so the two are in line; align_elements (folio, elements, edge left|center|right|top|middle|bottom, optional to) lines up their boxes, as Edit > Align does; distribute_elements (folio, elements, axis horizontal|vertical, optional pitch) spaces their origins evenly, or pitch apart. place_element and align_terminal need a build with qet.terminalPosition(). Give an op an \"id\" to name what it produced, then refer to it later as \"$id\" -- that is how an element placed by add_element gets wired by add_conductor, and how a folio made by add_folio is addressed. A \"folio\" given as a number is an index counted from 0: the folio qet_elements and qet_project_info call 1 is \"folio\": 0 here. A folio can be given as its uuid instead (qet_project_info lists them), which still names the same folio after an earlier op adds or removes one; so does the \"$id\" of an add_folio or insert_folio. A terminal (\"terminal\", \"from_terminal\", \"to_terminal\") is given by its index -- qet_element_info lists terminals in index order, top to bottom then left to right -- or by its uuid, which qet_element_info also lists and which, unlike the index, tells apart two terminals at the same point; a terminal uuid names a terminal of the op's own element (for add_conductor, of that end's element). set_conductor addresses a conductor as the one on a given terminal and applies the change to its whole electrical potential, so name a terminal carrying exactly one conductor, or give \"conductor\": its uuid from qet_conductors in place of \"element\" + \"terminal\" (set_conductor, move_conductor_segment and delete_conductor all accept it; it needs one of the conductor's two terminals to carry only it, and a conductor qet_conductors lists with an empty uuid has none to give). A uuid names one wire, but set_conductor still changes its whole potential, as it does by terminal, unless \"scope\" is \"wire\" (default \"potential\"): then only the wire named changes, e.g. to hide the number (\"displaytext\": \"false\") on all but one wire of a potential, and its uuid works at a shared terminal too. qet_continuity reports a potential whose wires differ in number, colour, section or function. set_conductor's \"property\" is one of num, formula, function, bus, cable, tension_protocol, conductor_color, conductor_section, color, text_color, color2, bicolor, style, dash-size, condsize, numsize, displaytext. move_conductor_segment reroutes the drawn path itself rather than a property of the potential -- addressed the same way (a terminal carrying exactly one conductor), plus a segment index into that conductor's own path. A segment only moves perpendicular to its own direction, the same as dragging its handle in the GUI: dx moves a vertical segment, dy moves a horizontal one, the other of the pair is silently ignored, and the two segments touching a terminal are static (refused, no handle exists on them either). There is no query op to list segments or their indexes first -- a freshly auto-routed conductor between two terminals is a static segment, one or two movable ones, then a static segment, in that order from the first terminal; call with a guessed index and read \"succeeded\" to check it landed on a movable one. add_conductor takes an optional \"route\": \"avoid\" to redraw the new wire around the symbols in its way instead of QElectroTech's default two or three straight segments; route_conductor does the same to an existing conductor (addressed like move_conductor_segment, or by \"conductor\") and returns \"routed\" or \"no-route\". set_conductor_path gives the conductor joining two terminals (\"from\", \"from_terminal\", \"to\", \"to_terminal\") the path through \"corners\" (\"x,y;x,y\", scene coordinates, from \"from\"); corners that do not make horizontal and vertical segments leave the path as it was, with a note. Where no route exists the wire keeps its path and the op's note says so -- not a failure. Route after placing everything: moving a symbol later stretches the routed path, it does not reroute it. link_elements takes a folio for each end, since a master and its slave are usually on different ones. delete_conductor removes only the conductor on the named terminal (which must carry exactly one). remove_folio shifts later folio indexes down. set_folio takes one of title, author, filename, plant, locmach, indexrev, folio, template, or \"custom\" in place of \"property\" and \"value\": an object of the title block's own fields, name to value ({\"checked\": \"AB\", \"rev1\": \"A\"}; lowercase letters, digits, - and _), which a template shows as %{checked}; null removes one, those not named stay. Auto-numbering: add_autonum defines a named context of kind conductor, element or folio from parts written \"type[:value[:increase]]\" (e.g. [\"string:W\", \"unit:1:1\"]); use_conductor_autonum then makes new conductors on a folio take their number from it, so define and select it BEFORE the add_conductor ops it should number. For elements, renumber_element_autonum numbers an element context's elements again (an element with a frozen label keeps its label, and nobody else gets it); free_element_numbers lists the numbers an element of an element context may be given by hand, assign_element_number gives it one of them (it keeps following the context, its counter moves past the number); assign_element_autonum makes one element follow a named element context (refused when it holds a formula, frozen label or follows another one, unless overwrite is true); rename_plant and rename_location rename a plant, or a location of a plant, in the whole project (folio title blocks, structure boxes, symbols, the defaults for new folios, wire counters) as one undo step; merge must say whether the new name may already exist (the two then become one), counters (rename_plant) which wire counters win when both plants have some: higher, new or old; read the places with qet_query on qet_locations. rename_autonum renames a context of any kind, what follows it (elements, or the folios of a conductor or folio context) keeps following it; remove_autonum refuses a context which elements (element kind) or folios (conductor and folio kinds) still follow. use_element_autonum selects the context and number_element applies it to one element AFTER it is placed (add_element does not number what it places); slaves and reports are refused, since they take their label from their master. Cables: add_cable (folio, designation -- empty for the next free name --, type, core_colors, length, x1, y1, x2, y2) draws a new cable's trunk line across the conductors between the two points, as the cable tool does: each crossed conductor, in order along the line, gets the next core and the colour core_colors lists at that place; a conductor another cable already holds makes the op fail. Returns the cable's uuid. Terminal strips: add_terminal_strip returns an index (name it \"$id\"); add_to_strip puts a terminal-type element on it, and refuses any other kind. group_terminals/bridge_terminals take \"indices\" (at least two) into that strip's real-terminal listing -- group merges onto whichever named position already has the most terminals, not necessarily the first index given; bridge refuses terminals that are not all at the same level. A group() call can fully reorder the listing, not just shift indices after it -- always re-list before addressing one by index again. sort_terminal_strip reorders it canonically. Images: add_image takes a file path (over 10 MB is refused) and returns an index; the pixels are embedded in the saved project. scale_image/rotate_image can change an image's sort index, so rely on the \"$id\" only until the next scale or rotate. add_pdf_page renders one page of a PDF file to an image and places it, through the same code path as the \"add image\" toolbar action's own PDF support: \"page\" is 1-based, \"dpi\" is the render resolution (the GUI dialog defaults to 150), and the result is an ordinary image afterwards -- scale_image, rotate_image and delete_image all apply to it same as any other. Only reachable in a build with the QtPdf module (Qt >= 6.4); some Qt6 distributions omit it, and the op is refused with a clear reason rather than being absent, so check the op's own \"succeeded\"/result rather than assuming a missing method. insert_folio puts a new folio at a position (0 = first, the folio count = last) and returns its index; element_geometry reads an element's x, y, rotation and the box it occupies (left/top/right/bottom) and reports it in the result -- use it to lay things out relative to each other across calls; undo/redo step QElectroTech's undo stack (consecutive edits to one property merge, so one undo can revert several) and fail if there is nothing to undo. search_and_replace finds and replaces a substring or (with \"regex\": true) a regular expression within one text field, across every folio, as a single undo step -- unlike doing the same with a read op and set_conductor/set_info/set_text in a loop, which would leave one undo entry per item touched. \"kind\" is element_info (\"field\" is an information key such as \"label\"), conductor (\"field\" is one of num, formula, function, bus, cable, tension_protocol, conductor_color, conductor_section, color, text_color, color2, bicolor, style, dash-size, condsize, numsize, displaytext -- replacing on one conductor of a potential updates the whole potential, the same as set_conductor always does) or text (independent texts; \"field\" is ignored). This is NOT QElectroTech's own \"Search and replace\" panel: that one is a batch overwrite-with-sentinel template built for picking items from a tree interactively, a poor fit for a script that can already say precisely which items it means. This does what the name says instead -- an actual substring/regex replace within each item's current value, touching only items where it is found. Returns the number of items changed; never matches an empty field. set_project_title renames the project. set_folio_border sets one of the folio frame's columns, column-width, display-columns, rows, row-height, display-rows (counts 1-99, sizes 1-1000, display-* true/false), or \"property\": \"preset\" with a sheet of paper as the value (a0-portrait, a0-landscape, a1-portrait, a1-landscape, a2-portrait, a2-landscape, a3-portrait, a3-landscape, a4-portrait, a4-landscape, a5-portrait, a5-landscape, letter-portrait, letter-landscape, legal-portrait, legal-landscape, tabloid-portrait, tabloid-landscape, ledger-portrait, ledger-landscape): it picks the column and row counts and whole-number sizes that fill that sheet best without going over it, allowing for the folio's own title block, as one undo step; the op's note says what it chose and the frame's size in points, which qet_export's pdf writes on that sheet exactly. set_conductor_default sets one of a folio's conductor defaults (Folio properties > Conductors): onetextperfolio (true/false, one wire number per potential on the folio) or any set_conductor property, which new conductors on that folio start from; \"folio\": -1 sets the project's defaults that each folio added later copies. Not on the undo stack. embed_title_block_template copies a template into the project from the common/company/custom collection that has it (the common one is that of an installed QElectroTech or AppImage; a build that was never installed has none, and there is no argument for it the way elements_dir is for elements). set_folio's \"template\" property then embeds-if-needed and applies it in one call; a template literally named \"default\" reads back as \"\" afterwards, since QElectroTech treats the two as the same thing. set_title_block_template puts a template of your own in the project: \"xml\" is the whole <titleblocktemplate name=\"...\">, its logos inside it (<logos><logo name type=\"svg\" storage=\"xml\"><svg>...), and replaces one of the same name; with \"folio\", that folio shows it, and set_folio's \"template\" gives it to others. Returns the name. duplicate_elements copies elements, with the conductors between them, to a position (the top-left of the copied group's bounding box; (0,0) keeps the source coordinates) on the same or another folio: \"elements\" is a list of uuids or \"$id\" references, and the result lists the copies in that same order, so \"$copies[0]\" is the copy of the first. Copies come without labels or wire numbers, as on a paste in the application. Symbol text fields (the label, terminal names, values drawn on a symbol): add_element_text (source text|info|composite; value is the string, an information key such as \"label\", or a formula; x/y are in the element's own coordinates) returns an index within that element; set_element_text takes text, source, info, composite, frame, size, x, y, rotation, width. A field bound with source \"info\" follows set_label/set_info. Indexes shift on delete. Texts, shapes and images: add_text takes optional \"size\" (points), \"bold\" (true/false; left out beside another of the three, not bold) and \"align\" (left, center, right: which part of the text x is, its left edge, middle or right edge). add_text/add_shape/add_image return an index you can name as \"$id\", and the other text/shape/image ops take it as \"index\". Indexes shift when one is added or deleted; \"index\" also accepts the item's uuid (from the project database's drawing_item_view, or a saved file), which does not. Shapes: line, rectangle, ellipse, polygon; set_shape takes color, fill, width, line-style, rotation (fill accepts a colour or \"none\"). add_shape's own \"polygon\" is always the degenerate two-point form (it shares add_shape's p1/p2 shape); add_polygon takes as many points as wanted instead, as [{\"x\":.., \"y\":..}, ...] in scene coordinates (at least 2), plus \"closed\"; set_shape_polygon replaces an existing one's points the same way. add_path places a curved shape -- a polygon's points plus, per node, an optional \"kind\" (corner, the default; smooth; or symmetric) and optional \"inHandle\"/\"outHandle\" bezier control points, the same model the pen tool and node-edit mode build; set_shape_path_nodes replaces an existing path's nodes. set_shape_closed opens or closes a polygon or path (a no-op on any other shape). set_shape_polygon/set_shape_path_nodes refuse a shape of the wrong kind -- a shape made by add_shape is never a valid target for either, and vice versa. A shape's index can shift on any edit that moves it, not only an add or delete: shapes are listed by current on-folio position, so changing one shape's points can reorder it relative to the others -- re-list before addressing one by index again if more than one is being edited in the same run, or address it by uuid. place_element_texts (folio, elements, where: top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right) puts each symbol's label and notes as one block at that point, as Edit > Place symbol texts does, in one undo step. set_table_position/delete_table take a table's index or its uuid, and set_element_text/delete_element_text a text field's index or its uuid (the field's own, looked up within the op's element) -- a uuid still names the right item after an earlier one is deleted. add_location_frame (folio, left, top, right, bottom, designation such as \"+CB\", optional description) draws the dash-dot frame round the symbols of one place, with the designation and the description under it inside its top-right corner, clear of the line. Give the frame room there: symbols are not checked. add_text_table (folio, x, y for its top-left corner, rows as a list of lists of strings, optional column_widths in px, row_height 20, header true) draws a ruled table with one text per cell; without column_widths each column fits its longest cell, and header puts a heavier rule under the first row. Example: {\"op\": \"add_text_table\", \"folio\": 0, \"x\": 40, \"y\": 60, \"rows\": [[\"Tag\", \"Part\"], [\"-Q1\", \"MCB 1P C10\"]]}. Both return the outer box (left, top, right, bottom), draw nothing if it is outside the drawing area or a text does not fit, and are several undo steps, one per shape, line style and text. Tables: add_table places a BOM/nomenclature or summary table (kind is \"nomenclature\" or \"summary\") built from a query against a project database view -- run qet.query() (the query op) against element_nomenclature_view or project_summary_view first to find one that returns real columns; an empty query is refused, since each query widget defaults to zero selected columns and produces a table with no rows. Returns an index you can name as \"$id\". Every new table lands at the same fixed (50, 50), so a folio getting more than one must reposition all but the first with set_table_position or they stack exactly on top of each other. delete_table removes one; indexes shift afterwards. PLC IO: a PLC master (elementData type Master, masterType PLC) carries an IO table -- add_plc_io appends a row (type is one of entree_digitale, sortie_digitale, entree_analogique, sortie_analogique, entree_universelle, sortie_universelle) and returns its index as \"$id\"; set_plc_io changes one field (type, address, function or comment) of an existing row; remove_plc_io deletes one and shifts the indexes after it. None of the three are undoable -- MasterPropertiesWidget's own PLC IO editor isn't either, since it manages PLC linking through the table rather than the ordinary link-tree undo path. link_plc_io is link_elements plus an io_index: it links a PLC slave onto one specific row of a PLC master's IO table (io_index into that table, from add_plc_io's return or a count of prior add_plc_io calls) rather than leaving which row unspecified the way a plain link_elements call would. If an op fails the rest are skipped, since they usually depend on it.",
+      "items": {
+       "type": "object"
+      }
+     },
+     "elements_dir": {
+      "type": "string",
+      "description": "the common elements collection, e.g. a checkout's elements/ directory. Required for \"common://\" paths: the sandboxed run has no settings of its own and would not find the collection otherwise. An absolute .elmt path works only for a file inside a collection: this one, the user's or the company's."
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     }
+    },
+    "required": [
+     "project",
+     "output",
+     "operations"
+    ]
+   }
+  },
+  {
+   "name": "qet_fluidsim_import",
+   "description": "Import FluidSIM 6 circuits (.circ; a folder gives one folio per circuit) as a new QElectroTech project. Every part is drawn anew with its own graphics after ISO 1219-1 / IEC 60617 (never the FluidSIM symbols), with the wires, the valve solenoid and relay contact links, the labels, the values FluidSIM shows and the GRAFCET charts. Returns the counts and what was not imported. Needs QET_ENABLE_SCRIPTING=1.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "circuit": {
+      "type": "string",
+      "description": "a FluidSIM circuit (.circ) or a folder of them"
+     },
+     "output": {
+      "type": "string",
+      "description": "the project to write (.qet)"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "default": false
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 600
+     }
+    },
+    "required": [
+     "circuit",
+     "output"
+    ]
+   }
+  },
+  {
+   "name": "qet_query",
+   "description": "Run a read-only SQL SELECT against the project's SQLite database and get rows back. Prefer the views (element_nomenclature_view, project_summary_view, wiring_list_view) over the raw tables. Omit sql to list what is queryable. Only SELECT and WITH are permitted -- QElectroTech enforces this itself, the same way it does for the custom-query box in its own interface.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "project": {
+      "type": "string",
+      "description": "the .qet to query; never modified"
+     },
+     "sql": {
+      "type": "string",
+      "description": "a single SELECT or WITH...SELECT. Omit to list the tables and views instead."
+     },
+     "elements_dir": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     }
+    },
+    "required": [
+     "project"
+    ]
+   }
+  },
+  {
+   "name": "qet_continuity",
+   "description": "Electrical continuity / ERC-style checks against the live Terminal/Conductor object graph, not a heuristic read of the XML (that is qet_check; the two are complementary). unconnected_terminal (info -- routine, not necessarily wrong) and potential_mismatch (error -- two conductors on the same electrical potential disagreeing on num/colour/section/function/bus/cable, which QElectroTech's own edits never produce, so it means hand-edited XML, a legacy file, or an external tool); and report_link_mismatch (warning -- a next_report/previous_report folio-jump pair whose conductors disagree, which CAN happen through ordinary use since linking two report elements never checks or syncs conductor properties -- reproduces qelectrotech/qelectrotech-source-mirror#974). Does NOT check pin electrical direction/power conflicts or No/Nc/Common contact shorts -- QElectroTech's terminal data model carries neither. One QElectroTech launch; read-only.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "project": {
+      "type": "string",
+      "description": "the .qet to check; never modified"
+     },
+     "folio": {
+      "type": "integer",
+      "description": "check one folio only; omit for the whole project. An index counted from 0, like qet_edit: the folio qet_elements calls 1 is 0 here. An index with no folio is refused, not reported clean. Each finding carries both \"folio\" (this index) and \"folio_number\" (counted from 1)."
+     },
+     "elements_dir": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     }
+    },
+    "required": [
+     "project"
+    ]
+   }
+  },
+  {
+   "name": "qet_project_new",
+   "description": "Create a new, empty project to start a schematic from: a title and any number of folios, written by QElectroTech itself and read back to check. qet_edit needs an existing project, and the shipped 'blank' example is not blank, so this is the way to begin from nothing. Refuses to overwrite unless told to.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "output": {
+      "type": "string",
+      "description": "where to write the new .qet"
+     },
+     "title": {
+      "type": "string",
+      "description": "the project title"
+     },
+     "folios": {
+      "description": "how many empty folios, or a list of folio titles",
+      "oneOf": [
+       {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 200
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      ],
+      "default": 1
+     },
+     "author": {
+      "type": "string",
+      "description": "set on every folio's title block"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "default": false
+     },
+     "elements_dir": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     }
+    },
+    "required": [
+     "output",
+     "title"
+    ]
+   }
+  },
+  {
+   "name": "qet_element_search",
+   "description": "Find a symbol in an element collection by name (any language, ignoring case and accents), link type, kind or terminal count. Results carry a path that qet_edit's add_element takes directly: custom:// in the user collection, company:// in the company one, common:// in any other directory, which needs that directory as qet_edit's elements_dir. Also the terminal names in add_conductor's index order (top-to-bottom, then left-to-right; not file order). Indexes the collection on first use and re-indexes when it changes, so a symbol written by qet_element_build is found at once.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "directory": {
+      "type": "string",
+      "description": "the collection root, e.g. a checkout's elements/ directory"
+     },
+     "query": {
+      "type": "string",
+      "description": "words to find; every word must match some name, the path or the kind (one or two letters, such as NC, only as a whole word). NO/NC, N/O, NF and \"normally open/closed\" are the same"
+     },
+     "link_type": {
+      "type": "string",
+      "enum": [
+       "simple",
+       "thumbnail",
+       "master",
+       "slave",
+       "terminal",
+       "next_report",
+       "previous_report"
+      ]
+     },
+     "kind": {
+      "type": "string",
+      "description": "the element's type information, e.g. coil, protection"
+     },
+     "min_terminals": {
+      "type": "integer"
+     },
+     "max_terminals": {
+      "type": "integer"
+     },
+     "limit": {
+      "type": "integer",
+      "default": 25
+     }
+    },
+    "required": [
+     "directory"
+    ]
+   }
+  },
+  {
+   "name": "qet_check",
+   "description": "Run design-rule checks over a project and report findings by severity: duplicate master labels (error), duplicate simple labels and unlabelled masters (warning), unnumbered conductors, empty folios and masters missing a manufacturer reference (info). One QElectroTech launch; read-only. These are heuristics tuned against QElectroTech's shipped examples, not standards -- each finding carries a note saying how far to trust it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "project": {
+      "type": "string"
+     },
+     "checks": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "crowded_terminals",
+        "duplicate_master_labels",
+        "duplicate_simple_labels",
+        "empty_folios",
+        "masters_without_manufacturer_reference",
+        "reports_with_several_wires",
+        "unlabelled_masters",
+        "unnumbered_conductors"
+       ]
+      },
+      "description": "which checks to run; omit for all"
+     },
+     "sample": {
+      "type": "integer",
+      "default": 10,
+      "description": "how many offending rows to return per check"
+     },
+     "elements_dir": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     }
+    },
+    "required": [
+     "project"
+    ]
+   }
+  },
+  {
+   "name": "qet_layout_check",
+   "description": "Score how well a drawing reads, 0-100, and list what spoils it: wires that jog because two symbols are a few pixels out of line (avoidable_bend), wires with more bends than needed, wires running through a symbol, overlapping symbols, symbols off the 10 px grid, crossings, two of the same symbol side by side but a few pixels out of line, symbol texts far from their symbol or on another side than its label, and what a drawing office would send back: anything within 10 px of the frame or in the title block (margin), texts (symbol, wire and cable texts) on texts, symbols' drawn lines, wires or frame lines (text_overlap), wires a few pixels apart that print as one (parallel_wires), symbols from libraries drawn at different scales (symbol_scale), devices with a tag but no description (missing_function), and wires showing the placeholder \"_\". \"fixes\" is the list of move_element operations that removes the jogs, off-grid symbols and crooked rows, one move per symbol, planned together: pass the whole list to one qet_edit call (folio counted from 0, as qet_edit counts; findings report \"folio\" counted from 1). Run it after drawing, apply \"fixes\", run it again. Fixes are tried on a temporary copy first: one that lowered the score is taken out (\"fix_dropped\"; planned moves a folio at a time, a finding's move with its folio's); one not tried (past verify_limit or verify_seconds, or its try failed) is marked \"fix_unverified\"; \"fixes_verified\" counts them. Read-only, nothing is saved; one QElectroTech launch, plus two per fix tried: each finding's own fix (up to verify_limit) first, then \"fixes\" once, and once a folio when that is worse; two more for a file with shapes saved without a uuid (verify_fixes false skips them all).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "project": {
+      "type": "string"
+     },
+     "folio": {
+      "type": "integer",
+      "description": "only this folio, counted from 1; omit for all"
+     },
+     "style": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "iec",
+       "nfpa"
+      ],
+      "default": "auto",
+      "description": "iec: current paths are columns, wires mostly vertical. nfpa: ladder rungs are rows, wires mostly horizontal. auto: from the drawing"
+     },
+     "max_shift": {
+      "type": "number",
+      "default": 40,
+      "description": "the largest move, in pixels, an avoidable_bend fix may suggest; a bigger jog is taken as intended"
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50,
+      "description": "how many findings to return; the summary counts them all"
+     },
+     "elements_dir": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     },
+     "verify_fixes": {
+      "type": "boolean",
+      "default": true,
+      "description": "try each fix on a temporary copy and drop those that lower the score"
+     },
+     "verify_limit": {
+      "type": "integer",
+      "default": 8,
+      "description": "the most findings' fixes to try; later ones are marked fix_unverified"
+     },
+     "verify_seconds": {
+      "type": "number",
+      "default": 60,
+      "description": "stop trying findings' own fixes after this long; the rest are marked fix_unverified. The planned moves (\"fixes\") are always tried as a whole; sorting out which folios' make it worse stops here too, and folios left untried lose theirs; verify_fixes=false skips all tries"
+     }
+    },
+    "required": [
+     "project"
+    ]
+   }
+  },
+  {
+   "name": "qet_element_build",
+   "description": "Write a .elmt element definition: named in one or more languages, drawn from lines, rectangles, ellipses, circles, arcs, polygons and text, with terminals to wire it by. Computes the width/height/hotspot header so the declared box contains the drawing, validates every part against the schema the shipped collection uses, and reads the result back. Writes the file directly; does not launch QElectroTech.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "output": {
+      "type": "string",
+      "description": "path to write, ending .elmt"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "default": false,
+      "description": "replace \"output\" if it already exists; without this an existing file is never clobbered"
+     },
+     "names": {
+      "type": "object",
+      "description": "translated names by language code, e.g. {\"en\": \"Coil\", \"fr\": \"Bobine\"}. French is QElectroTech's source language; give it if you can."
+     },
+     "parts": {
+      "type": "array",
+      "description": "the drawing. Each part is {\"type\": ...} plus its own keys: line x1,y1,x2,y2; rect/ellipse/arc x,y,width,height (arc also start,angle); circle x,y,diameter; polygon points:[[x,y],...] and closed; text x,y,text with optional size, rotation, color. Any part may carry style and antialias, and a uuid to name it by; parts without one get a new uuid, returned in part_uuids. Coordinates are the element's own, with (0,0) at its origin.",
+      "items": {
+       "type": "object"
+      }
+     },
+     "terminals": {
+      "type": "array",
+      "description": "where conductors attach: {\"x\",\"y\",\"orientation\"} with orientation n, s, e or w, plus an optional name such as \"A1\". Their order here is the order qet_edit indexes terminals by position, not by this order: top to bottom, then left to right. qet_element_build returns the resulting index order.",
+      "items": {
+       "type": "object"
+      }
+     },
+     "link_type": {
+      "type": "string",
+      "enum": [
+       "simple",
+       "thumbnail",
+       "master",
+       "slave",
+       "terminal",
+       "next_report",
+       "previous_report"
+      ],
+      "description": "simple for an ordinary symbol, master/slave for a cross-referenced pair, thumbnail for a drawing with no terminals"
+     },
+     "informations": {
+      "type": "object",
+      "description": "kindInformation entries, e.g. {\"type\": \"coil\"}"
+     },
+     "uuid": {
+      "type": "string",
+      "description": "reuse an existing uuid; omit to generate one"
+     }
+    },
+    "required": [
+     "output",
+     "names",
+     "parts"
+    ]
+   }
+  },
+  {
+   "name": "qet_script_api",
+   "description": "List every call a QElectroTech script can make (the global 'qet'), asked of the QElectroTech that will run it, plus the header format that turns a script into a button. Read this before writing a script for qet_script_install. One launch; needs QET_ENABLE_SCRIPTING=1.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 120
+     }
+    }
+   }
+  },
+  {
+   "name": "qet_script_test",
+   "description": "Run a script's text on a COPY of a project and return what it would change (a qet_diff), what it logged, and any error with its line. The project is never modified. Headless there is no folio on screen: qet.currentFolio() is the first folio. Also says if the header would get no button. Needs QET_ENABLE_SCRIPTING=1.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "project": {
+      "type": "string",
+      "description": "the .qet to try it on; never modified"
+     },
+     "source": {
+      "type": "string",
+      "description": "the script's full text"
+     },
+     "elements_dir": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     }
+    },
+    "required": [
+     "project",
+     "source"
+    ]
+   }
+  },
+  {
+   "name": "qet_script_install",
+   "description": "Store a script so QElectroTech shows it as a button with an icon: Projet > Scripts, the Scripts toolbar, command search and the shortcut bar. A running QElectroTech picks it up without a restart. The text must start with a // ==QETScript== header (see qet_script_api); the file is <id>.js in the user's scripts folder, which this server chooses. Give 'icon_svg' to store an icon as <id>.svg (the header must then say '// @icon <id>.svg'). Give 'test_project' to run qet_script_test first and store nothing if it fails -- recommended. Does not run the script: the user clicks it. Needs QET_ENABLE_SCRIPTING=1.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "file name without .js: a-z, 0-9, '-', '_'"
+     },
+     "source": {
+      "type": "string",
+      "description": "the script's full text, header first"
+     },
+     "icon_svg": {
+      "type": "string",
+      "description": "optional SVG for the button, stored as <id>.svg"
+     },
+     "overwrite": {
+      "type": "boolean",
+      "default": false
+     },
+     "test_project": {
+      "type": "string",
+      "description": "optional .qet to test on first; never modified"
+     },
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable for the test; leave it out to use the one this server is configured with"
+     },
+     "elements_dir": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     }
+    },
+    "required": [
+     "id",
+     "source"
+    ]
+   }
+  },
+  {
+   "name": "qet_script_list",
+   "description": "List the stored scripts QElectroTech shows as buttons: each one's id, name, icon, tooltip, shortcut and context, and the files it ignores with the reason. Reads files only.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "qet_script_read",
+   "description": "The text (and stored SVG icon, if any) of one stored script, to change it and store it again with qet_script_install overwrite=true.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "qet_script_remove",
+   "description": "Delete a stored script, and its icon if no other script uses it; its button goes from a running QElectroTech. Needs QET_ENABLE_SCRIPTING=1.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "qet_live_status",
+   "description": "LIVE MODE. Ask the QElectroTech the user has open what is on screen: the project, the folio shown (index and title), the selected elements, the last undo step, the stored scripts, and \"projects\": every project open in the window (index, title, file, folios, unsaved changes, which is current). Works only if the user switched live mode on in QElectroTech and accepted its warning at this start; the error says which step is missing. Changes nothing.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "qet_live_run_script",
+   "description": "LIVE MODE. Run script text on the project the user has open, in front of them, as one undo step named after 'name'. qet.currentFolio() is the folio on screen. Returns what the script logged, its error with the line if it threw, and the undo step (empty if nothing changed). Try a new script with qet_script_test on a copy first when you can. Needs QET_ENABLE_SCRIPTING=1 and live mode on in QElectroTech.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "source": {
+      "type": "string",
+      "description": "the script's text"
+     },
+     "name": {
+      "type": "string",
+      "description": "what the user sees in the undo step"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 300,
+      "description": "seconds; the user may be reading the script before saying yes"
+     }
+    },
+    "required": [
+     "source"
+    ]
+   }
+  },
+  {
+   "name": "qet_live_run_stored",
+   "description": "LIVE MODE. Press a stored script's button (see qet_script_list) in the QElectroTech the user has open: one undo step. Needs QET_ENABLE_SCRIPTING=1 and live mode on in QElectroTech.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 60
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "qet_live_command",
+   "description": "LIVE MODE. Trigger one editor command in the QElectroTech the user has open, by id. Only commands that open no dialog are allowed: diagrameditor.select_all, select_nothing, select_invert, select_all_conductors, select_all_text_fields, zoom_in, zoom_out, zoom_content, zoom_fit, zoom_reset, rotate_selection, rotate_texts, snap_selection_to_grid, group_selection, ungroup_selection, conductor_reset (all prefixed diagrameditor.). Anything else -- saving, deleting, exporting -- is refused; use a script for edits.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ]
+   }
+  },
+  {
+   "name": "qet_live_show_folio",
+   "description": "LIVE MODE. Show another folio of the open project (index from 0), so qet.currentFolio() and qet_live_screenshot follow it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "folio": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "folio"
+    ]
+   }
+  },
+  {
+   "name": "qet_live_new_project",
+   "description": "LIVE MODE. Create a new project in the QElectroTech the user has open, as File > New does (this installation's new-folio defaults), and make it the current project: every following qet_live_* call works on it. Optional title, number of empty folios (pages, 1-100) and an absolute path to save it to at once -- never over an existing file. Then, in qet_live_run_script: qet.addFolio() / qet.insertFolio(i) add pages, qet.setFolioTitle(i, text) names them, and qet.linkElements(folioA, a, folioB, b) links across pages -- a going folio report arrow to a coming one, or a coil to its contacts on another page.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string",
+      "description": "the project's title"
+     },
+     "folios": {
+      "type": "integer",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 100
+     },
+     "path": {
+      "type": "string",
+      "description": "absolute .qet path to save to now; must not exist"
+     }
+    }
+   }
+  },
+  {
+   "name": "qet_live_open_project",
+   "description": "LIVE MODE. Open a saved project (.qet, absolute path) in the QElectroTech the user has open and make it current, as File > Open does but with no dialog; errors come back as text. A project already open is only made current. Every following qet_live_* call works on it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "absolute .qet path"
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  },
+  {
+   "name": "qet_live_switch_project",
+   "description": "LIVE MODE. Make another project that is already open the current one, by its index in qet_live_status's \"projects\" or by its file path. Every following qet_live_* call works on it. Changes no project.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "index": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "path": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "qet_live_save_project",
+   "description": "LIVE MODE. Save the current project to its own file, or with 'path' save it as a new file (absolute; never over an existing file), which then becomes its file.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "qet_live_close_project",
+   "description": "LIVE MODE. Close an open project (the current one, or 'index' from qet_live_status's \"projects\") -- only when it has no unsaved changes: closing never discards work, so save it first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "index": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "qet_live_print",
+   "description": "LIVE MODE. Print folios of the current project without the print dialog: 'folios' is \"all\" (default), \"current\" or a list of indexes from 0; 'printer' names a printer, else the computer's default printer. QElectroTech always asks the user before printing (paper cannot be taken back); \"refused by the user\" means they said no. 'output_file' (absolute .pdf, must not exist) prints to a PDF file instead, with no question.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "folios": {
+      "oneOf": [
+       {
+        "type": "string",
+        "enum": [
+         "all",
+         "current"
+        ]
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      ]
+     },
+     "printer": {
+      "type": "string"
+     },
+     "output_file": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "qet_live_changes",
+   "description": "LIVE MODE. The current project's undo history: each step's name, whether the assistant or the user made it, and whether it is undone; 'since' (a step index from an earlier answer, e.g. its \"now\") keeps only the later steps -- what changed since then. Changes nothing.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "since": {
+      "type": "integer",
+      "minimum": -1
+     }
+    }
+   }
+  },
+  {
+   "name": "qet_live_layout_check",
+   "description": "LIVE MODE. qet_layout_check on the drawing the user has open, as on screen (unsaved changes included), without saving it: straight wires, symbols in line and on the grid, overlaps, and the house-style rules -- labels over wires, 4-way junction dots, side branches out of line -- and the same symbols side by side out of line, texts far from their symbol or apart from its label. Run it before saying a drawing is finished. 'folio': \"current\" (default), \"all\" or a number from 1. Apply \"fixes\" with qet_live_run_script (qet.moveElement), not qet_edit. Changes nothing.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "folio": {
+      "oneOf": [
+       {
+        "type": "string",
+        "enum": [
+         "current",
+         "all"
+        ]
+       },
+       {
+        "type": "integer",
+        "minimum": 1
+       }
+      ]
+     },
+     "style": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "iec",
+       "nfpa"
+      ]
+     },
+     "max_shift": {
+      "type": "number",
+      "default": 40
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     },
+     "elements_dir": {
+      "type": "string"
+     },
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable that runs the check; leave it out to use this server's"
+     }
+    }
+   }
+  },
+  {
+   "name": "qet_live_undo_last",
+   "description": "LIVE MODE. Undo the newest step in the open project, only if the assistant made it (its name starts \"Assistant :\"); the user's own steps are never undone this way.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "qet_live_screenshot",
+   "description": "LIVE MODE. An image of the folio on screen in the user's QElectroTech, as they see it. Changes nothing.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "qet_about",
+   "description": "Start here. What QElectroTech last wrote about itself in qet-assistant.json: version, every folder (data, settings, scripts, element and title block collections), which features are on (scripting, live mode), every call a script can make, the stored scripts and the ones refused with why, whether a live session is open, and house_style -- this installation's own drawing conventions, in the user's words, if they set any (qet.setHouseStyle()); null if not. Read house_style and follow it, the same as any explicit instruction, before placing or wiring anything; if it is null, read qet_drawing_guide instead, before the first add_element. Reads one file; changes nothing.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "qet_drawing_guide",
+   "description": "How to draw a schematic a drawing office would accept: the default standard (IEC 60617 / IEC 61082-1 / ISO 7200) as a checklist plus numbers. Read it before the first add_element when qet_about shows no house_style; a house style, then the project's existing sheets, always win over it. Sections: Checklist, Numbers, Sheet, Rails, Symbols, Tags, Wires (colour tables per region), Field wiring, Notes page, Title block, Finish. Reads one file; does not launch QElectroTech.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "section": {
+      "type": "string",
+      "description": "one section by name, e.g. \"Wires\"; leave it out for the whole guide"
+     }
+    }
+   }
+  },
+  {
+   "name": "qet_recording_list",
+   "description": "Macro recordings the user made in QElectroTech (Projet > Scripts > Enregistrer une macro), newest first: id, name, steps, project. Reads files; changes nothing.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "qet_recording_read",
+   "description": "One macro recording as structured changes: each step (its name in QElectroTech's undo history, the folio, what was selected, and what changed on the folio), and the overall change from before to after. Read this to write a script that repeats what the user did, in general.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "qet_recording_check",
+   "description": "Check a script against a recording: run it on a copy of the project as it was when recording started -- the same folio on screen, the same selection -- and compare the result with the project as it was when recording stopped. 'matches' true means the script does what the user did; otherwise 'difference_from_recording' says what is off. Needs QET_ENABLE_SCRIPTING=1.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "binary": {
+      "type": "string",
+      "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"
+     },
+     "id": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string",
+      "description": "the script's text"
+     },
+     "elements_dir": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "default": 180
+     }
+    },
+    "required": [
+     "id",
+     "source"
+    ]
+   }
+  },
+  {
+   "name": "qet_recording_remove",
+   "description": "Delete one macro recording. Needs QET_ENABLE_SCRIPTING=1.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  }
+ ]
+}
