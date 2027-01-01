@@ -208,6 +208,22 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(of(plug), QStringLiteral("X3"));
 		}
 
+			/// A part with a frozen label keeps that of its device, drawn or not
+		void frozenPartsHoldTheirDevice()
+		{
+			Diagram *one = folio();
+			auto at = [&, x = 0](const char *label) mutable {
+				return symbol(one, QStringLiteral("simple"), QLatin1String(label), {qreal(x += 50), 100});
+			};
+			Element *pin = at("X1:3"), *plug = at("X5"), *its_pin = at("X5:3");
+			pin->freezeLabel(true);
+			Element *relay = at("K7"), *other = at("K9"), *part = at("K9.1");
+			part->freezeLabel(true);
+			renumber();
+			QCOMPARE(QStringList({of(pin), of(plug), of(its_pin)}), QStringList({"X1:3", "X2", "X2:3"}));
+			QCOMPARE(QStringList({of(relay), of(other), of(part)}), QStringList({"K1", "K9", "K9.1"}));
+		}
+
 			/// In the Numbering menu only with the setting; its windows
 			/// number the project
 		void theMenuEntry()

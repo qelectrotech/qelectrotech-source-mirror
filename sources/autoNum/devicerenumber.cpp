@@ -148,15 +148,33 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 		QString id, device, rest;
 	};
 	QList<Part> parts;
-	const auto partOf = [&devices](const QString &id, const Device &device) {
-		const QString label = withoutSign(labelOf(device.first));
+	const auto cutOf = [](const QString &label) {
 		const int colon = int(label.lastIndexOf(QLatin1Char(':')));
-		const int cut = colon >= 0 ? colon : int(label.lastIndexOf(QLatin1Char('.')));
+		return colon >= 0 ? colon : int(label.lastIndexOf(QLatin1Char('.')));
+	};
+	const auto partOf = [&devices, &cutOf](const QString &id, const Device &device) {
+		const QString label = withoutSign(labelOf(device.first));
+		const int cut = cutOf(label);
 		if (cut <= 0) return Part();
 		const QString whole = device.place + QLatin1Char('-') + label.left(cut);
-		return colon >= 0 || devices.contains(whole)
+		return label.at(cut) == QLatin1Char(':') || devices.contains(whole)
 				? Part{id, whole, label.mid(cut)} : Part();
 	};
+		// A part that keeps its label keeps that of its device, and a
+		// device that is not drawn has its label from its parts
+	QSet<QString> held;
+	for (const Device &device : std::as_const(devices)) {
+		const bool stays = std::any_of(device.symbols.cbegin(), device.symbols.cend(),
+				[](const Element *e) {return e->isFreezeLabel() || hasFormula(e);});
+		QString label = withoutSign(labelOf(device.first));
+		for (int cut = cutOf(label) ; cut > 0 ; cut = cutOf(label)) {
+			label.truncate(cut);
+			const QString whole = device.place + QLatin1Char('-') + label;
+			if (stays) held << whole;
+			else if (!devices.contains(whole)) kept << whole;
+		}
+	}
+	kept.unite(held);
 	for (auto it = devices.begin() ; it != devices.end() ; ++it) {
 		Device &device = it.value();
 		const auto any = [&device](auto has) {
@@ -164,7 +182,7 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 		};
 		const auto match = numbered.match(withoutSign(labelOf(device.first)));
 		QList<Element *> *left = nullptr;
-		if (any([](const Element *e) {return e->isFreezeLabel();}))
+		if (held.contains(it.key()) || any([](const Element *e) {return e->isFreezeLabel();}))
 			left = &plan.frozen;
 		else if (any(hasFormula))
 			left = &plan.followed;
@@ -176,8 +194,6 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 				parts << part;
 				continue;
 			}
-				// Its device is not drawn, and its label not free
-			kept << part.device;
 			left = &plan.unnumbered;
 		}
 		else if (!match.hasMatch() || match.captured(1).isEmpty())
