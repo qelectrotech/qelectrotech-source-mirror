@@ -85,6 +85,12 @@ class LiveCheck : public QObject
 		void setListsUnfinished(bool list);
 			/// What is still to do, by check
 		const QVector<News> &unfinished() const {return m_unfinished;}
+			/// How many things @p finding stands for: the symbols of a
+			/// device and the terminals of a strip are one finding
+		static int countOf(const ProjectCheck::Finding &finding)
+		{
+			return finding.each_place ? qMax(1, int(finding.places.size())) : 1;
+		}
 			/// How long after the last edit a pass starts, in ms
 		void setQuietTime(int ms) {m_quiet_time = ms;}
 
