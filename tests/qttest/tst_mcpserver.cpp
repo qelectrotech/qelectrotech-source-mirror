@@ -854,7 +854,7 @@ JSON.parse(cases).map(function (c, i) {
 			write(folder + "/in.qet",
 					"<project><conductor cable='W1'/></project>");
 			write(m_ws + "-other/out.qet",
-					"<project><conductor cable='private'/></project>");
+					"<project><conductor cable='W-secret-9'/></project>");
 			QVERIFY(QFile::link(m_ws + "-other/out.qet", folder + "/link.qet"));
 			McpServer s = server();
 			const QJsonObject r = call(s, "qet_scan",
@@ -862,7 +862,7 @@ JSON.parse(cases).map(function (c, i) {
 						folder }});
 			QCOMPARE(answer(r)["non_empty"].toInt(), 1);
 			QVERIFY(text(r).contains("leads out"));
-			QVERIFY(!text(r).contains("private"));
+			QVERIFY(!text(r).contains("W-secret-9"));
 			// A link to itself leads nowhere, and hides nothing else
 			QVERIFY(QFile::link(folder + "/loop.qet", folder + "/loop.qet"));
 			QCOMPARE(answer(call(s, "qet_scan",
