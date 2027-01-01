@@ -38,6 +38,7 @@
 
 #include <QApplication>
 #include <QMap>
+#include <QSet>
 #include <QUndoStack>
 
 namespace
@@ -56,6 +57,8 @@ namespace
 		QVector<QSharedPointer<RealTerminal>> free_terminals;
 		QVector<QPair<QSharedPointer<RealTerminal>, TerminalStrip *>> placed_terminals;
 		QString name, plant, location;
+			//One of them, for stripAround()
+		Element *element = nullptr;
 	};
 
 		//An empty plant is saved and read back as "=" and an empty
@@ -127,10 +130,14 @@ namespace
 	 * The strip for a terminal being labelled: the name whatever its case
 	 * and sign, as the Label and part window counts its numbers. One that
 	 * holds terminals of another place only is another strip.
+	 * @param taken : for the import, which chooses the strips of all its
+	 * groups before it fills them: the ones chosen so far. A strip of
+	 * another plant or location is then none for the terminals it holds.
 	 * @return null when none has to exist yet.
 	 */
-	TerminalStrip *stripAround(TerminalElement *element, const QString &name,
-							   const QString &plant, const QString &location)
+	TerminalStrip *stripAround(Element *element, const QString &name,
+							   const QString &plant, const QString &location,
+							   const QSet<TerminalStrip *> *taken = nullptr)
 	{
 		const auto wanted_ = withoutSign(name, QLatin1Char('-'));
 		const auto here_ = DuplicateLabels::place(element);
@@ -155,13 +162,16 @@ namespace
 				}
 				(DuplicateLabels::place(terminal_->element()) == here_ ? holds_ : elsewhere_) = true;
 			}
-			if (!holds_ && elsewhere_ && (placeless_ || !same_)) {
+			if (taken && holds_ && !same_ && !placeless_
+				&& !(plant.isEmpty() && location.isEmpty())) {
 				continue;
 			}
-			if (!holds_ && !same_ && !placeless_ && !here_.isEmpty()) {
+				//One without terminals is taken by its own place, and once
+			if (!holds_ && (elsewhere_ || (taken && taken->contains(strip_))
+							|| !(same_ || placeless_ || here_.isEmpty()))) {
 				continue;
 			}
-			const int score_ = 1 + (same_ ? 4 : 0) + (holds_ ? 2 : 0)
+			const int score_ = 1 + (holds_ ? 4 : 0) + (same_ ? 2 : 0)
 					+ (strip_->name() == name ? 1 : 0);
 			if (score_ > best_score_) {
 				best_ = strip_;
@@ -401,7 +411,8 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		//Group every real terminal of the project, the free ones and
 		//the ones already in a strip alike
 	QMap<QString, StripGroup> groups_;
-	const auto collect_ = [&groups_](const QSharedPointer<RealTerminal> &real_,
+	const bool around_ = QetSettings::terminalsJoinStripOfLabel();
+	const auto collect_ = [&groups_, around_](const QSharedPointer<RealTerminal> &real_,
 									 TerminalStrip *current_)
 	{
 		if (!real_ || !real_->element()) {
@@ -409,6 +420,25 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		}
 		const auto name_ = stripNameForLabel(real_->label());
 		if (name_.isEmpty()) {
+			return;
+		}
+			//The terminals placed in the strip they are counted in stay there
+		if (around_) {
+			auto *element_ = real_->element();
+			auto &group_ = groups_[groupKey(withoutSign(name_, QLatin1Char('-')).toCaseFolded(),
+											DuplicateLabels::place(element_), QString())];
+			if (!group_.element) {
+				const auto box_place_ = StructureBoxItem::placeOf(element_);
+				group_.element = element_;
+				group_.name = name_;
+				group_.plant = normalizedPlant(box_place_.plant);
+				group_.location = normalizedLocation(box_place_.location);
+			}
+			if (current_) {
+				group_.placed_terminals.append({real_, current_});
+			} else {
+				group_.free_terminals.append(real_);
+			}
 			return;
 		}
 			//Where the terminal is, as its label shows it : its own plant
@@ -483,13 +513,19 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		TerminalStrip    *strip{nullptr};	//Target strip, null : to create
 	};
 	QVector<Plan> plans;
+	QSet<TerminalStrip *> taken_;
 
 	for (const auto &key_ : std::as_const(names_))
 	{
 		auto &group_ = groups_[key_];
 		Plan plan_;
 		plan_.group = &group_;
-		plan_.strip = stripOf(project, group_.name, group_.plant, group_.location);
+		plan_.strip = group_.element
+				? stripAround(group_.element, group_.name, group_.plant, group_.location, &taken_)
+				: stripOf(project, group_.name, group_.plant, group_.location);
+		if (plan_.strip) {
+			taken_.insert(plan_.strip);
+		}
 
 			//Free terminals always, placed ones only when the action
 			//is allowed to re-group them

@@ -1084,7 +1084,7 @@
              <string>Put a terminal in the strip its label names when it is placed</string>
             </property>
             <property name="toolTip">
-             <string>A terminal given the label X1:2 in the Label and part window goes at the end of the terminal strip X1, which is made when there is none. Unchecked, terminals are put in their strips in the terminal strip window.</string>
+             <string>A terminal given the label X1:2 in the Label and part window goes at the end of the terminal strip X1, which is made when there is none. Assigning and re-grouping the terminals then keep to the same strips. Unchecked, terminals are put in their strips in the terminal strip window.</string>
             </property>
            </widget>
           </item>
