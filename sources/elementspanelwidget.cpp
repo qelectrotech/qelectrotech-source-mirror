@@ -707,8 +707,6 @@ void ElementsPanelWidget::duplicateDiagram()
 			// The new folio and the terminals of the copy which go in their
 			// strips are one step: undone, the strips let go of them
 		const bool next_ids = QetSettings::copiesGetNextIds();
-		std::function<bool (const Conductor *)> kept_wire;
-		if (next_ids) kept_wire = CopiedIds::keptWires(project);
 		if (next_ids) project->undoStack()->beginMacro(tr("Duplicate a sheet"));
 		const auto end_step = qScopeGuard([project, next_ids]() {
 			if (next_ids) project->undoStack()->endMacro();
@@ -778,6 +776,9 @@ void ElementsPanelWidget::duplicateDiagram()
 			// The copies which get IDs of their own below, and the wires
 		QList<Element *> renumbered;
 		QList<Conductor *> copied_wires;
+		QSet<Conductor *> kept_wires;
+		if (next_ids)
+			kept_wires = CopiedIds::keptWires(project, new_diagram->conductors());
 		const auto follows_scheme = [&copy_schemes](Element *elmt) {
 			return std::any_of(copy_schemes.cbegin(), copy_schemes.cend(),
 							   [elmt](const QVector<Element *> &followers) {
@@ -922,7 +923,7 @@ void ElementsPanelWidget::duplicateDiagram()
 				// so a duplicated uuid fails and the wire silently disappears
 				// from the wiring list and the per-element wire count.
 				cond->newUuid();
-				const bool kept = kept_wire && kept_wire(cond);
+				const bool kept = kept_wires.contains(cond);
 				if (!kept) copied_wires << cond;
 
 				// Reset conductor labels when "erase-label-on-copy" is

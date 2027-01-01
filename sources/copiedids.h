@@ -19,8 +19,8 @@
 #define COPIEDIDS_H
 
 #include <QList>
+#include <QSet>
 
-#include <functional>
 
 class Conductor;
 class Diagram;
@@ -43,11 +43,11 @@ namespace CopiedIds
 		/// a label, not what names no device of its own (a contact, a
 		/// folio report, a footprint)
 	bool keepsInformation(const Element *element);
-		/// Tells the wires whose copy keeps its text, in a project which
-		/// numbers by a pattern: a name typed by hand (L1, +24V),
-		/// or none in a wire frozen without. Made once for all the copies,
-		/// and asked before their text is erased
-	std::function<bool (const Conductor *)> keptWires(QETProject *project);
+		/// Those of the copied @p wires which keep their text, in a project
+		/// which numbers by a pattern: a name typed by hand (L1, +24V), or
+		/// none where a wire is frozen without. To be asked before any text
+		/// is erased
+	QSet<Conductor *> keptWires(QETProject *project, const QList<Conductor *> &wires);
 	void renumber(Diagram *folio, QList<Element *> copies,
 				  const QList<Conductor *> &wires, QUndoCommand *parent);
 }

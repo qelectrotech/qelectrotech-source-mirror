@@ -388,13 +388,26 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			wire(net.at(1), net.at(2), QString());
 			for (Conductor *conductor : source->conductors())
 				if (conductor->properties().text.isEmpty()) conductor->setFreezeLabel(true);
+				//A net without any, as one wire of it is frozen so
+			net.clear();
+			for (int i = 0 ; i < 3 ; ++i)
+				net << symbol(source, QStringLiteral("terminal"), QStringLiteral("X3:%1").arg(i + 1), {100.0 * i, 500});
+			wire(net.at(0), net.at(1), QStringLiteral("none"));
+			wire(net.at(1), net.at(2), QString());
+			for (Conductor *conductor : source->conductors()) {
+				if (conductor->properties().text != QLatin1String("none")) continue;
+				ConductorProperties properties = conductor->properties();
+				properties.text.clear();
+				conductor->setProperties(properties);
+				conductor->setFreezeLabel(true);
+			}
 			WireNumberPattern::setSettings(m_project, WireNumberPattern::oneCount());
 			const Diagram *copy = duplicated(source);
 			QVERIFY(copy);
-			QCOMPARE(numbers(copy->conductors()), QStringList({"", "4", "4", "5", "6"}));
+			QCOMPARE(numbers(copy->conductors()), QStringList({"", "", "", "5", "5", "6", "7"}));
 			int frozen = 0;
 			for (const Conductor *conductor : copy->conductors()) frozen += conductor->isFreezeLabel();
-			QCOMPARE(frozen, 2);
+			QCOMPARE(frozen, 3);
 		}
 
 			/// A spare terminal is on no folio; its number is taken

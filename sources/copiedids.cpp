@@ -58,6 +58,13 @@ namespace
 				&& !element->isFreezeLabel();
 	}
 
+		/// Without a number; "_" is what a new wire carries
+	bool isBare(const Conductor *wire)
+	{
+		const QString text = wire->properties().text.trimmed();
+		return text.isEmpty() || text == QLatin1String("_");
+	}
+
 	void numberWires(Diagram *folio, QList<Conductor *> wires)
 	{
 		const auto pattern = WireNumberPattern::settings(folio->project());
@@ -85,9 +92,8 @@ namespace
 		QSet<Conductor *> bare;
 		for (Conductor *wire : std::as_const(wires)) {
 			for (Conductor *other : wire->relatedPotentialConductors(true)) {
-				const QString text = other->properties().text.trimmed();
 				if (!other->isFreezeLabel() || other->diagram() != folio
-					|| !(text.isEmpty() || text == QLatin1String("_")))
+					|| !isBare(other))
 					continue;
 				bare << other;
 				frozen << other;
@@ -108,22 +114,35 @@ namespace
 	}
 }
 
-std::function<bool (const Conductor *)> CopiedIds::keptWires(QETProject *project)
+QSet<Conductor *> CopiedIds::keptWires(QETProject *project, const QList<Conductor *> &wires)
 {
+	QSet<Conductor *> kept;
 	const auto pattern = WireNumberPattern::settings(project);
-	if (!QetSettings::copiesGetNextIds() || !pattern.active)
-		return [](const Conductor *) {return false;};
+	if (!QetSettings::copiesGetNextIds() || !pattern.active) return kept;
 		//The number of another project, or of an earlier pattern: no name has
 		//digits alone, but 0
 	static const QRegularExpression foreign(QStringLiteral("^(?!0$)\\d+([./:-]\\d+)*$"));
-	return [given = WireNumberPattern::givenTexts(project, pattern)](const Conductor *wire) {
-		const QString text = wire->properties().text.trimmed();
-		if (wire->medium() != TerminalData::Electrical) return false;
-			//Frozen without a number: it is to have none
-		if (text.isEmpty() || text == QLatin1String("_"))
-			return wire->isFreezeLabel();
-		return !given(text) && !foreign.match(text).hasMatch();
-	};
+	const auto given = WireNumberPattern::givenTexts(project, pattern);
+	for (Conductor *wire : wires) {
+		if (wire->medium() != TerminalData::Electrical) continue;
+		if (!isBare(wire)) {
+			const QString text = wire->properties().text.trimmed();
+			if (!given(text) && !foreign.match(text).hasMatch()) kept << wire;
+			continue;
+		}
+			//Frozen without a number: it is to have none, nor is its net
+			//when no wire of it has one
+		bool none = wire->isFreezeLabel();
+		if (!none) {
+			const auto net = wire->relatedPotentialConductors(true);
+			none = std::all_of(net.cbegin(), net.cend(), isBare)
+					&& std::any_of(net.cbegin(), net.cend(), [](const Conductor *other) {
+				return other->isFreezeLabel();
+			});
+		}
+		if (none) kept << wire;
+	}
+	return kept;
 }
 
 bool CopiedIds::keepsInformation(const Element *element)

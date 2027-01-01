@@ -276,11 +276,9 @@ void PasteDiagramCommand::redo()
 		QSet<Conductor *> kept_wires;
 		QList<Conductor *> numbered_wires;
 		if (next_ids) {
-			const auto is_kept = CopiedIds::keptWires(project);
-			for (Conductor *c : all_pasted_conductors) {
-				if (is_kept(c)) kept_wires << c;
-				else numbered_wires << c;
-			}
+			kept_wires = CopiedIds::keptWires(project, all_pasted_conductors);
+			for (Conductor *c : all_pasted_conductors)
+				if (!kept_wires.contains(c)) numbered_wires << c;
 		}
 
 		//this is the first paste, we do some actions for the new element
