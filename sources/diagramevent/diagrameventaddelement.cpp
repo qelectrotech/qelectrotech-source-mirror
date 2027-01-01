@@ -121,12 +121,8 @@ void DiagramEventAddElement::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 		if (!m_dragging && QLineF(m_press_pos, to).length() >= Diagram::xGrid)
 		{
 			m_dragging = true;
-				//The row goes under the terminals passed, not on the
-				//wire the symbol turned to where the drag starts
-			if (m_turned) {
-				m_element->setRotation(m_chosen_rotation);
-				m_turned = false;
-			}
+			if (m_turned)
+				m_drag_turned = m_element->rotation();
 		}
 		if (m_dragging) {
 			updateDrag(to);
@@ -647,8 +643,21 @@ void DiagramEventAddElement::updateDrag(const QPointF &to)
 	QSet<const Element *> ignore;
 	for (Element *ghost : std::as_const(m_ghosts))
 		ignore << ghost;
-	m_drag_positions = AutoConnect::dragPlacements(
-				m_diagram, m_element, m_drag_line->line(), ignore);
+	const auto place = [&](qreal rotation) {
+		m_element->setRotation(rotation);
+		m_drag_positions = AutoConnect::dragPlacements(
+					m_diagram, m_element, m_drag_line->line(), ignore);
+		return !m_drag_positions.isEmpty();
+	};
+		//The row goes under the terminals passed: as the user chose, and
+		//as the symbol turned to the wire only where that finds none
+	if (m_drag_turned) {
+		m_turned = !place(m_chosen_rotation) && place(*m_drag_turned);
+		if (!m_turned)
+			m_element->setRotation(m_chosen_rotation);
+	} else {
+		place(m_element->rotation());
+	}
 
 	while (m_ghosts.size() < m_drag_positions.size())
 	{
@@ -705,6 +714,7 @@ void DiagramEventAddElement::endDrag()
 {
 	m_pressed = false;
 	m_dragging = false;
+	m_drag_turned.reset();
 	m_drag_positions.clear();
 	if (m_drag_line) {
 		m_diagram->removeItem(m_drag_line);

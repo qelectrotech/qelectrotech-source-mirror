@@ -22,6 +22,7 @@
 #include "diagrameventinterface.h"
 #include "../materiallist/materiallist.h"
 
+#include <optional>
 #include <QPointF>
 
 #include <functional>
@@ -91,6 +92,8 @@ class DiagramEventAddElement : public DiagramEventInterface
 			/// Turned by turnToWire(), from the rotation the user chose
 		bool m_turned = false;
 		qreal m_chosen_rotation = 0;
+			///The one the symbol had turned to where the drag starts
+		std::optional<qreal> m_drag_turned;
 			/// Space was pressed on this wire: the symbol stays as it is
 		bool m_keep_rotation = false;
 

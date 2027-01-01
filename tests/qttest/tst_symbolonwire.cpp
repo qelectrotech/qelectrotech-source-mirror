@@ -32,9 +32,13 @@
 
 #include <QApplication>
 #include <QDialog>
+#include <QDialogButtonBox>
 #include <QDomDocument>
 #include <QGraphicsSceneMouseEvent>
 #include <QKeyEvent>
+#include <QPointer>
+#include <QPushButton>
+#include <QRadioButton>
 #include <QTimer>
 #include <QUndoStack>
 
@@ -56,14 +60,15 @@ class tst_symbolonwire : public QObject
 			QStringLiteral("embed://import/%1.elmt").arg(name), m_project);
 	}
 
-	bool add(const QString &name, const QString &terminals)
+	bool add(const QString &name, const QString &terminals,
+			 const char *type = "simple")
 	{
 		QDomDocument doc;
 		doc.setContent(QStringLiteral(
-			R"(<definition type="element" link_type="simple" width="80" height="20" hotspot_x="10" hotspot_y="10">
+			R"(<definition type="element" link_type="%3" width="80" height="20" hotspot_x="10" hotspot_y="10">
 <names><name lang="en">%1</name></names><description>
 <rect x="-5" y="-5" width="10" height="10" style="line-style:normal;line-weight:normal;filling:none;color:black"/>%2
-</description></definition>)").arg(name, terminals));
+</description></definition>)").arg(name, terminals, QLatin1String(type)));
 		return m_project->embeddedElementCollection()->addElementDefinition(
 			QStringLiteral("import"), name, doc.documentElement());
 	}
@@ -191,6 +196,8 @@ private slots:
 		QVERIFY(add(QStringLiteral("breaker"),
 					pin(0, -10, "n") + pin(20, -10, "n") + pin(40, -10, "n")
 					+ pin(0, 10, "s") + pin(20, 10, "s") + pin(40, 10, "s")));
+		QVERIFY(add(QStringLiteral("block"), pin(-10, 0, "w") + pin(10, 0, "e")
+					+ pin(0, 10, "s"), "terminal"));
 		QVERIFY(add(QStringLiteral("valve"),
 					pin(-10, 0, "w").replace(QLatin1String("name=\"\""), QLatin1String("name=\"\" medium=\"pipe\""))
 					+ pin(10, 0, "e").replace(QLatin1String("name=\"\""), QLatin1String("name=\"\" medium=\"pipe\""))));
@@ -262,6 +269,37 @@ private slots:
 		const qreal dragged = hand.rotation();
 		AutoConnect::setDragPlacesWithAutoConductor(false);
 		QCOMPARE(dragged, 0.0);
+	}
+
+		/// Where only the turned symbol finds places along the drag, it
+		/// stays turned: one on each of three automatic wires
+	void aRowOnWiresStaysTurned()
+	{
+		m_project->setLiveAutoConnect(true);
+		QList<QPointer<Element>> lefts;
+		for (int i = 0 ; i < 3 ; ++i) {
+			lefts << put(QStringLiteral("lying"), {100, m_y + 40 * i});
+			wire(lefts.last(), put(QStringLiteral("lying"), {500, m_y + 40 * i}))
+					->setAutomatic(true);
+		}
+		const auto before = m_diagram->elements();
+		Hand hand(location(QStringLiteral("upright")), m_diagram);
+		QCOMPARE(hand.move({300, m_y}), 90.0);
+		QGraphicsSceneMouseEvent press(QEvent::GraphicsSceneMousePress);
+		press.setButton(Qt::LeftButton);
+		press.setScenePos({300, m_y});
+		hand.tool.mousePressEvent(&press);
+		QGraphicsSceneMouseEvent drag(QEvent::GraphicsSceneMouseMove);
+		drag.setButtons(Qt::LeftButton);
+		drag.setScenePos({300, m_y + 80});
+		hand.tool.mouseMoveEvent(&drag);
+		QCOMPARE(hand.rotation(), 90.0);
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setButton(Qt::LeftButton);
+		release.setScenePos({300, m_y + 80});
+		hand.tool.mouseReleaseEvent(&release);
+			//The one in the hand and three placed
+		QCOMPARE(m_diagram->elements().size(), before.size() + 4);
 	}
 
 		/// It turns on the wire, back off it, and once placed the wire
@@ -531,6 +569,94 @@ private slots:
 			QCOMPARE(text(two->terminals().at(1)), QStringLiteral("W3"));
 			m_y += 40;
 		}
+	}
+
+		/// "Both new" gives both sides a new number, as its window shows;
+		/// a circuit it did not ask about keeps its own
+	void bothNewIsWhatTheWindowSays()
+	{
+		const auto answer = [this](Terminal *from, Terminal *to) {
+			bool given = false;
+			QTimer timer;
+			connect(&timer, &QTimer::timeout, this, [&given]() {
+				auto *d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+				if (!d) return;
+				for (auto *button : d->findChildren<QRadioButton *>())
+					if (button->text().contains(QLatin1String("new"), Qt::CaseInsensitive)) {
+						button->setChecked(true);
+						given = true;
+					}
+				given ? d->accept() : d->reject();
+			});
+			timer.start(20);
+			draw(from, to);
+			return given;
+		};
+		const auto lying = [this](int x) {
+			return put(QStringLiteral("lying"), {qreal(x), m_y});
+		};
+		number();
+		QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers::Ask);
+		Element *left = lying(100);
+		lying(200);
+		Element *right = lying(300);
+		QVERIFY(answer(left->terminals().at(1), right->terminals().at(0)));
+		QCOMPARE(text(left->terminals().at(1)), QStringLiteral("W2"));
+		QCOMPARE(text(right->terminals().at(0)), QStringLiteral("W3"));
+
+		m_y += 40;
+		number();
+		left = lying(200);
+		Element *one = lying(300), *two = lying(400);
+		right = lying(500);
+		Conductor *five = numbered(lying(100), left, QStringLiteral("5"));
+		Conductor *six = numbered(right, lying(600), QStringLiteral("6"));
+		QVERIFY(answer(left->terminals().at(0), right->terminals().at(1)));
+		QCOMPARE(six->properties().text, QStringLiteral("6"));
+		QCOMPARE(text(two->terminals().at(1)), QStringLiteral("6"));
+		QCOMPARE(five->properties().text, text(one->terminals().at(0)));
+		QVERIFY(five->properties().text != QStringLiteral("5"));
+		QVERIFY(text(one->terminals().at(1)) != five->properties().text);
+	}
+
+		/// Over a terminal block that joins two circuits, then over a
+		/// contact: the number chosen is on all its wires
+	void theNumberChosenIsOnAllTheWires()
+	{
+		const auto lying = [this](int x) {
+			return put(QStringLiteral("lying"), {qreal(x), m_y});
+		};
+		Element *left = lying(200);
+		numbered(lying(100), left, QStringLiteral("5"));
+		Element *block = put(QStringLiteral("block"), {300, m_y});
+		Element *contact = lying(400), *right = lying(500);
+		Element *load = put(QStringLiteral("upright"), {300, m_y + 60});
+		Conductor *six = new Conductor(block->terminals().at(2),
+									   load->terminals().at(0));
+		m_diagram->addItem(six);
+		ConductorProperties properties = six->properties();
+		properties.text = QStringLiteral("6");
+		six->setProperties(properties);
+		bool asked = false;
+		QTimer timer;
+		connect(&timer, &QTimer::timeout, this, [&asked]() {
+			auto *d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+			if (!d) return;
+			asked = true;
+			if (auto *button = d->findChildren<QRadioButton *>().value(0))
+				button->click();
+			if (auto *box = d->findChild<QDialogButtonBox *>())
+				if (auto *ok = box->button(QDialogButtonBox::Ok)) ok->click();
+			if (d->isVisible()) d->reject();
+		});
+		timer.start(20);
+		draw(left->terminals().at(0), right->terminals().at(0));
+		QVERIFY(asked);
+		const QString chosen = six->properties().text;
+		QCOMPARE(text(left->terminals().at(0)), chosen);
+		QCOMPARE(text(block->terminals().at(0)), chosen);
+		QCOMPARE(text(block->terminals().at(1)), chosen);
+		QCOMPARE(text(contact->terminals().at(0)), chosen);
 	}
 
 		/// Asked, there is one question for the whole wire

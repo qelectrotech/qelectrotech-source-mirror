@@ -731,9 +731,12 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 							   QList<Conductor *> {piece}));
 					continue;
 				}
+				const int known = undo->childCount();
 				ConductorAutoNumerotation(piece, diagram, undo).numerate();
-				if (piece->medium() != TerminalData::Electrical)
-					takeProperties(piece, *piece->relatedPotentialConductors().cbegin());
+					//A number the user chose between two is in the step
+					//only: the pieces after this one read it on the wires
+				for (int i = known; i < undo->childCount(); ++i)
+					const_cast<QUndoCommand *>(undo->child(i))->redo();
 				waiting.remove(piece);
 				numbered << piece;
 				more = true;
@@ -765,6 +768,10 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 		if (numbered.contains(piece) || !numbered.contains(other))
 			return;
 		takeProperties(piece, other);
+			//A function separated terminal at its end says more
+		ConductorProperties properties = piece->properties();
+		piece->applySeparatedNodeProperties(properties);
+		piece->setProperties(properties);
 		numbered << piece;
 		source_of.insert(piece, source_of.value(other, other));
 		if (piece->medium() == TerminalData::Electrical)
@@ -785,6 +792,7 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 		numbers = askSplitNumbers(diagram,
 					  symbols.first().in->parentElement()->name(),
 					  broken, pieces, {});
+	QSet<Conductor *> done;
 	for (Conductor *source : std::as_const(pieces))
 	{
 		if (numbers == Numbers::Keep || !sources.contains(source))
@@ -793,6 +801,9 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 		for (Conductor *piece : std::as_const(pieces))
 			if (source_of.value(piece, piece) == source)
 				same << piece;
+			//Nothing was cut off this one
+		if (same.size() < 2)
+			continue;
 			//Wires that were there keep their number, unless the user
 			//has just said something else
 		bool joined = false, frozen = false;
@@ -804,11 +815,10 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 				? same.last() : same.first();
 		if (frozen || (joined && !asked))
 			keeps = source;
-		else if (numbers == Numbers::BothNew && joined)
+		else if (numbers == Numbers::BothNew && asked)
 			keeps = nullptr;
-		QSet<Conductor *> done;
 		if (keeps)
-			done = keeps->relatedPotentialConductors() + QSet<Conductor *> {keeps};
+			done += keeps->relatedPotentialConductors() + QSet<Conductor *> {keeps};
 		for (Conductor *piece : std::as_const(same))
 		{
 			if (done.contains(piece))
