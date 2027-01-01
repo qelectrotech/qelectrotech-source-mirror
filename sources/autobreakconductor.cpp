@@ -31,7 +31,11 @@
 
 #include <QGraphicsView>
 #include <QPainterPath>
+#include <QHash>
 #include <QMap>
+#include <QSharedPointer>
+#include <algorithm>
+#include <cmath>
 #include <limits>
 
 namespace {
@@ -60,6 +64,18 @@ qreal distanceToSegment(const QPointF &point, const QLineF &segment)
 	qreal t = QPointF::dotProduct(point - a, ab) / len2;
 	t = qBound(0.0, t, 1.0);
 	return QLineF(point, a + t * ab).length();
+}
+
+	/// Whether @p terminal looks the way @p direction goes
+bool facesAway(const Terminal *terminal, const QPointF &direction)
+{
+	switch (terminal->orientation()) {
+		case Qet::North: return direction.y() <= 0;
+		case Qet::South: return direction.y() >= 0;
+		case Qet::East:  return direction.x() >= 0;
+		case Qet::West:  return direction.x() <= 0;
+	}
+	return false;
 }
 
 	/// A pipe or a signal has no potential to take its properties from, as
@@ -303,8 +319,7 @@ QSet<Terminal *> autoBreakConductors(
 	QUndoCommand *parent,
 	QList<Conductor *> &conductors_handled,
 	QSet<Terminal *> &used_terminals,
-	QList<BrokenConductor> *broken,
-	const QSet<Conductor *> *only)
+	QList<BrokenConductor> *broken)
 {
 	QSet<Terminal *> broken_endpoints;
 
@@ -330,8 +345,6 @@ QSet<Terminal *> autoBreakConductors(
 
 		foreach (Conductor *c, diagram->conductors())
 		{
-			if (only && !only->contains(c))
-				continue;
 			if (conductors_handled.contains(c) ||
 			    c->terminal1->parentElement() == element ||
 			    c->terminal2->parentElement() == element)
@@ -541,55 +554,274 @@ void numberBrokenConductors(
 	}
 }
 
-void breakDrawnConductor(Conductor *wire)
+/**
+	@brief placeOnWire
+	@return how far along @a wire, from its start, the point @a p of the
+	folio lies
+*/
+static qreal placeOnWire(const Conductor *wire, const QPointF &p)
 {
-	Diagram *diagram = wire->diagram();
-	if (!QetSettings::drawnWireCutBySymbols() || !diagram
-	    || !diagram->project()->autoBreakConductor())
-		return;
+	const QPointF point = wire->mapFromScene(p);
+	const QPainterPath path = wire->path();
+	qreal place = 0, before = 0;
+	qreal nearest = std::numeric_limits<qreal>::max();
+	for (int i = 0; i < path.elementCount() - 1; ++i)
+	{
+		const QLineF segment(QPointF(path.elementAt(i)),
+				     QPointF(path.elementAt(i + 1)));
+		const qreal away = distanceToSegment(point, segment);
+		if (away < nearest) {
+			nearest = away;
+			const qreal along = QLineF(segment.p1(), point).length();
+			place = before + qMin(segment.length(),
+				std::sqrt(qMax(0.0, along * along - away * away)));
+		}
+		before += segment.length();
+	}
+	return place;
+}
 
-		//Two free terminals facing away from each other: the wire goes in
-		//at one and out at the other
-	const auto crossed = [wire](const Element *element) {
+namespace {
+
+/**
+	@brief The Crossing struct
+	A symbol a drawn wire runs over: the wire goes in at one terminal and
+	out at the other.
+*/
+struct Crossing
+{
+	Terminal *in = nullptr;
+	Terminal *out = nullptr;
+	qreal from = 0;
+	qreal to = 0;
+};
+
+/**
+	@brief crossings
+	@return where @a wire runs straight over two terminals of a symbol that
+	face away from each other and have no wire yet, in the order of the wire
+*/
+QList<Crossing> crossings(const Conductor *wire, const Diagram *diagram)
+{
+	QList<Crossing> found;
+	for (Element *element : diagram->elements())
+	{
+		if (element == wire->terminal1->parentElement()
+		    || element == wire->terminal2->parentElement()
+		    || element->isPairRepresentation())
+			continue;
+			//The wire is replaced: its two ends need no more room for it
 		QList<Terminal *> free;
 		for (Terminal *t : element->terminals())
 			if (t->conductors().isEmpty()
-			    && t->canBeLinkedTo(wire->terminal1)
-			    && t->canBeLinkedTo(wire->terminal2))
+			    && t->sameMediumAs(wire->terminal1))
 				free << t;
 		for (int i = 0; i < free.size(); ++i)
 			for (int j = i + 1; j < free.size(); ++j)
-				if (Qet::isOpposed(free.at(i)->orientation(),
-						   free.at(j)->orientation())
-				    && wirePassesBoth(wire, free.at(i)->dockConductor(),
-						      free.at(j)->dockConductor()))
-					return true;
-		return false;
-	};
-	QList<Element *> symbols;
-	for (Element *element : diagram->elements())
-		if (element != wire->terminal1->parentElement()
-		    && element != wire->terminal2->parentElement()
-		    && crossed(element))
-			symbols << element;
-
-	const QList<Conductor *> drawn_before = diagram->conductors();
-	QSet<Conductor *> before(drawn_before.cbegin(), drawn_before.cend());
-	before.remove(wire);
-	for (Element *symbol : std::as_const(symbols))
-	{
-			//What is left of the wire after the symbols before this one
-		const QList<Conductor *> now = diagram->conductors();
-		const QSet<Conductor *> pieces =
-			QSet<Conductor *>(now.cbegin(), now.cend()) - before;
-		auto *undo = new QUndoCommand();
-		QList<Conductor *> handled;
-		QSet<Terminal *> used;
-		QList<BrokenConductor> broken;
-		autoBreakConductors(diagram, symbol, undo, handled, used,
-				    &broken, &pieces);
-		numberBrokenConductors(diagram, symbol->name(), broken, handled,
-				       undo);
-		diagram->undoStack().push(undo);
+			{
+				Crossing c;
+				c.in = free.at(i);
+				c.out = free.at(j);
+				const QPointF p1 = c.in->dockConductor();
+				const QPointF p2 = c.out->dockConductor();
+				if (!Qet::isOpposed(c.in->orientation(),
+						    c.out->orientation())
+				    || !facesAway(c.in, p1 - p2)
+				    || !wirePassesBoth(wire, p1, p2))
+					continue;
+				c.from = placeOnWire(wire, p1);
+				c.to = placeOnWire(wire, p2);
+				if (c.from > c.to) {
+					qSwap(c.in, c.out);
+					qSwap(c.from, c.to);
+				}
+				found << c;
+			}
 	}
+
+		//The nearest pairs first: no terminal twice, no symbol in another
+	std::stable_sort(found.begin(), found.end(),
+			 [](const Crossing &a, const Crossing &b) {
+		return a.to - a.from < b.to - b.from;
+	});
+	QList<Crossing> taken;
+	for (const Crossing &c : std::as_const(found))
+		if (std::none_of(taken.cbegin(), taken.cend(),
+				 [&c](const Crossing &other) {
+			return c.in == other.in || c.in == other.out
+				|| c.out == other.in || c.out == other.out
+				|| (c.from < other.to && other.from < c.to);
+		}))
+			taken << c;
+	std::sort(taken.begin(), taken.end(),
+		  [](const Crossing &a, const Crossing &b) {return a.from < b.from;});
+	return taken;
+}
+
+	/// Give @a piece what the wire @a other beside it has
+void takeProperties(Conductor *piece, const Conductor *other)
+{
+	ConductorProperties properties = other->properties().withoutBlock();
+		//Nor the section a cable gives its core: the new wire is no core
+	properties.dropCableSection();
+	piece->replaceSequenceNum(other->sequenceNum());
+	piece->setProperties(properties);
+}
+
+} // anonymous namespace
+
+bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
+{
+	if (!QetSettings::drawnWireCutBySymbols()
+	    || !diagram->project()->autoBreakConductor())
+		return false;
+	const QList<Crossing> symbols = crossings(wire, diagram);
+	if (symbols.isEmpty())
+		return false;
+
+	QList<Terminal *> ends {wire->terminal1};
+	for (const Crossing &c : symbols)
+		ends << c.in << c.out;
+	ends << wire->terminal2;
+	delete wire;
+		//The first side of a cut is the top or the left one, whichever way
+		//the wire is drawn
+	const QPointF across = ends.last()->dockConductor()
+			- ends.first()->dockConductor();
+	if ((qAbs(across.x()) > qAbs(across.y()) ? across.x() : across.y()) < 0)
+		std::reverse(ends.begin(), ends.end());
+
+	auto *undo = new QUndoCommand();
+	QList<Conductor *> pieces;
+	for (int i = 0; i < ends.size(); i += 2)
+	{
+		pieces << new Conductor(ends.at(i), ends.at(i + 1));
+		auto *add = new AddGraphicsObjectCommand(
+			pieces.last(), diagram, QPointF(), undo);
+		if (undo->text().isEmpty())
+			undo->setText(add->text());
+	}
+
+		//A piece on a potential that is there already takes its number.
+		//The pieces without a number yet are off meanwhile: they would
+		//count as wires that say something else
+	QSet<Conductor *> waiting;
+	for (Conductor *piece : std::as_const(pieces)) {
+		const QSet<Conductor *> others = piece->relatedPotentialConductors();
+		if (std::any_of(others.cbegin(), others.cend(),
+				[&pieces](Conductor *c) {return !pieces.contains(c);}))
+			waiting << piece;
+	}
+	QSet<Conductor *> numbered;
+	{
+		QHash<Conductor *, QSharedPointer<WiresOff>> off;
+		for (Conductor *piece : std::as_const(pieces))
+			off.insert(piece, QSharedPointer<WiresOff>::create(
+					   QList<Conductor *> {piece}));
+		for (bool more = true; more; )
+		{
+			more = false;
+			for (Conductor *piece : std::as_const(pieces))
+			{
+				if (!waiting.contains(piece))
+					continue;
+				off.remove(piece);
+				if (piece->relatedPotentialConductors().isEmpty()) {
+					off.insert(piece, QSharedPointer<WiresOff>::create(
+							   QList<Conductor *> {piece}));
+					continue;
+				}
+				ConductorAutoNumerotation(piece, diagram, undo).numerate();
+				if (piece->medium() != TerminalData::Electrical)
+					takeProperties(piece, *piece->relatedPotentialConductors().cbegin());
+				waiting.remove(piece);
+				numbered << piece;
+				more = true;
+			}
+		}
+	}
+
+		//A wire on no potential yet
+	if (numbered.isEmpty())
+	{
+		Conductor *first = pieces.first();
+		{
+			const WiresOff off(pieces.mid(1));
+			first->applySeparatedNodePropertiesIfEmpty();
+			first->applyNextPotentialType();
+			ConductorAutoNumerotation(first, diagram, undo).numerate();
+		}
+		numbered << first;
+	}
+
+		//The others take the number of the piece beside them, as the sides
+		//of a wire that is cut: the setting says whether they keep it
+	const QSet<Conductor *> sources = numbered;
+	QHash<Conductor *, Conductor *> source_of;
+	QList<BrokenConductor> broken;
+	const auto take = [&](int i, int beside) {
+		Conductor *piece = pieces.at(i);
+		Conductor *other = pieces.at(beside);
+		if (numbered.contains(piece) || !numbered.contains(other))
+			return;
+		takeProperties(piece, other);
+		numbered << piece;
+		source_of.insert(piece, source_of.value(other, other));
+		if (piece->medium() == TerminalData::Electrical)
+			broken << BrokenConductor {pieces.at(qMin(i, beside)),
+						   pieces.at(qMax(i, beside))};
+	};
+	for (int i = 1; i < pieces.size(); ++i)
+		take(i, i - 1);
+	for (int i = int(pieces.size()) - 2; i >= 0; --i)
+		take(i, i + 1);
+
+	using Numbers = QetSettings::SplitWireNumbers;
+	Numbers numbers = QetSettings::splitWireNumbers();
+	const bool asked = numbers == Numbers::Ask;
+	if (broken.isEmpty() || !ConductorAutoNumerotation::isActive(diagram))
+		numbers = Numbers::Keep;
+	else if (asked)
+		numbers = askSplitNumbers(diagram,
+					  symbols.first().in->parentElement()->name(),
+					  broken, pieces, {});
+	for (Conductor *source : std::as_const(pieces))
+	{
+		if (numbers == Numbers::Keep || !sources.contains(source))
+			continue;
+		QList<Conductor *> same;
+		for (Conductor *piece : std::as_const(pieces))
+			if (source_of.value(piece, piece) == source)
+				same << piece;
+			//Wires that were there keep their number, unless the user
+			//has just said something else
+		bool joined = false, frozen = false;
+		for (Conductor *c : source->relatedPotentialConductors()) {
+			joined = joined || c->diagram();
+			frozen = frozen || (c->diagram() && c->isFreezeLabel());
+		}
+		Conductor *keeps = numbers == Numbers::SecondKeeps
+				? same.last() : same.first();
+		if (frozen || (joined && !asked))
+			keeps = source;
+		else if (numbers == Numbers::BothNew && joined)
+			keeps = nullptr;
+		QSet<Conductor *> done;
+		if (keeps)
+			done = keeps->relatedPotentialConductors() + QSet<Conductor *> {keeps};
+		for (Conductor *piece : std::as_const(same))
+		{
+			if (done.contains(piece))
+				continue;
+			ConductorAutoNumerotation(piece, diagram, undo)
+				.numerateAnew(pieces, {});
+			done += piece->relatedPotentialConductors()
+				+ QSet<Conductor *> {piece};
+		}
+	}
+	if (diagram->freezeNewConductors() || diagram->project()->isFreezeNewConductors())
+		for (Conductor *piece : std::as_const(pieces))
+			piece->setFreezeLabel(true);
+	diagram->undoStack().push(undo);
+	return true;
 }

@@ -29,7 +29,6 @@
 #include <qetgraphicsitem/element.h>
 #include "conductortextitem.h"
 #include <wiringrules.h>
-#include <utils/qetsettings.h>
 #include <autobreakconductor.h>
 #include <autoconnect.h>
 #include <qetgraphicsitem/terminalelement.h>
@@ -811,6 +810,8 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 
 	//Create conductor
 	Conductor *new_conductor = new Conductor(this, other_terminal);
+	if (drawThroughSymbols(new_conductor, diagram()))
+		return;
 
 	//Get all conductors at the same potential of new conductors
 	QSet <Conductor *> conductors_list = new_conductor->relatedPotentialConductors();
@@ -860,22 +861,13 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 		can.numerate();
 	}
 	//Add undo command to the parent diagram
-		//The cuts by the symbols it is drawn over go in the same step
-	QUndoStack &stack = diagram()->undoStack();
-	const bool cut = QetSettings::drawnWireCutBySymbols();
-	if (cut)
-		stack.beginMacro(undo->text());
-	stack.push(undo);
+	diagram() -> undoStack().push(undo);
 	if (use_properties)
 	{
 		Conductor *other = conductors_list.values().first();
 		ConductorProperties inherited = other->properties().withoutBlock();
 		inherited.dropCableSection();
 		new_conductor->setProperties(inherited);
-	}
-	if (cut) {
-		breakDrawnConductor(new_conductor);
-		stack.endMacro();
 	}
 }
 
