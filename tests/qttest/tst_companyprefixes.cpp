@@ -451,6 +451,18 @@ class tst_companyprefixes : public QObject
 		QCOMPARE(labels.prefix({"other", "Actoren"}), QString("KF"));
 		const auto folders = QetLabelsFile::scanFolders(collection.path());
 		QCOMPARE(labels.orphanPaths(folders), QStringList {"Gone"});
+			//The prefix of one symbol is not a folder's left behind
+		QTemporaryDir own;
+		QVERIFY(QDir(own.path()).mkpath("lights"));
+		const QString own_file = QDir(own.path()).filePath("qet_labels.xml");
+		writeFile(own_file,
+				  "<labels><category name=\"lights\"><prefix>S</prefix>"
+				  "<category name=\"lamp.elmt\"><prefix>P</prefix></category>"
+				  "</category><category name=\"Gone\"/></labels>");
+		QetLabelsFile own_labels;
+		QVERIFY(own_labels.load(own.path()));
+		QCOMPARE(own_labels.orphanPaths(QetLabelsFile::scanFolders(own.path())),
+				 QStringList {"Gone"});
 
 			//Nothing changed: nothing is written, no copy is made
 		QVERIFY(labels.save());

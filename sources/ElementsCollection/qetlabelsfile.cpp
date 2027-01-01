@@ -817,6 +817,10 @@ void QetLabelsFile::collectOrphans(const QDomElement &parent, const QString &rel
 				: relative_path + QLatin1Char('/') + child.attribute(QStringLiteral("name"));
 		if (folders_key.contains(path)) {
 			collectOrphans(child, path, folders_key, orphans);
+		} else if (path.endsWith(QLatin1String(".elmt"), Qt::CaseInsensitive)) {
+				//The prefix of one symbol (prefixInDocument()), in a
+				//folder which is there
+			continue;
 		} else {
 			orphans.append(child);
 		}

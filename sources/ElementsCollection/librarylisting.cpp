@@ -264,10 +264,6 @@ QString LibraryListing::classLetter(const QString &file_path)
 {
 	const QFileInfo info(file_path);
 	const QString dir_path = info.absolutePath();
-	const auto cached = m_letters.constFind(dir_path);
-	if (cached != m_letters.constEnd()) {
-		return cached.value();
-	}
 
 	QString letter;
 	bool known = false;
@@ -315,8 +311,6 @@ QString LibraryListing::classLetter(const QString &file_path)
 		}
 		if (!ancestor.cdUp()) break;
 	}
-	letter = letter.isNull() ? QString() : letter;
-	m_letters.insert(dir_path, letter);
 	return letter;
 }
 

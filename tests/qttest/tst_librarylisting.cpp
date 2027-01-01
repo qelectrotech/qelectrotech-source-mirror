@@ -196,6 +196,22 @@ class TstLibraryListing : public QObject
 			QCOMPARE(rows.at(0).class_letter, QString());
 		}
 
+		/// A symbol with a letter of its own, in a folder with another
+		void ownLetter()
+		{
+			writeFile(QStringLiteral("own/qet_labels.xml"),
+					  "<labels><category name=\"box\"><prefix>S</prefix>"
+					  "<category name=\"lamp.elmt\"><prefix>P</prefix></category>"
+					  "</category></labels>");
+			for (const char *name : {"button", "lamp", "switch"})
+				writeFile(QStringLiteral("own/box/%1.elmt").arg(QLatin1String(name)),
+						  "<definition type=\"element\"/>");
+			QStringList letters;
+			for (const auto &row : LibraryListing().scan(m_dir.filePath(QStringLiteral("own"))))
+				letters << row.class_letter;
+			QCOMPARE(letters, (QStringList{"S", "P", "S"}));
+		}
+
 		/// Every symbol of the shipped collection gets the class letter
 		/// placing it gives it: the common collection is the source tree's
 		/// (prepare() below), so the listing reads it as placing does,
