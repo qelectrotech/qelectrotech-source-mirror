@@ -20,10 +20,13 @@
 #include "TerminalStrip/GraphicsItem/terminalstripdrawer.h"
 #include "TerminalStrip/GraphicsItem/terminalstripitem.h"
 #include "TerminalStrip/GraphicsItem/trueterminalstrip.h"
+#include "TerminalStrip/UndoCommand/jointerminalscommand.h"
 #include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/physicalterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.h"
 #include "TerminalStrip/ui/addterminalstripitemdialog.h"
+#include "TerminalStrip/terminalstripautoimport.h"
 #include "dataBase/projectdatabase.h"
 #include "project/projectpropertieshandler.h"
 #include "properties/elementdata.h"
@@ -548,6 +551,411 @@ class tst_terminalstripbreak : public QObject
 		page_.applyProjectConf();
 		QVERIFY(project.projectOptionsWereModified());
 		QVERIFY(handler_.stripBreakEnabled());
+	}
+
+		//The re-group action sorts the strips it creates; the ones
+		//which already exist keep the order their user gave them --
+		//unless the reader ticks the box in the dialog, which is what
+		//puts a terminal moved into such a strip where its place in the
+		//drawing says
+	void theRegroupSortsTheExistingStripsOnlyWhenAsked()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+			//Drawn left to right: X1:1 stands left of X1:2
+		auto *left_ = terminalSymbol(folio_, QStringLiteral("X1:1"), 100);
+		auto *right_ = terminalSymbol(folio_, QStringLiteral("X1:2"), 400);
+		QVERIFY(left_ && right_);
+
+			//Added the wrong way round, the way a terminal moved into a
+			//strip which already existed lands at its end
+		auto *strip_ = project.newTerminalStrip(QString(), QString(), QStringLiteral("X1"));
+		QVERIFY(strip_->addTerminal(right_->realTerminal()));
+		QVERIFY(strip_->addTerminal(left_->realTerminal()));
+		QCOMPARE(strip_->physicalTerminalCount(), 2);
+
+		const auto firstOf = [strip_]() -> Element * {
+			const auto physicals_ = strip_->physicalTerminal();
+			if (physicals_.isEmpty() || physicals_.constFirst()->realTerminals().isEmpty()) {
+				return nullptr;
+			}
+			return physicals_.constFirst()->realTerminals().constFirst()->element();
+		};
+		QCOMPARE(firstOf(), static_cast<Element *>(right_));
+
+			//Nothing to assign and nothing asked for: the order the
+			//user gave the strip is kept
+		auto result_ = TerminalStripAutoImport::importFreeTerminals(&project, false, false);
+		QCOMPARE(result_.sorted, 0);
+		QCOMPARE(firstOf(), static_cast<Element *>(right_));
+
+			//Asked for: the strip comes out sorted the way it would be
+			//if this action had created it
+		const auto count_before_ = project.undoStack()->count();
+		result_ = TerminalStripAutoImport::importFreeTerminals(&project, false, true);
+		QCOMPARE(result_.sorted, 1);
+		QCOMPARE(firstOf(), static_cast<Element *>(left_));
+
+			//The whole run is one step on top of what was there
+		QCOMPARE(project.undoStack()->count(), count_before_ + 1);
+		project.undoStack()->undo();
+		QCOMPARE(firstOf(), static_cast<Element *>(right_));
+	}
+
+		//A free terminal which joins a strip that exists goes to its place
+		//in the drawing, among the blocks already there; those keep the
+		//order they have -- the one put in is the only one placed
+	void theFreeTerminalGoesToItsPlaceInAStripWhichExists()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *one_ = terminalSymbol(folio_, QStringLiteral("X1:1"), 100);
+		auto *two_ = terminalSymbol(folio_, QStringLiteral("X1:2"), 300);
+		auto *three_ = terminalSymbol(folio_, QStringLiteral("X1:3"), 500);
+		QVERIFY(one_ && two_ && three_);
+
+		auto *strip_ = project.newTerminalStrip(QString(), QString(), QStringLiteral("X1"));
+			//The strip holds X1:3 and then X1:1 -- an order the user gave
+			//it and which stays; X1:2 is on no strip yet
+		QVERIFY(strip_->addTerminal(three_->realTerminal()));
+		QVERIFY(strip_->addTerminal(one_->realTerminal()));
+
+		TerminalStripAutoImport::importFreeTerminals(&project, false);
+
+		QStringList labels_;
+		for (const auto &physical_ : strip_->physicalTerminal()) {
+			for (const auto &real_ : physical_->realTerminals()) {
+				labels_ << real_->label();
+			}
+		}
+		QCOMPARE(labels_.join(QLatin1Char(' ')), QStringLiteral("X1:2 X1:3 X1:1"));
+	}
+
+		//A foot which stands right after a block ending with its highest
+		//level is no level of that block: only levels one apart belong
+		//together, so the foot starts a block of its own
+	void theFootIsNoLevelOfTheBlockBeforeIt()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *first_ = terminalSymbol(folio_, QStringLiteral("X1:1"), 100);
+		auto *second_ = terminalSymbol(folio_, QStringLiteral("X1:2"), 200);
+		auto *foot_ = terminalSymbol(folio_, QStringLiteral("X1:3"), 300);
+		auto *above_ = terminalSymbol(folio_, QStringLiteral("X1:4"), 400);
+		QVERIFY(first_ && second_ && foot_ && above_);
+
+		auto *strip_ = project.newTerminalStrip(QString(), QString(), QStringLiteral("X1"));
+		QVERIFY(strip_->addTerminal(first_->realTerminal()));
+		QVERIFY(strip_->addTerminal(second_->realTerminal()));
+		QVERIFY(strip_->addTerminal(foot_->realTerminal()));
+		QVERIFY(strip_->addTerminal(above_->realTerminal()));
+
+			//Stages 1 and 2 make the first block, the foot is level 0 of
+			//the next one and the last terminal continues that one
+		auto makeMultiLevel = [](Element *element) {
+			auto data = element->elementData();
+			data.setTerminalForm(ElementData::TFormMultiLevel);
+			element->setElementData(data);
+		};
+		makeMultiLevel(first_); makeMultiLevel(second_);
+		makeMultiLevel(foot_); makeMultiLevel(above_);
+		QVERIFY(strip_->setLevel(first_->realTerminal(), 1));
+		QVERIFY(strip_->setLevel(second_->realTerminal(), 2));
+		QVERIFY(strip_->setLevel(foot_->realTerminal(), 0));
+		QVERIFY(strip_->setLevel(above_->realTerminal(), 1));
+
+		TerminalStripAutoImport::importFreeTerminals(&project, false);
+
+		const auto block_a = first_->realTerminal()->physicalTerminal();
+		QCOMPARE(second_->realTerminal()->physicalTerminal(), block_a);
+		const auto block_b = foot_->realTerminal()->physicalTerminal();
+		QVERIFY2(foot_->realTerminal()->physicalTerminal() != block_a,
+				 "the foot is no level of the block before it");
+		QCOMPARE(above_->realTerminal()->physicalTerminal(), block_b);
+	}
+
+		//A strip whose blocks stand in the wrong order is put right by
+		//the re-group action with the box ticked: every terminal is
+		//sorted into its place, the stages are grouped the way a new
+		//strip gets them, and the strip itself stays where it was
+	void theBoxPutsTheBlocksOfAnExistingStripRight()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+			//Drawn left to right: 9, 10, 11, 12, then the PE foot
+		auto *nine_   = terminalSymbol(folio_, QStringLiteral("X3:9"), 730);
+		auto *ten_    = terminalSymbol(folio_, QStringLiteral("X3:10"), 750);
+		auto *eleven_ = terminalSymbol(folio_, QStringLiteral("X3:11"), 870);
+		auto *twelve_ = terminalSymbol(folio_, QStringLiteral("X3:12"), 890);
+		auto *foot_   = terminalSymbol(folio_, QStringLiteral("X3:PE"), 910);
+		QVERIFY(nine_ && ten_ && eleven_ && twelve_ && foot_);
+
+		for (auto *element_ : {static_cast<Element *>(nine_),
+							   static_cast<Element *>(ten_),
+							   static_cast<Element *>(eleven_),
+							   static_cast<Element *>(twelve_),
+							   static_cast<Element *>(foot_)}) {
+			auto data_ = element_->elementData();
+			data_.setTerminalForm(ElementData::TFormMultiLevel);
+			element_->setElementData(data_);
+		}
+
+		auto *strip_ = project.newTerminalStrip(QString(), QString(),
+												QStringLiteral("X3"));
+			//The blocks the way an older import left them: 12 and 11 in
+			//one, the PE foot with 10 and 9 in the other. The foot is
+			//the first level of its block, so the whole block counts
+			//as standing far to the right of the first one
+		QVERIFY(strip_->addTerminal(twelve_->realTerminal()));
+		QVERIFY(strip_->addTerminal(eleven_->realTerminal()));
+		QVERIFY(strip_->addTerminal(foot_->realTerminal()));
+		QVERIFY(strip_->addTerminal(ten_->realTerminal()));
+		QVERIFY(strip_->addTerminal(nine_->realTerminal()));
+		QVERIFY(strip_->setLevel(nine_->realTerminal(), 2));
+		QVERIFY(strip_->setLevel(ten_->realTerminal(), 1));
+		QVERIFY(strip_->setLevel(eleven_->realTerminal(), 2));
+		QVERIFY(strip_->setLevel(twelve_->realTerminal(), 1));
+		QVERIFY(strip_->setLevel(foot_->realTerminal(), 0));
+		QVERIFY(strip_->groupTerminals(twelve_->realTerminal()->physicalTerminal(),
+									   {eleven_->realTerminal()}));
+		QVERIFY(strip_->groupTerminals(foot_->realTerminal()->physicalTerminal(),
+									   {ten_->realTerminal(), nine_->realTerminal()}));
+
+		const auto blocks_of = [strip_]() {
+			QStringList out_;
+			for (const auto &physical_ : strip_->physicalTerminal()) {
+				QStringList labels_;
+				for (const auto &real_ : physical_->realTerminals()) {
+					labels_ << real_->label();
+				}
+				out_ << labels_.join(QLatin1Char('+'));
+			}
+			return out_;
+		};
+		const QStringList wrong_ = {QStringLiteral("X3:12+X3:11"),
+									QStringLiteral("X3:PE+X3:10+X3:9")};
+			//The blocks stand in the order of the drawing, and inside
+			//a block the levels stand foot first -- the same order a
+			//strip this action creates gets, which is what a terminal
+			//page gives a block when a stage is set
+		const QStringList right_ = {QStringLiteral("X3:10+X3:9"),
+									QStringLiteral("X3:PE+X3:12+X3:11")};
+
+			//The order of the drawing as the user found it
+		QCOMPARE(blocks_of(), wrong_);
+
+		const int strips_before_ = project.terminalStrip().size();
+		const int count_before_ = project.undoStack()->count();
+
+			//Without the box: nothing changes, the order stays
+		TerminalStripAutoImport::importFreeTerminals(&project, true, false);
+		QCOMPARE(blocks_of(), wrong_);
+
+			//With the box: every terminal is sorted into its place
+		TerminalStripAutoImport::importFreeTerminals(&project, true, true);
+		QCOMPARE(blocks_of().join(QLatin1Char('|')), right_.join(QLatin1Char('|')));
+			//The strip itself is still the one strip it was
+		QCOMPARE(project.terminalStrip().size(), strips_before_);
+			//The whole run is one step on top of what was there
+		QCOMPARE(project.undoStack()->count(), count_before_ + 1);
+			//And one undo puts everything back, order included
+		project.undoStack()->undo();
+		QCOMPARE(blocks_of(), wrong_);
+			//And doing it again gives the same right order
+		project.undoStack()->redo();
+		QCOMPARE(blocks_of().join(QLatin1Char('|')), right_.join(QLatin1Char('|')));
+	}
+
+		//Running the action again with the box ticked gives the same
+		//blocks: no terminal is taken in twice, and a bridge the strip
+		//has keeps every terminal it holds
+	void runningTheBoxAgainKeepsTheBlocksAndTheBridges()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *nine_   = terminalSymbol(folio_, QStringLiteral("X3:9"), 730);
+		auto *ten_    = terminalSymbol(folio_, QStringLiteral("X3:10"), 750);
+		auto *eleven_ = terminalSymbol(folio_, QStringLiteral("X3:11"), 870);
+		auto *twelve_ = terminalSymbol(folio_, QStringLiteral("X3:12"), 890);
+		QVERIFY(nine_ && ten_ && eleven_ && twelve_);
+
+		for (auto *element_ : {static_cast<Element *>(nine_),
+							   static_cast<Element *>(ten_),
+							   static_cast<Element *>(eleven_),
+							   static_cast<Element *>(twelve_)}) {
+			auto data_ = element_->elementData();
+			data_.setTerminalForm(ElementData::TFormMultiLevel);
+			element_->setElementData(data_);
+		}
+
+		auto *strip_ = project.newTerminalStrip(QString(), QString(),
+												QStringLiteral("X3"));
+		QVERIFY(strip_->addTerminal(nine_->realTerminal()));
+		QVERIFY(strip_->addTerminal(ten_->realTerminal()));
+		QVERIFY(strip_->addTerminal(eleven_->realTerminal()));
+		QVERIFY(strip_->addTerminal(twelve_->realTerminal()));
+		QVERIFY(strip_->setLevel(nine_->realTerminal(), 2));
+		QVERIFY(strip_->setLevel(ten_->realTerminal(), 1));
+		QVERIFY(strip_->setLevel(eleven_->realTerminal(), 2));
+		QVERIFY(strip_->setLevel(twelve_->realTerminal(), 1));
+		QVERIFY(strip_->groupTerminals(nine_->realTerminal()->physicalTerminal(),
+									   {ten_->realTerminal()}));
+		QVERIFY(strip_->groupTerminals(eleven_->realTerminal()->physicalTerminal(),
+									   {twelve_->realTerminal()}));
+
+			//A bridge the strip holds, drawn the way the user drew it:
+			//two levels of the same stage, in two blocks which stand
+			//next to one another
+		QVERIFY(strip_->setBridge({nine_->realTerminal(), eleven_->realTerminal()}));
+		const int count_before_ = strip_->realTerminals().size();
+
+		TerminalStripAutoImport::importFreeTerminals(&project, true, true);
+		QCOMPARE(strip_->realTerminals().size(), count_before_);
+			//The bridge keeps the terminals it holds
+		QVERIFY2(strip_->isBridged(nine_->realTerminal()),
+				 "the bridge holds its first terminal after the run");
+		QVERIFY2(strip_->isBridged(eleven_->realTerminal()),
+				 "the bridge holds its second terminal after the run");
+
+		TerminalStripAutoImport::importFreeTerminals(&project, true, true);
+		QCOMPARE(strip_->realTerminals().size(), count_before_);
+		QVERIFY2(strip_->isBridged(nine_->realTerminal()),
+				 "the bridge holds its first terminal after the second run");
+		QVERIFY2(strip_->isBridged(eleven_->realTerminal()),
+				 "the bridge holds its second terminal after the second run");
+			//The drawing of the strip is given the bridge as well
+		int drawn_ = 0;
+		for (const auto &physical_ : interfaceOf(strip_)->physicalTerminal()) {
+			for (const auto &real_ : physical_->realTerminals()) {
+				const auto bridges_ = real_->bridges();
+				drawn_ += bridges_.size();
+				qDeleteAll(bridges_);
+			}
+		}
+		QCOMPARE(drawn_, 2);
+
+		QStringList blocks_;
+		for (const auto &physical_ : strip_->physicalTerminal()) {
+			QStringList labels_;
+			for (const auto &real_ : physical_->realTerminals()) {
+				labels_ << real_->label() + QLatin1Char('s') + QString::number(real_->stage());
+			}
+			blocks_ << labels_.join(QLatin1Char('+'));
+		}
+		QCOMPARE(blocks_.join(QLatin1Char('|')),
+				 QStringLiteral("X3:10s1+X3:9s2|X3:12s1+X3:11s2"));
+	}
+
+		//A further drawing joined to a terminal stays joined to it when
+		//the strip is sorted: it does not become a free terminal, which
+		//the next run would put into the strip a second time
+	void theBoxKeepsTheJoinedDrawings()
+	{
+		QETProject project;
+		project.setTerminalsJoinByLabel(false);
+		Diagram *folio_ = project.addNewDiagram();
+		auto *one_ = terminalSymbol(folio_, QStringLiteral("X1:1"), 100);
+		auto *again_ = terminalSymbol(folio_, QStringLiteral("X1:1"), 300);
+		auto *two_ = terminalSymbol(folio_, QStringLiteral("X1:2"), 200);
+		QVERIFY(one_ && again_ && two_);
+
+		auto *strip_ = project.newTerminalStrip(QString(), QString(),
+												QStringLiteral("X1"));
+		QVERIFY(strip_->addTerminal(two_->realTerminal()));
+		QVERIFY(strip_->addTerminal(one_->realTerminal()));
+		QVERIFY(strip_->addTerminal(again_->realTerminal()));
+		project.undoStack()->push(new JoinTerminalsCommand(
+				strip_, one_->realTerminal(), {again_->realTerminal()}));
+		QCOMPARE(strip_->physicalTerminalCount(), 2);
+
+		const auto joined_ = [&]() {
+			const auto block_ = one_->realTerminal()->physicalTerminal();
+			return block_ && block_->isJoinedDrawing(again_->realTerminal())
+					&& again_->realTerminal()->parentStrip() == strip_;
+		};
+		QVERIFY(joined_());
+		for (int run_ = 0 ; run_ < 2 ; ++run_) {
+			TerminalStripAutoImport::importFreeTerminals(&project, true, true);
+			QVERIFY2(joined_(), "the drawing is still joined after the run");
+			QCOMPARE(strip_->physicalTerminalCount(), 2);
+		}
+		project.undoStack()->undo();
+		QVERIFY(joined_());
+		project.undoStack()->undo();
+		QVERIFY(joined_());
+		QCOMPARE(strip_->physicalTerminalCount(), 2);
+		QCOMPARE(strip_->physicalTerminal().constFirst()->realTerminal(0),
+				 two_->realTerminal());
+	}
+
+		//A terminal the run moved to another strip goes back to its own
+		//with one undo, although the strip was sorted after the move
+	void oneUndoTakesBackAMoveAndTheSorting()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *one_ = terminalSymbol(folio_, QStringLiteral("X1:1"), 100);
+		auto *two_ = terminalSymbol(folio_, QStringLiteral("X1:2"), 200);
+		auto *three_ = terminalSymbol(folio_, QStringLiteral("X1:3"), 300);
+		QVERIFY(one_ && two_ && three_);
+
+		auto *right_ = project.newTerminalStrip(QString(), QString(),
+												QStringLiteral("X1"));
+		auto *wrong_ = project.newTerminalStrip(QString(), QString(),
+												QStringLiteral("X9"));
+		QVERIFY(right_->addTerminal(three_->realTerminal()));
+		QVERIFY(right_->addTerminal(one_->realTerminal()));
+		QVERIFY(wrong_->addTerminal(two_->realTerminal()));
+
+		const QVector<QSharedPointer<RealTerminal>> before_ = {
+			three_->realTerminal(), one_->realTerminal()};
+		const QVector<QSharedPointer<RealTerminal>> after_ = {
+			one_->realTerminal(), two_->realTerminal(),
+			three_->realTerminal()};
+
+		TerminalStripAutoImport::importFreeTerminals(&project, true, true);
+		for (int i = 0 ; i < 2 ; ++i) {
+			QCOMPARE(right_->realTerminals(), after_);
+			QVERIFY(wrong_->realTerminals().isEmpty());
+			QCOMPARE(two_->realTerminal()->parentStrip(), right_);
+			project.undoStack()->undo();
+			QCOMPARE(right_->realTerminals(), before_);
+			QCOMPARE(wrong_->realTerminals().size(), 1);
+			QCOMPARE(two_->realTerminal()->parentStrip(), wrong_);
+			project.undoStack()->redo();
+		}
+	}
+
+		//Two levels with another terminal drawn between them are not one
+		//block, even when their stages follow one another
+	void theBoxJoinsNoLevelsAcrossAnotherTerminal()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *foot_ = terminalSymbol(folio_, QStringLiteral("X1:1"), 100);
+		auto *plain_ = terminalSymbol(folio_, QStringLiteral("X1:2"), 200);
+		auto *upper_ = terminalSymbol(folio_, QStringLiteral("X1:3"), 300);
+		QVERIFY(foot_ && plain_ && upper_);
+		for (Element *element_ : {static_cast<Element *>(foot_),
+								  static_cast<Element *>(upper_)}) {
+			auto data_ = element_->elementData();
+			data_.setTerminalForm(ElementData::TFormMultiLevel);
+			element_->setElementData(data_);
+		}
+		auto *strip_ = project.newTerminalStrip(QString(), QString(),
+												QStringLiteral("X1"));
+		QVERIFY(strip_->addTerminal(upper_->realTerminal()));
+		QVERIFY(strip_->addTerminal(plain_->realTerminal()));
+		QVERIFY(strip_->addTerminal(foot_->realTerminal()));
+		QVERIFY(strip_->setLevel(foot_->realTerminal(), 0));
+		QVERIFY(strip_->setLevel(upper_->realTerminal(), 1));
+
+		TerminalStripAutoImport::importFreeTerminals(&project, true, true);
+		const QVector<QSharedPointer<RealTerminal>> order_ = {
+			foot_->realTerminal(), plain_->realTerminal(),
+			upper_->realTerminal()};
+		QCOMPARE(strip_->realTerminals(), order_);
+		QCOMPARE(strip_->physicalTerminalCount(), 3);
 	}
 
 		//An xref leads to the terminal it is written on, whichever end

@@ -73,14 +73,36 @@ void SortTerminalStripCommand::sort()
 									   : QSharedPointer<RealTerminal>();
 	};
 
+		//A block goes where the drawing puts it: where its leftmost
+		//level stands, not where the level which happens to be first
+		//in it stands -- a block whose foot stands to the right of
+		//its other levels is drawn from its leftmost level on. The
+		//label order keeps the level which is first in the block.
+	auto leftmost_of = [&position_of](const QSharedPointer<PhysicalTerminal> &t_) -> QSharedPointer<RealTerminal>
+	{
+		if (!t_) {
+			return {};
+		}
+		QSharedPointer<RealTerminal> best_;
+		for (const auto &real_ : t_->realTerminals()) {
+			if (!real_ || !real_->element()) {
+				continue;
+			}
+			if (!best_ || planOrderLessThan(real_, best_)) {
+				best_ = real_;
+			}
+		}
+		return best_ ? best_ : position_of(t_);
+	};
+
 		//The rule is read once, not for every comparison
 	const bool by_label_ = QetSettings::stripSortedByLabel();
 	std::stable_sort(m_new_order.begin(), m_new_order.end(),
-			[&position_of, by_label_](const QSharedPointer<PhysicalTerminal> &arg1,
+			[&position_of, &leftmost_of, by_label_](const QSharedPointer<PhysicalTerminal> &arg1,
 						const QSharedPointer<PhysicalTerminal> &arg2)
 	{
 		return by_label_ ? labelOrderLessThan(position_of(arg1), position_of(arg2))
-						 : planOrderLessThan(position_of(arg1), position_of(arg2));
+						 : planOrderLessThan(leftmost_of(arg1), leftmost_of(arg2));
 	});
 }
 

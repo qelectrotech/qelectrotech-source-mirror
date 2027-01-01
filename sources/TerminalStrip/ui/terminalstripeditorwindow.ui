@@ -106,7 +106,7 @@
     <string>Re-group all terminals</string>
    </property>
    <property name="toolTip">
-    <string>Assign the free terminals and also move every terminal whose label prefix or plant and location no longer match its strip. Existing strips are never re-sorted; terminals whose stages continue one another are joined into one block. Asks for confirmation.</string>
+    <string>Assign the free terminals and also move every terminal whose label prefix or plant and location no longer match its strip. Existing strips keep their order unless you choose to re-sort them; terminals whose stages continue one another are joined into one block. Asks for confirmation.</string>
    </property>
   </action>
  </widget>

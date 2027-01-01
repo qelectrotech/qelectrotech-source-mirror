@@ -54,6 +54,52 @@ void GroupTerminalsCommand::redo() {
 	}
 }
 
+/**
+ * @brief ResortStripCommand::ResortStripCommand
+ * @param strip : The strip whose terminals get other blocks
+ * @param blocks : The levels of every block, in the order wanted
+ * @param stages : The stage each level keeps in its new block
+ * @param parent : parent undo command
+ */
+ResortStripCommand::ResortStripCommand(
+		TerminalStrip *strip,
+		const QVector<QVector<QSharedPointer<RealTerminal>>> &blocks,
+		const QVector<QPair<QSharedPointer<RealTerminal>, int>> &stages,
+		QUndoCommand *parent) :
+	QUndoCommand(parent),
+	m_strip(strip),
+	m_before(strip->layout()),
+	m_after(strip->layoutOf(blocks)),
+	m_new_stages(stages)
+{
+	for (const auto &pair_ : stages) {
+		m_old_stages.append({pair_.first, pair_.first->ownStage()});
+	}
+	setText(QObject::tr("Sort terminal block %1").arg(strip->name()));
+}
+
+void ResortStripCommand::undo()
+{
+	if (!m_strip) {
+		return;
+	}
+	for (const auto &pair_ : std::as_const(m_old_stages)) {
+		pair_.first->setStage(pair_.second);
+	}
+	m_strip->restoreLayout(m_before);
+}
+
+void ResortStripCommand::redo()
+{
+	if (!m_strip) {
+		return;
+	}
+	for (const auto &pair_ : std::as_const(m_new_stages)) {
+		pair_.first->setStage(pair_.second);
+	}
+	m_strip->restoreLayout(m_after);
+}
+
 UnGroupTerminalsCommand::UnGroupTerminalsCommand(TerminalStrip *strip,
 												 const QVector<QSharedPointer<RealTerminal>> &to_ungroup,
 												 QUndoCommand *parent) :

@@ -48,6 +48,34 @@ class GroupTerminalsCommand : public QUndoCommand
 };
 
 /**
+ * @brief The ResortStripCommand class
+ * Gives the terminals of a strip other blocks, in another order. The
+ * terminals stay in the strip, the drawings joined to them stay joined
+ * and the bridges stay as they are.
+ */
+class ResortStripCommand : public QUndoCommand
+{
+	public:
+			///@param blocks : the levels of every block, in their order
+			///@param stages : the stage each level keeps in its new block
+		ResortStripCommand(
+				TerminalStrip *strip,
+				const QVector<QVector<QSharedPointer<RealTerminal>>> &blocks,
+				const QVector<QPair<QSharedPointer<RealTerminal>, int>> &stages,
+				QUndoCommand *parent = nullptr);
+
+		void undo() override;
+		void redo() override;
+
+	private:
+		QPointer<TerminalStrip> m_strip;
+		TerminalStrip::Layout m_before;
+		TerminalStrip::Layout m_after;
+		QVector<QPair<QSharedPointer<RealTerminal>, int>> m_old_stages;
+		QVector<QPair<QSharedPointer<RealTerminal>, int>> m_new_stages;
+};
+
+/**
  * @brief The UnGroupTerminalsCommand class
  * This class is used to ungroup terminal (remove level of multi level terminal)
  */

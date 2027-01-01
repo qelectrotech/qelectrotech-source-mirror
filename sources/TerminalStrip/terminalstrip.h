@@ -105,6 +105,9 @@ class TerminalStrip : public QObject
 
 		bool addTerminal (QSharedPointer<RealTerminal> real_t);
 		void addTerminals (QVector<QSharedPointer<RealTerminal>> real_t_vector);
+			///Like addTerminals(), but each terminal goes in at @a pos
+			///rather than at the end: the terminals before it keep their place
+		void insertRealTerminals(int pos, QVector<QSharedPointer<RealTerminal>> real_t_vector);
 		void addAndGroupTerminals (const QVector<QVector<QSharedPointer<RealTerminal>>> &real_t_vector);
 		bool removeTerminal (QSharedPointer<RealTerminal> real_t);
 			///Take @p real_t out of this strip because its symbol is
@@ -167,6 +170,8 @@ class TerminalStrip : public QObject
 					QSharedPointer<RealTerminal>>>> joined;
 		};
 		Layout layout() const;
+			///The layout of this strip with its terminals in @p blocks
+		Layout layoutOf(const QVector<QVector<QSharedPointer<RealTerminal>>> &blocks) const;
 		bool hasJoinedDrawings() const;
 		void restoreLayout(const Layout &layout);
 

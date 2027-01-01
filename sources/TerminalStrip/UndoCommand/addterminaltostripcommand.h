@@ -78,12 +78,15 @@ class AddTerminalToStripCommand : public QUndoCommand
 			///are one circuit. Not called by a script: it opens no
 			///dialog, and Check project tells of numbers that differ
 		void askForNumbers(QWidget *widget);
+			///The place the terminals go in the strip; -1 (default) at its end
+		void setPosition(int pos) {m_pos = pos;}
 
 		void undo() override;
 		void redo() override;
 
 	private:
 		QVector<QSharedPointer<RealTerminal>> m_terminal;
+		int m_pos = -1;
 		QPointer<TerminalStrip> m_new_strip;
 		LabelJoin m_label_join;
 		bool m_join_by_label = true;
@@ -133,12 +136,15 @@ class MoveTerminalCommand : public QUndoCommand
 			///are one circuit. Not called by a script: it opens no
 			///dialog, and Check project tells of numbers that differ
 		void askForNumbers(QWidget *widget);
+			///The place the terminals go in the strip; -1 (default) at its end
+		void setPosition(int pos) {m_pos = pos;}
 
 		void undo() override;
 		void redo() override;
 
 	private:
 		const QVector<QSharedPointer<PhysicalTerminal>> m_terminal;
+		int m_pos = -1;
 		QPointer<TerminalStrip> m_old_strip, m_new_strip;
 		QVector<QSharedPointer<RealTerminal>> movedTerminals() const;
 		LabelJoin m_label_join;

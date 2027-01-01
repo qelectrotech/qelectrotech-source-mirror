@@ -430,6 +430,22 @@ bool TerminalStrip::addTerminal(QSharedPointer<PhysicalTerminal> phy_t)
 
 }
 
+void TerminalStrip::insertRealTerminals(int pos, QVector<QSharedPointer<RealTerminal>> real_t_vector)
+{
+	QVector<QSharedPointer<PhysicalTerminal>> phy_vector;
+	for (const auto &real_t : real_t_vector)
+	{
+		if (real_t->parentStrip()) {
+			continue;
+		}
+			//Owned by no strip yet: insertTerminals() gives it this one,
+			//and would ignore a terminal which already has one
+		auto raw_phy_ptr = new PhysicalTerminal(nullptr, QVector<QSharedPointer<RealTerminal>>{real_t});
+		phy_vector.append(raw_phy_ptr->sharedRef());
+	}
+	insertTerminals(pos, phy_vector);
+}
+
 void TerminalStrip::addTerminals(QVector<QSharedPointer<PhysicalTerminal> > phy_t_vector)
 {
 	bool added_{false};
@@ -977,6 +993,55 @@ TerminalStrip::Layout TerminalStrip::layout() const
 			joined_.append({joined.head, joined.drawing});
 		}
 		layout_.joined.append(joined_);
+	}
+	return layout_;
+}
+
+/**
+ * @brief TerminalStrip::layoutOf
+ * @param blocks : the levels of every block, in the order wanted
+ * @return the layout this strip has once its terminals stand in
+ * @p blocks, for restoreLayout(). The strip itself is not changed. The
+ * drawings joined to a level go with it, and a terminal @p blocks does
+ * not name gets a block of its own at the end.
+ */
+TerminalStrip::Layout TerminalStrip::layoutOf(
+		const QVector<QVector<QSharedPointer<RealTerminal>>> &blocks) const
+{
+	Layout layout_;
+	auto left_ = realTerminals();
+	const auto add_ = [&layout_, &left_](
+			const QVector<QSharedPointer<RealTerminal>> &wanted_)
+	{
+		QVector<QSharedPointer<RealTerminal>> levels_;
+		QVector<QPair<QSharedPointer<RealTerminal>,
+				QSharedPointer<RealTerminal>>> joined_;
+		for (const auto &real_ : wanted_)
+		{
+			if (!left_.removeOne(real_)) {
+				continue;
+			}
+			levels_.append(real_);
+			for (const auto &drawing_ :
+				 real_->physicalTerminal()->joinedDrawingsOf(real_)) {
+				joined_.append({real_, drawing_});
+			}
+		}
+		if (levels_.isEmpty()) {
+			return;
+		}
+		auto raw_ptr_ = new PhysicalTerminal();
+		layout_.order.append(raw_ptr_->sharedRef());
+		layout_.levels.append(levels_);
+		layout_.joined.append(joined_);
+	};
+
+	for (const auto &block_ : blocks) {
+		add_(block_);
+	}
+	const auto unnamed_ = left_;
+	for (const auto &real_ : unnamed_) {
+		add_({real_});
 	}
 	return layout_;
 }
