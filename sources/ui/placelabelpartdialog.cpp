@@ -245,6 +245,47 @@ namespace
 		return best;
 	}
 
+		/// The labels deviceHead() finds a device for, without their sign
+		/// and in lower case
+	QSet<QString> labelsOfDevices(Element *symbol)
+	{
+		QSet<QString> labels;
+		for (Diagram *diagram : projectOf(symbol)->diagrams()) {
+			for (Element *element : diagram->elements()) {
+				if (element == symbol || (element->linkType() & (Element::AllReport | Element::Terminale))
+					|| DeviceById::holdsKeptId(element)) continue;
+				labels << withoutSign(element->elementInformations()
+						.value(QETInformation::ELMT_LABEL).toString()).toCaseFolded();
+			}
+		}
+		return labels;
+	}
+
+		/// @p prefix with the first number from @p from on which is free where
+		/// @p symbol is; free in the whole project when a label of another
+		/// device is asked about. A sign of @p prefix stays
+	QString freeLabel(Element *symbol, const QString &prefix, qlonglong from = 1, int digits = 1)
+	{
+		Diagram *folio = symbol->diagram();
+		const QString place = MacroLabels::placeOf(folio);
+		const QSet<QString> taken = MacroLabels::taken(folio);
+		const QSet<QString> devices = QetSettings::askLabelInUse()
+				? labelsOfDevices(symbol) : QSet<QString>();
+		for (qlonglong n = from ; ; ++n) {
+			const QString label = prefix + QString::number(n).rightJustified(digits, QLatin1Char('0'));
+			const QString bare_label = withoutSign(label);
+			if (!taken.contains(place + QLatin1Char('-') + bare_label)
+				&& !devices.contains(bare_label.toCaseFolded())) return label;
+		}
+	}
+
+		/// @p label without the number it ends in
+	QString withoutNumber(QString label)
+	{
+		while (!label.isEmpty() && label.back().isDigit()) label.chop(1);
+		return label;
+	}
+
 		/// A label a symbol has by itself (autonumbering): "_" is none
 	QString ownLabel(Element *symbol)
 	{
@@ -624,11 +665,7 @@ void PlaceLabelPartDialog::accept()
 				//: %1 is a device's label, such as "K1"
 				tr("%1 is the label of another device. Use it again?").arg(text),
 				QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
-			QString prefix = text;
-			while (!prefix.isEmpty() && prefix.back().isDigit()) prefix.chop(1);
-			Diagram *folio = m_symbol->diagram();
-			m_label->setText(MacroLabels::nextFree(prefix + QLatin1Char('?'),
-					MacroLabels::placeOf(folio), MacroLabels::taken(folio)));
+			m_label->setText(freeLabel(m_symbol, withoutNumber(text)));
 			m_label->selectAll();
 			m_label->setFocus();
 			return;
@@ -716,7 +753,9 @@ bool PlaceLabelPartDialog::labelInUse(Element *symbol, const QString &label,
 	const Element *head = deviceHead(symbol, label);
 	if (!head) return false;
 	const QString type = DeviceTypeCheck::typeNameOf(head->elementInformations());
-	const Pins pins = pinsFor(symbol, label, part);
+		//A part that names no type leaves the symbol the device's
+	const Pins pins = pinsFor(symbol, label,
+			part.value(QStringLiteral("device_type")).trimmed().isEmpty() ? MaterialRecord() : part);
 	return type.isEmpty() || pins.type != type || pins.part < 0;
 }
 
@@ -740,8 +779,8 @@ QString PlaceLabelPartDialog::proposedLabel(Element *symbol)
 	QString prefix = withoutSign(symbol->getPrefix());
 	if (prefix.isEmpty() || !symbol->diagram()) return QString();
 	QSet<QString> typed;
-	const QSet<QString> held = MacroLabels::taken(symbol->diagram(), &typed);
-	const QString label = MacroLabels::nextFree(prefix + QLatin1Char('?'), MacroLabels::placeOf(symbol->diagram()), held);
+	MacroLabels::taken(symbol->diagram(), &typed);
+	const QString label = freeLabel(symbol, prefix);
 		//Written with the sign when the prefix has it, or the labels of the project do
 	bool signed_label = symbol->getPrefix().trimmed().startsWith(QLatin1Char('-'));
 	for (const QString &other : std::as_const(typed))
