@@ -227,7 +227,9 @@ if(EMSCRIPTEN)
         ${QET_DIR}/sources/utils/macosxopenevent.cpp
         ${QET_DIR}/sources/utils/macosxopenevent.h)
 endif()
+set(QET_MCP_RES ${QET_DIR}/sources/mcp/mcp.qrc)
 if(DEFINED QT_FEATURE_process AND NOT QT_FEATURE_process)
+    set(QET_MCP_RES)
     # No QProcess in this Qt (WebAssembly): the imports that run a Python
     # program are left out, and their File menu entries with them, and
     # the MCP server, which starts a second QElectroTech.
@@ -238,8 +240,16 @@ if(DEFINED QT_FEATURE_process AND NOT QT_FEATURE_process)
         ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h
         ${QET_DIR}/sources/import/splan/splanimportdialog.cpp
         ${QET_DIR}/sources/import/splan/splanimportdialog.h
+        ${QET_DIR}/sources/mcp/mcpcommon.h
+        ${QET_DIR}/sources/mcp/mcpedit.cpp
+        ${QET_DIR}/sources/mcp/mcplayout.cpp
+        ${QET_DIR}/sources/mcp/mcpproject.cpp
+        ${QET_DIR}/sources/mcp/mcpproject.h
         ${QET_DIR}/sources/mcp/mcpserver.cpp
         ${QET_DIR}/sources/mcp/mcpserver.h
+        ${QET_DIR}/sources/mcp/mcpsymbols.cpp
+        ${QET_DIR}/sources/mcp/mcpsymbols.h
+        ${QET_DIR}/sources/mcp/mcptools.cpp
         ${QET_DIR}/sources/mcp/mcpworker.cpp
         ${QET_DIR}/sources/mcp/mcpworker.h
         ${QET_DIR}/sources/mcp/mcpworkspace.cpp
@@ -252,7 +262,7 @@ add_library(
     ${QET_SRC_FILES}
     ${QET_DIR}/qelectrotech.qrc
     ${QET_DIR}/ico/icon-themes.qrc
-    ${QET_DIR}/sources/mcp/mcp.qrc
+    ${QET_MCP_RES}
 )
 # The definitions above are set for this whole directory; a test target
 # lives in tests/ and gets them from here, through the library.

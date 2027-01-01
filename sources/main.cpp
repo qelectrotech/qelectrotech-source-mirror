@@ -256,7 +256,15 @@ int main(int argc, char **argv)
 #else
 			installHeadlessMessageHandler();
 			QCoreApplication mcp_app(argc, argv);
-			const QStringList args = mcp_app.arguments().mid(1);
+			QStringList args = mcp_app.arguments().mid(1);
+			// A folder given as a relative path is meant from here
+			for (QString &arg : args)
+				if (isFolderOption(arg)) {
+					const qsizetype value = arg.indexOf(QLatin1Char('=')) + 1;
+					if (value < arg.size())
+						arg = arg.left(value)
+						      + QDir::current().absoluteFilePath(arg.mid(value));
+				}
 			QETApp::applyDirectoryArguments(QETArguments(args));
 			McpServer::Options options;
 			options.program = QCoreApplication::applicationFilePath();

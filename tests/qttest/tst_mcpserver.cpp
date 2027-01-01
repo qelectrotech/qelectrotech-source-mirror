@@ -4,18 +4,24 @@
 
 	SPDX-License-Identifier: GPL-2.0-or-later
 */
+#include "mcp/mcpcommon.h"
 #include "mcp/mcpserver.h"
 #include "mcp/mcpworker.h"
 #include "mcp/mcpworkspace.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#ifdef QET_HAS_SCRIPTING
+#include <QJSEngine>
+#endif
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QProcess>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QTest>
@@ -25,6 +31,9 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#ifndef Q_OS_WIN
+#include <unistd.h>
+#endif
 
 /**
 	@brief The MCP server (sources/mcp), without opening a project.
@@ -122,13 +131,15 @@ class tst_mcpserver : public QObject
 			QTest::newRow("notification") << QByteArray(
 					R"({"jsonrpc":"2.0","method":"notifications/initialized"})");
 			QTest::newRow("call without an id") << QByteArray(
-					R"({"jsonrpc":"2.0","method":"tools/call","params":{"name":"qet_about"}})");
+					R"({"jsonrpc":"2.0","method":"tools/call","params":{"name":"qet_element_build","arguments":{"names":{"en":"x"},"parts":[],"terminals":[],"output":")" +
+					m_ws.toUtf8() + R"(/unasked.elmt"}}})");
 		}
 		void unanswered()
 		{
 			QFETCH(QByteArray, line);
 			McpServer s = server();
 			QCOMPARE(s.reply(line), QByteArray());
+			QVERIFY(!QFile::exists(m_ws + "/unasked.elmt"));
 		}
 
 		void errors_data()
@@ -177,15 +188,8 @@ class tst_mcpserver : public QObject
 					send(s, R"({"id":1,"method":"initialize","params":)"
 							R"({"protocolVersion":"2024-11-05"}})")["result"];
 			QCOMPARE(r["protocolVersion"].toString(), QString("2024-11-05"));
-			// says which tools it does not have
-			QVERIFY(r["instructions"]
-							.toString()
-							.section('\n', 0, 0)
-							.contains("qet_edit"));
-			QVERIFY(!r["instructions"]
-							.toString()
-							.section('\n', 0, 0)
-							.contains("qet_query"));
+			// It has every tool that the instructions name
+			QVERIFY(!r["instructions"].toString().contains("does not apply"));
 			// Not agreed on through initialize: it has none
 			r = send(s,
 					R"({"id":1,"method":"initialize","params":{"protocolVersion":"2026-07-28"}})")
@@ -199,7 +203,7 @@ class tst_mcpserver : public QObject
 			const QJsonArray tools = send(
 					s, R"({"id":1,"method":"tools/list"})")["result"]["tools"]
 											 .toArray();
-			QCOMPARE(tools.size(), 18);
+			QCOMPARE(tools.size(), 44);
 			for (const QJsonValue &tool : tools) {
 				QVERIFY(!tool["description"].toString().isEmpty());
 				QCOMPARE(tool["inputSchema"]["type"].toString(),
@@ -272,9 +276,10 @@ class tst_mcpserver : public QObject
 					allowed);
 
 			// and the tools ask: nothing is written outside
+			QFile::copy(m_ws + "/good.qet", m_ws + "/from.qet");
 			McpServer s = server();
 			const QJsonObject r = call(s, "qet_export",
-					{{"project", m_ws + "/good.qet"}, {"format", "info"},
+					{{"project", m_ws + "/from.qet"}, {"format", "info"},
 							{"output", m_ws + path}, {"overwrite", true}});
 			QCOMPARE(r["isError"].toBool(), !allowed);
 			QVERIFY(!QFile::exists(m_ws + "-other/new.qet"));
@@ -347,6 +352,42 @@ class tst_mcpserver : public QObject
 			QVERIFY(!QFile::exists(m_ws + "/x.qet"));
 		}
 #endif
+
+		/// "overwrite" is for an earlier export, not for the drawing itself
+		void exportKeepsTheProject()
+		{
+			McpServer s = server();
+			QVERIFY(text(
+					call(s, "qet_export",
+							{{"project", m_ws + "/good.qet"}, {"format", "bom"},
+									{"output", m_ws + "/./good.qet"},
+									{"overwrite", true}}))
+							.contains("must differ"));
+#ifndef Q_OS_WIN
+			// A second name of the same file
+			QCOMPARE(::link(qPrintable(m_ws + "/good.qet"),
+							 qPrintable(m_ws + "/hard.qet")),
+					0);
+			QVERIFY(text(
+					call(s, "qet_export",
+							{{"project", m_ws + "/good.qet"}, {"format", "bom"},
+									{"output", m_ws + "/hard.qet"},
+									{ "overwrite",
+										true }}))
+							.contains("must differ"));
+			// A folder that gets a file per folio, one of them a link
+			QVERIFY(QDir().mkpath(m_ws + "/sheets"));
+			QVERIFY(QFile::link(
+					m_ws + "-other/secret.qet", m_ws + "/sheets/01.png"));
+			QVERIFY(text(
+					call(s, "qet_export",
+							{{"project", m_ws + "/good.qet"}, {"format", "png"},
+									{"output", m_ws + "/sheets"},
+									{ "overwrite",
+										true }}))
+							.contains("leads out"));
+#endif
+		}
 
 		void existingFileIsKept()
 		{
@@ -434,8 +475,9 @@ class tst_mcpserver : public QObject
 			QVERIFY2(a["ok"].toBool(), qPrintable(a["stderr"].toString()));
 			QCOMPARE(a["row_count"].toInt(), 1);
 			// the query reached the script whole
-			QVERIFY(a["rows"][0]["script"].toString().contains(
-					R"(["SELECT 'é\"\\'"])"));
+			const QString script = a["rows"][0]["script"].toString();
+			QVERIFY2(script.contains(R"(var sql = "SELECT 'é\"\\'";)"),
+					qPrintable(script));
 		}
 
 		/// The collection a call names comes before the server's own
@@ -580,6 +622,435 @@ class tst_mcpserver : public QObject
 					call(s, "qet_query", {{"project", m_ws + "/good.qet"}}));
 			QCOMPARE(a["ok"].toBool(true), false);
 			QVERIFY(a["hint"].toString().contains("QET_ENABLE_SCRIPTING"));
+		}
+
+		// ------------------------------------- the tools without QElectroTech
+
+#ifdef QET_HAS_SCRIPTING
+		/// The rules answer as the Python server's do: that one is tested
+		/// with the same file (test_qet_mcp.py, TestLayoutFixture)
+		void layoutAsInPython()
+		{
+			auto contents = [](const QString &path) {
+				QFile f(path);
+				return f.open(QIODevice::ReadOnly)
+							   ? QString::fromUtf8(f.readAll())
+							   : QString();
+			};
+			QJSEngine engine;
+			engine.globalObject().setProperty(
+					"tools", contents(":/mcp/tools.json"));
+			engine.globalObject().setProperty("cases",
+					contents(QET_SOURCE "/misc/qet-mcp/fixtures/layout.json"));
+			const QJSValue r = engine.evaluate(contents(":/mcp/layout.js") +
+											   R"(
+var l = qetMcpLayout(JSON.parse(tools).layout);
+function different(a, b, at) {
+	if (a === null || typeof a !== 'object')
+		return a === b || Math.abs(a - b) < 1e-9 ? '' :
+			at + ': ' + JSON.stringify(a) + ' not ' + JSON.stringify(b) + '\n';
+	return Object.keys(Object.assign({}, a, b)).map(function (k) {
+		return different(a[k] === undefined ? null : a[k],
+			b && b[k] !== undefined ? b[k] : 'nothing', at + '/' + k);
+	}).join('');
+}
+var n = 0;
+JSON.parse(cases).map(function (c, i) {
+	var answer = l.answer([l.folio(c.folio, c.max_shift)], 'auto', 1e6);
+	delete answer.note;
+	answer.findings.forEach(function (f) { delete f.note; n++; });
+	return different(answer, c.answer, i);
+}).join('') || n;
+)");
+			QVERIFY2(r.isNumber(), qPrintable(r.toString().left(2000)));
+			QVERIFY(r.toInt() > 100);
+		}
+#endif
+
+		void readProject()
+		{
+			write(m_ws + "/two.qet",
+					"<project title='t' version='1'>"
+					"<diagram title='one' order='1'><elements>"
+					"<element uuid='{a}' type='embed://x/coil.elmt' x='1' "
+					"y='2'>"
+					"<elementInformations><elementInformation name='label'>"
+					" K1 </elementInformation></elementInformations></element>"
+					"<element uuid='{b}' type='embed://x/bare.elmt'/>"
+					"</elements><conductors><conductor num='5'/></conductors>"
+					"</diagram><diagram title='deux é'/></project>");
+			McpServer s = server();
+			const QString path = m_ws + "/two.qet";
+			QJsonObject a =
+					answer(call(s, "qet_project_info", {{"path", path}}));
+			QCOMPARE(a["folio_count"].toInt(), 2);
+			QCOMPARE(a["element_count"].toInt(), 2);
+			QCOMPARE(a["conductor_count"].toInt(), 1);
+			QCOMPARE(a["folios"][1]["title"].toString(), QString("deux é"));
+			a = answer(call(s, "qet_elements", {{"path", path}}));
+			QCOMPARE(a["elements"][0]["label"].toString(), QString("K1"));
+			QCOMPARE(a["elements"][0]["name"].toString(), QString("coil"));
+			// not one that says null
+			QVERIFY(a["elements"][1]["info"].toObject().isEmpty());
+			a = answer(call(s, "qet_elements",
+					{{"path", path}, {"name_contains", "BARE"}}));
+			QCOMPARE(a["count"].toInt(), 1);
+			QVERIFY(text(
+					call(s, "qet_elements", {{"path", m_ws + "/good.qet"}}))
+							.contains("good.qet"));
+		}
+
+		void buildElement_data()
+		{
+			QTest::addColumn<QJsonObject>("changed");
+			QTest::addColumn<QString>("refused");
+			const QJsonObject line{{"type", "line"}, {"x1", 0}, {"y1", 0},
+					{"x2", 0}, {"y2", 9}};
+			auto with = [&line](const char *key, const QJsonValue &value) {
+				QJsonObject p = line;
+				p[QLatin1String(key)] = value;
+				return QJsonObject{{"parts", QJsonArray{p}}};
+			};
+			QTest::newRow("good") << QJsonObject{} << QString();
+			QTest::newRow("no such part")
+					<< with("type", "blob") << QString("unknown type");
+			QTest::newRow("unknown key")
+					<< with("x3", 1) << QString("unexpected 'x3'");
+			QTest::newRow("not a number")
+					<< with("x1", "a") << QString("expected a number");
+			QTest::newRow("bad uuid")
+					<< with("uuid", "1") << QString("uuid must look like");
+			QTest::newRow("no terminals")
+					<< QJsonObject{{"terminals", QJsonArray{}}}
+					<< QString("cannot be connected");
+			QTest::newRow("bad side")
+					<< QJsonObject{{"terminals",
+							   QJsonArray{QJsonObject{{"x", 0}, {"y", 0},
+									   {"orientation", "up"}}}}}
+					<< QString("orientation is one of");
+			QTest::newRow("no names") << QJsonObject{{"names", QJsonObject{}}}
+									  << QString("names must be");
+			QTest::newRow("outside")
+					<< QJsonObject{{"output", m_ws + "-other/x.elmt"}}
+					<< QString("outside");
+		}
+		void buildElement()
+		{
+			QFETCH(QJsonObject, changed);
+			QFETCH(QString, refused);
+			McpServer s = server();
+			const QString path = m_ws + "/new/coil.elmt";
+			QFile::remove(path);
+			QJsonObject a{{"output", path},
+					{"names", QJsonObject{{"en", "Coil <é>"}}}, {"uuid", ""},
+					{"parts",
+							QJsonArray{QJsonObject{{"type", "line"}, {"x1", 0},
+									{"y1", -3.5}, {"x2", 0}, {"y2", 9}}}},
+					{"terminals", QJsonArray{QJsonObject{{"x", 0}, {"y", 20},
+													 {"orientation", "s"},
+													 {"name", "A2"}},
+										  QJsonObject{{"x", 0}, {"y", -20},
+												  {"orientation", "n"}}}}};
+			for (auto it = changed.begin(); it != changed.end(); ++it)
+				a[it.key()] = it.value();
+			const QJsonObject r = call(s, "qet_element_build", a);
+			if (!refused.isEmpty()) {
+				QVERIFY(r["isError"].toBool());
+				QVERIFY2(text(r).contains(refused), qPrintable(text(r)));
+				QVERIFY(!QFileInfo::exists(path));
+				return;
+			}
+			const QJsonObject made = answer(r);
+			QVERIFY2(made["ok"].toBool(), qPrintable(text(r)));
+			QFile file(path);
+			QVERIFY(file.open(QIODevice::ReadOnly));
+			QVERIFY(!file.readAll().contains("uuid=\"\""));
+			QCOMPARE(made["height"].toInt(), 60);
+			QCOMPARE(made["hotspot_y"].toInt(), 30);
+			QCOMPARE(made["terminal_index_order"].toArray(),
+					(QJsonArray{"(0,-20)", "A2"}));
+			QCOMPARE(made["verified"]["names"]["en"].toString(),
+					QString("Coil <é>"));
+		}
+
+		/// From one end to the other, without a window
+		void storedScripts()
+		{
+			qputenv("QET_MCP_SCRIPTS_DIR", (m_ws + "/scripts").toUtf8());
+			const auto clean =
+					qScopeGuard([] { qunsetenv("QET_MCP_SCRIPTS_DIR"); });
+			McpServer s = server();
+			const QJsonObject script{{"id", "note"},
+					{"source", "// ==QETScript==\n// @name A é\n"
+							   "// ==/QETScript==\nqet.log(1);\n"}};
+			QVERIFY(answer(call(s, "qet_script_install", script))["ok"]
+							.toBool());
+			QVERIFY(call(s, "qet_script_install", script)["isError"].toBool());
+			QCOMPARE(answer(call(
+							 s, "qet_script_read", {{"id", "note"}}))["source"]
+							 .toString(),
+					script["source"].toString());
+			for (const char *id : {"../good", "a/b", "", "A"})
+				QVERIFY(call(s, "qet_script_read", {{"id", id}})["isError"]
+								.toBool());
+			qunsetenv("QET_ENABLE_SCRIPTING");
+			QVERIFY(text(call(s, "qet_script_remove", {{"id", "note"}}))
+							.contains("QET_ENABLE_SCRIPTING"));
+			qputenv("QET_ENABLE_SCRIPTING", "1");
+			QVERIFY(!call(s, "qet_script_remove", {{"id", "note"}})["isError"]
+							.toBool());
+			QVERIFY(call(s, "qet_script_read", {{"id", "note"}})["isError"]
+							.toBool());
+		}
+
+		/// Symbols are also searched in the installed collection, which is
+		/// outside the workspace; projects are not
+		void searchInstalledCollection()
+		{
+			const QString collection = m_ws + "-collection";
+			QVERIFY(QDir().mkpath(collection));
+			write(collection + "/relay.elmt",
+					"<definition width='20' height='20'><names>"
+					"<name lang='en'>Relay</name></names></definition>");
+			McpServer s(
+					{QCoreApplication::applicationFilePath(), {}, collection});
+			auto search = [&](const QString &folder) {
+				return call(s, "qet_element_search",
+						{{"directory", folder}, {"query", "relay"}});
+			};
+			QCOMPARE(answer(search(collection))["total_matches"].toInt(), 1);
+			QVERIFY(text(search(m_ws + "-other")).contains("outside"));
+			// Named from the collection's own folder, wherever it was searched
+			QVERIFY(QDir().mkpath(collection + "/sub"));
+			write(collection + "/sub/relay_c.elmt",
+					"<definition><names><name lang='en'>Relay c</name></names>"
+					"</definition>");
+			QVERIFY(text(search(collection + "/sub"))
+							.contains("common://sub/relay_c.elmt"));
+			QVERIFY(QFile::remove(collection + "/sub/relay_c.elmt"));
+			QVERIFY(text(call(s, "qet_scan", {{"directory", collection}}))
+							.contains("outside"));
+			// Renamed: as many files as before, and none newer
+			QVERIFY(QFile::rename(
+					collection + "/relay.elmt", collection + "/relay_b.elmt"));
+			QVERIFY(text(search(collection)).contains("relay_b.elmt"));
+			// Another one in its place, older than the one before
+			write(collection + "/relay_b.elmt",
+					"<definition width='20' height='20'><names>"
+					"<name lang='en'>Relay, other</name></names></definition>");
+			QFile file(collection + "/relay_b.elmt");
+			QVERIFY(file.open(QIODevice::ReadWrite));
+			QVERIFY(file.setFileTime(QDateTime::currentDateTime().addDays(-9),
+					QFileDevice::FileModificationTime));
+			file.close();
+			QVERIFY(text(search(collection)).contains("Relay, other"));
+		}
+
+#ifndef Q_OS_WIN
+		void scanFollowsNoLinkOut()
+		{
+			const QString folder = m_ws + "/scan";
+			QVERIFY(QDir().mkpath(folder));
+			write(folder + "/in.qet",
+					"<project><conductor cable='W1'/></project>");
+			write(m_ws + "-other/out.qet",
+					"<project><conductor cable='W-secret-9'/></project>");
+			QVERIFY(QFile::link(m_ws + "-other/out.qet", folder + "/link.qet"));
+			McpServer s = server();
+			const QJsonObject r = call(s, "qet_scan",
+					{{ "directory",
+						folder }});
+			QCOMPARE(answer(r)["non_empty"].toInt(), 1);
+			QVERIFY(text(r).contains("leads out"));
+			QVERIFY(!text(r).contains("W-secret-9"));
+			// A link to itself leads nowhere, and hides nothing else
+			QVERIFY(QFile::link(folder + "/loop.qet", folder + "/loop.qet"));
+			QCOMPARE(answer(call(s, "qet_scan",
+							 {{ "directory",
+								 folder }}))["non_empty"]
+							 .toInt(),
+					1);
+			// A refused one takes no place of those that may be unpacked
+			QVERIFY(QFile::link(m_ws + "-other/out.qet", folder + "/a.qetz"));
+			write(folder + "/b.qetz", "not a zip");
+			const QJsonObject few = answer(call(
+					s, "qet_scan", {{"directory", folder}, {"max_qetz", 1}}));
+			QVERIFY(!few.contains("skipped_qetz"));
+
+			// Nor is a circuit in a folder of them imported
+			write(m_ws + "-other/x.circ", "");
+			QVERIFY(QFile::link(m_ws + "-other/x.circ", folder + "/x.circ"));
+			QVERIFY(text(call(s, "qet_fluidsim_import",
+								 {{"circuit", folder},
+										 {"output", m_ws + "/fluid.qet"}}))
+							.contains("leads out"));
+
+			// Symbols too, except in an installed collection, where a folder
+			// can be a link as well
+			QVERIFY(QDir().mkpath(m_ws + "-other/symbols"));
+			write(m_ws + "-other/symbols/deep.elmt",
+					"<definition><names><name lang='en'>Deep</name></names>"
+					"</definition>");
+			QVERIFY(QFile::link(m_ws + "-other/symbols", folder + "/symbols"));
+			const QByteArray symbol =
+					"<definition><names><name lang='en'>Hidden</name></names>"
+					"</definition>";
+			write(m_ws + "-other/hidden.elmt", symbol);
+			QVERIFY(QFile::link(
+					m_ws + "-other/hidden.elmt", folder + "/hidden.elmt"));
+			QCOMPARE(answer(call(s, "qet_element_search",
+							 {{ "directory",
+								 folder }}))["indexed"]
+							 .toInt(-1),
+					0);
+			McpServer t({QCoreApplication::applicationFilePath(), {}, folder});
+			QCOMPARE(answer(call(t, "qet_element_search",
+							 {{ "directory",
+								 folder }}))["indexed"]
+							 .toInt(-1),
+					2);
+		}
+#endif
+
+		/// Of a recording that was moved and linked to, only the link goes
+		void removedLinkKeepsItsFolder()
+		{
+			const QString kept = m_ws + "-other/kept";
+			const QString link = m_ws + "/rec/recordings/moved";
+			QVERIFY(QDir().mkpath(kept));
+			QVERIFY(QDir().mkpath(m_ws + "/rec/recordings"));
+			write(kept + "/recording.json", "{}");
+#ifdef Q_OS_WIN
+			QCOMPARE(QProcess::execute(
+							 "cmd", {"/c", "mklink", "/J",
+											QDir::toNativeSeparators(link),
+											QDir::toNativeSeparators(kept)}),
+					0);
+#else
+			QVERIFY(QFile::link(kept, link));
+#endif
+			qputenv("QET_MCP_SCRIPTS_DIR", (m_ws + "/rec/scripts").toUtf8());
+			const auto reset =
+					qScopeGuard([] { qunsetenv("QET_MCP_SCRIPTS_DIR"); });
+			McpServer s = server();
+			const QJsonObject r =
+					call(s, "qet_recording_remove", {{"id", "moved"}});
+			QVERIFY2(!r["isError"].toBool(), qPrintable(text(r)));
+			QVERIFY(QFile::exists(kept + "/recording.json"));
+			QVERIFY(!QFileInfo::exists(link));
+		}
+
+		/// The user's own collection, as typed in the settings
+		void ownCollection()
+		{
+			const QString folder = m_ws + "/Own";
+			QVERIFY(QDir().mkpath(folder + "/sub"));
+			write(folder + "/sub/lamp.elmt",
+					"<definition><names><name lang='en'>Lamp</name></names>"
+					"</definition>");
+#ifdef Q_OS_WIN
+			qputenv("QET_CUSTOM_ELEMENTS_DIR", folder.toUpper().toUtf8());
+#else
+			qputenv("QET_CUSTOM_ELEMENTS_DIR", folder.toUtf8());
+#endif
+			const auto reset =
+					qScopeGuard([] { qunsetenv("QET_CUSTOM_ELEMENTS_DIR"); });
+			McpServer s = server();
+			QVERIFY(text(call(s, "qet_element_search",
+								 {{"directory", folder}, {"query", "lamp"}}))
+							.contains("custom://sub/lamp.elmt"));
+		}
+
+		/// A collection that cannot be resolved allows nothing
+		void noFolderIsNotEveryFolder()
+		{
+			QVERIFY(!McpWorkspace::isWithin("/etc/passwd", {QString()}));
+			QVERIFY(!McpWorkspace::isWithin("//server/share", {QString()}));
+			QVERIFY(McpWorkspace::isWithin("/a/b", {QString(), "/a"}));
+		}
+
+#ifdef QET_HAS_SCRIPTING
+		/// The layout rules run in the server itself: they end in time
+		void evaluateWithin()
+		{
+			QJSEngine quick;
+			QCOMPARE(McpCommon::evaluateWithin(quick, "6 * 7", 60000).toInt(),
+					42);
+			QVERIFY(!quick.isInterrupted());
+			QJSEngine endless;
+			McpCommon::evaluateWithin(endless, "for (;;) ;", 100);
+			QVERIFY(endless.isInterrupted());
+		}
+#endif
+
+		/// A file an operation names is held to the allowed folders too
+		void editPaths()
+		{
+			McpServer s = server();
+			auto edit = [&](const QString &file) {
+				return text(call(s, "qet_edit",
+						{{"project", m_ws + "/good.qet"},
+								{"output", m_ws + "/edited.qet"},
+								{"operations",
+										QJsonArray{QJsonObject{
+												{"op", "add_image"},
+												{"folio", 0}, {"file", file},
+												{"x", 0}, {"y", 0}}}}}));
+			};
+			QVERIFY(edit(m_ws + "-other/secret.qet").contains("outside"));
+			QVERIFY(edit("$t").contains("not a reference"));
+			QVERIFY(!edit(m_ws + "/good.qet").contains("outside"));
+			QVERIFY(text(
+					call(s, "qet_edit",
+							{{"project", m_ws + "/good.qet"},
+									{"output", m_ws + "/good.qet"},
+									{"overwrite", true},
+									{"operations", QJsonArray{QJsonObject{{"op",
+														   "add_folio"}}}}}))
+							.contains("must differ"));
+		}
+
+		/// So is a symbol, by its file or from a collection
+		void editSymbols()
+		{
+			QVERIFY(QDir().mkpath(m_ws + "/lib"));
+			McpServer s = server();
+			QString op = "add_element";
+			auto edit = [&](const QString &symbol) {
+				return text(call(s, "qet_edit",
+						{{"project", m_ws + "/good.qet"},
+								{"output", m_ws + "/edited.qet"},
+								{"overwrite", true},
+								{"elements_dir", m_ws + "/lib"},
+								{"operations",
+										QJsonArray{QJsonObject{{"op", op},
+												{"folio", 0}, {"path", symbol},
+												{"x", 0}, {"y", 0}}}}}));
+			};
+			QVERIFY(edit(m_ws + "-other/a.elmt").contains("outside"));
+			QVERIFY(edit("$t").contains("not a reference"));
+			op = "place_element";
+			QVERIFY(edit(m_ws + "-other/a.elmt").contains("outside"));
+			QVERIFY(edit("common://../a.elmt").contains("leads out"));
+			op = "add_element";
+			QVERIFY(edit("../ws-other/a.elmt").contains("outside"));
+			for (const char *out : {"common://../../ws-other/a.elmt",
+						 "custom://x/../../a.elmt", "common://..\\a.elmt",
+						 "common://.common://./a.elmt"})
+				QVERIFY2(edit(out).contains("leads out"), out);
+			for (const QString &in :
+					{m_ws + "/lib/a.elmt", QString("common://x/a..b.elmt"),
+							QString("embed://import/a.elmt")}) {
+				const QString said = edit(in);
+				QVERIFY2(!said.contains("outside") &&
+								 !said.contains("leads out"),
+						qPrintable(in));
+			}
+#ifndef Q_OS_WIN
+			QVERIFY(QFile::link(
+					m_ws + "-other/secret.qet", m_ws + "/lib/out.elmt"));
+			QVERIFY(edit("common://out.elmt").contains("leads out"));
+#endif
 		}
 
 		// -------------------------------------------------------- live mode

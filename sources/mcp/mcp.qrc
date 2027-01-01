@@ -2,5 +2,7 @@
 	<qresource prefix="/mcp">
 		<file alias="tools.json">../../misc/qet-mcp/tools.json</file>
 		<file alias="drawing-guide.md">../../misc/qet-mcp/drawing-guide.md</file>
+		<file alias="edit.js">mcpedit.js</file>
+		<file alias="layout.js">mcplayout.js</file>
 	</qresource>
 </RCC>

@@ -27,6 +27,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <QThread>
 #include <thread>
 
 namespace
@@ -38,12 +39,17 @@ constexpr auto kTimeToEnd = std::chrono::seconds(10);
 std::mutex s_messages_mutex;
 QStringList s_messages;
 QtMessageHandler s_next_handler = nullptr;
+/// What the running script logs, kept in order with the messages
+QStringList *s_script_log = nullptr;
 
 void collectMessage(
 		QtMsgType type, const QMessageLogContext &context, const QString &text)
 {
 	{
 		std::lock_guard<std::mutex> lock(s_messages_mutex);
+		// The script runs on the main thread; others may not touch its log
+		if (s_script_log && QThread::currentThread() == qApp->thread())
+			s_messages += std::exchange(*s_script_log, {});
 		s_messages << qFormatLogMessage(type, context, text);
 	}
 	if (s_next_handler) s_next_handler(type, context, text);
@@ -123,8 +129,10 @@ QByteArray hashOf(const QString &path)
 																 : QByteArray();
 }
 
-/// The project at @p path, opened unless it is and has not changed
-OpenProject &open(std::list<OpenProject> &projects, const QString &path)
+/// The project at @p path, opened unless it is and has not changed. One that
+/// is not to be kept takes the place of no other.
+OpenProject &open(
+		std::list<OpenProject> &projects, const QString &path, bool keep)
 {
 	const QString file = QFileInfo(path).absoluteFilePath();
 	// Not the time and size: two saves can have the same
@@ -138,7 +146,7 @@ OpenProject &open(std::list<OpenProject> &projects, const QString &path)
 		projects.erase(it);
 		break;
 	}
-	while (projects.size() >= kProjectsKept) projects.pop_front();
+	while (keep && projects.size() >= kProjectsKept) projects.pop_front();
 	takeMessages();
 	OpenProject opened{file, contents, nullptr, {}};
 	opened.project = std::make_unique<QETProject>(path);
@@ -166,10 +174,11 @@ int exec()
 		// Received: if this process stops now, the question was the reason
 		say(QByteArray());
 		const QString path = question[QStringLiteral("project")].toString();
+		const bool keep = question[QStringLiteral("keep")].toBool(true);
 		QJsonObject answer;
 		{
 			takeMessages(); // logged after the last answer
-			OpenProject &p = open(projects, path);
+			OpenProject &p = open(projects, path, keep);
 			QStringList messages = p.messages;
 			if (p.project->state() != QETProject::Ok) {
 				messages << QStringLiteral(
@@ -180,21 +189,27 @@ int exec()
 				projects.pop_back();
 			} else {
 				QetScripting::LiveRun run;
+				s_script_log = &run.log;
 				QetScripting::runSource(
 						question[QStringLiteral("script")].toString(),
 						QStringLiteral("qet-mcp"), QStringLiteral("qet-mcp"),
 						p.project.get(), nullptr, &run);
+				s_script_log = nullptr;
 				messages += takeMessages();
+				messages += run.log;
 				if (!run.error.isEmpty()) {
 					messages << run.error;
 					answer[QStringLiteral("failed")] = true;
 				}
-				messages += run.log;
 				answer[QStringLiteral("result")] = run.result;
 			}
 			answer[QStringLiteral("messages")] =
 					QJsonArray::fromStringList(messages);
 		}
+		// A copy made for this question only, which the script has changed
+		if (!keep && !projects.empty() &&
+				projects.back().path == QFileInfo(path).absoluteFilePath())
+			projects.pop_back();
 		QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 		QCoreApplication::processEvents();
 

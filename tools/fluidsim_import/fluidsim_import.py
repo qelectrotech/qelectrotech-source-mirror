@@ -610,7 +610,7 @@ def wires_through_symbols(qet_mcp, binary, path: Path, collection: Path):
     """The wires running through a foreign symbol, as sets of their two elements (UUID without braces). The
     layout record names the terminal by number only; several wires between the same two elements are therefore
     rerouted together."""
-    js = qet_mcp._LAYOUT_JS.replace("@FOLIO@", "-1").replace("@MARKER@", json.dumps(qet_mcp._MARKER))
+    js = qet_mcp._layout_script()
     try:
         r = qet_mcp._run_qet(str(binary), [str(path)], timeout=600, elements_dir=str(collection), script=js,
                              tail=20_000_000)

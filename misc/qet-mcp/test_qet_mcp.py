@@ -2116,6 +2116,9 @@ class ElementSearch(unittest.TestCase):
             self.assertEqual(path("mine/SOLION", "inverter"), "custom://SOLION/inverter.elmt")
             self.assertEqual(path("firm", "pump"), "company://pump.elmt")
             self.assertEqual(path("other", "lamp"), "common://lamp.elmt")
+        with mock.patch.object(m, "default_elements_dir", lambda: (self.root / "other").resolve()):
+            self.put("other/sub/motor.elmt", {"en": "Motor"})
+            self.assertEqual(path("other/sub", "motor"), "common://sub/motor.elmt")
         # the same folder, no longer the user collection: re-indexed
         with mock.patch.dict(os.environ, {"QET_MCP_INFO_FILE": str(self.root / "none.json")}):
             self.assertEqual(path("mine", "inverter"), "common://SOLION/inverter.elmt")
@@ -3208,6 +3211,35 @@ class PathPolicy(unittest.TestCase):
 
     def test_read_inside_the_workspace_is_allowed(self):
         m.enforce_path_policy("qet_project_info", {"path": str(self.root / "ok.qet")})
+
+    def test_a_symbol_from_outside_is_refused(self):
+        lib = self.root / "lib"
+        lib.mkdir()
+        (self.outside / "a.elmt").write_text("<definition/>")
+
+        def edit(path, op="add_element", key="path"):
+            m.enforce_path_policy("qet_edit", {
+                "project": str(self.root / "ok.qet"), "output": str(self.root / "new.qet"),
+                "elements_dir": str(lib), "operations": [{"op": op, key: path}]})
+        for op in ("add_element", "place_element"):
+            with self.subTest(op=op), self.assertRaisesRegex(ValueError, "outside the workspace"):
+                edit(str(self.outside / "a.elmt"), op)
+        for args in (("$t",), ("$t", "place_element"), ("$t", "add_image", "file")):
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError, "not a reference"):
+                edit(*args)
+        for path in ("common://../../outside/a.elmt", "custom://x/../../a.elmt",
+                     "common://..\\a.elmt", "common://.common://./a.elmt"):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "leads out"):
+                edit(path)
+        with mock.patch.object(m, "_leads_out", return_value=False) as asked:
+            edit("common://\\\\host\\share\\a.elmt")     # not another computer, on Windows
+        self.assertEqual(asked.call_args[0][0], lib.resolve() / "host\\share\\a.elmt")
+        for path in (str(lib / "a.elmt"), "common://x/a..b.elmt", "embed://import/a.elmt"):
+            edit(path)
+        if os.name != "nt":
+            (lib / "out.elmt").symlink_to(self.outside / "a.elmt")
+            with self.assertRaisesRegex(ValueError, "leads out"):
+                edit("common://out.elmt")
 
     def test_read_outside_the_workspace_is_refused(self):
         with self.assertRaisesRegex(ValueError, "outside the workspace"):
@@ -6218,6 +6250,19 @@ class BomExportOptions(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_export(format="wiring", no_junctions=True)
 
+    def test_the_project_is_never_the_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "a.qet"
+            proj.write_text("<project/>")
+            os.link(proj, Path(tmp) / "b.qet")
+            for output in (proj, Path(tmp) / "b.qet", Path(tmp) / "x" / ".." / "a.qet"):
+                with self.assertRaisesRegex(ValueError, "must differ"):
+                    m.tool_export("qet", str(proj), "bom", str(output))
+            with unittest.mock.patch.object(m, "_run_qet", lambda *a, **k: {
+                    "ok": False, "exit_code": 1, "stderr": "Failed to open project"}):
+                r = m.tool_check("qet", str(proj))
+            self.assertEqual((r["ok"], r["stderr"]), (False, "Failed to open project"))
+
 
 class ReproducibleExport(unittest.TestCase):
     """qet_export's "reproducible" sets SOURCE_DATE_EPOCH for the run."""
@@ -6518,6 +6563,10 @@ class Protocol(unittest.TestCase):
             {"method": "tools/call", "params": {"name": "nonsense"}},
             {"id": 7, "method": "ping"}))), out)
         self.assertEqual([json.loads(x)["id"] for x in out.getvalue().splitlines()], [7])
+        with unittest.mock.patch.object(m, "handle") as run:     # nor is a tool run for one
+            m.serve(io.StringIO('{"jsonrpc": "2.0", "method": "tools/call", "params": {"name": "qet_about"}}\n'),
+                    io.StringIO())
+        run.assert_not_called()
 
     def test_params_of_the_wrong_kind_do_not_end_the_server(self):
         for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),
@@ -7713,6 +7762,10 @@ class Integration(unittest.TestCase):
                 self.assertFalse(self.sb.edit(base, [{"op": "set_conductor_default", "folio": 0,
                                                       "property": prop, "value": bad}])["ok"])
         self.assertFalse(self.sb.edit(base, [{"op": "set_conductor_default", "folio": 5,
+                                              "property": "onetextperfolio", "value": "true"}])["ok"])
+        # not taken for the project's defaults, which are folio -1
+        self.assertFalse(self.sb.edit(base, [{"op": "set_conductor_default",
+                                              "folio": "{00000000-0000-0000-0000-000000000001}",
                                               "property": "onetextperfolio", "value": "true"}])["ok"])
 
     # ---- duplicating ----
@@ -9694,6 +9747,16 @@ class ZippedProjectWithoutBinary(unittest.TestCase):
         self.assertEqual((scan["total"], scan["non_empty"]), (2, 2))
         self.assertEqual(scan["skipped_qetz"], ["p2.qetz"])
 
+    def test_scan_reads_a_database_project(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m._forget_qetz_copies()
+            Path(tmp, "p.qetdb").write_bytes(b"SQLite")
+            with mock.patch.object(m, "resolve_binary", return_value="qet"), \
+                 mock.patch.object(m, "_run_qet", side_effect=self.fake_resave()):
+                self.assertEqual(m.tool_scan(tmp)["total"], 1)
+                self.assertEqual(m.tool_scan(tmp, max_qetz=0)["skipped_qetz"], ["p.qetdb"])
+            m._forget_qetz_copies()
+
 
 @needs_examples
 class ZippedProjects(unittest.TestCase):
@@ -9720,6 +9783,14 @@ class ZippedProjects(unittest.TestCase):
     def tearDownClass(cls):
         cls.env.stop()
         cls.tmp.cleanup()
+
+    def test_a_database_project_is_read_too(self):
+        out = self.qet.with_suffix(".qetdb")
+        r = m._run_qet(BINARY, ["--resave", str(self.qet), str(out)], timeout=600)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(out.read_bytes()[:6], b"SQLite")
+        self.assertEqual(m.tool_project_info(str(out))["element_count"],
+                         m.tool_project_info(str(self.qet))["element_count"])
 
     def test_read_tools_answer_as_for_the_qet(self):
         def strip(d):
@@ -9769,6 +9840,101 @@ class ZippedProjects(unittest.TestCase):
         rotated = m.tool_diff(str(self.qetz), str(out))["elements"]["rotated"]
         self.assertEqual([r["uuid"] for r in rotated], [first["uuid"]])
         self.assertNotEqual(*rotated[0]["orientation"])
+
+
+class TestLayoutFixture(unittest.TestCase):
+    """Recorded folios and the answers this server gives for them. The server
+    inside QElectroTech has the same rules (sources/mcp/mcplayout.js) and is
+    tested with the same file, so neither can change alone. After a wanted
+    change, write the new answers: QET_MCP_WRITE_FIXTURE=1."""
+
+    FILE = HERE / "fixtures" / "layout.json"
+
+    def answer(self, case):
+        data = dict(case["folio"])
+        file = data.pop("file")
+        data.update(free_texts_unrotated={(x, y): size for x, y, size in file["texts"]},
+                    grouped_elements=file["grouped"], turned_shapes=file["turned"],
+                    shape_types=file["types"])
+        answer = m._layout_answer([m._layout_folio(data, case["max_shift"])], "auto", 10 ** 6)
+        answer["split_rows"] = answer.pop("_split_rows")
+        answer.pop("note", None)
+        for finding in answer["findings"]:
+            finding.pop("note")
+        return json.loads(json.dumps(answer))
+
+    def test_answers(self):
+        cases = json.loads(self.FILE.read_text(encoding="utf-8"))
+        if os.environ.get("QET_MCP_WRITE_FIXTURE") == "1":
+            for case in cases:
+                case["answer"] = self.answer(case)
+            self.FILE.write_text(json.dumps(cases, separators=(",", ":"), ensure_ascii=False)
+                                 .replace('{"folio":{', '\n{"folio":{') + "\n",
+                                 encoding="utf-8")
+        rules = set()
+        for n, case in enumerate(cases):
+            with self.subTest(folio=n):
+                self.assertEqual(self.answer(case), case["answer"])
+            rules |= {f["rule"] for f in case["answer"]["findings"]}
+        self.assertEqual(rules, set(m.LAYOUT_RULES))     # each rule is tried
+
+
+@unittest.skipIf(os.name == "nt", "making a link needs rights there")
+class TestLinksThatLeadOut(unittest.TestCase):
+    """A folder in the workspace is allowed; what a link in it leads to is not"""
+
+    def test_scan_and_search(self):
+        with tempfile.TemporaryDirectory() as d:
+            ws, other = Path(d, "ws").resolve(), Path(d, "other").resolve()
+            ws.mkdir()
+            other.mkdir()
+            (other / "p.qet").write_text("<project><conductor cable='private'/></project>")
+            (other / "s.elmt").write_text("<definition><names><name lang='en'>Hidden</name>"
+                                          "</names></definition>")
+            (ws / "p.qet").symlink_to(other / "p.qet")
+            (ws / "s.elmt").symlink_to(other / "s.elmt")
+            (ws / "loop.qet").symlink_to(ws / "loop.qet")
+            (ws / "loop.elmt").symlink_to(ws / "loop.elmt")
+            env = {"QET_MCP_WORKSPACE": str(ws), "QET_MCP_CACHE_DIR": str(Path(d, "cache")),
+                   "QET_MCP_ALLOW_ANY_PATH": "", "QET_MCP_ELEMENTS": ""}
+            with mock.patch.dict(os.environ, env):
+                scan = m.tool_scan(str(ws))
+                self.assertEqual((scan["total"], len(scan["unreadable"])), (0, 2))
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 0)
+            m._ELEMENT_INDEX.clear()
+            wide = dict(env, QET_MCP_ELEMENTS=str(ws))   # an installed collection, made of links
+            with mock.patch.dict(os.environ, wide):
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 1)
+            (other / "deep").mkdir()
+            (other / "deep" / "d.elmt").write_text("<definition/>")
+            (other / "deep" / "back").symlink_to(other / "deep")
+            (ws / "deep").symlink_to(other / "deep")     # a linked folder, and a circle in it
+            with mock.patch.dict(os.environ, wide):
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 2)
+            with mock.patch.dict(os.environ, env):   # not from the index kept in memory,
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 0)
+            with mock.patch.dict(os.environ, wide):
+                m.tool_element_search(str(ws))
+            m._ELEMENT_INDEX.clear()
+            with mock.patch.dict(os.environ, env):   # nor from the one on disk
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 0)
+            m._ELEMENT_INDEX.clear()
+
+    def test_fluidsim_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            ws, other = Path(d, "ws").resolve(), Path(d, "other.circ").resolve()
+            ws.mkdir()
+            other.write_bytes(b"")
+            (ws / "x.circ").symlink_to(other)
+            with mock.patch.dict(os.environ, {"QET_MCP_WORKSPACE": str(ws), "QET_ENABLE_SCRIPTING": "1",
+                                              "QET_MCP_ALLOW_ANY_PATH": ""}):
+                with self.assertRaisesRegex(ValueError, "leads out"):
+                    m.tool_fluidsim_import("/no/qet", str(ws), str(ws / "o.qet"))
+                # an export that writes a file per folio into a folder
+                (ws / "p.qet").write_text("<project/>")
+                (ws / "01.png").symlink_to(other)
+                with self.assertRaisesRegex(ValueError, "leads out"):
+                    m.tool_export("/no/qet", str(ws / "p.qet"), "png", str(ws))
 
 
 class TestKeepTail(unittest.TestCase):

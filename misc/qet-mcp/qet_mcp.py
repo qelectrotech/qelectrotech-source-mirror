@@ -137,16 +137,17 @@ def _forget_qetz_copies() -> None:
         _forget_qetz_copy(key)
 
 
-def _is_qetz(path) -> bool:
-    return str(path).lower().endswith(".qetz")
+def _is_saved_first(path) -> bool:
+    """True for a project that is no XML: zipped, or a database (.qetdb)."""
+    return str(path).lower().endswith((".qetz", ".qetdb"))
 
 
 def _as_qet(path, binary: str | None = None) -> Path:
-    """The file the XML tools read for `path`: itself, or for a .qetz the
-    .qet QElectroTech saves from it (made with `binary`, or the configured
+    """The file the XML tools read for `path`: itself, or for a .qetz or
+    .qetdb the .qet QElectroTech saves from it (made with `binary`, or the configured
     one)."""
     p = Path(path).expanduser()
-    if not _is_qetz(p):
+    if not _is_saved_first(p):
         return p
     if not p.is_file():
         raise ValueError(f"no such file: {p}")
@@ -158,7 +159,7 @@ def _as_qet(path, binary: str | None = None) -> Path:
         return cached
     binary = binary or resolve_binary()
     if not binary:
-        raise ValueError(f"{p.name} is a zipped project (.qetz): reading it needs "
+        raise ValueError(f"{p.name} is no .qet file: reading it needs "
                          "QElectroTech; set QET_BINARY")
     folder = Path(tempfile.mkdtemp(prefix="qet-mcp-qetz-"))
     out = folder / (p.stem + ".qet")
@@ -903,33 +904,38 @@ def _num(v) -> float:
 def tool_scan(directory: str, tag: str = "conductor",
               attribute: str = "cable", recursive: bool = True,
               max_qetz: int = 20) -> dict:
-    """Sweep every .qet and .qetz in a directory, counting how many <tag> carry a
+    """Sweep every project in a directory, counting how many <tag> carry a
     non-empty `attribute`.
 
     This is the corpus question: "3190 conductors, 0 cable values across
     25 projects" is exactly one call to this tool.
 
-    Each .qetz is read by QElectroTech saving it as a .qet, which can take
+    Each .qetz and .qetdb is read by QElectroTech saving it as a .qet, which can take
     minutes for a big project, so only the first `max_qetz` are read; the
     others are listed as skipped.
     """
     d = Path(directory).expanduser()
     if not d.is_dir():
         raise ValueError(f"not a directory: {d}")
-    files = sorted([f for pattern in ("*.qet", "*.qetz")
+    files = sorted([f for pattern in ("*.qet", "*.qetz", "*.qetdb")
                     for f in (d.rglob(pattern) if recursive else d.glob(pattern))])
     total = non_empty = 0
     per_file, values, unreadable, skipped = [], {}, [], []
     qetz_read = 0
+    roots = workspace_roots()
     for f in files:
-        if _is_qetz(f):
+        # A link in the folder can lead out of the workspace
+        if _leads_out(f, d, roots):
+            unreadable.append({"file": f.name, "error": "a link that leads out of the workspace"})
+            continue
+        if _is_saved_first(f):
             if qetz_read >= max_qetz:
                 skipped.append(f.name)
                 continue
             qetz_read += 1
         try:
             root = ET.parse(_as_qet(f)).getroot()
-        except (ET.ParseError, ValueError) as exc:
+        except (ET.ParseError, ValueError, OSError) as exc:
             unreadable.append({"file": f.name, "error": str(exc)})
             continue
         n = ne = 0
@@ -945,7 +951,7 @@ def tool_scan(directory: str, tag: str = "conductor",
     return {
         "directory": str(d), "files": len(files), "unreadable": unreadable,
         **({"skipped_qetz": skipped,
-            "note": f"only the first {max_qetz} .qetz were read (max_qetz)"}
+            "note": f"only the first {max_qetz} .qetz and .qetdb were read (max_qetz)"}
            if skipped else {}),
         "tag": tag, "attribute": attribute,
         "total": total, "non_empty": non_empty,
@@ -1321,6 +1327,22 @@ def _source_date_epoch(value) -> int:
     return seconds
 
 
+def _refuse_links_out(folder: Path, suffix: str) -> None:
+    """Refuse a folder with a file of this kind that is really elsewhere."""
+    if not folder.is_dir():
+        return
+    for f in sorted(folder.iterdir()):
+        if f.suffix.lower() == "." + suffix and _leads_out(f, folder, workspace_roots()):
+            raise ValueError(f"{f} is a link that leads out of the workspace")
+
+
+def _same_file(a: Path, b: Path) -> bool:
+    try:
+        return a.resolve() == b.resolve() or a.samefile(b)
+    except (OSError, RuntimeError):
+        return False
+
+
 def tool_export(binary: str, project: str, format: str, output: str,
                 timeout: int = 180, reproducible: bool = False,
                 source_date_epoch: int | None = None,
@@ -1333,6 +1355,11 @@ def tool_export(binary: str, project: str, format: str, output: str,
     proj = Path(project).expanduser()
     if not proj.is_file():
         raise ValueError(f"no such project: {proj}")
+    # "overwrite" is for an export made before, not for the drawing itself
+    if _same_file(Path(output).expanduser(), proj):
+        raise ValueError("output must differ from project: the export would replace the project")
+    # These write a file per folio into a folder, and would follow a link
+    _refuse_links_out(Path(output).expanduser(), format)
     # The CLI matches its flags by exact string (cli_export.cpp:828) and takes
     # the project and output as the two positional arguments after the flag
     # (:862, :882). A "--export-bom=out.csv" form is NOT recognised: it fails
@@ -2715,6 +2742,10 @@ def _build_script(operations: list, output: str) -> str:
             if name in _DRAWING_PLANS and args:
                 continue                    # the plan checks everything but the folio
             args.append(ref_or(op[key], kind, i, key))
+        if name == "set_conductor_default" and isinstance(op["folio"], str):
+            # -1 is the project's own defaults: a folio that is not there
+            # must not mean those
+            args[0] = f"(({args[0]}) + 1 || -1) - 1"
         if one_wire:
             method = "setSingleConductorPropertyByUuid"
             uuid_methods.add(method)
@@ -3072,12 +3103,29 @@ def _word_matches(word: str, words: frozenset) -> bool:
 _SECONDARY_FOLDER = re.compile(r"(?:^|/)\d+_(?:graphics|manufacturers_articles|miscellaneous_unsorted)/")
 
 
-def _collection_signature(root: Path):
+def _symbol_files(root: Path, follow: bool) -> list:
+    """The .elmt files under root; with `follow` in linked folders too, each
+    folder once, as links can go in a circle."""
+    if not follow:
+        return sorted(root.rglob("*.elmt"))
+    found, seen = [], set()
+    for folder, inside, files in os.walk(root, followlinks=True):
+        real = os.path.realpath(folder)
+        if real in seen:
+            inside.clear()
+            continue
+        seen.add(real)
+        found += [Path(folder, f) for f in files if f.endswith(".elmt")]
+    return sorted(found)
+
+
+def _collection_signature(root: Path, follow: bool = False):
     """Cheap change detector: file count and newest mtime, no parsing.
     os.scandir() rather than Path.rglob(): the same answer in about a third
     of the time, which every search pays."""
     count, newest = 0, 0.0
     stack = [str(root)]
+    seen = {os.path.realpath(root)}
     while stack:
         try:
             it = os.scandir(stack.pop())
@@ -3088,6 +3136,11 @@ def _collection_signature(root: Path):
                 try:
                     if entry.is_dir(follow_symlinks=False):
                         stack.append(entry.path)
+                    elif follow and entry.is_dir():
+                        real = os.path.realpath(entry.path)
+                        if real not in seen:
+                            seen.add(real)
+                            stack.append(entry.path)
                     elif entry.name.endswith(".elmt"):
                         count += 1
                         newest = max(newest, entry.stat().st_mtime)
@@ -3147,13 +3200,18 @@ def _collection_prefix(root: Path) -> str:
     """What goes before a path relative to root to make it a collection path.
 
     "custom://" for the user collection and "company://" for the company
-    one, as qet-assistant.json names them, with the folder's own place in
-    the collection when root is a folder inside one. Any other directory is
+    one, as qet-assistant.json names them, and "common://" for the installed
+    one, with the folder's own place in the collection when root is a folder
+    inside one. Any other directory is
     taken to be a common collection: that is what qet_edit's elements_dir
     makes of it, so common:// is what places a symbol found there.
     """
     resolved = root.resolve()
-    for scheme, folder in _user_collections().items():
+    known = _user_collections()
+    installed = default_elements_dir()
+    if installed is not None:
+        known["common"] = installed
+    for scheme, folder in known.items():
         try:
             rel = resolved.relative_to(folder.resolve()).as_posix()
         except ValueError:
@@ -3207,7 +3265,13 @@ def _index_collection(root: Path) -> list:
     rebuilt when that changes too.
     """
     key = str(root.resolve())
-    sig = _collection_signature(root)
+    # A link in a folder can lead out of the workspace. An installed
+    # collection may be made of links: those are followed.
+    allowed = workspace_roots()
+    if _within_workspace(root.resolve(), _collection_roots()):
+        allowed = []
+    # an index made with other folders allowed may hold what is not allowed now
+    sig = (*_collection_signature(root, not allowed), "|".join(sorted(map(str, allowed))))
     prefix = _collection_prefix(root)
     cached = _ELEMENT_INDEX.get(key)
     if cached and cached["sig"] == sig and cached["prefix"] == prefix:
@@ -3218,7 +3282,9 @@ def _index_collection(root: Path) -> list:
         return items
 
     items = []
-    for f in sorted(root.rglob("*.elmt")):
+    for f in _symbol_files(root, not allowed):
+        if _leads_out(f, root, allowed):
+            continue
         try:
             d = ET.parse(f).getroot()
         except (ET.ParseError, OSError):
@@ -3526,10 +3592,12 @@ def tool_check(binary: str, project: str, checks: list | None = None,
     # so a reason the launch failed at all has to be carried across
     # explicitly. Without it every check reads "no result came back", which
     # is true and tells nobody why.
-    if result.get("hint"):
+    if result.get("hint") or not got:
         answer["ok"] = False
-        answer["hint"] = result["hint"]
+        answer["hint"] = result.get("hint") or 'the checks could not be run: "stderr" says why'
         answer["exit_code"] = result.get("exit_code")
+        if not got and result.get("stderr"):
+            answer["stderr"] = result["stderr"][-4000:]
     return answer
 
 
@@ -3859,11 +3927,10 @@ for (var f = 0; f < qet.folioCount(); f++) {
     C.push({uuid: cu[j], ends: ends, path: path, segs: segs, num: num, shown: shown,
             tbox: tbox});
   }
-  qet.log(@MARKER@ + JSON.stringify({kind: 'layout', folio: f, elements: E,
-                                    conductors: C, border: border(f),
-                                    texts: freeTexts(f), shapes: shapeList(f),
-                                    cable_texts: typeof qet.cableTextGeometry === 'function'
-                                                 ? qet.cableTextGeometry(f) : null}));
+  emit({kind: 'layout', folio: f, elements: E, conductors: C, border: border(f),
+        texts: freeTexts(f), shapes: shapeList(f),
+        cable_texts: typeof qet.cableTextGeometry === 'function'
+                     ? qet.cableTextGeometry(f) : null});
 }
 """
 
@@ -5527,6 +5594,13 @@ def _drop_unsplit_rows(answer: dict, split: int) -> None:
     summary["rows_split_by_fixes"] = split - removed
 
 
+def _layout_script(folio: int = -1) -> str:
+    """The script that reads the folio with this index, or every folio: one
+    line per folio in the log, _MARKER and its JSON."""
+    return ("function emit(data) { qet.log(%s + JSON.stringify(data)); }\n"
+            % json.dumps(_MARKER) + _LAYOUT_JS.replace("@FOLIO@", str(folio)))
+
+
 def _layout_check(binary: str, project: str, folio: int | None, style: str,
                   max_shift: float, limit: int, elements_dir: str | None,
                   timeout: int) -> dict:
@@ -5545,8 +5619,7 @@ def _layout_check(binary: str, project: str, folio: int | None, style: str,
                               or folio < 1):
         raise ValueError("folio is counted from 1, as qet_elements numbers them")
 
-    script = (_LAYOUT_JS.replace("@FOLIO@", str(folio - 1 if folio else -1))
-              .replace("@MARKER@", json.dumps(_MARKER)))
+    script = _layout_script(folio - 1 if folio else -1)
     result = _run_qet(binary, [str(proj)], timeout=timeout,
                       elements_dir=elements_dir, script=script, tail=20_000_000)
     folios = []
@@ -5734,7 +5807,7 @@ def tool_edit(binary: str, project: str, operations: list, output: str,
     if not isinstance(operations, list) or not operations:
         raise ValueError("operations must be a non-empty list")
     out = Path(output).expanduser()
-    if out.resolve() == proj.resolve():
+    if _same_file(out, proj):
         raise ValueError("output must differ from project; this tool does not "
                          "edit a project in place")
 
@@ -5800,7 +5873,8 @@ def tool_edit(binary: str, project: str, operations: list, output: str,
         result["ok"] = False
         result.setdefault("hint", "the edits were made but save() failed")
 
-    if out.is_file():
+    # not what an earlier call left there
+    if result.get("saved") and out.is_file():
         result["output_bytes"] = out.stat().st_size
         try:
             result["diff"] = tool_diff(str(proj), str(out))
@@ -5836,6 +5910,9 @@ def tool_fluidsim_import(binary: str, circuit: str, output: str,
     src = Path(circuit).expanduser()
     if not (src.is_file() or src.is_dir()):
         raise ValueError(f"no such circuit or folder: {src}")
+    if src.is_dir():
+        # the import takes every circuit of a folder, and follows links
+        _refuse_links_out(src, "circ")
     out = Path(output).expanduser()
     if out.suffix.lower() != ".qet":
         raise ValueError("output must end in .qet")
@@ -5880,7 +5957,7 @@ def tool_fluidsim_import(binary: str, circuit: str, output: str,
 
 
 # --------------------------------------------------------------------------
-# Stored scripts: the buttons in Projet > Scripts and on the Scripts toolbar
+# Stored scripts: the buttons in Project > Scripts and on the Scripts toolbar
 # --------------------------------------------------------------------------
 #
 # QElectroTech turns every .js file in one folder into a command with an
@@ -6354,7 +6431,7 @@ def tool_script_install(script_id: str, source: str, icon_svg: str | None = None
         _write_atomic(folder / f"{sid}.svg", icon_svg)
     _write_atomic(target, source)
     out = {"ok": True, "installed": str(target), "header": header,
-           "where": "Projet > Scripts, the Scripts toolbar, command search "
+           "where": "Project > Scripts, the Scripts toolbar, command search "
                     "(Ctrl+Shift+M) and the shortcut bar's Customise list; an "
                     "open QElectroTech picks it up without a restart"}
     if test is not None:
@@ -6706,7 +6783,7 @@ def tool_live_screenshot() -> dict:
 # Macro recordings: what a person did by hand, for a script to repeat
 # --------------------------------------------------------------------------
 #
-# QElectroTech's Projet > Scripts > Enregistrer une macro saves, per
+# QElectroTech's Project > Scripts > Record a macro saves, per
 # recording, the whole project before and after, and each step from its
 # undo history with the folio as it was after the step. QElectroTech cannot
 # send these anywhere; these tools fetch them. The person pastes a request
@@ -6983,11 +7060,11 @@ TOOLS = [
     },
     {
         "name": "qet_scan",
-        "description": "Sweep every .qet and .qetz in a directory and count how many "
+        "description": "Sweep every .qet, .qetz and .qetdb in a directory and count how many "
                        "nodes of a given tag carry a non-empty attribute, with the "
                        "distinct values found. For corpus questions such as how many "
                        "conductors in the shipped examples have a cable value. Each "
-                       ".qetz is read through QElectroTech, which can take minutes "
+                       ".qetz and .qetdb is read through QElectroTech, which can take minutes "
                        "for a big project: only the first max_qetz are read.",
         "inputSchema": {
             "type": "object",
@@ -7761,7 +7838,7 @@ TOOLS = [
     {
         "name": "qet_script_install",
         "description": "Store a script so QElectroTech shows it as a button with an "
-                       "icon: Projet > Scripts, the Scripts toolbar, command search "
+                       "icon: Project > Scripts, the Scripts toolbar, command search "
                        "and the shortcut bar. A running QElectroTech picks it up "
                        "without a restart. The text must start with a "
                        "// ==QETScript== header (see qet_script_api); the file is "
@@ -8088,8 +8165,8 @@ TOOLS = [
     },
     {
         "name": "qet_recording_list",
-        "description": "Macro recordings the user made in QElectroTech (Projet > "
-                       "Scripts > Enregistrer une macro), newest first: id, name, "
+        "description": "Macro recordings the user made in QElectroTech (Project > "
+                       "Scripts > Record a macro), newest first: id, name, "
                        "steps, project. Reads files; changes nothing.",
         "inputSchema": {"type": "object", "properties": {}},
         "handler": lambda a: tool_recording_list(),
@@ -8229,8 +8306,6 @@ _OVERWRITE_OWN_FILE = {"qet_script_install"}
 # no "overwrite" in their schema, and the flag is ignored if sent anyway.
 _NEVER_OVERWRITE = {"qet_live_new_project", "qet_live_save_project", "qet_live_print"}
 
-# qet_edit operations that name a file of their own.
-_DATA_PATH_OPS = {"add_image": "file", "add_pdf_page": "file"}
 
 
 def workspace_roots() -> list:
@@ -8265,6 +8340,18 @@ def _within_workspace(path: Path, roots: list) -> bool:
         except ValueError:
             continue
     return False
+
+
+def _leads_out(file: Path, folder: Path, allowed: list) -> bool:
+    """True if a file found in `folder` is really somewhere else, through a
+    link or a Windows junction, and outside the `allowed` folders. Nothing
+    allowed means no limit. A link that goes in a circle leads nowhere."""
+    if not allowed:
+        return False
+    try:
+        return not _within_workspace(file.resolve(), [folder.resolve(), *allowed])
+    except (OSError, RuntimeError):
+        return True
 
 
 def _env_paths(name: str) -> list:
@@ -8418,6 +8505,26 @@ def _check_path(raw, arg: str, mode: str, roots: list) -> Path:
     return resolved
 
 
+def _check_symbol(symbol: str, arg: str, elements_dir, roots: list) -> str:
+    """A symbol is named by its collection, or by a file: both can lead out."""
+    if not roots or re.match(r"(project\d+\+)?embed://", symbol):
+        return symbol
+    scheme = re.match(r"(common|company|custom|macros)://", symbol)
+    if not scheme:
+        return str(_check_path(symbol, arg, "read", roots + _collection_roots()))
+    # QElectroTech takes the name out wherever it is
+    rest = symbol.replace(scheme[0], "")
+    out = ".." in re.split(r"[/\\]", rest)
+    if not out and scheme[1] == "common" and elements_dir:
+        folder = Path(elements_dir).expanduser().resolve()
+        if not _within_workspace(folder, _collection_roots()):
+            # a leading \\ would name another computer, and ask it
+            out = _leads_out(folder / rest.lstrip("/\\"), folder, roots)
+    if out:
+        raise ValueError(f"{arg!r} leads out of its collection: {symbol}")
+    return symbol
+
+
 def enforce_path_policy(tool_name: str, arguments: dict) -> None:
     """Apply the workspace, executable and overwrite policy to one tool call.
 
@@ -8460,9 +8567,17 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
         for i, op in enumerate(arguments.get("operations") or []):
             if not isinstance(op, dict):
                 continue
-            key = _DATA_PATH_OPS.get(op.get("op"))
-            if key and key in op:
-                _check_path(op[key], f"operations[{i}].{key}", "read", roots)
+            for key in ("path", "file"):
+                if key not in op:
+                    continue
+                arg = f"operations[{i}].{key}"
+                # What an earlier operation gave is not known yet
+                if roots and isinstance(op[key], str) and op[key].startswith("$"):
+                    raise ValueError(f"{arg!r} must be a path, not a reference: {op[key]}")
+                if key == "file":
+                    op[key] = str(_check_path(op[key], arg, "read", roots))
+                elif isinstance(op[key], str):
+                    op[key] = _check_symbol(op[key], arg, arguments.get("elements_dir"), roots)
 
 
 # --------------------------------------------------------------------------
@@ -8617,6 +8732,10 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             continue
         # No message may end the server: the requests after it would go
         # unanswered.
+        if isinstance(msg, dict) and "id" not in msg and isinstance(msg.get("method"), str):
+            # A notification is never answered, so no tool is run for one
+            # either: nobody would be told what it did
+            continue
         try:
             reply = handle(msg)
             line = None if reply is None else json.dumps(reply, ensure_ascii=False)
@@ -8625,8 +8744,6 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             if not isinstance(mid, (str, int, float)):
                 mid = None  # lists nested too deep to write are one way here
             line = json.dumps(_err(mid, -32603, f"{type(exc).__name__}: {exc}"), ensure_ascii=False)
-        if isinstance(msg, dict) and "id" not in msg and isinstance(msg.get("method"), str):
-            continue  # a notification, whatever its method: never answered
         if line is not None:
             print(_whole_characters(line), file=stdout, flush=True)
 
@@ -8690,6 +8807,50 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
     return 1 if result.get("isError") else 0
 
 
+def _edit_table() -> dict:
+    """What qet_edit's operations take, for the other server's version of it."""
+    return {
+        "ops": OPS, "defaults": OP_DEFAULTS, "text_format": TEXT_FORMAT,
+        "lists": {
+            "align_edges": ALIGN_EDGES, "autonum_kinds": AUTONUM_KINDS,
+            "conductor_default_properties": CONDUCTOR_DEFAULT_PROPERTIES,
+            "conductor_properties": CONDUCTOR_PROPERTIES,
+            "conductor_scopes": CONDUCTOR_SCOPES, "conductor_uuid_ops": CONDUCTOR_UUID_OPS,
+            "distribute_axes": DISTRIBUTE_AXES,
+            "element_text_properties": ELEMENT_TEXT_PROPERTIES,
+            "element_text_sources": ELEMENT_TEXT_SOURCES,
+            "folio_border_properties": FOLIO_BORDER_PROPERTIES,
+            "folio_making_ops": FOLIO_MAKING_OPS, "folio_presets": FOLIO_PRESETS,
+            "folio_properties": FOLIO_PROPERTIES, "place_sides": PLACE_SIDES,
+            "route_modes": ROUTE_MODES, "search_replace_kinds": SEARCH_REPLACE_KINDS,
+            "shape_properties": SHAPE_PROPERTIES, "shapes": SHAPES,
+            "standard_folio_variables": sorted(STANDARD_FOLIO_VARIABLES),
+            "text_aligns": TEXT_ALIGNS},
+        "limits": {
+            "cell_text_clear": CELL_TEXT_CLEAR, "frame_line_pitch": FRAME_LINE_PITCH,
+            "frame_text_gap": FRAME_TEXT_GAP, "frame_text_height": FRAME_TEXT_HEIGHT,
+            "grid": LAYOUT_GRID, "route_group": ROUTE_GROUP_MAX,
+            "table_cells": TABLE_CELLS_MAX, "text_margin": TEXT_MARGIN}}
+
+
+def _layout_table() -> dict:
+    """What qet_layout_check goes by, for the other server's version of it:
+    "script" hands each folio it has read to a function emit()."""
+    return {
+        "script": _LAYOUT_JS, "rules": LAYOUT_RULES, "styles": LAYOUT_STYLES,
+        "numbers": {
+            "grid": LAYOUT_GRID, "text_gap": LAYOUT_TEXT_GAP, "margin": LAYOUT_MARGIN,
+            "parallel": LAYOUT_PARALLEL, "parallel_run": LAYOUT_PARALLEL_RUN,
+            "parallel_other": LAYOUT_PARALLEL_OTHER, "scale_ratio": LAYOUT_SCALE_RATIO,
+            "route_group": ROUTE_GROUP_MAX, "slack": SLACK,
+            "border_margin": BORDER_MARGIN, "border_header": BORDER_HEADER,
+            "text_pad": TEXT_PAD, "text_char_w": TEXT_CHAR_W_MIN, "text_line_h": TEXT_LINE_H,
+            "text_glyph_h": TEXT_GLYPH_H, "shape_pad": SHAPE_PAD,
+            "shape_line_pen": SHAPE_LINE_PEN, "symbol_text_pad": SYMBOL_TEXT_PAD,
+            "symbol_body_pad": SYMBOL_BODY_PAD, "line_reach": TEXT_LINE_REACH,
+            "line_cross": TEXT_LINE_CROSS}}
+
+
 def describe() -> str:
     """misc/qet-mcp/tools.json: what "qelectrotech --mcp", the server inside
     QElectroTech, says about itself and its tools. Written from here so that
@@ -8699,6 +8860,10 @@ def describe() -> str:
     """
     return json.dumps({"version": SERVER_VERSION, "protocol": DEFAULT_PROTOCOL,
                        "instructions": SERVER_INSTRUCTIONS,
+                       "script_header": SCRIPT_HEADER_HELP,
+                       "edit": _edit_table(),
+                       "layout": _layout_table(),
+                       "checks": [{"name": n, **c} for n, c in CHECKS.items()],
                        "tools": [_public(t) for t in TOOLS]},
                       indent=1, ensure_ascii=False) + "\n"
 

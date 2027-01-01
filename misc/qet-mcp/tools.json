@@ -2,6 +2,1971 @@
  "version": "0.1.0",
  "protocol": "2025-06-18",
  "instructions": "This server works with QElectroTech, a free editor for electrical diagrams. A project (.qet, or .qetz: the same project zipped) holds folios (sheets) of symbols (elements) joined by wires (conductors). Every tool takes either; a .qetz is read through QElectroTech, so the first read of a big one takes a while. Folio indexes count from 0.\nStart with qet_about: where QElectroTech keeps things, what is switched on, the stored scripts, and house_style -- this installation's own drawing conventions if the user set any.\nBefore the first add_element, read how to draw: house_style if one is set, else qet_drawing_guide, and follow it when placing or wiring anything. What the project's existing sheets do comes before the guide. For a new drawing with no house style the default is IEC symbols in vertical current paths, and wire colours of the installation's region if known, else IEC 60445.\nTwo ways of working. HEADLESS (qet_* and qet_script_*): read, check and edit .qet files and store script buttons; nothing the user has open is touched. To make a button: qet_script_api for the calls, qet_script_test on a copy until the diff is right, then qet_script_install with test_project set. LIVE (qet_live_*): act on the project open in the user's QElectroTech while they watch; only when they switched live mode on and accepted its warning at this start, each action one undo step, scripts written on the spot shown to them first.\nMACRO RECORDINGS: the user records something by hand in QElectroTech and pastes you a request naming it; qet_recording_read it, write a general script, qet_recording_check it until it matches, then qet_script_install it.\nVerify edits by reading the result (qet_diff, qet_elements), not by assuming them. After drawing, run qet_layout_check and apply its fixes: a wire is straight only when its two terminals are exactly in line.",
+ "script_header": "A stored script is one .js file; its first lines say how its button looks:\n// ==QETScript==\n// @name     Add revision note          (required)\n// @icon     <id>.svg                   (optional: a file next to the script, or builtin:<icon theme name>; a tile with the initials otherwise)\n// @tooltip  Puts a note on the folio on screen\n// @shortcut Ctrl+Alt+R                 (optional default shortcut)\n// @context  canvas                     (canvas: always enabled; selection: something selected; conductor: a conductor selected)\n// @api      1\n// ==/QETScript==\nThe script sees one global, qet. qet.currentFolio() is the folio on screen; folio indexes count from 0. A click is one undo step, so do not call qet.undo() in a stored script. Report with qet.log(); qet.showMessage() opens a dialog the user has to close.",
+ "edit": {
+  "ops": {
+   "add_folio": [
+    null,
+    []
+   ],
+   "set_folio_title": [
+    "setFolioTitle",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "title",
+      "str"
+     ]
+    ]
+   ],
+   "add_element": [
+    "addElement",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "path",
+      "str"
+     ],
+     [
+      "x",
+      "num"
+     ],
+     [
+      "y",
+      "num"
+     ]
+    ]
+   ],
+   "set_position": [
+    "setElementPosition",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "x",
+      "num"
+     ],
+     [
+      "y",
+      "num"
+     ]
+    ]
+   ],
+   "move_element": [
+    "moveElement",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "dx",
+      "num"
+     ],
+     [
+      "dy",
+      "num"
+     ]
+    ]
+   ],
+   "rotate_element": [
+    "rotateElement",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "angle",
+      "num"
+     ]
+    ]
+   ],
+   "mirror_element": [
+    "mirrorElement",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "vertical",
+      "bool"
+     ]
+    ]
+   ],
+   "set_label": [
+    "setElementLabel",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "label",
+      "str"
+     ]
+    ]
+   ],
+   "set_info": [
+    "setElementInfo",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "key",
+      "str"
+     ],
+     [
+      "value",
+      "str"
+     ]
+    ]
+   ],
+   "add_conductor": [
+    "addConductor",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "from",
+      "elmt"
+     ],
+     [
+      "from_terminal",
+      "term"
+     ],
+     [
+      "to",
+      "elmt"
+     ],
+     [
+      "to_terminal",
+      "term"
+     ]
+    ]
+   ],
+   "delete_element": [
+    "deleteElement",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ]
+    ]
+   ],
+   "set_conductor": [
+    "setConductorProperty",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "terminal",
+      "term"
+     ],
+     [
+      "property",
+      "str"
+     ],
+     [
+      "value",
+      "str"
+     ]
+    ]
+   ],
+   "move_conductor_segment": [
+    "moveConductorSegment",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "terminal",
+      "term"
+     ],
+     [
+      "segment",
+      "num"
+     ],
+     [
+      "dx",
+      "num"
+     ],
+     [
+      "dy",
+      "num"
+     ]
+    ]
+   ],
+   "route_conductor": [
+    "routeConductor",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "terminal",
+      "term"
+     ]
+    ]
+   ],
+   "route_conductors": [
+    "routeConductorsByUuid",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "conductors",
+      "list"
+     ]
+    ]
+   ],
+   "set_conductor_path": [
+    "setConductorPathBetween",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "from",
+      "elmt"
+     ],
+     [
+      "from_terminal",
+      "term"
+     ],
+     [
+      "to",
+      "elmt"
+     ],
+     [
+      "to_terminal",
+      "term"
+     ],
+     [
+      "corners",
+      "str"
+     ]
+    ]
+   ],
+   "link_elements": [
+    "linkElements",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "to_folio",
+      "folio"
+     ],
+     [
+      "to",
+      "elmt"
+     ]
+    ]
+   ],
+   "link_plc_io": [
+    "linkElements",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "to_folio",
+      "folio"
+     ],
+     [
+      "to",
+      "elmt"
+     ],
+     [
+      "io_index",
+      "folio"
+     ]
+    ]
+   ],
+   "unlink_element": [
+    "unlinkElement",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ]
+    ]
+   ],
+   "add_plc_io": [
+    "addPlcIO",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "type",
+      "str"
+     ],
+     [
+      "address",
+      "str"
+     ],
+     [
+      "function",
+      "str"
+     ],
+     [
+      "comment",
+      "str"
+     ]
+    ]
+   ],
+   "set_plc_io": [
+    "setPlcIO",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "index",
+      "folio"
+     ],
+     [
+      "property",
+      "str"
+     ],
+     [
+      "value",
+      "str"
+     ]
+    ]
+   ],
+   "remove_plc_io": [
+    "removePlcIO",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "index",
+      "folio"
+     ]
+    ]
+   ],
+   "delete_conductor": [
+    "deleteConductor",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "terminal",
+      "term"
+     ]
+    ]
+   ],
+   "remove_folio": [
+    "removeFolio",
+    [
+     [
+      "folio",
+      "folio"
+     ]
+    ]
+   ],
+   "set_folio": [
+    "setFolioProperty",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "property",
+      "str"
+     ],
+     [
+      "value",
+      "str"
+     ]
+    ]
+   ],
+   "add_cable": [
+    "addCable",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "designation",
+      "str"
+     ],
+     [
+      "type",
+      "str"
+     ],
+     [
+      "core_colors",
+      "list"
+     ],
+     [
+      "length",
+      "str"
+     ],
+     [
+      "x1",
+      "num"
+     ],
+     [
+      "y1",
+      "num"
+     ],
+     [
+      "x2",
+      "num"
+     ],
+     [
+      "y2",
+      "num"
+     ]
+    ]
+   ],
+   "add_terminal_strip": [
+    "addTerminalStrip",
+    [
+     [
+      "installation",
+      "str"
+     ],
+     [
+      "location",
+      "str"
+     ],
+     [
+      "name",
+      "str"
+     ]
+    ]
+   ],
+   "remove_terminal_strip": [
+    "removeTerminalStrip",
+    [
+     [
+      "strip",
+      "folio"
+     ]
+    ]
+   ],
+   "add_to_strip": [
+    "addTerminalToStrip",
+    [
+     [
+      "strip",
+      "folio"
+     ],
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ]
+    ]
+   ],
+   "group_terminals": [
+    "groupTerminals",
+    [
+     [
+      "strip",
+      "folio"
+     ],
+     [
+      "indices",
+      "indices"
+     ]
+    ]
+   ],
+   "bridge_terminals": [
+    "bridgeTerminals",
+    [
+     [
+      "strip",
+      "folio"
+     ],
+     [
+      "indices",
+      "indices"
+     ]
+    ]
+   ],
+   "sort_terminal_strip": [
+    "sortTerminalStrip",
+    [
+     [
+      "strip",
+      "folio"
+     ]
+    ]
+   ],
+   "add_autonum": [
+    "addAutoNum",
+    [
+     [
+      "kind",
+      "str"
+     ],
+     [
+      "name",
+      "str"
+     ],
+     [
+      "parts",
+      "list"
+     ]
+    ]
+   ],
+   "remove_autonum": [
+    "removeAutoNum",
+    [
+     [
+      "kind",
+      "str"
+     ],
+     [
+      "name",
+      "str"
+     ]
+    ]
+   ],
+   "rename_autonum": [
+    "renameAutoNum",
+    [
+     [
+      "kind",
+      "str"
+     ],
+     [
+      "name",
+      "str"
+     ],
+     [
+      "new_name",
+      "str"
+     ]
+    ]
+   ],
+   "rename_plant": [
+    "renamePlant",
+    [
+     [
+      "plant",
+      "str"
+     ],
+     [
+      "new_name",
+      "str"
+     ],
+     [
+      "merge",
+      "bool"
+     ],
+     [
+      "counters",
+      "str"
+     ]
+    ]
+   ],
+   "rename_location": [
+    "renameLocation",
+    [
+     [
+      "plant",
+      "str"
+     ],
+     [
+      "location",
+      "str"
+     ],
+     [
+      "new_name",
+      "str"
+     ],
+     [
+      "merge",
+      "bool"
+     ]
+    ]
+   ],
+   "use_conductor_autonum": [
+    "useConductorAutoNum",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "name",
+      "str"
+     ]
+    ]
+   ],
+   "use_element_autonum": [
+    "useElementAutoNum",
+    [
+     [
+      "name",
+      "str"
+     ]
+    ]
+   ],
+   "number_element": [
+    "numberElement",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ]
+    ]
+   ],
+   "renumber_element_autonum": [
+    "renumberElementAutoNum",
+    [
+     [
+      "name",
+      "str"
+     ]
+    ]
+   ],
+   "free_element_numbers": [
+    "freeElementNumbers",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ]
+    ]
+   ],
+   "assign_element_number": [
+    "assignElementNumber",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "number",
+      "num"
+     ]
+    ]
+   ],
+   "assign_element_autonum": [
+    "assignElementAutoNum",
+    [
+     [
+      "name",
+      "str"
+     ],
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "overwrite",
+      "bool"
+     ]
+    ]
+   ],
+   "add_element_text": [
+    "addElementText",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "source",
+      "str"
+     ],
+     [
+      "value",
+      "str"
+     ],
+     [
+      "x",
+      "num"
+     ],
+     [
+      "y",
+      "num"
+     ]
+    ]
+   ],
+   "set_element_text": [
+    "setElementTextProperty",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "index",
+      "element_text"
+     ],
+     [
+      "property",
+      "str"
+     ],
+     [
+      "value",
+      "str"
+     ]
+    ]
+   ],
+   "delete_element_text": [
+    "deleteElementText",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "index",
+      "element_text"
+     ]
+    ]
+   ],
+   "place_element_texts": [
+    "placeElementTexts",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "elements",
+      "elmts"
+     ],
+     [
+      "where",
+      "str"
+     ]
+    ]
+   ],
+   "insert_folio": [
+    "insertFolio",
+    [
+     [
+      "position",
+      "folio"
+     ]
+    ]
+   ],
+   "element_geometry": [
+    "elementGeometry",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ]
+    ]
+   ],
+   "undo": [
+    "undo",
+    []
+   ],
+   "redo": [
+    "redo",
+    []
+   ],
+   "search_and_replace": [
+    "searchAndReplace",
+    [
+     [
+      "kind",
+      "str"
+     ],
+     [
+      "field",
+      "str"
+     ],
+     [
+      "pattern",
+      "str"
+     ],
+     [
+      "replacement",
+      "str"
+     ],
+     [
+      "regex",
+      "bool"
+     ],
+     [
+      "case_sensitive",
+      "bool"
+     ]
+    ]
+   ],
+   "set_project_title": [
+    "setProjectTitle",
+    [
+     [
+      "title",
+      "str"
+     ]
+    ]
+   ],
+   "set_folio_border": [
+    "setFolioBorder",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "property",
+      "str"
+     ],
+     [
+      "value",
+      "str"
+     ]
+    ]
+   ],
+   "set_conductor_default": [
+    "setConductorDefault",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "property",
+      "str"
+     ],
+     [
+      "value",
+      "str"
+     ]
+    ]
+   ],
+   "embed_title_block_template": [
+    "embedTitleBlockTemplate",
+    [
+     [
+      "name",
+      "str"
+     ]
+    ]
+   ],
+   "set_title_block_template": [
+    "setTitleBlockTemplateXml",
+    [
+     [
+      "xml",
+      "str"
+     ],
+     [
+      "folio",
+      "folio"
+     ]
+    ]
+   ],
+   "duplicate_elements": [
+    "duplicateElements",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "elements",
+      "elmts"
+     ],
+     [
+      "to_folio",
+      "folio"
+     ],
+     [
+      "x",
+      "num"
+     ],
+     [
+      "y",
+      "num"
+     ]
+    ]
+   ],
+   "add_text": [
+    "addText",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "text",
+      "str"
+     ],
+     [
+      "x",
+      "num"
+     ],
+     [
+      "y",
+      "num"
+     ]
+    ]
+   ],
+   "set_text": [
+    "setTextContent",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "text"
+     ],
+     [
+      "text",
+      "str"
+     ]
+    ]
+   ],
+   "set_text_color": [
+    "setTextColor",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "text"
+     ],
+     [
+      "color",
+      "str"
+     ]
+    ]
+   ],
+   "rotate_text": [
+    "setTextRotation",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "text"
+     ],
+     [
+      "angle",
+      "num"
+     ]
+    ]
+   ],
+   "delete_text": [
+    "deleteText",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "text"
+     ]
+    ]
+   ],
+   "add_shape": [
+    "addShape",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "shape",
+      "str"
+     ],
+     [
+      "x1",
+      "num"
+     ],
+     [
+      "y1",
+      "num"
+     ],
+     [
+      "x2",
+      "num"
+     ],
+     [
+      "y2",
+      "num"
+     ]
+    ]
+   ],
+   "set_shape": [
+    "setShapeProperty",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "shape"
+     ],
+     [
+      "property",
+      "str"
+     ],
+     [
+      "value",
+      "str"
+     ]
+    ]
+   ],
+   "add_image": [
+    "addImage",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "file",
+      "str"
+     ],
+     [
+      "x",
+      "num"
+     ],
+     [
+      "y",
+      "num"
+     ]
+    ]
+   ],
+   "add_pdf_page": [
+    "addPdfPage",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "file",
+      "str"
+     ],
+     [
+      "page",
+      "num"
+     ],
+     [
+      "dpi",
+      "num"
+     ],
+     [
+      "x",
+      "num"
+     ],
+     [
+      "y",
+      "num"
+     ]
+    ]
+   ],
+   "scale_image": [
+    "setImageScale",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "image"
+     ],
+     [
+      "factor",
+      "num"
+     ]
+    ]
+   ],
+   "rotate_image": [
+    "setImageRotation",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "image"
+     ],
+     [
+      "angle",
+      "num"
+     ]
+    ]
+   ],
+   "delete_image": [
+    "deleteImage",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "image"
+     ]
+    ]
+   ],
+   "delete_shape": [
+    "deleteShape",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "shape"
+     ]
+    ]
+   ],
+   "add_polygon": [
+    "addPolygon",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "points",
+      "points"
+     ],
+     [
+      "closed",
+      "bool"
+     ]
+    ]
+   ],
+   "set_shape_polygon": [
+    "setShapePolygon",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "shape"
+     ],
+     [
+      "points",
+      "points"
+     ]
+    ]
+   ],
+   "add_path": [
+    "addPath",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "nodes",
+      "nodes"
+     ],
+     [
+      "closed",
+      "bool"
+     ]
+    ]
+   ],
+   "set_shape_path_nodes": [
+    "setShapePathNodes",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "shape"
+     ],
+     [
+      "nodes",
+      "nodes"
+     ]
+    ]
+   ],
+   "set_shape_closed": [
+    "setShapeClosed",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "index",
+      "shape"
+     ],
+     [
+      "closed",
+      "bool"
+     ]
+    ]
+   ],
+   "add_table": [
+    "addTable",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "kind",
+      "str"
+     ],
+     [
+      "name",
+      "str"
+     ],
+     [
+      "query",
+      "str"
+     ]
+    ]
+   ],
+   "set_table_position": [
+    "setTablePosition",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "table",
+      "table"
+     ],
+     [
+      "x",
+      "num"
+     ],
+     [
+      "y",
+      "num"
+     ]
+    ]
+   ],
+   "delete_table": [
+    "deleteTable",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "table",
+      "table"
+     ]
+    ]
+   ],
+   "align_elements": [
+    "qetMcpAlign",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "elements",
+      "elmts"
+     ],
+     [
+      "edge",
+      "str"
+     ],
+     [
+      "to",
+      "elmt"
+     ]
+    ]
+   ],
+   "distribute_elements": [
+    "qetMcpDistribute",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "elements",
+      "elmts"
+     ],
+     [
+      "axis",
+      "str"
+     ],
+     [
+      "pitch",
+      "num"
+     ]
+    ]
+   ],
+   "place_element": [
+    "qetMcpPlace",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "path",
+      "str"
+     ],
+     [
+      "terminal",
+      "anyterm"
+     ],
+     [
+      "next_to",
+      "elmt"
+     ],
+     [
+      "next_to_terminal",
+      "anyterm"
+     ],
+     [
+      "side",
+      "str"
+     ],
+     [
+      "gap",
+      "num"
+     ],
+     [
+      "angle",
+      "num"
+     ]
+    ]
+   ],
+   "align_terminal": [
+    "qetMcpAlignTerminal",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "element",
+      "elmt"
+     ],
+     [
+      "terminal",
+      "anyterm"
+     ],
+     [
+      "to",
+      "elmt"
+     ],
+     [
+      "to_terminal",
+      "anyterm"
+     ]
+    ]
+   ],
+   "add_location_frame": [
+    "qetMcpDraw",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "left",
+      "num"
+     ],
+     [
+      "top",
+      "num"
+     ],
+     [
+      "right",
+      "num"
+     ],
+     [
+      "bottom",
+      "num"
+     ],
+     [
+      "designation",
+      "str"
+     ],
+     [
+      "description",
+      "str"
+     ]
+    ]
+   ],
+   "add_text_table": [
+    "qetMcpDraw",
+    [
+     [
+      "folio",
+      "folio"
+     ],
+     [
+      "x",
+      "num"
+     ],
+     [
+      "y",
+      "num"
+     ],
+     [
+      "rows",
+      "cells"
+     ],
+     [
+      "column_widths",
+      "widths"
+     ],
+     [
+      "row_height",
+      "num"
+     ],
+     [
+      "header",
+      "bool"
+     ]
+    ]
+   ]
+  },
+  "defaults": {
+   "align_elements": {
+    "to": ""
+   },
+   "distribute_elements": {
+    "pitch": 0
+   },
+   "place_element": {
+    "side": "",
+    "gap": 40,
+    "angle": 0
+   },
+   "add_location_frame": {
+    "description": ""
+   },
+   "add_text_table": {
+    "column_widths": null,
+    "row_height": 20,
+    "header": true
+   }
+  },
+  "text_format": {
+   "size": 0,
+   "bold": false,
+   "align": "left"
+  },
+  "lists": {
+   "align_edges": [
+    "left",
+    "center",
+    "right",
+    "top",
+    "middle",
+    "bottom"
+   ],
+   "autonum_kinds": [
+    "conductor",
+    "element",
+    "folio"
+   ],
+   "conductor_default_properties": [
+    "onetextperfolio",
+    "num",
+    "formula",
+    "function",
+    "bus",
+    "cable",
+    "tension_protocol",
+    "conductor_color",
+    "conductor_section",
+    "color",
+    "text_color",
+    "color2",
+    "bicolor",
+    "style",
+    "dash-size",
+    "condsize",
+    "numsize",
+    "displaytext"
+   ],
+   "conductor_properties": [
+    "num",
+    "formula",
+    "function",
+    "bus",
+    "cable",
+    "tension_protocol",
+    "conductor_color",
+    "conductor_section",
+    "color",
+    "text_color",
+    "color2",
+    "bicolor",
+    "style",
+    "dash-size",
+    "condsize",
+    "numsize",
+    "displaytext"
+   ],
+   "conductor_scopes": [
+    "potential",
+    "wire"
+   ],
+   "conductor_uuid_ops": [
+    "set_conductor",
+    "move_conductor_segment",
+    "delete_conductor",
+    "route_conductor"
+   ],
+   "distribute_axes": [
+    "horizontal",
+    "vertical"
+   ],
+   "element_text_properties": [
+    "text",
+    "source",
+    "info",
+    "composite",
+    "frame",
+    "size",
+    "x",
+    "y",
+    "rotation",
+    "width"
+   ],
+   "element_text_sources": [
+    "text",
+    "info",
+    "composite"
+   ],
+   "folio_border_properties": [
+    "columns",
+    "column-width",
+    "display-columns",
+    "rows",
+    "row-height",
+    "display-rows",
+    "preset"
+   ],
+   "folio_making_ops": [
+    "add_folio",
+    "insert_folio"
+   ],
+   "folio_presets": [
+    "a0-portrait",
+    "a0-landscape",
+    "a1-portrait",
+    "a1-landscape",
+    "a2-portrait",
+    "a2-landscape",
+    "a3-portrait",
+    "a3-landscape",
+    "a4-portrait",
+    "a4-landscape",
+    "a5-portrait",
+    "a5-landscape",
+    "letter-portrait",
+    "letter-landscape",
+    "legal-portrait",
+    "legal-landscape",
+    "tabloid-portrait",
+    "tabloid-landscape",
+    "ledger-portrait",
+    "ledger-landscape"
+   ],
+   "folio_properties": [
+    "title",
+    "author",
+    "filename",
+    "plant",
+    "locmach",
+    "indexrev",
+    "folio",
+    "template"
+   ],
+   "place_sides": [
+    "",
+    "below",
+    "above",
+    "right",
+    "left"
+   ],
+   "route_modes": [
+    "default",
+    "avoid"
+   ],
+   "search_replace_kinds": [
+    "element_info",
+    "conductor",
+    "text"
+   ],
+   "shape_properties": [
+    "color",
+    "fill",
+    "width",
+    "line-style",
+    "rotation"
+   ],
+   "shapes": [
+    "line",
+    "rectangle",
+    "ellipse",
+    "polygon"
+   ],
+   "standard_folio_variables": [
+    "author",
+    "auto_page_num",
+    "date",
+    "document_kind",
+    "filename",
+    "folio",
+    "folio-id",
+    "folio-total",
+    "folio_designation",
+    "folio_group",
+    "folio_subgroup",
+    "higher_location",
+    "higher_plant",
+    "indexrev",
+    "locmach",
+    "next-folio-num",
+    "plant",
+    "previous-folio-num",
+    "title",
+    "version"
+   ],
+   "text_aligns": [
+    "left",
+    "center",
+    "right"
+   ]
+  },
+  "limits": {
+   "cell_text_clear": 1.0,
+   "frame_line_pitch": 18.0,
+   "frame_text_gap": 4.0,
+   "frame_text_height": 26.0,
+   "grid": 10.0,
+   "route_group": 12,
+   "table_cells": 500,
+   "text_margin": 4.0
+  }
+ },
+ "layout": {
+  "script": "\nvar only = @FOLIO@;\nvar byUuid = typeof qet.conductorPath === 'function';\n// Every text field of a symbol that shows something, where it is drawn.\n// Texts inside a text group are not text fields of the symbol to the\n// scripting API, so they are not here.\nfunction textBoxes(f, u) {\n  if (typeof qet.elementTextGeometry !== 'function') return null;\n  var t = qet.elementTexts(f, u), out = [];\n  for (var i = 0; i < t.length; i++) {\n    if (!qet.elementTextProperty(f, u, i, 'shows')) continue;\n    var g = qet.elementTextGeometry(f, u, i);\n    if (!g || !(g.right > g.left)) continue;\n    var src = qet.elementTextProperty(f, u, i, 'source');\n    out.push({index: i, source: src, box: g,\n              measured: typeof qet.elementOutline === 'function',\n              info: src === 'info' ? qet.elementTextProperty(f, u, i, 'info') : ''});\n  }\n  return out;\n}\nfunction terminalPositions(f, u) {\n  if (typeof qet.terminalPosition !== 'function') return null;\n  var n = qet.elementTerminals(f, u).length, out = [];\n  for (var k = 0; k < n; k++) out.push(qet.terminalPosition(f, u, k));\n  return out;\n}\n// The folio's frame, free texts and shapes, for the margin and overlap\n// rules. Each list is null on a build without the call.\nfunction border(f) {\n  if (typeof qet.folioBorder !== 'function') return null;\n  var b = {}, keys = ['columns', 'column-width', 'rows', 'row-height',\n                      'display-columns', 'display-rows'];\n  for (var i = 0; i < keys.length; i++) b[keys[i]] = qet.folioBorder(f, keys[i]);\n  return b;\n}\nfunction freeTexts(f) {\n  if (typeof qet.texts !== 'function' || typeof qet.textContent !== 'function') return null;\n  var t = qet.texts(f), out = [];\n  for (var i = 0; i < t.length; i++) {\n    var m = /at \\(([-0-9.e]+), ([-0-9.e]+)\\) (\\{[^}]*\\})$/.exec(t[i]);\n    if (m) out.push({index: i, text: qet.textContent(f, i), uuid: m[3],\n                     x: parseFloat(m[1]), y: parseFloat(m[2])});\n  }\n  return out;\n}\nfunction shapeList(f) {\n  if (typeof qet.shapes !== 'function') return null;\n  var t = qet.shapes(f), out = [];\n  for (var i = 0; i < t.length; i++) {\n    var m = /^\\d+: (.*) \\(([-0-9.e]+), ([-0-9.e]+)\\) to \\(([-0-9.e]+), ([-0-9.e]+)\\) (\\{[^}]*\\})$/.exec(t[i]);\n    if (m) out.push({index: i, name: m[1], uuid: m[6], left: parseFloat(m[2]),\n                     top: parseFloat(m[3]), right: parseFloat(m[4]),\n                     bottom: parseFloat(m[5])});\n  }\n  return out;\n}\nfunction labelBox(texts) {\n  for (var i = 0; texts && i < texts.length; i++)\n    if (texts[i].source === 'info' && texts[i].info === 'label') return texts[i].box;\n  return null;\n}\nfor (var f = 0; f < qet.folioCount(); f++) {\n  if (only >= 0 && f !== only) continue;\n  var els = qet.elementUuids(f), E = [];\n  for (var i = 0; i < els.length; i++) {\n    var texts = textBoxes(f, els[i]);\n    E.push({uuid: els[i], name: qet.elementName(f, els[i]),\n            label: qet.elementLabel(f, els[i]), g: qet.elementGeometry(f, els[i]),\n            terminals: qet.elementTerminals(f, els[i]).length,\n            labelbox: labelBox(texts), texts: texts,\n            linktype: typeof qet.elementLinkType === 'function'\n                      ? qet.elementLinkType(f, els[i]) : '',\n            tpos: terminalPositions(f, els[i]),\n            outline: typeof qet.elementOutline === 'function'\n                     ? qet.elementOutline(f, els[i]) : null});\n  }\n  var cu = qet.conductorUuids(f), lines = qet.conductors(f), C = [];\n  for (var j = 0; j < cu.length; j++) {\n    var ends = qet.conductorEnds(f, cu[j]), path = null, segs = null;\n    if (byUuid) {\n      path = qet.conductorPath(f, cu[j]);\n    } else if (ends.length === 2) {\n      for (var k = 0; k < 2 && segs === null; k++) {\n        if (ends[k] === '?') continue;\n        var n = 0;\n        for (var l = 0; l < lines.length; l++) {\n          var p = lines[l].split(' : ')[0].split(' -- ');\n          if (p[0] === ends[k] || p[1] === ends[k]) n++;\n        }\n        if (n !== 1) continue;\n        var m = ends[k].split(' terminal ');\n        segs = qet.conductorSegments(f, m[0], parseInt(m[1], 10));\n      }\n    }\n    var num = null, shown = null;\n    if (typeof qet.conductorPropertyByUuid === 'function') {\n      num = qet.conductorPropertyByUuid(f, cu[j], 'num');\n      shown = qet.conductorPropertyByUuid(f, cu[j], 'displaytext');\n    }\n    var tbox = typeof qet.conductorTextGeometry === 'function'\n               ? qet.conductorTextGeometry(f, cu[j]) : null;\n    C.push({uuid: cu[j], ends: ends, path: path, segs: segs, num: num, shown: shown,\n            tbox: tbox});\n  }\n  emit({kind: 'layout', folio: f, elements: E, conductors: C, border: border(f),\n        texts: freeTexts(f), shapes: shapeList(f),\n        cable_texts: typeof qet.cableTextGeometry === 'function'\n                     ? qet.cableTextGeometry(f) : null});\n}\n",
+  "rules": {
+   "avoidable_bend": {
+    "severity": "warning",
+    "note": "The two terminals face each other along one axis but are a few pixels out of line, so the wire jogs. Moving one symbol makes it straight; \"fix\" is that symbol's move from \"fixes\". \"conflict\": no move is offered, because both symbols are already lined up by other wires along this axis or moving either would put it on another symbol or across another wire."
+   },
+   "extra_bends": {
+    "severity": "info",
+    "note": "The wire bends more often than its two terminals need. Often a segment moved by hand; route_conductor redraws it."
+   },
+   "wire_through_symbol": {
+    "severity": "warning",
+    "note": "A wire runs through a symbol it is not connected to. A symbol drawn around one of the wire's own ends is a frame and is left out, as the router does, and so is a symbol with no terminals. Cable tags and shields are drawn across wires on purpose: ignore the finding for those."
+   },
+   "overlapping_symbols": {
+    "severity": "warning",
+    "note": "Two symbols overlap by more than one grid step (a symbol's box is its declared size, so side-by-side symbols can share a few pixels of it). Frames, drawn around another symbol, and symbols with no terminals (tags, shields, label holders) are left out."
+   },
+   "off_grid": {
+    "severity": "warning",
+    "note": "The symbol's origin is off the 10 px grid QElectroTech snaps symbols to, so its terminals are off the grid the other symbols are on. An axis a straight wire lines it up on is left alone. \"fix\" moves it onto the grid."
+   },
+   "label_on_wire": {
+    "severity": "warning",
+    "note": "A symbol's label is drawn over a wire. House style: a label sits at least 20 px past the outermost connected terminal, on a side no wire arrives from. Move the label (setElementTextProperty x/y), not the symbol. Needs a QElectroTech with elementTextGeometry(); older builds skip this rule."
+   },
+   "four_way_junction": {
+    "severity": "warning",
+    "note": "Wires leave one point in all four directions: a 4-way dot, which reads as a crossing when printed. Stagger it into two 3-way T-junctions a grid step or more apart."
+   },
+   "misaligned_branch": {
+    "severity": "info",
+    "note": "Two symbols stacked in the same side branch (each fed by a wire with a horizontal run) are a little out of line, so the branch is not one straight column. House style: parallel branches share one vertical axis. \"dx\" is how far apart their wire docks are."
+   },
+   "crossing": {
+    "severity": "info",
+    "note": "Two wires cross. Counted so two drafts can be compared; some crossings cannot be avoided, so they do not lower the score."
+   },
+   "crossing_at_symbol": {
+    "severity": "info",
+    "note": "Wires that leave the same symbol cross each other, as three phases do when they are routed one at a time in the wrong order. \"fix\" is one route_conductors call: it routes them together and keeps the order with the fewest crossings. Check again afterwards: when a crossing cannot be avoided, the wires still cross. The edit writes a new file, so the original stays. A crossing does not lower the score."
+   },
+   "neighbours_out_of_line": {
+    "severity": "warning",
+    "note": "Two of the same symbol, side by side (or one above the other), are out of line by less than one grid step, so the row (or column) looks crooked; a step or more is taken as a staggered layout. No wire has to join them for this to show. \"offset\" is how far out they are along \"axis\"; \"fix\" is the moving symbol's move from \"fixes\". \"conflict\": no move is offered, because a straight wire holds each of them on that axis, or moving either would put it off the grid, on another symbol or across a wire. \"after_fixes\": in line as drawn, but the moves in \"fixes\" (each needed for a straight wire) would put them \"offset\" apart and neither can follow; not scored."
+   },
+   "text_far_from_symbol": {
+    "severity": "info",
+    "note": "A text of the symbol is drawn more than 40 px (four grid steps) from the symbol, so it reads as belonging to something else. Some drawings put a text such as the description in a header band on purpose, so this does not lower the score. \"gap\" is the distance from the text to the symbol's box. Move the text (setElementTextProperty x/y), not the symbol. Texts in a text group are not checked. Needs a QElectroTech with elementTextGeometry(); older builds skip this rule."
+   },
+   "text_apart_from_label": {
+    "severity": "info",
+    "note": "A text of the symbol is on a different side of it than the symbol's label, so the two do not read as one block. House style: a symbol's texts sit together on the label's side. \"side\" and \"label_side\" are n, e, s or w. Texts in a text group are not checked."
+   },
+   "margin": {
+    "severity": "warning",
+    "note": "Drawn within 10 px of the edge of the folio's drawing area, or outside it: over the row/column headers or into the title block. A drawing office keeps a clear margin inside the frame. \"what\" says which item: a symbol, one of its texts, a wire, a wire text, a cable text, a free text or a shape; \"edge\" which side (n, e, s, w; \"outside\" when past it). Move the item in; for a whole sheet, move everything. A free text's size is estimated from its characters and font (the scripting API reports only its corner); a rotated free text is not checked."
+   },
+   "text_overlap": {
+    "severity": "warning",
+    "note": "A text is drawn over another text, over a symbol it does not belong to, across a wire, or across a line of a shape (a frame or a table rule) -- a location frame's label sitting on the frame's own line is the usual case. \"over\": \"symbol line\" is a text on or touching a line a symbol draws, its own symbol's too (a coil's function written into its box). Wire texts (\"conductor\") and cable texts (\"cable\", \"what\": label, type, length, reference or core) are checked as well when this QElectroTech can tell where they are drawn; touching a frame line counts for them. Symbol labels over wires are label_on_wire's. Move the text, the frame, or the cable marker; for a frame label, put it inside the frame's corner, clear of the line. A symbol drawn around other symbols (a module, a panel layout) is a frame and is left out; rotated free texts are not checked."
+   },
+   "parallel_wires": {
+    "severity": "warning",
+    "note": "Two wires run side by side \"distance\" px apart, so they print as one thick or doubled line: wires of one potential 1 to 8 px apart (a rail drawn twice; \"same_potential\"), or of different potentials 0 to 3 px apart (0: on top of each other, which reads as one connected wire). Wires meant to share a rail should lie exactly on it (give set_conductor_path the rail's own coordinate). Different potentials packed 4 px or more apart, as harness drawings do, are left alone."
+   },
+   "symbol_scale": {
+    "severity": "info",
+    "note": "A two-terminal symbol whose terminals are \"span\" px apart while most two-terminal symbols on the folio span \"usual\" px: 1.5 times bigger or smaller, or more, so the sheet mixes symbol libraries drawn at different scales. Use one family of symbols per sheet. Only tagged devices are compared; terminal blocks and folio reports are left out. QElectroTech's own collection mixes 40, 42 and 60 px spans, so this does not lower the score."
+   },
+   "missing_function": {
+    "severity": "warning",
+    "note": "The device has a tag but nothing on the sheet says what it does: no function, description or other text is shown beside the label (terminal markings and other texts typed into the symbol do not count, as the check cannot tell them apart). Set the \"function\" information (set_info key function) and show it under the tag. Linked contacts (slaves), terminal blocks and folio reports are left out, and so is a symbol with a text group, whose texts the check cannot see."
+   },
+   "wire_number_placeholder": {
+    "severity": "info",
+    "note": "The wire shows QElectroTech's placeholder number \"_\". Number the wire, give it a colour code, or hide its text (set_conductor displaytext false). Freshly drawn wires all show it, so this does not lower the score."
+   }
+  },
+  "styles": [
+   "auto",
+   "iec",
+   "nfpa"
+  ],
+  "numbers": {
+   "grid": 10.0,
+   "text_gap": 40.0,
+   "margin": 10.0,
+   "parallel": [
+    1.0,
+    8.0
+   ],
+   "parallel_run": 10.0,
+   "parallel_other": 3.0,
+   "scale_ratio": 1.5,
+   "route_group": 12,
+   "slack": 2.0,
+   "border_margin": 5.0,
+   "border_header": 20.0,
+   "text_pad": 5.0,
+   "text_char_w": 4.5,
+   "text_line_h": 14.0,
+   "text_glyph_h": 12.0,
+   "shape_pad": 6.5,
+   "shape_line_pen": 6,
+   "symbol_text_pad": [
+    4.0,
+    5.0,
+    4.0,
+    6.0
+   ],
+   "symbol_body_pad": 6.0,
+   "line_reach": 1.0,
+   "line_cross": 1.5
+  }
+ },
+ "checks": [
+  {
+   "name": "duplicate_master_labels",
+   "severity": "error",
+   "note": "Two master elements with the same label are ambiguous in every report that keys on it (BOM, cross-references, wiring list).",
+   "sql": "SELECT ei.label AS label, COALESCE(NULLIF(ei.plant,''), di.plant, '') AS plant, COALESCE(NULLIF(ei.location,''), di.locmach, '') AS location, COUNT(*) AS n FROM element_info ei JOIN element e ON ei.element_uuid = e.uuid JOIN diagram_info di ON di.diagram_uuid = e.diagram_uuid WHERE COALESCE(ei.label,'') <> '' AND e.type = 'master' AND COALESCE(LOWER(TRIM(ei.exclude_from_bom)), '') NOT IN ('true', '1', 'yes', 'on') GROUP BY ei.label, 2, 3 HAVING n > 1 ORDER BY n DESC, ei.label"
+  },
+  {
+   "name": "duplicate_simple_labels",
+   "severity": "warning",
+   "note": "Legitimate when a label is reused on purpose across folios (industrial.qet does); worth a look otherwise.",
+   "sql": "SELECT ei.label AS label, COALESCE(NULLIF(ei.plant,''), di.plant, '') AS plant, COALESCE(NULLIF(ei.location,''), di.locmach, '') AS location, COUNT(*) AS n FROM element_info ei JOIN element e ON ei.element_uuid = e.uuid JOIN diagram_info di ON di.diagram_uuid = e.diagram_uuid WHERE COALESCE(ei.label,'') <> '' AND e.type = 'simple' AND COALESCE(LOWER(TRIM(ei.exclude_from_bom)), '') NOT IN ('true', '1', 'yes', 'on') GROUP BY ei.label, 2, 3 HAVING n > 1 ORDER BY n DESC, ei.label"
+  },
+  {
+   "name": "unlabelled_masters",
+   "severity": "warning",
+   "note": "A master with no label cannot be told apart from its slaves' cross-references.",
+   "sql": "SELECT folio, diagram_position, element_sub_type FROM element_nomenclature_view WHERE element_type = 'master' AND COALESCE(label,'') = '' ORDER BY folio, diagram_position"
+  },
+  {
+   "name": "unnumbered_conductors",
+   "severity": "info",
+   "note": "Conductors with no wire number -- empty, or QElectroTech's own '_' placeholder, which is what a conductor gets when no numbering is configured. If every conductor is unnumbered the project simply does not use wire numbering; a few among many numbered ones is the finding.",
+   "sql": "SELECT COUNT(*) AS unnumbered, (SELECT COUNT(*) FROM wiring_list_view WHERE conductor_uuid NOT IN (SELECT conductor_uuid FROM conductor_properties WHERE name = 'medium' AND value IN ('pipe', 'signal'))) AS total FROM wiring_list_view WHERE COALESCE(wire_number,'') IN ('', '_') AND conductor_uuid NOT IN (SELECT conductor_uuid FROM conductor_properties WHERE name = 'medium' AND value IN ('pipe', 'signal')) HAVING unnumbered > 0"
+  },
+  {
+   "name": "empty_folios",
+   "severity": "info",
+   "note": "Folios with no element on them. Often cover pages, sometimes left behind by a deleted drawing.",
+   "sql": "SELECT p.pos AS position, p.title AS title FROM diagram d JOIN project_summary_view p ON p.pos = d.pos WHERE NOT EXISTS (SELECT 1 FROM element e WHERE e.diagram_uuid = d.uuid) ORDER BY p.pos"
+  },
+  {
+   "name": "crowded_terminals",
+   "severity": "info",
+   "note": "Terminals with more than four wires: two double ferrules, one either side of the screw, is already a lot for a real terminal (discussion #1158). Cable, busbar and single-line symbols carry more on purpose; element_type and label tell them apart.",
+   "sql": "SELECT d.pos AS folio, e.pos AS diagram_position, COALESCE(ei.label,'') AS label, e.type AS element_type, COALESCE(t.name,'') AS terminal, w.n AS wires FROM (SELECT tu, eu, COUNT(*) AS n FROM (SELECT terminal1_uuid AS tu, terminal1_element_uuid AS eu FROM conductor WHERE uuid NOT IN (SELECT conductor_uuid FROM conductor_properties WHERE name = 'medium' AND value IN ('pipe', 'signal')) UNION ALL SELECT terminal2_uuid, terminal2_element_uuid FROM conductor WHERE uuid NOT IN (SELECT conductor_uuid FROM conductor_properties WHERE name = 'medium' AND value IN ('pipe', 'signal'))) GROUP BY tu, eu HAVING n > 4) AS w JOIN element e ON e.uuid = w.eu LEFT JOIN diagram d ON d.uuid = e.diagram_uuid LEFT JOIN element_info ei ON ei.element_uuid = e.uuid LEFT JOIN terminal t ON t.uuid = w.tu AND t.element_uuid = w.eu WHERE e.type NOT IN ('next_report', 'previous_report') ORDER BY w.n DESC, folio, diagram_position"
+  },
+  {
+   "name": "reports_with_several_wires",
+   "severity": "info",
+   "note": "Folio report arrows with more than one wire. A report is a virtual point: one wire, continued on the other folio, says where the wire really runs (discussion #1158). A third of the shipped examples' reports have several, so this is a style, not an error.",
+   "sql": "SELECT d.pos AS folio, e.pos AS diagram_position, COALESCE(ei.label,'') AS label, w.n AS wires FROM (SELECT tu, eu, COUNT(*) AS n FROM (SELECT terminal1_uuid AS tu, terminal1_element_uuid AS eu FROM conductor WHERE uuid NOT IN (SELECT conductor_uuid FROM conductor_properties WHERE name = 'medium' AND value IN ('pipe', 'signal')) UNION ALL SELECT terminal2_uuid, terminal2_element_uuid FROM conductor WHERE uuid NOT IN (SELECT conductor_uuid FROM conductor_properties WHERE name = 'medium' AND value IN ('pipe', 'signal'))) GROUP BY tu, eu HAVING n > 1) AS w JOIN element e ON e.uuid = w.eu LEFT JOIN diagram d ON d.uuid = e.diagram_uuid LEFT JOIN element_info ei ON ei.element_uuid = e.uuid WHERE e.type IN ('next_report', 'previous_report') ORDER BY w.n DESC, folio, diagram_position"
+  },
+  {
+   "name": "masters_without_manufacturer_reference",
+   "severity": "info",
+   "note": "Masters that will show a blank article number in the BOM.",
+   "sql": "SELECT label, folio, diagram_position FROM element_nomenclature_view WHERE element_type = 'master' AND COALESCE(manufacturer_reference,'') = '' AND COALESCE(exclude_from_bom,'') IN ('', '0', 'false') ORDER BY folio, diagram_position"
+  }
+ ],
  "tools": [
   {
    "name": "qet_project_info",
@@ -130,7 +2095,7 @@
   },
   {
    "name": "qet_scan",
-   "description": "Sweep every .qet and .qetz in a directory and count how many nodes of a given tag carry a non-empty attribute, with the distinct values found. For corpus questions such as how many conductors in the shipped examples have a cable value. Each .qetz is read through QElectroTech, which can take minutes for a big project: only the first max_qetz are read.",
+   "description": "Sweep every .qet, .qetz and .qetdb in a directory and count how many nodes of a given tag carry a non-empty attribute, with the distinct values found. For corpus questions such as how many conductors in the shipped examples have a cable value. Each .qetz and .qetdb is read through QElectroTech, which can take minutes for a big project: only the first max_qetz are read.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -715,7 +2680,7 @@
   },
   {
    "name": "qet_script_install",
-   "description": "Store a script so QElectroTech shows it as a button with an icon: Projet > Scripts, the Scripts toolbar, command search and the shortcut bar. A running QElectroTech picks it up without a restart. The text must start with a // ==QETScript== header (see qet_script_api); the file is <id>.js in the user's scripts folder, which this server chooses. Give 'icon_svg' to store an icon as <id>.svg (the header must then say '// @icon <id>.svg'). Give 'test_project' to run qet_script_test first and store nothing if it fails -- recommended. Does not run the script: the user clicks it. Needs QET_ENABLE_SCRIPTING=1.",
+   "description": "Store a script so QElectroTech shows it as a button with an icon: Project > Scripts, the Scripts toolbar, command search and the shortcut bar. A running QElectroTech picks it up without a restart. The text must start with a // ==QETScript== header (see qet_script_api); the file is <id>.js in the user's scripts folder, which this server chooses. Give 'icon_svg' to store an icon as <id>.svg (the header must then say '// @icon <id>.svg'). Give 'test_project' to run qet_script_test first and store nothing if it fails -- recommended. Does not run the script: the user clicks it. Needs QET_ENABLE_SCRIPTING=1.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -1089,7 +3054,7 @@
   },
   {
    "name": "qet_recording_list",
-   "description": "Macro recordings the user made in QElectroTech (Projet > Scripts > Enregistrer une macro), newest first: id, name, steps, project. Reads files; changes nothing.",
+   "description": "Macro recordings the user made in QElectroTech (Project > Scripts > Record a macro), newest first: id, name, steps, project. Reads files; changes nothing.",
    "inputSchema": {
     "type": "object",
     "properties": {}
