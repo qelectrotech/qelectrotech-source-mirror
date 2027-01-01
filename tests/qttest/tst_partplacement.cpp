@@ -18,6 +18,7 @@
 #include "diagramevent/diagrameventaddelement.h"
 #include "devicetype/devicetype.h"
 #include "devicetype/devicetypeplacement.h"
+#include "ElementsCollection/elementcollectionhandler.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "ElementsCollection/elementscollectionwidget.h"
 #include "bomexport.h"
@@ -386,6 +387,35 @@ void tst_partplacement::placedPartKnowsItsSymbol()
 	QCOMPARE(b->getPrefix(), QStringLiteral("Q"));
 		//A second one takes the copy made for the first
 	QCOMPARE(place(QStringLiteral("PP-zza"))->location().toString(), a->location().toString());
+
+		//Edited in the project it is still that copy; saved to the user's
+		//collection it is a symbol of its own
+	ElementsLocation copy = a->location();
+	QDomDocument edited;
+	edited.appendChild(edited.importNode(copy.xml(), true));
+	edited.documentElement().setAttribute(QStringLiteral("width"), 90);
+	QVERIFY(copy.setXml(edited));
+	QCOMPARE(copy.xml().attribute(QStringLiteral("width")), QStringLiteral("90"));
+	QCOMPARE(copy.originalPath(), QStringLiteral("custom://zza/same.elmt"));
+	ElementsLocation mine(QStringLiteral("custom://zzb"));
+	ElementCollectionHandler handler;
+	const ElementsLocation saved = handler.copy(copy, mine);
+	QVERIFY(saved.exist());
+	QVERIFY(!saved.xml().hasAttribute(QStringLiteral("copy_of")));
+	QVERIFY(QFile::remove(saved.fileSystemPath()));
+		//Of a symbol of the project: its path there, not with the number
+		//the project has in this session
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_coil.elmt")), QPointF(100, 100));
+	click(folio, QPointF(900, 200));
+	folio->clearEventInterface();
+	const ElementsLocation named = DeviceTypePlacement::headSymbolFor(folio->project(),
+			[]() {
+				DeviceType type = DeviceTypeLibrary::load(QStringLiteral("PP-CONTACTOR"));
+				type.parts[1].symbols[0].location = QStringLiteral("embed://import/pp_coil.elmt");
+				return type;
+			}(), 1, 0);
+	QCOMPARE(named.originalPath(), QStringLiteral("embed://import/pp_coil.elmt"));
 
 	Element *contactor = place(QStringLiteral("PP-CONTACTOR"));
 	QVERIFY(contactor);

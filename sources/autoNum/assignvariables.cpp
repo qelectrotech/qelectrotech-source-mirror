@@ -1520,7 +1520,7 @@ namespace autonum
 			//A copy with the pins of a device type takes the prefix of the
 			//symbol it is of: its own folder is described nowhere
 		const QString origin = location.originalPath();
-		if (origin != location.toString()) {
+		if (origin != location.collectionPath()) {
 			QStringList folders = origin.section(QStringLiteral("://"), 1)
 					.split(QLatin1Char('/'), Qt::SkipEmptyParts);
 			if (folders.size() > 1 && folders.first() == QLatin1String("import"))
