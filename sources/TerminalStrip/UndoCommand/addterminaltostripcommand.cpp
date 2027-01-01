@@ -28,13 +28,38 @@
  * @brief labelJoins
  * @return the terminal of @p strip each of the terminals @p added joins,
  * and the ones that join it
+ * @param former : the labels those had which got one of the strip when put
+ * in it: X1:2, now X2:2, is not the X2:2 there
  */
 static QVector<QPair<QSharedPointer<RealTerminal>,
 		QVector<QSharedPointer<RealTerminal>>>> labelJoins(
 		const TerminalStrip *strip,
-		const QVector<QSharedPointer<RealTerminal>> &added)
+		const QVector<QSharedPointer<RealTerminal>> &added,
+		const QHash<RealTerminal *, QString> &former)
 {
-	auto joins_ = strip->sameLabelJoins();
+	QVector<QPair<QSharedPointer<RealTerminal>,
+			QVector<QSharedPointer<RealTerminal>>>> joins_;
+	for (const auto &join_ : strip->sameLabelJoins())
+	{
+			//One label now, but several terminals when the labels were
+			//others before
+		QStringList labels_;
+		QVector<QPair<QSharedPointer<RealTerminal>,
+				QVector<QSharedPointer<RealTerminal>>>> parts_;
+		auto all_ = join_.second;
+		all_.prepend(join_.first);
+		for (const auto &terminal_ : std::as_const(all_)) {
+			const QString label_ = former.value(terminal_.data());
+			const auto at_ = labels_.indexOf(label_);
+			if (at_ < 0) {
+				labels_.append(label_);
+				parts_.append({terminal_, {}});
+			} else {
+				parts_[at_].second.append(terminal_);
+			}
+		}
+		joins_.append(parts_);
+	}
 	for (auto &join_ : joins_) {
 		join_.second.removeIf([&added](const auto &drawing) {
 			return !added.contains(drawing);
@@ -42,20 +67,6 @@ static QVector<QPair<QSharedPointer<RealTerminal>,
 	}
 	joins_.removeIf([](const auto &join) {return join.second.isEmpty();});
 	return joins_;
-}
-
-/**
- * @return @p terminals without those of @p relabelled : a terminal given
- * the label of another by the strip it was put in is not that terminal
- */
-static QVector<QSharedPointer<RealTerminal>> without(
-		QVector<QSharedPointer<RealTerminal>> terminals,
-		const QVector<QSharedPointer<RealTerminal>> &relabelled)
-{
-	terminals.removeIf([&relabelled](const auto &terminal) {
-		return relabelled.contains(terminal);
-	});
-	return terminals;
 }
 
 /**
@@ -86,7 +97,7 @@ void LabelJoin::ask(TerminalStrip *strip,
 	const auto before_ = strip->layout();
 	m_refused.clear();
 	m_numbers = QSharedPointer<QUndoCommand>::create();
-	for (const auto &join_ : labelJoins(strip, added))
+	for (const auto &join_ : labelJoins(strip, added, m_former))
 	{
 		QList<Element *> symbols_ {join_.first->element()};
 		for (const auto &drawing_ : join_.second) {
@@ -121,7 +132,7 @@ void LabelJoin::refuseOtherNumbers(TerminalStrip *strip,
 		return;
 	}
 	const auto before_ = strip->layout();
-	for (const auto &join_ : labelJoins(strip, added))
+	for (const auto &join_ : labelJoins(strip, added, m_former))
 	{
 		QList<Element *> symbols_ {join_.first->element()};
 		for (const auto &drawing_ : join_.second) {
@@ -152,7 +163,7 @@ void LabelJoin::join(TerminalStrip *strip,
 		return;
 	}
 	const auto layout_ = strip->layout();
-	for (auto &join_ : labelJoins(strip, added))
+	for (auto &join_ : labelJoins(strip, added, m_former))
 	{
 		join_.second.removeIf([this](const auto &drawing) {
 			return m_refused.contains(drawing);
@@ -258,12 +269,12 @@ void AddTerminalToStripCommand::redo()
 		}
 		if (m_first_redo) {
 			m_first_redo = false;
-			m_relabelled = TerminalStripAutoImport::labelsFollowStrip(
-						m_terminal, m_new_strip, QString(), this);
+			m_label_join.setFormerLabels(TerminalStripAutoImport::labelsFollowStrip(
+						m_terminal, m_new_strip, QString(), this));
 		}
 		QUndoCommand::redo();
 		if (m_join_by_label) {
-			m_label_join.join(m_new_strip, without(m_terminal, m_relabelled));
+			m_label_join.join(m_new_strip, m_terminal);
 		}
 	}
 }
@@ -276,7 +287,7 @@ void AddTerminalToStripCommand::askForNumbers(QWidget *widget)
 		//In the strip for the time of the question only
 	m_join_by_label = false;
 	redo();
-	m_label_join.ask(m_new_strip, without(m_terminal, m_relabelled), widget);
+	m_label_join.ask(m_new_strip, m_terminal, widget);
 	undo();
 	m_join_by_label = true;
 }
@@ -445,12 +456,12 @@ void MoveTerminalCommand::redo()
 					labelled_.append(joined_.drawing);
 				}
 			}
-			m_relabelled = TerminalStripAutoImport::labelsFollowStrip(
-						labelled_, m_new_strip, QString(), this);
+			m_label_join.setFormerLabels(TerminalStripAutoImport::labelsFollowStrip(
+						labelled_, m_new_strip, QString(), this));
 		}
 		QUndoCommand::redo();
 		if (m_join_by_label) {
-			m_label_join.join(m_new_strip, without(movedTerminals(), m_relabelled));
+			m_label_join.join(m_new_strip, movedTerminals());
 		}
 	}
 }
@@ -463,7 +474,7 @@ void MoveTerminalCommand::askForNumbers(QWidget *widget)
 		//In the new strip for the time of the question only
 	m_join_by_label = false;
 	redo();
-	m_label_join.ask(m_new_strip, without(movedTerminals(), m_relabelled), widget);
+	m_label_join.ask(m_new_strip, movedTerminals(), widget);
 	undo();
 	m_join_by_label = true;
 }

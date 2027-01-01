@@ -340,6 +340,29 @@ class tst_terminallabelstrip : public QObject
 			QCOMPARE(x2->physicalTerminal().size(), 2);
 		}
 
+			/// Several put in X2 at once: the two drawings of X1:2 are one
+			/// terminal there too, and the X2:2 put in with them another
+		void addedTogetherJoinTheirOwn()
+		{
+			Drawing d;
+			d.project.setTerminalsJoinByLabel(true);
+			Diagram *folio = d.terminals.first()->diagram();
+			auto *x2 = d.project.newTerminalStrip(QString(), QString(), QStringLiteral("X2"));
+			QVector<QSharedPointer<RealTerminal>> added;
+			for (const char *label : {"X1:7", "X1:7", "X2:7"})
+				added << terminal(folio, QLatin1String(label), 500 + 50 * added.size())->realTerminal();
+			d.project.undoStack()->push(new AddTerminalToStripCommand(added, x2));
+			for (const auto &one : std::as_const(added)) QCOMPARE(one->label(), QStringLiteral("X2:7"));
+			QCOMPARE(x2->physicalTerminal().size(), 2);
+			QCOMPARE(added.at(0)->physicalTerminal()->joinedDrawings().size(), 1);
+			QVERIFY(added.at(2)->physicalTerminal()->joinedDrawings().isEmpty());
+			d.project.undoStack()->undo();
+			QCOMPARE(added.at(1)->label(), QStringLiteral("X1:7"));
+			QVERIFY(x2->physicalTerminal().isEmpty());
+			d.project.undoStack()->redo();
+			QCOMPARE(x2->physicalTerminal().size(), 2);
+		}
+
 			/// Joined by hand to a block of a strip its label does not name
 		void joinedStaysInTheStripOfTheBlock()
 		{

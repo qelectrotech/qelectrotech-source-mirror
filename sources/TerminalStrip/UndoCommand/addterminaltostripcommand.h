@@ -48,8 +48,13 @@ class LabelJoin
 		void join(TerminalStrip *strip,
 				  const QVector<QSharedPointer<RealTerminal>> &added);
 		void undo(TerminalStrip *strip);
+			///The labels the terminals had which the strip gave another:
+			///they join each other only where these were the same
+		void setFormerLabels(const QHash<RealTerminal *, QString> &labels)
+		{m_former = labels;}
 
 	private:
+		QHash<RealTerminal *, QString> m_former;
 			//The strip before the terminals were joined
 		TerminalStrip::Layout m_layout;
 		bool m_joined = false;
@@ -94,8 +99,6 @@ class AddTerminalToStripCommand : public QUndoCommand
 		LabelJoin m_label_join;
 		bool m_join_by_label = true;
 		bool m_first_redo = true;
-			//Got a label of the strip: not the terminal having it
-		QVector<QSharedPointer<RealTerminal>> m_relabelled;
 };
 
 /**
@@ -156,8 +159,6 @@ class MoveTerminalCommand : public QUndoCommand
 		LabelJoin m_label_join;
 		bool m_join_by_label = true;
 		bool m_first_redo = true;
-			//Got a label of the strip: not the terminal having it
-		QVector<QSharedPointer<RealTerminal>> m_relabelled;
 
 };
 

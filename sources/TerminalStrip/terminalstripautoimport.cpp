@@ -933,7 +933,7 @@ void TerminalStripAutoImport::addToStripsOfLabels(
 	}
 }
 
-QVector<QSharedPointer<RealTerminal>> TerminalStripAutoImport::labelsFollowStrip(
+QHash<RealTerminal *, QString> TerminalStripAutoImport::labelsFollowStrip(
 		const QVector<QSharedPointer<RealTerminal>> &terminals,
 		TerminalStrip *strip, const QString &old_name, QUndoCommand *parent)
 {
@@ -941,7 +941,7 @@ QVector<QSharedPointer<RealTerminal>> TerminalStripAutoImport::labelsFollowStrip
 		|| !QetSettings::terminalLabelNamesStrip()) {
 		return {};
 	}
-	QVector<QSharedPointer<RealTerminal>> changed_;
+	QHash<RealTerminal *, QString> changed_;
 	const auto label_key_ = QETInformation::ELMT_LABEL;
 	for (const auto &terminal_ : terminals)
 	{
@@ -963,7 +963,7 @@ QVector<QSharedPointer<RealTerminal>> TerminalStripAutoImport::labelsFollowStrip
 		if (new_label_ == label_) {
 			continue;
 		}
-		changed_.append(terminal_);
+		changed_.insert(terminal_.data(), label_);
 		if (terminal_->isSpare())
 		{
 			auto data_ = terminal_->spareData();
