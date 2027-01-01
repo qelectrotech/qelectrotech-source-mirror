@@ -16,18 +16,21 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "diagramevent/diagrameventaddelement.h"
+#include "diagramevent/diagrameventaddmacro.h"
 #include "devicetype/devicetype.h"
 #include "devicetype/devicetypeplacement.h"
 #include "ElementsCollection/elementcollectionhandler.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "ElementsCollection/elementscollectionwidget.h"
 #include "bomexport.h"
+#include "elementdialog.h"
 #include "materiallist/materiallist.h"
 #include "materiallist/materialselectiondialog.h"
 #include "materiallist/partplacement.h"
 #include "projectcheck.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
+#include "qfilenameedit.h"
 #include "qetinformation.h"
 #include "qetproject.h"
 #include "shortcutbarsettings.h"
@@ -39,6 +42,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCompleter>
+#include <QDialogButtonBox>
 #include <QDropEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QLabel>
@@ -48,6 +52,7 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardItemModel>
 #include <QTimer>
@@ -73,6 +78,7 @@ class tst_partplacement : public QObject
 		void projectTypeWithAnOldSymbolPath();
 		void placedInOneStep();
 		void placedPartKnowsItsSymbol();
+		void otherProjectsKnowItToo();
 		void lastCommandPlacesThePartAgain();
 		void everyClickPlacesThePart();
 		void withoutPartNothingChanges();
@@ -342,6 +348,77 @@ void tst_partplacement::placedInOneStep()
 	folio->undoStack().redo();
 	QCOMPARE(placed(folio).size(), 1);
 	QCOMPARE(info(placed(folio).first(), QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("CON-9"));
+}
+
+	/// What a part's symbol is a copy of goes along to another project:
+	/// pasted, dragged from its collection, or through a template
+void tst_partplacement::otherProjectsKnowItToo()
+{
+	Diagram *folio = QetAppTest::diagram();
+	QVERIFY(QetAppTest::view()->startPartPlacement(part(QStringLiteral("CON-9")), QPointF(100, 100)));
+	click(folio, QPointF(200, 200));
+	folio->clearEventInterface();
+	QCOMPARE(placed(folio).size(), 1);
+	Element *contactor = placed(folio).first();
+	const QString origin = QStringLiteral("custom://pp_coil.elmt");
+	QCOMPARE(contactor->location().originalPath(), origin);
+	const auto known = [](QETProject &project) {
+		const auto symbols = placed(project.diagrams().first());
+		return symbols.isEmpty() ? QString() : symbols.first()->location().originalPath();
+	};
+
+		//Pasted
+	QETProject other;
+	QETApp::registerProject(&other);
+	const auto registered = qScopeGuard([&other]() {QETApp::unregisterProject(&other);});
+	Diagram *target = other.addNewDiagram();
+	folio->clearSelection();
+	contactor->setSelected(true);
+	QDomDocument copied = folio->selectionFragment();
+	QVERIFY(target->fromXml(copied, QPointF(100, 100), false));
+	QCOMPARE(known(other), origin);
+
+		//Dragged from the other project's collection
+	QETProject third;
+	QETApp::registerProject(&third);
+	const auto registered_third = qScopeGuard([&third]() {QETApp::unregisterProject(&third);});
+	ElementsLocation symbol = contactor->location();
+	QCOMPARE(third.importElement(symbol).originalPath(), origin);
+
+		//Saved as a template, and placed
+	bool saved = false;
+	QTimer timer;
+	QObject::connect(&timer, &QTimer::timeout, &timer, [&saved]() {
+		auto *dialog = qobject_cast<ElementDialog *>(QApplication::activeModalWidget());
+		if (!dialog) return;
+		auto *tree = dialog->findChild<QTreeView *>();
+		auto *name = dialog->findChild<QFileNameEdit *>();
+		for (int row = 0 ; row < tree->model()->rowCount() ; ++row) {
+			tree->setCurrentIndex(tree->model()->index(row, 0));
+			name->setText(QStringLiteral("pp_template"));
+			if (dialog->location().collectionPath() != QLatin1String("macros://pp_template.qetmak")) continue;
+			saved = true;
+			dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Save)->click();
+			return;
+		}
+	});
+	timer.start(20);
+	QVERIFY(QMetaObject::invokeMethod(QetAppTest::view(), "createTemplateFromSelection"));
+	timer.stop();
+	QVERIFY(saved);
+	QETProject fourth;
+	QETApp::registerProject(&fourth);
+	const auto registered_fourth = qScopeGuard([&fourth]() {QETApp::unregisterProject(&fourth);});
+	Diagram *sheet = fourth.addNewDiagram();
+	{
+		DiagramEventAddMacro placing{ElementsLocation(QStringLiteral("macros://pp_template.qetmak")), sheet, QPointF(50, 50)};
+		QVERIFY(placing.isRunning());
+		QGraphicsSceneMouseEvent release(QEvent::GraphicsSceneMouseRelease);
+		release.setButton(Qt::LeftButton);
+		release.setScenePos(QPointF(200, 200));
+		placing.mouseReleaseEvent(&release);
+	}
+	QCOMPARE(known(fourth), origin);
 }
 
 	/// A part's symbol is a copy with the part's pins: it keeps the label

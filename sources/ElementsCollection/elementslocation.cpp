@@ -903,8 +903,7 @@ QString ElementsLocation::originalPath() const
 	if (m_project && isElement())
 	{
 		const QString origin = m_project->embeddedElementCollection()
-				->element(collectionPath(false))
-				.attribute(QStringLiteral("copy_of"));
+				->copyOf(collectionPath(false));
 		if (!origin.isEmpty()) {
 			return origin;
 		}

@@ -298,8 +298,7 @@ namespace DeviceTypePlacement
 			//which it is of. One made before this was told is taken as is
 		const QString origin = base.originalPath();
 		const auto other = [collection, &origin](const QString &path) {
-			const QString known = collection->element(path)
-					.attribute(QStringLiteral("copy_of"));
+			const QString known = collection->copyOf(path);
 			return !known.isEmpty() && known != origin;
 		};
 		QString name = first;
@@ -315,9 +314,8 @@ namespace DeviceTypePlacement
 			QDomElement uuid = definition.firstChildElement(QStringLiteral("uuid"));
 			if (!uuid.isNull())
 				uuid.setAttribute(QStringLiteral("uuid"), QUuid::createUuid().toString());
-			if (!collection->addElementDefinition(folder, name, definition))
+			if (!collection->addElementDefinition(folder, name, definition, origin))
 				return ElementsLocation();
-			collection->element(copy).setAttribute(QStringLiteral("copy_of"), origin);
 		}
 		return ElementsLocation(QStringLiteral("embed://") + copy, project);
 	}

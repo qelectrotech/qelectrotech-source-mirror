@@ -240,7 +240,8 @@ bool DiagramEventAddMacro::loadMacro()
 						m_diagram->project()->embeddedElementCollection()->createDir(parent_path, part, empty_names);
 					}
 				}
-				m_diagram->project()->embeddedElementCollection()->addElementDefinition(dir_path, file_name, definition);
+				m_diagram->project()->embeddedElementCollection()->addElementDefinition(dir_path, file_name, definition,
+						elmt_node.attribute("copy_of"));
 			}
 		}
 	}

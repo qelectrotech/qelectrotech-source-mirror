@@ -4428,6 +4428,10 @@ void DiagramView::createTemplateFromSelection()
 			if (!definition_node.isNull()) {
 				QDomElement collection_elmt = macro_doc.createElement("element");
 				collection_elmt.setAttribute("path", clean_path);
+				const QString copy_of = m_diagram->project()
+						->embeddedElementCollection()->copyOf(clean_path);
+				if (!copy_of.isEmpty())
+					collection_elmt.setAttribute("copy_of", copy_of);
 
 				QDomNode imported_def = macro_doc.importNode(definition_node, true);
 				collection_elmt.appendChild(imported_def);
