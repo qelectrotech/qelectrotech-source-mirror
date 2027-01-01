@@ -1538,8 +1538,16 @@ list(APPEND QET_SRC_FILES
 
 # The MCP server for AI assistants, "qelectrotech --mcp"
 list(APPEND QET_SRC_FILES
+  ${QET_DIR}/sources/mcp/mcpcommon.h
+  ${QET_DIR}/sources/mcp/mcpedit.cpp
+  ${QET_DIR}/sources/mcp/mcplayout.cpp
+  ${QET_DIR}/sources/mcp/mcpproject.cpp
+  ${QET_DIR}/sources/mcp/mcpproject.h
   ${QET_DIR}/sources/mcp/mcpserver.cpp
   ${QET_DIR}/sources/mcp/mcpserver.h
+  ${QET_DIR}/sources/mcp/mcpsymbols.cpp
+  ${QET_DIR}/sources/mcp/mcpsymbols.h
+  ${QET_DIR}/sources/mcp/mcptools.cpp
   ${QET_DIR}/sources/mcp/mcpworker.cpp
   ${QET_DIR}/sources/mcp/mcpworker.h
   ${QET_DIR}/sources/mcp/mcpworkspace.cpp

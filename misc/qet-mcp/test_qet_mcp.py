@@ -9771,6 +9771,43 @@ class ZippedProjects(unittest.TestCase):
         self.assertNotEqual(*rotated[0]["orientation"])
 
 
+class TestLayoutFixture(unittest.TestCase):
+    """Recorded folios and the answers this server gives for them. The server
+    inside QElectroTech has the same rules (sources/mcp/mcplayout.js) and is
+    tested with the same file, so neither can change alone. After a wanted
+    change, write the new answers: QET_MCP_WRITE_FIXTURE=1."""
+
+    FILE = HERE / "fixtures" / "layout.json"
+
+    def answer(self, case):
+        data = dict(case["folio"])
+        file = data.pop("file")
+        data.update(free_texts_unrotated={(x, y): size for x, y, size in file["texts"]},
+                    grouped_elements=file["grouped"], turned_shapes=file["turned"],
+                    shape_types=file["types"])
+        answer = m._layout_answer([m._layout_folio(data, case["max_shift"])], "auto", 10 ** 6)
+        answer["split_rows"] = answer.pop("_split_rows")
+        answer.pop("note", None)
+        for finding in answer["findings"]:
+            finding.pop("note")
+        return json.loads(json.dumps(answer))
+
+    def test_answers(self):
+        cases = json.loads(self.FILE.read_text(encoding="utf-8"))
+        if os.environ.get("QET_MCP_WRITE_FIXTURE") == "1":
+            for case in cases:
+                case["answer"] = self.answer(case)
+            self.FILE.write_text(json.dumps(cases, separators=(",", ":"), ensure_ascii=False)
+                                 .replace('{"folio":{', '\n{"folio":{') + "\n",
+                                 encoding="utf-8")
+        rules = set()
+        for n, case in enumerate(cases):
+            with self.subTest(folio=n):
+                self.assertEqual(self.answer(case), case["answer"])
+            rules |= {f["rule"] for f in case["answer"]["findings"]}
+        self.assertEqual(rules, set(m.LAYOUT_RULES))     # each rule is tried
+
+
 class TestKeepTail(unittest.TestCase):
     """A large edit logs more than the kept tail; the script's own report
     lines must survive the cut, or qet_edit says the script never ran."""

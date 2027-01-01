@@ -103,7 +103,7 @@ finds the installed element collection).
 
 ## Without Python: `qelectrotech --mcp`
 
-QElectroTech is being given this server itself, so that an assistant needs
+QElectroTech has this server in itself too, so that an assistant needs
 nothing else installed:
 
 ```json
@@ -121,9 +121,9 @@ nothing else installed:
 }
 ```
 
-It has these tools so far, with the same names, arguments and answers as here:
-`qet_about`, `qet_drawing_guide`, `qet_export`, `qet_query` and the `qet_live_*`
-tools except `qet_live_layout_check`. For the others, use the Python server.
+It has the same tools, with the same names, arguments and answers. One of them,
+`qet_fluidsim_import`, still needs Python 3: it runs the program that
+*File > Import > Import FluidSIM circuit* runs.
 
 The same limits apply (`QET_MCP_WORKSPACE`, `QET_ENABLE_SCRIPTING`, see below).
 Started in the root of a disk, as some assistants do, it allows no folder until
@@ -136,12 +136,17 @@ shows that one. It keeps the last projects open: a second `qet_query` on a large
 project takes hundredths of a second. On Windows, close the assistant before
 updating QElectroTech, because the program is in use while it is connected.
 
-Its tool descriptions are `tools.json`, written by this server. After changing one
-in `qet_mcp.py`:
+`tools.json` is written by this server and read by that one: the descriptions of
+the tools, what the operations of `qet_edit` take, and the rules and numbers of
+`qet_layout_check`. After changing one of these in `qet_mcp.py`:
 
 ```sh
 python3 qet_mcp.py --describe > tools.json
 ```
+
+How they are applied is written twice: `sources/mcp/mcpedit.js` and
+`sources/mcp/mcplayout.js` are the other server's. Both servers are tested with
+the folios and answers in `fixtures/layout.json`.
 
 ## Installed with QElectroTech
 

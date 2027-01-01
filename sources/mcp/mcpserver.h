@@ -7,6 +7,9 @@
 #ifndef MCPSERVER_H
 #define MCPSERVER_H
 
+#include "mcpproject.h"
+#include "mcpsymbols.h"
+
 #include <QByteArray>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -28,8 +31,8 @@
 	and not the connection.
 
 	The tools, their names and their answers are those of the Python server
-	in misc/qet-mcp, which has more of them. Their descriptions are in
-	misc/qet-mcp/tools.json, which that server writes.
+	in misc/qet-mcp. Their descriptions are in misc/qet-mcp/tools.json,
+	which that server writes.
 */
 class McpServer
 {
@@ -50,10 +53,7 @@ class McpServer
 		int exec();
 
 	private:
-		/// A call refused, and why
-		struct Failure {
-				QString text;
-		};
+		using Failure = McpFailure;
 
 		QJsonValue handle(const QJsonObject &message);
 		QJsonValue handleAnyVersion(const QJsonObject &message);
@@ -68,10 +68,43 @@ class McpServer
 		QJsonObject exportProject(const QJsonObject &arguments);
 		QJsonObject query(const QJsonObject &arguments);
 
+		// mcptools.cpp
+		QJsonObject otherTool(
+				const QString &name, const QJsonObject &arguments);
+		QJsonObject check(const QJsonObject &arguments);
+		QJsonObject continuity(const QJsonObject &arguments);
+		QJsonObject scriptApi(const QJsonObject &arguments);
+		QJsonObject runOnCopy(const QString &copy, const QString &before,
+				const QJsonObject &arguments);
+		QJsonObject testScript(const QJsonObject &arguments);
+		QJsonObject installScript(const QJsonObject &arguments);
+		QJsonObject checkRecording(const QJsonObject &arguments);
+		// mcpedit.cpp
+		QJsonObject edit(const QJsonObject &arguments);
+		QJsonObject newProject(const QJsonObject &arguments);
+		QJsonObject buildElement(const QJsonObject &arguments);
+		QJsonObject importFluidSim(const QJsonObject &arguments);
+
+		// mcplayout.cpp
+		QJsonObject layoutCheck(const QJsonObject &arguments, bool verify);
+		QJsonObject liveLayoutCheck(const QJsonObject &arguments);
+		QJsonObject scoreLayout(const QString &project,
+				const QJsonObject &arguments, int limit);
+		void verifyFixes(QJsonObject &answer, const QJsonObject &arguments,
+				const QJsonArray &split_rows);
+
+		/// The project in @p path; a zipped one as QElectroTech reads it
+		QDomDocument document(const QString &path);
+
 		QJsonObject liveTool(
 				const QString &name, const QJsonObject &arguments) const;
 		QJsonObject liveCall(QJsonObject request, int timeout_s = 60) const;
 
+		QJsonObject runOnce(const QStringList &arguments,
+				const QProcessEnvironment &environment, int timeout_s) const;
+		QJsonObject runScript(const QString &project, const QString &script,
+				const QJsonObject &arguments, QJsonValue &value,
+				bool keep = true);
 		QJsonObject askWorker(const QJsonObject &question,
 				const QString &elements_dir, int timeout_s,
 				bool may_retry = true);
@@ -90,6 +123,9 @@ class McpServer
 		std::unique_ptr<QProcess> m_worker;
 		std::unique_ptr<QTemporaryDir> m_worker_home;
 		Collections m_worker_collections;
+		McpSymbols m_symbols;
+		/// Zipped projects as .qet files, by the hash of the original
+		QList<QPair<QByteArray, std::shared_ptr<QTemporaryDir>>> m_unzipped;
 };
 
 #endif // MCPSERVER_H

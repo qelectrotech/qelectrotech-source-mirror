@@ -166,6 +166,117 @@ class tst_mcpprogram : public QObject
 					"/CreationDate (D:19700101000000Z)"));
 		}
 
+		/// A project from nothing, drawn on, and checked
+		void draw()
+		{
+			QJsonObject a = call("qet_project_new",
+					{{"output", "new.qet"}, {"title", "é"}, {"folios", 2}});
+			QVERIFY2(a["ok"].toBool(), qPrintable(a["hint"].toString()));
+			QCOMPARE(std::as_const(a)["project"]["folio_count"].toInt(), 2);
+
+			auto edit = [this](const QString &output, const QJsonArray &ops) {
+				return call(
+						"qet_edit", {{"project", "new.qet"}, {"output", output},
+											{"operations", ops}});
+			};
+			const QJsonObject text{{"op", "add_text"}, {"folio", 1},
+					{"text", "Note é \u2028 \"'"}, {"x", 100}, {"y", 100},
+					{"id", "t"}};
+			a = edit("drawn.qet",
+					{text,
+							QJsonObject{{"op", "rotate_text"}, {"folio", 1},
+									{"index", "$t"}, {"angle", 90}},
+							QJsonObject{{"op", "add_text_table"}, {"folio", 0},
+									{"x", 100}, {"y", 100},
+									{"rows", QJsonArray{QJsonArray{"a", "b"},
+													 QJsonArray{"", "c"}}}},
+							QJsonObject{{"op", "add_folio"}, {"id", "f"}},
+							QJsonObject{
+									{"op", "insert_folio"}, {"position", 0}},
+							QJsonObject{{"op", "set_folio_title"},
+									{"folio", "$f"}, {"title", "last"}}});
+			QVERIFY2(a["ok"].toBool(), qPrintable(a["hint"].toString()));
+			QCOMPARE(a["operations"].toArray().size(), 6);
+			// "$f" is the folio, not where it was before the next one came
+			const QJsonObject info =
+					call("qet_project_info", {{"path", "drawn.qet"}});
+			QCOMPARE(info["folios"][3]["title"].toString(), QString("last"));
+			const QJsonArray items = call("qet_items",
+					{{"path", "drawn.qet"}, {"kind", "text"}})["items"]
+											 .toArray();
+			QCOMPARE(items.size(), 4);
+
+			// One that fails: the rest is left, what was done is saved
+			a = edit("part.qet", {text,
+										 QJsonObject{{"op", "delete_text"},
+												 {"folio", 1}, {"index", 7}},
+										 QJsonObject{{"op", "add_folio"}}});
+			QCOMPARE(a["ok"].toBool(true), false);
+			QCOMPARE(a["operations"].toArray().size(), 2);
+			QVERIFY(a["hint"].toString().contains("operation 1"));
+			QVERIFY(a["output_exists"].toBool());
+
+			a = call("qet_layout_check", {{"project", "drawn.qet"}});
+			QVERIFY2(a["ok"].toBool(), qPrintable(a["hint"].toString()));
+			QCOMPARE(std::as_const(a)["summary"]["folios"].toInt(), 4);
+			QVERIFY(std::as_const(a)["summary"]["free_items"].toInt() > 0);
+		}
+
+		/// Every mistake is found before the first operation runs
+		void wrongOperations_data()
+		{
+			QTest::addColumn<QJsonObject>("operation");
+			QTest::addColumn<QString>("says");
+			QTest::newRow("unknown")
+					<< QJsonObject{{"op", "explode"}} << "unknown op";
+			QTest::newRow("a name every object has")
+					<< QJsonObject{{"op", "toString"}} << "unknown op";
+			QTest::newRow("argument missing")
+					<< QJsonObject{{"op", "set_folio_title"}, {"folio", 0}}
+					<< "missing \"title\"";
+			QTest::newRow("not a number")
+					<< QJsonObject{{"op", "add_text"}, {"folio", 0},
+							   {"text", ""}, {"x", "1"}, {"y", 1}}
+					<< "\"x\" must be a number";
+			QTest::newRow("no such name")
+					<< QJsonObject{{"op", "delete_text"}, {"folio", 0},
+							   {"index", "$n"}}
+					<< "no earlier operation";
+			QTest::newRow("template")
+					<< QJsonObject{{"op", "set_title_block_template"},
+							   {"xml", "<a"}}
+					<< "not well-formed";
+			QTest::newRow("no such property")
+					<< QJsonObject{{"op", "set_folio"}, {"folio", 0},
+							   {"property", "x"}, {"value", ""}}
+					<< "unknown folio property";
+		}
+		void wrongOperations()
+		{
+			QFETCH(QJsonObject, operation);
+			QFETCH(QString, says);
+			const QJsonObject r = send({{"jsonrpc", "2.0"}, {"id", 1},
+					{"method", "tools/call"},
+					{"params",
+							QJsonObject{{"name", "qet_edit"},
+									{"arguments",
+											QJsonObject{{"project", "a.qet"},
+													{"output", "wrong.qet"},
+													{"operations",
+															QJsonArray{
+																	QJsonObject{{"op",
+																			"ad"
+																			"d_"
+																			"fo"
+																			"li"
+																			"o"}},
+																	operation}}}}}}});
+			const QString text = r["result"]["content"][0]["text"].toString();
+			QVERIFY2(text.contains(says), qPrintable(text));
+			QVERIFY(r["result"]["isError"].toBool());
+			QVERIFY(!QFileInfo::exists(m_dir.path() + "/wrong.qet"));
+		}
+
 		/// It ends when the assistant closes stdin, and saved nothing
 		void ends()
 		{

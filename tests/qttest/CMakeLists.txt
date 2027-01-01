@@ -1551,12 +1551,23 @@ target_link_libraries(tst_scriptheader PRIVATE Qt::Test Qt::Widgets)
 add_executable(
   tst_mcpserver
   tst_mcpserver.cpp
+  ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
   ${QET_DIR}/sources/mcp/mcp.qrc
+  ${QET_DIR}/sources/mcp/mcpedit.cpp
+  ${QET_DIR}/sources/mcp/mcplayout.cpp
+  ${QET_DIR}/sources/mcp/mcpproject.cpp
   ${QET_DIR}/sources/mcp/mcpserver.cpp
+  ${QET_DIR}/sources/mcp/mcpsymbols.cpp
+  ${QET_DIR}/sources/mcp/mcptools.cpp
   ${QET_DIR}/sources/mcp/mcpworkspace.cpp)
 add_test(NAME tst_mcpserver COMMAND tst_mcpserver)
 target_include_directories(tst_mcpserver PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_mcpserver PRIVATE Qt::Test Qt::Network)
+target_compile_definitions(tst_mcpserver PRIVATE QET_SOURCE="${QET_DIR}")
+target_link_libraries(tst_mcpserver PRIVATE
+  Qt::Test Qt::Network Qt::Widgets Qt::Xml)
+if(QET_HAS_SCRIPTING)
+  target_link_libraries(tst_mcpserver PRIVATE Qt::Qml)
+endif()
 
 if(QET_HAS_SCRIPTING)
   add_executable(tst_mcpprogram tst_mcpprogram.cpp)

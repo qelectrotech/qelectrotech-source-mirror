@@ -6,6 +6,9 @@
 */
 #include "mcpserver.h"
 
+#include "mcpcommon.h"
+#include "mcpproject.h"
+
 #include "mcpworker.h"
 #include "mcpworkspace.h"
 
@@ -26,19 +29,88 @@
 #include <iostream>
 #include <string>
 
+using Json = QJsonObject;
+using namespace McpCommon;
+
+namespace McpCommon
+{
+bool scriptingAllowed()
+{
+	return qEnvironmentVariable("QET_ENABLE_SCRIPTING") == QLatin1String("1");
+}
+
+/// Where QElectroTech writes what it tells assistants. As
+/// AssistantInfo::path(); the variables are for tests.
+QString infoFile()
+{
+	const QString named = qEnvironmentVariable("QET_MCP_INFO_FILE").trimmed();
+	if (!named.isEmpty()) return McpWorkspace::expandUser(named);
+	const QString scripts =
+			qEnvironmentVariable("QET_MCP_SCRIPTS_DIR").trimmed();
+	if (!scripts.isEmpty())
+		// cleaned: with a "/" at the end, path() would be the folder itself
+		return QFileInfo(QDir::cleanPath(McpWorkspace::expandUser(scripts)))
+					   .path() +
+			   QStringLiteral("/qet-assistant.json");
+	return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) +
+		   QStringLiteral("/qet-assistant.json");
+}
+
+/// The file's contents; empty if QElectroTech has not written it yet
+Json assistantInfo()
+{
+	QFile file(infoFile());
+	return file.open(QIODevice::ReadOnly)
+				   ? QJsonDocument::fromJson(file.readAll()).object()
+				   : Json();
+}
+
+QString scriptsFolder(const Json &info)
+{
+	const QString named = qEnvironmentVariable("QET_MCP_SCRIPTS_DIR").trimmed();
+	if (!named.isEmpty()) return McpWorkspace::expandUser(named);
+	const QString folder = info["folders"].toObject()["scripts"].toString();
+	return folder.isEmpty()
+				   ? QFileInfo(infoFile()).path() + QStringLiteral("/scripts")
+				   : folder;
+}
+
+int timeoutOf(const Json &arguments, int fallback)
+{
+	const QJsonValue v = arguments["timeout"];
+	if (v.isUndefined()) return fallback;
+	return int(qBound(1.0, v.toDouble(), double(kLongestTimeoutS)));
+}
+/// Another folder next to the scripts, when those are chosen for a test
+QString recordingsFolder(const Json &info)
+{
+	const QString folder = info["folders"].toObject()["recordings"].toString();
+	return folder.isEmpty() || !qEnvironmentVariable("QET_MCP_SCRIPTS_DIR")
+										.isEmpty()
+				   ? QFileInfo(QDir::cleanPath(scriptsFolder(info))).path() +
+							 QStringLiteral("/recordings")
+				   : folder;
+}
+
+QString quoted(const QJsonValue &value)
+{
+	QString text = QString::fromUtf8(
+			QJsonDocument(QJsonArray{value}).toJson(QJsonDocument::Compact));
+	// Line ends to a script, not to JSON
+	text.replace(QChar(0x2028), QLatin1String("\\u2028"));
+	text.replace(QChar(0x2029), QLatin1String("\\u2029"));
+	return text.mid(1, text.size() - 2);
+}
+} // namespace McpCommon
+
 namespace
 {
-using Json = QJsonObject;
-
 // The protocol that needs no "initialize": each request names it
 const QLatin1String kModernProtocol("2026-07-28");
 const QLatin1String kMeta("io.modelcontextprotocol/");
 constexpr int kModernTtlMs = 3600000; // the tools never change while it runs
 
-constexpr int kAnswerTimeoutS = 180;
-constexpr int kLongestTimeoutS = 24 * 60 * 60;
 constexpr int kStartTimeoutMs = 30000;
-constexpr int kMessagesKept = 4000;
 
 struct PathArguments {
 		QStringList read, write;
@@ -51,7 +123,27 @@ const QMap<QString, PathArguments> &pathArguments()
 	static const QMap<QString, PathArguments> map{{"qet_about", {}},
 			{"qet_drawing_guide", {}},
 			{"qet_export", {{"project"}, {"output"}}},
-			{"qet_query", {{"project"}, {}}}, {"qet_live_status", {}},
+			{"qet_query", {{"project"}, {}}}, {"qet_check", {{"project"}, {}}},
+			{"qet_continuity", {{"project"}, {}}},
+			{"qet_project_info", {{"path"}, {}}},
+			{"qet_elements", {{"path"}, {}}}, {"qet_items", {{"path"}, {}}},
+			{"qet_conductors", {{"path"}, {}}},
+			{"qet_diff", {{"before", "after"}, {}}},
+			{"qet_scan", {{"directory"}, {}}},
+			{"qet_element_info", {{"path"}, {}}},
+			{"qet_element_search", {{"directory"}, {}}},
+			{"qet_edit", {{"project"}, {"output"}}},
+			{"qet_project_new", {{}, {"output"}}},
+			{"qet_element_build", {{}, {"output"}}},
+			{"qet_fluidsim_import", {{"circuit"}, {"output"}}},
+			{"qet_layout_check", {{"project"}, {}}},
+			{"qet_live_layout_check", {}}, {"qet_script_api", {}},
+			{"qet_script_list", {}}, {"qet_script_read", {}},
+			{"qet_recording_check", {}}, {"qet_script_remove", {}},
+			{"qet_script_test", {{"project"}, {}}},
+			{"qet_script_install", {{"test_project"}, {}}},
+			{"qet_recording_list", {}}, {"qet_recording_read", {}},
+			{"qet_recording_remove", {}}, {"qet_live_status", {}},
 			{"qet_live_run_script", {}}, {"qet_live_run_stored", {}},
 			{"qet_live_command", {}}, {"qet_live_show_folio", {}},
 			{"qet_live_new_project", {{}, {"path"}}},
@@ -91,52 +183,11 @@ bool isWhole(const QJsonValue &v)
 	return v.isDouble() && v.toDouble() == double(v.toInteger());
 }
 
-bool scriptingAllowed()
-{
-	return qEnvironmentVariable("QET_ENABLE_SCRIPTING") == QLatin1String("1");
-}
-
 QString resource(const QString &name)
 {
 	QFile file(QStringLiteral(":/mcp/") + name);
 	return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll())
 										  : QString();
-}
-
-/// Where QElectroTech writes what it tells assistants. As
-/// AssistantInfo::path(); the variables are for tests.
-QString infoFile()
-{
-	const QString named = qEnvironmentVariable("QET_MCP_INFO_FILE").trimmed();
-	if (!named.isEmpty()) return McpWorkspace::expandUser(named);
-	const QString scripts =
-			qEnvironmentVariable("QET_MCP_SCRIPTS_DIR").trimmed();
-	if (!scripts.isEmpty())
-		// cleaned: with a "/" at the end, path() would be the folder itself
-		return QFileInfo(QDir::cleanPath(McpWorkspace::expandUser(scripts)))
-					   .path() +
-			   QStringLiteral("/qet-assistant.json");
-	return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) +
-		   QStringLiteral("/qet-assistant.json");
-}
-
-/// The file's contents; empty if QElectroTech has not written it yet
-Json assistantInfo()
-{
-	QFile file(infoFile());
-	return file.open(QIODevice::ReadOnly)
-				   ? QJsonDocument::fromJson(file.readAll()).object()
-				   : Json();
-}
-
-QString scriptsFolder(const Json &info)
-{
-	const QString named = qEnvironmentVariable("QET_MCP_SCRIPTS_DIR").trimmed();
-	if (!named.isEmpty()) return McpWorkspace::expandUser(named);
-	const QString folder = info["folders"].toObject()["scripts"].toString();
-	return folder.isEmpty()
-				   ? QFileInfo(infoFile()).path() + QStringLiteral("/scripts")
-				   : folder;
 }
 
 /// One symbol per device role, the user's own choice; null without any
@@ -189,13 +240,14 @@ McpServer::McpServer(const Options &options) :
 		if (pathArguments().contains(tool["name"].toString())) m_tools << tool;
 		else
 			missing << tool["name"].toString();
-	m_instructions = QStringLiteral("This is the server inside QElectroTech. "
-									"It has only the tools it "
-									"lists. What is said here and in their "
-									"descriptions about these "
-									"others does not apply: %1.\n")
-							 .arg(missing.join(QLatin1String(", "))) +
-					 m_description["instructions"].toString();
+	m_instructions = m_description["instructions"].toString();
+	if (!missing.isEmpty())
+		m_instructions.prepend(
+				QStringLiteral("This is the server inside QElectroTech. It "
+							   "has only the tools it lists. What is said here "
+							   "and in their descriptions about these others "
+							   "does not apply: %1.\n")
+						.arg(missing.join(QLatin1String(", "))));
 }
 
 McpServer::~McpServer()
@@ -376,7 +428,11 @@ Json McpServer::run(const QString &name, const Json &arguments)
 		return drawingGuide(arguments["section"]);
 	if (name == QLatin1String("qet_export")) return exportProject(arguments);
 	if (name == QLatin1String("qet_query")) return query(arguments);
-	return liveTool(name, arguments);
+	if (name == QLatin1String("qet_live_layout_check"))
+		return liveLayoutCheck(arguments);
+	if (name.startsWith(QLatin1String("qet_live_")))
+		return liveTool(name, arguments);
+	return otherTool(name, arguments);
 }
 
 /**
@@ -464,8 +520,7 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		arguments["elements_dir"] = McpWorkspace::onSameDrive(folder, elements);
 	}
 
-	auto check = [&](const QString &argument) {
-		const QString given = arguments[argument].toString();
+	auto check = [&](const QString &argument, const QString &given) {
 		if (given.isEmpty())
 			throw Failure{QStringLiteral("'%1' must be a non-empty path")
 							.arg(argument)};
@@ -490,17 +545,32 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 			throw Failure{QStringLiteral(
 					"'%1' must be absolute, e.g. /home/me/projects/pump.qet")
 							.arg(argument)};
-		const QString used = McpWorkspace::onSameDrive(path, given);
-		arguments[argument] = used;
-		return used;
+		return McpWorkspace::onSameDrive(path, given);
 	};
 
 	const PathArguments paths = pathArguments().value(name);
+	if (name == QLatin1String("qet_edit")) {
+		// An operation can name a file of its own: a picture, a PDF
+		QJsonArray operations = arguments["operations"].toArray();
+		for (int i = 0; i < operations.size(); ++i) {
+			Json operation = operations[i].toObject();
+			if (!operation.contains("file")) continue;
+			operation["file"] =
+					check(QStringLiteral("operations[%1].file").arg(i),
+							operation["file"].toString());
+			operations[i] = operation;
+		}
+		if (arguments.contains("operations"))
+			arguments["operations"] = operations;
+	}
 	for (const QString &argument : paths.read)
-		if (arguments.contains(argument)) check(argument);
+		if (arguments.contains(argument))
+			arguments[argument] =
+					check(argument, arguments[argument].toString());
 	for (const QString &argument : paths.write) {
 		if (!arguments.contains(argument)) continue;
-		const QString path = check(argument);
+		const QString path = check(argument, arguments[argument].toString());
+		arguments[argument] = path;
 		if (!QFileInfo::exists(path)) continue;
 		if (live)
 			throw Failure{QStringLiteral(
@@ -674,13 +744,35 @@ Json timedOut(int timeout_s)
 					 "for a large project, or ask for less"}};
 }
 
-int timeoutOf(const Json &arguments, int fallback)
-{
-	const QJsonValue v = arguments["timeout"];
-	if (v.isUndefined()) return fallback;
-	return int(qBound(1.0, v.toDouble(), double(kLongestTimeoutS)));
-}
 } // namespace
+
+/// Start a QElectroTech for one job and wait for it
+Json McpServer::runOnce(const QStringList &arguments,
+		const QProcessEnvironment &environment, int timeout_s) const
+{
+	QProcess process;
+	process.setProcessEnvironment(environment);
+	process.setStandardInputFile(QProcess::nullDevice());
+	process.start(m_options.program, arguments);
+	if (!process.waitForStarted(kStartTimeoutMs))
+		throw Failure{QStringLiteral("QElectroTech did not start: ") +
+					  process.errorString()};
+	if (!process.waitForFinished(timeout_s * 1000) &&
+			process.state() != QProcess::NotRunning) {
+		process.kill();
+		process.waitForFinished();
+		return timedOut(timeout_s);
+	}
+	const bool crashed = process.exitStatus() == QProcess::CrashExit;
+	Json result{{"ok", !crashed && process.exitCode() == 0},
+			{"exit_code", process.exitCode()},
+			{"stdout", QString::fromUtf8(process.readAllStandardOutput())
+							   .right(kMessagesKept)},
+			{"stderr", QString::fromUtf8(process.readAllStandardError())
+							   .right(kMessagesKept)}};
+	if (crashed) result["hint"] = "QElectroTech stopped unexpectedly";
+	return result;
+}
 
 Json McpServer::exportProject(const Json &arguments)
 {
@@ -729,30 +821,7 @@ Json McpServer::exportProject(const Json &arguments)
 	if (no_slaves) args << QStringLiteral("--no-slaves");
 	if (no_junctions) args << QStringLiteral("--no-junctions");
 
-	QProcess process;
-	process.setProcessEnvironment(env);
-	process.setStandardInputFile(QProcess::nullDevice());
-	process.start(m_options.program, args);
-	if (!process.waitForStarted(kStartTimeoutMs))
-		throw Failure{QStringLiteral("QElectroTech did not start: ") +
-					  process.errorString()};
-	const int timeout_s = timeoutOf(arguments, kAnswerTimeoutS);
-	Json result;
-	if (!process.waitForFinished(timeout_s * 1000) &&
-			process.state() != QProcess::NotRunning) {
-		process.kill();
-		process.waitForFinished();
-		result = timedOut(timeout_s);
-	} else {
-		const bool crashed = process.exitStatus() == QProcess::CrashExit;
-		result = {{"ok", !crashed && process.exitCode() == 0},
-				{"exit_code", process.exitCode()},
-				{"stdout", QString::fromUtf8(process.readAllStandardOutput())
-								   .right(kMessagesKept)},
-				{"stderr", QString::fromUtf8(process.readAllStandardError())
-								   .right(kMessagesKept)}};
-		if (crashed) result["hint"] = "QElectroTech stopped unexpectedly";
-	}
+	Json result = runOnce(args, env, timeoutOf(arguments));
 
 	const QFileInfo out(output);
 	result["output"] = output;
@@ -873,9 +942,17 @@ Json McpServer::askWorker(const Json &question, const QString &elements_dir,
 	}
 }
 
-Json McpServer::query(const Json &arguments)
+/**
+	@brief McpServer::runScript
+	Run a script on a project, and say how that went, in the words of one
+	started QElectroTech. What the script ends with is JSON and comes back in
+	@p value, undefined if it did not get that far.
+	@param keep : the project may stay open for the next call
+*/
+Json McpServer::runScript(const QString &project, const QString &script,
+		const Json &arguments, QJsonValue &value, bool keep)
 {
-	const QString project = arguments["project"].toString();
+	value = QJsonValue(QJsonValue::Undefined);
 	if (!QFileInfo(project).isFile())
 		throw Failure{QStringLiteral("no such project: ") + project};
 
@@ -884,7 +961,37 @@ Json McpServer::query(const Json &arguments)
 	if (!elements.isEmpty() && !QFileInfo(elements).isDir())
 		throw Failure{
 				QStringLiteral("no such elements directory: ") + elements};
+	if (!scriptingAllowed()) {
+		return {{"ok", false}, {"exit_code", 3}, {"stdout", ""},
+				{"stderr", "Scripts are disabled."},
+				{"hint", "this tool drives QElectroTech through a script, and "
+						 "scripting is "
+						 "switched off. Add QET_ENABLE_SCRIPTING=1 to the "
+						 "environment this "
+						 "server is started in -- in an MCP client that is the "
+						 "\"env\" block "
+						 "of its entry in the client configuration."}};
+	}
 
+	const Json answer = askWorker(
+			{{"project", project}, {"script", script}, {"keep", keep}},
+			elements, timeoutOf(arguments));
+	if (answer.contains("ok")) return answer; // it gave none
+
+	QStringList messages;
+	for (const QJsonValue &message : answer["messages"].toArray())
+		messages << message.toString();
+	const bool failed = answer["failed"].toBool();
+	value = QJsonDocument::fromJson(
+			('[' + answer["result"].toString() + ']').toUtf8())
+					.array()
+					.at(0);
+	return {{"ok", !failed}, {"exit_code", failed ? 1 : 0}, {"stdout", ""},
+			{"stderr", messages.join(QLatin1Char('\n')).right(kMessagesKept)}};
+}
+
+Json McpServer::query(const Json &arguments)
+{
 	const QString sql = arguments["sql"].toString();
 	if (!sql.isEmpty()) {
 		// The project database applies the same rule; asking here spares
@@ -899,41 +1006,15 @@ Json McpServer::query(const Json &arguments)
 							.arg(head.isEmpty() ? QStringLiteral("(nothing)")
 												: head)};
 	}
-	if (!scriptingAllowed()) {
-		return {{"ok", false}, {"exit_code", 3}, {"stdout", ""},
-				{"stderr", "Scripts are disabled."},
-				{"hint", "this tool drives QElectroTech through a script, and "
-						 "scripting is "
-						 "switched off. Add QET_ENABLE_SCRIPTING=1 to the "
-						 "environment this "
-						 "server is started in -- in an MCP client that is the "
-						 "\"env\" block "
-						 "of its entry in the client configuration."}};
-	}
-
-	QString quoted = QString::fromUtf8(
-			QJsonDocument(QJsonArray{sql}).toJson(QJsonDocument::Compact));
-	// Line ends to a script, not to JSON
-	quoted.replace(QChar(0x2028), QLatin1String("\\u2028"));
-	quoted.replace(QChar(0x2029), QLatin1String("\\u2029"));
-	const QString script = QStringLiteral(
-			"var sql = %1[0];\n"
-			"var out = sql ? qet.query(sql) : qet.tables();\n"
-			"JSON.stringify({rows: out, error: qet.queryError()});\n")
-								   .arg(quoted);
-	const Json answer = askWorker({{"project", project}, {"script", script}},
-			elements, timeoutOf(arguments, kAnswerTimeoutS));
-	if (answer.contains("ok")) return answer; // it gave none
-
-	QStringList messages;
-	for (const QJsonValue &message : answer["messages"].toArray())
-		messages << message.toString();
-	const bool failed = answer["failed"].toBool();
-	Json result{{"ok", !failed}, {"exit_code", failed ? 1 : 0}, {"stdout", ""},
-			{"stderr", messages.join(QLatin1Char('\n')).right(kMessagesKept)}};
-	const Json found =
-			QJsonDocument::fromJson(answer["result"].toString().toUtf8())
-					.object();
+	QJsonValue found;
+	Json result = runScript(arguments["project"].toString(),
+			QStringLiteral("var sql = %1;\n"
+						   "var out = sql ? qet.query(sql) : qet.tables();\n"
+						   "JSON.stringify({rows: out, error: "
+						   "qet.queryError()});\n")
+					.arg(quoted(sql)),
+			arguments, found);
+	if (result.contains("hint")) return result;
 	if (!found["rows"].isArray()) {
 		result["ok"] = false;
 		result["hint"] =
@@ -958,10 +1039,9 @@ Json McpServer::liveTool(const QString &name, const Json &arguments) const
 	auto consent = [] {
 		if (!scriptingAllowed())
 			throw Failure{QStringLiteral(
-					"storing a script needs the same consent as editing a "
-					"project: QET_ENABLE_SCRIPTING=1 in the environment this "
-					"server is started in. A stored script runs with the "
-					"user's rights when they click it.")};
+					"changing what is open in QElectroTech needs the same "
+					"consent as editing a project: QET_ENABLE_SCRIPTING=1 in "
+					"the environment this server is started in.")};
 	};
 	auto index = [&arguments] {
 		if (arguments["index"].toInteger() < 0)

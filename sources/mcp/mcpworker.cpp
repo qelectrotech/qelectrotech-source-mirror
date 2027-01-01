@@ -27,6 +27,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <QThread>
 #include <thread>
 
 namespace
@@ -38,12 +39,17 @@ constexpr auto kTimeToEnd = std::chrono::seconds(10);
 std::mutex s_messages_mutex;
 QStringList s_messages;
 QtMessageHandler s_next_handler = nullptr;
+/// What the running script logs, kept in order with the messages
+QStringList *s_script_log = nullptr;
 
 void collectMessage(
 		QtMsgType type, const QMessageLogContext &context, const QString &text)
 {
 	{
 		std::lock_guard<std::mutex> lock(s_messages_mutex);
+		// The script runs on the main thread; others may not touch its log
+		if (s_script_log && QThread::isMainThread())
+			s_messages += std::exchange(*s_script_log, {});
 		s_messages << qFormatLogMessage(type, context, text);
 	}
 	if (s_next_handler) s_next_handler(type, context, text);
@@ -180,21 +186,28 @@ int exec()
 				projects.pop_back();
 			} else {
 				QetScripting::LiveRun run;
+				s_script_log = &run.log;
 				QetScripting::runSource(
 						question[QStringLiteral("script")].toString(),
 						QStringLiteral("qet-mcp"), QStringLiteral("qet-mcp"),
 						p.project.get(), nullptr, &run);
+				s_script_log = nullptr;
 				messages += takeMessages();
+				messages += run.log;
 				if (!run.error.isEmpty()) {
 					messages << run.error;
 					answer[QStringLiteral("failed")] = true;
 				}
-				messages += run.log;
 				answer[QStringLiteral("result")] = run.result;
 			}
 			answer[QStringLiteral("messages")] =
 					QJsonArray::fromStringList(messages);
 		}
+		// A copy made for this question only, which the script has changed
+		if (!question[QStringLiteral("keep")].toBool(true) &&
+				!projects.empty() &&
+				projects.back().path == QFileInfo(path).absoluteFilePath())
+			projects.pop_back();
 		QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 		QCoreApplication::processEvents();
 

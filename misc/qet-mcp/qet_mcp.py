@@ -3859,11 +3859,10 @@ for (var f = 0; f < qet.folioCount(); f++) {
     C.push({uuid: cu[j], ends: ends, path: path, segs: segs, num: num, shown: shown,
             tbox: tbox});
   }
-  qet.log(@MARKER@ + JSON.stringify({kind: 'layout', folio: f, elements: E,
-                                    conductors: C, border: border(f),
-                                    texts: freeTexts(f), shapes: shapeList(f),
-                                    cable_texts: typeof qet.cableTextGeometry === 'function'
-                                                 ? qet.cableTextGeometry(f) : null}));
+  emit({kind: 'layout', folio: f, elements: E, conductors: C, border: border(f),
+        texts: freeTexts(f), shapes: shapeList(f),
+        cable_texts: typeof qet.cableTextGeometry === 'function'
+                     ? qet.cableTextGeometry(f) : null});
 }
 """
 
@@ -5545,8 +5544,9 @@ def _layout_check(binary: str, project: str, folio: int | None, style: str,
                               or folio < 1):
         raise ValueError("folio is counted from 1, as qet_elements numbers them")
 
-    script = (_LAYOUT_JS.replace("@FOLIO@", str(folio - 1 if folio else -1))
-              .replace("@MARKER@", json.dumps(_MARKER)))
+    script = ("function emit(data) { qet.log(%s + JSON.stringify(data)); }\n"
+              % json.dumps(_MARKER)
+              + _LAYOUT_JS.replace("@FOLIO@", str(folio - 1 if folio else -1)))
     result = _run_qet(binary, [str(proj)], timeout=timeout,
                       elements_dir=elements_dir, script=script, tail=20_000_000)
     folios = []
@@ -5880,7 +5880,7 @@ def tool_fluidsim_import(binary: str, circuit: str, output: str,
 
 
 # --------------------------------------------------------------------------
-# Stored scripts: the buttons in Projet > Scripts and on the Scripts toolbar
+# Stored scripts: the buttons in Project > Scripts and on the Scripts toolbar
 # --------------------------------------------------------------------------
 #
 # QElectroTech turns every .js file in one folder into a command with an
@@ -6354,7 +6354,7 @@ def tool_script_install(script_id: str, source: str, icon_svg: str | None = None
         _write_atomic(folder / f"{sid}.svg", icon_svg)
     _write_atomic(target, source)
     out = {"ok": True, "installed": str(target), "header": header,
-           "where": "Projet > Scripts, the Scripts toolbar, command search "
+           "where": "Project > Scripts, the Scripts toolbar, command search "
                     "(Ctrl+Shift+M) and the shortcut bar's Customise list; an "
                     "open QElectroTech picks it up without a restart"}
     if test is not None:
@@ -6706,7 +6706,7 @@ def tool_live_screenshot() -> dict:
 # Macro recordings: what a person did by hand, for a script to repeat
 # --------------------------------------------------------------------------
 #
-# QElectroTech's Projet > Scripts > Enregistrer une macro saves, per
+# QElectroTech's Project > Scripts > Record a macro saves, per
 # recording, the whole project before and after, and each step from its
 # undo history with the folio as it was after the step. QElectroTech cannot
 # send these anywhere; these tools fetch them. The person pastes a request
@@ -7761,7 +7761,7 @@ TOOLS = [
     {
         "name": "qet_script_install",
         "description": "Store a script so QElectroTech shows it as a button with an "
-                       "icon: Projet > Scripts, the Scripts toolbar, command search "
+                       "icon: Project > Scripts, the Scripts toolbar, command search "
                        "and the shortcut bar. A running QElectroTech picks it up "
                        "without a restart. The text must start with a "
                        "// ==QETScript== header (see qet_script_api); the file is "
@@ -8088,8 +8088,8 @@ TOOLS = [
     },
     {
         "name": "qet_recording_list",
-        "description": "Macro recordings the user made in QElectroTech (Projet > "
-                       "Scripts > Enregistrer une macro), newest first: id, name, "
+        "description": "Macro recordings the user made in QElectroTech (Project > "
+                       "Scripts > Record a macro), newest first: id, name, "
                        "steps, project. Reads files; changes nothing.",
         "inputSchema": {"type": "object", "properties": {}},
         "handler": lambda a: tool_recording_list(),
@@ -8690,6 +8690,50 @@ def call_once(argv: list[str], stdin=sys.stdin, stdout=sys.stdout,
     return 1 if result.get("isError") else 0
 
 
+def _edit_table() -> dict:
+    """What qet_edit's operations take, for the other server's version of it."""
+    return {
+        "ops": OPS, "defaults": OP_DEFAULTS, "text_format": TEXT_FORMAT,
+        "lists": {
+            "align_edges": ALIGN_EDGES, "autonum_kinds": AUTONUM_KINDS,
+            "conductor_default_properties": CONDUCTOR_DEFAULT_PROPERTIES,
+            "conductor_properties": CONDUCTOR_PROPERTIES,
+            "conductor_scopes": CONDUCTOR_SCOPES, "conductor_uuid_ops": CONDUCTOR_UUID_OPS,
+            "distribute_axes": DISTRIBUTE_AXES,
+            "element_text_properties": ELEMENT_TEXT_PROPERTIES,
+            "element_text_sources": ELEMENT_TEXT_SOURCES,
+            "folio_border_properties": FOLIO_BORDER_PROPERTIES,
+            "folio_making_ops": FOLIO_MAKING_OPS, "folio_presets": FOLIO_PRESETS,
+            "folio_properties": FOLIO_PROPERTIES, "place_sides": PLACE_SIDES,
+            "route_modes": ROUTE_MODES, "search_replace_kinds": SEARCH_REPLACE_KINDS,
+            "shape_properties": SHAPE_PROPERTIES, "shapes": SHAPES,
+            "standard_folio_variables": sorted(STANDARD_FOLIO_VARIABLES),
+            "text_aligns": TEXT_ALIGNS},
+        "limits": {
+            "cell_text_clear": CELL_TEXT_CLEAR, "frame_line_pitch": FRAME_LINE_PITCH,
+            "frame_text_gap": FRAME_TEXT_GAP, "frame_text_height": FRAME_TEXT_HEIGHT,
+            "grid": LAYOUT_GRID, "route_group": ROUTE_GROUP_MAX,
+            "table_cells": TABLE_CELLS_MAX, "text_margin": TEXT_MARGIN}}
+
+
+def _layout_table() -> dict:
+    """What qet_layout_check goes by, for the other server's version of it:
+    "script" hands each folio it has read to a function emit()."""
+    return {
+        "script": _LAYOUT_JS, "rules": LAYOUT_RULES, "styles": LAYOUT_STYLES,
+        "numbers": {
+            "grid": LAYOUT_GRID, "text_gap": LAYOUT_TEXT_GAP, "margin": LAYOUT_MARGIN,
+            "parallel": LAYOUT_PARALLEL, "parallel_run": LAYOUT_PARALLEL_RUN,
+            "parallel_other": LAYOUT_PARALLEL_OTHER, "scale_ratio": LAYOUT_SCALE_RATIO,
+            "route_group": ROUTE_GROUP_MAX, "slack": SLACK,
+            "border_margin": BORDER_MARGIN, "border_header": BORDER_HEADER,
+            "text_pad": TEXT_PAD, "text_char_w": TEXT_CHAR_W_MIN, "text_line_h": TEXT_LINE_H,
+            "text_glyph_h": TEXT_GLYPH_H, "shape_pad": SHAPE_PAD,
+            "shape_line_pen": SHAPE_LINE_PEN, "symbol_text_pad": SYMBOL_TEXT_PAD,
+            "symbol_body_pad": SYMBOL_BODY_PAD, "line_reach": TEXT_LINE_REACH,
+            "line_cross": TEXT_LINE_CROSS}}
+
+
 def describe() -> str:
     """misc/qet-mcp/tools.json: what "qelectrotech --mcp", the server inside
     QElectroTech, says about itself and its tools. Written from here so that
@@ -8699,6 +8743,10 @@ def describe() -> str:
     """
     return json.dumps({"version": SERVER_VERSION, "protocol": DEFAULT_PROTOCOL,
                        "instructions": SERVER_INSTRUCTIONS,
+                       "script_header": SCRIPT_HEADER_HELP,
+                       "edit": _edit_table(),
+                       "layout": _layout_table(),
+                       "checks": [{"name": n, **c} for n, c in CHECKS.items()],
                        "tools": [_public(t) for t in TOOLS]},
                       indent=1, ensure_ascii=False) + "\n"
 
