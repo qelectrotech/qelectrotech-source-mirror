@@ -30,6 +30,7 @@
 
 class TerminalStrip;
 class Cable;
+class Diagram;
 class Element;
 class Terminal;
 class TerminalElement;
@@ -99,9 +100,16 @@ class RealTerminal
 			///is saved. stage() of a joined drawing is its level's
 		int ownStage() const { return m_stage; }
 		QString label() const;
-		QString Xref() const;
-			///Xref() as another folio shows it: a folio without a number
-			///is named by its place in the project
+			///Where the symbol @p element is, the way the plans of its
+			///project write it (TerminalStripLayoutPattern::m_xref_label).
+			///@p seen_from is the folio it is written on, none for a
+			///dialog: %sf and %sF are left out on the very same folio
+		static QString planXref(const Element *element,
+								const Diagram *seen_from = nullptr);
+		QString Xref(const Diagram *seen_from = nullptr) const;
+			///The place in the form "3-B2", as the symbols show it on
+			///another folio: a folio without a number is named by its
+			///place in the project
 		QString drawingPlace() const;
 		QString cable() const;
 		QString cableWire() const;
@@ -179,8 +187,10 @@ class RealTerminal
 			QString place;
 		};
 			///The wires of wires(), in the same order, each with the
-			///clamping point it lands on
-		QVector<ClampedWire> clampedWires() const;
+			///clamping point it lands on. The places are written as
+			///seen from the folio @p seen_from (@sa planXref())
+		QVector<ClampedWire> clampedWires(
+				const Diagram *seen_from = nullptr) const;
 			///The clamping point @p pin is: the entry of the symbol's
 			///*Clamping points* property (clampingPointsInfoKey()) for its
 			///place among the connection points of its symbol (a list

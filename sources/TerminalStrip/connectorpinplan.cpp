@@ -17,7 +17,6 @@
 */
 #include "connectorpinplan.h"
 
-#include "../autoNum/assignvariables.h"
 #include "../devicetype/devicetypecheck.h"
 #include "../qetapp.h"
 #include "../qetgraphicsitem/element.h"
@@ -151,7 +150,8 @@ namespace ConnectorPinPlan
 			Row row;
 			row.pin = pin;
 			row.label = plan.name + QLatin1Char(':') + pin;
-			row.xref = autonum::AssignVariables::genericXref(at.symbol);
+			row.symbol = at.symbol;
+			row.xref = RealTerminal::planXref(at.symbol);
 			for (const auto &wire : RealTerminal::wiresOfPin(at.terminal))
 				row.wires.append(wire);
 			return row;

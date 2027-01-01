@@ -20,10 +20,10 @@
 #include <TerminalStrip/realterminal.h>
 #include <TerminalStrip/terminalstrip.h>
 #include <TerminalStrip/terminalstripbridge.h>
-#include <autoNum/assignvariables.h>
 #include <devicetype/devicetypecheck.h>
 #include <project/projectpropertieshandler.h>
 #include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/qetgraphicsitem.h>
 #include <qetproject.h>
 
 #include <algorithm>
@@ -36,9 +36,12 @@ namespace TerminalStripDrawer
 	 * @brief TrueTerminalStrip::TrueTerminalStrip
 	 * Constructor, this class don't take ownership of @a strip
 	 * @param strip
+	 * @param plan : the item which draws the strip, if any
 	 */
-	TrueTerminalStrip::TrueTerminalStrip(TerminalStrip *strip) :
-		m_strip { strip }
+	TrueTerminalStrip::TrueTerminalStrip(TerminalStrip *strip,
+										 const QetGraphicsItem *plan) :
+		m_strip { strip },
+		m_plan_item { plan }
 	{}
 
 
@@ -91,27 +94,31 @@ namespace TerminalStripDrawer
 			//of the project, read here so that a change takes effect at
 			//the next drawing rather than at the next opening
 		const bool reverse_ = levelsReversed();
+		const Diagram *seen_from_ = m_plan_item ? m_plan_item->diagram()
+												: nullptr;
 			//A connector is drawn with the pins of its device type
 			//which are drawn nowhere, as spare rows after its terminals
 		if (m_strip && m_strip->isConnector()) {
 			for (const auto &row : ConnectorPinPlan::ofStrip(m_strip).rows) {
 				if (row.physical) {
-					vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(row.physical, reverse_) });
+					vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(row.physical, reverse_, seen_from_) });
 				} else {
-					vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new PinPlanRowPhysicalTerminal(row) });
+					vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new PinPlanRowPhysicalTerminal(row, seen_from_) });
 				}
 			}
 		} else if (m_strip) {
 			for (const auto &phy : m_strip->physicalTerminal()) {
-				vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(phy, reverse_) });
+				vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new TruePhysicalTerminal(phy, reverse_, seen_from_) });
 			}
 		}
 
 		return vector_;
 	}
 
-	DevicePinPlanStrip::DevicePinPlanStrip(Element *head) :
-		m_head { head }
+	DevicePinPlanStrip::DevicePinPlanStrip(Element *head,
+										   const QetGraphicsItem *plan) :
+		m_head { head },
+		m_plan_item { plan }
 	{}
 
 	QString DevicePinPlanStrip::installation() const {
@@ -149,16 +156,20 @@ namespace TerminalStripDrawer
 	QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> DevicePinPlanStrip::physicalTerminal() const
 	{
 		QVector<QSharedPointer<AbstractPhysicalTerminalInterface>> vector_;
+		const Diagram *seen_from_ = m_plan_item ? m_plan_item->diagram()
+												: nullptr;
 		for (const auto &row : plan().rows) {
-			vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new PinPlanRowPhysicalTerminal(row) });
+			vector_.append(QSharedPointer<AbstractPhysicalTerminalInterface>{ new PinPlanRowPhysicalTerminal(row, seen_from_) });
 		}
 		return vector_;
 	}
 
 	TruePhysicalTerminal::TruePhysicalTerminal(QSharedPointer<PhysicalTerminal> physical,
-											   bool reverse_levels) :
+											   bool reverse_levels,
+											   const Diagram *seen_from) :
 		m_physical { physical },
-		m_reverse_levels { reverse_levels }
+		m_reverse_levels { reverse_levels },
+		m_seen_from { seen_from }
 	{}
 
 	QVector<QSharedPointer<AbstractRealTerminalInterface>> TruePhysicalTerminal::realTerminals() const
@@ -166,7 +177,7 @@ namespace TerminalStripDrawer
 		QVector<QSharedPointer<AbstractRealTerminalInterface>> vector_;
 		if (m_physical) {
 			for (const auto &real_ : m_physical->realTerminals()) {
-				vector_.append(QSharedPointer<AbstractRealTerminalInterface> { new TrueRealTerminal{ real_ }});
+				vector_.append(QSharedPointer<AbstractRealTerminalInterface> { new TrueRealTerminal{ real_, m_seen_from }});
 			}
 				//The project may ask for the levels of a block to be
 				//drawn highest first, from the left: they are handed
@@ -189,8 +200,10 @@ namespace TerminalStripDrawer
 		return m_physical;
 	}
 
-	TrueRealTerminal::TrueRealTerminal(QSharedPointer<RealTerminal> real) :
-		m_real { real }
+	TrueRealTerminal::TrueRealTerminal(QSharedPointer<RealTerminal> real,
+									   const Diagram *seen_from) :
+		m_real { real },
+		m_seen_from { seen_from }
 	{}
 
 	QString TrueRealTerminal::label() const
@@ -220,7 +233,7 @@ namespace TerminalStripDrawer
 	QString TrueRealTerminal::xref() const
 	{
 		if (m_real && m_real->isElement()) {
-			return autonum::AssignVariables::genericXref(m_real->element());
+			return m_real->Xref(m_seen_from);
 		} else {
 			return QString{};
 		}
@@ -288,7 +301,7 @@ namespace TerminalStripDrawer
 		if (!m_real) {
 			return result;
 		}
-		for (const auto &entry : m_real->clampedWires()) {
+		for (const auto &entry : m_real->clampedWires(m_seen_from)) {
 			result.append({entry.target, entry.definition, entry.clamping_point,
 						   entry.side == RealTerminal::Side::Automatic
 								? Edge::Automatic
@@ -368,8 +381,10 @@ namespace TerminalStripDrawer
 		return list;
 	}
 
-	PinPlanRowTerminal::PinPlanRowTerminal(const ConnectorPinPlan::Row &row) :
-		m_row { row }
+	PinPlanRowTerminal::PinPlanRowTerminal(const ConnectorPinPlan::Row &row,
+										   const Diagram *seen_from) :
+		m_row { row },
+		m_seen_from { seen_from }
 	{}
 
 	QString PinPlanRowTerminal::label() const {
@@ -385,7 +400,8 @@ namespace TerminalStripDrawer
 	}
 
 	QString PinPlanRowTerminal::xref() const {
-		return m_row.xref;
+		return m_row.symbol ? RealTerminal::planXref(m_row.symbol, m_seen_from)
+							: m_row.xref;
 	}
 
 	QVector<PinPlanRowTerminal::Wire> PinPlanRowTerminal::wires() const
@@ -405,14 +421,16 @@ namespace TerminalStripDrawer
 		return !m_row.wires.isEmpty();
 	}
 
-	PinPlanRowPhysicalTerminal::PinPlanRowPhysicalTerminal(const ConnectorPinPlan::Row &row) :
-		m_row { row }
+	PinPlanRowPhysicalTerminal::PinPlanRowPhysicalTerminal(const ConnectorPinPlan::Row &row,
+														   const Diagram *seen_from) :
+		m_row { row },
+		m_seen_from { seen_from }
 	{}
 
 	QVector<QSharedPointer<AbstractRealTerminalInterface>> PinPlanRowPhysicalTerminal::realTerminals() const
 	{
 		return QVector<QSharedPointer<AbstractRealTerminalInterface>> {
-			QSharedPointer<AbstractRealTerminalInterface> { new PinPlanRowTerminal{ m_row } }};
+			QSharedPointer<AbstractRealTerminalInterface> { new PinPlanRowTerminal{ m_row, m_seen_from } }};
 	}
 
     TrueBridge::TrueBridge(QSharedPointer<TerminalStripBridge> bridge) :

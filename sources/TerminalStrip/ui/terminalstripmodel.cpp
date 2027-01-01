@@ -176,6 +176,30 @@ TerminalStripModel::TerminalStripModel(TerminalStrip *terminal_strip, QObject *p
 		emit dataChanged(index(0, LEVEL_0_CELL),
 						 index(rowCount(), LEVEL_3_CELL));
 	});
+	followXrefLabel();
+}
+
+/**
+ * @brief TerminalStripModel::followXrefLabel
+ * Show the cross-references anew when the project writes them another way.
+ * The edits not applied yet are kept, which reload() would drop.
+ */
+void TerminalStripModel::followXrefLabel()
+{
+	disconnect(m_layout_connection);
+	QETProject *project_ = m_terminal_strip ? m_terminal_strip->project()
+											: nullptr;
+	if (!project_) {
+		return;
+	}
+	m_layout_connection = connect(
+		&project_->projectPropertiesHandler().terminalStripLayoutHandler(),
+		&TerminalStripLayoutsHandler::changed, this, [this] {
+			if (rowCount() > 0) {
+				emit dataChanged(index(0, XREF_CELL),
+								 index(rowCount() - 1, XREF_CELL));
+			}
+		});
 }
 
 /**
@@ -186,6 +210,7 @@ TerminalStripModel::TerminalStripModel(TerminalStrip *terminal_strip, QObject *p
 void TerminalStripModel::setTerminalStrip(TerminalStrip *terminal_strip)
 {
 	m_terminal_strip = terminal_strip;
+	followXrefLabel();
 	reload();
 }
 
@@ -236,6 +261,7 @@ QVariant TerminalStripModel::data(const QModelIndex &index, int role) const
 					//other drawings are (issue #2136)
 				QStringList xref_{mrtd.Xref_};
 				if (const auto real_ = mrtd.real_terminal.toStrongRef()) {
+					xref_.first() = real_->Xref();
 					for (const auto &drawing_ : real_->joinedDrawings()) {
 						if (drawing_) {
 							xref_.append(drawing_->Xref());

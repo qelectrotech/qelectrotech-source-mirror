@@ -548,6 +548,19 @@ namespace autonum
 	
 	
 	/**
+		@brief AssignVariables::genericXrefLabel
+		@return the formula which writes a cross-reference the way
+		genericXref() does: with the number of the folio or with its
+		place in the project, as the settings say
+	*/
+	QString AssignVariables::genericXrefLabel()
+	{
+		return QSettings().value(QLatin1String("genericpanel/folio"), true).toBool()
+				? QStringLiteral("%F-%l%c")
+				: QStringLiteral("%f-%l%c");
+	}
+
+	/**
 		@brief AssignVariables::withPlainFolio
 		@param formula a formula
 		@return @p formula with %sf and %sF written as %f and %F: what

@@ -21,7 +21,9 @@
 #include "terminalstripdrawer.h"
 #include <TerminalStrip/connectorpinplan.h>
 
+class Diagram;
 class Element;
+class QetGraphicsItem;
 class TerminalStrip;
 class PhysicalTerminal;
 class RealTerminal;
@@ -32,7 +34,10 @@ namespace TerminalStripDrawer
 	class TrueTerminalStrip : public AbstractTerminalStripInterface
 	{
 		public:
-			TrueTerminalStrip(TerminalStrip *strip);
+				///@a plan is the item the strip is drawn by, if any: the
+				///cross-references are written as seen from its folio
+			TrueTerminalStrip(TerminalStrip *strip,
+							  const QetGraphicsItem *plan = nullptr);
 
 			QString installation() const override;
 			QString location() const override;
@@ -44,6 +49,7 @@ namespace TerminalStripDrawer
 
 		private:
 			QPointer<TerminalStrip> m_strip;
+			QPointer<const QetGraphicsItem> m_plan_item;
 	};
 
 		/// The pin plan of a connector drawn as a device (a head with its
@@ -51,7 +57,8 @@ namespace TerminalStripDrawer
 	class DevicePinPlanStrip : public AbstractTerminalStripInterface
 	{
 		public:
-			DevicePinPlanStrip(Element *head);
+			DevicePinPlanStrip(Element *head,
+							   const QetGraphicsItem *plan = nullptr);
 
 			QString installation() const override;
 			QString location() const override;
@@ -64,6 +71,7 @@ namespace TerminalStripDrawer
 			const ConnectorPinPlan::Plan &plan() const;
 
 			QPointer<Element> m_head;
+			QPointer<const QetGraphicsItem> m_plan_item;
 			mutable ConnectorPinPlan::Plan m_plan;
 			mutable bool m_plan_valid { false };
 			mutable bool m_working { false };
@@ -73,7 +81,8 @@ namespace TerminalStripDrawer
 	{
 		public:
 			TruePhysicalTerminal(QSharedPointer<PhysicalTerminal> physical,
-								 bool reverse_levels = false);
+								 bool reverse_levels = false,
+								 const Diagram *seen_from = nullptr);
 			QVector<QSharedPointer<AbstractRealTerminalInterface>> realTerminals() const override;
 				///The physical terminal this stands for: the one an
 				///xref or a wire of it leads to
@@ -83,12 +92,14 @@ namespace TerminalStripDrawer
 			QSharedPointer<PhysicalTerminal> m_physical;
 				///Hand the levels of this block over highest first
 			bool m_reverse_levels{false};
+			const Diagram *m_seen_from{nullptr};
 	};
 
     class TrueRealTerminal : public AbstractRealTerminalInterface
     {
         public:
-            TrueRealTerminal(QSharedPointer<RealTerminal> real);
+            TrueRealTerminal(QSharedPointer<RealTerminal> real,
+							 const Diagram *seen_from = nullptr);
             QString label() const override;
             bool isBridged() const override;
             AbstractBridgeInterface* bridge() const override;
@@ -119,6 +130,7 @@ namespace TerminalStripDrawer
 
 		private:
 			QSharedPointer<RealTerminal> m_real;
+			const Diagram *m_seen_from{nullptr};
 	};
 
 		/// A row of a pin plan which is no terminal of the strip: a spare pin
@@ -126,7 +138,8 @@ namespace TerminalStripDrawer
 	class PinPlanRowTerminal : public AbstractRealTerminalInterface
 	{
 		public:
-			PinPlanRowTerminal(const ConnectorPinPlan::Row &row);
+			PinPlanRowTerminal(const ConnectorPinPlan::Row &row,
+							   const Diagram *seen_from = nullptr);
 			QString label() const override;
 			bool isBridged() const override;
 			AbstractBridgeInterface* bridge() const override;
@@ -137,16 +150,19 @@ namespace TerminalStripDrawer
 
 		private:
 			ConnectorPinPlan::Row m_row;
+			const Diagram *m_seen_from{nullptr};
 	};
 
 	class PinPlanRowPhysicalTerminal : public AbstractPhysicalTerminalInterface
 	{
 		public:
-			PinPlanRowPhysicalTerminal(const ConnectorPinPlan::Row &row);
+			PinPlanRowPhysicalTerminal(const ConnectorPinPlan::Row &row,
+									   const Diagram *seen_from = nullptr);
 			QVector<QSharedPointer<AbstractRealTerminalInterface>> realTerminals() const override;
 
 		private:
 			ConnectorPinPlan::Row m_row;
+			const Diagram *m_seen_from{nullptr};
 	};
 
 	class TrueBridge : public AbstractBridgeInterface

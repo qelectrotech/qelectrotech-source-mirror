@@ -55,7 +55,9 @@ namespace CheckSettings
 		DuplicatesSignalsByPlant,   ///< QetSettings::duplicateLabelsSignalsByPlant()
 		UnwiredSkipWirelessFolios,  ///< QetSettings::unwiredSymbolsSkipWirelessFolios()
 		UnwiredSkipStripTerminals,  ///< QetSettings::unwiredSymbolsSkipStripTerminals()
-		UnwiredSkipContacts         ///< QetSettings::unwiredSymbolsSkipContacts()
+		UnwiredSkipContacts,        ///< QetSettings::unwiredSymbolsSkipContacts()
+		PartNumberSkipContacts,     ///< QetSettings::partNumberSkipContacts()
+		PartNumberOrArticle         ///< QetSettings::partNumberOrArticle()
 	};
 
 		/// Every option, in the order the project properties list them
@@ -126,6 +128,10 @@ namespace CheckSettings
 		/// The findings accepted in @p project: id to note
 	QHash<QString, QString> acceptedFindings(QETProject *project);
 	void acceptFinding(QETProject *project, const QString &id, const QString &note);
+		/// Accept @p finding, each of its places on its own when it asks so
+		/// (ProjectCheck::Finding::each_place)
+	void acceptFinding(QETProject *project, ProjectCheck::Kind kind,
+					   const ProjectCheck::Finding &finding, const QString &note);
 	void unacceptFinding(QETProject *project, const QString &id);
 		/// Remove every id @p finding is accepted by: two potentials
 		/// accepted, then joined, are one finding with two

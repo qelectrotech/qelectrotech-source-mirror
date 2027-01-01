@@ -22,6 +22,7 @@
 
 #include <QDockWidget>
 #include <QHash>
+#include <QIcon>
 #include <QMetaObject>
 #include <QPointer>
 
@@ -36,7 +37,10 @@ class QTreeWidgetItem;
 /**
 	@brief The CheckPanelDockWidget class
 	The Check panel (#1878 B1): runs every check of ProjectCheck on the
-	current project when asked and lists the findings, grouped by check.
+	current project when asked and lists the findings, grouped by check,
+	the gravest first (ProjectCheck::severity()), each group closed. The
+	checks with nothing to say share one closed row at the end; what a
+	check could not evaluate stays in the list.
 	Double-clicking a finding shows it on its folio. A check can be
 	switched off for the project, and a finding accepted with a note so
 	that it is no longer listed (#1878 B8, CheckSettings). The results are not
@@ -92,9 +96,16 @@ class CheckPanelDockWidget : public QDockWidget
 		void buildFolios();
 		void fillCheck(QTreeWidgetItem *root, ProjectCheck::Kind kind);
 		void updateCheck(QTreeWidgetItem *root);
+		void placeCheck(QTreeWidgetItem *root);
+		void updateOthers();
 		void updateSummary();
 		void removeFindings(QTreeWidgetItem *root);
+		QTreeWidgetItem *checkOf(QTreeWidgetItem *row) const;
 		QTreeWidgetItem *findingRow(QTreeWidgetItem *row) const;
+			/// What a check's row says, in the order of the list
+		enum class State {Error, Warning, Notice, Unchecked, Clear, Idle, Off};
+		State stateOf(QTreeWidgetItem *root) const;
+		QIcon stateIcon(State state) const;
 		void showMenu(const QPoint &pos);
 
 		QPointer<QETProject> m_project;
@@ -109,6 +120,12 @@ class CheckPanelDockWidget : public QDockWidget
 		QMenu *m_options = nullptr;
 		QAction *m_show_accepted = nullptr;
 		QTreeWidget *m_tree = nullptr;
+			/// The row of each check, by kind, after run()
+		QHash<int, QTreeWidgetItem *> m_checks;
+			/// The rows holding the checks which found nothing, and those
+			/// not run: null when there are none
+		QTreeWidgetItem *m_clear = nullptr;
+		QTreeWidgetItem *m_not_run = nullptr;
 		QHash<QTreeWidgetItem *, ProjectCheck::Place> m_places;
 			/// The findings of the last run, by check, for their corrections
 		QHash<int, QVector<ProjectCheck::Finding>> m_findings;

@@ -32,6 +32,7 @@ through the scripting API (misc/qet-mcp/qet_mcp.py), then adds the folio graphic
 --stop-on-eof (the import dialog passes it): when standard input closes, stop the QElectroTech runs this
 program started and exit with code 3.
 """
+import re
 import atexit
 import collections
 import datetime
@@ -137,11 +138,28 @@ def zaehlen(qet):
     return dict(z)
 
 
+def _weiter_nach_fehler(q):
+    """qet_edit skips every operation after the first one that fails. An import has thousands that do not build on
+    each other. So a failed operation no other one refers to (no "id", no folio made or removed) is reported and the
+    rest still runs."""
+    if getattr(q, "_import_weiter", False):
+        return
+    urspruenglich = q._build_script
+
+    def bauen(operations, output):
+        frei = {i for i, op in enumerate(operations) if not op.get("id") and "folio" not in str(op.get("op"))}
+        return re.sub(r"^(  if \(v(\d+) === false .*\) )stop = true;$",
+                      lambda m: m.group(1) + "{}" if int(m.group(2)) in frei else m.group(0),
+                      urspruenglich(operations, output), flags=re.M)
+    q._build_script, q._import_weiter = bauen, True
+
+
 def _erzeuger(binary, elemente, zeitgrenze=3000):
     """The runner of planvorlagen.Plan: a new project, the operations applied by a headless QElectroTech that
     sees the element folder @p elemente of this run as its company collection; then the blank title block."""
     import qet_plan
     q = qet_backend.mcp()
+    _weiter_nach_fehler(q)
 
     def erzeuge(leer, out, ops, title, folios, author):
         os.environ["QET_COMPANY_ELEMENTS_DIR"] = os.path.abspath(elemente)

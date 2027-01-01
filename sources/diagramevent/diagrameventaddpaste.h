@@ -94,6 +94,8 @@ class DiagramEventAddPaste : public DiagramEventInterface
 		void keyPressEvent     (QKeyEvent *event) override;
 		bool handlesShortcutOverride(QKeyEvent *event) const override;
 		void init() override;
+		bool setAside() override;
+		void putBack() override;
 
 			///@return true if the clipboard holds something this can paste.
 		static bool clipboardHasDiagram();
@@ -168,6 +170,9 @@ class DiagramEventAddPaste : public DiagramEventInterface
 		///Each movable item's position relative to the group's top left,
 		///taken once so repeated moves cannot accumulate rounding drift.
 	QHash<QGraphicsItem *, QPointF> m_relative_pos;
+		///What setAside() took off the folio, in stacking order, and
+		///whether it was selected
+	QList<QPair<QGraphicsItem *, bool>> m_aside;
 		///Where this paste starts: UnderCursor moves the group to
 		///start_pos, AtOrigin leaves it at its original XML position.
 	PastePlacement m_placement{UnderCursor};

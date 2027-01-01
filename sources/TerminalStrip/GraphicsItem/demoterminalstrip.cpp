@@ -17,6 +17,8 @@
 */
 #include "demoterminalstrip.h"
 
+#include <autoNum/assignvariables.h>
+
 namespace TerminalStripDrawer
 {
 
@@ -128,6 +130,41 @@ namespace TerminalStripDrawer
 		return m_physical_terminal;
 	}
 
+	void DemoTerminalStrip::setXrefLabel(const QString &label)
+	{
+		if (m_xref_label == label) {
+			return;
+		}
+		m_xref_label = label;
+		m_physical_terminal.clear();
+		build();
+	}
+
+	/**
+	 * @brief DemoTerminalStrip::xref
+	 * @param folio : number of the example folio
+	 * @param column : column on it, in the row A
+	 * @return the example cross-reference to that place
+	 */
+	QString DemoTerminalStrip::xref(int folio, unsigned int column) const
+	{
+		if (m_xref_label.isEmpty()) {
+			return QStringLiteral("%1_A%2").arg(folio).arg(column);
+		}
+		autonum::FormulaContext context;
+		context.folio = QString::number(folio);
+		context.folio_title = QObject::tr("Title");
+		context.folio_index = folio - 1;
+		context.folio_total = 3;
+		context.plant = QStringLiteral("INST");
+		context.locmach = QStringLiteral("LOC");
+		context.has_element = true;
+		context.element_position = DiagramPosition(QStringLiteral("A"), column);
+		autonum::sequentialNumbers no_numbers;
+		return autonum::AssignVariables::formulaToLabel(
+					m_xref_label, no_numbers, context);
+	}
+
 	void DemoTerminalStrip::build()
 	{
 		QUuid lvl_1 = QUuid::createUuid();
@@ -139,19 +176,19 @@ namespace TerminalStripDrawer
 
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("24vdc"),
-																									QStringLiteral("1_A1"),
+																									xref(1, 1),
 																									lvl_1, ElementData::TTFuse, false, QStringLiteral("9W2"), QStringLiteral("1"), false)};
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("0vdc"),
-																									QStringLiteral("1_A2"),
+																									xref(1, 2),
 																									lvl_2, ElementData::TTSectional, false, QStringLiteral("9W2"), QStringLiteral("2"), false)};
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("signal"),
-																									QStringLiteral("1_A3"),
+																									xref(1, 3),
 																									lvl_3, ElementData::TTDiode, false, QStringLiteral("9W2"), QStringLiteral("3"), false)};
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("teach"),
-																									QStringLiteral("1_A4"),
+																									xref(1, 4),
 																									lvl_4, ElementData::TTGround, false, QStringLiteral("9W2"), QStringLiteral(""), true)};
 		m_physical_terminal << QSharedPointer<AbstractPhysicalTerminalInterface> {
 																				 new DemoPhysicalTerminal {real_terminals_vector}};
@@ -159,19 +196,19 @@ namespace TerminalStripDrawer
         real_terminals_vector.clear();
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("24vdc"),
-																									QStringLiteral("2_A1"),
+																									xref(2, 1),
 																									lvl_1, ElementData::TTGeneric, true)};
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("0vdc"),
-																									QStringLiteral("2_A2"),
+																									xref(2, 2),
 																									lvl_2, ElementData::TTFuse, true)};
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("signal"),
-																									QStringLiteral("2_A3"),
+																									xref(2, 3),
 																									lvl_3)};
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("teach"),
-																									QStringLiteral("2_A4"),
+																									xref(2, 4),
 																									lvl_4)};
 		m_physical_terminal << QSharedPointer<AbstractPhysicalTerminalInterface> {
 																				 new DemoPhysicalTerminal {real_terminals_vector}};
@@ -180,19 +217,19 @@ namespace TerminalStripDrawer
         real_terminals_vector.clear();
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("24vdc"),
-																									QStringLiteral("3_A1"),
+																									xref(3, 1),
 																									lvl_1)};
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("0vdc"),
-																									QStringLiteral("3_A2"),
+																									xref(3, 2),
 																									lvl_2)};
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("signal"),
-																									QStringLiteral("3_A3"),
+																									xref(3, 3),
 																									lvl_3)};
 		real_terminals_vector << QSharedPointer<AbstractRealTerminalInterface> {
 																			   new DemoRealTerminal( QStringLiteral("teach"),
-																									QStringLiteral("3_A4"),
+																									xref(3, 4),
 																									lvl_4)};
 		m_physical_terminal << QSharedPointer<AbstractPhysicalTerminalInterface> {
 																				 new DemoPhysicalTerminal {real_terminals_vector}};

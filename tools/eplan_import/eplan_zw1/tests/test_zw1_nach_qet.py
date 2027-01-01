@@ -371,5 +371,43 @@ class Programm(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(ordner, "import_import_report.txt")))
 
 
+class Wege(unittest.TestCase):
+    """Wire routes from the connection points (zw1/wege.py) and the operation script."""
+
+    def test_two_phases_keep_their_own_rail(self):
+        import wege
+        netz = wege.Netz()
+        for name, x, y in (("L1", 10, 80), ("L2", 20, 90)):
+            netz.anschluss((name + "a", 0), x, 50, 1)
+            netz.anschluss((name + "b", 0), x + 100, 50, 1)
+            netz.durchgang(name + "l", (x, y), [(x, y, 4), (x, y, 2)])
+            netz.durchgang(name + "r", (x + 100, y), [(x + 100, y, 8), (x + 100, y, 4)])
+        hoehen = []
+        for name in ("L1", "L2"):
+            weg = netz.weg((name + "a", 0), (name + "b", 0))
+            self.assertIsNotNone(weg)
+            hoehen.append(max(q[1] for q in weg))
+        self.assertEqual(hoehen, [80, 90])
+
+    def test_voltages_and_ratings_are_no_wire_numbers(self):
+        import wege
+
+        def zuordnen(text):
+            t = {"t": text, "x": 50, "y": 51, "h": 2.5, "ang": 0.0, "ausr": 4}
+            return wege.nummern_zuordnen([t], {0: ("net", [(0, 50), (100, 50)])}, lambda s, h: len(s) * h * 0.6)
+        for text in ("24V", "230V", "400V", "10A", "16A", "DC24V", "24VA", "C16A"):
+            with self.subTest(text):
+                self.assertEqual(zuordnen(text), ({}, [], []))
+        for text in ("24", "101", "W101", "101B", "L11"):
+            with self.subTest(text):
+                self.assertEqual(zuordnen(text), ({"net": text}, [], []))
+
+    def test_leftover_bytes_behind_the_padding_are_not_read(self):
+        import eod_symbole
+        satz = b"\x61\xea" + bytes(40) + b"\x19\xd4" * 36
+        self.assertEqual(eod_symbole._rest(satz, True), 72)
+        self.assertEqual(eod_symbole._rest(satz, False), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

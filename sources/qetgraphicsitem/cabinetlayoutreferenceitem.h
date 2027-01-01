@@ -106,6 +106,7 @@ class CabinetLayoutReferenceItem : public QetGraphicsItem
 		void setDisplayedInfoKey(const QString &key);
 		bool hasLayoutPicture() const;
 
+		void paintForExport(QPainter *painter) const;
 		void fitFontSizeToBox();
 		void recomputeBoxSize();
 		void linkToSource(QETProject *project);

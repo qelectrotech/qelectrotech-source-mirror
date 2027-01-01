@@ -59,6 +59,11 @@ class DiagramEventInterface : public QObject
 		virtual void keyReleaseEvent       (QKeyEvent *event);
 		virtual bool handlesShortcutOverride(QKeyEvent *event) const { Q_UNUSED(event); return false; }
 		virtual bool isRunning () const;
+			///Take off the folio, until putBack(), what the tool carries as
+			///a copy of something in the project: the project is being saved
+			///@return true if there was something to take off
+		virtual bool setAside() { return false; }
+		virtual void putBack() {}
 		virtual void init();
 
 	signals:

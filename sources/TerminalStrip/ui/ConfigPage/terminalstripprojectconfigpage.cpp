@@ -59,6 +59,9 @@ void TerminalStripProjectConfigPage::initWidgets()
 	connect(m_layout_editor, &TerminalStripLayoutEditor::layoutEdited,
 			&project()->projectPropertiesHandler().terminalStripLayoutHandler(),
 			&TerminalStripLayoutsHandler::changed);
+		//and the user is asked to save it when the project is closed
+	connect(m_layout_editor, &TerminalStripLayoutEditor::layoutEdited,
+			this, [this] { project()->setModified(true); });
 
 	auto &handler_ = project()->projectPropertiesHandler().terminalStripLayoutHandler();
 

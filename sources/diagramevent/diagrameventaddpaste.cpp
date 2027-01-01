@@ -23,12 +23,15 @@
 #include <cable/cablepart.h>
 #include <cable/editcablecommand.h>
 #include <cutpaste.h>
+#include <dataBase/projectdatabase.h>
 #include <diagram.h>
 #include <foliogrid.h>
 #include <diagramcommands.h>
 #include <qetapp.h>
 #include <qetdiagrameditor.h>
 #include <qetgraphicsitem/conductor.h>
+#include <qetgraphicsitem/element.h>
+#include <qetgraphicsitem/terminal.h>
 #include <bridge/bridge.h>
 #include <bridge/bridgecopy.h>
 #include <bridge/bridgepart.h>
@@ -45,6 +48,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsView>
 #include <QKeyEvent>
+#include <QSignalBlocker>
 #include <QStatusBar>
 
 #include <utility>
@@ -312,6 +316,7 @@
 */
 DiagramEventAddPaste::~DiagramEventAddPaste()
 {
+	putBack();
 	removeHelpLines();
 	if (!m_finished && m_diagram) {
 		removeItems();
@@ -379,6 +384,77 @@ void DiagramEventAddPaste::init()
 		view->setContextMenuPolicy(Qt::NoContextMenu);
 		view->setFocus(Qt::OtherFocusReason);
 	}
+}
+
+/**
+	@brief DiagramEventAddPaste::setAside
+	Until it is dropped, a copy has the uuids of what was copied: saved on
+	the folio, it would be written in place of the original in a .qetdb.
+	Only what has its original in the project is taken off. What was cut has
+	none: the copy is all there is of it, and stays to be saved.
+*/
+bool DiagramEventAddPaste::setAside()
+{
+	auto *db = m_diagram && m_diagram->project() ? m_diagram->project()->dataBase() : nullptr;
+	if (!m_running || !db || !m_aside.isEmpty() || m_diagram->isReadOnly()) return false;
+
+	QSet<QGraphicsItem *> copies;
+	const QList<QGraphicsItem *> carried = m_content.items(
+			MovableItems | DiagramContent::Dimensions | DiagramContent::LayoutBoxes);
+	for (QGraphicsItem *item : carried)
+		if (db->anotherItemHasUuidOf(item)) copies.insert(item);
+		//A wire goes with the symbols it ends on
+	const QList<Conductor *> wires = m_content.conductors(DiagramContent::AnyConductor);
+	for (Conductor *wire : wires)
+		if (db->anotherItemHasUuidOf(wire)
+			|| copies.contains(wire->terminal1->parentElement())
+			|| copies.contains(wire->terminal2->parentElement()))
+			copies.insert(wire);
+	if (copies.isEmpty()) return false;
+		//A table of the copy has a uuid of its own already
+	for (QGraphicsItem *table : m_content.items(DiagramContent::Tables)) copies.insert(table);
+
+		//Asked by area: items() alone gives no stacking order (Diagram::toXml())
+	const QList<QGraphicsItem *> stacked = m_diagram->items(
+			QRectF(-1e9, -1e9, 2e9, 2e9), Qt::IntersectsItemBoundingRect, Qt::AscendingOrder);
+	for (QGraphicsItem *item : stacked)
+		if (copies.remove(item)) m_aside.append({item, item->isSelected()});
+		//Nor does it give what a layer switched off hides
+	for (QGraphicsItem *item : m_content.items())
+		if (copies.remove(item)) m_aside.append({item, false});
+
+		//The same items come back once the project is saved: nothing that
+		//follows the folio or the database has to hear about it
+	const QSignalBlocker folio_blocker(m_diagram.data());
+	const QSignalBlocker db_blocker(db);
+	m_diagram->project()->holdReportKeys(true);
+	for (const auto &aside : std::as_const(m_aside)) aside.first->setSelected(false);
+	for (const auto &aside : std::as_const(m_aside))
+		if (aside.first->type() == Conductor::Type) m_diagram->removeItem(aside.first);
+	for (const auto &aside : std::as_const(m_aside))
+		if (aside.first->type() != Conductor::Type) m_diagram->removeItem(aside.first);
+	m_diagram->project()->holdReportKeys(false);
+	return true;
+}
+
+/**
+	@brief DiagramEventAddPaste::putBack
+	Put what setAside() took off back on the folio, as it was
+*/
+void DiagramEventAddPaste::putBack()
+{
+	if (!m_diagram || m_aside.isEmpty()) return;
+
+	const QSignalBlocker folio_blocker(m_diagram.data());
+	const QSignalBlocker db_blocker(m_diagram->project()->dataBase());
+	m_diagram->project()->holdReportKeys(true);
+	const auto items = std::exchange(m_aside, {});
+	for (const auto &aside : items)
+		if (aside.first->type() != Conductor::Type) m_diagram->addItem(aside.first);
+	for (const auto &aside : items)
+		if (aside.first->type() == Conductor::Type) m_diagram->addItem(aside.first);
+	m_diagram->project()->holdReportKeys(false);
+	for (const auto &aside : items) aside.first->setSelected(aside.second);
 }
 
 void DiagramEventAddPaste::showHint()

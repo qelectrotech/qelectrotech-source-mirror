@@ -47,6 +47,15 @@ void ReportPropertieWidget::setReportProperties(const QString& label) {
 	ui->line_edit->setText(label);
 }
 
+/**
+	@brief ReportPropertieWidget::setTitle
+	@param title : what the label is for, when it is not the sheet references
+*/
+void ReportPropertieWidget::setTitle(const QString &title)
+{
+	ui->report_label_gb->setTitle(title);
+}
+
 QString ReportPropertieWidget::ReportProperties() const
 {
 	return ui->line_edit->text();
