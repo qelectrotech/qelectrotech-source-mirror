@@ -17,6 +17,7 @@
 */
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "NameList/nameslist.h"
 #include "autoNum/numerotationcontext.h"
 #include "cable/cable.h"
 #include "dataBase/projectdatabase.h"
@@ -1105,6 +1106,346 @@ class tst_circuitcheck : public QObject
 			QCOMPARE(open.findings.size(), 2);
 			QVERIFY(texts(open).join(QLatin1Char('|')).contains(QStringLiteral("-K9: 1 terminal(s) not connected: A2"))
 					|| texts(open).join(QLatin1Char('|')).contains(QStringLiteral("-K9: 1 terminal not connected: A2")));
+		}
+
+		/// A two-pole motor and what is between it and the supply, from
+		/// the supply down. "bus" joins a second motor -M2, protected and
+		/// switched, to what is in front of -M1
+		void motors_data()
+		{
+			QTest::addColumn<QString>("supply");
+			QTest::addColumn<QStringList>("chain");
+			QTest::addColumn<bool>("bus");
+			QTest::addColumn<QString>("expected");   // empty: nothing found
+			QTest::addColumn<int>("unchecked");      // how many motors
+			const QString both = QStringLiteral("-M1: no protective device and no contactor or drive in front");
+			const QString protection = QStringLiteral("-M1: no fuse or circuit-breaker in front");
+			const QString control = QStringLiteral("-M1: no contactor, drive or switch of its own in front");
+			const auto row = [](const char *name, const char *supply, const QStringList &chain, bool bus,
+								const QString &expected, int unchecked) {
+				QTest::newRow(name) << QString::fromLatin1(supply) << chain << bus << expected << unchecked;
+			};
+			row("complete", "source", {"breaker", "contactor"}, false, QString(), 0);
+			row("contactor first", "source", {"contactor", "breaker"}, false, QString(), 0);
+			row("nothing", "source", {}, false, both, 0);
+			row("contactor only", "source", {"contactor"}, false, protection, 0);
+			row("breaker only", "source", {"breaker"}, false, control, 0);
+			row("beside a complete one", "source", {}, true, both, 0);
+			row("contactor beside a complete one", "source", {"contactor"}, true, protection, 0);
+			row("breaker beside a complete one", "source", {"breaker"}, true, control, 0);
+			row("three-pole fuse", "source", {"fuse3", "contactor"}, false, QString(), 0);
+			row("thermal relay is not enough", "source", {"contactor", "thermal"}, false, protection, 0);
+			row("disconnector is no protection", "source", {"disconnector", "contactor"}, false, protection, 0);
+			row("switch of its own", "source", {"breaker", "disconnector"}, false, QString(), 0);
+			row("main switch of several", "source", {"disconnector", "bus", "breaker"}, true, control, 0);
+			row("motor circuit-breaker", "source", {"motorbreaker"}, true, control, 0);
+			row("fuse only", "source", {"fuse3"}, true, control, 0);
+			row("motor circuit-breaker and contactor", "source", {"motorbreaker", "contactor"}, true, QString(), 0);
+			row("motor circuit-breaker and switch", "source", {"motorbreaker", "disconnector"}, true, QString(), 0);
+			row("drive", "source", {"breaker", "drive"}, false, QString(), 0);
+			row("drive with no protection", "source", {"drive"}, false, protection, 0);
+			row("drive with unnamed terminals", "source", {"drive"}, true, protection, 0);
+			row("drive by its brand", "source", {"breaker", "altivar"}, false, QString(), 0);
+			row("disconnecting circuit-breaker", "source", {"disjoncteur", "contactor"}, false, QString(), 0);
+			row("strip terminal in Italian", "source", {"contactor", "borne"}, false, protection, 0);
+			row("one drive for several", "source", {"breaker", "altivar", "bus", "breaker"}, true, QString(), 0);
+			row("one drive for several, no source", "none", {"altivar", "bus", "breaker"}, true, QString(), 0);
+			row("one drive for several, motor with no breaker", "none", {"altivar", "bus"}, true, QString(), 1);
+			row("unknown device", "source", {"unknown"}, false, QString(), 1);
+			row("infeed of open wires", "wires", {"breaker", "contactor"}, false, QString(), 0);
+			row("infeed of open wires, no contactor", "wires", {"breaker"}, false, control, 0);
+			row("open report, complete", "report", {"breaker", "contactor"}, false, QString(), 0);
+			row("open report, contactor only", "report", {"contactor"}, false, QString(), 1);
+			row("linked report", "linked", {"contactor"}, false, protection, 0);
+			row("bus with no source", "none", {"breaker", "contactor"}, true, QString(), 0);
+			row("bus with no source, contactor only", "none", {"contactor"}, true, QString(), 2);
+			row("bus of several with no source, contactor only", "several", {"contactor"}, true, protection, 0);
+			row("bus of several with no source, nothing", "several", {}, true, both, 0);
+			row("bus of several with no source, complete", "several", {"breaker", "contactor"}, true, QString(), 0);
+		}
+		void motors()
+		{
+			QFETCH(QString, supply);
+			QFETCH(QStringList, chain);
+			QFETCH(bool, bus);
+			QFETCH(QString, expected);
+			QFETCH(int, unchecked);
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			const QStringList poles{QStringLiteral("1"), QStringLiteral("2"), QStringLiteral("3"), QStringLiteral("4")};
+			const QStringList unnamed{QString(), QString(), QString(), QString()};
+			QVERIFY(define(&project, QStringLiteral("motor"), QStringLiteral("Motor"), QStringLiteral("simple"),
+						   QString(), {QStringLiteral("U"), QStringLiteral("PE"), QStringLiteral("V")}));
+			QVERIFY(define(&project, QStringLiteral("contactor"), QStringLiteral("Main contacts"), QStringLiteral("slave"),
+						   info(QStringLiteral("type"), QStringLiteral("power")) + info(QStringLiteral("state"), QStringLiteral("NO")), poles));
+			QVERIFY(define(&project, QStringLiteral("fuse3"), QStringLiteral("Three-pole fuse"), QStringLiteral("simple"),
+						   QString(), QStringList{} + poles + QStringList{QStringLiteral("5"), QStringLiteral("6")}));
+			QVERIFY(define(&project, QStringLiteral("thermal"), QStringLiteral("Thermal relay"), QStringLiteral("master"),
+						   info(QStringLiteral("type"), QStringLiteral("protection")), poles));
+			QVERIFY(define(&project, QStringLiteral("disconnector"), QStringLiteral("Switch-disconnector"), QStringLiteral("simple"),
+						   QString(), poles));
+			QVERIFY(define(&project, QStringLiteral("motorbreaker"), QStringLiteral("Motor circuit breaker"), QStringLiteral("master"),
+						   info(QStringLiteral("type"), QStringLiteral("protection")), poles));
+			QVERIFY(define(&project, QStringLiteral("drive"), QStringLiteral("Inverter"), QStringLiteral("simple"), QString(),
+						   bus ? unnamed : QStringList{QStringLiteral("L1"), QStringLiteral("U"), QStringLiteral("L2"), QStringLiteral("V")}));
+			QVERIFY(define(&project, QStringLiteral("altivar"), QStringLiteral("Altivar 11"), QStringLiteral("simple"),
+						   QString(), unnamed));
+			QVERIFY(define(&project, QStringLiteral("disjoncteur"), QStringLiteral("Disjoncteur sectionneur"), QStringLiteral("simple"),
+						   QString(), poles));
+			QVERIFY(define(&project, QStringLiteral("borne"), QStringLiteral("Terminale di unione"), QStringLiteral("simple"),
+						   QString(), unnamed));
+			QVERIFY(define(&project, QStringLiteral("unknown"), QStringLiteral("Device"), QStringLiteral("simple"),
+						   QString(), poles));
+
+			QVERIFY(define(&project, QStringLiteral("strip"), QStringLiteral("Terminal"), QStringLiteral("terminal"),
+						   QString(), {QString(), QString()}));
+
+			Diagram *diagram = project.addNewDiagram();
+				// what each pole hangs from; none yet for open wires
+			QList<Terminal *> above{nullptr, nullptr};
+			if (supply == QLatin1String("source") || supply == QLatin1String("linked")) {
+				Element *source = place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
+				QVERIFY(source);
+				above = {pin(source, QStringLiteral("L")), pin(source, QStringLiteral("N"))};
+			}
+			if (supply == QLatin1String("several")) {
+				for (Terminal *&end : above) {
+					Element *strip = place(diagram, QStringLiteral("strip"), QStringLiteral("X0"));
+					QVERIFY(strip);
+					end = strip->terminals().first();
+				}
+			}
+			if (supply == QLatin1String("report") || supply == QLatin1String("linked")) {
+				Diagram *other = project.addNewDiagram();
+				for (Terminal *&end : above) {
+					Element *from = place(diagram, QStringLiteral("next"), QStringLiteral("R"));
+					Element *to = place(other, QStringLiteral("previous"), QStringLiteral("R"));
+					QVERIFY(from && to);
+					if (end) {
+						wire(end, pin(from, QStringLiteral("1")));
+						from->linkToElement(to);
+					}
+					end = pin(to, QStringLiteral("1"));
+				}
+				diagram = other;
+			}
+			const auto hang = [&](const QString &file, const QString &label, QList<Terminal *> &from) {
+				Element *e = place(diagram, file, label);
+				if (!e) return false;
+				if (file == QLatin1String("contactor")) {
+					Element *coil = place(diagram, QStringLiteral("coil"), label);
+					if (!coil) return false;
+					e->linkToElement(coil);
+				}
+				const QList<Terminal *> own = e->terminals();
+				for (int i : {0, 1}) {
+						// pins 1 and 3, or U and V, are at the top
+					Terminal *in = nullptr, *out = nullptr;
+					for (Terminal *t : own) {
+						const int column = qRound((t->dockConductor() - e->scenePos()).x() / 10);
+						if (column != i) continue;
+						(t->orientation() == Qet::North ? in : out) = t;
+					}
+					if (from.at(i)) wire(from.at(i), in);
+					else if (file != QLatin1String("motor")) {
+							// an infeed: a wire to a strip terminal and no more
+						Element *strip = place(diagram, QStringLiteral("strip"), QStringLiteral("X0"));
+						if (!strip) return false;
+						from[i] = strip->terminals().first();
+						wire(from.at(i), in);
+					}
+					from[i] = file == QLatin1String("motor") ? nullptr : out;
+				}
+				return true;
+			};
+			QList<Terminal *> second = above;
+			int number = 1;
+			for (const QString &file : std::as_const(chain)) {
+				if (file == QLatin1String("bus")) {
+					second = above;
+					continue;
+				}
+				const bool first = !above.first();
+				QVERIFY(hang(file, QStringLiteral("-A%1").arg(number++), above));
+				if (first && bus) {
+						// no source: the second motor hangs from the wires in front
+					second.clear();
+					for (Element *e : diagram->elements())
+						if (e->name() == QLatin1String("Terminal") && second.size() < 2)
+							second << e->terminals().first();
+				}
+			}
+			QVERIFY(hang(QStringLiteral("motor"), QStringLiteral("-M1"), above));
+			const QList<Terminal *> beside = second;
+			QList<Terminal *> third = beside;
+			if (bus) {
+				QVERIFY(hang(QStringLiteral("breaker"), QStringLiteral("-Q9"), second));
+				QVERIFY(hang(QStringLiteral("contactor"), QStringLiteral("-K9"), second));
+				QVERIFY(hang(QStringLiteral("motor"), QStringLiteral("-M2"), second));
+				if (supply == QLatin1String("several")) {
+					QVERIFY(hang(QStringLiteral("breaker"), QStringLiteral("-Q10"), third));
+					QVERIFY(hang(QStringLiteral("contactor"), QStringLiteral("-K10"), third));
+					QVERIFY(hang(QStringLiteral("motor"), QStringLiteral("-M3"), third));
+				}
+			}
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::MotorCircuits);
+			QCOMPARE(texts(result), expected.isEmpty() ? QStringList() : QStringList{expected});
+			QCOMPARE(result.unchecked.size(), unchecked ? 1 : 0);
+				// a protected motor with nothing to switch it is only a notice
+			if (!result.findings.isEmpty())
+				QCOMPARE(result.findings.first().severity.value_or(ProjectCheck::severity(result.kind)),
+						 expected.contains(QStringLiteral(": no contactor"))
+							 ? ProjectCheck::Severity::Notice : ProjectCheck::Severity::Error);
+			if (unchecked)
+				QVERIFY2(result.unchecked.first().startsWith(QStringLiteral("%1 motor").arg(unchecked)),
+						 qPrintable(result.unchecked.first()));
+		}
+
+		/// The folders of the collection name other things too: the motors
+		/// are kept under "actuators", a rectifier under "inverters"
+		void motorsOfTheCollection_data()
+		{
+			QTest::addColumn<QString>("folder");
+			QTest::addColumn<QString>("file");
+			QTest::addColumn<QString>("name");
+			QTest::addColumn<bool>("motor");
+			QTest::newRow("folder") << "391_consumers_actuators/10_engines" << "moteur_tri" << "Three-phase engine" << true;
+			QTest::newRow("name only") << "esempio" << "m3" << "Motore trifase" << true;
+			QTest::newRow("starter in the folder") << "391_consumers_actuators/10_engines" << "motor_spoustec_3p"
+												   << "Magneto-thermal circuit breaker" << false;
+			QTest::newRow("generator") << "20_power_units" << "engine_generator" << "Motor Diesel" << false;
+		}
+		void motorsOfTheCollection()
+		{
+			QFETCH(QString, folder);
+			QFETCH(QString, file);
+			QFETCH(QString, name);
+			QFETCH(bool, motor);
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			auto *collection = project.embeddedElementCollection();
+			QString path = QStringLiteral("import");
+			for (const QString &part : folder.split(QLatin1Char('/'))) {
+				QVERIFY(collection->createDir(path, part, NamesList()));
+				path += QLatin1Char('/') + part;
+			}
+			QVERIFY(define(&project, file, name, QStringLiteral("simple"), QString(),
+						   {QStringLiteral("U"), QStringLiteral("V")}));
+			const QString from = QStringLiteral("import/") + file + QStringLiteral(".elmt");
+			QVERIFY(collection->addElementDefinition(path, file,
+					collection->element(from).firstChildElement(QStringLiteral("definition"))));
+			Diagram *diagram = project.addNewDiagram();
+			Element *source = place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
+			Element *e = place(diagram, folder + QLatin1Char('/') + file, QStringLiteral("-M1"));
+			QVERIFY(source && e);
+			wire(pin(source, QStringLiteral("L")), pin(e, QStringLiteral("U")));
+			wire(pin(source, QStringLiteral("N")), pin(e, QStringLiteral("V")));
+			QCOMPARE(ProjectCheck::run(&project, ProjectCheck::Kind::MotorCircuits).findings.size(), motor ? 1 : 0);
+		}
+
+		/// Two contactors side by side switch the motor as one would, and
+		/// a motor drawn as two symbols of one label is one motor
+		void motorsReversingAndDrawnTwice()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			QVERIFY(define(&project, QStringLiteral("motor"), QStringLiteral("Motor"), QStringLiteral("simple"),
+						   QString(), {QStringLiteral("U"), QStringLiteral("V")}));
+			Diagram *diagram = project.addNewDiagram();
+			Element *source = place(diagram, QStringLiteral("source"), QStringLiteral("-G1"));
+			Element *q1 = place(diagram, QStringLiteral("breaker"), QStringLiteral("-Q1"));
+			Element *motor = place(diagram, QStringLiteral("motor"), QStringLiteral("-M1"));
+			Element *again = place(diagram, QStringLiteral("motor"), QStringLiteral("-M1"));
+			QVERIFY(source && q1 && motor && again);
+			wire(pin(source, QStringLiteral("L")), pin(q1, QStringLiteral("1")));
+			wire(pin(source, QStringLiteral("N")), pin(q1, QStringLiteral("3")));
+			for (const QString &label : {QStringLiteral("-K1"), QStringLiteral("-K2")}) {
+				Element *coil = place(diagram, QStringLiteral("coil"), label);
+				QVERIFY(coil);
+				const bool crossed = label == QLatin1String("-K2");
+				for (int i : {0, 1}) {
+					Element *contact = place(diagram, QStringLiteral("main"), label);
+					QVERIFY(contact);
+					contact->linkToElement(coil);
+					wire(pin(q1, i ? QStringLiteral("4") : QStringLiteral("2")), pin(contact, QStringLiteral("1")));
+					wire(pin(contact, QStringLiteral("2")),
+						 pin(motor, (i == 1) != crossed ? QStringLiteral("V") : QStringLiteral("U")));
+				}
+			}
+				// the second symbol has a wire that leads nowhere known
+			Element *strip = place(diagram, QStringLiteral("no"), QStringLiteral("-K7"));
+			QVERIFY(strip);
+			wire(pin(again, QStringLiteral("U")), pin(strip, QStringLiteral("13")));
+			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::MotorCircuits);
+			QCOMPARE(texts(result), QStringList());
+			QVERIFY(result.unchecked.isEmpty());
+		}
+
+		/// -M1 in +A1 and -M1 in +A2 are two motors, whether the symbol or
+		/// its folio says the place: a complete one does not hide the other
+		void motorsOfOneLabelInTwoPlaces()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			QVERIFY(define(&project, QStringLiteral("motor"), QStringLiteral("Motor"), QStringLiteral("simple"),
+						   QString(), {QStringLiteral("U"), QStringLiteral("V")}));
+			Diagram *diagram = project.addNewDiagram();
+			Diagram *other = project.addNewDiagram();
+			const auto motorOn = [&](Diagram *folio, bool complete) -> Element * {
+				Element *source = place(folio, QStringLiteral("source"), QStringLiteral("-G1"));
+				Element *motor = place(folio, QStringLiteral("motor"), QStringLiteral("-M1"));
+				if (!source || !motor) return nullptr;
+				Terminal *l = pin(source, QStringLiteral("L")), *n = pin(source, QStringLiteral("N"));
+				if (complete) {
+					Element *q1 = place(folio, QStringLiteral("breaker"), QStringLiteral("-Q1"));
+					Element *coil = place(folio, QStringLiteral("coil"), QStringLiteral("-K1"));
+					if (!q1 || !coil) return nullptr;
+					wire(l, pin(q1, QStringLiteral("1")));
+					wire(n, pin(q1, QStringLiteral("3")));
+					QList<Terminal *> out;
+					for (const QString &pole : {QStringLiteral("2"), QStringLiteral("4")}) {
+						Element *contact = place(folio, QStringLiteral("main"), QStringLiteral("-K1"));
+						if (!contact) return nullptr;
+						contact->linkToElement(coil);
+						wire(pin(q1, pole), pin(contact, QStringLiteral("1")));
+						out << pin(contact, QStringLiteral("2"));
+					}
+					l = out.first();
+					n = out.last();
+				}
+				wire(l, pin(motor, QStringLiteral("U")));
+				wire(n, pin(motor, QStringLiteral("V")));
+				return motor;
+			};
+			Element *good = motorOn(diagram, true);
+			Element *bare = motorOn(other, false);
+			QVERIFY(good && bare);
+			const auto set = [](Element *e, const QString &key, const QString &value) {
+				auto values = e->elementInformations();
+				values.addValue(key, value);
+				e->setElementInformations(values);
+			};
+			const auto found = [&project]() {
+				return texts(ProjectCheck::run(&project, ProjectCheck::Kind::MotorCircuits));
+			};
+			const QString both = QStringLiteral("-M1: no protective device and no contactor or drive in front");
+				// one place: one motor drawn twice
+			QCOMPARE(found(), QStringList());
+			set(good, QStringLiteral("location"), QStringLiteral("A1"));
+			set(bare, QStringLiteral("location"), QStringLiteral("+A1"));
+			QCOMPARE(found(), QStringList());
+			set(bare, QStringLiteral("location"), QStringLiteral("A2"));
+			QCOMPARE(found(), QStringList{QStringLiteral("+A2") + both});
+			set(bare, QStringLiteral("location"), QStringLiteral("A1"));
+			set(bare, QStringLiteral("plant"), QStringLiteral("P2"));
+			QCOMPARE(found(), QStringList{QStringLiteral("=P2+A1") + both});
+				// the place of the folio
+			set(bare, QStringLiteral("plant"), QString());
+			set(bare, QStringLiteral("location"), QString());
+			auto block = other->border_and_titleblock.exportTitleBlock();
+			block.locmach = QStringLiteral("A3");
+			other->border_and_titleblock.importTitleBlock(block);
+			QCOMPARE(found(), QStringList{QStringLiteral("+A3") + both});
 		}
 
 		/// The three checks whose rule does not hold for every

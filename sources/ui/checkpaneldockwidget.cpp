@@ -52,6 +52,7 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <functional>
 
 CheckPanelDockWidget::CheckPanelDockWidget(QWidget *parent) :
@@ -262,6 +263,8 @@ namespace {
 	constexpr int unchecked_role = Qt::UserRole + 6;
 		/// On a check's row: true
 	constexpr int check_role = Qt::UserRole + 7;
+		/// On a finding's row: its ProjectCheck::Severity
+	constexpr int severity_role = Qt::UserRole + 8;
 }
 
 /**
@@ -293,11 +296,17 @@ void CheckPanelDockWidget::fillCheck(QTreeWidgetItem *root, ProjectCheck::Kind k
 	if (!result.note.isEmpty()) root->setData(0, note_role, result.note);
 	m_findings.insert(int(kind), result.findings);
 	const auto accepted = CheckSettings::acceptedFindings(m_project);
+		// Findings of their own severity: each row shows its sign
+	const bool mixed = std::any_of(result.findings.cbegin(), result.findings.cend(),
+		[](const ProjectCheck::Finding &finding) {return finding.severity.has_value();});
 	for (int index = 0 ; index < result.findings.size() ; ++index) {
 		const ProjectCheck::Finding &finding = result.findings.at(index);
 		auto *row = new QTreeWidgetItem(root);
 		const QString id = CheckSettings::findingId(kind, finding, accepted);
 		const QString fix = CheckFixes::label(m_project, kind, finding);
+		const auto severity = finding.severity.value_or(ProjectCheck::severity(kind));
+		row->setData(0, severity_role, int(severity));
+		if (mixed) row->setIcon(0, stateIcon(State(int(severity))));
 		row->setData(0, finding_role, index);
 		row->setData(0, fix_role, fix);
 		if (!fix.isEmpty()) {
@@ -344,18 +353,15 @@ CheckPanelDockWidget::State CheckPanelDockWidget::stateOf(QTreeWidgetItem *root)
 	const auto kind = ProjectCheck::Kind(root->data(0, kind_role).toInt());
 	if (!m_project || !CheckSettings::ruleEnabled(m_project, kind)) return State::Off;
 	bool unchecked = false;
+	State gravest = State::Unchecked;
 	for (int i = 0 ; i < root->childCount() ; ++i) {
 		const QTreeWidgetItem *row = root->child(i);
-		if (row->data(0, unchecked_role).toBool()) {
+		if (row->data(0, unchecked_role).toBool())
 			unchecked = true;
-		} else if (!row->data(0, accepted_role).toBool()) {
-			switch (ProjectCheck::severity(kind)) {
-				case ProjectCheck::Severity::Error:   return State::Error;
-				case ProjectCheck::Severity::Warning: return State::Warning;
-				case ProjectCheck::Severity::Notice:  return State::Notice;
-			}
-		}
+		else if (!row->data(0, accepted_role).toBool())
+			gravest = qMin(gravest, State(row->data(0, severity_role).toInt()));
 	}
+	if (gravest != State::Unchecked) return gravest;
 	if (unchecked) return State::Unchecked;
 	if (!root->childCount() && !root->data(0, note_role).toString().isEmpty()) return State::Idle;
 	return State::Clear;

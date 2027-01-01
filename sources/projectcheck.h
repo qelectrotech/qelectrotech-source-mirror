@@ -27,6 +27,8 @@
 #include <QUuid>
 #include <QVector>
 
+#include <optional>
+
 class QETProject;
 
 /**
@@ -87,7 +89,8 @@ class ProjectCheck
 			PlcAddressTwice,   ///< one PLC address on several channels
 			TitleFieldsEmpty,  ///< title block fields left empty (TitleBlockCheck)
 			TitleFieldsDiffer, ///< title block fields that say different things
-			EmptyFolios        ///< folios with nothing drawn on them
+			EmptyFolios,       ///< folios with nothing drawn on them
+			MotorCircuits      ///< motors with no protective device, or nothing to switch them
 		};
 		Q_ENUM(Kind)
 
@@ -145,6 +148,8 @@ class ProjectCheck
 				/// sorted: accepted by the first, it stays accepted while
 				/// that wire is there, whichever others come or go
 			QList<QUuid> one_of;
+				/// When it matters less or more than severity() of its check
+			std::optional<Severity> severity;
 				/// Whether it is accepted place by place, under the id each
 				/// would have alone: what joins the group later is not.
 				/// The check keeps the accepted places apart from the others

@@ -47,8 +47,10 @@ class QETProject;
 	- residualCurrent(): RCDs in series that are not selective, and
 	  socket-outlets with no RCD of at most 30 mA in front (IEC 60364-4-41,
 	  411.3.3).
+	- motors(): motors with no fuse or circuit-breaker in front, or with
+	  no contactor, drive or switch of their own.
 
-	For the last two, the input of a protective device is the side that
+	For wireProtection() and residualCurrent(), the input of a protective device is the side that
 	leads to the supply: a source symbol, or a wire from a folio report
 	linked to no other. Never its terminal numbers, since a device may be
 	fed from below; a device whose supply side is not found is counted
@@ -64,6 +66,7 @@ namespace CircuitCheck
 	ProjectCheck::Result controlCircuit(QETProject *project);
 	ProjectCheck::Result wireProtection(QETProject *project);
 	ProjectCheck::Result residualCurrent(QETProject *project);
+	ProjectCheck::Result motors(QETProject *project);
 
 		/// The rated current In of a protective device in A, 0 when not
 		/// known: its current rating, else the current written in its
