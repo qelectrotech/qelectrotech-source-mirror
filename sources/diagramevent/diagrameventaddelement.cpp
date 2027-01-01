@@ -119,7 +119,15 @@ void DiagramEventAddElement::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 	{
 		const QPointF to = Diagram::snapToGrid(event->scenePos());
 		if (!m_dragging && QLineF(m_press_pos, to).length() >= Diagram::xGrid)
+		{
 			m_dragging = true;
+				//The row goes under the terminals passed, not on the
+				//wire the symbol turned to where the drag starts
+			if (m_turned) {
+				m_element->setRotation(m_chosen_rotation);
+				m_turned = false;
+			}
+		}
 		if (m_dragging) {
 			updateDrag(to);
 			event->setAccepted(true);
@@ -269,6 +277,8 @@ qreal DiagramEventAddElement::turned(qreal rotation) const
 	@brief DiagramEventAddElement::fitsWire
 	@return true if the symbol, where it is now and at @a rotation, has two
 	terminals facing away from each other on one straight stretch of a wire
+	the symbol will be joined to: every wire if the project cuts them, and
+	those made by themselves if it connects while drawing
 */
 bool DiagramEventAddElement::fitsWire(qreal rotation) const
 {
@@ -279,8 +289,13 @@ bool DiagramEventAddElement::fitsWire(qreal rotation) const
 	const auto at = [&](const Terminal *terminal) {
 		return pos + turn.map(terminal->dockConductor() - pos);
 	};
+	const QETProject *project = m_diagram->project();
+	const bool cuts = project && project->autoBreakConductor();
+	const bool live = project && project->liveAutoConnect();
 	for (const Conductor *wire : m_diagram->conductors())
 	{
+		if (!cuts && !(live && wire->isAutomatic()))
+			continue;
 		const QRectF around = wire->mapRectToScene(
 				wire->path().controlPointRect()).adjusted(-5, -5, 5, 5);
 		for (int i = 0; i < terminals.size(); ++i)

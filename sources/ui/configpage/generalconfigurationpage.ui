@@ -1114,7 +1114,7 @@
              <string>Turn a symbol to the wire it is placed on</string>
             </property>
             <property name="toolTip">
-             <string>While a symbol is placed: on a wire its terminals cannot reach as it stands, it turns by itself, as the Space key does, and turns back off the wire. Space on the wire turns it by hand. Unchecked, only Space turns it.</string>
+             <string>While a symbol is placed: on a wire its terminals cannot reach as it stands, it turns by itself, as the Space key does, and turns back off the wire. Space on the wire turns it by hand. Only on a wire the project cuts or connects by itself. Unchecked, only Space turns it.</string>
             </property>
            </widget>
           </item>

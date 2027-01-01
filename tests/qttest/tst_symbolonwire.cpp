@@ -18,18 +18,24 @@
 #include "qetapptest.h"
 #include "ElementsCollection/elementslocation.h"
 #include "ElementsCollection/xmlelementcollection.h"
+#include "autoconnect.h"
 #include "diagram.h"
 #include "diagramevent/diagrameventaddelement.h"
 #include "factory/elementfactory.h"
+#include "conductorautonumerotation.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
 #include "utils/qetsettings.h"
+#include "wiringrules.h"
 
+#include <QApplication>
+#include <QDialog>
 #include <QDomDocument>
 #include <QGraphicsSceneMouseEvent>
 #include <QKeyEvent>
+#include <QTimer>
 #include <QUndoStack>
 
 /**
@@ -101,6 +107,33 @@ class tst_symbolonwire : public QObject
 		m_diagram->sendEvent(from, &release);
 	}
 
+		/// Wires number themselves: W1, W2, ...
+	void number()
+	{
+		NumerotationContext rule;
+		rule.addValue(QStringLiteral("string"), QStringLiteral("W"));
+		rule.addValue(QStringLiteral("unit"), 1, 1, 1);
+		m_project->addConductorAutoNum(QStringLiteral("wires"), rule);
+		m_project->setCurrentConductorAutoNum(QStringLiteral("wires"));
+		m_diagram->setConductorsAutonumName(QStringLiteral("wires"));
+	}
+
+		/// A wire already there with the number @p text, left pin to right
+	Conductor *numbered(Element *left, Element *right, const QString &text)
+	{
+		Conductor *c = wire(left, right);
+		ConductorProperties properties = c->properties();
+		properties.text = text;
+		c->setProperties(properties);
+		return c;
+	}
+
+	static QString text(Terminal *pin)
+	{
+		return pin->conductors().isEmpty()
+				? QString() : pin->conductors().first()->properties().text;
+	}
+
 		/// What a pin is wired to
 	static QList<Terminal *> across(Terminal *pin)
 	{
@@ -158,6 +191,9 @@ private slots:
 		QVERIFY(add(QStringLiteral("breaker"),
 					pin(0, -10, "n") + pin(20, -10, "n") + pin(40, -10, "n")
 					+ pin(0, 10, "s") + pin(20, 10, "s") + pin(40, 10, "s")));
+		QVERIFY(add(QStringLiteral("valve"),
+					pin(-10, 0, "w").replace(QLatin1String("name=\"\""), QLatin1String("name=\"\" medium=\"pipe\""))
+					+ pin(10, 0, "e").replace(QLatin1String("name=\"\""), QLatin1String("name=\"\" medium=\"pipe\""))));
 		QVERIFY(add(QStringLiteral("end"), pin(0, 10, "s")));
 		m_project->setAutoBreakConductor(true);
 		m_project->setAutoConductor(false);
@@ -175,6 +211,12 @@ private slots:
 	{
 		QetSettings::setSymbolTurnsToWire(false);
 		QetSettings::setDrawnWireCutBySymbols(false);
+		QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers::Keep);
+		m_project->setAutoConductor(false);
+		m_project->setLiveAutoConnect(false);
+		m_project->setWiringRules(WiringRules::Settings());
+		m_project->setCurrentConductorAutoNum(QString());
+		m_diagram->setConductorsAutonumName(QString());
 	}
 
 	void offItStaysAsItIs()
@@ -184,6 +226,42 @@ private slots:
 			 put(QStringLiteral("lying"), {500, m_y}));
 		Hand hand(location(QStringLiteral("upright")), m_diagram);
 		QCOMPARE(hand.move({300, m_y}), 0.0);
+	}
+
+		/// A wire the symbol will not be joined to does not turn it
+	void itTurnsOnlyToAWireItIsJoinedTo()
+	{
+		m_project->setAutoBreakConductor(false);
+		Conductor *c = wire(put(QStringLiteral("lying"), {100, m_y}),
+							put(QStringLiteral("lying"), {500, m_y}));
+		Hand hand(location(QStringLiteral("upright")), m_diagram);
+		QCOMPARE(hand.move({300, m_y}), 0.0);
+		m_project->setLiveAutoConnect(true);
+		QCOMPARE(hand.move({320, m_y}), 0.0);
+		c->setAutomatic(true);
+		QCOMPARE(hand.move({300, m_y}), 90.0);
+	}
+
+		/// Dragged to place a row, it stands as the user chose
+	void aRowIsPlacedAsChosen()
+	{
+		m_project->setAutoConductor(true);
+		AutoConnect::setDragPlacesWithAutoConductor(true);
+		wire(put(QStringLiteral("lying"), {100, m_y}),
+			 put(QStringLiteral("lying"), {500, m_y}));
+		Hand hand(location(QStringLiteral("upright")), m_diagram);
+		QCOMPARE(hand.move({300, m_y}), 90.0);
+		QGraphicsSceneMouseEvent press(QEvent::GraphicsSceneMousePress);
+		press.setButton(Qt::LeftButton);
+		press.setScenePos({300, m_y});
+		hand.tool.mousePressEvent(&press);
+		QGraphicsSceneMouseEvent drag(QEvent::GraphicsSceneMouseMove);
+		drag.setButtons(Qt::LeftButton);
+		drag.setScenePos({360, m_y});
+		hand.tool.mouseMoveEvent(&drag);
+		const qreal dragged = hand.rotation();
+		AutoConnect::setDragPlacesWithAutoConductor(false);
+		QCOMPARE(dragged, 0.0);
 	}
 
 		/// It turns on the wire, back off it, and once placed the wire
@@ -320,6 +398,162 @@ private slots:
 		m_diagram->undoStack().redo();
 		QCOMPARE(across(pin(one, 1)), QList<Terminal *>{pin(two, 0)});
 		QCOMPARE(m_diagram->conductors().size(), before.size() + 3);
+	}
+
+		/// One wire on each terminal is room enough: the wire drawn is not
+		/// one more
+	void oneWireOnEachTerminal()
+	{
+		WiringRules::Settings rules;
+		rules.own = true;
+		rules.max_wires = 1;
+		m_project->setWiringRules(rules);
+		Element *left = put(QStringLiteral("lying"), {100, m_y});
+		Element *middle = put(QStringLiteral("lying"), {300, m_y});
+		Element *right = put(QStringLiteral("lying"), {500, m_y});
+		QCOMPARE(left->terminals().at(1)->wireLimit(), 1);
+		draw(left->terminals().at(1), right->terminals().at(0));
+		QCOMPARE(across(left->terminals().at(1)),
+				 QList<Terminal *>{middle->terminals().at(0)});
+		QCOMPARE(across(middle->terminals().at(1)),
+				 QList<Terminal *>{right->terminals().at(0)});
+	}
+
+		/// A pipe goes through a valve: a nozzle has room for one pipe
+	void aPipeIsCutByAValve()
+	{
+		Element *left = put(QStringLiteral("valve"), {100, m_y});
+		Element *middle = put(QStringLiteral("valve"), {300, m_y});
+		Element *right = put(QStringLiteral("valve"), {500, m_y});
+		draw(left->terminals().at(1), right->terminals().at(0));
+		QCOMPARE(across(left->terminals().at(1)),
+				 QList<Terminal *>{middle->terminals().at(0)});
+		QCOMPARE(across(middle->terminals().at(1)),
+				 QList<Terminal *>{right->terminals().at(0)});
+	}
+
+		/// Through the first pole of a breaker to a load beside it: out at
+		/// the pin under the one it went in at
+	void theWireLeavesAtItsOwnPole()
+	{
+		Element *top = put(QStringLiteral("end"), {300, m_y});
+		Element *breaker = put(QStringLiteral("breaker"), {300, m_y + 50});
+		Element *load = put(QStringLiteral("upright"), {360, m_y + 120});
+		draw(top->terminals().first(), load->terminals().at(0));
+		Terminal *in = across(top->terminals().first()).value(0);
+		Terminal *out = across(load->terminals().at(0)).value(0);
+		QVERIFY(in && out);
+		QCOMPARE(in->parentElement(), breaker);
+		QCOMPARE(out->parentElement(), breaker);
+		QCOMPARE(in->dockConductor().x(), 300.0);
+		QCOMPARE(out->dockConductor().x(), 300.0);
+	}
+
+		/// Between two numbered circuits each side takes its own number,
+		/// with no question, and the circuits keep theirs
+	void twoCircuitsKeepTheirNumbers()
+	{
+		number();
+		QetSettings::setSplitWireNumbers(
+					QetSettings::SplitWireNumbers::FirstKeeps);
+		const auto lying = [this](int x) {
+			return put(QStringLiteral("lying"), {qreal(x), m_y});
+		};
+		Element *left = lying(200), *middle = lying(300), *right = lying(400);
+		Conductor *five = numbered(lying(100), left, QStringLiteral("5"));
+		Conductor *six = numbered(right, lying(500), QStringLiteral("6"));
+		bool asked = false;
+		QTimer closer;
+		connect(&closer, &QTimer::timeout, this, [&asked]() {
+			if (auto *d = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+				asked = true;
+				d->reject();
+			}
+		});
+		closer.start(20);
+		draw(left->terminals().at(0), right->terminals().at(1));
+		QVERIFY(!asked);
+		QCOMPARE(five->properties().text, QStringLiteral("5"));
+		QCOMPARE(six->properties().text, QStringLiteral("6"));
+		QCOMPARE(text(middle->terminals().at(0)), QStringLiteral("5"));
+		QCOMPARE(text(middle->terminals().at(1)), QStringLiteral("6"));
+	}
+
+		/// The circuit already there keeps its number whichever side it is
+		/// on; only the new side gets one
+	void theCircuitThereKeepsItsNumber()
+	{
+		using Numbers = QetSettings::SplitWireNumbers;
+		for (const auto numbers : {Numbers::FirstKeeps, Numbers::SecondKeeps,
+								   Numbers::BothNew})
+		for (const bool on_the_right : {true, false})
+		{
+			number();
+			QetSettings::setSplitWireNumbers(numbers);
+			const auto lying = [this](int x) {
+				return put(QStringLiteral("lying"), {qreal(x), m_y});
+			};
+			Element *left = lying(200), *middle = lying(300), *right = lying(400);
+			Conductor *five = on_the_right
+					? numbered(right, lying(500), QStringLiteral("5"))
+					: numbered(lying(100), left, QStringLiteral("5"));
+			if (on_the_right)
+				draw(right->terminals().at(1), left->terminals().at(1));
+			else
+				draw(left->terminals().at(0), right->terminals().at(0));
+			QCOMPARE(five->properties().text, QStringLiteral("5"));
+			QCOMPARE(text(middle->terminals().at(on_the_right ? 1 : 0)),
+					 QStringLiteral("5"));
+			QCOMPARE(text(middle->terminals().at(on_the_right ? 0 : 1)),
+					 QStringLiteral("W1"));
+			m_y += 40;
+		}
+	}
+
+		/// The numbers run on along the wire, whichever symbol was placed
+		/// first and whichever way it is drawn
+	void theNumbersRunAlongTheWire()
+	{
+		QetSettings::setSplitWireNumbers(
+					QetSettings::SplitWireNumbers::FirstKeeps);
+		for (const bool backwards : {false, true})
+		{
+			number();
+			Element *left = put(QStringLiteral("lying"), {100, m_y});
+			Element *one = put(QStringLiteral("lying"), {200, m_y});
+			Element *two = put(QStringLiteral("lying"), {350, m_y});
+			Element *right = put(QStringLiteral("lying"), {500, m_y});
+			Terminal *from = left->terminals().at(1);
+			Terminal *to = right->terminals().at(0);
+			backwards ? draw(to, from) : draw(from, to);
+			QCOMPARE(text(from), QStringLiteral("W1"));
+			QCOMPARE(text(one->terminals().at(1)), QStringLiteral("W2"));
+			QCOMPARE(text(two->terminals().at(1)), QStringLiteral("W3"));
+			m_y += 40;
+		}
+	}
+
+		/// Asked, there is one question for the whole wire
+	void oneQuestionForTheWire()
+	{
+		number();
+		QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers::Ask);
+		Element *left = put(QStringLiteral("lying"), {100, m_y});
+		put(QStringLiteral("lying"), {200, m_y});
+		Element *two = put(QStringLiteral("lying"), {350, m_y});
+		Element *right = put(QStringLiteral("lying"), {500, m_y});
+		int count = 0;
+		QTimer closer;
+		connect(&closer, &QTimer::timeout, this, [&count]() {
+			if (auto *d = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+				++count;
+				d->reject();
+			}
+		});
+		closer.start(20);
+		draw(left->terminals().at(1), right->terminals().at(0));
+		QCOMPARE(count, 1);
+		QCOMPARE(text(two->terminals().at(1)), QStringLiteral("W1"));
 	}
 
 		/// A device already wired is left as it is, and so is another
