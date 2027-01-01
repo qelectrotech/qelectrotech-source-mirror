@@ -7,6 +7,7 @@
 #include "mcpsymbols.h"
 
 #include "mcpproject.h"
+#include "mcpworkspace.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -78,8 +79,11 @@ const McpSymbols::Folder &McpSymbols::folder(const QString &path,
 {
 	QStringList files, state;
 	QHash<QString, bool> passed_over; // folder -> it leads out
+	// Without a limit, as in an installed collection, folders can be links too
 	QDirIterator it(path, {"*.elmt"}, QDir::Files | QDir::Hidden,
-			QDirIterator::Subdirectories);
+			skipped ? QDirIterator::Subdirectories
+					: QDirIterator::Subdirectories |
+							  QDirIterator::FollowSymlinks);
 	while (it.hasNext()) {
 		const QString file = it.next();
 		const QFileInfo info = it.fileInfo();
@@ -175,10 +179,10 @@ QJsonObject McpSymbols::search(const QJsonObject &arguments,
 	QString prefix = QStringLiteral("common://");
 	for (auto it = collections.cbegin(); it != collections.cend(); ++it) {
 		const QString root = QFileInfo(it.value()).canonicalFilePath();
-		if (root.isEmpty() || (here != root && !here.startsWith(root + '/')))
-			continue;
+		if (!McpWorkspace::isWithin(here, {root})) continue;
 		prefix = it.key() + QStringLiteral("://");
-		if (here != root) prefix += here.mid(root.size() + 1) + '/';
+		if (here.size() > root.size())
+			prefix += here.mid(root.size() + 1) + '/';
 	}
 
 	// Schematic symbols before drawings and makers' parts; then the whole

@@ -9771,6 +9771,14 @@ class ZippedProjects(unittest.TestCase):
         cls.env.stop()
         cls.tmp.cleanup()
 
+    def test_a_database_project_is_read_too(self):
+        out = self.qet.with_suffix(".qetdb")
+        r = m._run_qet(BINARY, ["--resave", str(self.qet), str(out)], timeout=600)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(out.read_bytes()[:6], b"SQLite")
+        self.assertEqual(m.tool_project_info(str(out))["element_count"],
+                         m.tool_project_info(str(self.qet))["element_count"])
+
     def test_read_tools_answer_as_for_the_qet(self):
         def strip(d):
             return {k: v for k, v in d.items() if k not in ("path", "file")}

@@ -885,7 +885,13 @@ JSON.parse(cases).map(function (c, i) {
 										 {"output", m_ws + "/fluid.qet"}}))
 							.contains("leads out"));
 
-			// Symbols too, except in an installed collection
+			// Symbols too, except in an installed collection, where a folder
+			// can be a link as well
+			QVERIFY(QDir().mkpath(m_ws + "-other/symbols"));
+			write(m_ws + "-other/symbols/deep.elmt",
+					"<definition><names><name lang='en'>Deep</name></names>"
+					"</definition>");
+			QVERIFY(QFile::link(m_ws + "-other/symbols", folder + "/symbols"));
 			const QByteArray symbol =
 					"<definition><names><name lang='en'>Hidden</name></names>"
 					"</definition>";
@@ -902,7 +908,7 @@ JSON.parse(cases).map(function (c, i) {
 							 {{ "directory",
 								 folder }}))["indexed"]
 							 .toInt(-1),
-					1);
+					2);
 		}
 #endif
 

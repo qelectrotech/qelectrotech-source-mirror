@@ -141,12 +141,17 @@ def _is_qetz(path) -> bool:
     return str(path).lower().endswith(".qetz")
 
 
+def _is_saved_first(path) -> bool:
+    """True for a project that is no XML: zipped, or a database (.qetdb)."""
+    return str(path).lower().endswith((".qetz", ".qetdb"))
+
+
 def _as_qet(path, binary: str | None = None) -> Path:
-    """The file the XML tools read for `path`: itself, or for a .qetz the
-    .qet QElectroTech saves from it (made with `binary`, or the configured
+    """The file the XML tools read for `path`: itself, or for a .qetz or
+    .qetdb the .qet QElectroTech saves from it (made with `binary`, or the configured
     one)."""
     p = Path(path).expanduser()
-    if not _is_qetz(p):
+    if not _is_saved_first(p):
         return p
     if not p.is_file():
         raise ValueError(f"no such file: {p}")
@@ -158,7 +163,7 @@ def _as_qet(path, binary: str | None = None) -> Path:
         return cached
     binary = binary or resolve_binary()
     if not binary:
-        raise ValueError(f"{p.name} is a zipped project (.qetz): reading it needs "
+        raise ValueError(f"{p.name} is no .qet file: reading it needs "
                          "QElectroTech; set QET_BINARY")
     folder = Path(tempfile.mkdtemp(prefix="qet-mcp-qetz-"))
     out = folder / (p.stem + ".qet")

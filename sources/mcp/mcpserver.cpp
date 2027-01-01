@@ -577,6 +577,7 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		// An operation can name a file of its own: a picture, a PDF
 		QJsonArray operations = arguments["operations"].toArray();
 		for (int i = 0; i < operations.size(); ++i) {
+			if (!operations[i].isObject()) continue; // refused by the edit
 			Json operation = operations[i].toObject();
 			for (const char *key : {"path", "file"}) {
 				const QJsonValue named = operation.value(QLatin1String(key));

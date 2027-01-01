@@ -462,7 +462,9 @@ QJsonObject McpServer::otherTool(const QString &name, const Json &arguments)
 
 QDomDocument McpServer::document(const QString &path)
 {
-	if (!path.endsWith(QLatin1String(".qetz"), Qt::CaseInsensitive))
+	// Zipped, or a database: read as the .qet QElectroTech saves from it
+	if (!path.endsWith(QLatin1String(".qetz"), Qt::CaseInsensitive) &&
+			!path.endsWith(QLatin1String(".qetdb"), Qt::CaseInsensitive))
 		return McpProject::read(path);
 	QFile file(path);
 	QCryptographicHash hash(QCryptographicHash::Sha256);
