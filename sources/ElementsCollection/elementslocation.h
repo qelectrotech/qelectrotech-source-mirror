@@ -93,6 +93,7 @@ class ElementsLocation
 		QIcon icon() const;
 		QString name() const;
 		QString fileName() const;
+		QString originalPath() const;
 		DiagramContext elementInformations() const;
 		ElementsLocation collectionSource() const;
 		ElementsLocation forFindAndEdit() const;

@@ -292,9 +292,23 @@ namespace DeviceTypePlacement
 							  ? QStringLiteral("master") : QStringLiteral("pins")) + QLatin1Char('_')
 				+ symbol.pins.join(QLatin1Char('-'));
 		suffix.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9_-]")), QStringLiteral("_"));
-		const QString name = base.baseName() + QLatin1Char('_') + suffix;
-		const QString copy = folder + QLatin1Char('/') + name + QStringLiteral(".elmt");
+		const QString first = base.baseName() + QLatin1Char('_') + suffix;
 		auto *collection = project->embeddedElementCollection();
+			//Symbols of two folders may have one file name: the copy says
+			//which it is of. One made before this was told is taken as is
+		const QString origin = base.originalPath();
+		const auto other = [collection, &origin](const QString &path) {
+			const QString known = collection->element(path)
+					.firstChildElement(QStringLiteral("definition"))
+					.attribute(QStringLiteral("copy_of"));
+			return !known.isEmpty() && known != origin;
+		};
+		QString name = first;
+		QString copy = folder + QLatin1Char('/') + name + QStringLiteral(".elmt");
+		for (int n = 2 ; collection->exist(copy) && other(copy) ; ++n) {
+			name = first + QLatin1Char('_') + QString::number(n);
+			copy = folder + QLatin1Char('/') + name + QStringLiteral(".elmt");
+		}
 		if (!collection->exist(folder)) {
 			collection->createDir(QStringLiteral("import"), QStringLiteral("devicetypes"), NamesList());
 		}
@@ -302,6 +316,7 @@ namespace DeviceTypePlacement
 			QDomElement uuid = definition.firstChildElement(QStringLiteral("uuid"));
 			if (!uuid.isNull())
 				uuid.setAttribute(QStringLiteral("uuid"), QUuid::createUuid().toString());
+			definition.setAttribute(QStringLiteral("copy_of"), origin);
 			if (!collection->addElementDefinition(folder, name, definition))
 				return ElementsLocation();
 		}

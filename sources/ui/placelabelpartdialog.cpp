@@ -236,7 +236,7 @@ namespace
 		const QString label = project ? project->property(LastDevice).toString() : QString();
 		Element *other = nullptr;
 		if (label.isEmpty() || typeOfDevice(symbol, label, &other).isEmpty()) return QString();
-		const QString file = QFileInfo(symbol->location().toString()).fileName();
+		const QString file = QFileInfo(symbol->location().originalPath()).fileName();
 		const DeviceTypeCheck::Device device = DeviceTypeCheck::checkDevice(other);
 		if (file.isEmpty() || !device.known()) return QString();
 		const auto draws = [&file](const DeviceType::Part &part) {
@@ -823,7 +823,7 @@ PlaceLabelPartDialog::Pins PlaceLabelPartDialog::pinsFor(Element *symbol, const 
 	}
 		//The parts drawn with this very symbol, when the type has any: an
 		//NO contact never takes the pins of an NC one, nor of the coil
-	const QString file = QFileInfo(symbol->location().toString()).fileName();
+	const QString file = QFileInfo(symbol->location().originalPath()).fileName();
 	const auto drawn_so = [&file](const DeviceType::Part &p) {
 		return std::any_of(p.symbols.cbegin(), p.symbols.cend(), [&file](const DeviceType::Symbol &way) {
 			return QFileInfo(way.location).fileName() == file;

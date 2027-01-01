@@ -356,7 +356,7 @@ QSet<int> FindPartDialog::suitingRows(const MaterialListData &data, Element *sym
 {
 	QSet<int> rows;
 	if (!symbol) return rows;
-	const QString location = symbol->location().toString();
+	const QString location = symbol->location().originalPath();
 	if (location.isEmpty()) return rows;
 	const QString file = QFileInfo(location).fileName();
 	QETProject *project = symbol->diagram() ? symbol->diagram()->project() : nullptr;

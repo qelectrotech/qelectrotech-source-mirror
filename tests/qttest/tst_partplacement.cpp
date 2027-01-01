@@ -70,6 +70,7 @@ class tst_partplacement : public QObject
 		void headComesFirst();
 		void projectTypeWithAnOldSymbolPath();
 		void placedInOneStep();
+		void placedPartKnowsItsSymbol();
 		void lastCommandPlacesThePartAgain();
 		void everyClickPlacesThePart();
 		void withoutPartNothingChanges();
@@ -335,6 +336,61 @@ void tst_partplacement::placedInOneStep()
 	folio->undoStack().redo();
 	QCOMPARE(placed(folio).size(), 1);
 	QCOMPARE(info(placed(folio).first(), QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("CON-9"));
+}
+
+	/// A part's symbol is a copy with the part's pins: it keeps the label
+	/// letter of the library's, still suits the parts drawn with it, and is
+	/// not mistaken for one of another folder with the same file name
+void tst_partplacement::placedPartKnowsItsSymbol()
+{
+	const QString custom = QETApp::customElementsDir();
+	for (const char *folder : {"zza", "zzb"}) QVERIFY(QDir(custom).mkpath(QLatin1String(folder)));
+	const QString coil = QStringLiteral("<kindInformations><kindInformation name=\"type\">coil</kindInformation></kindInformations>");
+	writeSymbol(QStringLiteral("zza/same"), QStringLiteral("master"), coil, 2);
+	writeSymbol(QStringLiteral("zzb/same"), QStringLiteral("master"), coil, 2);
+	for (const char *folder : {"zza", "zzb"})
+		saveType(QStringLiteral("PP-") + QLatin1String(folder),
+				 {drawn(QStringLiteral("master"), QStringLiteral("coil"),
+						QLatin1String(folder) + QStringLiteral("/same"),
+						{QStringLiteral("A1"), QStringLiteral("A2")})});
+	QFile labels(custom + QStringLiteral("/qet_labels.xml"));
+	QVERIFY(labels.open(QIODevice::WriteOnly));
+	labels.write("<labels><category name=\"zza\"><prefix>K</prefix></category>"
+				 "<category name=\"zzb\"><prefix>Q</prefix></category></labels>");
+	labels.close();
+
+	Diagram *folio = QetAppTest::diagram();
+	const auto place = [folio](const QString &type) {
+		MaterialRecord record = part(QStringLiteral("CON-9"));
+		record.setValue(QStringLiteral("device_type"), type);
+		const QList<Element *> before = placed(folio);
+		if (QetAppTest::view()->startPartPlacement(record, QPointF(100, 100)))
+			click(folio, QPointF(200 + 100 * before.size(), 200));
+		folio->clearEventInterface();
+		for (Element *element : placed(folio))
+			if (!before.contains(element)) return element;
+		return static_cast<Element *>(nullptr);
+	};
+	Element *a = place(QStringLiteral("PP-zza"));
+	Element *b = place(QStringLiteral("PP-zzb"));
+	QVERIFY(labels.remove());
+	QVERIFY(a && b);
+	QCOMPARE(a->name(), QStringLiteral("zza/same"));
+	QCOMPARE(b->name(), QStringLiteral("zzb/same"));
+	QCOMPARE(a->getPrefix(), QStringLiteral("K"));
+	QCOMPARE(b->getPrefix(), QStringLiteral("Q"));
+		//A second one takes the copy made for the first
+	QCOMPARE(place(QStringLiteral("PP-zza"))->location().toString(), a->location().toString());
+
+	Element *contactor = place(QStringLiteral("PP-CONTACTOR"));
+	QVERIFY(contactor);
+	PlaceLabelPartDialog dialog(contactor);
+	auto *suits = dialog.findChild<QCheckBox *>(QStringLiteral("placePartSuits"));
+	QVERIFY(suits && suits->isEnabled());
+		//The type lists its contact first, with as many pins
+	contactor = PlaceLabelPartDialog::applyAndPush(contactor, QStringLiteral("K1"),
+												   part(QStringLiteral("CON-9")));
+	QCOMPARE(pins(contactor), QStringList({QStringLiteral("A1"), QStringLiteral("A2")}));
 }
 
 	/// Enter, or "insert last", after a part: that part again, not the

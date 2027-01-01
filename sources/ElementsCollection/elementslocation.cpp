@@ -891,6 +891,24 @@ QString ElementsLocation::fileName() const
 }
 
 /**
+	@brief ElementsLocation::originalPath
+	@return the path of the symbol this one is a copy of with the pins of a
+	device type (DeviceTypePlacement), such as "custom://relays/coil.elmt";
+	its own path when it is none
+*/
+QString ElementsLocation::originalPath() const
+{
+	if (m_project && isElement())
+	{
+		const QString origin = xml().attribute(QStringLiteral("copy_of"));
+		if (!origin.isEmpty()) {
+			return origin;
+		}
+	}
+	return toString();
+}
+
+/**
 	@brief ElementsLocation::elementInformations
 	@return
 	the element information of the element represented by this location.
