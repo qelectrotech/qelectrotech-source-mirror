@@ -42,6 +42,7 @@
 
 #include <QDomDocument>
 #include <QLineEdit>
+#include <QScopeGuard>
 #include <QUndoStack>
 #include <QUuid>
 
@@ -132,6 +133,29 @@ class tst_terminallabelstrip : public QObject
 	private slots:
 		void init() {QetSettings::setTerminalLabelNamesStrip(true);}
 		void cleanup() {QetSettings::setTerminalLabelNamesStrip(false);}
+
+			/// With the terminals joining their strip when placed, the
+			/// strip -X1 is the one of X1:4, and the label stays as typed
+		void signAndCaseAreTheSameStrip()
+		{
+			QetSettings::setTerminalsJoinStripOfLabel(true);
+			const auto off = qScopeGuard([]() {
+				QetSettings::setTerminalsJoinStripOfLabel(false);});
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			project.newTerminalStrip(QString(), QString(), QStringLiteral("-X1"));
+			terminal(folio, QStringLiteral("X1:1"), 100);
+			TerminalElement *other = terminal(folio, QStringLiteral("X2:1"), 200);
+			TerminalStripAutoImport::importFreeTerminals(&project);
+			QCOMPARE(strips(project), (QStringList{QStringLiteral("-X1| X1:1"),
+												   QStringLiteral("X2| X2:1")}));
+			relabel(other, QStringLiteral("x1:4"));
+			QCOMPARE(strips(project), (QStringList{QStringLiteral("-X1| X1:1 x1:4"),
+												   QStringLiteral("X2|")}));
+			project.undoStack()->undo();
+			QCOMPARE(strips(project), (QStringList{QStringLiteral("-X1| X1:1"),
+												   QStringLiteral("X2| X2:1")}));
+		}
 
 		void nothingFollowsWithoutTheSetting()
 		{

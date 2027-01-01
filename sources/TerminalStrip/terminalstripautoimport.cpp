@@ -192,6 +192,20 @@ namespace
 	}
 
 	/**
+	 * @brief isStripOfName
+	 * @return true if a label naming the strip @a name names @a strip:
+	 * with the terminals joining their strip when placed, whatever its
+	 * case and sign, as stripAround() finds it
+	 */
+	bool isStripOfName(const TerminalStrip *strip, const QString &name)
+	{
+		return strip->name() == name
+				|| (QetSettings::terminalsJoinStripOfLabel()
+					&& withoutSign(strip->name(), QLatin1Char('-')).compare(
+						withoutSign(name, QLatin1Char('-')), Qt::CaseInsensitive) == 0);
+	}
+
+	/**
 	 * @brief toStripsOfLabels
 	 * @return the command, not done yet, putting each of @a elements_ in
 	 * the strip its label names, made when there is none; null when each
@@ -228,14 +242,23 @@ namespace
 			const auto place_ = RealTerminal::placeOf(element_);
 			auto plant_ = normalizedPlant(place_.first);
 			auto location_ = normalizedLocation(place_.second);
-			auto strip_ = stripOf(project_, name_, plant_, location_);
+				//The strip a terminal placed with this label would go in
+			const auto find_ = [&]() {
+				return QetSettings::terminalsJoinStripOfLabel()
+						? stripAround(element_, name_, plant_, location_)
+						: stripOf(project_, name_, plant_, location_);
+			};
+			auto strip_ = find_();
 			if (plant_.isEmpty() && location_.isEmpty() && old_strip_)
 			{
 				plant_ = normalizedPlant(old_strip_->installation());
 				location_ = normalizedLocation(old_strip_->location());
-				if (auto near_ = stripOf(project_, name_, plant_, location_)) {
+				if (auto near_ = find_()) {
 					strip_ = near_;
 				}
+			}
+			if (strip_ && strip_ == old_strip_) {
+				continue;
 			}
 			if (!strip_) {
 				strip_ = command_->madeStrip(plant_, location_, name_);
@@ -910,6 +933,8 @@ void TerminalStripAutoImport::labelsFollowStrip(
 		const auto name_ = stripNameForLabel(label_);
 		if (!label_.contains(QLatin1Char(':')) || name_.isEmpty()
 			|| name_ == strip->name()
+				//Renamed, its terminals take the name as it is written
+			|| (old_name.isEmpty() && isStripOfName(strip, name_))
 			|| (!old_name.isEmpty() && name_ != old_name)) {
 			continue;
 		}
