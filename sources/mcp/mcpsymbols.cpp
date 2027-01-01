@@ -76,20 +76,32 @@ bool matches(const QString &word, const QSet<QString> &words)
 const McpSymbols::Folder &McpSymbols::folder(const QString &path,
 		const std::function<bool(const QString &)> &skipped)
 {
-	QStringList files;
-	qint64 newest = 0;
+	QStringList files, state;
+	QHash<QString, bool> passed_over; // folder -> it leads out
 	QDirIterator it(path, {"*.elmt"}, QDir::Files | QDir::Hidden,
 			QDirIterator::Subdirectories);
 	while (it.hasNext()) {
 		const QString file = it.next();
-		if (it.fileInfo().isSymLink() && skipped && skipped(file)) continue;
+		const QFileInfo info = it.fileInfo();
+		if (skipped) {
+			// On Windows a folder can be a link (junction) too
+			const QString parent = info.path();
+			if (!passed_over.contains(parent))
+				passed_over[parent] = skipped(parent);
+			if (passed_over[parent] || (info.isSymLink() && skipped(file)))
+				continue;
+		}
 		files << file;
-		newest = qMax(newest, it.fileInfo().lastModified().toMSecsSinceEpoch());
+		state << QStringLiteral("%1 %2 %3")
+						 .arg(info.lastModified().toMSecsSinceEpoch())
+						 .arg(info.size())
+						 .arg(file);
 	}
 	files.sort();
+	state.sort();
 	Folder &folder = m_folders[path];
-	if (folder.files == files && folder.newest == newest) return folder;
-	folder = {files, newest, {}};
+	if (folder.read && folder.state == state) return folder;
+	folder = {true, state, {}};
 	for (const QString &file : std::as_const(files)) {
 		QDomDocument document;
 		try {

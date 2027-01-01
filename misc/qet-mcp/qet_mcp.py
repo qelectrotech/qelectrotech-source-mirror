@@ -924,7 +924,7 @@ def tool_scan(directory: str, tag: str = "conductor",
     roots = workspace_roots()
     for f in files:
         # A link in the folder can lead out of the workspace
-        if roots and f.is_symlink() and not _within_workspace(f.resolve(), roots):
+        if _leads_out(f, d, roots):
             unreadable.append({"file": f.name, "error": "a link that leads out of the workspace"})
             continue
         if _is_qetz(f):
@@ -934,7 +934,7 @@ def tool_scan(directory: str, tag: str = "conductor",
             qetz_read += 1
         try:
             root = ET.parse(_as_qet(f)).getroot()
-        except (ET.ParseError, ValueError) as exc:
+        except (ET.ParseError, ValueError, OSError) as exc:
             unreadable.append({"file": f.name, "error": str(exc)})
             continue
         n = ne = 0
@@ -2720,6 +2720,10 @@ def _build_script(operations: list, output: str) -> str:
             if name in _DRAWING_PLANS and args:
                 continue                    # the plan checks everything but the folio
             args.append(ref_or(op[key], kind, i, key))
+        if name == "set_conductor_default" and isinstance(op["folio"], str):
+            # -1 is the project's own defaults: a folio that is not there
+            # must not mean those
+            args[0] = f"(({args[0]}) + 1 || -1) - 1"
         if one_wire:
             method = "setSingleConductorPropertyByUuid"
             uuid_methods.add(method)
@@ -3229,7 +3233,7 @@ def _index_collection(root: Path) -> list:
     if _within_workspace(root.resolve(), _collection_roots()):
         allowed = []
     for f in sorted(root.rglob("*.elmt")):
-        if allowed and f.is_symlink() and not _within_workspace(f.resolve(), allowed):
+        if _leads_out(f, root, allowed):
             continue
         try:
             d = ET.parse(f).getroot()
@@ -8283,6 +8287,18 @@ def _within_workspace(path: Path, roots: list) -> bool:
         except ValueError:
             continue
     return False
+
+
+def _leads_out(file: Path, folder: Path, allowed: list) -> bool:
+    """True if a file found in `folder` is really somewhere else, through a
+    link or a Windows junction, and outside the `allowed` folders. Nothing
+    allowed means no limit. A link that goes in a circle leads nowhere."""
+    if not allowed:
+        return False
+    try:
+        return not _within_workspace(file.resolve(), [folder.resolve(), *allowed])
+    except (OSError, RuntimeError):
+        return True
 
 
 def _env_paths(name: str) -> list:

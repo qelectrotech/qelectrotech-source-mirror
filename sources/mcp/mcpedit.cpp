@@ -391,7 +391,7 @@ QJsonObject McpServer::newProject(const Json &arguments)
 	while (titles.size() < count) titles << QString();
 	if (title.trimmed().isEmpty())
 		throw Failure{QStringLiteral("title must be a non-empty string")};
-	makeFolderOf(output);
+	if (scriptingAllowed()) makeFolderOf(output);
 
 	QDomDocument skeleton;
 	QDomElement root = skeleton.createElement("project");
@@ -617,11 +617,12 @@ QJsonObject McpServer::importFluidSim(const Json &arguments)
 				"set QET_FLUIDSIM_IMPORT to its path")};
 
 	QTemporaryDir folder;
-	const QString home = folder.filePath(QStringLiteral("home"));
-	if (!folder.isValid() || !prepareHome(home, collections(QString())))
+	if (!folder.isValid())
 		throw Failure{
 				QStringLiteral("no temporary folder: ") + folder.errorString()};
-	QProcessEnvironment environment = childEnvironment(home);
+	// Python as the user has it: the program gives the QElectroTech it starts
+	// settings of its own
+	QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
 	environment.insert("PYTHONIOENCODING", "utf-8");
 	environment.insert("PYTHONUTF8", "1");
 	const QString report = folder.filePath(QStringLiteral("report.json"));

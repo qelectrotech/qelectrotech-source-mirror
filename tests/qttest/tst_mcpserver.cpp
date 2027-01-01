@@ -8,6 +8,7 @@
 #include "mcp/mcpworker.h"
 #include "mcp/mcpworkspace.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -779,6 +780,16 @@ JSON.parse(cases).map(function (c, i) {
 			QVERIFY(QFile::rename(
 					collection + "/relay.elmt", collection + "/relay_b.elmt"));
 			QVERIFY(text(search(collection)).contains("relay_b.elmt"));
+			// Another one in its place, older than the one before
+			write(collection + "/relay_b.elmt",
+					"<definition width='20' height='20'><names>"
+					"<name lang='en'>Relay, other</name></names></definition>");
+			QFile file(collection + "/relay_b.elmt");
+			QVERIFY(file.open(QIODevice::ReadWrite));
+			QVERIFY(file.setFileTime(QDateTime::currentDateTime().addDays(-9),
+					QFileDevice::FileModificationTime));
+			file.close();
+			QVERIFY(text(search(collection)).contains("Relay, other"));
 		}
 
 #ifndef Q_OS_WIN
@@ -798,6 +809,13 @@ JSON.parse(cases).map(function (c, i) {
 			QCOMPARE(answer(r)["non_empty"].toInt(), 1);
 			QVERIFY(text(r).contains("leads out"));
 			QVERIFY(!text(r).contains("private"));
+			// A link to itself leads nowhere, and hides nothing else
+			QVERIFY(QFile::link(folder + "/loop.qet", folder + "/loop.qet"));
+			QCOMPARE(answer(call(s, "qet_scan",
+							 {{ "directory",
+								 folder }}))["non_empty"]
+							 .toInt(),
+					1);
 
 			// Symbols too, except in an installed collection
 			const QByteArray symbol =

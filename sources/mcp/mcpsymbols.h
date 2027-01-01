@@ -41,8 +41,8 @@ class McpSymbols
 				QSet<QString> words;
 		};
 		struct Folder {
-				QStringList files; ///< when it was read
-				qint64 newest = -1;
+				bool read = false;
+				QStringList state; ///< of each file when it was read
 				QList<Symbol> symbols;
 		};
 		const Folder &folder(const QString &path,

@@ -7714,6 +7714,10 @@ class Integration(unittest.TestCase):
                                                       "property": prop, "value": bad}])["ok"])
         self.assertFalse(self.sb.edit(base, [{"op": "set_conductor_default", "folio": 5,
                                               "property": "onetextperfolio", "value": "true"}])["ok"])
+        # not taken for the project's defaults, which are folio -1
+        self.assertFalse(self.sb.edit(base, [{"op": "set_conductor_default",
+                                              "folio": "{00000000-0000-0000-0000-000000000001}",
+                                              "property": "onetextperfolio", "value": "true"}])["ok"])
 
     # ---- duplicating ----
 
@@ -9822,11 +9826,13 @@ class TestLinksThatLeadOut(unittest.TestCase):
                                           "</names></definition>")
             (ws / "p.qet").symlink_to(other / "p.qet")
             (ws / "s.elmt").symlink_to(other / "s.elmt")
+            (ws / "loop.qet").symlink_to(ws / "loop.qet")
+            (ws / "loop.elmt").symlink_to(ws / "loop.elmt")
             env = {"QET_MCP_WORKSPACE": str(ws), "QET_MCP_CACHE_DIR": str(Path(d, "cache")),
                    "QET_MCP_ALLOW_ANY_PATH": "", "QET_MCP_ELEMENTS": ""}
             with mock.patch.dict(os.environ, env):
                 scan = m.tool_scan(str(ws))
-                self.assertEqual((scan["total"], len(scan["unreadable"])), (0, 1))
+                self.assertEqual((scan["total"], len(scan["unreadable"])), (0, 2))
                 self.assertEqual(m.tool_element_search(str(ws))["indexed"], 0)
             m._ELEMENT_INDEX.clear()
             env["QET_MCP_ELEMENTS"] = str(ws)       # an installed collection, made of links

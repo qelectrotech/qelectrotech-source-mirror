@@ -958,6 +958,11 @@ function qetMcpEdit(table, operations, output)
 			find.forEach(function(f) {
 				args.push(f(args));
 			});
+			// -1 is the project's own defaults: a folio that is not there
+			// must not mean those
+			if (name === 'set_conductor_default' && args[0] === -1 &&
+					typeof op.folio === 'string')
+				args[0] = -2;
 			if (plan) args.push(plan);
 			if (one_wire) {
 				args.splice(1, 2, wire || wireOn(args[0], args[1], args[2]));

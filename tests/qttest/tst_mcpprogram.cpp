@@ -216,6 +216,14 @@ class tst_mcpprogram : public QObject
 			QVERIFY(a["hint"].toString().contains("operation 1"));
 			QVERIFY(a["output_exists"].toBool());
 
+			// -1 is the project's defaults: a folio that is not there is not
+			a = edit("default.qet",
+					{QJsonObject{{"op", "set_conductor_default"},
+							{"folio", "{00000000-0000-0000-0000-000000000001}"},
+							{"property", "num"}, {"value", "X"}}});
+			QCOMPARE(a["ok"].toBool(true), false);
+			QCOMPARE(a["operations"].toArray().size(), 1);
+
 			a = call("qet_layout_check", {{"project", "drawn.qet"}});
 			QVERIFY2(a["ok"].toBool(), qPrintable(a["hint"].toString()));
 			QCOMPARE(std::as_const(a)["summary"]["folios"].toInt(), 4);
