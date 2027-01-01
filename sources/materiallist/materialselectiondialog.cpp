@@ -1421,6 +1421,22 @@ bool MaterialSelectionDialog::selectRecord(const MaterialRecord &record)
 	return selectSourceRow(target_row);
 }
 
+/**
+	Select the entry just written, showing all of them when the search, the
+	filter or the list chosen hides it
+*/
+void MaterialSelectionDialog::showRecord(const MaterialRecord &record)
+{
+	if (selectRecord(record)) {
+		return;
+	}
+	ui->m_search_edit->clear();
+	ui->m_filter_field_combo->setCurrentIndex(0);
+	m_accessories_check->setChecked(false);
+	ui->m_list_combo->setCurrentIndex(0);
+	selectRecord(record);
+}
+
 void MaterialSelectionDialog::accept()
 {
 	if (m_edit_mode != EditMode::View) {
@@ -1521,13 +1537,7 @@ void MaterialSelectionDialog::on_m_save_entry_btn_clicked()
 	setEditMode(EditMode::View);
 	reload();
 
-	if (!selectRecord(record))
-	{
-		ui->m_search_edit->clear();
-		ui->m_filter_field_combo->setCurrentIndex(0);
-		m_accessories_check->setChecked(false);
-		selectRecord(record);
-	}
+	showRecord(record);
 	populateDetails(selectedRecord());
 }
 
@@ -1872,7 +1882,7 @@ void MaterialSelectionDialog::on_m_duplicate_entry_btn_clicked()
 	}
 
 	reload();
-	selectRecord(copy);
+	showRecord(copy);
 }
 
 void MaterialSelectionDialog::on_m_remove_entry_btn_clicked()

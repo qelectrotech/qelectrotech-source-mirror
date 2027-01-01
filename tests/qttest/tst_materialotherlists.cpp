@@ -46,6 +46,7 @@ class tst_materialotherlists : public QObject
 		void stampFollowsEveryList();
 		void windowNeverWritesToOtherLists();
 		void windowShowsOneList();
+		void copyIsShown();
 		void copyKeepsColumnsOfTheOtherList();
 		void editKeepsColumnsOfTheOtherList();
 		void cablesOfOtherLists();
@@ -278,6 +279,21 @@ void tst_materialotherlists::windowShowsOneList()
 	lists->setCurrentIndex(0);
 	QVERIFY(select(tree, QStringLiteral("My relay")));
 	QVERIFY(select(tree, QStringLiteral("Flow meter")));
+}
+
+	/// A part copied to the own list shows, whichever list was looked at
+void tst_materialotherlists::copyIsShown()
+{
+	MaterialList::setOtherLists({{m_library, QStringLiteral("Library"), true}});
+	MaterialSelectionDialog dialog(m_own);
+	auto *tree = dialog.findChild<QTreeWidget *>(QStringLiteral("m_tree_widget"));
+	auto *lists = dialog.findChild<QComboBox *>(QStringLiteral("m_list_combo"));
+	lists->setCurrentIndex(lists->findText(QStringLiteral("Library")));
+	QVERIFY(select(tree, QStringLiteral("Flow meter")));
+	dialog.findChild<QPushButton *>(QStringLiteral("m_duplicate_entry_btn"))->click();
+	QCOMPARE(dialog.selectedRecord().value(QStringLiteral("description")),
+			 QStringLiteral("Flow meter"));
+	QVERIFY(dialog.selectedRecord().other_list.isEmpty());
 }
 
 void tst_materialotherlists::copyKeepsColumnsOfTheOtherList()

@@ -110,6 +110,7 @@ class MaterialSelectionDialog : public QDialog
 		QList<int> selectedSourceRows() const;
 		bool selectSourceRow(int target_row);
 		bool selectRecord(const MaterialRecord &record);
+		void showRecord(const MaterialRecord &record);
 		void updateButtons();
 		void placeSelected();
 		void updateCount(int visible_count);
