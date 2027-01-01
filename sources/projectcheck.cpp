@@ -789,6 +789,8 @@ ProjectCheck::Result ProjectCheck::deviceTypes(QETProject *project)
 			//: %3 the device type of that part, %4 the one the device has
 			finding.text = tr("%1: part %2 has the device type %3, the device has %4")
 						   .arg(device.designation, number, types.first(), device.typeName);
+				//Another finding of the same symbol may be accepted alone
+			finding.ids << QStringLiteral("part:") + number;
 			finding.places << itemPlace(project, symbol.data(), device.designation);
 			result.findings << finding;
 		}

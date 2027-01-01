@@ -271,6 +271,8 @@ ProjectCheck::Result TitleBlockCheck::sameNumbers(QETProject *project)
 								   nullptr, int(same.size()))
 						.arg(key.second, key.first);
 		finding.count = int(same.size());
+			//Not the text, which counts them: one folio less is not news
+		finding.what << QStringLiteral("number:") + key.second;
 		finding.ids << QStringLiteral("plant:") + key.first
 					<< QStringLiteral("number:") + key.second;
 		for (Diagram *diagram : same) {

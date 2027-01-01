@@ -334,6 +334,36 @@ private slots:
 		QetSettings::setCheckFolioNumbers(false);
 	}
 
+		/// One of three folios renumbered: the two left are no news
+	void fewerFoliosOfANumberAreNoNews()
+	{
+		QetSettings::setCheckFolioNumbers(true);
+		QETProject project;
+		QList<Diagram *> folios;
+		for (int i = 0 ; i < 3 ; ++i)
+			folios << folio(project, QString(), QString());
+		for (Diagram *one : std::as_const(folios)) {
+			TitleBlockProperties properties = one->border_and_titleblock.exportTitleBlock();
+			properties.folio = QStringLiteral("5");
+			one->border_and_titleblock.importTitleBlock(properties);
+		}
+		const auto same = ProjectCheck::run(&project, Kind::FolioNumbers).findings;
+		QCOMPARE(same.size(), 1);
+		QCOMPARE(same.first().count, 3);
+		LiveCheck check(&project);
+		check.setQuietTime(10);
+		check.setActive(true);
+		QTRY_VERIFY(check.isReady());
+		const TitleBlockProperties before = folios.last()->border_and_titleblock.exportTitleBlock();
+		TitleBlockProperties after = before;
+		after.folio = QStringLiteral("6");
+		project.undoStack()->push(new ChangeTitleBlockCommand(folios.last(), before, after));
+		QTest::qWait(300);
+		const auto news = check.news().size();
+		QetSettings::setCheckFolioNumbers(false);
+		QCOMPARE(news, 0);
+	}
+
 		/// The Check panel opens the folio itself
 	void aFolioIsShown()
 	{
