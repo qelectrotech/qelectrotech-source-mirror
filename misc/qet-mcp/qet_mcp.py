@@ -3216,7 +3216,13 @@ def _index_collection(root: Path) -> list:
     rebuilt when that changes too.
     """
     key = str(root.resolve())
-    sig = _collection_signature(root)
+    # A link in a folder can lead out of the workspace. An installed
+    # collection may be made of links: those are followed.
+    allowed = workspace_roots()
+    if _within_workspace(root.resolve(), _collection_roots()):
+        allowed = []
+    # an index made with other folders allowed may hold what is not allowed now
+    sig = (*_collection_signature(root), "|".join(sorted(map(str, allowed))))
     prefix = _collection_prefix(root)
     cached = _ELEMENT_INDEX.get(key)
     if cached and cached["sig"] == sig and cached["prefix"] == prefix:
@@ -3227,11 +3233,6 @@ def _index_collection(root: Path) -> list:
         return items
 
     items = []
-    # A link in a folder can lead out of the workspace. An installed
-    # collection may be made of links: those are followed.
-    allowed = workspace_roots()
-    if _within_workspace(root.resolve(), _collection_roots()):
-        allowed = []
     for f in sorted(root.rglob("*.elmt")):
         if _leads_out(f, root, allowed):
             continue
@@ -5858,6 +5859,11 @@ def tool_fluidsim_import(binary: str, circuit: str, output: str,
     src = Path(circuit).expanduser()
     if not (src.is_file() or src.is_dir()):
         raise ValueError(f"no such circuit or folder: {src}")
+    if src.is_dir():
+        # the import takes every circuit of a folder, and follows links
+        for f in sorted(src.glob("*.circ")):
+            if _leads_out(f, src, workspace_roots()):
+                raise ValueError(f"{f} is a link that leads out of the workspace")
     out = Path(output).expanduser()
     if out.suffix.lower() != ".qet":
         raise ValueError("output must end in .qet")

@@ -236,6 +236,7 @@ bool isWithin(const QString &path, const QStringList &roots)
 #endif
 	if (path.isEmpty()) return false;
 	for (const QString &root : roots) {
+		if (root.isEmpty()) continue; // a folder that cannot be resolved
 		if (!path.compare(root, cs)) return true;
 		const QString folder = root.endsWith(QLatin1Char('/'))
 									   ? root

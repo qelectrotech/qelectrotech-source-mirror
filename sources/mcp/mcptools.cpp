@@ -36,14 +36,17 @@ constexpr int kIconMaxKb = 64;
 constexpr int kScriptLogKept = 400000;
 constexpr int kLogLinesKept = 60;
 
-/// A link in an allowed folder can lead out of the workspace
-bool leadsOut(const QString &file)
+} // namespace
+
+bool McpCommon::leadsOut(const QString &file)
 {
 	return !McpWorkspace::isUnlimited() &&
 		   !McpWorkspace::isWithin(
 				   McpWorkspace::resolve(file), McpWorkspace::roots());
 }
 
+namespace
+{
 QString textOf(const QString &path)
 {
 	QFile file(path);
@@ -388,12 +391,8 @@ QJsonObject McpServer::otherTool(const QString &name, const Json &arguments)
 		return difference(document(arguments["before"].toString()),
 				document(arguments["after"].toString()));
 	if (name == QLatin1String("qet_scan"))
-		return McpProject::scan(arguments, [this](const QString &file) {
-			if (leadsOut(file))
-				throw Failure{QStringLiteral(
-						"a link that leads out of the workspace")};
-			return document(file);
-		});
+		return McpProject::scan(arguments, leadsOut,
+				[this](const QString &file) { return document(file); });
 	if (name == QLatin1String("qet_edit")) return edit(arguments);
 	if (name == QLatin1String("qet_project_new")) return newProject(arguments);
 	if (name == QLatin1String("qet_element_build"))

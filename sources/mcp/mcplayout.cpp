@@ -12,10 +12,12 @@
 #include <QFileInfo>
 #ifdef QET_HAS_SCRIPTING
 #include <QJSEngine>
+#include <QSemaphore>
 #endif
 
 #include <algorithm>
 #include <cmath>
+#include <thread>
 #include <tuple>
 
 using Json = QJsonObject;
@@ -164,6 +166,21 @@ void dropUnsplitRows(Json &answer, const QJsonArray &rows)
 }
 } // namespace
 
+#ifdef QET_HAS_SCRIPTING
+QJSValue McpCommon::evaluateWithin(
+		QJSEngine &engine, const QString &source, int ms)
+{
+	QSemaphore done;
+	std::thread watch([&] {
+		if (!done.tryAcquire(1, ms)) engine.setInterrupted(true);
+	});
+	const QJSValue value = engine.evaluate(source);
+	done.release();
+	watch.join();
+	return value;
+}
+#endif
+
 /// Reads the folios and applies the rules to them; no fix is tried
 QJsonObject McpServer::scoreLayout(
 		const QString &project, const Json &arguments, int limit)
@@ -211,13 +228,20 @@ QJsonObject McpServer::scoreLayout(
 							{"style", arguments["style"].toString("auto")},
 							{"limit", limit}})
 							.toJson(QJsonDocument::Compact)));
-	const QJSValue answer = engine.evaluate(
+	const int seconds = timeoutOf(arguments);
+	const QJSValue answer = evaluateWithin(engine,
 			QString::fromUtf8(rules.readAll()) +
-			QStringLiteral(
-					"var i = JSON.parse(input), l = qetMcpLayout(i.layout);\n"
-					"JSON.stringify(l.answer(i.folios.map(function (f) {\n"
-					"	return l.folio(f, i.shift);\n"
-					"}), i.style, i.limit));\n"));
+					QStringLiteral("var i = JSON.parse(input), l = "
+								   "qetMcpLayout(i.layout);\n"
+								   "JSON.stringify(l.answer(i.folios.map("
+								   "function (f) {\n"
+								   "	return l.folio(f, i.shift);\n"
+								   "}), i.style, i.limit));\n"),
+			seconds * 1000);
+	if (engine.isInterrupted())
+		return {{"ok", false}, {"timed_out", true}, {"timeout_s", seconds},
+				{"hint", "the layout check took too long: give \"folio\" to "
+						 "check one folio, or raise \"timeout\""}};
 	if (answer.isError())
 		throw Failure{QStringLiteral("the layout check failed: ") +
 					  answer.toString()};

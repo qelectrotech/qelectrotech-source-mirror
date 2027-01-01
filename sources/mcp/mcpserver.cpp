@@ -707,8 +707,9 @@ QStringList McpServer::collectionRoots() const
 {
 	QStringList roots =
 			McpWorkspace::foldersFromEnvironment("QET_MCP_ELEMENTS");
-	if (!m_options.collection.isEmpty())
-		roots << McpWorkspace::resolve(m_options.collection);
+	const QString installed = McpWorkspace::resolve(m_options.collection);
+	if (!m_options.collection.isEmpty() && !installed.isEmpty())
+		roots << installed;
 	return roots;
 }
 

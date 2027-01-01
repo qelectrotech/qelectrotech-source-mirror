@@ -16,6 +16,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -482,12 +483,12 @@ class WithQElectroTech(unittest.TestCase):
 
     def test_wires_through_symbols_are_found(self):
         """Without them no wire is led around a symbol, and nothing says so"""
-        sys.path.insert(0, str(fi.MCP))
-        import qet_mcp
-        os.environ["QET_ENABLE_SCRIPTING"] = "1"
+        with mock.patch.object(sys, "path", [str(fi.MCP), *sys.path]):
+            import qet_mcp
         source = HERE.parent.parent
-        found = fi.wires_through_symbols(
-            qet_mcp, QET_BINARY, source / "examples" / "Easysolar-16Sbattery.qet", source / "elements")
+        with mock.patch.dict(os.environ, {"QET_ENABLE_SCRIPTING": "1"}):
+            found = fi.wires_through_symbols(
+                qet_mcp, QET_BINARY, source / "examples" / "Easysolar-16Sbattery.qet", source / "elements")
         self.assertGreater(len(found), 0)
         self.assertTrue(all(0 < len(ends) <= 2 for ends in found))
 

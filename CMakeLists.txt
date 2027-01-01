@@ -227,7 +227,9 @@ if(EMSCRIPTEN)
         ${QET_DIR}/sources/utils/macosxopenevent.cpp
         ${QET_DIR}/sources/utils/macosxopenevent.h)
 endif()
+set(QET_MCP_RES ${QET_DIR}/sources/mcp/mcp.qrc)
 if(DEFINED QT_FEATURE_process AND NOT QT_FEATURE_process)
+    set(QET_MCP_RES)
     # No QProcess in this Qt (WebAssembly): the imports that run a Python
     # program are left out, and their File menu entries with them, and
     # the MCP server, which starts a second QElectroTech.
@@ -260,7 +262,7 @@ add_library(
     ${QET_SRC_FILES}
     ${QET_DIR}/qelectrotech.qrc
     ${QET_DIR}/ico/icon-themes.qrc
-    ${QET_DIR}/sources/mcp/mcp.qrc
+    ${QET_MCP_RES}
 )
 # The definitions above are set for this whole directory; a test target
 # lives in tests/ and gets them from here, through the library.

@@ -9835,11 +9835,28 @@ class TestLinksThatLeadOut(unittest.TestCase):
                 self.assertEqual((scan["total"], len(scan["unreadable"])), (0, 2))
                 self.assertEqual(m.tool_element_search(str(ws))["indexed"], 0)
             m._ELEMENT_INDEX.clear()
-            env["QET_MCP_ELEMENTS"] = str(ws)       # an installed collection, made of links
-            env["QET_MCP_CACHE_DIR"] = str(Path(d, "cache2"))
-            with mock.patch.dict(os.environ, env):
+            wide = dict(env, QET_MCP_ELEMENTS=str(ws))   # an installed collection, made of links
+            with mock.patch.dict(os.environ, wide):
                 self.assertEqual(m.tool_element_search(str(ws))["indexed"], 1)
+            with mock.patch.dict(os.environ, env):   # not from the index kept in memory,
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 0)
+            with mock.patch.dict(os.environ, wide):
+                m.tool_element_search(str(ws))
             m._ELEMENT_INDEX.clear()
+            with mock.patch.dict(os.environ, env):   # nor from the one on disk
+                self.assertEqual(m.tool_element_search(str(ws))["indexed"], 0)
+            m._ELEMENT_INDEX.clear()
+
+    def test_fluidsim_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            ws, other = Path(d, "ws").resolve(), Path(d, "other.circ").resolve()
+            ws.mkdir()
+            other.write_bytes(b"")
+            (ws / "x.circ").symlink_to(other)
+            with mock.patch.dict(os.environ, {"QET_MCP_WORKSPACE": str(ws), "QET_ENABLE_SCRIPTING": "1",
+                                              "QET_MCP_ALLOW_ANY_PATH": ""}):
+                with self.assertRaisesRegex(ValueError, "leads out"):
+                    m.tool_fluidsim_import("/no/qet", str(ws), str(ws / "o.qet"))
 
 
 class TestKeepTail(unittest.TestCase):

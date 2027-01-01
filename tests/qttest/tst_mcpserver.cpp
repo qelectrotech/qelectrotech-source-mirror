@@ -4,6 +4,7 @@
 
 	SPDX-License-Identifier: GPL-2.0-or-later
 */
+#include "mcp/mcpcommon.h"
 #include "mcp/mcpserver.h"
 #include "mcp/mcpworker.h"
 #include "mcp/mcpworkspace.h"
@@ -816,6 +817,20 @@ JSON.parse(cases).map(function (c, i) {
 								 folder }}))["non_empty"]
 							 .toInt(),
 					1);
+			// A refused one takes no place of those that may be unpacked
+			QVERIFY(QFile::link(m_ws + "-other/out.qet", folder + "/a.qetz"));
+			write(folder + "/b.qetz", "not a zip");
+			const QJsonObject few = answer(call(
+					s, "qet_scan", {{"directory", folder}, {"max_qetz", 1}}));
+			QVERIFY(!few.contains("skipped_qetz"));
+
+			// Nor is a circuit in a folder of them imported
+			write(m_ws + "-other/x.circ", "");
+			QVERIFY(QFile::link(m_ws + "-other/x.circ", folder + "/x.circ"));
+			QVERIFY(text(call(s, "qet_fluidsim_import",
+								 {{"circuit", folder},
+										 {"output", m_ws + "/fluid.qet"}}))
+							.contains("leads out"));
 
 			// Symbols too, except in an installed collection
 			const QByteArray symbol =
@@ -835,6 +850,28 @@ JSON.parse(cases).map(function (c, i) {
 								 folder }}))["indexed"]
 							 .toInt(-1),
 					1);
+		}
+#endif
+
+		/// A collection that cannot be resolved allows nothing
+		void noFolderIsNotEveryFolder()
+		{
+			QVERIFY(!McpWorkspace::isWithin("/etc/passwd", {QString()}));
+			QVERIFY(!McpWorkspace::isWithin("//server/share", {QString()}));
+			QVERIFY(McpWorkspace::isWithin("/a/b", {QString(), "/a"}));
+		}
+
+#ifdef QET_HAS_SCRIPTING
+		/// The layout rules run in the server itself: they end in time
+		void evaluateWithin()
+		{
+			QJSEngine quick;
+			QCOMPARE(McpCommon::evaluateWithin(quick, "6 * 7", 60000).toInt(),
+					42);
+			QVERIFY(!quick.isInterrupted());
+			QJSEngine endless;
+			McpCommon::evaluateWithin(endless, "for (;;) ;", 100);
+			QVERIFY(endless.isInterrupted());
 		}
 #endif
 

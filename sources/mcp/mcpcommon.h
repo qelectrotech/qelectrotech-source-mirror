@@ -10,6 +10,11 @@
 #include <QJsonObject>
 #include <QString>
 
+#ifdef QET_HAS_SCRIPTING
+#include <QJSValue>
+class QJSEngine;
+#endif
+
 /// What the parts of the MCP server share
 namespace McpCommon
 {
@@ -31,6 +36,14 @@ QString recordingsFolder(const QJsonObject &info);
 
 /// The seconds a call may take
 int timeoutOf(const QJsonObject &arguments, int fallback = kAnswerTimeoutS);
+
+/// True if @p file is a link, or in one, that leads out of the workspace
+bool leadsOut(const QString &file);
+
+#ifdef QET_HAS_SCRIPTING
+/// What @p source gives; stopped, and @p engine interrupted, after @p ms
+QJSValue evaluateWithin(QJSEngine &engine, const QString &source, int ms);
+#endif
 
 /// @p value as a script writes it
 QString quoted(const QJsonValue &value);

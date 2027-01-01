@@ -49,8 +49,10 @@ QJsonObject conductors(const QDomElement &root, const QJsonObject &arguments);
 QJsonObject diff(const QDomElement &before, const QDomElement &after);
 QJsonObject elementInfo(const QDomElement &root, const QString &path);
 
-/// @p open gives the document of one project, or throws McpFailure
+/// @p open gives the document of one project, or throws McpFailure; a
+/// project that @p leads_out of the workspace is not opened
 QJsonObject scan(const QJsonObject &arguments,
+		const std::function<bool(const QString &)> &leads_out,
 		const std::function<QDomDocument(const QString &)> &open);
 } // namespace McpProject
 
