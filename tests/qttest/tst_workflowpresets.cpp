@@ -468,10 +468,21 @@ private slots:
 		WorkflowPresets::use(Kind::PartsDriven);
 		QCOMPARE(QetSettings::splitWireNumbers(), Split::FirstKeeps);
 		QVERIFY(QetSettings::askLabelAndPartForRow());
+		QetSettings::setAskUnknownPart(false);
+		WorkflowPresets::use(Kind::PartsDriven);
 		WorkflowPresets::use(Kind::FreeDrawing);
+		QCOMPARE(QetSettings::splitWireNumbers(), Split::Ask);
+		QVERIFY(AutoConnect::dragPlacesWithAutoConductor());
+		QVERIFY(!QetSettings::askLabelAndPartForRow());
+
+		QetSettings::setSplitWireNumbers(Split::Keep);
+		AutoConnect::setDragPlacesWithAutoConductor(false);
+		WorkflowPresets::use(Kind::PartsDriven);
+		QVERIFY(AutoConnect::dragPlacesWithAutoConductor());
+		QetSettings::setAskUnknownPart(false);
+		WorkflowPresets::use(Kind::Structured);
 		QCOMPARE(QetSettings::splitWireNumbers(), Split::Keep);
 		QVERIFY(!AutoConnect::dragPlacesWithAutoConductor());
-		QVERIFY(!QetSettings::askLabelAndPartForRow());
 	}
 
 	void theWindow()
