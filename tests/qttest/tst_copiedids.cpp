@@ -414,9 +414,10 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			/// counted up together, whatever else is there
 		void mixedNetsAreNumbered_data()
 		{
-			QTest::addColumn<QStringList>("texts"); // "!" before it: frozen
+			QTest::addColumn<QStringList>("texts"); // "!" before it: frozen, "=": by formula
 			QTest::addColumn<QStringList>("copied");
 			QTest::newRow("name and number") << QStringList({"L1", "1"}) << QStringList({"2", "L1"});
+			QTest::newRow("name by formula and number") << QStringList({"=L1", "1"}) << QStringList({"2", "L1"});
 			QTest::newRow("frozen name") << QStringList({"!L1", "1"}) << QStringList({"2", "L1"});
 			QTest::newRow("name, number, none") << QStringList({"L1", "1", ""}) << QStringList({"2", "2", "L1"});
 			QTest::newRow("name, number, frozen none") << QStringList({"L1", "!1", "!"}) << QStringList({"", "2", "L1"});
@@ -443,6 +444,10 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 				QString text = texts.at(properties.text.mid(2).toInt());
 				const bool frozen = text.startsWith(QLatin1Char('!'));
 				if (frozen) text.remove(0, 1);
+				if (text.startsWith(QLatin1Char('='))) {
+					text.remove(0, 1);
+					properties.m_formula = text;
+				}
 				properties.text = text;
 				conductor->setProperties(properties);
 				conductor->setFreezeLabel(frozen);

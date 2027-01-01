@@ -97,6 +97,7 @@ namespace
 				kept.insert(other, other->properties());
 				ConductorProperties properties = other->properties();
 				properties.text.clear();
+				properties.m_formula.clear();
 				other->setProperties(properties);
 				if (!other->isFreezeLabel()) continue;
 				frozen << other;
