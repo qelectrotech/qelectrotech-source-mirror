@@ -380,13 +380,21 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			wire(row.at(1), row.at(2), QStringLiteral("1"));
 			wire(row.at(3), row.at(4), QStringLiteral("25.01"));
 			source->conductors().first()->setFreezeLabel(true);
+				//One wire of a net left without the number of the net
+			QList<Element *> net;
+			for (int i = 0 ; i < 3 ; ++i)
+				net << symbol(source, QStringLiteral("terminal"), QStringLiteral("X2:%1").arg(i + 1), {100.0 * i, 300});
+			wire(net.at(0), net.at(1), QStringLiteral("2"));
+			wire(net.at(1), net.at(2), QString());
+			for (Conductor *conductor : source->conductors())
+				if (conductor->properties().text.isEmpty()) conductor->setFreezeLabel(true);
 			WireNumberPattern::setSettings(m_project, WireNumberPattern::oneCount());
 			const Diagram *copy = duplicated(source);
 			QVERIFY(copy);
-			QCOMPARE(numbers(copy->conductors()), QStringList({"3", "3", "4"}));
+			QCOMPARE(numbers(copy->conductors()), QStringList({"", "4", "4", "5", "6"}));
 			int frozen = 0;
 			for (const Conductor *conductor : copy->conductors()) frozen += conductor->isFreezeLabel();
-			QCOMPARE(frozen, 1);
+			QCOMPARE(frozen, 2);
 		}
 
 			/// A spare terminal is on no folio; its number is taken

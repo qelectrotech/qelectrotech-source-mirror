@@ -80,10 +80,25 @@ namespace
 			frozen << wire;
 			wire->setFreezeLabel(false);
 		}
+			//Nor does a wire frozen without one keep its net from getting
+			//a number: that wire alone goes without
+		QSet<Conductor *> bare;
+		for (Conductor *wire : std::as_const(wires)) {
+			for (Conductor *other : wire->relatedPotentialConductors(true)) {
+				const QString text = other->properties().text.trimmed();
+				if (!other->isFreezeLabel() || other->diagram() != folio
+					|| !(text.isEmpty() || text == QLatin1String("_")))
+					continue;
+				bare << other;
+				frozen << other;
+				other->setFreezeLabel(false);
+			}
+		}
 		const auto plan = WireNumberPattern::plan(folio->project(), pattern, wires);
 		for (Conductor *wire : std::as_const(frozen)) wire->setFreezeLabel(true);
 		for (const auto &change : plan.changes) {
 			for (Conductor *wire : change.wires) {
+				if (bare.contains(wire)) continue;
 				ConductorProperties properties = wire->properties();
 				properties.text = change.new_text;
 				properties.m_formula.clear();
