@@ -1659,18 +1659,6 @@ namespace {
 		return named(e, re) || e->location().toString().contains(QLatin1String("_thermal_relays/"));
 	}
 
-		/// a circuit-breaker made for one motor, with a lever: by its
-		/// name, or its adjustable current ("2.2-3.2 A")
-	bool isMotorBreaker(Element *e)
-	{
-		static const QRegularExpression name(QStringLiteral(
-			"motorschutz|disjoncteur[ _]moteur|motor[ _-](circuit|protect)|salvamotor|guardamotor"),
-			QRegularExpression::CaseInsensitiveOption);
-		static const QRegularExpression range(QStringLiteral(
-			"\\d\\s*(-|–|\\.{2,3}|…|÷)\\s*\\d+([.,]\\d+)?\\s*A\\b"));
-		return named(e, name) || describedOf(e).contains(name) || describedOf(e).contains(range);
-	}
-
 		/// a circuit-breaker, whatever else its name says ("disjoncteur
 		/// sectionneur"). Names are read in the language of the program
 	bool isBreaker(Element *e)
@@ -1836,16 +1824,6 @@ namespace {
 				if (switched) return devices(near, Protection).size() <= 1 ? Present : Unknown;
 				if (alone(near, motor)) return Neutral;
 				return is_protected && !stopped(near, motor) ? Missing : Unknown;
-			}
-
-				/// the motor circuit-breaker which feeds @p motor alone, if any
-			Element *motorBreaker(int net, const QSet<Element *> &motor) const
-			{
-				const QSet<int> near = flood({net}, {Contactor, Hand, Protection});
-				if (!supplied(near) && onlyMotor(near, motor))
-					for (Element *e : devices(near, Protection))
-						if (isMotorBreaker(e)) return e;
-				return nullptr;
 			}
 
 				/// what the terminals of a motor say together: one phase is
@@ -2107,12 +2085,10 @@ ProjectCheck::Result CircuitCheck::motors(QETProject *project)
 	for (const QList<Element *> &motor : std::as_const(motors)) {
 		const QSet<Element *> symbols(motor.cbegin(), motor.cend());
 		QList<MotorFeed::State> protections, controls;
-		Element *breaker = nullptr;
 		for (Element *e : motor)
 			for (int net : feed.supplyOf(e)) {
 				protections << feed.protection(net, symbols);
 				controls << feed.control(net, symbols, protections.last() == MotorFeed::Present);
-				if (!breaker) breaker = feed.motorBreaker(net, symbols);
 			}
 		if (protections.isEmpty()) continue;
 		const auto protection = MotorFeed::together(protections);
@@ -2130,16 +2106,12 @@ ProjectCheck::Result CircuitCheck::motors(QETProject *project)
 			result.findings << finding(project, "motor-protection",
 				//: %1 is a motor
 				ProjectCheck::tr("%1: no fuse or circuit-breaker in front").arg(name), motor);
-		else if (control == MotorFeed::Missing && breaker) {
-			result.findings << finding(project, "motor-breaker-only",
-				//: %1 is a motor, %2 its motor circuit-breaker
-				ProjectCheck::tr("%1: protected by %2, but no contactor, drive or switch of its own in front")
-					.arg(name, shownOf(breaker)), motor);
-			result.findings.last().severity = ProjectCheck::Severity::Notice;
-		} else if (control == MotorFeed::Missing)
+		else if (control == MotorFeed::Missing) {
 			result.findings << finding(project, "motor-control",
 				//: %1 is a motor
 				ProjectCheck::tr("%1: no contactor, drive or switch of its own in front").arg(name), motor);
+			result.findings.last().severity = ProjectCheck::Severity::Notice;
+		}
 		else if (protection == MotorFeed::Unknown || control == MotorFeed::Unknown)
 			++not_followed;
 	}

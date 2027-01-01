@@ -1121,7 +1121,6 @@ class tst_circuitcheck : public QObject
 			const QString both = QStringLiteral("-M1: no protective device and no contactor or drive in front");
 			const QString protection = QStringLiteral("-M1: no fuse or circuit-breaker in front");
 			const QString control = QStringLiteral("-M1: no contactor, drive or switch of its own in front");
-			const QString breaker = QStringLiteral("-M1: protected by -A1, but no contactor, drive or switch of its own in front");
 			const auto row = [](const char *name, const char *supply, const QStringList &chain, bool bus,
 								const QString &expected, int unchecked) {
 				QTest::newRow(name) << QString::fromLatin1(supply) << chain << bus << expected << unchecked;
@@ -1139,7 +1138,8 @@ class tst_circuitcheck : public QObject
 			row("disconnector is no protection", "source", {"disconnector", "contactor"}, false, protection, 0);
 			row("switch of its own", "source", {"breaker", "disconnector"}, false, QString(), 0);
 			row("main switch of several", "source", {"disconnector", "bus", "breaker"}, true, control, 0);
-			row("motor circuit-breaker", "source", {"motorbreaker"}, true, breaker, 0);
+			row("motor circuit-breaker", "source", {"motorbreaker"}, true, control, 0);
+			row("fuse only", "source", {"fuse3"}, true, control, 0);
 			row("motor circuit-breaker and contactor", "source", {"motorbreaker", "contactor"}, true, QString(), 0);
 			row("motor circuit-breaker and switch", "source", {"motorbreaker", "disconnector"}, true, QString(), 0);
 			row("drive", "source", {"breaker", "drive"}, false, QString(), 0);
@@ -1291,10 +1291,10 @@ class tst_circuitcheck : public QObject
 			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::MotorCircuits);
 			QCOMPARE(texts(result), expected.isEmpty() ? QStringList() : QStringList{expected});
 			QCOMPARE(result.unchecked.size(), unchecked ? 1 : 0);
-				// behind a motor circuit-breaker it is only a notice
+				// a protected motor with nothing to switch it is only a notice
 			if (!result.findings.isEmpty())
 				QCOMPARE(result.findings.first().severity.value_or(ProjectCheck::severity(result.kind)),
-						 expected.contains(QStringLiteral("protected by"))
+						 expected.contains(QStringLiteral(": no contactor"))
 							 ? ProjectCheck::Severity::Notice : ProjectCheck::Severity::Error);
 			if (unchecked)
 				QVERIFY2(result.unchecked.first().startsWith(QStringLiteral("%1 motor").arg(unchecked)),
