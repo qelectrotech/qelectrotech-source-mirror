@@ -47,6 +47,7 @@ class tst_materialotherlists : public QObject
 		void windowNeverWritesToOtherLists();
 		void windowShowsOneList();
 		void copyKeepsColumnsOfTheOtherList();
+		void editKeepsColumnsOfTheOtherList();
 		void cablesOfOtherLists();
 		void preferencesPage();
 
@@ -292,6 +293,21 @@ void tst_materialotherlists::copyKeepsColumnsOfTheOtherList()
 	QCOMPARE(own.records.last().value(QStringLiteral("terminals")), QStringLiteral("M12"));
 	QCOMPARE(own.records.first().value(QStringLiteral("description")),
 			 QStringLiteral("My contactor"));
+}
+
+	/// The window shows the columns of every list: what is typed in one the
+	/// own list lacks is saved
+void tst_materialotherlists::editKeepsColumnsOfTheOtherList()
+{
+	MaterialListData own;
+	QVERIFY(MaterialList::load(m_own, &own));
+	const MaterialRecord before = own.records.first();
+	MaterialRecord after = before;
+	after.setValue(QStringLiteral("terminals"), QStringLiteral("screw"));
+	QVERIFY(MaterialList::updateRecord(m_own, 0, before, after));
+	QVERIFY(MaterialList::load(m_own, &own));
+	QCOMPARE(own.records.first().value(QStringLiteral("terminals")),
+			 QStringLiteral("screw"));
 }
 
 void tst_materialotherlists::cablesOfOtherLists()

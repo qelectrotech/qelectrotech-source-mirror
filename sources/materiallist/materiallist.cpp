@@ -1412,6 +1412,13 @@ bool MaterialList::updateRecord(const QString &path, int row,
 			data.columns.append(col);
 		}
 	}
+		//A column of another list, filled in for this part
+	for (auto it = replacement.values.cbegin(); it != replacement.values.cend(); ++it)
+	{
+		if (!data.columns.contains(it.key()) && !it.value().isEmpty()) {
+			data.columns.append(it.key());
+		}
+	}
 	data.records[target_row] = replacement;
 	return writeFile(path, data, error);
 }
