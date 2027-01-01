@@ -12,6 +12,7 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QProcess>
+#include <QMap>
 #include <QStringList>
 #include <QTemporaryDir>
 
@@ -75,8 +76,11 @@ class McpServer
 				const QString &elements_dir, int timeout_s,
 				bool may_retry = true);
 		void stopWorker();
-		bool prepareHome(
-				const QString &home, const QString &elements_dir) const;
+		/// Folder of each element collection, by scheme
+		using Collections = QMap<QString, QString>;
+		static Collections collections(const QString &elements_dir);
+		static bool prepareHome(
+				const QString &home, const Collections &folders);
 		QProcessEnvironment childEnvironment(const QString &home) const;
 
 		Options m_options;
@@ -85,7 +89,7 @@ class McpServer
 		QJsonArray m_tools; ///< the ones this server has
 		std::unique_ptr<QProcess> m_worker;
 		std::unique_ptr<QTemporaryDir> m_worker_home;
-		QString m_worker_elements;
+		Collections m_worker_collections;
 };
 
 #endif // MCPSERVER_H

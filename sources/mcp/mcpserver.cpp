@@ -36,6 +36,7 @@ const QLatin1String kMeta("io.modelcontextprotocol/");
 constexpr int kModernTtlMs = 3600000; // the tools never change while it runs
 
 constexpr int kAnswerTimeoutS = 180;
+constexpr int kLongestTimeoutS = 24 * 60 * 60;
 constexpr int kStartTimeoutMs = 30000;
 constexpr int kMessagesKept = 4000;
 
@@ -617,19 +618,11 @@ QProcessEnvironment McpServer::childEnvironment(const QString &home) const
 	return env;
 }
 
-/// The settings a started QElectroTech reads: where the collections are
-bool McpServer::prepareHome(
-		const QString &home, const QString &elements_dir) const
+/// The settings a started QElectroTech is given: where the collections are
+McpServer::Collections McpServer::collections(const QString &elements_dir)
 {
-	const QString folder = home + QStringLiteral("/.config/QElectroTech");
-	if (home.isEmpty() || !QDir().mkpath(folder) ||
-			!QDir().mkpath(home + QStringLiteral("/.local/share")))
-		return false;
-	QSettings settings(
-			folder + QStringLiteral("/QElectroTech.ini"), QSettings::IniFormat);
-	settings.beginGroup(QStringLiteral("elements-collections"));
-	if (!elements_dir.isEmpty())
-		settings.setValue("common-collection-path", elements_dir);
+	Collections found;
+	if (!elements_dir.isEmpty()) found["common"] = elements_dir;
 	// The home folder above hides the user's own collection (#1450)
 	const Json folders = assistantInfo()["folders"].toObject();
 	for (const char *scheme : {"custom", "company"}) {
@@ -640,9 +633,22 @@ bool McpServer::prepareHome(
 											 .constData())
 						.trimmed();
 		if (path.isEmpty()) path = folders["elements_" + name].toString();
-		if (QFileInfo(path).isDir())
-			settings.setValue(name + "-collection-path", path);
+		if (QFileInfo(path).isDir()) found[name] = path;
 	}
+	return found;
+}
+
+bool McpServer::prepareHome(const QString &home, const Collections &folders)
+{
+	const QString folder = home + QStringLiteral("/.config/QElectroTech");
+	if (home.isEmpty() || !QDir().mkpath(folder) ||
+			!QDir().mkpath(home + QStringLiteral("/.local/share")))
+		return false;
+	QSettings settings(
+			folder + QStringLiteral("/QElectroTech.ini"), QSettings::IniFormat);
+	settings.beginGroup(QStringLiteral("elements-collections"));
+	for (auto it = folders.cbegin(); it != folders.cend(); ++it)
+		settings.setValue(it.key() + "-collection-path", it.value());
 	settings.sync();
 	return settings.status() == QSettings::NoError;
 }
@@ -661,7 +667,7 @@ int timeoutOf(const Json &arguments, int fallback)
 {
 	const QJsonValue v = arguments["timeout"];
 	if (v.isUndefined()) return fallback;
-	return int(qBound(1.0, v.toDouble(), 86400.0));
+	return int(qBound(1.0, v.toDouble(), double(kLongestTimeoutS)));
 }
 } // namespace
 
@@ -688,7 +694,7 @@ Json McpServer::exportProject(const Json &arguments)
 	const QString output = arguments["output"].toString();
 
 	QTemporaryDir home;
-	if (!prepareHome(home.path(), QString()))
+	if (!prepareHome(home.path(), collections(QString())))
 		throw Failure{
 				QStringLiteral("no temporary folder: ") + home.errorString()};
 	QProcessEnvironment env = childEnvironment(home.path());
@@ -772,19 +778,24 @@ void McpServer::stopWorker()
 Json McpServer::askWorker(const Json &question, const QString &elements_dir,
 		int timeout_s, bool may_retry)
 {
-	// It reads where the collection is once, when it starts
+	// It reads where the collections are once, when it starts
+	const Collections folders = collections(elements_dir);
 	if (m_worker && (m_worker->state() != QProcess::Running ||
-							m_worker_elements != elements_dir))
+							m_worker_collections != folders))
 		stopWorker();
 	if (!m_worker) {
 		m_worker_home = std::make_unique<QTemporaryDir>();
-		if (!prepareHome(m_worker_home->path(), elements_dir))
+		if (!prepareHome(m_worker_home->path(), folders))
 			throw Failure{QStringLiteral("no temporary folder: ") +
 						  m_worker_home->errorString()};
-		m_worker_elements = elements_dir;
+		m_worker_collections = folders;
 		m_worker = std::make_unique<QProcess>();
-		m_worker->setProcessEnvironment(
-				childEnvironment(m_worker_home->path()));
+		QProcessEnvironment env = childEnvironment(m_worker_home->path());
+		// QElectroTech stops a script after 30 seconds; here the timeout of
+		// the call decides
+		env.insert("QET_SCRIPT_TIMEOUT_MS",
+				QString::number(qint64(kLongestTimeoutS) * 1000));
+		m_worker->setProcessEnvironment(env);
 		QStringList args;
 		for (const QString &option : std::as_const(m_options.arguments))
 			// it would come before the collection this call names
@@ -1094,6 +1105,14 @@ Json McpServer::liveCall(Json request, int timeout_s) const
 				"have been stopped, or QElectroTech closed")
 						.arg(socket.errorString())};
 	};
+	auto late = [timeout_s] {
+		return Failure{QStringLiteral(
+				"no answer within %1 seconds, but QElectroTech has the "
+				"request: it may still be working on it, or waiting for the "
+				"user to answer a question. Do not send it again before "
+				"looking with qet_live_status or qet_live_changes.")
+						.arg(timeout_s)};
+	};
 	socket.connectToServer(live["socket"].toString());
 	if (!socket.waitForConnected(5000)) throw unreachable();
 	socket.write(compact(request) + '\n');
@@ -1101,10 +1120,9 @@ Json McpServer::liveCall(Json request, int timeout_s) const
 	timer.start();
 	while (!socket.canReadLine()) {
 		const qint64 left = qint64(timeout_s) * 1000 - timer.elapsed();
-		if (left <= 0) throw unreachable();
+		if (left <= 0) throw late();
 		if (!socket.waitForReadyRead(int(left)) && !socket.canReadLine()) {
-			if (socket.state() == QLocalSocket::ConnectedState)
-				throw unreachable();
+			if (socket.state() == QLocalSocket::ConnectedState) throw late();
 			throw Failure{QStringLiteral(
 					"QElectroTech closed the live channel without answering")};
 		}

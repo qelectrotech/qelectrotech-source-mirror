@@ -16,6 +16,7 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QProcess>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
@@ -423,6 +424,25 @@ class tst_mcpserver : public QObject
 					QString("--lang-dir=/b --mcp-worker"));
 		}
 
+		/// The user may move a collection while the server runs
+		void collectionMoved()
+		{
+			McpServer s = server();
+			qputenv("QET_MCP_INFO_FILE", (m_ws + "/moved.json").toUtf8());
+			for (const QString &folder : {QString(), m_ws, m_ws + "/sub"}) {
+				write(m_ws + "/moved.json",
+						QJsonDocument(QJsonObject{{"folders",
+											  QJsonObject{{"elements_custom",
+													  folder}}}})
+								.toJson());
+				const QJsonObject a = answer(call(
+						s, "qet_query", {{"project", m_ws + "/good.qet"}}));
+				QCOMPARE(a["rows"][0]["custom"].toString(), folder);
+				// and a long query is stopped by its own timeout only
+				QCOMPARE(a["rows"][0]["limit"].toString(), QString("86400000"));
+			}
+		}
+
 		void onlyReading_data()
 		{
 			QTest::addColumn<QString>("sql");
@@ -589,6 +609,28 @@ class tst_mcpserver : public QObject
 							.contains("could not reach"));
 		}
 
+		/// Told apart from a closed window, so that it is not sent twice
+		void liveAnswerIsLate()
+		{
+			QLocalServer window;
+			QVERIFY(window.listen(
+					"qet-tst-late-" +
+					QString::number(QCoreApplication::applicationPid())));
+			liveInfo(window.fullServerName());
+			QString said;
+			QThread *client = QThread::create([&] {
+				McpServer s = server();
+				said = text(call(s, "qet_live_run_script",
+						{{"source", "1"}, {"timeout", 1}}));
+			});
+			client->start();
+			const bool connected = window.waitForNewConnection(5000);
+			client->wait();
+			delete client;
+			QVERIFY(connected);
+			QVERIFY2(said.contains("has the request"), qPrintable(said));
+		}
+
 		void liveChangesNeedConsent_data()
 		{
 			QTest::addColumn<QJsonObject>("arguments");
@@ -642,12 +684,22 @@ int fakeWorker()
 		if (asked.open(QIODevice::Append)) asked.write("x");
 		asked.close();
 		behave(q["project"].toString());
+		const QString custom =
+				QSettings(qEnvironmentVariable("QET_SETTINGS_DIR") +
+								  "/QElectroTech/QElectroTech.ini",
+						QSettings::IniFormat)
+						.value("elements-collections/custom-collection-path")
+						.toString();
 		const QByteArray log = QJsonDocument(
 				QJsonObject{
 						{"rows", QJsonArray{QJsonObject{{"script", q["script"]},
 										 {"args", QCoreApplication::arguments()
 														  .mid(1)
-														  .join(' ')}}}},
+														  .join(' ')},
+										 {"limit", qEnvironmentVariable(
+														   "QET_SCRIPT_TIMEOUT_"
+														   "MS")},
+										 {"custom", custom}}}},
 						{"error", ""}})
 									   .toJson();
 		printf("%s%s\n", McpWorker::marker,
