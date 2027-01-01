@@ -268,6 +268,11 @@ def _bericht(archiv, ziel, binary, b, z, les, behalten):
         f"  QElectroTech operations: {b.get('qet_operationen', 0)}, failed: {len(fehl)}"
         + (f" - first: {fehl[:5]}" if fehl else ""),
     ]
+    w = b.get("leitungswege", {})
+    zeilen += ["", "Wire names:",
+               f"  nets named as stored in EPLAN: {w.get('leiter_num_eplan', 0)}; "
+               f"from a text beside the wire (EPLAN stores none): {w.get('leiter_num_text', 0)}"]
+    zeilen += [f"  {h}" for h in b.get("leiterdaten_hinweise", [])]
     return "\n".join(zeilen) + "\n"
 
 

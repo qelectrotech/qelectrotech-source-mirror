@@ -102,6 +102,9 @@ cannot be read are refused with a message; no project is written then.
 - All intermediate files lie in a temporary folder that is removed at the end. Beside the project the
   program writes `<name>_import_report.txt`: the readable records, what the project holds and what was
   left out (connections without end point, pictures, failed operations).
+- The wire name of a net is EPLAN's connection designation (31011), else its potential name (33000), as
+  stored. Only where EPLAN stores neither, a number typed beside the wire is taken; the import report
+  lists these names, to be checked.
 - Requirements: Python 3.9 or later, standard library only. The text widths come from the Tahoma font
   file of the system, read with the standard library (`zw1/ttf_breiten.py`); without it a mean width is
   used and the report says so. `EPLAN_SCHRIFT` names the font of the texts (default Tahoma).

@@ -263,20 +263,27 @@ class Plan:
         self.blaetter.append(b)
         return b
 
-    def _verweise(self):
-        """Link outgoing arrows (right rail end) to the next incoming arrow of the same name on a later folio
-        (otherwise on an earlier one); each target only once. Plus the master/slave links of the building
-        blocks. Open ends: self.offen (for checking)."""
-        ops, frei, self.offen = [], list(self.ziele), []
+    def pfeilpaare(self):
+        """Each outgoing arrow (right rail end) with the next incoming arrow of the same name on a later folio
+        (otherwise on an earlier one); each target only once -> [(folio, arrow, folio, arrow)], open ends."""
+        paare, frei, offen = [], list(self.ziele), []
         for f, name, q in sorted(self.quellen, key=lambda a: a[0]):
             kand = [z for z in frei if z[1] == name and z[0] != f]
             spaeter = [z for z in kand if z[0] > f]
             wahl = min(spaeter, key=lambda z: z[0]) if spaeter else (min(kand, key=lambda z: -z[0]) if kand else None)
             if wahl is None:
-                self.offen.append((f, name))
+                offen.append((f, name))
                 continue
             frei.remove(wahl)
-            ops.append({"op": "link_elements", "folio": f, "element": q.ref, "to_folio": wahl[0], "to": wahl[2].ref})
+            paare.append((f, q, wahl[0], wahl[2]))
+        return paare, offen
+
+    def _verweise(self):
+        """Link the page arrows. Plus the master/slave links of the building blocks. Open ends: self.offen (for
+        checking)."""
+        paare, self.offen = self.pfeilpaare()
+        ops = [{"op": "link_elements", "folio": f, "element": q.ref, "to_folio": zf, "to": z.ref}
+               for f, q, zf, z in paare]
         for f, slave, mf, master in self.links:
             ops.append({"op": "link_elements", "folio": f, "element": slave.ref, "to_folio": mf, "to": master.ref})
         # PLC channel to a given channel of the card (group_index = row of the channel table; QET copies
@@ -312,7 +319,10 @@ class Plan:
             ops += [o for o in b.ops if o["op"] != "set_conductor"]
         ops += self._verweise()
         # wire data after the links: QElectroTech refuses to link two page arrows whose wires differ
-        ops += [o for b in self.blaetter for o in b.ops if o["op"] == "set_conductor"]
+        # an operation for a whole potential gives all its wires every property of the named one: first the
+        # colour, then the wire name, and what belongs to a single wire last, over all folios
+        leiter = [o for b in self.blaetter for o in b.ops if o["op"] == "set_conductor"]
+        ops += sorted(leiter, key=lambda o: 2 if o.get("scope") == "wire" else o["property"] == "num")
         ops += self.lagen
         leer = os.path.join(self.ordner, "_leer_vorlagen.qet")
         out = os.path.join(self.ordner, name)

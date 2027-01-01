@@ -11,7 +11,8 @@ PG = P['Page.eod']
 # EPLAN property numbers with their meaning per the EPLAN API documentation (eplan.help) - confirmed ones only
 DOC = {31000: 'Länge (Wert)', 31001: 'Längeneinheit', 31002: 'Querschnitt/Durchmesser',
        31004: 'Verbindungsfarbe/-nummer', 31005: 'Autoconnecting line: Farbe',
-       31006: 'Potenzialtyp', 31018: 'Autoconnecting line: Musterlänge',
+       31006: 'Potenzialtyp', 31018: 'Autoconnecting line: Musterlänge', 33000: 'Potenzialname',
+       31011: 'Verbindungsbezeichnung',       # not stored in any of the test projects
        31048: 'Typbezeichnung', 31059: 'Einheit Querschnitt', 20030: 'Klemmen-/Anschlussbezeichnung'}
 
 def page_name(pid):
