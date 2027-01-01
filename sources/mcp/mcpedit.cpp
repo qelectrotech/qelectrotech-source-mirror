@@ -526,8 +526,8 @@ QJsonObject McpServer::buildElement(const Json &arguments)
 		parent.appendChild(e);
 		return e;
 	};
-	add(root, "uuid")
-			.setAttribute("uuid", arguments["uuid"].toString(newUuid()));
+	const QString uuid = arguments["uuid"].toString();
+	add(root, "uuid").setAttribute("uuid", uuid.isEmpty() ? newUuid() : uuid);
 	auto addTexts = [&](QDomElement parent, const char *tag, const char *key,
 							const Json &texts) {
 		for (auto it = texts.begin(); it != texts.end(); ++it) {

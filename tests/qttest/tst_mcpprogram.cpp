@@ -151,6 +151,10 @@ class tst_mcpprogram : public QObject
 					call("qet_query", {{"project", "broken.qet"}});
 			QCOMPARE(a["ok"].toBool(true), false);
 			QVERIFY(a["stderr"].toString().contains("Failed to open project"));
+			const QJsonObject c =
+					call("qet_check", {{"project", "broken.qet"}});
+			QCOMPARE(c["ok"].toBool(true), false);
+			QVERIFY(c["stderr"].toString().contains("Failed to open project"));
 			QVERIFY(call("qet_query", {{"project", "a.qet"}})["ok"].toBool());
 		}
 
@@ -224,6 +228,10 @@ class tst_mcpprogram : public QObject
 			QCOMPARE(a["ok"].toBool(true), false);
 			QCOMPARE(a["operations"].toArray().size(), 1);
 
+			// Not taken for "every folio"
+			a = call("qet_layout_check",
+					{{"project", "drawn.qet"}, {"folio", qint64(4294967297)}});
+			QCOMPARE(a["ok"].toBool(true), false);
 			a = call("qet_layout_check", {{"project", "drawn.qet"}});
 			QVERIFY2(a["ok"].toBool(), qPrintable(a["hint"].toString()));
 			QCOMPARE(std::as_const(a)["summary"]["folios"].toInt(), 4);

@@ -357,9 +357,10 @@ Json removeRecording(const Json &arguments)
 	requireConsent();
 	Recording r = recording(arguments);
 	const QFileInfo folder(r.folder.path());
-	// A link to a folder is not the folder
-	const bool removed = folder.isSymLink() ? QFile::remove(folder.filePath())
-											: r.folder.removeRecursively();
+	// A link to a folder is not the folder, nor is a junction on Windows
+	const bool removed = folder.isJunction()  ? QDir().rmdir(folder.filePath())
+						 : folder.isSymLink() ? QFile::remove(folder.filePath())
+											  : r.folder.removeRecursively();
 	if (!removed)
 		throw McpFailure{QStringLiteral("%1 cannot be removed completely")
 						.arg(folder.filePath())};
@@ -539,10 +540,15 @@ QJsonObject McpServer::check(const Json &arguments)
 								{"check_failures", failures.size()}}},
 			{"findings", findings}, {"passed", passed},
 			{"check_failures", failures}};
-	if (result.contains("hint")) {
+	if (result.contains("hint") || !answers.isArray()) {
 		out["ok"] = false;
-		out["hint"] = result["hint"];
+		out["hint"] = result.contains("hint")
+							  ? result["hint"]
+							  : QJsonValue("the checks could not be run: "
+										   "\"stderr\" says why");
 		out["exit_code"] = orNull(result["exit_code"]);
+		if (!answers.isArray() && result.contains("stderr"))
+			out["stderr"] = result["stderr"];
 	}
 	return out;
 }

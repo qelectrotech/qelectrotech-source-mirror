@@ -192,7 +192,8 @@ QJsonObject McpServer::scoreLayout(
 			QStringLiteral("var found = [];\n"
 						   "function emit(data) { found.push(data); }\n") +
 					table["script"].toString().replace("@FOLIO@",
-							QString::number(arguments["folio"].toInt() - 1)) +
+							QString::number(
+									arguments["folio"].toInteger() - 1)) +
 					QStringLiteral("\nJSON.stringify(found);\n"),
 			arguments, read, limit > 0);
 	QJsonArray folios = read.toArray();
@@ -268,7 +269,7 @@ QJsonObject McpServer::layoutCheck(const Json &arguments, bool verify)
 	if (!styles.contains(arguments["style"].toString("auto")))
 		throw Failure{QStringLiteral("unknown style '%1'; expected one of %2")
 						.arg(arguments["style"].toString(), styles.join(", "))};
-	if (arguments["folio"].toInt(1) < 1)
+	if (arguments["folio"].toInteger(1) < 1)
 		throw Failure{QStringLiteral("folio is counted from 1, as "
 									 "qet_elements numbers them")};
 	for (const char *key :

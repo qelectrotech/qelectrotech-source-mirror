@@ -809,6 +809,11 @@ Json McpServer::exportProject(const Json &arguments)
 	if (!QFileInfo(project).isFile())
 		throw Failure{QStringLiteral("no such project: ") + project};
 	const QString output = arguments["output"].toString();
+	// "overwrite" is for an export made before, not for the drawing itself
+	if (QFileInfo(output) == QFileInfo(project))
+		throw Failure{QStringLiteral(
+				"output must differ from project: the export would replace "
+				"the project")};
 
 	QTemporaryDir home;
 	if (!prepareHome(home.path(), collections(QString())))

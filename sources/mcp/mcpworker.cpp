@@ -129,8 +129,10 @@ QByteArray hashOf(const QString &path)
 																 : QByteArray();
 }
 
-/// The project at @p path, opened unless it is and has not changed
-OpenProject &open(std::list<OpenProject> &projects, const QString &path)
+/// The project at @p path, opened unless it is and has not changed. One that
+/// is not to be kept takes the place of no other.
+OpenProject &open(
+		std::list<OpenProject> &projects, const QString &path, bool keep)
 {
 	const QString file = QFileInfo(path).absoluteFilePath();
 	// Not the time and size: two saves can have the same
@@ -144,7 +146,7 @@ OpenProject &open(std::list<OpenProject> &projects, const QString &path)
 		projects.erase(it);
 		break;
 	}
-	while (projects.size() >= kProjectsKept) projects.pop_front();
+	while (keep && projects.size() >= kProjectsKept) projects.pop_front();
 	takeMessages();
 	OpenProject opened{file, contents, nullptr, {}};
 	opened.project = std::make_unique<QETProject>(path);
@@ -172,10 +174,11 @@ int exec()
 		// Received: if this process stops now, the question was the reason
 		say(QByteArray());
 		const QString path = question[QStringLiteral("project")].toString();
+		const bool keep = question[QStringLiteral("keep")].toBool(true);
 		QJsonObject answer;
 		{
 			takeMessages(); // logged after the last answer
-			OpenProject &p = open(projects, path);
+			OpenProject &p = open(projects, path, keep);
 			QStringList messages = p.messages;
 			if (p.project->state() != QETProject::Ok) {
 				messages << QStringLiteral(
@@ -204,8 +207,7 @@ int exec()
 					QJsonArray::fromStringList(messages);
 		}
 		// A copy made for this question only, which the script has changed
-		if (!question[QStringLiteral("keep")].toBool(true) &&
-				!projects.empty() &&
+		if (!keep && !projects.empty() &&
 				projects.back().path == QFileInfo(path).absoluteFilePath())
 			projects.pop_back();
 		QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);

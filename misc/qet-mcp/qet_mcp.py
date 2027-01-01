@@ -1326,6 +1326,13 @@ def _source_date_epoch(value) -> int:
     return seconds
 
 
+def _same_file(a: Path, b: Path) -> bool:
+    try:
+        return a.resolve() == b.resolve() or a.samefile(b)
+    except (OSError, RuntimeError):
+        return False
+
+
 def tool_export(binary: str, project: str, format: str, output: str,
                 timeout: int = 180, reproducible: bool = False,
                 source_date_epoch: int | None = None,
@@ -1338,6 +1345,9 @@ def tool_export(binary: str, project: str, format: str, output: str,
     proj = Path(project).expanduser()
     if not proj.is_file():
         raise ValueError(f"no such project: {proj}")
+    # "overwrite" is for an export made before, not for the drawing itself
+    if _same_file(Path(output).expanduser(), proj):
+        raise ValueError("output must differ from project: the export would replace the project")
     # The CLI matches its flags by exact string (cli_export.cpp:828) and takes
     # the project and output as the two positional arguments after the flag
     # (:862, :882). A "--export-bom=out.csv" form is NOT recognised: it fails
@@ -3543,10 +3553,12 @@ def tool_check(binary: str, project: str, checks: list | None = None,
     # so a reason the launch failed at all has to be carried across
     # explicitly. Without it every check reads "no result came back", which
     # is true and tells nobody why.
-    if result.get("hint"):
+    if result.get("hint") or not got:
         answer["ok"] = False
-        answer["hint"] = result["hint"]
+        answer["hint"] = result.get("hint") or 'the checks could not be run: "stderr" says why'
         answer["exit_code"] = result.get("exit_code")
+        if not got and result.get("stderr"):
+            answer["stderr"] = result["stderr"][-4000:]
     return answer
 
 
@@ -5756,7 +5768,7 @@ def tool_edit(binary: str, project: str, operations: list, output: str,
     if not isinstance(operations, list) or not operations:
         raise ValueError("operations must be a non-empty list")
     out = Path(output).expanduser()
-    if out.resolve() == proj.resolve():
+    if _same_file(out, proj):
         raise ValueError("output must differ from project; this tool does not "
                          "edit a project in place")
 

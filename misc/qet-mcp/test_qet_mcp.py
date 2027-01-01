@@ -6218,6 +6218,19 @@ class BomExportOptions(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_export(format="wiring", no_junctions=True)
 
+    def test_the_project_is_never_the_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp) / "a.qet"
+            proj.write_text("<project/>")
+            os.link(proj, Path(tmp) / "b.qet")
+            for output in (proj, Path(tmp) / "b.qet", Path(tmp) / "x" / ".." / "a.qet"):
+                with self.assertRaisesRegex(ValueError, "must differ"):
+                    m.tool_export("qet", str(proj), "bom", str(output))
+            with unittest.mock.patch.object(m, "_run_qet", lambda *a, **k: {
+                    "ok": False, "exit_code": 1, "stderr": "Failed to open project"}):
+                r = m.tool_check("qet", str(proj))
+            self.assertEqual((r["ok"], r["stderr"]), (False, "Failed to open project"))
+
 
 class ReproducibleExport(unittest.TestCase):
     """qet_export's "reproducible" sets SOURCE_DATE_EPOCH for the run."""

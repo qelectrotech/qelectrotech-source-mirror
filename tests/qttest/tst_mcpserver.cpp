@@ -271,9 +271,10 @@ class tst_mcpserver : public QObject
 					allowed);
 
 			// and the tools ask: nothing is written outside
+			QFile::copy(m_ws + "/good.qet", m_ws + "/from.qet");
 			McpServer s = server();
 			const QJsonObject r = call(s, "qet_export",
-					{{"project", m_ws + "/good.qet"}, {"format", "info"},
+					{{"project", m_ws + "/from.qet"}, {"format", "info"},
 							{"output", m_ws + path}, {"overwrite", true}});
 			QCOMPARE(r["isError"].toBool(), !allowed);
 			QVERIFY(!QFile::exists(m_ws + "-other/new.qet"));
@@ -346,6 +347,18 @@ class tst_mcpserver : public QObject
 			QVERIFY(!QFile::exists(m_ws + "/x.qet"));
 		}
 #endif
+
+		/// "overwrite" is for an earlier export, not for the drawing itself
+		void exportKeepsTheProject()
+		{
+			McpServer s = server();
+			QVERIFY(text(
+					call(s, "qet_export",
+							{{"project", m_ws + "/good.qet"}, {"format", "bom"},
+									{"output", m_ws + "/./good.qet"},
+									{"overwrite", true}}))
+							.contains("must differ"));
+		}
 
 		void existingFileIsKept()
 		{
@@ -700,7 +713,7 @@ JSON.parse(cases).map(function (c, i) {
 			const QString path = m_ws + "/new/coil.elmt";
 			QFile::remove(path);
 			QJsonObject a{{"output", path},
-					{"names", QJsonObject{{"en", "Coil <é>"}}},
+					{"names", QJsonObject{{"en", "Coil <é>"}}}, {"uuid", ""},
 					{"parts",
 							QJsonArray{QJsonObject{{"type", "line"}, {"x1", 0},
 									{"y1", -3.5}, {"x2", 0}, {"y2", 9}}}},
@@ -720,6 +733,9 @@ JSON.parse(cases).map(function (c, i) {
 			}
 			const QJsonObject made = answer(r);
 			QVERIFY2(made["ok"].toBool(), qPrintable(text(r)));
+			QFile file(path);
+			QVERIFY(file.open(QIODevice::ReadOnly));
+			QVERIFY(!file.readAll().contains("uuid=\"\""));
 			QCOMPARE(made["height"].toInt(), 60);
 			QCOMPARE(made["hotspot_y"].toInt(), 30);
 			QCOMPARE(made["terminal_index_order"].toArray(),
