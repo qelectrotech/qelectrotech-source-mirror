@@ -135,7 +135,9 @@ namespace ConfigProfile
 			if (key.startsWith(prefix)) return Part::NewProject;
 		}
 		if (key.startsWith(QLatin1String("elements-collections/"))
-			&& key.endsWith(QLatin1String("-path"))) {
+			&& (key.endsWith(QLatin1String("-path"))
+				|| key.startsWith(QLatin1String(
+					"elements-collections/material-other-lists/")))) {
 			return Part::Folders;
 		}
 		return Part::Other;
