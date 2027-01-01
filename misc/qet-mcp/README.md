@@ -101,6 +101,43 @@ Register it with an MCP client, for example:
 QElectroTech (as `<prefix>/share/qelectrotech/mcp/qet_mcp.py`, which also
 finds the installed element collection).
 
+## Without Python: `qelectrotech --mcp`
+
+QElectroTech is being given this server itself, so that an assistant needs
+nothing else installed:
+
+```json
+{
+  "mcpServers": {
+    "qelectrotech": {
+      "command": "/usr/bin/qelectrotech",
+      "args": ["--mcp"],
+      "env": {
+        "QET_MCP_WORKSPACE": "/home/me/projects",
+        "QET_ENABLE_SCRIPTING": "1"
+      }
+    }
+  }
+}
+```
+
+It has these tools so far, with the same names, arguments and answers as here:
+`qet_about`, `qet_drawing_guide`, `qet_export`, `qet_query` and the `qet_live_*`
+tools except `qet_live_layout_check`. For the others, use the Python server.
+
+The same limits apply (`QET_MCP_WORKSPACE`, `QET_ENABLE_SCRIPTING`, see below). It
+always runs the QElectroTech it is part of, so `QET_BINARY` and `QET_MCP_BINARIES`
+have no effect. It keeps the last projects open: a second `qet_query` on a large
+project takes hundredths of a second. On Windows, close the assistant before
+updating QElectroTech, because the program is in use while it is connected.
+
+Its tool descriptions are `tools.json`, written by this server. After changing one
+in `qet_mcp.py`:
+
+```sh
+python3 qet_mcp.py --describe > tools.json
+```
+
 ## Installed with QElectroTech
 
 QElectroTech's packages install the server next to the program, and from

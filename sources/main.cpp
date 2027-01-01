@@ -18,6 +18,10 @@
 #include "cli_export.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
+#ifndef Q_OS_WASM
+#include "mcp/mcpserver.h"
+#include "mcp/mcpworker.h"
+#endif
 #endif
 #include "logging/eventloopwatchdog.h"
 #include "logging/qetlogger.h"
@@ -105,6 +109,18 @@ void qetLogMessageHandler(QtMsgType type,
 	\~French paramètres
 	\~ @return exit code
 */
+/// True for the options that say where QElectroTech's folders are
+static bool isFolderOption(const QString &arg)
+{
+	static const QStringList folder_options {
+		QStringLiteral("--common-elements-dir="), QStringLiteral("--common-tbt-dir="),
+		QStringLiteral("--config-dir="), QStringLiteral("--data-dir="),
+		QStringLiteral("--lang-dir=")};
+	for (const QString &option : folder_options)
+		if (arg.startsWith(option)) return true;
+	return false;
+}
+
 /**
 	@brief headlessArguments
 	For the headless export and --run, which return before QETApp parses
@@ -115,17 +131,9 @@ void qetLogMessageHandler(QtMsgType type,
 static QStringList headlessArguments(const QStringList &args)
 {
 	QETApp::applyDirectoryArguments(QETArguments(args.mid(1)));
-	static const QStringList folder_options {
-		QStringLiteral("--common-elements-dir="), QStringLiteral("--common-tbt-dir="),
-		QStringLiteral("--config-dir="), QStringLiteral("--data-dir="),
-		QStringLiteral("--lang-dir=")};
 	QStringList kept;
-	for (const QString &arg : args) {
-		bool folder = false;
-		for (const QString &option : folder_options)
-			folder = folder || arg.startsWith(option);
-		if (!folder) kept << arg;
-	}
+	for (const QString &arg : args)
+		if (!isFolderOption(arg)) kept << arg;
 	return kept;
 }
 
@@ -160,6 +168,7 @@ static void installHeadlessMessageHandler()
 	// systems give none. Binary mode gives both streams the same line
 	// ending on every system, for the JSON of --info, the messages of the
 	// exports and what a script logs.
+	_setmode(_fileno(stdin), _O_BINARY);
 	_setmode(_fileno(stdout), _O_BINARY);
 	_setmode(_fileno(stderr), _O_BINARY);
 #endif
@@ -235,6 +244,32 @@ int main(int argc, char **argv)
 		QStringList raw_args;
 		for (int i = 0; i < argc; ++i)
 			raw_args << QString::fromLocal8Bit(argv[i]);
+#if defined(QET_HAS_SCRIPTING) && !defined(Q_OS_WASM)
+		// The MCP server for AI assistants, and the process it starts to
+		// open projects in (see McpServer). Before the exports, and before
+		// SingleApplication: it never talks to an open window by accident.
+		if (raw_args.contains(QStringLiteral("--mcp"))) {
+			installHeadlessMessageHandler();
+			QCoreApplication mcp_app(argc, argv);
+			const QStringList args = mcp_app.arguments().mid(1);
+			QETApp::applyDirectoryArguments(QETArguments(args));
+			McpServer::Options options;
+			options.program = QCoreApplication::applicationFilePath();
+			options.collection = QETApp::commonElementsDir();
+			for (const QString &arg : args)
+				if (isFolderOption(arg)) options.arguments << arg;
+			return McpServer(options).exec();
+		}
+		if (raw_args.contains(QStringLiteral("--mcp-worker"))) {
+			installHeadlessMessageHandler();
+			QApplication worker_app(argc, argv);
+			headlessArguments(worker_app.arguments());
+			QETProject::setBackupEnabled(false);
+			ProjectLock::setHeadless(true);
+			QET::QetMessageBox::setNonInteractive(true);
+			return McpWorker::exec();
+		}
+#endif
 		if (CLIExport::isExportRequest(raw_args)) {
 			installHeadlessMessageHandler();
 			QApplication export_app(argc, argv);
