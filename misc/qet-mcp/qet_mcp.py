@@ -8706,7 +8706,8 @@ def describe() -> str:
 def main() -> int:
     _use_utf8(sys.stdin, sys.stdout, sys.stderr)
     if sys.argv[1:] == ["--describe"]:
-        sys.stdout.write(describe())
+        # bytes: no carriage returns on Windows
+        sys.stdout.buffer.write(describe().encode("utf-8"))
         return 0
     if len(sys.argv) > 1 and sys.argv[1] in ("--list", "-l"):
         for t in TOOLS:

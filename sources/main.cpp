@@ -101,15 +101,6 @@ void qetLogMessageHandler(QtMsgType type,
 	QetLogger::instance().handleMessage(type, context, msg);
 }
 
-/**
-	@brief main
-	Main function of QElectroTech
-	@param argc : number of parameters
-	\~French number of paramètres
-	\~ @param argv : parameters
-	\~French paramètres
-	\~ @return exit code
-*/
 /// True for the options that say where QElectroTech's folders are
 static bool isFolderOption(const QString &arg)
 {
@@ -122,6 +113,15 @@ static bool isFolderOption(const QString &arg)
 	return false;
 }
 
+/**
+	@brief main
+	Main function of QElectroTech
+	@param argc : number of parameters
+	\~French number of paramètres
+	\~ @param argv : parameters
+	\~French paramètres
+	\~ @return exit code
+*/
 /**
 	@brief headlessArguments
 	For the headless export and --run, which return before QETApp parses

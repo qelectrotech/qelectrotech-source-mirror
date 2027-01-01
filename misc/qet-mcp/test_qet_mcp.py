@@ -5953,6 +5953,11 @@ class Describe(unittest.TestCase):
                          m.describe(),
                          "run: python3 qet_mcp.py --describe > tools.json")
 
+    def test_written_with_unix_line_endings(self):
+        out = subprocess.run([sys.executable, m.__file__, "--describe"],
+                             capture_output=True, check=True).stdout
+        self.assertEqual(out, m.describe().encode("utf-8"))
+
 
 class Recordings(unittest.TestCase):
     """Macro recordings as QElectroTech saves them: recording.json,

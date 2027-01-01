@@ -8,6 +8,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QRegularExpression>
 
 #ifdef Q_OS_WIN
 #include <qt_windows.h>
@@ -28,6 +29,28 @@ const wchar_t *native(const QString &path)
 	return reinterpret_cast<const wchar_t *>(path.utf16());
 }
 
+/// The folder @p path is in; empty for a drive and a shared network folder
+QString folderOf(const QString &path)
+{
+	const QString parent = QFileInfo(path).path();
+	const bool is_server = parent.startsWith(QLatin1String("//")) &&
+						   parent.indexOf(QLatin1Char('/'), 2) < 0;
+	return parent == path || is_server ? QString() : parent;
+}
+
+/// True if a part of @p path, which exists, is a link or a junction, or if
+/// that cannot be told
+bool hasLink(const QString &path)
+{
+	for (QString head = path; !head.isEmpty(); head = folderOf(head)) {
+		const DWORD attributes = GetFileAttributesW(native(head));
+		if (attributes == INVALID_FILE_ATTRIBUTES ||
+				(attributes & FILE_ATTRIBUTE_REPARSE_POINT))
+			return true;
+	}
+	return false;
+}
+
 /// Where @p path really is, links and junctions followed, in the long names
 /// and the letter case of the disk; empty if it cannot be opened
 QString finalPath(const QString &path)
@@ -40,7 +63,10 @@ QString finalPath(const QString &path)
 	const DWORD length = GetFinalPathNameByHandleW(
 			file, name.data(), DWORD(name.size()), FILE_NAME_NORMALIZED);
 	CloseHandle(file);
-	if (!length || length >= name.size()) return QString();
+	if (!length || length >= name.size())
+		// Some RAM disks and network drives cannot tell. Without a link on
+		// the way, the path is where it says.
+		return hasLink(path) ? QString() : path;
 	QString result = QString::fromWCharArray(name.data(), int(length));
 	if (result.startsWith(QLatin1String("\\\\?\\UNC\\")))
 		result = QLatin1String("\\\\") + result.mid(8);
@@ -84,6 +110,10 @@ QString resolve(const QString &path)
 	// Programs are started and files opened with C strings: they would use
 	// only what comes before it
 	if (path.contains(QChar(0))) return QString();
+	// Another user's home folder: not known here, and not a folder "~name"
+	static const QRegularExpression other_home(
+			QStringLiteral("^~[^/\\\\]+[/\\\\]"));
+	if (other_home.match(path).hasMatch()) return QString();
 #ifdef Q_OS_WIN
 	// Windows takes ".." off the text before it looks at any link, and drops
 	// dots and spaces at the end of a name
@@ -96,18 +126,16 @@ QString resolve(const QString &path)
 			return QString();
 	// As much of the path as exists, as the system itself opens it
 	QString tail;
-	for (QString head = plain;;) {
+	for (QString head = plain; !head.isEmpty(); head = folderOf(head)) {
 		const QString real = finalPath(head);
 		if (!real.isEmpty()) return QDir::cleanPath(real + tail);
 		// There, but it cannot be opened: a link to what does not exist,
 		// where writing would create it, or no permission to look
 		if (GetFileAttributesW(native(head)) != INVALID_FILE_ATTRIBUTES)
 			return QString();
-		const QString parent = QFileInfo(head).path();
-		if (parent == head) return QString();
 		tail.prepend(QLatin1Char('/') + QFileInfo(head).fileName());
-		head = parent;
 	}
+	return QString();
 #else
 	std::error_code error;
 	const fs::path start = fs::absolute(toPath(expandUser(path)), error);
@@ -142,6 +170,27 @@ QString resolve(const QString &path)
 
 	return toString(done);
 #endif
+}
+
+QString onSameDrive(const QString &resolved, const QString &given)
+{
+#ifdef Q_OS_WIN
+	const QString drive =
+			QFileInfo(QDir::fromNativeSeparators(expandUser(given)))
+					.absoluteFilePath()
+					.left(3);
+	if (drive.size() == 3 && drive.endsWith(QLatin1String(":/"))) {
+		QString behind = finalPath(drive);
+		if (!behind.isEmpty() && !behind.endsWith(QLatin1Char('/')))
+			behind += QLatin1Char('/');
+		if (!behind.isEmpty() &&
+				resolved.startsWith(behind, Qt::CaseInsensitive))
+			return drive + resolved.mid(behind.size());
+	}
+#else
+	Q_UNUSED(given)
+#endif
+	return resolved;
 }
 
 bool isWithin(const QString &path, const QStringList &roots)

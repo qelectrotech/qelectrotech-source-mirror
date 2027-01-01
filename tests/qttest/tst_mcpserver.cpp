@@ -278,6 +278,17 @@ class tst_mcpserver : public QObject
 			QVERIFY(!QFile::exists(m_ws + "-other/new.qet"));
 		}
 
+		void cannotBeFollowed()
+		{
+			QCOMPARE(McpWorkspace::resolve("~other/new.qet"), QString());
+			QCOMPARE(McpWorkspace::resolve("~/a.qet"),
+					QFileInfo(QDir::homePath()).canonicalFilePath() + "/a.qet");
+#ifdef Q_OS_WIN
+			// must not become a folder of this drive
+			QCOMPARE(McpWorkspace::resolve("//nohost/share/x.qet"), QString());
+#endif
+		}
+
 		void workspaceIsTheStartFolderUnlessSet()
 		{
 			for (const QByteArray &value : {QByteArray(), QByteArray(" "),
@@ -326,7 +337,45 @@ class tst_mcpserver : public QObject
 					{{"project", m_ws + "/good.qet"},
 							{"binary", "/bin/true"}})["isError"]
 							.toBool());
+			// empty is left out
+			QCOMPARE(answer(call(s, "qet_query",
+							 {{"project", m_ws + "/good.qet"},
+									 {"binary", ""}}))["ok"]
+							 .toBool(),
+					true);
 		}
+
+		/// The file QElectroTech writes is beside the scripts folder
+		void infoBesideScripts()
+		{
+			qunsetenv("QET_MCP_INFO_FILE");
+			write(m_ws + "/qet-assistant.json", R"({"house_style":"Mine"})");
+			for (const char *name : {"/scripts", "/scripts/"}) {
+				qputenv("QET_MCP_SCRIPTS_DIR", (m_ws + name).toUtf8());
+				McpServer s = server();
+				const QString about = text(call(s, "qet_about", {}));
+				qunsetenv("QET_MCP_SCRIPTS_DIR");
+				QVERIFY2(about.contains("Mine"), name);
+			}
+		}
+
+#ifdef Q_OS_WIN
+		/// A project opened from a mapped drive stays on it, and is still
+		/// held to where the drive leads
+		void mappedDrive()
+		{
+			const QString inside = QDir::toNativeSeparators(m_ws);
+			if (QFileInfo::exists("Q:/") ||
+					QProcess::execute("subst", {"Q:", inside}))
+				QSKIP("no free drive letter Q");
+			const QString given = "Q:/good.qet";
+			const QString resolved = McpWorkspace::resolve(given);
+			const QString used = McpWorkspace::onSameDrive(resolved, given);
+			QProcess::execute("subst", {"Q:", "/D"});
+			QCOMPARE(resolved.toLower(), (m_ws + "/good.qet").toLower());
+			QCOMPARE(used, given);
+		}
+#endif
 
 		void argumentTypes()
 		{

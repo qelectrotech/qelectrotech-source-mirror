@@ -111,7 +111,9 @@ QString infoFile()
 	const QString scripts =
 			qEnvironmentVariable("QET_MCP_SCRIPTS_DIR").trimmed();
 	if (!scripts.isEmpty())
-		return QFileInfo(McpWorkspace::expandUser(scripts)).path() +
+		// cleaned: with a "/" at the end, path() would be the folder itself
+		return QFileInfo(QDir::cleanPath(McpWorkspace::expandUser(scripts)))
+					   .path() +
 			   QStringLiteral("/qet-assistant.json");
 	return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) +
 		   QStringLiteral("/qet-assistant.json");
@@ -425,7 +427,7 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 	const bool unlimited = McpWorkspace::isUnlimited();
 	const bool live = name.startsWith(QLatin1String("qet_live_"));
 
-	if (arguments.contains("binary") &&
+	if (!arguments["binary"].toString().isEmpty() &&
 			McpWorkspace::resolve(arguments["binary"].toString()) !=
 					McpWorkspace::resolve(m_options.program))
 		throw Failure{QStringLiteral(
@@ -450,7 +452,7 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 					"out to use the installed collection, or list the "
 					"directory in QET_MCP_ELEMENTS.")
 							.arg(folder)};
-		arguments["elements_dir"] = folder;
+		arguments["elements_dir"] = McpWorkspace::onSameDrive(folder, elements);
 	}
 
 	auto check = [&](const QString &argument) {
@@ -476,8 +478,9 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 			throw Failure{QStringLiteral(
 					"'%1' must be absolute, e.g. /home/me/projects/pump.qet")
 							.arg(argument)};
-		arguments[argument] = path;
-		return path;
+		const QString used = McpWorkspace::onSameDrive(path, given);
+		arguments[argument] = used;
+		return used;
 	};
 
 	const PathArguments paths = pathArguments().value(name);

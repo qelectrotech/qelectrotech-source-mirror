@@ -127,7 +127,8 @@ tools except `qet_live_layout_check`. For the others, use the Python server.
 
 The same limits apply (`QET_MCP_WORKSPACE`, `QET_ENABLE_SCRIPTING`, see below). It
 always runs the QElectroTech it is part of, so `QET_BINARY` and `QET_MCP_BINARIES`
-have no effect. It keeps the last projects open: a second `qet_query` on a large
+have no effect. A project or file named through a link is opened under its real
+name, so an exported title block shows that one. It keeps the last projects open: a second `qet_query` on a large
 project takes hundredths of a second. On Windows, close the assistant before
 updating QElectroTech, because the program is in use while it is connected.
 

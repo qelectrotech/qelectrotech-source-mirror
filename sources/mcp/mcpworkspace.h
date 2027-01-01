@@ -25,12 +25,21 @@ namespace McpWorkspace
 QString expandUser(const QString &path);
 
 /**
-		@brief The absolute path @p path really leads to: "..", and links
-		followed one after another as the system does it, also a link to
-		a file that does not exist yet, which writing would create.
-		Empty when the links go in a circle.
-	*/
+	@brief The absolute path @p path really leads to: "..", and links
+	followed one after another as the system does it, also a link to a
+	file that does not exist yet, which writing would create.
+	Empty when that cannot be told, as when the links go in a circle.
+*/
 QString resolve(const QString &path);
+
+/**
+	@brief @p resolved, which is resolve(given), on the drive @p given names.
+
+	On Windows a mapped drive resolves to the network folder behind it.
+	QElectroTech does not know that as the project it has open from the
+	drive, and would open it a second time.
+*/
+QString onSameDrive(const QString &resolved, const QString &given);
 
 /// True if the resolved @p path is one of @p roots or below one
 bool isWithin(const QString &path, const QStringList &roots);
