@@ -65,6 +65,8 @@ void DeviceRenumberDialog::run(QETProject *project, QWidget *parent)
 	QVector<RenumberPreviewDialog::LeftAlone> left;
 	for (Element *element : plan.frozen)
 		left.append({element, tr("(frozen)")});
+	for (Element *element : plan.held)
+		left.append({element, tr("(a part of it keeps its label)")});
 	for (Element *element : plan.followed)
 		left.append({element, tr("(numbered by a formula)")});
 	for (Element *element : plan.unnumbered)

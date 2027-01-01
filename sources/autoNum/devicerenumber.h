@@ -47,6 +47,7 @@ namespace DeviceRenumber
 		QVector<RenumberElementsCommand::ElementChange> changes;
 			/// Devices whose label is kept, and no other device gets it
 		QList<Element *> frozen;
+		QList<Element *> held; ///< a part of it keeps its label
 		QList<Element *> followed; ///< a scheme or a formula gives it
 		QList<Element *> unnumbered; ///< it does not end with a number
 	};

@@ -182,10 +182,12 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 		};
 		const auto match = numbered.match(withoutSign(labelOf(device.first)));
 		QList<Element *> *left = nullptr;
-		if (held.contains(it.key()) || any([](const Element *e) {return e->isFreezeLabel();}))
+		if (any([](const Element *e) {return e->isFreezeLabel();}))
 			left = &plan.frozen;
 		else if (any(hasFormula))
 			left = &plan.followed;
+		else if (held.contains(it.key()))
+			left = &plan.held;
 		else if (strips.contains(it.key())
 				 || strips.contains(withoutSign(labelOf(device.first))))
 			left = &plan.unnumbered;
@@ -207,6 +209,24 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 		device.number = match.captured(2);
 		counts[device.place + QLatin1Char('-') + device.head] << device;
 	}
+
+		// What follows the label of each device in those of its parts
+	QHash<QString, Part> part_of;
+	for (const Part &part : std::as_const(parts)) part_of.insert(part.id, part);
+	QHash<QString, QStringList> rests;
+	for (const Part &part : std::as_const(parts)) {
+		QString rest = part.rest;
+		for (Part up = part ; ; rest.prepend(up.rest)) {
+			rests[up.device] << rest;
+			if (!part_of.contains(up.device)) break;
+			up = part_of.value(up.device);
+		}
+	}
+	const auto isTaken = [&kept, &strips](const QString &place, const QString &label) {
+		const QString id = place + QLatin1Char('-') + label;
+		return kept.contains(id) || kept.contains(label)
+				|| strips.contains(id) || strips.contains(label);
+	};
 
 	QHash<QString, QString> changed; // the new label of each device
 	const auto change = [&plan](const Device &device, const QString &label) {
@@ -237,14 +257,16 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 				width = std::max(width, int(device.number.size()));
 		int number = 0;
 		for (const Device &device : std::as_const(list)) {
+			const QString id = device.place + QLatin1Char('-') + withoutSign(labelOf(device.first));
+			const QStringList with_parts = QStringList(QString()) + rests.value(id);
 			QString label;
 			do {
 				label = device.head + QStringLiteral("%1").arg(++number, width, 10, QLatin1Char('0'));
-			} while (kept.contains(device.place + QLatin1Char('-') + label)
-					 || kept.contains(label) || strips.contains(label)
-					 || strips.contains(device.place + QLatin1Char('-') + label));
+			} while (std::any_of(with_parts.cbegin(), with_parts.cend(), [&](const QString &rest) {
+				return isTaken(device.place, label + rest);
+			}));
 			change(device, label);
-			changed.insert(device.place + QLatin1Char('-') + withoutSign(labelOf(device.first)), label);
+			changed.insert(id, label);
 		}
 	}
 
@@ -262,7 +284,7 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 	std::sort(plan.changes.begin(), plan.changes.end(), [order](const auto &a, const auto &b) {
 		return isBefore(a.element, b.element, order);
 	});
-	for (auto *left : {&plan.frozen, &plan.followed, &plan.unnumbered})
+	for (auto *left : {&plan.frozen, &plan.held, &plan.followed, &plan.unnumbered})
 		std::sort(left->begin(), left->end(), [order](const Element *a, const Element *b) {
 			return isBefore(a, b, order);
 		});

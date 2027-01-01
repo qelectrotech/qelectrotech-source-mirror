@@ -28,6 +28,7 @@
 #include "factory/elementfactory.h"
 #include "qetdiagrameditor.h"
 #include "qetgraphicsitem/element.h"
+#include "devicebyid.h"
 #include "qetproject.h"
 #include "utils/qetsettings.h"
 
@@ -222,6 +223,25 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			renumber();
 			QCOMPARE(QStringList({of(pin), of(plug), of(its_pin)}), QStringList({"X1:3", "X2", "X2:3"}));
 			QCOMPARE(QStringList({of(relay), of(other), of(part)}), QStringList({"K1", "K9", "K9.1"}));
+		}
+
+			/// A part gets no label a strip has, or a contact that waits
+			/// for its device
+		void partsTakeNoOtherLabel()
+		{
+			Diagram *one = folio();
+			m_project->newTerminalStrip(QString(), QString(), QStringLiteral("X1.1"));
+			Element *contact = symbol(one, QStringLiteral("slave"), QString(), {500, 100});
+			DeviceById::setWaitingId(contact, QStringLiteral("K1.1:2"));
+			QVERIFY(DeviceById::holdsKeptId(contact));
+			auto at = [&, x = 0](const char *label) mutable {
+				return symbol(one, QStringLiteral("simple"), QLatin1String(label), {qreal(x += 50), 100});
+			};
+			Element *plug = at("X5"), *socket = at("X5.1");
+			Element *relay = at("K5"), *part = at("K5.1"), *pin = at("K5.1:2");
+			renumber();
+			QCOMPARE(QStringList({of(plug), of(socket)}), QStringList({"X2", "X2.1"}));
+			QCOMPARE(QStringList({of(relay), of(part), of(pin)}), QStringList({"K2", "K2.1", "K2.1:2"}));
 		}
 
 			/// In the Numbering menu only with the setting; its windows
