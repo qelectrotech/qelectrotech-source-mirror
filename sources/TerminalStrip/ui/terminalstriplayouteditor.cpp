@@ -57,6 +57,8 @@ TerminalStripLayoutEditor::TerminalStripLayoutEditor(QSharedPointer<TerminalStri
 			this, &TerminalStripLayoutEditor::valueEdited);
 	connect(ui->m_realistic_length_sb, &QSpinBox::valueChanged,
 			this, &TerminalStripLayoutEditor::valueEdited);
+	connect(ui->m_cable_type_cb, &QCheckBox::toggled,
+			this, &TerminalStripLayoutEditor::valueEdited);
 	connect(ui->m_realistic_end_stops_cb, &QCheckBox::toggled,
 			this, &TerminalStripLayoutEditor::valueEdited);
 	connect(ui->m_realistic_group_marker_cb, &QCheckBox::toggled,
@@ -187,6 +189,7 @@ void TerminalStripLayoutEditor::valueEdited()
 	m_layout.data()->m_cable_wire_length = ui->m_cable_wire_length_sb->value();
 	m_layout.data()->m_cable_length = ui->m_cable_length_sb->value();
 	m_layout.data()->m_cable_end_length = ui->m_cable_end_length_sb->value();
+	m_layout.data()->m_cable_type_shown = ui->m_cable_type_cb->isChecked();
 
 		//Values of the realistic styles
 	m_layout.data()->m_realistic_px_per_mm = ui->m_realistic_scale_sb->value();
@@ -307,6 +310,7 @@ void TerminalStripLayoutEditor::updateUi()
 	ui->m_cable_wire_length_sb->setValue(data->m_cable_wire_length);
 	ui->m_cable_length_sb->setValue(data->m_cable_length);
 	ui->m_cable_end_length_sb->setValue(data->m_cable_end_length);
+	ui->m_cable_type_cb->setChecked(data->m_cable_type_shown);
 
 		//Values of the realistic styles
 	ui->m_realistic_scale_sb->setValue(data->m_realistic_px_per_mm);

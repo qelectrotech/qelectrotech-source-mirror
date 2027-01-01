@@ -873,6 +873,9 @@ qet_add_app_test(tst_stripplantexts tst_stripplantexts.cpp)
 # How the terminal plans write their cross-references: a label set for the
 # project, as before without one.
 qet_add_app_test(tst_terminalplanxref tst_terminalplanxref.cpp)
+# The type of the cables on the terminal plans: set for the project, off by
+# default.
+qet_add_app_test(tst_terminalplancabletype tst_terminalplancabletype.cpp)
 # The clamping point of each wire of a terminal block (issue #2136): the
 # manager and terminal list columns, and the plans' setting, off by default.
 qet_add_app_test(tst_terminalclamping tst_terminalclamping.cpp)

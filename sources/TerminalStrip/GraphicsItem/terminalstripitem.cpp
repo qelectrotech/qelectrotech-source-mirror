@@ -19,6 +19,7 @@
 #include <qetproject.h>
 #include <dataBase/projectdatabase.h>
 #include <utils/qetsettings.h>
+#include <cable/cable.h>
 
 #include <diagram.h>
 #include <project/projectpropertieshandler.h>
@@ -497,7 +498,37 @@ void TerminalStripItem::connectStrip(TerminalStrip *strip)
 				&project->projectPropertiesHandler().terminalStripLayoutHandler(),
 				&TerminalStripLayoutsHandler::changed,
 				this, &TerminalStripItem::stripChanged);
+
+				//A cable is as long as the type written along it
+			for (auto *cable : project->cables()) {
+				watchCable(cable);
+			}
+			m_strip_connections << connect(project, &QETProject::cableAdded,
+										   this, &TerminalStripItem::watchCable);
 		}
+	}
+}
+
+/**
+ * @brief TerminalStripItem::watchCable
+ * Redraw this plan when the type of @a cable changes
+ * @param cable
+ */
+void TerminalStripItem::watchCable(Cable *cable)
+{
+	if (cable) {
+		m_strip_connections << connect(cable, &Cable::changed,
+									   this, &TerminalStripItem::cableChanged,
+									   Qt::UniqueConnection);
+	}
+}
+
+void TerminalStripItem::cableChanged()
+{
+	auto *project = m_strip ? m_strip->project() : nullptr;
+	if (project && project->projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout()->m_cable_type_shown) {
+		stripChanged();
 	}
 }
 

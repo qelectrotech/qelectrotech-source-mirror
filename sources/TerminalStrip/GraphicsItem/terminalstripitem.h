@@ -26,6 +26,7 @@
 #include "terminalstripdrawer.h"
 #include <qetgraphicsitem/qetgraphicsitem.h>
 
+class Cable;
 class Diagram;
 class Element;
 class QETProject;
@@ -127,6 +128,8 @@ class TerminalStripItem : public QetGraphicsItem
 		QString xrefToolTip(const TerminalStripDrawer::hoverTerminal &terminal) const;
 		void connectStrip(TerminalStrip *strip);
 		void stripChanged();
+		void watchCable(Cable *cable);
+		void cableChanged();
 			/// The physical terminal the drawer reports @p drawer_index
 			/// for: the drawer reads only the terminals of the section,
 			/// so the first one of it stands ahead of the answer

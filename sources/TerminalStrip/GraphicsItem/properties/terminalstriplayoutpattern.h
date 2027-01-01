@@ -138,6 +138,9 @@ class TerminalStripLayoutPattern
 			//Location, Label) at the default font of 15 px, so the box does
 			//not have to shrink its text down.
 		qreal m_cable_end_length{80};
+			//Write the type of the cable ("NYM-J 3x1,5") at the other side
+			//of its line than its name. Off: the name only, as it always was
+		bool m_cable_type_shown{false};
         qreal m_bridge_point_d{5};
         QVector<qreal> m_bridge_point_y_offset{50,70,90,110};
 
