@@ -584,7 +584,20 @@ void ConductorAutoNumerotation::numerateNewConductor(
 			const WireNumberPattern::Plan plan = WireNumberPattern::plan(
 				project, pattern, {m_conductor});
 			if (m_parent_undo)
+			{
 				WireNumberPattern::command(plan, m_parent_undo);
+					//The parent is pushed only once the whole step
+					//is made: the next wire of the same step must
+					//find this number already there
+				for (const WireNumberPattern::Change &change : plan.changes)
+					for (Conductor *wire : change.wires)
+					{
+						ConductorProperties cp = wire->properties();
+						cp.text = change.new_text;
+						cp.m_formula.clear();
+						wire->setProperties(cp);
+					}
+			}
 			else if (QUndoCommand *undo = WireNumberPattern::command(plan))
 				m_diagram->undoStack().push(undo);
 			return;

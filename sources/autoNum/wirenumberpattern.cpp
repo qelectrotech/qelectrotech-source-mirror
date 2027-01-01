@@ -25,6 +25,7 @@
 #include "../diagramposition.h"
 #include "../qet.h"
 #include "../qetgraphicsitem/conductor.h"
+#include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/terminal.h"
 #include "../qetproject.h"
 
@@ -502,16 +503,12 @@ WireNumberPattern::Settings WireNumberPattern::settings(QETProject *project)
 }
 
 /**
-	@brief WireNumberPattern::setSettings
-	Store @p s in @p project. The default settings store nothing, so a
-	project that only had a look at them saves as before.
+	@brief WireNumberPattern::write
+	Write @p s in @p p, the properties of a project; the default settings
+	write nothing
 */
-void WireNumberPattern::setSettings(QETProject *project, const Settings &s)
+void WireNumberPattern::write(DiagramContext &p, const Settings &s)
 {
-	if (!project || project->isReadOnly())
-		return;
-	DiagramContext p = project->projectProperties();
-	const DiagramContext old = p;
 	for (const QString &key : keys())
 		p.remove(key);
 	if (s != Settings()) {
@@ -528,6 +525,34 @@ void WireNumberPattern::setSettings(QETProject *project, const Settings &s)
 				     : QStringLiteral("fixed"));
 		p.addValue(key_start, QString::number(s.start));
 	}
+}
+
+/**
+	@brief WireNumberPattern::oneCount
+	@return the settings which number the new wires 1, 2, 3... through the
+	whole project, and keep the numbers there are
+*/
+WireNumberPattern::Settings WireNumberPattern::oneCount()
+{
+	Settings s;
+	s.active = true;
+	s.pattern = QStringLiteral("{n}");
+	s.scope = Scope::Project;
+	return s;
+}
+
+/**
+	@brief WireNumberPattern::setSettings
+	Store @p s in @p project. The default settings store nothing, so a
+	project that only had a look at them saves as before.
+*/
+void WireNumberPattern::setSettings(QETProject *project, const Settings &s)
+{
+	if (!project || project->isReadOnly())
+		return;
+	DiagramContext p = project->projectProperties();
+	const DiagramContext old = p;
+	write(p, s);
 	if (p == old)
 		return;
 	project->setUnshownProjectProperties(p);
@@ -578,6 +603,15 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		for (Conductor *wire : drawn)
 			if (!wires.contains(wire) && folioOf(wire) == folio)
 				wires << wire;
+			//The other wires of the step being made are not on the
+			//folio yet, but hang on its terminals: their numbers
+			//are taken
+		if (!drawn_set.isEmpty())
+			for (const Element *element : folio->elements())
+				for (const Terminal *terminal : element->terminals())
+					for (Conductor *wire : terminal->conductors())
+						if (!wire->diagram() && !wires.contains(wire))
+							wires << wire;
 		std::sort(wires.begin(), wires.end(),
 			  [&s](Conductor *a, Conductor *b) {
 			return before(startOf(a, s.order), startOf(b, s.order),

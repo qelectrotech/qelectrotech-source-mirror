@@ -145,6 +145,13 @@ NewProjectOptionsWidget::NewProjectOptionsWidget(const NewProjectDefaults &defau
 			"tooltip"));
 	m_terminal_sides_cb->setChecked(defaults.terminal_sides);
 
+	m_number_wires_cb = new QCheckBox(tr("Number new wires 1, 2, 3... through the project"));
+	m_number_wires_cb->setObjectName(QStringLiteral("numberWires"));
+	m_number_wires_cb->setToolTip(tr("Each new wire takes the first free number of one count; the wires "
+			"joined with it share it. In an open project, Numbering > Wire numbers by pattern... "
+			"switches it off or gives another pattern."));
+	m_number_wires_cb->setChecked(defaults.number_wires);
+
 	auto *choices = new QFormLayout();
 	choices->addRow(ProjectMainConfigPage::tr(
 			"Drawing standard:",
@@ -161,6 +168,7 @@ NewProjectOptionsWidget::NewProjectOptionsWidget(const NewProjectDefaults &defau
 	layout->addWidget(m_follow_device_types_cb);
 	layout->addWidget(m_contacts_follow_id_cb);
 	layout->addWidget(m_terminal_sides_cb);
+	layout->addWidget(m_number_wires_cb);
 	layout->addStretch();
 }
 
@@ -179,5 +187,6 @@ NewProjectDefaults NewProjectOptionsWidget::defaults() const
 	d.follow_device_types = m_follow_device_types_cb->isChecked();
 	d.contacts_follow_id = m_contacts_follow_id_cb->isChecked();
 	d.terminal_sides = m_terminal_sides_cb->isChecked();
+	d.number_wires = m_number_wires_cb->isChecked();
 	return d;
 }

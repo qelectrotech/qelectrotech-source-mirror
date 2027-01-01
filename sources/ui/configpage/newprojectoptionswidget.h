@@ -52,6 +52,7 @@ class NewProjectOptionsWidget : public QWidget
 		QCheckBox *m_follow_device_types_cb = nullptr;
 		QCheckBox *m_contacts_follow_id_cb = nullptr;
 		QCheckBox *m_terminal_sides_cb = nullptr;
+		QCheckBox *m_number_wires_cb = nullptr;
 };
 
 #endif // NEWPROJECTOPTIONSWIDGET_H

@@ -83,6 +83,8 @@ class PlaceLabelPartDialog : public QDialog
 		static QString resolvedLabel(Element *symbol, const QString &text);
 		static QString nextFreeTerminal(Element *symbol, const QString &strip);
 		static bool terminalExists(Element *symbol, const QString &label);
+		static bool labelInUse(Element *symbol, const QString &label,
+							   const MaterialRecord &part);
 			/// The undo step giving @p symbol @p label, the values of @p part
 			/// and its device type, and @p more in its free auxiliary
 			/// articles; nullptr if nothing changes
@@ -126,8 +128,13 @@ class PlaceLabelPartDialog : public QDialog
 			/// @p given is the part @p symbol was placed as and has already
 		static void askFor(Element *symbol, QWidget *parent = nullptr,
 						   const MaterialRecord &given = MaterialRecord());
+		static void askForRow(const QList<QPointer<Element>> &symbols, QWidget *parent = nullptr,
+							  const MaterialRecord &given = MaterialRecord());
 
 	private:
+		static bool needsSides(Element *symbol);
+		static void giveSides(Element *symbol);
+		static QString labelAfter(Element *symbol, const QString &label);
 		void partEdited(const QString &text);
 		void suggest(const QString &text);
 		void suggestionChosen(const QModelIndex &index);

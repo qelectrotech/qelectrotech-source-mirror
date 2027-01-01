@@ -21,6 +21,7 @@
 #include "bordertitleblock.h"
 #include "diagram.h"
 #include "diagramcontext.h"
+#include "conductorautonumerotation.h"
 #include "conductorproperties.h"
 #include "factory/elementfactory.h"
 #include "qetgraphicsitem/conductor.h"
@@ -265,6 +266,67 @@ class tst_wirenumberpattern : public QObject
 			QCOMPARE(plan.changes.first().new_text,
 				 QStringLiteral("W001"));
 			m_diagram->addItem(drawn);
+		}
+
+			/// A wire going on through a folio report has the number
+			/// of the wire it goes on from, on the next folio too
+		void numberGoesOnThroughAReport()
+		{
+			QETProject project;
+			Diagram *folios[] = {project.addNewDiagram(), project.addNewDiagram()};
+			const auto symbol = [&project](Diagram *folio, const QString &kind, qreal y) {
+				auto *collection = project.embeddedElementCollection();
+				const QString file = QStringLiteral("import/%1.elmt").arg(kind);
+				if (!collection->exist(file)) {
+					QDomDocument doc;
+					doc.setContent(QStringLiteral(
+						R"(<definition type="element" link_type="%1" width="10" height="10" hotspot_x="0" hotspot_y="5">
+<names><name lang="en">%1</name></names><description>
+<terminal x="0" y="0" orientation="s" name="1"/></description></definition>)").arg(kind));
+					collection->addElementDefinition(QStringLiteral("import"), kind, doc.documentElement());
+				}
+				int state = 0;
+				Element *element = ElementFactory::Instance()->createElement(
+					ElementsLocation(QStringLiteral("embed://") + file, &project), nullptr, &state);
+				if (state || !element) return static_cast<Element *>(nullptr);
+				folio->addItem(element);
+				element->setPos(100, y);
+				return element;
+			};
+			const auto join = [](Element *a, Element *b) {
+				auto *c = new Conductor(a->terminals().first(), b->terminals().first());
+				a->diagram()->addItem(c);
+				return c;
+			};
+			Element *out = symbol(folios[0], QStringLiteral("next_report"), 300);
+			Element *in = symbol(folios[1], QStringLiteral("previous_report"), 100);
+			QVERIFY(out && in);
+			Conductor *before = join(symbol(folios[0], QStringLiteral("simple"), 100), out);
+			ConductorProperties properties = before->properties();
+			properties.text = QStringLiteral("7");
+			before->setProperties(properties);
+			out->linkToElement(in);
+			Conductor *after = join(in, symbol(folios[1], QStringLiteral("simple"), 300));
+			properties = after->properties();
+			properties.text = QStringLiteral("_");
+			after->setProperties(properties);
+			Conductor *other = join(symbol(folios[1], QStringLiteral("simple"), 400),
+						symbol(folios[1], QStringLiteral("simple"), 500));
+			properties = other->properties();
+			properties.text = QStringLiteral("_");
+			other->setProperties(properties);
+
+				//As the wires drawn by hand are numbered
+			WireNumberPattern::Settings numbering = WireNumberPattern::oneCount();
+			numbering.active = true;
+			WireNumberPattern::setSettings(&project, numbering);
+			ConductorAutoNumerotation(after, folios[1]).numerate();
+			ConductorAutoNumerotation(other, folios[1]).numerate();
+			QCOMPARE(before->properties().text, QStringLiteral("7"));
+			QCOMPARE(after->properties().text, QStringLiteral("7"));
+				//A wire of its own has another number
+			QVERIFY(other->properties().text.toInt() > 0);
+			QVERIFY(other->properties().text != QStringLiteral("7"));
 		}
 
 			/// Review of #2079: a wire drawn in recalculate mode numbers

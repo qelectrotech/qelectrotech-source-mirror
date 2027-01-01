@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include "../autoconnect.h"
 #include "workflowpresets.h"
 
 #include "conductorproperties.h"
@@ -25,6 +26,7 @@
 #include "properties/xrefproperties.h"
 #include "qetapp.h"
 #include "qetproject.h"
+#include "utils/qetsettings.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -75,6 +77,16 @@ namespace {
 			true, false, true, true},
 		{"diagrameditor/ask_label_and_part_placing_symbol",
 			false, false, false, true},
+		{"diagrameditor/ask_label_and_part_for_row",
+			false, false, false, true},
+		{"diagrameditor/ask_label_in_use",
+			false, false, false, true},
+		{"diagrameditor/ask_unknown_part",
+			false, false, false, true},
+		{"diagrameditor/terminals_placed_with_sides",
+			false, false, false, true},
+		{"diagrameditor/terminals_join_strip_of_label",
+			false, false, false, true},
 		{"diagrameditor/ask_labels_placing_macro",
 			false, false, true, true},
 		{"diagrameditor/ask_parts_after_head",
@@ -83,6 +95,8 @@ namespace {
 			false, false, false, true},
 		{"check_panel/while_drawing",
 			false, false, true, true},
+		{"check_panel/list_unfinished",
+			false, false, false, true},
 		{"duplicate_labels/by_designation",
 			false, false, true, false},
 		{"diagrameditor/folios_listed_by_group",
@@ -105,6 +119,42 @@ namespace {
 			false, false, true, true},
 	};
 
+	const QString split_key =
+			QStringLiteral("diagrameditor/split_wire_numbers");
+
+	const QString drag_key =
+			QStringLiteral("diagrameditor/drag_places_auto_conductor");
+
+	/// What these two were before Parts-driven, kept while it is used
+	const QString before_key =
+			QStringLiteral("diagrameditor/wires_before_parts_driven");
+
+	/// Placing along a drag with automatic wires, and the numbers of a wire
+	/// cut by a symbol: two potentials, so two numbers where the wires are
+	/// numbered by themselves. Parts-driven sets them; the others put back
+	/// what was there before, unless it was changed by hand since.
+	void setWires(Kind kind, QSettings &live)
+	{
+		using Split = QetSettings::SplitWireNumbers;
+		const bool drag = AutoConnect::dragPlacesWithAutoConductor();
+		const Split split = QetSettings::splitWireNumbers();
+		if (kind == Kind::PartsDriven) {
+			if (!live.contains(before_key))
+				live.setValue(before_key, QStringLiteral("%1 %2").arg(int(drag)).arg(int(split)));
+			AutoConnect::setDragPlacesWithAutoConductor(true);
+			QetSettings::setSplitWireNumbers(Split::FirstKeeps);
+			return;
+		}
+		const QStringList before = live.value(before_key).toString().split(QLatin1Char(' '));
+		live.remove(before_key);
+		if (before.size() != 2) return;
+		if (drag && before.first() == QLatin1String("0"))
+			AutoConnect::setDragPlacesWithAutoConductor(false);
+		const int was = before.last().toInt();
+		if (split == Split::FirstKeeps && was >= 0 && was <= int(Split::BothNew))
+			QetSettings::setSplitWireNumbers(Split(was));
+	}
+
 	/// The options of new projects. Only Structured asks for a drawing
 	/// standard: the others keep the @p current one.
 	NewProjectDefaults projectOptions(Kind kind, Standard current)
@@ -126,6 +176,8 @@ namespace {
 				d.follow_device_types = true;
 				d.contacts_follow_id = true;
 				d.plant_and_location_inherited = true;
+				d.terminal_sides = true;
+				d.number_wires = true;
 				break;
 		}
 		return d;
@@ -265,6 +317,7 @@ QStringList WorkflowPresets::keys()
 {
 	QStringList keys;
 	for (const Row &row : rows) keys << QLatin1String(row.key);
+	keys << split_key << drag_key << before_key;
 	return keys;
 }
 
@@ -283,6 +336,7 @@ bool WorkflowPresets::use(Kind kind)
 		if (live.value(key, row.standard).toBool() != row.value(kind))
 			live.setValue(key, row.value(kind));
 	}
+	setWires(kind, live);
 	const Standard before =
 			NewProjectDefaults::fromSettings(live).drawing_standard;
 	const NewProjectDefaults then = projectOptions(kind, before);

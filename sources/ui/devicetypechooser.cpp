@@ -307,7 +307,8 @@ void DeviceTypeChooser::remember(const QString &name)
 	A master symbol just placed in a project following the device types:
 	ask its type, if there is any to choose from, and give it
 */
-void DeviceTypeChooser::askFor(Element *symbol, QWidget *parent)
+void DeviceTypeChooser::askFor(Element *symbol, QWidget *parent,
+							   const QList<QPointer<Element>> &others)
 {
 	QETProject *project = projectOf(symbol);
 	if (!project || !project->followDeviceTypes() || !(symbol->linkType() & Element::Master))
@@ -317,8 +318,16 @@ void DeviceTypeChooser::askFor(Element *symbol, QWidget *parent)
 	DeviceTypeChooser dialog(symbol, parent);
 	if (dialog.exec() != QDialog::Accepted || dialog.chosen().isEmpty() || !symbol->diagram())
 		return;
-	if (QUndoCommand *undo = give(symbol, dialog.chosen())) {
-		symbol->diagram()->undoStack().push(undo);
-		remember(dialog.chosen());
+	const QString name = dialog.chosen();
+	if (QUndoCommand *undo = give(symbol, name)) {
+		QUndoStack &stack = symbol->diagram()->undoStack();
+		if (!others.isEmpty()) stack.beginMacro(undo->text());
+		stack.push(undo);
+		for (const QPointer<Element> &other : others)
+			if (other && other->diagram() == symbol->diagram()
+				&& DeviceTypeCheck::typeNameOf(other->elementInformations()).isEmpty())
+				if (QUndoCommand *one = give(other, name)) stack.push(one);
+		if (!others.isEmpty()) stack.endMacro();
+		remember(name);
 	}
 }

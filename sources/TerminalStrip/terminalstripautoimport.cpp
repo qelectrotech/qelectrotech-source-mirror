@@ -18,7 +18,10 @@
 #include "terminalstripautoimport.h"
 #include <TerminalStrip/UndoCommand/jointerminalscommand.h>
 
+#include <diagram.h>
+#include <duplicatelabels.h>
 #include <elementprovider.h>
+#include <qetgraphicsitem/structureboxitem.h>
 #include <qetgraphicsitem/terminalelement.h>
 #include <qetinformation.h>
 #include <qetproject.h>
@@ -34,7 +37,9 @@
 #include "terminalstrip.h"
 
 #include <QApplication>
+#include <QHash>
 #include <QMap>
+#include <QSet>
 #include <QUndoStack>
 
 namespace
@@ -53,6 +58,8 @@ namespace
 		QVector<QSharedPointer<RealTerminal>> free_terminals;
 		QVector<QPair<QSharedPointer<RealTerminal>, TerminalStrip *>> placed_terminals;
 		QString name, plant, location;
+			//One of them, for stripAround()
+		Element *element = nullptr;
 	};
 
 		//An empty plant is saved and read back as "=" and an empty
@@ -105,6 +112,72 @@ namespace
 				//holding terminals over an empty one
 			const int score_ = (same_ ? 4 : 0)
 					+ (strip_->realTerminals().isEmpty() ? 0 : 1);
+			if (score_ > best_score_) {
+				best_ = strip_;
+				best_score_ = score_;
+			}
+		}
+		return best_;
+	}
+
+	QString withoutSign(const QString &text, QLatin1Char sign)
+	{
+		const auto value_ = text.trimmed();
+		return value_.startsWith(sign) ? value_.mid(1).trimmed() : value_;
+	}
+
+	/**
+	 * @brief stripAround
+	 * The strip for a terminal being labelled: the name whatever its case
+	 * and sign, as the Label and part window counts its numbers. One that
+	 * holds terminals of another place only is another strip.
+	 * @param taken : for the import, which chooses the strips of all its
+	 * groups before it fills them: the ones chosen so far. A strip of
+	 * another plant or location is then none for the terminals it holds.
+	 * @param own_place_only : an empty strip only when it has the very
+	 * plant and location of the terminals
+	 * @return null when none has to exist yet.
+	 */
+	TerminalStrip *stripAround(Element *element, const QString &name,
+							   const QString &plant, const QString &location,
+							   const QSet<TerminalStrip *> *taken = nullptr,
+							   bool own_place_only = false)
+	{
+		const auto wanted_ = withoutSign(name, QLatin1Char('-'));
+		const auto here_ = DuplicateLabels::place(element);
+		TerminalStrip *best_ = nullptr;
+		int best_score_ = 0;
+		for (auto strip_ : element->diagram()->project()->terminalStrip())
+		{
+			if (!strip_ || withoutSign(strip_->name(), QLatin1Char('-'))
+					.compare(wanted_, Qt::CaseInsensitive) != 0) {
+				continue;
+			}
+			const auto strip_plant_ = withoutSign(strip_->installation(), QLatin1Char('='));
+			const auto strip_location_ = withoutSign(strip_->location(), QLatin1Char('+'));
+			const bool same_ = strip_plant_ == withoutSign(plant, QLatin1Char('='))
+					&& strip_location_ == withoutSign(location, QLatin1Char('+'));
+			const bool placeless_ = strip_plant_.isEmpty() && strip_location_.isEmpty();
+			const auto terminals_ = strip_->realTerminals();
+			bool holds_ = false, elsewhere_ = false;
+			for (const auto &terminal_ : terminals_) {
+				if (!terminal_ || !terminal_->element()) {
+					continue;
+				}
+				(DuplicateLabels::place(terminal_->element()) == here_ ? holds_ : elsewhere_) = true;
+			}
+			if (taken && holds_ && !same_ && !placeless_
+				&& !(plant.isEmpty() && location.isEmpty())) {
+				continue;
+			}
+				//One without terminals is taken by its own place, and once
+			if (!holds_ && (elsewhere_ || (taken && taken->contains(strip_))
+							|| (own_place_only && !same_)
+							|| !(same_ || placeless_ || here_.isEmpty()))) {
+				continue;
+			}
+			const int score_ = 1 + (holds_ ? 4 : 0) + (same_ ? 2 : 0)
+					+ (strip_->name() == name ? 1 : 0);
 			if (score_ > best_score_) {
 				best_ = strip_;
 				best_score_ = score_;
@@ -343,7 +416,8 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		//Group every real terminal of the project, the free ones and
 		//the ones already in a strip alike
 	QMap<QString, StripGroup> groups_;
-	const auto collect_ = [&groups_](const QSharedPointer<RealTerminal> &real_,
+	const bool around_ = QetSettings::terminalsJoinStripOfLabel();
+	const auto collect_ = [&groups_, around_](const QSharedPointer<RealTerminal> &real_,
 									 TerminalStrip *current_)
 	{
 		if (!real_ || !real_->element()) {
@@ -351,6 +425,25 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		}
 		const auto name_ = stripNameForLabel(real_->label());
 		if (name_.isEmpty()) {
+			return;
+		}
+			//The terminals placed in the strip they are counted in stay there
+		if (around_) {
+			auto *element_ = real_->element();
+			auto &group_ = groups_[groupKey(withoutSign(name_, QLatin1Char('-')).toCaseFolded(),
+											DuplicateLabels::place(element_), QString())];
+			if (!group_.element) {
+				const auto box_place_ = StructureBoxItem::placeOf(element_);
+				group_.element = element_;
+				group_.name = name_;
+				group_.plant = normalizedPlant(box_place_.plant);
+				group_.location = normalizedLocation(box_place_.location);
+			}
+			if (current_) {
+				group_.placed_terminals.append({real_, current_});
+			} else {
+				group_.free_terminals.append(real_);
+			}
 			return;
 		}
 			//Where the terminal is, as its label shows it : its own plant
@@ -425,13 +518,35 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		TerminalStrip    *strip{nullptr};	//Target strip, null : to create
 	};
 	QVector<Plan> plans;
+		//The strips terminals are counted in: each empty one goes first to
+		//the terminals of its own plant and location
+	QSet<TerminalStrip *> taken_;
+	QHash<const StripGroup *, TerminalStrip *> around_strips_;
+	for (const bool own_place_ : {true, false})
+	{
+		for (const auto &key_ : std::as_const(names_))
+		{
+			const auto &group_ = groups_[key_];
+			if (!group_.element || around_strips_.contains(&group_)
+				|| (group_.free_terminals.isEmpty() && !move_placed)) {
+				continue;
+			}
+			if (auto strip_ = stripAround(group_.element, group_.name, group_.plant,
+										  group_.location, &taken_, own_place_)) {
+				around_strips_.insert(&group_, strip_);
+				taken_.insert(strip_);
+			}
+		}
+	}
 
 	for (const auto &key_ : std::as_const(names_))
 	{
 		auto &group_ = groups_[key_];
 		Plan plan_;
 		plan_.group = &group_;
-		plan_.strip = stripOf(project, group_.name, group_.plant, group_.location);
+		plan_.strip = group_.element
+				? around_strips_.value(&group_)
+				: stripOf(project, group_.name, group_.plant, group_.location);
 
 			//Free terminals always, placed ones only when the action
 			//is allowed to re-group them
@@ -623,4 +738,42 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 	result_.strips = created_strips_;
 	result_.sorted = sorted_;
 	return result_;
+}
+
+bool TerminalStripAutoImport::namesStrip(TerminalElement *element, const QString &label)
+{
+	if (!element || !element->diagram()) {
+		return false;
+	}
+	const auto real_ = element->realTerminal();
+	if (!real_ || real_->parentStrip()) {
+		return false;
+	}
+	const auto label_ = label.trimmed().isEmpty() ? real_->label() : label;
+	return label_.contains(QLatin1Char(':')) && !stripNameForLabel(label_).isEmpty();
+}
+
+bool TerminalStripAutoImport::addToStripOfLabel(TerminalElement *element)
+{
+	if (!namesStrip(element)) {
+		return false;
+	}
+	const auto real_ = element->realTerminal();
+	const auto name_ = stripNameForLabel(real_->label());
+	auto project_ = element->diagram()->project();
+	const auto place_ = StructureBoxItem::placeOf(element);
+	const auto plant_ = normalizedPlant(place_.plant);
+	const auto location_ = normalizedLocation(place_.location);
+	auto undo_ = project_->undoStack();
+	auto strip_ = stripAround(element, name_, plant_, location_);
+	if (!strip_) {
+		strip_ = project_->newTerminalStrip(plant_, location_, name_);
+		undo_->push(new AddTerminalStripCommand(strip_, project_));
+	}
+	auto add_ = new AddTerminalToStripCommand(real_, strip_);
+	add_->setJoinByLabel(project_->terminalsJoinByLabel());
+		//Joined with one that has another wire number, which one stays
+	add_->askForNumbers(QApplication::activeWindow());
+	undo_->push(add_);
+	return true;
 }

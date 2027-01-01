@@ -84,6 +84,11 @@ namespace QetSettings
 		// tells what it brought in (LiveCheck). Off by default.
 	bool checkWhileDrawing();
 	void setCheckWhileDrawing(bool check);
+		// Whether the status bar then counts what the drawing still lacks
+		// as well: open wire ends, symbols with no wire or no part number.
+		// Off by default.
+	bool listUnfinishedWhileDrawing();
+	void setListUnfinishedWhileDrawing(bool list);
 
 		// Whether a new folio takes the group and sub-group of the folio
 		// before it. Off by default.
@@ -98,6 +103,26 @@ namespace QetSettings
 		// Whether placing a master, simple or terminal symbol asks its
 		// label and its part number. Off by default.
 	bool askLabelAndPartPlacingSymbol();
+		// Whether the Label and part window opens once for the symbols
+		// placed along a drag as well. Off by default.
+	bool askLabelAndPartForRow();
+	void setAskLabelAndPartForRow(bool ask);
+		// Whether the Label and part window asks before a symbol takes the
+		// label of another device. Off by default.
+	bool askLabelInUse();
+	void setAskLabelInUse(bool ask);
+		// Whether the Label and part window asks before it takes a part
+		// number no materials list has. Off by default.
+	bool askUnknownPart();
+	void setAskUnknownPart(bool ask);
+		// Whether a two-point terminal given its label when placed has its
+		// first point internal and its second external. Off by default.
+	bool terminalsPlacedWithSides();
+	void setTerminalsPlacedWithSides(bool sides);
+		// Whether a terminal given the label X1:2 when it is placed goes in
+		// the terminal strip X1, made when there is none. Off by default.
+	bool terminalsJoinStripOfLabel();
+	void setTerminalsJoinStripOfLabel(bool join);
 	void setAskLabelAndPartPlacingSymbol(bool ask);
 
 	/**

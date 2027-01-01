@@ -170,6 +170,48 @@ class tst_livecheck : public QObject
 			QVERIFY(check.news().first().finding.text.contains(QStringLiteral("-NEW2")));
 		}
 
+			/// All that is still to do, there before or not, and nothing
+			/// of it among the news. It goes as the drawing is finished
+		void listsWhatIsUnfinished()
+		{
+			QVERIFY(!QetSettings::listUnfinishedWhileDrawing());
+			QETProject project(copy(QStringLiteral("motor_branches.qet")));
+			LiveCheck check(&project);
+			check.setQuietTime(10);
+			check.setActive(true);
+			QVERIFY(settle(check));
+			QVERIFY(check.unfinished().isEmpty());
+
+			const auto counts = [&check]() {
+				QHash<ProjectCheck::Kind, int> found;
+				for (const auto &one : check.unfinished()) ++found[one.kind];
+				return found;
+			};
+			QSignalSpy changed(&check, &LiveCheck::unfinishedChanged);
+			check.setListsUnfinished(true);
+			QTRY_COMPARE(changed.count(), 1);
+			const auto before = counts();
+			int all = 0;
+			for (const auto kind : LiveCheck::unfinishedKinds()) {
+				QVERIFY(!LiveCheck::kinds().contains(kind));
+				const int found = int(ProjectCheck::run(&project, kind).findings.size());
+				QCOMPARE(before.value(kind), found);
+				all += found;
+			}
+			QVERIFY(all > 0);
+
+			using Kind = ProjectCheck::Kind;
+			label(project, loneSymbols(project).first(), QStringLiteral("-K?"));
+			QTRY_COMPARE(counts().value(Kind::UnansweredPrompts),
+						 before.value(Kind::UnansweredPrompts) + 1);
+			QVERIFY(check.news().isEmpty());
+			project.undoStack()->undo();
+			QTRY_COMPARE(counts(), before);
+
+			check.setListsUnfinished(false);
+			QVERIFY(check.unfinished().isEmpty());
+		}
+
 			/// Three of one label: with one given another, the two left
 			/// are nothing new. A third added to two is
 		void fewerIsNotNewMoreIs()

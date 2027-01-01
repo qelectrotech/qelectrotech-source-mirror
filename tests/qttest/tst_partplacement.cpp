@@ -22,19 +22,33 @@
 #include "ElementsCollection/elementcollectionhandler.h"
 #include "ElementsCollection/elementpickerpopup.h"
 #include "ElementsCollection/elementscollectionwidget.h"
+#include "autoconnect.h"
 #include "bomexport.h"
 #include "elementdialog.h"
 #include "materiallist/materiallist.h"
 #include "materiallist/materialselectiondialog.h"
 #include "materiallist/partplacement.h"
+#include "panel/panelbuilder.h"
+#include "panel/panellayout.h"
 #include "projectcheck.h"
+#include "projectcheck/livecheck.h"
+#include "devicetype/devicetypecheck.h"
+#include "factory/elementfactory.h"
+#include "properties/terminallabel.h"
+#include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/structureboxitem.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qfilenameedit.h"
+#include "qetgraphicsitem/terminalelement.h"
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/terminalstripautoimport.h"
 #include "qetinformation.h"
 #include "qetproject.h"
 #include "shortcutbarsettings.h"
 #include "ui/partspaneldockwidget.h"
+#include "ui/devicetypechooser.h"
 #include "ui/placelabelpartdialog.h"
 #include "utils/qetsettings.h"
 #include "qetapptest.h"
@@ -56,6 +70,8 @@
 #include <QSignalSpy>
 #include <QStandardItemModel>
 #include <QTimer>
+#include <QToolButton>
+#include <QMenu>
 #include <QToolButton>
 #include <QTreeView>
 #include <QTreeWidget>
@@ -96,6 +112,22 @@ class tst_partplacement : public QObject
 		void severalPartsForOneDevice();
 		void anotherPartReplacesTheFirst();
 		void suggestionIsTheLineChosen();
+		void terminalsJoinTheirStrip();
+		void labelOfAnotherDeviceIsAsked();
+		void takenTerminalIsAsked();
+		void unknownPartIsAsked();
+		void placedTerminalHasItsSides();
+		void aRowIsAskedOnce();
+		void aRowFollowsItsFirstLabel();
+		void freeLabelIsFreeEverywhere();
+		void numberedTerminalJoinsItsStrip();
+		void stripIsTheOneCountedIn();
+		void importKeepsToTheseStrips();
+		void joiningAsksForTheNumber();
+		void everySymbolToFinishIsShown();
+		void contactReadsTheOtherWayRound();
+		void ordersAddUpTheParts();
+		void partOnThePanel();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelFollowsTheLists();
@@ -114,12 +146,16 @@ class tst_partplacement : public QObject
 
 namespace
 {
-	void writeSymbol(const QString &name, const QString &link, const QString &kinds, int terminals)
+	void writeSymbol(const QString &name, const QString &link, const QString &kinds, int terminals,
+					 bool top = false)
 	{
 		QString drawn;
 		for (int i = 0 ; i < terminals ; ++i)
 			drawn += QStringLiteral("<terminal x=\"%1\" y=\"20\" orientation=\"s\" uuid=\"%2\" name=\"t%3\"/>")
 					.arg(i * 10).arg(QUuid::createUuid().toString()).arg(i);
+		if (top)
+			drawn += QStringLiteral("<terminal x=\"0\" y=\"-20\" orientation=\"n\" uuid=\"%1\" name=\"top\"/>")
+					.arg(QUuid::createUuid().toString());
 		QFile file(QETApp::customElementsDir() + QLatin1Char('/') + name + QStringLiteral(".elmt"));
 		QVERIFY(file.open(QIODevice::WriteOnly));
 		file.write(QStringLiteral(
@@ -127,6 +163,25 @@ namespace
 			"hotspot_x=\"10\" hotspot_y=\"20\"><uuid uuid=\"%2\"/><names><name lang=\"en\">%3</name></names>"
 			"%4<description><line x1=\"0\" y1=\"-10\" x2=\"0\" y2=\"10\"/>%5</description></definition>")
 			.arg(link, QUuid::createUuid().toString(), name, kinds, drawn).toUtf8());
+	}
+
+		/// The symbol @p name put on @p folio, of any project
+	Element *drawnOn(Diagram *folio, const QString &name, qreal x)
+	{
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+			ElementsLocation(QStringLiteral("custom://%1.elmt").arg(name)), nullptr, &state);
+		if (state || !element) return nullptr;
+		folio->addItem(element);
+		element->setPos(x, 200);
+		return element;
+	}
+
+	void setPlant(Diagram *folio, const QString &plant)
+	{
+		TitleBlockProperties title = folio->border_and_titleblock.exportTitleBlock();
+		title.plant = plant;
+		folio->border_and_titleblock.importTitleBlock(title);
 	}
 
 	DeviceType::Part drawn(const QString &role, const QString &kind, const QString &symbol,
@@ -162,6 +217,13 @@ void tst_partplacement::initTestCase()
 	writeSymbol(QStringLiteral("pp_contact"), QStringLiteral("slave"),
 				QStringLiteral("<kindInformations><kindInformation name=\"type\">simple</kindInformation>"
 							   "<kindInformation name=\"state\">NO</kindInformation></kindInformations>"), 2);
+	writeSymbol(QStringLiteral("pp_term"), QStringLiteral("terminal"),
+				QStringLiteral("<kindInformations><kindInformation name=\"type\">generic</kindInformation>"
+							   "<kindInformation name=\"function\">generic</kindInformation></kindInformations>"), 2);
+	writeSymbol(QStringLiteral("pp_one"), QStringLiteral("simple"), QString(), 1);
+	writeSymbol(QStringLiteral("pp_through"), QStringLiteral("terminal"),
+				QStringLiteral("<kindInformations><kindInformation name=\"type\">generic</kindInformation>"
+							   "<kindInformation name=\"function\">generic</kindInformation></kindInformations>"), 1, true);
 	writeSymbol(QStringLiteral("pp_box"), QStringLiteral("simple"), QString(), 4);
 		//The contact is listed before the coil, with as many pins
 	saveType(QStringLiteral("PP-CONTACTOR"),
@@ -955,6 +1017,729 @@ void tst_partplacement::lampOfAPlacedPart()
 	infos.addValue(QETInformation::ELMT_PLANT, QStringLiteral("A"));
 	lamp->setElementInformations(infos);
 	QVERIFY(PlaceLabelPartDialog::proposedLabel(lamp).isEmpty());
+}
+
+	/// A terminal placed as X1:1 is in the strip X1, made for the first one;
+	/// one undo takes both away. Only when the setting says so.
+void tst_partplacement::terminalsJoinTheirStrip()
+{
+	Diagram *folio = QetAppTest::diagram();
+	QETProject *project = folio->project();
+	const auto place = [folio](qreal x, const QString &label) {
+		const QList<Element *> before = placed(folio);
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://pp_term.elmt")), QPointF(100, 100));
+		click(folio, QPointF(x, 200));
+		folio->clearEventInterface();
+		for (Element *element : placed(folio))
+			if (!before.contains(element))
+				return qobject_cast<TerminalElement *>(
+							PlaceLabelPartDialog::applyAndPush(element, label, MaterialRecord()));
+		return static_cast<TerminalElement *>(nullptr);
+	};
+	const int strips = project->terminalStrip().size();
+	TerminalElement *alone = place(200, QStringLiteral("X7:1"));
+	QVERIFY(alone && !alone->realTerminal()->parentStrip());
+
+	QetSettings::setTerminalsJoinStripOfLabel(true);
+	TerminalElement *first = place(300, QStringLiteral("X8:1"));
+	QVERIFY(first);
+	TerminalStrip *strip = first->realTerminal()->parentStrip();
+	QVERIFY(strip);
+	QCOMPARE(strip->name(), QStringLiteral("X8"));
+	QCOMPARE(project->terminalStrip().size(), strips + 1);
+	TerminalElement *second = place(400, QStringLiteral("X8:2"));
+	QCOMPARE(second->realTerminal()->parentStrip(), strip);
+	QCOMPARE(strip->realTerminals().size(), 2);
+		//A label that names no strip
+	TerminalElement *plain = place(500, QStringLiteral("9"));
+	const bool joined = plain->realTerminal()->parentStrip();
+	QetSettings::setTerminalsJoinStripOfLabel(false);
+	QVERIFY(!joined);
+	folio->undoStack().undo();	//the label of the plain one
+	folio->undoStack().undo();	//its placing
+	folio->undoStack().undo();	//the label of the second, and its strip
+	QCOMPARE(strip->realTerminals().size(), 1);
+	folio->undoStack().undo();
+	folio->undoStack().undo();
+	QCOMPARE(project->terminalStrip().size(), strips);
+	folio->undoStack().redo();
+	QCOMPARE(project->terminalStrip().size(), strips + 1);
+}
+
+	/// A second coil named K1 is asked about, only with the setting; No
+	/// gives the next free label. The lamp of a lit button is not asked.
+void tst_partplacement::labelOfAnotherDeviceIsAsked()
+{
+	Diagram *folio = QetAppTest::diagram();
+	const auto place = [folio](const QString &symbol, qreal x) {
+		const QList<Element *> before = placed(folio);
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://") + symbol), QPointF(100, 100));
+		click(folio, QPointF(x, 200));
+		folio->clearEventInterface();
+		for (Element *element : placed(folio))
+			if (!before.contains(element)) return element;
+		return static_cast<Element *>(nullptr);
+	};
+		//OK pressed with this label; how often it asked, and what is left
+	int asked = 0;
+	const auto ok = [&asked](Element *symbol, const QString &label, const MaterialRecord &part,
+							 QMessageBox::StandardButton answer, QString *left) {
+		PlaceLabelPartDialog dialog(symbol);
+		if (!part.values.isEmpty()) dialog.setRecord(part);
+		dialog.setLabel(label);
+		asked = 0;
+		QTimer timer;
+		QObject::connect(&timer, &QTimer::timeout, &timer, [&asked, answer]() {
+			if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+				++asked;
+				box->button(answer)->click();
+			}
+		});
+		timer.start(10);
+		dialog.accept();
+		*left = dialog.label();
+		return dialog.result() == int(QDialog::Accepted);
+	};
+	QString left;
+	Element *coil = PlaceLabelPartDialog::applyAndPush(place(QStringLiteral("pp_coil.elmt"), 200),
+			QStringLiteral("K1"), part(QStringLiteral("CON-9")));
+	QVERIFY(coil);
+	Element *second = place(QStringLiteral("pp_coil.elmt"), 300);
+	QVERIFY(ok(second, QStringLiteral("K1"), MaterialRecord(), QMessageBox::No, &left));
+	QCOMPARE(asked, 0);
+
+	QetSettings::setAskLabelInUse(true);
+	const bool taken = ok(second, QStringLiteral("K1"), MaterialRecord(), QMessageBox::No, &left);
+	const int asked_no = asked;
+	const QString offered = left;
+		//The same part again is another contactor
+	const bool meant = ok(second, QStringLiteral("K1"), part(QStringLiteral("CON-9")), QMessageBox::Yes, &left);
+	const int asked_yes = asked;
+	const bool free = ok(second, QStringLiteral("K7"), MaterialRecord(), QMessageBox::No, &left);
+	const int asked_free = asked;
+
+	MaterialRecord lit;
+	lit.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("LIT"));
+	lit.setValue(QStringLiteral("device_type"), QStringLiteral("PP-LIT"));
+	PlaceLabelPartDialog::applyAndPush(place(QStringLiteral("pp_no.elmt"), 400), QStringLiteral("S1"), lit);
+	const bool lamp = ok(place(QStringLiteral("pp_lamp.elmt"), 500), QStringLiteral("S1"),
+						 MaterialRecord(), QMessageBox::No, &left);
+	const int asked_lamp = asked;
+	QetSettings::setAskLabelInUse(false);
+
+	QCOMPARE(asked_no, 1);
+	QVERIFY(!taken);
+	QCOMPARE(offered, QStringLiteral("K2"));
+	QCOMPARE(asked_yes, 1);
+	QVERIFY(meant);
+	QCOMPARE(asked_free, 0);
+	QVERIFY(free);
+	QCOMPARE(asked_lamp, 0);
+	QVERIFY(lamp);
+}
+
+	/// A terminal number already used is asked about: No gives the next
+	/// free one, Yes uses it again
+void tst_partplacement::takenTerminalIsAsked()
+{
+	QETProject project;
+	Diagram *folio = project.addNewDiagram();
+	Element *first = drawnOn(folio, QStringLiteral("pp_term"), 100);
+	Element *second = drawnOn(folio, QStringLiteral("pp_term"), 200);
+	QVERIFY(first && second);
+	PlaceLabelPartDialog::applyAndPush(first, QStringLiteral("X1:1"), MaterialRecord());
+	for (const auto answer : {QMessageBox::No, QMessageBox::Yes}) {
+		PlaceLabelPartDialog dialog(second);
+		dialog.setLabel(QStringLiteral("X1:1"));
+		int asked = 0;
+		QTimer timer;
+		QObject::connect(&timer, &QTimer::timeout, &timer, [&asked, answer]() {
+			if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+				++asked;
+				box->button(answer)->click();
+			}
+		});
+		timer.start(10);
+		dialog.accept();
+		QCOMPARE(asked, 1);
+		QCOMPARE(dialog.result() == int(QDialog::Accepted), answer == QMessageBox::Yes);
+		QCOMPARE(dialog.label(), answer == QMessageBox::Yes ? QStringLiteral("X1:1")
+															: QStringLiteral("X1:2"));
+	}
+}
+
+	/// A part number of no list: lost without the setting; with it No
+	/// goes back to the window, Yes gives the symbol the number
+void tst_partplacement::unknownPartIsAsked()
+{
+	QETProject project;
+	Element *box = drawnOn(project.addNewDiagram(), QStringLiteral("pp_box"), 100);
+	QVERIFY(box);
+	int asked = 0;
+	const auto ok = [&asked, box](const QString &number, QMessageBox::StandardButton answer,
+								  MaterialRecord *record) {
+		PlaceLabelPartDialog dialog(box);
+		dialog.setPart(number);
+		asked = 0;
+		QTimer timer;
+		QObject::connect(&timer, &QTimer::timeout, &timer, [&asked, answer]() {
+			if (auto *message = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+				++asked;
+				message->button(answer)->click();
+			}
+		});
+		timer.start(10);
+		dialog.accept();
+		*record = dialog.record();
+		return dialog.result() == int(QDialog::Accepted);
+	};
+	MaterialRecord record;
+	QVERIFY(ok(QStringLiteral("NEW-1"), QMessageBox::No, &record));
+	QCOMPARE(asked, 0);
+	QVERIFY(record.values.isEmpty());
+
+	QetSettings::setAskUnknownPart(true);
+	const auto off = qScopeGuard([]() {QetSettings::setAskUnknownPart(false);});
+	QVERIFY(!ok(QStringLiteral("NEW-1"), QMessageBox::No, &record));
+	QCOMPARE(asked, 1);
+	QVERIFY(ok(QStringLiteral("NOTYPE"), QMessageBox::No, &record));
+	QCOMPARE(asked, 0);
+	QVERIFY(ok(QString(), QMessageBox::No, &record));
+	QCOMPARE(asked, 0);
+	QVERIFY(ok(QStringLiteral("NEW-1"), QMessageBox::Yes, &record));
+	QCOMPARE(asked, 1);
+	box = PlaceLabelPartDialog::applyAndPush(box, QStringLiteral("B1"), record);
+	QCOMPARE(info(box, QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("NEW-1"));
+}
+
+	/// With the setting, the first point is internal and the second
+	/// external; a side given before stays, and so does a project
+	/// without sides
+void tst_partplacement::placedTerminalHasItsSides()
+{
+	using Side = RealTerminal::Side;
+	const auto sides = [](Element *terminal) {
+		return QList<Side>({RealTerminal::sideOf(terminal->terminals().first()),
+							RealTerminal::sideOf(terminal->terminals().last())});
+	};
+	const QList<Side> none({Side::Automatic, Side::Automatic});
+	QETProject project;
+	project.setTerminalSides(true);
+	Diagram *folio = project.addNewDiagram();
+	const auto place = [folio](int i) {
+		return PlaceLabelPartDialog::applyAndPush(drawnOn(folio, QStringLiteral("pp_term"), 100 * i),
+				QStringLiteral("X1:%1").arg(i), MaterialRecord());
+	};
+	QCOMPARE(sides(place(1)), none);
+
+	QetSettings::setTerminalsPlacedWithSides(true);
+	const auto off = qScopeGuard([]() {QetSettings::setTerminalsPlacedWithSides(false);});
+	const int before = folio->undoStack().index();
+	Element *second = place(2);
+	QCOMPARE(sides(second), QList<Side>({Side::Internal, Side::External}));
+	QCOMPARE(folio->undoStack().index(), before + 1);
+	folio->undoStack().undo();
+	QCOMPARE(sides(second), none);
+
+	Element *given = drawnOn(folio, QStringLiteral("pp_term"), 300);
+	DiagramContext infos = given->elementInformations();
+	infos.addValue(RealTerminal::sidesInfoKey(), RealTerminal::sidesText(
+			{{given->terminals().first()->stableUuid(), Side::External}}));
+	given->setElementInformations(infos);
+	PlaceLabelPartDialog::applyAndPush(given, QStringLiteral("X1:3"), MaterialRecord());
+	QCOMPARE(sides(given), QList<Side>({Side::External, Side::Automatic}));
+
+	project.setTerminalSides(false);
+	QCOMPARE(sides(place(4)), none);
+}
+
+	/// Three terminals dragged across three lines: one window, one part,
+	/// three labels, and a wire to each
+void tst_partplacement::aRowIsAskedOnce()
+{
+	Diagram *folio = QetAppTest::diagram();
+	QETProject *project = folio->project();
+	QVERIFY(project->autoConductor());
+	QList<Element *> above;
+	for (int i = 0 ; i < 3 ; ++i) {
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://pp_one.elmt")), QPointF(100, 100));
+		click(folio, QPointF(200 + 100 * i, 100));
+		folio->clearEventInterface();
+	}
+	above = placed(folio);
+	QCOMPARE(above.size(), 3);
+
+	QVERIFY(!QetSettings::askLabelAndPartForRow());
+	AutoConnect::setDragPlacesWithAutoConductor(true);
+	QetSettings::setAskLabelAndPartPlacingSymbol(true);
+	const auto off = qScopeGuard([]() {
+		AutoConnect::setDragPlacesWithAutoConductor(false);
+		QetSettings::setAskLabelAndPartForRow(false);
+		QetSettings::setAskLabelAndPartPlacingSymbol(false);
+	});
+	int asked = 0;
+	QTimer timer;
+	QObject::connect(&timer, &QTimer::timeout, &timer, [&asked]() {
+		if (auto *dialog = qobject_cast<PlaceLabelPartDialog *>(QApplication::activeModalWidget())) {
+			++asked;
+			dialog->setLabel(QStringLiteral("X5:1"));
+			dialog->setPart(QStringLiteral("NOTYPE"));
+			dialog->accept();
+		}
+	});
+	timer.start(10);
+	DiagramEventAddElement *event = nullptr;
+	const auto mouse = [&event](QEvent::Type type, const QPointF &pos) {
+		QGraphicsSceneMouseEvent m(type);
+		m.setScenePos(pos);
+		m.setButton(type == QEvent::GraphicsSceneMouseMove ? Qt::NoButton : Qt::LeftButton);
+		m.setButtons(type == QEvent::GraphicsSceneMouseRelease ? Qt::NoButton : Qt::LeftButton);
+		if (type == QEvent::GraphicsSceneMousePress) event->mousePressEvent(&m);
+		else if (type == QEvent::GraphicsSceneMouseMove) event->mouseMoveEvent(&m);
+		else event->mouseReleaseEvent(&m);
+	};
+	const auto drag = [&]() {
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://pp_through.elmt")), QPointF(100, 100));
+		event = qobject_cast<DiagramEventAddElement *>(folio->eventInterface());
+		QVERIFY(event && event->isRunning());
+		mouse(QEvent::GraphicsSceneMousePress, QPointF(180, 300));
+		mouse(QEvent::GraphicsSceneMouseMove, QPointF(500, 300));
+		mouse(QEvent::GraphicsSceneMouseRelease, QPointF(500, 300));
+		folio->clearEventInterface();
+	};
+		//The window for each symbol alone asks nothing for a row
+	drag();
+	QTest::qWait(50);
+	QCOMPARE(placed(folio).size(), 6);
+	QCOMPARE(asked, 0);
+	folio->undoStack().undo();
+	QCOMPARE(placed(folio).size(), 3);
+
+	QetSettings::setAskLabelAndPartForRow(true);
+	drag();
+	QTRY_COMPARE(asked, 1);
+	QTest::qWait(50);
+	QCOMPARE(asked, 1);
+	QStringList labels;
+	for (Element *element : placed(folio)) {
+		if (above.contains(element)) continue;
+		labels << info(element, QETInformation::ELMT_LABEL);
+		QCOMPARE(info(element, QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("NOTYPE"));
+	}
+	labels.sort();
+	QCOMPARE(labels, QStringList({QStringLiteral("X5:1"), QStringLiteral("X5:2"), QStringLiteral("X5:3")}));
+	QCOMPARE(folio->conductors().size(), 3);
+}
+
+	/// The others of a row go on from what was typed for the first; a part
+	/// chosen instead of the one placed leaves nothing of that; the
+	/// device type is asked once, and undone at once
+void tst_partplacement::aRowFollowsItsFirstLabel()
+{
+	const auto row = [](Diagram *folio, const QString &symbol, const QString &label, const MaterialRecord &given,
+							 const QString &number, int *types = nullptr) {
+		QList<QPointer<Element>> symbols;
+		for (int i = 0 ; i < 3 ; ++i) symbols << drawnOn(folio, symbol, 100 * i);
+		if (!given.values.isEmpty())
+			for (auto &one : symbols)
+				one = PlaceLabelPartDialog::applyAndPush(one, QString(), given);
+		QTimer timer;
+		QObject::connect(&timer, &QTimer::timeout, &timer, [&]() {
+			QWidget *window = QApplication::activeModalWidget();
+			if (auto *dialog = qobject_cast<PlaceLabelPartDialog *>(window)) {
+				dialog->setLabel(label);
+				dialog->setPart(number);
+				dialog->accept();
+			} else if (auto *chooser = qobject_cast<DeviceTypeChooser *>(window)) {
+				if (types) ++*types;
+				chooser->accept();
+			}
+		});
+		timer.start(10);
+		PlaceLabelPartDialog::askForRow(symbols, nullptr, given);
+		QStringList labels;
+		for (Element *element : placed(folio))
+			if (!labels.contains(info(element, QETInformation::ELMT_LABEL)))
+				labels << info(element, QETInformation::ELMT_LABEL);
+		labels.removeAll(QString());
+		labels.sort();
+		return labels;
+	};
+	QETProject coils, boxes, terminals, parts, typed;
+	Diagram *f1 = coils.addNewDiagram(), *f2 = boxes.addNewDiagram(), *f3 = terminals.addNewDiagram(),
+			*f4 = parts.addNewDiagram(), *f5 = typed.addNewDiagram();
+	QCOMPARE(row(f1, QStringLiteral("pp_coil"), QStringLiteral("KM1"), MaterialRecord(), QString()),
+			 QStringList({QStringLiteral("KM1"), QStringLiteral("KM2"), QStringLiteral("KM3")}));
+	QCOMPARE(row(f2, QStringLiteral("pp_box"), QStringLiteral("F09"), MaterialRecord(), QString()),
+			 QStringList({QStringLiteral("F09"), QStringLiteral("F10"), QStringLiteral("F11")}));
+	PlaceLabelPartDialog::applyAndPush(drawnOn(f3, QStringLiteral("pp_term"), 900),
+			QStringLiteral("X1:1"), MaterialRecord());
+	QCOMPARE(row(f3, QStringLiteral("pp_term"), QStringLiteral("X5:PE"), MaterialRecord(), QString()),
+			 QStringList({QStringLiteral("X1:1"), QStringLiteral("X5:1"), QStringLiteral("X5:2"), QStringLiteral("X5:PE")}));
+
+	row(f4, QStringLiteral("pp_coil"), QStringLiteral("K1"), part(QStringLiteral("CON-9")), QStringLiteral("NOTYPE"));
+	QCOMPARE(placed(f4).size(), 3);
+	for (Element *element : placed(f4)) {
+		QCOMPARE(info(element, QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("NOTYPE"));
+		QCOMPARE(info(element, QETInformation::ELMT_DEVICE_TYPE), QString());
+	}
+
+	typed.setFollowDeviceTypes(true);
+	int types = 0;
+	row(f5, QStringLiteral("pp_coil"), QStringLiteral("K1"), MaterialRecord(), QString(), &types);
+	QCOMPARE(types, 1);
+	QSet<QString> given;
+	for (Element *element : placed(f5)) given << info(element, QETInformation::ELMT_DEVICE_TYPE);
+	QCOMPARE(given.size(), 1);
+	QVERIFY(!given.contains(QString()));
+	f5->undoStack().undo();
+	for (Element *element : placed(f5)) {
+		QCOMPARE(info(element, QETInformation::ELMT_DEVICE_TYPE), QString());
+		QVERIFY(info(element, QETInformation::ELMT_LABEL).startsWith(QLatin1Char('K')));
+	}
+}
+
+	/// The label offered after a No is one OK takes: with its sign, and not
+	/// that of a device in another plant. A lamp of the device is not asked
+	/// about when its part names no device type
+void tst_partplacement::freeLabelIsFreeEverywhere()
+{
+	QETProject project;
+	Diagram *folio = project.addNewDiagram();
+	Diagram *other = project.addNewDiagram();
+	setPlant(other, QStringLiteral("B"));
+	PlaceLabelPartDialog::applyAndPush(drawnOn(folio, QStringLiteral("pp_coil"), 100), QStringLiteral("-K1"), MaterialRecord());
+	Element *near = drawnOn(folio, QStringLiteral("pp_coil"), 200);
+	Element *far = drawnOn(other, QStringLiteral("pp_coil"), 200);
+	QetSettings::setAskLabelInUse(true);
+	const auto off = qScopeGuard([]() {QetSettings::setAskLabelInUse(false);});
+	for (Element *symbol : {near, far}) {
+		PlaceLabelPartDialog dialog(symbol);
+		dialog.setLabel(QStringLiteral("-K1"));
+		int asked = 0;
+		QTimer timer;
+		QObject::connect(&timer, &QTimer::timeout, &timer, [&asked]() {
+			if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+				++asked;
+				box->button(QMessageBox::No)->click();
+			}
+		});
+		timer.start(10);
+		dialog.accept();
+		QCOMPARE(asked, 1);
+		QCOMPARE(dialog.label(), QStringLiteral("-K2"));
+		dialog.accept();
+		QCOMPARE(asked, 1);
+		QCOMPARE(dialog.result(), int(QDialog::Accepted));
+	}
+	MaterialRecord lit;
+	lit.setValue(QStringLiteral("manufacturer_reference"), QStringLiteral("LIT"));
+	lit.setValue(QStringLiteral("device_type"), QStringLiteral("PP-LIT"));
+	PlaceLabelPartDialog::applyAndPush(drawnOn(folio, QStringLiteral("pp_no"), 300), QStringLiteral("S1"), lit);
+	QVERIFY(!PlaceLabelPartDialog::labelInUse(drawnOn(folio, QStringLiteral("pp_lamp"), 400),
+			QStringLiteral("S1"), part(QStringLiteral("NOTYPE"))));
+}
+
+	/// OK on the label a numbering gave a terminal changes no label, and
+	/// still gives its strip and its sides, in one step
+void tst_partplacement::numberedTerminalJoinsItsStrip()
+{
+	QETProject project;
+	project.setTerminalSides(true);
+	Diagram *folio = project.addNewDiagram();
+	auto *terminal = qobject_cast<TerminalElement *>(drawnOn(folio, QStringLiteral("pp_term"), 100));
+	QVERIFY(terminal);
+	DiagramContext infos = terminal->elementInformations();
+	infos.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X1:1"));
+	terminal->setElementInformations(infos);
+	const int before = folio->undoStack().index();
+	PlaceLabelPartDialog::applyAndPush(terminal, QStringLiteral("X1:1"), MaterialRecord());
+	QCOMPARE(folio->undoStack().index(), before);
+
+	QetSettings::setTerminalsJoinStripOfLabel(true);
+	QetSettings::setTerminalsPlacedWithSides(true);
+	const auto off = qScopeGuard([]() {
+		QetSettings::setTerminalsJoinStripOfLabel(false);
+		QetSettings::setTerminalsPlacedWithSides(false);
+	});
+	PlaceLabelPartDialog::applyAndPush(terminal, QStringLiteral("X1:1"), MaterialRecord());
+	QVERIFY(terminal->realTerminal()->parentStrip());
+	QCOMPARE(RealTerminal::sideOf(terminal->terminals().first()), RealTerminal::Side::Internal);
+	QCOMPARE(folio->undoStack().index(), before + 1);
+		//Nothing left to do is no step
+	PlaceLabelPartDialog::applyAndPush(terminal, QStringLiteral("X1:1"), MaterialRecord());
+	QCOMPARE(folio->undoStack().index(), before + 1);
+}
+
+	/// x1 and -X1 are X1; the X1 of another plant is another strip
+void tst_partplacement::stripIsTheOneCountedIn()
+{
+	QETProject project;
+	Diagram *folio = project.addNewDiagram();
+	Diagram *other = project.addNewDiagram();
+	setPlant(folio, QStringLiteral("A"));
+	setPlant(other, QStringLiteral("B"));
+	QetSettings::setTerminalsJoinStripOfLabel(true);
+	const auto off = qScopeGuard([]() {QetSettings::setTerminalsJoinStripOfLabel(false);});
+	const auto strip = [](Diagram *on, qreal x, const QString &label) {
+		auto *terminal = qobject_cast<TerminalElement *>(PlaceLabelPartDialog::applyAndPush(
+				drawnOn(on, QStringLiteral("pp_term"), x), label, MaterialRecord()));
+		return terminal->realTerminal()->parentStrip();
+	};
+	TerminalStrip *first = strip(folio, 100, QStringLiteral("X1:1"));
+	QVERIFY(first);
+	QCOMPARE(strip(folio, 200, QStringLiteral("x1:2")), first);
+	QCOMPARE(strip(folio, 300, QStringLiteral("-X1:3")), first);
+	TerminalStrip *second = strip(other, 100, QStringLiteral("X1:1"));
+	QVERIFY(second && second != first);
+	QCOMPARE(strip(other, 200, QStringLiteral("X1:2")), second);
+	QCOMPARE(project.terminalStrip().size(), 2);
+		//Re-grouping leaves them where placing put them
+	TerminalStripAutoImport::importFreeTerminals(&project, true);
+	QCOMPARE(project.terminalStrip().size(), 2);
+	QCOMPARE(first->realTerminals().size(), 3);
+	QCOMPARE(second->realTerminals().size(), 2);
+
+		//In a box of the same plant, another X1 again
+	auto *box = new StructureBoxItem(QPointF(500, 100), QPointF(800, 400));
+	folio->addItem(box);
+	box->setPrefix(QStringLiteral("A1"));
+	TerminalStrip *boxed = strip(folio, 600, QStringLiteral("X1:1"));
+	QVERIFY(boxed && boxed != first && boxed != second);
+	QCOMPARE(strip(folio, 650, QStringLiteral("X1:2")), boxed);
+	QCOMPARE(strip(folio, 350, QStringLiteral("X1:4")), first);
+}
+
+	/// Assigning and re-grouping with the setting on: one empty strip is not
+	/// for two plants, and a terminal given another plant leaves its strip
+void tst_partplacement::importKeepsToTheseStrips()
+{
+	QetSettings::setTerminalsJoinStripOfLabel(true);
+	const auto off = qScopeGuard([]() {QetSettings::setTerminalsJoinStripOfLabel(false);});
+	QETProject project;
+	project.newTerminalStrip(QString(), QString(), QStringLiteral("X1"));
+	QList<TerminalElement *> terminals;
+	for (const char *plant : {"A", "B"}) {
+		Diagram *folio = project.addNewDiagram();
+		setPlant(folio, QLatin1String(plant));
+		for (int i = 1 ; i < 3 ; ++i) {
+			auto *terminal = qobject_cast<TerminalElement *>(drawnOn(folio, QStringLiteral("pp_term"), 100 * i));
+			DiagramContext infos = terminal->elementInformations();
+			infos.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X1:%1").arg(i));
+			terminal->setElementInformations(infos);
+			terminals << terminal;
+		}
+	}
+	const auto strip = [&terminals](int i) {return terminals.at(i)->realTerminal()->parentStrip();};
+	TerminalStripAutoImport::importFreeTerminals(&project, false);
+	QCOMPARE(project.terminalStrip().size(), 2);
+	QVERIFY(strip(0) && strip(2) && strip(0) != strip(2));
+	QCOMPARE(strip(1), strip(0));
+	QCOMPARE(strip(3), strip(2));
+	QCOMPARE(TerminalStripAutoImport::importFreeTerminals(&project, true).terminals, 0);
+
+		//The empty strip of a plant is for that plant, and the one without
+		//a plant for the terminals without
+	QETProject third;
+	TerminalStrip *of_a = third.newTerminalStrip(QStringLiteral("A"), QString(), QStringLiteral("X1"));
+	QList<TerminalElement *> drawn_there;
+	for (const char *plant : {"", "A"}) {
+		Diagram *sheet = third.addNewDiagram();
+		setPlant(sheet, QLatin1String(plant));
+		auto *terminal = qobject_cast<TerminalElement *>(drawnOn(sheet, QStringLiteral("pp_term"), 100));
+		DiagramContext label = terminal->elementInformations();
+		label.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X1:1"));
+		terminal->setElementInformations(label);
+		drawn_there << terminal;
+	}
+	TerminalStripAutoImport::importFreeTerminals(&third, false);
+	QCOMPARE(third.terminalStrip().size(), 2);
+	QCOMPARE(drawn_there.last()->realTerminal()->parentStrip(), of_a);
+	QVERIFY(drawn_there.first()->realTerminal()->parentStrip());
+	QVERIFY(drawn_there.first()->realTerminal()->parentStrip() != of_a);
+
+		//Strips of a plant, and one terminal given another
+	QETProject other;
+	Diagram *folio = other.addNewDiagram();
+	setPlant(folio, QStringLiteral("A"));
+	TerminalElement *last = nullptr;
+	for (int i = 1 ; i < 4 ; ++i)
+		last = qobject_cast<TerminalElement *>(PlaceLabelPartDialog::applyAndPush(
+				drawnOn(folio, QStringLiteral("pp_term"), 100 * i), QStringLiteral("X1:%1").arg(i), MaterialRecord()));
+	QCOMPARE(other.terminalStrip().size(), 1);
+	TerminalStrip *first = last->realTerminal()->parentStrip();
+	DiagramContext infos = last->elementInformations();
+	infos.addValue(QETInformation::ELMT_PLANT, QStringLiteral("B"));
+	last->setElementInformations(infos);
+	TerminalStripAutoImport::importFreeTerminals(&other, true);
+	QCOMPARE(other.terminalStrip().size(), 2);
+	QVERIFY(last->realTerminal()->parentStrip() != first);
+	QCOMPARE(first->realTerminals().size(), 2);
+}
+
+	/// X1:1 drawn again on a wire with another number: which one stays is
+	/// asked, as everywhere else
+void tst_partplacement::joiningAsksForTheNumber()
+{
+	QETProject project;
+	project.setTerminalsJoinByLabel(true);
+	project.setJoinedTerminalsOneCircuit(true);
+	Diagram *folio = project.addNewDiagram();
+	QetSettings::setTerminalsJoinStripOfLabel(true);
+	const auto off = qScopeGuard([]() {QetSettings::setTerminalsJoinStripOfLabel(false);});
+	int asked = 0;
+	for (int i = 1 ; i < 3 ; ++i) {
+		Element *terminal = drawnOn(folio, QStringLiteral("pp_term"), 300 * i);
+		Element *end = drawnOn(folio, QStringLiteral("pp_one"), 300 * i + 100);
+		auto *wire = new Conductor(terminal->terminals().first(), end->terminals().first());
+		folio->addItem(wire);
+		ConductorProperties properties = wire->properties();
+		properties.text = QString::number(i);
+		wire->setProperties(properties);
+		QTimer timer;
+		QObject::connect(&timer, &QTimer::timeout, &timer, [&asked]() {
+			if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+				++asked;
+				dialog->reject();
+			}
+		});
+		timer.start(10);
+		PlaceLabelPartDialog::applyAndPush(terminal, QStringLiteral("X1:1"), MaterialRecord());
+		QCOMPARE(asked, i - 1);
+	}
+}
+
+	/// Three terminals of a strip with no part number: the status bar
+	/// counts three, and its menu leads to each
+void tst_partplacement::everySymbolToFinishIsShown()
+{
+	Diagram *folio = QetAppTest::diagram();
+	for (int i = 1 ; i < 4 ; ++i) {
+		const QList<Element *> before = placed(folio);
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://pp_term.elmt")), QPointF(100, 100));
+		click(folio, QPointF(100 * i, 200));
+		folio->clearEventInterface();
+		for (Element *element : placed(folio))
+			if (!before.contains(element))
+				PlaceLabelPartDialog::applyAndPush(element, QStringLiteral("X9:%1").arg(i), MaterialRecord());
+	}
+	folio->project()->dataBase()->updateDB();
+	auto *button = QetAppTest::editor()->findChild<QToolButton *>(QStringLiteral("unfinished_button"));
+	QVERIFY(button);
+	QVERIFY(button->isHidden());
+	QetSettings::setCheckWhileDrawing(true);
+	QetSettings::setListUnfinishedWhileDrawing(true);
+	const auto off = qScopeGuard([]() {
+		QetSettings::setCheckWhileDrawing(false);
+		QetSettings::setListUnfinishedWhileDrawing(false);
+		QetAppTest::editor()->updateLiveCheck();
+	});
+	QetAppTest::editor()->updateLiveCheck();
+	auto *check = folio->project()->findChild<LiveCheck *>();
+	QVERIFY(check);
+	check->setQuietTime(10);
+	QTRY_VERIFY(!button->isHidden());
+	int all = 0;
+	for (const auto &one : check->unfinished()) all += LiveCheck::countOf(one.finding);
+	QCOMPARE(button->text().section(QLatin1Char(' '), 0, 0).toInt(), all);
+
+	QVERIFY(QMetaObject::invokeMethod(button->menu(), "aboutToShow"));
+	QMenu *strip = nullptr;
+	for (QMenu *menu : button->menu()->findChildren<QMenu *>())
+		if (menu->title().startsWith(QStringLiteral("X9:"))) strip = menu;
+	QVERIFY(strip);
+	QCOMPARE(strip->actions().size(), 3);
+	QVERIFY(strip->menuAction()->isVisible());
+	folio->clearSelection();
+	strip->actions().at(1)->trigger();
+	QCOMPARE(folio->selectedItems().size(), 1);
+	const auto *shown = qgraphicsitem_cast<Element *>(folio->selectedItems().first());
+	strip->actions().at(2)->trigger();
+	QCOMPARE(folio->selectedItems().size(), 1);
+	QVERIFY(folio->selectedItems().first() != static_cast<const QGraphicsItem *>(shown));
+}
+
+	/// The numbers of a contact swapped by hand: 14 13 is still the
+	/// contact 13 14 of its device type
+void tst_partplacement::contactReadsTheOtherWayRound()
+{
+	QETProject project;
+	project.setFollowDeviceTypes(true);
+	project.setContactsFollowId(true);
+	Diagram *folio = project.addNewDiagram();
+	Element *coil = drawnOn(folio, QStringLiteral("pp_coil"), 100);
+	Element *contact = drawnOn(folio, QStringLiteral("pp_contact"), 200);
+	QVERIFY(coil && contact);
+	coil = PlaceLabelPartDialog::applyAndPush(coil, QStringLiteral("K1"), part(QStringLiteral("CON-9")));
+	contact = PlaceLabelPartDialog::applyAndPush(contact, QStringLiteral("K1"), MaterialRecord());
+	QCOMPARE(pins(contact), QStringList({QStringLiteral("13"), QStringLiteral("14")}));
+	QVERIFY(DeviceTypeCheck::checkDevice(coil).complete());
+
+	Terminal *one = contact->terminals().at(0), *two = contact->terminals().at(1);
+	const QString first = one->name(), second = two->name();
+	TerminalLabel label = one->label();
+	label.m_name = second;
+	contact->setTerminalLabel(one->stableUuid(), label);
+	label = two->label();
+	label.m_name = first;
+	contact->setTerminalLabel(two->stableUuid(), label);
+	QCOMPARE(one->name(), second);
+	QCOMPARE(two->name(), first);
+	QVERIFY(DeviceTypeCheck::checkDevice(coil).complete());
+}
+
+	/// Two contactors with the same accessory: two lines, two of each
+void tst_partplacement::ordersAddUpTheParts()
+{
+	QETProject project;
+	Diagram *folio = project.addNewDiagram();
+	for (int i = 1 ; i < 3 ; ++i) {
+		Element *coil = drawnOn(folio, QStringLiteral("pp_coil"), 100 * i);
+		QVERIFY(coil);
+		PlaceLabelPartDialog::applyAndPush(coil, QStringLiteral("K%1").arg(i),
+				part(QStringLiteral("CON-9")), nullptr, {part(QStringLiteral("NOTYPE"))});
+	}
+	project.dataBase()->updateDB();
+	QSqlQuery query = project.dataBase()->newQuery(BomExport::groupedQuery());
+	QStringList lines;
+	while (query.next())
+		lines << query.value(QStringLiteral("part_number")).toString() + QLatin1Char('|')
+				+ query.value(QStringLiteral("quantity")).toString();
+	lines.sort();
+	QCOMPARE(lines, QStringList({QStringLiteral("CON-9|2"), QStringLiteral("NOTYPE|2")}));
+}
+
+	/// A device of the schematic, given a part with a size, is offered for
+	/// the panel until it is there, as a box of that size
+void tst_partplacement::partOnThePanel()
+{
+	QETProject project;
+	Diagram *folio = project.addNewDiagram();
+	Diagram *panel = project.addNewDiagram();
+	MaterialRecord sized = part(QStringLiteral("CON-9"));
+	sized.setValue(QStringLiteral("width"), QStringLiteral("45"));
+	sized.setValue(QStringLiteral("height"), QStringLiteral("80"));
+	Element *coil = drawnOn(folio, QStringLiteral("pp_coil"), 100);
+	QVERIFY(coil);
+	PlaceLabelPartDialog::applyAndPush(coil, QStringLiteral("K1"), sized);
+	PanelData data = PanelData::defaults(PanelData::Surface);
+	data.mm_per_unit = 1;
+	QetShapeItem *plate = PanelBuilder::addSurface(panel, 600, 800, data);
+	QVERIFY(plate);
+	const auto devices = PanelBuilder::candidates(panel);
+	QCOMPARE(devices.size(), 1);
+	QCOMPARE(devices.first().label, QStringLiteral("K1"));
+	QVERIFY(!devices.first().placed);
+	QCOMPARE(PanelBuilder::placeDevices(plate, devices), 1);
+	QVERIFY(PanelBuilder::candidates(panel).first().placed);
+	const auto on_panel = PanelLayout(plate).devices();
+	QCOMPARE(on_panel.size(), 1);
+	QCOMPARE(on_panel.first().rect_mm.size(), QSizeF(45, 80));
 }
 
 	/// A device made of three parts: each has its line in the parts list,

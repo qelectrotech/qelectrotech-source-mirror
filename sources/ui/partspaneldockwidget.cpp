@@ -264,7 +264,7 @@ void PartsPanelDockWidget::search()
 			found << all.at(row);
 	m_model->setParts(found);
 	m_count->setText(all.isEmpty()
-		? tr("No parts yet: choose your materials lists in the settings, General > Projects.")
+		? tr("No parts yet: choose your materials lists in the settings, General > Collections.")
 		: tr("%1 of %2 parts").arg(found.size()).arg(all.size()));
 }
 

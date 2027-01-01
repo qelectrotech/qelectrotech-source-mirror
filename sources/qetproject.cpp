@@ -35,6 +35,7 @@
 #include "autoNum/numerotationcontext.h"
 #include "autoNum/numerotationcontextcommands.h"
 #include "autoNum/renumberelementscommand.h"
+#include "autoNum/wirenumberpattern.h"
 #include "cable/cable.h"
 #include "cable/cablemanager.h"
 #include "cable/cablepart.h"
@@ -157,6 +158,9 @@ m_project_properties_handler{this}
 	m_plant_location_inherited = defaults.plant_and_location_inherited;
 	m_terminal_sides = defaults.terminal_sides;
 	m_designation_display = defaults.designation_display;
+	if (defaults.number_wires)
+		WireNumberPattern::write(m_project_properties,
+				WireNumberPattern::oneCount());
 	if (defaults.drawing_standard != DrawingStandard::AsBefore) {
 		m_project_properties.addValue(drawingStandardKey(),
 				drawingStandardName(defaults.drawing_standard));

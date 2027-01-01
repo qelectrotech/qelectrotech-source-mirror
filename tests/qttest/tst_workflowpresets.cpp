@@ -23,6 +23,8 @@
 */
 #include "qetapptest.h"
 
+#include "autoNum/wirenumberpattern.h"
+#include "autoconnect.h"
 #include "conductorproperties.h"
 #include "diagramview.h"
 #include "project/newprojectdefaults.h"
@@ -435,6 +437,59 @@ private slots:
 		QVERIFY(fresh.autoBreakConductor());
 		QVERIFY(fresh.terminalSides());
 		QCOMPARE(fresh.drawingStandard(), Standard::Iec);
+	}
+
+	/// The terminals have sides and the wires one count
+	void partsDrivenNumbersTheWires()
+	{
+		WorkflowPresets::use(Kind::PartsDriven);
+		QETProject fresh;
+		QVERIFY(fresh.terminalSides());
+		QCOMPARE(WireNumberPattern::settings(&fresh), WireNumberPattern::oneCount());
+		QCOMPARE(QetSettings::splitWireNumbers(), QetSettings::SplitWireNumbers::FirstKeeps);
+		WorkflowPresets::use(Kind::Structured);
+		QCOMPARE(QetSettings::splitWireNumbers(), QetSettings::SplitWireNumbers::Keep);
+		QETProject other;
+		QCOMPARE(WireNumberPattern::settings(&other), WireNumberPattern::Settings());
+	}
+
+	/// Who set the numbers of a cut wire and the drag their own way keeps
+	/// both; what Parts-driven turned on goes with it
+	void cutWiresStayAsTheUserSetThem()
+	{
+		using Split = QetSettings::SplitWireNumbers;
+		QetSettings::setSplitWireNumbers(Split::Ask);
+		AutoConnect::setDragPlacesWithAutoConductor(true);
+		for (Kind kind : {Kind::FreeDrawing, Kind::Structured}) {
+			WorkflowPresets::use(kind);
+			QCOMPARE(QetSettings::splitWireNumbers(), Split::Ask);
+			QVERIFY(AutoConnect::dragPlacesWithAutoConductor());
+		}
+		WorkflowPresets::use(Kind::PartsDriven);
+		QCOMPARE(QetSettings::splitWireNumbers(), Split::FirstKeeps);
+		QVERIFY(QetSettings::askLabelAndPartForRow());
+		QetSettings::setAskUnknownPart(false);
+		WorkflowPresets::use(Kind::PartsDriven);
+		WorkflowPresets::use(Kind::FreeDrawing);
+		QCOMPARE(QetSettings::splitWireNumbers(), Split::Ask);
+		QVERIFY(AutoConnect::dragPlacesWithAutoConductor());
+		QVERIFY(!QetSettings::askLabelAndPartForRow());
+
+		for (Split own : {Split::FirstKeeps, Split::SecondKeeps, Split::BothNew}) {
+			QetSettings::setSplitWireNumbers(own);
+			WorkflowPresets::use(Kind::PartsDriven);
+			WorkflowPresets::use(Kind::FreeDrawing);
+			QCOMPARE(QetSettings::splitWireNumbers(), own);
+		}
+
+		QetSettings::setSplitWireNumbers(Split::Keep);
+		AutoConnect::setDragPlacesWithAutoConductor(false);
+		WorkflowPresets::use(Kind::PartsDriven);
+		QVERIFY(AutoConnect::dragPlacesWithAutoConductor());
+		QetSettings::setAskUnknownPart(false);
+		WorkflowPresets::use(Kind::Structured);
+		QCOMPARE(QetSettings::splitWireNumbers(), Split::Keep);
+		QVERIFY(!AutoConnect::dragPlacesWithAutoConductor());
 	}
 
 	void theWindow()

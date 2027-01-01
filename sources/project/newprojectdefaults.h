@@ -38,6 +38,8 @@ struct NewProjectDefaults
 	bool contacts_follow_id = false;
 	bool plant_and_location_inherited = false;
 	bool terminal_sides = false;
+		///New wires are numbered 1, 2, 3... (WireNumberPattern::oneCount())
+	bool number_wires = false;
 	QETProject::DesignationDisplay designation_display = QETProject::DesignationDisplay::Label;
 	QETProject::DrawingStandard drawing_standard = QETProject::DrawingStandard::AsBefore;
 

@@ -359,6 +359,66 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_labels_placing_macro", ask);
 	}
 
+	bool askLabelAndPartForRow()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/ask_label_and_part_for_row", false).toBool();
+	}
+
+	void setAskLabelAndPartForRow(bool ask)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/ask_label_and_part_for_row", ask);
+	}
+
+	bool askLabelInUse()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/ask_label_in_use", false).toBool();
+	}
+
+	void setAskLabelInUse(bool ask)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/ask_label_in_use", ask);
+	}
+
+	bool askUnknownPart()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/ask_unknown_part", false).toBool();
+	}
+
+	void setAskUnknownPart(bool ask)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/ask_unknown_part", ask);
+	}
+
+	bool terminalsPlacedWithSides()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/terminals_placed_with_sides", false).toBool();
+	}
+
+	void setTerminalsPlacedWithSides(bool sides)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/terminals_placed_with_sides", sides);
+	}
+
+	bool terminalsJoinStripOfLabel()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/terminals_join_strip_of_label", false).toBool();
+	}
+
+	void setTerminalsJoinStripOfLabel(bool join)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/terminals_join_strip_of_label", join);
+	}
+
 	SplitWireNumbers splitWireNumbers()
 	{
 		QSettings settings;
@@ -813,6 +873,18 @@ namespace QetSettings
 	{
 		QSettings settings;
 		settings.setValue("check_panel/while_drawing", check);
+	}
+
+	bool listUnfinishedWhileDrawing()
+	{
+		QSettings settings;
+		return settings.value("check_panel/list_unfinished", false).toBool();
+	}
+
+	void setListUnfinishedWhileDrawing(bool list)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/list_unfinished", list);
 	}
 
 	/**

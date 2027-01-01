@@ -1039,12 +1039,72 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_ask_label_part_row_cb">
+            <property name="text">
+             <string>Ask them once for the symbols placed along a drag</string>
+            </property>
+            <property name="toolTip">
+             <string>The first symbol gets the label typed, the others the next free ones, and all the same part. Unchecked, symbols placed along a drag are not asked about.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_ask_label_in_use_cb">
+            <property name="text">
+             <string>Ask before a symbol takes the label of another device</string>
+            </property>
+            <property name="toolTip">
+             <string>In the Label and part window. Not asked for a symbol that belongs to the device, such as the lamp of an illuminated pushbutton. Unchecked, the label is used and the Check panel reports it.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_ask_unknown_part_cb">
+            <property name="text">
+             <string>Ask before a part number that is in no materials list is used</string>
+            </property>
+            <property name="toolTip">
+             <string>In the Label and part window. The symbol is then given the number alone. Unchecked, such a number is left out.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_terminals_placed_with_sides_cb">
+            <property name="text">
+             <string>Make the first point of a placed terminal internal and the second external</string>
+            </property>
+            <property name="toolTip">
+             <string>For a terminal with two connection points given its label in the Label and part window, in a project using the sides of its terminals. The sides can be changed in the Terminals tab of its properties. Unchecked, its wires are internal and its cable cores external.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_terminals_join_strip_cb">
+            <property name="text">
+             <string>Put a terminal in the strip its label names when it is placed</string>
+            </property>
+            <property name="toolTip">
+             <string>A terminal given the label X1:2 in the Label and part window goes at the end of the terminal strip X1, which is made when there is none. Assigning and re-grouping the terminals then keep to the same strips. Unchecked, terminals are put in their strips in the terminal strip window.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_check_while_drawing_cb">
             <property name="text">
              <string>Check the project while drawing</string>
             </property>
             <property name="toolTip">
              <string>A moment after each edit, the status bar tells what it brought in: a label or wire number used twice, a wire in two cables, too many wires on a terminal, potential types or cable cores that do not match. Findings the project already had are not repeated; the Check panel lists them all. Every folio of a project is then read when it is opened.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_list_unfinished_cb">
+            <property name="text">
+             <string>While drawing, count what is still to finish</string>
+            </property>
+            <property name="toolTip">
+             <string>With the checks while drawing: the status bar also counts the symbols with no wire or no part number, the open wire ends, the question marks left in texts, the branches between strip terminals and the wires joined with two numbers. A click lists them.</string>
             </property>
            </widget>
           </item>
@@ -2904,7 +2964,13 @@
   <tabstop>m_folios_by_group_cb</tabstop>
   <tabstop>m_macro_ask_labels_cb</tabstop>
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
+  <tabstop>m_ask_label_part_row_cb</tabstop>
+  <tabstop>m_ask_label_in_use_cb</tabstop>
+  <tabstop>m_ask_unknown_part_cb</tabstop>
+  <tabstop>m_terminals_placed_with_sides_cb</tabstop>
+  <tabstop>m_terminals_join_strip_cb</tabstop>
   <tabstop>m_check_while_drawing_cb</tabstop>
+  <tabstop>m_list_unfinished_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
   <tabstop>m_wiring_rules_cb</tabstop>
