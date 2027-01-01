@@ -503,6 +503,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/strip_plan_split_by_height", split);
 	}
 
+	bool stripPlanOwnSheet()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_plan_own_sheet", false).toBool();
+	}
+
+	void setStripPlanOwnSheet(bool own)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_plan_own_sheet", own);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

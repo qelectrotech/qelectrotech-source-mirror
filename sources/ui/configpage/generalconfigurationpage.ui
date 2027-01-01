@@ -1199,6 +1199,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_plan_own_sheet_cb">
+            <property name="text">
+             <string>Let a project give its terminal plans a sheet format and a title block of their own</string>
+            </property>
+            <property name="toolTip">
+             <string>The project properties then have a tab for it, on their Terminal plan page. The new sheets "Place all unplaced terminal strips" makes are like that.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3168,6 +3178,7 @@
   <tabstop>m_strip_plan_split_cb</tabstop>
   <tabstop>m_strip_cable_details_cb</tabstop>
   <tabstop>m_strip_plan_height_cb</tabstop>
+  <tabstop>m_strip_plan_own_sheet_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

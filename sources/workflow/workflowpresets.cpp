@@ -111,6 +111,8 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/strip_plan_split_by_height",
 			false, false, false, true},
+		{"diagrameditor/strip_plan_own_sheet",
+			false, false, false, true},
 		{"diagrameditor/renumber_devices_by_label",
 			false, false, false, true},
 		{"diagrameditor/ask_unknown_part",

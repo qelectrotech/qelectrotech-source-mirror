@@ -1748,7 +1748,21 @@ void QETProject::setDefaultGuides(const QList<GuideProperties> &guides) {
 void QETProject::setDefaultTitleBlockProperties(const TitleBlockProperties &titleblock) {
 	default_titleblock_properties_ = titleblock;
 	storeSettings();
-		//Integrate the title block in this project
+	integrateTitleBlock(titleblock);
+		//One that is in the project already is no change of it
+	if (titleblock.template_name.isEmpty()
+		|| titleblock.collection != QET::Embedded) {
+		emit defaultTitleBlockPropertiesChanged();
+	}
+}
+
+/**
+	@brief QETProject::integrateTitleBlock
+	Put the title block template @a titleblock uses in this project
+	@param titleblock
+*/
+void QETProject::integrateTitleBlock(const TitleBlockProperties &titleblock)
+{
 	if (!titleblock.template_name.isEmpty())
 	{
 		TitleBlockTemplatesFilesCollection *collection = nullptr;
@@ -1771,7 +1785,6 @@ void QETProject::setDefaultTitleBlockProperties(const TitleBlockProperties &titl
 		IntegrationMoveTitleBlockTemplatesHandler m_;
 		integrateTitleBlockTemplate(collection -> location(titleblock.template_name), &m_);
 	}
-	emit defaultTitleBlockPropertiesChanged();
 }
 
 /**
@@ -3636,10 +3649,12 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	}
 
 		//Write terminal strip to xml
+		//What its sheets look like can be chosen before the first strip
+	auto &strip_layouts = m_project_properties_handler.terminalStripLayoutHandler();
+	if (m_terminal_strip_vector.count() || strip_layouts.planSheet())
+		strip_layouts.toXml(project_root);
 	if (m_terminal_strip_vector.count())
 	{
-		m_project_properties_handler.terminalStripLayoutHandler().toXml(project_root);
-
 		auto xml_strip = xml_doc.createElement(QStringLiteral("terminal_strips"));
 		for (auto &strip : m_terminal_strip_vector) {
 			xml_strip.appendChild(strip->toXml(xml_doc));
@@ -4697,13 +4712,6 @@ bool QETProject::usesTitleBlockTemplate(const TitleBlockTemplateLocation &locati
 */
 Diagram *QETProject::addNewDiagram(int pos)
 {
-	if (isReadOnly()) {
-		return(nullptr);
-	}
-
-	Diagram *diagram = new Diagram(this);
-
-	diagram->border_and_titleblock.importBorder(defaultBorderProperties());
 	TitleBlockProperties titleblock = defaultTitleBlockProperties();
 	if (QetSettings::newFolioTakesPreviousGroup())
 	{
@@ -4723,6 +4731,29 @@ Diagram *QETProject::addNewDiagram(int pos)
 			titleblock.higher_location = previous.higherLocation();
 		}
 	}
+	return addNewDiagramWith(defaultBorderProperties(), titleblock, pos);
+}
+
+/**
+	@brief QETProject::addNewDiagramWith
+	addNewDiagram() with another format and title block than the ones of
+	the project's new diagrams. Undoable the same way.
+	@param border
+	@param titleblock
+	@param pos
+	@return the new created diagram, nullptr in a read only project
+*/
+Diagram *QETProject::addNewDiagramWith(const BorderProperties &border,
+									   const TitleBlockProperties &titleblock,
+									   int pos)
+{
+	if (isReadOnly()) {
+		return(nullptr);
+	}
+
+	Diagram *diagram = new Diagram(this);
+
+	diagram->border_and_titleblock.importBorder(border);
 	diagram->border_and_titleblock.importTitleBlock(titleblock);
 	diagram->defaultConductorProperties = defaultConductorProperties();
 	diagram->queueValuesStore();
@@ -7350,7 +7381,8 @@ void QETProject::storeSettings()
 	root.appendChild(new_diagrams);
 		//The default layout of the terminal strips, written only when the
 		//project has strips, as a save does
-	if (m_terminal_strip_vector.count())
+	if (m_terminal_strip_vector.count()
+		|| m_project_properties_handler.terminalStripLayoutHandler().planSheet())
 		m_project_properties_handler.terminalStripLayoutHandler().toXml(root);
 	m_data_base.storeProjectSettings(root);
 	emit settingsChanged();

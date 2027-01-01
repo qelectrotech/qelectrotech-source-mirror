@@ -29,6 +29,7 @@ class Element;
 class QETProject;
 class SheetTitleWidget;
 class TerminalStrip;
+struct TerminalPlanSheet;
 
 namespace Ui {
 	class AddTerminalStripItemDialog;
@@ -87,6 +88,8 @@ class AddTerminalStripItemDialog : public QDialog
 		int selectedRow() const;
 		qreal breakWidth() const;
 		qreal breakHeight() const;
+		TerminalPlanSheet newSheet() const;
+		Diagram *addSheet(const PlanRow &row) const;
 		void fillTable();
 		void applyFilters();
 		void updatePlacedStates();

@@ -120,6 +120,10 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether a project can have a format, a title block and a plant
+		// of its own for the sheets of its terminal plans. Off by default.
+	bool stripPlanOwnSheet();
+	void setStripPlanOwnSheet(bool own);
 		// Whether a terminal plan too high for the sheet is placed in parts
 		// of fewer terminals. Off by default.
 	bool stripPlanSplitByHeight();

@@ -23,6 +23,8 @@
 class QCheckBox;
 class QSpinBox;
 class TerminalStripLayoutEditor;
+class BorderPropertiesWidget;
+class TitleBlockPropertiesWidget;
 
 class TerminalStripProjectConfigPage : public ProjectConfigPage
 {
@@ -42,10 +44,16 @@ class TerminalStripProjectConfigPage : public ProjectConfigPage
 		void adjustReadOnly() override {}
 
 	private:
+		QWidget *planSheetTab();
+
 		TerminalStripLayoutEditor *m_layout_editor { nullptr };
 		QCheckBox *m_break_check { nullptr };
 		QSpinBox *m_break_width_spin { nullptr };
 		QCheckBox *m_reverse_check { nullptr };
+			/// The sheets of the plans, only with the setting
+		QCheckBox *m_plan_sheet_check { nullptr };
+		BorderPropertiesWidget *m_plan_border { nullptr };
+		TitleBlockPropertiesWidget *m_plan_title_block { nullptr };
 };
 
 #endif // TERMINALSTRIPPROJECTCONFIGPAGE_H

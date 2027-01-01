@@ -1360,6 +1360,148 @@ class tst_terminalstripbreak : public QObject
 		QetSettings::setStripPlanKeptOnSheet(false);
 	}
 
+		//The format and the title block of the terminal plan sheets are
+		//kept with the project, before its first strip too ; a project
+		//without them is saved as before
+	void thePlanSheetIsKept_data()
+	{
+		QTest::addColumn<QString>("file");
+		QTest::newRow("qet") << QStringLiteral("plan_sheet.qet");
+		QTest::newRow("qetz") << QStringLiteral("plan_sheet.qetz");
+	}
+
+	void thePlanSheetIsKept()
+	{
+		QFETCH(QString, file);
+		const QString path_ = m_dir.filePath(file);
+		TerminalPlanSheet sheet_;
+		sheet_.border.columns_count = 7;
+		sheet_.border.rows_height = 123;
+		sheet_.title_block.plant = QStringLiteral("TPLAN");
+		sheet_.title_block.title = QStringLiteral("Strip %{strip}");
+		sheet_.title_block.context.addValue(QStringLiteral("drawn"),
+											QStringLiteral("me"));
+		{
+			QETProject project;
+			project.addNewDiagram();
+			QVERIFY(!project.toXml().toString()
+					.contains(QLatin1String("terminal_plan_sheet")));
+			project.projectPropertiesHandler().terminalStripLayoutHandler()
+					.setPlanSheet(sheet_);
+			QVERIFY(projectDataBase::foreignChildren(
+						project.toXml().documentElement(), false).isEmpty());
+			project.setFilePath(path_);
+			QVERIFY(project.write().isOk());
+		}
+		QETProject again_(path_);
+		QCOMPARE(again_.state(), QETProject::Ok);
+		auto &handler_ = again_.projectPropertiesHandler()
+				.terminalStripLayoutHandler();
+		auto kept_ = handler_.planSheet();
+		QVERIFY(kept_.has_value());
+		QCOMPARE(kept_->border.columns_count, 7);
+		QCOMPARE(kept_->border.rows_height, 123.);
+		QCOMPARE(kept_->title_block.plant, QStringLiteral("TPLAN"));
+		QCOMPARE(kept_->title_block.title, QStringLiteral("Strip %{strip}"));
+		QCOMPARE(kept_->title_block.context.value(QStringLiteral("drawn"))
+				 .toString(), QStringLiteral("me"));
+		handler_.setPlanSheet(std::nullopt);
+		QVERIFY(!again_.toXml().toString()
+				.contains(QLatin1String("terminal_plan_sheet")));
+	}
+
+		//"Place all" makes its sheets like that with the setting alone,
+		//each named after its plan, and one undo takes them away
+	void theSheetsOfThePlansHaveTheirOwnFormat()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		stripOf(project, QStringLiteral("X1"), 3);
+		stripOf(project, QStringLiteral("X2"), 3);
+		TerminalPlanSheet sheet_;
+		sheet_.border = project.defaultBorderProperties();
+		sheet_.border.columns_count += 4;
+		sheet_.title_block.plant = QStringLiteral("TPLAN");
+		sheet_.title_block.title = QStringLiteral("Strip %{strip}");
+		sheet_.title_block.context.addValue(QStringLiteral("block"),
+											QStringLiteral("%{strip}!"));
+		project.projectPropertiesHandler().terminalStripLayoutHandler()
+				.setPlanSheet(sheet_);
+		const auto place_all_ = [&] {
+			AddTerminalStripItemDialog dialog(folio_);
+			dialog.findChild<QCheckBox *>(QStringLiteral("m_place_all_cb"))
+					->setChecked(true);
+			dialog.place();
+		};
+
+		place_all_();
+		QCOMPARE(project.diagrams().size(), 3);
+		QCOMPARE(project.diagrams().last()->border_and_titleblock.columnsCount(),
+				 project.defaultBorderProperties().columns_count);
+		project.undoStack()->undo();
+		QCOMPARE(project.diagrams().size(), 1);
+
+		QetSettings::setStripPlanOwnSheet(true);
+		place_all_();
+		QetSettings::setStripPlanOwnSheet(false);
+		QCOMPARE(project.diagrams().size(), 3);
+		for (int i : {1, 2}) {
+			auto &made_ = project.diagrams().at(i)->border_and_titleblock;
+			const QString strip_ = QStringLiteral("X%1").arg(i);
+			QCOMPARE(made_.columnsCount(), sheet_.border.columns_count);
+			QCOMPARE(made_.plant(), QStringLiteral("TPLAN"));
+			QCOMPARE(made_.title(), QStringLiteral("Strip ") + strip_);
+			QCOMPARE(made_.exportTitleBlock().context
+					 .value(QStringLiteral("block")).toString(), strip_ + "!");
+		}
+		QCOMPARE(folio_->border_and_titleblock.columnsCount(),
+				 project.defaultBorderProperties().columns_count);
+		project.undoStack()->undo();
+		QCOMPARE(project.diagrams().size(), 1);
+	}
+
+		//Chosen on the page of the project properties, which has it with
+		//the setting alone
+	void thePlanSheetIsChosenOnThePage()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		project.setModified(false);
+		const auto &handler_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler();
+		const auto group_ = [](QWidget &page) {
+			return page.findChild<QCheckBox *>(QStringLiteral("m_plan_sheet_check"));
+		};
+		{
+			TerminalStripProjectConfigPage page_(&project);
+			QVERIFY(!group_(page_));
+		}
+		QetSettings::setStripPlanOwnSheet(true);
+		{
+			TerminalStripProjectConfigPage page_(&project);
+			QVERIFY(group_(page_) && !group_(page_)->isChecked());
+			page_.applyProjectConf();
+			QVERIFY(!project.projectOptionsWereModified());
+			group_(page_)->setChecked(true);
+			page_.applyProjectConf();
+			QVERIFY(project.projectOptionsWereModified());
+			auto sheet_ = handler_.planSheet();
+			QVERIFY(sheet_.has_value());
+			QVERIFY(sheet_->border == project.defaultBorderProperties());
+		}
+		project.setModified(false);
+		{
+			TerminalStripProjectConfigPage page_(&project);
+			QVERIFY(group_(page_)->isChecked());
+			page_.applyProjectConf();
+			QVERIFY(!project.projectOptionsWereModified());
+			group_(page_)->setChecked(false);
+			page_.applyProjectConf();
+			QVERIFY(!handler_.planSheet().has_value());
+		}
+		QetSettings::setStripPlanOwnSheet(false);
+	}
+
 		//With the setting, a plan higher than the sheet is in parts that
 		//fit it, all of its terminals once. Where no part would fit, the
 		//strip stays whole

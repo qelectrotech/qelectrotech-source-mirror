@@ -19,8 +19,10 @@
 #include "ui_addterminalstripitemdialog.h"
 #include <factory/ui/sheettitlewidget.h>
 #include <factory/ui/tablevariables.h>
+#include <qetapp.h>
 #include <qetproject.h>
 #include <titleblockproperties.h>
+#include <titleblocktemplate.h>
 #include <undocommand/addgraphicsobjectcommand.h>
 #include <undocommand/changetitleblockcommand.h>
 #include <TerminalStrip/terminalstrip.h>
@@ -182,6 +184,54 @@ int AddTerminalStripItemDialog::selectedRow() const
 }
 
 /**
+ * @brief AddTerminalStripItemDialog::newSheet
+ * @return what a sheet made for a plan looks like: the one the project has
+ * for its terminal plans, with the setting, else the one of every new sheet
+ */
+TerminalPlanSheet AddTerminalStripItemDialog::newSheet() const
+{
+	auto *project_ = m_diagram->project();
+	const auto own_{project_->projectPropertiesHandler()
+					.terminalStripLayoutHandler().planSheet()};
+	if (own_ && QetSettings::stripPlanOwnSheet()) {
+		return *own_;
+	}
+	return {project_->defaultBorderProperties(),
+			project_->defaultTitleBlockProperties()};
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::addSheet
+ * @param row : the plan the sheet is made for. The title and the values of
+ * the project's own title block can name it with the variables of the title
+ * typed in this dialog.
+ * @return the new sheet
+ */
+Diagram *AddTerminalStripItemDialog::addSheet(const PlanRow &row) const
+{
+	auto *project_ = m_diagram->project();
+	if (!QetSettings::stripPlanOwnSheet()
+		|| !project_->projectPropertiesHandler().terminalStripLayoutHandler()
+			.planSheet()) {
+		return project_->addNewDiagram();
+	}
+	auto sheet_{newSheet()};
+	auto &title_block_{sheet_.title_block};
+	const auto values_{titleValues(row)};
+	title_block_.title = TableVariables::resolve(title_block_.title, values_);
+	for (const QString &key_ : title_block_.context.keys())
+	{
+		const QString text_{title_block_.context.value(key_).toString()};
+		const QString resolved_{TableVariables::resolve(text_, values_)};
+		if (resolved_ != text_) {
+			title_block_.context.addValue(key_, resolved_,
+										  title_block_.context.keyMustShow(key_));
+		}
+	}
+	return project_->addNewDiagramWith(sheet_.border, title_block_);
+}
+
+/**
  * @brief AddTerminalStripItemDialog::breakWidth
  * @return the width a part of a strip does not exceed: the one of the
  * project, else, with the setting, the room of the sheet the plans go
@@ -189,7 +239,6 @@ int AddTerminalStripItemDialog::selectedRow() const
  */
 qreal AddTerminalStripItemDialog::breakWidth() const
 {
-	const auto *project_ = m_diagram->project();
 	const auto &handler_ = m_diagram->project()->projectPropertiesHandler()
 						   .terminalStripLayoutHandler();
 	if (handler_.stripBreakEnabled()) {
@@ -202,7 +251,7 @@ qreal AddTerminalStripItemDialog::breakWidth() const
 	if (ui->m_place_all_cb->isChecked())
 	{
 			//New sheets, of the size the project gives them
-		const auto border_{project_->defaultBorderProperties()};
+		const auto border_{newSheet().border};
 		width_ = border_.columns_count * border_.columns_width
 				 + (border_.display_rows ? 0 : border_.rows_header_width);
 	}
@@ -219,23 +268,35 @@ qreal AddTerminalStripItemDialog::breakHeight() const
 	if (!QetSettings::stripPlanSplitByHeight()) {
 		return 0;
 	}
-	const auto &sheet_{m_diagram->border_and_titleblock};
-	const QRectF room_{sheet_.insideBorderRect()};
-	qreal height_{room_.height()};
+	qreal height_{0};
+		//A title block can stand inside the drawing area
 	if (ui->m_place_all_cb->isChecked())
 	{
-			//New sheets, of the size the project gives them
-		const auto border_{m_diagram->project()->defaultBorderProperties()};
-		height_ = border_.rows_count * border_.rows_height
-				  + (border_.display_columns ? 0
-											 : border_.columns_header_height);
+		const auto new_{newSheet()};
+		height_ = new_.border.rows_count * new_.border.rows_height
+				  + (new_.border.display_columns
+					 ? 0 : new_.border.columns_header_height);
+		const auto &name_{new_.title_block.template_name};
+		const TitleBlockTemplate *template_{name_.isEmpty() ? nullptr
+			: m_diagram->project()->embeddedTitleBlockTemplatesCollection()
+					->getTemplate(name_)};
+		if (!template_) {
+			template_ = QETApp::defaultTitleBlockTemplate();
+		}
+		if (template_ && new_.title_block.display_at == Qt::BottomEdge
+			&& template_->align().testFlag(Qt::AlignBottom)) {
+			height_ -= template_->height();
+		}
 	}
-		//A title block can stand inside the drawing area: the one of a new
-		//sheet is taken to be as this one
-	const QRectF title_{sheet_.titleBlockEdge() == Qt::BottomEdge
-						? sheet_.titleBlockRect() : QRectF()};
-	if (title_.isValid()) {
-		height_ -= qMax<qreal>(0, room_.bottom() - title_.top());
+	else
+	{
+		const auto &sheet_{m_diagram->border_and_titleblock};
+		const QRectF room_{sheet_.insideBorderRect()};
+		height_ = room_.height();
+		if (sheet_.titleBlockEdge() == Qt::BottomEdge) {
+			height_ -= qMax<qreal>(0, room_.bottom()
+									  - sheet_.titleBlockRect().top());
+		}
 	}
 		//Kept on the sheet, a plan can use the margin too (placementPos())
 	return qMax<qreal>(1, QetSettings::stripPlanKeptOnSheet()
@@ -650,7 +711,7 @@ void AddTerminalStripItemDialog::place()
 		project_->undoStack()->beginMacro(tr("Place the terminal plans"));
 		for (const auto &row_ : std::as_const(m_rows)) {
 			if (!row_.placed) {
-				Diagram *folio_ = project_->addNewDiagram();
+				Diagram *folio_ = addSheet(row_);
 				placeRow(row_, folio_);
 				setSheetTitle(folio_, row_);
 			}

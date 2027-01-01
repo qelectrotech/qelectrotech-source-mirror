@@ -23,7 +23,21 @@
 #include <QSet>
 #include <QSharedPointer>
 
+#include "../../../borderproperties.h"
+#include "../../../titleblockproperties.h"
 #include "terminalstriplayoutpattern.h"
+
+#include <optional>
+
+/**
+ * @brief The TerminalPlanSheet struct
+ * What the new sheets the terminal plans are placed on look like
+ */
+struct TerminalPlanSheet
+{
+	BorderProperties border;
+	TitleBlockProperties title_block;
+};
 
 /**
  * @brief The TerminalStripLayoutsHandler class
@@ -51,6 +65,11 @@ class TerminalStripLayoutsHandler : public QObject
 		bool reverseLevels() const;
 		void setReverseLevels(bool reverse);
 
+			/// The sheets made for the terminal plans, nothing when they
+			/// are as every other new sheet of the project
+		std::optional<TerminalPlanSheet> planSheet() const;
+		void setPlanSheet(const std::optional<TerminalPlanSheet> &sheet);
+
 		void toXml(QDomElement &parent_element) const;
 		void fromXml(const QDomElement &parent_element);
 
@@ -66,6 +85,7 @@ class TerminalStripLayoutsHandler : public QObject
 		int m_strip_break_width{0};
 			/// Draw the levels of a multi-level terminal highest first
 		bool m_reverse_levels{false};
+		std::optional<TerminalPlanSheet> m_plan_sheet;
 };
 
 #endif // TERMINALSTRIPLAYOUTSHANDLER_H
