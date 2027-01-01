@@ -2067,7 +2067,8 @@ namespace {
 	The motors, found by their names and folders, with no fuse or
 	circuit-breaker in front, or with nothing to switch them: no
 	contactor, no drive, and no switch or motor circuit-breaker of their
-	own. A motor drawn as several symbols of one label is one motor. One
+	own. A motor drawn as several symbols of one label in one plant and
+	location is one motor. One
 	with no wire is left to the check of the symbols with no wire; one
 	whose supply is not followed back is counted in the note.
 */
@@ -2079,15 +2080,22 @@ ProjectCheck::Result CircuitCheck::motors(QETProject *project)
 	Nets nets(project);
 
 	QList<QList<Element *>> motors;
-	QHash<QString, int> by_label;
+	QHash<QString, int> known;
+		// The places of each label: -M1 in +A1 and -M1 in +A2 are two motors
+	QHash<QString, QSet<QString>> places_of;
 	for (const auto &de : std::as_const(nets.m_devices)) {
 		if (!isMotor(de.second)) continue;
 		const QString label = labelOf(de.second);
-		if (!label.isEmpty() && by_label.contains(label)) {
-			motors[by_label.value(label)] << de.second;
-			continue;
+		if (!label.isEmpty()) {
+			const QString place = DuplicateLabels::place(de.second);
+			places_of[label] << place;
+			const QString key = place + QChar(0x1F) + label;
+			if (known.contains(key)) {
+				motors[known.value(key)] << de.second;
+				continue;
+			}
+			known.insert(key, int(motors.size()));
 		}
-		if (!label.isEmpty()) by_label.insert(label, int(motors.size()));
 		motors << QList<Element *>{de.second};
 	}
 	if (motors.isEmpty()) return result;
@@ -2109,7 +2117,11 @@ ProjectCheck::Result CircuitCheck::motors(QETProject *project)
 		if (protections.isEmpty()) continue;
 		const auto protection = MotorFeed::together(protections);
 		const auto control = MotorFeed::together(controls);
-		const QString name = shownOf(motor.first());
+		QString name = shownOf(motor.first());
+			// One label in two places: the lines say which is which
+		const QString place = DuplicateLabels::place(motor.first());
+		if (!place.isEmpty() && places_of.value(labelOf(motor.first())).size() > 1)
+			name = place + (name.startsWith(QLatin1Char('-')) ? QString() : QStringLiteral("-")) + name;
 		if (protection == MotorFeed::Missing && control == MotorFeed::Missing)
 			result.findings << finding(project, "motor-both",
 				//: %1 is a motor

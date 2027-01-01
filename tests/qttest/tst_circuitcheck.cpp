@@ -1381,6 +1381,73 @@ class tst_circuitcheck : public QObject
 			QVERIFY(result.unchecked.isEmpty());
 		}
 
+		/// -M1 in +A1 and -M1 in +A2 are two motors, whether the symbol or
+		/// its folio says the place: a complete one does not hide the other
+		void motorsOfOneLabelInTwoPlaces()
+		{
+			QETProject project;
+			QVERIFY(defineAll(&project));
+			QVERIFY(define(&project, QStringLiteral("motor"), QStringLiteral("Motor"), QStringLiteral("simple"),
+						   QString(), {QStringLiteral("U"), QStringLiteral("V")}));
+			Diagram *diagram = project.addNewDiagram();
+			Diagram *other = project.addNewDiagram();
+			const auto motorOn = [&](Diagram *folio, bool complete) -> Element * {
+				Element *source = place(folio, QStringLiteral("source"), QStringLiteral("-G1"));
+				Element *motor = place(folio, QStringLiteral("motor"), QStringLiteral("-M1"));
+				if (!source || !motor) return nullptr;
+				Terminal *l = pin(source, QStringLiteral("L")), *n = pin(source, QStringLiteral("N"));
+				if (complete) {
+					Element *q1 = place(folio, QStringLiteral("breaker"), QStringLiteral("-Q1"));
+					Element *coil = place(folio, QStringLiteral("coil"), QStringLiteral("-K1"));
+					if (!q1 || !coil) return nullptr;
+					wire(l, pin(q1, QStringLiteral("1")));
+					wire(n, pin(q1, QStringLiteral("3")));
+					QList<Terminal *> out;
+					for (const QString &pole : {QStringLiteral("2"), QStringLiteral("4")}) {
+						Element *contact = place(folio, QStringLiteral("main"), QStringLiteral("-K1"));
+						if (!contact) return nullptr;
+						contact->linkToElement(coil);
+						wire(pin(q1, pole), pin(contact, QStringLiteral("1")));
+						out << pin(contact, QStringLiteral("2"));
+					}
+					l = out.first();
+					n = out.last();
+				}
+				wire(l, pin(motor, QStringLiteral("U")));
+				wire(n, pin(motor, QStringLiteral("V")));
+				return motor;
+			};
+			Element *good = motorOn(diagram, true);
+			Element *bare = motorOn(other, false);
+			QVERIFY(good && bare);
+			const auto set = [](Element *e, const QString &key, const QString &value) {
+				auto values = e->elementInformations();
+				values.addValue(key, value);
+				e->setElementInformations(values);
+			};
+			const auto found = [&project]() {
+				return texts(ProjectCheck::run(&project, ProjectCheck::Kind::MotorCircuits));
+			};
+			const QString both = QStringLiteral("-M1: no protective device and no contactor or drive in front");
+				// one place: one motor drawn twice
+			QCOMPARE(found(), QStringList());
+			set(good, QStringLiteral("location"), QStringLiteral("A1"));
+			set(bare, QStringLiteral("location"), QStringLiteral("+A1"));
+			QCOMPARE(found(), QStringList());
+			set(bare, QStringLiteral("location"), QStringLiteral("A2"));
+			QCOMPARE(found(), QStringList{QStringLiteral("+A2") + both});
+			set(bare, QStringLiteral("location"), QStringLiteral("A1"));
+			set(bare, QStringLiteral("plant"), QStringLiteral("P2"));
+			QCOMPARE(found(), QStringList{QStringLiteral("=P2+A1") + both});
+				// the place of the folio
+			set(bare, QStringLiteral("plant"), QString());
+			set(bare, QStringLiteral("location"), QString());
+			auto block = other->border_and_titleblock.exportTitleBlock();
+			block.locmach = QStringLiteral("A3");
+			other->border_and_titleblock.importTitleBlock(block);
+			QCOMPARE(found(), QStringList{QStringLiteral("+A3") + both});
+		}
+
 		/// The three checks whose rule does not hold for every
 		/// installation are off until switched on; the others are on
 		void defaults()
